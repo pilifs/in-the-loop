@@ -4,6 +4,31 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Comparing 300 local resource proposals
+
+A fresh process took **239 ms** to compare 300 sets of worker, CPU and memory limits on the 4,031-job [December capacity import](../tools/loop_review/capacity.md#compare-hundreds-of-proposals).
+Five alternating measurements on the same host and CPU as the budget comparison gave medians of 239.02 ms with Rust and 1,601.67 ms with the Python reference.
+These timings include interpreter startup, checking the cached 7,007,818-byte local file, preparing the index, running the comparisons and receiving the complete 193,398-byte JSON response through a pipe.
+They exclude preparing the input grid, rebuilding the history from Git and comparing the returned bytes.
+All ten responses were identical. The native path also checked ten summaries through the scalar reader during each sweep.
+
+Eight alternatives had no established conflict outside tests.
+Every alternative had between 3,832 and 4,031 unknown decisions, including 28 runner source mismatches.
+There were no complete reservation snapshots on this historical pin.
+The original eight-worker, twelve-CPU and 48 GiB proposal still identifies 83 individual conflicts and at least 127 including simultaneous starts.
+Raising ceilings to cover visible demand elsewhere leaves at least 15 conflicts and all 3,275 protected jobs unconfirmed.
+The original capacity, counterproposal and worker-only report digests reproduced.
+Both readers rendered identical capacity and worker pages.
+
+The [gate](../../engine/src/resources.rs) uses the same admission test in the journal and the batch index.
+The [tests](../../lib/tests/event_engine.rs) check 256 simultaneous groups by enumerating every subset.
+Another differential run compared 360,100 positions on 320 generated schedules per generator, with claims, missing reservations and coarse clocks.
+The [regressions](../tools/test_loop_reservations.py) include an impossible claim order across missing clocks and a rounding error that overstated a minimum by one.
+
+In the separate [storage experiment](../../engine/README.md#measure-local-persistence), full recovery of 100,000 events fell from 134.18 to 105.68 ms.
+The first fork after recovery rose from 4 to 44 microseconds.
+Both versions produced identical journal files across five paired trials.
+
 ## Restricting a verified change
 
 The [benchmark](../../engine/review_benchmark.py) restored and verified the original signed comparison on 4,031 jobs, checked the separate test packet and returned a Tika proposal over the local pipe.
@@ -189,7 +214,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for projected stream handling, prompt forks, dependency queries, indexed budget selection and receipt replay, minimum planning, compressed time observations and delivery verification.
+The checkout uses the compiled core for projected stream handling, prompt forks, dependency queries, indexed budget selection and receipt replay, minimum planning, compressed time observations, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.

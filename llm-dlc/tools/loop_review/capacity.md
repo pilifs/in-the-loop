@@ -63,6 +63,45 @@ Only the checkout can compare the source trees again with `--rev`.
 The package is unsigned.
 An edited package with replacement pins cannot establish its own authenticity.
 
+## Compare hundreds of proposals
+
+Use the same saved history to review a range of ceilings.
+For example, the following grid contains 300 combinations.
+The [engine](../../../engine/README.md#compare-resource-limits) checks 1,209,300 individual positions and the simultaneous groups.
+All proposals share one source requirement and one declaration of intent.
+
+```sh
+python3 - <<'PY' > "$out/ceilings.json"
+import json
+print(json.dumps([dict(workers=w, cpus=c, memoryGiB=g)
+                  for w in range(4, 14) for c in range(8, 28, 2) for g in (32, 48, 64)]))
+PY
+python3 "$tool" capacity "$out/jobs.loop" --require-source --allow test \
+  --sweep "$out/ceilings.json" \
+  --expect e5411a4e467eb4d939d8e5e6bec0754e8bb8386f5567b84f5b130df59fdac490 > "$out/trials.json"
+```
+
+Each input is an object with any subset of `workers`, `cpus` and `memoryGiB`.
+Omitted or null ceilings retain the original limits. An empty object checks the baseline.
+Use a positive integer for workers and positive finite numbers for the other limits.
+The output contains an ordered `trials` array, each with the input ceilings and a complete summary.
+The `sweepSha256` field pins the canonical JSON of the other fields, including the history digest, revision, scope, source requirement and trials.
+Use a pin from an independent source when checking another copy.
+With `--check`, even one established out-of-scope change in any trial fails the command.
+A baseline violation always fails. The summary still reports all gaps.
+An invalid proposal or incomplete calculation produces no comparison.
+
+Eight combinations in this example have no established change outside tests.
+That leaves many decisions open. Use the ordinary single-policy command above for the rows, the HTML, a counterproposal or `--require-preserved`.
+Use the same input with the standalone reader to check the results independently.
+
+The [script adapter](reservations.py) retains the v1 reference readers for the original receipts.
+It also checks partial claim clocks against earlier admissions.
+Where subtracting the peer CPU charge first could change a whole-number packing decision, it applies the tolerance to the total and commits to that extension in the reader digest.
+For instance, with one CPU occupied and a ceiling of 1.999999999, one of two simultaneous one-CPU starts can still fit.
+Only one is certainly excluded.
+The job's own CPU request must still fit the ceiling strictly.
+
 ## Return a counterproposal
 
 In the example, the author expected only test jobs to change.

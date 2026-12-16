@@ -200,6 +200,49 @@ The [session adapter](../llm-dlc/tools/loop_review/sessions.md) compares several
 It checks the actual decision rule on supported inputs and replays a branch with the reference if the two disagree.
 Use `--audit` on restart to check the whole original prefix and the final state with the source-only replay.
 
+## Compare resource limits
+
+The [resource gate](src/resources.rs) works on slots, a fractional rate and an integer size.
+It accepts a tolerance for the combined rate. An individual request must fit strictly.
+Each observed demand is either exact or a lower bound on each dimension.
+A lower bound can establish a conflict. It cannot establish a fit after tightening that dimension.
+A missing observation occupies its own position in every result.
+
+Use `resources::Gate` as a journal rule to review one observation at a time.
+An inconsistent baseline is a refusal. Accepted events update the counts and first conflict offset.
+The rule allocates no resources and issues no requests.
+For independent alternatives, `resources::Index` checks a complete tape once and uses the same decision function for every edit.
+It also checks disjoint groups of simultaneous observations against their common base.
+The order inside such a group is unknown. Counting individual conflicts alone can understate the minimum.
+
+The index sets aside members already in conflict.
+Each survivor costs one slot, its own rate rounded down to whole units and the size beyond the common base.
+For each attainable slot count and whole rate, the search retains the least total size.
+The largest subset that fits gives the minimum additional exclusions.
+Two overlapping populations can each have a different best subset.
+The search stops above 50,000 distinct states and returns no partial result.
+A sweep reuses the decision buffer across proposals and returns only summaries.
+
+The [adapter](../llm-dlc/tools/loop_review/reservations.py) maps these populations to historical passes and jobs outside the declared scope.
+The original readers supply occupancy evidence, reservation charges, source checks and an independent scalar comparison.
+One projection covers both the worker chart and joint resource edits.
+With `PYTHONPATH=llm-dlc/tools`, use the [private history](../llm-dlc/tools/loop_review/capacity.md#compare-hundreds-of-proposals) as follows.
+
+```python
+from loop_review import files, reservations
+
+data, sha = files.read("jobs.loop")
+review = reservations.Review(data, sha, ["test"], require_source=True)
+plans = [{"workers": n, "cpus": 12, "memoryGiB": 48} for n in range(4, 14)]
+summaries = review.sweep(plans)
+assert summaries[4] == review.report(**plans[4], audit=True)["summary"]
+```
+
+Keep the checked input read-only while the index is in use.
+The sweep checks the first summary of each block of 32 against full scalar replay.
+The report audit compares every byte, including individual decisions, ties and source gaps.
+The packaged reader uses the scalar path throughout.
+
 ## Port one decision
 
 1. Isolate the Python decision and retain it as an oracle. Capture only the inputs it actually read, with their units, presence, order and identities. [Timeout adapter](timeout_oracle.py)

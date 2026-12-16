@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T17:08:02.873Z",
-  "duration_seconds": 7756,
+  "ended": "2026-12-16T17:20:07.780Z",
+  "duration_seconds": 8481,
   "stats": {
     "turns": 4,
-    "api_calls": 644,
-    "tool_calls": 1099,
-    "tool_errors": 12,
+    "api_calls": 702,
+    "tool_calls": 1197,
+    "tool_errors": 16,
     "compactions": 3,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 1177781,
-      "output_tokens": 217805,
-      "cache_read_input_tokens": 144804368,
+      "input_tokens": 1280634,
+      "output_tokens": 244093,
+      "cache_read_input_tokens": 156345142,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 564,
-    "Bash": 492,
-    "followup_task": 12,
+    "exec": 614,
+    "Bash": 537,
+    "followup_task": 14,
     "spawn_agent": 12,
     "apply_patch": 10,
-    "send_message": 8,
+    "send_message": 9,
     "list_agents": 1
   },
   "files_touched": [
@@ -100,24 +100,24 @@
     {
       "index": 3,
       "started": "2026-12-16T17:02:16.722Z",
-      "ended": "2026-12-16T17:08:02.873Z",
+      "ended": "2026-12-16T17:20:07.780Z",
       "turns": 1,
-      "api_calls": 42,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 155628,
-        "output_tokens": 9489,
-        "cache_read_input_tokens": 4614732,
+        "input_tokens": 258481,
+        "output_tokens": 35777,
+        "cache_read_input_tokens": 16155506,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 158489
+      "peak_context_tokens": 256476
     }
   ],
   "log": {
-    "sha256": "64f3b13d8389050023cfc3edc6923894f6e842ca39f06c4209dc510a6ed3fbb3",
-    "bytes": 9630210,
-    "lines": 5318,
+    "sha256": "2fd56381a7167d94d984c6619b941a1ced57dffa5a1d8a4155b5ff9640216f70",
+    "bytes": 10456107,
+    "lines": 5788,
     "gzip_bytes": null,
-    "cutId": "eda09cb0057f8a203f15db78d5976121dc7a11b9a566cfed93e4a62bffb3933e",
+    "cutId": "747172eb5f399b38e47140ff00cbdb8ef5ae105de6552e89562e7cadf79c62ac",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -258,6 +258,14 @@
       "summary": "Reuse journal buffers and decode each recovered input once",
       "body": "Compare canonical input bytes before replay and verify outcomes and ordered touched states after it. Keep the write round trip and pin checks. The 108 selected tests passed, including valid-checksum edits and a lossy codec, as did debug and release engine tests. Five alternating 100,000-event pairs produced identical journal bytes. Median full recovery went from 134.18 to 105.68 ms and the first fork went from 4 to 44 microseconds.",
       "log_sha256": "64f3b13d8389050023cfc3edc6923894f6e842ca39f06c4209dc510a6ed3fbb3"
+    },
+    {
+      "change_id": "ykpwtzlmlmqpkmsvsuzlzrtpqyrymvqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share resource admission replay across streams and policy sweeps",
+      "body": "Use one Rust gate for streamed reservations and indexed worker, CPU and memory reviews. Bound tied starts by subset packing, apply tolerance to the full sum and keep observations with missing reservations open. The script exposes capacity --sweep and checks the first proposal in every group of 32 by scalar replay. Five paired processes on 4,031 jobs compared 300 alternatives in a median 239 ms with Rust and 1,602 ms with the reference, with identical output. The original report and counterproposal pins, two HTML pages, three simulation pins, 360,100 generated comparisons and 430 selected tests passed.",
+      "log_sha256": "2fd56381a7167d94d984c6619b941a1ced57dffa5a1d8a4155b5ff9640216f70"
     }
   ],
   "logs": {
@@ -411,6 +419,15 @@
       "lines": 5318,
       "gzip_bytes": null,
       "cutId": "eda09cb0057f8a203f15db78d5976121dc7a11b9a566cfed93e4a62bffb3933e",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "2fd56381a7167d94d984c6619b941a1ced57dffa5a1d8a4155b5ff9640216f70": {
+      "url": null,
+      "bytes": 10456107,
+      "lines": 5788,
+      "gzip_bytes": null,
+      "cutId": "747172eb5f399b38e47140ff00cbdb8ef5ae105de6552e89562e7cadf79c62ac",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

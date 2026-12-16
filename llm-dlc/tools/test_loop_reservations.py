@@ -1,0 +1,139 @@
+"""Check resource edits through the checkout and source-only script interfaces."""
+from random import Random
+from unittest import TestCase, mock
+
+from loop_review import admission, capacity, capacity_simulation, encode, files, native, reservations, workers
+
+
+def cohort(charges=(1, 1, 1), cpus=3):
+    jobs, inputs = [], {}
+    for i, rate in enumerate(charges):
+        key = "abc"[i]
+        at = "2026-12-15T00:00:0" + str(int(i != 0)) + "Z"
+        jobs.append(dict(id=key, purpose="test", status="passed", admittedAt=at, startedAt=at,
+                         finishedAt="2026-12-15T00:00:03Z", runnerCommit="a" * 40, runnerDigest="b" * 64))
+        worker = dict(group="0" * 64, workers=3, cpus=cpus, memoryBudgetBytes=3 << 30, isolation="none",
+                      jobCpus=rate, jobMemoryBytes=1 << 30)
+        inputs[key] = dict(worker=worker, attemptNumber=1)
+    return dict(schema=admission.HISTORY, inputs=inputs,
+                history=dict(schema=files.HISTORY, jobs=jobs, sourceGaps=0, revision="a" * 40))
+
+
+class ReservationTests(TestCase):
+    def test_tolerance_on_total_keeps_a_feasible_start(self):
+        data = cohort()
+        cap = 1.999999999
+        self.assertFalse(capacity.gate.exceeded(2, 0, cap, 1))
+        plan = dict(cpus=cap)
+        review = reservations.Review(data, "pin", [])
+        result = review.report(**plan, audit=True)
+        self.assertEqual([result["summary"][k] for k in ("minimum", "minimumPasses", "extraUnexpected")], [1, 1, 1])
+        self.assertEqual(result["ties"][0]["members"], ["b", "c"])
+        self.assertNotEqual(result["readerSha256"], review.base["readerSha256"])
+        self.assertEqual(review.sweep([plan]), [result["summary"]])
+        # The original ceiling can itself be on the boundary when only
+        # the slot count changes. The separate minima need not coincide.
+        data = cohort((1, 1, .5), cpus=cap)
+        for i in (0, 2):
+            data["history"]["jobs"][i].update(purpose="build", status="failed")
+        review = reservations.Review(data, "pin", ["build"])
+        bound = review.report(workers=2, audit=True)["ties"][0]
+        self.assertEqual((bound["extra"], bound["passes"], bound["unexpected"]), (1, 0, 0))
+        # Covering the protected member leaves a fractional ceiling intact.
+        fork = review.offer(review.report(workers=2, cpus=cap))
+        self.assertEqual(fork["report"]["policy"]["workers"], 3)
+        self.assertEqual(fork["receipt"]["reportSha256"], reservations.digest(encode(fork["report"])))
+
+    def test_released_and_missing_clocks_never_invent_a_valid_order(self):
+        data = cohort()
+        a, b, _ = data["history"]["jobs"]
+        for i, fact in enumerate([a, b], 1):
+            data["inputs"][fact["id"]]["worker"]["assignment"] = workers.slots.assignment(
+                "a" * 32, i, list(range(1, i)), False)
+        a["admittedAt"] = a["startedAt"] = "2026-12-15T00:00:02Z"
+        b["admittedAt"] = None
+        for slots in (False, True):
+            with self.assertRaisesRegex(ValueError, "claim order"):
+                reservations.Review(data, "pin", [], slots_only=slots)
+        b["startedAt"] = None
+        review = reservations.Review(data, "pin", [])
+        self.assertEqual(review.report(workers=2, audit=True)["summary"]["preserved"], 2)
+        b["finishedAt"] = "2026-12-15T00:00:01Z"
+        with self.assertRaisesRegex(ValueError, "claim order"):
+            reservations.Review(data, "pin", [])
+        data = cohort()
+        data["inputs"]["b"]["worker"]["capacity"] = {}
+        with self.assertRaisesRegex(ValueError, "no corresponding worker assignment"):
+            reservations.Review(data, "pin", [])
+
+    def test_slots_already_over_budget_are_never_counted_twice(self):
+        for slots in (False, True):
+            data = cohort()
+            review = reservations.Review(data, "pin", [], slots_only=slots)
+            result = review.report(workers=1, audit=True)
+            self.assertEqual((result["summary"]["minimum"], result["ties"]), (2, []))
+            self.assertEqual(review.sweep([dict(workers=2)])[0]["minimum"], 1)
+            result["rows"][0]["violations"].append("edited")
+            result["rows"][1]["peers"].clear()
+            (result if slots else result["policy"])["allow"].append("all")
+            again = review.report(workers=1, audit=True)
+            self.assertEqual(again["rows"][0]["violations"], [])
+            self.assertEqual(again["rows"][1]["peers"], ["a"])
+            self.assertEqual(again["summary"]["unexpected"], 2)
+
+    def test_no_source_never_invents_a_limit_or_erases_an_observation(self):
+        data = cohort()
+        data["capacityVersions"] = {}
+        data["inputs"]["b"]["worker"].update(workers=1 << 65, memoryBudgetBytes=1 << 65)
+        review = reservations.Review(data, "pin", [], require_source=True)
+        report = review.report(audit=True)
+        self.assertEqual(report["summary"]["unknown"], 3)
+        self.assertEqual(report["rows"][1]["proposed"]["workers"], 1 << 65)
+        self.assertEqual(review.sweep([dict(workers=1 << 66)])[0]["unknown"], 3)
+        data["inputs"]["a"]["worker"] = None
+        self.assertEqual(reservations.Review(data, "pin", [], slots_only=True).report(workers=1)["summary"]["total"], 3)
+        for invalid in (dict(workers=True), dict(memoryGiB=1e-12), dict(cpus=float("inf")), dict(cpus=0)):
+            with self.assertRaises(ValueError):
+                review.sweep([{}, invalid])
+
+    def test_exact_reservations_and_partial_clocks_share_one_projection(self):
+        rng = Random(723)
+        for _ in range(4):
+            history, policy, expected, claims, clocks = capacity_simulation._sample(rng)
+            edits = [dict(workers=policy["workers"], cpus=policy["cpus"], memoryGiB=policy["memoryGiB"]),
+                     dict(cpus=1.999999999), dict(workers=2), {}, dict(cpus=5.0, memoryGiB=4)]
+            for inputs in (claims, clocks):
+                data = dict(history=history, inputs=inputs, schema=admission.HISTORY)
+                review = reservations.Review(data, "pin", policy["allow"])
+                with mock.patch.object(native, "library", return_value=None):
+                    scalar = reservations.Review(data, "pin", policy["allow"])
+                self.assertEqual(encode(review.sweep(iter(edits))), encode(scalar.sweep(edits)))
+                for edit in edits:
+                    result = review.view(**edit)
+                    self.assertEqual(encode(result), encode(scalar.view(**edit)))
+                    if inputs is claims and edit == edits[0]:
+                        self.assertEqual({r["id"]: set(r["exceeded"]) for r in result["rows"]}, expected)
+
+    def test_sweep_commits_order_and_rejects_partial_results(self):
+        import io
+        import json
+        from types import SimpleNamespace
+        from loop_review import capacity_cli, digest
+
+        review = reservations.Review(cohort(), "pin", [])
+        args = SimpleNamespace(sweep=files.Embedded(b'[{},{"workers":2}]'), expect=None,
+                               require_source=False, require_preserved=False, protect_others=False, check=True)
+        with mock.patch("sys.stdout") as stream:
+            stream.buffer = io.BytesIO()
+            self.assertEqual(capacity_cli._sweep(args, review), 1)
+            result = json.loads(stream.buffer.getvalue())
+            args.expect = result.pop("sweepSha256")
+            self.assertEqual(args.expect, digest(encode(result)))
+            self.assertEqual([r["summary"]["minimum"] for r in result["trials"]], [0, 1])
+            for bad in (b'[{"workers":2},{}]', b'[{},{"cpus":0}]', b'[{"workers":1,"workers":2}]',
+                        b'[{"allow":["test"]}]', b'[]'):
+                stream.buffer = io.BytesIO()
+                args.sweep = files.Embedded(bad)
+                with self.assertRaises(ValueError):
+                    capacity_cli._sweep(args, review)
+                self.assertFalse(stream.buffer.getvalue())

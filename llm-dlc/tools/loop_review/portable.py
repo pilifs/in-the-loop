@@ -13,7 +13,7 @@ MODULES = ("__init__", "admission", "admission_page", "admissions", "answer_v1",
            "demo", "dependencies", "native", "edits", "engine", "files", "fork_page", "impact", "implementation", "jvm_comparison", "jvm_replay", "meter", "meter_page", "observation", "outbox", "page",
            "path_graph", "paths", "paths_page", "phase_replay", "prepared_test", "proof_fork", "question_scope", "review_reference", "scope_exchange", "scope_forks", "scope_minimum", "scope_page",
            "precision", "precision_page", "scope_review", "scope_review_page",
-           "progress", "projection", "stall_fit", "stall_transfer", "proposal", "recheck", "repair", "session_case", "session_page", "session_replay", "session_worker", "sessions",
+           "progress", "projection", "stall_fit", "stall_transfer", "proposal", "recheck", "repair", "reservations", "session_case", "session_page", "session_replay", "session_worker", "sessions",
            "rules", "time_v1", "tour", "tour_page", "turn_page", "turn_protocol", "turns", "window", "window_example", "window_page",
            "witness", "worker_cli", "worker_page", "worker_simulation", "workers")
 

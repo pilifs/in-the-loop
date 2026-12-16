@@ -844,3 +844,181 @@ fn invalid_causal_ranges_leave_the_previous_prefix_intact() {
         assert_eq!(state, before);
     }
 }
+
+mod resource_reviews {
+    use super::resources::{Error, Index, Observation, Resources, Tie, ALL, PRESERVED, RATE, SIZE, SLOTS};
+
+    const EPS: f64 = 1e-9;
+
+    fn units(slots: u64, rate: f64, size: u64) -> Resources {
+        Resources { slots, rate, size }
+    }
+
+    #[test]
+    fn only_tightened_dimensions_require_complete_reservations() {
+        let limit = units(4, 8., 16);
+        let row = |exact| Some(Observation {
+            limit, need: units(2, 4., 8), single: 1., exact, labels: [true, false],
+        });
+        let rows = vec![None, row(0), row(SLOTS), row(RATE | SIZE), row(ALL)];
+        let index = Index::new(EPS, rows, vec![]).unwrap();
+        let caps = [units(2, 8., 16), units(4, 4., 8), units(1, 3., 7), limit];
+        let summaries = index.sweep(&caps).unwrap();
+        let p = PRESERVED;
+        let expected = [[0, 0, p, 0, p], [0, 0, 0, p, p], [0, ALL, ALL, ALL, ALL], [0, p, p, p, p]];
+        for (i, cap) in caps.into_iter().enumerate() {
+            let report = index.review(cap).unwrap();
+            assert_eq!(report.decisions, expected[i]);
+            assert_eq!(report.summary, summaries[i]);
+        }
+        assert_eq!(summaries[0].unknown, 3);
+        assert_eq!(summaries[2].first, Some(1));
+        assert_eq!(summaries[2].multiple, 4);
+        assert_eq!(summaries[2].gates, [4, 4, 4]);
+        assert_eq!(summaries[2].changed, [4, 4, 0]);
+        assert_eq!((summaries[3].first, summaries[3].preserved), (None, 4));
+        assert_eq!(index.sweep(&[limit, units(1, f64::NAN, 2)]), Err(Error::Invalid));
+    }
+
+    #[test]
+    fn tolerance_applies_to_the_full_sum_and_never_the_individual_request() {
+        let row = Observation {
+            limit: units(3, 3., 3), need: units(2, 2., 2), single: 1., exact: 0, labels: [true, true],
+        };
+        let rows = vec![Some(row), Some(Observation { labels: [true, false], ..row }),
+                        Some(Observation { single: 2., need: units(1, 2., 1), ..row })];
+        let tie = Tie { base: units(1, 1., 1), members: vec![0, 1] };
+        let index = Index::new(EPS, rows, vec![tie]).unwrap();
+        // Subtracting the base first leaves slightly less than one unit
+        // even after adding the tolerance. Either tied claim can still fit.
+        let report = index.review(units(3, 1.999999999, 3)).unwrap();
+        assert_eq!(report.decisions, [0, 0, RATE]);
+        assert_eq!(report.ties, [(0, [1, 1, 0])]);
+        assert_eq!(report.summary.changed, [1, 1, 1]);
+        assert_eq!(report.summary.extra, [1, 1, 0]);
+    }
+
+    #[test]
+    fn streaming_reservations_recover_the_same_decisions_as_a_sweep() {
+        use super::{recover, Event, Journal, Memory, ID};
+        use super::resources::Gate;
+
+        let row = Observation {
+            limit: units(5, 8., 50), need: units(3, 4., 10), single: 2., exact: ALL, labels: [true, false],
+        };
+        let rows = vec![None, Some(row), Some(Observation { need: units(4, 6., 25), ..row })];
+        let cap = units(3, 4., 20);
+        let gate = Gate::new(cap, EPS).unwrap();
+        let expected = Index::new(EPS, rows.clone(), vec![]).unwrap().review(cap).unwrap();
+        let events = rows.into_iter().map(|input| Event { run: 0, input }).collect::<Vec<_>>();
+        let mut bytes = Vec::new();
+        let journal = Journal::create(Memory { bytes: &mut bytes, fail: false }, ID, gate).unwrap();
+        let (journal, first) = journal.commit(0, &events).unwrap();
+        assert_eq!(first.receipts.iter().map(|r| r.decision.unwrap()).collect::<Vec<_>>(), expected.decisions);
+        assert_eq!(first.requests().count(), 0);
+        let invalid = Some(Observation { need: units(6, 4., 10), ..row });
+        let (_, refused) = journal.commit(3, &[Event { run: 0, input: invalid }]).unwrap();
+        assert!(refused.receipts[0].decision.is_err());
+        let (owner, _) = recover(bytes.as_slice(), ID, gate, Some(&refused.head)).unwrap();
+        assert_eq!(owner.state(0), Some(&expected.summary));
+    }
+
+    #[test]
+    fn impossible_or_repeated_reservations_cannot_enter_the_index() {
+        let base = units(0, 0., 0);
+        let row = Observation {
+            limit: units(4, 4., 4), need: units(1, 1., 1), single: 1., exact: 0, labels: [false; 2],
+        };
+        let tie = |members| Tie { base, members };
+        let build = |second, ties| Index::new(EPS, vec![Some(row), Some(second), Some(row), None], ties);
+        let bad = Observation { need: units(1, 1., 5), ..row };
+        assert!(matches!(build(bad, vec![]), Err(Error::Baseline(1))));
+        for members in [vec![0, 0], vec![0, 3], vec![1, 9]] {
+            assert!(matches!(build(row, vec![tie(members)]), Err(Error::Tie(0))));
+        }
+        let overlap = vec![tie(vec![0, 1]), tie(vec![1, 2])];
+        assert!(matches!(build(row, overlap), Err(Error::Tie(1))));
+        let partial = Observation { exact: SLOTS, ..row };
+        assert!(matches!(build(partial, vec![tie(vec![0, 1])]), Err(Error::Tie(0))));
+        // The whole rate is 2^53 + 1, which rounds down to 2^53 in f64.
+        let high = units(2, (1u64 << 53) as f64, 2);
+        let rows = vec![Some(Observation { limit: high, need: units(1, high.rate, 1), single: high.rate, ..row }),
+                        Some(Observation { limit: high, ..row })];
+        assert!(matches!(Index::new(EPS, rows, vec![tie(vec![0, 1])]), Err(Error::Tie(0))));
+    }
+
+    #[test]
+    fn an_exhausted_packing_search_returns_no_partial_sweep() {
+        // Every subset has a different rate. All except the full set fit
+        // the proposed limit, exceeding the 50,000-state bound.
+        let limit = units(16, 65_535., 16);
+        let rows = (0..16).map(|i| {
+            let single = (1u64 << i) as f64;
+            Some(Observation { limit, need: units(1, single, 1), single, exact: 0, labels: [false; 2] })
+        }).collect();
+        let tie = Tie { base: units(0, 0., 0), members: (0..16).collect() };
+        let index = Index::new(EPS, rows, vec![tie]).unwrap();
+        assert_eq!(index.sweep(&[limit, units(16, 65_534., 16)]), Err(Error::TooManyStates));
+        assert_eq!(index.review(units(15, 65_535., 16)), Err(Error::TooManyStates));
+        assert_eq!(index.review(limit).unwrap().summary.preserved, 16);
+    }
+
+    #[test]
+    fn simultaneous_bounds_match_all_subsets_for_each_population() {
+        let mut seed = 9427u64;
+        let mut draw = |n| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed % n
+        };
+        for _ in 0..256 {
+            let count = 2 + draw(7) as u32;
+            let peers = draw(4);
+            let base = units(peers, peers as f64, 2 * peers);
+            let rows: Vec<_> = (0..count).map(|_| {
+                let single = (1 + draw(19)) as f64 / 4.;
+                let need = units(peers + 1, base.rate + single, base.size + 1 + draw(8));
+                Observation { limit: units(12, 48., 80), need, single, exact: 0,
+                              labels: [draw(2) == 1, draw(2) == 1] }
+            }).collect();
+            let tie = Tie { base, members: (0..count).rev().collect() };
+            let index = Index::new(EPS, rows.iter().copied().map(Some).collect(), vec![tie]).unwrap();
+            let cap = units(peers + 1 + draw(count as u64), base.rate + (1 + draw(64)) as f64 / 4.,
+                            base.size + 1 + draw(24));
+            let report = index.review(cap).unwrap();
+            let mut remaining = Vec::new();
+            for (r, &decision) in rows.iter().zip(&report.decisions) {
+                // Each individual request still carries its full fractional rate.
+                let hit = if r.need.rate > cap.rate { RATE } else { 0 }
+                    | if r.need.size > cap.size { SIZE } else { 0 };
+                assert_eq!(decision, hit);
+                if hit == 0 { remaining.push(r); }
+            }
+            // Try every choice of survivors. A different choice can
+            // minimize losses for each of the overlapping populations.
+            let mut expected = [usize::MAX; 3];
+            for mask in 0..1usize << remaining.len() {
+                let mut need = base;
+                let mut lost = [0; 3];
+                for (i, r) in remaining.iter().enumerate() {
+                    if mask & (1 << i) != 0 {
+                        need.slots += 1;
+                        need.rate += r.single.floor();
+                        need.size += r.need.size - base.size;
+                    } else {
+                        lost[0] += 1;
+                        lost[1] += usize::from(r.labels[0]);
+                        lost[2] += usize::from(r.labels[1]);
+                    }
+                }
+                if need.slots <= cap.slots && need.rate <= cap.rate && need.size <= cap.size {
+                    for k in 0..3 { expected[k] = expected[k].min(lost[k]); }
+                }
+            }
+            assert_eq!(report.summary.extra, expected, "rows={rows:?}, cap={cap:?}");
+            let ties = if expected[0] == 0 { vec![] } else { vec![(0, expected)] };
+            assert_eq!(report.ties, ties);
+        }
+    }
+}

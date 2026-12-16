@@ -8,6 +8,7 @@ pub mod cover;
 pub mod delivery;
 pub mod dependencies;
 pub mod journal;
+pub mod resources;
 pub mod stream;
 pub mod timeout;
 pub mod turns;

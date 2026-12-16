@@ -2,7 +2,7 @@
 import json
 import sys
 
-from . import digest, encode, files, workers
+from . import digest, encode, files, reservations
 
 
 def run(args, offline):
@@ -10,13 +10,14 @@ def run(args, offline):
     data, sha = files.read(args.history)
     if digest(encode(data)) != sha:
         raise ValueError("expected a canonical history")
-    report = workers.review(data, sha, args.limit, sorted(set(args.allow or [])))
+    comparison = reservations.Review(data, sha, args.allow or [], slots_only=True)
+    report = comparison.view(workers=args.limit)
     result = digest(encode(report))
     if args.expect and args.expect != result:
         raise ValueError("worker review differs from the supplied pin")
     if args.html or getattr(args, "package", None):
         from . import worker_page
-        page, views = worker_page.chart(data, report)
+        page, views = worker_page.chart(comparison, report)
         if args.html:
             files.put(args.html, page)
         if getattr(args, "package", None):

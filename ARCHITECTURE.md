@@ -525,7 +525,12 @@ The [worker CLI](llm-dlc/tools/loop_review/worker_cli.py) exports the reader, hi
 `loop.py simulate` [generates schedules](llm-dlc/tools/loop_review/worker_simulation.py) to check the reader with delayed releases and missing evidence against known occupancy.
 [Capacity review](llm-dlc/tools/loop_review/capacity.md) combines all three local limits and the runner’s original physical memory checks.
 The [capacity version reader](llm-dlc/tools/loop_review/capacity_versions.py) identifies recognized gate implementations from the same source inventory used for admissions, without loading old code.
-The [reader](llm-dlc/tools/loop_review/capacity.py) checks each recorded reservation and bounds earlier simultaneous starts by the largest subset that fits all three limits.
+The [reservation reader](llm-dlc/tools/loop_review/capacity.py) checks recorded charges and constructs the lower bounds from older receipts.
+The [resource adapter](llm-dlc/tools/loop_review/reservations.py) checks incomplete claim clocks and maps both worker and capacity observations to the [Rust gate](engine/src/resources.rs).
+The same test runs on individual journal events and a prepared history. The batch index also computes the largest subset of simultaneous starts that can fit each proposal.
+[Capacity sweeps](llm-dlc/tools/loop_review/capacity.md#compare-hundreds-of-proposals) pin ordered summaries against a fixed history, scope and source requirement.
+The adapter checks the first proposal in each group of 32 against scalar replay. The portable reader uses scalar replay for all proposals.
+The adapter binds its source to the report when applying the CPU tolerance before subtracting peer charges changes the whole-number allowance.
 The [command](llm-dlc/tools/loop_review/capacity_cli.py) exports the [offline comparisons](llm-dlc/tools/loop_review/capacity_page.py), each with its own report digest.
 The [counterproposal reader](llm-dlc/tools/loop_review/capacity_fork.py) derives the relaxed ceilings from the visible demand outside the original scope and verifies [a returned preview](llm-dlc/tools/loop_review/capacity.md#return-a-counterproposal) against both plans.
 [Generated schedules](llm-dlc/tools/loop_review/capacity_simulation.py) compare both forms of evidence against known charges and releases.

@@ -1,0 +1,293 @@
+"""One verified occupancy projection for many local resource proposals.
+
+The v1 readers define import, source checks and historical report formats.
+Keep unsupported decisions in position, including source mismatches. The
+engine sees numeric observations and two independent labels per decision.
+"""
+from collections import defaultdict
+from copy import deepcopy
+import math
+import sys
+
+from . import admission, capacity, capacity_fork, digest, encode, files, native, workers
+
+MAX = (1 << 64) - 1
+TOLERANCE = 1e-9
+UNKNOWN_SLOT = "overlap alone cannot establish an available slot"
+UNKNOWN_CAPACITY = "reservations incomplete under a tighter limit"
+
+
+def _check_assignments(data):
+    """Later claims cannot precede an earlier known admission, even with a missing clock."""
+    instances = defaultdict(list)
+    for fact in data["history"]["jobs"]:
+        worker = data["inputs"][fact["id"]].get("worker") or {}
+        if "assignment" in worker:
+            record = worker["assignment"]
+            instances[record["instance"]].append((record["sequence"], fact))
+        elif "capacity" in worker:
+            raise ValueError("runner capacity has no corresponding worker assignment")
+    for entries in instances.values():
+        latest = None
+        for _, fact in sorted(entries, key=lambda pair: pair[0]):
+            at, start, end = (admission.clock(fact.get(k)) for k in ("admittedAt", "startedAt", "finishedAt"))
+            # The v1 reader already marks contradictions between adjacent
+            # recorded clocks. Reject a contradiction across a missing one.
+            if (not at and latest and (start or end) and (start or end) < latest
+                    or at and not start and end and end < at):
+                raise ValueError(f"missing clock cannot reconcile claim order at {fact['id']}")
+            if at and (not latest or at > latest):
+                latest = at
+
+
+def _worker_ties(data, rows):
+    """Keep v1 input order within equal seconds and between equal-time groups."""
+    groups = defaultdict(list)
+    by_id = {row["id"]: row for row in rows}
+    for fact in data["history"]["jobs"]:
+        key = fact["id"]
+        row = by_id[key]
+        if row["basis"] == "overlap" and not row["violations"]:
+            at, start, end = workers._interval(fact)
+            if at == start < end:
+                group = workers._group(fact, data["inputs"][key]["worker"])
+                groups[at, group].append(key)
+    return [dict(at=at.isoformat(), members=keys, peers=by_id[keys[0]]["peers"])
+            for (at, _), keys in sorted(groups.items(), key=lambda item: item[0][0]) if len(keys) > 1]
+
+
+def _limits(workers=None, cpus=None, memoryGiB=None):
+    if (workers is not None and type(workers) is not int
+            or any(x is not None and not capacity._positive(x) for x in (workers, cpus, memoryGiB))):
+        raise ValueError("supply positive finite resource ceilings")
+    size = int(memoryGiB * capacity.GiB) if memoryGiB else None
+    if size == 0:
+        raise ValueError("memory ceiling is below one byte")
+    return workers or MAX, cpus or sys.float_info.max, size or MAX
+
+
+def _supported(values):
+    count, rate, size = values
+    return count <= MAX and size <= MAX and (type(rate) is float or rate <= 2**53)
+
+
+def _triple(terms):
+    return tuple(terms[k] for k in capacity.GATES)
+
+
+def _bounded(original, caps):
+    # Preserve JSON numeric types on equal ceilings, including int vs float.
+    return {k: min(original[k], cap) for k, cap in zip(capacity.GATES, caps, strict=True)}
+
+
+class Review:
+    """A fixed history, evidence requirement and intent. Only the ceilings vary.
+
+    Keep the imported document read-only for the lifetime of this index.
+    Results from report and sweep can be edited independently.
+    """
+
+    def __init__(self, data, sha, allow, *, require_source=False, slots_only=False):
+        _check_assignments(data)
+        self.data, self.sha, self.allow = data, sha, tuple(sorted(set(allow)))
+        self.slots_only = slots_only
+        if slots_only:
+            if require_source:
+                raise ValueError("worker-only reports carry no version check")
+            maximum = max(((item.get("worker") or {}).get("workers", 1) for item in data["inputs"].values()), default=1)
+            self.base = workers.review(data, sha, maximum, list(self.allow))
+            self.ties = _worker_ties(data, self.base["rows"])
+        else:
+            self.context = capacity.prepare(data, sha, require_source)
+            self.base = capacity.compare(self.context, self.policy())
+            self.ties = self.context["ties"]
+        self.rows = self.base["rows"]
+        self.positions = {r["id"]: i for i, r in enumerate(self.rows)}
+        self.peer_costs = []
+        if not slots_only:
+            for group in self.ties:
+                charges = capacity._peers(self.context["inputs"], group["peers"])
+                self.peer_costs.append((len(charges), sum(r["cpus"] for r in charges),
+                                        sum(r["memoryBytes"] for r in charges)))
+        self.table = self._compile() if native.library() else None
+
+    def policy(self, workers=None, cpus=None, memoryGiB=None):
+        if self.slots_only and (workers is None or cpus is not None or memoryGiB is not None):
+            raise ValueError("worker comparison needs only a worker ceiling")
+        return dict(workers=workers, cpus=cpus, memoryGiB=memoryGiB, allow=list(self.allow))
+
+    def _compile(self):
+        records = []
+        for row in self.rows:
+            original = row.get("original")
+            if original and (original > MAX if self.slots_only else not _supported(_triple(original))):
+                return None
+            if not row["basis"] or row["violations"]:
+                records.append(None)
+                continue
+            if self.slots_only:
+                limit, need = (row["original"], 1, 1), (row["required"], 1, 1)
+                single, exact = 0, int(row["basis"] == "claim")
+            else:
+                worker = self.data["inputs"][row["id"]]["worker"]
+                limit, need = _triple(row["original"]), _triple(row["required"])
+                single = worker["jobCpus"]
+                exact = 7 if row["basis"] == "claim" else int("assignment" in worker)
+            if not (_supported(limit) and _supported(need) and single <= 2**53):
+                return None
+            labels = row["status"] == "passed", "all" not in self.allow and row["purpose"] not in self.allow
+            records.append((limit, need, single, exact, labels))
+        ties = []
+        for group in self.ties:
+            base = len(group["peers"]), 1, 1
+            if not self.slots_only:
+                base = self.peer_costs[len(ties)]
+                if not _supported(_triple(group["required"])):
+                    return None
+            ties.append((base, [self.positions[k] for k in group["members"]]))
+        return native.Prepared({"Resources": (TOLERANCE, records, ties)})
+
+    def _summary(self, counts):
+        changed, passes, outside = counts["changed"]
+        extra, extra_passes, extra_outside = counts["extra"]
+        first = counts["first"]
+        initial = self.base["summary"]
+        gaps = initial["gaps"].copy()
+        if missing := counts["unknown"] - initial["unknown"]:
+            gaps[UNKNOWN_SLOT if self.slots_only else UNKNOWN_CAPACITY] = missing
+        summary = dict(initial, first=None if first is None else self.rows[first]["id"],
+                       changed=changed, passes=passes, intended=changed - outside, unexpected=outside,
+                       preserved=counts["preserved"], unknown=counts["unknown"], gaps=gaps,
+                       minimum=changed + extra, minimumPasses=passes + extra_passes, extraUnexpected=extra_outside)
+        if not self.slots_only:
+            summary.update(sources=initial["sources"].copy(),
+                           byGate=dict(zip(capacity.GATES, counts["gates"], strict=True)), multiple=counts["multiple"])
+        return summary
+
+    def _materialize(self, policy, caps, result):
+        summary = self._summary(result["summary"])
+        rows = []
+        for row, mask in zip(self.rows, result["decisions"], strict=True):
+            r = row.copy()
+            rows.append(r)
+            if row.get("original"):
+                r["proposed"] = min(row["original"], caps[0]) if self.slots_only else _bounded(row["original"], caps)
+            if not row["basis"] or row["violations"]:
+                continue
+            if mask == 8:
+                if not self.slots_only and r["original"] != r["proposed"]:
+                    r["reason"] = "local capacity check still admits"
+            elif not mask:
+                r.update(outcome="unknown", reason=UNKNOWN_SLOT if self.slots_only else UNKNOWN_CAPACITY)
+            else:
+                allowed = "all" in self.allow or r["purpose"] in self.allow
+                r.update(outcome="intended" if allowed else "unexpected",
+                         reason="no slot under the proposed ceiling" if self.slots_only else "exceeds proposed capacity")
+                if not self.slots_only:
+                    r["exceeded"] = [k for bit, k in enumerate(capacity.GATES) if mask & (1 << bit)]
+        ties = []
+        for i, (extra, passes, outside) in result["ties"]:
+            tie = dict(self.ties[i], extra=extra, passes=passes, unexpected=outside)
+            if not self.slots_only:
+                tie["proposed"] = rows[self.positions[tie["members"][0]]]["proposed"]
+            ties.append(tie)
+        edit = dict(limit=policy["workers"]) if self.slots_only else dict(policy=policy)
+        return dict(self.base, **edit, rows=rows, summary=summary, ties=ties)
+
+    def _adjustments(self, policy):
+        """Detect exactly where rounding before subtraction changes feasible whole rates."""
+        if self.slots_only:
+            return {}
+        adjustments = {}
+        for i, (_, peer, _) in enumerate(self.peer_costs):
+            if not peer:
+                continue
+            key = self.ties[i]["members"][0]
+            original = self.rows[self.positions[key]]["original"]["cpus"]
+            rate = min(original, policy["cpus"] or original)
+            whole = math.floor(rate + TOLERANCE)
+            if whole != peer + math.floor((rate - peer) + TOLERANCE):
+                adjustments[key] = whole
+        return adjustments
+
+    def _reference(self, policy):
+        if self.slots_only:
+            return workers.review(self.data, self.sha, policy["workers"], list(self.allow))
+        adjustments = self._adjustments(policy)
+        if not adjustments:
+            return capacity.compare(self.context, policy)
+        # Keep individual comparisons at full precision. For tied starts
+        # the scalar packing rule takes only whole peer and member rates.
+        report = capacity.compare(dict(self.context, ties=[]), policy)
+        rows = {r["id"]: r for r in report["rows"]}
+
+        def allowed(row):
+            return "all" in self.allow or row["purpose"] in self.allow
+
+        for group in self.ties:
+            key = group["members"][0]
+            limit = rows[key]["proposed"]
+            members = {k: rows[k] for k in group["members"]}
+            if key in adjustments:
+                members[key] = dict(rows[key], proposed=dict(limit, cpus=adjustments[key]))
+            if tie := capacity._tie(self.context, members, group, allowed):
+                report["ties"].append(dict(tie, proposed=limit))
+        ties = report["ties"]
+        s = report["summary"]
+        s.update(minimum=s["changed"] + sum(t["extra"] for t in ties),
+                 minimumPasses=s["passes"] + sum(t["passes"] for t in ties),
+                 extraUnexpected=sum(t["unexpected"] for t in ties))
+        return report
+
+    def report(self, **options):
+        return deepcopy(self.view(**options))
+
+    def view(self, *, workers=None, cpus=None, memoryGiB=None, audit=False):
+        """Borrow a read-only report for encoding or rendering."""
+        policy = self.policy(workers, cpus, memoryGiB)
+        caps = _limits(workers, cpus, memoryGiB)
+        if not self.table or not _supported(caps):
+            result = self._reference(policy)
+        else:
+            result = self._materialize(policy, caps, self.table.query({"Review": caps}))
+            if audit and encode(result) != encode(self._reference(policy)):
+                raise ValueError("resource comparison differs from independent replay")
+        if self._adjustments(policy):
+            result["readerSha256"] = digest(encode(["whole-rate/v2", result["readerSha256"],
+                                                    files.source_digest(sys.modules[__name__])]))
+        return result
+
+    def offer(self, parent):
+        """Use the same ceilings and evidence for the scalar and indexed counterproposal."""
+        fork = capacity_fork.offer(self.context, parent)
+        if not fork:
+            return None
+        policy = fork["report"]["policy"]
+        child = self.view(**{k: policy[k] for k in ("workers", "cpus", "memoryGiB")}, audit=True)
+        if self._adjustments(policy):
+            summary = child["summary"]
+            if summary["unexpected"] or summary["extraUnexpected"] or summary["violations"]:
+                raise ValueError("corrected capacity bound conflicts outside the intended purposes")
+            receipt = fork["receipt"]
+            receipt.update(reportSha256=digest(encode(child)), preview={k: summary[k] for k in receipt["preview"]})
+        elif encode(child) != encode(fork["report"]):
+            raise ValueError("counterproposal differs from independent capacity replay")
+        return dict(fork, report=child)
+
+    def sweep(self, alternatives):
+        """Summary per alternative in input order, with a periodic scalar audit."""
+        alternatives = list(alternatives)
+        policies = [self.policy(**p) for p in alternatives]
+        limits = [_limits(**p) for p in alternatives]
+        if not self.table or not all(map(_supported, limits)):
+            return [self._reference(p)["summary"] for p in policies]
+        results = []
+        for start in range(0, len(limits), 4096):
+            block = self.table.query({"Sweep": limits[start:start + 4096]})
+            results.extend(self._summary(row) for row in block)
+        if len(results) != len(policies):
+            raise ValueError("incomplete resource comparison")
+        for i in range(0, len(results), 32):
+            if encode(results[i]) != encode(self._reference(policies[i])["summary"]):
+                raise ValueError(f"resource comparison {i + 1} differs from independent replay")
+        return results

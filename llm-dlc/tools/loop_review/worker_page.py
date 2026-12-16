@@ -227,17 +227,17 @@ choose(views.find(v=>v.limit===limit));
 """
 
 
-def chart(data, report):
-    """Precompute complete comparisons in Python. The browser only selects one."""
-    from . import digest, encode, workers
-    limit, allow, sha = report["limit"], report["allow"], report["historySha256"]
+def chart(comparison, report):
+    """Reuse the verified projection across all ceilings. The browser only selects one."""
+    from . import digest, encode
+    data, limit, allow = comparison.data, report["limit"], report["allow"]
     maximum = max((row.get("original", 1) for row in report["rows"]), default=1)
     # Keep very wide pools readable. Include the selected ceiling even if above the pool.
     values = {1, maximum, limit}
     values.update(range(1, maximum, max(1, (maximum + 15) // 16)))
     views, evidence, observations = [], {}, {}
     for n in sorted(values):
-        alt = report if n == limit else workers.review(data, sha, n, allow)
+        alt = report if n == limit else comparison.view(workers=n)
         pin = digest(encode(alt))
         command = [f"python3 -I -S reader.pyz workers jobs.loop --limit {n}"]
         command.extend("--allow " + p for p in allow)
