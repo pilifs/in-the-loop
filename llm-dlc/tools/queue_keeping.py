@@ -244,7 +244,7 @@ def commit_collection(root, attribution, *, operation):
     return said, ids, failure
 
 
-def collect(run: Run, *, automatic=False) -> dict | None:
+def collect(run: Run, *, automatic=False, pending: set[str] | None = None) -> dict | None:
     """An explicit collect flushes the batch. A watcher receives earlier attempts from its inbox."""
     root = run.root
     done = keep(root, run=run, automatic=automatic, actions=("collect",))
@@ -272,7 +272,7 @@ def collect(run: Run, *, automatic=False) -> dict | None:
     for hook in hooks:
         attention.append({"id": None, "status": "hook failed", "summary": f"after collect: {hook['command']}: exit {hook['exitCode']}",
                           "attention": [hook.get("output") or ""]})
-    if prior := project_deliveries(run):
+    if prior := project_deliveries(run, pending=pending):
         # Never acknowledge a service delivery by discarding it on a look
         # that has also collected something for this run.
         for field, items in (("collected", results), ("attention", attention)):
@@ -288,22 +288,35 @@ def collect(run: Run, *, automatic=False) -> dict | None:
     return out
 
 
-def project_deliveries(run, *, history=False):
-    """The origin can always reread its inbox, including after another watcher's successful collect."""
+def acknowledge_deliveries(run, attempts):
+    """Merge just the reported attempts with those acknowledged by other commands."""
+    with writer(run.root):
+        seen = set(run.read().get("assemblyDelivered") or [])
+        run.update(assemblyDelivered=sorted(seen | attempts))
+
+
+def project_deliveries(run, *, history=False, pending: set[str] | None = None):
+    """A watcher can defer acknowledgement across polls. History always includes every attempt."""
     folder = run.root / "verification/assembly/notifications" / run.name
     if not folder.is_dir():
         return None
     seen = set(run.read().get("assemblyDelivered") or [])
+    if pending is not None:
+        seen.update(pending)
     reports = [json.loads(p.read_bytes()) for p in sorted(folder.glob("*.json")) if history or p.stem not in seen]
     if not reports:
         return None
-    if not history:
-        run.update(assemblyDelivered=sorted(seen | {r["attempt"] for r in reports}))
     rows = [{"id": r["job"], "attempt": r["attempt"], "case": r["case"], "generation": r["generation"],
              "status": r["status"], "receipt": r["receiptSha256"], "attention": r.get("attention", []),
              "integration": r.get("integration", [])} for r in reports]
-    return {"collected": rows, "attention": [r for r in rows if inbox_policy.flagged(
-        r["status"], r["attention"], r["integration"])]}
+    attention = [r for r in rows if inbox_policy.flagged(r["status"], r["attention"], r["integration"])]
+    if not history:
+        attempts = {r["attempt"] for r in rows}
+        if pending is None:
+            acknowledge_deliveries(run, attempts)
+        else:
+            pending.update(attempts)
+    return {"collected": rows, "attention": attention}
 
 
 def _read_watch_runner(root: Path) -> dict:
@@ -892,10 +905,10 @@ def completed_work(run: Run, got: dict | None, early: dict | None, first: dict |
     return None
 
 
-def tend(run: Run, *, drain=False) -> dict | None:
+def tend(run: Run, *, drain=False, pending: set[str] | None = None) -> dict | None:
     """Run the mechanical pass and the watcher's separate dispatch and delivery duties."""
     try:
-        got = collect(run, automatic=not drain)
+        got = collect(run, automatic=not drain, pending=pending)
     except Problem as e:
         if run.read().get("collectFailed") == str(e):
             return None  # said once; the next look tries again
@@ -947,15 +960,15 @@ def tend(run: Run, *, drain=False) -> dict | None:
             # A refusal, a set-aside and an unblock are in the report of the one `next` that made them. A look that
             # has results to hand over says them at the next look: they are kept in the run's state until said.
             state = run.read()
-            pending = dict(state.get("dispatchPending") or {})
+            dispatch_pending = dict(state.get("dispatchPending") or {})
             for key in ("refusedLandings", "deadLettered", "unblocked"):
-                rows = [*(pending.get(key) or []), *[r for r in dispatch.get(key) or [] if r not in (pending.get(key) or [])]]
-                pending[key] = rows
-            if any(pending.values()) and pending != (state.get("dispatchPending") or {}):
-                run.update(dispatchPending=pending)
-            calls = {"attention": dispatch.get("attention") or {}, **pending}
+                prior = dispatch_pending.get(key) or []
+                dispatch_pending[key] = [*prior, *(r for r in dispatch.get(key) or [] if r not in prior)]
+            if any(dispatch_pending.values()) and dispatch_pending != (state.get("dispatchPending") or {}):
+                run.update(dispatchPending=dispatch_pending)
+            calls = {"attention": dispatch.get("attention") or {}, **dispatch_pending}
             said = json.dumps(calls["attention"], sort_keys=True)
-            if (any(pending.values()) or (calls["attention"] and state.get("dispatchSaid") != said)) and not got:
+            if (any(dispatch_pending.values()) or (calls["attention"] and state.get("dispatchSaid") != said)) and not got:
                 run.update(dispatchSaid=said, dispatchPending=None)
                 return {"kind": "attention", "what": "the Proof Workflow's dispatcher needs you: "
                         + "; ".join([f"{name}: {why}" for name, why in calls["attention"].items()]

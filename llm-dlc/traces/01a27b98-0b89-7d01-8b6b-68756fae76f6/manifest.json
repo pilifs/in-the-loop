@@ -12,30 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T00:33:48.955Z",
-  "duration_seconds": 11337,
+  "ended": "2026-12-16T00:48:24.729Z",
+  "duration_seconds": 12212,
   "stats": {
-    "turns": 8,
-    "api_calls": 931,
-    "tool_calls": 1593,
-    "tool_errors": 19,
-    "compactions": 5,
+    "turns": 9,
+    "api_calls": 1018,
+    "tool_calls": 1722,
+    "tool_errors": 26,
+    "compactions": 6,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 1754677,
-      "output_tokens": 364157,
-      "cache_read_input_tokens": 183438186,
+      "input_tokens": 1955778,
+      "output_tokens": 391848,
+      "cache_read_input_tokens": 196753742,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 816,
-    "Bash": 703,
-    "spawn_agent": 21,
+    "exec": 884,
+    "Bash": 754,
+    "spawn_agent": 24,
+    "followup_task": 21,
     "apply_patch": 20,
-    "followup_task": 17,
-    "send_message": 13,
-    "list_agents": 3
+    "send_message": 15,
+    "list_agents": 4
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -134,24 +134,38 @@
     {
       "index": 5,
       "started": "2026-12-16T00:03:26.355Z",
-      "ended": "2026-12-16T00:33:48.955Z",
+      "ended": "2026-12-16T00:37:17.294Z",
       "turns": 1,
-      "api_calls": 152,
+      "api_calls": 159,
       "usage": {
-        "input_tokens": 268654,
-        "output_tokens": 60199,
-        "cache_read_input_tokens": 28151921,
+        "input_tokens": 271544,
+        "output_tokens": 66757,
+        "cache_read_input_tokens": 30072316,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 273117
+      "peak_context_tokens": 275903
+    },
+    {
+      "index": 6,
+      "started": "2026-12-16T00:37:17.305Z",
+      "ended": "2026-12-16T00:48:24.729Z",
+      "turns": 1,
+      "api_calls": 80,
+      "usage": {
+        "input_tokens": 198211,
+        "output_tokens": 21133,
+        "cache_read_input_tokens": 11395161,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 199273
     }
   ],
   "log": {
-    "sha256": "b665cc75e45f8f559f14a6042c9e8672932b0e2063ebdda676f084d1be3cf93e",
-    "bytes": 14077829,
-    "lines": 7434,
+    "sha256": "aa49524134f22b1c19986ee15471ff3bee4946e613f5b0adecee4efc659ce152",
+    "bytes": 15649167,
+    "lines": 8087,
     "gzip_bytes": null,
-    "cutId": "cbea550d7d0a786b44bf927ec8cdb9b3dbb646830cbbc13a3cc7ac599a52b0b2",
+    "cutId": "e11636ff6ae3bb0d41e144bd6d35366c8c97af6941a4ab040d921832d4819c8f",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -316,6 +330,14 @@
       "summary": "Make policy review HTML reproducible across input formats",
       "body": "Order the embedded JSON fields consistently. A fresh Git import and a portable history carried exactly the same decisions but produced different HTML bytes. The new assertion failed before the fix. All 13 review tests passed afterward. Git and offline builds of the 3,460-job conflict page and the 4,031-job implementation comparison now match byte for byte, and both browser widths returned the same proposal.",
       "log_sha256": "b665cc75e45f8f559f14a6042c9e8672932b0e2063ebdda676f084d1be3cf93e"
+    },
+    {
+      "change_id": "qvlvpuwmrvovunuwqmtwnvmqynurylux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Acknowledge assembly notifications after watcher output flushes",
+      "body": "Keep attempts pending across the polls of collect, wait and jobs. Merge only the attempts in the emitted report under the writer lock. An interrupted flush leaves them available. A crash just after the flush can repeat the report.\n\nBefore the change, interrupting the flag check hid all 213 notifications from the next poll. Across 201 forced exits with 67 real inboxes and a disposable run per owner, the retry reproduced the flushed report exactly with all 31 alerts. The following poll was empty. The new regression also checks arrivals during a multi-poll command and its flush.\n\nThe changed suite passed 2,745 tests in 154 files. The script inventory saw an unrelated uncommitted rehearsal script. After separating that work all nine inventory tests passed too. Cost lint passed.",
+      "log_sha256": "aa49524134f22b1c19986ee15471ff3bee4946e613f5b0adecee4efc659ce152"
     }
   ],
   "logs": {
@@ -496,6 +518,15 @@
       "lines": 7434,
       "gzip_bytes": null,
       "cutId": "cbea550d7d0a786b44bf927ec8cdb9b3dbb646830cbbc13a3cc7ac599a52b0b2",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "aa49524134f22b1c19986ee15471ff3bee4946e613f5b0adecee4efc659ce152": {
+      "url": null,
+      "bytes": 15649167,
+      "lines": 8087,
+      "gzip_bytes": null,
+      "cutId": "e11636ff6ae3bb0d41e144bd6d35366c8c97af6941a4ab040d921832d4819c8f",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

@@ -12,6 +12,21 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## When a watcher disappears before reporting an alert
+
+At `2186590e` the [keeper](../tools/queue_keeping.py) marked each batch of assembly notifications delivered before checking for alerts.
+In a disposable run for each of 67 inboxes, interrupting that check on the first item left the next poll empty.
+All 213 items disappeared from ordinary polling, including 31 that needed attention.
+They remained in the history.
+
+The watcher now acknowledges just the attempts in a flushed report.
+Replaying the same interruption followed by a failed output flush recovered all 213 on the next successful report.
+The 31 alerts matched the history and the subsequent poll returned nothing.
+This experiment used the real command handlers and notifications with stand-ins for queue work.
+The [regression test](../tools/test_queue_keeping.py) also covers two polls in a single command and a new delivery arriving during the flush.
+An exit after output and before acknowledgement can repeat the report.
+The change covers assembly inbox notifications only.
+
 ## Why the seven exceptions cannot be implemented as reviewed
 
 [Open both sides of the conflicts](../tools/loop_review/implementation.md#when-identical-inputs-need-different-answers).

@@ -307,6 +307,10 @@ The [worker CLI](llm-dlc/tools/loop_review/worker_cli.py) exports the reader, hi
 `loop.py simulate` [generates schedules](llm-dlc/tools/loop_review/worker_simulation.py) to check the reader with delayed releases and missing evidence against known occupancy.
 [Worker review procedure](llm-dlc/tools/loop_review/admissions.md#change-the-worker-ceiling)
 The [assembly inbox rule](llm-dlc/tools/inbox_policy.py) decides which deliveries the watcher flags and also applies to [reconciled notifications](llm-dlc/tools/loop_review/delivery.py) in a policy review.
+The [run controller](llm-dlc/tools/single_run.py) holds assembly attempts pending across polls of `wait`, `jobs` and `collect`.
+Only after flushing the report does it ask the [keeper](llm-dlc/tools/queue_keeping.py) to merge those attempts into `assemblyDelivered` under the writer lock.
+An interrupted acknowledgement can repeat a report.
+The marker says nothing about whether a person read it.
 The [package writer](llm-dlc/tools/loop_review/bundle.py) signs a numbered import with individual commitments to the original evidence.
 A [local promotion comparison](llm-dlc/tools/loop_review/published.py) can link the job and its queue history to an annotated tag’s tree.
 The [offline reader](llm-dlc/tools/loop_review/portable.py) verifies the import, openings and proposed exceptions.
