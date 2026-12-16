@@ -107,7 +107,22 @@ Use a single comparison for automatic protection, a fixed start, a focused page 
 The [adapter](gates.py) uses the [compiled precedence rule](../../../engine/src/precedence.rs) when available.
 The [v1 reader](admission.py) supplies the scheduler and reference identity bound in older reports and independently checks selected alternatives.
 Both entry points refuse a replacement cycle, a non-integer attempt number or an invalid clock.
-An unattributed gap in the v1 inventory can conceal a replacement and still prevents a complete review.
+Both readers check the order of admission, start, finish and collection across missing intermediate clocks.
+A timestamp must include its time zone and represent an exact microsecond. A pass that finished after admission cannot support a declaration even if execution started later.
+
+## Review an incomplete import
+
+When the capture retains every declaration, the reader can attribute a missing index entry or result to a specific job.
+It checks that those unmatched pairs account for the full gap count.
+Such a job cannot establish its own admission. Its result becomes uncertain on every replacement line that contains it.
+Even a later or unsuccessful replacement can matter once its result evidence is missing.
+The reader keeps other observations and the original history digest.
+A missing specification, a conflicting source, or a discrepancy between the count and identifiable gaps still stops the comparison.
+A single missing declaration could introduce a substitute on any line.
+
+The command prints a partial import warning. The page shows it beside the comparison, and the report and cutover JSON include `sourceGaps` and the sorted `incomplete` job IDs.
+A partial comparison fails `--check` even when all observed changes are in scope.
+It cannot generate `--protect-time` exceptions. The wider dependency review still requires the complete inventory.
 
 ## Evidence boundary
 
@@ -121,8 +136,10 @@ A batch reads identical objects once while they fit in its local cache and verif
 The runner digest remains SHA-256.
 An unavailable or unmatched inventory, a different scheduler, a missing admission clock or an uncertain attempt leaves a gap.
 
-The [reader](admission.py) checks a necessary condition at an observed admission.
-It calls the [runner’s scheduler](../../../jobs/scheduling.py) with only unambiguous earlier passes in the declared replacement chains.
+The [engine](../../../engine/src/precedence/baseline.rs) checks a necessary condition at an observed admission.
+On each declared line only one earlier success may be available. The check excludes every competing unknown or tied result.
+Consequently a scheduler that prefers a pass must select the identified occurrence, even when two requirements overlap.
+The [standalone reader](admission.py) independently calls the [runner’s scheduler](../../../jobs/scheduling.py) with just these earlier passes.
 A later pass, including the consumer’s own, cannot justify that admission.
 A finish in the admission second has uncertain order.
 The collection proposal also leaves same-second collection unresolved.

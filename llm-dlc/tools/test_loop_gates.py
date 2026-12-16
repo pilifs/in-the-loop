@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 import unittest
 from unittest import mock
 
-from loop_review import admission, admissions, encode, files, gates, native
+from loop_review import admission, admissions, encode, files, gates, native, path_graph
 
 
 POLICY = dict(admissions.BASE, collectBefore="all", allow=["test"])
@@ -96,14 +96,110 @@ class AdmissionReview(unittest.TestCase):
         data["inputs"]["job000"]["needs"] = ["job001"]
         for job in data["history"]["jobs"]:
             job.update(admittedAt="2026-12-02T00:00:00Z", startedAt=None, collectedAt="2026-12-03T00:00:00Z")
-        context, rows = self.check_readers(data)
-        context["evidence"]["job000"]["time"] = dict(outcome="intended")
-        report = gates.compare(context, rows, POLICY)
-        self.assertEqual(report["summary"]["unknown"], 2)
-        self.assertEqual(gates.protect(report), admission.protect(report))
-        data["history"]["jobs"][0]["startedAt"] = "2026-12-02T00:00:00Z"
-        context, rows = self.check_readers(data)
-        self.assertEqual(gates.compare(context, rows, POLICY)["summary"]["violations"], 1)
+        # The v1 reader lost both contradictions when the intermediate
+        # start was missing. Each recorded admission postdates its finish.
+        self.assertFalse(any(r["violations"] for r in admission.context(data, "pin")[1]))
+        for start in (None, "2026-12-02T00:00:00Z"):
+            data["history"]["jobs"][0]["startedAt"] = start
+            context, rows = self.checked(data)
+            context["evidence"]["job000"]["time"] = dict(outcome="intended")
+            report = gates.compare(context, rows, POLICY)
+            self.assertEqual(report["summary"]["unknown"], 2)
+            self.assertEqual(report["summary"]["violations"], 2)
+            self.assertEqual(gates.protect(report), admission.protect(report))
+
+    def checked(self, data, **kwargs):
+        result = gates.context(data, "pin", **kwargs)
+        with mock.patch.object(native, "library", return_value=None):
+            self.assertEqual(result, gates.context(data, "pin", **kwargs))
+        return result
+
+    def test_impossible_provider_and_finish_after_admission_never_supply_a_dependency(self):
+        data = scenario(2)
+        def graph():
+            nodes = {"job/job001": dict(needs=[], prerequisites=[], gap=None)}
+            return path_graph._gates(nodes, data["history"], dict(gates=data["inputs"], versions=data["versions"]))
+
+        first, second = data["history"]["jobs"]
+        first["startedAt"] = second["finishedAt"]
+        self.assertEqual(admission.context(data, "pin")[1][0]["violations"], [])
+        self.assertEqual(self.checked(data)[1][0]["violations"], ["Contradictory prerequisite execution clocks"])
+        with self.assertRaisesRegex(ValueError, "gate conflict"):
+            graph()
+        first["startedAt"] = first["admittedAt"]
+        second["startedAt"] = second["finishedAt"] = "2026-12-01T00:00:00.000006Z"
+        for tick in (4, 5):
+            first["finishedAt"] = f"2026-12-01T00:00:00.00000{tick}Z"
+            self.checked(data, declarations=True)
+            self.assertEqual(graph(), {"unknown": 1})
+        second["admittedAt"] = None
+        self.assertEqual(graph(), {"declaration": 1})
+        first["gap"] = "missing receipt"
+        with self.assertRaisesRegex(ValueError, "unreconciled"):
+            graph()
+
+    @staticmethod
+    def partial():
+        data = scenario(7)
+        for f in data["history"]["jobs"]:
+            k = f["id"]
+            paths = [f"jobs/{k}.json", f"results/{k}/result.json", "results/index.json"]
+            f["sources"] = [dict(path=p, sha256="e" * 64) for p in paths]
+        data["inputs"]["job004"].update(needs=[], supersedes="job000")
+        data["inputs"]["job005"].update(needs=[])
+        data["history"]["jobs"][4]["sources"].pop()
+        data["history"]["sourceGaps"] = 1
+        return data
+
+    def test_an_unindexed_replacement_prevents_unique_resolution_without_erasing_other_lines(self):
+        data = self.partial()
+        context, rows = self.checked(data)
+        report = gates.compare(context, rows, admissions.BASE)
+        self.assertEqual((report["sourceGaps"], report["incomplete"]), (1, ["job004"]))
+        self.assertEqual([r["outcome"] for r in report["rows"]], ["unknown"] * 3 + ["preserved"])
+        self.assertEqual(report["summary"]["matched"], 3)
+        self.assertFalse(rows[0]["needs"][0]["by"])
+        with self.assertRaisesRegex(ValueError, "cannot protect"):
+            gates.protect(report)
+        with self.assertRaisesRegex(ValueError, "complete source"):
+            gates.context(data, "pin", declarations=True)
+        # Losing a consumer's own result also invalidates its private gate.
+        data["history"]["jobs"][6]["sources"].pop()
+        data["history"]["sourceGaps"] += 1
+        context, rows = self.checked(data)
+        self.assertIn("Incomplete result", rows[-1]["gap"])
+        self.assertEqual(gates.compare(context, rows, admissions.BASE)["summary"]["unknown"], 4)
+
+    def test_partial_replay_requires_every_gap_to_have_a_matching_declaration(self):
+        for edit in ("spec", "count", "pin", "result", "missing", "promotion"):
+            data = self.partial()
+            refs = data["history"]["jobs"][4]["sources"]
+            if edit == "spec":
+                refs.pop(0)
+            elif edit == "count":
+                data["history"]["sourceGaps"] = 2
+            elif edit == "pin":
+                refs[0]["sha256"] = ""
+            elif edit == "result":
+                refs.pop()
+            elif edit == "missing":
+                del data["inputs"]["job004"]
+            else:
+                data["promotion"] = dict(matches=["job004"])
+            with self.subTest(edit=edit), self.assertRaises(ValueError):
+                gates.context(data, "pin")
+
+    def test_clock_precision_and_runner_membership_require_typed_inputs(self):
+        for edit in (dict(startedAt="2026-12-01T00:00:00.0000001Z"), dict(admittedAt=False),
+                     dict(finishedAt="2026-12-01T00:00:00+00:90"), dict(runnerDigest="c")):
+            data = scenario(2)
+            data["history"]["jobs"][1].update(edit)
+            with self.assertRaises(ValueError):
+                gates.context(data, "pin")
+        data = scenario(2)
+        data["versions"]["b" * 40]["digests"] = "c" * 64
+        with self.assertRaises(ValueError):
+            gates.context(data, "pin")
 
     def test_bad_evidence_never_establishes_a_gate(self):
         for edit in (dict(attemptNumber=True), dict(attemptNumber=1.0), dict(needs=["absent"]),

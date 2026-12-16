@@ -1,6 +1,5 @@
 """Bind worker and launch inputs, then stop each path at its own first unsupported request."""
 from collections import Counter
-import re
 
 from . import admission, bundle, encode, gates, native, proof_fork
 from .dependencies import Index
@@ -17,12 +16,11 @@ def _receipt(fact):
     return sha
 
 
-def _gates(nodes, history, data, facts):
+def _gates(nodes, history, data):
     """A missing admission clock can still leave an unambiguous, explicitly named input."""
-    declarations = data["gates"]
-    _, rows = gates.context(dict(schema=admission.HISTORY, inputs=declarations, versions=data["versions"],
-                                     history=history, promotion=None), None)
-    superseded = {r["supersedes"] for r in declarations.values()}
+    cohort = dict(schema=admission.HISTORY, inputs=data["gates"], versions=data["versions"],
+                  history=history, promotion=None)
+    _, rows = gates.context(cohort, None, declarations=True)
     counts = Counter()
     for row in rows:
         if row["violations"]:
@@ -34,11 +32,7 @@ def _gates(nodes, history, data, facts):
                 basis = "admission"
             else:
                 provider = edge["job"]
-                parent = facts[provider]
-                finish = admission.clock(parent.get("finishedAt"))
-                start = admission.clock(facts[row["id"]].get("startedAt"))
-                if (provider in superseded or parent.get("status") != "passed" or not finish
-                        or not start or finish >= start):
+                if not edge.get("declared"):
                     node["prerequisites"].append(dict(job=provider, by=None, basis=row["gap"]))
                     counts["unknown"] += 1
                     node["gap"] = node["gap"] or row["gap"]
@@ -51,15 +45,10 @@ def _gates(nodes, history, data, facts):
 
 
 _LINK = {"key", "resolver", "bundleSha256", "receiptAt", "outputSha256", "basis", "gap"}
-_CLOCK = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6}0*)?(?:Z|[+-]\d{2}:[0-5]\d)", re.ASCII)
 
 
 def _clock(value):
-    if value is None:
-        return None
-    if not isinstance(value, str) or not _CLOCK.fullmatch(value):
-        raise ValueError("expected a readiness clock with an exact microsecond representation")
-    return gates.tick(admission.clock(value))
+    return gates.tick(gates.clock(value))
 
 
 def _handoffs(sources, uses):
@@ -208,7 +197,7 @@ def graph(history, sha, data, branch):
                 or any(job[f] != facts[k].get(f) for f in ("purpose", "attempt", "status", "sourceCommit", "wall"))
                 or not job["gap"] and job["specSha256"] != facts[k]["specSha256"]):
             raise ValueError(f"proof job differs from time history for {k}")
-    gates = _gates(nodes, history, data, facts)
+    gates = _gates(nodes, history, data)
     counts = _supply(nodes, data, facts)
     launches = _launches(nodes, proof, branch)
     for node in nodes.values():

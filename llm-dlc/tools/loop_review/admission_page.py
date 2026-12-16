@@ -14,6 +14,10 @@ def render(context, variants, focus=None):
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
     view = dict(context, variants=variants, focus=focus)
+    warning = ""
+    if gaps := context.get("sourceGaps"):
+        warning = (f'<p role="alert" class="notice alert">Partial import · {gaps:d} source gaps. '
+                   'Affected admissions cannot establish preservation.</p>')
     payload = json.dumps(view, sort_keys=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     return f"""<!doctype html>
 <html lang="en"><head>
@@ -24,7 +28,7 @@ def render(context, variants, focus=None):
 <noscript>This local file needs JavaScript to display the comparisons.</noscript>
 <main class="wrap">
 <div class="headline"><h1>Job admission</h1><span id="coverage"></span></div>
-<section id="edit" aria-label="Compare prerequisite rules">
+{warning}<section id="edit" aria-label="Compare prerequisite rules">
   <div class="line"><strong>Prerequisite rule</strong><div id="choices" class="actions"></div></div>
   <p id="scope" role="status"></p>
   <div id="exceptions" class="actions"></div>
@@ -93,7 +97,7 @@ article .source {font-size:12px}
 SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id);
-const {revision,historySha256,schedulerSha256,timeReportSha256,timeUnexpected,total,promotion,evidence,variants,focus}=JSON.parse(el("report").textContent);
+const {revision,historySha256,schedulerSha256,timeReportSha256,timeUnexpected,total,promotion,evidence,variants,focus,incomplete=[]}=JSON.parse(el("report").textContent);
 const labels={total:"All jobs",preserved:"Preserved",intended:"Intended",unexpected:"Unexpected",dependent:"Dependent",unknown:"Unknown"};
 const box=el("job"), num=n=>n.toLocaleString("en-US");
 const statusOf=id=>evidence[id]?.status ?? "unknown";
@@ -165,6 +169,7 @@ function timing(f,r){
 }
 function records(f){
   add(box,"h3","Original run");
+  if(incomplete.includes(f.id))add(box,"p","Incomplete result evidence. This job cannot supply a pass.","notice alert");
   const w=f.worker;
   fields(box,{"Brief":f.lineage?.brief ?? "No linked brief","Run":f.run,
     "Admission":f.admittedAt ?? "Unknown","Start":f.startedAt,"Finish":f.finishedAt,

@@ -475,7 +475,9 @@ The [importer](llm-dlc/tools/loop_review/admission_capture.py) retains the worke
 The [admission adapter](llm-dlc/tools/loop_review/gates.py) supplies the same resolved providers to the admission and worker dependency reviews.
 The [Rust precedence rule](engine/src/precedence.rs) resolves replacement lines, excludes the consumer itself and propagates blocked or uncertain inputs in recorded order.
 The [baseline projection](engine/src/precedence/baseline.rs) checks order across decision, execution and publication and distinguishes a declared input from a reproduced decision.
-The adapter independently checks the observed gate with the runner scheduler and uses the dependency graph to find required exceptions.
+Admission and worker paths share that projection. The adapter checks runner identity, converts exact clocks and uses the dependency graph to find required exceptions.
+An [attributed gap](llm-dlc/tools/loop_review/admissions.md#review-an-incomplete-import) leaves every affected substitution line uncertain. A partial report cannot pass `--check` or protect a time change.
+The worker path review requires the whole inventory. A declaration can supply a direct dependency only before the start and any known admission.
 `admissions --cutovers` [compares all recorded start times](llm-dlc/tools/loop_review/admissions.md#compare-all-start-times) in [batches of 64](engine/src/precedence/rollout.rs) with periodic reference comparisons.
 The [source-only reference](llm-dlc/tools/loop_review/admission.py) applies the [runner’s prerequisite rule](jobs/scheduling.py) to earlier passes, follows replacements and tests a proposal to wait for collection.
 It can derive per-job exceptions needed to preserve a reviewed time change and checks them together.

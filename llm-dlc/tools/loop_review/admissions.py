@@ -37,7 +37,7 @@ def alternatives(report, context, baselines):
         first = summary["first"]
         options.append(("Exempt first change", dict(policy, keep=sorted([*policy["keep"], first]))))
     lost = summary["firstLost"]
-    if lost and context["evidence"][lost].get("admittedAt"):
+    if lost and not context.get("sourceGaps") and context["evidence"][lost].get("admittedAt"):
         options.append(("Start at blocked time change", dict(active, at=lost)))
         targets = [("Protect time changes", active)]
         if len(active["allow"]) == 1 and active["allow"] != ["all"]:
@@ -86,6 +86,8 @@ def _cutovers(args, context, baselines, report):
                       timeReportSha256=context["timeReportSha256"], timeUnexpected=context["timeUnexpected"],
                       total=context["total"], consumers=summary["total"], matched=summary["matched"],
                       violations=summary["violations"], rows=rows)
+    if context.get("sourceGaps"):
+        comparison.update(sourceGaps=context["sourceGaps"], incomplete=context["incomplete"])
     pin = digest(encode(comparison))
     if args.expect and args.expect != pin:
         raise ValueError("admission cutovers differ from the supplied pin")
@@ -100,7 +102,7 @@ def _cutovers(args, context, baselines, report):
         print("Only the start changes. Readiness and capacity are held fixed.")
         print("Cutovers SHA-256", pin)
     return int(bool(summary["violations"] or args.check and (
-        context["timeUnexpected"] or any(r["unexpected"] or r["lost"] for r in rows))))
+        context.get("sourceGaps") or context["timeUnexpected"] or any(r["unexpected"] or r["lost"] for r in rows))))
 
 
 def run(args, offline):
@@ -122,6 +124,9 @@ def run(args, offline):
             raise ValueError("expected a canonical history")
     review = json.loads(args.time_review.read_bytes()) if args.time_review else None
     context, baselines = gates.context(data, sha, review)
+    if context.get("sourceGaps"):
+        print(f"Partial import · {context['sourceGaps']} source gaps · "
+              "affected admissions cannot establish preservation", file=sys.stderr)
     policy = dict(collectBefore=args.collect_before, at=args.at, keep=sorted(set(args.keep_job or [])),
                   allow=sorted(set(args.allow or [])))
     report = gates.compare(context, baselines, policy)
@@ -171,4 +176,4 @@ def run(args, offline):
         print("Readiness and capacity held fixed. No prediction of later execution.")
         print("Report SHA-256", report_sha)
     return int(bool(summary["violations"] or args.check and (
-        summary["unexpected"] or summary["lost"] or context["timeUnexpected"])))
+        context.get("sourceGaps") or summary["unexpected"] or summary["lost"] or context["timeUnexpected"])))
