@@ -35,6 +35,23 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_portable_stall_choice_carries_over_to_the_full_review(self):
+        from loop_review import window, window_example
+        import json
+
+        first, later, names = window_example.unpack()
+        allowed = ["all"]
+        def compare(pair):
+            group = window.cohort(files.review(*pair, window.policy(1000, allowed)))
+            return window_example.identify(group, names)
+
+        original, current = compare(first), compare(later)
+        choice = json.loads((Path(__file__).parent / "loop_review/examples/two-estimates.json").read_bytes())
+        self.assertEqual(choice, dict(window.binding(original, allowed), tick=2000,
+                                      preview=window.preview(original, 2000)))
+        self.assertEqual(window.preview(current, original["lower"])["passes"], 1)
+        self.assertEqual(window.preview(current, choice["tick"])["passes"], 0)
+
     def test_stall_window_checks_the_last_crossing_and_the_next_thousandth(self):
         from loop_review import window
 

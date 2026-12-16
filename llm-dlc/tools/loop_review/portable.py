@@ -2,14 +2,15 @@
 import io
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-from . import ROOT, meter
+from . import ROOT, meter, window_example
 
 MODULES = ("__init__", "admission", "admission_page", "admissions", "answer_v1", "audit_runner", "bundle",
            "call_case", "capacity", "capacity_cli",
            "capacity_calibration", "capacity_fork", "capacity_page", "capacity_simulation", "combination", "delivery", "downstream",
            "demo", "edits", "engine", "files", "impact", "implementation", "meter", "meter_page", "observation", "outbox", "page",
            "projection", "proposal", "recheck", "repair", "session_case", "session_page", "session_replay", "session_worker", "sessions",
-           "time_v1", "turn_page", "turn_protocol", "turns", "window", "window_page", "witness", "worker_cli", "worker_page", "worker_simulation", "workers")
+           "time_v1", "turn_page", "turn_protocol", "turns", "window", "window_example", "window_page",
+           "witness", "worker_cli", "worker_page", "worker_simulation", "workers")
 
 
 def reader(runner_time=None, timeout_policy=None):
@@ -30,6 +31,7 @@ def reader(runner_time=None, timeout_policy=None):
         path = f"loop_review/examples/repair/{name}.loop"
         inputs[path] = tools / path
     content = {name: path.read_bytes() for name, path in inputs.items()}
+    content["loop_review/" + window_example.NAME] = window_example.raw()
     content.update(("loop_review/data/" + name, raw) for name, raw in meter.inputs())
     return archive(content)
 

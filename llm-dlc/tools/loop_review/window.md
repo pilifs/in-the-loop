@@ -8,6 +8,45 @@ Which multipliers keep all five failed jobs in view without adding a crossing fo
 A reviewer can inspect all 3,001 choices, return a small proposal, and test the corresponding Python edit.
 This question concerns historical exposure. The cause of a failure and the effect of acting earlier remain unknown.
 
+## Start with the reader alone
+
+Use Python 3.11 or later. Choose new output paths.
+The checkout command also works as `python3 -I -S reader.pyz window` with a [trusted standalone reader](README.md#share-and-verify).
+
+```sh
+python3 llm-dlc/tools/loop.py window --example --html stalls.html \
+  --expect 2c53d08534f81f0022170fbca45729f47c2ee92a24686e6021716fe4dbbd692d
+```
+
+Open `stalls.html`. Follow **See the passing crossing**, try **2.000×**, then **Save proposal**.
+From the directory with your trusted reader and download, reproduce the choice and draft the edit offline.
+
+```sh
+python3 -I -S reader.pyz window --example --choice stall-choice.json --check --draft-rule runner_time.py
+```
+
+The [table](examples/stall-inputs.jsonl) contains one row per December 15 job in ID order.
+Each row indicates membership on December 5.
+It contains the purpose and, for collected jobs, the observed timing inputs, status, warning and step measurements.
+The header gives the fields, both source pins and the names of all jobs with a new crossing at 1×.
+Those names and the exact timings can identify work.
+The [example reader](window_example.py) checks the table digest and uses the row position for comparisons within one occurrence.
+It includes no worker request context, job scripts or original run identifiers.
+
+To check the table against the two local Git commits and get a full receipt for the [example choice](examples/two-estimates.json), run from a full clone.
+
+```sh
+python3 llm-dlc/tools/loop.py window --example --against-git --check \
+  --choice llm-dlc/tools/loop_review/examples/two-estimates.json --save-later reviewed.json \
+  --expect 34bd2d17137fcf9cbbc18410df6cc2ee7c2730620c950eefe5b65f2f69f860eb
+```
+
+This verifies both original history digests and regenerates the input table before applying the choice to the original jobs.
+The example report pins the table and choices. An ordinary comparison on two captures also binds the individual full receipts, so it has a different digest.
+Only `--against-git` or the original captures can supply those receipts.
+The browser download works with both forms of the comparison.
+The window command drafts an edit only when the selection fits the evidence on every supplied history, has an intended effect and the transfer check passes.
+
 ## Test an earlier choice on later work
 
 Start in a full clone with both commits available.

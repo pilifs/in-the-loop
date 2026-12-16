@@ -44,6 +44,12 @@ The median to check the download and write the later receipt was 418 ms.
 The offline reader reproduced the page, all six sample choices from desktop and mobile Chromium, and the draft comparison.
 A separate check compared the search with 18,006 full replays across six generated histories, 7,519 boundary checks on another 800 generated inputs and 136 on the three real histories.
 
+The [portable example](../tools/loop_review/window.md#start-with-the-reader-alone) carries both December cohorts in 57,696 compressed bytes of timing data.
+The page and proposal reproduced byte for byte from a rebuild of both Git trees.
+In seven fresh processes with warm files and no network, the standalone reader took a median 321 ms to verify the example and write HTML.
+It took 300 ms to check the returned 2× choice and write the same draft as the full reader.
+Three out-of-range downloads produced no draft. Changes to membership, job name, order or length failed verification.
+
 ## A model request that missed its ceiling by 2,237 tokens
 
 [Open the comparison](../tools/loop_review/model-budget.md) with the standalone reader or checkout.

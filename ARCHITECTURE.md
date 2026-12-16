@@ -285,6 +285,8 @@ The reader preserves the [version 1 time rules](llm-dlc/tools/loop_review/time_v
 [Stall threshold search](llm-dlc/tools/loop_review/window.md) finds a range of multipliers from the recorded step times.
 The [reader](llm-dlc/tools/loop_review/window.py) uses the original rules to locate each crossing boundary and checks the selected policy by full replay.
 The [browser](llm-dlc/tools/loop_review/window_page.py) returns a choice bound to the first history so later jobs can challenge it without changing it.
+The [portable example](llm-dlc/tools/loop_review/window_example.py) retains each December timing observation once, with membership in the earlier cohort.
+It can return the same proposal and draft from those inputs. Only the original histories can supply worker request identities for full review receipts.
 [Working-tree review](llm-dlc/tools/loop_review/impact.md) compares two candidate source files against a pinned history and optional declaration of intent.
 The [impact reader](llm-dlc/tools/loop_review/impact.py) asks for budgets, step limits under those budgets and supported warnings in separate local processes.
 It reconstructs those questions and their effects from saved answers offline.

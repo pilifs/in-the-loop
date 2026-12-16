@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T04:34:03.885Z",
-  "duration_seconds": 25752,
+  "ended": "2026-12-16T04:41:03.769Z",
+  "duration_seconds": 26171,
   "stats": {
     "turns": 16,
-    "api_calls": 1989,
-    "tool_calls": 3358,
+    "api_calls": 2026,
+    "tool_calls": 3427,
     "tool_errors": 42,
     "compactions": 13,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 3717884,
-      "output_tokens": 819511,
-      "cache_read_input_tokens": 372172081,
+      "input_tokens": 3772086,
+      "output_tokens": 833628,
+      "cache_read_input_tokens": 379418132,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1746,
-    "Bash": 1416,
-    "apply_patch": 88,
-    "spawn_agent": 49,
-    "send_message": 29,
+    "exec": 1780,
+    "Bash": 1444,
+    "apply_patch": 93,
+    "spawn_agent": 50,
+    "send_message": 30,
     "followup_task": 26,
     "list_agents": 4
   },
@@ -79,6 +79,8 @@
     "llm-dlc/tools/loop_review/review_patch.py",
     "llm-dlc/tools/loop_review/runner_case.py",
     "llm-dlc/tools/loop_review/window.py",
+    "llm-dlc/tools/loop_review/window_example.py",
+    "llm-dlc/tools/loop_review/window_page.py",
     "llm-dlc/tools/loop_review/witness.py",
     "llm-dlc/tools/loop_review/workers.py",
     "llm-dlc/tools/test_loop_review.py",
@@ -272,24 +274,24 @@
     {
       "index": 13,
       "started": "2026-12-16T04:22:39.822Z",
-      "ended": "2026-12-16T04:34:03.885Z",
+      "ended": "2026-12-16T04:41:03.769Z",
       "turns": 1,
-      "api_calls": 60,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 163778,
-        "output_tokens": 22243,
-        "cache_read_input_tokens": 6801249,
+        "input_tokens": 217980,
+        "output_tokens": 36360,
+        "cache_read_input_tokens": 14047300,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 167894
+      "peak_context_tokens": 221095
     }
   ],
   "log": {
-    "sha256": "c94799d28dc33c8fe8676d1769e764ec580510e84e1be2569e9ac9bcc81d255f",
-    "bytes": 29537820,
-    "lines": 15899,
+    "sha256": "93b38f2a5ac018b399ed7893a4faa26f1ecf598dad46e5686a55d21d59ef5b8c",
+    "bytes": 29976943,
+    "lines": 16195,
     "gzip_bytes": null,
-    "cutId": "2a736d7a18f9ac9731d6848ff0b8dbd3d24c785627c12e734f84b908afa2b422",
+    "cutId": "b4013a91d86931e74f867143786567ef414f6e7af75f5e2937691c0d2b98beec",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -654,6 +656,14 @@
       "summary": "Find earlier stall checks and challenge them with later jobs",
       "body": "Use the frozen time rules to locate each step’s last crossing and identify the range that keeps every failed crossing at one estimate without adding a passing crossing. Let the reviewer inspect the bounds, return a selected multiplier from the browser and reproduce both receipts before drafting a runner change.\n\nThe first choice at the Dec 5 promotion missed a later Pulsar pass. Trying two estimates retained all five failed crossings and no passing crossings on the Dec 15 observations. It still left 1,949 worker outcomes open. The separate draft matched the recorded calls and all 71 controls. The live rule stays unchanged.\n\nChecked 18,006 full generated replays, another 7,519 generated and 136 historical boundary checks, six downloadable choices at two browser widths, 13 refusals and isolated reader reproduction. Both December histories to HTML took a median 422 ms across seven fresh processes. All 289 selected tests passed in 7cd58f5fb26345e496e0333e2d4691f5.",
       "log_sha256": "c94799d28dc33c8fe8676d1769e764ec580510e84e1be2569e9ac9bcc81d255f"
+    },
+    {
+      "change_id": "vvltsymrsrkunlmomlzwpvtqpnlvsqxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the real stall comparison into the standalone reader",
+      "body": "Keep the measured timing inputs for 4,031 jobs in order and mark the 3,197 present in the earlier snapshot. The compact example supports the same choices and generates the same Python draft without Git. Full review receipts still require the original evidence.\n\nCompared the table with both original Git trees, reproduced identical HTML and the two-estimate choice, and checked three accepted and three refused drafts, four edited copies and five invalid invocations. Fresh isolated processes took a median 321 ms for both histories through HTML and 300 ms to check a returned choice and write the draft. All 290 selected tests passed in 5ea65677bee14a93aab825406d463b8d.",
+      "log_sha256": "93b38f2a5ac018b399ed7893a4faa26f1ecf598dad46e5686a55d21d59ef5b8c"
     }
   ],
   "logs": {
@@ -1059,6 +1069,15 @@
       "lines": 15899,
       "gzip_bytes": null,
       "cutId": "2a736d7a18f9ac9731d6848ff0b8dbd3d24c785627c12e734f84b908afa2b422",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "93b38f2a5ac018b399ed7893a4faa26f1ecf598dad46e5686a55d21d59ef5b8c": {
+      "url": null,
+      "bytes": 29976943,
+      "lines": 16195,
+      "gzip_bytes": null,
+      "cutId": "b4013a91d86931e74f867143786567ef414f6e7af75f5e2937691c0d2b98beec",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

@@ -4,7 +4,7 @@ from collections import Counter
 from functools import cache
 from pathlib import Path
 
-from . import digest, encode, engine, files, recheck, rules
+from . import PORTABLE, digest, encode, engine, files, recheck, rules, window_example
 
 START, END = 1000, 4000
 SCHEMA = "factory-stall-window/v1"
@@ -121,7 +121,13 @@ def continuity(start, current):
 
 
 def arguments(parser):
-    parser.add_argument("history", type=Path, help="original capture of time decisions")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("history", type=Path, nargs="?", help="original capture of time decisions")
+    source.add_argument("--example", action="store_true", help="use the two December histories in this reader")
+    parser.set_defaults(against_git=False)
+    if not PORTABLE:
+        parser.add_argument("--against-git", action="store_true", help="rebuild the example from the local Git trees")
+    parser.add_argument("--draft-rule", type=Path, help="draft runner_time.py for a choice that fits every history")
     parser.add_argument("--later", type=Path, help="check the same choice on a second capture")
     parser.add_argument("--allow", choices=(*engine.PURPOSES, "all"), action="append",
                         help="restrict the change to this purpose (repeatable, default all)")
@@ -175,34 +181,60 @@ def describe(group, tick, label):
           f"{p['changedSteps']:,} changed steps · {p['open']:,} worker outcomes open")
 
 
-def run(args, offline):
+def inputs(args, offline):
     import sys
 
-    sys.addaudithook(offline)
-    if args.save_later and not args.later:
+    if args.against_git and not args.example:
+        raise ValueError("--against-git on window requires --example")
+    if args.example and args.later:
+        raise ValueError("the example already includes both histories")
+    if not args.example and args.save_later and not args.later:
         raise ValueError("--save-later requires --later")
+    if args.against_git:
+        first, later = window_example.originals()
+        sys.addaudithook(offline)
+        print("Rebuilt the example from both original Git trees.", file=sys.stderr)
+        return first, later, None
+    sys.addaudithook(offline)
+    if args.example:
+        if args.save or args.save_later:
+            raise ValueError("saving full receipts requires a checkout with --against-git or the original captures")
+        return window_example.unpack()
+    return files.load(args.history), files.load(args.later) if args.later else None, None
+
+
+def run(args, offline):
     allowed = sorted(set(args.allow or ["all"]))
     if "all" in allowed and len(allowed) > 1:
         raise ValueError("specify all or individual purposes")
-    original = files.load(args.history)
+    original, later, names = inputs(args, offline)
     start = files.review(*original, policy(START, allowed))
-    first = cohort(start)
+    group = cohort(start)
+    first = window_example.identify(group, names) if names else group
     token = binding(first, allowed)
     tick = select(first, token, args)
     chosen = policy(tick, allowed)
     report = files.review(*original, chosen) if tick != START else start
-    validate(first, report, tick)
-    data = dict(schema=SCHEMA, first=first, later=None, selection=token, tick=tick,
-                allowed=allowed, review=files.receipt(report))
+    validate(group, report, tick)
+    data = dict(schema=SCHEMA, first=first, later=None, selection=token, tick=tick, allowed=allowed)
     groups = [first]
-    if args.later:
-        later = files.load(args.later)
+    if later:
         current = files.review(*later, policy(START, allowed))
-        second = cohort(current)
+        group = cohort(current)
         followup = files.review(*later, chosen) if tick != START else current
-        validate(second, followup, tick)
-        data.update(later=second, followup=files.receipt(followup), transfer=continuity(start, current))
+        validate(group, followup, tick)
+        second = window_example.identify(group, names) if names else group
+        data.update(later=second, transfer=continuity(start, current))
         groups.append(second)
+
+    # The sample can justify a window and an edit. Only original contexts
+    # can supply full receipts with the worker request for every occurrence.
+    if args.example:
+        data.update(exampleSha256=window_example.PIN, policy=chosen)
+    else:
+        data["review"] = files.receipt(report)
+        if later:
+            data["followup"] = files.receipt(followup)
 
     sha = digest(encode(data))
     if args.expect is not None and sha != args.expect:
@@ -210,6 +242,8 @@ def run(args, offline):
     if args.json:
         print(encode(data).decode())
     else:
+        if args.example:
+            print("December timing example · SHA-256", window_example.PIN)
         print("Stall checks · 1–4× by 0.001 · 300s floor · change " + ", ".join(allowed))
         for group, label in zip(groups, ("First", "Later")):
             describe(group, tick, label)
@@ -225,9 +259,16 @@ def run(args, offline):
         from . import window_page
         files.put(args.html, window_page.render(data).encode())
     if args.save:
-        files.put(args.save, encode(data["review"]) + b"\n")
+        files.put(args.save, encode(files.receipt(report) if args.example else data["review"]) + b"\n")
     if args.save_later:
-        files.put(args.save_later, encode(data["followup"]) + b"\n")
+        files.put(args.save_later, encode(files.receipt(followup) if args.example else data["followup"]) + b"\n")
     outside = any(not g["assessed"] or not g["lower"] <= tick <= g["upper"] for g in groups)
     disrupted = data.get("transfer", {}).get("disrupted")
-    return int(any(g["violations"] for g in groups) or (args.check and (outside or bool(disrupted))))
+    invalid = any(g["violations"] for g in groups)
+    if args.draft_rule:
+        from . import implementation
+
+        if outside or disrupted or invalid:
+            raise ValueError("a draft needs a compatible choice with no disruptions or baseline violations")
+        files.put(args.draft_rule, implementation.draft(followup if later else report))
+    return int(invalid or (args.check and (outside or bool(disrupted))))

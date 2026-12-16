@@ -2,6 +2,13 @@
 
 ## Choose an earlier stall threshold
 
+With Python 3.11 or later and a fresh output path, open a real review without Git, a worker or a network connection.
+
+```sh
+python3 llm-dlc/tools/loop.py window --example --html stalls.html
+```
+
+Open `stalls.html`, follow **See the passing crossing** and try **2.000×**.
 [Find the range that avoids new crossings on historical passes](window.md).
 Inspect both limiting steps, see why the first choice missed a later pass, then check the source edit for your alternative.
 On the 4,031-job history, starting at two estimates kept five failed jobs over the new threshold and added no passing crossings.

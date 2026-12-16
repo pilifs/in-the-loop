@@ -63,7 +63,7 @@ on historical passes. <span id="scope"></span></p>
 <details id="repro"><summary>Check the proposal offline</summary>
 <p id="hint"></p><code class="source" id="command"></code>
 <p>Compare the first window’s SHA-256 with a trusted pin. The download includes that binding, your multiplier
-and the preview counts for the first history. The reader replays the choice before saving its review.</p>
+and the preview counts for the first history. The reader replays the choice before drafting any code.</p>
 <code class="source" id="pin"></code>
 <p>Reproduce the initial selection and the complete comparison with the reader.</p>
 <code class="source" id="original" data-pin="{digest(encode(data))}"></code><div id="sources"></div>
@@ -128,7 +128,7 @@ svg {display:block;width:100%;height:18px;margin:5px 0}
 SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id);
-const data=JSON.parse(el("report").textContent), {first,later,allowed,selection,transfer}=data;
+const data=JSON.parse(el("report").textContent), {first,later,allowed,selection,transfer,exampleSha256}=data;
 const histories=later?[first,later]:[first], name=c=>c===first?"First":"Later";
 const num=n=>n.toLocaleString("en-US",{maximumFractionDigits:6});
 const times=t=>(t/1000).toFixed(3)+"×", short=sha=>sha.slice(0,12);
@@ -341,6 +341,7 @@ el("coverage").textContent="First history · "+num(first.assessed)+" of "+num(fi
 el("scope").textContent="Change "+(allowed.includes("all")?"all purposes":allowed.join(", "))+
   ". Keep the 300 s floor, explicit limits and runner ceilings.";
 preset("start","Try",1000);
+preset("double","Try",2000);
 for(const c of histories){
   const title=name(c), id=title.toLowerCase(), prefix=c===first?"":"later-";
   const valid=c.lower<=c.upper;
@@ -368,10 +369,17 @@ if(later && transfer){
     " earlier jobs are missing or have changed evidence. First affected job · "+disrupted[0],"notice alert");
 }
 el("pin").textContent=selection.windowSha256;
-el("hint").textContent="Use a trusted reader. Replace HISTORY"+(later?" and LATER":"")+" with the corresponding private files.";
-const cmd="python3 -I reader.pyz window HISTORY"+(later?" --later LATER":"")+
+if(exampleSha256){
+  el("hint").textContent="The reader includes both December samples. To draft a rule that fits both, add --draft-rule runner_time.py to the following check. Full receipts require the original histories.";
+  add(el("sources"),"small","December timing sample · original histories identified below");
+  add(el("sources"),"code",exampleSha256,"source");
+  add(el("gaps"),"p","This example carries recorded timing inputs. The original worker contexts and full receipts stay in the source trees.");
+}else{
+  el("hint").textContent="Use a trusted reader. Replace HISTORY"+(later?" and LATER":"")+" with the corresponding private files.";
+}
+const cmd="python3 -I reader.pyz window "+(exampleSha256?"--example":"HISTORY"+(later?" --later LATER":""))+
   (allowed.includes("all")?"":allowed.map(p=>" --allow "+p).join(""));
-el("command").textContent=cmd+" --choice stall-choice.json --save review.json";
+el("command").textContent=cmd+" --choice stall-choice.json "+(exampleSha256?"--check":"--save review.json");
 el("original").textContent=cmd+" --multiplier "+(data.tick/1000).toFixed(3)+" --expect "+el("original").dataset.pin;
 select(tick);
 catalog(first);
