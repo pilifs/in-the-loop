@@ -16,6 +16,7 @@ pub use snapshot::{history_from_snapshot, recover_from_snapshot, SnapshotPin};
 #[path = "../../lib/src/digest.rs"]
 #[allow(dead_code)]
 mod digest;
+pub use digest::sha256_hex;
 
 const FORMAT: &str = "itl-journal/v1";
 const MAX_BYTES: usize = 16 * 1024 * 1024;

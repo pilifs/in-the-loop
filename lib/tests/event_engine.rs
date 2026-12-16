@@ -2018,3 +2018,42 @@ fn inventory_accounts_for_both_sides_and_never_breaks_ties_in_input_order() {
         right.rotate_left(1);
     }
 }
+
+#[test]
+fn a_prepared_delivery_checks_the_whole_prefix_against_its_original_cut() {
+    use delivery::{chain::{Chain, Mismatch, Record}, Inventory, Item, Plan, Status::*};
+    use journal::sha256_hex;
+    let plan = Plan::new(2, vec![
+        Item("z".into(), "1".into()), Item("a".into(), "2".into()), Item("b".into(), "3".into()),
+    ]).unwrap();
+    let mut rows = Vec::new();
+    let chain = Chain::new(plan, b"start", |i, previous, record| {
+        let body = match record {
+            Record::Issue(range) => format!("issue {range:?}"),
+            Record::Acknowledge(outputs) => format!("ack {outputs:?}"),
+        };
+        let row = format!("{i}/{previous}/{body}").into_bytes();
+        rows.push(row.clone());
+        Some(row)
+    }).unwrap();
+    assert_eq!(rows.len(), 4);
+    let mut key = sha256_hex(b"start");
+    for (i, row) in rows.iter().enumerate() {
+        assert!(row.starts_with(format!("{}/{key}/", i + 1).as_bytes()));
+        key = sha256_hex(row);
+    }
+    let mut outputs = Inventory::new();
+    let check = |n: usize, head: &str, inventory: &Inventory| {
+        chain.check(rows.iter().take(n).map(Vec::as_slice), head, inventory)
+    };
+    assert_eq!(check(0, &sha256_hex(b"start"), &outputs).unwrap(), [Unrequested; 3]);
+    assert_eq!(check(1, &key, &outputs), Err(Mismatch::Head));
+    outputs.insert("a".into(), "2".into());
+    assert_eq!(check(1, &sha256_hex(&rows[0]), &outputs).unwrap(), [Pending, Visible, Unrequested]);
+    assert_eq!(check(2, &sha256_hex(&rows[1]), &outputs), Err(Mismatch::Outputs));
+    outputs.extend([("z".into(), "1".into()), ("b".into(), "3".into())]);
+    assert_eq!(check(3, &sha256_hex(&rows[2]), &outputs).unwrap(), [Acknowledged, Acknowledged, Visible]);
+    assert_eq!(check(4, &key, &outputs).unwrap(), [Acknowledged; 3]);
+    rows[1].push(b' ');
+    assert_eq!(chain.check(rows.iter().map(Vec::as_slice), &key, &outputs), Err(Mismatch::Position(2)));
+}

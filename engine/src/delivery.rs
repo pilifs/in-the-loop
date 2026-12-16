@@ -1,6 +1,7 @@
 //! Delivery of a fixed ordered plan to a content-addressed sink. An issue
 //! produces requests. A separate input confirms the batch. After a lost
 //! acknowledgement, inspect the sink before deciding whether to retry.
+pub mod chain;
 pub mod experiment;
 
 use crate::{At, Rule};
@@ -192,6 +193,18 @@ impl Plan {
         Ok(state.issued..end)
     }
 
+    // Construct the unique admissible proposal, assuming all outstanding
+    // outputs are visible. Only next_action may assert that assumption
+    // against an actual inventory.
+    fn next_input(&self, state: &State) -> Result<Input, Error> {
+        if state.acknowledged == state.issued {
+            return Ok(Input::Issue(self.items[self.issue(state)?].to_vec()));
+        }
+        let items = &self.items[state.acknowledged..state.issued];
+        let outputs = items.iter().map(|Item(k, v)| (k.clone(), v.clone())).collect();
+        Ok(Input::Acknowledge(outputs))
+    }
+
     pub fn inspect(&self, accepted: usize, inventory: &Inventory) -> Result<(), Error> {
         self.reconcile(&self.prefix(accepted)?, inventory).map(|_| ())
     }
@@ -206,17 +219,12 @@ impl crate::Owner<Plan> {
         if state.acknowledged == self.rule.items.len() {
             return Ok(Action::Complete);
         }
-        if state.acknowledged == state.issued {
-            let range = self.rule.issue(state)?;
-            return Ok(Action::Propose(Input::Issue(self.rule.items[range].to_vec())));
-        }
         let scope = state.acknowledged..state.issued;
         let items = &self.rule.items[scope.clone()];
         let missing: Vec<_> = items.iter().zip(&states[scope])
             .filter_map(|(item, status)| (*status == Status::Pending).then_some(item)).collect();
         if missing.is_empty() {
-            let outputs = items.iter().map(|Item(k, v)| (k.clone(), v.clone())).collect();
-            return Ok(Action::Propose(Input::Acknowledge(outputs)));
+            return self.rule.next_input(state).map(Action::Propose);
         }
         Ok(Action::Missing(missing))
     }

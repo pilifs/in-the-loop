@@ -577,7 +577,9 @@ The [driver](llm-dlc/tools/loop_review/quorum/driver.py) interrupts the leader a
 The [inbox adapter](llm-dlc/tools/loop_review/outbox.py) binds each event and file digest to the numbered review.
 Its shadow journal owns a private plan and the accepted event bytes. Proposals, pending requests and exported packets are detached copies.
 The checkout's [Rust delivery rule](engine/src/delivery.rs) proposes the next ordered batch, checks complete acknowledgements and reconciles output inventories.
-The isolated experiment and standalone reader retain the Python transition as an independent check.
+For a fixed plan of successful deliveries, the [Rust chain](engine/src/delivery/chain.rs) prepares every expected position under that rule.
+The [format adapter](engine/bridge/src/inbox.rs) binds exact request bytes and distinguishes file hashes with a trailing newline from event hashes without one.
+The host checks each reported prefix and inventory against this sequence. The isolated worker and standalone reader retain the Python transition as an independent check.
 Reconciliation reports visible but unacknowledged work without dispatching it.
 The [seeded simulation](llm-dlc/tools/loop_review/recovery.md#simulate-worker-interruptions) accepts generated requests or a publisher-pinned review.
 The [engine](engine/src/delivery/experiment.rs) commits each issue and acknowledgement separately, restarts the simulated worker and checks the complete journal against an uninterrupted control.

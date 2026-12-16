@@ -174,6 +174,36 @@ def prompts():
               "survey_sha256", digest(encode(result)))
 
 
+def inbox(path, pin):
+    """Compare a complete shadow journal repeatedly on one authenticated import."""
+    from loop_review import bundle, outbox
+
+    sys.addaudithook(offline)
+    report, _ = bundle.inspect(bundle.read(Path(path)), publisher=pin)
+    print("engine", "rust" if native.library() else "python", "jobs", len(report["rows"]))
+    for width in (1, 16, 64):
+        # Build the tape independently, without the native proposal path.
+        writer = outbox.Journal(outbox.plan(report, width), reference=True)
+        count = len(writer.plan["requests"])
+        while writer.done < count:
+            writer.apply(writer.proposal())
+            writer.apply(writer.proposal(writer.expected()))
+        packet = writer.packet(writer.delivered)
+        start = perf_counter_ns()
+        replay = outbox.Replay(report, width)
+        first = replay.verify(packet)
+        cold = (perf_counter_ns() - start) / 1e6
+        if (not first["complete"] or first["journalSha256"] != digest(encode(packet))
+                or any(r["sha256"] != packet["outputs"][r["effect"]] for r in first["rows"])):
+            raise ValueError("delivery differs from the reference")
+        answer, latency = timed(lambda: replay.verify(packet), 31)
+        if encode(first) != encode(answer):
+            raise ValueError("repeat verification differs")
+        print("batch", width, "events", first["events"], "outputs", first["outputs"],
+              "prepare_and_check_ms", round(cold, 3), "warm_check_ms", latency,
+              "result_sha256", digest(encode(first)))
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--startup"]:
         startup()
@@ -183,7 +213,9 @@ if __name__ == "__main__":
         launches()
     elif sys.argv[1:] == ["--prompts"]:
         prompts()
+    elif len(sys.argv) == 4 and sys.argv[1] == "--inbox":
+        inbox(*sys.argv[2:])
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --launches | --prompts]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --launches | --prompts | --inbox PACKAGE PIN]")

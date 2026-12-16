@@ -163,3 +163,64 @@ class InboxCapture(unittest.TestCase):
             actual = inbox_capture._check(left, right)
             with patch.object(native, "library", return_value=None):
                 self.assertEqual(inbox_capture._check(left, right), actual)
+
+class ReplayInbox(unittest.TestCase):
+    def test_all_cuts_are_independent_of_order_and_edits_to_previous_answers(self):
+        from loop_review import outbox
+        report = outbox._generated()
+        report["rows"][0]["id"] = "donnée-α"
+        replay = outbox.Replay(report, 16)
+        with patch.object(native, "library", return_value=None):
+            reference = outbox.Replay(report, 16)
+        journal = outbox.Journal(replay.plan, reference=True)
+        outputs = {}
+        packets = [journal.packet(outputs)]
+        while journal.done < len(report["rows"]):
+            journal.apply(journal.proposal())
+            packets.append(journal.packet(outputs))
+            outputs.update(journal.expected())
+            packets.append(journal.packet(outputs))
+            journal.apply(journal.proposal(journal.expected()))
+            packets.append(journal.packet(outputs))
+        report.clear()
+        replay.plan["requests"].clear()
+        for packet in reversed(packets):
+            answer = replay.verify(packet)
+            self.assertEqual(answer, reference.verify(packet))
+            self.assertEqual(answer["journalSha256"], digest(encode(packet)))
+            for row in answer["rows"]:
+                self.assertEqual(row["sha256"], packet["outputs"].get(row["effect"]))
+            answer["rows"][0].clear()
+        self.assertEqual(replay.verify(packets[-1]), reference.verify(packets[-1]))
+
+    def test_a_matching_tip_cannot_hide_a_retyped_or_reordered_prefix(self):
+        from copy import deepcopy
+        from loop_review import outbox
+        replay = outbox.Replay(outbox._generated(), 2)
+        writer = outbox.Journal(replay.plan, reference=True)
+        writer.apply(writer.proposal())
+        inventory = writer.expected()
+        writer.apply(writer.proposal(inventory))
+        packet = writer.packet(inventory)
+        first, second = packet["events"]
+        for changed in [dict(first, position=1.0), dict(first, position=True),
+                        dict(first, acknowledge=None), dict(first, requests=first["requests"][::-1]),
+                        dict(first, requests=[dict(r, flagged=int(r["flagged"])) for r in first["requests"]])]:
+            with self.assertRaises(ValueError):
+                replay.verify(dict(packet, events=[changed, second]))
+        for edit in [dict(packet, events=[second]), dict(packet, head=first["previous"]),
+                     dict(packet, extra=1), dict(packet, reviewSha256="a" * 64), dict(packet, schema="v2"), dict(packet, batch=True),
+                     dict(packet, outputs={})]:
+            with self.assertRaises(ValueError):
+                replay.verify(edit)
+        # Even a complete, internally consistent rehash must agree with
+        # the requests of the original review.
+        other = deepcopy(packet)
+        first, second = other["events"]
+        first["requests"][0]["job"] = "different"
+        second["previous"] = digest(encode(first))
+        other["outputs"] = second["acknowledge"] = dict(outbox._items(first["requests"]))
+        other["head"] = digest(encode(second))
+        with self.assertRaisesRegex(ValueError, "unexpected event"):
+            replay.verify(other)
+        self.assertEqual(replay.verify(packet)["acknowledged"], 2)

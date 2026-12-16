@@ -4,6 +4,37 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Did the simulation predict the recovery?
+
+**The simulated interruption and final journal matched the three-peer experiment byte for byte.**
+The [rehearsal](../tools/loop_review/recovery.md#exercise-the-cluster) used a local signed test-only warning review of the 4,031-job history, 16 requests per batch and three isolated ZooKeeper processes on one host.
+It interrupted job 003296, the first changed flag. The [Rust simulation](../tools/loop_review/recovery.md#simulate-worker-interruptions) used seed 42 with 500 trials.
+The input signature covers the review. These are observations of a disposable sink.
+
+| Point | Events | Files | Acknowledged | Journal SHA-256 |
+|---|---:|---:|---:|---|
+| Worker interrupted | 13 | 110 | 96 | `0a2f67554cd1ccb141ab21fd75eace52910e1753da9292b895503e3379f7d7f8` |
+| Recovered | 28 | 213 | 213 | `6c77547e62f11b5f58f9482c976812d164954b693c41d1414c18c5af4a958ee7` |
+
+The isolated leader's first proposal disappeared. A committed request whose reply was lost survived the next election.
+After the worker stopped, 14 files from the interrupted batch were visible. Recovery created the two missing files.
+When the leader lost its majority the client received an uncertain outcome. After quorum returned, the acknowledgement was present.
+The disk restart and readback through all three members took 1,154 ms. A separate restoration on fresh peers recovered the interruption in 1,250 ms and produced the identical final file.
+These are single observations. The experiment cannot establish availability across independent hosts.
+
+The [prepared verifier](../../engine/README.md#verify-several-cuts-of-one-delivery) and the previous independent reader agreed on every result row across 1,104 cuts, including partial inventories.
+The offline reader also verified the comparison inside an isolated network namespace.
+A fully rehashed change to an issued job still failed against its original plan.
+
+| Batch size | Events | Prepared Rust check | Prepared Python check |
+|---|---:|---:|---:|
+| 1 | 426 | 0.929 ms | 3.814 ms |
+| 16 | 28 | 0.570 ms | 1.730 ms |
+| 64 | 8 | 0.559 ms | 1.604 ms |
+
+Medians cover 31 complete packet checks on CPU 6, including returning all 213 rows.
+Preparing the decoded review and checking the first packet took 25–28 ms in both modes. Signature verification and startup are separate.
+
 ## How many notifications can a reviewer account for?
 
 The [private inbox audit](../tools/loop_review/sharing.md#check-notification-coverage) counted all 4,031 jobs and every notification file at `73efcaffb19e`.

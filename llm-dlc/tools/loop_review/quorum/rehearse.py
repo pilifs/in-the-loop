@@ -92,23 +92,25 @@ def run(args):
         backup = bundle.read(args.recover)
         if digest(encode(backup)) != args.expect_journal:
             raise ValueError("--recover requires a matching --expect-journal pin")
-        outbox.verify(report, backup)
         if args.batch is not None and args.batch != backup["batch"]:
             raise ValueError("cannot change the recorded batch size on recovery")
         args.batch = backup["batch"]
     elif args.expect_journal is not None:
         raise ValueError("--expect-journal needs --recover")
-    plan = outbox.plan(report, 16 if args.batch is None else args.batch)
+    replay = outbox.Replay(report, 16 if args.batch is None else args.batch)
+    if backup is not None:
+        replay.verify(backup)
+    plan = replay.plan
     jdk = args.jdk.resolve()
     jars = dependencies(jdk, args.bundle.resolve())
     temp = Path(os.environ.get("TMPDIR") or Path.home() / ".cache/in-the-loop")
     temp.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=temp) as folder:
         packet, cut = exercise(plan, Path(folder), jdk, jars, backup)
-    result = outbox.verify(report, packet)
+    result = replay.verify(packet)
     if not result["complete"]:
         raise RuntimeError("incomplete recovery")
-    prefix = outbox.verify(report, cut)
+    prefix = replay.verify(cut)
     outbox.require_prefix(cut, packet)
     if args.save_cut:
         files.put(args.save_cut, encode(cut) + b"\n")

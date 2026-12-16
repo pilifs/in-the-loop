@@ -600,6 +600,40 @@ Both events in the selected batch are proposed from the actual inventory.
 Each trial compares all issued keys, orders, payloads and the final journal bytes against the control.
 The [script interface](../llm-dlc/tools/loop_review/recovery.md#simulate-worker-interruptions) can export the first cut and final journal for independent replay.
 
+### Verify several cuts of one delivery
+
+For an import that contains only accepted issues alternating with complete acknowledgements, a fixed plan admits just one sequence.
+[Chain](src/delivery/chain.rs) constructs that sequence with the delivery transition and a trusted encoder.
+The encoder must bind the one-based position, previous digest and complete payload in deterministic bytes.
+The index stores those bytes, the head and the state at each event, using space linear in the complete sequence.
+Every check still compares the entire supplied prefix, tip and output inventory.
+A matching head alone cannot hide omitted or altered events.
+Use the journal for rejected inputs, overlapping histories or variable batching.
+
+The [v1 adapter](bridge/src/inbox.rs) preserves each canonical request as supplied by the local script.
+The script constructs requests only from a verified review. An imported packet cannot add to this plan.
+Use [Replay](../llm-dlc/tools/loop_review/outbox.py) to check successive packets in any order.
+
+```python
+replay = outbox.Replay(report, 16)
+before = replay.verify(interruption)
+after = replay.verify(recovery)
+outbox.require_prefix(interruption, recovery)
+```
+
+Individually valid cuts need not extend one another. The last check also requires every earlier visible output to remain present.
+The [benchmark](review_benchmark.py) builds a test journal with the independent script transition.
+Use a signed numbered package with supported inbox observations and a separately obtained publisher fingerprint.
+
+```sh
+ITL_ENGINE=rust python3 engine/review_benchmark.py --inbox "$package" "$pin"
+ITL_ENGINE=python python3 engine/review_benchmark.py --inbox "$package" "$pin"
+```
+
+The first timing includes hashing the decoded report, preparing the plan and checking the complete packet.
+The median of 31 subsequent checks includes returning all rows. Compare result digests at each batch size.
+Neither timing includes interpreter startup, signature verification or building the independent test journal.
+
 ### Restore a snapshot and check the tail
 
 Call `Journal::snapshot` with a new, empty output at a committed boundary.

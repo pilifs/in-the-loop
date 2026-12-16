@@ -71,6 +71,10 @@ The end digest alone permits other valid prefixes.
 
 ## Exercise the cluster
 
+This optional host experiment uses a previously prepared, pinned toolchain.
+Only the host launcher needs those tools. The simulation and offline reader run without them.
+[Comparison with simulated recovery](../../loops/getintheloop-north-star-2-results.md#did-the-simulation-predict-the-recovery)
+
 On the factory host, use Python 3.11 or later with cryptography 40 or later, Linux with Bubblewrap, and the [prepared dependencies](../../../verification/readiness/receipts/5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489.json).
 The launcher checks the JDK 17 tree and the selected ZooKeeper 3.8.4 classpath against that receipt.
 Use `--jdk DIR` and `--bundle DIR` to point to the same inputs elsewhere.
@@ -119,6 +123,8 @@ cmp "$out/restored.json" "$out/recovered.json"
 
 The [inbox adapter](outbox.py) takes only supported decisions from the verified report.
 In a checkout with the compiled bridge, the [Rust delivery rule](../../../engine/src/delivery.rs) checks request order, acknowledgements and output commitments.
+The [prepared sequence](../../../engine/README.md#verify-several-cuts-of-one-delivery) binds each event to its exact canonical bytes and position.
+The launcher and the two-packet comparison each prepare the review once. They check every supplied prefix independently before comparing the visible files.
 The standalone reader and the isolated experiment use the Python reference.
 Both distinguish a pending request from an output that is visible and still awaiting acknowledgement.
 Missing notifications and open comparisons never become deliveries.
