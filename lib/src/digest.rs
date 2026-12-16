@@ -22,7 +22,7 @@ pub fn sha256(data: &[u8]) -> [u8; 32] {
     finish(INITIAL, 0, data)
 }
 
-fn hex(bytes: [u8; 32]) -> String {
+pub(crate) fn hex(bytes: [u8; 32]) -> String {
     const DIGITS: &[u8; 16] = b"0123456789abcdef";
     let mut result = String::with_capacity(64);
     for byte in bytes {

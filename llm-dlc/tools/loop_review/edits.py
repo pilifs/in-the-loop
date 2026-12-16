@@ -32,11 +32,15 @@ def read(path, parent):
     return policy, doc["preview"]
 
 
-def check(report, preview):
+def counts(report):
     counts = {key: report["summary"][key] for key in COUNTS}
     if "inbox" in report:
         counts["inboxChanges"] = report["inbox"]["changed"]
-    if encode(counts) != encode(preview):
+    return counts
+
+
+def check(report, preview):
+    if encode(counts(report)) != encode(preview):
         raise ValueError("the proposed counts do not match replay")
 
 

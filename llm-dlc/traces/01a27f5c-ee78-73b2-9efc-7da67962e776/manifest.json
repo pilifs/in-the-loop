@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T21:16:21.198Z",
-  "duration_seconds": 22654,
+  "ended": "2026-12-16T21:27:18.515Z",
+  "duration_seconds": 23311,
   "stats": {
     "turns": 12,
-    "api_calls": 1863,
-    "tool_calls": 3294,
-    "tool_errors": 43,
+    "api_calls": 1920,
+    "tool_calls": 3400,
+    "tool_errors": 44,
     "compactions": 11,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 3511072,
-      "output_tokens": 698830,
-      "cache_read_input_tokens": 387397043,
+      "input_tokens": 3616488,
+      "output_tokens": 722169,
+      "cache_read_input_tokens": 399160989,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1662,
-    "Bash": 1522,
-    "spawn_agent": 36,
-    "apply_patch": 31,
+    "exec": 1717,
+    "Bash": 1570,
+    "spawn_agent": 37,
+    "apply_patch": 33,
     "followup_task": 31,
     "send_message": 11,
     "list_agents": 1
@@ -55,6 +55,7 @@
     "llm-dlc/tools/loop_review/admissions.py",
     "llm-dlc/tools/loop_review/budget_forks.py",
     "llm-dlc/tools/loop_review/conditional.py",
+    "llm-dlc/tools/loop_review/edits.py",
     "llm-dlc/tools/loop_review/files.py",
     "llm-dlc/tools/loop_review/finite_match.py",
     "llm-dlc/tools/loop_review/fork.md",
@@ -66,6 +67,7 @@
     "llm-dlc/tools/loop_review/pinned.py",
     "llm-dlc/tools/loop_review/proof_fork.py",
     "llm-dlc/tools/loop_review/recovery.md",
+    "llm-dlc/tools/loop_review/selection.py",
     "llm-dlc/tools/loop_review/session_case.py",
     "llm-dlc/tools/loop_review/session_worker.py",
     "llm-dlc/tools/loop_review/sessions.md",
@@ -235,24 +237,24 @@
     {
       "index": 11,
       "started": "2026-12-16T21:07:38.209Z",
-      "ended": "2026-12-16T21:16:21.198Z",
+      "ended": "2026-12-16T21:27:18.515Z",
       "turns": 1,
-      "api_calls": 47,
+      "api_calls": 104,
       "usage": {
-        "input_tokens": 149708,
-        "output_tokens": 18694,
-        "cache_read_input_tokens": 5094295,
+        "input_tokens": 255124,
+        "output_tokens": 42033,
+        "cache_read_input_tokens": 16858241,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 155127
+      "peak_context_tokens": 259256
     }
   ],
   "log": {
-    "sha256": "cfe699f6791b089b1ea6f5aec4070ce1bdb0d6795b6980f8544e4cee4c425749",
-    "bytes": 28066903,
-    "lines": 15223,
+    "sha256": "ceb71d1ea03dc3f38eb9a2a8f287ea8b9bd4787f23ba14132f8e5599dc7d3971",
+    "bytes": 28969481,
+    "lines": 15676,
     "gzip_bytes": null,
-    "cutId": "97d63a9845ee40e19875f7e190d8890f9cda712a4f2a1af1c09c4d4c8f0be4f6",
+    "cutId": "57a5f8d2bf5151b1fc43e1e1a7e1cbc9ef19add8565d709de1bf254fba10b21d",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -649,6 +651,14 @@
       "summary": "Authenticate sparse selections and growing event prefixes",
       "body": "Index opaque records and overlapping labels in Rust, verify hidden ranges and check earlier roots across appends. The journal experiment reproduced all 25 matching retries among 100,003 events. Debug and release tests passed, including every subset through nine records. The changed suite executed 1,440 tests with 19 skipped and no failures.",
       "log_sha256": "cfe699f6791b089b1ea6f5aec4070ce1bdb0d6795b6980f8544e4cee4c425749"
+    },
+    {
+      "change_id": "moozpzswmzozwpyqoymwkqmvuspslpmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify and fork selected jobs from a signed import",
+      "body": "Sign a separate Merkle index with the existing one-use publisher key. Let a reviewer verify an exact query, reopen identities and return a named exception proposal for full replay. Both readers checked five crossings in 5,496 bytes. A network-isolated reader returned the same 450-byte proposal and the restored Git receipt matched the earlier browser result byte for byte. The changed suite ran 3,868 tests with 19 skipped. Debug and release passed, as did 2,222 differential selections and 23,576 refusal checks.",
+      "log_sha256": "ceb71d1ea03dc3f38eb9a2a8f287ea8b9bd4787f23ba14132f8e5599dc7d3971"
     }
   ],
   "logs": {
@@ -1090,6 +1100,15 @@
       "lines": 15223,
       "gzip_bytes": null,
       "cutId": "97d63a9845ee40e19875f7e190d8890f9cda712a4f2a1af1c09c4d4c8f0be4f6",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "ceb71d1ea03dc3f38eb9a2a8f287ea8b9bd4787f23ba14132f8e5599dc7d3971": {
+      "url": null,
+      "bytes": 28969481,
+      "lines": 15676,
+      "gzip_bytes": null,
+      "cutId": "57a5f8d2bf5151b1fc43e1e1a7e1cbc9ef19add8565d709de1bf254fba10b21d",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

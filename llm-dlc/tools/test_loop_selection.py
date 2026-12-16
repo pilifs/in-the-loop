@@ -1,0 +1,139 @@
+"""A selection can support a proposal without implying review of unseen decisions."""
+from contextlib import redirect_stderr, redirect_stdout
+from copy import deepcopy
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import loop
+from loop_review import bundle, digest, edits, encode, engine, files, merkle, native, selection
+
+
+def fixture(warning=False):
+    first = dict(id="source-a", purpose="test", estimate=100, explicit=None, ceiling=500, timeout=400,
+                 ratio=1.5, status="passed", warning=False, wall=360, stall=30, contextSha256=digest(b"a"),
+                 steps=[dict(index=1, explicit=None, timeout=400, wall=360)])
+    rows = [first, dict(first, id="source-b", status="failed"), dict(first, id="source-c", warning=True),
+            dict(first, id="source-d", wall=4), dict(id="source-e", gap="missing receipt")]
+    history = dict(schema=files.HISTORY, jobs=rows, sourceGaps=2, revision="a" * 40)
+    inbox = {"source-a": dict(otherAttention=0, conflicts=0, notificationSha256=digest(b"notice"))}
+    pin = digest(encode(history))
+    policy = dict(engine.DEFAULT, multiplier=4 if warning else 1, warning=1.4, allow=["test"], keepJobs=["source-d"])
+    parent = files.review(history, pin, engine.DEFAULT)
+    report = files.review(history, pin, policy, parent)
+    package, private, index = bundle.seal_indexed(history, report, inbox)
+    return history, package, private, index, bundle.authenticate(package)
+
+
+class Selection(unittest.TestCase):
+    def test_crossings_with_earlier_exceptions_replay_and_restore_a_full_patch(self):
+        history, package, private, index, pin = fixture()
+        parent, _ = bundle.inspect(package, publisher=pin)
+        table = selection.prepare(package, index, pin)
+        packet = table.select(index, ["crossing"], [])
+        self.assertNotIn(b"source-a", encode(packet))
+        self.assertNotIn(private["nonces"][0].encode(), encode(packet))
+        self.assertNotIn(package["history"]["jobs"][2]["commitment"].encode(), encode(packet))
+        opening = bundle.disclose(package, private, history, "job-000001")
+        answer = selection.verify(packet, pin, ["crossing"], openings=[opening])
+        self.assertEqual((answer["selected"], answer["withheld"], answer["sourceGaps"]), (2, 3, 2))
+        self.assertEqual(answer["withheldViolations"], 1)
+        self.assertFalse(answer["fullReportChecked"] or answer["sourceChecked"])
+        self.assertEqual(answer["opened"]["job-000001"]["fact"], history["jobs"][0])
+        self.assertEqual(encode(answer["rows"]), encode(parent["rows"][:2]))
+        proposal = selection.protect(answer)
+        self.assertEqual(proposal["keepJobs"], ["job-000001", "job-000002", "job-000004"])
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "patch"
+            path.write_bytes(encode(proposal))
+            policy, preview = edits.read(path, parent)
+            child = files.review(package["history"], parent["historySha256"], policy, parent)
+            edits.check(child, preview)
+        self.assertEqual((preview["crossings"], preview["violations"], preview["inboxChanges"]), (0, 1, 0))
+
+    def test_same_selection_with_and_without_native_code_and_empty_matches(self):
+        _, package, _, index, pin = fixture(warning=True)
+        table = selection.prepare(package, index, pin)
+        matches, jobs = ["inbox-change", "unknown"], ["job-000004"]
+        packet = table.select(index, matches, jobs)
+        result = selection.verify(packet, pin, matches, jobs)
+        self.assertEqual([row["id"] for row in result["rows"]],
+                         ["job-000001", "job-000003", "job-000004", "job-000005"])
+        self.assertEqual(selection.protect(result)["preview"]["inboxChanges"], 0)
+        empty = table.select(index, ["crossing"], [])
+        self.assertEqual(selection.verify(empty, pin, ["crossing"])["selected"], 0)
+        with patch.object(native, "library", return_value=None):
+            self.assertEqual(encode(selection.prepare(package, index, pin).select(index, matches, jobs)), encode(packet))
+            self.assertEqual(encode(selection.verify(packet, pin, matches, jobs)), encode(result))
+            self.assertEqual(selection.verify(empty, pin, ["crossing"])["withheld"], 5)
+        with self.assertRaisesRegex(ValueError, "requested jobs"):
+            selection.verify(empty, pin, ["unknown"])
+        with self.assertRaisesRegex(ValueError, "requested jobs"):
+            selection.verify(packet, pin, ["inbox-change", "unknown"])
+
+    def test_missing_match_valid_subset_and_repeated_or_unrelated_openings(self):
+        history, package, private, index, pin = fixture()
+        table = selection.prepare(package, index, pin)
+        packet = table.select(index, ["passed-crossing"], [])
+        with self.assertRaisesRegex(ValueError, "omits"):
+            selection.verify(packet, pin, ["crossing"])
+        a, b = [bundle.disclose(package, private, history, f"job-00000{i}") for i in (1, 2)]
+        for openings in ([a, a], [b], [dict(a, nonce=b["nonce"])], [dict(a, index=True)],
+                         [dict(a, notification=dict(a["notification"], conflicts=0.0))]):
+            with self.assertRaises(ValueError):
+                selection.verify(packet, pin, ["passed-crossing"], openings=openings)
+        _, other, _, second, second_pin = fixture()
+        with self.assertRaisesRegex(ValueError, "fingerprint"):
+            selection.prepare(other, index, pin)
+        with self.assertRaisesRegex(ValueError, "fingerprint"):
+            selection.verify(packet, second_pin, ["passed-crossing"])
+        with self.assertRaises(ValueError):
+            selection.verify(dict(packet, index=second), second_pin, ["passed-crossing"])
+
+    def test_corrupt_counts_proofs_projection_and_notification_are_rejected(self):
+        _, package, _, index, pin = fixture()
+        table = selection.prepare(package, index, pin)
+        original = table.select(index, ["crossing"], [])
+        for change in (
+                lambda p: p["inputs"].reverse(), lambda p: p["inputs"].pop(),
+                lambda p: p["inputs"][0][0].update(wall=360.0), lambda p: p["inputs"][0][0].update(extra=False),
+                lambda p: p["inputs"][0].__setitem__(1, None), lambda p: p["inputs"][0][1].update(conflicts=False),
+                lambda p: p["hidden"].pop(), lambda p: p["hidden"].reverse(),
+                lambda p: p["hidden"][0].__setitem__(0, True), lambda p: p["hidden"][0].__setitem__(0, 0),
+                lambda p: p["index"]["body"].update(sourceGaps=0), lambda p: p.update(extra=[])):
+            packet = deepcopy(original)
+            change(packet)
+            with self.assertRaises(ValueError):
+                selection.verify(packet, pin, ["crossing"])
+            with patch.object(native, "library", return_value=None), self.assertRaises(ValueError):
+                selection.verify(packet, pin, ["crossing"])
+        for jobs in [[], ["job-000000"], ["job-000001"] * 2, ["job-000006"]]:
+            with self.assertRaises(ValueError):
+                table.select(index, [], jobs)
+
+    def test_a_hidden_baseline_violation_is_an_alert_even_on_a_negative_query(self):
+        _, package, _, index, pin = fixture()
+        packet = selection.prepare(package, index, pin).select(index, ["unexpected"], [])
+        with TemporaryDirectory() as folder, redirect_stdout(StringIO()), redirect_stderr(StringIO()) as err:
+            path = Path(folder) / "selection"
+            path.write_bytes(encode(packet) + b"\n")
+            args = loop.parser().parse_args(["select", str(path), "--publisher", pin, "--match", "unexpected"])
+            self.assertEqual(selection.run(args), 1)
+            self.assertIn("1 reported outside", err.getvalue())
+
+    def test_each_ragged_boundary_agrees_with_the_source_only_reader(self):
+        for count in (1, 2, 3, 5, 8, 17, 31, 32, 33, 127, 128, 129):
+            rows = [[1 << (i % 64), digest(encode(i))] for i in range(count)]
+            index = merkle.Index(rows)
+            with patch.object(native, "library", return_value=None):
+                portable = merkle.Index(rows)
+            for mask in (0, 1, 1 << 63, 2**64 - 1):
+                answer = root, selected, hidden = index.select(mask, [count - 1])
+                self.assertEqual(answer, portable.select(mask, [count - 1]))
+                shown = [[pos, *rows[pos]] for pos in selected]
+                omitted = merkle.verify(root, shown, hidden)
+                self.assertFalse(omitted & mask)
+                with patch.object(native, "library", return_value=None):
+                    self.assertEqual(omitted, merkle.verify(root, shown, hidden))

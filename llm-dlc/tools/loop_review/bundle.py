@@ -24,56 +24,57 @@ def _check(actual, expected, label):
         raise ValueError(f"{label} differs from committed evidence")
 
 
-def _hex(value, length=64):
+def unhex(value, length=64):
     if not isinstance(value, str) or not re.fullmatch(rf"[0-9a-f]{{{length}}}", value):
         raise ValueError("invalid review digest or key")
     return bytes.fromhex(value)
 
 
-def _sign(body):
-    # One identity for this import only. No signing material is exported.
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
-    key = Ed25519PrivateKey.generate()
-    body["publisher"] = key.public_key().public_bytes_raw().hex()
-    return key.sign(encode(body)).hex()
+# Older byte-pinned readers still refer to this spelling.
+_hex = unhex
 
 
-def authenticate(package, expected=None):
+def verify_publisher(body, signature, expected):
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
+    key = unhex(body["publisher"])
+    try:
+        Ed25519PublicKey.from_public_bytes(key).verify(unhex(signature, 128), encode(body))
+    except InvalidSignature:
+        raise ValueError("invalid publisher signature") from None
+    if expected is not None and digest(key) != expected:
+        raise ValueError("publisher differs from supplied fingerprint")
+    return digest(key)
+
+
+def authenticate(package, expected=None):
     if set(package) != {"body", "signature", "history"}:
         raise ValueError("unexpected package fields")
     body = package["body"]
     if body["schema"] != PACKAGE or set(body) != {"schema", "publisher", "review", "originalReceiptSha256"}:
         raise ValueError("unsupported package manifest")
-    _hex(body["originalReceiptSha256"])
-    key = _hex(body["publisher"])
-    try:
-        Ed25519PublicKey.from_public_bytes(key).verify(_hex(package["signature"], 128), encode(body))
-    except InvalidSignature:
-        raise ValueError("invalid publisher signature") from None
-    if expected is not None and digest(key) != expected:
-        raise ValueError("publisher differs from supplied fingerprint")
+    unhex(body["originalReceiptSha256"])
+    publisher = verify_publisher(body, package["signature"], expected)
     if digest(encode(package["history"])) != body["review"]["historySha256"]:
         raise ValueError("timing history differs from signed digest")
-    return digest(key)
+    return publisher
 
 
 def _commit(sha, index, nonce, fact, notification):
-    _hex(nonce)
+    unhex(nonce)
     return digest(encode([OPENING, sha, index, nonce, fact, notification]))
 
 
+def notification(item):
+    counts = {k: item[k] for k in ("otherAttention", "conflicts")}
+    if any(type(n) is not int or n < 0 for n in counts.values()):
+        raise ValueError("invalid inbox evidence")
+    return counts
+
+
 def _inbox(facts, ids):
-    result = {}
-    for key, item in facts.items():
-        counts = {k: item[k] for k in ("otherAttention", "conflicts")}
-        if any(type(n) is not int or n < 0 for n in counts.values()):
-            raise ValueError("invalid inbox evidence")
-        result[ids[key]] = counts
-    return result
+    return {ids[key]: notification(item) for key, item in facts.items()}
 
 
 def _promotion(record, ids):
@@ -82,7 +83,7 @@ def _promotion(record, ids):
     if record["defaultRun"] not in ("unknown", "passed", "skipped"):
         raise ValueError("invalid promotion test status")
     for k in ("tagObject", "tree", "commit"):
-        _hex(record[k], 40)
+        unhex(record[k], 40)
     if record["decidedAt"] is not None and not re.fullmatch(r"[0-9T:.+Z-]{10,40}", record["decidedAt"]):
         raise ValueError("invalid promotion date")
     matched = sorted({ids[key] for key in record["matches"]})
@@ -99,8 +100,8 @@ def _project(history, sha, commitments, inbox, promotion):
     ids = {r["id"]: p["id"] for r, p in zip(history["jobs"], jobs)}
     if type(history["sourceGaps"]) is not int or history["sourceGaps"] < 0:
         raise ValueError("invalid gap count")
-    _hex(history["revision"], 40)
-    _hex(sha)
+    unhex(history["revision"], 40)
+    unhex(sha)
     return dict(schema=TIMINGS, revision=history["revision"], sourceGaps=history["sourceGaps"],
                 originalSha256=sha, jobs=jobs, inbox=_inbox(inbox, ids), promotion=_promotion(promotion, ids)), ids
 
@@ -113,6 +114,18 @@ def _replay(history, sha, report, translate):
 
 
 def seal(history, report, inbox, promotion=None):
+    package, private, _ = _seal(history, report, inbox, promotion, False)
+    return package, private
+
+
+def seal_indexed(history, report, inbox, promotion=None):
+    """Also sign the sparse index before discarding this import's key."""
+    return _seal(history, report, inbox, promotion, True)
+
+
+def _seal(history, report, inbox, promotion, indexed):
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
     sha = report["historySha256"]
     _check(digest(encode(history)), sha, "source history")
     nonces = [secrets.token_hex(32) for _ in history["jobs"]]
@@ -122,10 +135,17 @@ def seal(history, report, inbox, promotion=None):
     shared = _replay(projected, digest(encode(projected)), report, lambda p: projection.remap(p, ids))
     _same_decisions(report, shared)
     body = dict(schema=PACKAGE, review=files.receipt(shared), originalReceiptSha256=digest(encode(files.receipt(report))))
-    signature = _sign(body)
+    key = Ed25519PrivateKey.generate()
+    body["publisher"] = key.public_key().public_bytes_raw().hex()
+    signature = key.sign(encode(body)).hex()
     package = dict(body=body, signature=signature, history=projected)
     private = dict(schema=PRIVATE, manifestSha256=digest(encode(body)), nonces=nonces, inbox=inbox)
-    return package, private
+    index = None
+    if indexed:
+        from . import selection
+        header = selection.header(package, shared, selection.Index(shared).root)
+        index = dict(body=header, signature=key.sign(encode(header)).hex())
+    return package, private, index
 
 
 def _same_decisions(original, shared):
@@ -151,20 +171,27 @@ def disclose(package, private, history, job):
     raise ValueError("choose a numbered job from the package")
 
 
+def check_opening(item, manifest, original, projected, counts):
+    """Check one source opening against an already authenticated projection."""
+    if set(item) != {"schema", "manifestSha256", "index", "nonce", "fact", "notification"} or (
+            item["schema"] != OPENING or item["manifestSha256"] != manifest):
+        raise ValueError("opening belongs to another package")
+    index, fact, notice = item["index"], item["fact"], item["notification"]
+    key = projection.alias(index)
+    commitment = _commit(original, index, item["nonce"], fact, notice)
+    _check(projection.project(fact, index, commitment), projected, "opening")
+    _check(notification(notice) if notice is not None else None, counts, "notification")
+    return key, dict(fact=fact, notification=notice)
+
+
 def _open(package, item):
     history = package["history"]
-    if set(item) != {"schema", "manifestSha256", "index", "nonce", "fact", "notification"} or (
-            item["schema"] != OPENING or item["manifestSha256"] != digest(encode(package["body"]))):
-        raise ValueError("opening belongs to another package")
-    index, fact, notification = item["index"], item["fact"], item["notification"]
+    index = item["index"]
     key = projection.alias(index)
     if index > len(history["jobs"]):
         raise ValueError("opening outside the signed range")
-    commitment = _commit(history["originalSha256"], index, item["nonce"], fact, notification)
-    _check(projection.project(fact, index, commitment), history["jobs"][index-1], "opening")
-    projected = _inbox({key: notification}, {key: key}) if notification is not None else {}
-    _check(projected.get(key), history["inbox"].get(key), "notification")
-    return key, dict(fact=fact, notification=notification)
+    return check_opening(item, digest(encode(package["body"])), history["originalSha256"],
+                         history["jobs"][index-1], history["inbox"].get(key))
 
 
 def inspect(package, openings=(), publisher=None):

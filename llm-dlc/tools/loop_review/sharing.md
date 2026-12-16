@@ -38,6 +38,77 @@ Numbered jobs still reveal purpose, status, the exact timing inputs and observat
 Anyone with the source revision can reconstruct every numbered identity in job order. Timings may also identify jobs.
 Treat the choice of audience as a disclosure decision.
 
+## Review only the crossing jobs
+
+A reviewer can check selected decisions without receiving the whole numbered history.
+The publisher opts in at import time. The same ephemeral key signs the ordinary v1 package and a separate small index.
+Earlier packages remain usable in full. An index created after the key disappears cannot carry that signature.
+
+Start from the [1.51× example](README.md#compare-many-time-policies) with `factory.loop` and `choice.json` under `$out`.
+Use separate private paths. This example shows what the owner and recipient run locally.
+
+```sh
+tool=llm-dlc/tools/loop.py
+python3 "$tool" pack "$out/factory.loop" "$out/choice.json" "$out/numbered.loop" \
+  --private "$out/openings" --index "$out/index" > "$out/signer"
+pin=$(awk '/fingerprint/{print $NF}' "$out/signer")
+python3 "$tool" select "$out/index" --package "$out/numbered.loop" --publisher "$pin" \
+  --match crossing --out "$out/crossings"
+python3 "$tool" reader "$out/reader.pyz"
+```
+
+The owner has replayed the entire package and checked the signed index against every row.
+For the recipient, only `crossings`, a trusted reader and the independently obtained fingerprint are necessary.
+Set `pin` from that independent channel. The reviewer supplies the query again.
+A valid answer to a narrower request cannot stand in for all crossings.
+
+```sh
+python3 "$out/reader.pyz" select "$out/crossings" --publisher "$pin" --match crossing \
+  --protect "$out/exceptions.json" --json
+```
+
+The five rows reproduce their decisions, including the open worker outcomes.
+The reader checks the proof for those positions, ensures no hidden subtree reports another crossing and separates selected counts from publisher totals.
+A baseline violation anywhere in the signed totals triggers an alert and exit 1, even when its row is withheld.
+For a separate private opening, the owner can use `disclose` as above with the numbered package, original and openings.
+The recipient adds `--open PATH` to the same query. The opening must identify a selected job. Only `--json` prints its contents.
+
+The optional `--protect` returns an **unsigned** proposal to keep the original rule on every changed, assessed job in the selection.
+No original identity is needed. The preview adds the selected decisions' changes to the publisher's reported totals.
+The owner checks the complete parent and preview with the ordinary exception reader before restoring the original identities.
+
+```sh
+python3 "$tool" diff "$out/numbered.loop" --publisher "$pin" --patch "$out/exceptions.json" \
+  --check --save "$out/revised.json"
+python3 "$tool" verify "$out/numbered.loop" "$out/revised.json" --publisher "$pin" \
+  --against-git --restore "$out/restored.json"
+```
+
+**Disclosure limits.** A selection is private. It reveals the revision, policy including numbered exceptions, totals, source gaps, positions, selected timing inputs and notification counts.
+Each omitted subtree reveals its combined labels, sometimes for a single neighbour.
+The recipient verifies membership and coverage **under the publisher's labels**.
+Replaying hidden rows, checking omitted classifications or establishing the original report digest requires the full package.
+The index cannot establish that every real attempt was imported or that an outside worker acted.
+
+### Index and selection format
+
+Both documents use the existing canonical JSON encoding and final LF.
+The detached `factory-review-index/v1` body commits to the v1 manifest, projected history, original history and report digests, revision, policy, source gaps, totals, reader digests, public key and [Merkle root](../../../engine/README.md#check-a-selection-against-a-growing-journal).
+The signature covers the body exactly as for a package.
+The root is `[count, [mask, digestHex]]`. The application digest is SHA-256 over the encoded **complete numbered report row**, including the input commitment and any delivery comparison.
+Label bits 0 through 8 correspond in order to `intended`, `unexpected`, `unknown`, `violation`, `open`, `crossing`, `passed-crossing`, `inbox-change` and `inbox-open`.
+
+A `factory-review-selection/v1` document holds the signed index, an ordered `inputs` list of pairs (numbered fact, inbox counts or null) and a `hidden` list of mask and digest pairs.
+The reader derives zero-based positions from the one-based job aliases and reconstructs every disclosed row with the pinned rules.
+Repeat `--match` or `--job` to request the union. Neither additional rows nor omissions are accepted.
+A query matching nothing can be checked with a single opaque root.
+[The adapter](selection.py) calls the Rust index or the [independent source reader](merkle.py). Compare the paths on an existing import with
+
+```sh
+ITL_ENGINE=rust python3 engine/review_benchmark.py --selection "$out/numbered.loop" "$out/index" "$pin"
+ITL_ENGINE=python python3 engine/review_benchmark.py --selection "$out/numbered.loop" "$out/index" "$pin"
+```
+
 ## Check notification coverage
 
 Ask for a private account of which current attempts and notification files the importer could pair.

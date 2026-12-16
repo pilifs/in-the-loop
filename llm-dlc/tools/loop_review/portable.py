@@ -10,10 +10,10 @@ MODULES = ("__init__", "admission", "gates", "admission_page", "admissions", "an
            "combination", "conditional", "consequences", "consequences_page", "finite_exchange", "finite_forks", "finite_match",
            "finite_paths", "finite_worker", "finite_answer", "optional_audit", "controls", "control_cases",
            "control_focus", "control_source", "controls_page", "finite_calls", "finite_v1", "delivery", "downstream",
-           "demo", "dependencies", "native", "edits", "engine", "files", "fork_page", "impact", "implementation", "jvm_comparison", "jvm_replay", "meter", "meter_page", "observation", "outbox", "page",
+           "demo", "dependencies", "native", "edits", "engine", "files", "fork_page", "impact", "implementation", "jvm_comparison", "jvm_replay", "merkle", "meter", "meter_page", "observation", "outbox", "page",
            "path_graph", "paths", "paths_page", "phase_replay", "prepared_test", "proof_fork", "question_scope", "review_reference", "scope_exchange", "scope_forks", "scope_minimum", "scope_page",
            "precision", "precision_page", "scope_review", "scope_review_page",
-           "progress", "projection", "stall_fit", "stall_transfer", "proposal", "recheck", "repair", "reservations", "session_case", "session_page", "session_replay", "session_worker", "sessions",
+           "progress", "projection", "stall_fit", "stall_transfer", "proposal", "recheck", "repair", "reservations", "selection", "session_case", "session_page", "session_replay", "session_worker", "sessions",
            "rules", "time_v1", "tour", "tour_page", "turn_page", "turn_protocol", "turns", "window", "window_example", "window_page",
            "witness", "worker_cli", "worker_page", "worker_simulation", "workers")
 

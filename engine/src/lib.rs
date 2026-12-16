@@ -30,6 +30,11 @@ pub mod turns;
 mod digest;
 pub use digest::sha256;
 
+/// Encode an existing commitment without hashing it again.
+pub fn digest_hex(bytes: [u8; 32]) -> String {
+    digest::hex(bytes)
+}
+
 use serde::{Deserialize, Serialize};
 
 /// A slot is a dense, partition-local index. Resolve external names once,

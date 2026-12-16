@@ -12,10 +12,11 @@ from loop_review import PORTABLE, bundle, digest, edits, encode, engine, files
 
 
 def parser():
-    from loop_review import audit_runner, capacity_cli, claims, consequences, control_cases, controls, impact, meter, paths, proof_fork, proposal as source_review, tour, turns, window
+    from loop_review import audit_runner, capacity_cli, claims, consequences, control_cases, controls, impact, meter, paths, proof_fork, proposal as source_review, selection, tour, turns, window
 
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = cli.add_subparsers(dest="command", required=True)
+    selection.arguments(commands.add_parser("select", help=selection.__doc__, allow_abbrev=False))
     demo = commands.add_parser("demo", help="follow a runner fix across eight recorded fixture jobs", allow_abbrev=False)
     demo.add_argument("--html", type=Path, help="write an interactive offline walkthrough to a new file")
     tour.arguments(commands.add_parser("tour", help=tour.__doc__, allow_abbrev=False))
@@ -90,6 +91,7 @@ def parser():
         pack.add_argument("receipt", type=Path)
         pack.add_argument("package", type=Path)
         pack.add_argument("--private", type=Path, required=True, help="separate, private file for later openings")
+        pack.add_argument("--index", type=Path, help="also sign a separate index for selective disclosure")
         pack.add_argument("--promotion", help="compare against the local promotion tag at this exact commit")
     answer = commands.add_parser("answer", help="apply this runner's time rules to projected inputs", allow_abbrev=False)
     answer.add_argument("questions", type=Path)
@@ -370,16 +372,23 @@ def source(revision, promotion=None):
 def pack(args):
     if args.private.resolve() == args.package.resolve():
         raise ValueError("the private file must be separate from the package")
+    if args.index and args.index.resolve() in (args.private.resolve(), args.package.resolve()):
+        raise ValueError("the index needs its own file")
     history, sha = files.load(args.history)
     original, inbox, record = source(history["revision"], args.promotion)
     if digest(encode(original)) != sha:
         raise ValueError("history differs from pinned Git tree")
     sys.addaudithook(offline)
     report = files.verify(args.receipt, original, sha)
-    package, private = bundle.seal(original, report, inbox, record)
+    if args.index:
+        package, private, index = bundle.seal_indexed(original, report, inbox, record)
+    else:
+        package, private = bundle.seal(original, report, inbox, record)
     shared, evidence = bundle.inspect(package)
     files.put(args.private, encode(private) + b"\n")
     files.put(args.package, encode(package) + b"\n")
+    if args.index:
+        files.put(args.index, encode(index) + b"\n")
     print(f"Signed {len(shared['rows']):,} jobs. Publisher fingerprint {evidence['publisher']}")
     print("Keep the private file and original history separate. Anyone with the source revision can recover "
           "every job name in order. Timings can also identify jobs.")
@@ -625,6 +634,10 @@ def main():
     if args.command == "pack":
         pack(args)
         return 0
+    if args.command == "select":
+        from loop_review import selection
+        sys.addaudithook(offline)
+        return selection.run(args)
     if args.command == "disclose":
         sys.addaudithook(offline)
         package = bundle.read(args.package)

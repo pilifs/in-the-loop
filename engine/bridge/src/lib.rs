@@ -8,13 +8,38 @@ use std::collections::BTreeMap;
 use std::panic::catch_unwind;
 use std::sync::{Arc, Mutex};
 
+mod evidence;
 mod inbox;
 mod limits;
 mod observations;
 
 type Emit = extern "C" fn(*const u8, usize);
 
+// The adapter supplies canonical lowercase hex. Decode both halves
+// directly and reject anything outside that alphabet, including UTF-8.
+fn digest(s: &str) -> Option<[u8; 32]> {
+    const HEX: [u8; 256] = {
+        let mut table = [0xff; 256];
+        let mut i = 0;
+        while i < 16 {
+            table[b"0123456789abcdef"[i] as usize] = i as u8;
+            i += 1;
+        }
+        table
+    };
+    let raw: &[u8; 64] = s.as_bytes().try_into().ok()?;
+    let mut invalid = 0;
+    let result = std::array::from_fn(|i| {
+        let high = HEX[raw[2 * i] as usize];
+        let low = HEX[raw[2 * i + 1] as usize];
+        invalid |= high | low;
+        high << 4 | low
+    });
+    (invalid < 16).then_some(result)
+}
+
 enum Prepared {
+    Evidence(itl_engine::evidence::Index),
     Inbox(inbox::Review),
     Delivery(delivery::Plan),
     Limits(limits::Limits),
@@ -27,6 +52,7 @@ enum Prepared {
 
 #[derive(Deserialize)]
 enum Prepare {
+    Evidence(Vec<evidence::Pair>),
     Inbox(inbox::Selection),
     Delivery(usize, Vec<delivery::Item>),
     Limits(Vec<limits::Row>),
@@ -56,6 +82,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let table = match serde_json::from_slice(bytes).ok()? {
+            Prepare::Evidence(rows) => Prepared::Evidence(evidence::prepare(rows)?),
             Prepare::Inbox(selection) => Prepared::Inbox(inbox::Review::prepare(selection)?),
             Prepare::Delivery(width, items) => Prepared::Delivery(delivery::Plan::new(width, items).ok()?),
             Prepare::Limits(rows) => Prepared::Limits(limits::prepare(rows)?),
@@ -88,6 +115,8 @@ pub extern "C" fn itl_drop_v1(handle: u64) {
 
 #[derive(Deserialize)]
 enum Operation {
+    Evidence(u64, Vec<u64>),
+    VerifyEvidence(evidence::Proof),
     Exchange(exchange::Plan, exchange::State, exchange::Input),
     Bindings(Vec<bindings::Record>, Vec<bindings::Record>),
     Propose(usize, Option<delivery::Inventory>),
@@ -130,6 +159,9 @@ fn query(handle: u64, op: Operation) -> Result<Vec<u8>, Error> {
     let table = REGISTRY.lock().map_err(|_| Error::TooLarge)?
         .tables.get(&handle).cloned().ok_or(Error::Unknown(0))?;
     let (graph, op) = match (table.as_ref(), op) {
+        (Prepared::Evidence(index), Operation::Evidence(mask, positions)) => {
+            return evidence::select(index, mask, &positions).ok_or(Error::Unknown(0));
+        }
         (Prepared::Inbox(review), Operation::Inbox(packet)) => {
             return review.check(&packet).ok_or(Error::Unknown(0));
         }
@@ -217,6 +249,7 @@ pub unsafe extern "C" fn itl_query_v1(
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let result = serde_json::from_slice(bytes).ok().and_then(|op| match op {
+            Operation::VerifyEvidence(proof) => serde_json::to_vec(&evidence::verify(proof)?).ok(),
             Operation::Exchange(plan, state, input) => serde_json::to_vec(&plan.advance(state, input)).ok(),
             Operation::Bindings(expected, observed) => serde_json::to_vec(&bindings::check(&expected, &observed)).ok(),
             Operation::Resolve(records, requests) => {

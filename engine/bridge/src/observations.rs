@@ -18,28 +18,7 @@ pub struct Close {
     answer: Option<String>,
 }
 
-// The adapter supplies canonical lowercase hex. Decode both halves
-// directly and reject anything outside that alphabet, including UTF-8.
-fn digest(s: &str) -> Option<Digest> {
-    const HEX: [u8; 256] = {
-        let mut table = [0xff; 256];
-        let mut i = 0;
-        while i < 16 {
-            table[b"0123456789abcdef"[i] as usize] = i as u8;
-            i += 1;
-        }
-        table
-    };
-    let raw: &[u8; 64] = s.as_bytes().try_into().ok()?;
-    let mut invalid = 0;
-    let result = std::array::from_fn(|i| {
-        let high = HEX[raw[2 * i] as usize];
-        let low = HEX[raw[2 * i + 1] as usize];
-        invalid |= high | low;
-        high << 4 | low
-    });
-    (invalid < 16).then_some(result)
-}
+use super::digest;
 
 // Convert the variable-width projection straight into the owner's tape.
 // Only the adapter knows these labels. Neither an untrusted event nor a

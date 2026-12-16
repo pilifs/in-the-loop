@@ -247,6 +247,36 @@ def inbox(path, pin):
               "result_sha256", digest(encode(first)))
 
 
+def selections(path, index_path, pin):
+    """Time disclosure after the complete package check. Audit each query by full scan."""
+    from loop_review import bundle, edits, files, selection
+
+    sys.addaudithook(offline)
+    package = bundle.read(Path(path))
+    index = bundle.read(Path(index_path))
+    table, elapsed = timed(lambda: selection.prepare(package, index, pin), 3)
+    body = index["body"]
+    print("engine", "rust" if native.library() else "python", "jobs", len(table.rows),
+          "package_bytes", Path(path).stat().st_size, "audit_ms", elapsed)
+    for label, matches in (
+        ("crossing", lambda r: any(step["crossed"] for step in r["steps"])),
+        ("inbox-change", lambda r: r.get("delivery", {}).get("changed")),
+        ("violation", lambda r: bool(r["violations"])),
+    ):
+        expected = [r for r in table.rows if matches(r)]
+        packet, issue = timed(lambda: table.select(index, [label], []), 31)
+        raw = encode(packet) + b"\n"
+        result, verify = timed(lambda: selection.verify(bundle.read(files.Embedded(raw)), pin, [label]), 31)
+        if encode(result["rows"]) != encode(expected):
+            raise ValueError("disclosed rows differ from the full history")
+        if any(r["outcome"] in ("intended", "unexpected") for r in expected):
+            patch = selection.protect(result)
+            policy = dict(body["policy"], keepJobs=patch["keepJobs"])
+            edits.check(files.review(package["history"], body["historySha256"], policy), patch["preview"])
+        print("label", label, "matches", len(expected), "bytes", len(raw), "proof_nodes", len(packet["hidden"]),
+              "select_ms", issue, "verify_ms", verify, "selection_sha256", digest(raw))
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--startup"]:
         startup()
@@ -260,7 +290,9 @@ if __name__ == "__main__":
         prompts()
     elif len(sys.argv) == 4 and sys.argv[1] == "--inbox":
         inbox(*sys.argv[2:])
+    elif len(sys.argv) == 5 and sys.argv[1] == "--selection":
+        selections(*sys.argv[2:])
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --inbox PACKAGE PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")

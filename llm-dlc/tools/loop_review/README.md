@@ -242,6 +242,9 @@ Carry the missed input into the checkout regression alongside the corrected sour
 
 [Witness both implementations](witness.md) to record the exact question, program, order and response for each attempt under a separate signing key.
 
+[Send only the crossing jobs](sharing.md#review-only-the-crossing-jobs) and verify a compact selection against the signed import.
+The reviewer can return an exception proposal without receiving the other job records.
+
 [Fork a review with a teammate](sharing.md) to inspect a watcher decision without exposing every job name, return a proposal from the browser and check it against the source tree.
 
 [Simulate delivery failures](recovery.md#simulate-worker-interruptions) with a reproducible seed, or [recover the changed notification](recovery.md) after losing a leader and interrupting delivery.
