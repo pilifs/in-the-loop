@@ -4,6 +4,71 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can a reviewer propose a fix from just five jobs?
+
+**The five crossings of [choice 52](#which-budget-changes-avoid-a-new-crossing-on-a-historical-pass) took 5,496 bytes to disclose from a 1,845,387-byte numbered import.**
+A reader with no access to the checkout, full package or network verified all five and returned a 450-byte exception proposal.
+The [owner](../tools/loop_review/sharing.md#review-only-the-crossing-jobs) replayed all 4,031 jobs, opened one record separately and checked the proposal against Git.
+The restored receipt matched the full browser fork byte for byte, with SHA-256 `4ba7c34df6fdfd22943982e24dc907a9c4d9b03579d7285da721b1b930f5a9bf` including its final LF.
+That fork removes all five crossings and leaves **1,944 worker outcomes open**. No job was dispatched.
+
+| Work on the same five decisions | Rust checkout | Source reader |
+|---|---:|---:|
+| Verify full decoded package and rebuild index | 147.38 ms | 146.35 ms |
+| Extract from prepared index | 0.020 ms | 0.010 ms |
+| Read selection bytes, verify signature and replay | 0.485 ms | 0.486 ms |
+| Fresh interpreter through checked JSON on a pipe | 91.8 ms | 308.0 ms |
+
+The [selection benchmark](../tools/loop_review/sharing.md#index-and-selection-format) at `6fccb4987986` ran on CPU 6 of a Ryzen AI Max+ 395 with a warm filesystem cache and concurrent tests.
+Medians cover three full audits and 31 in-process queries per mode.
+The fresh process comparison used 11 trials per command, a checkout and an isolated Python zipapp respectively.
+Startup includes different loading and packaging costs. The in-process results show little difference in verification time between the two implementations.
+The savings come from verifying a smaller selection.
+
+The [index](../../engine/src/evidence.rs) returned 24 hidden subtree commitments.
+The reader verified the exact requested set against the publisher's labels and reported how many decisions stayed hidden.
+A valid disclosure of job 000221 alone passed a request for that job and failed a request for every crossing.
+Both readers rejected an edited step duration and wrote no proposal.
+A query for baseline violations returned zero rows and a 1,474-byte selection.
+Labels on hidden ranges and aggregate counts remain publisher claims. The local key attests only to this import.
+A [regression](../tools/test_loop_selection.py) makes a violation outside the selection visible and returns failure.
+An independent bottom-up implementation agreed on 2,222 queries, including empty answers, and the native verifier rejected 23,576 altered or malformed cases.
+On six synthetic jobs across 36 policies, all 2,268 nonempty subsets matched ordinary replay and all 1,312 returned proposals matched the full child counts.
+
+The [warning example](../tools/loop_review/examples/test-only.json) exercised a different query on a review with an existing parent.
+Selecting `inbox-change` isolated job 003296 in 2,763 bytes.
+The standalone reader checked its opening separately and returned a 441-byte patch.
+Full replay and Git reconciliation confirmed no changed flags among 213 linked notifications.
+All 3,852 assessed decisions were preserved and 179 remained unknown.
+
+The same index followed a [lease journal](../../engine/examples/evidence.rs) from 98,304 to 100,003 synthetic events with a three-node consistency path.
+Every retry in the first 16 slots matched a full scan, 25 in total.
+On the release build at `a19146c5ad74`, selection and verification took 113 microseconds for prepared record commitments, median of 31 on CPU 6.
+The incremental projection took 2.28 ms for the last 1,699 events, including encoding and hashing.
+This exercise excludes signing, storage and journal recovery. The ordinary journal and effect identifiers stayed unchanged.
+
+## How much history needs to travel for a second review?
+
+With the reader at `d1652ca63343`, the [capture update](../tools/loop_review/recheck.md#transfer-just-the-changed-evidence) from `76d884bd4061` to `73efcaffb19e` was **1,526,893 bytes**, 27.2% of the 5,606,128-byte target.
+The [Rust comparison](../../engine/src/revisions.rs) classified 2,296 unchanged records, 1,164 changes confined to references and 571 additions.
+Independent checks on 100 generated pairs agreed on all 15,673 positions in the unions.
+
+The seven named exceptions and the purpose rule produced one identical update.
+A network-isolated zipapp with only the update, original capture, respective policy receipt and target pin reconstructed the full target bytes twice.
+Both rechecks matched the direct comparison. The purpose receipt also matched [the original result](../tools/loop_review/examples/keep-resolution.json).
+The separate [transfer study](../tools/loop_review/fit.md) still found 194 blocked questions, including three caused only by changes on earlier jobs.
+Its wider repair retained all 1,021 linked questions and left 260 unknown.
+
+| Fresh recheck of the seven named exceptions | Full later file | Update |
+|---|---:|---:|
+| Checkout with Rust | 588 ms | 591 ms |
+| Source-only zipapp | 787 ms | 779 ms |
+
+These are medians over nine alternating trials on CPU 6 during the changed suite, from interpreter launch through reading the full comparison JSON.
+The input comparison alone took 54.9 ms on two decoded captures and 30.2 ms when the reconstruction shared untouched records, medians of 13 trials.
+The command still checks the full target digest and replays every decision, so the transfer saves bytes with similar end-to-end local latency.
+Updates are private, unsigned and require an independently supplied target digest.
+
 ## Which budget changes avoid a new crossing on a historical pass?
 
 **1.51× was the first of 300 tested multipliers with no newly crossing historical pass.**
@@ -717,6 +782,7 @@ ITL_ENGINE=rust python3 engine/review_benchmark.py --calls
 ITL_ENGINE=python python3 engine/review_benchmark.py --calls
 ITL_ENGINE=rust python3 engine/review_benchmark.py --follow
 cargo run --release --offline --locked --manifest-path engine/Cargo.toml --example follow
+cargo run --release --offline --locked --manifest-path engine/Cargo.toml --example evidence
 ITL_ENGINE=rust python3 engine/review_benchmark.py
 ITL_ENGINE=python python3 engine/review_benchmark.py
 ITL_ENGINE=rust python3 llm-dlc/tools/loop.py consequences --expect ba88a9dd972be83e841fed7d9639ea52a6bfe88d8c1b1bc59e43a3f5e614df7e
@@ -726,7 +792,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for projected stream handling, signed exchange order, prompt and launch forks, prerequisite decisions, dependency queries, conditional requests, time policy sweeps, indexed budget selection and receipt replay, minimum planning, compressed time observations, resource comparisons and delivery verification.
+The checkout uses the compiled core for evidence selection, history comparison, projected stream handling, signed exchange order, prompt and launch forks, prerequisite decisions, dependency queries, conditional requests, time policy sweeps, indexed budget selection and receipt replay, minimum planning, compressed time observations, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.
