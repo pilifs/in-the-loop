@@ -32,6 +32,41 @@ All 13 fields agreed with full replay. On the 213 linked notifications, clearing
 Clearing the declarations and both exception lists exposed 24 unexpected differences.
 These were review forks. No runner setting or inbox state changed.
 
+### Can the reviewed edit run in the checkout?
+
+Two independent forks started from [choice 52](../tools/loop_review/README.md#compare-many-time-policies).
+An offline reviewer kept the original limit on each of the five crossing jobs.
+Chromium at widths of 390 and 1,250 pixels returned identical exception files.
+The child covered all five crossings and left 1,944 changed requests.
+Clearing its job exceptions with `--reset keep-job` restored the original counts.
+The reader verified the child and the restored comparison, retaining their distinct parent digests.
+
+The other fork tested the 1.51× rule without exceptions through a [signed implementation review](../tools/loop_review/proposal.md#follow-a-review-as-records-arrive).
+The generated implementation agreed on all three rounds and all 71 generated controls.
+Its review assessed 3,873 jobs on at least one input, including 169 with only partial evidence.
+This includes 148 jobs with a warning input but no comparable budget. They remain unknown in the budget sweep.
+The changed requests withheld 1,940 historical warnings and left 187 of 213 linked inbox decisions unresolved.
+
+To repeat the implementation comparison, continue in the same checkout with the selected receipt and a new private directory.
+The import and witness use fresh local keys, so the signed file digest changes each time.
+
+```sh
+trial=$(mktemp -d "$HOME/.cache/in-the-loop/clock.XXXXXXXX")
+python3 "$tool" verify "$out/factory.loop" "$out/choice.json" --draft-rule "$trial/runner_time.py"
+python3 "$tool" propose --private "$trial/material" --intent "$out/choice.json" \
+    --candidate "$trial/runner_time.py" jobs/timeout_policy.py --check --out "$trial/signed.loop" > "$trial/record"
+issuer=$(awk '/witness fingerprint/{print $NF}' "$trial/record")
+journal=$(awk '/Review file SHA-256/{print $NF}' "$trial/record")
+python3 "$tool" review --follow --expect-witness "$issuer" --expect "$journal" < "$trial/signed.loop"
+python3 "$tool" draft-patch "$trial/signed.loop" --expect "$journal" --out "$trial/inspect.patch"
+git apply --check "$trial/inspect.patch"
+```
+
+The patch retained 456 historical receipts covering the typed calls. The generated regression file had SHA-256 `41ebe47b8cb0b84d97d01d8156d4b760fa62936a01e34ef9af8687c69edc4839`.
+The test applied the patch to private copies of the rule and regression, mounted them over a read-only checkout in an isolated network namespace and ran [the runner tests](../tools/test_runner_history.py) and `review --check-runner`.
+Both engine modes passed all three tests and reproduced the signed answers.
+The experiment changed no live rule and ran no historical worker jobs.
+
 ## What is the next missing piece of a signed review?
 
 The [stream reader](../tools/loop_review/proposal.md#follow-a-review-as-records-arrive) reports the next request, answer or report while the pipe stays open.
@@ -680,6 +715,8 @@ ITL_ENGINE=rust python3 engine/review_benchmark.py --launches
 ITL_ENGINE=rust python3 engine/review_benchmark.py --startup
 ITL_ENGINE=rust python3 engine/review_benchmark.py --calls
 ITL_ENGINE=python python3 engine/review_benchmark.py --calls
+ITL_ENGINE=rust python3 engine/review_benchmark.py --follow
+cargo run --release --offline --locked --manifest-path engine/Cargo.toml --example follow
 ITL_ENGINE=rust python3 engine/review_benchmark.py
 ITL_ENGINE=python python3 engine/review_benchmark.py
 ITL_ENGINE=rust python3 llm-dlc/tools/loop.py consequences --expect ba88a9dd972be83e841fed7d9639ea52a6bfe88d8c1b1bc59e43a3f5e614df7e
@@ -689,7 +726,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for projected stream handling, prompt and launch forks, prerequisite decisions, dependency queries, conditional requests, indexed budget selection and receipt replay, minimum planning, compressed time observations, resource comparisons and delivery verification.
+The checkout uses the compiled core for projected stream handling, signed exchange order, prompt and launch forks, prerequisite decisions, dependency queries, conditional requests, time policy sweeps, indexed budget selection and receipt replay, minimum planning, compressed time observations, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.
