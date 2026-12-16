@@ -157,13 +157,15 @@ def bind(report, saved):
         raise ValueError("question scope or preview differs from replay")
 
 
-def alternatives(report, ordered, history, original, target):
+def alternatives(report, ordered, history, original, target, *, only_rule=False):
     report["schema"] = "factory-scoped-paths/v1"
     scope = report["scope"] = index(report, ordered, original, target)
     scope["cases"] = cases(report["questions"], scope)
     policy, rule = narrow(scope, original["policy"])
     scope["draftSha256"] = digest(rule.source())
     sha = report["historySha256"]
+    if only_rule:
+        return rule, {"rule": rule.project(history, sha, original)}
     scoped = files.review(history, sha, policy, original) if policy != original["policy"] else original
     return rule, {"scoped": scoped, "rule": rule.project(history, sha, original)}
 

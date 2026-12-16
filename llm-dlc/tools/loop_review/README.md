@@ -9,6 +9,9 @@ python3 llm-dlc/tools/loop.py paths --rounds --scope llm-dlc/tools/loop_review/e
 [Follow the Tika detector](scope.md) to two tests with different reasons to keep their budgets.
 Select **Add 4 questions** to find an implementable change, then save and verify the proposal.
 
+[Send one private file](scope.md#send-one-private-file) with `--share review.html`.
+A teammate can verify the page against its own evidence and return a different selection.
+
 ## Challenge a reviewed rule on later work
 
 ```sh

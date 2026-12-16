@@ -310,6 +310,10 @@ The [browser](llm-dlc/tools/loop_review/paths_page.py) can return a proposal pre
 The [reader](llm-dlc/tools/loop_review/question_scope.py) traces every changed input to its downstream questions and derives the largest compatible subset of budget changes by job or by purpose and estimate.
 A phase fork stays fixed. The [offline preview](llm-dlc/tools/loop_review/scope_page.py) can return a new target and selection.
 Forward replay checks the preview, reports missed and unexpected dependencies and can compare a runner draft against the same target.
+A [shared page](llm-dlc/tools/loop_review/scope.md#send-one-private-file) can include the full time history, dependency projection, selection and optional implementation answers.
+The [reader](llm-dlc/tools/loop_review/scope_exchange.py) checks the independent file digest, decodes the data section and compares the entire page with a fresh rendering after replay.
+The verifier never executes the supplied page. A returned selection can change the target and protection method on a verified proposal.
+It retains the original budget and phase edits and cannot inherit implementation answers.
 [Fitting an earlier stall rule](llm-dlc/tools/loop_review/fit.md) protects the inputs to linked questions and passing jobs exposed by the proposed change.
 The [search](llm-dlc/tools/loop_review/stall_fit.py) selects an estimate range per purpose and checks it against a job-by-job projection.
 The browser returns a plan binding the original declaration, evidence, selected ranges, dependent results and proposed source.

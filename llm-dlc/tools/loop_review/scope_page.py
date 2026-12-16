@@ -81,7 +81,8 @@ const groups=new Map(),causes=questions.map(()=>[]),prs=new Map();
 const questionsAt=indices=>indices.map(i=>ids.question[i]);
 const ordered=indices=>[...indices].sort((a,b)=>a-b);
 const plansForScope=Object.keys(labelsByPlan).filter(key=>choices[key]);
-const command="python3 -I -S reader.pyz paths factory.loop --evidence inputs.loop "+report.evidenceSha256+
+const command=report.shared?'python3 -I -S reader.pyz paths --page review.html "$PAGE_SHA256"':
+  "python3 -I -S reader.pyz paths factory.loop --evidence inputs.loop "+report.evidenceSha256+
   (report.reconstructed?" --rounds":"");
 let selected=report.selected;
 for(const g of scope.groups)for(const k of [...g.jobs,...g.protected])groups.set(k,g);
@@ -272,7 +273,8 @@ function choose(key){
   const draft=!edited&&key==="rule"&&!source&&!missed.length&&!unexpected.length&&s.jobs.changed&&!s.unexpected;
   el("rulePin").replaceChildren();
   if(draft)pin(el("rulePin"),"Draft SHA-256",scope.draftSha256);
-  el("replay").textContent=command+" --scope scope.json"+(source?" --answers answers.json":"")+" --check"+
+  el("replay").textContent=command+(report.shared&&source?"":" --scope scope.json")+
+    (source&&!report.shared?" --answers answers.json":"")+" --check"+
     (draft?" --draft-rule runner_time.py":"");
   download("plan","scope.json",proposal(key));
   download("save","time-"+key+".json",edited?null:choice.receipt);
@@ -281,7 +283,12 @@ function choose(key){
 
 
 COMMAND = r"""
-el("command").textContent=command+" --scope initial.json"+(source?" --answers answers.json":"")+" --expect "+report.reportSha256;
+el("command").textContent=command+(report.shared?"":" --scope initial.json"+(source?" --answers answers.json":""))+
+  " --expect "+report.reportSha256;
+if(report.shared){
+  el("boundary").textContent+=" This page contains the full private time history and dependency inputs"+
+    (source?" including saved implementation answers. ":". ")+"Use the file name review.html and obtain PAGE_SHA256 independently.";
+}
 el("intent").textContent="Save initial scope ↓";
 download("intent","initial.json",scope.proposal);
 for(const [name,value] of Object.entries({"Git revision":report.revision,"Time history SHA-256":report.historySha256,

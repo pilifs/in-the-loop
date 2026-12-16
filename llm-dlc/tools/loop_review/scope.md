@@ -5,6 +5,53 @@ The [test proposal](examples/tika-detector.json) would start checking for stalls
 The original duration of every affected test fits inside the proposed limit.
 A new request still needs its own result.
 
+## Send one private file
+
+Use a trusted checkout, Python 3.11 or newer and local Git history for the first import.
+Build the reader and write the page to fresh paths.
+
+```sh
+tool=llm-dlc/tools/loop.py
+python3 "$tool" reader reader.pyz
+python3 "$tool" paths --rounds --scope llm-dlc/tools/loop_review/examples/tika-detector.json --share review.html
+```
+
+**The page includes the full private projections**, even if only one question is selected.
+They contain job and project identities, original charges and private dependency evidence.
+Check that the recipient may read the entire history.
+Keep any decision to send it separate from making it.
+Have the recipient use an independently trusted reader of the same revision and obtain the page SHA-256 separately.
+
+Before opening the file, verify it from a directory containing just the page and reader.
+The expected SHA-256 below applies to this Tika example with the original renderer.
+
+```sh
+PAGE_SHA256=c7360bc06e5c0e0c224abf64c1a3ceae12273a69d20bbcdc47f45debcfc1edaa
+python3 -I -S reader.pyz paths --page review.html "$PAGE_SHA256"
+```
+
+The page can verify even when the **proposal fails**. This example misses the detector question.
+Open it offline. Choose **Add 4 questions** at the 5,400-second setup job and **Save scope**.
+With the download beside the original page, reproduce the counterproposal and make a new page and draft.
+
+```sh
+python3 -I -S reader.pyz paths --page review.html "$PAGE_SHA256" --scope scope.json \
+  --check --share revised.html --draft-rule runner_time.py \
+  --expect 74b62d032a8f76638286b8ad4e3da793eda2b9d2ec4dfed7e93c550a49855274
+```
+
+The 1,411-byte download suffices for the author to perform the same check.
+The reader verifies the complete original page first, even when checking a returned selection.
+A change to the original budget declaration or a different phase fork requires its own review.
+For a source comparison, add `--share source.html` to the [implementation check](#check-the-result-and-the-worker-implementation) below.
+The recipient uses `--page source.html` and the new file digest. Recorded implementation answers stay bound to their original selection.
+
+The [file format](scope_exchange.py) keeps the ordinary review and a second inert JSON section with the exact inputs.
+The reader checks the supplied file digest before decoding that section, replays the data, regenerates the entire page with trusted code and compares every byte.
+It never runs the received HTML, a candidate or a worker during verification.
+The 64 MiB page limit bounds the file read. Use the separate files for a larger import.
+A matching file establishes reproducibility against this evidence. The history and answers remain unsigned.
+
 ## See the conflict
 
 Use a trusted checkout with local Git history and Python 3.11 or newer.

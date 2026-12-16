@@ -369,10 +369,10 @@ def _describe(report, replay, *, witnessed=False):
     print("Scope · normalized job limits, step limits and warnings. No worker execution or new stop decisions.")
 
 
-def evaluate(args, history, sha, intent, *, evidence=None, extra=None, fitted=None):
+def evaluate(args, history, sha, intent, *, evidence=None, extra=None, fitted=None, recorded=None):
     """Use the same answer packet for the time review and its dependent proof paths."""
-    saved = bundle.read(args.answers) if args.answers else None
-    if args.answers:
+    saved = bundle.read(args.answers) if args.answers else recorded
+    if args.answers or recorded is not None:
         if saved["intentSha256"] != (digest(encode(intent)) if intent is not None else None):
             raise ValueError("supply the same --intent used to record these answers")
         if extra is None:
@@ -396,7 +396,7 @@ def evaluate(args, history, sha, intent, *, evidence=None, extra=None, fitted=No
     pin = digest(encode(report))
     packet = dict(schema=OBSERVATION, historySha256=sha, manifestSha256=evidence["manifestSha256"] if evidence else None,
                   intentSha256=report["impact"]["intentSha256"], referenceInbox=extra, rounds=rounds, reportSha256=pin)
-    if args.answers and encode(saved) != encode(packet):
+    if saved is not None and encode(saved) != encode(packet):
         raise ValueError("recorded answers do not reproduce this review")
     return report, packet
 

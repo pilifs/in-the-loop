@@ -10,9 +10,13 @@ SCOPES = ("original", "cited", "inputs", "purposes")
 
 
 def arguments(p):
-    p.add_argument("history", type=Path, nargs=None if PORTABLE else "?", help="private time history")
-    p.add_argument("--evidence", nargs=2, metavar=("FILE", "SHA256"), required=PORTABLE,
-                   help="use this independently pinned projection of the dependencies")
+    p.add_argument("history", type=Path, nargs="?", help="private time history (required with --evidence offline)")
+    inputs = p.add_mutually_exclusive_group(required=PORTABLE)
+    inputs.add_argument("--evidence", nargs=2, metavar=("FILE", "SHA256"),
+                        help="use this independently pinned projection of the dependencies")
+    inputs.add_argument("--page", nargs=2, metavar=("FILE", "SHA256"),
+                        help="verify a private page before opening it, optionally replay a returned --scope")
+    p.add_argument("--share", type=Path, help="write a scoped HTML review with the complete private replay inputs")
     if not PORTABLE:
         p.add_argument("--rev", help="reimport jobs and dependencies from this exact local commit")
         p.add_argument("--save-evidence", type=Path, help="save private dependency inputs")
@@ -219,33 +223,40 @@ def _implemented(args, history, sha, plan, rule, report, label):
     return packet
 
 
-def _scoped(args, history, sha, data, pin, intent, branch):
-    saved = bundle.read(args.scope) if args.scope else None
-    if saved is not None:
-        intent, branch = saved["intent"], saved["branch"]
-        target, selected = saved["target"], saved["selected"]
-    else:
-        target = question_scope.select(data["proof"]["questions"], args.reopen)
-        selected = args.protect
+def _prepare_scope(args, history, sha, data, pin, intent, branch):
+    """Share the validated inputs between a received page and a new target. No candidate answers cross."""
     base, launches = path_graph.graph(history, sha, data, branch)
     original = files.reproduce(intent, history, sha)
-    report, ordered = _initial(history, sha, pin, base, launches, original, intent, selected)
-    rule, options = question_scope.alternatives(report, ordered, history, original, target)
-    for key, time in options.items():
-        report["choices"][key] = _choice(base, ordered, launches, original, time, files.receipt(time))
-    question_scope.bind(report, saved)
-    packet = None
-    if args.answers or getattr(args, "source", False):
-        if selected != "rule":
+    start, ordered = _initial(history, sha, pin, base, launches, original, intent, "original")
+
+    def evaluate(saved=None, answers=None):
+        if saved is not None:
+            if encode((saved["intent"], saved["branch"])) != encode((intent, branch)):
+                raise ValueError("returned scope changes the original time proposal or phase fork")
+            target, selected = saved["target"], saved["selected"]
+        else:
+            target = question_scope.select(base["questions"], args.reopen)
+            selected = args.protect
+        implemented = bool(answers is not None or args.answers or getattr(args, "source", False))
+        if implemented and selected != "rule":
             raise ValueError("check runner answers against a scope saved with --protect rule")
-        source, packet = impact.evaluate(args, history, sha, saved, fitted=rule)
-        if source["summary"]["violations"]:
-            raise ValueError("time rule violates recorded limits")
-        _source(report, source)
-        actual = _choice(base, ordered, launches, original, source, None)
-        question_scope.classify(actual, target)
-        report["choices"] = {"rule": actual}
-    return report, packet, rule
+        report = dict(start, selected=selected, choices={"original": dict(start["choices"]["original"])})
+        rule, options = question_scope.alternatives(report, ordered, history, original, target, only_rule=implemented)
+        for key, time in options.items():
+            report["choices"][key] = _choice(base, ordered, launches, original, time, files.receipt(time))
+        question_scope.bind(report, saved)
+        packet = None
+        if implemented:
+            source, packet = impact.evaluate(args, history, sha, saved, fitted=rule, recorded=answers)
+            if source["summary"]["violations"]:
+                raise ValueError("time rule violates recorded limits")
+            _source(report, source)
+            actual = _choice(base, ordered, launches, original, source, None)
+            question_scope.classify(actual, target)
+            report["choices"] = {"rule": actual}
+        return report, packet, rule
+
+    return evaluate
 
 
 def _transfer(args, plan, history, sha, data, pin):
@@ -352,6 +363,24 @@ def describe(report, pin):
     print("Report SHA-256", pin)
 
 
+def _received(args):
+    """Always verify the parent's entire view first, even if only the counterproposal is requested."""
+    from . import scope_exchange
+    raw, embedded, sha, pin = scope_exchange.read(*args.page)
+    history, data = embedded["history"], embedded["inputs"]
+    parent = embedded["scope"]
+    evaluate = _prepare_scope(args, history, sha, data, pin, parent["intent"], parent["branch"])
+    report, packet, rule = evaluate(parent, embedded["answers"])
+    if scope_exchange.render(history, data, report, digest(encode(report)), packet) != raw:
+        raise ValueError("received page differs from the regenerated review")
+    if packet is not None and (args.scope or args.save or args.draft_rule):
+        raise ValueError("edit the proposal page separately from recorded implementation answers")
+    if args.scope:
+        report, packet, rule = evaluate(bundle.read(args.scope))
+    print("Verified the full private page against replay · SHA-256", args.page[1], file=sys.stderr)
+    return history, data, report, packet, rule
+
+
 def run(args, offline):
     live = getattr(args, "source", False)
     source_files = any(getattr(args, k, None) for k in ("runner_time", "timeout_policy", "save_answers"))
@@ -360,7 +389,12 @@ def run(args, offline):
     if (live or args.answers) and (args.protect != "original" or args.save):
         raise ValueError("save protected time proposals before checking source")
     fit = bool(args.fit or args.plan)
-    scoped = bool(args.scope or args.reopen)
+    scoped = bool(args.scope or args.reopen or args.page)
+    if args.page and (live or args.history or args.rounds or getattr(args, "rev", None) or args.answers or args.intent
+                      or args.branch or args.reopen or args.protect != "original" or fit):
+        raise ValueError("--page supplies all original inputs. Use --scope alone to check a returned selection")
+    if args.share and not scoped:
+        raise ValueError("--share needs a scoped review")
     if (args.reopen and (not args.intent or args.protect not in question_scope.OPTIONS or live or args.answers)
             or args.scope and (args.intent or args.branch or args.protect != "original")
             or not scoped and (args.save_scope or args.protect not in SCOPES)):
@@ -377,15 +411,22 @@ def run(args, offline):
     if getattr(args, "from_plan_rev", False):
         receipt = plan["intent"]
         args.from_cohort = _cached(receipt["revision"], receipt["historySha256"], plan["evidenceSha256"])
-    history, sha, data, inputs_pin = _inputs(args)
-    if args.rounds != ("session" in data["proof"]):
-        raise ValueError("--rounds requires the matching round projection and vice versa")
+    if not args.page:
+        history, sha, data, inputs_pin = _inputs(args)
+        if args.rounds != ("session" in data["proof"]):
+            raise ValueError("--rounds requires the matching round projection and vice versa")
     if not live:
         sys.addaudithook(offline)
     intent = plan["intent"] if args.plan else bundle.read(args.intent) if args.intent else None
     branch = bundle.read(args.branch) if args.branch else None
-    if scoped:
-        report, packet, rule = _scoped(args, history, sha, data, inputs_pin, intent, branch)
+    if args.page:
+        history, data, report, packet, rule = _received(args)
+    elif scoped:
+        saved = bundle.read(args.scope) if args.scope else None
+        if args.scope:
+            intent, branch = saved["intent"], saved["branch"]
+        evaluate = _prepare_scope(args, history, sha, data, inputs_pin, intent, branch)
+        report, packet, rule = evaluate(saved)
     elif transfer:
         report, packet = _transfer(args, plan, history, sha, data, inputs_pin)
     elif fit:
@@ -433,6 +474,11 @@ def run(args, offline):
         files.put(args.save_answers, encode(packet) + b"\n")
     if args.save:
         files.put(args.save, encode(choice["receipt"]) + b"\n")
+    if args.share:
+        from . import scope_exchange
+        raw = scope_exchange.render(history, data, report, pin, packet)
+        files.put(args.share, raw)
+        print("Private page SHA-256", digest(raw), file=sys.stderr)
     if args.html:
         from . import paths_page
         files.put(args.html, paths_page.render(report, pin).encode())

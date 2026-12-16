@@ -6,7 +6,7 @@ from . import encode
 from .page import STYLE
 
 
-def render(report, pin):
+def render(report, pin, *, shared=False):
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
@@ -35,6 +35,8 @@ def render(report, pin):
         from . import path_graph, scope_page
         scope = report["scope"]
         view["scope"] = dict(scope, proposal=download(scope["proposal"]), order=path_graph.order(report["nodes"]))
+        if shared:
+            view["shared"] = True
         title = "Which questions should reopen?"
         style += scope_page.STYLE
         panel = scope_page.PANEL

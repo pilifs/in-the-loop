@@ -52,6 +52,25 @@ On the same Ryzen host with Python 3.14.4 and warm files, five fresh standalone 
 Writing HTML in the same call brought these medians to 676 and 850 ms.
 These include startup, hashing and full replay of the 4,215 decisions. They exclude importing from Git, candidate execution and opening the page.
 
+### A private page a teammate can verify
+
+[Reproduce the exchange](../tools/loop_review/scope.md#send-one-private-file).
+The 12,837,620-byte detector review includes its original selection, time history and dependency inputs.
+The browser returned a 1,411-byte proposal covering all five Tika questions.
+Verifying the original file and applying that selection produced the same page as a fresh comparison on the original files.
+The shared-session review likewise reproduced the broader 12-question selection from a 1,823-byte download.
+A read-only page replayed the three implementation answer rounds without the runner draft.
+
+Five shared reviews reproduced byte for byte.
+The reader rejected a different digest and altered headings, scripts, trailing content and incomplete data.
+It also refused altered jobs, questions, previews, answers, an extra field in the disclosure, a substituted fork and a new selection on prior implementation answers.
+Chromium at 390 and 1,280 pixels made six local navigations without outbound requests. All six downloads matched the input or independently generated selections.
+
+On the same host, five fresh standalone processes with warm files took a median 747 ms to verify the detector page, 835 ms for the implementation page and 1,035 ms for the detector page plus its returned selection.
+The latter reuses the verified graph and original policy decisions. It still recomputes both narrower policies and their effects.
+The measured verification includes startup and regenerating the page. Opening the page in a running Chromium took 117–193 ms separately.
+These checks used separate local directories on one host. Attribution and reproduction on an independent machine remain open.
+
 ## When a shared session resumes
 
 [Reproduce the two edits](../tools/loop_review/rounds.md).
