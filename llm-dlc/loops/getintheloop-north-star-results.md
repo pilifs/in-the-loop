@@ -19,6 +19,35 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## One setup used by two proof runs
+
+[Fork jsoup #2615](../tools/loop_review/fork.md) at `73efcaffb19e9e7c4bdada73914ec6077f4510e9`.
+The [original assessment](../../verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/review.json) and the [parser assessment](../../verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/commission05-parser/review.json) both cite the [same setup pass](../../verification/results/2026/12/03/20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c/result.json).
+Changing the domain effort on the original assessment leaves the later handoff untouched.
+Changing setup also reaches the later assessment's 10 questions. Those 10 already lacked invocation evidence.
+
+| Medium effort proposed for | Changed launches | Dependent launches | Jobs blocked | Questions blocked | Already incomplete | Original charges on affected launches with costs |
+|---|---:|---:|---:|---:|---:|---:|
+| Original domain | 1 | 0 | 3 | 12 | 0 | US$45.15 |
+| Original setup | 1 | 2 | 7 | 22 | 10 | US$49.56 |
+| Every comparable setup | 29 | 24 | 172 | 162 | 26 | US$220.20 |
+
+Across 68 generations, 82 of 178 launches have comparable settings, including 30 recovered from the [study](../../verification/experiments/java-pr-proof-transfer-20/first/ordinary-costs.json).
+Its watcher reported US$274.40 over 57 legs. Fresh charges are unknown.
+All 104 task references in 51 domain handoffs matched indexed passes.
+Sixteen domains cite setup from another generation.
+Of 4,031 jobs, 228 carry proof labels, 223 match a launch and 213 of those have checked results.
+Of 1,281 questions, 1,021 have checked JVM paths, 649 cite at least one matched job and 136 have comparable launches for every cited job.
+The comparison leaves other jobs and questions outside the claim.
+
+The study's published plan differed from the plan on the first leg's base commit for 16 of 19 setup and domain launches.
+For jsoup the claims themselves changed. The reader used the first leg's plan for the launch and followed the published review separately.
+All 19 frozen briefs and eight domain handoffs matched the first leg's inputs.
+
+The first checkout import and setup comparison took 7.32 seconds, including saving the projection, fork and page.
+Seven fresh offline reader processes with warm files and an empty executable search path took a median 171 ms to reopen the fork, check its inputs, replay and write HTML on the same Ryzen host.
+All three pages reproduced byte for byte. Chromium at 390 and 1,280 pixels followed the shared handoffs and returned identical forks from the single and broad setup reviews.
+
 ## A one-second edit to the step rule
 
 [Check a working copy](../tools/loop_review/impact.md#check-published-jvm-observations).

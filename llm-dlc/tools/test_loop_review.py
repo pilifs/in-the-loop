@@ -676,6 +676,31 @@ class Review(unittest.TestCase):
         _, same = phases.compare(inputs, "setup", None, "one", "old")
         self.assertEqual(same["finishes"], 6)
 
+    def test_shared_setup_blocks_another_generation_even_without_its_invocation(self):
+        from loop_review import proof_fork
+
+        sha = "a"*64
+        workers, jobs, rows = [], [], []
+        # The consumer sorts first and has no recorded effort, but cites an exact setup receipt.
+        for key, stage, role in (("a", "domain", "measurement"), ("z", "setup", "setup · test")):
+            scope = dict(producer=key, generation=key, case=key)
+            jobs.append(dict(id=key, scope=scope, gap=None, status="passed", wall=3, specSha256=sha,
+                             manifestSha256=sha, receiptSha256=sha, sourceCommit="b"*40))
+            workers.append(dict(job=key, role=role, receiptSha256=sha))
+            rows.append(dict(run=key, stage=stage, generation=key, case=key, historicalFinish=None))
+        rows[0].update(outcome="unknown", gap="missing", tasks=[dict(job="z", sha256=sha)])
+        rows[1].update(outcome="fresh")
+        q = dict(case="a", id="same", reviewSha256=sha, workers=workers, verdict="refuted")
+        evidence = dict(jobs=jobs, jobsTotal=2, questions=[q], questionsTotal=1)
+        summary = {}
+        path, = proof_fork._work(evidence, rows, summary)
+        self.assertEqual((rows[0]["blockedBy"], rows[0]["gap"]), ("z", "missing"))
+        self.assertEqual((path["state"], summary["questions"]["alreadyUnknown"]), ("blocked", 1))
+        self.assertEqual(summary["jobs"]["blockedPasses"], 2)
+        rows[0]["tasks"][0]["sha256"] = "c"*64
+        with self.assertRaisesRegex(ValueError, "unmatched collected pass"):
+            proof_fork._work(evidence, rows, {})
+
     def test_fresh_branch_keeps_the_command_and_has_no_output_patch(self):
         h = history()
         job, = h["jobs"]

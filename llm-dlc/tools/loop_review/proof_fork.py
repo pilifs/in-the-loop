@@ -1,0 +1,347 @@
+"""Fork proof launches and follow shared setup receipts to jobs and published JVM questions."""
+from collections import Counter
+import json
+from pathlib import Path
+import sys
+
+from . import PORTABLE, bundle, digest, encode, files, phase_replay
+
+REFERENCE = "b5689bec87d1f5b3fe8c00278c917a775873a466012b279edd5532602ab73b1d"
+BLOCKED = ("fresh", "dependent")
+
+
+def arguments(p):
+    if not PORTABLE:
+        p.add_argument("--rev", help="reimport from this exact local commit instead of the reference cache")
+        p.add_argument("--save-evidence", type=Path, help="write the private projection for offline comparison")
+    p.add_argument("--evidence", nargs=2, metavar=("FILE", "SHA256"), required=PORTABLE,
+                   help="use this independently pinned projection")
+    p.add_argument("--stage", choices=phase_replay.STAGES, help="stage for the effort change")
+    p.add_argument("--effort", help="proposed effort setting")
+    p.add_argument("--generation", help="restrict the edit to this full generation digest")
+    p.add_argument("--brief", type=Path, help="replace the frozen brief for one generation at setup")
+    p.add_argument("--branch", type=Path, help="reproduce this saved fork and require identical results")
+    p.add_argument("--save", type=Path, help="save this fork without any prompt text")
+    p.add_argument("--html", type=Path, help="write a private offline comparison")
+    p.add_argument("--expect", help="require this digest of the whole review")
+    p.add_argument("--check", action="store_true", help="fail if any published question loses a cited request")
+    p.add_argument("--json", action="store_true", help="show the complete review")
+
+
+def _inputs(args):
+    if args.evidence:
+        path, pin = args.evidence
+        bundle._hex(pin)
+        data, _ = files.read(path, pin)
+        if digest(encode(data)) != pin:
+            raise ValueError("noncanonical proof inputs")
+        if not getattr(args, "rev", None):
+            return data
+    from . import fork_capture, impact
+    if args.rev:
+        bundle._hex(args.rev, 40)
+        imported = fork_capture.at(args.rev)
+        if args.evidence and encode(imported) != encode(data):
+            raise ValueError("proof inputs differ from Git")
+        return imported
+    import immutable
+    path = Path.home() / ".cache/in-the-loop/loop-review" / (REFERENCE + ".loop")
+    if not path.exists():
+        print(f"Importing proof inputs at {impact.REVISION} from local Git…", file=sys.stderr)
+        raw = encode(fork_capture.at(impact.REVISION))
+        if digest(raw) != REFERENCE:
+            raise ValueError("proof inputs differ from the reference cohort")
+        immutable.publish(path, REFERENCE.encode() + b"\n" + raw + b"\n")
+    return files.read(path, REFERENCE)[0]
+
+
+def _check_launches(launches):
+    """Bind each stage to one start and one finite set of client planner answers."""
+    ordered = []
+    menus, generations, seen = {}, {}, set()
+    for r in launches:
+        case, gen, stage, run = r["case"], r["generation"], r["stage"], r["run"]
+        bundle._hex(gen)
+        if generations.setdefault(gen, case) != case or run in seen:
+            raise ValueError("ambiguous generation or phase producer")
+        seen.add(run)
+        index = phase_replay.STAGES.index(stage)
+        if index and (not ordered or ordered[-1] != (case, gen, index - 1)):
+            raise ValueError("missing preceding phase")
+        ordered.append((case, gen, index))
+        for action in ("start", "finish"):
+            key = digest(encode([run, stage, action, None]))
+            if r[action] != f"{case}/assembly/{gen}/{key}.json" and (action == "start" or r[action] is not None):
+                raise ValueError(f"unexpected {action} locator for {run}")
+        if r.get("gap"):
+            continue
+        bundle._hex(r["contextSha256"])
+        if stage != "generate":
+            bundle._hex(r["briefSha256"])
+            bundle._hex(r["planSha256"])
+        if stage == "domain" and not r.get("tasks"):
+            raise ValueError("missing setup handoff")
+        if cost := r.get("cost"):
+            bundle._hex(cost["promptSha256"])
+            bundle._hex(cost["baseCommit"], 40)
+            if (cost["run"] != run or cost["stage"] != stage or not r["finish"]
+                    or any(cost[k] != r["invocation"][k] for k in ("model", "client", "effort"))
+                    or any(type(cost[k]) is not int or cost[k] < 0 for k in ("legs", "reservedCents", "reportedCents"))
+                    or not cost["legs"] or stage != "generate" and
+                    (cost["planSha256"] != r["planSha256"] or cost["baseCommit"] != r["planRevision"])):
+                raise ValueError("unbound phase charge")
+        elif not r.get("effortReceipt"):
+            raise ValueError("missing invocation source")
+        choices = r["choices"]
+        key = stage, encode(r["requested"])
+        if (menus.setdefault(key, choices) != choices or choices.get(r["requested"]["effort"]) != r["invocation"]
+                or any(v["client"] != r["invocation"]["client"] or v["model"] != r["invocation"]["model"]
+                       or v["client"] != "agy" and v["effort"] != level for level, v in choices.items())):
+            raise ValueError("inconsistent invocation choices")
+    if not ordered or ordered != sorted(set(ordered)):
+        raise ValueError("empty, unordered or repeated launches")
+
+    def invoke(request, stage, level):
+        choices = menus[stage, encode(request)]
+        if level not in choices:
+            raise ValueError(f"unsupported {stage} effort {level}")
+        return choices[level]
+
+    return invoke
+
+
+def _match(jobs, rows):
+    by_phase = {(r["case"], r["generation"], r["run"]): r for r in rows}
+    owners = {}
+    for r in rows:
+        r["jobs"] = []
+    for j in jobs.values():
+        scope = j["scope"]
+        if not scope:
+            continue
+        owner = by_phase.get((scope["case"], scope["generation"], scope["producer"]))
+        if owner is None:
+            continue
+        bundle._hex(j["specSha256"])
+        if j["gap"]:
+            if j["status"] is not None or j["receiptSha256"] is not None:
+                raise ValueError("unsupported job has a result")
+        else:
+            for field in ("manifestSha256", "receiptSha256"):
+                bundle._hex(j[field])
+            bundle._hex(j["sourceCommit"], 40)
+        owners[j["id"]] = owner
+        owner["jobs"].append(j)
+    return owners
+
+
+def _pass(jobs, key, receipt):
+    bundle._hex(receipt)
+    if jobs[key]["status"] != "passed" or jobs[key]["receiptSha256"] != receipt:
+        raise ValueError(f"unmatched collected pass for {key}")
+
+
+def _dependencies(rows):
+    """A historical gap is never a change. A known change can reach an otherwise unknown launch."""
+    changed = {}
+    for row in rows:
+        gen = row["generation"]
+        if row["outcome"] == "fresh":
+            changed[gen] = row["run"]
+        elif gen in changed:
+            row.update(outcome="dependent", blockedBy=changed[gen])
+        elif row["outcome"] == "dependent":
+            row.update(outcome="unknown", gap="preceding invocation unavailable")
+
+
+def _handoffs(jobs, owners, rows, summary):
+    """A domain can reuse another generation's setup. Resolve after all setups, never in case sort order."""
+    shared = dropped = 0
+    for r in rows:
+        if not r.get("tasks"):
+            continue
+        if r["stage"] != "domain":
+            raise ValueError("setup tasks on a non-domain launch")
+        prior = []
+        for task in r["tasks"]:
+            key = task["job"]
+            _pass(jobs, key, task["sha256"])
+            if owner := owners.get(key):
+                if owner["stage"] != "setup":
+                    raise ValueError("domain handoff cites a non-setup phase")
+                if owner["generation"] != r["generation"]:
+                    prior.append(owner)
+        if prior:
+            shared += 1
+        blocker = next((p for p in prior if p["outcome"] in BLOCKED), None)
+        if blocker:
+            dropped += 1
+            if r["outcome"] != "dependent":
+                r.update(outcome="dependent", blockedBy=blocker["run"], historicalFinish=None)
+                r.pop("after", None)
+                r.pop("proposed", None)
+    summary.update(sharedHandoffs=shared, blockedHandoffs=dropped,
+                   counts=dict(Counter(r["outcome"] for r in rows)),
+                   finishes=sum(bool(r["historicalFinish"]) for r in rows))
+
+
+def _work(evidence, rows, summary):
+    ids = [j["id"] for j in evidence["jobs"]]
+    if not ids or ids != sorted(set(ids)) or len(ids) > evidence["jobsTotal"]:
+        raise ValueError("empty, repeated or unordered jobs")
+    jobs = {j["id"]: dict(j, questions=[], state="unknown") for j in evidence["jobs"]}
+    owners = _match(jobs, rows)
+    _handoffs(jobs, owners, rows, summary)
+    linked = [jobs[key] for key in owners]
+    for j in linked:
+        owner = owners[j["id"]]
+        if owner["outcome"] in BLOCKED:
+            j["state"] = "blocked"
+        elif owner["outcome"] == "preserved" and not j["gap"]:
+            j["state"] = "available"
+    blocked = [j for j in linked if j["state"] == "blocked"]
+    summary["jobs"] = dict(total=evidence["jobsTotal"], labelled=sum(bool(j["scope"]) for j in jobs.values()),
+                           missing=sum(bool(j["gap"]) for j in linked), blockedPasses=sum(j["status"] == "passed" for j in blocked),
+                           blockedSeconds=round(sum(j["wall"] or 0 for j in blocked), 3), **_counts(linked))
+    costs = [r["cost"] for r in rows if "cost" in r]
+    lost = [r["cost"] for r in rows if "cost" in r and r["outcome"] in BLOCKED]
+    summary["costs"] = dict(phases=len(costs), legs=sum(c["legs"] for c in costs), blockedPhases=len(lost),
+                            reportedCents=sum(c["reportedCents"] for c in costs),
+                            blockedCents=sum(c["reportedCents"] for c in lost))
+    questions, seen = [], set()
+    # Distinguish a lost comparable path from a definite blocker on an already incomplete path.
+    missing = {key for key, j in jobs.items() if key not in owners or owners[key].get("gap") or j["gap"]}
+    incomplete = 0
+    for q in evidence["questions"]:
+        identity = q["case"], q["id"]
+        if identity in seen:
+            raise ValueError("repeated question in one review")
+        seen.add(identity)
+        bundle._hex(q["reviewSha256"])
+        roles = [w["role"] for w in q["workers"]]
+        if roles.count("measurement") != 1 or not any(role.startswith("setup · ") for role in roles):
+            raise ValueError("incomplete JVM path")
+        workers = []
+        for w in q["workers"]:
+            job = w["job"]
+            _pass(jobs, job, w["receiptSha256"])
+            owner = owners.get(job, {})
+            workers.append(dict(w, run=owner.get("run"), stage=owner.get("stage"), generation=owner.get("generation"),
+                                state=jobs[job]["state"]))
+        if not any(w["run"] for w in workers):
+            continue
+        states = {w["state"] for w in workers}
+        state = "blocked" if "blocked" in states else "unknown" if "unknown" in states else "available"
+        if state == "blocked" and any(w["job"] in missing for w in workers):
+            incomplete += 1
+        for w in workers:
+            jobs[w["job"]]["questions"].append(len(questions))
+        questions.append(dict(q, state=state, workers=workers))
+    summary["questions"] = dict(total=evidence["questionsTotal"], checked=len(seen), alreadyUnknown=incomplete, **_counts(questions),
+                                blockedRefutations=sum(q["verdict"] == "refuted" and q["state"] == "blocked" for q in questions))
+    return questions
+
+
+def _counts(rows):
+    counts = Counter(r["state"] for r in rows)
+    return dict(linked=len(rows), **{k: counts[k] for k in ("available", "blocked", "unknown")})
+
+
+def review(evidence, *, stage=None, effort=None, generation=None, replacementBriefSha256=None):
+    if evidence["schema"] != "factory-proof-inputs/v1":
+        raise ValueError("unknown proof inputs")
+    bundle._hex(evidence["revision"], 40)
+    for field in ("historySha256", "questionEvidenceSha256", "rosterSha256", "costsSha256"):
+        bundle._hex(evidence[field])
+    if generation is not None:
+        bundle._hex(generation)
+    if replacementBriefSha256 is not None:
+        bundle._hex(replacementBriefSha256)
+        if generation is None or effort is not None or stage != "setup":
+            raise ValueError("edit the brief at setup in one generation")
+    elif (effort is None) != (stage is None) or stage is not None and (stage not in phase_replay.STAGES or not effort):
+        raise ValueError("choose both --stage and --effort")
+    launches = evidence["launches"]
+    invoke = _check_launches(launches)
+    rows, summary = phase_replay.compare(launches, stage, effort, generation, replacementBriefSha256, invoke)
+    if not any((not generation or r["generation"] == generation) and
+               (not stage or r["stage"] == stage and r["outcome"] in ("preserved", "fresh")) for r in rows):
+        raise ValueError("choose a generation with a comparable launch at this stage")
+    _dependencies(rows)
+    for r in rows:
+        r.pop("choices", None)
+    questions = _work(evidence, rows, summary)
+    proposal = dict(generation=generation, stage=stage, effort=effort, replacementBriefSha256=replacementBriefSha256)
+    pin = digest(encode(evidence))
+    report = dict(schema="factory-proof-fork/v1", revision=evidence["revision"], evidenceSha256=pin,
+                  rows=rows, questions=questions, summary=summary, **proposal)
+    report["branch"] = dict(schema="factory-proof-branch/v1", evidenceSha256=pin, proposal=proposal,
+                            reviewSha256=digest(encode(report)))
+    return report
+
+
+def describe(report, pin):
+    s = report["summary"]
+    j, q, c = s["jobs"], s["questions"], s["costs"]
+    print(f"{len(report['rows'])} launches · {s['invocations']} comparable invocations · "
+          f"{s['tasks']} setup task links · {s['blockedHandoffs']}/{s['sharedHandoffs']} shared handoffs blocked")
+    print(" · ".join(f"{s['counts'].get(k, 0)} {k}" for k in ("preserved", "fresh", "dependent", "unknown")))
+    if s["first"]:
+        print("First changed launch", s["first"])
+    shared = next((r for r in report["rows"] if r.get("blockedBy")
+                   and any(p["run"] == r["blockedBy"] and p["generation"] != r["generation"]
+                           for p in report["rows"])), None)
+    if shared:
+        print(f"Shared setup · {shared['run']} needs {shared['blockedBy']}")
+    print(f"Jobs · {j['linked']}/{j['total']:,} linked ({j['labelled']} labelled, {j['missing']} missing receipts) · "
+          f"{j['available']} available · {j['blocked']} blocked ({j['blockedPasses']} original passes, "
+          f"{j['blockedSeconds']:g} s recorded) · {j['unknown']} unknown")
+    print(f"Published questions · {q['linked']}/{q['total']:,} linked · {q['available']} available · "
+          f"{q['blocked']} blocked ({q['blockedRefutations']} refutations) · {q['unknown']} unknown")
+    print(f"Original watcher charges · US${c['reportedCents']/100:.2f} across {c['phases']} launches and {c['legs']} legs · "
+          f"US${c['blockedCents']/100:.2f} on {c['blockedPhases']} affected launches")
+    if q["alreadyUnknown"]:
+        print(f"Of the blocked questions, {q['alreadyUnknown']} already lacked launch evidence.")
+    print("No new work dispatched. Future costs, model replies and outcomes remain open.")
+    print("Evidence SHA-256", report["evidenceSha256"])
+    print("Report SHA-256", pin)
+
+
+def run(args, offline):
+    evidence = _inputs(args)
+    sys.addaudithook(offline)
+    saved = None
+    if args.branch:
+        if any(v is not None for v in (args.generation, args.stage, args.effort, args.brief)):
+            raise ValueError("choose a saved fork or a new proposal")
+        saved = json.loads(args.branch.read_bytes())
+        proposal = saved["proposal"]
+    else:
+        replacement = None
+        if args.brief:
+            if args.stage is not None or args.effort is not None or not args.generation:
+                raise ValueError("a replacement brief needs just --generation and --brief")
+            raw = args.brief.read_bytes()
+            if not raw.strip():
+                raise ValueError("empty replacement brief")
+            replacement = digest(raw)
+        proposal = dict(stage="setup" if replacement else args.stage, effort=args.effort, generation=args.generation,
+                        replacementBriefSha256=replacement)
+    report = review(evidence, **proposal)
+    if saved is not None and encode(report["branch"]) != encode(saved):
+        raise ValueError("fork differs from replay against these inputs")
+    pin = digest(encode(report))
+    if args.expect is not None and pin != args.expect:
+        raise ValueError("fork differs from the supplied pin")
+    if getattr(args, "save_evidence", None):
+        files.save(args.save_evidence, evidence)
+    if args.save:
+        files.put(args.save, encode(report["branch"]) + b"\n")
+    if args.html:
+        from . import fork_page
+        files.put(args.html, fork_page.render(report, pin).encode())
+    if args.json:
+        print(encode(report).decode())
+    else:
+        describe(report, pin)
+    return int(bool(args.check and report["summary"]["questions"]["blocked"]))

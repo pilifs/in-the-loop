@@ -1,12 +1,11 @@
 """Recheck the factory's phase invocation choices. No model responses enter this comparison."""
-from collections import Counter
 import json
 import re
 import sys
 
 import agent_client
 from proof_line import STAGES, digest as event_key
-from . import ROOT, digest, encode
+from . import ROOT, digest, encode, phase_replay
 from .capture import LocalTree
 from viewer_snapshot import job_history
 from viewer_snapshot.snapshot_inventory import Audit
@@ -26,7 +25,7 @@ def handoff_at(git, path, current, expected):
     return None
 
 
-def read(git):
+def read(git, *, all_handoffs=False):
     paths = git.list_paths("verification/projects")
     events = {path: m.groups() for path in paths if (m := EVENT.fullmatch(path))}
     groups = {}
@@ -74,7 +73,7 @@ def read(git):
     jobs, handoffs = set(), {}
     for (case, generation), group in groups.items():
         domain = group.get(("domain", "start"))
-        if not domain or not domain[1].get("intakeEffortSha256"):
+        if not domain or not (all_handoffs or domain[1].get("intakeEffortSha256")):
             continue
         path = f"{case}/handoff.json"
         found = handoff_at(git, path, blobs.get(path), domain[1]["handoffSha256"])
@@ -99,7 +98,22 @@ def invoke(request, stage, effort=None):
         raise ValueError(f"unsupported {stage} invocation: {exc}") from exc
 
 
-def baseline(case, generation, group, stage, blobs, plans, handoffs, receipts):
+def setup_tasks(generation, start, pair, handoffs, receipts, path):
+    revs = dict(parent=pair["before"], fix=pair["after"])
+    if generation not in handoffs:
+        return dict(gap="launch handoff unavailable")
+    revision, bound = handoffs[generation]
+    if (bound["revisions"] != revs or bound["url"] != pair["url"] or not bound["tasks"]
+            or [t["receiptKey"] for t in bound["tasks"]] != start["receiptKeys"]
+            or any(t["jobStatus"] != "passed" or not t["jobReceiptSha256"] for t in bound["tasks"])):
+        raise ValueError(f"handoff differs at {path}")
+    if any(t["jobReceiptSha256"] not in receipts.get(t["job"], ()) for t in bound["tasks"]):
+        return dict(gap="matching collected task receipt unavailable")
+    return dict(handoffRevision=revision, handoffSha256=start["handoffSha256"],
+                tasks=[dict(job=t["job"], sha256=t["jobReceiptSha256"]) for t in bound["tasks"]])
+
+
+def baseline(case, generation, group, stage, blobs, plans, handoffs, receipts, *, cost=None):
     path, start = group[stage, "start"]
     base = f"{case}/assembly/{generation}"
     row = dict(case=case, generation=generation, stage=stage, start=path, run=start["producer"],
@@ -118,25 +132,36 @@ def baseline(case, generation, group, stage, blobs, plans, handoffs, receipts):
                 or freeze[1]["producer"] != group["generate", "start"][1]["producer"]):
             raise ValueError(f"frozen question differs at {path}")
         row.update(brief=brief, briefSha256=sha)
-    effort = f"{base}/effort-{stage}.json"
-    if not start.get("intakeEffortReceipt") and not start.get("intakeEffortSha256"):
+    if not cost and not start.get("intakeEffortReceipt") and not start.get("intakeEffortSha256"):
         return dict(row, gap="no recorded invocation")
-    if effort not in blobs:
-        return dict(row, gap="missing effort receipt")
-    decision = json.loads(blobs[effort])
     pair = json.loads(blobs[f"{case}/comparison.json"])
-    evidence = decision["evidence"]
-    member = pair["mergeIntake"]
     revs = dict(parent=pair["before"], fix=pair["after"])
-    if (start["intakeEffortReceipt"] != effort or start["intakeEffortSha256"] != event_key(decision)
-            or decision["schema"] != "merge-intake-effort/v1" or decision["stage"] != stage
-            or decision["wave"] != member["sha256"] or decision["revisions"] != revs
-            or not decision["observation"] == member["observation"] == evidence["merge"]
-            or not evidence["routing"] == pair["routingSha256"] == event_key(json.loads(blobs[f"{case}/routing.json"]))
-            or invoke(decision["requested"], stage) != decision["selectedInvocation"]):
-        raise ValueError(f"launch decision does not reproduce at {effort}")
-    row.update(effortReceipt=effort, requested=decision["requested"], invocation=decision["selectedInvocation"])
-    if stage != "generate":
+    if cost is not None:
+        if start.get("intakeEffortReceipt") or start.get("intakeEffortSha256"):
+            raise ValueError("two invocation sources for the same start")
+        original = {k: cost[k] for k in ("client", "model", "effort")}
+        if invoke(original, stage) != original:
+            raise ValueError(f"watcher invocation differs at {path}")
+        row.update(cost=cost, requested=original, invocation=original)
+        if stage != "generate":
+            row.update(plan=f"{case}/plan.json", planRevision=cost["baseCommit"], planSha256=cost["planSha256"])
+        evidence = dict(handoff=start.get("handoffSha256"))
+    else:
+        effort = f"{base}/effort-{stage}.json"
+        if effort not in blobs:
+            return dict(row, gap="missing effort receipt")
+        decision = json.loads(blobs[effort])
+        evidence = decision["evidence"]
+        member = pair["mergeIntake"]
+        if (start["intakeEffortReceipt"] != effort or start["intakeEffortSha256"] != event_key(decision)
+                or decision["schema"] != "merge-intake-effort/v1" or decision["stage"] != stage
+                or decision["wave"] != member["sha256"] or decision["revisions"] != revs
+                or not decision["observation"] == member["observation"] == evidence["merge"]
+                or not evidence["routing"] == pair["routingSha256"] == event_key(json.loads(blobs[f"{case}/routing.json"]))
+                or invoke(decision["requested"], stage) != decision["selectedInvocation"]):
+            raise ValueError(f"launch decision does not reproduce at {effort}")
+        row.update(effortReceipt=effort, requested=decision["requested"], invocation=decision["selectedInvocation"])
+    if stage != "generate" and not cost:
         plan = plans.get((case, evidence["plan"]))
         if not plan:
             return dict(row, gap="launch plan unavailable")
@@ -146,57 +171,15 @@ def baseline(case, generation, group, stage, blobs, plans, handoffs, receipts):
     if stage == "domain":
         if start["handoffSha256"] != evidence["handoff"]:
             raise ValueError(f"handoff digest differs at {path}")
-        if generation not in handoffs:
-            return dict(row, gap="launch handoff unavailable")
-        revision, bound = handoffs[generation]
-        if (bound["revisions"] != revs or bound["url"] != pair["url"] or not bound["tasks"]
-                or [t["receiptKey"] for t in bound["tasks"]] != start["receiptKeys"]
-                or any(t["jobStatus"] != "passed" or not t["jobReceiptSha256"] for t in bound["tasks"])):
-            raise ValueError(f"handoff differs at {path}")
-        if any(t["jobReceiptSha256"] not in receipts.get(t["job"], ()) for t in bound["tasks"]):
-            return dict(row, gap="matching collected task receipt unavailable")
-        row.update(handoffRevision=revision, handoffSha256=evidence["handoff"],
-                   tasks=[dict(job=t["job"], sha256=t["jobReceiptSha256"]) for t in bound["tasks"]])
+        row.update(setup_tasks(generation, start, pair, handoffs, receipts, path))
+        if row.get("gap"):
+            return row
     row["contextSha256"] = event_key(start)
     return row
 
 
-def request(row, invocation, brief):
-    return digest(encode(["proof-phase-input/v1", row["contextSha256"], invocation, brief]))
-
-
 def compare(rows, phase, effort, generation, replacement):
-    """Recheck every baseline first. A changed input cuts only the rest of this generation."""
-    rows = [dict(r) for r in rows]
-    blocked = {}
-    for row in rows:
-        gen, stage = row["generation"], row["stage"]
-        row.update(outcome="unknown", historicalFinish=None)
-        if row.get("gap"):
-            blocked.setdefault(gen, row["run"])
-            continue
-        brief = row.get("briefSha256")
-        row["before"] = request(row, row["invocation"], brief)
-        if gen in blocked:
-            row.update(outcome="dependent", blockedBy=blocked[gen])
-            continue
-        change = stage == phase and (generation is None or gen == generation)
-        selected = invoke(row["requested"], stage, effort) if change and effort else row["invocation"]
-        after = request(row, selected, replacement if change and replacement else brief)
-        row.update(after=after, proposed=selected)
-        if row["before"] != after:
-            blocked[gen] = row["run"]
-            row["outcome"] = "fresh"
-        else:
-            row.update(outcome="preserved", historicalFinish=row["finish"])
-    summary = dict(counts=dict(Counter(r["outcome"] for r in rows)),
-                   gaps=dict(Counter(r["gap"] for r in rows if r.get("gap"))),
-                   first=next((r["run"] for r in rows if r["outcome"] == "fresh"), None),
-                   invocations=sum("invocation" in r for r in rows),
-                   finishes=sum(bool(r["historicalFinish"]) for r in rows),
-                   tasks=sum(len(r.get("tasks", ())) for r in rows),
-                   keptPlans=sum("/plan-revisions/" in r.get("plan", "") for r in rows))
-    return rows, summary
+    return phase_replay.compare(rows, phase, effort, generation, replacement, invoke)
 
 
 def run(args, offline):

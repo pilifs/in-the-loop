@@ -1,0 +1,366 @@
+"""Browse the reader's checked phase forks and download a selected proposal offline."""
+from base64 import b64encode
+from hashlib import sha256
+
+from . import encode
+from .page import STYLE
+
+
+def render(report, sha):
+    def integrity(text):
+        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
+
+    style = STYLE + EXTRA
+    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
+              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
+    data = dict(report, reportSha256=sha, branch=encode(report["branch"]).decode() + "\n")
+    payload = encode(data).decode().replace("<", r"\u003c")
+    return f"""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proof run fork · In the Loop</title><style>{style}</style></head>
+<body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="rev"></code></div></header>
+<noscript>This local file needs JavaScript to display the comparison.</noscript>
+<main class="wrap">
+<div class="headline"><h1 id="title">Fork a proof run</h1><span id="coverage"></span></div>
+<section id="edit" aria-label="Review a fork">
+  <div class="line"><strong id="scope"></strong><div class="actions">
+    <button id="first">First change →</button><button id="save">Save fork ↓</button>
+  </div></div>
+  <div id="impact">
+    <button id="worker"></button><button id="question"></button><button id="charge"></button>
+  </div>
+  <p id="limits"></p>
+</section>
+<div id="totals" role="group" aria-label="Filter phase decisions"></div>
+<div class="toolbar">
+  <div id="stages" role="group" aria-label="Filter by stage"></div>
+  <button id="shared">Shared setup →</button>
+  <small id="count" role="status"></small>
+</div>
+<div class="review">
+  <section id="catalog" aria-label="Phase decisions">
+    <input type="search" id="search" placeholder="Find a project, run, job or question"
+      aria-label="Find a project, run, job or question" autocomplete="off" spellcheck="false">
+    <div id="list"></div>
+  </section>
+  <article id="phase" aria-label="Selected phase" tabindex="-1"></article>
+</div>
+<details><summary>Reproduce the fork and check the evidence</summary>
+<p>Use a trusted reader and compare the digests with independent pins. This page displays recorded comparisons.
+Saving a fork does not launch a run.</p>
+<code id="command" class="source"></code><div id="pins"></div><p id="reach"></p>
+<p>The reader compares phase inputs. It cannot reconstruct a full conversation or authenticate a provider reply.
+The original charges are historical observations. The cost and outcome of new work are unknown.</p>
+</details></main>
+<script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+
+
+EXTRA = """
+body {font-variant-numeric:tabular-nums}
+.fresh {--tone:#934111;--tint:#fff0d9}
+.dependent {--tone:#60429a;--tint:#f1ebfb}
+#impact {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+#impact button {text-align:left;border-color:#c7dfda;font-size:14px}
+#impact button:hover:enabled {background:#f4fcfa;border-color:var(--teal)}
+#impact strong {display:block;color:#17483f;font-size:16px}
+#impact small {display:block;font-weight:500;font-size:13px}
+#impact span {display:block;color:var(--teal);margin-top:5px;font-size:13px}
+#edit #limits {font-size:13px}
+#list {margin-top:8px}
+#list button {overflow-wrap:anywhere}
+#list small,article summary small {display:block;margin-top:5px;font-weight:500}
+h2 {font:650 22px/1.2 system-ui;margin:0}
+h3 {margin:18px 0 6px;font-size:14px}
+.flow {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 8px}
+.flow button {text-align:left;padding:10px;color:var(--tone);background:var(--tint);min-width:0;overflow-wrap:anywhere}
+.flow button[aria-pressed=true] {border-color:var(--tone);box-shadow:inset 0 -3px var(--tone)}
+.flow small {display:block;color:inherit;margin-top:4px}
+.source {user-select:all;font-size:12px}
+article details {margin-top:8px;padding:8px 0}
+article button {color:var(--teal)}
+article details button {margin:4px 4px 0 0;text-align:left;overflow-wrap:anywhere}
+article summary code {font-size:12px}
+.notice button {display:block;margin-top:6px;text-align:left}
+#paths {margin-top:16px}
+#paths button {font-size:12px}
+#paths input {margin-top:6px;font-size:13px}
+#paths details {margin:0}
+.watcher {border-left:3px solid var(--teal);padding-left:10px;margin:12px 0}
+.watcher small {display:block}
+@media(max-width:780px){
+  .bar {font-size:12px;min-height:44px}
+  #coverage {font-size:13px}
+  #edit {padding:9px}
+  #edit p {font-size:13px;margin-top:4px}
+  .toolbar button,#edit button {padding:6px;font-size:12px}
+  #impact {grid-template-columns:1fr;gap:4px}
+  #impact button {display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 4px}
+  #impact strong {font-size:13px}
+  #impact small {grid-column:1/-1;font-size:12px}
+  #impact span {grid-column:2;grid-row:1;font-size:12px;margin:0}
+  #phase {grid-row:1}
+  #list {max-height:42vh}
+  #totals {grid-template-columns:repeat(5,1fr)}
+  #totals button {font-size:11px}
+  #totals span:before {display:none}
+  .flow button {padding:8px 5px}
+  .flow small {font-size:11px}
+  dl {grid-template-columns:92px 1fr}
+}
+@media(max-width:480px){#totals {grid-template-columns:repeat(3,1fr)}}
+"""
+
+
+SCRIPT = r"""
+"use strict";
+const el=id=>document.getElementById(id), num=n=>n.toLocaleString("en-US");
+const report=JSON.parse(el("report").textContent), box=el("phase"), list=el("list"), search=el("search");
+const labels={total:"All phases",fresh:"New work",dependent:"Dependent",preserved:"Preserved",unknown:"Unknown"};
+const stages={total:"All stages",generate:"Generate",setup:"Setup",domain:"Domain"};
+const short=s=>s.slice(0,12), usd=cents=>"US$"+(cents/100).toFixed(2);
+const count=(n,word)=>num(n)+" "+word+(n===1?"":"s");
+const project=r=>r.case.split("/").slice(2,4).join("/")+" #"+r.case.split("/")[4];
+function add(parent,tag,text,cls){
+  const item=document.createElement(tag);
+  if(text!=null)item.textContent=text;
+  if(cls)item.className=cls;
+  parent.append(item);
+  return item;
+}
+function pin(parent,name,value){
+  if(value==null)return;
+  add(parent,"small",name);
+  add(parent,"code",value,"source");
+}
+const {rows,questions,summary,stage,effort,replacementBriefSha256:replacement}=report;
+const {jobs:j,questions:q,costs:c}=summary;
+const grouped=new Map(),owners=new Map();
+for(const r of rows){
+  if(!grouped.has(r.generation))grouped.set(r.generation,[]);
+  grouped.get(r.generation).push(r);
+  for(const job of r.jobs)owners.set(job.id,r);
+}
+const linked=r=>[...new Set(r.jobs.flatMap(job=>job.questions))].map(i=>questions[i]);
+const setup=r=>[...new Set((r.tasks??[]).map(t=>owners.get(t.job)))].filter(owner=>owner&&owner.generation!==r.generation);
+const tone={available:"preserved",blocked:"unexpected",unknown:"unknown"};
+const command="python3 reader.pyz fork --evidence phases.loop "+report.evidenceSha256;
+const changed=r=>r.outcome==="fresh" || r.outcome==="dependent";
+let filter="total",byStage="total",selected;
+function published(row,paths,focus){
+  const root=add(box,"section");
+  root.id="paths";
+  add(root,"h3","Published JVM questions · "+num(paths.length));
+  const field=add(root,"input");
+  field.type="search";field.placeholder="Find a question, verdict or job";
+  field.setAttribute("aria-label",field.placeholder);
+  if(row.jobs.includes(focus)&&focus.questions.length)field.value=focus.id;
+  const pager=add(root,"div",null,"line pager");
+  const back=add(pager,"button","← Previous"),total=add(pager,"span"),next=add(pager,"button","Next →");
+  total.setAttribute("role","status");
+  const list=add(root,"div"),size=10;
+  function page(start){
+    const term=field.value.trim().toLowerCase();
+    const matches=paths.filter(p=>!term||[p.case,p.statement,p.id,p.verdict,p.state,...p.workers.map(w=>w.job)]
+      .some(v=>v.toLowerCase().includes(term)));
+    const end=Math.min(start+size,matches.length);
+    total.textContent=matches.length?num(start+1)+"–"+num(end)+" of "+num(matches.length):"No matches";
+    back.disabled=!start;next.disabled=end===matches.length;
+    back.onclick=()=>page(start-size);next.onclick=()=>page(end);
+    list.replaceChildren();
+    for(const path of matches.slice(start,end)){
+      const d=add(list,"details"),s=add(d,"summary");
+      d.open=path===focus;
+      add(s,"span",path.state,"tag "+tone[path.state]);
+      add(s,"strong"," "+path.id+" · Originally "+path.verdict);
+      if(path.case!==row.case)add(s,"small",project(path)+" · "+(path.case.split("/assessments/")[1]??"Original assessment"));
+      add(s,"small",path.statement);
+      add(d,"p","The verdict belongs to the original review. Follow each cited job to its phase.");
+      for(const w of path.workers){
+        const owner=owners.get(w.job);
+        const text=w.state+" · "+w.role+" · "+w.job;
+        if(owner)add(d,"button",text+" →").onclick=()=>jump(owner,owner.jobs.find(v=>v.id===w.job));
+        else add(d,"p",text+" · No matching launch");
+      }
+      pin(d,"Review",path.case+"/review.json");
+      pin(d,"Review SHA-256",path.reviewSha256);
+    }
+  }
+  field.oninput=()=>page(0);
+  page(Math.floor(Math.max(0,paths.indexOf(focus))/size)*size);
+}
+function inspect(row,focus){
+  selected=row;
+  box.replaceChildren();
+  if(!row){add(box,"p","No matching phases. Try another filter.");return;}
+  for(const b of list.children)b.setAttribute("aria-pressed",b.value===row.generation);
+  const group=grouped.get(row.generation),head=add(box,"div",null,"line");
+  add(head,"h2",project(row));
+  add(head,"code",short(row.generation));
+  if(row.case.includes("/assessments/"))add(box,"small",row.case.split("/assessments/")[1]);
+  const flow=add(box,"div",null,"flow");
+  for(const r of group){
+    const b=add(flow,"button",stages[r.stage],r.outcome);
+    add(b,"small",labels[r.outcome]);
+    add(b,"small",count(r.jobs.length,"job"));
+    b.setAttribute("aria-pressed",r===row);
+    b.onclick=()=>{jump(r);box.querySelector(".flow [aria-pressed=true]").focus({preventScroll:true});};
+  }
+  const {invocation:a,proposed:b,cost}=row;
+  if(a)add(box,"strong",a.client+" · "+a.model+" · "+a.effort+(b && b.effort!==a.effort?" → "+b.effort:"")+" effort");
+  const explanation={
+    unknown:"The reader cannot compare this launch.",
+    preserved:row.historicalFinish?"The inputs match. The original phase finish remains linked.":
+      "The inputs match. No finish was recorded.",
+    fresh:(replacement?"The frozen brief changed.":"The effort changed.")+
+      " A new run is needed before any later decision in this generation can be checked.",
+    dependent:"An earlier launch needs evidence. The next request and its results remain open."
+  };
+  const notice=add(box,"div",explanation[row.outcome],"notice "+row.outcome);
+  if(row.gap)add(notice,"div","Missing evidence · "+row.gap);
+  if(row.blockedBy){
+    const prev=rows.find(r=>r.run===row.blockedBy);
+    if(prev)add(notice,"button","← Inspect "+stages[prev.stage]+" · "+short(prev.generation)).onclick=()=>jump(prev);
+  }
+  const donors=setup(row),users=rows.filter(r=>setup(r).includes(row));
+  if(donors.length||users.length){
+    const sharing=add(box,"div",null,"notice intended");
+    add(sharing,"strong","Setup shared across generations");
+    for(const owner of donors){
+      const n=row.tasks.filter(t=>owners.get(t.job)===owner).length;
+      add(sharing,"button","← "+count(n,"task")+" from "+short(owner.generation)+" · "+labels[owner.outcome]).onclick=()=>jump(owner);
+    }
+    for(const user of users)add(sharing,"button","Domain · "+short(user.generation)+" · "+labels[user.outcome]+" →").onclick=()=>jump(user);
+  }
+  if(cost){
+    const d=add(box,"div",null,"watcher");
+    add(d,"strong",usd(cost.reportedCents)+" original watcher charge");
+    add(d,"small",count(cost.legs,"run leg")+" · "+usd(cost.reservedCents)+" reserved · Study position "+cost.position);
+  }else add(box,"p","No watcher charge linked to this phase.");
+  if(row.jobs.length){
+    add(box,"h3","Original jobs · "+num(row.jobs.length));
+    for(const job of row.jobs){
+      const d=add(box,"details"),s=add(d,"summary");
+      d.open=job===focus;
+      add(s,"span",job.state,"tag "+tone[job.state]);
+      add(s,"strong"," "+job.purpose+" · "+(job.status?"Originally "+job.status:"No result")+(job.wall==null?"":" · "+num(job.wall)+" s"));
+      add(s,"small",job.id);
+      if(job.gap)add(d,"p",job.gap);
+      if(job.questions.length)add(d,"button","See "+count(job.questions.length,"linked question")+" →").onclick=()=>{
+        const field=el("paths").querySelector("input");
+        field.value=job.id;field.oninput();field.focus();
+      };
+      for(const [k,v] of Object.entries({"Attempt":job.attempt,"Source commit":job.sourceCommit,
+        "Job specification SHA-256":job.specSha256,"Collector receipt SHA-256":job.receiptSha256,
+        "Assembly manifest SHA-256":job.manifestSha256}))pin(d,k,v);
+    }
+  }
+  const paths=linked(row);
+  if(paths.length)published(row,paths,focus);
+  const ev=add(box,"details");
+  add(ev,"summary","Launch evidence and digests");
+  for(const [k,v] of Object.entries({"Run":row.run,"Generation":row.generation,"Start":row.start,
+    "Tool revision":row.toolRevision,"Effort decision":row.effortReceipt,"Original input":row.before,
+    "Proposed input":row.after,"Original finish":row.finish,"Finish carried over":row.historicalFinish??"None",
+    "Initial prompt digest before guidance":cost?.promptSha256,"Base commit":cost?.baseCommit,
+    "Frozen brief":row.brief,"Brief digest":row.briefSha256,
+    "Replacement brief digest":row.outcome==="fresh"?replacement:null,"Plan":row.plan,"Plan revision":row.planRevision,"Plan digest":row.planSha256,
+    "Handoff revision":row.handoffRevision,"Handoff digest":row.handoffSha256}))pin(ev,k,v);
+  for(const t of row.tasks??[]){
+    const donor=owners.get(t.job);
+    pin(ev,"Setup task receipt · "+t.job+(donor?" · "+short(donor.generation):""),t.sha256);
+  }
+  if(row.outcome==="fresh" && !replacement){
+    const d=add(box,"details");
+    add(d,"summary","Try this change on this generation alone");
+    pin(d,"Use the same private evidence",command+" --generation "+row.generation+" --stage "+row.stage+" --effort "+effort);
+  }
+  if(focus)box.querySelector("details[open] summary")?.focus();
+}
+function show(wanted,focus){
+  const term=search.value.trim().toLowerCase(),matches=new Map();
+  let found=0;
+  for(const r of rows){
+    if(filter!=="total" && r.outcome!==filter || byStage!=="total" && r.stage!==byStage)continue;
+    if(term && ![r.generation,r.case,r.run,project(r),r.invocation?.model,...r.jobs.map(job=>job.id),
+      ...linked(r).map(p=>p.id)].some(v=>v?.toLowerCase().includes(term)))continue;
+    found++;
+    const current=matches.get(r.generation);
+    if(!current || r===wanted || current!==wanted && r.outcome==="fresh")matches.set(r.generation,r);
+  }
+  list.replaceChildren();
+  for(const r of matches.values()){
+    const b=add(list,"button");
+    b.value=r.generation;
+    add(b,"span",labels[r.outcome],"tag "+r.outcome);
+    add(b,"strong"," "+project(r));
+    add(b,"small",short(r.generation)+" · "+stages[r.stage]+" · "+count(r.jobs.length,"job"));
+    b.onclick=()=>{inspect(r);if(matchMedia("(max-width:780px)").matches)box.focus();};
+  }
+  el("count").textContent=count(found,"matching phase")+" in "+count(matches.size,"generation");
+  for(const b of el("totals").children)b.setAttribute("aria-pressed",b.value===filter);
+  for(const b of el("stages").children)b.setAttribute("aria-pressed",b.value===byStage);
+  inspect(matches.get(wanted?.generation)??matches.values().next().value,focus);
+  list.scrollTop=list.querySelector("[aria-pressed=true]")?.offsetTop??0;
+}
+function jump(r,focus){
+  filter=byStage="total";
+  search.value="";
+  show(r,focus);
+  if(!focus)box.focus();
+}
+function card(id,title,detail,action,r,focus){
+  const b=el(id);
+  add(b,"strong",title);
+  add(b,"small",detail);
+  b.disabled=!r;
+  if(r){
+    add(b,"span",action+" →");
+    b.onclick=()=>jump(r,focus);
+  }
+}
+el("rev").textContent=short(report.revision);
+el("title").textContent=replacement?"Edit the frozen brief":stage?stages[stage]+" at "+effort+" effort":"Original proof launches";
+el("coverage").textContent=count(rows.length,"phase")+" across "+count(grouped.size,"generation");
+el("scope").textContent=report.generation?(stage?"Change only ":"Focus on ")+short(report.generation):stage?"Change every comparable "+stage+" launch":"Replay recorded decisions";
+const first=rows.find(r=>r.outcome==="fresh"),pass=rows.flatMap(r=>r.jobs).find(job=>job.state==="blocked"&&job.status==="passed");
+el("first").disabled=!first;
+el("first").onclick=()=>jump(first);
+const shared=rows.find(r=>setup(r).some(changed))??rows.find(r=>setup(r).length);
+el("shared").hidden=!shared;
+el("shared").onclick=()=>jump(shared);
+const path=questions.find(p=>p.state==="blocked"&&p.verdict==="refuted")??questions.find(p=>p.state==="blocked");
+card("worker",count(j.blocked,"job")+" blocked",num(j.blockedPasses)+" passed originally · "+num(j.blockedSeconds)+" s recorded",
+  "First blocked pass",owners.get(pass?.id),pass);
+card("question",count(q.blocked,"question")+" blocked",count(q.blockedRefutations,"refutation")+" · "+num(q.available)+" available",
+  path?.verdict==="refuted"?"First blocked refutation":"First blocked question",owners.get(path?.workers.find(w=>w.state==="blocked")?.job),path);
+card("charge",usd(c.blockedCents)+" in original charges",count(c.blockedPhases,"affected phase")+" · "+usd(c.reportedCents)+" total reported",
+  "First affected charge",rows.find(r=>r.cost&&changed(r)));
+el("limits").textContent="Linked "+num(j.linked)+" of "+num(j.total)+" jobs ("+num(j.missing)+" missing receipts), "+
+  num(q.linked)+" of "+num(q.total)+" questions and "+num(c.phases)+" watcher charges. "+
+  (q.alreadyUnknown?num(q.alreadyUnknown)+" blocked questions already lacked launch evidence. ":"")+
+  "New costs and outcomes remain open.";
+el("reach").textContent="The reader found "+count(j.labelled,"job")+" with proof labels. Among jobs linked to a launch, "+
+  "the reader counted "+num(j.available)+" available, "+num(j.blocked)+" blocked and "+num(j.unknown)+" unknown. "+
+  "Evidence is incomplete for "+count(q.unknown,"linked question")+". Unlinked jobs and questions stay outside this comparison.";
+for(const [key,label] of Object.entries(labels)){
+  const b=add(el("totals"),"button",null,key);
+  add(b,"span",label);add(b,"strong",num(key==="total"?rows.length:summary.counts[key]??0));
+  b.value=key;b.onclick=()=>{filter=key;show(selected);};
+}
+for(const [key,label] of Object.entries(stages)){
+  const b=add(el("stages"),"button",label);
+  b.value=key;b.onclick=()=>{byStage=key;show(selected);};
+}
+el("save").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([report.branch],{type:"application/json"}));
+  a.download="branch.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+el("command").textContent=command+" --branch branch.json";
+for(const [key,value] of Object.entries({"Git revision":report.revision,"Phase evidence SHA-256":report.evidenceSha256,
+  "Report SHA-256":report.reportSha256}))pin(el("pins"),key,value);
+search.oninput=()=>show(selected);
+show(first??rows.find(r=>r.generation===report.generation)??rows.find(r=>r.outcome==="preserved"));
+"""
