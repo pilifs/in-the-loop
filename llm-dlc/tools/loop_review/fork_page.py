@@ -87,13 +87,16 @@ def render(report, sha, alternatives=(), *, evidence=None):
   </div>
   <div id="impact" aria-live="polite">
     <button id="worker"></button><button id="question"></button><button id="charge"></button>
+    <button id="roundCost" hidden></button>
   </div>
+  <p id="basis" hidden></p>
   <p id="limits"></p>
 </section>
 <div id="totals" role="group" aria-label="Filter phase decisions"></div>
 <div class="toolbar">
   <div id="stages" role="group" aria-label="Filter by stage"></div>
   <button id="shared">Shared setup →</button>
+  <button id="session" hidden>Shared session →</button>
   <small id="count" role="status"></small>
 </div>
 <div class="review">
@@ -132,12 +135,15 @@ body {font-variant-numeric:tabular-nums}
           font:inherit;min-width:0;max-width:100%}
 @media(max-width:520px){#picker:not([hidden]) {display:block}#choices {width:100%;margin-top:4px}}
 #impact {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+#impact.rounds {grid-template-columns:repeat(4,1fr)}
+#impact [hidden] {display:none}
 #impact button {text-align:left;border-color:#c7dfda;font-size:14px}
 #impact button:hover:enabled {background:#f4fcfa;border-color:var(--teal)}
 #impact strong {display:block;color:#17483f;font-size:16px}
 #impact small {display:block;font-weight:500;font-size:13px}
 #impact span {display:block;color:var(--teal);margin-top:5px;font-size:13px}
 #edit #limits {font-size:13px}
+#basis {color:#17483f}
 #list {margin-top:8px}
 #list button {overflow-wrap:anywhere}
 #list small,article summary small {display:block;margin-top:5px;font-weight:500}
@@ -159,13 +165,19 @@ article summary code {font-size:12px}
 #paths details {margin:0}
 .watcher {border-left:3px solid var(--teal);padding-left:10px;margin:12px 0}
 .watcher small {display:block}
+.sequence {max-height:16rem;overflow:auto;padding:4px;margin-top:4px}
+.sequence button {display:block;width:100%;margin:0 0 4px;padding:7px 10px;color:var(--tone);
+                  background:var(--tint);border-color:transparent}
+.sequence button[aria-pressed=true] {border-color:var(--tone);box-shadow:inset 4px 0 var(--tone)}
+.sequence small {display:block;color:inherit;font-weight:500}
+@media(max-width:960px){#impact.rounds {grid-template-columns:repeat(2,1fr)}}
 @media(max-width:780px){
   .bar {font-size:12px;min-height:44px}
   #coverage {font-size:13px}
   #edit {padding:9px}
   #edit p {font-size:13px;margin-top:4px}
   .toolbar button,#edit button {padding:6px;font-size:12px}
-  #impact {grid-template-columns:1fr;gap:4px}
+  #impact,#impact.rounds {grid-template-columns:1fr;gap:4px}
   #impact button {display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 4px}
   #impact strong {font-size:13px}
   #impact small {grid-column:1/-1;font-size:12px}
@@ -190,6 +202,7 @@ const base=JSON.parse(el("report").textContent), box=el("phase"), list=el("list"
 const labels={total:"All phases",fresh:"New work",dependent:"Dependent",preserved:"Preserved",unknown:"Unknown"};
 const stages={total:"All stages",generate:"Generate",setup:"Setup",domain:"Domain"};
 const short=s=>s.slice(0,12), usd=cents=>"US$"+(cents/100).toFixed(2);
+const roundUSD=(micros,places=2)=>"US$"+(micros/1e6).toFixed(places);
 const count=(n,word)=>num(n)+" "+word+(n===1?"":"s");
 const project=r=>r.case.split("/").slice(2,4).join("/")+" #"+r.case.split("/")[4];
 function add(parent,tag,text,cls){
@@ -205,22 +218,73 @@ function pin(parent,name,value){
   add(parent,"code",value,"source");
 }
 function display(report){
-for(const key of ["totals","stages","worker","question","charge","pins"])el(key).replaceChildren();
+for(const key of ["totals","stages","worker","question","charge","roundCost","pins"])el(key).replaceChildren();
 search.value="";
 const {rows,questions,summary,stage,effort,replacementBriefSha256:replacement}=report;
-const {jobs:j,questions:q,costs:c}=summary;
+const {jobs:j,questions:q,costs:c,rounds}=summary;
 const grouped=new Map(),owners=new Map();
 for(const r of rows){
   if(!grouped.has(r.generation))grouped.set(r.generation,[]);
   grouped.get(r.generation).push(r);
   for(const job of r.jobs)owners.set(job.id,r);
 }
-const linked=r=>[...new Set(r.jobs.flatMap(job=>job.questions))].map(i=>questions[i]);
+const publishedBy=new Map();
+questions.forEach((q,i)=>{
+  if(!q.publication)return;
+  const run=q.publication.run;
+  if(!publishedBy.has(run))publishedBy.set(run,[]);
+  publishedBy.get(run).push(i);
+});
+const linked=r=>[...new Set(r.jobs.flatMap(job=>job.questions).concat(publishedBy.get(r.run)??[]))].map(i=>questions[i]);
 const setup=r=>[...new Set((r.tasks??[]).map(t=>owners.get(t.job)))].filter(owner=>owner&&owner.generation!==r.generation);
 const tone={available:"preserved",blocked:"unexpected",unknown:"unknown"};
-const command="python3 reader.pyz fork --evidence phases.loop "+report.evidenceSha256;
+const command="python3 reader.pyz fork"+(rounds?" --rounds":"")+" --evidence phases.loop "+report.evidenceSha256;
 const changed=r=>r.outcome==="fresh" || r.outcome==="dependent";
+const session=report.session??[],byRun=new Map(rows.map(r=>[r.run,r]));
+const lastLeg=new Map(session.map(l=>[l.run,l]));
+const cut=session.findIndex(l=>{
+  const owner=byRun.get(l.run);
+  return changed(owner)&&l.leg===(owner.sessionBlock?.leg??1);
+});
 let filter="total",byStage="total",selected;
+function timeline(row,focus){
+  const target=session.includes(focus)?focus:session.find(l=>l.run===row.run&&l.leg===(row.sessionBlock?.leg??1));
+  const d=add(box,"details");
+  d.open=focus===target;
+  add(d,"summary","Shared session · "+count(rounds.shared,"phase")+" · "+count(session.length,"leg"));
+  add(d,"p","The starts and continuations follow Git history. A run may resume after another enters the session. "+
+    "The reader leaves later work open once the conversation could change.");
+  const list=add(d,"div",null,"sequence");
+  for(const [i,l] of session.entries()){
+    const owner=byRun.get(l.run),atCut=i===cut,later=cut>=0&&i>cut;
+    const b=add(list,"button",null,atCut?"fresh":later?"dependent":"preserved");
+    add(b,"strong",num(i+1)+" · "+project(owner)+" · "+(l.leg===1?"Start":"Resume · leg "+l.leg));
+    add(b,"small",short(l.commit)+" · "+(atCut?"Context changes here":later?"Needs new context":cut<0?"Original session":"Before change"));
+    b.setAttribute("aria-pressed",l===target);
+    b.onclick=()=>jump(owner,l);
+  }
+  pin(d,"Selected leg",target.path);
+  pin(d,"Commit",target.commit);
+  d.ontoggle=()=>{
+    if(!d.open)return;
+    const selected=list.querySelector("[aria-pressed=true]");
+    list.scrollTop=selected.offsetTop-list.offsetTop-list.clientHeight/2+selected.offsetHeight/2;
+  };
+}
+function publication(d,path){
+  const p=path.publication,publisher=byRun.get(p.run),last=lastLeg.get(p.run);
+  if(path.publicationOnly)add(d,"div","All cited worker requests still match. The final review depends on a leg where the conversation may differ. "+
+    "The original verdict cannot carry over to the fork.","notice dependent");
+  add(d,"button","Final review · "+project(publisher)+" · Leg "+last.leg+" →")
+    .onclick=()=>jump(publisher,last);
+  if(p.previousJob&&p.previousJob!==p.job)add(d,"p","The earlier review cited a different job for this observation.");
+  pin(d,"Job cited before the final leg",p.previousJob);
+  pin(d,"Job cited at publication",p.job);
+  pin(d,"Revision before the final leg",p.before);
+  pin(d,"Earlier review SHA-256",p.beforeSha256);
+  pin(d,"Phase finish commit",p.finish);
+  pin(d,"Review SHA-256 at phase finish",p.finishSha256);
+}
 function published(row,paths,focus){
   const root=add(box,"section");
   root.id="paths";
@@ -235,8 +299,8 @@ function published(row,paths,focus){
   const list=add(root,"div"),size=10;
   function page(start){
     const term=field.value.trim().toLowerCase();
-    const matches=paths.filter(p=>!term||[p.case,p.statement,p.id,p.verdict,p.state,...p.workers.map(w=>w.job)]
-      .some(v=>v.toLowerCase().includes(term)));
+    const matches=paths.filter(p=>!term||[p.case,p.statement,p.id,p.verdict,p.state,p.publication?.previousJob,
+      p.publicationOnly?"publication":null,...p.workers.map(w=>w.job)].some(v=>v?.toLowerCase().includes(term)));
     const end=Math.min(start+size,matches.length);
     total.textContent=matches.length?num(start+1)+"–"+num(end)+" of "+num(matches.length):"No matches";
     back.disabled=!start;next.disabled=end===matches.length;
@@ -245,15 +309,22 @@ function published(row,paths,focus){
     for(const path of matches.slice(start,end)){
       const d=add(list,"details"),s=add(d,"summary");
       d.open=path===focus;
-      add(s,"span",path.state,"tag "+tone[path.state]);
+      add(s,"span",path.publicationOnly?"Blocked at publication":path.state,"tag "+tone[path.state]);
       add(s,"strong"," "+path.id+" · Originally "+path.verdict);
       if(path.case!==row.case)add(s,"small",project(path)+" · "+(path.case.split("/assessments/")[1]??"Original assessment"));
       add(s,"small",path.statement);
-      add(d,"p","The verdict belongs to the original review. Follow each cited job to its phase.");
+      add(d,"p","The verdict belongs to the original review. Follow each cited job to its evidence.");
+      if(path.publication)publication(d,path);
       for(const w of path.workers){
         const owner=owners.get(w.job);
         const text=w.state+" · "+w.role+" · "+w.job;
         if(owner)add(d,"button",text+" →").onclick=()=>jump(owner,owner.jobs.find(v=>v.id===w.job));
+        else if(w.prior){
+          add(d,"p",text+" · This setup pass was already committed at admission. The fork holds it fixed.");
+          pin(d,"Admission revision",w.prior.revision);
+          pin(d,"Setup receipt",w.prior.path);
+          pin(d,"Receipt SHA-256",w.receiptSha256);
+        }
         else add(d,"p",text+" · No matching launch");
       }
       pin(d,"Review",path.case+"/review.json");
@@ -280,7 +351,8 @@ function inspect(row,focus){
     b.setAttribute("aria-pressed",r===row);
     b.onclick=()=>{jump(r);box.querySelector(".flow [aria-pressed=true]").focus({preventScroll:true});};
   }
-  const {invocation:a,proposed:b,cost}=row;
+  const {invocation:a,proposed:b,cost,round}=row;
+  if(round)add(box,"span","Reconstructed request","tag intended").after(" ");
   if(a)add(box,"strong",a.client+" · "+a.model+" · "+a.effort+(b && b.effort!==a.effort?" → "+b.effort:"")+" effort");
   const explanation={
     unknown:row.briefChanged===false?"The frozen brief matches. Other launch inputs remain unknown.":"The reader cannot compare this launch.",
@@ -291,12 +363,16 @@ function inspect(row,focus){
     dependent:"An earlier launch needs evidence. The next request and its results remain open."
   };
   const notice=add(box,"div",explanation[row.outcome],"notice "+row.outcome);
+  if(round)add(notice,"div","The queue rules and round records imply these settings. The actual invocation was not recorded.");
+  if(row.sessionBlock)add(notice,"div",row.sessionBlock.leg===1?"This start follows a change in the shared session.":
+    "This run started before the change and resumed in the same session at leg "+row.sessionBlock.leg+".");
   if(row.reusedSetup)add(notice,"div","The queue reused a handoff without launching a new setup.");
   if(row.gap)add(notice,"div","Missing evidence · "+row.gap);
   if(row.blockedBy){
-    const prev=rows.find(r=>r.run===row.blockedBy);
-    if(prev)add(notice,"button","← Inspect "+stages[prev.stage]+" · "+short(prev.generation)).onclick=()=>jump(prev);
+    const prev=byRun.get(row.blockedBy);
+    if(prev)add(notice,"button","← Inspect "+stages[prev.stage]+" · "+project(prev)+" · "+short(prev.generation)).onclick=()=>jump(prev);
   }
+  if(round?.shared)timeline(row,focus);
   const donors=setup(row),users=rows.filter(r=>setup(r).includes(row));
   if(donors.length||users.length){
     const sharing=add(box,"div",null,"notice intended");
@@ -311,16 +387,31 @@ function inspect(row,focus){
     const d=add(box,"div",null,"watcher");
     add(d,"strong",usd(cost.reportedCents)+" original watcher charge");
     add(d,"small",count(cost.legs,"run leg")+" · "+usd(cost.reservedCents)+" reserved · Study position "+cost.position);
+  }else if(round){
+    const d=add(box,"div",null,"watcher");
+    add(d,"strong",roundUSD(round.reportedMicros,6)+" in the original round report");
+    add(d,"small",count(round.legs,"run leg")+" · "+count(round.turns,"turn")+" · Entire original phase");
   }else add(box,"p","No watcher charge linked to this phase.");
   if(row.jobs.length){
     add(box,"h3","Original jobs · "+num(row.jobs.length));
     for(const job of row.jobs){
       const d=add(box,"details"),s=add(d,"summary");
       d.open=job===focus;
-      add(s,"span",job.state,"tag "+tone[job.state]);
+      add(s,"span",job.retained?"Request retained":job.state,"tag "+tone[job.state]);
       add(s,"strong"," "+job.purpose+" · "+(job.status?"Originally "+job.status:"No result")+(job.wall==null?"":" · "+num(job.wall)+" s"));
       add(s,"small",job.id);
       if(job.gap)add(d,"p",job.gap);
+      if(job.boundary){
+        const bound=job.boundary,leg=session[bound.position-1];
+        add(d,"p","The "+(bound.proof==="request"?"job request":"worker attempt")+" was already committed before session position "+
+          bound.position+". This run submitted it by leg "+bound.leg+" at the latest."+
+          (job.retained?" The later change to the conversation leaves this request comparable.":""));
+        add(d,"button","Inspect session position "+bound.position+" →").onclick=()=>jump(byRun.get(leg.run),leg);
+        pin(d,"Evidence in the parent commit",bound.locator);
+        pin(d,"Session commit",bound.commit);
+        add(d,"p",bound.receiptPosition==null?"No earlier receipt was established from these session positions.":
+          "The receipt appears before session position "+bound.receiptPosition+".");
+      }
       if(job.questions.length)add(d,"button","See "+count(job.questions.length,"linked question")+" →").onclick=()=>{
         const field=el("paths").querySelector("input");
         field.value=job.id;field.oninput();field.focus();
@@ -341,6 +432,15 @@ function inspect(row,focus){
     "Frozen brief":row.brief,"Brief digest":row.briefSha256,
     "Replacement brief digest":row.outcome==="fresh"?replacement:null,"Plan":row.plan,"Plan revision":row.planRevision,"Plan digest":row.planSha256,
     "Handoff revision":row.handoffRevision,"Handoff digest":row.handoffSha256}))pin(ev,k,v);
+  if(round){
+    add(ev,"h3","Reconstructed from the queue and round");
+    for(const [k,v] of Object.entries({"Membership":round.membership,"Membership SHA-256":round.membershipSha256,
+      "Admission revision":round.admitted,"Queue addition SHA-256":round.addSha256,
+      ["Queue binding · event "+round.sequence+" · SHA-256"]:round.bindSha256,
+      "Start commit":round.commit,"Start parent":round.base,"Queue rules SHA-256":round.guardSha256,
+      "Tool rules SHA-256":round.toolSha256,"Session digest":round.session,
+      "Round result":round.result,"Full result SHA-256":round.resultSha256}))pin(ev,k,v);
+  }
   for(const t of row.tasks??[]){
     const donor=owners.get(t.job);
     pin(ev,"Setup task receipt · "+t.job+(donor?" · "+short(donor.generation):""),t.sha256);
@@ -369,7 +469,8 @@ function show(wanted,focus){
     b.value=r.generation;
     add(b,"span",labels[r.outcome],"tag "+r.outcome);
     add(b,"strong"," "+project(r));
-    add(b,"small",short(r.generation)+" · "+stages[r.stage]+" · "+count(r.jobs.length,"job"));
+    add(b,"small",short(r.generation)+" · "+stages[r.stage]+" · "+count(r.jobs.length,"job")+
+      (r.round?" · Reconstructed":""));
     b.onclick=()=>{inspect(r);if(matchMedia("(max-width:780px)").matches)box.focus();};
   }
   el("count").textContent=count(found,"matching phase")+" in "+count(matches.size,"generation");
@@ -397,22 +498,44 @@ function card(id,title,detail,action,r,focus){
 el("rev").textContent=short(report.revision);
 el("title").textContent=replacement?(summary.first?"Edited setup brief":"Frozen brief matches"):stage?stages[stage]+" at "+effort+" effort":"Original proof launches";
 el("coverage").textContent=count(rows.length,"phase")+" across "+count(grouped.size,"generation");
-el("scope").textContent=report.generation?(stage?"Change only ":"Focus on ")+short(report.generation):stage?"Change every comparable "+stage+" launch":"Replay recorded decisions";
-const first=rows.find(r=>r.outcome==="fresh"),pass=rows.flatMap(r=>r.jobs).find(job=>job.state==="blocked"&&job.status==="passed");
+el("scope").textContent=report.generation?(stage?"Change only ":"Focus on ")+short(report.generation):stage?"Change every comparable "+stage+" launch":
+  rounds?"Compare recorded and reconstructed requests":"Replay recorded decisions";
+const first=byRun.get(summary.first),pass=rows.flatMap(r=>r.jobs).find(job=>job.state==="blocked"&&job.status==="passed");
 el("first").disabled=!first;
 el("first").onclick=()=>jump(first);
 const shared=rows.find(r=>setup(r).some(changed))??rows.find(r=>setup(r).length);
 el("shared").hidden=!shared;
 el("shared").onclick=()=>jump(shared);
+el("session").hidden=!session.length;
+if(session.length){
+  const leg=session.find(l=>l.leg>1&&byRun.get(l.run).sessionBlock?.leg===l.leg)??session[cut]??session[0];
+  el("session").textContent="Shared session"+(rounds.sessionBlocked?" · "+num(rounds.sessionBlocked)+" dependent":"")+" →";
+  el("session").onclick=()=>jump(byRun.get(leg.run),leg);
+}
 const path=questions.find(p=>p.state==="blocked"&&p.verdict==="refuted")??questions.find(p=>p.state==="blocked");
-card("worker",count(j.blocked,"job")+" blocked",num(j.blockedPasses)+" passed originally · "+num(j.blockedSeconds)+" s recorded",
+card("worker",count(j.blocked,"job")+" blocked",num(j.blockedPasses)+" passed originally · "+num(j.blockedSeconds)+" s recorded"+
+  (rounds?.retainedJobs?" · "+count(rounds.retainedJobs,"earlier request")+" retained":""),
   "First blocked pass",owners.get(pass?.id),pass);
-card("question",count(q.blocked,"question")+" blocked",count(q.blockedRefutations,"refutation")+" · "+num(q.available)+" available",
-  path?.verdict==="refuted"?"First blocked refutation":"First blocked question",owners.get(path?.workers.find(w=>w.state==="blocked")?.job),path);
+card("question",count(q.blocked,"question")+" blocked",count(q.blockedRefutations,"refutation")+" · "+num(q.available)+" available"+
+  (rounds?.publicationOnly?" · "+num(rounds.publicationOnly)+" blocked only at publication":""),
+  path?.verdict==="refuted"?"First blocked refutation":"First blocked question",
+  owners.get(path?.workers.find(w=>w.state==="blocked")?.job)??byRun.get(path?.publication?.run),path);
 const affected=rows.filter(changed).length;
-card("charge",affected&&!c.blockedPhases?"No linked charge":usd(c.blockedCents)+" in original charges",
-  num(c.blockedPhases)+" of "+count(affected,"affected phase")+" priced · "+usd(c.reportedCents)+" total reported",
-  "First affected charge",rows.find(r=>r.cost&&changed(r)));
+el("impact").classList.toggle("rounds",!!rounds);
+el("roundCost").hidden=el("basis").hidden=!rounds;
+if(rounds){
+  card("charge",usd(c.blockedCents)+" in watcher charges",count(c.blockedPhases,"affected phase")+" · "+usd(c.reportedCents)+" total",
+    "First watcher charge",rows.find(r=>r.cost&&changed(r)));
+  card("roundCost",roundUSD(rounds.blockedMicros)+" in round reports",count(rounds.blockedPhases,"affected phase")+" · "+
+    roundUSD(rounds.reportedMicros)+" total","First round charge",rows.find(r=>r.round&&changed(r)));
+  el("basis").textContent=num(rounds.recorded)+" recorded choices · "+num(rounds.reconstructed)+
+    " requests inferred from queue rules and round records · "+num(rows.length-rounds.recorded-rounds.reconstructed)+" unavailable. "+
+    "Original charges cover "+num(c.blockedPhases+rounds.blockedPhases)+" of "+count(affected,"affected phase")+".";
+}else{
+  card("charge",affected&&!c.blockedPhases?"No linked charge":usd(c.blockedCents)+" in original charges",
+    num(c.blockedPhases)+" of "+count(affected,"affected phase")+" priced · "+usd(c.reportedCents)+" total reported",
+    "First affected charge",rows.find(r=>r.cost&&changed(r)));
+}
 el("limits").textContent="Linked "+num(j.linked)+" of "+num(j.total)+" jobs ("+num(j.missing)+" missing receipts), "+
   num(q.linked)+" of "+num(q.total)+" questions and "+num(c.phases)+" watcher charges. "+
   (q.alreadyUnknown?num(q.alreadyUnknown)+" blocked questions already lacked launch evidence. ":"")+
@@ -420,6 +543,10 @@ el("limits").textContent="Linked "+num(j.linked)+" of "+num(j.total)+" jobs ("+n
 el("reach").textContent="The reader found "+count(j.labelled,"job")+" with proof labels. Among jobs linked to a launch, "+
   "the reader counted "+num(j.available)+" available, "+num(j.blocked)+" blocked and "+num(j.unknown)+" unknown. "+
   "Evidence is incomplete for "+count(q.unknown,"linked question")+". Unlinked jobs and questions stay outside this comparison.";
+if(rounds)el("reach").textContent+=" The fork holds "+count(rounds.priorJobs,"setup job")+" fixed across "+
+  count(rounds.priorQuestions,"question")+" where the exact pass was present at admission. "+
+  "Round reports account for "+roundUSD(rounds.reportedMicros,6)+" across "+count(rounds.turns,"turn")+" in "+
+  count(rounds.legs,"leg")+". Watcher charges are reported separately in cents.";
 for(const [key,label] of Object.entries(labels)){
   const b=add(el("totals"),"button",null,key);
   add(b,"span",label);add(b,"strong",num(key==="total"?rows.length:summary.counts[key]??0));

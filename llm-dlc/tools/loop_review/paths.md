@@ -4,6 +4,8 @@ A JVM comparison can lose a required input even if every job it cites keeps the 
 [Commons Codec #455](../../../verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/review.json) used a setup test that ran on a prepared bundle.
 Which worker supplied that bundle? Would the proposed rule still ask it the same question?
 
+[Follow a shared session across projects](rounds.md) to see how a change can reach the final review while leaving its worker requests intact.
+
 ## Try a proposal
 
 Use a local checkout with Git history and Python 3.11 or newer.

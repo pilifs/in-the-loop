@@ -7,6 +7,8 @@ import sys
 from . import PORTABLE, bundle, digest, encode, files, phase_replay
 
 REFERENCE = "b5689bec87d1f5b3fe8c00278c917a775873a466012b279edd5532602ab73b1d"
+ROUND_SCHEMA = "factory-round-inputs/v1"
+ROUND_REFERENCE = "d01679af1bfe9292ae9baa38da6c997e49d18db793b4e708a5f55a3a29e90266"
 BLOCKED = ("fresh", "dependent")
 
 
@@ -16,6 +18,7 @@ def arguments(p):
         p.add_argument("--save-evidence", type=Path, help="write the private projection for offline comparison")
     p.add_argument("--evidence", nargs=2, metavar=("FILE", "SHA256"), required=PORTABLE,
                    help="use this independently pinned projection")
+    p.add_argument("--rounds", action="store_true", help="include reconstructed requests in the December reference cohort")
     p.add_argument("--stage", choices=phase_replay.STAGES, help="stage for the effort change")
     p.add_argument("--effort", help="proposed effort setting")
     p.add_argument("--generation", help="restrict the edit to this full generation digest")
@@ -40,19 +43,20 @@ def _inputs(args):
     from . import fork_capture, impact
     if args.rev:
         bundle._hex(args.rev, 40)
-        imported = fork_capture.at(args.rev)
+        imported = fork_capture.at(args.rev, rounds=args.rounds)
         if args.evidence and encode(imported) != encode(data):
             raise ValueError("proof inputs differ from Git")
         return imported
     import immutable
-    path = Path.home() / ".cache/in-the-loop/loop-review" / (REFERENCE + ".loop")
+    reference = ROUND_REFERENCE if args.rounds else REFERENCE
+    path = Path.home() / ".cache/in-the-loop/loop-review" / (reference + ".loop")
     if not path.exists():
         print(f"Importing proof inputs at {impact.REVISION} from local Git…", file=sys.stderr)
-        raw = encode(fork_capture.at(impact.REVISION))
-        if digest(raw) != REFERENCE:
+        raw = encode(fork_capture.at(impact.REVISION, rounds=args.rounds))
+        if digest(raw) != reference:
             raise ValueError("proof inputs differ from the reference cohort")
-        immutable.publish(path, REFERENCE.encode() + b"\n" + raw + b"\n")
-    return files.read(path, REFERENCE)[0]
+        immutable.publish(path, reference.encode() + b"\n" + raw + b"\n")
+    return files.read(path, reference)[0]
 
 
 def _check_launches(launches):
@@ -106,7 +110,7 @@ def _check_launches(launches):
                           planSha256=r.get("planSha256"))
             if digest(encode(choice)) != r["launchChoice"]:
                 raise ValueError("phase differs from the queue's launch choice")
-        elif not r.get("effortReceipt"):
+        elif not r.get("effortReceipt") and "round" not in r:
             raise ValueError("missing invocation source")
         choices = r["choices"]
         key = stage, encode(r["requested"])
@@ -196,9 +200,37 @@ def _handoffs(jobs, owners, rows, summary):
                 r.update(outcome="dependent", blockedBy=blocker["run"], historicalFinish=None)
                 r.pop("after", None)
                 r.pop("proposed", None)
-    summary.update(sharedHandoffs=shared, blockedHandoffs=dropped,
-                   counts=dict(Counter(r["outcome"] for r in rows)),
-                   finishes=sum(bool(r["historicalFinish"]) for r in rows))
+    summary.update(sharedHandoffs=shared, blockedHandoffs=dropped)
+
+
+def _session(rows, session):
+    """Once a shared input changes, leave every later leg open, even on a run already in progress."""
+    by_run = {row["run"]: row for row in rows}
+    cut = None
+    for leg in session:
+        row = by_run[leg["run"]]
+        if cut is None:
+            if row["outcome"] in BLOCKED:
+                cut = row["run"]
+        elif row["run"] != cut and "sessionBlock" not in row:
+            row.update(outcome="dependent", historicalFinish=None, blockedBy=cut,
+                       sessionBlock=dict(leg=leg["leg"], commit=leg["commit"]))
+            row.pop("after", None)
+            row.pop("proposed", None)
+
+
+def _round_summary(rows, questions, summary):
+    inferred = [r["round"] for r in rows if "round" in r]
+    blocked = [r["round"] for r in rows if "round" in r and r["outcome"] in BLOCKED]
+    prior = [[w["job"] for w in q["workers"] if "prior" in w] for q in questions]
+    return dict(reconstructed=len(inferred), recorded=summary["invocations"]-len(inferred),
+                shared=sum(r["shared"] for r in inferred), sessionBlocked=sum("sessionBlock" in r for r in rows),
+                reportedMicros=sum(r["reportedMicros"] for r in inferred), legs=sum(r["legs"] for r in inferred),
+                turns=sum(r["turns"] for r in inferred), blockedMicros=sum(r["reportedMicros"] for r in blocked),
+                blockedPhases=len(blocked), priorJobs=len({key for group in prior for key in group}),
+                priorQuestions=sum(bool(group) for group in prior),
+                retainedJobs=sum(bool(j.get("retained")) for r in rows for j in r["jobs"]),
+                publicationOnly=sum(bool(q.get("publicationOnly")) for q in questions))
 
 
 def _work(evidence, rows, summary):
@@ -208,10 +240,18 @@ def _work(evidence, rows, summary):
     jobs = {j["id"]: dict(j, questions=[], state="unknown") for j in evidence["jobs"]}
     owners = _match(jobs, rows)
     _handoffs(jobs, owners, rows, summary)
+    if "session" in evidence:
+        _session(rows, evidence["session"])
+        summary["first"] = next((r["run"] for r in rows if r["outcome"] == "fresh"), None)
+    summary.update(counts=dict(Counter(r["outcome"] for r in rows)),
+                   finishes=sum(bool(r["historicalFinish"]) for r in rows))
+    by_run = {r["run"]: r for r in rows}
     linked = [jobs[key] for key in owners]
     for j in linked:
         owner = owners[j["id"]]
-        if owner["outcome"] in BLOCKED:
+        if "sessionBlock" in owner and j["boundary"]["leg"] < owner["sessionBlock"]["leg"]:
+            j.update(state="available", retained=True)
+        elif owner["outcome"] in BLOCKED:
             j["state"] = "blocked"
         elif owner["outcome"] == "preserved" and not j["gap"]:
             j["state"] = "available"
@@ -242,19 +282,28 @@ def _work(evidence, rows, summary):
             job = w["job"]
             _pass(jobs, job, w["receiptSha256"])
             owner = owners.get(job, {})
+            # A setup pass can be fixed at this particular admission without assigning the job to a phase.
+            state = "available" if "prior" in w else jobs[job]["state"]
             workers.append(dict(w, run=owner.get("run"), stage=owner.get("stage"), generation=owner.get("generation"),
-                                state=jobs[job]["state"]))
+                                state=state))
         if not any(w["run"] for w in workers):
             continue
         states = {w["state"] for w in workers}
         state = "blocked" if "blocked" in states else "unknown" if "unknown" in states else "available"
-        if state == "blocked" and any(w["job"] in missing for w in workers):
+        if publication := q.get("publication"):
+            origin = by_run[publication["run"]]
+            if origin["outcome"] in BLOCKED:
+                q = dict(q, publicationOnly=state == "available")
+                state = "blocked"
+        if state == "blocked" and any(w["job"] in missing and "prior" not in w for w in workers):
             incomplete += 1
         for w in workers:
             jobs[w["job"]]["questions"].append(len(questions))
         questions.append(dict(q, state=state, workers=workers))
     summary["questions"] = dict(total=evidence["questionsTotal"], checked=len(seen), alreadyUnknown=incomplete, **_counts(questions),
                                 blockedRefutations=sum(q["verdict"] == "refuted" and q["state"] == "blocked" for q in questions))
+    if "session" in evidence:
+        summary["rounds"] = _round_summary(rows, questions, summary)
     return questions
 
 
@@ -264,7 +313,16 @@ def _counts(rows):
 
 
 def review(evidence, *, stage=None, effort=None, generation=None, replacementBriefSha256=None):
-    if evidence["schema"] != "factory-proof-inputs/v1":
+    pin = digest(encode(evidence))
+    if evidence["schema"] == ROUND_SCHEMA:
+        # One reviewed, closed cohort. An edited projection cannot grant itself inferred settings or fixed inputs.
+        if pin != ROUND_REFERENCE:
+            raise ValueError("round inputs differ from the reviewed cohort")
+    elif (evidence["schema"] != "factory-proof-inputs/v1" or "session" in evidence
+          or any("round" in r or "sessionBlock" in r for r in evidence["launches"])
+          or any("boundary" in j or "retained" in j for j in evidence["jobs"])
+          or any("publication" in q or "publicationOnly" in q for q in evidence["questions"])
+          or any("prior" in w for q in evidence["questions"] for w in q["workers"])):
         raise ValueError("unknown proof inputs")
     bundle._hex(evidence["revision"], 40)
     for field in ("historySha256", "questionEvidenceSha256", "rosterSha256", "costsSha256"):
@@ -287,9 +345,10 @@ def review(evidence, *, stage=None, effort=None, generation=None, replacementBri
         r.pop("choices", None)
     questions = _work(evidence, rows, summary)
     proposal = dict(generation=generation, stage=stage, effort=effort, replacementBriefSha256=replacementBriefSha256)
-    pin = digest(encode(evidence))
     report = dict(schema="factory-proof-fork/v1", revision=evidence["revision"], evidenceSha256=pin,
                   rows=rows, questions=questions, summary=summary, **proposal)
+    if evidence["schema"] == ROUND_SCHEMA:
+        report.update(schema="factory-round-fork/v1", session=evidence["session"], controls=evidence["controls"])
     report["branch"] = dict(schema="factory-proof-branch/v1", evidenceSha256=pin, proposal=proposal,
                             reviewSha256=digest(encode(report)))
     return report
@@ -317,14 +376,19 @@ def alternatives(evidence, report):
 def describe(report, pin):
     s = report["summary"]
     j, q, c = s["jobs"], s["questions"], s["costs"]
-    print(f"{len(report['rows'])} launches · {s['invocations']} comparable invocations · "
+    if rounds := s.get("rounds"):
+        print(f"{rounds['recorded']} recorded choices + {rounds['reconstructed']} reconstructed requests · "
+              f"{report['controls']} intake controls matched · {rounds['priorJobs']} prior setup passes held fixed "
+              f"for {rounds['priorQuestions']} questions")
+        print(f"{rounds['shared']} phases shared one session · {rounds['sessionBlocked']} dependent on its changed context")
+    print(f"{len(report['rows'])} launches · {s['invocations']} comparable requests · "
           f"{s['tasks']} setup task links · {s['blockedHandoffs']}/{s['sharedHandoffs']} shared handoffs blocked")
     print(" · ".join(f"{s['counts'].get(k, 0)} {k}" for k in ("preserved", "fresh", "dependent", "unknown")))
     if s["first"]:
         print("First changed launch", s["first"])
     if any("briefChanged" in r for r in report["rows"]):
         print("Only the frozen brief is comparable here. The launch settings and response remain unknown.")
-    shared = next((r for r in report["rows"] if r.get("blockedBy")
+    shared = next((r for r in report["rows"] if r.get("blockedBy") and "sessionBlock" not in r
                    and any(p["run"] == r["blockedBy"] and p["generation"] != r["generation"]
                            for p in report["rows"])), None)
     if shared:
@@ -336,7 +400,16 @@ def describe(report, pin):
           f"{q['blocked']} blocked ({q['blockedRefutations']} refutations) · {q['unknown']} unknown")
     print(f"Original watcher charges · US${c['reportedCents']/100:.2f} across {c['phases']} launches and {c['legs']} legs · "
           f"US${c['blockedCents']/100:.2f} on {c['blockedPhases']} affected launches with charges")
-    missing = sum(r["outcome"] in BLOCKED and "cost" not in r for r in report["rows"])
+    if rounds:
+        print(f"Original round reports · US${rounds['reportedMicros']/1e6:.6f} across {rounds['legs']} legs "
+              f"and {rounds['turns']} turns · US${rounds['blockedMicros']/1e6:.6f} on {rounds['blockedPhases']} "
+              "affected phases, counted whole")
+        print(f"Requests already committed before the change · {rounds['retainedJobs']} retained on affected runs · "
+              f"{rounds['publicationOnly']} questions blocked at publication alone")
+        for r in report["rows"]:
+            if (cut := r.get("sessionBlock")) and cut["leg"] > 1:
+                print(f"  {r['run']} resumes at leg {cut['leg']} after {r['blockedBy']}")
+    missing = sum(r["outcome"] in BLOCKED and "cost" not in r and "round" not in r for r in report["rows"])
     if missing:
         print(f"No original charge linked for {missing} affected launches.")
     if q["alreadyUnknown"]:
@@ -348,6 +421,8 @@ def describe(report, pin):
 
 def run(args, offline):
     evidence = _inputs(args)
+    if args.rounds != (evidence["schema"] == ROUND_SCHEMA):
+        raise ValueError("--rounds requires the matching round projection and vice versa")
     sys.addaudithook(offline)
     saved = replacement = None
     if args.brief:

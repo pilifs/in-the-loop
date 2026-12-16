@@ -5,6 +5,7 @@ import sys
 from . import PORTABLE, bundle, digest, edits, encode, engine, files, impact, path_graph, stall_fit, stall_transfer
 
 REFERENCE = "bd4a2252311cee8cb3a892b67fffbc8d76bb1ede0c8b83a286aa49a23a4f6c77"
+ROUND_REFERENCE = "e9089f1bfaf74a9f7b733e16851c936c8babcbe8ebb173f4688da9dcf17cd0af"
 SCOPES = ("original", "cited", "inputs", "purposes")
 
 
@@ -22,6 +23,7 @@ def arguments(p):
         p.add_argument("--save-answers", type=Path, help="write an impact answer packet for offline replay")
     p.add_argument("--answers", type=Path, help="compare actual rules from saved impact answers without running source")
     p.add_argument("--intent", type=Path, help="time review to reproduce (default preservation)")
+    p.add_argument("--rounds", action="store_true", help="follow reconstructed requests and shared continuations in the December cohort")
     p.add_argument("--branch", type=Path, help="also apply this recorded proof fork")
     p.add_argument("--protect", choices=SCOPES, default="original", help="which worker requests to retain in a proposal")
     search = p.add_mutually_exclusive_group()
@@ -61,7 +63,7 @@ def _inputs(args):
     if revision:
         from . import path_capture
         bundle._hex(revision, 40)
-        history, imported = path_capture.at(revision)
+        history, imported = path_capture.at(revision, rounds=args.rounds)
         sha, imported_pin = digest(encode(history)), digest(encode(imported))
         if args.history:
             files.load(args.history, sha)
@@ -69,9 +71,10 @@ def _inputs(args):
             raise ValueError("paths differ from the pinned Git history")
         return history, sha, imported, imported_pin
 
-    job_path, inputs = _cached(impact.REVISION, impact.HISTORY, REFERENCE)
+    reference = ROUND_REFERENCE if args.rounds else REFERENCE
+    job_path, inputs = _cached(impact.REVISION, impact.HISTORY, reference)
     history, sha = files.load(args.history or job_path, impact.HISTORY)
-    return history, sha, files.read(inputs, REFERENCE)[0], REFERENCE
+    return history, sha, files.read(inputs, reference)[0], reference
 
 
 def _cached(revision, history_pin, inputs_pin):
@@ -84,7 +87,7 @@ def _cached(revision, history_pin, inputs_pin):
     if not inputs.exists() or not job_path.exists():
         from . import path_capture
         print(f"Importing dependencies at {revision} from local Git…", file=sys.stderr)
-        history, data = path_capture.at(revision)
+        history, data = path_capture.at(revision, rounds=inputs_pin == ROUND_REFERENCE)
         for path, pin, doc in ((job_path, history_pin, history), (inputs, inputs_pin, data)):
             raw = encode(doc)
             if digest(raw) != pin:
@@ -244,6 +247,9 @@ def describe(report, pin):
     mode = "checking launch inputs" if report["branch"] else "holding launch choices fixed"
     print(f"{len(report['nodes']):,} decisions · {report['invocations']} comparable launches · {mode} · "
           f"{len(report['questions']):,}/{report['questionsTotal']:,} questions linked")
+    if n := report.get("reconstructed"):
+        print(f"{report['invocations']-n} recorded choices + {n} reconstructed requests · "
+              "shared job requests checked against the next committed session input")
     print(f"Readiness · {supply['matched']}/{supply['declared']} inputs matched to {supply['resolvers']} resolvers · "
           f"{supply['early']} uses before resolver finish")
     print(f"Job prerequisites · {gates.get('admission', 0)} at admission · {gates.get('declaration', 0)} declared "
@@ -278,8 +284,12 @@ def describe(report, pin):
             print("First failure outside selection ·", missed[0])
         print("Draft SHA-256", choice["plan"]["draftSha256"])
     priced = sum(report["nodes"][k].get("reportedCents") is not None for k in choice["blocked"])
-    print(f"{p['changed']} launch changes · US${p['blockedCents']/100:.2f} reported on {priced} affected launches · "
+    print(f"Launch changes · {p['changed']} · US${p['blockedCents']/100:.2f} reported on {priced} affected launches · "
           f"{j['unknown']} jobs and {p['unknown']} launches unknown")
+    if "blockedMicros" in p:
+        print(f"Blocked continuations · {p['blockedLegs']} · earlier starts affected on return · {len(p['resumed'])} · "
+              f"US${p['blockedMicros']/1e6:.6f} reported on {p['roundPhases']} affected round phases, counted whole")
+        print(f"Questions blocked at publication alone · {s['questions']['publicationOnly']}")
     print(f"{j['blockedSeconds']/3600:.2f} original worker hours affected ({j['unmeasured']} without measurements) · "
           f"{len(choice['shadowed'])} edits also blocked upstream")
     print(f"{s['unexpected']} unexpected worker decisions · {s['violations']} limit violations · "
@@ -324,6 +334,8 @@ def run(args, offline):
         receipt = plan["intent"]
         args.from_cohort = _cached(receipt["revision"], receipt["historySha256"], plan["evidenceSha256"])
     history, sha, data, inputs_pin = _inputs(args)
+    if args.rounds != ("session" in data["proof"]):
+        raise ValueError("--rounds requires the matching round projection and vice versa")
     if not live:
         sys.addaudithook(offline)
     intent = plan["intent"] if args.plan else bundle.read(args.intent) if args.intent else None

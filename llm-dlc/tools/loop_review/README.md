@@ -23,6 +23,8 @@ Follow a changed resolution job to the prepared inputs of a test, then to the pr
 
 ## Fork a real proof run
 
+[Follow a shared session across projects](rounds.md) to see how a change can reach the final review while leaving its worker requests intact.
+
 [Compare two effort changes on jsoup #2615](fork.md).
 Follow one shared setup receipt through two generations and see which historical jobs, watcher charges and published JVM observations each change reaches.
 

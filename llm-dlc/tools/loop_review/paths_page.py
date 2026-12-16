@@ -54,7 +54,7 @@ def render(report, pin):
 <div class="toolbar">
   <div id="mode" role="group" aria-label="Browse evidence"></div>
   <div><button id="first">Blocked refutation →</button><button id="indirect">Indirect change →</button>
-  <button id="charged">Affected charge →</button></div>
+  <button id="resume" hidden>Changed on return →</button><button id="charged">Affected charge →</button></div>
 </div>
 <div class="review">
   <section id="catalog" aria-label="Search evidence">
@@ -139,11 +139,13 @@ const list=el("list"),box=el("detail"),search=el("search");
 const plans=transfer?{carried:"Frozen rule",focused:"Focused repair",wide:"Wider repair"}:fit?{original:"As proposed",purposes:"Whole purposes",focused:"Focused range",wide:"Wider range"}:
   {original:"As proposed",cited:"Keep cited jobs",inputs:"Keep upstream jobs too",purposes:"Keep whole purposes"};
 const modes={question:"Questions",job:"Jobs",phase:"Phases"};
+if(report.reconstructed)modes.leg="Continuations";
 const tone={available:"preserved",blocked:"unexpected",unknown:"unknown"};
 const labels={total:"All",available:"Available",blocked:"Blocked",unknown:"Unknown"};
 const usd=n=>"US$"+(n/100).toFixed(2),seconds=n=>n==null?"unknown":n+" s";
 const project=r=>r.case.split("/").slice(2,4).join("/")+" #"+r.case.split("/")[4];
 const ids={question:questions.map((_,i)=>"question/"+i),job:[],phase:[]},users=new Map();
+if(report.reconstructed)ids.leg=[];
 for(const [i,q] of questions.entries())nodes[ids.question[i]]={...q,kind:"question",index:i};
 for(const [id,n] of Object.entries(nodes)){
   if(n.kind!=="question")ids[n.kind].push(id);
@@ -152,11 +154,12 @@ for(const [id,n] of Object.entries(nodes)){
     users.get(key).push(id);
   }
 }
+if(ids.leg)ids.leg.sort((a,b)=>nodes[a].position-nodes[b].position);
 let mode="question",filter="total",choice,blocked,unknown,shadowed,pick,subset;
 const state=id=>nodes[id].kind==="question"?choice.states[nodes[id].index]:
   blocked.has(id)?"blocked":unknown.has(id)?"unknown":"available";
 const changed=id=>Object.hasOwn(choice.changed,id);
-const title=n=>n.kind==="job"?n.id:project(n)+" · "+(n.kind==="question"?n.id:n.stage);
+const title=n=>n.kind==="leg"?project(n)+" · Resume "+n.leg:n.kind==="job"?n.id:project(n)+" · "+(n.kind==="question"?n.id:n.stage);
 const subtitle=n=>n.kind==="question"?n.verdict+(n.case.split("/assessments/")[1]?" · "+n.case.split("/assessments/")[1]:""):
   n.kind==="job"?n.purpose+" · "+(n.status??"No receipt"):n.run;
 const index=new Map(Object.entries(nodes).map(([id,n])=>[id,[title(n),subtitle(n),n.statement,n.case,n.generation,...n.needs,
@@ -183,7 +186,10 @@ function download(id,name,content){
 }
 function relation(id,parent){
   const n=nodes[id],p=nodes[parent];
-  if(n.kind==="question")return n.workers.find(w=>w.job===p.id)?.role??"Cited job";
+  if(n.kind==="question")return p.kind==="job"?n.workers.find(w=>w.job===p.id)?.role??"Cited job":"Final review";
+  if(n.kind==="leg"&&p.kind==="job")return "Result before return";
+  if(n.kind==="job"&&p.kind==="leg")return "Submitting phase · leg "+p.leg;
+  if(n.position&&p.position)return "Earlier session context";
   if(p.kind==="phase")return (n.kind==="job"?"Submitted by ":"Earlier phase · ")+p.stage;
   if(n.kind==="phase")return "Setup handoff";
   if(n.inputs.some(t=>t.resolver===p.id))return "Readiness bundle";
@@ -192,6 +198,7 @@ function relation(id,parent){
 function effect(id){
   const n=nodes[id],edit=choice.changed[id];
   if(n.kind==="question")return n.statement;
+  if(n.kind==="leg")return "Shared session · step "+n.position+" · return for leg "+n.leg;
   if(n.kind==="phase"){
     if(edit)return n.proposedEffort && n.proposedEffort!==n.effort?
       "Effort "+n.effort+" → "+n.proposedEffort:"Frozen brief changed";
@@ -223,7 +230,7 @@ function trace(id){
     const n=nodes[key],next=route[i+1],b=add(root,"button",null,i?"unknown":"unexpected");
     const role=next?relation(next,key):modes[n.kind].slice(0,-1);
     add(b,"strong",role+" · "+(n.kind==="job"?n.purpose:title(n))+(next?" →":""));
-    add(b,"small",effect(key)+(shadowed.has(key)?" · Also blocked upstream":""));
+    add(b,"small",(n.kind==="job"?n.id.slice(-8)+" · ":"")+effect(key)+(shadowed.has(key)?" · Also blocked upstream":""));
     if(next)b.onclick=()=>jump(key);else b.disabled=true;
   }
 }
@@ -253,13 +260,30 @@ function evidence(id){
   if(n.kind==="question"){
     pin(d,"Published review",n.case+"/review.json");pin(d,"Review SHA-256",n.reviewSha256);
     for(const w of n.workers)pin(d,w.role+" · "+w.job,w.receiptSha256);
+    if(n.publication){
+      const p=n.publication;
+      pin(d,"Before final leg",p.before);pin(d,"Review SHA-256 before final leg",p.beforeSha256);
+      pin(d,"Finish commit",p.finish);pin(d,"Review SHA-256 at finish",p.finishSha256);
+    }
   }else if(n.kind==="job"){
+    if(n.boundary){
+      const b=n.boundary;
+      pin(d,"Committed "+b.proof,b.locator);pin(d,"Present before this commit",b.commit);
+      pin(d,"Request present by session step",b.position);pin(d,"Result present by session step",b.receiptPosition);
+    }
     pin(d,"Worker start",n.startedAt);pin(d,"Worker finish",n.finishedAt);
     for(const req of n.prerequisites)pin(d,req.basis+" · "+req.job,req.by??"Unresolved");
     pin(d,"Worker",n.id);pin(d,"Collector receipt SHA-256",n.receiptSha256);
     for(const t of edit?.steps??[])pin(d,"Step "+t.index,seconds(t.before)+" → "+seconds(t.after));
   }else{
     pin(d,"Run",n.run);pin(d,"Generation",n.generation);pin(d,"Start",n.start);
+    pin(d,"Session position",n.position);pin(d,"Leg commit",n.commit);
+    if(n.round){
+      pin(d,"Round membership",n.round.membership);
+      pin(d,"Membership SHA-256",n.round.membershipSha256);
+      pin(d,"Queue event "+n.round.sequence,n.round.bindSha256);
+      pin(d,"Round result",n.round.result);pin(d,"Full result SHA-256",n.round.resultSha256);
+    }
     pin(d,"Handoff SHA-256",n.handoffSha256);pin(d,"Launch gap",n.invocationGap);
   }
 }
@@ -277,10 +301,28 @@ function inspect(id){
   add(box,"h2",title(n));
   add(box,"p",effect(id));
   if(transfer)transferOrigin(n);
-  if(n.kind==="phase")add(box,"small",n.reportedCents==null?"No watcher charge linked":
+  if(n.publication){
+    const p=n.publication;
+    if(s==="blocked"&&n.workers.every(w=>state("job/"+w.job)==="available"))
+      add(box,"p","The worker inputs still match. The final review needs a fresh decision about which evidence to cite.");
+    for(const [name,job] of [["Earlier citation",p.previousJob],["Final citation",p.job]]){
+      if(job&&nodes["job/"+job])add(box,"button",name+" · "+job+" →").onclick=()=>jump("job/"+job);
+    }
+  }
+  if(n.kind==="leg"){
+    const parent="phase/"+n.run;
+    add(box,"button","Inspect the original start →").onclick=()=>jump(parent);
+    add(box,"p","This return requires the previous session context and the result collected for this run. Earlier jobs keep their own inputs.");
+  }
+  if(n.round){
+    add(box,"small","Reconstructed request · US$"+(n.round.reportedMicros/1e6).toFixed(6)+" reported for the whole phase");
+    if(n.last&&n.last!==id)add(box,"button","Final continuation · "+labels[state(n.last)]+" →").onclick=()=>jump(n.last);
+  }else if(n.kind==="phase")add(box,"small",n.reportedCents==null?"No watcher charge linked":
     usd(n.reportedCents)+" reported on this original phase");
   if(n.kind==="job"){
     add(box,"small",(fit?"Estimate · "+seconds(n.estimate)+" · ":"")+"Recorded wall time · "+seconds(n.wall));
+    if(n.boundary)add(box,"p","The request was committed by session step "+n.boundary.position+
+      ". The result was present by step "+n.boundary.receiptPosition+".");
     if(fit)fitJob(n);
   }
   const msg=s==="available"?"Recorded dependencies match. This applies only to the inputs checked.":
@@ -340,10 +382,20 @@ function choose(key){
   el("scope").textContent=terms.filter(Boolean).join(" · ");
   el("impact").textContent=num(q.blocked)+" questions blocked, including "+num(q.indirect)+" with unchanged cited limits and "+
     num(q.blockedRefutations)+(q.blockedRefutations===1?" refutation. ":" refutations. ")+num(q.available)+" available · "+num(q.unknown)+" unknown overall.";
-  el("limits").textContent=num(j.changed)+" job requests changed · "+num(j.dependent)+" more blocked · "+
-    num(s.restored)+" restored · "+num(s.crossings)+" new crossings ("+num(s.crossingPasses)+" passes) · "+
-    num(p.changed+p.dependent)+" affected phases · "+usd(p.blockedCents)+" reported on "+
-    num(ids.phase.filter(id=>blocked.has(id)&&nodes[id].reportedCents!=null).length)+" of them";
+  const starts=p.changed+p.dependent,priced=ids.phase.filter(id=>blocked.has(id)&&nodes[id].reportedCents!=null).length;
+  el("limits").textContent="Worker requests changed · "+num(j.changed)+" · "+num(j.dependent)+" more blocked · "+
+    num(s.restored)+" restored · "+num(s.crossings)+" new crossings ("+num(s.crossingPasses)+" passes). "+
+    (report.reconstructed?"Affected starts":"Affected phases")+" · "+num(starts)+
+    (priced?" · "+usd(p.blockedCents)+" in watcher charges on "+num(priced)+" of them.":".");
+  if(report.reconstructed){
+    if(q.publicationOnly)el("impact").textContent+=" "+num(q.publicationOnly)+" blocked only at publication.";
+    el("limits").textContent+=" Blocked continuations · "+num(p.blockedLegs)+
+      (p.roundPhases?" · US$"+(p.blockedMicros/1e6).toFixed(2)+" across "+num(p.roundPhases)+" affected round phases. ":". ")+
+      num(report.reconstructed)+" requests use settings inferred from queue and round records.";
+    const earlier=p.resumed[0];
+    el("resume").hidden=!earlier;
+    if(earlier)el("resume").onclick=()=>jump(nodes[earlier].last);
+  }
   el("alert").hidden=!(s.unexpected||s.violations||report.impact?.drift||report.impact?.controls.length);
   el("alert").textContent=num(s.unexpected)+" unexpected decisions · "+num(s.violations)+" limit violations"+
     (report.impact?" · "+num(report.impact.drift)+" mismatches · "+num(report.impact.controls.length)+" failed generated checks":"");
@@ -352,13 +404,14 @@ function choose(key){
   const first=ids.question.find(id=>state(id)==="blocked"&&nodes[id].verdict==="refuted");
   const indirect=ids.question.find(id=>state(id)==="blocked"&&!nodes[id].needs.some(changed))??
     ids.job.find(id=>blocked.has(id)&&!changed(id));
-  const charge=ids.phase.find(id=>blocked.has(id)&&nodes[id].reportedCents!=null);
+  const charge=ids.phase.find(id=>blocked.has(id)&&nodes[id].reportedCents!=null)??
+    ids.phase.find(id=>nodes[id].round&&blocked.has(nodes[id].last??id));
   for(const [name,id] of [["first",first],["indirect",indirect],["charged",charge]]){
     el(name).disabled=!id;
     el(name).onclick=()=>jump(id);
   }
   if(pick&&filter!=="total"&&state(pick)!==filter)filter="total";
-  const affected=first??indirect??ids.question.find(id=>state(id)==="blocked");
+  const affected=first??(p.resumed?.length?ids.question.find(k=>state(k)==="blocked"&&path(k).some(v=>nodes[v].kind==="leg")):null)??indirect??ids.question.find(id=>state(id)==="blocked");
   const focus=pick??(transfer&&key==="carried"?first??ids.question.find(id=>state(id)==="blocked"):null)??
     (fit&&fit.targets.length?"job/"+fit.targets[0]:null)??affected??charge;
   if(focus)mode=nodes[focus].kind;
@@ -375,8 +428,10 @@ el("boundary").textContent=(report.branch?"The phase comparison includes "+num(r
   "The reader holds launch choices fixed, including "+num(ids.phase.length-report.invocations)+" without invocation evidence. ")+
   "Submissions with no linked launch stay fixed. "+
   "Historical costs apply only to the original work. New costs, outcomes and scheduling remain open.";
+if(report.reconstructed)el("boundary").textContent+=" In the shared session each return can use the previous leg’s context. "+
+  "An earlier job can remain comparable even when the final review must be revisited.";
 el("command").textContent="python3 -I -S reader.pyz paths factory.loop --evidence inputs.loop "+report.evidenceSha256+
-  (transfer?" --plan earlier.json --from-cohort earlier.loop earlier-inputs.loop"+(report.selected==="carried"?"":" --narrow "+report.selected):
+  (report.reconstructed?" --rounds":"")+(transfer?" --plan earlier.json --from-cohort earlier.loop earlier-inputs.loop"+(report.selected==="carried"?"":" --narrow "+report.selected):
     fit?(fit.fromPlan?" --plan plan.json":" --intent change.json --fit "+report.selected):
     (report.intent?" --intent change.json":"")+(report.branch?" --branch fork.json":"")+
     (report.selected==="original"?"":" --protect "+report.selected))+(report.kind==="source"?" --answers answers.json":"")+

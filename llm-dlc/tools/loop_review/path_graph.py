@@ -96,6 +96,26 @@ def _supply(nodes, data, facts):
                 matched=matched, early=early)
 
 
+def _context(nodes, session):
+    """Order starts and continuations, never entire runs. A waits, B starts, A resumes is acyclic."""
+    previous = None
+    for position, leg in enumerate(session, 1):
+        run, index = leg["run"], leg["leg"]
+        start = "phase/" + run
+        phase = nodes[start]
+        key = start
+        if index > 1:
+            key = f"leg/{run}/{index}"
+            nodes[key] = dict(kind="leg", run=run, case=phase["case"], generation=phase["generation"],
+                              stage=phase["stage"], start=leg["path"], gap=None, needs=[])
+        node = nodes[key]
+        node.update(position=position, leg=index, commit=leg["commit"])
+        if previous:
+            node["needs"].append(previous)
+        previous = key
+        phase["last"] = key
+
+
 def _launches(nodes, proof, branch):
     report = proof_fork.review(proof, **(branch["proposal"] if branch is not None else {}))
     if branch is not None and encode(report["branch"]) != encode(branch):
@@ -117,8 +137,28 @@ def _launches(nodes, proof, branch):
                           effort=row.get("invocation", {}).get("effort"),
                           proposedEffort=row.get("proposed", {}).get("effort"),
                           reportedCents=row.get("cost", {}).get("reportedCents"))
+        if info := row.get("round"):
+            nodes[key]["round"] = info
+    _context(nodes, report.get("session", ()))
+    for row in report["rows"]:
         for job in row["jobs"]:
-            nodes["job/" + job["id"]]["needs"].append(key)
+            node = nodes["job/" + job["id"]]
+            owner = "phase/" + row["run"]
+            if boundary := job.get("boundary"):
+                node["boundary"] = boundary
+                if boundary["leg"] > 1:
+                    owner = f"leg/{row['run']}/{boundary['leg']}"
+                # jobs-N resumes the same run on its returned work. In this cohort
+                # exactly one new sealed attempt is in the tree at each return.
+                resume = nodes.get(f"leg/{row['run']}/{boundary['leg'] + 1}")
+                if resume is not None:
+                    if "returned" in resume or boundary["receiptPosition"] > resume["position"]:
+                        raise ValueError("ambiguous or late worker result at session return")
+                    resume["returned"] = job["id"]
+                    resume["needs"].append("job/" + job["id"])
+            node["needs"].append(owner)
+    if any(n["kind"] == "leg" and not n.get("returned") for n in nodes.values()):
+        raise ValueError("shared continuation lacks a matching worker result")
     return changes
 
 
@@ -147,9 +187,16 @@ def graph(history, sha, data, branch):
     for node in nodes.values():
         node["needs"] = sorted(set(node["needs"]))
     questions = [dict(q, needs=sorted({"job/" + w["job"] for w in q["workers"]})) for q in proof["questions"]]
-    return dict(nodes=nodes, questions=questions, questionsTotal=proof["questionsTotal"], gates=gates,
-                invocations=sum(not r.get("gap") for r in proof["launches"]),
-                supply=counts, branch=branch), launches
+    for q in questions:
+        if stamp := q.get("publication"):
+            phase = nodes["phase/" + stamp["run"]]
+            q["needs"].append(phase["last"])
+    result = dict(nodes=nodes, questions=questions, questionsTotal=proof["questionsTotal"], gates=gates,
+                  invocations=sum(not r.get("gap") for r in proof["launches"]),
+                  supply=counts, branch=branch)
+    if "session" in proof:
+        result["reconstructed"] = sum("round" in r for r in proof["launches"])
+    return result, launches
 
 
 def order(nodes):
@@ -181,13 +228,15 @@ def consequences(base, ordered, changed):
             blocked.add(key)
     unknown = gaps - blocked
     states = []
-    refuted = indirect = incomplete = 0
+    refuted = indirect = incomplete = publication_only = 0
     for q in base["questions"]:
         needed = q["needs"]
         if not blocked.isdisjoint(needed):
             states.append("blocked")
             refuted += q["verdict"] == "refuted"
-            indirect += not any(key in changed for key in needed)
+            workers = [key for key in needed if key.startswith("job/")]
+            indirect += not any(key in changed for key in workers)
+            publication_only += blocked.isdisjoint(workers) and gaps.isdisjoint(workers)
             incomplete += not gaps.isdisjoint(needed)
         else:
             states.append("available" if gaps.isdisjoint(needed) else "unknown")
@@ -208,5 +257,12 @@ def consequences(base, ordered, changed):
                 blockedSeconds=round(sum(r["wall"] or 0 for r in affected), 3),
                 unmeasured=sum(r["wall"] is None for r in affected))
     phases["blockedCents"] = sum(nodes[k].get("reportedCents") or 0 for k in blocked)
+    if "reconstructed" in base:
+        questions["publicationOnly"] = publication_only
+        # Count a phase and its original charges once, even with several unsupported legs.
+        priced = [n["round"] for k, n in nodes.items() if "round" in n and n.get("last", k) in blocked]
+        phases.update(blockedMicros=sum(p["reportedMicros"] for p in priced), roundPhases=len(priced),
+                      resumed=[k for k, n in nodes.items() if "last" in n and k not in blocked and n["last"] in blocked],
+                      blockedLegs=sum(nodes[k]["kind"] == "leg" for k in blocked))
     return dict(changed=changed, blocked=sorted(blocked), unknown=sorted(unknown), shadowed=sorted(shadowed),
                 states=states, summary=dict(jobs=jobs, phases=phases, questions=questions))

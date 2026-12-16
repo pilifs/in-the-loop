@@ -750,6 +750,34 @@ class Review(unittest.TestCase):
             self.assertNotIn("after", rows[1])
         self.assertEqual(rows[2]["blockedBy"], "onesetup")
 
+    def test_shared_session_can_lose_a_publication_but_keep_its_worker(self):
+        from loop_review import path_graph, proof_fork
+
+        # A submits an observation, B starts, A returns to cite it. The two
+        # reviews share context even though their generation digests differ.
+        session = [dict(run=k, leg=i, commit="c", path="event") for k, i in (("a", 1), ("b", 1), ("a", 2))]
+        rows = [dict(run="a", outcome="preserved", historicalFinish="done", after="same"),
+                dict(run="b", outcome="fresh")]
+        proof_fork._session(rows, session)
+        self.assertEqual((rows[0]["sessionBlock"]["leg"], rows[0]["blockedBy"]), (2, "b"))
+        self.assertIsNone(rows[0]["historicalFinish"])
+        self.assertNotIn("after", rows[0])
+
+        nodes = {"phase/"+k: dict(kind="phase", case=k, generation=k, stage="domain", needs=[], gap=None)
+                 for k in ("a", "b")}
+        path_graph._context(nodes, session)
+        nodes["job/test"] = dict(kind="job", needs=["phase/a"], gap=None, wall=3, status="passed")
+        nodes["leg/a/2"]["needs"].append("job/test")
+        q = dict(needs=["job/test", "leg/a/2"], verdict="established")
+        base = dict(nodes=nodes, questions=[q], questionsTotal=1, reconstructed=2)
+        order = path_graph.order(nodes)
+        changed = path_graph.consequences(base, order, {"phase/b": {}})
+        self.assertEqual(changed["blocked"], ["leg/a/2", "phase/b"])
+        self.assertEqual(changed["summary"]["questions"]["publicationOnly"], 1)
+        worker = path_graph.consequences(base, order, {"job/test": {}})
+        self.assertEqual(worker["blocked"], ["job/test", "leg/a/2"])
+        self.assertEqual(worker["summary"]["questions"]["publicationOnly"], 0)
+
     def test_shared_setup_blocks_another_generation_even_without_its_invocation(self):
         from loop_review import proof_fork
 

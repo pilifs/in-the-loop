@@ -19,6 +19,64 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## When a shared session resumes
+
+[Reproduce the two edits](../tools/loop_review/rounds.md).
+At `73efcaff`, 12 domain runs shared 18 legs of one session.
+The last Resilience4j #2506 launch interrupted the sequence of Pulsar #25988 legs.
+Changing Resilience4j from xhigh to medium leaves both earlier Pulsar worker requests intact.
+The final Pulsar review needs new evidence.
+
+* **Two job requests lost support**, both original passes on Resilience4j with 7,000 recorded seconds in total.
+  Three of its questions require those jobs.
+* **Nine further questions lose their publication link alone.** Before the final Pulsar leg the review cited the test ending in `476ff335`.
+  At finish it cited `f2b94b60` instead. Both requests were in Git before the proposed change.
+  Only the first result was already there. The two affected phases together account for US$74.511901 in original round reports.
+* The reader traced 19 worker submissions through all 18 session boundaries.
+  In 17 cases the job file was already present at the next boundary.
+  In two the sealed attempt supplied the specification before the job file appeared.
+  Six continuations each had one new result of the same run.
+  Across 142 linked questions the final qualified observation differed from the one available before the last leg or was absent then.
+  The review requires that leg without claiming which agent authored a file.
+
+### Three earlier tests change the policy review
+
+Moving the default stall threshold for test jobs from 4× to 2× their estimate produced no new crossings.
+The ordinary comparison preserved all linked questions when the proposal kept every cited job.
+Adding the shared session uncovered dependencies on three further requests.
+
+| Test policy | Changed requests | Blocked questions | Available | Unknown |
+|---|---:|---:|---:|---:|
+| Proposed | 470 | 1,013 | 8 | 260 |
+| Preserve 177 cited jobs | 293 | 168 | 853 | 260 |
+| Preserve 180 including earlier inputs | 290 | 0 | 1,021 | 260 |
+| Also change the Resilience4j launch | 290 | 12 | 968 | 301 |
+
+The extra jobs were [Commons Pool](../../verification/jobs/2026/12/07/20261207-222620-pr-commons-pool-452-review-35898e5b.json) and [two](../../verification/jobs/2026/12/07/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca.json) [Pulsar tests](../../verification/jobs/2026/12/08/20261208-180907-pr-pulsar-25988-5c13-review-476ff335.json).
+The first two each reach the same 168 questions. The third reaches 51 of them.
+With the effort fork, 41 more paths need missing launch evidence because the comparison no longer holds those choices fixed.
+Unlinked submissions stay fixed in the worker comparison. Timing exceptions identify historical jobs and do not change the live policy.
+
+### Coverage, cost and checks
+
+The opt-in import adds 63 reconstructed requests to 82 recorded choices.
+Of the remaining 33 starts, 28 have round evidence without the required queue binding and five have no matching round.
+The phase comparison links 649 of 1,281 questions.
+It can now compare 599, up from 136, under the stated assumptions.
+Ten gains come from matching launches. For 453 more, the reader holds nine earlier setup passes fixed at the exact bytes present on both admission and launch lines.
+Fifty linked questions remain incomplete. The 632 with no linked launch remain outside this comparison.
+Whole-run charges for the 63 requests total US$601.895820 across 228 turns and 69 legs, separate from US$274.40 for 30 earlier watcher charges.
+No new model call, proof or charge was made.
+
+Reconstruction matched all 52 independent intake choices.
+An independent calculation matched 145 single-launch comparisons at medium effort, including 18 unchanged controls.
+Eighteen comparisons retained earlier jobs on affected runs and 12 had questions blocked by publication alone.
+Four edited imports were rejected. Chromium downloaded 31 forks including two local brief edits and eight time proposals.
+The isolated reader reproduced the forks and a backward walk from each question matched all eight worker comparisons.
+On the Ryzen AI Max+ 395, five fresh Python 3.14.4 processes per case with warm files and an empty executable search path took median times of 184 ms for the effort fork, 746 ms for the test policy and 720 ms for the combined comparison.
+Including HTML output the respective medians were 547, 751 and 852 ms.
+These include reading and hashing the private projections. They exclude the initial Git import, browser rendering and new work.
+
 ## When new questions depend on old changes
 
 [Reproduce the comparison](../tools/loop_review/fit.md#does-a-rule-still-work-on-later-jobs).

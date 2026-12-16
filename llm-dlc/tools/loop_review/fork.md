@@ -4,6 +4,8 @@ What could a teammate still rely on after changing the effort spent on jsoup #26
 Try changing just the domain work, then the earlier setup.
 A later assessment uses the same setup receipt.
 
+[Follow a shared session across projects](rounds.md) to see how a change can reach the final review while leaving its worker requests intact.
+
 ## Compare two edits
 
 Run these commands in a checkout with local Git history and Python 3.11 or newer.

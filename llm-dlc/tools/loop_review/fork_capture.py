@@ -7,6 +7,12 @@ import assembly_records
 from viewer_snapshot.snapshot_inventory import Audit
 
 
+def choices(request, stage):
+    # Keep the planner's finite answers. No client adapter is needed offline.
+    return {level: phases.invoke(request, stage, level) for level in agent_client.EFFORTS
+            if level not in agent_client.CODEX_ONLY_EFFORTS or request.get("client") == "codex"}
+
+
 def _launches(git):
     groups, blobs, plans, handoffs, receipts = phases.read(git, all_handoffs=True)
     costs = phase_costs.read(git, groups)
@@ -29,12 +35,7 @@ def _launches(git):
                 row["contextSha256"] = digest(encode(["study-phase/v1", row["contextSha256"],
                                                       cost["baseCommit"], cost["promptSha256"], cost.get("planSha256")]))
             if "invocation" in row:
-                # Keep the planner's finite answers. No client adapter is needed offline.
-                row["choices"] = {
-                    level: phases.invoke(row["requested"], stage, level)
-                    for level in agent_client.EFFORTS
-                    if level not in agent_client.CODEX_ONLY_EFFORTS or row["invocation"]["client"] == "codex"
-                }
+                row["choices"] = choices(row["requested"], stage)
             rows.append(row)
     return rows
 
@@ -78,8 +79,13 @@ def _jobs(tree, history, audit, scopes, needed, uncollected):
         yield item
 
 
-def at(revision):
-    return collect(capture.LocalTree(ROOT, revision))[1]
+def at(revision, *, rounds=False):
+    tree = capture.LocalTree(ROOT, revision)
+    history, proof = collect(tree)
+    if rounds:
+        from . import round_capture
+        round_capture.extend(tree, history, proof)
+    return proof
 
 
 def collect(tree, observe=None):

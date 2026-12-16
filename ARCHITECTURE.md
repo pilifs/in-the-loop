@@ -303,6 +303,8 @@ The [importer](llm-dlc/tools/loop_review/path_capture.py) takes worker prerequis
 It identifies the job that supplied the actual bundle and can check a collected output when the runner recorded no readiness verdict.
 The [reader](llm-dlc/tools/loop_review/path_graph.py) checks receipt times separately from job completion and traces unsupported inputs through handoffs, phase starts and their jobs.
 The [comparison](llm-dlc/tools/loop_review/paths.py) accepts time proposals, the same implemented answers as a working-tree review and an optional proof fork.
+With [round evidence](llm-dlc/tools/loop_review/rounds.md), each shared continuation requires the prior session context and the returned worker observation.
+A job already committed before a change can keep its worker inputs while the final review loses support.
 The [browser](llm-dlc/tools/loop_review/paths_page.py) can return a proposal preserving the named upstream jobs or their entire purposes.
 [Fitting an earlier stall rule](llm-dlc/tools/loop_review/fit.md) protects the inputs to linked questions and passing jobs exposed by the proposed change.
 The [search](llm-dlc/tools/loop_review/stall_fit.py) selects an estimate range per purpose and checks it against a job-by-job projection.
@@ -411,6 +413,9 @@ A domain that skips a setup session records reuse. The reader checks the compari
 The [shared comparison](llm-dlc/tools/loop_review/phase_replay.py) stops reuse of phase finishes within a generation after a changed frozen brief or effort setting.
 [A proof fork](llm-dlc/tools/loop_review/fork.md) follows the same change into other generations that cite the original setup.
 The [importer](llm-dlc/tools/loop_review/fork_capture.py) records the client planner's choices, reconciles labelled jobs with their sealed attempts and checks published question paths against the worker history.
+The optional [round importer](llm-dlc/tools/loop_review/round_capture.py) checks the historical launch guards, replays queue acknowledgements and distinguishes inferred settings from recorded choices.
+It binds each earlier request and prior setup pass to its Git evidence and checks the shared session’s order and publication inputs.
+The proof fork and worker review use separate pinned projections for this cohort and retain whole-run round charges separately from watcher cents.
 [Study charges](llm-dlc/tools/loop_review/phase_costs.py) require an exact roster, producer, start and finish. They describe the original phase across all its legs.
 The [portable reader](llm-dlc/tools/loop_review/proof_fork.py) checks the handoffs and job receipts and keeps missing evidence visible alongside blocked questions.
 The [browser](llm-dlc/tools/loop_review/fork_page.py) can return the proposed change and expected result without carrying the proposed brief text.
