@@ -147,6 +147,20 @@ class Review(unittest.TestCase):
             menu.replay(dict(joint, affectedPrimary=[]))
         self.assertEqual(menu.plans([1, 3], "estimate", [0]), dict(unreachable=[1, 3]))
 
+        # Changing the direct measurement can recover all three of its questions.
+        # If another selected group changes an input too, the resource stays blocked.
+        for i in (1, 3, 4):
+            joined[i]["job"] = "first"
+        support = {}
+        plans = menu.plans([3], "prepared", [], assume=[1, 3, 4], support=support)
+        self.assertEqual(plans["questions"]["jobs"], ["peer", "replacement"])
+        self.assertEqual(plans["evidence"]["jobs"], ["first"])
+        self.assertEqual(support["evidence"]["recovered"], [1, 3, 4])
+        with self.assertRaisesRegex(ValueError, "full budget choice"):
+            menu.replay(plans["evidence"], assume=[1, 4])
+        menu.plans([0, 1, 3], "prepared", [], assume=[1, 3, 4], support=support)
+        self.assertEqual(support["evidence"], dict(unanswered=[0, 3], missingPrimary=[0], recovered=[1, 4]))
+
     def test_minimum_counts_requests_and_protects_inputs_to_passes(self):
         from loop_review import question_scope, scope_minimum
 

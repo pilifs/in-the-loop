@@ -19,6 +19,38 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## Choose a budget with evidence in hand
+
+[Compare the four proposals](../tools/loop_review/consequences.md#plan-around-verified-evidence).
+For questions 504, 516, 568 and 574 all four plans change inputs behind the same 13 questions.
+These counts include evidence from Hop, Lucene and Tika and no new executions.
+
+| Priority | Changed requests | Finite verdicts recovered | Still need evidence | Primary outcomes supported |
+|---|---:|---:|---:|---:|
+| Fewest affected questions | 3 | 0 | 13 | 110/114 |
+| Protect primary outcomes before reuse | 3 | 0 | 13 | 110/114 |
+| Separate choices | 4 | 3 | 10 | 111/114 |
+| Reuse evidence | 4 | 9 | 4 | 113/114 |
+
+The [direct choice](../tools/loop_review/examples/direct-evidence.json) has comparison SHA-256 `2525138b2fa2bf631da77aded5a5d891c4149743ceaec8c1985ad9cad41d0c6d`.
+The stricter rule reopens only the Tika detector among the 939 assessed finite decisions.
+The 338 questions outside the finite comparison stay visible.
+
+The selected groups, unanswered sets and missing primary outcomes agreed with a separate enumeration on 18,216 inputs, including 811 infeasible choices.
+The enumeration tried every combination of one eligible group per target and checked each question's complete set of changed ancestors.
+On 229 inputs the evidence priority supported more primary outcomes than first minimizing affected primary outcomes.
+For all 1,038 reachable targets together the three optima agreed with a separate search over independent components.
+By estimate, 350 requests change and only the three Tika verdicts return.
+By prepared inputs and individual job, 97 and 95 requests respectively change and nine verdicts return.
+These are observations on this inventory and experiment set.
+
+**First blocker for the parser.** The Tika parser registration behind question 568 includes the formal obligation `advertised-base-types` and requests fresh build evidence.
+The public comparison importer stops at the formal attempt before drafting a job.
+No proof ran. Retry when the adapter can check the additional obligations and build evidence, or on a separate registration limited to the four finite calls with its own baseline.
+
+[The prepared SQLite plan](../tools/loop_review/examples/hop-lucene-tika-sqlite.json) leaves two unanswered decisions, both on SQLite JDBC #1486.
+The [separate request](../../verification/jobs/2026/12/16/20261216-132810-loop-test-3f658875dd040aa2164d.json) retains the original caller and preparation and requests a 2,160-second threshold in place of 4,320 seconds.
+
 ## Reuse one experiment across proposals
 
 [Export and check the Lucene experiment](../tools/loop_review/consequences.md#reuse-a-branch-on-another-proposal).

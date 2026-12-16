@@ -66,7 +66,8 @@ body {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #matches,#plans,#branch,#answer {margin-top:7px;padding-top:6px}
 #branch p,#answer p {margin:6px 0}
 #branch .source,#answer .source {background:white;color:#152f32}
-#plans nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#plans nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:6px}
+#plans nav strong {display:block;font-size:13px;margin-top:6px}
 #plans nav button {text-align:left;color:#152f32}
 #plans nav small {display:block;color:inherit;font-weight:450}
 #plans nav button[aria-pressed=true],#plan button[aria-pressed=true] {background:#0f4847;color:white}
@@ -169,7 +170,7 @@ const targets=worker.pick?.targets??[];
 const first=branch?.indices[0]??targets[0]??worker.pick?.question??obs?.indices[0]??changed.find(i=>rows[i].linked!=null)??changed[0]??focus.target;
 const order=Array.from(new Set([first,...targets,focus.target,...changed,...focus.additional,...rows.keys()]));
 const grouping={estimate:"Estimate",prepared:"Prepared inputs",job:"Individual job"};
-const priorities={questions:"Fewest questions",outcomes:"Protect PR outcomes",separate:"Separate choices"};
+const priorities={questions:"Fewest questions",outcomes:"Protect PR outcomes",separate:"Separate choices",evidence:"Reuse evidence"};
 const draft={targets:new Set(targets),keep:new Set(targets.length?worker.pick.keep:[]),
              by:worker.pick?.by??"prepared",priority:worker.pick?.priority??"questions",open:false};
 const names={original:"Original",publisher:"Publisher only",budget:"Budget only",both:"Both edits",
@@ -545,7 +546,12 @@ function showPlans(note){
   const panel=add(note,"details");panel.id="plans";
   const pick=worker.pick;
   add(panel,"summary","Compare priorities · Checked plan · "+grouping[pick.by]+" · "+priorities[pick.priority]);
-  add(panel,"p","These previews count every affected question and primary PR outcome before matching earlier runs. Only the checked plan has been replayed here.");
+  const {support}=report;
+  panel.open=pick.priority==="evidence";
+  add(panel,"p",support?
+    "Compare the full effect of each plan with the evidence still needed after matching earlier runs. Only the checked plan has been replayed here."+
+      (branch?" Counts exclude the new branch.":""):
+    "These previews count every affected question and primary PR outcome before matching earlier runs. Only the checked plan has been replayed here.");
   const nav=add(panel,"nav"),preview=add(panel,"div");
   nav.setAttribute("aria-label","Choose a plan to preview");
   function show(key){
@@ -554,19 +560,38 @@ function showPlans(note){
     preview.replaceChildren();
     if(key==="separate")add(preview,"p","Combine the best individual choice for each target.");
     if(key==="outcomes")add(preview,"p","Minimize affected PR outcomes first, then affected questions.");
+    if(key==="evidence")add(preview,"p","Minimize unsupported PR outcomes first, then unanswered finite questions, all affected questions and changed requests.");
+    const score=support?.[key];
+    if(score){
+      add(preview,"p","Earlier runs supply "+count(score.recovered.length,"finite verdict")+".");
+      if(key===pick.priority){
+        const final=views.combined??views.both;
+        const remaining=score.unanswered.find(i=>final.verdicts[i]==null);
+        if(remaining!=null)button(preview,"First question needing evidence →",()=>{
+          view=views.combined?"combined":"both";jump(remaining);
+        });
+      }
+    }
     if(other.affectedPrimary.length){
       const list=add(preview,"details");
       add(list,"summary","See the "+count(other.affectedPrimary.length,"affected PR outcome"));
       const names=add(list,"ul",null,"items");
-      for(const i of other.affectedPrimary)add(names,"li",project(primary[i]));
+      const missing=new Set(score?.missingPrimary);
+      for(const i of other.affectedPrimary)add(names,"li",project(primary[i])+
+        (score?(missing.has(i)?" · Needs evidence":" · Supported with earlier evidence"):""));
     }
     save(add(preview,"div",null,"actions"),"Save "+file+" ↓",file);
     add(preview,"code",command()+" --pick "+file+" --match --html fork.html --check","source");
   }
   for(const [k,title] of Object.entries(priorities)){
-    const p=report.plans[k];
+    const p=report.plans[k],score=support?.[k];
+    if(!p)continue;
     const b=button(nav,title,()=>show(k));b.value=k;
-    add(b,"small",count(p.reached.length,"question")+" · "+count(p.affectedPrimary.length,"PR outcome")+
+    if(score){
+      add(b,"strong",num(primary.length-score.missingPrimary.length)+"/"+num(primary.length)+" PR outcomes supported");
+      add(b,"small",count(score.unanswered.length,"unanswered finite question"));
+    }
+    add(b,"small",(score?"Affected · ":"")+count(p.reached.length,"question")+" · "+count(p.affectedPrimary.length,"PR outcome")+
       " · "+count(p.jobs.length,"request"));
     add(b,"small",k===pick.priority?"Checked plan":"Preview");
   }

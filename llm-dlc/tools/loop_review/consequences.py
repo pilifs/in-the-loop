@@ -165,6 +165,7 @@ class Review:
             if not getattr(args, "record_answer", None):
                 sys.addaudithook(offline)
         self.joined = finite_paths.bind(data, study.start, rows, links)
+        self._assume = None
         self.menu = finite_forks.Menu(self.planner, self.joined, self.primary)
         for reference in getattr(args, "experiment", None) or ():
             self.experiments.add(reference, self.publisher, self.menu)
@@ -177,6 +178,28 @@ class Review:
                               ("reviews", data), ("links", links)):
                 files.save(folder / (name + ".loop"), doc)
 
+    def _match(self, worker, rows, requests):
+        def observe(origin, name):
+            return _observation(origin, rows, self.meta, name)
+
+        return self.experiments.compare(worker, rows, requests, observe)
+
+    def assumptions(self):
+        """Check direct candidate requests once on this parent, before ranking possible choices."""
+        if self._assume is None:
+            jobs = {case["originalJob"] for case in self.experiments.cases.values()}
+            probe = self.menu.probe(jobs)
+            if probe is None:
+                return []
+            rows, requests, _ = finite_paths.trace(probe.paths, self.joined, self.planner.study.ordered, probe.time["rows"])
+            worker = finite_worker.target(self.review, probe, rows, requests)
+            matches, answers = self._match(worker, rows, requests)
+            if any(case["status"] == "blocked" and case["candidateRequest"] and
+                   any(rows[i]["causes"] != [case["originalJob"]] for i in case["indices"]) for case in matches):
+                raise ValueError("cannot score dependent experiments together")
+            self._assume = sorted(answers)
+        return self._assume
+
     def compare(self, pick=None, scope=None, *, match=False, branch=None, answer=None, record=None):
         packet = None
         if self.example == "tika":
@@ -187,12 +210,17 @@ class Review:
                 packet = "tika-detector-test.loop"
         elif pick is None:
             packet = "hop-test.loop"
-        complete = pick is not None and pick.get("schema") in (finite_forks.PICK, finite_forks.PLAN)
+        complete = pick is not None and pick.get("schema") in finite_forks.FULL
         if (match or branch) and not complete:
             raise ValueError("use --match or --branch with a full budget pick")
-        alternatives = {}
+        alternatives, support = {}, {}
         if complete:
-            selection = self.menu.replay(pick, alternatives=alternatives)
+            ranked = pick["schema"] == finite_forks.EVIDENCE
+            if ranked and not match:
+                raise ValueError("use --match to check the evidence behind this plan")
+            score = ranked or (match and pick["schema"] == finite_forks.PLAN and bool(self.experiments.imports))
+            selection = self.menu.replay(pick, alternatives=alternatives, support=support,
+                                         assume=self.assumptions() if score else None)
         else:
             selection = self.planner.replay(pick) if pick is not None else None
         target = prepared_test.Target(self.review, selection)
@@ -210,21 +238,26 @@ class Review:
                       jobs=len(target.rows), requests=requests, additional=additional, expanded=False)
         expansion = finite_paths.expansion(worker, self.publisher, rows, scope)
 
-        def observe(origin, name):
-            return _observation(origin, rows, self.meta, name)
-
-        observed, fresh = observe(target, packet) if packet else (None, None)
+        observed, fresh = _observation(target, rows, self.meta, packet) if packet else (None, None)
         extra = {}
         if match or branch:
             target = finite_worker.target(self.review, selection, rows, requests)
         if match:
-            extra["matches"], fresh = self.experiments.compare(target, rows, requests, observe)
+            extra["matches"], fresh = self._match(target, rows, requests)
+        if support:
+            # Check the forecast before adding any new branch answers.
+            checked = _view(rows, self.primary, self.publisher["focus"]["target"], budget=True, publisher=True, fresh=fresh)
+            actual = dict(unanswered=[i for i, state in enumerate(checked["states"]) if state == "blocked"],
+                          missingPrimary=[i for i, value in enumerate(checked["outcomes"]) if value is None],
+                          recovered=sorted(fresh))
+            bundle._check(support[pick["priority"]], actual, "forecast of earlier evidence")
+            extra["support"] = support
         measured = fresh
         if branch:
             imported, _ = files.read(*branch)
             extra["branch"], answers = finite_worker.attach(imported, branch[1], target, rows)
             if fresh and not fresh.keys().isdisjoint(extra["branch"]["indices"]):
-                raise ValueError("choose one experiment per measurement, omit --match to review the new worker")
+                raise ValueError("choose one experiment per measurement, the new worker overlaps an earlier match")
             measured = {**(fresh or {}), **answers}
             if answer or record:
                 from . import finite_answer
@@ -268,6 +301,10 @@ def _describe(report, pin):
             for key, plan in report["plans"].items():
                 print(f"  {key:<10} · {len(plan['jobs'])} requests · {len(plan['reached'])} questions · "
                       f"{len(plan['affectedPrimary'])} primary outcomes affected before checking experiments")
+                if "support" in report:
+                    score = report["support"][key]
+                    print(f"               Answers restored {len(score['recovered'])} · unanswered finite questions "
+                          f"{len(score['unanswered'])} · unsupported primary outcomes {len(score['missingPrimary'])}")
             i = pick["targets"][0]
         else:
             i = pick["question"]
@@ -333,6 +370,8 @@ def run(args, offline):
         raise ValueError("publisher answers require a separate --branch FILE SHA256")
     if record and (args.answer or args.verify or args.expect is not None):
         raise ValueError("record the new answers first, then verify separately with --answer")
+    if args.prefer == "evidence" and not args.match:
+        raise ValueError("use --prefer evidence with --match")
     if not args.questions and any((args.by, args.keep, args.prefer)):
         raise ValueError("use --by, --keep or --prefer with --questions")
     if args.forks and any((args.branch, args.questions, args.save_pick, args.match, args.pick, args.scope, args.save_scope,
@@ -343,7 +382,8 @@ def run(args, offline):
         finite_forks.serve(review, sys.stdin.buffer, sys.stdout.buffer)
         return 0
     if args.questions:
-        plans = review.menu.plans(sorted(args.questions), args.by or "prepared", sorted(args.keep or []))
+        plans = review.menu.plans(sorted(args.questions), args.by or "prepared", sorted(args.keep or []),
+                                 assume=review.assumptions() if args.prefer == "evidence" else None)
         if missing := plans.get("unreachable"):
             raise ValueError(f"no eligible change under these constraints for publisher indices {missing}")
         pick = plans[args.prefer or "questions"]

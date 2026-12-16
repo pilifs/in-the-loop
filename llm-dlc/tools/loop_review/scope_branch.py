@@ -120,7 +120,7 @@ def _target(review, pick):
     if pick is None:
         return prepared_test.Target(review)
     planner = precision.Planner(review)
-    if pick.get("schema") not in (finite_forks.PICK, finite_forks.PLAN):
+    if pick.get("schema") not in finite_forks.FULL:
         selection = planner.replay(pick)
         result = prepared_test.Target(review, selection)
     else:
@@ -130,6 +130,8 @@ def _target(review, pick):
         primary = [dict(indices=indices) for indices, _ in control_source._primary(data, rows)]
         links = finite_capture.collect(study.history, rows)
         joined = finite_paths.bind(data, study.start, rows, links)
+        if pick["schema"] == finite_forks.EVIDENCE:
+            print("Rechecking the selection under its declared assumptions. No earlier answers follow this request.")
         selection = finite_forks.Menu(planner, joined, primary).replay(pick)
         rows, requests, _ = finite_paths.trace(selection.paths, joined, study.ordered, selection.time["rows"])
         result = finite_worker.target(review, selection, rows, requests)

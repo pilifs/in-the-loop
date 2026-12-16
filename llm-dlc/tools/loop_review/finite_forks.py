@@ -5,7 +5,9 @@ from . import bundle, control_focus, digest, encode, finite_paths, precision, qu
 
 PICK = "factory-finite-pick/v1"
 PLAN = "factory-finite-pick/v2"
-PRIORITIES = ("questions", "outcomes", "separate")
+EVIDENCE = "factory-finite-pick/v3"
+FULL = (PICK, PLAN, EVIDENCE)
+PRIORITIES = ("questions", "outcomes", "separate", "evidence")
 PIPE = "factory-finite-fork/v1"
 
 
@@ -21,6 +23,9 @@ class Menu:
         study = planner.study
         users = question_scope.consumers(study.start["nodes"], study.ordered, joined,
                                          study.start["choices"]["original"]["changed"])
+        self.primary_for = primary_for
+        self.users = users
+        self.finite = {i for i, row in enumerate(joined) if not row.get("gap")}
         # All members of a group move together. Index a group once, even
         # when hundreds of targets or more than one grouping select it.
         groups, seen, options = [], {}, {}
@@ -66,8 +71,42 @@ class Menu:
             return None
         return dict(self.header, question=i, by=by, keep=keep, **self.data["groups"][groups[0]])
 
-    def plans(self, targets, by, keep):
-        """Compare joint optima with the union of best single choices. Do not credit later experiments."""
+    def probe(self, jobs):
+        """Project the proposed direct requests together, without activating any setup changes."""
+        groups = self.planner.groups["job"]
+        allowed = {k for keys in groups.jobs.values() for k in keys if k[4:] in jobs}
+        if not allowed:
+            return None
+        keys = sorted(allowed, key=groups.order.__getitem__)
+        reached = sorted({i for key in keys for i in self.users[key]})
+        pick = dict(self.header, schema="factory-measurement-probe/v1", jobs=[k[4:] for k in keys],
+                    reached=reached, keep=[])
+        return self._project(pick)
+
+    def _loss(self, by, choices, assume):
+        """A direct reading can offset one cause only. Any other cause still blocks its question.
+
+        Each request belongs to one group, so the union of these losses
+        also accounts for setup changes in another selected group.
+        """
+        if (not isinstance(assume, list) or any(type(i) is not int or i not in self.finite for i in assume)
+                or assume != sorted(set(assume))):
+            raise ValueError("expected ordered finite indices for the evidence assumptions")
+        direct = {i: "job/" + self.joined[i]["job"] for i in assume}
+        unanswered = {}
+        missing = {}
+        for g in choices:
+            jobs = self.planner.groups[by].jobs[g]
+            unresolved = self.hits[by][g] & self.finite
+            for i, job in direct.items():
+                if job in jobs and all(i not in self.users[k] for k in jobs if k != job):
+                    unresolved.discard(i)
+            unanswered[g] = unresolved
+            missing[g] = {self.primary_for[i] for i in unresolved if i in self.primary_for}
+        return unanswered, missing
+
+    def plans(self, targets, by, keep, *, assume=None, support=None):
+        """Rank on full effects by default. Assumptions affect ranking only, never a verdict."""
         if (not isinstance(targets, list) or not targets or by not in precision.OPTIONS
                 or any(type(i) is not int or not 0 <= i < len(self.joined) for i in targets)
                 or targets != sorted(set(targets))):
@@ -93,14 +132,32 @@ class Menu:
                         reached=sorted(set().union(*(hit[i] for i in indices))),
                         affectedPrimary=sorted(set().union(*(lost[i] for i in indices))))
 
-        return dict(questions=plan(scope_minimum.cover(choices, allowed.weights, extra=extra), "questions"),
-                    outcomes=plan(scope_minimum.cover(choices, allowed.weights, extra=extra, outcomes=lost), "outcomes"),
-                    separate=plan(separate, "separate"))
+        plans = dict(questions=plan(scope_minimum.cover(choices, allowed.weights, extra=extra), "questions"),
+                     outcomes=plan(scope_minimum.cover(choices, allowed.weights, extra=extra, outcomes=lost), "outcomes"),
+                     separate=plan(separate, "separate"))
+        if assume is not None:
+            unanswered, missing = self._loss(by, choices, assume)
+            best = scope_minimum.cover(choices, allowed.weights, extra=unanswered, outcomes=missing, reach=hit)
+            plans["evidence"] = dict(plan(best, "evidence"), schema=EVIDENCE, assume=assume)
+            if support is not None:
+                for key, proposal in plans.items():
+                    groups = proposal["groups"]
+                    pending = set().union(*(unanswered[g] for g in groups))
+                    support[key] = dict(unanswered=sorted(pending),
+                                        missingPrimary=sorted(set().union(*(missing[g] for g in groups))),
+                                        recovered=sorted(self.finite.intersection(proposal["reached"]) - pending))
+        return plans
 
-    def replay(self, pick, *, alternatives=None):
+    def replay(self, pick, *, alternatives=None, assume=None, support=None):
         by, keep = pick["by"], pick["keep"]
-        if pick.get("schema") == PLAN:
-            plans = self.plans(pick["targets"], by, keep)
+        if pick.get("schema") in (PLAN, EVIDENCE):
+            # The branch command checks the conditional choice alone. The consequences
+            # reader independently checks its assumptions against verified experiments.
+            if pick["schema"] == EVIDENCE and assume is None:
+                assume = pick["assume"]
+                if not isinstance(assume, list):
+                    raise ValueError("missing evidence assumptions")
+            plans = self.plans(pick["targets"], by, keep, assume=assume, support=support)
             if alternatives is not None:
                 alternatives.update(plans)
             expected = plans.get(pick["priority"])
@@ -108,6 +165,9 @@ class Menu:
             i = pick["question"]
             expected = self._pick(i, by, keep, self._options(i, by, keep))
         bundle._check(pick, expected, "full budget choice")
+        return self._project(expected)
+
+    def _project(self, expected):
         accepted = sorted(self.joined[i]["linked"] for i in expected["reached"]
                           if self.joined[i]["linked"] is not None)
         return self.planner.project(expected, accepted)
@@ -152,7 +212,7 @@ def _checked(review, data):
                if r["causes"] or final["states"][i] in ("intended", "unexpected")]
     return dict(kind="checked", reportSha256=digest(encode(report)), worker=report["worker"],
                 expansion=report["expansion"], observation=report["observation"], views=views, affected=changed,
-                routes=report.get("routes"), **{k: report[k] for k in ("matches", "plans") if k in report},
+                routes=report.get("routes"), **{k: report[k] for k in ("matches", "plans", "support") if k in report},
                 inScope=not (report["worker"]["additional"] or report["publisher"]["focus"]["additional"]))
 
 
@@ -174,8 +234,14 @@ def serve(review, source, output):
                 raise ValueError("expected a fork object")
             if set(data) in ({"question"}, {"question", "keep"}):
                 result = review.menu.offers(data["question"], data.get("keep", []))
-            elif set(data) in ({"questions", "by"}, {"questions", "by", "keep"}):
-                result = dict(kind="plans", **review.menu.plans(data["questions"], data["by"], data.get("keep", [])))
+            elif {"questions", "by"} <= data.keys() <= {"questions", "by", "keep", "match"}:
+                if type(data.get("match", False)) is not bool:
+                    raise ValueError("match must be a boolean")
+                support = {}
+                assume = review.assumptions() if data.get("match") else None
+                plans = review.menu.plans(data["questions"], data["by"], data.get("keep", []),
+                                          assume=assume, support=support)
+                result = dict(kind="plans", **plans, **(dict(support=support) if support else {}))
             else:
                 result = _checked(review, data)
         except (ValueError, KeyError, TypeError, RecursionError, OverflowError) as exc:

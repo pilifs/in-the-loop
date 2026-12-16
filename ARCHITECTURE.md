@@ -458,6 +458,10 @@ Only a separate signed reply covering the complete new input and omission tests 
 The [experiment export](llm-dlc/tools/loop_review/consequences.md#reuse-a-branch-on-another-proposal) preserves the original pick, measurement and signed exchange.
 The [matcher](llm-dlc/tools/loop_review/finite_match.py) rechecks each supplied experiment on its original parent against the active publisher before considering its readings for another proposal.
 The caller pins the complete private payload. A changed setup keeps every dependent verdict unavailable.
+With [evidence as the priority](llm-dlc/tools/loop_review/consequences.md#plan-around-verified-evidence), the planner first checks the proposed direct requests against the available experiments.
+It minimizes missing primary outcomes and unanswered finite questions before counting all affected paths and requests.
+A version 3 selection records the assumed indices. The comparison checks them against the experiments and checks the forecast against the selected replay.
+The branch reader checks the conditional selection and request only. No assumption can authorize reuse or supply an answer.
 Only the runner acts on live jobs.
 [Worker claims](jobs/assembly_capacity.py) stage outside the active ledger before an exclusive link or a download charge update.
 Under the same budget lock the [runner](jobs/pipeline.py) releases claims and on restart clears interrupted writes and dead local owners.

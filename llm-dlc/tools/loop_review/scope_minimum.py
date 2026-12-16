@@ -8,7 +8,7 @@ SCHEMA = "factory-question-scope/v2"
 OBJECTIVES = ("questions", "stalls")
 
 
-def cover(choices, weights, *, extra=None, outcomes=None):
+def cover(choices, weights, *, extra=None, outcomes=None, reach=None):
     """Minimum weight set cover. Costs add because the job groups are disjoint.
 
     Branch on a question with the fewest alternatives. Every solution needs
@@ -17,6 +17,8 @@ def cover(choices, weights, *, extra=None, outcomes=None):
     the union of additional questions before counting jobs. Overlapping
     groups pay once for the same additional question. When supplied, the
     union of affected primary outcomes takes precedence over both costs.
+    For a plan scored on unsupported questions, break ties on all affected
+    paths (including recovered and out-of-scope questions) before job cost.
     """
     providers = defaultdict(list)
     for i, questions in choices.items():
@@ -30,27 +32,29 @@ def cover(choices, weights, *, extra=None, outcomes=None):
     masks = {i: sum(1 << bits[q] for q in questions) for i, questions in choices.items()}
     add = {i: sum(1 << q for q in extra[i]) if extra else 0 for i in choices}
     affected = {i: sum(1 << j for j in outcomes[i]) if outcomes else 0 for i in choices}
+    paths = {i: sum(1 << q for q in reach[i]) if reach else 0 for i in choices}
     budget = 100_000
 
     @cache
-    def solve(left, outside, lost):
+    def solve(left, outside, lost, reached):
         nonlocal budget
         if not left:
-            return lost.bit_count(), outside.bit_count(), 0, 0, ()
+            return lost.bit_count(), outside.bit_count(), reached.bit_count(), 0, 0, ()
         pivot = pivots[(left & -left).bit_length() - 1]
         best = None
         for i in providers[pivot]:
             budget -= 1
             if budget < 0:
                 raise ValueError("minimum search exceeded 100,000 branches, narrow the question target")
-            primary, spill, cost, count, tail = solve(left & ~masks[i], outside | add[i], lost | affected[i])
-            option = primary, spill, cost + weights[i], count + 1, tuple(sorted((i, *tail)))
+            primary, spill, total, cost, count, tail = solve(
+                left & ~masks[i], outside | add[i], lost | affected[i], reached | paths[i])
+            option = primary, spill, total, cost + weights[i], count + 1, tuple(sorted((i, *tail)))
             if best is None or option < best:
                 best = option
         return best
 
     try:
-        return solve((1 << len(pivots)) - 1, 0, 0)[-1]
+        return solve((1 << len(pivots)) - 1, 0, 0, 0)[-1]
     except RecursionError:
         raise ValueError("too many dependent choices to certify a minimum, narrow the question target") from None
     finally:

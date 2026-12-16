@@ -355,6 +355,56 @@ Two experiments for the same measurement or worker job are ambiguous and stop th
 The reader checks the new pick separately, including the dependencies of every question and control.
 The new proposal retains its own changed requests and scope even when all verdicts have evidence again.
 
+## Plan around verified evidence
+
+Start with [the exported Lucene experiment](#reuse-a-branch-on-another-proposal).
+Use the individual job grouping to change one budget behind each of four questions.
+These are Hop, Lucene and two separate assessments of the same Tika PR.
+
+```sh
+python3 "$tool" consequences --basis "$out/inputs" --questions 504 516 568 574 --by job \
+  --match --experiment "$out/experiment-1.loop" "$experiment" --prefer evidence \
+  --save-pick "$out/plan.json" --check --html "$out/plan.html"
+```
+
+Open **Compare priorities**.
+The first two proposals change three requests and leave all 13 affected decisions without support.
+Select **Reuse evidence**.
+Changing four direct measurements reaches the same questions.
+The earlier experiments supply nine verdicts and three of the four primary outcomes.
+Choose **First question needing evidence** to open the Tika parser.
+Its inputs differ from the detector’s, even though both run on the same revisions.
+
+The planner first checks the candidate measurement requests on their own, with no setup edits.
+It checks their full worker contexts and both publisher rules.
+A group can recover a question only if that direct measurement is its sole changed input.
+Every job belongs to at most one group in a grouping.
+Any other group reaching that question changes an additional input and blocks recovery.
+Taking the union of unanswered questions therefore accounts for interactions between groups, including shared setup changes.
+
+The new priority minimizes, in order, unsupported complete primary outcomes, unanswered finite questions, all affected paths, changed requests, group count and the ordered group indices.
+A protected question cannot be affected, even if the reader could recover its verdict.
+The reader checks the selected forecast against all forward paths and both publisher verdict sets before considering a new branch.
+Other plans are previews. Select one and save its pick to replay it.
+
+A `factory-finite-pick/v3` binds the same fields as version 2 and the list of direct publisher indices assumed eligible for reuse.
+Use `--pick` with `--match` and the same experiments to check [the saved choice](examples/direct-evidence.json).
+A changed assumption fails the comparison. Replan with `--questions` to consider additional experiments.
+The full report pins the actual measurements, witnesses and remaining questions.
+The [branch command](branch.md) can check a selection conditional on its declared assumptions without importing any previous answers.
+It still verifies the original registration and the new request independently.
+An experiment on that branch can be reused without carrying its entire planning history.
+
+For a plan with a separate worker, choose SQLite JDBC #1486 in place of the parser and group by prepared inputs.
+
+```sh
+python3 "$tool" consequences --basis "$out/inputs" --pick "$examples/hop-lucene-tika-sqlite.json" \
+  --match --experiment "$out/experiment-1.loop" "$experiment" --check \
+  --expect ccc5c67632179a31095386e2efce8f1c66c1ae483d9ca3db9b725f9fb9b10634
+```
+
+[What the search found and where it stopped](../../loops/getintheloop-north-star-results.md#choose-a-budget-with-evidence-in-hand)
+
 ## Try several choices in one reader
 
 Start the [offline reader](README.md#share-and-verify) with `python3 -I reader.pyz consequences --basis inputs --forks`.
@@ -375,6 +425,10 @@ The empty object checks the initial comparison with the registered measurement.
 For a joint plan send `{"questions":[516,915,1052],"by":"estimate"}` with optional `keep`.
 List indices in ascending order without duplicates.
 The reply gives the three previews under `questions`, `outcomes` and `separate`, or the list of `unreachable` targets.
+
+Add `"match":true` to the joint plan request for a fourth choice under `evidence` and the predicted `support` for each priority.
+Check the returned evidence choice with `"match":true` too.
+A plan with an additional supplied experiment also shows these four forecasts when checked with matching enabled.
 
 Send `{"pick": PICK}` with one returned object in place of `PICK`.
 A `checked` reply gives the report digest, counts, affected questions, scope status and paths.
