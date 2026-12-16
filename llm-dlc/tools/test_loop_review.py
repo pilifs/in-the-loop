@@ -68,7 +68,7 @@ class Review(unittest.TestCase):
 
     def test_budget_pick_keeps_unlinked_peers_and_separates_replacements(self):
         from types import SimpleNamespace
-        from loop_review import paths, precision
+        from loop_review import finite_forks, paths, precision
 
         h = history()
         keys = ("first", "other", "peer", "replacement")
@@ -96,6 +96,23 @@ class Review(unittest.TestCase):
         self.assertEqual(planner.replay(pick).paths["choices"]["picked"]["states"], ["blocked", "available", "available"])
         with self.assertRaisesRegex(ValueError, "minimum"):
             planner.replay(dict(pick, jobs=["replacement"]))
+
+        # A resource check depends on either of two groups we could change.
+        # Keeping the first question rules out the smaller group.
+        joined = [dict(q, linked=i) for i, q in enumerate(questions)]
+        joined.append(dict(questions[0], id="resource", linked=None, needs=["job/replacement", "job/first"]))
+        joined.append(dict(questions[0], id="control", linked=None, needs=["job/first"]))
+        menu = finite_forks.Menu(planner, joined)
+        free = menu.offers(3, [])
+        self.assertEqual(free["options"]["prepared"]["reached"], [0, 3])
+        self.assertEqual(free["unavoidable"]["prepared"], [])
+        kept = menu.offers(3, [0])
+        self.assertIsNone(kept["options"]["estimate"])
+        alternative = kept["options"]["prepared"]
+        self.assertEqual(alternative["reached"], [1, 3, 4])
+        self.assertEqual(menu.replay(alternative).paths["choices"]["picked"]["scope"]["intended"], [1])
+        with self.assertRaisesRegex(ValueError, "full budget choice"):
+            menu.replay(dict(alternative, keep=[]))
 
     def test_minimum_counts_requests_and_protects_inputs_to_passes(self):
         from loop_review import question_scope, scope_minimum

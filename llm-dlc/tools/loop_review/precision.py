@@ -130,19 +130,22 @@ class Planner:
         expected = dict(schema=SCHEMA, parentSha256=self.parent, by=by, target=target, **offer)
         if "unreachable" in offer or encode(expected) != encode(pick):
             raise ValueError("budget selection differs from the minimum on this journal")
+        return self.project(pick, sorted(target + offer["added"]))
+
+    def project(self, pick, accepted):
+        """Replay a solved selection. Its caller verifies the minimum on its own question inventory."""
         study = self.study
         original = study.original
         policy = original["policy"]
-        keep = set(policy["keepJobs"]).union(self.jobs.keys() - offer["jobs"])
+        keep = set(policy["keepJobs"]).union(self.jobs.keys() - pick["jobs"])
         time = files.review(study.history, study.sha, dict(policy, keepJobs=sorted(keep)), original)
         choice = paths._choice(study.start, study.ordered, {}, original, time, files.receipt(time))
-        accepted = sorted(target + offer["added"])
         preview = question_scope.classify(choice, accepted)
         protection = dict(passes=self.passes, failures=[])
         choice["protection"] = scope_minimum.protection(protection, choice, time)
         if (preview["blocked"] != accepted or scope_minimum.failed(choice)
                 or choice["summary"]["violations"] or choice["summary"]["unexpected"]
-                or set(choice["changed"]) != {"job/" + job for job in offer["jobs"]}
+                or set(choice["changed"]) != {"job/" + job for job in pick["jobs"]}
                 or any(encode(change) != encode(study.start["choices"]["original"]["changed"][key])
                        for key, change in choice["changed"].items())):
             raise ValueError("budget choice differs from full time or dependency replay")

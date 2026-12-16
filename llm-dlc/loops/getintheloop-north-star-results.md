@@ -19,6 +19,41 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## Which other questions must change?
+
+[Try protecting one input in a different PR](../tools/loop_review/consequences.md#choose-what-else-can-change).
+Under the December 2× budget proposal, **none of the 1,059 questions with worker paths can be isolated**.
+For 1,038 there is a choice, always reaching at least one more question.
+The other 21 have no eligible change. Another 222 questions have no worker path here.
+This bound applies to the three supported groupings with launches and protected inputs fixed.
+
+The additional evidence changes the impact of 580 of the original 1,021 single targets grouped by estimate, or 47 by prepared inputs or individual job.
+The optimal jobs for those targets stayed the same.
+For Tika #3473, the Python question had no original JVM path.
+One setup change reaches it and two more questions by prepared input. Grouping by estimate touches 796 questions.
+
+For Hadoop #8518, consider T4.1 in the first schedule assessment.
+The least disruptive [estimate choice](../tools/loop_review/examples/hadoop-estimate.json) changes three requests, including the Hadoop measurement.
+Requiring the inputs to X4.3 in Resilience4j #2506 to stay available leaves [one upstream change](../tools/loop_review/examples/hadoop-keep-resilience.json).
+It reaches the Hadoop phase through the return from a Commons Pool worker in a shared session.
+
+| Proposal | Changed requests | Questions needing evidence | Supported primary outcomes |
+|---|---:|---:|---:|
+| Change the estimate group for T4.1 | 3 | 34 | 112 of 114 |
+| Also protect X4.3 | 1 | 98 | 107 of 114 |
+
+Of those first 34 questions, 31 are unavoidable under this grouping.
+The two complete comparison digests are `52dc724415803b1f379c7f63d190888690778c6697ede2030209796bccd73639` and `c0813e69d1d57686e7702ba20c2f0fb7d69791e2f927f283f7c0177cb1212b77`.
+No observation from another proposal follows either choice.
+
+An independent walk from each question through its ancestors enumerated every eligible group.
+All 3,177 single-target choices or refusals matched the reader.
+In a network-isolated directory without Git, one Python 3.14.4 standalone process with warm files on the Ryzen AI Max+ 395 took 1,732 ms to become ready.
+After startup the median round trip to preview all three groupings was 0.19 ms across 1,059 questions.
+Checking 21 proposals across seven targets took a median **162 ms** and a maximum of 182 ms.
+This includes JSON over a local pipe, full replay of the budget change and dependencies, the publisher comparison and report digest.
+It excludes HTML, new external work and reloading the fixed parent and signed publisher answers.
+
 ## What does a fresh run settle?
 
 [Review the budget and publisher together](../tools/loop_review/consequences.md).

@@ -75,6 +75,74 @@ Choose **Separate run** to see the Hop test and its four readings.
 * Use `--json` for every supported and unsupported question, changed job, PR outcome and input digest.
   A missing verdict is JSON null. An explicit `open` is a decision on available evidence.
 
+## Choose what else can change
+
+Open **Find a question** and search for `Hadoop`. Select **T4.1** in Hadoop #8518, assessment `schedule-cover-1`.
+Under **Can the budget change for this question alone?**, select **Estimate**.
+The smallest change reaches 34 questions. Of those, 31 are affected by every eligible choice, including the target itself.
+Select **X4.3** in Resilience4j #2506 and **Keep these inputs**.
+One changed request now reaches 98 questions through the same shared session.
+Choose **Save budget.json** to declare that full set of worker effects.
+Switching groupings keeps your protected inputs.
+Changing the question or switching the comparison in the table resets the preview to the checked selection.
+
+Reproduce the two proposals or substitute the download for the [second file](examples/hadoop-keep-resilience.json).
+
+```sh
+examples=llm-dlc/tools/loop_review/examples
+python3 "$tool" consequences --basis "$out/inputs" --pick "$examples/hadoop-estimate.json" \
+  --html "$out/hadoop.html" --check
+python3 "$tool" consequences --basis "$out/inputs" --pick "$examples/hadoop-keep-resilience.json" \
+  --html "$out/kept.html" --check
+```
+
+Open **One path from a changed request**.
+In the first proposal, T4.1 loses its measurement directly.
+In the second, the change reaches a Commons Pool comparison. The next session turn takes that result as input.
+The same session starts the Hadoop assessment, so its continuation also needs new evidence.
+The explanation shows one shortest path. The complete list of changed ancestors stays under **Worker inputs and publication**.
+
+The [planner](finite_forks.py) starts with the eligible groups on the signed parent.
+It keeps the parent’s limits, exceptions, protection of exposed passes and choice of launches.
+A group moves together. Only one target must be reached, and adding groups can only add consumers.
+One eligible group is therefore enough whenever any solution exists.
+The reader minimizes affected questions, then changed requests, then the original group order.
+It computes unavoidable questions by intersecting the affected sets of every remaining choice.
+A question outside this intersection can be protected individually. Protecting several together can eliminate all choices.
+
+A `factory-finite-pick/v1` names a publisher index, grouping, sorted protected indices, changed job IDs in dependency order and all affected publisher indices including the target.
+It pins the signed parent, publisher inventory and supplementary links.
+Every returned pick is solved again, replayed through all time decisions and checked in both directions on all paths.
+The new format declares the affected set directly. The earlier budget picks use the separate `--scope` declaration.
+A new pick has no worker attachment, even if it chooses the same jobs as the earlier Tika proposal.
+Use the original proposal with its scope file to review the separate measurement.
+
+## Try several choices in one reader
+
+Start the [offline reader](README.md#share-and-verify) with `python3 -I reader.pyz consequences --basis inputs --forks`.
+Each input and reply is one line of JSON. The first reply gives the parent, publisher, inventory and links pins and the ordered questions.
+Their positions are publisher indices. The `linked` field gives the original JVM index when one exists.
+
+```json
+{"question":478}
+{"question":478,"keep":[979]}
+{"question":574,"keep":[575]}
+{}
+```
+
+The first two replies include the choices above under `options.estimate`.
+The third tries to change the detector while keeping its control. All three choices are null.
+The empty object checks the initial comparison with the registered measurement.
+
+Send `{"pick": PICK}` with one returned object in place of `PICK`.
+A `checked` reply gives the report digest, counts, affected questions, scope status and paths.
+For an earlier pick, send the returned `expansion` as `scope` with that pick to declare the additional effects.
+A refused line leaves the next trial independent.
+Only checked replies replay the complete change. A choice is a preview.
+To reproduce a checked reply in a new process, save the pick as sorted compact JSON with one trailing LF and use `--pick FILE --expect SHA256`.
+
+[Reach and latency on the full inventory](../../loops/getintheloop-north-star-results.md#which-other-questions-must-change)
+
 ## Share and verify
 
 The four private inputs are `history.loop`, `inputs.loop`, `reviews.loop` and `links.loop`.

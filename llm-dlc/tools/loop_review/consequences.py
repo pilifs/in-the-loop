@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import PORTABLE, bundle, control_focus, control_source, controls, digest, encode, files, finite_paths
+from . import PORTABLE, bundle, control_focus, control_source, controls, digest, encode, files, finite_forks, finite_paths
 from . import impact, precision, prepared_test, proposal, review_reference
 
 SCHEMA = "factory-finite-consequences/v1"
@@ -28,6 +28,7 @@ def arguments(p):
     p.add_argument("--expect", help="require this digest of the complete comparison")
     p.add_argument("--check", action="store_true", help="fail on undeclared worker effects or verdict changes")
     p.add_argument("--html", type=Path, help="write a private interactive comparison")
+    p.add_argument("--forks", action="store_true", help="offer and check budget forks over a local JSON lines pipe")
     p.add_argument("--json", action="store_true", help="print every question and outcome")
 
 
@@ -152,6 +153,7 @@ class Review:
             links = finite_capture.collect(study.history, rows)
             sys.addaudithook(offline)
         self.joined = finite_paths.bind(data, study.start, rows, links)
+        self.menu = finite_forks.Menu(self.planner, self.joined)
         for i, row in enumerate(self.joined):
             decision = self.meta["decisions"].get(str(i))
             row.update(proposed=decision and decision["verdict"], reason=decision and decision["reason"])
@@ -171,11 +173,20 @@ class Review:
                 packet = "tika-detector-test.loop"
         elif pick is None:
             packet = "hop-test.loop"
-        selection = self.planner.replay(pick) if pick is not None else None
+        complete = pick is not None and pick.get("schema") == finite_forks.PICK
+        if complete:
+            selection = self.menu.replay(pick)
+        else:
+            selection = self.planner.replay(pick) if pick is not None else None
         target = prepared_test.Target(self.review, selection)
         graph, summary = target.graph, self.review.summary
         choice = graph["choices"][graph["selected"]]
         rows, requests, additional = finite_paths.trace(graph, self.joined, self.planner.study.ordered, target.rows)
+        if complete:
+            if (pick["reached"] != [i for i, row in enumerate(rows) if row["state"] == "blocked"]
+                    or any(rows[i]["state"] != "available" for i in pick["keep"])):
+                raise ValueError("budget choice differs from forward replay on all worker paths")
+            additional = []  # The proposal explicitly declares the entire affected set.
         worker = dict(journalSha256=target.parent, witness=summary["fingerprint"], attempt=summary["selected"],
                       pick=pick, pathsSha256=selection.sha if selection else digest(encode(graph)),
                       summary=choice["summary"], plans=self.planner.study.original["summary"]["plans"],
@@ -193,18 +204,25 @@ class Review:
         return dict(schema=SCHEMA, revision=graph["revision"], example=self.example, inventorySha256=control_focus.INVENTORY,
                     historySha256=graph["historySha256"], evidenceSha256=graph["evidenceSha256"],
                     linksSha256=finite_paths.LINKS, worker=worker, observation=observed, publisher=self.publisher,
-                    rows=rows, views=views, primary=self.primary, expansion=expansion)
+                    rows=rows, views=views, primary=self.primary, expansion=expansion,
+                    **(dict(routes=finite_forks.routes(self.planner.study, rows)) if complete else {}))
 
 
 def _describe(report, pin):
     rows, views = report["rows"], report["views"]
     worker = report["worker"]
     focus = report["publisher"]["focus"]
-    print(f"{worker['plans']:,}/{worker['jobs']:,} budgets checked · {len(worker['requests'])} changed requests")
+    print(f"{worker['plans']:,}/{worker['jobs']:,} budgets checked · changed requests {len(worker['requests'])}")
     print("First changed request ·", worker["requests"][0]["id"])
     linked = sum(r["linked"] is not None for r in rows)
     extra = sum(r["linked"] is None and bool(r["needs"]) for r in rows)
     print(f"{linked:,} original worker paths + {extra} additional · {len(rows):,} published questions")
+    if "routes" in report:
+        pick = worker["pick"]
+        i = pick["question"]
+        print("Budget target ·", rows[i]["case"], "·", rows[i]["id"])
+        print("Affected paths", len(pick["reached"]), "· explicitly protected", len(pick["keep"]))
+        print("One path ·", " → ".join(report["routes"][str(i)]), "→", rows[i]["id"])
     if worker["additional"]:
         print("Outside declared budget scope ·", len(worker["additional"]), "additional questions")
         for i in worker["additional"][:3]:
@@ -237,14 +255,21 @@ def _read(path):
 def run(args, offline):
     pick = _read(args.pick) if args.pick else None
     scope = _read(args.scope) if args.scope else None
-    report = Review(args, offline).compare(pick, scope)
+    if args.forks and any((args.pick, args.scope, args.save_scope, args.html, args.verify,
+                           args.check, args.json, args.expect is not None)):
+        raise ValueError("use --forks separately from checking or displaying an individual pick")
+    review = Review(args, offline)
+    if args.forks:
+        finite_forks.serve(review, sys.stdin.buffer, sys.stdout.buffer)
+        return 0
+    report = review.compare(pick, scope)
     raw = encode(report)
     pin = digest(raw)
     if args.expect is not None and pin != args.expect:
         raise ValueError("joint comparison differs from supplied pin")
     if args.verify or args.html:
         from . import consequences_page
-        page = consequences_page.render(report, pin).encode()
+        page = consequences_page.render(report, pin, review.menu.data).encode()
         if args.verify and args.verify.read_bytes() != page:
             raise ValueError("received page differs from replay")
         if args.html:

@@ -442,6 +442,9 @@ The [supplemental importer](llm-dlc/tools/loop_review/finite_capture.py) checks 
 The [path reader](llm-dlc/tools/loop_review/finite_paths.py) checks those links alongside the signed worker graph without changing its indices.
 A scope returned from the [page](llm-dlc/tools/loop_review/consequences_page.py) can declare additional affected questions.
 The [comparison](llm-dlc/tools/loop_review/consequences.py) withholds verdicts and dependent primary outcomes until their inputs are supported, then checks the separate worker and publisher answers on the same packet.
+The [fork planner](llm-dlc/tools/loop_review/finite_forks.py) ranks eligible budget groups on the expanded inventory and can exclude groups that affect protected questions.
+A returned choice declares its full effect and must reproduce it by forward replay.
+The [local pipe](llm-dlc/tools/loop_review/consequences.md#try-several-choices-in-one-reader) reuses the verified parent and publisher calls across choices.
 Only the runner acts on live jobs.
 [Worker claims](jobs/assembly_capacity.py) stage outside the active ledger before an exclusive link or a download charge update.
 Under the same budget lock the [runner](jobs/pipeline.py) releases claims and on restart clears interrupted writes and dead local owners.

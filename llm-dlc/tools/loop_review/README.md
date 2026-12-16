@@ -8,6 +8,8 @@ python3 llm-dlc/tools/loop.py consequences --html review.html
 
 [See what a fresh run settles](consequences.md) in Tika #3543.
 Follow a changed request to three questions, see why the PR would remain partial under a stricter control rule and return an exact declaration of the additional impact.
+[Try a smaller change](consequences.md#choose-what-else-can-change) for any question and see which other inputs must change with it.
+Use `consequences --forks` to check several alternatives on the same history.
 Keep the page private.
 
 ## Try a stricter rule for project verdicts
