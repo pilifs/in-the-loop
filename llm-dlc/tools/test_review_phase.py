@@ -848,11 +848,24 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         ws = self._ws()
         (ws / "feature2.txt").write_text("two\n")
         subprocess.run(["jj", "--quiet", "commit", "-m", "Add feature 2"], cwd=ws, check=True, capture_output=True)
-        out2 = self.data("next", "--finished")
+        # Drop the queue acknowledgement after the second controller has actually started.
+        with mock.patch.object(brief_queue, "_accept_review", side_effect=RuntimeError("queue interrupted")):
+            with self.assertRaisesRegex(RuntimeError, "queue interrupted"):
+                self.data("next", "--finished")
+        self.wait("prod-two-review", kind="ended")
+        with (mock.patch.object(brief_queue, "launch_review", side_effect=AssertionError("second launch")),
+              mock.patch.object(brief_queue, "review_handover", side_effect=AssertionError("measured again"))):
+            out2 = self.data("next", "--finished")
+        self.assertTrue(out2["recovered"])
         self.assertEqual((out2["brief"], out2["started"]), ("prod-two", "prod-two-review"))
         rev2_record = json.loads((self.run_dir("prod-two-review") / "watch.json").read_text())
         self.assertEqual(rev2_record["session"], rev1_session, "second product brief reuses persistent review session")
-        self.assertIn("handover", out2)
+        self.assertEqual(out2["handover"], rev2_record["queue"]["launchHandover"])
+        starts = [r for r in queue_state.journal_rows(self.root)
+                  if r["action"] == "start" and r.get("run") == "prod-two-review"]
+        self.assertEqual(len(starts), 1)
+        self.assertEqual((starts[0]["session"], starts[0]["handover"]), (rev1_session, out2["handover"]))
+        self.assertEqual(starts[0]["ranWith"]["phase"], "review")
 
     @cost("tool")
     def test_no_review_flag_and_await_round_skip_review_phase(self):

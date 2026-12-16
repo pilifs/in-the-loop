@@ -6,6 +6,7 @@ Everything is made up: test_landing.py's checkout, with a stand-in for jobs/pipe
 folder (a finished job is a folder of results, the jobs waiting are the lines of a file)."""
 from __future__ import annotations
 
+import io
 import json
 import os
 import sys
@@ -577,6 +578,43 @@ class KeeperDecisions(unittest.TestCase):
 
     def serve(self, authorize=lambda p: True):
         return queue_keeping.keep(self.root, service=True, authorize=authorize)
+
+    def test_a_watcher_acknowledges_only_the_attempts_in_its_flushed_report(self):
+        import single_run
+
+        inbox = self.root / "verification/assembly/notifications/boot"
+        inbox.mkdir(parents=True)
+
+        def deliver(attempt, status):
+            (inbox / f"{attempt}.json").write_text(json.dumps(dict(
+                job="one", case="sample", generation="2", attempt=attempt, status=status, receiptSha256=attempt)))
+
+        deliver("first", "passed")
+        self.status["jobs"] = []
+        with mock.patch.object(sys, "stdout") as broken, self.assertRaises(BrokenPipeError):
+            broken.flush.side_effect = BrokenPipeError
+            single_run.cmd_collect(self.run)
+        self.assertFalse(self.run.read().get("assemblyDelivered"))
+
+        def between_polls(_):
+            self.assertFalse(self.run.read().get("assemblyDelivered"))
+            deliver("second", "failed")
+
+        def flush():
+            self.assertFalse(self.run.read().get("assemblyDelivered"))
+            deliver("later", "passed")
+
+        with (mock.patch.object(sys, "stdout", io.StringIO()) as output,
+              mock.patch.object(output, "flush", side_effect=flush),
+              mock.patch.object(queue_keeping, "left", side_effect=[1, 0]),
+              mock.patch.object(time, "sleep", side_effect=between_polls)):
+            self.assertEqual(single_run.cmd_jobs(self.run, 60), 0)
+        came = json.loads(output.getvalue())["came"]
+        self.assertEqual([r["attempt"] for item in came for r in item["collected"]], ["first", "second"])
+        self.assertEqual(came[1]["attention"][0]["attempt"], "second")
+        self.assertEqual(self.run.read()["assemblyDelivered"], ["first", "second"])
+        self.assertEqual(queue_keeping.collect(self.run)["collected"][0]["attempt"], "later")
+        self.assertIsNone(queue_keeping.collect(self.run))
 
     def test_service_denies_ambiguous_outdated_stopped_and_unowned_work(self):
         for fields in ({"verification": "off"}, {"verification": "on", "memberGeneration": 3},

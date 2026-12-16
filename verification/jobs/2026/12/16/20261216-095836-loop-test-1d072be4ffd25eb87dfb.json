@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261216-095836-loop-test-1d072be4ffd25eb87dfb",
+  "title": "Repeat the JVM comparison at the reviewed threshold · Review https://github.com/apache/hop/pull/9538 on the pinned landed change",
+  "description": "Run the pinned public caller and its controls from 20261203-202000-guided-java-pr-calib-hop-9538-42a8244f on both revisions. Request stall checks at 2640s instead of 5280s. Keep the original source and prepared inputs. Record the new measurements separately without changing the published verdicts or deploying a policy.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "factory-policy-review",
+      "public:jvm"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-202000-guided-java-pr-calib-hop-9538-42a8244f"
+    ],
+    "loopJournals": [
+      "45fd5604a1f4fea7d8d1c87871bbe0e5f4ecd01905aea0c44f8ddc8fceab7ef4"
+    ],
+    "loopReviews": [
+      "4e8bf8efd0fc156fdd1a903da241b083ecda41ee2e33e0589f646f2334f866cf"
+    ],
+    "loopScopes": [
+      "5af63260b6d953cfddcd3343da59d31fa8db114334c6282c7ba0cc4cba44fc34"
+    ],
+    "loopRequests": [
+      "4b3a41b37d06a21ce8d466c15775bdcece505624594e32fe6b6cc17c595c4750"
+    ],
+    "preparedBundles": [
+      "8aac8c128d9e5e6d2f10befc77767645b6e2a12002ba714f2a5acd91a4e935f6"
+    ]
+  },
+  "expected": "Collect the execution, JVM observations and runtime for a separate comparison.",
+  "submitted": {
+    "at": "2026-12-16T10:00:56+00:00",
+    "session": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+    "run": "single-getintheloop-north-star"
+  },
+  "source": {
+    "revision": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3"
+  },
+  "needs": [
+    {
+      "readiness": "ef46eaec51289f6cd8f5141e9d908e43ebb442b1315d448f60ff79a21c0ea7fc"
+    }
+  ],
+  "requires": [
+    "bash",
+    "git",
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "22m",
+    "timeout": "2640.0s"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449 5304ffa62fbbc490ce73e9b6f38bfc18b4ccef31f69dc20b27cc8cfd03b4234e",
+      "phase": "other"
+    }
+  ],
+  "stopOnFailure": true,
+  "outputs": [
+    "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/runs/20261216-095836-loop-test-1d072be4ffd25eb87dfb/execution.json",
+    "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/runs/20261216-095836-loop-test-1d072be4ffd25eb87dfb/observations.json",
+    "verification/projects/apache/hop/9538/bd9aed9af4ed272216d198495b50122d58ced3b1-e4602eca94bec2a89788b90252ec2c0903402449/runs/20261216-095836-loop-test-1d072be4ffd25eb87dfb/runtime.json"
+  ]
+}

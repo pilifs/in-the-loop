@@ -35,10 +35,12 @@ from contextlib import contextmanager
 import datetime as dt
 import difflib
 import fcntl
+from functools import cache
 import gzip
 import hashlib
 import importlib.util
 import json
+import math
 import os
 import platform
 import re
@@ -101,8 +103,12 @@ sandbox = records.load("jobs_sandbox", Path(__file__).resolve().parent / "sandbo
 # What became of a job, each question apart: what its processes did, what it delivered, what it cost.
 lifecycle = records.load("jobs_lifecycle", Path(__file__).resolve().parent / "lifecycle.py")
 job_attention = records.load("jobs_attention", Path(__file__).resolve().parent / "job_attention.py")
+runner_time = records.load("jobs_runner_time", Path(__file__).resolve().parent / "runner_time.py")
+timeout_policy = records.load("jobs_timeout_policy", Path(__file__).resolve().parent / "timeout_policy.py")
 # Whether a committed job may start, and why not: one decision, for the runner and for every view.
 scheduling = records.load("jobs_scheduling", Path(__file__).resolve().parent / "scheduling.py")
+worker_slots = records.load("jobs_worker_slots", Path(__file__).resolve().parent / "worker_slots.py")
+runner_capacity = records.load("jobs_runner_capacity", Path(__file__).resolve().parent / "runner_capacity.py")
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
 batch = records.load("jobs_batch", Path(__file__).resolve().parent / "batch.py")
 import storage
@@ -150,6 +156,7 @@ DEFAULTS = {
         # Past its timeout a step is stopped only once it has stalled: under 1% of a CPU and no new output for this
         # long. A step still working is left to finish, up to max_timeout, and its result says it overran.
         "stall_window": "10m",
+        "stall_preview": False,       # optional earlier sampling, never a reason to stop work
         "build_memory": "3G",         # for building jvmcontract when a job needs it and it is not cached
         # What the machine keeps free. No job starts that would take available memory under it, and when the machine
         # falls under it anyway (an agent's build, a session growing), the runner stops its newest job, so the kernel
@@ -584,17 +591,7 @@ def parse_bytes(value):
     return int(float(m[1]) * 1024 ** ("KMGT".index(unit) + 1)) if unit else int(float(m[1]))
 
 
-def parse_seconds(value):
-    """'90s', '10m', '1h30m' or a number of seconds."""
-    if isinstance(value, (int, float)):
-        return float(value)
-    text = str(value).strip()
-    if re.fullmatch(r"\d+(?:\.\d+)?", text):
-        return float(text)
-    parts = re.findall(r"(\d+(?:\.\d+)?)\s*([hms])", text)
-    if not parts or re.sub(r"\s", "", text) != "".join(n + u for n, u in parts):
-        raise ValueError(f"not a duration: {value!r} (use 90s, 10m, 1h30m, ...)")
-    return sum(float(n) * {"h": 3600, "m": 60, "s": 1}[u] for n, u in parts)
+parse_seconds = timeout_policy.parse_seconds
 
 
 def fmt_bytes(n):
@@ -789,6 +786,14 @@ def load_config(args=None):
     runner["log_max_bytes"] = parse_bytes(runner["log_max_bytes"])
     runner["max_timeout"] = parse_seconds(runner["max_timeout"])
     runner["stall_window"] = parse_seconds(runner["stall_window"])
+    preview = runner["stall_preview"]
+    if preview is not False:
+        if (not isinstance(preview, dict) or set(preview) != {"multiplier", "floor", "purposes"}
+                or any(type(preview[k]) not in (float, int) or not math.isfinite(preview[k]) or preview[k] <= 0
+                       for k in ("multiplier", "floor"))
+                or not isinstance(preview["purposes"], list) or not preview["purposes"]
+                or any(p not in ("legacy", *PURPOSES) for p in preview["purposes"])):
+            sys.exit("stall_preview needs a positive multiplier, floor in seconds and list of purposes")
     runner["cpus"] = float(runner["cpus"])
     runner["workers"] = int(runner["workers"])
     runner["machine_name"] = str(runner.get("machine_name") or "").strip() or socket.gethostname()
@@ -1407,8 +1412,8 @@ def plan(job, config):
     limit = parse_bytes(resources["memoryLimit"]) if "memoryLimit" in resources else \
         min(max(int(estimate * 1.5), estimate), runner["job_memory_max"])
     duration = parse_seconds(resources.get("duration", defaults["duration"]))
-    timeout = parse_seconds(resources["timeout"]) if "timeout" in resources else max(4 * duration, 300)
-    timeout = min(timeout, runner["max_timeout"])
+    explicit = parse_seconds(resources["timeout"]) if "timeout" in resources else None
+    timeout = runner_time.budget(timeout_policy, job.get("purpose") or "legacy", duration, explicit, runner["max_timeout"])
     # What the job is taken to write at its peak (its work directory, its logs, what a resolution stages): its own
     # word, else the default. It is a reservation for the free-disk floor, not a cap: nothing stops a job at it.
     reserved = parse_bytes(resources.get("disk", defaults.get("disk", DEFAULTS["defaults"]["disk"])))
@@ -1705,33 +1710,53 @@ def session_cpu_seconds(sid):
     return total / tick
 
 
-class StepProgress:
-    """Decide when an overdue step has stalled. The caller supplies monotonic elapsed time and samples."""
-    def __init__(self, timeout, ceiling, stall_window):
-        self.timeout, self.ceiling, self.stall_window = timeout, ceiling, stall_window
-        self.overran = False
-        self.progress = None
-        self.checked = 0.0
+StepProgress = timeout_policy.StepProgress
 
-    def stop(self, elapsed, sample):
-        if elapsed > self.ceiling:
-            return "ceiling"
-        if elapsed <= self.timeout:
-            return None
-        self.overran = True
-        if self.progress is not None and elapsed - self.checked < min(self.stall_window, 30):
-            return None
-        self.checked = elapsed
-        cpu, size = sample()
-        if self.progress is None:
-            self.progress = (cpu or 0, size, elapsed)
-            return None
-        prior_cpu, prior_size, when = self.progress
-        if cpu is None or cpu - prior_cpu > 0.01 * (elapsed - when) or size != prior_size:
-            self.progress = (cpu or 0, size, elapsed)
-        elif elapsed - when >= self.stall_window:
-            return "stalled"
+
+def preview_timeout(job, result, timeout):
+    """A lower job threshold can affect a step only when below its existing limit, including any override."""
+    preview = result["runner"].get("stallPreview")
+    if (not preview or (job.get("purpose") or "legacy") not in preview["purposes"]
+            or "timeout" in job.get("resources", {})):
         return None
+    limit = timeout_policy.job_limit(result["estimate"]["durationSeconds"], {}, result["runner"]["maxTimeoutSeconds"],
+                                     multiplier=preview["multiplier"], floor=preview["floor"])
+    return limit if limit < timeout else None
+
+
+class StallPreview:
+    """Share the worker's polls and any common samples. Only the live rule has authority to stop a step."""
+    def __init__(self, timeout, ceiling, stall_window):
+        self.policy = StepProgress(timeout, ceiling, stall_window)
+        self.decision = None
+
+    def poll(self, live, elapsed, sample):
+        if self.decision or self.policy.truncated:
+            return live.stop(elapsed, sample)
+        once = cache(sample)
+        stop = live.stop(elapsed, once)
+        try:
+            self.decision = self.policy.stop(elapsed, once)
+        except (OSError, ValueError):
+            # Losing an extra measurement invalidates the preview alone.
+            self.policy.truncated = True
+        return stop
+
+    def record(self):
+        return {"schema": "stall-preview/v1", "timeoutSeconds": self.policy.timeout,
+                "journal": self.policy.journal(), "stoppedFor": self.decision, "overranTimeout": self.policy.overran}
+
+
+def step_timeout(limit, spec):
+    """Give the rule exactly the arguments available in a time review."""
+    if not spec.get("timeout"):
+        return timeout_policy.step_limit(limit, {})
+    seconds = parse_seconds(spec["timeout"])
+    # A nonempty duration such as "0s" sets a zero ceiling. The rule would
+    # interpret a numeric zero as an absent override. Nothing can lower it.
+    if seconds == 0:
+        return min(seconds, limit)
+    return timeout_policy.step_limit(limit, {"timeout": seconds})
 
 
 class Step:
@@ -1745,6 +1770,7 @@ class Step:
         self.stall_window, self.ceiling, self.oom_score_adj = stall_window, ceiling, oom_score_adj
         self.prefix = list(prefix or [])   # what the step's command is run under: a sandbox with no network, say
         self.pid = None
+        self.preview_timeout = None
         self.cancelled = False
         self.urgent = False      # cancelled for the machine's memory: killed at once, with no 15 s to wind down
 
@@ -1791,12 +1817,18 @@ class Step:
         timed_out, terminating, kill_at = False, False, float("inf")
         stopped_for = None
         policy = StepProgress(timeout, self.ceiling, self.stall_window)
+        preview = (StallPreview(self.preview_timeout, self.ceiling, self.stall_window)
+                   if self.preview_timeout is not None else None)
         with open(log_path, "wb") as log:
             proc = subprocess.Popen(self.command(wrapper), stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                     env=env, start_new_session=True)
             self.pid = proc.pid
             cgroup = None
             status, rusage = None, None
+
+            def sample():
+                return self.cpu_seconds(cgroup, proc.pid), log_path.stat().st_size if log_path.exists() else 0
+
             while status is None:
                 pid, status_, rusage_ = os.wait4(proc.pid, os.WNOHANG)
                 if pid:
@@ -1817,8 +1849,7 @@ class Step:
                 if not terminating and self.cancelled:
                     stop = "cancelled"
                 elif not terminating:
-                    stop = policy.stop(elapsed, lambda: (self.cpu_seconds(cgroup, proc.pid),
-                                                         log_path.stat().st_size if log_path.exists() else 0))
+                    stop = preview.poll(policy, elapsed, sample) if preview else policy.stop(elapsed, sample)
                 if stop and self.urgent:
                     timed_out, terminating, stopped_for = False, True, stop
                     self.stop(signal.SIGKILL)
@@ -1849,6 +1880,8 @@ class Step:
             "timedOut": timed_out,
             "stoppedFor": stopped_for if stopped_for != "cancelled" else None,
             "overranTimeout": policy.overran,
+            "timeoutJournal": policy.journal(),
+            **({"stallPreview": preview.record()} if preview else {}),
             "timeoutSeconds": timeout,
             "cancelled": self.cancelled,
             "wallSeconds": round(wall, 3),
@@ -1880,6 +1913,7 @@ class Runner:
                 batch.assembly_records.recover_pending(self.state)
         self.lock = threading.Lock()
         self.running = {}      # id -> {"plan", "thread", "steps": [Step]}
+        self.instance, self.sequence = uuid.uuid4().hex, 0
         self.finished = []     # ids finished in this run
         self.threads = []      # the workers that have not ended: one outlives its job's place in `running` by its release
         self.broken = set()    # ids whose run the pipeline itself failed around: released, and not taken again by this runner
@@ -1894,21 +1928,26 @@ class Runner:
         self.wrapper.write_text(WRAPPER)
 
     # Claims keep two runners on the same state directory from taking the same job.
-    def claim(self, job_id, resources=None):
-        path = self.state / "claims" / job_id
-        try:
-            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            return False
-        os.write(fd, json.dumps({"pid": os.getpid(), "host": socket.gethostname(), "at": iso(now()), "generation": uuid.uuid4().hex,
-                                 **({"resources": resources} if resources else {})}).encode())
-        os.close(fd)
-        return True
+    def claim(self, job_id, resources=None, *, assignment=None):
+        claim = dict(pid=os.getpid(), host=socket.gethostname(), at=iso(now()), generation=uuid.uuid4().hex)
+        if resources:
+            claim["resources"] = resources
+        if assignment:
+            claim["assignment"] = assignment
+        return assembly_capacity.publish_claim(self.state, job_id, claim, create=True)
 
     def release(self, job_id):
-        (self.state / "claims" / job_id).unlink(missing_ok=True)
+        with assembly_capacity.locked(self.state):
+            (self.state / "claims" / job_id).unlink(missing_ok=True)
 
     def clear_stale_claims(self):
+        # A surviving resolution process may still be updating its download slot.
+        with assembly_capacity.locked(self.state):
+            for path in (self.state / "claim-staging").glob("pending-*"):
+                path.unlink(missing_ok=True)
+            self._release_dead_owners()
+
+    def _release_dead_owners(self):
         for path in (self.state / "claims").iterdir():
             try:
                 claim = json.loads(path.read_text())
@@ -2019,18 +2058,22 @@ class Runner:
             self.timed = job_times.Seen()
         job_moment(self.state, job_id, event, self.timed, pid=os.getpid(), **fields)
 
-    def fits(self, cpus, memory):
+    def fits(self, cpus, memory, *, probes=None):
         used_cpus = sum(r["cpus"] for r in self.running.values())
         used_memory = sum(r["memory"] for r in self.running.values())
-        if len(self.running) >= self.runner["workers"]:
+        if not worker_slots.room(len(self.running), self.runner["workers"]):
             return "all workers busy"
-        if used_cpus + cpus > self.runner["cpus"] + 1e-9:
+        conflicts = runner_capacity.exceeded(used_cpus + cpus, used_memory + memory,
+                                             self.runner["cpus"], self.runner["memory"])
+        if "cpus" in conflicts:
             return f"{used_cpus:g} of {self.runner['cpus']:g} CPUs in use"
-        if used_memory + memory > self.runner["memory"]:
+        if "memoryBytes" in conflicts:
             return f"{fmt_bytes(used_memory)} of {fmt_bytes(self.runner['memory'])} reserved"
         available = mem_available()
         floor = self.runner["memory_floor"]
-        if available is not None and available - floor < memory:
+        if probes is not None:
+            probes.append(dict(cpus=cpus, memoryBytes=memory, availableBytes=available))
+        if runner_capacity.below_floor(available, floor, memory):
             return (f"only {fmt_bytes(available)} available on the machine" +
                     (f", which keeps {fmt_bytes(floor)} free" if floor else ""))
         return None
@@ -2048,16 +2091,16 @@ class Runner:
             owed += max(0, (entry.get("disk") or {}).get("reservation", 0) - (peak.last if peak is not None else 0))
         return owed
 
-    def early_fits(self, data, request, fetch):
+    def early_fits(self, data, request, fetch, *, probes=None):
         """Leave a slot and the policy's proof envelope under both machine budgets."""
-        if len(self.running) >= self.runner["workers"] - 1:
+        if not worker_slots.room(len(self.running), self.runner["workers"], early=True):
             return "early setup leaves the last worker for foreground work"
         if fetch and self.runner["fetch_slots"] < 2:
             return "early setup leaves the last fetch slot for foreground work"
         if why := assembly_capacity.early_reason(self.state, data, request, fetch=fetch):
             return why
         spare = assembly_capacity.headroom(data)
-        if why := self.fits(request["cpus"] + spare["cpus"], request["memory"] + spare["memory"]):
+        if why := self.fits(request["cpus"] + spare["cpus"], request["memory"] + spare["memory"], probes=probes):
             return f"early setup leaves foreground capacity: {why}"
 
     def disk_look(self, job_id, reservation, *, spare=None):
@@ -2197,19 +2240,27 @@ class Runner:
             result["attention"].append(f"{why}, {n} times now. Regroup: resubmit it with a higher --memory "
                                        f"estimate (so fewer jobs run beside it), run fewer workers, or split it")
 
-    def start(self, job, path, source, job_plan, memory, disk_look=None, *, early=False):
+    def start(self, job, path, source, job_plan, memory, disk_look=None, *, early=False, probes=None):
         job_id = job["id"]
         resources = assembly_capacity.demand(job_plan["cpus"], memory, download=download_at_start(job), spool=job_spool(job))
         if early:
             resources["earlySetup"] = True  # late download admission consults the claim
-        if not self.claim(job_id, resources):
+        # Fits, claiming and insertion share the runner lock. This is the same
+        # set that passed the slot gate, even when a worker is about to finish.
+        assignment = worker_slots.assignment(self.instance, self.sequence + 1,
+                                             (e["assignment"]["sequence"] for e in self.running.values()), early)
+        capacity = runner_capacity.observation(self.running, self.runner["memory_floor"], probes) if probes else None
+        if not self.claim(job_id, resources, assignment=assignment):
             return False
+        self.sequence += 1
         self.moment(job_id, "admitted", source=source)
         entry = {"plan": job_plan, "cpus": job_plan["cpus"], "memory": memory, "steps": [], "job": job,
-                 "started": time.monotonic(), "earlySetup": early,
+                 "started": time.monotonic(), "earlySetup": early, "assignment": assignment,
                  # Its reservation for the free-disk floor, and whether the floor would have held it back (report mode).
                  "disk": {"reservation": job_plan.get("diskReservation", 0), "wouldDefer": bool(disk_look and disk_look["held"]),
                           "freeAtStart": disk_look["freeBytes"] if disk_look else None}}
+        if capacity:
+            entry["capacity"] = capacity
         self.running[job_id] = entry
         thread = threading.Thread(target=self.execute, args=(job, path, source, job_plan, entry), daemon=True)
         entry["thread"] = thread
@@ -2304,6 +2355,9 @@ class Runner:
                        "pid": os.getpid(), "workers": self.runner["workers"], "cpus": self.runner["cpus"],
                        "memoryBudgetBytes": self.runner["memory"], "maxTimeoutSeconds": self.runner["max_timeout"],
                        "stallWindowSeconds": self.runner["stall_window"],
+                       **({"stallPreview": setting} if (setting := self.runner.get("stall_preview")) else {}),
+                       **({"assignment": entry["assignment"]} if "assignment" in entry else {}),
+                       **({"capacity": entry["capacity"]} if "capacity" in entry else {}),
                        **({"code": {k: self.code[k] for k in ("digest", "commit", "formatLevel")}} if getattr(self, "code", None) else {})},
             "limits": {"cpus": job_plan["cpus"], "memoryLimitBytes": job_plan["memoryLimit"],
                        "timeoutSeconds": job_plan["timeout"]},
@@ -2623,8 +2677,7 @@ class Runner:
                 result["steps"].append({"index": i, "name": name, "run": spec["run"], "cwd": spec.get("cwd", "."),
                                         "status": "skipped", "why": why})
                 continue
-            timeout = min(parse_seconds(spec["timeout"]) if spec.get("timeout") else result["limits"]["timeoutSeconds"],
-                          result["limits"]["timeoutSeconds"])
+            timeout = step_timeout(result["limits"]["timeoutSeconds"], spec)
             network, offline = step_network(job, spec), None
             if network == "none":
                 # Shown, not assumed: the probe runs in the sandbox the step gets, and the result keeps what it saw.
@@ -2700,6 +2753,7 @@ class Runner:
             step = Step(f"vjob-{scope_id(job['id'])}-{i}", self.isolation, result["limits"]["cpus"],
                         result["limits"]["memoryLimitBytes"], self.runner["stall_window"], self.runner["max_timeout"],
                         self.runner["job_oom_score_adj"], prefix=box)
+            step.preview_timeout = preview_timeout(job, result, timeout)
             entry["steps"].append(step)
             if entry.get("memoryStop"):  # stopped between the check above and now
                 step.urgent = step.cancelled = True
@@ -2885,7 +2939,7 @@ class Runner:
         usage = result["usage"]
         if usage["memoryOfEstimate"] and usage["memoryOfEstimate"] > 1.5:
             attention.append(f"peak memory {fmt_bytes(peak)} is {usage['memoryOfEstimate']}× the estimate")
-        if usage["durationOfEstimate"] and usage["durationOfEstimate"] > 2:
+        if runner_time.warning(timeout_policy, job.get("purpose") or "legacy", usage["durationOfEstimate"]):
             attention.append(f"took {fmt_seconds(wall)}, {usage['durationOfEstimate']}× the estimate")
         for unmet in delivered["unmet"]:
             if unmet["kind"] == "output":
@@ -3936,11 +3990,12 @@ def cmd_run(args):
                 continue
             with runner.lock, assembly_capacity.locked(runner.state):
                 memory = runner.reservation(job, job_plan, source)
-                why = runner.fits(job_plan["cpus"], memory)
+                probes = []
+                why = runner.fits(job_plan["cpus"], memory, probes=probes)
                 if why is None:
                     request = assembly_capacity.demand(job_plan["cpus"], memory, download=download_at_start(job), spool=job_spool(job))
                     budget = assembly_capacity.read(runner.state)
-                    why = (runner.early_fits(budget, request, fetches(job)) if early else
+                    why = (runner.early_fits(budget, request, fetches(job), probes=probes) if early else
                            assembly_capacity.reason(runner.state, budget, request))
                 # The free-disk floor, asked last and only of a job that would start now: in report mode it is logged
                 # and started all the same; enforced, it waits as a job does that has no room in memory.
@@ -3983,7 +4038,7 @@ def cmd_run(args):
                                                  **({"earlyReason": "refresh"} if family_gate.tagged(job) else {})}
                             stuck.append(job_id)
                             continue
-                        started = runner.start(job, path, source, job_plan, memory, look, early=early)
+                        started = runner.start(job, path, source, job_plan, memory, look, early=early, probes=probes)
                 if started:
                     last_look = False
                     if look and look["held"]:
@@ -6681,7 +6736,7 @@ def main(argv=None):
         p.add_argument("--memory-limit", help="hard cap (default 1.5x the estimate, within the runner's per-job maximum)")
         p.add_argument("--disk", help="rough peak disk the job writes, such as 4G (default 2G): its reservation for the runner's "
                        "free-disk floor, not a cap")
-        p.add_argument("--timeout", help="hard stop (default 4x the duration, at least 5m)")
+        p.add_argument("--timeout", help="start checking for a stall (default 4x the duration, at least 5m)")
         p.add_argument("--estimate-notes", help="what the estimate rests on")
 
     p = sub.add_parser("submit", help="write a job file")

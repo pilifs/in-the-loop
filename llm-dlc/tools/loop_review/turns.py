@@ -1,0 +1,246 @@
+"""Verify local Codex receipts and stop a prompt edit at its first unsupported reply."""
+from collections import Counter
+import json
+from pathlib import Path
+import sys
+
+from . import bundle, digest, encode, files, turn_protocol as protocol, witness
+
+
+FORK = "factory-turn-fork/v1"
+EXAMPLE = "a15164db4fa5899fb8327197858a8afe6607e4f4a05d5e855cafe3b81253af85"
+
+
+def arguments(p):
+    source = p.add_mutually_exclusive_group()
+    source.add_argument("--fork", nargs=2, metavar=("FILE", "SHA256"),
+                        help="open a private fork with its independent digest")
+    source.add_argument("--example", action="store_true", help="open eight linked stand-in observations")
+    p.add_argument("--share", type=Path, help="export the selected receipts and proposal without openings")
+    p.add_argument("receipts", type=Path, nargs="*", help="one or more signed .turn.loop files in review order")
+    p.add_argument("--pin", help="require this digest of the ordered original receipts")
+    p.add_argument("--at", type=int, help="one-based turn to change")
+    p.add_argument("--prompt", nargs=2, type=Path, metavar=("TEXT", "OPENING"),
+                   help="compare exact candidate bytes with this turn's prompt using its .prompt.open file")
+    p.add_argument("--open", action="append", nargs=4, metavar=("TURN", "ROLE", "TEXT", "OPENING"),
+                   help="check prompt, reply or proposal bytes against the commitment (repeatable)")
+    p.add_argument("--expect", help="require this digest of the complete comparison")
+    p.add_argument("--check", action="store_true", help="require a supported reply at every selected turn")
+    p.add_argument("--json", action="store_true", help="show all signatures' fingerprints, coverage and decisions")
+    p.add_argument("--html", type=Path, help="write a private interactive report without prompt or reply text")
+
+
+def inspect(raw):
+    """A valid start on its own says nothing about dispatch or completion."""
+    signer = digest(bundle._hex(json.loads(raw.partition(b"\n")[0])["body"]["witness"]))
+    frames = witness._verify(raw, signer, protocol.FRAME)
+    started, start = next(frames)
+    q = start["request"]
+    protocol.validate(q)
+    before = protocol.request_id(signer, q)
+    if set(start) != {"request", "before"} or start["before"] != before:
+        raise ValueError("inconsistent turn request commitment")
+    finished, close = next(frames, (None, None))
+    if finished is None:
+        assessment = dict(status="unconfirmed", reason="No signed completion", thread=None,
+                          reply=None, events=0, tools=0, elapsedNs=None)
+    else:
+        assessment = protocol.assess(q, close["result"])
+        if (set(close) != {"result", "assessment"} or encode(close["assessment"]) != encode(assessment)
+                or next(frames, None) is not None):
+            raise ValueError("turn assessment differs from its signed stream or has trailing records")
+    return dict(receiptSha256=digest(raw), signer=signer, started=started, finished=finished,
+                request=q, before=before, **assessment)
+
+
+def read(paths):
+    return _history(path.read_bytes() for path in paths)
+
+
+def _history(receipts):
+    rows, signers, last, owners = [], set(), {}, {}
+    for n, raw in enumerate(receipts, 1):
+        row = dict(inspect(raw), number=n)
+        q = row["request"]
+        if row["signer"] in signers:
+            raise ValueError("repeated turn key")
+        signers.add(row["signer"])
+        # A different session identifier cannot make the same thread independent.
+        for thread in (q["resume"], row["thread"]):
+            if thread and owners.setdefault(thread, q["session"]) != q["session"]:
+                raise ValueError("one thread appears under multiple sessions")
+        prev = last.get(q["session"])
+        if prev:
+            if q["attempt"] <= prev["request"]["attempt"]:
+                raise ValueError(f"out-of-order or repeated session attempt at turn {n}")
+            if q["attempt"] == prev["request"]["attempt"] + 1:
+                if q["parent"] != prev["receiptSha256"]:
+                    raise ValueError(f"different parent receipt at turn {n}")
+                if prev["status"] == "complete" and prev["thread"] != q["resume"]:
+                    raise ValueError(f"resumed thread differs at turn {n}")
+        row["gap"] = bool(q["resume"] and (not prev or q["attempt"] > prev["request"]["attempt"] + 1))
+        last[q["session"]] = row
+        rows.append(row)
+    if not rows:
+        raise ValueError("supply an ordered selection of turn receipts")
+    sha = digest(encode([protocol.FRAME, [r["receiptSha256"] for r in rows]]))
+    return rows, sha
+
+
+def pack(receipts, proposal):
+    """Preserve the original signed frames. No claims about local checks travel with them."""
+    frames = [[json.loads(line) for line in raw.splitlines()] for raw in receipts]
+    return encode(dict(schema=FORK, receipts=frames, proposal=proposal)) + b"\n"
+
+
+def unpack(raw, pin):
+    if digest(raw) != pin:
+        raise ValueError("turn fork differs from the supplied digest")
+    doc = json.loads(raw)
+    if (set(doc) != {"schema", "receipts", "proposal"} or doc["schema"] != FORK
+            or not isinstance(doc["receipts"], list) or encode(doc) + b"\n" != raw):
+        raise ValueError("invalid turn fork")
+    proposal = doc["proposal"]
+    if proposal is not None:
+        if (set(proposal) != {"at", "prompt"} or type(proposal["at"]) is not int
+                or not 1 <= proposal["at"] <= len(doc["receipts"])):
+            raise ValueError("invalid fork selection")
+        bundle._hex(proposal["prompt"])
+    if not all(isinstance(frames, list) and 1 <= len(frames) <= 2 for frames in doc["receipts"]):
+        raise ValueError("invalid turn frame count")
+    receipts = [b"".join(encode(frame) + b"\n" for frame in frames) for frames in doc["receipts"]]
+    return receipts, proposal
+
+
+def example():
+    path = Path(__file__).parent / "examples" / "turns.loop"
+    return unpack(__loader__.get_data(str(path)), EXAMPLE)
+
+
+def block(row, role, text, opening):
+    if role not in ("prompt", "reply"):
+        raise ValueError("choose prompt or reply")
+    proof = bundle.read(Path(opening))
+    expected = dict(schema=protocol.OPENING, signer=row["signer"], role=role, nonce=proof["nonce"])
+    if proof != expected:
+        raise ValueError("opening belongs to another turn or role")
+    raw = Path(text).read_bytes()
+    nonce = bundle._hex(proof["nonce"])
+    if role == "prompt":
+        if digest(nonce) != row["request"]["promptKey"]:
+            raise ValueError("wrong prompt opening")
+        if not raw.decode().strip() or b"\0" in raw:
+            raise ValueError("expected nonempty UTF-8 prompt text")
+    return protocol.commit(row["signer"], role, proof["nonce"], raw)
+
+
+def compare(rows, sha, proposal=None, openings=()):
+    """Replay independent chains. No observation can satisfy a different request, even on one thread."""
+    blocked, decisions = {}, []
+    for source in rows:
+        n, q = source["number"], source["request"]
+        keys = [q["session"]]
+        if q["launch"]:
+            keys.append(q["launch"]["run"])
+        prior = min((blocked[k] for k in keys if k in blocked), default=None)
+        row = dict(source, after=None, historicalReply=None, blockedBy=None)
+        if prior:
+            row.update(outcome="dependent", blockedBy=prior)
+        elif row["gap"]:
+            row.update(outcome="unknown", reason="Earlier session context outside the supplied chain")
+        else:
+            proposed = dict(q, prompt=proposal["prompt"]) if proposal and proposal["at"] == n else q
+            row["after"] = protocol.request_id(row["signer"], proposed)
+            if row["before"] != row["after"]:
+                row["outcome"] = "fresh"
+            elif row["reply"]:
+                row.update(outcome="recorded", historicalReply=row["reply"])
+            else:
+                row["outcome"] = "unknown"
+        if row["outcome"] != "recorded":
+            for key in keys:
+                blocked[key] = prior or n
+        decisions.append(row)
+    if proposal and decisions[proposal["at"] - 1]["after"] is None:
+        raise ValueError("cannot edit a prompt behind an earlier gap or interruption")
+    counts = Counter(r["outcome"] for r in decisions)
+    summary = {k: counts[k] for k in ("recorded", "fresh", "dependent", "unknown")}
+    summary.update(total=len(rows), complete=sum(r["status"] == "complete" for r in rows),
+                   unconfirmed=sum(r["status"] == "unconfirmed" for r in rows),
+                   interrupted=sum(r["status"] == "interrupted" for r in rows))
+    return dict(schema="factory-turn-review/v1", historySha256=sha, proposal=proposal,
+                openings=list(openings), summary=summary, rows=decisions)
+
+
+def run(args, offline):
+    sys.addaudithook(offline)
+    if args.fork or args.example:
+        if args.receipts or args.at is not None or args.prompt or args.share:
+            raise ValueError("a saved fork already selects its own receipt range and proposal")
+        receipts, proposal = example() if args.example else unpack(Path(args.fork[0]).read_bytes(), args.fork[1])
+    else:
+        receipts = [path.read_bytes() for path in args.receipts]
+        proposal = None
+    rows, sha = _history(receipts)
+    if args.pin is not None and args.pin != sha:
+        raise ValueError("turn selection differs from the supplied pin")
+
+    def select(n):
+        if not 1 <= n <= len(rows):
+            raise ValueError("turn outside the supplied range")
+        return rows[n - 1]
+
+    if (args.at is None) != (args.prompt is None):
+        raise ValueError("a prompt comparison requires --at and --prompt")
+    if args.prompt:
+        proposal = dict(at=args.at, prompt=block(select(args.at), "prompt", *args.prompt))
+
+    openings = []
+    for number, role, text, proof in args.open or ():
+        row = select(int(number))
+        if role == "proposal":
+            if not proposal or row["number"] != proposal["at"]:
+                raise ValueError("no proposal for this turn")
+            expected = block(row, "prompt", text, proof)
+            actual = proposal["prompt"]
+        else:
+            expected = block(row, role, text, proof)
+            actual = row["request"]["prompt"] if role == "prompt" else row["reply"]
+        if expected != actual:
+            raise ValueError(f"no matching {role} at turn {number}")
+        checked = dict(number=row["number"], role=role)
+        if checked in openings:
+            raise ValueError("repeated turn opening")
+        openings.append(checked)
+    report = compare(rows, sha, proposal, openings)
+    pin = digest(encode(report))
+    if args.expect is not None and args.expect != pin:
+        raise ValueError("turn report differs from the supplied pin")
+    if args.share:
+        raw = pack(receipts, proposal)
+        files.put(args.share, raw)
+        print("Private turn fork SHA-256", digest(raw), file=sys.stderr)
+    if args.html:
+        from . import turn_page
+        files.put(args.html, turn_page.render(report, pin).encode())
+    s = report["summary"]
+    if args.json:
+        print(encode(report).decode())
+    else:
+        if args.example:
+            print("Example · eight stand-in client observations · no model calls")
+        if proposal:
+            print("The reviewer supplied the proposed commitment. Adapter signatures cover only original turns.")
+        print(f"Local adapter signatures · {s['complete']}/{s['total']} complete · "
+              f"{s['interrupted']} interrupted · {s['unconfirmed']} without a signed close")
+        print(f"{s['recorded']} replies retained · {s['fresh']} new requests · {s['dependent']} dependent · "
+              f"{s['unknown']} unknown · {len(openings)} blocks checked")
+        for row in report["rows"]:
+            q = row["request"]
+            why = f"blocked by turn {row['blockedBy']}" if row["blockedBy"] else row["reason"]
+            print(f"  {row['number']} · {q['model']} · {q['effort']} · {row['outcome']}"
+                  + (f" · {why}" if why else ""))
+        print("Signers report local CLI activity only. Provider, full context and omitted attempts remain unverified.")
+        print("History SHA-256", sha)
+        print("Report SHA-256", pin)
+    return int(args.check and s["recorded"] != s["total"])

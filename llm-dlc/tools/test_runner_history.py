@@ -1,0 +1,80 @@
+"""Exercise the real runner's decision boundaries without starting a worker or reading host settings."""
+import json
+from pathlib import Path
+import unittest
+from unittest import mock
+
+from loop_review import runner_case
+import pipeline
+
+
+class RunnerHistory(unittest.TestCase):
+    def test_question_case_requires_each_changed_request_even_when_another_reaches_the_same_target(self):
+        from loop_review import scope_case
+
+        scope = dict(target=[7], preview=dict(blocked=[7], jobs=2))
+        expected = dict(proposal=scope, targets=[dict(id="detector")], changed={
+            key: dict(requestSha256=key * 64, questions=[7]) for key in "ab"})
+        a, b = [dict(id=key, open=True, candidateRequest=key * 64) for key in "ab"]
+        scope_case.check_requests(expected, [a, b])
+        with self.assertRaisesRegex(ValueError, "linked to detector"):
+            scope_case.check_requests(expected, [a, dict(b, candidateRequest="c" * 64)])
+        with self.assertRaisesRegex(ValueError, "outside the reviewed set"):
+            scope_case.check_requests(expected, [a, b, dict(a, id="extra")])
+
+    def test_step_rule_only_receives_the_reviewed_inputs(self):
+        spec = dict(run="unused", name="unused", timeout="1m30s")
+        with mock.patch.object(pipeline.timeout_policy, "step_limit", side_effect=lambda _, args: args):
+            self.assertEqual(pipeline.step_timeout(600, spec), {"timeout": 90.0})
+            self.assertEqual(pipeline.step_timeout(600, dict(run="unused")), {})
+        self.assertEqual(pipeline.step_timeout(600, dict(spec, timeout="0s")), 0)
+        self.assertEqual(pipeline.step_timeout(600, dict(spec, timeout=0)), 600)
+
+    def test_reviewed_time_decisions(self):
+        case = json.loads((Path(__file__).parent / "loop_review/examples/runner-case.json").read_bytes())
+        report, specs = runner_case.replay(case)
+        result = report["impact"]
+        hint = "Review the full history with python3 llm-dlc/tools/loop.py impact --check"
+        kind = case.get("baseSchema", case["schema"])
+        if kind == runner_case.COMBINED:
+            hint = "Recheck the selected combined review with loop.py review and --check-runner"
+        if kind == runner_case.SCOPED:
+            hint = "Rebuild the question review with python3 llm-dlc/tools/loop.py paths --checkout --source"
+        for row in report["rows"]:
+            self.assertFalse(row["violations"] or row["drift"], f"{row['id']} · {row['drift'][:1]} · {hint}")
+            self.check_runner(row, specs[row["id"]])
+        self.assertFalse(result["controls"], f"{result['controls'][:1]} · {hint}")
+        self.assertEqual(result["questionsSha256"], case["questionsSha256"], hint)
+
+    def check_runner(self, row, spec):
+        # Exercise plan with the original duration strings and timeout overrides.
+        # Keep workload, filesystem, budget admission and networking outside the projection.
+        fact, after = row["evidence"], row["after"]
+        key = fact["id"]
+        resources = {k: v for k, v in spec.get("resources", {}).items() if k in ("duration", "timeout")}
+        resources.setdefault("duration", fact["estimate"])
+        job = dict(schema=pipeline.JOB_SCHEMA_V2, id=key, resources=resources)
+        if "purpose" in spec:
+            job["purpose"] = spec["purpose"]
+        if "timeout" in after:
+            runner = dict(memory=1 << 34, job_memory_max=1 << 32, cpus=1, max_timeout=fact["ceiling"])
+            plan = pipeline.plan(job, dict(defaults=pipeline.DEFAULTS["defaults"], runner=runner))
+            self.assertEqual(plan["durationEstimate"], fact["estimate"], key)
+            self.assertEqual(plan["timeout"], after["timeout"], key)
+            for step in row["steps"]:
+                raw = spec["steps"][step["index"] - 1]
+                limit = pipeline.step_timeout(plan["timeout"], raw)
+                self.assertEqual(limit, step["after"], key)
+        # Recompute the ratio from step clocks. Never pass an old result across a changed request.
+        if type(after.get("warning")) is bool:
+            steps = [dict(index=s["index"], name="timing", status="passed", peakMemoryBytes=None,
+                          cpuSeconds=None, wallSeconds=s["wall"]) for s in fact["steps"]]
+            result = dict(status="passed", steps=steps, attention=[], outputs=[])
+            pipeline.Runner.finish(None, job, result, dict(memoryEstimate=1 << 30, durationEstimate=fact["estimate"]))
+            self.assertEqual(result["usage"]["durationOfEstimate"], fact["ratio"], key)
+            warned = any(a.startswith("took ") and "× the estimate" in a for a in result["attention"])
+            self.assertEqual(warned, after["warning"], key)
+
+
+if __name__ == "__main__":
+    unittest.main()

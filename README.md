@@ -6,6 +6,8 @@ Maintainers can submit a public Java PR URL, check its pinned revisions and reop
 
 To see how the factory commissions work, [follow a brief from submission through review and execution](briefs/README.md).
 
+To review the factory itself, [change a runner policy and inspect its consequences on recorded jobs](llm-dlc/tools/loop_review/README.md).
+
 Given two revisions of a Java application or library, in-the-loop checks what a caller should see change and what
 it should still be able to rely on. A domain agent states the claims. A checker can establish one within its
 stated bounds, find a counterexample, or leave it open with a reason. Runs can also report exactly what an original

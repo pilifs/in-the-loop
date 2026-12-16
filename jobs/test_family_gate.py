@@ -11,6 +11,7 @@ trivial jobs, as the drain's tests are.
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -308,6 +309,53 @@ class AdvanceSetup(unittest.TestCase):
 
 
 class ARunnerAtWork(unittest.TestCase):
+    @cost("tool", "interrupt local claim creation and download reservation in four child processes")
+    def test_interrupted_claim_publication_leaves_only_complete_charges(self):
+        import pipeline
+        cap = pipeline.assembly_capacity
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        runner = pipeline.Runner({"runner": {"state_dir": root}}, "none")
+        request = cap.demand(1, 1)
+        path = root / "claims" / "work"
+        child = """
+import os, sys, pipeline
+from pathlib import Path
+state, operation, when = Path(sys.argv[1]), *sys.argv[2:]
+runner = pipeline.Runner({"runner": {"state_dir": state}}, "none")
+cap = pipeline.assembly_capacity
+publish = getattr(os, operation)
+def interrupt(src, dst):
+    if when == 'after':
+        publish(src, dst)
+    os._exit(19)
+setattr(os, operation, interrupt)
+with cap.locked(state):
+    runner.claim("work", cap.demand(1, 1))
+claim = pipeline.json.loads((state / "claims" / "work").read_bytes())
+with cap.on_miss(state, "work", claim["generation"]):
+    pass
+"""
+        for operation in ("link", "replace"):
+            for point in ("before", "after"):
+                run = subprocess.run([sys.executable, "-c", child, root, operation, point], cwd=HERE, timeout=5)
+                self.assertEqual(run.returncode, 19)
+                visible = pipeline.live_claims(path.parent)
+                if operation == "link" and point == "before":
+                    self.assertEqual(visible, {})
+                else:
+                    claim = visible["work"]
+                    charged = int(operation == "replace" and point == "after")
+                    self.assertEqual(claim["resources"], dict(request, downloads=charged))
+                    self.assertFalse(runner.claim("work", request))
+                    self.assertEqual(pipeline.live_claims(path.parent), {"work": claim})
+                runner.clear_stale_claims()
+                self.assertEqual(list(path.parent.iterdir()), [])
+                self.assertEqual(list((root / "claim-staging").iterdir()), [])
+                self.assertTrue(runner.claim("work", request))
+                runner.clear_stale_claims()
+                self.assertTrue(path.exists())
+                runner.release("work")
+
     def test_a_runner_that_goes_on_sees_each_change_of_the_gate(self):
         """A runner that watches reads the gate at every admission, from the file when it changed: a family parked
         after the runner began is held, and one that became active is not held any more."""

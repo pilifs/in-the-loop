@@ -79,7 +79,7 @@ class Private(unittest.TestCase):
                   mock.patch.object(queue_keeping, "queue", return_value={"jobs": []}),
                   contextlib.redirect_stdout(io.StringIO())):
                 self.assertEqual(single_run.cmd_jobs(run, 0), 0)
-                collect.assert_called_once_with(run, automatic=False)
+                collect.assert_called_once_with(run, automatic=False, pending=set())
             # A stopped phase's last result should not turn a possible landing into
             # another waiting cycle. A different run can continue independently.
             owner = {"proof-producer": ["short"]}

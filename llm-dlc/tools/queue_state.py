@@ -207,6 +207,7 @@ class Working:
             recover_audit(root)
             self.base = self.read(root)
         self.data = copy.deepcopy(self.base)
+        self.records = []  # command receipts delivered with this save, after the transition rows
 
     def reserve_domain(self, entry, run):
         """Expose the owner before a detached controller can make its first commit."""
@@ -247,7 +248,8 @@ class Working:
             if merged != theirs:
                 if self.before_write:
                     self.before_write(self.root, theirs, merged)
-                write(self.root, merged, before=theirs, events=_PENDING.get() or [])
+                write(self.root, merged, before=theirs, events=_PENDING.get() or [], records=self.records)
+                self.records.clear()
                 if self.after_write:
                     self.after_write(self.root, theirs, merged)
             if (events := _PENDING.get()) is not None:

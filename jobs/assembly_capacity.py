@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import tempfile
 import time
 
 
@@ -21,6 +22,33 @@ def write(path, data):
     tmp = path.with_suffix(".partial")
     tmp.write_text(json.dumps(data, sort_keys=True) + "\n")
     os.replace(tmp, path)
+
+
+def publish_claim(state, job, record, *, create):
+    """Under the budget lock, expose only complete claims, including during a download update.
+
+    Every file in claims/ counts against the budget. Stage on the same filesystem
+    outside that directory. Only the initial publication competes for ownership.
+    """
+    stage = Path(state) / "claim-staging"
+    stage.mkdir(exist_ok=True)
+    target = Path(state) / "claims" / job
+    with tempfile.NamedTemporaryFile(dir=stage, prefix="pending-", delete=False) as fp:
+        partial = Path(fp.name)
+        try:
+            fp.write((json.dumps(record, sort_keys=True) + "\n").encode())
+            fp.flush()
+            os.fsync(fp.fileno())
+            if create:
+                try:
+                    os.link(partial, target)
+                except FileExistsError:
+                    return False
+            else:
+                os.replace(partial, target)
+            return True
+        finally:
+            partial.unlink(missing_ok=True)
 
 
 def read(state):
@@ -152,7 +180,7 @@ def on_miss(state, job, claim_at):
             reserve = int(bool(resources.get("earlySetup")))
             if not data or _download_available(state, data, reserve):
                 resources["downloads"] = 1
-                write(path, claim)
+                publish_claim(state, job, claim, create=False)
                 break
         time.sleep(0.2)
     try:
@@ -163,4 +191,4 @@ def on_miss(state, job, claim_at):
                 claim = json.loads(path.read_bytes())
                 if claim.get("generation") == claim_at:
                     claim.setdefault("resources", {})["downloads"] = 0
-                    write(path, claim)
+                    publish_claim(state, job, claim, create=False)

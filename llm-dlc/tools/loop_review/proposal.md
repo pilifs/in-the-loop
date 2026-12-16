@@ -1,0 +1,137 @@
+# Send an edit and the evidence for it
+
+One private file can carry the proposed Python source, its declaration of intent, a signed import with numbered jobs and a second signature chain covering local process responses.
+A teammate can verify it without a checkout or permission to run the edit.
+[Three drafts of one warning change](../../loops/getintheloop-north-star-results.md#three-drafts-in-one-review)
+
+## Record
+
+Use a trusted Linux checkout with Python 3.11 or later, cryptography 40 or later and Bubblewrap.
+Run only trusted local source.
+The file includes **both source files verbatim**, including comments.
+Review them before sharing.
+Job names are withheld, though timings and order can identify work.
+Keep the openings folder private and separate.
+
+With the unedited checkout this tests preservation.
+The first run reads the [reference history](impact.md) from local Git.
+
+```sh
+tool=llm-dlc/tools/loop.py
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/proposal.XXXXXXXX")
+python3 "$tool" propose --private "$out/original" --out "$out/edit.loop" --check
+```
+
+For a proposed change to test warnings, try two local edits against that same import.
+Set `publisher` to the fingerprint from the first command.
+A new import has a new identity.
+Use the numbered receipt for that import, or supply a matching [signed package and review](sharing.md) from an earlier comparison.
+
+```sh
+import="$out/original/import.loop"
+python3 "$tool" diff "$import" --publisher "$publisher" --warning 1.25 --allow test \
+  --keep build --keep legacy --keep maintenance --keep resolve --keep verify --save "$out/intent.json"
+sed 's/return rules.warn(ratio)$/return rules.warn(ratio, threshold=1.25 if purpose == "test" else 2)/' \
+  jobs/runner_time.py > "$out/strict.py"
+sed 's/return rules.job_limit(estimate, resources, ceiling)$/return rules.job_limit(estimate, resources, ceiling, multiplier=1)/' \
+  "$out/strict.py" > "$out/accidental.py"
+python3 "$tool" propose "$import" --publisher "$publisher" --intent "$out/intent.json" \
+  --candidate "$out/accidental.py" jobs/timeout_policy.py \
+  --candidate "$out/strict.py" jobs/timeout_policy.py --out "$out/test.loop"
+```
+
+Alternatively, start a new import with `--private NEW_DIR --intent ORIGINAL_RECEIPT`.
+The writer reproduces the original receipt and translates the policy and its parent to numbered jobs.
+Without an intent, the expectation is preservation, even when the imported history came with another proposal.
+A proposal with no `--candidate` uses the checkout's two files.
+Every process must return and every limit must respect its ceiling.
+Add `--check` to require every edit to match its declared intent and the generated controls as well.
+A mismatch leaves the evidence available.
+
+## Read
+
+Give the recipient the review file and, separately, its SHA-256 from a trusted source.
+They can use their own checkout or [build a trusted reader](README.md#share-and-verify).
+The reader needs Python and cryptography.
+It works without Git, network access, worker tools or Bubblewrap.
+
+```sh
+python3 -I reader.pyz review test.loop --expect "$sha" --html all.html
+python3 -I reader.pyz review test.loop --expect "$sha" --attempt 2 --html correction.html
+```
+
+The first command exits 1 because the first draft also changes worker budgets.
+The second checks the correction and exits 0.
+Each page includes **both** comparisons.
+Choose an attempt to switch between the corresponding source diff, calls, open outcomes and job evidence.
+The original scope of the command's verdict stays visible.
+The reader verifies every returned report, even when checking just one.
+An incomplete registration cannot pass either check.
+
+`--expect-witness KEY` can replace or accompany the file pin.
+It lets a reader examine a signed prefix when recording stopped.
+`--publisher KEY` also requires an independently supplied import key.
+A file pin alone says which bytes to expect.
+The two keys are then marked unpinned.
+Use `--open FILE` to verify a separate [opening](sharing.md#open-one-record-and-return-the-change-to-the-author) against the same signed import.
+The original import and its private openings are `import.loop` and `openings.json` in the private folder.
+
+Only `--check-runner` also asks **the trusted reader's own** runner functions to reproduce the selected answers, including both source digests.
+Use a separate trusted build with those exact sources.
+Never run a program from an incoming review.
+The import publisher vouches for the historical import.
+The witness reports the local exchanges, with no assurance of independent execution, deployment or disclosure of other registrations.
+
+## Return to the checkout
+
+An author can turn a selected attempt into a patch for inspection.
+The patch includes the rule and the matching [receipt regression](impact.md#keep-a-review-as-a-regression-test).
+The command never applies it.
+From the local checkout that produced the two drafts above, use the recorded file digest and your trusted copy of the second draft.
+
+```sh
+python3 "$tool" draft-patch "$out/test.loop" --expect "$sha" --attempt 2 \
+  --runner-time "$out/strict.py" --out "$out/test.patch"
+git apply --check "$out/test.patch"
+```
+
+For an edit made with [the built-in generator](implementation.md), omit `--runner-time`.
+The command generates the local rule from the verified policy.
+For a hand-written edit, supply the exact trusted local source via `--runner-time` or `--timeout-policy` as appropriate.
+Only a byte match to the selected program permits execution.
+The patch writer never extracts executable code from the received file.
+
+For a single review the [writer](review_patch.py) requires the version 1 time sources and original regression in the checkout.
+For two reviews it can [start from either generated parent](combine.md#apply-the-second-change).
+It verifies the complete signed registration and requires a matching selected attempt.
+It checks the numbered import against the full reference history and inbox, including both local cache pins.
+If the import names a promotion it also recomputes the matches from the local tag and Git trees.
+The writer restores the declaration to original job IDs and reruns all three rounds in isolation.
+The typed answers must match exactly before the case selector reopens the local receipts.
+The patch header identifies the review, selected attempt, numbered report, original report and new case by digest.
+Keep it private because it can contain original job identities.
+
+A successful patch establishes agreement on the supported observations and controls.
+The original worker outcomes remain open wherever the edit changed a request.
+The ordinary runner test checks the new expectation once the rule and case are applied together.
+[Results for two different changes](../../loops/getintheloop-north-star-results.md#bringing-a-correction-back-to-the-factory)
+
+## Receipt
+
+* Each canonical JSON line is a [witness frame](witness.md#receipt-format) with schema `factory-source-review/v1`.
+  The registration binds the complete numbered import, the intent receipt or null and one to six pairs of UTF-8 sources with their program digests in order.
+* The [reader](proposal.py) reconstructs each executable **as data**.
+  The uncompressed Python ZIP contains the fixed [answer adapter](answer_v1.py) as `__main__.py`, then `runner_time.py` and `timeout_policy.py`.
+  No names come from the source.
+  The diff uses the original purpose-aware runner and [time rules](time_v1.py) as its reference.
+* The [writer](proposal_writer.py) signs and syncs a start with attempt number, program digest, round and question digest before every process.
+  A separate response binds its status, elapsed time, exit code and typed answers when available.
+  The [source comparison](impact.md#what-the-reader-checks) asks about step limits using **this attempt's** budgets.
+  It withholds dependent warnings after a changed request.
+  The same comparison rebuilds all three requests offline.
+* A successful exchange ends with a signed attempt number and digest of the recomputed impact report.
+  A failed process ends just that attempt.
+  A missing response leaves its start unconfirmed.
+  A missing start or report leaves the remaining work open.
+  No effect is dispatched on replay.

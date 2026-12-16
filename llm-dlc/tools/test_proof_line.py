@@ -99,6 +99,26 @@ class Admission(unittest.TestCase):
         self.assertEqual(len({ws for _,_,ws in starts}),3)
         self.assertEqual(data["lastSession"],"product-session")
 
+    def test_recovered_launch_keeps_the_first_invocation_without_copying_queue_texts(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        entry = dict(name="example", project="verification/projects/p/repo/1/pins", generation="a"*64,
+                     toolRevision="b"*40)
+        settings = dict(setupClient="claude", setup="claude-opus-5-5", setupEffort="high", setupFirst="private")
+        ran = queue.ran_with(entry, settings, settings, {}, "setup")
+        out = dict(started="run", model=settings["setup"], ranWith=ran)
+        choice = line.launch_choice(entry, "setup", "run", settings, out, "c"*64)
+        self.assertEqual(choice["selectedInvocation"], dict(client="claude", model=settings["setup"], effort="high"))
+        self.assertIsNone(line.launch_choice(entry, "setup", "run", settings, {}, "c"*64))
+        self.assertIsNone(line.launch_choice(entry, "setup", "run", dict(settings, setupEffort="low"), out, "c"*64))
+        name = line.event(root, entry, "start", "setup", "run", launchChoice=choice)
+        original = (root/name).read_bytes()
+        self.assertNotIn(b"private", original)
+        self.assertNotIn(b"setupFirst", original)
+        line.event(root, entry, "start", "setup", "run")
+        self.assertEqual((root/name).read_bytes(), original)
+        with self.assertRaisesRegex(ValueError, "different bytes"):
+            line.event(root, entry, "start", "setup", "run", briefSha256="d"*64)
+
     def test_an_entry_awaiting_the_run_that_submitted_it_is_passed_over_and_never_charged(self):
         """A `prove` from inside a run names the run on the entry (brief_queue.generator_wait): while that run has not
         landed, the dispatcher starts nothing for the entry and goes on to what else is eligible."""

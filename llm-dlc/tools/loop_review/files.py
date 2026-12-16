@@ -1,0 +1,112 @@
+"""Portable inputs and small reproducible review receipts. No paths are read from a history."""
+import json
+import os
+from pathlib import Path
+import re
+from typing import NamedTuple
+
+from . import digest, encode, rules
+from . import engine
+
+HISTORY = "factory-time-history/v1"
+RECEIPT = "factory-time-receipt/v1"
+
+
+def put(path, raw):
+    # Never overwrite the history or an earlier review, even via a symlink.
+    with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+        stream.write(raw)
+
+
+def frame(document):
+    payload = encode(document)
+    return digest(payload).encode() + b"\n" + payload + b"\n"
+
+
+def save(path, document):
+    raw = frame(document)
+    put(path, raw)
+    return raw[:64].decode()
+
+
+class Embedded(NamedTuple):
+    """Evidence supplied in memory. Never interpret its contents as a path."""
+    raw: bytes
+
+    def read_bytes(self):
+        return self.raw
+
+
+def content(path):
+    return path.read_bytes() if isinstance(path, Embedded) else Path(path).read_bytes()
+
+
+def read(path, expected=None):
+    return unpack(content(path), expected)
+
+
+def unpack(raw, expected=None):
+    sha, separator, data = raw.partition(b"\n")
+    if not separator or not data.endswith(b"\n") or digest(data[:-1]).encode() != sha:
+        raise ValueError("history digest mismatch or truncated history")
+    if expected and sha.decode() != expected:
+        raise ValueError("history differs from supplied pin")
+    return json.loads(data), sha.decode()
+
+
+def load(path, expected=None):
+    doc, sha = read(path, expected)
+    if doc["schema"] != HISTORY or not re.fullmatch("[0-9a-f]{40}", doc["revision"]):
+        raise ValueError("unsupported history or invalid revision")
+    return doc, sha
+
+
+def source_digest(module):
+    # SourceFileLoader and zipimporter both expose the exact Python source bytes.
+    return digest(module.__loader__.get_data(module.__file__))
+
+
+def receipt(report):
+    fork = report.get("fork")
+    if fork:
+        # The complete lists stay in the hashed report. Save just the binding
+        # and counts so that a source review stays small as the cohort grows.
+        fork = {key: len(value) if isinstance(value, list) else value for key, value in fork.items()}
+    return dict(schema=RECEIPT, historySha256=report["historySha256"], revision=report["revision"],
+                policy=report["policy"], summary=report["summary"], reportSha256=digest(encode(report)),
+                fork=fork,
+                rulesSha256=source_digest(rules),
+                engineSha256=source_digest(engine))
+
+
+def verify(path, history, sha):
+    return reproduce(json.loads(Path(path).read_bytes()), history, sha)
+
+
+def review(history, sha, policy, parent=None):
+    report = engine.review(history, sha, policy)
+    if "inbox" in history:
+        from . import delivery
+        import inbox_policy
+
+        for row in report["rows"]:
+            if fact := history["inbox"].get(row["id"]):
+                row["delivery"] = dict(fact, **delivery.compare(row, fact))
+        linked = [r for r in report["rows"] if "delivery" in r]
+        flips = [r for r in linked if r["delivery"]["changed"]]
+        report["inbox"] = dict(linked=len(linked), changed=len(flips),
+                               first=flips[0]["id"] if flips else None,
+                               open=sum(r["delivery"]["open"] for r in linked),
+                               rulesSha256=source_digest(inbox_policy),
+                               readerSha256=source_digest(delivery))
+    return engine.fork(report, parent) if parent else report
+
+
+def reproduce(saved, history, sha):
+    if saved["schema"] != RECEIPT or saved["historySha256"] != sha:
+        raise ValueError("review belongs to another history or format")
+    parent = review(history, sha, saved["fork"]["policy"]) if saved.get("fork") else None
+    report = review(history, sha, saved["policy"], parent)
+    if encode(saved) != encode(receipt(report)):
+        raise ValueError("review differs from replay, check the engine, time rules and report digest")
+    return report

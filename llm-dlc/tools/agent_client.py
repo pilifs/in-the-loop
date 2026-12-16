@@ -62,11 +62,13 @@ trusts and its config file would be skipped. `instructions` renders what the mod
 are in it, that no AGENTS.md or AGENTS.override.md shadows it, and that it fits the byte budget. It prints the
 sources' paths and digests and pass or fail, never the text.
 
-Standard library only.
+Standard library only by default. FEATURE_LOOP_TURN_RECEIPTS=1 opts Codex turns into local signed
+observations (cryptography, loop_review/turns.md). A missing observer never prevents a turn.
 """
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 import hashlib
 import json
 import os
@@ -725,10 +727,6 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
     attempt = attempt_path(session, cwd, n)
     last = attempt.with_suffix(".last.md")
     turn = Turn(session, cwd, attempt)
-    committed: list[str] = []  # the commands of this turn that made a commit without sync.py
-    compactions = Compactions((before or {}).get("thread"))
-    tokens: dict | None = None  # the thread's totals, once the turn has ended
-    env, parent = child_env(session)
     argv = codex_argv(model, effort, last, (before or {}).get("thread"), cwd, sandbox, prompt, compact_at,
                       no_subagents=no_subagents)
     # What this attempt was given, by digest: two clients sent the same task show the same one (the loop logs its
@@ -737,6 +735,31 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
              "effort": effort, **({"compactAt": compact_at} if compact_at else {}), "resumed": (before or {}).get("thread"),
              "started": now()}
     attempt.with_suffix(".given.json").write_text(json.dumps(given, indent=1) + "\n")
+    stack = ExitStack()
+    try:
+        observer = None
+        if os.environ.get("FEATURE_LOOP_TURN_RECEIPTS") == "1":
+            try:
+                from loop_review import turn_capture
+                observer = turn_capture.Observer(stack, turn, n, before or {}, argv, model, effort, Path(__file__))
+            except Exception:
+                # An optional observation must never change dispatch, retry or result handling.
+                print("agent_client.py: turn receipt unavailable, proceeding without observation", file=sys.stderr)
+        return _dispatch_codex(turn, n, before, argv, model, effort, observer)
+    finally:
+        try:
+            stack.close()
+        except OSError:
+            print("agent_client.py: could not flush turn receipt", file=sys.stderr)
+
+
+def _dispatch_codex(turn, n, before, argv, model, effort, observer):
+    session, cwd, attempt = turn.session, turn.cwd, turn.attempt
+    last = attempt.with_suffix(".last.md")
+    committed: list[str] = []  # the commands of this turn that made a commit without sync.py
+    compactions = Compactions((before or {}).get("thread"))
+    tokens: dict | None = None  # the thread's totals, once the turn has ended
+    env, parent = child_env(session)
     try:
         child = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                  stderr=open(attempt.with_suffix(".stderr"), "w"), text=True)
@@ -762,7 +785,9 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
             try:
                 event = json.loads(line)
             except ValueError:
-                continue  # kept in the attempt's file; a line that is not an event is not the stream's
+                event = None
+            if observer:
+                observer.see(line, event)
             if not isinstance(event, dict):
                 continue
             kind = event.get("type")
@@ -813,18 +838,24 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
     except OSError:
         final = ""
     final = final or (turn.last_text or "").strip()
+
+    def deliver(result):
+        emit(result)
+        if observer:
+            observer.close(code, result)
+
     if mismatch:
-        emit(turn.result("error_mismatched_thread", mismatch, model))
+        deliver(turn.result("error_mismatched_thread", mismatch, model))
         print(f"agent_client.py: {mismatch}", file=sys.stderr)
         return 1
     if cancelled:
-        emit(turn.result("error_cancelled", final or "the turn was cancelled before it ended", model))
+        deliver(turn.result("error_cancelled", final or "the turn was cancelled before it ended", model))
         return 128 + cancelled[0]
     if turn.error:
         # A login that has run out is a result of its own kind: the loop stops for a person to sign in (SIGN_IN_WORDS).
         # Not for an error the turn got over: "401 Unauthorized; retrying 1/5", then the closing message and
         # `turn.completed`, is a turn that had a login.
-        emit(turn.result(SIGN_IN_SUBTYPE if sign_in_words(turn.error) and not got_over else "error_during_execution", turn.error, model))
+        deliver(turn.result(SIGN_IN_SUBTYPE if sign_in_words(turn.error) and not got_over else "error_during_execution", turn.error, model))
         print(f"agent_client.py: the turn failed: {turn.error} (attempt: {attempt})", file=sys.stderr)
         return code or 1
     if not turn.ended:
@@ -837,14 +868,14 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
         except OSError:
             said = None
         if said:
-            emit(turn.result(SIGN_IN_SUBTYPE, said, model))
+            deliver(turn.result(SIGN_IN_SUBTYPE, said, model))
             print(f"agent_client.py: the client is not signed in: {said} (attempt: {attempt})", file=sys.stderr)
             return code or 1
         why = f"the client exited with status {code} and no result: its events and stderr are in {attempt.parent}"
-        emit(turn.result("error_no_result", why, model))
+        deliver(turn.result("error_no_result", why, model))
         print(f"agent_client.py: {why}", file=sys.stderr)
         return code or 1
-    emit(turn.result("success", final, model))
+    deliver(turn.result("success", final, model))
     return 0
 
 

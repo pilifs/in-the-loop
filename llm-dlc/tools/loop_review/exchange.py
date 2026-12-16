@@ -1,0 +1,151 @@
+"""Witness one trusted reader in a fresh local process. Never included in the offline reader."""
+from contextlib import contextmanager
+import os
+from pathlib import Path
+import stat
+import subprocess
+import tempfile
+
+
+MAX_ANSWER = 1 << 20
+
+
+def observe(program: bytes, inputs: bytes) -> tuple[str, int | None, bytes | None]:
+    """Pass the staged bytes unchanged. The caller checks the returned document."""
+    base = Path(os.environ.get("TMPDIR") or Path.home() / ".cache/in-the-loop")
+    base.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=base, prefix="exchange-") as tmp:
+        root = Path(tmp)
+        candidate, questions, out = root / "candidate.pyz", root / "questions.json", root / "out"
+        candidate.write_bytes(program)
+        questions.write_bytes(inputs)
+        out.mkdir()
+        command = ["/usr/bin/bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
+                   "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
+                   "--ro-bind", candidate, "/candidate.pyz", "--ro-bind", questions, "/questions.json",
+                   "--bind", out, "/out", "--remount-ro", "/", "--chdir", "/",
+                   "/usr/bin/python3", "-I", "-S", "/candidate.pyz", "answer", "/questions.json",
+                   "--out", "/out/answers.json"]
+        try:
+            code = subprocess.run(command, env={}, timeout=5, stdin=subprocess.DEVNULL,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
+        except subprocess.TimeoutExpired:
+            return "timeout", None, None
+        except OSError:
+            return "failed", None, None
+        if code:
+            return "failed", code, None
+        # The process namespace has exited. Never follow a link or wait for a FIFO.
+        try:
+            fd = os.open(out / "answers.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            try:
+                info = os.fstat(fd)
+                if stat.S_ISREG(info.st_mode) and info.st_size <= MAX_ANSWER:
+                    raw = os.read(fd, info.st_size)
+                    if len(raw) == info.st_size:
+                        return "returned", 0, raw
+            finally:
+                os.close(fd)
+        except OSError:
+            pass
+        return "missing", 0, None
+
+
+def _candidate(path, expected):
+    from . import digest
+
+    raw = Path(path).read_bytes()
+    if digest(raw) != expected:
+        raise ValueError("candidate differs from the trusted program digest")
+    code = {k: digest(v) for k, v in sources(raw).items()}
+    return dict(programSha256=expected, code=code), raw
+
+
+def sources(raw):
+    import io
+    import zipfile
+
+    code = {}
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as program:
+            for key, name in (("choices", "runner_time.py"), ("rules", "timeout_policy.py")):
+                if program.namelist().count(name) != 1:
+                    raise ValueError("missing or ambiguous runner source in program")
+                code[key] = program.read(name)
+    except zipfile.BadZipFile as exc:
+        raise ValueError("expected a trusted Python reader archive") from exc
+    return code
+
+
+@contextmanager
+def journal(path, schema):
+    """One signing key per file. Each start is durable before launching its process."""
+    import time
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from . import digest, encode
+
+    key = Ed25519PrivateKey.generate()
+    public = key.public_key().public_bytes_raw()
+    pin = digest(public)
+    head, sequence = None, 0
+
+    def publish(event):
+        nonlocal head, sequence
+        body = dict(schema=schema, witness=public.hex(), previous=head, sequence=sequence,
+                    unixNs=time.time_ns(), event=event)
+        raw = encode(dict(body=body, signature=key.sign(encode(body)).hex()))
+        stream.write(raw + b"\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+        head, sequence = digest(raw), sequence + 1
+
+    with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+        yield pin, publish
+
+
+def response(program, item, questions):
+    import json
+    import time
+    from . import encode, implementation
+
+    start = time.monotonic_ns()
+    status, code, raw = observe(program, encode(questions) + b"\n")
+    elapsed = time.monotonic_ns() - start
+    answers = None
+    if raw is not None:
+        try:
+            answer = json.loads(raw)
+            implementation.validate(questions, answer)
+            if raw != encode(answer) + b"\n" or answer["code"] != item["code"]:
+                raise ValueError("unexpected answer bytes or code")
+            answers = answer
+        except (ValueError, TypeError, KeyError, OverflowError, RecursionError):
+            status = "invalid"
+    return dict(status=status, exit=code, answers=answers, elapsedNs=elapsed)
+
+
+def run(args):
+    from . import bundle, digest, encode, implementation, witness
+
+    request = bundle.read(args.challenge)
+    if (set(request) != {"schema", "manifestSha256", "reviewSha256", "questions"}
+            or request["schema"] != witness.CHALLENGE):
+        raise ValueError("expected a runner challenge")
+    bundle._hex(request["reviewSha256"])
+    if request["manifestSha256"] is not None:
+        bundle._hex(request["manifestSha256"])
+    questions = request["questions"]
+    implementation.validate_questions(questions)
+    if len(args.candidate) > witness.MAX_ATTEMPTS:
+        raise ValueError(f"at most {witness.MAX_ATTEMPTS} candidates in one registration")
+    programs = [_candidate(*pair) for pair in args.candidate]
+    with journal(args.out, witness.FRAME) as (pin, publish):
+        publish(dict(challengeSha256=digest(encode(request)), candidates=[item for item, _ in programs]))
+        print("Registered", len(programs), "attempts · witness fingerprint", pin, flush=True)
+        for number, (item, program) in enumerate(programs, 1):
+            publish(dict(start=number, programSha256=item["programSha256"]))
+            event = response(program, item, questions)
+            publish(event)
+            print(f"Attempt {number} · {event['status']} · {event['elapsedNs']/1e6:.1f} ms", flush=True)
+    _, responses = witness.inspect(args.out.read_bytes(), request, pin)
+    return int(len(responses) != len(programs))

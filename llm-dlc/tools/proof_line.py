@@ -552,6 +552,40 @@ def marker(entry, root, kind):
     return scope
 
 
+def phase_plan(root, entry, stage):
+    """Observe the registered plan before the controller can edit the comparison."""
+    if stage == "generate":
+        return None
+    try:
+        return immutable.digest((root / entry["project"] / "plan.json").read_bytes())
+    except OSError:
+        return None
+
+
+def launch_choice(entry, kind, run, settings, out, plan_sha):
+    """Only the acknowledged queue settings. Never publish a session, prompt, path or defaults inferred later."""
+    import agent_client
+
+    record = out.get("ranWith") or {}
+    if (out.get("started") != run or record.get("entry") != entry["name"] or record.get("phase") != kind
+            or record.get("kind") != "proof-" + kind):
+        return None
+    names = ("client", "model", "effort")
+    keys = names if kind == "domain" else (kind + "Client", kind, kind + "Effort")
+    given = record.get("settings") or {}
+    requested = {name: given.get(k) for name, k in zip(names, keys, strict=True)}
+    if (any(given.get(k) != settings.get(k) for k in keys)
+            or any(not isinstance(v, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}", v)
+                   for v in requested.values()) or out.get("model") != requested["model"]):
+        return None
+    try:
+        selected = agent_client.plan(**requested)
+    except agent_client.Problem:
+        return None
+    return dict(schema="proof-launch-choice/v1", requested=requested, selectedInvocation=selected,
+                planSha256=plan_sha)
+
+
 def event(root, entry, action, stage, run, **fields):
     import immutable
     # A single generation may park on several distinct readiness operations.
@@ -562,6 +596,15 @@ def event(root, entry, action, stage, run, **fields):
                "stage": stage, "action": action, **fields}
     key = digest([run, stage, action, fields.get("operation")])
     path = root / entry["project"] / "assembly" / entry["generation"] / (key + ".json")
+    # After a lost queue write a second pass can find a running controller without
+    # a new acknowledgement. Compare the common event bytes, keeping only its original
+    # observation. Never invent a choice for an already recorded launch.
+    if action == "start" and path.is_file() and "launchChoice" not in payload:
+        previous = json.loads(path.read_bytes())
+        if "reusedSetup" not in previous:
+            payload.pop("reusedSetup", None)
+        if "launchChoice" in previous:
+            payload["launchChoice"] = previous["launchChoice"]
     immutable.publish(path, immutable.encoded(payload))
     return str(path.relative_to(root))
 
@@ -1063,6 +1106,7 @@ class _Admission:
             immutable.publish(self.root / decision_path, immutable.encoded(decision))
             self.api.commit(self.root, [str(decision_path)], "Freeze the intake effort and its evidence before the phase", run)
             events = {**events, "intakeEffortReceipt": str(decision_path), "intakeEffortSha256": digest(decision)}
+        plan_sha = phase_plan(self.root, entry, kind) if not events.get("intakeEffortReceipt") else None
         with queue_state.preserve_session_history(self.data):
             out = self.api.step(self.root, self.data, entry, starts_with, row["due"], False) or {}
             if kind == "domain" and (key := proving.key_of(entry)):
@@ -1075,6 +1119,13 @@ class _Admission:
                 proving.began(self.data, key, entry, run, session, client=starts_with.get("client"), family=families.key_of(entry),
                               at=self.clock(), workspace=starts_with.get("workspace"), origin=origin)
         queue_state.transition(entry, "step-finished", "queue", "project phase started", step=row["due"])
+        if not events.get("intakeEffortReceipt"):
+            choice = launch_choice(entry, kind, run, starts_with, out, plan_sha)
+            if choice:
+                events = dict(events, launchChoice=choice)
+        if (kind == "domain" and not entry.get("runs", {}).get("setup")
+                and {"setup-start", "setup-land", "notes"} <= set(entry.get("done", ()))):
+            events = dict(events, reusedSetup=True)
         recorded = event(self.root, entry, "start", kind, run, **events)
         self.api.commit(self.root, [recorded], "Record the admitted project phase",
                    f"{run} owns the {kind} phase of its pinned comparison.")

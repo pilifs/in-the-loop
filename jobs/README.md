@@ -108,6 +108,59 @@ loop runs its agent in, so that nobody has to infer it later from times (VF-077)
 and not who collects. A job of the first format records it too. `submitted.phase` is there when the submitter
 says it (`--run-phase`): a loop's agent cannot read its run's phase from where it runs.
 
+### Step timeout evidence
+
+[The time rules](timeout_policy.py) give an explicit job timeout precedence over the default of four times
+the estimate with a five-minute floor. The machine ceiling caps both. A step can lower its own timeout.
+At a poll strictly past that timeout the runner starts sampling for a stall. Output growth or CPU use above
+1% resets the window, as does a missing CPU measurement. A poll strictly past the ceiling stops the step
+regardless of progress. The duration warning uses the ratio of total requested step time to the estimate,
+rounded to two decimals, strictly above two.
+
+The [runner decisions](runner_time.py) receive the job purpose, or `legacy` when absent.
+The current functions use the same defaults for every purpose.
+The runner passes only the job limit and the parsed override to the step rule.
+An omitted or empty duration leaves the override absent.
+An explicit `0s` fixes the threshold at zero before the rule runs.
+[Review the working tree](../llm-dlc/tools/loop_review/impact.md) with `python3 llm-dlc/tools/loop.py impact --check`.
+[Check a proposed edit against recorded work](../llm-dlc/tools/loop_review/implementation.md) with the offline reader.
+A review or draft has no effect on running jobs.
+
+Each new executed step carries a `step-timeout/v1` object in `timeoutJournal`.
+It records the ordered samples requested by the rule, the final poll in seconds since step start
+(null if there was no poll), and a truncation flag. Each sample holds elapsed seconds, CPU seconds
+(or null) and the output byte count. Polls that changed no decision between samples are omitted.
+Only the first 512 samples are kept per step. A truncated journal or an older receipt without one
+leaves the progress decision open. The journal covers the timeout rule alone.
+The runner can still cancel a step independently.
+
+### Observe an earlier threshold
+
+An operator can set `[runner.stall_preview]` in a runner configuration.
+It is off by default.
+[Draft the settings from a reviewed rule](../llm-dlc/tools/loop_review/progress.md).
+
+```toml
+[runner.stall_preview]
+multiplier = 2.0
+floor = 300
+purposes = ["build", "legacy", "maintenance", "resolve", "test", "verify"]
+```
+
+The runner records those settings in `runner.stallPreview`.
+Only requested steps with an earlier effective threshold in those purposes get a second journal.
+An explicit job timeout takes precedence.
+The observer uses the same estimate, ceiling, per-step cap and stall window.
+Both instances see the same polls until the first preview stop or the end of live polling.
+The live instance acts first and the runner takes at most one measurement per poll.
+Only the live decision can send a signal.
+Additional sampling takes time, especially when CPU accounting needs to read the process table.
+
+The step's `stallPreview` carries the earlier threshold in seconds, a second bounded journal and the observer's decisions.
+A measurement error on an extra read or a 513th sample cuts off the preview and marks its journal truncated.
+The step's own timeout record, status and warnings still come from live execution.
+The observations include CPU seconds and log sizes, never log contents.
+
 ### What its result says
 
 One status word used to answer several questions. A result now keeps them apart, in a job of either format
@@ -160,6 +213,28 @@ lock in jj's store, since a job is written and announced in a run's workspace an
 default one; in a plain git checkout, and wherever the state folder is not the workspace's own, they are in the
 state folder (`job-times.jsonl`). The file is not committed and decides nothing: a line that cannot be written
 changes no job.
+
+### Local capacity at admission
+
+The runner records `runner.assignment` on a result and `assignment` on its claim.
+In `itl-worker-slots/v1`, each runner start has a fresh `instance`, including after a handover in the same process.
+Successful claims have increasing `sequence` numbers from one.
+`active` lists the earlier claims occupying slots when the runner applied the worker limit.
+`early` marks work which must also leave a slot for the foreground.
+The runner saves this observation with the exclusive claim under the runner and budget locks, before launching the thread.
+The [worker-count rule](worker_slots.py) also serves [offline review](../llm-dlc/tools/loop_review/admissions.md#change-the-worker-ceiling).
+The sequence is local and can have gaps in a later export.
+It cannot establish the order of decisions by different runners.
+
+The result also carries `runner.capacity` in `itl-runner-capacity/v1`.
+Under the same lock the runner records each active claim’s number, CPU charge and reserved memory.
+The first probe records this job’s request, including any extra reservation for a cold tool build.
+Early setup makes a second probe with the foreground reservation added.
+Each probe carries its own physical memory sample in bytes.
+A null sample means the runner could not read it and skipped the comparison to `floorBytes`.
+The [local rule](runner_capacity.py) checks CPUs with a tolerance of 1e-9, then reserved bytes and then available memory above the floor.
+Only successful admissions have this record.
+The shared controller ledger, disk checks and events between admissions stay separate.
 
 ## Setup a running case asks for
 

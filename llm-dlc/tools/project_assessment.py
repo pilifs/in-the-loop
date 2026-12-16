@@ -12,6 +12,7 @@ import subprocess
 from frame_evidence import CALLBACK_PROFILE, PUBLIC_RELEASE_PROFILE
 from frame_qualifiers import ENTRIES
 from review_conditions import setup_conditions
+import finite_review
 import project_pr
 import project_routing
 from project_evidence import digest, load, within
@@ -386,37 +387,12 @@ def render(review, directory=Path(".")):
     return "\n".join(lines)
 
 
-def finite_return_verdicts(claim, control):
-    """Check each side's registered return prediction against its receipt and unchanged control."""
+def _agrees(expected, observed):
     from targets import public_comparison
-    if (claim["id"] == control["id"] or control["expected"]["parent"] != control["expected"]["fix"]
-            or set(claim["sides"]) != {"parent", "fix"}):
-        return {}
-    verdicts = {}
-    for side, row in claim["sides"].items():
-        expected = claim["expected"][side]
-        observed = row.get("observation")
-        if (not isinstance(expected, dict) or set(expected) not in ({"return"}, {"contains"})
-                or not isinstance(observed, dict) or set(observed) != {"return"}
-                or row["kind"] != "finite original JVM" or not row.get("receipt")):
-            return {}
-        if "contains" in expected and (not isinstance(observed["return"], str)
-                or not isinstance(expected["contains"], list) or not expected["contains"]
-                or not all(isinstance(part, str) and part for part in expected["contains"])):
-            return {}
-        agrees = public_comparison.agrees(expected, observed)
-        if row["conclusion"] != ("matched" if agrees else "unexpected difference"):
-            return {}
-        verdicts[side] = "established" if agrees else "refuted"
-    return verdicts
+    return public_comparison.agrees(expected, observed)
 
 
 def live_summary(review, routing):
-    def matched_on_both(claim):
-        return (set(claim["sides"]) == {"parent", "fix"} and set(claim.get("expected") or {}) == {"parent", "fix"}
-                and all(row["kind"] == "finite original JVM" and row["conclusion"] == "matched" and row.get("receipt")
-                        for row in claim["sides"].values()))
-
     subjects = {r["id"]:r["subject"] for r in routing["rows"]}
     questions = []
     by_id = {c["id"]:c for c in review["claims"]}
@@ -424,19 +400,11 @@ def live_summary(review, routing):
         subject = subjects.get(claim.get("subjectId"), "unknown")
         record = question_result(claim, subject, Path.cwd(), Path.cwd())
         record["population"] = "new"
-        control = by_id.get(claim.get("control"))
-        expected = claim.get("expected") or {}
-        if (record["verdict"] == "open" and set(expected) == {"parent","fix"} and control
-                and control["role"].lower() in ("control", "preservation") and claim.get("falsifier") and claim.get("domain")
-                and (claim["id"] != control["id"] or claim["role"].lower() == "control") and matched_on_both(control)):
-            if matched_on_both(claim):
-                record["verdict"] = "established"
-            else:
-                verdicts = finite_return_verdicts(claim, control)
-                if "refuted" in verdicts.values():
-                    for side, verdict in verdicts.items():
-                        record["sides"][side]["finiteVerdict"] = verdict
-                    record["verdict"] = "refuted"
+        if record["verdict"] == "open":
+            decision = finite_review.qualify(claim, by_id.get(claim.get("control")), _agrees)
+            record["verdict"] = decision.verdict
+            for side, verdict in decision.sides.items():
+                record["sides"][side]["finiteVerdict"] = verdict
         questions.append(record)
     outcome = primary_outcome(questions, covered="covered")
     counts = Counter(q["evidenceClass"] for q in questions)

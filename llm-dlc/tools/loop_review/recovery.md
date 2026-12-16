@@ -1,0 +1,104 @@
+# Recover a watcher notification
+
+The [test-only warning](sharing.md) changes one recorded inbox decision.
+What happens if the worker disappears at the instant it makes that notification visible?
+The experiment sends the reviewed decisions through three local ZooKeeper processes to a disposable directory.
+It starts no agents or live jobs and leaves the factory inbox untouched.
+[Measured results](../../loops/getintheloop-north-star-results.md#one-notification-across-three-processes)
+
+## Read a recovery offline
+
+Start with the package, publisher fingerprint and narrowed review from [the exchange](sharing.md#try-a-fork-offline).
+Use a trusted [standalone reader](README.md#share-and-verify) built with this version of the tool.
+The two journals must belong to that exact package and proposal.
+Set `end` to the SHA-256 printed for the recovered journal, obtained separately.
+
+```sh
+python3 -I reader.pyz verify test.loop narrowed.json --publisher "$pin" \
+  --inbox-journal recovered.json --expect-journal "$end" \
+  --from-journal before.json --html review.html
+```
+
+Open **Inbox changes** to inspect job 003296.
+**Written at interruption** selects the pending batch's visible files.
+**Unwritten at interruption** selects its remaining requests.
+The counts refer to the supplied snapshots.
+The reader checks that every earlier event survives at its original position and that every visible output survives with the same bytes by digest.
+Use `--job job-003296` to inspect one record or `--open FILE` to include its [opening](sharing.md#open-one-record-and-return-the-change-to-the-author).
+
+Verify `before.json` on its own with `--inbox-journal before.json --expect-journal "$cut"`, using the interruption's digest.
+A valid incomplete journal reports its outstanding work and returns 1.
+An invalid journal fails validation.
+Use both digest pins individually when relying on a specific interruption.
+The end digest alone permits other valid prefixes.
+
+## Exercise the cluster
+
+On the factory host, use Python 3.11 or later with cryptography 40 or later, Linux with Bubblewrap, and the [prepared dependencies](../../../verification/readiness/receipts/5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489.json).
+The launcher checks the JDK 17 tree and the selected ZooKeeper 3.8.4 classpath against that receipt.
+Use `--jdk DIR` and `--bundle DIR` to point to the same inputs elsewhere.
+Both commands use new directories in a private network namespace.
+Each member has its own data directory.
+Keep the journals private.
+
+From the repository root, set `package` and `review` to the two input paths and `pin` to the publisher fingerprint.
+Use fresh output paths.
+
+```sh
+tool=llm-dlc/tools/loop.py
+export TMPDIR="$HOME/.cache/in-the-loop"
+mkdir -p "$TMPDIR"
+out=$(mktemp -d "$TMPDIR/recovery.XXXXXXXX")
+systemd-run --user --scope -q -p MemoryMax=900M -p MemorySwapMax=0 timeout 55 \
+  python3 "$tool" rehearse-inbox "$package" "$review" --publisher "$pin" \
+  --batch 16 --save-cut "$out/before.json" --out "$out/recovered.json"
+```
+
+The [driver](quorum/driver.py) picks the first changed flag in job ID order or the middle supported observation if none changed.
+It exercises these boundaries.
+
+1. Pause both followers. Wait for the proposed request bytes in the leader's transaction log, kill the leader, discard both follower processes and restart those two from disk. The prior prefix must be intact. The isolated proposal must be absent.
+2. Restore the third peer. Send the same request and leave the submitter's reply unread. A different peer must now report the committed request through a write fence. Kill the leader. The next leader must retain it, recognize an identical retry and reject different bytes at the same position.
+3. Exit the worker on either side of the selected file's hard link inside [immutable publication](../../../jobs/immutable.py). The second exit leaves the file visible, with acknowledgement outstanding. Reconcile the directory. Only missing outputs may be created. A different digest at an existing name stops recovery.
+4. Kill the remaining follower. Wait for the acknowledgement bytes in the lone leader's log. The client must receive no success. Restore a majority, read the committed prefix again and check whether that exact acknowledgement made it. If absent, confirm the existing files before acknowledging them.
+5. Finish the remaining deliveries, kill all three peers and restart from disk. Read back the complete journal through each peer and compare it with the output directory.
+
+## Restore on fresh peers
+
+Set `cut` to the printed interrupted journal digest.
+The old peers and output directory are gone.
+This restores the logical journal and the visible files from the package, proposal and interruption alone.
+The files contain only the deterministic numbered decisions, which makes it possible to reconstruct their bytes and check their digests.
+A real external action needs its own acknowledgement or reconciliation.
+
+```sh
+systemd-run --user --scope -q -p MemoryMax=900M -p MemorySwapMax=0 timeout 55 \
+  python3 "$tool" rehearse-inbox "$package" "$review" --publisher "$pin" \
+  --recover "$out/before.json" --expect-journal "$cut" --out "$out/restored.json"
+cmp "$out/restored.json" "$out/recovered.json"
+```
+
+## What the reader checks
+
+The [state machine](outbox.py) takes only supported decisions from the verified report.
+Missing notifications and open comparisons never become deliveries.
+Requests are ordered by numbered job ID, independently of actual dispatch times.
+The [adapter](quorum/Journal.java) commits one event per ZooKeeper transaction.
+It compares the previous head version and creates a new immutable position atomically.
+A separate write on the reading connection fences each prefix read.
+Only a committed request may publish.
+Every batch needs a digest for each file before its acknowledgement can advance the journal.
+
+The format `factory-inbox-journal/v1` uses the [canonical encoding](sharing.md#what-is-bound).
+The initial head hashes the array of schema, reproduced report digest and maximum batch size.
+Each one-based event binds the previous head and the next requests or their acknowledgement map.
+The new head hashes the event.
+Each effect ID hashes the array of schema, report digest, numbered job ID and its signed commitment.
+This ID survives changes to batching.
+Each output hashes the canonical request **with** its final LF.
+The packet and event digests exclude the LF.
+
+The verifier checks the complete prefix and reported output inventory against the proposal.
+The signed import authenticates neither the experiment nor the resulting journal.
+The rehearsal uses three processes on one machine with shared hardware and a local filesystem.
+It supplies no evidence of a production deployment, independent backup custody, power-loss safety or a person reading the report.

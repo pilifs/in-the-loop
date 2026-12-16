@@ -276,7 +276,284 @@ The [architecture test](llm-dlc/tools/test_architecture.py) checks two boundarie
 
 The run controller, worker view and admission workflow read the same [run record](llm-dlc/tools/run_record.py). Its helpers also read command text and write run messages atomically. The [queue settings](llm-dlc/tools/queue_settings.py) supply entry names and insertion order. The queue controller records a stopped phase’s landing, and the [queue keeper](llm-dlc/tools/queue_keeping.py) reports a settled setup batch once.
 
+[Factory policy review](llm-dlc/tools/loop_review/README.md) applies the runner’s time rules to committed inputs.
+The [offline tour](llm-dlc/tools/loop_review/tour.py) regenerates four examples from this reader’s pinned inputs.
+Its [stall comparison](llm-dlc/tools/loop_review/progress.md#follow-the-whole-comparison-offline) pairs the historical search with a signed import from a separate runner experiment and a fork of that import.
+The [combined page](llm-dlc/tools/loop_review/tour_page.py) opens each original review in its own frame.
+Verification compares the received bytes with a fresh build without interpreting the received file.
+[Capture](llm-dlc/tools/loop_review/capture.py) consumes the viewer’s reconciled jobs before rendering and joins explicit run identities to the queue journal.
+[The engine](llm-dlc/tools/loop_review/engine.py) checks the baseline, compares a proposed budget or duration warning and leaves changed worker requests unanswered.
+The [runner](jobs/pipeline.py) supplies the job purpose to its [budget and warning functions](jobs/runner_time.py).
+Its `step_timeout` projects the step specification to the same duration inputs as the review and handles an explicit zero ceiling directly.
+The reader preserves the [version 1 time rules](llm-dlc/tools/loop_review/time_v1.py) by their original source bytes so the baseline stays fixed across runner edits.
+[Stall threshold search](llm-dlc/tools/loop_review/window.md) finds a range of multipliers from the recorded step times.
+The [reader](llm-dlc/tools/loop_review/window.py) uses the original rules to locate each crossing boundary and checks the selected policy by full replay.
+The [browser](llm-dlc/tools/loop_review/window_page.py) returns a choice bound to the first history so later jobs can challenge it without changing it.
+With `--progress`, a separate choice tests whether a full stall window fits after an earlier threshold on each recorded step clock.
+The reader can draft inactive observation settings for a disputed choice while withholding a runner edit.
+The [portable example](llm-dlc/tools/loop_review/window_example.py) retains each December timing observation once, with membership in the earlier cohort.
+It can return the same proposal and draft from those inputs. Only the original histories can supply worker request identities for full review receipts.
+[Project evidence review](llm-dlc/tools/loop_review/claims.md) follows a time proposal through the observation and setup jobs cited by published JVM comparisons.
+The [importer](llm-dlc/tools/loop_review/claim_capture.py) checks the plan, handoff, worker inventories and both measured values against the same Git revision as the time history.
+The [reader](llm-dlc/tools/loop_review/claims.py) checks each cited receipt, withholds the link after any changed request and derives named or purpose exceptions.
+With [earlier evidence](llm-dlc/tools/loop_review/claims.md#challenge-the-exceptions-with-earlier-evidence), the [origin checks](llm-dlc/tools/loop_review/claim_origins.py) bind copied results to the original assessment and reused measurements to both worker receipts.
+The [browser](llm-dlc/tools/loop_review/claims_page.py) returns an ordinary time receipt for the selected alternative.
+[Dependency review](llm-dlc/tools/loop_review/paths.md) follows changes upstream of these citations.
+The [importer](llm-dlc/tools/loop_review/path_capture.py) takes worker prerequisites, proof launch links and [readiness inputs](llm-dlc/tools/loop_review/supply_capture.py) from one job reconciliation.
+It identifies the job that supplied the actual bundle and can check a collected output when the runner recorded no readiness verdict.
+The [reader](llm-dlc/tools/loop_review/path_graph.py) checks receipt times separately from job completion and traces unsupported inputs through handoffs, phase starts and their jobs.
+The [comparison](llm-dlc/tools/loop_review/paths.py) accepts time proposals, the same implemented answers as a working-tree review and an optional proof fork.
+With [round evidence](llm-dlc/tools/loop_review/rounds.md), each shared continuation requires the prior session context and the returned worker observation.
+A job already committed before a change can keep its worker inputs while the final review loses support.
+The [browser](llm-dlc/tools/loop_review/paths_page.py) can return a proposal preserving the named upstream jobs or their entire purposes.
+[Question scope](llm-dlc/tools/loop_review/scope.md) makes the set of linked observations that need new evidence an explicit target.
+The [reader](llm-dlc/tools/loop_review/question_scope.py) traces every changed input to its downstream questions and derives the largest compatible subset of budget changes by job or by purpose and estimate.
+A phase fork stays fixed. The [offline preview](llm-dlc/tools/loop_review/scope_page.py) can return a new target and selection.
+Forward replay checks the preview, reports missed and unexpected dependencies and can compare a runner draft against the same target.
+The [minimum search](llm-dlc/tools/loop_review/scope_minimum.py) can instead find the fewest changed requests under the same estimate guards.
+It protects exposed passes and their inputs and can require time for a stall check on each qualifying failed job.
+The [fixed selection](llm-dlc/tools/loop_review/scope.md#change-the-fewest-requests) binds that objective and the draft digest.
+Witnessed implementations must meet the protection goals as well as the question target.
+A [shared page](llm-dlc/tools/loop_review/scope.md#send-one-private-file) can include the full time history, dependency projection, selection and optional implementation answers.
+The [reader](llm-dlc/tools/loop_review/scope_exchange.py) checks the independent file digest, decodes the data section and compares the entire page with a fresh rendering after replay.
+The verifier never executes the supplied page. A returned selection can change the target and protection method on a verified proposal.
+It retains the original budget and phase edits and cannot inherit implementation answers.
+[Witnessed question reviews](llm-dlc/tools/loop_review/scope.md#compare-implementations-with-a-local-witness) bind the original private page and the returned selection before the first candidate runs.
+The [reader](llm-dlc/tools/loop_review/scope_review.py) regenerates the page, reproduces each signed exchange and propagates the resulting requests through the same dependencies.
+The [browser](llm-dlc/tools/loop_review/scope_review_page.py) switches between the returned edits, their source diffs, failed controls and affected questions.
+The witness reports local process exchanges. The historical inputs remain unsigned.
+A [question review reference](llm-dlc/tools/loop_review/reference.md) separates the signed comparison from its two reusable inputs.
+The [reader](llm-dlc/tools/loop_review/review_reference.py) restores the complete journal under its original digest before checking any witness claims.
+The checkout example can rebuild the December inputs from local Git and [recorded matches](llm-dlc/tools/loop_review/examples/december-sources.json) for files from other lines.
+The [importer](llm-dlc/tools/loop_review/path_capture.py) confines those matches to the pinned December projections and checks the resulting digests.
+Ordinary capture still uses the original commits. The example’s test counts come from a separately pinned worker observation.
+[Interactive forks](llm-dlc/tools/loop_review/forks.md) keep the verified history, time proposal and phase fork fixed while accepting new question targets.
+The [reader](llm-dlc/tools/loop_review/scope_forks.py) checks every supported limit, replays retained worker changes and propagates them through the full dependency graph.
+It checks the original selection and periodically compares the resulting choices with ordinary replay.
+The minimum search can suggest a separate target with the fewest additional questions. No earlier implementation answers follow a fork.
+The reader can restore the original page for a separate witnessed implementation.
+The [budget planner](llm-dlc/tools/loop_review/precision.md) compares three ways to narrow a proposal with launch choices held fixed.
+It groups changes by purpose and estimate, by those fields plus declared readiness keys and replacement status, or by individual job.
+The [reader](llm-dlc/tools/loop_review/precision.py) recomputes a returned selection against the parent journal, replays the per-job policy and checks the exact additional questions and changed requests.
+The [private page](llm-dlc/tools/loop_review/precision_page.py) and interactive reader offer the same choices. Each is an unsigned proposal on that history.
+[Fitting an earlier stall rule](llm-dlc/tools/loop_review/fit.md) protects the inputs to linked questions and passing jobs exposed by the proposed change.
+The [search](llm-dlc/tools/loop_review/stall_fit.py) selects an estimate range per purpose and checks it against a job-by-job projection.
+The browser returns a plan binding the original declaration, evidence, selected ranges, dependent results and proposed source.
+The reader can check a runner edit against those ranges, including probes immediately outside their boundaries.
+[Checking a saved rule against later work](llm-dlc/tools/loop_review/fit.md#does-a-rule-still-work-on-later-jobs) reproduces the earlier plan and evaluates its ranges on a second import.
+The [transfer comparison](llm-dlc/tools/loop_review/stall_transfer.py) checks for lost inputs, distinguishes blocked paths through earlier and added jobs and limits repairs to the original ranges.
+These choices affect replay alone.
+[Working-tree review](llm-dlc/tools/loop_review/impact.md) compares two candidate source files against a pinned history and optional declaration of intent.
+The [impact reader](llm-dlc/tools/loop_review/impact.py) asks for budgets, step limits under those budgets and supported warnings in separate local processes.
+It builds the same three-file candidate as a signed source review.
+It reconstructs those questions and their effects from saved answers offline.
+A changed step alone can invalidate the recorded worker response.
+With [project evidence](llm-dlc/tools/loop_review/impact.md#check-published-jvm-observations), the source review checks the actual job and step limits along each linked measurement, qualification and setup path.
+The optional check requires all linked requests to match, including requests that the time proposal allowed to change.
+The [regression selector](llm-dlc/tools/loop_review/runner_case.py) reopens a subset of local receipts and requires that they reproduce all three rounds of rule questions before saving a case.
+For [earlier stall checks](llm-dlc/tools/loop_review/impact.md#retain-the-steps-behind-an-earlier-stall-check), that selection also retains every in-scope job newly over the 1× threshold.
+The case reader recomputes the multiplier bounds and checks which measured steps cross with the selected runner.
+The [runner regression](llm-dlc/tools/test_runner_history.py) checks the selected bytes and typed decisions as well as planning and warning generation on the recorded time inputs.
+A [source comparison](llm-dlc/tools/loop_review/implementation.md) can draft those functions from a review and challenge a separate implementation on the same inputs.
+The [reader](llm-dlc/tools/loop_review/implementation.py) compares the reported decisions with the reproduced proposal and checks generated boundaries separately.
+An implementation mismatch can withhold downstream comparisons even when the proposal kept the original worker request.
+The comparison uses the canonical argument bytes to distinguish integer and floating-point calls.
+When [an earlier exchange](llm-dlc/tools/loop_review/witness.md#older-exchanges) omitted the required argument type, the reader withholds the comparison and any dependent warning or inbox decision.
+The checkout’s [local witness](llm-dlc/tools/loop_review/exchange.py) signs the requested candidate order, starts and responses under a separate ephemeral key.
+The [offline verifier](llm-dlc/tools/loop_review/witness.py) checks the [exchange journal](llm-dlc/tools/loop_review/witness.md) against the exact review and leaves interrupted attempts unresolved.
+This is a local observation without independent host or provider attribution.
+[One-file source review](llm-dlc/tools/loop_review/proposal.md) registers a sequence of edits before asking each implementation its own follow-up questions.
+The [writer](llm-dlc/tools/loop_review/proposal_writer.py) records the numbered import, declaration, source bytes, program identities and signed exchanges with the [answer adapter](llm-dlc/tools/loop_review/answer_v1.py).
+The [reader](llm-dlc/tools/loop_review/proposal.py) rebuilds the program bytes, questions and consequences for every registered attempt without executing incoming code.
+The [browser](llm-dlc/tools/loop_review/page.py) switches between the verified reports and their source diffs.
+The [combined review](llm-dlc/tools/loop_review/combine.md) checks one budget edit and one warning edit on the same observations.
+Its [reader](llm-dlc/tools/loop_review/combination.py) regenerates both rules from their declarations and identifies changed warnings that lose their supporting worker response.
+The writer registers the joint rule and any derived exceptions together before starting the local comparisons.
+The warning import supplies the numbered job identities and openings.
+The [patch writer](llm-dlc/tools/loop_review/review_patch.py) restores a selected edit to the original receipt identities and reproduces it with generated or explicitly trusted local source.
+It writes a [patch for inspection](llm-dlc/tools/loop_review/proposal.md#return-to-the-checkout) containing the rule and its matching regression case.
+For a [question selection](llm-dlc/tools/loop_review/scope.md#bring-the-selection-into-the-checkout), the [case reader](llm-dlc/tools/loop_review/scope_case.py) retains every linked worker input and every changed request.
+The ordinary test checks their identities against a frozen map to the affected questions.
+`paths --source --checkout` reconstructs the full comparison and receipt selection from the original pinned history and local source.
+This check accepts the original case and worker-only question cases. A phase fork needs a separate change.
+For a [combined edit](llm-dlc/tools/loop_review/combine.md#apply-the-second-change) it reconciles both imports and can start from either exact generated parent and its case.
+The combined regression retains the receipts for the protected warning changes even when other jobs exercise the same calls.
+No incoming code runs and the checkout remains unchanged.
+The [runner audit](llm-dlc/tools/loop_review/audit.md) checks collected time decisions against a selected signed review.
+The [importer](llm-dlc/tools/loop_review/audit_capture.py) reconstructs each reported runner inventory at the runner's own commit.
+The [reader](llm-dlc/tools/loop_review/audit_runner.py) checks the caller and both rule digests, verifies the decisions and distinguishes calls seen on reviewed jobs from new inputs.
+A [single-call regression](llm-dlc/tools/loop_review/call_case.py) can retain a conflicting input for a trusted local runner to repeat.
+[Repair review](llm-dlc/tools/loop_review/repair.md) brings the whole pinned collection back to the original declaration and history.
+The [repair reader](llm-dlc/tools/loop_review/repair.py) derives the conflicting and preserved calls from the parent review and audit, then checks each correction in the same three conditional rounds.
+The patch writer also reimports that collection from Git and includes the later calls and receipt bindings in the checkout regression.
+For a repair, the [subsequent audit](llm-dlc/tools/loop_review/repair.md#check-the-next-collection) requires the earlier checked receipts to remain intact and a distinct new observation of each corrected input.
+The browser shows those separately pinned observations only for the audited attempt.
+The [offline example](llm-dlc/tools/loop_review/repair.md#the-eight-job-example) uses the same readers on eight disposable jobs.
+Both the checkout and the standalone reader include the [demo command](llm-dlc/tools/loop_review/demo.py), signed journal and two collection snapshots.
+The reader [groups conflicting calls](llm-dlc/tools/loop_review/implementation.md#when-identical-inputs-need-different-answers) and bounds unavoidable differences for a deterministic rule.
+The [proposal reader](llm-dlc/tools/loop_review/edits.py) can replace named exceptions with their purposes after comparing the broader rule on the same jobs.
+[Admission review](llm-dlc/tools/loop_review/admissions.md) checks the explicit job prerequisite gate at recorded admissions.
+The [importer](llm-dlc/tools/loop_review/admission_capture.py) retains the worker assignment and [rebuilds the runner digest](llm-dlc/tools/loop_review/worker_version.py) from the reported revision.
+The [reader](llm-dlc/tools/loop_review/admission.py) applies the [runner’s prerequisite rule](jobs/scheduling.py) to earlier passes, follows replacements and tests a proposal to wait for collection.
+It can derive per-job exceptions needed to preserve a reviewed time change and checks them together.
+The [private export](llm-dlc/tools/loop_review/admissions.py) includes the same inputs and reader as the [browser comparison](llm-dlc/tools/loop_review/admission_page.py).
+[The local CLI](llm-dlc/tools/loop.py) can capture, replay, diff and verify a review, including its preceding proposal.
+[Branching a changed request](llm-dlc/tools/loop_review/branch.md) rebuilds a review from Git and drafts one independently submitted test with its original script, pinned source, proposed threshold and a new job ID.
+[The branch reader](llm-dlc/tools/loop_review/branch.py) checks the job against that selection and rebuilds the test count from a digest-matched, collected step log.
+[The portable observation](llm-dlc/tools/loop_review/observation.py) binds a separate attempt to a changed request and leaves the original outcome open.
+The reader can verify the attachment offline against a pin or reimport both histories from Git.
+For a [signed question selection](llm-dlc/tools/loop_review/branch.md#return-a-prepared-test-to-a-signed-review), the [draft](llm-dlc/tools/loop_review/scope_branch.py) follows the selected question to a prepared test in the original Git tree.
+It pins the requested budget on a separate job and checks the collector's preparation, source and runner identities.
+The [log reader](llm-dlc/tools/loop_review/prepared_logs.py) compares each task's own counts with the reported JUnit evidence.
+The [portable reader](llm-dlc/tools/loop_review/prepared_test.py) checks the separate observation against the matching witnessed attempt without changing any historical answers.
+For a [finite JVM comparison](llm-dlc/tools/loop_review/branch.md#repeat-a-public-jvm-comparison), the [project reader](llm-dlc/tools/loop_review/project_branch.py) checks the original caller, published measurements and executed classpath against the source and prepared inputs.
+The new job keeps the registered command and requires its own execution, observations and runtime files without replacing a project attempt.
+The [offline JVM comparison](llm-dlc/tools/loop_review/jvm_comparison.py) checks the original project review against the registered digest and reads the observations from both executions.
+A different caller or runtime blocks equivalence even if the worker passed. Fresh outcomes stay separate from published verdicts.
+[Reviewing control rules](llm-dlc/tools/loop_review/controls.md) applies stricter evidence requirements to published project questions.
+The [reader](llm-dlc/tools/loop_review/controls.py) checks the reported grades against observation files and replays the publisher’s finite rule.
+The [offline page](llm-dlc/tools/loop_review/controls_page.py) shows each proposed reopening and can follow it from a dependent question back to the control that failed a check.
+For a [source comparison](llm-dlc/tools/loop_review/controls.md#check-an-edit-to-the-publisher), the [reader](llm-dlc/tools/loop_review/control_source.py) registers one local publisher edit and the selected proposal before a separate [candidate process](llm-dlc/tools/loop_review/finite_calls.py) answers the decision inputs.
+It compares verdicts and side decisions, checks the primary outcome on complete intent sets and separately scores earlier worker measurements, missing evidence and generated predictions.
+The portable reader reconstructs the signed exchange without loading the candidate.
+The [regression selector](llm-dlc/tools/loop_review/control_cases.py) checks a matching reference exchange and retains representative decisions and the first counterexamples from other edits to the same proposal.
+The checkout’s [check-call command](llm-dlc/tools/loop_review/controls.md#keep-counterexamples-for-the-next-edit) runs explicitly selected local publisher code against those pinned inputs.
+The [publisher regression](llm-dlc/tools/loop_review/publisher_history.py) regenerates all reviewed calls from the pinned checkout evidence and exercises the actual assessment summary before later qualifiers.
+The [publisher command](llm-dlc/tools/loop_review/controls.md#bring-the-rule-into-the-checkout) can test the current rule or check both files against a witnessed review.
+Its [patch writer](llm-dlc/tools/loop_review/control_patch.py) replays the locally generated direct rule on the original inputs and requires exact signed answers and declared reopenings before offering a patch to the rule and case.
+A [one-question fork](llm-dlc/tools/loop_review/controls.md#reopen-one-question) fixes the intended change to the selected question.
+The [reader](llm-dlc/tools/loop_review/control_focus.py) checks the target and preview against the pinned inventory and constructs a rule that retains every control passing at least one of the target’s failed checks.
+A focused recording binds all 16 generated control combinations as well as the original calls.
+The case selector retains those probes, and the patch writer refuses a focused change if it would reopen any other question.
+Only the project publisher changes published verdicts.
+[Finite branch replay](llm-dlc/tools/loop_review/branch.md#check-the-decision-on-the-new-branch) checks setup, environment admission, predictions and direct dependencies before computing separate answers from a new worker response.
+The [reader](llm-dlc/tools/loop_review/jvm_replay.py) reproduces the original grades and verdicts and simulates losing each fresh reading.
+Both readers keep a [pinned baseline](llm-dlc/tools/loop_review/finite_v1.py) of the [finite decision rule](llm-dlc/tools/finite_review.py) used by the [project assessment](llm-dlc/tools/project_assessment.py).
+The replay digest binds both requests, the worker packet, the decision code and the separate results. The original graph and publication keep their earlier meaning.
+For a [new budget choice](llm-dlc/tools/loop_review/precision.md#test-one-request-in-a-pick), the draft binds the pick and its replayed report to the parent journal.
+The version 2 test and JVM observations name that pick in place of an implementation attempt.
+A finite comparison may also carry packaged resource checks from the same registered caller.
+They are checked against the original publication and the two executions and stay outside the linked question count.
+The checkout's [result lookup](llm-dlc/tools/loop_review/branch_result.py) can locate the receipt on the writer line or the checkout parent and bind it to the commit that wrote it.
+An explicit wait for a committed branch can send the keeper one collection timestamp when that job has finished in another workspace.
+The importer still verifies the immutable receipt, including the evidence class required by the original question. The keeper owns collection.
+[Reviewing both edits together](llm-dlc/tools/loop_review/consequences.md) connects a budget choice with a witnessed publisher rule on the same assessments.
+The [supplemental importer](llm-dlc/tools/loop_review/finite_capture.py) checks collector outputs and setup receipts for finite decisions outside the original JVM paths.
+The [path reader](llm-dlc/tools/loop_review/finite_paths.py) checks those links alongside the signed worker graph without changing its indices.
+A scope returned from the [page](llm-dlc/tools/loop_review/consequences_page.py) can declare additional affected questions.
+The [comparison](llm-dlc/tools/loop_review/consequences.py) withholds verdicts and dependent primary outcomes until their inputs are supported, then checks the separate worker and publisher answers on the same packet.
+The [fork planner](llm-dlc/tools/loop_review/finite_forks.py) ranks eligible budget groups on the expanded inventory and can exclude groups that affect protected questions.
+For [several targets](llm-dlc/tools/loop_review/consequences.md#plan-a-change-across-prs), the [solver](llm-dlc/tools/loop_review/scope_minimum.py) minimizes the union of affected questions or gives priority to preserving complete primary outcomes.
+The comparison also reports the union of independent choices, before taking any earlier experiments into account.
+A returned choice declares its full effect and must reproduce it by forward replay.
+The [local pipe](llm-dlc/tools/loop_review/consequences.md#try-several-choices-in-one-reader) reuses the verified parent and publisher calls across choices.
+An optional [evidence check](llm-dlc/tools/loop_review/finite_match.py) compares each changed measurement with the earlier experiments in the witnessed publisher exchange.
+It verifies both request encodings, the common execution inputs and the original branch authorization before using any readings in a separate comparison.
+A full pick can [request a separate worker comparison](llm-dlc/tools/loop_review/consequences.md#measure-one-remaining-question) on a direct measurement using the publisher indices.
+The [checkout](llm-dlc/tools/loop_review/scope_branch.py) reconstructs the registration and setup links before drafting a test.
+The [offline reader](llm-dlc/tools/loop_review/finite_worker.py) binds the new packet to that choice and keeps its results separate from the earlier signed publisher exchange.
+The [contract adapter](llm-dlc/tools/loop_review/optional_audit.py) grades registered string returns and file digests under the original finite rule.
+A [new publisher exchange](llm-dlc/tools/loop_review/finite_answer.py) registers the earlier policy and the new branch together before calling the same generated draft.
+Only a separate signed reply covering the complete new input and omission tests can provide the edited publisher’s verdicts on these readings.
+The [experiment export](llm-dlc/tools/loop_review/consequences.md#reuse-a-branch-on-another-proposal) preserves the original pick, measurement and signed exchange.
+The [matcher](llm-dlc/tools/loop_review/finite_match.py) rechecks each supplied experiment on its original parent against the active publisher before considering its readings for another proposal.
+The caller pins the complete private payload. A changed setup keeps every dependent verdict unavailable.
+With [evidence as the priority](llm-dlc/tools/loop_review/consequences.md#plan-around-verified-evidence), the planner first checks the proposed direct requests against the available experiments.
+It minimizes missing primary outcomes and unanswered finite questions before counting all affected paths and requests.
+A version 3 selection records the assumed indices. The comparison checks them against the experiments and checks the forecast against the selected replay.
+The branch reader checks the conditional selection and request only. No assumption can authorize reuse or supply an answer.
+The [private comparison page](llm-dlc/tools/loop_review/finite_exchange.py) carries the replay inputs, including supplemental experiments and separate signed replies.
+The trusted reader verifies the supplied page pin and regenerates the evidence and HTML before accepting a new pick.
+With [explicit carry](llm-dlc/tools/loop_review/consequences.md#share-one-private-page-and-fork-it), the original branch enters the same experiment checks as a separate export.
+Only the runner acts on live jobs.
+[Worker claims](jobs/assembly_capacity.py) stage outside the active ledger before an exclusive link or a download charge update.
+Under the same budget lock the [runner](jobs/pipeline.py) releases claims and on restart clears interrupted writes and dead local owners.
+[Process exit tests](jobs/test_family_gate.py) cover both sides of each publication.
+The runner uses the [worker-count rule](jobs/worker_slots.py) and includes its assignment sequence and active peers in the claim and result.
+The [local capacity rule](jobs/runner_capacity.py) checks CPU and reserved memory and applies the physical memory floor.
+The runner includes its probes and active reservations with the [assignment](jobs/README.md#local-capacity-at-admission) in the result.
+[Admission capture](llm-dlc/tools/loop_review/admission_capture.py) checks that the probes correspond to the active claim numbers.
+[Worker review](llm-dlc/tools/loop_review/workers.py) applies the same rule to those inputs or bounds earlier occupancy from strict clock overlaps.
+It distinguishes individual conflicts from unavoidable excess among jobs admitted in the same second.
+The [offline chart](llm-dlc/tools/loop_review/worker_page.py) presents separate, reproducible comparisons across limits.
+The [worker CLI](llm-dlc/tools/loop_review/worker_cli.py) exports the reader, history and comparison commands together.
+`loop.py simulate` [generates schedules](llm-dlc/tools/loop_review/worker_simulation.py) to check the reader with delayed releases and missing evidence against known occupancy.
+[Capacity review](llm-dlc/tools/loop_review/capacity.md) combines all three local limits and the runner’s original physical memory checks.
+The [version importer](llm-dlc/tools/loop_review/capacity_versions.py) rebuilds runner digests from local Git without loading old code.
+The [reader](llm-dlc/tools/loop_review/capacity.py) checks each recorded reservation and bounds earlier simultaneous starts by the largest subset that fits all three limits.
+The [command](llm-dlc/tools/loop_review/capacity_cli.py) exports the [offline comparisons](llm-dlc/tools/loop_review/capacity_page.py), each with its own report digest.
+The [counterproposal reader](llm-dlc/tools/loop_review/capacity_fork.py) derives the relaxed ceilings from the visible demand outside the original scope and verifies [a returned preview](llm-dlc/tools/loop_review/capacity.md#return-a-counterproposal) against both plans.
+[Generated schedules](llm-dlc/tools/loop_review/capacity_simulation.py) compare both forms of evidence against known charges and releases.
+A [preservation check](llm-dlc/tools/loop_review/capacity.md#require-evidence-of-preservation) can require a supported unchanged decision for every job outside the declared scope.
+The [counterproposal experiment](llm-dlc/tools/loop_review/capacity_calibration.py) derives plans with and without reservations, then measures hidden conflicts against the retained claims.
+[Worker review procedure](llm-dlc/tools/loop_review/admissions.md#change-the-worker-ceiling)
+The [assembly inbox rule](llm-dlc/tools/inbox_policy.py) decides which deliveries the watcher flags and also applies to [reconciled notifications](llm-dlc/tools/loop_review/delivery.py) in a policy review.
+The [run controller](llm-dlc/tools/single_run.py) holds assembly attempts pending across polls of `wait`, `jobs` and `collect`.
+Only after flushing the report does it ask the [keeper](llm-dlc/tools/queue_keeping.py) to merge those attempts into `assemblyDelivered` under the writer lock.
+An interrupted acknowledgement can repeat a report.
+The marker says nothing about whether a person read it.
+The [recovery rehearsal](llm-dlc/tools/loop_review/recovery.md) uses [three disposable peers](llm-dlc/tools/loop_review/quorum/peers.py) and [a conditional append](llm-dlc/tools/loop_review/quorum/Journal.java) to journal numbered decisions on a separate copy.
+The [launcher](llm-dlc/tools/loop_review/quorum/rehearse.py) verifies the prepared tools and projected requests before starting an isolated experiment.
+The [driver](llm-dlc/tools/loop_review/quorum/driver.py) interrupts the leader and worker and can restore an interrupted delivery on fresh peers.
+Both the experiment and the offline reader use the [same transition](llm-dlc/tools/loop_review/outbox.py) to check the request, acknowledgement and output inventory.
+The [package writer](llm-dlc/tools/loop_review/bundle.py) signs a numbered import with individual commitments to the original evidence.
+A [local promotion comparison](llm-dlc/tools/loop_review/published.py) can link the job and its queue history to an annotated tag’s tree.
+The [offline reader](llm-dlc/tools/loop_review/portable.py) verifies the import, openings and proposed exceptions.
+The checkout can restore reviewed proposals to the original identities after rebuilding from Git.
+[Rechecking a proposal](llm-dlc/tools/loop_review/recheck.md) verifies the original receipt and replays both policies on a second capture.
+It joins the two cohorts by job ID, refuses to transfer exceptions to changed occurrences and reports lost coverage and new passing jobs over a threshold.
+[Phase review](llm-dlc/tools/loop_review/phases.md) checks launch inputs and effort choices from the Proof Workflow.
+[The phase reader](llm-dlc/tools/loop_review/phases.py) uses the client’s invocation planner and resolves launch plans, handoffs and task receipts by digest before comparing a change.
+On a new start without an intake decision, the [dispatcher](llm-dlc/tools/proof_line.py) can record the queue's acknowledged choice of client, model and effort and the plan digest observed before setup or domain work.
+The observation is part of the immutable start. Recovery keeps the first record and never infers a missing choice from newer defaults.
+A domain that skips a setup session records reuse. The reader checks the comparison and handoff without adding a launch to the count.
+The [shared comparison](llm-dlc/tools/loop_review/phase_replay.py) stops reuse of phase finishes within a generation after a changed frozen brief or effort setting.
+[A proof fork](llm-dlc/tools/loop_review/fork.md) follows the same change into other generations that cite the original setup.
+The [importer](llm-dlc/tools/loop_review/fork_capture.py) records the client planner's choices, reconciles labelled jobs with their sealed attempts and checks published question paths against the worker history.
+The optional [round importer](llm-dlc/tools/loop_review/round_capture.py) checks the historical launch guards, replays queue acknowledgements and distinguishes inferred settings from recorded choices.
+It binds each earlier request and prior setup pass to its Git evidence and checks the shared session’s order and publication inputs.
+The proof fork and worker review use separate pinned projections for this cohort and retain whole-run round charges separately from watcher cents.
+[Study charges](llm-dlc/tools/loop_review/phase_costs.py) require an exact roster, producer, start and finish. They describe the original phase across all its legs.
+The [portable reader](llm-dlc/tools/loop_review/proof_fork.py) checks the handoffs and job receipts and keeps missing evidence visible alongside blocked questions.
+The [browser](llm-dlc/tools/loop_review/fork_page.py) can return the proposed change and expected result without carrying the proposed brief text.
+A verified frozen brief can establish a changed setup input even when its invocation settings are missing.
+For [local brief edits](llm-dlc/tools/loop_review/fork.md#edit-a-brief-when-the-effort-setting-is-missing) the page binds the selected file digest to the precomputed consequences of changing that input.
+The reader replays the fork independently and can compare the edited file with its commitment.
+The [offline phase view](llm-dlc/tools/loop_review/phase_page.py) presents those decisions in order alongside the original evidence.
+[Model budget review](llm-dlc/tools/loop_review/model-budget.md) checks four frozen native planner reports alongside their original profiles.
+The [reader](llm-dlc/tools/loop_review/meter.py) reproduces token reservations and charges before changing the ceiling.
+A prompt edit stops at the missing context measurement. A newly admitted request has no supported charge or reply.
+The [browser](llm-dlc/tools/loop_review/meter_page.py) shows each side of the admission boundary.
+[Turn review](llm-dlc/tools/loop_review/turns.md) follows an exact prompt change through signed local Codex observations.
+With observation enabled, [the adapter](llm-dlc/tools/agent_client.py) uses [a private observer](llm-dlc/tools/loop_review/turn_capture.py) to commit to the input before dispatch and the CLI stream and result at close.
+The [shared rule](llm-dlc/tools/loop_review/turn_protocol.py) checks completion and message agreement.
+The [offline reader](llm-dlc/tools/loop_review/turns.py) verifies the signatures, links resumed attempts and withholds replies after an unsupported decision.
+A [shared fork](llm-dlc/tools/loop_review/turns.md#send-a-fork-without-disclosing-the-prompts) carries the signed frames in order and the reviewer’s proposed commitment under a separate file digest.
+The recipient recomputes the consequences and checks any disclosures locally.
+Only the [projection](llm-dlc/tools/loop_review/turn_page.py) appears in the browser. No model provider attests to these records.
+[Session review](llm-dlc/tools/loop_review/sessions.md) uses the watcher’s [handover rule](llm-dlc/tools/handover_policy.py) at recorded queue starts.
+New handover records distinguish an already compacted session from an unavailable count with an explicit flag.
+[The importer](llm-dlc/tools/loop_review/session_capture.py) hashes session identifiers and preserves the order of the committed journal without reading conversation files.
+[The replay](llm-dlc/tools/loop_review/session_replay.py) follows changed contexts through shared sessions and briefs, and resumes from a compatible snapshot with a separate pin or full comparison.
+The snapshot belongs to this read-only analysis and grants no permission to restore the live queue.
+[Downstream comparison](llm-dlc/tools/loop_review/downstream.py) checks the journal references in a time review from the same commit.
+A session fork can make a job submission uncertain even when the job’s own timeout is unchanged.
+The reader reports these jobs separately from repeated runs, preparation work and starts with missing handover evidence.
+A [regression case](llm-dlc/tools/loop_review/session_case.py) from the browser or CLI binds the observations and journal prefix.
+`loop.py check-sessions` applies the checkout’s rule to that prefix in a fresh replay and reports differences from the saved comparison.
+[Worker comparison](llm-dlc/tools/loop_review/sessions.md#reproduce-a-response-reported-by-a-worker) binds that check to a [collected response](llm-dlc/tools/loop_review/session_worker.py).
+The importer checks the original and submitted journal prefixes, runner code, declaration and complete step log, sharing the [branch test reader](llm-dlc/tools/loop_review/branch.py).
+The offline reader recomputes the response while leaving worker identity and physical execution unverified.
+[Sharing procedure and authority](llm-dlc/tools/loop_review/sharing.md)
+[Tests](llm-dlc/tools/test_loop_review.py) cover the evidence boundary, independent gaps and edited copies.
+
+The ordinary queue saves each start event in the same recovery intent as its phase, settings and session.
+If the watcher exits before that save, [dispatch](llm-dlc/tools/queue_dispatch.py) checks the first controller leg against the selected entry and its settings.
+Where a writer owns the launch, recovery also needs the matching started or completed command.
+[The queue](llm-dlc/tools/brief_queue.py) applies a recovered acknowledgement through the ordinary start path and keeps an uncertain launch in place for reconciliation.
+
 The [workflow replay](verification/replay/README.md) checks command behavior across changes to the queue, run controller and trace tools using recorded inputs and a disposable store.
+Its `--recovery` experiment compares interrupted watcher launches with the uninterrupted setup, including a lost acknowledgement and a crash between the queue write and journal delivery.
 
 ## Who owns what
 
@@ -292,6 +569,15 @@ The [Viewer export](llm-dlc/tools/viewer_export/) projects preparation attempts 
 brief lifecycle, preserving the existing wire representation when no preparation is configured or recorded.
 
 For an explicitly commissioned ordinary multi-PR batch, the brief queue freezes the source bytes, ordered comparison identities and shared-view policy. One controller and provider session own each required phase. The queue handover lock serializes external landings and internal claims. A start or continuation commits its claim and budget charge together under the queue lock. If another writer changed the queue during preparation, the watcher releases capacity and rechecks on the next poll. Each position keeps its plan, bounded setup history and review identity. Advance preparation spends from the assembly budget and uses dedicated workspaces. The active family keeps its domain turn. [Operator commands and receipt formats](llm-dlc/whole-brief.md)
+
+[Timeout policy](jobs/timeout_policy.py) computes the job budget, each step’s stall threshold, the progress check and the duration warning.
+The runner owns the clock, CPU and output measurements, and process signals.
+Each executed step keeps a bounded [observation journal](jobs/README.md#step-timeout-evidence) for replay under the original limits.
+With an operator’s [stall preview](jobs/README.md#observe-an-earlier-threshold), a second instance of the same rule can request observations on the live polls.
+Only the original instance can cause a signal.
+The [progress reader](llm-dlc/tools/loop_review/progress.py) replays both journals on their shared polls and bounds earlier stops on recorded clocks where observations are missing.
+A later preview threshold can reuse the observations only when the same first sample and subsequent requests follow from those polls.
+[Review procedure](llm-dlc/tools/loop_review/progress.md)
 
 The runner supplies the executable search path for its jobs. An empty-home worker receives the machine's ripgrep executable through one read-only mount. Submission and the worker check declared tool prerequisites against the same machine environment. [Step tools](jobs/README.md)
 
@@ -582,6 +868,9 @@ identifies its reservation so a delayed process cannot claim a later attempt. Th
 The queue retries a known transient failure once before a launch reservation. An unconfirmed reservation
 needs reconciliation. A failed start leaves the brief at `review-start` until the watcher retries or
 records a reason with `brief_queue.py waive-review RUN --reason TEXT`. A started review remains advisory.
+The controller keeps the handover measurement with the review’s launch settings.
+After an interrupted queue save, the watcher uses the selected writer acknowledgement or the local controller’s spawn record to restore the session, settings and start event without measuring again.
+An unconfirmed launch stays pending.
 [Review procedure](.claude/skills/orchestrate-run/review.md)
 
 When a producer prepares a two-parent merge, the writer joins shared session manifests before extending
@@ -715,6 +1004,10 @@ The routed runner charges scratch expansion to the data device and control recor
 The system timer uses the existing ordinary archive reader to supply a release plan or a bounded sample. A dedicated cleanup identity checks the bound generations or the member against the registered manifest, and reports its own UID. Its only purge exercise operates on a separate disposable journal and volume. The host operator installs the account, ACLs and system schedules. [Timer handover](jobs/storage.md#system-timer-handover)
 
 ## What is not built yet
+
+[Factory policy review](llm-dlc/loops/getintheloop-north-star-results.md) covers time decisions, job prerequisites and local worker, CPU and memory limits at recorded admissions.
+Replaying complete scheduling decisions, including resource contention and later queue order, needs an ordered record of the scheduler’s other inputs.
+General branch execution beyond independent tests, prepared tests with matching report evidence and finite public JVM comparisons, independent witness receipts and replicated recovery of the live factory across hosts remain open.
 
 Publishing guarded evidence to production still needs separate long-lived key custody, an isolated release service and protected collector destinations. The local rehearsal uses ephemeral keys. Unsupported private material stays in the writer's outstanding coverage until it has its own producer binding. [Activation and rollback](llm-dlc/publication-guard.md#activation-and-rollback)
 

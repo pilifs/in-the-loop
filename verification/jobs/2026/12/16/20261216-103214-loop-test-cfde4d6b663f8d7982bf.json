@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261216-103214-loop-test-cfde4d6b663f8d7982bf",
+  "title": "Repeat the JVM comparison at the reviewed threshold · Review https://github.com/apache/tika/pull/3543 on the pinned landed change",
+  "description": "Run the pinned public caller and its controls from 20261202-204738-pr-tika-3543-5accb43-review-9eebe503 on both revisions. Request stall checks at 1200s instead of 2400s. Keep the original source and prepared inputs. Record the new measurements separately without changing the published verdicts or deploying a policy.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "factory-policy-review",
+      "public:jvm"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261202-204738-pr-tika-3543-5accb43-review-9eebe503"
+    ],
+    "loopJournals": [
+      "b8048171b0a902c162ee3d07ad2eada91fd11adef9c24b5ab8c44f6badf27f94"
+    ],
+    "loopReviews": [
+      "ad5c8b905d5de7eb8ba878ebae75567bb2d479a1f581409eea6ba633a1836e28"
+    ],
+    "loopPicks": [
+      "abfb8f615d73819b9f7c7a1765d8338b508a093ded8b3ac4cb6d590bb1f79293"
+    ],
+    "loopRequests": [
+      "61d93b5a1714a5f7f08410e3f4afb40e32dd3bfdba20b50e72515b02f3c84f27"
+    ],
+    "preparedBundles": [
+      "8c4319b534a622f668d362d63606e49eb0c4d08c7907a968259506be68e103f5"
+    ]
+  },
+  "expected": "Collect the execution, JVM observations and runtime for a separate comparison.",
+  "submitted": {
+    "at": "2026-12-16T10:34:09+00:00",
+    "session": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+    "run": "single-getintheloop-north-star"
+  },
+  "source": {
+    "revision": "30b53736def074c7837bcd1efea4e4f3eced456c"
+  },
+  "needs": [
+    {
+      "readiness": "d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790"
+    }
+  ],
+  "requires": [
+    "bash",
+    "git",
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m",
+    "timeout": "1200.0s"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799 06828bbe745b6ce86aa7b234e7c6e9dd9012bbdbbebe55699c40a992beaa0f78",
+      "phase": "other"
+    }
+  ],
+  "stopOnFailure": true,
+  "outputs": [
+    "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261216-103214-loop-test-cfde4d6b663f8d7982bf/execution.json",
+    "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261216-103214-loop-test-cfde4d6b663f8d7982bf/observations.json",
+    "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261216-103214-loop-test-cfde4d6b663f8d7982bf/runtime.json"
+  ]
+}

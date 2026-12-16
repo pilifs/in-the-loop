@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261216-132810-loop-test-3f658875dd040aa2164d",
+  "title": "Repeat the JVM comparison at the reviewed threshold · Review https://github.com/xerial/sqlite-jdbc/pull/1486 on the pinned landed change",
+  "description": "Run the pinned public caller and its controls from 20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be on both revisions. Request stall checks at 2160s instead of 4320s. Keep the original source and prepared inputs. Record the new measurements separately without changing the published verdicts or deploying a policy.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "factory-policy-review",
+      "public:jvm"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be"
+    ],
+    "loopJournals": [
+      "b8048171b0a902c162ee3d07ad2eada91fd11adef9c24b5ab8c44f6badf27f94"
+    ],
+    "loopReviews": [
+      "75d677e4cdeaeb6c63258dcf1a26e390f2229065e0e3b2c9ace4435536edbb34"
+    ],
+    "loopPicks": [
+      "6096f16c9eae05a098d704a6ce90d5f023bb8f72d964b95f3f800a2cfdc2caa8"
+    ],
+    "loopRequests": [
+      "13976548d5a0a2574ad5ec12a0ec6d6f5167d0731beb2491354e82e4fab33f9a"
+    ],
+    "preparedBundles": [
+      "00b9ec2d8c4223b96eae63df64092eed1694bf7fdb4442e0f27498b0078fc62b"
+    ]
+  },
+  "expected": "Collect the execution, JVM observations and runtime for a separate comparison.",
+  "submitted": {
+    "at": "2026-12-16T13:28:51+00:00",
+    "session": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+    "run": "single-getintheloop-north-star"
+  },
+  "source": {
+    "revision": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3"
+  },
+  "needs": [
+    {
+      "readiness": "9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe"
+    }
+  ],
+  "requires": [
+    "bash",
+    "git",
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "18m",
+    "timeout": "2160.0s"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f a904c5bb27098116988e27031eb25ecae3bac5006390ae501a375e90966614db",
+      "phase": "other"
+    }
+  ],
+  "stopOnFailure": true,
+  "outputs": [
+    "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs/20261216-132810-loop-test-3f658875dd040aa2164d/execution.json",
+    "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs/20261216-132810-loop-test-3f658875dd040aa2164d/observations.json",
+    "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs/20261216-132810-loop-test-3f658875dd040aa2164d/runtime.json"
+  ]
+}

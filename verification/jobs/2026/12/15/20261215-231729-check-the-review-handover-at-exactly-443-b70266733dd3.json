@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-231729-check-the-review-handover-at-exactly-443-b70266733dd3",
+  "title": "Check the review handover at exactly 443240 tokens",
+  "description": "Replay the recorded queue prefix in a clean source export with networking disabled. Verify the actual watcher rule and the saved fork from the offline session review. The control changes the equality decision and must expose nine affected starts.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "loop-replay"
+    ],
+    "project": [
+      "factory"
+    ]
+  },
+  "expected": "All 74 handovers reproduce. The proposed threshold affects event 2099 and eight dependent starts. A strict comparison must be detected and the regression test must execute.",
+  "submitted": {
+    "at": "2026-12-15T23:17:29+00:00",
+    "session": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+    "run": "single-getintheloop-north-star"
+  },
+  "requires": [
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "512M",
+    "duration": "30s"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Reproduce the handover and challenge its boundary",
+      "run": "python3 -B -S llm-dlc/tools/loop.py check-sessions llm-dlc/tools/loop_review/examples/review-at-boundary.json --expect b295ca15a4c2c6ed051994871baa752d3f2df765b16d4880962eba2b25503de0 --json && python3 -B -S llm-dlc/tools/test_loop_review.py Review.test_review_at_443240_tokens -v",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1
+        }
+      }
+    }
+  ]
+}
