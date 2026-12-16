@@ -15,6 +15,8 @@ def render(report, pin, menu):
               f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
     files = {"pick.json": report["worker"]["pick"], "focus.json": report["publisher"]["focus"],
              "scope.json": report.get("expansion") or report["worker"].get("scope")}
+    for priority, pick in report.get("plans", {}).items():
+        files[priority + ".json"] = pick
     downloads = {k: encode(v).decode() + "\n" for k, v in files.items() if v is not None}
     payload = encode(dict(report, reportSha256=pin, files=downloads, menu=menu)).decode().replace("<", r"\u003c")
     return f"""<!doctype html>
@@ -61,7 +63,23 @@ body {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .outside {--tint:#eceaf4;--tone:#645882}
 #impact {margin:10px 0}
 #impact .actions {margin-top:6px}
-#matches {margin-top:7px;padding-top:6px}
+#matches,#plans {margin-top:7px;padding-top:6px}
+#plans nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#plans nav button {text-align:left;color:#152f32}
+#plans nav small {display:block;color:inherit;font-weight:450}
+#plans nav button[aria-pressed=true],#plan button[aria-pressed=true] {background:#0f4847;color:white}
+#plans .source,#plan .source {background:white;color:#152f32}
+#plan .source {max-height:9rem;overflow:auto}
+#plan {margin:10px 0;padding:7px 10px;border-radius:7px;background:#eef7f4}
+#plan .actions {margin:4px 0}
+#plan summary {color:var(--teal)}
+#plan label {display:grid;gap:4px;margin:6px 0;font-size:13px}
+#plan select {padding:5px;max-width:100%;background:white;color:inherit;border:1px solid var(--edge);border-radius:6px}
+#plan .options {display:flex;gap:8px;flex-wrap:wrap}
+#plan button {font-size:12px}
+#plan details {margin:4px 0 0;padding-top:6px}
+#plans .items {max-height:12rem;overflow:auto}
+#plan .items select {flex:1 1 150px;min-width:0}
 #matches section {padding:10px 12px;border-radius:7px;background:white;color:#152f32;min-width:0}
 #matches section details {margin-top:9px;padding-top:7px}
 #matches .tag {margin-right:6px}
@@ -107,6 +125,8 @@ h3 {font-size:15px;margin:14px 0 4px}
   #changes {grid-auto-flow:row;margin:8px 0;gap:4px}
   #changes button {padding:6px 9px}
   #changes small {display:inline;margin-left:6px}
+  #plans nav {grid-template-columns:1fr}
+  #plan .items select {flex-basis:100%}
   #totals {grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
   #totals button {padding:6px 8px;font-size:clamp(11px,3.4vw,12px)}
   #totals span:before {display:none}
@@ -139,8 +159,13 @@ const count=(n,word)=>num(n)+" "+word+(n===1?"":"s");
 const assessment=new Map(primary.map((p,i)=>[p.case,i]));
 const search=rows.map(q=>[project(q),q.id,q.case,q.role,q.statement,q.control,q.evidenceClass,q.gap].join(" ").toLowerCase());
 const changed=worker.requests.flatMap(r=>r.users);
-const first=worker.pick?.question??obs?.indices[0]??changed.find(i=>rows[i].linked!=null)??changed[0]??focus.target;
-const order=Array.from(new Set([first,focus.target,...changed,...focus.additional,...rows.keys()]));
+const targets=worker.pick?.targets??[];
+const first=targets[0]??worker.pick?.question??obs?.indices[0]??changed.find(i=>rows[i].linked!=null)??changed[0]??focus.target;
+const order=Array.from(new Set([first,...targets,focus.target,...changed,...focus.additional,...rows.keys()]));
+const grouping={estimate:"Estimate",prepared:"Prepared inputs",job:"Individual job"};
+const priorities={questions:"Fewest questions",outcomes:"Protect PR outcomes",separate:"Separate choices"};
+const draft={targets:new Set(targets),keep:new Set(targets.length?worker.pick.keep:[]),
+             by:worker.pick?.by??"prepared",priority:worker.pick?.priority??"questions",open:false};
 const names={original:"Original",publisher:"Publisher only",budget:"Budget only",both:"Both edits",
   measured:runLabel+" · original rule",combined:runLabel+" · stricter rule"};
 let view=runs.length?"combined":"both",selected=first,filter="all",hits=[],offset=0;
@@ -225,8 +250,7 @@ function fork(box,q){
   const {header,groups,options}=report.menu;
   const panel=add(box,"section");panel.id="fork";
   add(panel,"h3","Can the budget change for this question alone?");
-  const labels={estimate:"Estimate",prepared:"Prepared inputs",job:"Individual job"};
-  const ids=Object.keys(labels).filter(k=>options[k][selected].length);
+  const ids=Object.keys(grouping).filter(k=>options[k][selected].length);
   if(!ids.length){
     add(panel,"p",q.needs.length?"No eligible group affects this question while keeping the protected inputs.":
       "The evidence includes no worker path to this question.");
@@ -279,11 +303,67 @@ function fork(box,q){
   }
   const current=worker.pick?.question===selected?worker.pick:null;
   const initial=current?.by??(ids.includes("prepared")?"prepared":ids[0]);
-  for(const [k,label] of Object.entries(labels)){
+  for(const [k,label] of Object.entries(grouping)){
     const b=button(choices,label,()=>show(k));b.value=k;
     add(b,"small");
   }
   show(initial,current?.keep);
+}
+function plan(box,q){
+  const panel=add(box,"section");panel.id="plan";
+  const bar=add(panel,"div",null,"actions");
+  const edit=add(panel,"details");
+  edit.open=draft.open;
+  edit.ontoggle=()=>{if(edit.isConnected)draft.open=edit.open};
+  const sorted=set=>Array.from(set).sort((a,b)=>a-b);
+  const toggle=(field,other)=>{
+    if(!draft[field].delete(selected)){
+      draft[other].delete(selected);
+      draft[field].add(selected);
+    }
+    edit.open=true;update();
+  };
+  const target=button(bar,"Add to plan",()=>toggle("targets","keep"));target.id="plan-add";
+  const keep=button(bar,"Keep inputs",()=>toggle("keep","targets"));keep.id="plan-keep";
+  target.disabled=!Object.values(report.menu.options).some(by=>by[selected].length);
+  keep.disabled=!q.needs.length;
+  function list(field,label){
+    if(!draft[field].size)return;
+    add(edit,"small",label);
+    const row=add(edit,"div",null,"actions items");
+    const select=add(row,"select");select.setAttribute("aria-label",label);
+    for(const i of sorted(draft[field]))add(select,"option",project(rows[i])+" · "+rows[i].id).value=i;
+    if(draft[field].has(selected))select.value=selected;
+    button(row,"View",()=>jump(Number(select.value)));
+    button(row,"Remove",()=>{draft[field].delete(Number(select.value));update()});
+  }
+  function update(){
+    edit.replaceChildren();
+    target.setAttribute("aria-pressed",draft.targets.has(selected));
+    keep.setAttribute("aria-pressed",draft.keep.has(selected));
+    const n=draft.targets.size,m=draft.keep.size;
+    add(edit,"summary","Plan a joint change"+(n||m?" · "+count(n,"target")+" · "+num(m)+" protected":""));
+    add(edit,"p","Choose questions across PRs. Use “Add to plan” to target this question or “Keep inputs” to protect it. Choose again to remove it.");
+    if(!n&&!m)return;
+    list("targets","Target questions");list("keep","Protected questions");
+    const options=add(edit,"div",null,"options");
+    for(const [key,title,menu] of [["by","Group by",grouping],["priority","Priority",priorities]]){
+      const select=add(add(options,"label",title),"select");select.id="plan-"+key;
+      for(const [k,label] of Object.entries(menu))add(select,"option",label).value=k;
+      select.value=draft[key];
+      select.onchange=()=>{draft[key]=select.value;showCommand()};
+    }
+    const cmd=add(edit,"code",null,"source");cmd.id="plan-command";
+    function showCommand(){
+      cmd.textContent=n?command()+" --questions "+sorted(draft.targets).join(" ")+" --by "+draft.by+
+        (m?" --keep "+sorted(draft.keep).join(" "):"")+" --prefer "+draft.priority+" --match --html fork.html --check":
+        "Choose at least one target question.";
+    }
+    showCommand();
+    add(edit,"p","Use the trusted reader to find an eligible plan and replay it. These choices leave the current report unchanged.");
+    button(add(edit,"div",null,"actions"),"Clear plan",()=>{draft.targets.clear();draft.keep.clear();update()});
+  }
+  update();
 }
 function inspect(){
   const box=el("detail");box.replaceChildren();
@@ -307,8 +387,9 @@ function inspect(){
     const reason=attached?q.freshReason:q.reason;
     if(strict&&reason)add(notice,"div",reason);
   }
+  plan(box,q);
   if(state==="blocked"&&report.routes?.[selected]){
-    const trace=add(box,"details");trace.open=selected===worker.pick.question;
+    const trace=add(box,"details");trace.open=selected===first;
     add(trace,"summary","One path from a changed request");
     const list=add(trace,"ol");
     for(const key of report.routes[selected]){
@@ -367,6 +448,37 @@ function runPins(box,run){
   for(const [k,label] of Object.entries({freshJob:"Job",freshRequest:"Request",revision:"Collector revision",
     packetSha256:"Import",receiptSha256:"Receipt",replaySha256:"Finite replay"}))pin(box,label,run[k]);
 }
+function showPlans(note){
+  const panel=add(note,"details");panel.id="plans";
+  const pick=worker.pick;
+  add(panel,"summary","Compare priorities · Checked plan · "+grouping[pick.by]+" · "+priorities[pick.priority]);
+  add(panel,"p","These previews count every affected question and primary PR outcome before matching earlier runs. Only the checked plan has been replayed here.");
+  const nav=add(panel,"nav"),preview=add(panel,"div");
+  nav.setAttribute("aria-label","Choose a plan to preview");
+  function show(key){
+    for(const b of nav.children)b.setAttribute("aria-pressed",b.value===key);
+    const other=report.plans[key],file=key+".json";
+    preview.replaceChildren();
+    if(key==="separate")add(preview,"p","Combine the best individual choice for each target.");
+    if(key==="outcomes")add(preview,"p","Minimize affected PR outcomes first, then affected questions.");
+    if(other.affectedPrimary.length){
+      const list=add(preview,"details");
+      add(list,"summary","See the "+count(other.affectedPrimary.length,"affected PR outcome"));
+      const names=add(list,"ul",null,"items");
+      for(const i of other.affectedPrimary)add(names,"li",project(primary[i]));
+    }
+    save(add(preview,"div",null,"actions"),"Save "+file+" ↓",file);
+    add(preview,"code",command()+" --pick "+file+" --match --html fork.html --check","source");
+  }
+  for(const [k,title] of Object.entries(priorities)){
+    const p=report.plans[k];
+    const b=button(nav,title,()=>show(k));b.value=k;
+    add(b,"small",count(p.reached.length,"question")+" · "+count(p.affectedPrimary.length,"PR outcome")+
+      " · "+count(p.jobs.length,"request"));
+    add(b,"small",k===pick.priority?"Checked plan":"Preview");
+  }
+  show(pick.priority);
+}
 function showMatches(note){
   const final=views.combined??views.both,remaining=final.counts.blocked;
   const restored=views.both.counts.blocked-remaining;
@@ -424,8 +536,11 @@ if(obs){
 if(worker.pick?.reached){
   const note=el("impact");
   note.hidden=false;note.className="notice preserved";
-  add(note,"b","The fork declares all "+count(worker.pick.reached.length,"affected question")+".");
+  add(note,"b",targets.length?count(targets.length,"target")+" · "+count(worker.pick.reached.length,"affected question")+
+    " · "+count(worker.pick.affectedPrimary.length,"affected PR outcome")+" before matching":
+    "The fork declares all "+count(worker.pick.reached.length,"affected question")+".");
   if(worker.pick.keep.length)add(note,"div","Original worker inputs retained for "+count(worker.pick.keep.length,"protected question")+".");
+  if(report.plans)showPlans(note);
   if(matches){
     add(note,"div","No new jobs ran. Earlier readings support only the matching questions. All changed requests stay open.");
     showMatches(note);
@@ -448,7 +563,7 @@ for(const [key,label] of Object.entries(labels)){
   b.className=key;b.value=key;add(b,"strong");add(b,"span",label);
 }
 button(el("shortcuts"),"All",()=>{filter="all";el("search").value="";el("catalog").open=true;refresh()});
-if(changed.length)link(el("shortcuts"),changed[0],"Budget impact →");
+if(changed.length)link(el("shortcuts"),targets[0]??changed[0],"Budget impact →");
 link(el("shortcuts"),focus.target,"Publisher target →");
 if(focus.additional.length)link(el("shortcuts"),focus.additional[0],"First unexpected →");
 for(const request of worker.requests){

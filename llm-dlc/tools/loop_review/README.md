@@ -10,6 +10,7 @@ python3 llm-dlc/tools/loop.py consequences --html review.html
 Follow a changed request to three questions, see why the PR would remain partial under a stricter control rule and return an exact declaration of the additional impact.
 [Try a smaller change](consequences.md#choose-what-else-can-change) for any question and see which other inputs must change with it.
 [Check earlier experiments](consequences.md#which-earlier-runs-still-apply) against the changed requests before commissioning more work.
+[Plan across PRs](consequences.md#plan-a-change-across-prs) to minimize affected questions or protect primary outcomes.
 Use `consequences --forks` to check several alternatives on the same history.
 Keep the page private.
 

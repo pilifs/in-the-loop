@@ -127,7 +127,7 @@ class Review(unittest.TestCase):
         joined = [dict(q, linked=i) for i, q in enumerate(questions)]
         joined.append(dict(questions[0], id="resource", linked=None, needs=["job/replacement", "job/first"]))
         joined.append(dict(questions[0], id="control", linked=None, needs=["job/first"]))
-        menu = finite_forks.Menu(planner, joined)
+        menu = finite_forks.Menu(planner, joined, [dict(indices=[0, 1]), dict(indices=[2])])
         free = menu.offers(3, [])
         self.assertEqual(free["options"]["prepared"]["reached"], [0, 3])
         self.assertEqual(free["unavoidable"]["prepared"], [])
@@ -139,6 +139,14 @@ class Review(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "full budget choice"):
             menu.replay(dict(alternative, keep=[]))
 
+        joint = menu.plans([0, 1, 3], "prepared", [])["outcomes"]
+        self.assertEqual(joint["jobs"], ["first", "peer", "replacement"])
+        self.assertEqual(joint["affectedPrimary"], [0])
+        self.assertEqual(menu.replay(joint).paths["choices"]["picked"]["scope"]["intended"], [0, 1])
+        with self.assertRaisesRegex(ValueError, "full budget choice"):
+            menu.replay(dict(joint, affectedPrimary=[]))
+        self.assertEqual(menu.plans([1, 3], "estimate", [0]), dict(unreachable=[1, 3]))
+
     def test_minimum_counts_requests_and_protects_inputs_to_passes(self):
         from loop_review import question_scope, scope_minimum
 
@@ -149,6 +157,11 @@ class Review(unittest.TestCase):
         # A single question reached twice still counts only once outside the target.
         extra = {0: {2, 3}, 1: {4}, 2: {4}, 3: {5, 6}}
         self.assertEqual(scope_minimum.cover(choices, [1, 2, 2, 1], extra=extra), (1, 2))
+        # A larger footprint can protect a PR. Count a shared outcome only once.
+        extra = {0: {2}, 1: {3}, 2: {4}, 3: {5, 6}}
+        self.assertEqual(scope_minimum.cover(choices, [1, 2, 2, 1], extra=extra), (0,))
+        priorities = {0: {0, 1}, 1: {0}, 2: {0}, 3: {1, 2}}
+        self.assertEqual(scope_minimum.cover(choices, [1, 2, 2, 1], extra=extra, outcomes=priorities), (1, 2))
         groups = [dict(purpose="test", estimate=n, jobs=[k]) for n, k in enumerate(("job/a", "job/b", "job/c"))]
         scope = dict(target=[0, 1], groups=groups,
                      users={"job/a": [0], "job/b": [1], "job/c": [0], "phase/p": [1]})

@@ -19,6 +19,50 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## Plan one change across PRs
+
+[Select Hop and Tika together](../tools/loop_review/consequences.md#plan-a-change-across-prs).
+Their prepared plan changes three requests, reaching five questions.
+Two earlier experiments supplied ten comparable readings between them.
+Both signed parent reviews and the two original experiment registrations checked out.
+This restored five finite decisions and took supported primary outcomes from 112 to 114.
+The stricter rule still leaves the Tika detector open.
+The unmeasured superseded request stays visible.
+The comparison SHA-256 is `1ff52f0643bc999250c79d71b60231045a87726ae7008a8602370258af880d74`.
+
+**Which impact matters most?**
+Consider a plan by estimate for Lucene #16982 adjacent, JUnit #6261 T6.1 and Spring Boot #52205 B07.1.
+Minimizing affected PR outcomes instead of questions protects five more primary assessments while reaching 17 more questions.
+The Tika measurement applies in the second plan and supports one further PR outcome.
+
+| Priority | Changed requests | Questions affected | PR outcomes supported before matching | After matching |
+|---|---:|---:|---:|---:|
+| Fewest questions | 116 | 313 | 64 | 64 |
+| Protect PR outcomes | 85 | 330 | 69 | 70 |
+
+In the same order the comparison digests are `61a9bbf5cb1aca1a9112c878db0c1b7db5f6cf8e9b1673c057f932076e47fa4a` and `5d2691be01f910acd179352cb76bd9b358df47c0c911c19d4e7b6eb20fe910ea`.
+Replacing Spring Boot with Agrona #385 array-reject makes the two priorities agree.
+Planning together then avoids 52 changed requests and 125 affected questions compared with combining the three independent choices.
+
+Both objectives matched independent enumeration on 18,216 cases, including 811 infeasible sets.
+The sample covers pairs of distinct upstream group combinations, estimate triples and seeded protection choices.
+Only two feasible cases had different optima.
+For all 1,038 reachable questions at once, an independent search over disjoint components confirmed the request counts.
+
+| Group by | Combining individual choices | Joint minimum |
+|---|---:|---:|
+| Estimate | 430 | 350 |
+| Prepared inputs | 116 | 94 |
+| Job | 113 | 94 |
+
+A network-isolated standalone Python 3.14.4 process on the Ryzen AI Max+ 395 with warm files started in 1,785 ms.
+The first check of both experiments took 1,517 ms including the other signed parent.
+Across 15 subsequent selections of all 1,038 targets, the median round trips were 7.3 ms to preview three priorities and 190 ms to check a plan.
+For 24 smaller selections the medians were 0.85 ms and 179 ms.
+These include JSON over a local pipe and the selected replay with matching enabled, excluding HTML.
+I checked ten reports in offline Chromium at 320, 390 and 1,280 pixels.
+No worker ran for these comparisons.
+
 ## Which earlier runs still apply?
 
 [Try a change to Lucene #16982](../tools/loop_review/consequences.md#which-earlier-runs-still-apply).

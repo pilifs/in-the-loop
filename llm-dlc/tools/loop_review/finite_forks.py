@@ -1,18 +1,22 @@
-"""Pick one worker change on the expanded inventory. Every returned choice goes through full replay."""
+"""Choose worker changes on the expanded inventory. Every returned choice goes through full replay."""
 import json
 
-from . import bundle, control_focus, digest, encode, finite_paths, precision, question_scope
+from . import bundle, control_focus, digest, encode, finite_paths, precision, question_scope, scope_minimum
 
 PICK = "factory-finite-pick/v1"
+PLAN = "factory-finite-pick/v2"
+PRIORITIES = ("questions", "outcomes", "separate")
 PIPE = "factory-finite-fork/v1"
 
 
 class Menu:
-    """A single target only needs one group. Adding groups cannot reduce its affected set."""
+    """Every choice binds its full affected set, including questions outside the earlier JVM inventory."""
 
-    def __init__(self, planner, joined):
+    def __init__(self, planner, joined, primary=()):
         self.planner = planner
         self.joined = joined
+        primary_for = {i: j for j, item in enumerate(primary) for i in item["indices"]}
+        self.group_ids, self.hits, self.lost = {}, {}, {}
         study = planner.study
         users = question_scope.consumers(study.start["nodes"], study.ordered, joined,
                                          study.start["choices"]["original"]["changed"])
@@ -21,6 +25,7 @@ class Menu:
         groups, seen, options = [], {}, {}
         for by, allowed in planner.groups.items():
             candidates = [[] for _ in joined]
+            self.group_ids[by], self.hits[by], self.lost[by] = {}, {}, {}
             for index, jobs in allowed.jobs.items():
                 reached = {i for job in jobs for i in users[job]}
                 old = {joined[i]["linked"] for i in reached if joined[i]["linked"] is not None}
@@ -32,6 +37,11 @@ class Menu:
                 if ordered not in seen:
                     seen[ordered] = len(groups)
                     groups.append(dict(jobs=list(ordered), reached=sorted(reached)))
+                # The page shares equal groups across groupings. Use the planner’s
+                # original per-grouping indices for reproducible ties.
+                self.group_ids[by][seen[ordered]] = index
+                self.hits[by][index] = reached
+                self.lost[by][index] = {primary_for[i] for i in reached if i in primary_for}
                 rank = len(reached), len(jobs), index, seen[ordered]
                 for i in reached:
                     candidates[i].append(rank)
@@ -48,17 +58,54 @@ class Menu:
                 or keep != sorted(set(keep))):
             raise ValueError("keep must list other worker paths once each in ascending order")
         fixed = set(keep)
-        groups = (self.data["groups"][g] for g in self.data["options"][by][i])
-        return [g for g in groups if fixed.isdisjoint(g["reached"])]
+        return [g for g in self.data["options"][by][i] if fixed.isdisjoint(self.data["groups"][g]["reached"])]
 
     def _pick(self, i, by, keep, groups):
         if not groups:
             return None
-        return dict(self.header, question=i, by=by, keep=keep, **groups[0])
+        return dict(self.header, question=i, by=by, keep=keep, **self.data["groups"][groups[0]])
 
-    def replay(self, pick):
-        i, by, keep = pick["question"], pick["by"], pick["keep"]
-        expected = self._pick(i, by, keep, self._options(i, by, keep))
+    def plans(self, targets, by, keep):
+        """Compare joint optima with the union of best single choices. Do not credit later experiments."""
+        if (not isinstance(targets, list) or not targets or by not in precision.OPTIONS
+                or any(type(i) is not int or not 0 <= i < len(self.joined) for i in targets)
+                or targets != sorted(set(targets))):
+            raise ValueError("choose distinct ascending publisher indices and a grouping")
+        # Reuse the single-target constraints. Omit groups reaching no target or any protected question.
+        available = {i: self._options(i, by, keep) for i in targets}
+        missing = [i for i, groups in available.items() if not groups]
+        if missing:
+            return dict(unreachable=missing)
+        group_id = self.group_ids[by]
+        relevant = {group_id[g] for groups in available.values() for g in groups}
+        separate = sorted({group_id[groups[0]] for groups in available.values()})
+        wanted = set(targets)
+        hit, lost = self.hits[by], self.lost[by]
+        choices = {i: hit[i] & wanted for i in relevant}
+        extra = {i: hit[i] - wanted for i in relevant}
+        allowed = self.planner.groups[by]
+
+        def plan(indices, priority):
+            jobs = sorted((k for i in indices for k in allowed.jobs[i]), key=allowed.order.__getitem__)
+            return dict(self.header, schema=PLAN, targets=targets, by=by, keep=keep, priority=priority,
+                        groups=list(indices), jobs=[k[4:] for k in jobs],
+                        reached=sorted(set().union(*(hit[i] for i in indices))),
+                        affectedPrimary=sorted(set().union(*(lost[i] for i in indices))))
+
+        return dict(questions=plan(scope_minimum.cover(choices, allowed.weights, extra=extra), "questions"),
+                    outcomes=plan(scope_minimum.cover(choices, allowed.weights, extra=extra, outcomes=lost), "outcomes"),
+                    separate=plan(separate, "separate"))
+
+    def replay(self, pick, *, alternatives=None):
+        by, keep = pick["by"], pick["keep"]
+        if pick.get("schema") == PLAN:
+            plans = self.plans(pick["targets"], by, keep)
+            if alternatives is not None:
+                alternatives.update(plans)
+            expected = plans.get(pick["priority"])
+        else:
+            i = pick["question"]
+            expected = self._pick(i, by, keep, self._options(i, by, keep))
         bundle._check(pick, expected, "full budget choice")
         accepted = sorted(self.joined[i]["linked"] for i in expected["reached"]
                           if self.joined[i]["linked"] is not None)
@@ -70,7 +117,8 @@ class Menu:
             groups = self._options(i, by, keep)
             choices[by] = self._pick(i, by, keep, groups)
             if groups:
-                required[by] = sorted(set.intersection(*(set(g["reached"]) for g in groups)) - {i})
+                hits = (self.hits[by][self.group_ids[by][g]] for g in groups)
+                required[by] = sorted(set.intersection(*hits) - {i})
         row = self.joined[i]
         return dict(kind="choices", question=i, case=row["case"], id=row["id"], linked=row["linked"],
                     hasPath=bool(row["needs"]), options=choices, unavoidable=required)
@@ -103,7 +151,7 @@ def _checked(review, data):
                if r["causes"] or final["states"][i] in ("intended", "unexpected")]
     return dict(kind="checked", reportSha256=digest(encode(report)), worker=report["worker"],
                 expansion=report["expansion"], observation=report["observation"], views=views, affected=changed,
-                routes=report.get("routes"), **({"matches": report["matches"]} if "matches" in report else {}),
+                routes=report.get("routes"), **{k: report[k] for k in ("matches", "plans") if k in report},
                 inScope=not (report["worker"]["additional"] or report["publisher"]["focus"]["additional"]))
 
 
@@ -124,6 +172,8 @@ def serve(review, source, output):
                 raise ValueError("expected a fork object")
             if set(data) in ({"question"}, {"question", "keep"}):
                 result = review.menu.offers(data["question"], data.get("keep", []))
+            elif set(data) in ({"questions", "by"}, {"questions", "by", "keep"}):
+                result = dict(kind="plans", **review.menu.plans(data["questions"], data["by"], data.get("keep", [])))
             else:
                 result = _checked(review, data)
         except (ValueError, KeyError, TypeError, RecursionError, OverflowError) as exc:

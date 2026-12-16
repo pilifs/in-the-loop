@@ -157,6 +157,65 @@ Unrelated experiments contribute nothing and need no additional worker journal r
 
 [Reach and timings](../../loops/getintheloop-north-star-results.md#which-earlier-runs-still-apply)
 
+## Plan a change across PRs
+
+Choose **Add to plan** on a question, then find another question and add it too.
+Select **Keep inputs** on a question whose original worker inputs must stay available.
+Open **Plan a joint change** to review or remove selections.
+The command uses publisher indices in this pinned inventory.
+It leaves the current report intact.
+
+For Hop #9538 and Tika #3543, the prepared plan changes three requests.
+Use the following command or pass [the saved choice](examples/hop-tika.json) to `--pick`.
+
+```sh
+python3 "$tool" consequences --basis "$out/inputs" --questions 504 574 --by prepared \
+  --match --html "$out/both.html" --check --save-pick "$out/both.json"
+```
+
+Open **Inspect the earlier experiments**.
+Both earlier runs apply to their own questions.
+The two PR outcomes can be assessed again.
+The stricter publisher still leaves Tika partial.
+One superseded request has no answer.
+
+Try three targets in Lucene, JUnit and Spring Boot.
+
+```sh
+python3 "$tool" consequences --basis "$out/inputs" --questions 516 915 1052 --by estimate \
+  --prefer questions --match --html "$out/questions.html" --check
+```
+
+Open **Compare priorities** and choose **Protect PR outcomes**.
+The preview counts every question and complete primary outcome that would lose an input.
+It gives no credit for an earlier experiment.
+Save **outcomes.json** in the output directory.
+To replay that plan, use the command below or repeat the first selection with `--prefer outcomes`.
+
+```sh
+python3 "$tool" consequences --basis "$out/inputs" --pick "$out/outcomes.json" \
+  --match --html "$out/outcomes.html" --check
+```
+
+* `--prefer questions` minimizes the number of affected questions across all targets.
+* `--prefer outcomes` first minimizes affected primary outcomes, then affected questions.
+  Each complete intent set counts once when any of its members loses an input.
+* `--prefer separate` combines the best single choice for each target under the same protections.
+
+The defaults are `--by prepared` and `--prefer questions`.
+For a required protection use `--keep` followed by one or more publisher indices.
+With `--keep 0 573` the three-target estimate example has no solution.
+The reader identifies target 516 as unreachable and writes no plan.
+
+The [solver](scope_minimum.py) selects disjoint groups of jobs.
+It counts overlapping sets of affected questions and PR outcomes once each.
+Ties go to fewer changed requests, then fewer groups, then the lexicographically earliest sorted group indices.
+Each recursive step chooses a remaining target and tries every eligible group reaching it.
+A search that would exceed 100,000 branches stops without claiming an optimum.
+A `factory-finite-pick/v2` binds the targets, protections, grouping, priority, groups, ordered jobs and affected question and primary indices.
+The reader recomputes all three previews, checks the selected one against the saved bytes and independently replays every time decision, worker path and primary outcome for the selection.
+[Results on the full inventory](../../loops/getintheloop-north-star-results.md#plan-one-change-across-prs)
+
 ## Try several choices in one reader
 
 Start the [offline reader](README.md#share-and-verify) with `python3 -I reader.pyz consequences --basis inputs --forks`.
@@ -173,6 +232,10 @@ Their positions are publisher indices. The `linked` field gives the original JVM
 The first two replies include the choices above under `options.estimate`.
 The third tries to change the detector while keeping its control. All three choices are null.
 The empty object checks the initial comparison with the registered measurement.
+
+For a joint plan send `{"questions":[516,915,1052],"by":"estimate"}` with optional `keep`.
+List indices in ascending order without duplicates.
+The reply gives the three previews under `questions`, `outcomes` and `separate`, or the list of `unreachable` targets.
 
 Send `{"pick": PICK}` with one returned object in place of `PICK`.
 A `checked` reply gives the report digest, counts, affected questions, scope status and paths.

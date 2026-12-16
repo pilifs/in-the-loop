@@ -443,6 +443,8 @@ The [path reader](llm-dlc/tools/loop_review/finite_paths.py) checks those links 
 A scope returned from the [page](llm-dlc/tools/loop_review/consequences_page.py) can declare additional affected questions.
 The [comparison](llm-dlc/tools/loop_review/consequences.py) withholds verdicts and dependent primary outcomes until their inputs are supported, then checks the separate worker and publisher answers on the same packet.
 The [fork planner](llm-dlc/tools/loop_review/finite_forks.py) ranks eligible budget groups on the expanded inventory and can exclude groups that affect protected questions.
+For [several targets](llm-dlc/tools/loop_review/consequences.md#plan-a-change-across-prs), the [solver](llm-dlc/tools/loop_review/scope_minimum.py) minimizes the union of affected questions or gives priority to preserving complete primary outcomes.
+The comparison also reports the union of independent choices, before taking any earlier experiments into account.
 A returned choice declares its full effect and must reproduce it by forward replay.
 The [local pipe](llm-dlc/tools/loop_review/consequences.md#try-several-choices-in-one-reader) reuses the verified parent and publisher calls across choices.
 An optional [evidence check](llm-dlc/tools/loop_review/finite_match.py) compares each changed measurement with the earlier experiments in the witnessed publisher exchange.
