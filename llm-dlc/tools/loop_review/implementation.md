@@ -112,3 +112,42 @@ A generated input at equality still fails.
 * A warning review also checks the available budgets and step thresholds. Where a ceiling is missing, comparison covers the warning in isolation. A budget review also checks the warnings that remain supported. An unexpected budget prevents comparison of subsequent thresholds and warnings on that job. An unexpected step limit also prevents the warning comparison. Observed durations never become evidence of a result on a changed request.
 * Generated checks use missing, boundary and adjacent warning inputs plus ordinary, explicit, floored and capped budgets across purposes. These checks can overlap historical inputs. The counts remain separate. The reader assumes deterministic functions on normalized inputs. It checks neither parsing of original duration strings nor an arbitrary change elsewhere in the runner.
 * The implementation check fails on differences, including the generated cases. `--check` additionally requires the proposal itself to have no unexpected changes. `--json` includes the comparison and individual violations. `--save` continues to save the original review receipt alone. An unchanged observation is evidence for the inputs checked. A source edit still needs ordinary review, including how a future reader will identify results from the new rule.
+
+## When identical inputs need different answers
+
+A reviewer can keep the original rule on a specific job.
+The live budget function sees only purpose, estimate, override and ceiling.
+The warning function sees purpose and the rounded duration ratio.
+A deterministic implementation cannot return two different answers for one such input.
+
+Start with the [two captures](recheck.md#repeat-the-comparison) in `$work`.
+The following commands work with the ordinary private reader and the [seven exceptions](examples/seven-jobs.json).
+
+```sh
+python3 "$tool" verify "$work/before.loop" "$ex/seven-jobs.json" --html "$work/constraints.html"
+python3 "$tool" diff "$work/before.loop" --from-review "$ex/seven-jobs.json" \
+  --by-purpose --check --save "$work/broader.json"
+python3 "$tool" recheck "$work/before.loop" "$work/broader.json" "$work/after.loop" \
+  --check --save "$work/continued.json"
+python3 "$tool" verify "$work/after.loop" "$work/continued.json" \
+  --draft-rule "$work/broader.py" --questions "$work/broader-inputs.json"
+```
+
+The HTML offers an example for each different answer to the same question.
+Choose **Save purpose proposal** to replace all the named exceptions with their purposes.
+The page shows how many additional jobs this would restore.
+Apply the download with `--patch FILE` in place of `--by-purpose`.
+The CLI checks the exact parent, purpose set and projected counts, and reproduces the same receipt as the direct command.
+Ordinary exception downloads still require retaining all inherited names.
+A purpose proposal retains previously exempt purposes and the original declaration of intent.
+An unassessed named job prevents the conversion.
+The broader rule can affect other jobs, including future ones.
+Review that change separately.
+
+In the JSON view, `conflicts` groups assessed calls by their normalized arguments.
+Each group shows the number of jobs requiring each answer and an example ID.
+At least the group size minus the largest of these counts must disagree.
+The reader adds these bounds within each rule, then takes the larger rule total because a job can reach both rules.
+This bound covers the checked observations only.
+An absence of conflicts does not establish that a rule handles unseen inputs.
+[Measured result](../../loops/getintheloop-north-star-results.md#why-the-seven-exceptions-cannot-be-implemented-as-reviewed)

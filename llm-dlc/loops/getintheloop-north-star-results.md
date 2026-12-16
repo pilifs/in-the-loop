@@ -12,6 +12,35 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## Why the seven exceptions cannot be implemented as reviewed
+
+[Open both sides of the conflicts](../tools/loop_review/implementation.md#when-identical-inputs-need-different-answers).
+At the December 11 promotion, 220 resolution jobs fell into two groups with identical budget inputs inside each group.
+Every job in both groups had a 24-hour ceiling and no explicit override.
+The seven named exceptions require a deterministic runner to make different decisions within each group.
+
+| Estimate | Reviewed at one estimate | Kept at four estimates | Minimum disagreements |
+|---|---:|---:|---:|
+| 30 minutes | 189 | 1 | 1 |
+| 12 minutes | 24 | 6 | 6 |
+
+A rule using only the runner’s inputs must disagree on at least seven jobs.
+The draft using one estimate for every purpose attained this bound.
+It matched 3,168 budgets, differed on seven and left 285 jobs unassessed.
+All 66 generated checks passed, so this conflict needed historical evidence.
+
+The purpose exception is a separate proposal.
+It restored another 545 decisions and left 1,024 changed worker requests.
+At widths of 390 and 1,280 pixels the browser opened all four example jobs and produced identical 372-byte proposals.
+The standalone reader reproduced the same receipt from the browser and CLI.
+Edits to the purpose, parent digest or preview failed.
+
+The source draft matched the one produced by the [earlier resolution review](../tools/loop_review/recheck.md).
+On the next 571 jobs it covered two more historical passes.
+The old answers no longer sufficed.
+There were 68 additional budget or warning inputs and three more distinct step inputs.
+The same code answered the expanded set, matching all 3,725 assessable budgets.
+
 ## Does the runner edit implement the review?
 
 [Try the source comparison](../tools/loop_review/implementation.md).

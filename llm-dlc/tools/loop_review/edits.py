@@ -4,6 +4,7 @@ import json
 from . import digest, encode, engine
 
 SCHEMA = "factory-time-exceptions/v1"
+GENERALIZE = "factory-time-purpose-exceptions/v1"
 COUNTS = ("preserved", "intended", "unexpected", "unknown", "open", "crossings", "crossingPasses", "violations")
 
 
@@ -14,6 +15,13 @@ def identity(report):
 def read(path, parent):
     doc = json.loads(path.read_bytes())
     expected = identity(parent)
+    if doc.get("schema") == GENERALIZE:
+        policy = by_purpose(parent)
+        if (set(doc) != {*expected, "keep", "preview"}
+                or encode({k: v for k, v in doc.items() if k != "preview"}) != encode(
+                    dict(expected, schema=GENERALIZE, keep=policy["keep"]))):
+            raise ValueError("purpose proposal differs from the named exceptions or parent review")
+        return policy, doc["preview"]
     if set(doc) != {*expected, "keep", "keepJobs", "preview"} or any(
             doc[k] != value for k, value in expected.items()):
         raise ValueError("exception proposal belongs to another review")
@@ -50,3 +58,51 @@ def alternatives(report):
             alt["delivery"] = dict(row["delivery"], **delivery.compare(alt, row["delivery"]))
         changes[row["id"]] = {k: v for k, v in alt.items() if v != row.get(k)}
     return changes
+
+
+def by_purpose(parent):
+    """Replace every occurrence-specific exception with its recorded purpose, preserving intent."""
+    policy = parent["policy"]
+    if not policy["keepJobs"]:
+        raise ValueError("select a review with named job exceptions")
+    jobs = {r["id"]: r for r in parent["rows"]}
+    keep = set(policy["keep"])
+    for key in policy["keepJobs"]:
+        if jobs[key]["outcome"] == "unknown":
+            raise ValueError(f"cannot generalize an unassessed exception for {key}")
+        keep.add(jobs[key]["purpose"])
+    return dict(policy, keep=sorted(keep), keepJobs=[])
+
+
+def offer(report, alternatives, binding):
+    """Show the cost of extending the named exceptions using the same choices as the browser."""
+    if not report["policy"]["keepJobs"]:
+        return None
+    from . import implementation
+    conflict = implementation.conflicts(report)
+    try:
+        policy = by_purpose(report)
+    except ValueError as exc:
+        return dict(conflict=conflict, reason=str(exc))
+    counts = {k: report["summary"][k] for k in COUNTS}
+    if "inbox" in report:
+        counts["inboxChanges"] = report["inbox"]["changed"]
+    restored = 0
+    for row in report["rows"]:
+        if row["purpose"] not in policy["keep"] or row["id"] not in alternatives:
+            continue
+        # Adding a purpose can only return changed, assessed rows to the
+        # original decision. The CLI checks the preview by full replay.
+        alt = dict(row, **alternatives[row["id"]])
+        restored += alt["outcome"] == "preserved"
+        counts[row["outcome"]] -= 1
+        counts[alt["outcome"]] += 1
+        for sign, choice in ((-1, row), (1, alt)):
+            counts["open"] += sign * choice["open"]
+            if any(s["crossed"] for s in choice["steps"]):
+                counts["crossings"] += sign
+                counts["crossingPasses"] += sign * (row["evidence"]["status"] == "passed")
+            if choice.get("delivery", {}).get("changed"):
+                counts["inboxChanges"] += sign
+    return dict(conflict=conflict, restored=restored,
+                proposal=dict(binding, schema=GENERALIZE, keep=policy["keep"], preview=counts))

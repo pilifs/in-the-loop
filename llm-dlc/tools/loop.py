@@ -171,6 +171,7 @@ def parser():
                            help="retain baseline at this decision (repeatable)")
             p.add_argument("--allow", action="append", choices=(*engine.PURPOSES, "all"),
                            help="declare intended changes by purpose (repeatable, default none)")
+            p.add_argument("--by-purpose", action="store_true", help="extend named exceptions to their recorded purposes")
             p.add_argument("--patch", type=Path, help="apply exceptions downloaded from the parent HTML review")
     return cli
 
@@ -178,6 +179,10 @@ def parser():
 def proposal(args, history, sha, parent=None):
     if args.from_review:
         parent = files.verify(args.from_review, history, sha)
+    if args.by_purpose:
+        if not parent or args.patch or any(getattr(args, k) is not None for k in engine.DEFAULT):
+            raise ValueError("--by-purpose needs a parent review and no other policy edits")
+        return files.review(history, sha, edits.by_purpose(parent), parent)
     if args.patch:
         if not parent or any(getattr(args, k) is not None for k in engine.DEFAULT):
             raise ValueError("a patch needs its parent package or --from-review and no other policy edits")
@@ -471,6 +476,10 @@ def main():
                 questions = implementation.questions(report)
                 files.put(args.questions, encode(questions) + b"\n")
                 print("Rule inputs · SHA-256", digest(encode(questions)), file=sys.stderr)
+    conflict = None
+    if report["policy"]["keepJobs"]:
+        from loop_review import implementation
+        conflict = implementation.conflicts(report)
     if evidence and (args.job or args.json or args.html):
         print("Import key", evidence["publisher"], "·", "pinned" if evidence["pinned"] else "not pinned", file=sys.stderr)
     if args.job:
@@ -492,11 +501,15 @@ def main():
         full = dict(report, disclosure=evidence) if evidence else report
         if packet:
             full = dict(report, freshBranch=packet, sourceChecked=args.against_git)
+        if conflict:
+            full = dict(full, conflicts=conflict)
         if comparison:
             full = dict(full, implementation=comparison)
         sys.stdout.buffer.write(encode(full) + b"\n")
     else:
         describe(report, evidence)
+        if conflict:
+            print(implementation.explain(conflict))
         if comparison:
             implementation.describe(comparison)
         if packet:

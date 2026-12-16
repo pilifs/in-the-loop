@@ -189,13 +189,52 @@ def compare(report, answers):
                 kind=q["kind"], code=answers["code"], controls=missed, summary=summary, differences=changes, violations=violations)
 
 
+def conflicts(report):
+    """A deterministic call cannot have two answers. Each job contributes at most once per rule."""
+    required = {}
+    for row in report["rows"]:
+        if row["outcome"] == "unknown":
+            continue
+        for key, arguments in (("timeout", _budget), ("warning", _warning)):
+            answer = row["after"].get(key)
+            if answer is None:
+                continue
+            call = arguments(row["evidence"])
+            side = required.setdefault(call, {}).setdefault(answer, dict(answer=answer, example=row["id"], jobs=0))
+            side["jobs"] += 1
+    groups = []
+    for (kind, purpose, *args), by_answer in required.items():
+        if len(by_answer) > 1:
+            counts = [side["jobs"] for side in by_answer.values()]
+            groups.append(dict(rule=kind, purpose=purpose, inputs=args, choices=list(by_answer.values()),
+                               minimum=sum(counts) - max(counts)))
+    # A job can appear at both gates. Never add their bounds across gates.
+    lower = max(sum(g["minimum"] for g in groups if g["rule"] == k) for k in ("budget", "warning"))
+    return dict(groups=groups, minimum=lower)
+
+
+def explain(conflict):
+    if not conflict["groups"]:
+        return "The runner receives no job ID. No conflicting calls found on the assessed inputs."
+    first = conflict["groups"][0]
+    examples = " and ".join(f"{r['example']} needs {r['answer']}" for r in first["choices"][:2])
+    if first["rule"] == "warning":
+        args = f"at {first['inputs'][0]:g}× the estimate"
+    else:
+        estimate, limit, ceiling = first["inputs"]
+        override = "no override" if limit is None else f"{limit:g}s override"
+        args = f"with a {estimate:g}s estimate, {override} and a {ceiling:g}s ceiling"
+    return (f"Conflicting inputs · {len(conflict['groups'])} · minimum job differences · {conflict['minimum']}\n"
+            f"For {first['purpose']} jobs {args}, {examples}.")
+
+
 def draft(report):
     """Generate a proposed source edit from fixed templates and validated policy data only."""
     import runner_time
 
     policy, summary = report["policy"], report["summary"]
     if policy["keepJobs"]:
-        raise ValueError("the runner rule has no job identity, use a purpose exception")
+        raise ValueError(explain(conflicts(report)) + " Try diff --by-purpose to review a broader exception.")
     if summary["unexpected"] or summary["violations"] or not summary["intended"]:
         raise ValueError("draft a change only after reviewing at least one intended change and resolving surprises")
     if scope(policy) == "warning":

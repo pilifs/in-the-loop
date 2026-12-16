@@ -15,6 +15,8 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
     view = dict(report, baseline=DEFAULT, disclosure=evidence, alternate={} if implementation else edits.alternatives(report),
                 parent=edits.identity(report), allPurposes=PURPOSES, comparison=comparison,
                 branch=branch, sourceChecked=checked, implementation=implementation)
+    if not implementation and report["policy"]["keepJobs"]:
+        view["purposeOffer"] = edits.offer(report, view["alternate"], view["parent"])
     payload = json.dumps(view, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(STYLE)}; script-src {integrity(SCRIPT)}")
@@ -39,6 +41,7 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
   <div id="trust" hidden></div>
   <div id="delta" class="notice" role="status" hidden></div>
   <section id="implementation" aria-label="Implementation check" hidden></section>
+  <section id="conflicts" class="notice" hidden></section>
   <section id="edit" aria-label="Draft exceptions" hidden>
     <div class="line">
       <strong id="draft">Fork this review</strong>
@@ -102,6 +105,9 @@ p {margin:6px 0 14px;font-size:14px;overflow-wrap:anywhere}
 #implementation strong {color:var(--tone)}
 #implementation p {margin:4px 0;overflow-wrap:anywhere}
 #implementation .notice {margin:8px 0}
+#conflicts {background:white;border:1px solid var(--edge);margin:12px 0;padding:14px;overflow-wrap:anywhere}
+#conflicts strong {font-size:16px}
+#conflicts button {margin:2px 8px 6px 0;text-align:left}
 #edit {background:#e6f2ef;border:1px solid #c7e3da;padding:12px 16px;margin:12px 0;border-radius:10px}
 #edit p {margin:6px 0 0}
 #edit button,.actions button {padding:6px 10px}
@@ -174,7 +180,7 @@ main {padding-bottom:36px}
 SCRIPT = r"""
 "use strict";
 const el = id => document.getElementById(id);
-const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,comparison,branch,sourceChecked,implementation}
+const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,comparison,branch,sourceChecked,implementation,purposeOffer}
   = JSON.parse(el("report").textContent);
 let rows = original;
 const jobs = new Set(), purposes = new Set();
@@ -194,7 +200,8 @@ for (const v of implementation?.violations ?? []) {
 const byId = new Map(original.map(r => [r.id,r]));
 const canEdit = row => Object.hasOwn(alternate,row.id);
 const num = n => n.toLocaleString("en-US");
-const duration = n => Number.isFinite(n) ? (n && n % 60 === 0 ? n / 60 + "m" : num(n) + "s") : "—";
+const duration = n => Number.isFinite(n) ? (n && n % 3600 === 0 ? n / 3600 + "h" :
+  n && n % 60 === 0 ? n / 60 + "m" : num(n) + "s") : "—";
 const ratio = n => n == null ? "—" : n + "×";
 const warn = v => v == null ? "Unknown" : v ? "Warn" : "No warning";
 function add(parent, tag, text, cls) {
@@ -262,8 +269,14 @@ for (const [label,before,after] of [
   add(add(el("rules"), "span", label + " "), "b", before === after ? before : before + " → " + after);
 }
 const exceptions = policy.keep.concat(policy.keepJobs);
+const scopeLabels = [...policy.keep];
+if (policy.keepJobs.length) {
+  scopeLabels.push(num(policy.keepJobs.length)+" named "+(policy.keepJobs.length === 1 ? "job" : "jobs"));
+  const names = section(el("identity"),"Named job exceptions");
+  for (const id of policy.keepJobs) add(names,"code",id,"source");
+}
 el("intent").textContent = (policy.allow.length ? "Changes allowed for " + policy.allow.join(", ") : "No changes declared")
-  + "." + (exceptions.length ? " Original rules retained for " + exceptions.join(", ") + "." : "");
+  + "." + (exceptions.length ? " Original rules retained for " + scopeLabels.join(", ") + "." : "");
 
 if (fork) {
   add(el("intent"), "strong", " Fork restored " + num(fork.restored.length) + " decisions and covered "
@@ -332,6 +345,49 @@ function checkAnswer(panel, row) {
     for (const step of d.steps) values["Step "+step.index] = "Reviewed "+step.reviewed+"s · reported "+step.implemented+"s";
   }
   fields(block,values);
+}
+function download(proposal, name) {
+  const blob = new Blob([JSON.stringify(proposal)+"\n"],{type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name+"-"+binding.parentReportSha256.slice(0,10)+".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),3000);
+}
+if (purposeOffer) {
+  const panel = el("conflicts");
+  panel.hidden = false;
+  const {conflict:{groups,minimum},proposal,reason,restored} = purposeOffer;
+  add(panel,"strong",minimum ? "The proposal requires different answers for identical inputs" : "Named exceptions");
+  add(panel,"p",minimum ? "A rule using the available inputs must disagree on at least "+num(minimum)+
+    " jobs. Inspect one example on each side." : "The runner sees the job purpose and timing inputs but no job ID.");
+  let more;
+  for (const [index,g] of groups.entries()) {
+    const [value,explicit,ceiling] = g.inputs;
+    const context = g.rule === "warning" ? ratio(value)+" the estimate" :
+      duration(value)+" estimate · "+(explicit == null ? "no override" : duration(explicit)+" override")+" · "+duration(ceiling)+" ceiling";
+    const box = index < 2 ? panel : (more ??= section(panel,"More conflicting inputs"));
+    add(box,"p",g.purpose+" · "+context);
+    for (const side of g.choices) {
+      const result = g.rule === "warning" ? warn(side.answer) : duration(side.answer);
+      const visit = add(box,"button",num(side.jobs)+(side.jobs === 1 ? " job" : " jobs")+" → "+result);
+      visit.title = side.example;
+      visit.onclick = () => {
+        search.value = "";
+        filter = "total";
+        refresh(side.example);
+        el("job").focus();
+      };
+    }
+  }
+  if (proposal) {
+    add(panel,"p","Keeping the original rule for all "+proposal.keep.join(", ")+" jobs would restore "+num(restored)+
+      " additional decisions and leave "+num(proposal.preview.open)+" changed worker requests.");
+    const button = add(panel,"button","Save purpose proposal ↓");
+    button.id = "generalize";
+    button.onclick = () => download(proposal,"purposes");
+  } else add(panel,"p",reason);
 }
 const outcomes = {preserved:"Preserved", intended:"Intended", unexpected:"Unexpected", unknown:"Unknown"};
 function badge(parent, row) {
@@ -555,6 +611,7 @@ function update() {
     comparison?.newPassingCrossings[0] ?? comparison?.additions.coveredPasses[0] ??
     comparison?.lostCoverage[0] ?? summary.first;
   const editing = !!(purposes.size || jobs.size);
+  if (purposeOffer) el("conflicts").hidden = editing;
   rows = original.map(r => canEdit(r) && (purposes.has(r.purpose) || jobs.has(r.id)) ? {...r,...alternate[r.id]} : r);
   const preview = {preserved:0,intended:0,unexpected:0,unknown:0,open:0,crossings:0,crossingPasses:0,violations:0};
   if (inbox) preview.inboxChanges = 0;
@@ -632,12 +689,7 @@ function update() {
   el("impact").textContent = impact.join(" · ") || "Select a change and keep the original rule for that job or purpose.";
   el("save").onclick = () => {
     const proposal = {...binding, keep:[...policy.keep,...purposes].sort(), keepJobs:[...policy.keepJobs,...jobs].sort(), preview};
-    const url = URL.createObjectURL(new Blob([JSON.stringify(proposal)+"\n"],{type:"application/json"}));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "exceptions-" + binding.parentReportSha256.slice(0,10) + ".json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url),3000);
+    download(proposal,"exceptions");
   };
   if (editing && target && canEdit(byId.get(target))) {
     filter = "total";

@@ -10,6 +10,8 @@ The seven exceptions miss two additional passing jobs.
 The purpose rule covers both.
 [Results and evidence](../../loops/getintheloop-north-star-results.md#two-rules-that-looked-equivalent)
 
+[See why seven named exceptions cannot fit the available inputs](implementation.md#when-identical-inputs-need-different-answers) and use the browser to propose a purpose rule.
+
 ## Repeat the comparison
 
 Start at the repository root with both commits available locally.
