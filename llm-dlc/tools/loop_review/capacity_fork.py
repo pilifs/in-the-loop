@@ -1,0 +1,47 @@
+"""Derive a less restrictive plan and bind its explanation to the reviewer's original intent."""
+from . import capacity, digest, encode
+
+
+def offer(context, parent):
+    policy = parent["policy"]
+    scope = set(policy["allow"])
+    if not scope or "all" in scope or parent["summary"]["violations"]:
+        return None
+    protected = {r["id"]: r for r in parent["rows"] if r["basis"] and r["purpose"] not in scope}
+    if not protected:
+        return None
+    # A protected member might have arrived last in its second. Include
+    # all known simultaneous starts in that case, regardless of purpose.
+    observations = [(k, r["required"], []) for k, r in protected.items()]
+    for group in context["ties"]:
+        member = next((k for k in group["members"] if k in protected), None)
+        if member:
+            observations.append((member, group["required"], group["members"]))
+    proposal, reasons = policy.copy(), []
+    for resource, field, scale in (("workers", "workers", 1), ("cpus", "cpus", 1),
+                                   ("memoryBytes", "memoryGiB", capacity.GiB)):
+        key, demand, together = max(observations, key=lambda row: row[1][resource])
+        value = demand[resource]
+        if policy[field] is None or policy[field] * scale >= value:
+            continue
+        proposal[field] = value if resource == "workers" else value / scale
+        reasons.append(dict(resource=resource, id=key, required=demand, together=together))
+    if not reasons:
+        return None
+    result = capacity.compare(context, proposal)
+    s = result["summary"]
+    if s["unexpected"] or s["extraUnexpected"] or s["violations"]:
+        raise ValueError("relaxed ceilings still conflict outside the intended purposes")
+    # No job names need to travel back. The reader derives the exact same
+    # witnesses from its own input and compares them under the explanation pin.
+    receipt = dict(schema="factory-capacity-fork/v1", historySha256=parent["historySha256"],
+                   parentReportSha256=digest(encode(parent)), reportSha256=digest(encode(result)),
+                   explanationSha256=digest(encode(reasons)), policy=proposal, requireSource=s["requireSource"],
+                   preview={k: s[k] for k in ("minimum", "minimumPasses", "changed", "unexpected",
+                                             "extraUnexpected", "preserved", "unknown")})
+    return dict(report=result, receipt=receipt, reasons=reasons)
+
+
+def check(offer, raw):
+    if not offer or raw != encode(offer["receipt"]) + b"\n":
+        raise ValueError("fork differs from the original review, derived ceilings, evidence or preview")

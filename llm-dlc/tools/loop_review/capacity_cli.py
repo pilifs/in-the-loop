@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import PORTABLE, capacity, digest, encode, engine, files
+from . import PORTABLE, capacity, capacity_fork, digest, encode, engine, files
 
 
 def arguments(cmd):
@@ -17,6 +17,10 @@ def arguments(cmd):
     cmd.add_argument("--memory-gib", type=float, help="cap the runner memory budget in GiB")
     cmd.add_argument("--require-source", action="store_true", help="count only claims with a reconstructed runner and known rule")
     cmd.add_argument("--allow", action="append", choices=("all", *engine.PURPOSES), help="intended changed purposes")
+    fork = cmd.add_mutually_exclusive_group()
+    fork.add_argument("--protect-others", action="store_true", help="raise ceilings for visible demand outside --allow")
+    fork.add_argument("--fork", type=Path, help="reproduce a returned proposal against the original arguments")
+    cmd.add_argument("--save-fork", type=Path, help="write the proposal produced by --protect-others")
     cmd.add_argument("--job", help="inspect one job, its peers and any group bound")
     cmd.add_argument("--json", action="store_true", help="print all comparisons and group bounds")
     cmd.add_argument("--html", type=Path, help="open a comparison of alternatives offline")
@@ -57,7 +61,7 @@ def _alternatives(context, report):
                                      memoryGiB=max(r["memoryBytes"] for r in demands) / capacity.GiB)
 
 
-def _views(context, report):
+def _views(context, report, fork=None):
     views, seen = [], set()
     for label, policy in _alternatives(context, report):
         if encode(policy) in seen:
@@ -66,12 +70,19 @@ def _views(context, report):
         alt = report if policy == report["policy"] else capacity.compare(context, policy)
         pin = digest(encode(alt))
         views.append(dict(alt, label=label, reportSha256=pin, command=_command(alt, pin)))
+        if fork and alt is report:
+            child = fork["report"]
+            seen.add(encode(child["policy"]))
+            child_pin = fork["receipt"]["reportSha256"]
+            command = _command(report, child_pin) + " --protect-others"
+            views.append(dict(child, label="Cover others", command=command, reportSha256=child_pin,
+                              reasons=fork["reasons"], proposal=(encode(fork["receipt"]) + b"\n").decode()))
     return views
 
 
-def _page(data, context, report, export, html):
+def _page(data, context, report, export, html, fork, selected):
     from . import capacity_page
-    views = _views(context, report)
+    views = _views(context, report, fork)
     # Share observations across plans. The browser selects the reader's
     # computed verdicts and has no second implementation of the gates.
     facts = {r["id"]: r for r in data["history"]["jobs"]}
@@ -95,7 +106,7 @@ def _page(data, context, report, export, html):
                 variants.append(change)
             indices.append(index)
         v["indices"] = indices
-    page = capacity_page.render(views, evidence, variants).encode()
+    page = capacity_page.render(views, evidence, variants, selected).encode()
     if html:
         files.put(html, page)
     if export:
@@ -150,7 +161,19 @@ def run(args, offline):
             raise ValueError("expected a canonical capacity history")
     context = capacity.prepare(data, sha, args.require_source)
     policy = dict(workers=args.workers, cpus=args.cpus, memoryGiB=args.memory_gib, allow=sorted(set(args.allow or [])))
-    report = capacity.compare(context, policy)
+    if args.save_fork and not args.protect_others:
+        raise ValueError("--save-fork needs --protect-others")
+    parent = report = capacity.compare(context, policy)
+    fork = None
+    selected = 0
+    if args.protect_others or args.fork or args.html or export:
+        fork = capacity_fork.offer(context, parent)
+    if args.fork:
+        capacity_fork.check(fork, args.fork.read_bytes())
+    if args.protect_others or args.fork:
+        if not fork:
+            raise ValueError("no counterproposal, check the baseline and select a scope with visible outside pressure")
+        report, selected = fork["report"], 1
     pin = digest(encode(report))
     if args.expect is not None and pin != args.expect:
         raise ValueError("capacity review differs from supplied pin")
@@ -167,9 +190,23 @@ def run(args, offline):
     elif args.json:
         sys.stdout.buffer.write(encode(report) + b"\n")
     else:
+        if selected:
+            before = parent["summary"]
+            print(f"Fork · prior minimum {before['minimum']} · at least "
+                  f"{before['unexpected']+before['extraUnexpected']} outside scope")
+            for item in fork["reasons"]:
+                name = item["resource"]
+                value = item["required"][name]
+                peers = item["together"]
+                unit = "CPUs" if name == "cpus" else name
+                label = f"{value/capacity.GiB:g} GiB" if name == "memoryBytes" else f"{value:g} {unit}"
+                print(f"Cover {label} · {item['id']}" + (f" with {len(peers)-1} simultaneous starts" if peers else ""))
+            print("Other jobs can still be affected where reservations are missing.")
         _describe(s, pin)
+    if args.save_fork:
+        files.put(args.save_fork, encode(fork["receipt"]) + b"\n")
     if save:
         files.save(save, data)
     if args.html or export:
-        _page(data, context, report, export, args.html)
+        _page(data, context, parent, export, args.html, fork, selected)
     return int(bool(s["violations"] or args.check and (s["unexpected"] or s["extraUnexpected"])))

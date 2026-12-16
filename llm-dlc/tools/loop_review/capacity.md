@@ -63,6 +63,37 @@ Only the checkout can compare the source trees again with `--rev`.
 The package is unsigned.
 An edited package with replacement pins cannot establish its own authenticity.
 
+## Return a counterproposal
+
+In the example, the author expected only test jobs to change.
+Select **Cover others** to leave room for the visible demand of every other purpose.
+Select **10 workers**, **24 CPUs** or **60 GiB** to open a job that explains the new limit.
+Choose **Save counterproposal**.
+Send the small file through a permitted channel.
+It contains the new ceilings, purpose scope, source requirement, counts and digests.
+The job names and timings stay with the private history.
+
+To check the [example download](examples/capacity-fork.json), supply the author's original proposal and scope.
+Substitute a fresh browser download for the example to check the exchange yourself.
+
+```sh
+python3 "$tool" capacity "$out/jobs.loop" --require-source --workers 8 --cpus 12 --memory-gib 48 \
+  --allow test --fork llm-dlc/tools/loop_review/examples/capacity-fork.json --check \
+  --expect 2929804ae48984d16081b333dd37165340820e57abcee78dcfd814c0a47a4e18
+```
+
+Replace `--fork FILE` with `--protect-others --save-fork "$out/returned.json"` to produce the same bytes from the terminal.
+Use the original `--rev` in place of the history to verify the returned change directly from Git.
+The [reader](capacity_fork.py) replays both plans, reselects the jobs that explain each raised limit and compares the canonical bytes, including the preview.
+The returned file cannot change the original declaration, grant permissions or raise a runner’s live limits.
+
+The calculation leaves unspecified ceilings alone.
+It raises each selected ceiling only as far as the greatest observed demand outside the allowed purposes requires.
+A protected job might have been the last to start in its second, so its group contributes the full visible demand of all tied members and older peers.
+For incomplete histories this covers **lower bounds**.
+An unknown decision can remain unknown even when the scope check succeeds.
+No alternative appears for a missing or unrestricted scope, a contradictory baseline or when the available evidence needs no relaxation.
+
 ## Evidence for an admission
 
 * The [version importer](capacity_versions.py) reconstructs the code inventory at the commit each worker named.

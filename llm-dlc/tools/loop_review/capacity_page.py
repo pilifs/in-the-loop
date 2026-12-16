@@ -6,14 +6,14 @@ import json
 from .page import STYLE
 
 
-def render(views, evidence, variants):
+def render(views, evidence, variants, initial):
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
     style = STYLE + EXTRA
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
-    payload = json.dumps(dict(views=views, evidence=evidence, variants=variants), sort_keys=True,
+    payload = json.dumps(dict(views=views, evidence=evidence, variants=variants, initial=initial), sort_keys=True,
                          allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     return f"""<!doctype html>
 <html lang="en"><head>
@@ -31,6 +31,12 @@ def render(views, evidence, variants):
   </div>
   <section id="edit" role="status">
     <strong id="impact"></strong><p id="scope"></p><p id="source"></p><p id="risk"></p>
+  </section>
+  <section id="fork" hidden aria-label="Review a counterproposal">
+    <div class="line"><strong>Cover demand outside the declared scope</strong>
+      <button id="save">Save counterproposal</button></div>
+    <p id="why"></p><div class="levels" id="drivers"></div>
+    <div id="together" hidden></div>
   </section>
   <details><summary id="unknown"></summary><div id="gaps"></div>
     <p>Each comparison holds other jobs at their recorded occupancy. Missing intervals and reservations can hide conflicts.
@@ -67,6 +73,10 @@ button.plan {border:0;border-top:1px solid var(--edge);border-radius:0;font-weig
 .plan[aria-pressed=true] {background:#e2f2ef;box-shadow:inset 4px 0 var(--teal)}
 .plan:focus-visible {outline-offset:-3px}
 .plan svg {height:12px;width:100%;background:#edf1f0;border-radius:2px}
+#fork {margin:14px 0;padding:14px 18px;border-left:4px solid var(--teal);background:white}
+#fork p {margin:6px 0 10px}
+#drivers button {background:#e6f2ef;color:var(--teal)}
+#together button {display:block;margin-top:5px;overflow-wrap:anywhere;white-space:normal;text-align:left}
 #alert,#risk {color:#a13711}
 #risk:empty {display:none}
 #job summary {font:12px/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
@@ -97,7 +107,7 @@ button.plan {border:0;border-top:1px solid var(--edge);border-radius:0;font-weig
 SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id),num=n=>n==null?"—":n.toLocaleString("en-US",{maximumFractionDigits:6});
-const {views,evidence,variants}=JSON.parse(el("report").textContent),box=el("job");
+const {views,evidence,variants,initial}=JSON.parse(el("report").textContent),box=el("job");
 const gates={workers:"Workers",cpus:"CPUs",memoryBytes:"Memory"};
 const gib=n=>n==null?"—":num(n/2**30);
 const amount=(o,k)=>k==="memoryBytes"?gib(o?.[k]):num(o?.[k]);
@@ -231,6 +241,37 @@ function jump(r){
   remember(r);
   box.focus();
 }
+function explain(v){
+  const together=el("together"),buttons=el("drivers");
+  el("fork").hidden=!v.proposal;
+  together.hidden=true;
+  buttons.replaceChildren();
+  if(!v.proposal)return;
+  el("why").textContent="Only the ceilings change. The original intent and runner checks stay fixed. "+
+    "Missing reservations can still hide changes. Select a limit to see why it rose.";
+  for(const r of v.reasons){
+    const label=amount(r.required,r.resource)+" "+({workers:"workers",cpus:"CPUs",memoryBytes:"GiB"})[r.resource]+
+      (r.together.length?" · "+num(r.together.length)+" simultaneous starts":"");
+    const b=add(buttons,"button",label);
+    b.onclick=()=>{
+      together.hidden=!r.together.length;
+      together.replaceChildren();
+      if(r.together.length){
+        add(together,"p","The selected job could have entered last. Include all starts in this group.");
+        for(const id of r.together)add(together,"button",id).onclick=()=>jump(current.jobs.get(id));
+      }
+      jump(current.jobs.get(r.id));
+    };
+  }
+  el("save").onclick=()=>{
+    const link=add(document.body,"a");
+    link.href=URL.createObjectURL(new Blob([v.proposal],{type:"application/json"}));
+    link.download="capacity-fork.json";
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+}
 function choose(v,tracked){
   current=v;
   const s=v.summary;
@@ -273,6 +314,7 @@ function choose(v,tracked){
     el(id).disabled=!r;
     el(id).onclick=()=>jump(r);
   }
+  explain(v);
   filter("",v.jobs.get(tracked) ?? alert ?? first);
 }
 const max=Math.max(1,...views.map(v=>v.summary.minimum));
@@ -300,5 +342,5 @@ for(const [index,v] of views.entries()){
 }
 el("search").oninput=()=>show(selected);
 window.onhashchange=()=>{if(current.jobs.has(here()))jump(current.jobs.get(here()));};
-choose(views[0],here());
+choose(views[initial],here());
 """

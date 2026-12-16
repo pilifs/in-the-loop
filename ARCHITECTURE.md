@@ -324,6 +324,7 @@ The [worker CLI](llm-dlc/tools/loop_review/worker_cli.py) exports the reader, hi
 The [version importer](llm-dlc/tools/loop_review/capacity_versions.py) rebuilds runner digests from local Git without loading old code.
 The [reader](llm-dlc/tools/loop_review/capacity.py) checks each recorded reservation and bounds earlier simultaneous starts by the largest subset that fits all three limits.
 The [command](llm-dlc/tools/loop_review/capacity_cli.py) exports the [offline comparisons](llm-dlc/tools/loop_review/capacity_page.py), each with its own report digest.
+The [counterproposal reader](llm-dlc/tools/loop_review/capacity_fork.py) derives the relaxed ceilings from the visible demand outside the original scope and verifies [a returned preview](llm-dlc/tools/loop_review/capacity.md#return-a-counterproposal) against both plans.
 [Generated schedules](llm-dlc/tools/loop_review/capacity_simulation.py) compare both forms of evidence against known charges and releases.
 [Worker review procedure](llm-dlc/tools/loop_review/admissions.md#change-the-worker-ceiling)
 The [assembly inbox rule](llm-dlc/tools/inbox_policy.py) decides which deliveries the watcher flags and also applies to [reconciled notifications](llm-dlc/tools/loop_review/delivery.py) in a policy review.

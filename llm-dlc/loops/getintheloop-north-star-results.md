@@ -306,6 +306,26 @@ All nine commands matched the chart in Chromium at 390 and 1,280 pixels.
 The portable reader regenerated the same HTML bytes and rejected a substituted pin or proposal.
 The original worker-only report and simulation digests still reproduce.
 
+## A counterproposal for the same test scope
+
+The [returned proposal](../tools/loop_review/examples/capacity-fork.json) leaves the declared scope unchanged.
+The [D05 resolution](../../verification/results/2026/12/15/20261215-010323-resolve-e4a9536c96d9-d05-build-the-jars/result.json) needed a worker alongside nine visible peers.
+The [verification job](../../verification/results/2026/12/13/20261213-084607-jvmcontract-18-after-354-0a534dd7/result.json) and its six peers needed at least 24 CPUs and 60 GiB.
+[Covering the visible reservations](../tools/loop_review/capacity.md#return-a-counterproposal) raises the proposed limits from 8 workers, 12 CPUs and 48 GiB to 10 workers, 24 CPUs and 60 GiB.
+
+The minimum conflict count falls from 127 to 15, including at least 13 historical passes.
+Eight identified conflicts all concern tests and five simultaneous groups account for the remaining minimum of seven.
+There are no established out-of-scope conflicts.
+Of 4,031 jobs, 4,023 remain individually unknown.
+The original first conflict becomes unknown.
+A lower minimum cannot show how many starts a new schedule would preserve.
+
+Both mobile and desktop Chromium exported the same 589-byte proposal as the CLI.
+The portable reader reproduced ten comparisons, the original chart with the additional alternative and the bindings to both jobs.
+Rechecking the download took a median 241 ms over seven fresh isolated processes with warm files on the same machine.
+The reader refused changes to the parent limits, allowed purpose, source requirement, history, either report pin, explanation digest, proposal or preview.
+No job was dispatched by this review.
+
 ## Eight workers on the recorded schedule
 
 [Reproduce the worker comparison](../tools/loop_review/admissions.md#change-the-worker-ceiling).

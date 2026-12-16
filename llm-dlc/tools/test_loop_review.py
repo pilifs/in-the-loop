@@ -139,7 +139,7 @@ class Review(unittest.TestCase):
                     implementation.compare(report, dict(answers, calls=[]))
 
     def test_joint_capacity_conflicts_survive_ties_and_missing_claims(self):
-        from loop_review import capacity, admission_capture
+        from loop_review import admission_capture, capacity, capacity_fork
 
         start, end = "2026-12-15T00:00:00Z", "2026-12-15T00:00:01Z"
         facts, inputs = [], {}
@@ -160,6 +160,17 @@ class Review(unittest.TestCase):
         self.assertEqual(result["summary"]["changed"], 0)
         self.assertEqual(result["summary"]["minimumPasses"], 2)
         self.assertEqual(result["summary"]["extraUnexpected"], 2)
+        # Even one protected job could have arrived last in the group.
+        facts[0]["purpose"] = "resolve"
+        context = capacity.prepare(data, "pin")
+        parent = capacity.compare(context, dict(plan, allow=["test"]))
+        fork = capacity_fork.offer(context, parent)
+        self.assertEqual(fork["report"]["policy"], dict(plan, cpus=12, memoryGiB=12, allow=["test"]))
+        self.assertEqual(fork["reasons"][0]["together"], list("abcd"))
+        packet = encode(fork["receipt"]) + b"\n"
+        capacity_fork.check(fork, packet)
+        with self.assertRaisesRegex(ValueError, "fork differs"):
+            capacity_fork.check(fork, packet.replace(b"12.0", b"11.0"))
         w = inputs["d"]["worker"]
         w["assignment"] = workers.slots.assignment("1" * 32, 7, [6], True)
         w["capacity"] = dict(schema=capacity.gate.SCHEMA, floorBytes=1 << 30,
