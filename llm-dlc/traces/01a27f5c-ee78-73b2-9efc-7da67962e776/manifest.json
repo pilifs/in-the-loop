@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T19:38:05.080Z",
-  "duration_seconds": 16758,
+  "ended": "2026-12-16T19:42:57.853Z",
+  "duration_seconds": 17051,
   "stats": {
     "turns": 9,
-    "api_calls": 1394,
-    "tool_calls": 2450,
-    "tool_errors": 28,
+    "api_calls": 1416,
+    "tool_calls": 2495,
+    "tool_errors": 29,
     "compactions": 8,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 2631262,
-      "output_tokens": 506624,
-      "cache_read_input_tokens": 291763626,
+      "input_tokens": 2651453,
+      "output_tokens": 515743,
+      "cache_read_input_tokens": 295386575,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1237,
-    "Bash": 1121,
+    "exec": 1259,
+    "Bash": 1144,
     "apply_patch": 30,
     "spawn_agent": 27,
     "followup_task": 24,
@@ -191,24 +191,24 @@
     {
       "index": 8,
       "started": "2026-12-16T19:31:13.643Z",
-      "ended": "2026-12-16T19:38:05.080Z",
+      "ended": "2026-12-16T19:42:57.853Z",
       "turns": 1,
-      "api_calls": 38,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 147962,
-        "output_tokens": 14528,
-        "cache_read_input_tokens": 3856673,
+        "input_tokens": 168153,
+        "output_tokens": 23647,
+        "cache_read_input_tokens": 7479622,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 154012
+      "peak_context_tokens": 173992
     }
   ],
   "log": {
-    "sha256": "4b10a00d43b861871033ccd19e25212e7c5b885e2320e070812e10995c5aa1ec",
-    "bytes": 21137640,
-    "lines": 11432,
+    "sha256": "f340b10370ad09dee93fd4a2fc782a0d2b9cbe9399ade5b59b0a1917c365f1b1",
+    "bytes": 21314688,
+    "lines": 11609,
     "gzip_bytes": null,
-    "cutId": "2122b859fe318ed2a80cbaa68487968610e9a7321a9e0999760072e4770529f3",
+    "cutId": "dc4afb9d888efae0a4ebe96a48686fce3f7fdfa4e7ccb3d5616b839efdad1c20",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -509,6 +509,14 @@
       "summary": "Index verified histories for fixed-position edits",
       "body": "Borrow the tape and rule, retain original offsets, and rebuild only the affected slot from the initial or snapshot state. On the 100,000-event journal, 128 edits took 3,204 transitions and matched 12.8 million transitions of full replay across decisions, proposed requests and all final states. Debug and release engine tests, tier lint and 454 selected tests passed.",
       "log_sha256": "4b10a00d43b861871033ccd19e25212e7c5b885e2320e070812e10995c5aa1ec"
+    },
+    {
+      "change_id": "sznoopwomowvwtklkwrnrqvxktrwswor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check continuity across independently signed receipt chains",
+      "body": "Move stream order, issuer uniqueness, continuation ownership and parent checks into the engine. Reserve unknown parent identities so a gap cannot conceal a contradictory link. The portable reader agreed on 14,000 generated selections and kept the eight-turn digest. Debug and release engine tests, tier lint and 507 selected tests passed.",
+      "log_sha256": "f340b10370ad09dee93fd4a2fc782a0d2b9cbe9399ade5b59b0a1917c365f1b1"
     }
   ],
   "logs": {
@@ -842,6 +850,15 @@
       "lines": 11432,
       "gzip_bytes": null,
       "cutId": "2122b859fe318ed2a80cbaa68487968610e9a7321a9e0999760072e4770529f3",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "f340b10370ad09dee93fd4a2fc782a0d2b9cbe9399ade5b59b0a1917c365f1b1": {
+      "url": null,
+      "bytes": 21314688,
+      "lines": 11609,
+      "gzip_bytes": null,
+      "cutId": "dc4afb9d888efae0a4ebe96a48686fce3f7fdfa4e7ccb3d5616b839efdad1c20",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

@@ -102,6 +102,9 @@ Pass one or more receipt files in review order, starting with the first turn of 
 Interleave independent sessions as desired. This order makes no claim about simultaneity.
 A missing earlier turn, including an unobserved fork, leaves the context unknown.
 An adjacent attempt must name the exact previous receipt, and a completed turn must agree with the next resume.
+A missing parent's digest cannot name another known receipt anywhere in the selection, including a later turn.
+Two different missing predecessors cannot share a digest.
+A repeated signing key, a thread claimed by two sessions or a contradictory parent invalidates the selection before replay.
 A change, interruption or missing context blocks later turns in that session and, where reported, that run.
 The reader cannot discover other dependencies such as files shared by independent runs.
 

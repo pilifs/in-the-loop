@@ -1819,3 +1819,39 @@ fn indexed_edits_match_every_decision_request_and_state_on_interleaved_slots() {
         assert_eq!(owner.next_offset(), first);
     }
 }
+
+#[test]
+fn a_gap_allows_an_absent_predecessor_but_cannot_reassign_one() {
+    use continuity::{gaps, Error, Invalid, Occurrence};
+    let first = Occurrence {
+        issuer: 0, receipt: 10, stream: 0, position: 1, parent: None,
+        resume: None, observed: Some(5), complete: true,
+    };
+    let other = Occurrence { stream: 1, issuer: 1, receipt: 11, observed: Some(6), ..first };
+    let third = Occurrence {
+        position: 3, issuer: 2, receipt: 12, resume: Some(5), parent: Some(20), ..first
+    };
+    let fourth = Occurrence { position: 4, issuer: 3, receipt: 13, parent: Some(12), ..third };
+    assert_eq!(gaps(&[first, other, third, fourth]), Ok(vec![false, false, true, false]));
+    for parent in [10, 11, 12] {
+        let bad = Occurrence { parent: Some(parent), ..third };
+        assert_eq!(gaps(&[first, other, bad]), Err(Error { offset: 2, reason: Invalid::Parent }));
+    }
+    for bad in [
+        Occurrence { receipt: 20, ..other },
+        Occurrence { position: 2, parent: Some(20), resume: Some(6), ..other },
+    ] {
+        assert_eq!(gaps(&[first, third, bad]), Err(Error { offset: 2, reason: Invalid::Parent }));
+    }
+    for (edit, reason) in [
+        (Occurrence { issuer: 0, ..fourth }, Invalid::Issuer),
+        (Occurrence { resume: Some(6), ..fourth }, Invalid::Owner),
+        (Occurrence { position: 3, ..fourth }, Invalid::Position),
+        (Occurrence { parent: None, ..fourth }, Invalid::Parent),
+        (Occurrence { resume: Some(8), ..fourth }, Invalid::Resume),
+    ] {
+        assert_eq!(gaps(&[first, other, third, edit]), Err(Error { offset: 3, reason }));
+    }
+    let interrupted = Occurrence { complete: false, observed: None, ..third };
+    assert_eq!(gaps(&[interrupted, fourth]), Ok(vec![true, false]));
+}

@@ -615,7 +615,9 @@ The [browser](llm-dlc/tools/loop_review/meter_page.py) shows each side of the ad
 [Turn review](llm-dlc/tools/loop_review/turns.md) follows an exact prompt change through signed local Codex observations.
 With observation enabled, [the adapter](llm-dlc/tools/agent_client.py) uses [a private observer](llm-dlc/tools/loop_review/turn_capture.py) to commit to the input before dispatch and the CLI stream and result at close.
 The [shared rule](llm-dlc/tools/loop_review/turn_protocol.py) checks completion and message agreement.
-The [offline reader](llm-dlc/tools/loop_review/turns.py) verifies the signatures, links resumed attempts and withholds replies after an unsupported decision.
+The [offline reader](llm-dlc/tools/loop_review/turns.py) verifies each signature and interns receipt, session and thread identities.
+The [continuity check](engine/src/continuity.rs) checks issuer uniqueness, resumed context, attempt order and parent commitments before replay.
+An omitted predecessor leaves a gap. A contradictory parent stops the review, even across a gap.
 A [shared fork](llm-dlc/tools/loop_review/turns.md#send-a-fork-without-disclosing-the-prompts) carries the signed frames in order and the reviewer’s proposed commitment under a separate file digest.
 The recipient recomputes the consequences and checks any disclosures locally.
 Only the [projection](llm-dlc/tools/loop_review/turn_page.py) appears in the browser. No model provider attests to these records.

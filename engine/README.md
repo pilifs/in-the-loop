@@ -89,6 +89,19 @@ It retains the reference path for values outside the supported numeric represent
 The [stream rule](src/stream.rs) checks thread identity, call pairing, final message and completion in the optional observer and offline replay.
 The script keeps signatures, source bindings, historical report formats and all outside actions.
 
+### Check missing predecessors
+
+[Continuity](src/continuity.rs) checks ordered selections of independently signed occurrences using one-time keys.
+The importer verifies signatures, validates the envelope and interns opaque commitments first.
+For each stream, positions increase and an adjacent occurrence names its exact parent.
+After a complete close its continuation must match the next resume.
+An incomplete close leaves the earlier outcome unresolved. The replay rule propagates that uncertainty.
+
+The checker returns a missing-context bit per occurrence or the offset and reason for a contradiction.
+A resumed first position can have unknown earlier context. A parent claimed across a gap reserves its identity, even if a later record belongs to another stream.
+A selection cannot establish that no other histories exist.
+The [turn reader](../llm-dlc/tools/loop_review/turns.py) retains a portable inventory check for detached readers and positions exceeding the native unsigned 64-bit range.
+
 ### Replay prerequisites at a recorded instant
 
 The [precedence index](src/precedence.rs) accepts one optional predecessor and one result per occurrence.

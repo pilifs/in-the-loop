@@ -56,32 +56,80 @@ def read(paths):
     return _history(path.read_bytes() for path in paths)
 
 
-def _history(receipts):
-    rows, signers, last, owners = [], set(), {}, {}
-    for n, raw in enumerate(receipts, 1):
-        row = dict(inspect(raw), number=n)
+def _links(rows):
+    ids = {}
+
+    def key(value):
+        return ids.setdefault(value, len(ids)) if value is not None else None
+
+    for row in rows:
         q = row["request"]
-        if row["signer"] in signers:
-            raise ValueError("repeated turn key")
-        signers.add(row["signer"])
-        # A different session identifier cannot make the same thread independent.
-        for thread in (q["resume"], row["thread"]):
-            if thread and owners.setdefault(thread, q["session"]) != q["session"]:
-                raise ValueError("one thread appears under multiple sessions")
-        prev = last.get(q["session"])
-        if prev:
-            if q["attempt"] <= prev["request"]["attempt"]:
-                raise ValueError(f"out-of-order or repeated session attempt at turn {n}")
-            if q["attempt"] == prev["request"]["attempt"] + 1:
-                if q["parent"] != prev["receiptSha256"]:
-                    raise ValueError(f"different parent receipt at turn {n}")
-                if prev["status"] == "complete" and prev["thread"] != q["resume"]:
-                    raise ValueError(f"resumed thread differs at turn {n}")
-        row["gap"] = bool(q["resume"] and (not prev or q["attempt"] > prev["request"]["attempt"] + 1))
-        last[q["session"]] = row
-        rows.append(row)
+        yield dict(receipt=key(row["receiptSha256"]), issuer=key(row["signer"]), stream=key(q["session"]),
+                   position=q["attempt"], parent=key(q["parent"]), resume=key(q["resume"]),
+                   observed=key(row["thread"]), complete=row["status"] == "complete")
+
+
+def _continuity(links):
+    if native.library() and all(link["position"] < 2**64 for link in links):
+        result = native.query({"Continuity": links})
+        if "Err" in result:
+            problem = result["Err"]
+            _reject(problem["reason"], problem["offset"])
+        return result["Ok"]
+    return _portable_gaps(links)
+
+
+def _reject(reason, offset):
+    detail = dict(Issuer="repeated turn key", Owner="one thread appears under multiple sessions",
+                  Position="out-of-order or repeated session attempt", Parent="different parent receipt",
+                  Resume="resumed thread differs")
+    raise ValueError(f"{detail[reason]} at turn {offset + 1}")
+
+
+def _portable_gaps(links):
+    """Track included and omitted predecessors separately in the offline reader."""
+    missing, signers, owners, last, seen = set(), set(), {}, {}, set()
+    gaps = []
+    for i, link in enumerate(links):
+        stream, n, parent = link["stream"], link["position"], link["parent"]
+        prev = last.get(stream)
+        if n < 1 or (n > 1 and link["resume"] is None):
+            _reject("Position", i)
+        if link["issuer"] in signers:
+            _reject("Issuer", i)
+        signers.add(link["issuer"])
+        if link["receipt"] in seen or link["receipt"] in missing:
+            _reject("Parent", i)
+        seen.add(link["receipt"])
+        for token in (link["resume"], link["observed"]):
+            if token is not None and owners.setdefault(token, stream) != stream:
+                _reject("Owner", i)
+        if link["complete"] and link["observed"] is None:
+            _reject("Resume", i)
+        if prev and n <= prev["position"]:
+            _reject("Position", i)
+        adjacent = prev is not None and n == prev["position"] + 1
+        if adjacent:
+            if parent != prev["receipt"]:
+                _reject("Parent", i)
+            if prev["complete"] and prev["observed"] != link["resume"]:
+                _reject("Resume", i)
+        elif parent is not None:
+            if n == 1 or parent in seen or parent in missing:
+                _reject("Parent", i)
+            missing.add(parent)
+        last[stream] = link
+        gaps.append(link["resume"] is not None and not adjacent)
+    return gaps
+
+
+def _history(receipts):
+    rows = [dict(inspect(raw), number=n) for n, raw in enumerate(receipts, 1)]
     if not rows:
         raise ValueError("supply an ordered selection of turn receipts")
+    gaps = _continuity(list(_links(rows)))
+    for row, gap in zip(rows, gaps, strict=True):
+        row["gap"] = gap
     sha = digest(encode([protocol.FRAME, [r["receiptSha256"] for r in rows]]))
     return rows, sha
 

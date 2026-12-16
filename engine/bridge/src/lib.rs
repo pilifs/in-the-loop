@@ -1,7 +1,7 @@
 //! Narrow synchronous ABI for trusted local adapters. Only immutable
 //! indexes live across calls. A stale handle fails as a regular query.
 #![deny(unsafe_op_in_unsafe_fn)]
-use itl_engine::{budget, causal, cover, delivery, precedence, resources, timeout};
+use itl_engine::{budget, causal, continuity, cover, delivery, precedence, resources, timeout};
 use itl_engine::dependencies::{Error, Graph};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -98,6 +98,7 @@ enum Operation {
         events: Vec<delivery::Input>,
         outputs: delivery::Inventory,
     },
+    Continuity(Vec<continuity::Occurrence>),
     Stream(observations::Close),
     Turns(Vec<observations::Row>),
     Graph(Query),
@@ -258,6 +259,7 @@ pub unsafe extern "C" fn itl_query_v1(
                     .and_then(|plan| delivery::verify(plan, events, &outputs));
                 serde_json::to_vec(&result).ok()
             }
+            Operation::Continuity(rows) => serde_json::to_vec(&continuity::gaps(&rows)).ok(),
             Operation::Stream(close) => observations::assess(close),
             Operation::Turns(rows) => observations::turns(rows),
             _ => query(handle, op).ok(),

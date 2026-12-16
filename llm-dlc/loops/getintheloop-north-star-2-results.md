@@ -4,6 +4,18 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can a missing turn explain this parent?
+
+Attempt three can follow an omitted second attempt. It cannot name the first attempt as that missing parent.
+The [engine](../../engine/src/continuity.rs) reserves each omitted parent's commitment and rejects a conflicting claim even when it appears later in a different session.
+A genuinely missing predecessor still leaves the resume unsupported.
+[Newly signed controls](../tools/test_loop_evidence.py) exercise all three cases with the local test adapter's request format.
+
+The native and standalone checks agreed on 14,000 generated selections of five interleaved streams.
+1,410 had continuous context, 4,488 had gaps and 8,102 were invalid.
+The eight signed stand-in turns kept the [original report digest](../tools/loop_review/turns.md#open-a-fork-from-a-teammate) in both modes and the detached reader.
+The checks use the supplied local signatures and cannot establish provider identity or discover omitted histories.
+
 ## How much of a history does one edit need?
 
 On a verified 100,000-event journal with 4,096 independent slots, 128 clock edits needed **3,204 transitions** with the [index](../../engine/README.md#recheck-only-the-slot-an-edit-can-reach).

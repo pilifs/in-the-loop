@@ -73,6 +73,40 @@ class ClaimBinding(unittest.TestCase):
 
 
 class SignedRecords(unittest.TestCase):
+    def test_a_signed_turn_cannot_reassign_a_known_parent_across_a_gap(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from loop_review import exchange, native, turn_protocol as protocol, turns
+
+        first = turns.example()[0][0]
+        row = turns.inspect(first)
+
+        def start(path, session, attempt, parent):
+            with exchange.journal(path, protocol.FRAME) as (key, publish):
+                request = dict(row["request"], session=session, attempt=attempt, parent=parent,
+                               resume=row["thread"] if attempt > 1 else None)
+                publish(dict(request=request, before=protocol.request_id(key, request)))
+            return path.read_bytes()
+
+        with TemporaryDirectory() as folder:
+            path = Path(folder)
+            session = row["request"]["session"]
+            other = start(path / "other", digest(b"other"), 1, None)
+            third = start(path / "gap", session, 3, digest(b"omitted"))
+            bad = [start(path / str(n), session, 3, digest(parent)) for n, parent in enumerate((first, other))]
+
+        def check():
+            rows, _ = turns._history([first, other, third])
+            self.assertEqual([row["gap"] for row in rows], [False, False, True])
+            for selection in ([first, bad[0]], [other, bad[1]], [bad[1], other]):
+                with self.assertRaisesRegex(ValueError, "parent receipt"):
+                    turns._history(selection)
+
+        check()
+        with patch.object(native, "library", return_value=None):
+            check()
+
     def test_one_encoding_covers_the_signature_and_the_whole_canonical_line(self):
         from loop_review import turns, witness
         raw = turns.example()[0][0]
