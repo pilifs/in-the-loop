@@ -1065,6 +1065,17 @@ class Review(unittest.TestCase):
         with self.assertRaises(ValueError):
             control_source._answers(reply, digest(inputs), 8)
 
+    def test_publisher_regression_keeps_the_intact_question_behind_a_failed_omission(self):
+        from loop_review import control_cases
+
+        rows = [dict(id=i, control=9, verdict="established") for i in range(3)]
+        labels = [(kind, i) for i in range(3) for kind in ("history", "invariant")]
+        yes, unknown = (dict(verdict=v, sides={}) for v in ("established", "open"))
+        keep, (first,) = control_cases._select(rows, labels, [yes, unknown] * 3,
+                                               [[yes, unknown, yes, unknown, yes, yes]])
+        self.assertEqual(keep, {0, 2})
+        self.assertEqual(first["invariant"]["call"], 5)
+
     def test_finite_replay_regrades_controls_before_accepting_a_fresh_answer(self):
         import json
         from loop_review import jvm_comparison, jvm_replay, review_reference

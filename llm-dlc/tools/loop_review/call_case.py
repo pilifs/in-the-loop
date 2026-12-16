@@ -40,9 +40,15 @@ def replay(case):
 
 
 def run(args, offline):
-    sys.addaudithook(offline)
+    from . import control_cases
+
     bundle._hex(args.expect)
     case, _ = files.read(args.case, args.expect)
+    if getattr(args, "source", None):
+        return control_cases.check(case, args.source)
+    if case["schema"] == control_cases.SCHEMA:
+        raise ValueError("use the checkout's check-call --source with a trusted local finite_review.py")
+    sys.addaudithook(offline)
     result = replay(case)
     print("Pinned regression ·", case["job"], "·", encode(case["check"]["call"]).decode())
     print("Observed", case["check"]["observed"], "· expected", case["check"]["expected"], "· local", result["actual"])

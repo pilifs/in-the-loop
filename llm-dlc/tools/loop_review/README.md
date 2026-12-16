@@ -13,6 +13,8 @@ Trace an indirect change to its first failed check and copy a pinned command for
 [Check a publisher edit](controls.md#check-an-edit-to-the-publisher) against those decisions, the two worker branches and simulated evidence loss.
 See the first disagreement, what it means for the PR and which other proposals the same edit would satisfy.
 
+[Keep the first counterexamples](controls.md#keep-counterexamples-for-the-next-edit) as a small regression file for the next change to the publisher.
+
 ## Reproduce a change and its worker test
 
 ```sh

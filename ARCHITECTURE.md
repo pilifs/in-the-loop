@@ -416,6 +416,8 @@ The [offline page](llm-dlc/tools/loop_review/controls_page.py) shows each propos
 For a [source comparison](llm-dlc/tools/loop_review/controls.md#check-an-edit-to-the-publisher), the [reader](llm-dlc/tools/loop_review/control_source.py) registers one local publisher edit and the selected proposal before a separate [candidate process](llm-dlc/tools/loop_review/finite_calls.py) answers the decision inputs.
 It compares verdicts and side decisions, checks the primary outcome on complete intent sets and separately scores earlier worker measurements, missing evidence and generated predictions.
 The portable reader reconstructs the signed exchange without loading the candidate.
+The [regression selector](llm-dlc/tools/loop_review/control_cases.py) checks a matching reference exchange and retains representative decisions and the first counterexamples from other edits to the same proposal.
+The checkout’s [check-call command](llm-dlc/tools/loop_review/controls.md#keep-counterexamples-for-the-next-edit) runs explicitly selected local publisher code against those pinned inputs.
 Only the project publisher changes published verdicts.
 [Finite branch replay](llm-dlc/tools/loop_review/branch.md#check-the-decision-on-the-new-branch) checks setup, environment admission, predictions and direct dependencies before computing separate answers from a new worker response.
 The [reader](llm-dlc/tools/loop_review/jvm_replay.py) reproduces the original grades and verdicts and simulates losing each fresh reading.

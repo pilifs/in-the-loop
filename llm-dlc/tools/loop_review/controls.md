@@ -155,3 +155,36 @@ The diagnostic reason stays visible. A local signature attests to the reported e
   These simulations describe the input to the decision function. They make no claim about JVM execution.
 
 [Measured changes and timing](../../loops/getintheloop-north-star-results.md#does-the-publisher-edit-match-the-review)
+
+## Keep counterexamples for the next edit
+
+The two records from [the source example](#check-an-edit-to-the-publisher) can become a smaller test.
+Use the fingerprints printed when recording each candidate.
+The reference must match its registered control requirements and pass every independent check.
+All exchanges must have the same evidence, proposal and role declaration.
+For the example above the declaration is empty.
+
+```sh
+python3 "$tool" control-cases --evidence "$out/reviews.loop" "$pin" \
+  --reference "$out/candidate.loop" "$reference_key" --against "$out/returns.loop" "$returns_key" \
+  --out "$out/corrections.loop"
+```
+
+Keep the resulting file private and save the reported digest separately as `case_pin`.
+The checkout can now try a trusted source edit with just that file and pin.
+The first command should fail on Caffeine #1990. The second should pass.
+
+```sh
+python3 "$tool" check-call "$out/corrections.loop" --expect "$case_pin" --source "$out/returns.py"
+python3 "$tool" check-call "$out/corrections.loop" --expect "$case_pin" --source "$out/predictions.py"
+```
+
+Repeat `--against` to bring in other mistakes. Omit it to keep examples from the reference alone.
+The [selector](control_cases.py) keeps the first difference in each evidence category for each supplied edit.
+It also keeps one example per original verdict, proposed verdict, per-side result and self-control combination, plus the separate worker and fragment examples.
+A selected historical pair always brings all its evidence removal checks.
+The case retains the signed file identities, the original input order and expected decisions. It contains no executable candidate.
+The standalone reader can reproduce the selection from the full evidence and exchanges.
+Only the checkout runs a new candidate, using the local file you name.
+The smaller check relies on the case digest and assumes deterministic, independent calls.
+An edit may still break other decisions. Repeat the full comparison before relying on the change.

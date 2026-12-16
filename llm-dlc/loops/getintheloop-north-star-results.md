@@ -19,6 +19,20 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## What should the next edit test first?
+
+[Keep the counterexamples](../tools/loop_review/controls.md#keep-counterexamples-for-the-next-edit).
+The checkout and standalone reader independently selected **83 calls out of 10,859** from four signed exchanges with the same proposal.
+The two 65,853-byte selections matched byte for byte.
+They retained seven original question and control pairs with all their omission checks, five separately measured pairs and two simulated pairs.
+
+The complete prediction edit passed all 83 checks.
+The return-only edit and the observation comparison each failed two, first on Caffeine #1990 and the simulated equal fragments respectively.
+The edit that removed receipt checks failed ten.
+Seven fresh checkout processes checking the corrected file took a median 104 ms on the same Ryzen host with warm files.
+A separate selection for the unchanged rule matched on all 51 retained calls.
+These selections are small regression tests. The full review remains the evidence for the complete cohort.
+
 ## Does the publisher edit match the review?
 
 [Try the source comparison](../tools/loop_review/controls.md#check-an-edit-to-the-publisher).
