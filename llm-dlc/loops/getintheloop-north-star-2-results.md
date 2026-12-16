@@ -4,6 +4,76 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Why keep the receipt from a failed Spring job?
+
+**Withholding one failed result hid an unexpected change and left three more decisions unresolved.**
+The proposed policy requires every prerequisite pass to have been collected by admission.
+Only changes to verification jobs are in scope. The following events are from 14 December, in UTC.
+
+| Time | Event |
+|---|---|
+| 22:04:55 | The [named prerequisite](../../verification/results/2026/12/14/20261214-210208-spring-04-batch-pin-pin-ab234cff/result.json) failed. |
+| 22:07:36 | Its [replacement](../../verification/results/2026/12/14/20261214-210208-spring-04-batch-pin-pin-58372473/result.json) passed. |
+| 22:07:52 | A [resolution job](../../verification/results/2026/12/14/20261214-210208-spring-04-batch-pin-released-j09-8294d25f/result.json) requiring the original job was admitted. |
+| 22:08:26 | The collector recorded the replacement's pass. |
+
+The sole earlier pass had finished 16 seconds before admission. Waiting for its collection would have changed the gate.
+The 34-second interval describes the recorded run. It cannot predict when that job would start under a new rule.
+The original failure matters because it excludes a second possible pass.
+Removing its receipt or just its index entry in separate in-memory imports gave the same four unresolved admissions.
+
+With [the saved December input](../tools/loop_review/admissions.md#open-the-review), reproduce that case with the checkout or the offline reader.
+
+```sh
+python3 llm-dlc/tools/loop.py admissions "$out/jobs.loop" --collect-before all --allow verify \
+  --losses result --focus 20261214-210208-spring-04-batch-pin-pin-ab234cff \
+  --expect ab2968162b1f294a9d25dc32c6c3a4857d21332f20d7d2e483f5fa6427b06642
+```
+
+The [loss simulation](../tools/loop_review/admissions.md#which-missing-evidence-could-hide-a-surprise) at `4ff29b4e417c` covers all 479 results relevant to the 281 admissions among 4,031 jobs.
+The baseline reproduced 85 gates. It found three intended changes, five surprises and six dependent changes. The other 196 admissions lacked clocks.
+Losing any one of 32 results hid at least one surprise. Those results comprise the five affected consumers, 26 passing providers and the earlier failure above.
+Across all 479 scenarios, 45 hid a changed or dependent decision.
+
+Three of the 13 shared indexes also hid surprises when withheld individually.
+The [December 5 index](../../verification/results/2026/12/05/index.json) mattered to 53 of the 85 supported gates.
+Reimporting the Git tree in memory with each of the 13 indexes omitted in turn reproduced every prediction.
+An unrelated missing entry retained all 85 gates.
+The [partial reader](../tools/loop_review/admissions.md#review-an-incomplete-import) at `e57fbd67bf04` requires a positive gap count to be fully explained and prevents a partial comparison from passing `--check`.
+The simulations hold declarations fixed. A separate import without the December 15 index lost one declaration and stopped since an unknown job could replace any prerequisite.
+
+Initially, rewriting the number of reported gaps to zero let the reader treat a missing Spring index entry as complete.
+It credited 85 admissions when the evidence supported only 77.
+At `de080ce1eaea`, both readers check every pair against the inventory, including a reported zero.
+They rejected the altered count, an omitted source list and a stripped inventory in independently rehashed test files.
+This checks consistency within the disclosed material. The reviewer still needs a trusted input digest or a separate import.
+
+The [Rust projection](../../engine/src/precedence/baseline.rs) at `c04731fd5efb` checks the same chronology for admission and dependency reviews.
+A contradictory provider clock can no longer establish a gate.
+A result that finished after admission and before execution can no longer supply a direct declaration.
+The [tests](../tools/test_loop_gates.py) distinguish both cases from a missing clock.
+The engine and the Python reference agreed on 23,594 decisions across 1,100 generated cohorts, each checked with and without the additional declaration links.
+A separate test with repeated indexes matched 1,691 losses against fresh reconciliation.
+A 4,103-scenario synthetic run crossed the 4,096-scenario batch boundary. Every summary matched the expected coverage and nine selected rows also matched individual replay.
+The original scheduler independently replayed all 492 scenarios, covering 138,252 prerequisite decisions per policy.
+Every summary matched, both with and without the time proposal.
+Two network-isolated local processes, one using Rust and one the standalone reader, returned identical JSON.
+A second import at `0f2fbeba6f18` retained all scenario rows with 4,038 jobs and changed the enclosing digests.
+The existing time protection, cutovers and start-time review digests all reproduced, as did the signed question map and the expanded worker comparisons.
+
+| Median on the 4,031-job history | Rust | Python |
+|---|---:|---:|
+| Prepare the decoded admission evidence | 21.85 ms | 50.97 ms |
+| Compare 479 individual result losses from that preparation | 5.80 ms | 154.13 ms |
+| New process through all 148,739 bytes of JSON | 212 ms | 380 ms |
+
+The [benchmark](../../engine/README.md#measure-the-effect-of-losing-evidence) used CPU 6 on the shared Ryzen AI Max+ 395, release mode and a warm file cache.
+The first two rows use eleven trials and include source inventory checks in preparation and bridge conversion where applicable.
+The sweep checks every 32nd scenario against ordinary replay.
+The earlier preparation at `4ff29b4e417c` took 8.13 ms with Rust and 34.55 ms in Python when it trusted the reported zero gaps.
+The last row used seven new interpreters per mode, concurrent tests, the saved file and `--expect` through a pipe. It excludes the Git import.
+On the [synthetic chain](../../engine/examples/prerequisites.rs), checking 50,000 uses of one line of 50,000 alternatives took a median 3.20 ms over eleven trials on the same core, excluding decoding and storage.
+
 ## Can a missing clock hide a late release?
 
 **Three claims previously passed both occupancy reviews despite an impossible order.**
@@ -887,7 +957,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for evidence selection, history comparison, incremental turn capture, signed exchange order, prompt and launch forks, prerequisite decisions, dependency queries, conditional requests, time policy sweeps, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
+The checkout uses the compiled core for evidence selection, history comparison, incremental turn capture, signed exchange order, prompt and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, time policy sweeps, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.
