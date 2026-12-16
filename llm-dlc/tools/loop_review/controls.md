@@ -46,7 +46,7 @@ python3 "$tool" controls --require stable --require cascade --allow Control --ch
 The [reader](controls.py) checks each registration, grade, named control, trial, observation path and deployment in one assessment.
 It resolves an implicit deployment only on a single deployment file.
 It checks the attempt reported by the publisher and records its receipt digest.
-It reproduces the decision with the [publisher's finite rule](../finite_review.py) before applying a proposal.
+It reproduces the decision with the [pinned publisher rule](finite_v1.py) before applying a proposal.
 Each failed condition withholds the control. The same decision rule must then return open.
 Propagation starts only at direct changes and visits each dependent at most once.
 Mutual checks can propagate a loss without causing one by themselves.
@@ -72,7 +72,7 @@ python3 "$tool" reader "$out/reader.pyz"
   cd "$out"
   python3 -I -S reader.pyz controls --evidence reviews.loop \
     08f1138782b4b315db06b26614f91f79c1f420516e9543f46197bc021945bd8e \
-    --expect 7d68cdccb837ce8f4705dfd8d2dbfd99b6715990641726c31f5e6ecb914cfebe --html received.html
+    --expect bf241e6660e09ae365d67dc46643b88abb0a69fbbaf54802abc438fe676ee285 --html received.html
   cmp controls.html received.html
 )
 ```
@@ -87,3 +87,71 @@ Add `--against-git` to the checkout command with `--evidence FILE SHA256` to che
 This checks the published records. Authenticating the worker or rechecking its execution needs separate evidence.
 
 [Results and latency](../../loops/getintheloop-north-star-results.md#stricter-control-rules-across-the-factory) · [Separate JVM executions](branch.md#check-the-decision-on-the-new-branch)
+
+## Check an edit to the publisher
+
+Use the private evidence and reader from [the preceding example](#share-a-private-comparison).
+The checkout can draft any combination of the four direct checks.
+Following a dependency chain needs the whole assessment. A single call to `qualify` sees just the question and its control.
+
+```sh
+pin=08f1138782b4b315db06b26614f91f79c1f420516e9543f46197bc021945bd8e
+python3 "$tool" controls --evidence "$out/reviews.loop" "$pin" --draft-rule "$out/predictions.py"
+diff -u llm-dlc/tools/finite_review.py "$out/predictions.py"
+```
+
+The difference adds an equality check over the whole control prediction, including text fragments and effects.
+Read the draft before running it. Only use trusted local Python.
+Supply your own edit or the checkout’s `llm-dlc/tools/finite_review.py` in its place to check that file against the same proposal.
+
+```sh
+python3 "$tool" controls --evidence "$out/reviews.loop" "$pin" \
+  --require stable --source "$out/predictions.py" --record "$out/candidate.loop" --html "$out/edit.html"
+```
+
+The rule matches the proposed changes. All 25 proposed reopenings still need review.
+Use `--allow ROLE` to declare intended changes **before** recording. Use the same declaration to verify the exchange.
+An implementation difference, failed simulation or missing answer fails the command.
+With `--check`, an unexpected reopening fails it too.
+
+To see why a direct comparison of return values falls short, try a second draft.
+
+```sh
+sed 's/json.dumps(prediction\["parent"\], sort_keys=True) != json.dumps(prediction\["fix"\], sort_keys=True)/prediction["parent"].get("return") != prediction["fix"].get("return")/' \
+  "$out/predictions.py" > "$out/returns.py"
+python3 "$tool" controls --evidence "$out/reviews.loop" "$pin" \
+  --source "$out/returns.py" --record "$out/returns.loop" --html "$out/returns.html"
+```
+
+This exits 1. Open **First mismatch**, then inspect control `q3` of Caffeine #1990.
+Both predictions specify text fragments. Only the full comparison notices the change.
+**Primary outcomes** shows why it matters to the PR. The edit would keep the assessment covered while the proposal would reopen it.
+
+### Verify a signed comparison
+
+Give a teammate the private evidence, signed exchange and a trusted standalone reader with Python’s `cryptography` package.
+Send the witness fingerprint and the comparison digest independently.
+Use the command in **Reproduce this choice and check its limits** from that folder.
+The reader checks both signatures, reconstructs the candidate program as bytes, regenerates its inputs and scores the signed answers.
+No code from the exchange is imported.
+Changing the proposal in the browser compares the **same answers** to another set of requirements.
+The original registration stays visible.
+
+The [checkout](control_source.py) registers the proposal, source, program digest and ordered input digest under a fresh local key before starting a [separate process](exchange.py) without the checkout or network.
+The [adapter](finite_calls.py) restores input key order and passes one object twice for a self-control.
+It uses the public caller’s equality and substring semantics.
+The rule must be deterministic and leave arguments alone. This exchange checks only the returned verdict and per-side decisions used by the publisher.
+The diagnostic reason stays visible. A local signature attests to the reported exchange. It gives no independent assurance about the host or the imported jobs.
+
+* The [baseline](finite_v1.py) is the byte-for-byte publisher rule at `932dda55`.
+  Keeping it separate permits reviewing an uncommitted edit to the live rule.
+  An assessment contributes a primary outcome only when every intent verdict is available and their original aggregate matches publication.
+* The reader also grades the [two earlier worker packets](branch.md#check-the-decision-on-the-new-branch) when the exact original reviews are present.
+  These are pinned regression inputs. Their separate measurements have their own receipt paths.
+  Follow the branch commands for the full setup and dependency checks.
+* Each simulated omission removes the control, domain, falsifier, a reading or a receipt independently.
+  Every such call must return open with no side decisions.
+  Two generated controls test whether equal fragment predictions can support different matching results, and different predictions can match the same result.
+  These simulations describe the input to the decision function. They make no claim about JVM execution.
+
+[Measured changes and timing](../../loops/getintheloop-north-star-results.md#does-the-publisher-edit-match-the-review)

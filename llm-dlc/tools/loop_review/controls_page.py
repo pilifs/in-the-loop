@@ -31,6 +31,13 @@ def render(report, pin):
   <div class="actions"><button id="first">First change →</button><button id="surprise">First unexpected →</button>
   <button id="indirect">First indirect →</button></div>
 </div>
+<section id="implementation" hidden aria-label="Check the rule edit">
+  <div class="line"><strong id="match" role="status"></strong><small id="registration"></small></div>
+  <div id="checks" class="actions"></div>
+  <details id="primary"><summary></summary><p></p><div></div></details>
+  <details id="source"><summary>Rule edit and local witness</summary></details>
+  <details id="alternatives"><summary>Compare this edit with every proposal</summary></details>
+</section>
 <div class="review">
 <details id="catalog"><summary>Find a question</summary>
   <input id="search" type="search" aria-label="Search questions, controls or PRs" autocomplete="off"
@@ -72,6 +79,15 @@ button,summary,label {overflow-wrap:anywhere}
 #totals span {font-size:13px}
 #result {margin:11px 0 14px;gap:8px;font-size:14px}
 #impact {font-weight:600}
+#checks {margin-top:8px}
+#checks button {color:var(--tone);background:var(--tint);border:none;padding:5px 9px}
+#checks button:enabled:hover {text-decoration:underline}
+#checks button[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--tone)}
+#primary div,#alternatives div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:5px;margin-top:8px}
+#primary button,#alternatives button {text-align:left}
+#primary small,#alternatives small {display:block;font-weight:400;margin-top:4px}
+#primary .alert small {color:var(--tone)}
+#alternatives button:disabled {background:#e5f5ee;color:var(--teal)}
 .review {grid-template-columns:minmax(0,32%) minmax(0,1fr)}
 #catalog {margin:0}
 #search {margin-top:10px;font-size:14px}
@@ -119,7 +135,7 @@ mark {background:#ffe3b0;color:#623b0d}
 SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id),num=n=>n.toLocaleString("en-US");
-const report=JSON.parse(el("report").textContent),{rows,choices,guards,allow}=report;
+const report=JSON.parse(el("report").textContent),{rows,choices,guards,allow,implementation:edit}=report;
 const names={changed:"Changed",unexpected:"Unexpected",unknown:"Outside scope",preserved:"Preserved",all:"All"};
 const tone={changed:"intended",intended:"intended",unexpected:"unexpected",unknown:"unknown",preserved:"preserved",all:"unknown"};
 const project=q=>{
@@ -164,8 +180,71 @@ const filters=Object.keys(names).map(key=>{
 const lookup=new Map(rows.map((q,i)=>[JSON.stringify([q.case,q.id]),i]));
 const terms=rows.map(q=>[project(q),q.case,q.role,q.id,q.statement,q.control,q.controlStatement,q.domain,q.gap]
   .join(" ").toLowerCase());
-let choice,states,filter,selected,results,offset;
+let choice,states,filter,selected,results,offset,checks;
 const size=25;
+function source(){
+  el("allow").prepend("Proposal · ");
+  el("implementation").hidden=false;
+  const box=el("source");
+  add(box,"p","The local witness recorded answers from a candidate process. Worker imports are unsigned. "+
+    "Changing requirements compares the same answers with a different proposal. "+
+    "The invariant checks remove evidence and require the edited rule to leave the question open.");
+  if(edit.diff){
+    const patch=add(box,"div",null,"patch");
+    patch.tabIndex=0;
+    for(const line of edit.diff.split("\n")){
+      const kind=/^(--- |\+\+\+ )/.test(line)?"file":line.startsWith("@@")?"range":
+        line.startsWith("+")?"added":line.startsWith("-")?"removed":"";
+      add(patch,"code",line,kind);
+    }
+  }else add(box,"p","The candidate source matches the original rule.");
+  for(const [name,sha] of [["Candidate source",edit.sourceSha256],["Candidate program",edit.programSha256],
+    ["Inputs",edit.inputsSha256],["Answers",edit.answersSha256],["Local witness key",edit.witness],
+    ["Witness journal",edit.journalSha256],["Comparison reader",edit.readerSha256]])pin(box,name+" SHA-256",sha);
+  const list=add(el("alternatives"),"div");
+  for(const c of [...choices].sort((a,b)=>a.mismatches.length-b.mismatches.length)){
+    const b=add(list,"button",c.require.map(k=>labels.get(k)).join(" + ")||"Original requirements");
+    b.value=choices.indexOf(c);
+    add(b,"small",(c===choices[edit.registered]?"Registered · ":"")+"Differences · "+
+      num(c.mismatches.length)+" historical · "+num(c.branchMismatches.length)+" branch · "+num(c.simulated.length)+" simulated");
+    b.onclick=()=>{el("alternatives").open=false;choose(c);el("guards").scrollIntoView()};
+  }
+}
+function compare(){
+  const {branches,generated,invariants,violations}=edit;
+  const {mismatches,branchMismatches,simulated,primary}=choice;
+  const n=rows.length-choice.unknown;
+  el("implementation").className=mismatches.length||branchMismatches.length||simulated.length||violations.length?"alert":"preserved";
+  el("registration").textContent=choice===choices[edit.registered]?"Registered proposal":"Exploring another proposal";
+  el("match").textContent="Rule edit · "+num(n-mismatches.length)+" of "+num(n)+" historical decisions match the proposal";
+  for(const b of el("alternatives").querySelectorAll("button"))b.disabled=choice===choices[b.value];
+  checks=new Map();
+  el("checks").replaceChildren();
+  function check(name,indices,failures){
+    const b=add(el("checks"),"button",name+(indices.length?" →":""),failures?"alert":"preserved");
+    checks.set(b,new Set(indices));
+    b.disabled=!indices.length;
+    b.onclick=()=>{filter=b;el("search").value="";browse();focusQuestion()};
+  }
+  check(mismatches.length?"First mismatch · "+num(mismatches.length)+" historical":"No historical differences",
+    mismatches,mismatches.length);
+  if(branches.length)check("Fresh decisions · "+branchMismatches.length+" of "+branches.length+" differ",
+    [...branchMismatches.map(i=>branches[i].index),...branches.map(b=>b.index)],branchMismatches.length);
+  else add(el("checks"),"span","No fresh decisions","tag unknown");
+  check("Simulated differences · "+num(simulated.length)+" of "+num(generated-invariants),
+    [...simulated,...edit.simulations].map(s=>s.index),simulated.length);
+  check("Invariant violations · "+num(violations.length)+" of "+num(invariants),violations.map(s=>s.index),violations.length);
+  const panel=el("primary"),list=panel.querySelector("div");
+  panel.querySelector("summary").textContent="Primary outcomes · "+num(primary.changed.length)+
+    " of "+num(primary.assessed)+" change under either rule · "+num(primary.outside)+" outside scope";
+  panel.querySelector("p").textContent="Only assessments with every intent question checked count here. Open the first intent question for each.";
+  list.replaceChildren();
+  for(const d of primary.changed){
+    const b=add(list,"button",project(rows[d.index])+" →",d.proposed===d.actual?"":"alert");
+    add(b,"small","Published "+d.before+" · Proposed "+d.proposed+" · Edit "+d.actual);
+    b.onclick=()=>jump(d.index);
+  }
+}
 function choose(candidate){
   choice=candidate;
   for(const t of toggles)t.checked=choice.require.includes(t.value);
@@ -184,17 +263,21 @@ function choose(candidate){
   const requirements=choice.require.length?choice.require:["none"];
   el("command").textContent="python3 -I reader.pyz controls --evidence reviews.loop "+report.evidenceSha256+
     requirements.map(name=>" --require "+name).join("")+
-    allow.map(role=>" --allow '"+role.replaceAll("'","'\\''")+"'").join("")+" --expect "+choice.sha256;
+    allow.map(role=>" --allow '"+role.replaceAll("'","'\\''")+"'").join("")+
+    (edit?" --witness candidate.loop "+edit.witness:"")+" --expect "+choice.sha256;
   el("reset").hidden=choice===choices[report.selected];
+  if(edit)compare();
   filter=choice.changed?"changed":"all";
   el("search").value="";
   browse(choice.first);
 }
 function browse(prefer){
   for(const b of filters)b.setAttribute("aria-pressed",b.value===filter);
+  for(const b of checks?.keys()||[])b.setAttribute("aria-pressed",b===filter);
   const term=el("search").value.trim().toLowerCase();
-  results=rows.map((_,i)=>i).filter(i=>(filter==="all"||filter===states[i]||
-    filter==="changed"&&["intended","unexpected"].includes(states[i]))&&terms[i].includes(term));
+  const candidates=checks?.has(filter)?[...checks.get(filter)]:rows.map((_,i)=>i).filter(i=>filter==="all"||filter===states[i]||
+    filter==="changed"&&["intended","unexpected"].includes(states[i]));
+  results=candidates.filter(i=>terms[i].includes(term));
   selected=results.includes(prefer)?prefer:results[0];
   offset=Math.max(0,Math.floor(results.indexOf(selected)/size))*size;
   page();
@@ -236,6 +319,7 @@ function readings(box,sides,expected,highlight=false){
     const card=add(grid,"div",null,"reading"),title=add(card,"div",null,"line");
     add(title,"b",side==="parent"?"Parent":"Fix");
     add(title,"span",outcome,"tag "+(outcome==="matched"?"preserved":"unexpected"));
+    if(edit&&sides[side].finiteVerdict)add(card,"small","Published verdict · "+sides[side].finiteVerdict);
     const prediction=JSON.stringify(expected[side]),actual=JSON.stringify(observed);
     add(card,"small",prediction===actual?"Predicted and observed":"Predicted");
     const value=add(card,"code");
@@ -274,6 +358,41 @@ function cause(notice,q){
   add(notice,"div",root.id+" relies on “"+root.control+"”, which fails "+
     failed.map(id=>labels.get(id)).join(" · "));
 }
+function implementation(box){
+  function decision(title,d,diff){
+    const panel=add(box,"div",null,"notice "+(diff?"alert":"preserved"));
+    add(panel,"b",title+" · "+d.verdict);
+    if(Object.keys(d.sides).length)add(panel,"div","Parent · "+d.sides.parent+" · Fix · "+d.sides.fix);
+    if(d.reason)add(panel,"div",d.reason);
+    return panel;
+  }
+  const mismatch=choice.mismatches.includes(selected);
+  decision(mismatch?"Rule edit differs from proposal":"Rule edit matches proposal",edit.decisions[selected],mismatch);
+  edit.branches.forEach((d,i)=>{
+    if(d.index!==selected)return;
+    const diff=choice.branchMismatches.includes(i);
+    const panel=decision("Separate worker · original rule "+d.before+" → edited rule",d,diff);
+    add(panel,"div",diff?"Differs from proposal":"Matches proposal");
+    const info=add(panel,"details");
+    add(info,"summary","Unsigned worker import");
+    pin(info,"Job",d.job);
+    pin(info,"Reported receipt SHA-256",d.receiptSha256);
+    pin(info,"Worker packet SHA-256",d.packetSha256);
+  });
+  for(const d of edit.violations)if(d.index===selected)decision("Invariant violation · "+d.test+" · expected open → edit",d,true);
+  for(const d of edit.simulations)if(d.index===selected){
+    const failure=choice.simulated.find(s=>s.index===selected&&s.test===d.test);
+    const panel=decision("Simulation · "+d.test+" · "+(failure?"expected "+failure.expected+" → edit":"matches proposal"),d,!!failure);
+    if(d.expectedPredictions&&d.observations){
+      const inputs=add(panel,"details");
+      add(inputs,"summary","Generated control inputs");
+      for(const side of ["parent","fix"]){
+        pin(inputs,side+" · predicted",JSON.stringify(d.expectedPredictions[side]));
+        pin(inputs,side+" · simulated result",JSON.stringify(d.observations[side]));
+      }
+    }
+  }
+}
 function inspect(){
   const box=el("detail");
   box.replaceChildren();
@@ -295,6 +414,7 @@ function inspect(){
     add(notice,"div",q.gap);
   }else{
     cause(notice,q);
+    if(edit)implementation(box);
     add(box,"h3","Question · "+q.subject);
     if(q.deployment||q.subjectId)add(box,"small",[q.subjectId,q.deployment&&"Deployment · "+q.deployment].filter(Boolean).join(" · "));
     add(box,"p",q.domain);
@@ -340,5 +460,6 @@ el("surprise").onclick=()=>jump(choice.firstUnexpected);
 el("reset").onclick=()=>choose(choices[report.selected]);
 el("catalog").open=!mobile.matches;
 mobile.onchange=()=>el("catalog").open=!mobile.matches;
+if(edit)source();
 choose(choices[report.selected]);
 """

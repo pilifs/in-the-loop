@@ -1042,6 +1042,29 @@ class Review(unittest.TestCase):
         self.assertEqual((full["firstUnexpected"], full["indirect"], full["preserved"], full["unknown"]), (0, 2, 1, 1))
         self.assertFalse(controls._choice(rows, users, {"cascade"}, set())["changed"])
 
+    def test_finite_candidate_preserves_call_order_and_self_control_when_removing_evidence(self):
+        import json
+        from loop_review import control_source, finite_calls, finite_v1
+
+        claim = dict(id="sample", role="Control", control="sample", domain="one input", falsifier="another result",
+                     expected={s: {"return": "ok"} for s in ("parent", "fix")},
+                     sides={s: dict(kind="finite original JVM", receipt="observations.json", conclusion="matched")
+                            for s in ("parent", "fix")})
+        def candidate(question, control, agrees):
+            self.assertEqual(next(iter(question["expected"])), "parent")
+            if control is not None:
+                self.assertIs(control, question)
+            return finite_v1.qualify(question, control, agrees)
+
+        inputs = finite_calls.inputs([[[claim, claim], True]])
+        reply = dict(finite_calls.answer(json.loads(inputs), candidate), inputsSha256=digest(inputs))
+        first, *others = control_source._answers(reply, digest(inputs), 8)
+        self.assertEqual(first["verdict"], "established")
+        self.assertEqual([r["verdict"] for r in others], ["open"] * 7)
+        reply["order"][0] = False
+        with self.assertRaises(ValueError):
+            control_source._answers(reply, digest(inputs), 8)
+
     def test_finite_replay_regrades_controls_before_accepting_a_fresh_answer(self):
         import json
         from loop_review import jvm_comparison, jvm_replay, review_reference

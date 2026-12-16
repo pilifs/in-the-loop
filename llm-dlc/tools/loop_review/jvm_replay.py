@@ -2,7 +2,7 @@
 import sys
 from typing import NamedTuple
 
-import finite_review
+from . import finite_v1 as finite_review
 
 from . import digest, encode, engine, files, impact
 

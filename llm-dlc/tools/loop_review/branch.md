@@ -251,11 +251,11 @@ For Hop, run the following command in the checkout or add the same private basis
 
 ```sh
 python3 llm-dlc/tools/loop.py review --example hop --html hop.html \
-  --expect-replay 4fe75a713a387e8e85dea2047db732d25da5abddaaf0e7e2f6454dc550d1f673
+  --expect-replay 0df7a557e4d9a2e536a8b8591dec11a3689c14f7f3edd9a0275f607686f43871
 ```
 
 The [detector example](precision.md#reproduce-the-six-detector-and-resource-readings) accepts the same option with
-`e23ea48148ebe4848b7547eea2b019c179d027c7dbbdde156327a6c5c36b8376`.
+`3b627519b89d690e3c6f679796ef67e4b5a7779f1d47c767e8b68638710691bb`.
 The **Finite branch review** shows the registered predictions, both grades, the control and the separate decision for each question.
 Open **What if one reading were missing?** to see which decisions actually depend on that reading.
 The reader reruns the rule once per omission. These are simulations. No historical value fills the hole.
@@ -268,7 +268,7 @@ The prediction recorded by the worker has to agree with the reader.
 A changed caller, an unsupported binding, a changed exception context or another dependency can withhold this assessment.
 A contradictory registration or baseline fails verification.
 
-The [same rule as the project publisher](../finite_review.py) requires matching observations on both revisions of the named control.
+The [pinned copy](finite_v1.py) of the [project publisher’s rule](../finite_review.py) requires matching observations on both revisions of the named control.
 A contradiction can refute a return prediction only with an independent control whose prediction stays unchanged.
 Other mismatches can leave a question open. Matching a finite prediction says nothing about other inputs.
 The [Tika example](precision.md#test-one-request-in-a-pick) also checks the unlinked packaged resource control.

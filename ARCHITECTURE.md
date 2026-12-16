@@ -413,10 +413,13 @@ A different caller or runtime blocks equivalence even if the worker passed. Fres
 [Reviewing control rules](llm-dlc/tools/loop_review/controls.md) applies stricter evidence requirements to published project questions.
 The [reader](llm-dlc/tools/loop_review/controls.py) checks the reported grades against observation files and replays the publisher’s finite rule.
 The [offline page](llm-dlc/tools/loop_review/controls_page.py) shows each proposed reopening and can follow it from a dependent question back to the control that failed a check.
+For a [source comparison](llm-dlc/tools/loop_review/controls.md#check-an-edit-to-the-publisher), the [reader](llm-dlc/tools/loop_review/control_source.py) registers one local publisher edit and the selected proposal before a separate [candidate process](llm-dlc/tools/loop_review/finite_calls.py) answers the decision inputs.
+It compares verdicts and side decisions, checks the primary outcome on complete intent sets and separately scores earlier worker measurements, missing evidence and generated predictions.
+The portable reader reconstructs the signed exchange without loading the candidate.
 Only the project publisher changes published verdicts.
 [Finite branch replay](llm-dlc/tools/loop_review/branch.md#check-the-decision-on-the-new-branch) checks setup, environment admission, predictions and direct dependencies before computing separate answers from a new worker response.
 The [reader](llm-dlc/tools/loop_review/jvm_replay.py) reproduces the original grades and verdicts and simulates losing each fresh reading.
-It shares the [finite decision rule](llm-dlc/tools/finite_review.py) with the [project assessment](llm-dlc/tools/project_assessment.py).
+Both readers keep a [pinned baseline](llm-dlc/tools/loop_review/finite_v1.py) of the [finite decision rule](llm-dlc/tools/finite_review.py) used by the [project assessment](llm-dlc/tools/project_assessment.py).
 The replay digest binds both requests, the worker packet, the decision code and the separate results. The original graph and publication keep their earlier meaning.
 For a [new budget choice](llm-dlc/tools/loop_review/precision.md#test-one-request-in-a-pick), the draft binds the pick and its replayed report to the parent journal.
 The version 2 test and JVM observations name that pick in place of an implementation attempt.

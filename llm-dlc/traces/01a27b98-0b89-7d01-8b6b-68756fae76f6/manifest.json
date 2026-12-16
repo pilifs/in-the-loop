@@ -12,30 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T11:11:41.888Z",
-  "duration_seconds": 49610,
+  "ended": "2026-12-16T11:28:49.163Z",
+  "duration_seconds": 50637,
   "stats": {
-    "turns": 29,
-    "api_calls": 3881,
-    "tool_calls": 6465,
-    "tool_errors": 84,
-    "compactions": 26,
+    "turns": 30,
+    "api_calls": 3959,
+    "tool_calls": 6582,
+    "tool_errors": 85,
+    "compactions": 27,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 7405357,
-      "output_tokens": 1556744,
-      "cache_read_input_tokens": 743594200,
+      "input_tokens": 7582823,
+      "output_tokens": 1590139,
+      "cache_read_input_tokens": 754404390,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3392,
-    "Bash": 2677,
-    "apply_patch": 169,
-    "spawn_agent": 92,
-    "send_message": 79,
-    "followup_task": 51,
-    "list_agents": 5
+    "exec": 3449,
+    "Bash": 2721,
+    "apply_patch": 174,
+    "spawn_agent": 95,
+    "send_message": 84,
+    "followup_task": 53,
+    "list_agents": 6
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -63,9 +63,12 @@
     "llm-dlc/tools/loop_review/capture.py",
     "llm-dlc/tools/loop_review/combination.py",
     "llm-dlc/tools/loop_review/combine.md",
+    "llm-dlc/tools/loop_review/control_source.py",
+    "llm-dlc/tools/loop_review/controls.py",
     "llm-dlc/tools/loop_review/demo.py",
     "llm-dlc/tools/loop_review/exchange.py",
     "llm-dlc/tools/loop_review/files.py",
+    "llm-dlc/tools/loop_review/finite_calls.py",
     "llm-dlc/tools/loop_review/impact.md",
     "llm-dlc/tools/loop_review/impact.py",
     "llm-dlc/tools/loop_review/implementation.py",
@@ -477,24 +480,38 @@
     {
       "index": 26,
       "started": "2026-12-16T10:49:36.130Z",
-      "ended": "2026-12-16T11:11:41.888Z",
+      "ended": "2026-12-16T11:15:36.949Z",
       "turns": 1,
-      "api_calls": 108,
+      "api_calls": 114,
       "usage": {
-        "input_tokens": 258027,
-        "output_tokens": 46185,
-        "cache_read_input_tokens": 19777482,
+        "input_tokens": 260648,
+        "output_tokens": 53650,
+        "cache_read_input_tokens": 21326132,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 256896
+      "peak_context_tokens": 259428
+    },
+    {
+      "index": 27,
+      "started": "2026-12-16T11:15:36.955Z",
+      "ended": "2026-12-16T11:28:49.163Z",
+      "turns": 1,
+      "api_calls": 72,
+      "usage": {
+        "input_tokens": 174845,
+        "output_tokens": 25930,
+        "cache_read_input_tokens": 9261540,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 175443
     }
   ],
   "log": {
-    "sha256": "ddf639617ebfd053f67edfda57b39a82bcf25f84253a4661d84e0d2beef36c89",
-    "bytes": 58618435,
-    "lines": 30681,
+    "sha256": "1fa1087ae6b1294f8b90c66f9f4d2efd72b576b91fef6181698aff8a0f4aa81e",
+    "bytes": 59901697,
+    "lines": 31303,
     "gzip_bytes": null,
-    "cutId": "024b20026f33a9339ac4c0ff619853a8e3b2ac999e3d86d90a14d2f6e4acd00c",
+    "cutId": "745b95899662d47f5903b7ea0e53b8b5ddea0f6a6c03e0c2b092ec67431d07f9",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -1139,6 +1156,14 @@
       "summary": "Review stricter controls against published project decisions",
       "body": "Replay 943 finite verdicts and their named controls from 117 observation files. Compare all 32 combinations of stricter requirements, follow indirect losses through mutual controls, and check changes against declared roles. Matching the whole control prediction would reopen 25 decisions. Propagating that loss would reopen 50 more. The publisher keeps its original policy.\n\nThe previous factory code matched every assessed verdict and side grade. An independent traversal matched all 32 selections, including on a second revision. Chromium checked the 32 choices at two widths. The isolated reader rebuilt the control page in a median 394 ms across seven fresh processes and regenerated both JVM branch pages byte for byte. Inventory lint and 326 selected tests passed in run 26b4a6b37e2c450cbdad46907832387b.",
       "log_sha256": "ddf639617ebfd053f67edfda57b39a82bcf25f84253a4661d84e0d2beef36c89"
+    },
+    {
+      "change_id": "sswtumrmxosntvzwywtkwoqnwslmwzss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check publisher edits against witnessed finite decisions",
+      "body": "Keep the original rule separate from editable source. Draft a proposed control requirement, ask the trusted candidate in a separate process, sign its inputs and answers, and compare the same answers to all 32 proposals offline. Project the primary outcome only on complete intent evidence and grade the Hop and Tika worker measurements separately.\n\nThe complete prediction draft matched 943 published cases and five worker cases. A return-only edit missed four Caffeine questions. Two generated examples and 9,909 evidence removals caught errors history missed. Standalone replay verified all four exchanges and reproduced the pages byte for byte. Browser checks covered both widths and all choices. The 327 selected tests passed in ffe750ecbd9a4b0b899e106d34bb40a2.",
+      "log_sha256": "1fa1087ae6b1294f8b90c66f9f4d2efd72b576b91fef6181698aff8a0f4aa81e"
     }
   ],
   "logs": {
@@ -1859,6 +1884,15 @@
       "lines": 30681,
       "gzip_bytes": null,
       "cutId": "024b20026f33a9339ac4c0ff619853a8e3b2ac999e3d86d90a14d2f6e4acd00c",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "1fa1087ae6b1294f8b90c66f9f4d2efd72b576b91fef6181698aff8a0f4aa81e": {
+      "url": null,
+      "bytes": 59901697,
+      "lines": 31303,
+      "gzip_bytes": null,
+      "cutId": "745b95899662d47f5903b7ea0e53b8b5ddea0f6a6c03e0c2b092ec67431d07f9",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

@@ -19,6 +19,34 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## Does the publisher edit match the review?
+
+[Try the source comparison](../tools/loop_review/controls.md#check-an-edit-to-the-publisher).
+An edit that compared only the control’s exact return field missed **four decisions on Caffeine #1990**.
+The first, `q1`, relies on `q3`, whose predicted text changes from `closes=1` and `LF=false` to `closes=0` and `LF=true`.
+The incomplete edit keeps the PR covered.
+The full prediction rule would reopen it, along with Tika #3473 and #3543.
+The reader reproduced the primary outcomes of 114 assessments with complete intent evidence. It left 68 outside that comparison.
+
+| Candidate against the same prediction requirement | Historical mismatches out of 943 | Fragment examples missed out of 2 | Evidence losses missed out of 9,909 |
+|---|---:|---:|---:|
+| Check only the return field | 4 | 1 | 0 |
+| Compare the actual observations | 0 | 2 | 0 |
+| Compare complete predictions but omit a receipt check | 0 | 0 | 3,434 |
+| Compare complete predictions and retain the receipt checks | 0 | 0 | 0 |
+
+All four matched the five decisions on separate worker measurements.
+Both Hop questions kept their support. All three Tika questions would reopen because the control predicts a different registry digest.
+Only the detector links to the Tika budget target. The other two are checks on packaged resources.
+The same inputs checked all 16 direct drafts. The reader also compares each response to the alternatives with propagation.
+No publisher rule was installed and no JVM time was requested.
+
+Seven fresh Python 3.14.4 processes with warm files on the Ryzen AI Max+ 395 took a median **643 ms** from the candidate command to a signed record and complete HTML.
+This includes loading the pinned 325-review envelope and running the edit in a separate process.
+The standalone reader with no Git or network took **506 ms** to verify the signatures and reconstruct the same page, also over seven processes.
+An edited source or answer, dropped, repeated or truncated frame, different key, changed intent or incorrect pin failed verification.
+The new reader pins in the control and branch guides reflect the separation of the baseline from the editable publisher file.
+
 ## Stricter control rules across the factory
 
 [Open the comparison](../tools/loop_review/controls.md).

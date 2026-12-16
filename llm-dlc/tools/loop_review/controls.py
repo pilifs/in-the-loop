@@ -6,9 +6,8 @@ from pathlib import Path
 import re
 import sys
 
-import finite_review
-
 from . import PORTABLE, bundle, digest, encode, files, impact
+from . import finite_v1 as finite_review
 
 INPUTS = "factory-control-inputs/v1"
 SCHEMA = "factory-control-review/v1"
@@ -34,6 +33,11 @@ def arguments(p):
         p.add_argument("--rev", help="local Git commit (default December reference)")
         p.add_argument("--against-git", action="store_true", help="also compare supplied evidence to the original Git tree")
         p.add_argument("--save-evidence", type=Path, help="save the private review inventory and original reviews")
+        p.add_argument("--source", type=Path, help="run a trusted local finite_review.py in a separate process")
+        p.add_argument("--record", type=Path, help="new private file for the signed --source exchange")
+    p.add_argument("--witness", nargs=2, metavar=("FILE", "FINGERPRINT"),
+                   help="check a signed exchange without executing the enclosed candidate")
+    p.add_argument("--draft-rule", type=Path, help="write the selected direct checks as a proposed finite_review.py")
     p.add_argument("--evidence", nargs=2, required=PORTABLE, metavar=("FILE", "SHA256"),
                    help="check the original review inventory against an independent pin")
     p.add_argument("--require", action="append", choices=[*NAMES, "none"],
@@ -136,7 +140,7 @@ def _outside(q, c):
     return None
 
 
-def _rows(case, raw, observations):
+def _rows(case, raw, observations, calls):
     doc = json.loads(raw)
     pin = digest(raw.encode())
     questions = doc.get("qualifiedQuestions", [])
@@ -195,6 +199,8 @@ def _rows(case, raw, observations):
         # A missing control must actually reopen the question under the publisher's rule.
         if finite_review.qualify(claim, None, _agrees).verdict != "open":
             raise ValueError("withholding the named control did not reopen the claim")
+        if calls is not None:
+            calls[case, key] = (claim, control)
         yield dict(record, domain=q["domain"], controlSubject=cq["subject"], controlNames=cq["control"],
                    job=attempt["job"], receiptSha256=attempt["receiptSha256"],
                    retained=bool(attempt.get("retainedFrom")), reused=bool(attempt.get("reusedObservations")),
@@ -236,7 +242,7 @@ def _choice(rows, users, require, allowed):
                 firstUnexpected=next(iter(surprises), None), reopened={str(k): path for k, path in paths.items()})
 
 
-def compare(data, sha, require, allowed):
+def compare(data, sha, require, allowed, *, calls=None):
     bundle._hex(data["revision"], 40)
     if (set(data) != {"schema", "revision", "reviews", "observations"} or data["schema"] != INPUTS
             or not data["reviews"] or digest(encode(data)) != sha):
@@ -245,7 +251,7 @@ def compare(data, sha, require, allowed):
     for path, raw in sorted(data["reviews"].items()):
         if not path.startswith("verification/projects/") or not path.endswith("/review.json"):
             raise ValueError("invalid project review path")
-        rows.extend(_rows(path.removesuffix("/review.json"), raw, data["observations"]))
+        rows.extend(_rows(path.removesuffix("/review.json"), raw, data["observations"], calls))
     if not rows or not any(r["gap"] is None for r in rows):
         raise ValueError("no eligible finite questions")
     roles = {r["role"] for r in rows if not r["gap"]}
@@ -263,10 +269,15 @@ def compare(data, sha, require, allowed):
                   retained=sum(r["retained"] for r in scored), reused=sum(r["reused"] for r in scored),
                   gaps=dict(Counter(r["gap"] for r in rows if r["gap"])),
                   allow=sorted(allowed), selected=selected, guards=GUARDS, choices=choices, rows=rows)
+    return seal(report)
+
+
+def seal(report):
     # One content digest covers all alternatives. Bind each possible starting view separately.
     body = digest(encode({k: v for k, v in report.items() if k != "selected"}))
     report["comparisonSha256"] = body
-    report["choices"] = [dict(c, sha256=digest(encode([SCHEMA, body, i]))) for i, c in enumerate(choices)]
+    report["choices"] = [dict(c, sha256=digest(encode([report["schema"], body, i])))
+                         for i, c in enumerate(report["choices"])]
     return report
 
 
@@ -289,9 +300,12 @@ def describe(report, choice):
             failed = [g for g in rows[path[-1]]["failures"] if g in choice["require"]]
             print(label, "·", rows[i]["case"], "·", " → ".join(rows[j]["id"] for j in path),
                   "· named control", rows[path[-1]]["control"], "·", ", ".join(failed))
+    if "implementation" in report:
+        from . import control_source
+        control_source.describe(report, choice)
     print("Evidence SHA-256", report["evidenceSha256"])
     print("Comparison with this selection · SHA-256", choice["sha256"])
-    print("Replayed published grades only. No project verdicts changed.")
+    print("No project verdicts changed.")
 
 
 def run(args, offline):
@@ -303,7 +317,12 @@ def run(args, offline):
     revision = getattr(args, "rev", None)
     against = getattr(args, "against_git", False)
     importing = against or not args.evidence
-    if not importing:
+    source, record = getattr(args, "source", None), getattr(args, "record", None)
+    if bool(source) != bool(record) or source and args.witness:
+        raise ValueError("run --source with --record or replay a --witness separately")
+    if source and args.expect:
+        raise ValueError("each recording has a fresh witness key, use --expect when replaying with --witness")
+    if not importing and not source:
         sys.addaudithook(offline)
     if args.evidence:
         bundle._hex(args.evidence[1])
@@ -315,12 +334,20 @@ def run(args, offline):
     else:
         data = _capture(revision or impact.REVISION)
         sha = digest(encode(data))
-    if importing:
+    if importing and not source:
         sys.addaudithook(offline)
-    report = compare(data, sha, require, set(args.allow))
+    calls = {} if source or args.witness else None
+    report = compare(data, sha, require, set(args.allow), calls=calls)
+    failed = False
+    if calls is not None:
+        from . import control_source
+        failed = control_source.review(report, data, calls, source, record, args.witness, offline)
     choice = report["choices"][report["selected"]]
     if args.expect is not None and choice["sha256"] != args.expect:
         raise ValueError("control comparison differs from the supplied digest")
+    if args.draft_rule:
+        from . import control_source
+        files.put(args.draft_rule, control_source.draft(choice["require"]))
     if getattr(args, "save_evidence", None):
         files.save(args.save_evidence, data)
     if args.html:
@@ -330,4 +357,4 @@ def run(args, offline):
         sys.stdout.buffer.write(encode(report) + b"\n")
     else:
         describe(report, choice)
-    return int(args.check and bool(choice["unexpected"]))
+    return int(failed or args.check and bool(choice["unexpected"]))
