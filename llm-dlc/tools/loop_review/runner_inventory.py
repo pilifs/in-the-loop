@@ -8,6 +8,8 @@ import hashlib
 import re
 import subprocess
 
+from . import pinned
+
 
 _EXTRA = tuple("llm-dlc/tools/" + name + ".py" for name in
                ("writer_staging", "writer_reviews", "review_preparation", "project_lean"))
@@ -54,31 +56,6 @@ def _layout(tree, commit):
     if "jobs/pipeline.py" not in files:
         raise ValueError("missing runner source")
     return tuple(sorted(files.items()))
-
-
-def _fetch(tree, needed):
-    """The tree already supplied exact sizes. Do not trust framing from a second command."""
-    raw = tree._git_bytes("cat-file", "--batch", input_bytes=b"\n".join(needed) + b"\n")
-    pos, batch = 0, {}
-    for oid, size in needed.items():
-        length = str(size).encode()
-        header = oid + b" blob " + length + b"\n"
-        start = pos + len(header)
-        end = start + size
-        if not raw.startswith(header, pos) or raw[end:end + 1] != b"\n":
-            raise ValueError("incomplete runner blob")
-        data = raw[start:end]
-        # Git uses SHA-1 object identifiers in these histories. The caller's
-        # runner commitment is still SHA-256 over paths, lengths and bytes.
-        check = hashlib.sha1(b"blob " + length + b"\0", usedforsecurity=False)
-        check.update(data)
-        if check.hexdigest().encode() != oid:
-            raise ValueError("runner blob identity differs")
-        batch[oid] = data
-        pos = end + 1
-    if pos != len(raw):
-        raise ValueError("unexpected trailing runner data")
-    return batch
 
 
 def _inventory(layout, blobs, sources):
@@ -145,7 +122,7 @@ def read(tree, commits, *, sources=(), marker=None):
                         cached = 0
                     needed = {oid: size for _, (oid, size) in layout if oid not in blobs}
                     if needed:
-                        batch = _fetch(tree, needed)
+                        batch = pinned.blobs(tree, needed)
                         blobs.update(batch)
                         cached += sum(map(len, batch.values()))
                     if len(inventories) >= 128:

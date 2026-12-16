@@ -531,6 +531,8 @@ if(rounds){
   el("basis").textContent=num(rounds.recorded)+" recorded choices · "+num(rounds.reconstructed)+
     " requests inferred from queue rules and round records · "+num(rows.length-rounds.recorded-rounds.reconstructed)+" unavailable. "+
     "Original charges cover "+num(c.blockedPhases+rounds.blockedPhases)+" of "+count(affected,"affected phase")+".";
+}else if(c.gap){
+  card("charge","Watcher charges unavailable",c.gap,"",null);
 }else{
   card("charge",affected&&!c.blockedPhases?"No linked charge":usd(c.blockedCents)+" in original charges",
     num(c.blockedPhases)+" of "+count(affected,"affected phase")+" priced · "+usd(c.reportedCents)+" total reported",

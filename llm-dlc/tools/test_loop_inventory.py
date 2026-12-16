@@ -148,3 +148,90 @@ class RunnerInventory(unittest.TestCase):
             self.assertEqual(list(items), [SECOND])
             self.assertEqual(tree.fetches[0], tree.fetches[1])
             self.assertEqual(items[SECOND].expanded, _code(files))
+
+
+class LaunchInputs(unittest.TestCase):
+    def test_exact_path_lookup_pages_past_replacements_and_searches_merged_history(self):
+        from loop_review.pinned import LocalTree
+
+        revs = [f"{n:040x}".encode() for n in range(132)]
+        path = "phase [x]/handoff.json"
+        outputs = {b"current": b"now", b"earlier": b"then", b"merged": b"side"}
+        objects, data = {}, {}
+        for key, raw in outputs.items():
+            oid = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw, usedforsecurity=False)
+            objects[key] = oid.hexdigest().encode() + b" blob " + str(len(raw)).encode() + b"\n"
+            data[oid.hexdigest().encode()] = objects[key] + raw + b"\n"
+        fetches = []
+
+        def read(*args, input_bytes=None):
+            if args[0] == "--literal-pathspecs":
+                self.assertEqual(args[-3:], (FIRST, "--", path))
+                self.assertEqual(args[1], "log")
+                return b"\n".join(revs if "--full-history" in args else revs[:-1]) + b"\n"
+            if args == ("cat-file", "--batch-check"):
+                rows = []
+                for name in input_bytes.splitlines():
+                    rev, filename = name.split(b":", 1)
+                    self.assertEqual(filename.decode(), path)
+                    if rev == revs[1]:
+                        rows.append(name + b" missing\n")
+                    elif rev == revs[-1]:
+                        rows.append(objects[b"merged"])
+                    else:
+                        rows.append(objects[b"earlier" if rev in revs[129:131] else b"current"])
+                return b"".join(rows)
+            self.assertEqual(args, ("cat-file", "--batch"))
+            keys = input_bytes.splitlines()
+            fetches.append(len(keys))
+            return b"".join(data[k] for k in keys)
+
+        tree = LocalTree.__new__(LocalTree)
+        tree.sha, tree._git_bytes = FIRST, read
+        self.assertEqual(tree.version(path, digest(b"now"), current=b"now"), (FIRST, b"now"))
+        self.assertFalse(fetches)
+        self.assertEqual(tree.version(path, digest(b"then")), (revs[129].decode(), b"then"))
+        self.assertEqual(fetches, [1, 2])
+        self.assertEqual(tree.version(path, digest(b"side")), (revs[-1].decode(), b"side"))
+        self.assertIsNone(tree.version(path, digest(b"elsewhere")))
+        with self.assertRaises(ValueError):
+            tree.version(path + "\nother", digest(b"now"))
+        with self.assertRaises(ValueError):
+            tree.version(path, "bad pin")
+        tree._git_bytes = mock.Mock(side_effect=[revs[0] + b"\n", b""])
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            tree.version(path, digest(b"then"))
+
+    def test_missing_study_keeps_frozen_briefs_without_admitting_a_charge(self):
+        from loop_review import encode, phase_costs, proof_fork
+
+        generation = digest(b"generation")
+        base = f"case/assembly/{generation}"
+        launches = []
+        for stage in ("generate", "setup"):
+            start = digest(encode([stage, stage, "start", None]))
+            launches.append(dict(case="case", stage=stage, run=stage, generation=generation,
+                                 start=f"{base}/{start}.json", finish=None, gap="no recorded invocation"))
+        launches[1].update(brief=f"{base}/brief.md", briefSha256=digest(b"original"))
+        tree = mock.Mock()
+        for files, status in (({}, "incomplete"), ({phase_costs.ROSTER: b"partial"}, "incomplete"),
+                              ({phase_costs.ROSTER: b"other", phase_costs.COSTS: b"other"}, "different")):
+            tree.read_many.return_value = files
+            costs, pins = phase_costs.read(tree, {})
+            self.assertFalse(costs)
+            self.assertEqual(pins["costsSha256"], digest(b"other") if phase_costs.COSTS in files else None)
+            evidence = dict(schema="factory-proof-inputs/v1", revision=FIRST, historySha256=digest(b"jobs"),
+                            questionEvidenceSha256=digest(b"questions"), jobs=[dict(id="j", scope=None, gap=None)],
+                            jobsTotal=1, questions=[], questionsTotal=0, launches=launches, **pins)
+            result = proof_fork.review(evidence, stage="setup", generation=generation,
+                                       replacementBriefSha256=digest(b"edited"))
+            self.assertEqual(result["summary"]["counts"], dict(unknown=1, fresh=1))
+            self.assertIn(status, result["summary"]["costs"]["gap"])
+            self.assertNotIn("reportedCents", result["summary"]["costs"])
+            with self.assertRaisesRegex(ValueError, "charge without"):
+                proof_fork.review(dict(evidence, launches=[dict(launches[0], cost={}), launches[1]]))
+        self.assertIsNone(proof_fork.study_gap(proof_fork.STUDY))
+        with self.assertRaisesRegex(ValueError, "missing transfer"):
+            proof_fork.study_gap({})
+        with self.assertRaises(ValueError):
+            proof_fork.study_gap(dict(proof_fork.STUDY, costsSha256=False))

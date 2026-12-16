@@ -571,6 +571,7 @@ The checkout can restore reviewed proposals to the original identities after reb
 It joins the two cohorts by job ID, refuses to transfer exceptions to changed occurrences and reports lost coverage and new passing jobs over a threshold.
 [Phase review](llm-dlc/tools/loop_review/phases.md) checks launch inputs and effort choices from the Proof Workflow.
 [The phase reader](llm-dlc/tools/loop_review/phases.py) uses the client’s invocation planner and resolves launch plans, handoffs and task receipts by digest before comparing a change.
+The [local Git reader](llm-dlc/tools/loop_review/pinned.py) resolves earlier versions at the same path, checking batched blob contents by object ID before comparing the requested SHA-256. The runner inventory uses the same blob checks.
 On a new start without an intake decision, the [dispatcher](llm-dlc/tools/proof_line.py) can record the queue's acknowledged choice of client, model and effort and the plan digest observed before setup or domain work.
 The observation is part of the immutable start. Recovery keeps the first record and never infers a missing choice from newer defaults.
 A domain that skips a setup session records reuse. The reader checks the comparison and handoff without adding a launch to the count.
@@ -581,6 +582,8 @@ The optional [round importer](llm-dlc/tools/loop_review/round_capture.py) checks
 It binds each earlier request and prior setup pass to its Git evidence and checks the shared session’s order and publication inputs.
 The proof fork and worker review use separate pinned projections for this cohort and retain whole-run round charges separately from watcher cents.
 [Study charges](llm-dlc/tools/loop_review/phase_costs.py) require an exact roster, producer, start and finish. They describe the original phase across all its legs.
+The proof input projection records the two study file digests actually found at the revision, using null for an absent file.
+Only the pinned pair can supply study settings and charges. An incomplete or different pair leaves a visible cost gap and independent launch evidence available for review.
 The [portable reader](llm-dlc/tools/loop_review/proof_fork.py) checks the handoffs and job receipts and keeps missing evidence visible alongside blocked questions.
 The [browser](llm-dlc/tools/loop_review/fork_page.py) can return the proposed change and expected result without carrying the proposed brief text.
 A verified frozen brief can establish a changed setup input even when its invocation settings are missing.

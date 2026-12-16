@@ -10,6 +10,22 @@ REFERENCE = "b5689bec87d1f5b3fe8c00278c917a775873a466012b279edd5532602ab73b1d"
 ROUND_SCHEMA = "factory-round-inputs/v1"
 ROUND_REFERENCE = "d01679af1bfe9292ae9baa38da6c997e49d18db793b4e708a5f55a3a29e90266"
 BLOCKED = ("fresh", "dependent")
+STUDY = dict(rosterSha256="e7da8947806eaa8a7202e314b1a6b27b18690747b981b7d214eae0c6669f5004",
+             costsSha256="10e5b6a79f4aa83aecbc6d877e207f4106d1af939df30865852d4e8e52518360")
+
+
+def study_gap(evidence):
+    """Only the exact pair supplies reconstructed settings and historical charges."""
+    for field in STUDY:
+        if field not in evidence:
+            raise ValueError("missing transfer study inventory")
+        if evidence[field] is not None:
+            bundle._hex(evidence[field])
+    if any(evidence[field] is None for field in STUDY):
+        return "incomplete transfer study at this revision"
+    if any(evidence[field] != pin for field, pin in STUDY.items()):
+        return "different transfer study at this revision"
+    return None
 
 
 def arguments(p):
@@ -325,7 +341,7 @@ def review(evidence, *, stage=None, effort=None, generation=None, replacementBri
           or any("prior" in w for q in evidence["questions"] for w in q["workers"])):
         raise ValueError("unknown proof inputs")
     bundle._hex(evidence["revision"], 40)
-    for field in ("historySha256", "questionEvidenceSha256", "rosterSha256", "costsSha256"):
+    for field in ("historySha256", "questionEvidenceSha256"):
         bundle._hex(evidence[field])
     if generation is not None:
         bundle._hex(generation)
@@ -336,6 +352,9 @@ def review(evidence, *, stage=None, effort=None, generation=None, replacementBri
     elif (effort is None) != (stage is None) or stage is not None and (stage not in phase_replay.STAGES or not effort):
         raise ValueError("choose both --stage and --effort")
     launches = evidence["launches"]
+    gap = study_gap(evidence)
+    if gap and any("cost" in row for row in launches):
+        raise ValueError("phase charge without the matching transfer study")
     invoke = _check_launches(launches)
     rows, summary = phase_replay.compare(launches, stage, effort, generation, replacementBriefSha256, invoke)
     if not any(phase_replay.eligible(r, stage) for r in rows if not generation or r["generation"] == generation):
@@ -344,6 +363,8 @@ def review(evidence, *, stage=None, effort=None, generation=None, replacementBri
     for r in rows:
         r.pop("choices", None)
     questions = _work(evidence, rows, summary)
+    if gap:
+        summary["costs"] = dict(gap=gap, phases=0)
     proposal = dict(generation=generation, stage=stage, effort=effort, replacementBriefSha256=replacementBriefSha256)
     report = dict(schema="factory-proof-fork/v1", revision=evidence["revision"], evidenceSha256=pin,
                   rows=rows, questions=questions, summary=summary, **proposal)
@@ -398,8 +419,11 @@ def describe(report, pin):
           f"{j['blockedSeconds']:g} s recorded) · {j['unknown']} unknown")
     print(f"Published questions · {q['linked']}/{q['total']:,} linked · {q['available']} available · "
           f"{q['blocked']} blocked ({q['blockedRefutations']} refutations) · {q['unknown']} unknown")
-    print(f"Original watcher charges · US${c['reportedCents']/100:.2f} across {c['phases']} launches and {c['legs']} legs · "
-          f"US${c['blockedCents']/100:.2f} on {c['blockedPhases']} affected launches with charges")
+    if c.get("gap"):
+        print("Watcher charges unavailable ·", c["gap"])
+    else:
+        print(f"Original watcher charges · US${c['reportedCents']/100:.2f} across {c['phases']} launches and {c['legs']} legs · "
+              f"US${c['blockedCents']/100:.2f} on {c['blockedPhases']} affected launches with charges")
     if rounds:
         print(f"Original round reports · US${rounds['reportedMicros']/1e6:.6f} across {rounds['legs']} legs "
               f"and {rounds['turns']} turns · US${rounds['blockedMicros']/1e6:.6f} on {rounds['blockedPhases']} "

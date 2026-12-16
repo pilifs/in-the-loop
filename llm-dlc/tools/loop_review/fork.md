@@ -94,6 +94,30 @@ The reader independently recomputes the comparison from the original inputs.
 
 [Measured results](../../loops/getintheloop-north-star-results.md#a-brief-edit-without-a-recorded-effort-setting)
 
+## Fork a revision before the study was published
+
+The following commit has the original roster and no cost file. The fork checks the frozen setup brief without assuming later settings or charges.
+Use a fresh private directory for the local edit.
+
+```sh
+tool=llm-dlc/tools/loop.py
+mkdir -p "$HOME/.cache/in-the-loop"
+work=$(mktemp -d "$HOME/.cache/in-the-loop/early-fork.XXXXXXXX")
+rev=953088f091981d2b33151953c059f69953a420e8
+gen=24af2cda2e83f951c30c6fff0c1d345bd192dd0693d562cc68b9aca37ed434cc
+printf 'Check the original task evidence before continuing.\n' > "$work/brief"
+python3 "$tool" fork --rev "$rev" --generation "$gen" --brief "$work/brief" \
+  --save "$work/branch.json" --save-evidence "$work/early.loop" --html "$work/early.html" \
+  --expect bc24877229ca8abd399f8d7dff37477bf3e4a36d802e8b3833d574979b52606d
+```
+
+The five blocked questions already had gaps in their original launch evidence.
+The comparison establishes which requests depend on the edited file. All 31 original invocation settings remain unknown.
+The exported evidence records null for a missing study file and the actual digest for a present one.
+Only the exact pair of [study digests](proof_fork.py) can support the historical charges.
+If the pair matches, any contradiction between the study and the launch records still stops verification.
+Use a reader with this capability to open the earlier revision offline.
+
 ## Give a teammate the fork
 
 With **Setup · medium** selected, use **Save fork** in the setup review and place the download beside `phases.loop` as `branch.json`.

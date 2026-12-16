@@ -4,6 +4,20 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## A fork before the study was published
+
+The [5 December example](../tools/loop_review/fork.md#fork-a-revision-before-the-study-was-published) previously stopped because the study charges had yet to be committed.
+An edit to the frozen Commons Collections setup brief now identifies one changed launch and one dependent launch, leaving 29 unknown.
+It blocks reuse of eight passing jobs and five question paths. All five already lacked launch evidence.
+The review attributes no invocation settings, completion or cost to those missing observations.
+The checkout and a separate source-only process reproduced report `bc24877229ca8abd399f8d7dff37477bf3e4a36d802e8b3833d574979b52606d` and identical HTML.
+
+The [same local reader](../tools/loop_review/pinned.py) now checks earlier plan and handoff versions without a 32-change cutoff.
+In a lookup for the 75th version of `jobs/pipeline.py` at the December reference, it matched `43608e123157` in five Git calls. The old lookup missed it after 65 calls.
+All 51 handoffs and 120 plan bindings in the original cohort retained their digests.
+The two [effort comparisons](../tools/loop_review/phases.md#compare-effort-settings) and both jsoup forks reproduced their pinned reports.
+A fresh local reconstruction with the recorded December source bindings reproduced the exact 4,031-job history, 178 launches and dependency projection.
+
 ## Replaying a candidate's own follow-up questions
 
 The [conditional planner](../../engine/README.md#replay-conditional-calls) now drives the three rounds of questions in a [runner source review](../tools/loop_review/impact.md).

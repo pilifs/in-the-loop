@@ -2,18 +2,12 @@
 import re
 
 from brief_lifecycle import _date as date
-from viewer_export.readers import GitPinned
 from viewer_snapshot import job_history
 from viewer_snapshot.snapshot_inventory import Audit
 from . import ROOT, digest, encode, lineage, rules
 from .engine import PURPOSES, number
 from .files import HISTORY
-
-
-class LocalTree(GitPinned):
-    """Source verification requires a local tree, even in a partial clone."""
-    def _env(self):
-        return {**super()._env(), "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""}
+from .pinned import LocalTree
 
 
 def _seconds(value):

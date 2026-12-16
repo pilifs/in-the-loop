@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T18:15:01.249Z",
-  "duration_seconds": 11774,
+  "ended": "2026-12-16T18:24:59.232Z",
+  "duration_seconds": 12372,
   "stats": {
     "turns": 6,
-    "api_calls": 999,
-    "tool_calls": 1731,
+    "api_calls": 1042,
+    "tool_calls": 1819,
     "tool_errors": 21,
     "compactions": 5,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 1842243,
-      "output_tokens": 352386,
-      "cache_read_input_tokens": 213515294,
+      "input_tokens": 1894108,
+      "output_tokens": 369104,
+      "cache_read_input_tokens": 225811082,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 882,
-    "Bash": 780,
+    "exec": 925,
+    "Bash": 823,
+    "apply_patch": 22,
     "followup_task": 21,
-    "apply_patch": 20,
     "spawn_agent": 18,
     "send_message": 9,
     "list_agents": 1
@@ -53,16 +53,22 @@
     "llm-dlc/tools/loop_review/conditional.py",
     "llm-dlc/tools/loop_review/files.py",
     "llm-dlc/tools/loop_review/finite_match.py",
+    "llm-dlc/tools/loop_review/fork.md",
     "llm-dlc/tools/loop_review/gates.py",
     "llm-dlc/tools/loop_review/impact.md",
     "llm-dlc/tools/loop_review/impact.py",
+    "llm-dlc/tools/loop_review/phases.md",
+    "llm-dlc/tools/loop_review/phases.py",
+    "llm-dlc/tools/loop_review/pinned.py",
+    "llm-dlc/tools/loop_review/proof_fork.py",
     "llm-dlc/tools/loop_review/session_case.py",
     "llm-dlc/tools/loop_review/session_worker.py",
     "llm-dlc/tools/loop_review/sessions.md",
     "llm-dlc/tools/loop_review/sessions.py",
     "llm-dlc/tools/sync_commands/check.py",
     "llm-dlc/tools/test_agy.py",
-    "llm-dlc/tools/test_loop_causal.py"
+    "llm-dlc/tools/test_loop_causal.py",
+    "llm-dlc/tools/test_loop_inventory.py"
   ],
   "context_windows": [
     {
@@ -138,24 +144,24 @@
     {
       "index": 5,
       "started": "2026-12-16T17:57:13.296Z",
-      "ended": "2026-12-16T18:15:01.249Z",
+      "ended": "2026-12-16T18:24:59.232Z",
       "turns": 1,
-      "api_calls": 105,
+      "api_calls": 148,
       "usage": {
-        "input_tokens": 252876,
-        "output_tokens": 37440,
-        "cache_read_input_tokens": 16652846,
+        "input_tokens": 304741,
+        "output_tokens": 54158,
+        "cache_read_input_tokens": 28948634,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 256881
+      "peak_context_tokens": 308211
     }
   ],
   "log": {
-    "sha256": "f4d753b5b18820c9235d5c6fcc3d3e81205be5d17fa6e1353599cf3f440b5857",
-    "bytes": 15039244,
-    "lines": 8273,
+    "sha256": "3dc898e642610e8994a0d6eb785315456d32efc328ebf5585140fc82a7c06851",
+    "bytes": 15465837,
+    "lines": 8644,
     "gzip_bytes": null,
-    "cutId": "f0086c07ffaab87b5235de9e1985d41d1dc831d8e23d4424abb2af024305f398",
+    "cutId": "900c5a58c276e3b2be154a98ac3cef7661667dd9cc499e5278e9b2f5290b7887",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -368,6 +374,14 @@
       "summary": "Plan conditional review calls and gate each historical response",
       "body": "Move typed follow-up call grouping and per-occurrence admission to an immutable Rust plan. The script checks the complete worker commitment, projects evidence and still reproduces the scalar reader. Reject lossy integer limits and ambiguous step order. Preserve isolated warnings and unsupported rows. Replaying three signed rounds took 31.60 ms warm against 57.51 ms with Python. The one-second step edit reproduced all 19 blocked JVM paths. Both backends matched 1,332 generated comparisons. The cumulative changed suite executed 907 tests across 38 targets with two skips, and Rust passed in debug and release.",
       "log_sha256": "f4d753b5b18820c9235d5c6fcc3d3e81205be5d17fa6e1353599cf3f440b5857"
+    },
+    {
+      "change_id": "yrzlpqwvxnvplnrxnznmxqsqksvnvquu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover earlier launch inputs without assuming study coverage",
+      "body": "Replace the 32-change lookup with batched local Git object verification shared with runner inventories. Bind the study files actually present and withhold their settings and charges when the pair is incomplete or different. The pre-study fork identified eight affected passing jobs and five already incomplete question paths. Both fork pages reproduced in the portable reader and displayed the expected charge coverage in Chrome. All 2,839 selected tests passed, and a fresh December import matched the original job, dependency and launch pins.",
+      "log_sha256": "3dc898e642610e8994a0d6eb785315456d32efc328ebf5585140fc82a7c06851"
     }
   ],
   "logs": {
@@ -602,6 +616,15 @@
       "lines": 8273,
       "gzip_bytes": null,
       "cutId": "f0086c07ffaab87b5235de9e1985d41d1dc831d8e23d4424abb2af024305f398",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "3dc898e642610e8994a0d6eb785315456d32efc328ebf5585140fc82a7c06851": {
+      "url": null,
+      "bytes": 15465837,
+      "lines": 8644,
+      "gzip_bytes": null,
+      "cutId": "900c5a58c276e3b2be154a98ac3cef7661667dd9cc499e5278e9b2f5290b7887",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }
