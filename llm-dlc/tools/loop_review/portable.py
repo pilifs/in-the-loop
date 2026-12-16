@@ -7,7 +7,7 @@ from . import ROOT
 MODULES = ("__init__", "admission", "admission_page", "admissions", "bundle", "delivery", "downstream",
            "edits", "engine", "files", "implementation", "observation", "outbox", "page",
            "projection", "recheck", "session_case", "session_page", "session_replay", "session_worker", "sessions",
-           "worker_cli", "worker_page", "worker_simulation", "workers")
+           "witness", "worker_cli", "worker_page", "worker_simulation", "workers")
 
 
 def reader(runner_time=None):

@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T00:56:56.851Z",
-  "duration_seconds": 12724,
+  "ended": "2026-12-16T01:06:18.500Z",
+  "duration_seconds": 13286,
   "stats": {
     "turns": 9,
-    "api_calls": 1056,
-    "tool_calls": 1783,
-    "tool_errors": 27,
+    "api_calls": 1092,
+    "tool_calls": 1845,
+    "tool_errors": 30,
     "compactions": 6,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 1992229,
-      "output_tokens": 408216,
-      "cache_read_input_tokens": 205010790,
+      "input_tokens": 2027471,
+      "output_tokens": 426120,
+      "cache_read_input_tokens": 214089723,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 919,
-    "Bash": 778,
+    "exec": 955,
+    "Bash": 803,
     "spawn_agent": 24,
+    "apply_patch": 22,
     "followup_task": 22,
-    "apply_patch": 21,
     "send_message": 15,
     "list_agents": 4
   },
@@ -148,24 +148,24 @@
     {
       "index": 6,
       "started": "2026-12-16T00:37:17.305Z",
-      "ended": "2026-12-16T00:56:56.851Z",
+      "ended": "2026-12-16T01:06:18.500Z",
       "turns": 1,
-      "api_calls": 118,
+      "api_calls": 154,
       "usage": {
-        "input_tokens": 234662,
-        "output_tokens": 37501,
-        "cache_read_input_tokens": 19652209,
+        "input_tokens": 269904,
+        "output_tokens": 55405,
+        "cache_read_input_tokens": 28731142,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 234318
+      "peak_context_tokens": 269110
     }
   ],
   "log": {
-    "sha256": "f28ff38b4d9b283f5d82ed2e17b59c5ede4979e1077f397a54db2d959ed2ea5e",
-    "bytes": 15971019,
-    "lines": 8387,
+    "sha256": "99eb752d8aa328549fcce28d2d2adad297ee94beb1ded662fe0731560f783305",
+    "bytes": 16281442,
+    "lines": 8673,
     "gzip_bytes": null,
-    "cutId": "c65608e633a06b49d0de15a854f8a01ecb27ab7d9629e58598cb496cb10852eb",
+    "cutId": "ae72ffe7fff065ca073b304280761296b42c9a8a2e9caf999f71453158b5494f",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -346,6 +346,14 @@
       "summary": "Recover a reviewed inbox fork across leader and worker loss",
       "body": "Run the signed review's supported notifications through a private three-member ZooKeeper journal. Check conditional writes and idempotent publication, lose a leader before and after commitment, interrupt a worker on both sides of its output link, deny success with one peer, then reconcile and restart. The production queue remains authoritative.\n\nAn earlier experiment found that a transaction with no success reply during majority loss could be present after re-election. Recovery checks for that exact event. All three restarted peers returned the full journal. A fresh cluster restored the interruption at the Pulsar change, reused 14 files, wrote two missing outputs and finished with the same 213 deliveries and byte-identical journal. Individual and batched runs produced identical output digests.\n\nThe portable reader checked both journals in a median 427 ms. It rejected seven changed inputs. Desktop and mobile Chromium checked the interrupted batch with the original job withheld and disclosed. All 276 selected tests in nine files and test cost lint passed. The exercise covers local process failure on one machine.",
       "log_sha256": "f28ff38b4d9b283f5d82ed2e17b59c5ede4979e1077f397a54db2d959ed2ea5e"
+    },
+    {
+      "change_id": "xlorpzvlnyxwvtursmunmpzpmxkmtomq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Witness a registered sequence of runner responses",
+      "body": "A reviewer can bind projected questions to the proposal and exact signed import. The separate witness signs the list of pinned programs, launches each inside a private local filesystem and network view, and signs its start and outcome. An offline reader checks each response against the proposal, can reproduce it with a local build, and keeps failures and interruptions visible beside the selected edit. The witness reports local observations and cannot authenticate a provider or rule out undisclosed runs.\n\nAt 1.50 the inclusive edit changed the Pulsar flag and six generated checks. At 1.25 only a generated case caught equality. Both strict versions matched. The test-only proposal reimported from Git with the opening produced the existing receipt exactly. In the combined private archive all five commands produced the expected results offline, and all three HTML reports reproduced byte for byte. Archive SHA-256 7ac826bf07fad91f196663ff115a5fb8f05816a2f38a6f17fa630b290b13743f.\n\nA process killed during its second attempt left one returned, one unconfirmed and one unstarted. A separate control recorded a failed process, timeout and answer. The verifier rejected eight altered or mismatched inputs, handled all four partial prefixes and checked the strict 1.50 edit in a median 479 ms. Chromium checked mobile and desktop switches. All 277 tests in nine selected suites and test cost lint passed.",
+      "log_sha256": "99eb752d8aa328549fcce28d2d2adad297ee94beb1ded662fe0731560f783305"
     }
   ],
   "logs": {
@@ -544,6 +552,15 @@
       "lines": 8387,
       "gzip_bytes": null,
       "cutId": "c65608e633a06b49d0de15a854f8a01ecb27ab7d9629e58598cb496cb10852eb",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "99eb752d8aa328549fcce28d2d2adad297ee94beb1ded662fe0731560f783305": {
+      "url": null,
+      "bytes": 16281442,
+      "lines": 8673,
+      "gzip_bytes": null,
+      "cutId": "ae72ffe7fff065ca073b304280761296b42c9a8a2e9caf999f71453158b5494f",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

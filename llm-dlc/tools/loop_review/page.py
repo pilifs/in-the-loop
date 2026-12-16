@@ -7,15 +7,15 @@ from . import edits
 from .engine import DEFAULT, PURPOSES
 
 
-def render(report: dict, evidence=None, comparison=None, *, branch=None, checked=False, implementation=None, journal=None) -> str:
+def render(report: dict, evidence=None, comparison=None, *, branch=None, checked=False, implementation=None, journal=None, witness=None) -> str:
     """Allow only the fixed program and stylesheet. Report values enter the DOM as text."""
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
-    view = dict(report, baseline=DEFAULT, disclosure=evidence, alternate={} if implementation or journal else edits.alternatives(report),
+    view = dict(report, baseline=DEFAULT, disclosure=evidence, alternate={} if implementation or journal or witness else edits.alternatives(report),
                 parent=edits.identity(report), allPurposes=PURPOSES, comparison=comparison,
-                branch=branch, sourceChecked=checked, implementation=implementation, journal=journal)
-    if not implementation and not journal and report["policy"]["keepJobs"]:
+                branch=branch, sourceChecked=checked, implementation=implementation, journal=journal, witness=witness)
+    if not implementation and not journal and not witness and report["policy"]["keepJobs"]:
         view["purposeOffer"] = edits.offer(report, view["alternate"], view["parent"])
     payload = json.dumps(view, sort_keys=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
@@ -40,6 +40,7 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
   <div id="rules"></div><p id="intent"></p>
   <div id="trust" hidden></div>
   <div id="delta" class="notice" role="status" hidden></div>
+  <section id="witness" aria-label="Witnessed exchanges" hidden></section>
   <section id="journal" aria-label="Shadow inbox recovery" hidden></section>
   <section id="implementation" aria-label="Implementation check" hidden></section>
   <section id="conflicts" class="notice" hidden></section>
@@ -102,9 +103,12 @@ h1 {margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.04em}
 p {margin:6px 0 14px;font-size:14px;overflow-wrap:anywhere}
 #trust {margin-bottom:14px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 #trust button {font-size:13px;padding:4px 8px;margin-right:8px}
-#journal,#implementation {background:white;border:1px solid var(--edge);border-left:4px solid var(--tone);border-radius:10px;padding:12px 16px;margin:12px 0}
-#journal strong,#implementation strong {color:var(--tone)}
-#journal p,#implementation p {margin:4px 0;overflow-wrap:anywhere}
+#witness,#journal,#implementation {background:white;border:1px solid var(--edge);border-left:4px solid var(--tone);border-radius:10px;padding:12px 16px;margin:12px 0}
+#witness strong,#journal strong,#implementation strong {color:var(--tone)}
+#witness p,#journal p,#implementation p {margin:4px 0;overflow-wrap:anywhere}
+#witness .line {margin:5px 0;justify-content:flex-start;font-size:14px}
+#witness button {padding:5px 8px}
+#witness button[aria-pressed=true] {background:#0f4847;color:white}
 #implementation .notice {margin:8px 0}
 #conflicts {background:white;border:1px solid var(--edge);margin:12px 0;padding:14px;overflow-wrap:anywhere}
 #conflicts strong {font-size:16px}
@@ -181,8 +185,12 @@ main {padding-bottom:36px}
 SCRIPT = r"""
 "use strict";
 const el = id => document.getElementById(id);
-const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,comparison,branch,sourceChecked,implementation,purposeOffer,journal}
+const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,comparison,branch,sourceChecked,implementation:checked,purposeOffer,journal,witness}
   = JSON.parse(el("report").textContent);
+const choice = witness?.attempts.find(a => a.comparison && location.hash === "#attempt-"+a.number);
+const implementation = choice?.comparison ?? checked;
+const viewing = choice?.number ?? witness?.selected;
+if (witness) window.addEventListener("hashchange", () => location.reload());
 let rows = original;
 const jobs = new Set(), purposes = new Set();
 const branched = branch?.links.jobs[0];
@@ -285,6 +293,33 @@ if (fork) {
   fields(el("identity"), {"Previous decisions SHA-256":fork.decisionsSha256,
     "Previous proposal":JSON.stringify(fork.policy), "New crossings on this fork":num(fork.introducedCrossings.length)});
 }
+if (witness) {
+  const box = el("witness"), attempts = witness.attempts;
+  box.hidden = false;
+  box.className = witness.ok ? "preserved" : "alert";
+  const heading = add(box,"div",null,"line");
+  add(heading,"strong","Local witness · Key matched · " + (witness.complete ? "Complete" : "Incomplete"));
+  add(heading,"small", "Registered attempts · " + attempts.length + " · CLI checked " +
+    (witness.scope === "all" ? "all" : "attempt "+witness.selected));
+  for (const a of attempts) {
+    const selected = viewing === a.number;
+    const detail = a.status === "returned" ? "Differences · "+num(a.differences)+" historical · "+
+      num(a.controls)+" generated · Limit violations · "+num(a.violations) : a.status;
+    const line = add(box,"div",null,"line");
+    const control = add(line,"button","Attempt "+a.number+" · "+a.programSha256.slice(0,12));
+    control.disabled = selected || a.status !== "returned";
+    control.setAttribute("aria-pressed",selected);
+    control.onclick = () => { location.hash = "attempt-"+a.number; };
+    add(line,"span",detail);
+    if (selected) add(line,"strong","Viewing");
+    const view = section(el("identity"),"Witnessed attempt "+a.number+" · "+a.status);
+    fields(view, {"Program SHA-256":a.programSha256, "Rule source":a.code.choices, "Time functions":a.code.rules,
+      "Answers":a.answersSha256, "Exit code":a.exit, "Elapsed":a.elapsedNs == null ? null : num(a.elapsedNs/1e6)+" ms"});
+  }
+  add(box,"small","This key reports local subprocess exchanges. Other attempts outside this registration may exist.");
+  fields(el("identity"), {"Witness key SHA-256":witness.fingerprint, "Challenge":witness.challengeSha256,
+    "Exchange journal":witness.transcriptSha256});
+}
 const deliveries = new Map(journal?.rows.map(r => [r.job,r]));
 const atCut = r => r.earlier ?? r.status;
 const toAck = new Set((journal?.rows ?? []).filter(r => atCut(r) === "awaiting acknowledgement").map(r => r.job));
@@ -312,7 +347,8 @@ if (implementation) {
   panel.className = s.differences || s.violations || controls.length ? "alert" : "preserved";
   const heading = add(panel,"div",null,"line");
   add(heading,"strong",kind === "warning" ? "Implementation check · Duration warnings" : "Implementation check · Stall thresholds");
-  add(heading,"small",implementation.locallyComputed ? "Computed by this reader" : "Unsigned answers · Execution unverified");
+  add(heading,"small",implementation.locallyComputed ? "Computed by this reader" :
+    witness ? "Witnessed answers · Attempt "+viewing : "Unsigned answers · Execution unverified");
   add(panel,"p",num(s.matched)+" matched · "+num(s.differences)+" differed · "+num(s.unknown)+" unassessed · "+
     "Limit violations · "+num(s.violations));
   add(panel,"p",num(s.budgets)+" job budgets and "+num(s.warnings)+" warnings checked on available evidence.");
@@ -328,7 +364,8 @@ if (implementation) {
   }
   fields(el("identity"), {"Reviewed report":implementation.reviewSha256,"Rule inputs":implementation.questionsSha256,
     "Reported answers":implementation.answersSha256,"Reported decision code":code.choices,"Reported time rules":code.rules});
-  add(el("identity"),"p","The answer file supplies these code digests. A signature on a history does not cover these answers.");
+  add(el("identity"),"p",witness ? "The witness reports matching code digests in the candidate archive and answers." :
+    "The answer file supplies these code digests. A signature on a history does not cover these answers.");
   add(panel,"small","The totals below compare the reviewed proposal with the historical decisions.");
   el("change").textContent = "First proposal change →";
 }

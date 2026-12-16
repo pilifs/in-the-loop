@@ -283,6 +283,9 @@ The [runner](jobs/pipeline.py) supplies the job purpose to its [budget and warni
 A [source comparison](llm-dlc/tools/loop_review/implementation.md) can draft those functions from a review and challenge a separate implementation on the same inputs.
 The [reader](llm-dlc/tools/loop_review/implementation.py) compares the reported decisions with the reproduced proposal and checks generated boundaries separately.
 An implementation mismatch can withhold downstream comparisons even when the proposal kept the original worker request.
+The checkout’s [local witness](llm-dlc/tools/loop_review/exchange.py) signs the requested candidate order, starts and responses under a separate ephemeral key.
+The [offline verifier](llm-dlc/tools/loop_review/witness.py) checks the [exchange journal](llm-dlc/tools/loop_review/witness.md) against the exact review and leaves interrupted attempts unresolved.
+This is a local observation without independent host or provider attribution.
 The reader [groups conflicting calls](llm-dlc/tools/loop_review/implementation.md#when-identical-inputs-need-different-answers) and bounds unavoidable differences for a deterministic rule.
 The [proposal reader](llm-dlc/tools/loop_review/edits.py) can replace named exceptions with their purposes after comparing the broader rule on the same jobs.
 [Admission review](llm-dlc/tools/loop_review/admissions.md) checks the explicit job prerequisite gate at recorded admissions.

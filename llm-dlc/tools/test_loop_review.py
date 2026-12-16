@@ -30,6 +30,42 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_witness_accounts_for_a_missing_answer_even_after_an_earlier_match(self):
+        import io
+        import json
+        from types import SimpleNamespace
+        from loop_review import exchange, witness
+
+        h = history()
+        report = files.review(h, digest(encode(h)), dict(engine.DEFAULT, warning=5))
+        request = witness.challenge(report, None)
+        answers = implementation.answer(request["questions"])
+        raw = encode(answers) + b"\n"
+        program = dict(programSha256=digest(b"local program"), code=answers["code"])
+        with tempfile.TemporaryDirectory() as folder:
+            args = SimpleNamespace(challenge=Path(folder) / "request", out=Path(folder) / "record",
+                                   candidate=[("one", "pin"), ("two", "pin")])
+            args.challenge.write_bytes(encode(request) + b"\n")
+            with (mock.patch("sys.stdout", io.StringIO()),
+                  mock.patch.object(exchange, "_candidate", return_value=(program, b"local program")),
+                  mock.patch.object(exchange, "observe", side_effect=[("returned", 0, raw), ("timeout", None, None)])):
+                self.assertEqual(exchange.run(args), 1)
+            data = args.out.read_bytes()
+        frames = data.splitlines(keepends=True)
+        pin = digest(bytes.fromhex(json.loads(frames[0])["body"]["witness"]))
+        complete, replies = witness.inspect(data, request, pin)
+        self.assertEqual(replies, {1: answers})
+        self.assertEqual(complete["attempts"][1]["status"], "timeout")
+        prefix, _ = witness.inspect(b"".join(frames[:-1]), request, pin)
+        self.assertFalse(prefix["complete"])
+        self.assertEqual(prefix["attempts"][1]["status"], "unconfirmed")
+        with self.assertRaisesRegex(ValueError, "sequence"):
+            witness.inspect(b"".join(frames[:2] + frames[3:]), request, pin)
+        with self.assertRaisesRegex(ValueError, "signature"):
+            witness.inspect(data.replace(b'"timeout"', b'"missing"'), request, pin)
+        with self.assertRaisesRegex(ValueError, "exact review"):
+            witness.inspect(data, dict(request, reviewSha256="1" * 64), pin)
+
     def test_an_implementation_cannot_hide_a_changed_budget_behind_the_right_warning(self):
         import runner_time
 

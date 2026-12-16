@@ -12,6 +12,33 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## Two implementations and a local witness
+
+A [separate signing process](../tools/loop_review/witness.md) registered two runner programs for a review of the 1.50 warning threshold.
+Each received the same 851 distinct budget or warning inputs and 71 step inputs without the historical job names, commands, expected answers or review.
+The publisher signed the earlier numbered import.
+The witness signed the registration, both starts and both responses.
+
+| Attempt | Historical differences | Generated differences | Inbox flags differing | Local exchange time |
+|---|---:|---:|---:|---:|
+| Include equality | 1 of 3,852 | 6 of 66 | 1 of 213 | 115 ms |
+| Strict comparison | 0 of 3,852 | 0 of 66 | 0 of 213 | 65 ms |
+
+Job 003296 was the historical difference.
+The other 179 jobs had no supported warning comparison.
+Checking the whole registration failed as expected.
+Selecting the strict implementation kept the first discrepancy visible and matched all assessed decisions.
+Running the strict rule separately reproduced its answers with SHA-256 `1e93a377ca982c84baff7f89f5edc375d0a9d8aae6f75fddef914f8e5afdd0c3`.
+The challenge digest was `ff707173efbd3acd91bc80d5e092ccecdd1c33b133a1f33d85778dd655e2819e`.
+The signing key fingerprint was `498f55b967d002d5677531b236b10ed34e6d683ccfa2eaf521fa6b0765a3bdc9`.
+
+In an interruption control the witness process was killed during the second of three attempts.
+The reader verified the first response, marked the second unconfirmed and left the third unstarted.
+A separate control recorded a process failure, a five-second timeout and a valid answer in order.
+The browser at widths of 390 and 1,280 pixels displayed the incomplete record, switched between the two implementations and checked the Pulsar case with and without its identity disclosed.
+These observations are local to one machine.
+The key cannot rule out other registrations or authenticate a model response.
+
 ## One notification across three processes
 
 The [recovery experiment](../tools/loop_review/recovery.md) took the 213 supported inbox decisions from the numbered test-only proposal.

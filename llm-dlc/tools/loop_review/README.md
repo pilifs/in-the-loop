@@ -2,6 +2,8 @@
 
 [Turn a proposal into a runner edit](implementation.md) and check the actual code against the review, including an equality case that history alone misses.
 
+[Witness both implementations](witness.md) to record the exact question, program, order and response for each attempt under a separate signing key.
+
 [Fork a review with a teammate](sharing.md) to inspect a watcher decision without exposing every job name, return a proposal from the browser and check it against the source tree.
 
 [Recover the changed notification](recovery.md) after losing a leader and interrupting delivery, then check the journal and restored files offline.

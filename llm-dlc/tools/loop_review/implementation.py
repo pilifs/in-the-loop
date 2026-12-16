@@ -68,34 +68,37 @@ def _valid(limit):
     return limit is None or engine.number(limit)
 
 
-def _call(implementation, args):
-    kind, purpose, *args = args
-    if purpose not in engine.PURPOSES:
-        raise ValueError("unknown job purpose")
-    if kind == "warning":
-        ratio, = args
-        if _valid(ratio):
-            return implementation.warning(rules, purpose, ratio)
-    elif kind == "budget":
-        estimate, explicit, ceiling = args
-        if engine.number(estimate) and _valid(explicit) and engine.number(ceiling):
-            return implementation.budget(rules, purpose, estimate, explicit, ceiling)
-    raise ValueError("invalid time rule inputs")
+def validate_questions(q):
+    """Check the projection before a witness passes it to another process."""
+    if (set(q) != {"schema", "kind", "calls", "steps"} or q["schema"] != QUESTIONS
+            or q["kind"] not in ("budget", "warning")):
+        raise ValueError("expected time rule questions")
+    for group in (q["calls"], q["steps"]):
+        if not isinstance(group, list) or not all(isinstance(a, (list, tuple)) for a in group):
+            raise ValueError("expected arrays of time rule inputs")
+    for limit, explicit in q["steps"]:
+        if not engine.number(limit) or not _valid(explicit):
+            raise ValueError("invalid step limit")
+    for kind, purpose, *args in q["calls"]:
+        if purpose not in engine.PURPOSES:
+            raise ValueError("unknown job purpose")
+        if kind == "warning" and len(args) == 1 and _valid(args[0]):
+            continue
+        if (kind == "budget" and len(args) == 3 and engine.number(args[0])
+                and _valid(args[1]) and engine.number(args[2])):
+            continue
+        raise ValueError("invalid time rule inputs")
 
 
 def answer(q):
     """Run the candidate checkout's own functions. The input never names a module or command."""
     import runner_time
 
-    if (set(q) != {"schema", "kind", "calls", "steps"} or q["schema"] != QUESTIONS
-            or q["kind"] not in ("budget", "warning")):
-        raise ValueError("expected time rule questions")
-    steps = []
-    for limit, explicit in q["steps"]:
-        if not engine.number(limit) or not _valid(explicit):
-            raise ValueError("invalid step limit")
-        steps.append(rules.step_limit(limit, {} if explicit is None else {"timeout": explicit}))
-    calls = [_call(runner_time, args) for args in q["calls"]]
+    validate_questions(q)
+    steps = [rules.step_limit(limit, {} if explicit is None else {"timeout": explicit})
+             for limit, explicit in q["steps"]]
+    calls = [runner_time.warning(rules, *args) if kind == "warning" else runner_time.budget(rules, *args)
+             for kind, *args in q["calls"]]
     return dict(schema=ANSWERS, questionsSha256=digest(encode(q)), calls=calls, steps=steps,
                 code=dict(choices=files.source_digest(runner_time), rules=files.source_digest(rules)))
 
@@ -107,7 +110,7 @@ def _answers(keys, values):
     for key, value in zip(keys, values, strict=True):
         if not (type(value) is bool if key[0] == "warning" else engine.number(value)):
             raise ValueError("invalid time decision")
-        result[key] = value
+        result[tuple(key)] = value
     return result
 
 
@@ -145,15 +148,22 @@ def _flag(row, calls):
     return change
 
 
-def compare(report, answers):
-    """Compare every assessed job. Never reclassify a gap as agreement."""
-    q = questions(report)
-    if (set(answers) != {"schema", "questionsSha256", "calls", "steps", "code"}
+def validate(q, answers):
+    """Check a typed response even when the original jobs are unavailable."""
+    if (not isinstance(answers, dict) or set(answers) != {"schema", "questionsSha256", "calls", "steps", "code"}
             or answers["schema"] != ANSWERS or answers["questionsSha256"] != digest(encode(q))
-            or set(answers["code"]) != {"choices", "rules"} or not all(HEX.fullmatch(v) for v in answers["code"].values())):
+            or not isinstance(answers["code"], dict) or set(answers["code"]) != {"choices", "rules"}
+            or not all(isinstance(v, str) and HEX.fullmatch(v) for v in answers["code"].values())):
         raise ValueError("answers belong to another set of time rule inputs or code is missing")
     calls = _answers(q["calls"], answers["calls"])
     steps = _answers(q["steps"], answers["steps"])
+    return calls, steps
+
+
+def compare(report, answers):
+    """Compare every assessed job. Never reclassify a gap as agreement."""
+    q = questions(report)
+    calls, steps = validate(q, answers)
     changes, violations = [], []
     agreements = budgets = warnings = withheld = notifications = 0
     for row in report["rows"]:
@@ -271,6 +281,8 @@ def describe(result):
     print(f"Generated checks · {len(result['controls'])} of {s['generated']} differed")
     if result["controls"]:
         print("First generated difference ·", encode(result["controls"][0]).decode())
-    print("Locally computed answers ·" if result["locallyComputed"] else "Unsigned answers ·", result["answersSha256"])
+    source = ("Locally computed" if result["locallyComputed"] else
+              "Witnessed" if result.get("witnessed") else "Unsigned")
+    print(source, "answers ·", result["answersSha256"])
     print("Reported runner rule ·", result["code"]["choices"])
     print("Reported time functions ·", result["code"]["rules"])

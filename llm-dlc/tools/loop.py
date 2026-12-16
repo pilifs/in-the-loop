@@ -17,6 +17,11 @@ def parser():
     if not PORTABLE:
         from loop_review.quorum import rehearse
         rehearse.arguments(commands.add_parser("rehearse-inbox", help=rehearse.__doc__, allow_abbrev=False))
+        witness = commands.add_parser("witness", help="observe local runner answers under a fresh signing key", allow_abbrev=False)
+        witness.add_argument("challenge", type=Path)
+        witness.add_argument("--candidate", nargs=2, action="append", required=True, metavar=("PYZ", "SHA256"),
+                             help="trusted reader and its independently checked digest, in order (repeatable)")
+        witness.add_argument("--out", type=Path, required=True, help="private signed exchange journal")
         reader = commands.add_parser("reader", help="build the offline Python reader from the local checkout")
         reader.add_argument("out", type=Path)
         reader.add_argument("--runner-time", type=Path, help="include a trusted replacement jobs/runner_time.py as executable code")
@@ -146,6 +151,11 @@ def parser():
         p.add_argument("--html", type=Path, help="write a standalone interactive review")
         if command == "verify":
             p.add_argument("receipt", type=Path, help="receipt or standalone signed package")
+            p.add_argument("--challenge", type=Path, help="bind projected time questions to this exact review")
+            p.add_argument("--witness", type=Path, help="verify the recorded runner exchanges on this review")
+            p.add_argument("--expect-witness", metavar="SHA256", help="required witness key fingerprint")
+            p.add_argument("--attempt", type=int, help="focus the implementation check on this one-based registered attempt")
+            p.add_argument("--expect-program", metavar="SHA256", help="require this digest of the selected program")
             p.add_argument("--questions", type=Path, help="export distinct time rule inputs for a candidate runner")
             p.add_argument("--draft-rule", type=Path, help="write a proposed runner_time.py from a clean purpose rule")
             p.add_argument("--answers", type=Path, help="compare a separate runner's answers with this review")
@@ -399,6 +409,9 @@ def main():
     if args.command == "rehearse-inbox":
         from loop_review.quorum import rehearse
         return rehearse.run(args)
+    if args.command == "witness":
+        from loop_review import exchange
+        return exchange.run(args)
     if args.command == "reader":
         from loop_review.portable import reader
         raw = reader(args.runner_time)
@@ -459,9 +472,21 @@ def main():
     if args.command == "verify" and args.expect_answers is not None and not (args.answers or args.check_runner):
         raise ValueError("--expect-answers needs --answers or --check-runner")
     report, evidence, packet = evaluate(args)
-    comparison = journal = None
+    comparison = journal = exchanges = None
     if args.command == "verify":
         print("Review reproduced.", file=sys.stderr)
+        if not args.witness and any(v is not None for v in (args.attempt, args.expect_program, args.expect_witness)):
+            raise ValueError("witness fingerprints, attempts and program pins require --witness")
+        if args.challenge or args.witness:
+            from loop_review import implementation, witness
+            if packet or args.job or args.inbox_journal or args.answers or args.expect_answers is not None:
+                raise ValueError("use a whole review without a branch, inbox journal or separate answers")
+            if args.witness:
+                exchanges, comparison = witness.check(report, evidence, args)
+            if args.challenge:
+                request = witness.challenge(report, evidence)
+                files.put(args.challenge, encode(request) + b"\n")
+                print("Runner challenge · SHA-256", digest(encode(request)), file=sys.stderr)
         if (args.from_journal or args.expect_journal is not None) and not args.inbox_journal:
             raise ValueError("--from-journal and --expect-journal need --inbox-journal")
         if args.inbox_journal:
@@ -473,7 +498,7 @@ def main():
             from loop_review import implementation
             if packet or args.job:
                 raise ValueError("check the implementation on the whole review without branch or job selection")
-            if args.answers or args.check_runner:
+            if not exchanges and (args.answers or args.check_runner):
                 if args.check_runner:
                     answers = implementation.answer(implementation.questions(report))
                     if args.answers and encode(answers) != encode(bundle.read(args.answers)):
@@ -519,6 +544,8 @@ def main():
         full = dict(report, disclosure=evidence) if evidence else report
         if packet:
             full = dict(report, freshBranch=packet, sourceChecked=args.against_git)
+        if exchanges:
+            full = dict(full, witness=exchanges)
         if journal:
             full = dict(full, inboxJournal=journal)
         if conflict:
@@ -528,6 +555,8 @@ def main():
         sys.stdout.buffer.write(encode(full) + b"\n")
     else:
         describe(report, evidence)
+        if exchanges:
+            witness.describe(exchanges)
         if journal:
             outbox.describe(journal)
         if conflict:
@@ -542,10 +571,12 @@ def main():
     if args.html:
         from loop_review import page
         files.put(args.html, page.render(report, evidence, branch=packet, checked=bool(packet and args.against_git),
-                                         implementation=comparison, journal=journal).encode())
+                                         implementation=comparison, journal=journal, witness=exchanges).encode())
     print(f"Read, verify and render · {(time.perf_counter()-started)*1000:.0f} ms", file=sys.stderr)
     s = report["summary"]
     failed_branch = packet and packet["fact"]["status"] != "passed"
+    if exchanges and not exchanges["ok"]:
+        return 1
     if journal and not journal["complete"]:
         print("Incomplete inbox journal. Some supported deliveries remain open.", file=sys.stderr)
         return 1

@@ -71,6 +71,7 @@ The checker expands answers over all occurrences.
 It refuses missing or extra calls and checks limit violations independently.
 
 Answers are unsigned.
+The [optional witness](witness.md) signs a separate record while running the candidate.
 A candidate can report a digest of code it did not run.
 Supply `--expect-answers SHA256` to check against an independently obtained pin.
 Use both `--answers FILE` and `--check-runner` on a trusted build of the candidate to require that it produces the identical answers and code digests.
