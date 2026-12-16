@@ -83,3 +83,41 @@ Inspect the patch before applying it.
 The [regression](../test_runner_history.py) reopens selected historical receipts and repeats the later calls without access to the original collection.
 The case retains those inputs, expectations and receipt digests.
 Verifying their provenance requires the signed review and the original collection repository.
+
+## Check the next collection
+
+A repaired rule may pass on every known input while the replacement worker never sees the difficult one.
+Give `audit-runner` the repair file and the attempt that passed.
+Select a collection containing the original evidence and later results.
+With `--rev`, both collections must reproduce from local Git.
+
+```sh
+python3 "$tool" audit-runner "$work/repair.loop" --expect "$repair_sha" --attempt 2 \
+  --rev "$later" --save "$work/after.loop" --html "$work/worker.html"
+```
+
+Repeat with a trusted standalone reader and the new collection digest.
+
+```sh
+python3 -I reader.pyz audit-runner repair.loop --expect "$repair_sha" --attempt 2 \
+  --collection after.loop --pin "$after_sha" --html checked.html
+```
+
+For a repair the audit also requires the following evidence.
+
+* Each earlier checked job must remain present with the same job and result sources, time observations, runner inventory and receipt details.
+  The daily index can grow.
+* Each **distinct typed input** at a discrepancy needs a matching call with the exact witnessed answer on an additional job.
+  Its ID and result digest must be absent from the earlier collection.
+  The receipt must be unique in the new collection.
+  The whole job must match the selected source and pass the ordinary audit checks.
+  Two jobs that exposed the same wrong call need one new example of that call.
+* A changed earlier receipt, an unobserved input, a new audit conflict or a source gap leaves the check unsuccessful.
+  The normal `--require-all` option also rejects other versions and unknown jobs.
+
+The HTML follows each original discrepancy to the new evidence on the audited attempt.
+The JSON `followup` field gives the same comparison, with a digest of the underlying audit before the follow-up is attached.
+The second collection has its own pin and stays outside the earlier witness signature.
+A distinct example establishes agreement on that call alone.
+It cannot establish timing relative to the review, prove that the worker ran independently or supply the old job's outcome under a corrected request.
+[Results on seven disposable jobs](../../loops/getintheloop-north-star-results.md#which-corrections-did-a-worker-actually-report)

@@ -316,6 +316,8 @@ A [single-call regression](llm-dlc/tools/loop_review/call_case.py) can retain a 
 [Repair review](llm-dlc/tools/loop_review/repair.md) brings the whole pinned collection back to the original declaration and history.
 The [repair reader](llm-dlc/tools/loop_review/repair.py) derives the conflicting and preserved calls from the parent review and audit, then checks each correction in the same three conditional rounds.
 The patch writer also reimports that collection from Git and includes the later calls and receipt bindings in the checkout regression.
+For a repair, the [subsequent audit](llm-dlc/tools/loop_review/repair.md#check-the-next-collection) requires the earlier checked receipts to remain intact and a distinct new observation of each corrected input.
+The browser shows those separately pinned observations only for the audited attempt.
 The reader [groups conflicting calls](llm-dlc/tools/loop_review/implementation.md#when-identical-inputs-need-different-answers) and bounds unavoidable differences for a deterministic rule.
 The [proposal reader](llm-dlc/tools/loop_review/edits.py) can replace named exceptions with their purposes after comparing the broader rule on the same jobs.
 [Admission review](llm-dlc/tools/loop_review/admissions.md) checks the explicit job prerequisite gate at recorded admissions.

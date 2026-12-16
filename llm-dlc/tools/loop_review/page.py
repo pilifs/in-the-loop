@@ -32,7 +32,7 @@ def _changes(report, other):
 
 
 def render(report: dict, evidence=None, comparison=None, *, branch=None, checked=False, implementation=None,
-           journal=None, witness=None, proposal=None, views=None) -> str:
+           journal=None, witness=None, proposal=None, views=None, followup=None) -> str:
     """Allow only the fixed program and stylesheet. Report values enter the DOM as text."""
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
@@ -46,6 +46,12 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
         view["attempts"] = {n: _changes(report, other) for n, other in views.items() if other is not report}
     if "repair" in report:
         view["repair"] = _repair(report["repair"])
+    script = SCRIPT
+    if followup is not None:
+        if not view.get("repair") or not proposal or proposal["selected"] != followup["attempt"]:
+            raise ValueError("the subsequent collection needs its selected repair attempt")
+        view["followup"] = followup
+        script += FOLLOWUP
     if not fixed and report["policy"]["keepJobs"]:
         view["purposeOffer"] = edits.offer(report, view["alternate"], view["parent"])
     payload = json.dumps(view, sort_keys=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
@@ -55,7 +61,7 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
     if "repair" in report:
         title = "Runner repair review"
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(STYLE)}; script-src {integrity(SCRIPT)}")
+              f"style-src {integrity(STYLE)}; script-src {integrity(script)}")
     return f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
@@ -112,7 +118,7 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
   <details><summary>Coverage, evidence gaps and revision</summary><div id="identity"></div></details>
 </main>
 <script id="report" type="application/json">{payload}</script>
-<script>{SCRIPT}</script></body></html>
+<script>{script}</script></body></html>
 """
 
 
@@ -1148,4 +1154,55 @@ list.onkeydown = event => {
   else select(index, true);
 };
 update();
+"""
+
+
+FOLLOWUP = r"""
+if (viewData.followup.attempt === observation.selected) {
+  const f = viewData.followup, s = f.summary;
+  const select = el("repair").querySelector("select");
+  const box = add(el("repair"),"section",null,"notice "+(f.ok ? "intended" : "alert"));
+  box.id = "followup";
+  box.setAttribute("aria-label","Subsequent collection");
+  const heading = add(box,"div",null,"line");
+  add(heading,"strong","Subsequent collection · Attempt "+f.attempt+" · "+(f.ok ? "Check passed" : "Check did not pass"));
+  add(heading,"span","Distinct inputs from conflicts · "+num(f.observed)+" of "+num(f.groups.length)+" observed on new jobs");
+  const result = add(box,"div");
+  result.setAttribute("aria-live","polite");
+  const pending = f.groups.find(g => !g.matches.length);
+  function showFollowup() {
+    const row = repair.rows[select ? select.selectedIndex : 0];
+    result.replaceChildren();
+    const group = f.groups.find(g => g.original.includes(row.job));
+    if (group) {
+      const matched = group.matches.length;
+      const line = add(result,"div",null,"line");
+      add(line,"code",group.typedInput+" → "+group.expected);
+      add(line,"span",matched ? "Same input and answer" : "Open · No matching new receipt","tag "+(matched ? "preserved" : "unknown"));
+      for (const m of group.matches) {
+        const detail = section(result,"New job · "+m.job+" · "+m.decision);
+        fields(detail,{"Job status reported":m.status, "Runner commit":m.runnerCommit,
+          "Runner digest":m.runnerDigest, "Receipt SHA-256":m.receiptSha256});
+      }
+    } else add(result,"p","This receipt was already consistent. Only conflicts need new examples here.");
+    if (select && pending && pending !== group) {
+      const jump = add(result,"button","Show first open input →");
+      jump.onclick = () => {
+        select.selectedIndex = repair.rows.findIndex(r => r.job === pending.original[0]);
+        select.dispatchEvent(new Event("change"));
+        select.focus();
+      };
+    }
+  }
+  if (select) select.addEventListener("change",showFollowup);
+  showFollowup();
+  add(box,"p",num(f.added)+(f.added===1?" new job":" new jobs")+" · Earlier checked receipts retained "+num(f.retained)+
+    " of "+num(f.prior)+" · Conflicts "+num(s.conflict)+" · Source gaps "+num(s.sourceGaps));
+  const record = section(box,"Collection and audit digests");
+  if (f.missing.length) add(record,"p","First missing or changed receipt · "+f.missing[0]);
+  fields(record,{"Collection commit":f.revision, "Collection SHA-256":f.collectionSha256, "Audit SHA-256":f.auditSha256,
+    "Checked against Git":f.sourceChecked ? "Yes" : "No · Offline comparison",
+    "Jobs":num(s.matched)+" matched of "+num(s.total)+" · "+num(s.outside)+" other versions · "+num(s.unknown)+" unknown"});
+  add(box,"p","This separate pinned collection is outside the signed review. A match on another job leaves the original outcome open. Worker execution is not independently verified.");
+}
 """

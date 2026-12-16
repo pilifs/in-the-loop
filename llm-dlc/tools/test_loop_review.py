@@ -35,6 +35,37 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_repaired_input_needs_a_distinct_observation_and_the_old_receipts(self):
+        from loop_review import repair
+
+        def fact(name):
+            return dict(id=name, runnerCommit="same", status="passed", runnerDigest="digest",
+                        sources=[dict(path=name + "/result.json", sha256=digest(name.encode()))])
+
+        old = [fact("a"), fact("b")]
+        prior = dict(history=dict(jobs=old), versions={}, evidence={})
+        call = ["step", 14392.0, 91.0]
+        check = dict(typedInput=encode(call).decode(), actual=91.0)
+        checked = dict(collectionSha256=digest(encode(prior)),
+                       rows=[dict(job=f["id"], conflict=True, checks=[check]) for f in old])
+        rows = [dict(id=f["id"], evidence=f, state="outside", version=None, detail=None) for f in old]
+        current = dict(job="c", decision="step 1", call=call, observed=91.0)
+        rows.append(dict(id="c", evidence=fact("c"), state="matched", checks=[current]))
+        audit = dict(attempt=2, revision="new", collectionSha256="pin", rows=rows,
+                     summary=dict(sourceGaps=0, conflict=0))
+        result = repair.followup(checked, prior, audit, local=False)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["observed"], 1)
+        self.assertEqual(result["groups"][0]["original"], ["a", "b"])
+        current["call"] = ["step", 14392, 91.0]
+        self.assertFalse(repair.followup(checked, prior, audit, local=False)["ok"])
+        current["call"] = call
+        rows[-1]["evidence"] = dict(fact("c"), sources=old[0]["sources"])
+        self.assertFalse(repair.followup(checked, prior, audit, local=False)["ok"])
+        rows[-1]["evidence"] = fact("c")
+        rows.pop(0)
+        self.assertFalse(repair.followup(checked, prior, audit, local=False)["ok"])
+
     @mock.patch("runner_time.warning", lambda _, purpose, ratio: rules.warn(ratio))
     def test_worker_repair_blocks_a_warning_behind_a_changed_typed_limit(self):
         from loop_review import impact, repair

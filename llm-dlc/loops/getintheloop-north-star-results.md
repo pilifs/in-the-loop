@@ -12,6 +12,37 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## Which corrections did a worker actually report?
+
+Seven passing fixture jobs in a disposable repository exercised the ordinary runner and collector.
+The first four used a deliberate error in each of two rule files.
+Two tests with identical budget inputs got 60 seconds instead of 14,396.
+A third got 60 seconds for an explicit 91-second step under a 14,392-second job limit.
+The fourth matched its reviewed policy.
+The three [repair attempts](../tools/loop_review/repair.md) each matched the same 3,873 assessed historical jobs and 71 controls.
+The original version repeated all three discrepancies, the budget fix alone corrected two, and the third attempt corrected all three while retaining the fourth job's calls.
+
+The [subsequent audit](../tools/loop_review/repair.md#check-the-next-collection) kept the original four receipts and counted distinct typed inputs.
+The corrected runner came from the patch to the original checkout.
+
+| Jobs collected | Matching new jobs | Corrected inputs reported | Outstanding evidence |
+|---:|---:|---:|---|
+| 4 | 0 | 0 of 2 | Both calls |
+| 6 | 2 | 1 of 2 | The 91-second step |
+| 7 | 3 | 2 of 2 | None for these calls |
+
+The second check stayed open even though both new jobs matched the corrected code.
+One exercised a nearby budget, the other the exact 3,599-second estimate.
+Only the seventh job supplied the missing step.
+The observations concern rule calls. The original outcomes under changed requests remain unknown.
+Reverting either correction separately made the checkout regression fail at the corresponding receipt.
+
+The private repair file has SHA-256 `16a73e8172f3bb3e951b0345e290b105cd75fe2c32f5ca67c81bc4ffc01b7021`.
+The standalone comparisons and a fresh bare restoration of the disposable repository produced identical audit digests at all three revisions.
+The last audit at `d2adf10a0f6ef377b9368ef4d41524af2ca1543e` has SHA-256 `5b6955489e6a49edb475ff7d440b13a9ea4326a3186977b5d928a7ea7743a9d2`.
+The later collections have their own pins.
+They carry no independent worker signature.
+
 ## The missed input in the next review
 
 The [repair review](../tools/loop_review/repair.md) returned the conflicting worker receipt below to the original signed comparison.

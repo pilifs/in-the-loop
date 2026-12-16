@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T03:29:39.883Z",
-  "duration_seconds": 21888,
+  "ended": "2026-12-16T03:37:13.073Z",
+  "duration_seconds": 22341,
   "stats": {
     "turns": 14,
-    "api_calls": 1712,
-    "tool_calls": 2901,
+    "api_calls": 1744,
+    "tool_calls": 2954,
     "tool_errors": 40,
     "compactions": 11,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 3213378,
-      "output_tokens": 694368,
-      "cache_read_input_tokens": 323427148,
+      "input_tokens": 3248980,
+      "output_tokens": 708438,
+      "cache_read_input_tokens": 329257169,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1505,
-    "Bash": 1225,
-    "apply_patch": 78,
+    "exec": 1533,
+    "Bash": 1245,
+    "apply_patch": 82,
     "spawn_agent": 40,
     "followup_task": 26,
-    "send_message": 23,
+    "send_message": 24,
     "list_agents": 4
   },
   "files_touched": [
@@ -241,24 +241,24 @@
     {
       "index": 11,
       "started": "2026-12-16T03:18:40.395Z",
-      "ended": "2026-12-16T03:29:39.883Z",
+      "ended": "2026-12-16T03:37:13.073Z",
       "turns": 1,
-      "api_calls": 61,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 162224,
-        "output_tokens": 20493,
-        "cache_read_input_tokens": 7315598,
+        "input_tokens": 197826,
+        "output_tokens": 34563,
+        "cache_read_input_tokens": 13145619,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 166366
+      "peak_context_tokens": 200279
     }
   ],
   "log": {
-    "sha256": "546e1065be0e30a2e080d13719adc2fceeef39df032200133c0ec50635606ade",
-    "bytes": 25632414,
-    "lines": 13687,
+    "sha256": "a4eeb5d83658276c49e621f5580e52551bd9d7b5cb1634636cf5aada8c281e33",
+    "bytes": 25962273,
+    "lines": 13941,
     "gzip_bytes": null,
-    "cutId": "9fa71689a1e3c7e9a250633c6ee2ba07ea488d7ad4bb47ec066f4d4f18fbdae8",
+    "cutId": "d15b25ab9aa0cc93da566bab9ebf46f7738b2589a4ac78a0e8b8bfbc76036f23",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -559,6 +559,14 @@
       "summary": "Return a worker discrepancy to the next signed source review",
       "body": "A faulty rule passed review on 3,873 historical jobs and all 71 controls, then returned 60 seconds on a new input that required 14,396. The repair command verifies the original review and worker collection, repeats the supported calls with each correction, and withholds dependent answers at a changed limit. The offline page traces each attempt to its source diff and receipt.\n\nThe patch writer checks the collection in local Git and preserves the new calls in the checkout regression. Patches from two disposable bases yielded identical rules and cases. Reintroducing the bug failed on the original receipt. Checked 14 interrupted prefixes and 13 invalid variants, inspected the page at two widths in Chromium, and passed 285 selected tests and cost lint.",
       "log_sha256": "546e1065be0e30a2e080d13719adc2fceeef39df032200133c0ec50635606ade"
+    },
+    {
+      "change_id": "wknzqkyzpzlxtkrnroylnrrruszouvyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check that new workers report each corrected rule call",
+      "body": "A collection can contain passing jobs with the reviewed source and still miss the inputs that exposed a bug. Group the earlier discrepancies by their typed arguments. Require a new receipt with the witnessed answer for each, retain the earlier evidence and show the follow-up only on its selected attempt.\n\nSeven disposable jobs passed. Three old discrepancies reduced to two calls. The audit stayed open with two matching jobs and passed with a third that exercised the missing 91-second step. The isolated reader and restored Git history agreed at all three revisions. Checked 12 adverse variants, Chromium at two widths and independent reversions of both rules. All 286 selected tests and cost lint passed.",
+      "log_sha256": "a4eeb5d83658276c49e621f5580e52551bd9d7b5cb1634636cf5aada8c281e33"
     }
   ],
   "logs": {
@@ -892,6 +900,15 @@
       "lines": 13687,
       "gzip_bytes": null,
       "cutId": "9fa71689a1e3c7e9a250633c6ee2ba07ea488d7ad4bb47ec066f4d4f18fbdae8",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "a4eeb5d83658276c49e621f5580e52551bd9d7b5cb1634636cf5aada8c281e33": {
+      "url": null,
+      "bytes": 25962273,
+      "lines": 13941,
+      "gzip_bytes": null,
+      "cutId": "d15b25ab9aa0cc93da566bab9ebf46f7738b2589a4ac78a0e8b8bfbc76036f23",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

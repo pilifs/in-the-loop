@@ -39,6 +39,7 @@ python3 "$tool" audit-runner "$review" --expect "$sha" --attempt 3 \
 ```
 
 The selection must have passed its source review.
+For a repair the [additional comparison](repair.md#check-the-next-collection) requires new receipts for the corrected calls and supports `--html`.
 For a combined review, select an attempt that preserved the reviewed warning changes and retained budget changes.
 Named job exceptions cannot generalize to new jobs.
 The audit checks the whole visible cohort in job ID order.
@@ -90,7 +91,7 @@ An unrecognized caller needs a separate assessment of its argument, journal and 
 
 The reader replays the budget, each executed step limit and each complete sampling journal.
 Only then does it recompute the ratio from the step clocks and compare the warning and its exact message.
-A call seen on a reviewed job links to a numbered example with the same typed arguments.
+A call seen on a reviewed job links to a numbered example with the same typed arguments or to a later receipt included in a repair.
 For a new call the declaration supplies the expectation.
 Generated controls stay outside this historical count.
 Even for a matching call the new worker result stands on its own.

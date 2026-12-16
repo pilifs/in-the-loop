@@ -1,5 +1,6 @@
 """Check collected decisions against a selected signed review and the runner source at each job."""
 from collections import Counter
+import json
 from pathlib import Path
 import sys
 
@@ -11,7 +12,7 @@ CALLER = "e396d03134e209d0ddd68bcaf0cdba09cf445b9dcaf639e03d5de83d3a44aa00"
 
 
 def arguments(parser):
-    parser.add_argument("review", type=Path, help="single or combined signed source review")
+    parser.add_argument("review", type=Path, help="signed source, combined or repair review")
     parser.add_argument("--expect", required=True, help="trusted review file SHA-256")
     parser.add_argument("--attempt", type=int, required=True, help="reviewed attempt number")
     parser.add_argument("--collection", type=Path, required=PORTABLE, help="private collection from --save")
@@ -23,6 +24,7 @@ def arguments(parser):
     parser.add_argument("--job", help="print one decision and its sources")
     parser.add_argument("--save-call", type=Path, help="save a conflicting rule call for check-call (default: first conflict)")
     parser.add_argument("--json", action="store_true", help="all checks and gaps")
+    parser.add_argument("--html", type=Path, help="show the subsequent observations alongside a repair review")
     parser.add_argument("--require-all", action="store_true", help="also fail on other versions or missing evidence")
 
 
@@ -39,6 +41,10 @@ def _catalog(report):
                 seen.setdefault(key, (row["id"], effect["after"]))
         if type(after.get("warning")) is bool:
             seen.setdefault(encode(implementation.warning_input(fact)), (row["id"], after["warning"]))
+    for row in report.get("repair", {}).get("rows", []):
+        for check in row["checks"]:
+            if check["matched"]:
+                seen.setdefault(encode(check["call"]), (row["job"], check["actual"]))
     return seen
 
 
@@ -200,12 +206,23 @@ def run(args, offline):
         if getattr(args, "save", None) or getattr(args, "repo", None) or not args.collection:
             raise ValueError("use --rev for a local import or supply --collection and --pin")
         sys.addaudithook(offline)
-    summary, report, _ = proposal.inspect(args.review.read_bytes(), expected=args.expect, selected=args.attempt)
+    raw = args.review.read_bytes()
+    views = {} if args.html else None
+    summary, report, evidence = proposal.inspect(raw, expected=args.expect, selected=args.attempt, views=views)
     if not summary["ok"]:
         raise ValueError("select a complete matching attempt")
+    prior = None
+    if "repair" in report:
+        prior = json.loads(raw.partition(b"\n")[0])["body"]["event"]["collection"]
+    elif args.html:
+        raise ValueError("use --html with a repair review")
     collection = _read(args)
     if local:
         from . import audit_capture
+        if prior:
+            old = audit_capture.at(args.repo or ROOT, prior["history"]["revision"])
+            if encode(old) != encode(prior):
+                raise ValueError("the original collection differs from local Git")
         actual = audit_capture.at(args.repo or ROOT, local)
         if collection is not None and encode(collection) != encode(actual):
             raise ValueError("the collection differs from local Git")
@@ -220,6 +237,14 @@ def run(args, offline):
     row = next((r for r in result["rows"] if r["id"] == focus), None)
     if args.job and not row:
         raise ValueError("job outside this collection")
+    followup = None
+    if prior:
+        from . import repair
+        followup = repair.followup(report["repair"], prior, result, local=bool(local))
+    if args.html:
+        from . import page
+        html = page.render(report, evidence, proposal=summary, views=views, followup=followup)
+        files.put(args.html, html.encode())
     if getattr(args, "save", None):
         files.save(args.save, collection)
     if args.save_call:
@@ -229,7 +254,7 @@ def run(args, offline):
     if args.job:
         sys.stdout.buffer.write(encode(row) + b"\n")
     elif args.json:
-        sys.stdout.buffer.write(encode(result) + b"\n")
+        sys.stdout.buffer.write(encode(dict(result, followup=followup) if followup else result) + b"\n")
     else:
         print("Local Git import" if local else "Pinned offline import", "·", result["revision"])
         print("Review", args.expect, "· attempt", args.attempt)
@@ -244,9 +269,11 @@ def run(args, offline):
             print("First conflict ·", row["id"], "·", row["reason"])
             if row["checks"]:
                 print("Last decision checked ·", encode(row["checks"][-1]).decode())
+        if followup:
+            repair.describe_followup(followup)
         print("Collection SHA-256", pin)
         print("Audit SHA-256", digest(encode(result)))
         print("Reported runner source and local observations only. Worker execution is not independently certified.")
     incomplete = args.require_all and counts["matched"] != counts["total"]
     failed = not counts["matched"] or counts["conflict"] or counts["sourceGaps"] or incomplete
-    return int(bool(failed or (args.job and row["state"] != "matched")))
+    return int(bool(failed or (followup and not followup["ok"]) or (args.job and row["state"] != "matched")))

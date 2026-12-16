@@ -21,7 +21,9 @@ def _case(audit, policy):
             except ValueError:
                 raise ValueError(f"{row['id']} · resolve the conflict outside the rule calls first") from None
         fact = row["evidence"]
-        receipt, = [s["sha256"] for s in fact["sources"] if s["path"].endswith("/result.json")]
+        receipt = _receipt(fact)
+        if not receipt:
+            raise ValueError("expected one receipt per audited job")
         checks = [check for check in row["checks"] if "call" in check]
         # A wrong answer can mask a change of intent that would itself be out of scope.
         if fact["purpose"] not in policy["allow"] and "all" not in policy["allow"]:
@@ -153,3 +155,80 @@ def describe(result):
     print("First conflict ·", row["job"], "·", check["typedInput"])
     print(f"  Worker {encode(check['observed']).decode()} · expected {encode(check['expected']).decode()} · candidate {actual}")
     print("Only the rule calls were repeated. No new worker result is implied.")
+
+
+def _receipt(fact):
+    refs = [s["sha256"] for s in fact.get("sources", ()) if s["path"].endswith("/result.json")]
+    if len(refs) == 1:
+        bundle._hex(refs[0])
+        return refs[0]
+
+
+def _retained(prior, before, now):
+    """Day indexes grow as results arrive. The job, receipt, runner inventory and facts must stay fixed."""
+    def evidence(fact, version, detail):
+        key = {k: v for k, v in fact.items() if k != "sources"}
+        sources = [s for s in fact["sources"] if not s["path"].endswith("/index.json")]
+        return encode([key, sources, version, detail])
+
+    if not now:
+        return False
+    original = evidence(before, prior["versions"].get(before["runnerCommit"]), prior["evidence"].get(before["id"]))
+    return original == evidence(now["evidence"], now["version"], now["detail"])
+
+
+def followup(checked, prior, audit, *, local):
+    """Join new observations to distinct repaired calls. A worker result never transfers to the old job."""
+    bundle._check(digest(encode(prior)), checked["collectionSha256"], "audited collection")
+    earlier = {f["id"]: f for f in prior["history"]["jobs"]}
+    by_id = {r["id"]: r for r in audit["rows"]}
+    used = set(filter(None, map(_receipt, earlier.values())))
+    copies = Counter(_receipt(r["evidence"]) for r in by_id.values())
+    groups, missing = {}, []
+    for row in checked["rows"]:
+        key = row["job"]
+        fact, now = earlier[key], by_id.get(key)
+        if not _retained(prior, fact, now):
+            missing.append(key)
+        if row["conflict"]:
+            call = row["checks"][-1]
+            group = groups.setdefault(call["typedInput"], dict(typedInput=call["typedInput"], original=[],
+                                                              expected=encode(call["actual"]).decode(), matches=[]))
+            group["original"].append(key)
+    added = 0
+    for key, row in by_id.items():
+        if key in earlier:
+            continue
+        added += 1
+        if row["state"] != "matched":
+            continue
+        fact = row["evidence"]
+        receipt = _receipt(fact)
+        if not receipt or receipt in used or copies[receipt] != 1:
+            continue
+        for check in row["checks"]:
+            if "call" not in check:
+                continue
+            group = groups.get(encode(check["call"]).decode())
+            if group and encode(check["observed"]).decode() == group["expected"]:
+                group["matches"].append(dict(job=key, receiptSha256=receipt, decision=check["decision"],
+                                             runnerCommit=fact["runnerCommit"], runnerDigest=fact["runnerDigest"],
+                                             status=fact["status"]))
+    observed = sum(bool(g["matches"]) for g in groups.values())
+    counts = audit["summary"]
+    ok = (0 < observed == len(groups) and not missing and not counts["conflict"] and not counts["sourceGaps"])
+    return dict(groups=list(groups.values()), observed=observed, ok=ok, prior=len(checked["rows"]),
+                retained=len(checked["rows"]) - len(missing), missing=missing, added=added,
+                sourceChecked=local, auditSha256=digest(encode(audit)),
+                **{k: audit[k] for k in ("attempt", "revision", "collectionSha256", "summary")})
+
+
+def describe_followup(result):
+    print(f"Distinct repaired inputs · {result['observed']} of {len(result['groups'])} observed on new jobs · "
+          f"{result['retained']} of {result['prior']} earlier checked receipts retained")
+    if result["missing"]:
+        print("First missing or changed receipt ·", result["missing"][0])
+    for g in result["groups"]:
+        first = g["matches"][0]["job"] if g["matches"] else "OPEN"
+        print(f"  {g['typedInput']} → {g['expected']} · {len(g['original'])} original conflicts · {first}")
+    print("Matches concern rule calls only. Original job outcomes stay open.")
