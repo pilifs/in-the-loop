@@ -705,6 +705,95 @@ mod snapshot {
     }
 
     #[test]
+    fn pinned_updates_are_atomic_across_short_reads_wrong_ancestry_and_extra_bytes() {
+        use itl_engine::journal::{history, simulation::Simulation, Head};
+
+        let calls = Cell::new(0);
+        let rule = Sum { scale: 1, calls: &calls, drift: false };
+        let writer = Simulation::new(ID, rule).unwrap();
+        let mut view = history(writer.bytes(), ID, rule, writer.head()).unwrap();
+        let empty = writer.head().clone();
+        assert_eq!(view.head(), &empty);
+        let header = writer.bytes().len();
+        let first = [Event { run: 1, input: 7 }];
+        let (writer, prefix) = writer.submit(&first, None).unwrap();
+        let start = writer.bytes().len();
+        view.extend(&writer.bytes()[header..], prefix.head()).unwrap();
+        let (writer, middle) = writer.submit(&[Event { run: 1, input: 4 }], None).unwrap();
+        let last = writer.bytes().len();
+        let (writer, tip) = writer.submit(&[Event { run: 2, input: 2 }, first[0]], None).unwrap();
+        let suffix = &writer.bytes()[start..];
+        let fork = Simulation::new(ID, rule).unwrap().submit(&[Event { run: 1, input: 0 }], None).unwrap().0;
+        let boundary = fork.bytes().len();
+        let (fork, other) = fork.submit(&first, None).unwrap();
+
+        let mut rejects = |input: &[u8], head: &Head| {
+            assert!(view.extend(input, head).is_err());
+            assert_eq!(view.head(), prefix.head());
+            assert_eq!(view.owner().next_offset(), 1);
+            assert_eq!(view.owner().state(1), Some(&7));
+            assert_eq!(view.owner().state(2), Some(&0));
+            assert_eq!(view.groups().len(), 1);
+        };
+        for n in 0..suffix.len() {
+            rejects(&suffix[..n], tip.head());
+        }
+        rejects(&[], &empty);
+        rejects(&fork.bytes()[boundary..], other.head());
+        rejects(&writer.bytes()[last..], tip.head());
+        rejects(suffix, middle.head());
+        rejects(suffix, &Head { next: tip.head().next, sha256: empty.sha256.clone() });
+        rejects(&[suffix, &[0]].concat(), tip.head());
+        calls.set(0);
+        view.extend(&[][..], prefix.head()).unwrap();
+        view.extend(suffix, tip.head()).unwrap();
+        assert_eq!(calls.get(), 3);
+        assert_eq!(view.head(), tip.head());
+        assert_eq!(view.owner().state(1), Some(&18));
+        assert_eq!(view.owner().state(2), Some(&2));
+        assert!(view.groups().flat_map(|(_, group)| group.requests()).eq(
+            prefix.requests().chain(middle.requests()).chain(tip.requests())
+        ));
+        assert_eq!(view.index().edit(1, &9, |_, _, _| {}).unwrap().state, 23);
+    }
+
+    #[test]
+    fn a_snapshot_only_view_checks_each_later_outcome_before_retaining_the_suffix() {
+        use itl_engine::journal::history_from_snapshot;
+        let calls = Cell::new(0);
+        let rule = Sum { scale: 1, calls: &calls, drift: false };
+        let (mut saved, mut log) = (Vec::new(), Vec::new());
+        let writer = Journal::create(Capture(&mut log), ID, rule).unwrap();
+        let (writer, prefix) = writer.commit(0, &[Event { run: 1, input: 3 }]).unwrap();
+        let pin = writer.snapshot(&mut saved).unwrap();
+        let boundary = writer.committed_bytes() as usize;
+        let (_, tip) = writer.commit(1, &[Event { run: 1, input: 7 }]).unwrap();
+        let (start, suffix) = log.split_at(boundary);
+        for drift in [true, false] {
+            let mut view = history_from_snapshot(
+                Cursor::new(start), ID, Sum { drift, ..rule }, Cursor::new(&saved), &pin, prefix.head(),
+            ).unwrap();
+            assert_eq!(view.groups().len(), 0);
+            assert_eq!(view.head(), prefix.head());
+            let result = view.extend(suffix, tip.head());
+            if drift {
+                assert!(result.unwrap_err().to_string().contains("outcome differs"));
+                assert_eq!(view.owner().state(1), Some(&3));
+                assert_eq!(view.head(), prefix.head());
+            } else {
+                result.unwrap();
+                assert_eq!(view.head(), tip.head());
+                assert_eq!(view.first_offset(), 1);
+                assert!(view.prefix(0).is_err());
+                assert_eq!(view.prefix(1).unwrap().state(1), Some(&3));
+                assert_eq!(view.owner().state(1), Some(&10));
+                assert_eq!(view.index().edit(1, &2, |_, _, _| {}).unwrap().state, 5);
+                assert!(view.groups().flat_map(|(_, group)| group.requests()).eq(tip.requests()));
+            }
+        }
+    }
+
+    #[test]
     fn an_index_rebuilds_only_the_edited_slot_from_the_verified_cut() {
         use itl_engine::journal::{history, history_from_snapshot};
 

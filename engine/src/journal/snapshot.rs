@@ -122,8 +122,8 @@ where
     let (owner, parent) = restore(&mut journal, id, rule, snapshot, pin, expected)?;
     let start = owner.fork();
     let mut groups = Vec::new();
-    let (owner, _) = scan_tail(journal, owner, parent, Some(expected), Some(&mut groups))?;
-    Ok(History { start, owner, groups })
+    let (owner, head) = scan_tail(journal, owner, parent, Some(expected), Some(&mut groups))?;
+    Ok(History { start, head, owner, groups })
 }
 
 fn restore<R: JournalRule>(

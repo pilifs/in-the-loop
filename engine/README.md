@@ -514,6 +514,29 @@ A missing frame cannot distinguish an uncommitted append from storage loss.
 Record the returned head independently and reconcile any external effects before acting on a recovered request.
 The [turn example](examples/turns.rs) exercises the second case with a discarded response.
 
+### Follow a growing journal
+
+Keep the verified `History` from `history` or `history_from_snapshot` in memory.
+Read its current `head()` and retain the corresponding byte boundary from the original transfer.
+Ask the producer for bytes between that boundary and its next `Journal::committed_bytes()`.
+Obtain the destination `Head` independently. A byte count alone gives no assurance.
+
+Call `view.extend(suffix, &expected)` with exactly those frames. Save the new boundary only on success.
+Then `view.suffix(previous.next)` returns every new input, decision and batch identity in order.
+The same rule and frame checks apply to ordinary recovery and updates.
+A wrong parent, changed outcome, partial frame, extra byte or wrong pin leaves the view unchanged.
+An empty update succeeds only at the same head. Rebuild borrowed edit indexes after advancing the view.
+The cost includes one independent clone per touched slot and storage for new groups.
+Large individual states can still dominate that cost.
+
+This checks a continuation of the in-memory history. To audit the bytes of a replacement file, read it from the beginning.
+An extension grants no write access. Resume a writer under the storage lock with the full journal.
+
+The [in-memory comparison](examples/follow.rs) checks the accumulated view against full recovery after each update.
+Run it with `cargo run --release --offline --locked --manifest-path engine/Cargo.toml --example follow`.
+It alternates which reader goes first and includes verification, decoding and retention in the timers.
+Writing, comparing and dropping the histories are outside the timers.
+
 ### Interrupt the writer in memory
 
 The [simulator](src/journal/simulation.rs) accepts any journal rule whose configuration can be cloned exactly.

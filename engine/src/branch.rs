@@ -3,9 +3,19 @@
 use super::{replay, At, Event, Owner, ReplayError, Rule, Slots};
 use std::collections::BTreeMap;
 
-struct Overlay<'a, S> {
+pub(super) struct Overlay<'a, S> {
     base: &'a [S],
     touched: BTreeMap<u32, S>,
+}
+
+impl<'a, S> Overlay<'a, S> {
+    pub(super) fn new(base: &'a [S]) -> Self {
+        Self { base, touched: BTreeMap::new() }
+    }
+
+    pub(super) fn changes(self) -> BTreeMap<u32, S> {
+        self.touched
+    }
 }
 
 impl<S: Clone> Slots<S> for Overlay<'_, S> {
@@ -52,7 +62,7 @@ impl<R: Rule> Owner<R> {
     {
         Branch {
             parent: self,
-            states: Overlay { base: &self.states, touched: BTreeMap::new() },
+            states: Overlay::new(&self.states),
             next: self.next,
             scratch: Vec::new(),
         }

@@ -126,17 +126,8 @@ impl<R: Rule> Owner<R> {
         events: &[Event<R::Input>],
         mut observe: impl FnMut(At, R::Decision, &[R::Effect]),
     ) -> Result<(), ReplayError> {
-        self.apply(first, events, |at, decision, effects| observe(at, decision, effects))
-    }
-
-    // Only the journal may move serialized effects into an owned receipt.
-    fn apply(
-        &mut self,
-        first: u64,
-        events: &[Event<R::Input>],
-        observe: impl FnMut(At, R::Decision, &mut Vec<R::Effect>),
-    ) -> Result<(), ReplayError> {
-        replay(&self.rule, &mut self.states, &mut self.next, &mut self.scratch, first, events, observe)
+        replay(&self.rule, &mut self.states, &mut self.next, &mut self.scratch,
+               first, events, |at, decision, effects| observe(at, decision, effects))
     }
 }
 

@@ -4,6 +4,20 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How fast can a reviewer follow a growing journal?
+
+The [incremental reader](../../engine/README.md#follow-a-growing-journal) loaded 98,304 synthetic lease events across 65,536 slots in 128.51 ms.
+Eleven updates each brought 128 events in two batches touching 16 slots.
+Median time to check and retain an update was **104 microseconds**, against 123.48 ms to reread the entire history.
+The first transfer was 23,346,310 bytes. All eleven updates together needed another 190,795 bytes.
+
+The [comparison](../../engine/examples/follow.rs) ran in memory on CPU 6 of a Ryzen AI Max+ 395 in release mode.
+It checked every slot, input, decision, effect, effect ID and group head after each update.
+Both views reached 99,712 events with state checksum `fe4f85cc35788bdb`.
+[Tests](../../lib/tests/event_engine.rs) cut a two-frame update at every byte and tried a fork with a different parent.
+Every refusal left the old view usable. A snapshot with no later groups could also advance and serve indexed edits.
+The measurements exclude storage, network, acquiring trusted pins and any outside work.
+
 ## Did the simulation predict the recovery?
 
 **The simulated interruption and final journal matched the three-peer experiment byte for byte.**
