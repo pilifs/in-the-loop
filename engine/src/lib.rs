@@ -15,6 +15,7 @@ pub mod continuity;
 pub mod cover;
 pub mod delivery;
 pub mod dependencies;
+pub mod evidence;
 pub mod exchange;
 pub mod journal;
 pub mod precedence;
@@ -22,6 +23,12 @@ pub mod resources;
 pub mod stream;
 pub mod timeout;
 pub mod turns;
+
+// Share the repository's offline SHA-256 without linking the JVM verifier.
+#[path = "../../lib/src/digest.rs"]
+#[allow(dead_code)]
+mod digest;
+pub use digest::sha256;
 
 use serde::{Deserialize, Serialize};
 

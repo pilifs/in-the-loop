@@ -575,6 +575,37 @@ Run it with `cargo run --release --offline --locked --manifest-path engine/Cargo
 It alternates which reader goes first and includes verification, decoding and retention in the timers.
 Writing, comparing and dropping the histories are outside the timers.
 
+### Check a selection against a growing journal
+
+The [evidence index](src/evidence.rs) takes ordered records, each with a 32-byte application commitment and up to 64 overlapping labels.
+A query returns every position matching any requested bit, any explicit positions and a shared Merkle proof.
+A reader needs only the authenticated root, the disclosed records at their original positions and that proof.
+It can check which labels remain hidden and detect a missing match, including on an empty result.
+Two authenticated roots also admit a short consistency check across an append.
+
+```sh
+cargo run --release --locked --manifest-path engine/Cargo.toml --example evidence
+```
+
+The [example](examples/evidence.rs) follows a verified lease journal, binding the enclosing batch head, original offset, input, decision and effects to each record.
+It asks for retries in the first 16 slots and checks against a complete scan and a fresh rebuild.
+The timer for projection includes encoding and hashing records. Selection and verification start from prepared commitments.
+Neither timer includes journal capture or recovery.
+
+**Encoding.** For a nonempty range, split at the largest power of two strictly below its length.
+An integer is unsigned, 64-bit and big endian. Hash with SHA-256 and use raw digest bytes throughout.
+
+* A leaf digest covers byte 0, the zero-based offset, the label mask and the application's digest.
+* A node carries a mask and a digest. For a parent take the bitwise OR of both masks and hash byte 1 followed by the left then right child, each mask before digest.
+* Authenticate the count and root node together with the application format, partition and cut. The journal's linear head alone does not authenticate this projection.
+* Send one node per maximal omitted subtree from left to right. Derive every range from the count and strictly increasing positions.
+  For consistency, send one node per maximal subtree wholly before or wholly after the earlier boundary. The reader folds the prefix and the full range from these same nodes.
+
+The index stores completed subtrees, fewer than two nodes per record. It has no dispatcher, signing key or authority to release data.
+An omitted subtree reveals its combined labels, sometimes down to a single record.
+Applications must choose suitable labels and use private random nonces for guessable material.
+A selection can check coverage under the published labels. Checking whether the issuer classified every record correctly requires a full audit.
+
 ### Interrupt the writer in memory
 
 The [simulator](src/journal/simulation.rs) accepts any journal rule whose configuration can be cloned exactly.

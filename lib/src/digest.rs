@@ -13,7 +13,23 @@ const INITIAL: [u32; 8] = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510
 
 /// The SHA-256 of `data`, as 64 lowercase hex digits.
 pub fn sha256_hex(data: &[u8]) -> String {
+    hex(sha256(data))
+}
+
+/// The raw digest, including leading zero bytes. Suitable for hashing
+/// pairs of commitments without formatting or allocating a string.
+pub fn sha256(data: &[u8]) -> [u8; 32] {
     finish(INITIAL, 0, data)
+}
+
+fn hex(bytes: [u8; 32]) -> String {
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let mut result = String::with_capacity(64);
+    for byte in bytes {
+        result.push(DIGITS[(byte >> 4) as usize] as char);
+        result.push(DIGITS[(byte & 15) as usize] as char);
+    }
+    result
 }
 
 /// Hash an open resource with bounded memory, including on short reads.
@@ -24,7 +40,7 @@ pub(crate) fn sha256_reader(mut reader: impl std::io::Read) -> std::io::Result<S
     let mut processed = 0u64;
     loop {
         match reader.read(&mut buffer[used..]) {
-            Ok(0) => return Ok(finish(state, processed, &buffer[..used])),
+            Ok(0) => return Ok(hex(finish(state, processed, &buffer[..used]))),
             Ok(n) => used += n,
             Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
             Err(error) => return Err(error),
@@ -39,7 +55,7 @@ pub(crate) fn sha256_reader(mut reader: impl std::io::Read) -> std::io::Result<S
     }
 }
 
-fn finish(mut state: [u32; 8], processed: u64, remaining: &[u8]) -> String {
+fn finish(mut state: [u32; 8], processed: u64, remaining: &[u8]) -> [u8; 32] {
     let mut blocks = remaining.chunks_exact(64);
     for block in &mut blocks {
         compress(&mut state, block);
@@ -54,7 +70,11 @@ fn finish(mut state: [u32; 8], processed: u64, remaining: &[u8]) -> String {
     for block in padding[..end].chunks_exact(64) {
         compress(&mut state, block);
     }
-    state.iter().map(|x| format!("{x:08x}")).collect()
+    let mut output = [0; 32];
+    for (chunk, word) in output.chunks_exact_mut(4).zip(state) {
+        chunk.copy_from_slice(&word.to_be_bytes());
+    }
+    output
 }
 
 fn compress(h: &mut [u32; 8], block: &[u8]) {

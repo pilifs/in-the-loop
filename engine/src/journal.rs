@@ -12,10 +12,7 @@ pub mod simulation;
 mod snapshot;
 pub use snapshot::{history_from_snapshot, recover_from_snapshot, SnapshotPin};
 
-// Share the repository's offline SHA-256 without linking the JVM verifier.
-#[path = "../../lib/src/digest.rs"]
-#[allow(dead_code)]
-mod digest;
+use super::digest;
 pub use digest::sha256_hex;
 
 const FORMAT: &str = "itl-journal/v1";

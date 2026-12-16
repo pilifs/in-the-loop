@@ -2246,3 +2246,87 @@ fn policy_sweeps_keep_independent_coverage_and_never_borrow_a_changed_requests_s
         assert!(matches!(Index::new(original, vec![bad]), Err(Error::Baseline(0))));
     }
 }
+
+#[test]
+fn sparse_disclosure_covers_each_subset_and_authenticates_hidden_labels() {
+    use evidence::{Error, Index, Record};
+    let records: Vec<_> = (0..9u8).map(|i| Record { labels: 1 << i, digest: [i; 32] }).collect();
+    let mut index = Index::default();
+    assert_eq!(index.root(), Err(Error::Empty));
+    assert!(index.select(0, &[]).is_err());
+    for (i, record) in records.iter().enumerate() {
+        index.push(*record);
+        let root = index.root().unwrap();
+        assert_eq!(root.count, i as u64 + 1);
+        if i == 4 {
+            // Independent canonical byte vector from Python hashlib.
+            let hex: String = root.node.digest.iter().map(|b| format!("{b:02x}")).collect();
+            assert_eq!(hex, "84ff570f3b8e38519eb6307060b68d99d41d8c4a92e0dce6c8df9c6b39de109a");
+        }
+        for mask in 0..(1u64 << root.count) {
+            let selection = index.select(mask, &[]).unwrap();
+            let positions: Vec<_> = (0..root.count).filter(|p| mask & (1 << p) != 0).collect();
+            assert_eq!(selection.positions, positions);
+            let shown: Vec<_> = positions.iter().map(|&p| (p, records[p as usize])).collect();
+            let mut proof = selection.hidden;
+            assert_eq!(index.select(0, &positions).unwrap().hidden, proof);
+            assert_eq!(root.verify(&shown, &proof), Ok(root.node.labels & !mask));
+            proof.push(root.node);
+            assert_eq!(root.verify(&shown, &proof), Err(Error::Shape));
+            proof.pop();
+            if let Some(node) = proof.last_mut() {
+                node.labels ^= 1;
+                assert_eq!(root.verify(&shown, &proof), Err(Error::Mismatch));
+                proof.pop();
+                assert_eq!(root.verify(&shown, &proof), Err(Error::Shape));
+            }
+        }
+    }
+    let root = index.root().unwrap();
+    for invalid in [&[9][..], &[u64::MAX], &[1, 1], &[1, 0]] {
+        assert_eq!(index.select(1, invalid).unwrap_err(), Error::Position);
+        let bad: Vec<_> = invalid.iter().map(|&p| (p, records[0])).collect();
+        assert_eq!(root.verify(&bad, &[]), Err(Error::Position));
+    }
+    let chosen = index.select(3, &[1, 8]).unwrap();
+    assert_eq!(chosen.positions, [0, 1, 8]);
+    let mut shown = [(0, records[0]), (1, records[1]), (8, records[8])];
+    shown[0].1.digest[0] ^= 1;
+    assert_eq!(root.verify(&shown, &chosen.hidden), Err(Error::Mismatch));
+    let huge = evidence::Root { count: u64::MAX, ..root };
+    assert_eq!(huge.verify(&[(u64::MAX - 1, records[0])], &[]), Err(Error::Shape));
+}
+
+#[test]
+fn growing_evidence_preserves_every_earlier_cut_and_rejects_rewritten_prefixes() {
+    use evidence::{Error, Index, Record};
+    let mut index = Index::default();
+    let mut roots = Vec::new();
+    let mut fork = Index::default();
+    for i in 0..129u8 {
+        let record = Record { labels: 1 << (i % 64), digest: [i; 32] };
+        index.push(record);
+        fork.push(if i == 7 { Record { digest: [0; 32], ..record } } else { record });
+        let root = index.root().unwrap();
+        roots.push(root);
+        assert_eq!(index.consistency(0), Err(Error::Position));
+        assert_eq!(index.consistency(root.count + 1), Err(Error::Position));
+        if root.count > 17 && ![31, 32, 33, 63, 64, 65, 127, 128, 129].contains(&root.count) {
+            continue;
+        }
+        for &old in &roots {
+            let proof = index.consistency(old.count).unwrap();
+            assert!(proof.len() <= 9);
+            root.verify_prefix(old, &proof).unwrap();
+        }
+    }
+    let root = index.root().unwrap();
+    let other = fork.root().unwrap();
+    for old in roots {
+        let mut proof = fork.consistency(old.count).unwrap();
+        assert_eq!(other.verify_prefix(old, &proof).is_ok(), old.count <= 7);
+        assert!(root.verify_prefix(old, &proof).is_err());
+        proof.push(root.node);
+        assert_eq!(root.verify_prefix(old, &proof), Err(Error::Shape));
+    }
+}

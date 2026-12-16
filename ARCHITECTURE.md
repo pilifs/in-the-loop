@@ -287,6 +287,9 @@ The reader checks the boundary and every later frame against the requested head.
 [Snapshot-backed history](engine/README.md#fork-inside-the-verified-tail) retains that tail for offline edits, with the original batch heads and request offsets.
 [Incremental review](engine/README.md#follow-a-growing-journal) advances either kind of history from its verified head through complete successor frames.
 The reader stages touched slots and new groups privately until replay, the independent destination pin and the end of the update all agree.
+The [evidence index](engine/src/evidence.rs) commits to labelled records in partition order.
+A [selection](engine/README.md#check-a-selection-against-a-growing-journal) authenticates positions and hidden labels against a separately pinned root.
+The [journal example](engine/examples/evidence.rs) checks a prefix across an append and audits the selection against full replay.
 For an edit at a fixed position, the [replay index](engine/src/indexed.rs) rebuilds the affected slot from its initial or snapshot state with original partition offsets.
 The adapter must group all shared context in one slot and keep routing fixed. The [storage comparison](engine/examples/storage.rs) checks these edits against full replay.
 Writable resume, a complete audit and recovery of earlier effects still read the complete journal.

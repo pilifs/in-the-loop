@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T21:04:27.976Z",
-  "duration_seconds": 21941,
+  "ended": "2026-12-16T21:16:21.198Z",
+  "duration_seconds": 22654,
   "stats": {
-    "turns": 11,
-    "api_calls": 1811,
-    "tool_calls": 3209,
-    "tool_errors": 42,
-    "compactions": 10,
+    "turns": 12,
+    "api_calls": 1863,
+    "tool_calls": 3294,
+    "tool_errors": 43,
+    "compactions": 11,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 3358646,
-      "output_tokens": 673701,
-      "cache_read_input_tokens": 380613186,
+      "input_tokens": 3511072,
+      "output_tokens": 698830,
+      "cache_read_input_tokens": 387397043,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1620,
-    "Bash": 1483,
-    "spawn_agent": 33,
+    "exec": 1662,
+    "Bash": 1522,
+    "spawn_agent": 36,
+    "apply_patch": 31,
     "followup_task": 31,
-    "apply_patch": 30,
     "send_message": 11,
     "list_agents": 1
   },
@@ -46,6 +46,8 @@
     "engine/src/causal.rs",
     "engine/src/journal.rs",
     "engine/src/journal/snapshot.rs",
+    "engine/src/lib.rs",
+    "lib/src/digest.rs",
     "lib/tests/event_engine.rs",
     "llm-dlc/loops/getintheloop-north-star-2-results.md",
     "llm-dlc/tools/loop.py",
@@ -219,24 +221,38 @@
     {
       "index": 10,
       "started": "2026-12-16T20:34:04.266Z",
-      "ended": "2026-12-16T21:04:27.976Z",
+      "ended": "2026-12-16T21:07:38.200Z",
       "turns": 1,
-      "api_calls": 167,
+      "api_calls": 172,
       "usage": {
-        "input_tokens": 336922,
-        "output_tokens": 60378,
-        "cache_read_input_tokens": 38357093,
+        "input_tokens": 339640,
+        "output_tokens": 66813,
+        "cache_read_input_tokens": 40046655,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 336866
+      "peak_context_tokens": 339519
+    },
+    {
+      "index": 11,
+      "started": "2026-12-16T21:07:38.209Z",
+      "ended": "2026-12-16T21:16:21.198Z",
+      "turns": 1,
+      "api_calls": 47,
+      "usage": {
+        "input_tokens": 149708,
+        "output_tokens": 18694,
+        "cache_read_input_tokens": 5094295,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 155127
     }
   ],
   "log": {
-    "sha256": "c45fa4443d1456505d8c36c8dd87cbeab63cf908b54f176d39fe4e2f0d6a0b55",
-    "bytes": 26937378,
-    "lines": 14825,
+    "sha256": "cfe699f6791b089b1ea6f5aec4070ce1bdb0d6795b6980f8544e4cee4c425749",
+    "bytes": 28066903,
+    "lines": 15223,
     "gzip_bytes": null,
-    "cutId": "4dd419ee4a6134cb74200e1d8a74e5215ee4d327501ff8533c4a414ae74ea883",
+    "cutId": "97d63a9845ee40e19875f7e190d8890f9cda712a4f2a1af1c09c4d4c8f0be4f6",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -625,6 +641,14 @@
       "summary": "Record the implementation check for the selected time policy",
       "body": "Document the two review forks, the unobserved worker outcomes and how to regenerate the private candidate. Verified the browser export at two widths, compared native and detached receipts, checked the patch on private copies and reproduced all three witnessed answers in both modes in a network-free namespace. The documented commands regenerated the same regression digest. The changed selector found no tests for the documentation alone.",
       "log_sha256": "c45fa4443d1456505d8c36c8dd87cbeab63cf908b54f176d39fe4e2f0d6a0b55"
+    },
+    {
+      "change_id": "vvzysroylzlvkwvkrlurkwwvrrxwvwsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Authenticate sparse selections and growing event prefixes",
+      "body": "Index opaque records and overlapping labels in Rust, verify hidden ranges and check earlier roots across appends. The journal experiment reproduced all 25 matching retries among 100,003 events. Debug and release tests passed, including every subset through nine records. The changed suite executed 1,440 tests with 19 skipped and no failures.",
+      "log_sha256": "cfe699f6791b089b1ea6f5aec4070ce1bdb0d6795b6980f8544e4cee4c425749"
     }
   ],
   "logs": {
@@ -1057,6 +1081,15 @@
       "lines": 14825,
       "gzip_bytes": null,
       "cutId": "4dd419ee4a6134cb74200e1d8a74e5215ee4d327501ff8533c4a414ae74ea883",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "cfe699f6791b089b1ea6f5aec4070ce1bdb0d6795b6980f8544e4cee4c425749": {
+      "url": null,
+      "bytes": 28066903,
+      "lines": 15223,
+      "gzip_bytes": null,
+      "cutId": "97d63a9845ee40e19875f7e190d8890f9cda712a4f2a1af1c09c4d4c8f0be4f6",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }
