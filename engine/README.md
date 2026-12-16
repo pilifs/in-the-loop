@@ -82,6 +82,23 @@ It retains the reference path for values outside the supported numeric represent
 The [stream rule](src/stream.rs) checks thread identity, call pairing, final message and completion in the optional observer and offline replay.
 The script keeps signatures, source bindings, historical report formats and all outside actions.
 
+### Choose a minimum set of changes
+
+The [cover optimizer](src/cover.rs) accepts groups of targets and their costs.
+The target set is the union supplied by the caller. The caller still reports any requested targets outside that union.
+Each group has one additive weight and three sets of effects.
+In priority order the optimizer minimizes the sizes of the three unions, then total weight, then group count.
+The lexicographically smallest sorted selection of group IDs breaks an exact tie.
+An effect reached through two groups counts once. A distinct primary outcome can outweigh many extra requests.
+
+The engine groups alternatives by the least frequent outstanding target.
+It keeps a stack of pending alternatives, reuses equal residual problems and shares unmodified parts of their bitsets.
+The maximum ordinal has no bearing on memory usage.
+The search refuses after 100,000 branches, 8,388,608 input entries or bit updates, or 1,048,576 distinct bitset words.
+A refusal produces no suggested minimum.
+The [script](../llm-dlc/tools/loop_review/scope_minimum.py) decides which recorded passes to protect and which jobs must retain a sampling window.
+It verifies a plan by propagating the chosen requests through the original dependency index.
+
 ### Measure a signed review
 
 Use a checkout with the [December inputs](../llm-dlc/tools/loop_review/reference.md) available locally and the reader's Python dependencies.

@@ -23,8 +23,11 @@ class ExactRule(stall_fit.EstimateRule):
 
 def select(questions, selectors):
     """Resolve short selectors once. The saved scope binds positions to this exact input inventory."""
-    if selectors == ["none"]:
-        return []
+    return selectors_for(questions)(selectors)
+
+
+def selectors_for(questions):
+    """Compile the names once for a fixed ordered question inventory."""
     matches = defaultdict(set)
     for i, q in enumerate(questions):
         parts = q["case"].split("/")
@@ -35,17 +38,23 @@ def select(questions, selectors):
         for key in (pr, case):
             matches[key].add(i)
             matches[key + ":" + q["id"]].add(i)
-    selected = set()
-    for key in selectors:
-        found = matches.get(key)
-        if not found:
-            raise ValueError(f"no linked question for {key}")
-        if "@" in key.partition(":")[0] and len({questions[i]["case"] for i in found}) > 1:
-            raise ValueError(f"multiple revision pairs for {key}, use the review page to select individual questions")
-        if ":" in key and len(found) != 1:
-            raise ValueError(f"ambiguous question for {key}, qualify the assessment with @NAME or @-")
-        selected.update(found)
-    return sorted(selected)
+
+    def resolve(selectors):
+        if selectors == ["none"]:
+            return []
+        selected = set()
+        for key in selectors:
+            found = matches.get(key)
+            if not found:
+                raise ValueError(f"no linked question for {key}")
+            if "@" in key.partition(":")[0] and len({questions[i]["case"] for i in found}) > 1:
+                raise ValueError(f"multiple revision pairs for {key}, use the review page to select individual questions")
+            if ":" in key and len(found) != 1:
+                raise ValueError(f"ambiguous question for {key}, qualify the assessment with @NAME or @-")
+            selected.update(found)
+        return sorted(selected)
+
+    return resolve
 
 
 def consumers(nodes, ordered, questions, changed):
@@ -157,11 +166,11 @@ def bind(report, saved):
         raise ValueError("question scope or preview differs from replay")
 
 
-def rules(scope, nodes, ordered, original, objective):
+def rules(scope, nodes, ordered, original, objective, *, clocks=None):
     by_job, wide = narrow(scope, original["policy"])
     rule = wide
     if objective is not None:
-        bands = scope_minimum.select(scope, nodes, ordered, original, wide, objective)
+        bands = scope_minimum.select(scope, nodes, ordered, original, wide, objective, clocks=clocks)
         rule = ExactRule(wide.policy, bands)
     scope["draftSha256"] = digest(rule.source())
     return by_job, wide, rule

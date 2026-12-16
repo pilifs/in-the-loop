@@ -125,3 +125,32 @@ class ReviewEngine(unittest.TestCase):
             packet = dict(journal.packet(outputs), events=[event], head=digest(encode(event)), outputs={})
             with self.assertRaises(ValueError):
                 outbox.verify(report, packet)
+
+    def test_minimum_uses_union_costs_and_stable_ties_against_all_subsets(self):
+        from itertools import combinations
+        from loop_review import scope_minimum
+
+        random = Random(408)
+        for _ in range(100):
+            ids = random.sample(range(300), random.randrange(1, 9))
+            weights = {i: random.randrange(5) for i in ids}
+
+            def domain():
+                return {i: set(random.sample(range(10), random.randrange(6))) for i in ids}
+
+            hits, primary, extra, reach = domain(), domain(), domain(), domain()
+
+            def union(domain, choice):
+                return set().union(*(domain[i] for i in choice))
+
+            def score(choice):
+                return (*(len(union(d, choice)) for d in (primary, extra, reach)),
+                        sum(weights[i] for i in choice), len(choice), choice)
+
+            target = union(hits, ids)
+            feasible = (c for n in range(len(ids) + 1) for c in combinations(sorted(ids), n)
+                        if union(hits, c) == target)
+            expected = min(feasible, key=score)
+            kwargs = dict(outcomes=primary, extra=extra, reach=reach)
+            self.assertEqual(scope_minimum.cover(hits, weights, **kwargs), expected)
+            self.assertEqual(scope_minimum._portable(hits, weights, **kwargs), expected)

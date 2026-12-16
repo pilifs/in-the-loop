@@ -582,3 +582,34 @@ fn delivery_recovers_a_partial_inventory_and_never_acknowledges_a_different_effe
     inventory.remove("b");
     assert_eq!(verify(plan, partial, &inventory), Err(Error::MissingOrConflictingOutput));
 }
+
+#[test]
+fn cover_sparse_effects_and_deep_selection() {
+    use itl_engine::cover::{minimum, Error, Group};
+    let group = |id, targets, primary, extra, reach, weight| Group {
+        id, targets, primary, extra, reach, weight,
+    };
+    let a = u32::MAX;
+    let pair = || vec![
+        group(a, vec![a - 1, a - 1], vec![70], vec![a], vec![65], 5),
+        group(3, vec![a], vec![70], vec![a], vec![65], 3),
+        group(5, vec![a, a - 1], vec![70], vec![a], vec![1, 2], 1),
+        group(4, vec![a, a - 1], vec![70, 71], vec![], vec![], 1),
+        group(2, vec![a, a - 1], vec![70], vec![a, 1], vec![], 1),
+    ];
+    assert_eq!(minimum(pair()).unwrap(), [3, a]);
+    let mut tied = pair();
+    tied.push(group(8, vec![a, a - 1], vec![70], vec![a], vec![65], 8));
+    tied.push(group(7, vec![a, a - 1], vec![70], vec![a], vec![65], 8));
+    assert_eq!(minimum(tied).unwrap(), [7]);
+    let mut duplicate = pair();
+    duplicate.push(group(a, vec![], vec![], vec![], vec![], 0));
+    assert_eq!(minimum(duplicate), Err(Error::Duplicate(a)));
+
+    // Two providers at each step. Without memoization this would explore
+    // exponentially many branches. With recursion it would overflow the stack.
+    let deep = (0..8192).rev().map(|i| group(i, vec![i / 2], vec![], vec![], vec![], 1)).collect();
+    assert_eq!(minimum(deep).unwrap(), (0..8192).step_by(2).collect::<Vec<_>>());
+    let wide = (0..100_001).map(|i| group(i, vec![1], vec![], vec![], vec![], 1)).collect();
+    assert_eq!(minimum(wide), Err(Error::Budget));
+}

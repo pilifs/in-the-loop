@@ -2,7 +2,7 @@
 import json
 import math
 
-from . import digest, encode, engine, native, paths, question_scope, scope_minimum
+from . import digest, encode, engine, native, paths, question_scope, scope_minimum, stall_fit
 
 SCHEMA = "factory-question-fork/v1"
 CHECK_INTERVAL = 32
@@ -91,6 +91,8 @@ def _check(fork, full):
 class Trials:
     def __init__(self, comparison):
         study = self.study = comparison.study
+        self.resolve = question_scope.selectors_for(study.start["questions"])
+        self.clocks = stall_fit.clocks(study.original)
         self.index = question_scope.index(study.start, study.ordered, study.original, [])
         # Zero can compare equal with opposite signs. The full engine hashes
         # the signed float in the request, so keep that rare case on its path.
@@ -114,7 +116,8 @@ class Trials:
             return study._compare(target, "rule", objective=objective, implementing=True)
         report = dict(study.start, selected="rule", scope=dict(self.index, target=target))
         scope = report["scope"]
-        _, _, rule = question_scope.rules(scope, report["nodes"], study.ordered, study.original, objective)
+        _, _, rule = question_scope.rules(scope, report["nodes"], study.ordered, study.original, objective,
+                                         clocks=self.clocks)
         time = _exposure(study, rule, self.selected)
         choice = paths._choice(report, study.ordered, study.launches, study.original, time, None)
         if minimum := scope.get("minimum"):
@@ -162,7 +165,7 @@ class Trials:
             selectors = data["reopen"]
             if not isinstance(selectors, list) or not selectors or not all(isinstance(k, str) for k in selectors):
                 raise ValueError("expected a nonempty list of question selectors")
-            target = question_scope.select(questions, selectors)
+            target = self.resolve(selectors)
         else:
             target = data["target"]
             if (not isinstance(target, list) or any(type(i) is not int or not 0 <= i < len(questions) for i in target)
