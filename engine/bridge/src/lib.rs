@@ -14,6 +14,7 @@ mod observations;
 type Emit = extern "C" fn(*const u8, usize);
 
 enum Prepared {
+    Delivery(delivery::Plan),
     Limits(limits::Limits),
     Graph(Graph),
     Resources(resources::Index),
@@ -23,6 +24,7 @@ enum Prepared {
 
 #[derive(Deserialize)]
 enum Prepare {
+    Delivery(usize, Vec<delivery::Item>),
     Limits(Vec<limits::Row>),
     Forks(budget::Policy, budget::Policy, Vec<budget::forks::Trial>),
     Graph(Vec<Vec<u32>>),
@@ -49,6 +51,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let table = match serde_json::from_slice(bytes).ok()? {
+            Prepare::Delivery(width, items) => Prepared::Delivery(delivery::Plan::new(width, items).ok()?),
             Prepare::Limits(rows) => Prepared::Limits(limits::prepare(rows)?),
             Prepare::Forks(base, edit, rows) => {
                 Prepared::Forks(budget::forks::Forks::new(base, edit, &rows).ok()?)
@@ -78,6 +81,9 @@ pub extern "C" fn itl_drop_v1(handle: u64) {
 
 #[derive(Deserialize)]
 enum Operation {
+    Propose(usize, Option<delivery::Inventory>),
+    Inspect(usize, delivery::Inventory),
+    Failures(usize, Vec<delivery::Item>, usize, u64, usize),
     Limits(limits::Query),
     Resolve(Vec<precedence::Record>, Vec<precedence::Request>),
     Gates(Vec<precedence::Step>),
@@ -116,6 +122,12 @@ fn query(handle: u64, op: Operation) -> Result<Vec<u8>, Error> {
     let table = REGISTRY.lock().map_err(|_| Error::TooLarge)?
         .tables.get(&handle).cloned().ok_or(Error::Unknown(0))?;
     let (graph, op) = match (table.as_ref(), op) {
+        (Prepared::Delivery(plan), Operation::Propose(position, outputs)) => {
+            return serde_json::to_vec(&plan.proposal(position, outputs.as_ref())).map_err(|_| Error::TooLarge);
+        }
+        (Prepared::Delivery(plan), Operation::Inspect(position, outputs)) => {
+            return serde_json::to_vec(&plan.inspect(position, &outputs)).map_err(|_| Error::TooLarge);
+        }
         (Prepared::Limits(plan), Operation::Limits(op)) => {
             return limits::query(plan, op).ok_or(Error::Unknown(0));
         }
@@ -229,6 +241,14 @@ pub unsafe extern "C" fn itl_query_v1(
                 serde_json::to_vec(&results).ok()
             }
             Operation::Cover(groups) => serde_json::to_vec(&cover::minimum(groups)).ok(),
+            Operation::Failures(width, items, focus, seed, runs) => {
+                if items.iter().any(|i| i.0.len() != 64 || i.1.len() != 64) {
+                    return None;
+                }
+                let plan = delivery::Plan::new(width, items).ok()?;
+                let result = delivery::experiment::run(&plan, focus, seed, runs).map_err(|e| e.to_string());
+                serde_json::to_vec(&result).ok()
+            }
             Operation::Delivery { width, items, events, outputs } => {
                 let result = delivery::Plan::new(width, items)
                     .and_then(|plan| delivery::verify(plan, events, &outputs));

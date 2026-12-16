@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T19:07:59.621Z",
-  "duration_seconds": 14953,
+  "ended": "2026-12-16T19:16:25.298Z",
+  "duration_seconds": 15458,
   "stats": {
     "turns": 8,
-    "api_calls": 1260,
-    "tool_calls": 2210,
+    "api_calls": 1303,
+    "tool_calls": 2289,
     "tool_errors": 25,
     "compactions": 7,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 2368949,
-      "output_tokens": 458805,
-      "cache_read_input_tokens": 264563564,
+      "input_tokens": 2440817,
+      "output_tokens": 476680,
+      "cache_read_input_tokens": 273500080,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1116,
-    "Bash": 1009,
-    "apply_patch": 27,
+    "exec": 1156,
+    "Bash": 1045,
+    "apply_patch": 29,
+    "followup_task": 24,
     "spawn_agent": 24,
-    "followup_task": 23,
     "send_message": 10,
     "list_agents": 1
   },
@@ -49,6 +49,7 @@
     "lib/tests/event_engine.rs",
     "llm-dlc/loops/getintheloop-north-star-2-results.md",
     "llm-dlc/tools/loop.py",
+    "llm-dlc/tools/loop_review/README.md",
     "llm-dlc/tools/loop_review/admissions.py",
     "llm-dlc/tools/loop_review/budget_forks.py",
     "llm-dlc/tools/loop_review/conditional.py",
@@ -62,6 +63,7 @@
     "llm-dlc/tools/loop_review/phases.py",
     "llm-dlc/tools/loop_review/pinned.py",
     "llm-dlc/tools/loop_review/proof_fork.py",
+    "llm-dlc/tools/loop_review/recovery.md",
     "llm-dlc/tools/loop_review/session_case.py",
     "llm-dlc/tools/loop_review/session_worker.py",
     "llm-dlc/tools/loop_review/sessions.md",
@@ -173,24 +175,24 @@
     {
       "index": 7,
       "started": "2026-12-16T18:58:06.215Z",
-      "ended": "2026-12-16T19:07:59.621Z",
+      "ended": "2026-12-16T19:16:25.298Z",
       "turns": 1,
-      "api_calls": 59,
+      "api_calls": 102,
       "usage": {
-        "input_tokens": 172445,
-        "output_tokens": 20713,
-        "cache_read_input_tokens": 7168339,
+        "input_tokens": 244313,
+        "output_tokens": 38588,
+        "cache_read_input_tokens": 16104855,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 177495
+      "peak_context_tokens": 247332
     }
   ],
   "log": {
-    "sha256": "f270c362993bab3c02547f4fcde75ef666cee4d4d0f13a54209282b8935f01c8",
-    "bytes": 19030538,
-    "lines": 10361,
+    "sha256": "3c4f5fede5953aefa56062efec96c1028a79fd1a5b5b3ef10a1576da02a09ce6",
+    "bytes": 19637397,
+    "lines": 10707,
     "gzip_bytes": null,
-    "cutId": "62c5203a35bd40e6b72f5e617685393f3d371cbe991ce34d1a072fc3de25f27f",
+    "cutId": "d81c1313dcc6fd2310d5dd1d1df9974a61feb426e7b158f28fed6db0d02e8d4f",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -467,6 +469,14 @@
       "summary": "Exercise journal interruptions through the writer recovery path",
       "body": "Inject an absent append, a lost reply or a torn frame into any journal rule in disposable memory. The local writer keeps its exclusive lock and syncs separately. All 16 interruptions of a signed stand-in prompt change retained exact decisions, bytes and effect IDs. Nine interior frame cuts refused recovery. Debug and release Cargo suites, tier lint and 392 selected tests passed.",
       "log_sha256": "f270c362993bab3c02547f4fcde75ef666cee4d4d0f13a54209282b8935f01c8"
+    },
+    {
+      "change_id": "rsqzylysmlvupqmrnylsqklptvmttolw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Simulate seeded delivery failures on signed reviews",
+      "body": "Move inbox proposals, reconciliation and failure schedules into Rust. Run loop.py simulate --failures on a generated plan or a pinned review and export the interruption and final journal for offline verification. All 500 trials on 213 historical notifications agreed across CPU layouts. The standalone reader reproduced both journals, 1,104 prefixes matched the previous writer, and debug and release Cargo tests, tier lint and all 457 selected tests passed.",
+      "log_sha256": "3c4f5fede5953aefa56062efec96c1028a79fd1a5b5b3ef10a1576da02a09ce6"
     }
   ],
   "logs": {
@@ -773,6 +783,15 @@
       "lines": 10361,
       "gzip_bytes": null,
       "cutId": "62c5203a35bd40e6b72f5e617685393f3d371cbe991ce34d1a072fc3de25f27f",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "3c4f5fede5953aefa56062efec96c1028a79fd1a5b5b3ef10a1576da02a09ce6": {
+      "url": null,
+      "bytes": 19637397,
+      "lines": 10707,
+      "gzip_bytes": null,
+      "cutId": "d81c1313dcc6fd2310d5dd1d1df9974a61feb426e7b158f28fed6db0d02e8d4f",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

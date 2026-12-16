@@ -244,7 +244,8 @@ Carry the missed input into the checkout regression alongside the corrected sour
 
 [Fork a review with a teammate](sharing.md) to inspect a watcher decision without exposing every job name, return a proposal from the browser and check it against the source tree.
 
-[Recover the changed notification](recovery.md) after losing a leader and interrupting delivery, then check the journal and restored files offline.
+[Simulate delivery failures](recovery.md#simulate-worker-interruptions) with a reproducible seed, or [recover the changed notification](recovery.md) after losing a leader and interrupting delivery.
+Check both journals offline.
 
 [Fork a session handover](sessions.md) to trace a compaction change across briefs, save the branch and restart from a checked snapshot.
 

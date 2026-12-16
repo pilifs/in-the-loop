@@ -1,9 +1,13 @@
 //! Delivery of a fixed ordered plan to a content-addressed sink. An issue
 //! produces requests. A separate input confirms the batch. After a lost
 //! acknowledgement, inspect the sink before deciding whether to retry.
+pub mod experiment;
+
 use crate::{At, Rule};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+use std::ops::Range;
+use std::sync::Arc;
 
 /// Stable effect key and exact output commitment, independent of grouping.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -44,7 +48,13 @@ pub enum Status {
 #[derive(Clone, Serialize)]
 pub struct Plan {
     width: usize,
-    items: Vec<Item>,
+    #[serde(serialize_with = "serialize_items")]
+    items: Arc<[Item]>,
+}
+
+// Clones share the immutable plan. The wire format stays a flat array.
+fn serialize_items<S: serde::Serializer>(items: &[Item], serializer: S) -> Result<S::Ok, S::Error> {
+    items.serialize(serializer)
 }
 
 impl Plan {
@@ -55,7 +65,7 @@ impl Plan {
         }) {
             return Err(Error::InvalidPlan);
         }
-        Ok(Self { width, items })
+        Ok(Self { width, items: items.into() })
     }
 
     fn check(&self, state: &State) -> Result<(), Error> {
@@ -109,22 +119,15 @@ impl Rule for Plan {
         self.check(state)?;
         match input {
             Input::Issue(batch) => {
-                let end = state.issued.saturating_add(self.width).min(self.items.len());
-                if state.acknowledged != state.issued || batch.is_empty()
-                    || batch != &self.items[state.issued..end]
-                {
+                let range = self.issue(state)?;
+                if batch != &self.items[range.clone()] {
                     return Err(Error::UnexpectedBatch);
                 }
                 effects.extend_from_slice(batch);
-                state.issued = end;
+                state.issued = range.end;
             }
             Input::Acknowledge(outputs) => {
-                let pending = &self.items[state.acknowledged..state.issued];
-                if pending.is_empty() || outputs.len() != pending.len()
-                    || pending.iter().any(|Item(id, value)| outputs.get(id) != Some(value))
-                {
-                    return Err(Error::UnexpectedAcknowledgement);
-                }
+                self.acknowledge(state, outputs)?;
                 state.acknowledged = state.issued;
             }
         }
@@ -137,6 +140,85 @@ impl crate::Owner<Plan> {
     /// Equal counts alone cannot bind a state to a different set of keys.
     pub fn reconcile(&self, run: u32, inventory: &Inventory) -> Result<Vec<Status>, Error> {
         self.rule.reconcile(self.state(run).ok_or(Error::InvalidState)?, inventory)
+    }
+}
+
+/// A proposed event still needs its own commit. A missing output is safe
+/// to restore only for a deterministic, inspectable, idempotent sink.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Action<'a> {
+    Propose(Input),
+    Missing(Vec<&'a Item>),
+    Complete,
+}
+
+impl Plan {
+    /// The imported v1 log contains only successful alternating events.
+    /// Never use an unchecked event count in place of replay.
+    fn prefix(&self, accepted: usize) -> Result<State, Error> {
+        let batches = self.items.len().div_ceil(self.width);
+        if accepted.div_ceil(2) > batches {
+            return Err(Error::InvalidState);
+        }
+        let count = |n: usize| n.saturating_mul(self.width).min(self.items.len());
+        Ok(State { acknowledged: count(accepted / 2), issued: count(accepted.div_ceil(2)) })
+    }
+
+    /// Check the next proposal for an already verified single-slot prefix.
+    /// Return the next request range or None for an exact acknowledgement.
+    pub fn proposal(&self, accepted: usize, observed: Option<&Inventory>) -> Result<Option<Range<usize>>, Error> {
+        let state = self.prefix(accepted)?;
+        match observed {
+            Some(outputs) => self.acknowledge(&state, outputs).map(|()| None),
+            None => self.issue(&state).map(Some),
+        }
+    }
+
+    fn acknowledge(&self, state: &State, outputs: &Inventory) -> Result<(), Error> {
+        let pending = &self.items[state.acknowledged..state.issued];
+        if pending.is_empty() || outputs.len() != pending.len()
+            || pending.iter().any(|Item(id, value)| outputs.get(id) != Some(value))
+        {
+            return Err(Error::UnexpectedAcknowledgement);
+        }
+        Ok(())
+    }
+
+    fn issue(&self, state: &State) -> Result<Range<usize>, Error> {
+        if state.issued == self.items.len() || state.acknowledged != state.issued {
+            return Err(Error::UnexpectedBatch);
+        }
+        let end = state.issued.saturating_add(self.width).min(self.items.len());
+        Ok(state.issued..end)
+    }
+
+    pub fn inspect(&self, accepted: usize, inventory: &Inventory) -> Result<(), Error> {
+        self.reconcile(&self.prefix(accepted)?, inventory).map(|_| ())
+    }
+}
+
+impl crate::Owner<Plan> {
+    /// Check the complete inventory before proposing any new work.
+    /// Use only with a committed owner when resolving delivery.
+    pub fn next_action(&self, run: u32, inventory: &Inventory) -> Result<Action<'_>, Error> {
+        let states = self.reconcile(run, inventory)?;
+        let state = self.state(run).ok_or(Error::InvalidState)?;
+        if state.acknowledged == self.rule.items.len() {
+            return Ok(Action::Complete);
+        }
+        if state.acknowledged == state.issued {
+            let range = self.rule.issue(state)?;
+            return Ok(Action::Propose(Input::Issue(self.rule.items[range].to_vec())));
+        }
+        let scope = state.acknowledged..state.issued;
+        let items = &self.rule.items[scope.clone()];
+        let missing: Vec<_> = items.iter().zip(&states[scope])
+            .filter_map(|(item, status)| (*status == Status::Pending).then_some(item)).collect();
+        if missing.is_empty() {
+            let outputs = items.iter().map(|Item(k, v)| (k.clone(), v.clone())).collect();
+            return Ok(Action::Propose(Input::Acknowledge(outputs)));
+        }
+        Ok(Action::Missing(missing))
     }
 }
 

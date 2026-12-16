@@ -4,6 +4,29 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Recovering the same changed notification 500 times
+
+The [seeded failure experiment](../tools/loop_review/recovery.md#simulate-worker-interruptions) took **553 ms** on four cores for the complete signed comparison and 500 trials.
+The test-only warning at `73efcaffb19e` supplied 213 supported notifications from 4,031 jobs.
+The first trial stopped at job 003296 with 96 acknowledged, 14 visible without acknowledgement, two still pending and 101 unissued.
+The standalone reader checked both that prefix and the recovered 28 events, 213 outputs and 32 flags.
+
+At seed 42 and width 16 every batch saw interruptions.
+The engine resolved 490 lost replies and 510 absent writes, rejected 1,000 duplicates and 500 conflicting outputs, and preserved the complete control journal and all effect identities.
+Across interrupted batches it reused 3,828 visible outputs and supplied 3,721 missing ones.
+The sink held only simulated commitments. The publisher signed the inputs. No real inbox, device or cluster participated.
+
+| Input | CPU 6 | CPUs 6–9 | Peak process RSS |
+|---|---:|---:|---:|
+| 81 generated requests | 383.14 ms | 164.90 ms | 32,012 KiB |
+| 1,845,685-byte signed import | 1,106.54 ms | 552.97 ms | 65,888 KiB |
+
+Each time is the median of nine fresh processes on the same virtualized Ryzen AI Max+ 395 with warm local files, release Rust and Python 3.14.4.
+The timer includes startup, input checks, simulation, reference reconstruction of both shadow journals and JSON collection through exit.
+It excludes making the package, writing optional outputs and verification by the second reader.
+The complete reports matched across CPU layouts.
+Separately, 1,104 prefixes at widths 1, 16 and 64 matched the Python writer at `7fe844afedb0` byte for byte.
+
 ## Interrupting a prompt edit
 
 The [Rust simulator](../../engine/README.md#interrupt-the-writer-in-memory) interrupted each of eight stand-in turns both before writing and after persisting the frame in memory.

@@ -486,6 +486,9 @@ The [turn example](examples/turns.rs) checks the edited prompt at every before-w
 Each trial gets a private buffer. Keep the whole history small enough for memory.
 No simulated receipt authorizes dispatch. The retry assumes this store loses no committed data.
 The test covers serialization, commit and recovery. File locks, device flushes and real worker actions need independent tests.
+For independent trials, `simulation::sweep` takes a precomputed schedule and a number of lanes.
+It divides the work into contiguous chunks and returns results in schedule order.
+Each trial owns its writer. An error identifies the earliest failing trial when the caller includes the supplied index in the error.
 
 ### Recover pending effects
 
@@ -506,6 +509,18 @@ Use a single slot for one queue.
 The [inbox reader](../llm-dlc/tools/loop_review/recovery.md) applies this rule to a separate copy of recorded notifications.
 The Python adapter verifies v1 framing and computes each commitment from the original request bytes, including the file's final line feed.
 It attributes the supplied inventory to the experiment alone.
+
+Use `next_action` on a committed owner with a complete inventory.
+It returns a proposal, the missing members of the outstanding batch, or completion.
+Commit each issue separately before dispatching any request. Observe its results before committing the acknowledgement in a later group.
+Replaying an imported batch containing both events can establish their logical order only.
+For a single sequence of successful alternating events, `Plan::proposal` and `inspect` project the next range and check the inventory using the count of already checked events.
+Always replay an untrusted prefix first. Rejected events also advance partition offsets, so an offset alone cannot serve as that count.
+
+The [seeded experiment](src/delivery/experiment.rs) runs an uninterrupted control, checks its restart and replays the same inputs up to each interruption.
+Both events in the selected batch are proposed from the actual inventory.
+Each trial compares all issued keys, orders, payloads and the final journal bytes against the control.
+The [script interface](../llm-dlc/tools/loop_review/recovery.md#simulate-worker-interruptions) can export the first cut and final journal for independent replay.
 
 ### Restore a snapshot and check the tail
 

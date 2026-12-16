@@ -93,12 +93,20 @@ def parser():
     answer = commands.add_parser("answer", help="apply this runner's time rules to projected inputs", allow_abbrev=False)
     answer.add_argument("questions", type=Path)
     answer.add_argument("--out", type=Path, required=True, help="write the answers for a separate baseline reader")
-    sim = commands.add_parser("simulate", help="check worker decisions with missing and delayed receipts", allow_abbrev=False)
+    sim = commands.add_parser("simulate", help="check worker decisions and interrupted deliveries", allow_abbrev=False)
     mode = sim.add_mutually_exclusive_group()
+    if not PORTABLE:
+        mode.add_argument("--failures", action="store_true", help="exercise interrupted delivery in the Rust engine")
+        sim.add_argument("--inbox", type=Path, help="use a signed review for --failures instead of generated observations")
+        sim.add_argument("--publisher", help="required publisher fingerprint for --inbox")
+        sim.add_argument("--receipt", type=Path, help="use a reviewed proposal for the signed inbox")
+        sim.add_argument("--batch", type=int, help="requests in each delivery batch for --failures (default 16)")
+        sim.add_argument("--save-cut", type=Path, help="save the first simulated interruption of the signed inbox")
+        sim.add_argument("--out", type=Path, help="save the recovered simulated inbox journal")
     mode.add_argument("--capacity-forks", action="store_true", help="test counterproposals against hidden reservations")
     mode.add_argument("--capacity", action="store_true", help="include CPU, memory and early reservations")
     sim.add_argument("--seed", type=int, default=42)
-    sim.add_argument("--runs", type=int, default=500, help="number of generated schedules of 80 starts")
+    sim.add_argument("--runs", type=int, default=500, help="number of generated schedules or interruptions")
     sim.add_argument("--expect", metavar="SHA256", help="require this simulation report digest")
     sim.add_argument("--json", action="store_true", help="print simulation counts and source digests")
     capacity_cli.arguments(commands.add_parser("capacity", help=capacity_cli.__doc__, allow_abbrev=False))
@@ -550,6 +558,14 @@ def main():
         print(f"Captured {len(history['jobs']):,} jobs at {history['revision']} · SHA-256 {sha}")
         return 0
     if args.command == "simulate":
+        if not PORTABLE:
+            if args.failures:
+                from loop_review import outbox
+                sys.addaudithook(offline)
+                return outbox.run(args)
+            if any(value is not None for value in (args.inbox, args.publisher, args.receipt, args.batch,
+                                                    args.save_cut, args.out)):
+                raise ValueError("delivery simulation options require --failures")
         if args.capacity_forks:
             from loop_review import capacity_calibration
             return capacity_calibration.run(args, offline)

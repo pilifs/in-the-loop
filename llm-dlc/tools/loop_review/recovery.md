@@ -6,6 +6,43 @@ The experiment sends the reviewed decisions through three local ZooKeeper proces
 It starts no agents or live jobs and leaves the factory inbox untouched.
 [Measured results](../../loops/getintheloop-north-star-results.md#one-notification-across-three-processes)
 
+## Simulate worker interruptions
+
+Use the [compiled engine](../../../engine/README.md#use-the-engine-from-python) in a trusted checkout.
+Start with 81 generated requests. The final batch has only one member.
+
+```sh
+tool=llm-dlc/tools/loop.py
+ITL_ENGINE=rust python3 "$tool" simulate --failures --seed 42 --runs 500 \
+  --expect 9c9931508f81724140903a14ede25fe47f7a0bf1850bdc74797361fd05809b8b
+```
+
+To check an actual policy change, start with the signed `package`, independently obtained publisher fingerprint `pin` and optional narrowed `review` from [the exchange](sharing.md#try-a-fork-offline).
+Omit `--receipt` to use the signed proposal itself.
+Use new paths outside the checkout. Keep both files private and keep the simulation report with them.
+
+```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/simulation.XXXXXXXX")
+ITL_ENGINE=rust python3 "$tool" simulate --failures --seed 42 --runs 500 --batch 16 \
+  --inbox "$package" --publisher "$pin" --receipt "$review" \
+  --save-cut "$out/before.json" --out "$out/recovered.json"
+```
+
+The first trial stops immediately after making the first changed flag visible, or the middle supported item if no flag changed.
+Later trials select batches and subsets of visible outputs from the seed. A later file can be present while an earlier file is absent.
+Both the request and its acknowledgement encounter a write that never happened or a lost reply.
+The simulated worker restarts with a private inventory and fills only holes in an idempotent sink.
+An independent branch checks each duplicate event. A deliberately conflicting output must stop reconciliation.
+All recovered decisions, effect identities and journal bytes must match the uninterrupted control.
+
+The unsigned 64-bit seed and trial count reproduce the schedule independent of CPU count.
+Use `--json` for the per-batch interruption counts and both journal pins. Use `--expect` with the simulation digest to repeat the complete comparison.
+The experiment accepts 1 to 4,096 trials and widths 1 to 64, up to one million requests across trials and 16 million request and batch pairs.
+The [engine](../../../engine/src/delivery/experiment.rs) uses up to four independent lanes and never writes a notification.
+The two exports are v1 shadow journals. Their bytes carry no attestation of actual delivery or cluster behaviour.
+The ordinary reader can verify them as below. A new import uses fresh commitments so its pins will differ.
+
 ## Read a recovery offline
 
 Start with the package, publisher fingerprint and narrowed review from [the exchange](sharing.md#try-a-fork-offline).

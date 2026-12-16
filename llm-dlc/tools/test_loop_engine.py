@@ -173,6 +173,66 @@ class ReviewEngine(unittest.TestCase):
             with self.assertRaises(ValueError):
                 outbox.verify(report, packet)
 
+    def test_recovery_proposals_match_the_independent_reader_including_sparse_outputs(self):
+        from loop_review import outbox
+
+        report = outbox._generated()
+        for width in (1, 16, 64):
+            selected = outbox.plan(report, width)
+            engine = outbox.Journal(selected)
+            reference = outbox.Journal(selected, reference=True)
+            outputs = {}
+            while engine.done < len(selected["requests"]):
+                issue = engine.proposal()
+                self.assertEqual(issue, reference.proposal())
+                for owner in (engine, reference):
+                    with self.assertRaisesRegex(ValueError, "before a request"):
+                        owner.proposal({})
+                    owner.apply(issue)
+                observed = engine.expected()
+                outputs.update(list(observed.items())[1::2])
+                self.assertEqual(engine.packet(outputs), reference.packet(outputs))
+                with self.assertRaisesRegex(ValueError, "sink differs"):
+                    engine.proposal({})
+                with self.assertRaisesRegex(ValueError, "conflicting"):
+                    engine.reconcile(dict(outputs, unsolicited=digest(b"extra")))
+                outputs.update(observed)
+                ack = engine.proposal(observed)
+                self.assertEqual(ack, reference.proposal(observed))
+                engine.apply(ack)
+                reference.apply(ack)
+            self.assertEqual(engine.packet(outputs), reference.packet(outputs))
+
+    def test_simulation_rechecks_the_exact_interruption_before_export(self):
+        from loop_review import outbox
+
+        report = outbox._generated()
+        selected = outbox.plan(report, 16)
+        reference = outbox.Journal(selected, reference=True)
+        events = []
+        while reference.done < len(selected["requests"]):
+            issue = reference.proposal()
+            reference.apply(issue)
+            events.append(dict(run=0, input=dict(Issue=outbox._items(issue["requests"]))))
+            ack = reference.proposal(reference.expected())
+            reference.apply(ack)
+            events.append(dict(run=0, input=dict(Acknowledge=ack["acknowledge"])))
+        partial = dict(outbox._items(selected["requests"][:37]))
+        result = dict(interrupted=5, visible=partial, head=dict(next=len(events)), events=events)
+        with mock.patch.object(native, "library", return_value=True), mock.patch.object(
+                native, "query", return_value=dict(Ok=result)):
+            with self.assertRaisesRegex(ValueError, "missed"):
+                outbox.simulate(report, 42, 1, 16)
+            events[-1]["run"] = 1
+            with self.assertRaisesRegex(ValueError, "differs"):
+                outbox.simulate(report, 42, 1, 16)
+        if native.library():
+            info, before, after = outbox.simulate(report, 42, 10, 16)
+            self.assertEqual(info["focus"], "example-037")
+            self.assertEqual(info["counts"]["lost"] + info["counts"]["absent"], 20)
+            self.assertEqual(outbox.verify(report, before)["acknowledged"], 32)
+            self.assertEqual(after, reference.packet(reference.delivered))
+
     def test_minimum_uses_union_costs_and_stable_ties_against_all_subsets(self):
         from itertools import combinations
         from loop_review import scope_minimum

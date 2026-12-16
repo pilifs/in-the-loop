@@ -126,3 +126,35 @@ impl<'a, R: JournalRule + Clone> Simulation<'a, R> {
         Ok((self, committed))
     }
 }
+
+/// Run independent, precomputed trials in contiguous chunks. Return
+/// outcomes in schedule order, including the first failure, regardless of
+/// completion order. Keep external actions out of the trial function.
+pub fn sweep<T: Sync, U: Send>(
+    schedule: &[T],
+    lanes: usize,
+    run: impl Fn(usize, &T) -> io::Result<U> + Sync,
+) -> io::Result<Vec<U>> {
+    if lanes == 0 {
+        return Err(invalid("simulation needs at least one lane"));
+    }
+    if lanes == 1 || schedule.len() < 2 {
+        return schedule.iter().enumerate().map(|(i, trial)| run(i, trial)).collect();
+    }
+    let run = &run;
+    let width = schedule.len().div_ceil(lanes);
+    std::thread::scope(|scope| {
+        let mut jobs = Vec::new();
+        for (block, chunk) in schedule.chunks(width).enumerate() {
+            jobs.push(std::thread::Builder::new().spawn_scoped(scope, move || {
+                chunk.iter().enumerate().map(|(i, trial)| run(block * width + i, trial))
+                    .collect::<io::Result<Vec<U>>>()
+            })?);
+        }
+        let mut out = Vec::with_capacity(schedule.len());
+        for job in jobs {
+            out.extend(job.join().map_err(|_| io::Error::other("simulation thread panicked"))??);
+        }
+        Ok(out)
+    })
+}

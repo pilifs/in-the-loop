@@ -1607,7 +1607,17 @@ fn conditional_calls_share_exact_inputs_but_keep_admission_local() {
 
 #[test]
 fn interruptions_preserve_every_effect_or_end_at_the_torn_frame() {
-    use journal::simulation::{Cut, Simulation};
+    use journal::simulation::{sweep, Cut, Simulation};
+    let schedule: Vec<_> = (1..=11).collect();
+    for lanes in [1, 3, 4] {
+        let outputs = sweep(&schedule, lanes, |i, &v| Ok(v - i)).unwrap();
+        assert_eq!(outputs, vec![1; 11]);
+        let err = sweep(&schedule, lanes, |i, _| match i {
+            3 | 5 => Err(io::Error::other(format!("trial {i}"))),
+            _ => Ok(()),
+        }).unwrap_err();
+        assert_eq!(err.to_string(), "trial 3");
+    }
     let first = [turn(1, 2, 1), turn(2, 3, 2)];
     let next = [turn(2, 4, 1), turn(5, 6, 2), turn(7, 8, 2)];
     let open = |cut| Simulation::new(ID, Review).unwrap().submit(&first, cut).unwrap();
@@ -1639,4 +1649,67 @@ fn interruptions_preserve_every_effect_or_end_at_the_torn_frame() {
     }
     let bad = [Event { run: 1, ..next[0] }];
     assert!(open(None).0.submit(&bad, Some(Cut::LostReply)).is_err());
+}
+
+#[test]
+fn recovered_delivery_restores_only_missing_outputs_before_proposing_a_separate_ack() {
+    use delivery::{Action, Error, Input, Inventory, Item, Plan};
+    use journal::simulation::{Cut, Simulation};
+    let items: Vec<_> = (0..5).map(|i| Item(format!("k{i}"), format!("d{i}"))).collect();
+    let plan = Plan::new(4, items.clone()).unwrap();
+    let issue = Input::Issue(items[..4].to_vec());
+    assert_eq!(plan.proposal(0, None), Ok(Some(0..4)));
+    assert_eq!(plan.proposal(1, None), Err(Error::UnexpectedBatch));
+    let sim = Simulation::new(ID, plan.clone()).unwrap();
+    let (sim, group) = sim.submit(&[Event { run: 0, input: issue }], Some(Cut::LostReply)).unwrap();
+    let sim = sim.restart().unwrap();
+    assert_eq!(group.requests().count(), 4);
+    for visible in 0..16 {
+        let (mut found, mut missing) = (Inventory::new(), Vec::new());
+        for (i, item) in items[..4].iter().enumerate() {
+            if visible >> i & 1 == 0 {
+                missing.push(item);
+            } else {
+                found.insert(item.0.clone(), item.1.clone());
+            }
+        }
+        let next = sim.owner().next_action(0, &found).unwrap();
+        if missing.is_empty() {
+            assert_eq!(plan.proposal(1, Some(&found)), Ok(None));
+            assert_eq!(next, Action::Propose(Input::Acknowledge(found.clone())));
+        } else {
+            assert_eq!(plan.proposal(1, Some(&found)), Err(Error::UnexpectedAcknowledgement));
+            assert_eq!(next, Action::Missing(missing));
+        }
+        found.insert("k4".into(), "d4".into());
+        assert_eq!(sim.owner().next_action(0, &found), Err(Error::UnsolicitedOutput));
+    }
+    let inventory: Inventory = items[..4].iter().map(|Item(k, v)| (k.clone(), v.clone())).collect();
+    let ack = Event { run: 0, input: Input::Acknowledge(inventory.clone()) };
+    let (sim, group) = sim.submit(&[ack], Some(Cut::Before)).unwrap();
+    assert!(group.requests().next().is_none());
+    assert_eq!(sim.owner().next_action(0, &Inventory::new()), Err(Error::MissingOrConflictingOutput));
+    assert_eq!(sim.owner().next_action(0, &inventory), Ok(Action::Propose(Input::Issue(items[4..].to_vec()))));
+    assert_eq!(plan.proposal(2, None), Ok(Some(4..5)));
+    assert_eq!(plan.proposal(5, None), Err(Error::InvalidState));
+}
+
+#[test]
+fn seeded_delivery_exercises_every_batch_and_retains_the_control() {
+    use delivery::{experiment, Item, Plan};
+    let items: Vec<_> = (0..65).map(|i| Item(format!("k{i}"), format!("d{i}"))).collect();
+    let plan = Plan::new(64, items).unwrap();
+    let a = experiment::run(&plan, 63, 42, 8).unwrap();
+    let b = experiment::run(&plan, 64, u64::MAX, 1).unwrap();
+    assert_eq!(a.head, b.head);
+    assert_eq!(a.events, b.events);
+    assert_eq!(a.head.next, 4);
+    assert_eq!((a.interrupted, a.visible.len()), (1, 64));
+    assert_eq!((b.interrupted, b.visible.len()), (3, 65));
+    assert_eq!((a.duplicates, a.conflicts), (16, 8));
+    assert_eq!(a.reused + a.missing, a.batches[0] * 64 + a.batches[1]);
+    assert!(a.batches.iter().all(|&n| n > 0));
+    assert!(a.absent > 0 && a.lost > 0 && a.lost + a.absent == 16);
+    assert!(experiment::run(&plan, 65, 42, 1).is_err());
+    assert!(experiment::run(&plan, 1, 42, usize::MAX).is_err());
 }

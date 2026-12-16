@@ -109,7 +109,7 @@ def restore(connection, plan, prefix, extra=None):
     events = connection.read()
     require(events == prefix or (extra is not None and events == prefix + [extra]),
             "a committed event was lost or a different event appeared")
-    state = outbox.Journal(plan, events)
+    state = outbox.Journal(plan, events, reference=True)
     state.reconcile(inventory())
     return state
 
@@ -163,7 +163,7 @@ def rehearse(nodes, plan, cut):
     before = nodes.leader()
     measurements = dict(firstLeader=before)
     times = []
-    state = outbox.Journal(plan)
+    state = outbox.Journal(plan, reference=True)
     with client(nodes, before) as session:
         for _ in range(cut // plan["batch"]):
             times.append(deliver(session, state))

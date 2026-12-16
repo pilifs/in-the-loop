@@ -563,9 +563,13 @@ The [launcher](llm-dlc/tools/loop_review/quorum/rehearse.py) verifies the prepar
 The [driver](llm-dlc/tools/loop_review/quorum/driver.py) interrupts the leader and worker and can restore an interrupted delivery on fresh peers.
 The [inbox adapter](llm-dlc/tools/loop_review/outbox.py) binds each event and file digest to the numbered review.
 Its shadow journal owns a private plan and the accepted event bytes. Proposals, pending requests and exported packets are detached copies.
-The checkout's [Rust delivery rule](engine/src/delivery.rs) checks ordered batches, complete acknowledgements and output inventories.
+The checkout's [Rust delivery rule](engine/src/delivery.rs) proposes the next ordered batch, checks complete acknowledgements and reconciles output inventories.
 The isolated experiment and standalone reader retain the Python transition as an independent check.
 Reconciliation reports visible but unacknowledged work without dispatching it.
+The [seeded simulation](llm-dlc/tools/loop_review/recovery.md#simulate-worker-interruptions) accepts generated requests or a publisher-pinned review.
+The [engine](engine/src/delivery/experiment.rs) commits each issue and acknowledgement separately, restarts the simulated worker and checks the complete journal against an uninterrupted control.
+The script reproduces the event tape independently before exporting the first interruption and recovered state as ordinary shadow journals.
+These files alone cannot establish which experiment produced them or whether any external action occurred.
 The [package writer](llm-dlc/tools/loop_review/bundle.py) signs a numbered import with individual commitments to the original evidence.
 A [local promotion comparison](llm-dlc/tools/loop_review/published.py) can link the job and its queue history to an annotated tag’s tree.
 The [offline reader](llm-dlc/tools/loop_review/portable.py) verifies the import, openings and proposed exceptions.
