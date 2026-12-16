@@ -95,6 +95,41 @@ The final digest covers both its time comparison and its dependency report.
 A passing selection requires the exact blocked set as well as agreement on worker calls, limits and generated controls.
 These signatures cover local exchanges. They establish no independent origin for the history, reviewer identity, deployment or replacement verdicts.
 
+## Bring the selection into the checkout
+
+Use a trusted checkout of the original runner and the two-attempt review above.
+The first command checks the existing receipt selection and shows the baseline.
+The second writes a private patch for inspection. It never applies the patch.
+
+```sh
+python3 "$tool" paths --source --checkout --html before.html
+python3 "$tool" draft-patch signed.loop --expect "$SHA" --attempt 2 --out runner.patch
+git apply --check runner.patch
+```
+
+The [patch writer](review_patch.py) requires the reference worker and dependency digests.
+It regenerates the guarded rule locally and checks the signed program identity before execution.
+For a hand-written change, supply the exact [trusted local sources](proposal.md#return-to-the-checkout).
+It reruns all three rounds and compares the entire result, including the paths to published questions, with the selected report.
+A worker patch cannot implement a phase fork. Review the budget separately before drafting one.
+
+After an independent review and application in a disposable checkout, check the patch at two levels.
+
+```sh
+python3 -B -S llm-dlc/tools/test_runner_history.py
+python3 "$tool" paths --source --checkout --share after.html
+```
+
+* **Ordinary test.** The [case](scope_case.py) retains every changed request, every job upstream of a linked question and enough additional receipts to repeat the complete typed calls. It keeps the exact estimate guards when selecting [crossing evidence](impact.md#retain-the-steps-behind-an-earlier-stall-check). It checks each changed request by digest and looks up its affected questions on the frozen graph. A different edit that reaches the same questions can still fail. This test allows source refactoring that preserves the checked answers.
+* **Full comparison.** The second command reopens the pinned history, rebuilds the graph, executes the trusted checkout's own time sources in isolation and regenerates the complete case. Even a source-only difference fails the digest check. The command uses the original or a `factory-question-case/v1` regression from this procedure. No signed file or browser download is needed. The resulting private page includes the new local answers. Keep the original signed journal to verify the earlier witness.
+
+Only a matching checkout can write a shared page with this command. Use `--html` to inspect a difference.
+The page itself checks the local rule decisions. Verify the checkout separately to establish that its case was reproduced.
+The patch contains worker identities and the target reviews' identifiers and digests.
+The target covers linked questions at a particular revision. Inspect **Historical passes** in the signed view separately.
+A threshold crossing leaves a new worker outcome open even when every linked question remains available.
+[Checkout measurements](../../loops/getintheloop-north-star-results.md#rebuilding-the-review-from-the-patch)
+
 ## See the conflict
 
 Use a trusted checkout with local Git history and Python 3.11 or newer.

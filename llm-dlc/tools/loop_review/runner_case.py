@@ -10,6 +10,7 @@ SCHEMA = "factory-runner-case/v1"
 COMBINED = "factory-combined-case/v1"
 REPAIR = "factory-runner-repair-case/v1"
 STALL = "factory-stall-case/v1"
+SCOPED = "factory-question-case/v1"
 
 
 def _inputs(row):
@@ -66,6 +67,10 @@ def _stall_evidence(report):
     guards = report.get("minimumEstimates", {})
     exempt = [f["id"] for f in facts if f.get("purpose") in guards and f.get("estimate") is not None
               and f["estimate"] >= guards[f["purpose"]]]
+    if "bands" in report:
+        from .question_scope import ExactRule
+        rule = ExactRule(policy, report["bands"])
+        exempt = [f["id"] for f in facts if not f.get("gap") and rule.terms(f) is engine.DEFAULT]
     start = dict(engine.DEFAULT, multiplier=1.0, keep=policy["keep"], keepJobs=exempt, allow=policy["allow"])
     group = window.cohort(engine.review(history, report["historySha256"], start))
     if not group["jobs"]:
@@ -104,6 +109,9 @@ def freeze(report, rounds, *, legacy=False):
     required = set(protected)
     if stalls:
         required.update(stalls["jobs"])
+    if "paths" in report:
+        from . import scope_case
+        scope = scope_case.freeze(report, required)
     selected, distinct = _cover({k: set(_inputs(r)) for k, r in rows.items()}, required)
     refs = []
     for k in selected:
@@ -113,6 +121,8 @@ def freeze(report, rounds, *, legacy=False):
                 reportSha256=digest(encode(report)), intentSha256=source["intentSha256"], policy=policy,
                 distinct=distinct, questionsSha256=source["questionsSha256"],
                 receiptsSha256=digest(encode(refs)), jobs=selected)
+    if "paths" in report:
+        case.update(schema=SCOPED, scope=scope, scopeSha256=digest(encode(scope)))
     if "warningPolicy" in report:
         if not protected or not summary["open"]:
             raise ValueError("a combined case needs both reviewed effects")
@@ -144,7 +154,7 @@ def replay(case, answer=implementation.answer):
         kind = case["baseSchema"]
     elif "stall" in case or "baseSchema" in case:
         raise ValueError("unexpected stall evidence for an earlier case format")
-    if kind not in (SCHEMA, COMBINED, REPAIR) or not jobs or jobs != sorted(set(jobs)):
+    if kind not in (SCHEMA, COMBINED, REPAIR, SCOPED) or not jobs or jobs != sorted(set(jobs)):
         raise ValueError("expected a nonempty runner case in job order")
     engine.check_policy(case["policy"], set())
     if case["intentSha256"] is None and case["policy"] != engine.DEFAULT:
@@ -168,6 +178,11 @@ def replay(case, answer=implementation.answer):
         raise ValueError("source receipts changed")
     history = dict(schema=files.HISTORY, revision=case["revision"], sourceGaps=0, jobs=facts)
     sha = digest(encode(history))
+    if kind == SCOPED:
+        from . import scope_case
+        report = scope_case.replay(case, history, sha, answer)
+        _check_stalls(case, report)
+        return report, specs
     if kind == COMBINED:
         from .combination import Joint
         joint = Joint(case["policy"], case["warningPolicy"], case["minimumEstimates"])

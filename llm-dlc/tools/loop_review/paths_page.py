@@ -40,7 +40,8 @@ def render(report, pin, *, shared=False, exchange=None):
         title = "Which questions should reopen?"
         style += scope_page.STYLE
         panel = scope_page.PANEL
-        script = (INSPECT + "  explainScope(id, n);\n" + BROWSER + scope_page.SCRIPT
+        crossing = "  showCrossing(id);\n" if exchange else ""
+        script = (INSPECT + "  explainScope(id, n);\n" + crossing + BROWSER + scope_page.SCRIPT
                   + NAVIGATE + scope_page.COMMAND + START)
     intro = TRANSFER_AIM if transfer else FIT_AIM if fitted else ""
     guidance = """Use a trusted reader and independently checked pins. The command checks the initial selection and all included alternatives.

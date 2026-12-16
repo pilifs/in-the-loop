@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T08:43:42.053Z",
-  "duration_seconds": 40730,
+  "ended": "2026-12-16T08:53:27.042Z",
+  "duration_seconds": 41315,
   "stats": {
     "turns": 24,
-    "api_calls": 3160,
-    "tool_calls": 5279,
-    "tool_errors": 73,
+    "api_calls": 3212,
+    "tool_calls": 5369,
+    "tool_errors": 75,
     "compactions": 21,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 5958847,
-      "output_tokens": 1284334,
-      "cache_read_input_tokens": 597322360,
+      "input_tokens": 6013828,
+      "output_tokens": 1300784,
+      "cache_read_input_tokens": 609947704,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2763,
-    "Bash": 2198,
-    "apply_patch": 133,
+    "exec": 2814,
+    "Bash": 2229,
+    "apply_patch": 140,
     "spawn_agent": 77,
     "send_message": 62,
-    "followup_task": 41,
+    "followup_task": 42,
     "list_agents": 5
   },
   "files_touched": [
@@ -84,7 +84,9 @@
     "llm-dlc/tools/loop_review/review_patch.py",
     "llm-dlc/tools/loop_review/runner_case.py",
     "llm-dlc/tools/loop_review/scope.md",
+    "llm-dlc/tools/loop_review/scope_case.py",
     "llm-dlc/tools/loop_review/scope_exchange.py",
+    "llm-dlc/tools/loop_review/scope_review_page.py",
     "llm-dlc/tools/loop_review/stall_fit.py",
     "llm-dlc/tools/loop_review/stall_transfer.py",
     "llm-dlc/tools/loop_review/tour.py",
@@ -396,24 +398,24 @@
     {
       "index": 21,
       "started": "2026-12-16T08:28:37.665Z",
-      "ended": "2026-12-16T08:43:42.053Z",
+      "ended": "2026-12-16T08:53:27.042Z",
       "turns": 1,
-      "api_calls": 79,
+      "api_calls": 131,
       "usage": {
-        "input_tokens": 205629,
-        "output_tokens": 24670,
-        "cache_read_input_tokens": 12266403,
+        "input_tokens": 260610,
+        "output_tokens": 41120,
+        "cache_read_input_tokens": 24891747,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 212288
+      "peak_context_tokens": 266233
     }
   ],
   "log": {
-    "sha256": "55eb339019c2d809d5c9063823ec7e52d417db3fece1ff50558f881d571ef6ae",
-    "bytes": 46969952,
-    "lines": 25061,
+    "sha256": "950ef75c8e165fa1716d9ea7e4382969ef2979a91d5c5ade791bf11f18926929",
+    "bytes": 47466125,
+    "lines": 25478,
     "gzip_bytes": null,
-    "cutId": "1ee94cbf5e836b0fc9cb1628784a49255e66d6889d3653ea250731503f976792",
+    "cutId": "2c34cd119b659622c8f2333135cd162709881eadac27c8dca5881509f2dceac5",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -946,6 +948,14 @@
       "summary": "Verify witnessed runner edits against a reviewer's question selection",
       "body": "Bind the original private page, the returned selection and every candidate before the first process runs. Verify the complete signed exchange offline and follow each implementation to its own worker requests and affected questions. The history remains unsigned. The existing time policy stays in force.\n\nReplayed three Tika attempts and a shared-session edit in an isolated reader. The two Tika edits reached the same five questions, but only the exact rule passed all 91 controls. Signed prefixes stayed open and altered records failed verification. Desktop and mobile Chromium returned six identical selections. All 2,767 selected tests passed in run 1e5f3db44e4e43a480117384e815be8c.",
       "log_sha256": "55eb339019c2d809d5c9063823ec7e52d417db3fece1ff50558f881d571ef6ae"
+    },
+    {
+      "change_id": "zwqsupyovzptpppnmrwznpmmoxywrown",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rebuild a question review from the patched factory checkout",
+      "body": "Turn a matching witnessed edit into an inspectable runner patch that carries the changed requests and upstream receipts into the ordinary tests. Reproduce the complete dependency comparison and the selected case with paths --source --checkout. Keep historical passes above new thresholds visible even when no questions reopen.\n\nApplied six patches in an isolated checkout, covering Tika, all four individually reachable assessments and a proposal protecting all linked questions. Each passed the three runner tests and full replay. Five mutations failed, and the Tika case rebuilt the earlier implementation page byte for byte. Rebuilt the original detector page from Git and the prior warning patch from its journal. All 300 selected tests passed in run 482c22f3e3494de7ab2c07212c3a4b35.",
+      "log_sha256": "950ef75c8e165fa1716d9ea7e4382969ef2979a91d5c5ade791bf11f18926929"
     }
   ],
   "logs": {
@@ -1540,6 +1550,15 @@
       "lines": 25061,
       "gzip_bytes": null,
       "cutId": "1ee94cbf5e836b0fc9cb1628784a49255e66d6889d3653ea250731503f976792",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "950ef75c8e165fa1716d9ea7e4382969ef2979a91d5c5ade791bf11f18926929": {
+      "url": null,
+      "bytes": 47466125,
+      "lines": 25478,
+      "gzip_bytes": null,
+      "cutId": "2c34cd119b659622c8f2333135cd162709881eadac27c8dca5881509f2dceac5",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

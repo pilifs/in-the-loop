@@ -44,6 +44,29 @@ The checkout and standalone reader produced identical HTML. A trusted reader bui
 Three signed prefixes left work open. Dropped, duplicated and altered records, wrong page and scope pins and a mismatched reproduction build all failed their checks.
 Offline Chromium at widths 390 and 1,280 switched among all three edits and returned six identical selections.
 
+### Rebuilding the review from the patch
+
+The [checkout procedure](../tools/loop_review/scope.md#bring-the-selection-into-the-checkout) produced a 60,834-byte private patch for attempt 3 with SHA-256 `311b01e08ae6def6db2b0576430c92d17904f1fcc6dbd68e03a88b3d44dc7d98`.
+It applied in a disposable checkout. The original factory still uses its original time rules.
+The baseline reproduced the existing 535-receipt case.
+The Tika case retained **871 receipts**, including all 404 worker inputs upstream of linked questions, all 45 changed requests and coverage of 380 distinct budget calls, 72 step calls and 413 warning calls.
+Just one of those 45 requests reaches a linked question. The setup ending in `4459dd38` reaches all five.
+
+Five fresh processes on the same host with warm files took a median **580 ms** to run the three runner tests.
+They include startup, reading and checking the selected receipts and exercising the real planner and reporting functions.
+The full checkout comparison took a median **1,244 ms** over five processes, including startup, pinned history and graph reads, three isolated processes for the edited code and regeneration of the case.
+It excludes the initial Git import and HTML. A separate export reproduced the original private implementation page byte for byte.
+The ordinary test rejected removal of the 5,400-second estimate, adding 600 seconds, the wider guard, changing the multiplier and an edited target.
+Full replay also rejected a source-only edit and a changed target with a recomputed local digest.
+
+**Preserving all linked questions still exposes historical passes.**
+A second patch allowed the [1× proposal](../tools/loop_review/examples/earlier-stall-checks.json) at compatible estimates with an empty question target.
+It changed 706 requests, with 20 further jobs and one launch depending on those changes.
+The 1,489-receipt regression and full comparison reproduced all seven new crossings.
+The signed view links to two passing steps of 407.827 and 522.648 seconds, now over 300 and 420 seconds respectively.
+Both links and all seven jobs were checked in offline Chromium at mobile and desktop widths.
+The reviewed rule matched its declaration and all 266 controls. It supplies no evidence of a stall stop or the result of a fresh run.
+
 ## Which questions can reopen alone?
 
 [Try the Tika example](../tools/loop_review/scope.md).

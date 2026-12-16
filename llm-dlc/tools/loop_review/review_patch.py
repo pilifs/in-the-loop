@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from . import ROOT, bundle, digest, engine, exchange, files, impact, implementation, proposal, rules
+from . import ROOT, bundle, digest, encode, engine, exchange, files, impact, implementation, proposal, rules
 
 CASE = "llm-dlc/tools/loop_review/examples/runner-case.json"
 # Version 1 source goes with this complete 535-receipt case.
@@ -22,14 +22,12 @@ def arguments(parser):
 def _inputs(raw, args):
     review = proposal.verify(raw, expected=args.expect, selected=args.attempt)
     summary = review.summary
-    if summary.get("scoped"):
-        raise ValueError("a question review needs its original dependency graph for a checkout regression")
     if args.attempt is None and len(summary["attempts"]) != 1:
         raise ValueError("select one reviewed edit with --attempt")
     if not summary["ok"]:
         raise ValueError("draft only from a complete review and a matching attempt")
     item = summary["attempts"][summary["selected"] - 1]
-    return review.plan, review.evidence, item, review.report, len(summary["attempts"])
+    return review, item
 
 
 def _local(plan, item, args):
@@ -170,10 +168,32 @@ def _repair(plan, evidence, shared, item, before, baseline, args):
     return sources, report, rounds, provenance
 
 
+def _scoped(review, item, args):
+    """Pin both private projections to the checkout before reproducing the witnessed source."""
+    from . import question_scope, scope_case
+
+    shared = review.report
+    scope = shared["paths"]["scope"]["proposal"]
+    scope_case.reference(scope)
+    rule = question_scope.ExactRule(shared["policy"], shared["bands"])
+    sources = dict(choices=args.runner_time.read_bytes() if args.runner_time else rule.source(),
+                   rules=args.timeout_policy.read_bytes() if args.timeout_policy else proposal._source(rules))
+    _, compare = review.cases[item["number"] - 1]
+    report, rounds = compare(_reproduce(sources, item))
+    if digest(encode(report)) != item["reportSha256"]:
+        raise ValueError("local responses or affected questions differ from the witnessed review")
+    provenance = (f"Question page SHA-256 {review.evidence['pageSha256']}\n"
+                  f"Scope SHA-256 {review.evidence['scopeSha256']}\n"
+                  f"Dependency report SHA-256 {item['pathsSha256']}\n")
+    return sources, report, rounds, provenance
+
+
 def run(args):
     from . import runner_case
 
-    plan, evidence, item, shared, count = _inputs(args.file.read_bytes(), args)
+    review, item = _inputs(args.file.read_bytes(), args)
+    plan, evidence, shared = review.plan, review.evidence, review.report
+    count = len(review.summary["attempts"])
     before = {"jobs/" + name: (ROOT / "jobs" / name).read_bytes() for name in proposal.NAMES.values()}
     before[CASE] = (ROOT / CASE).read_bytes()
     if args.repo and "repair" not in shared:
@@ -191,25 +211,33 @@ def run(args):
     else:
         if not baseline:
             raise ValueError("start from the original time rules and reference regression case")
-        sources = _local(plan, item, args)
-        report, rounds = impact.compare(*_restore(plan, evidence, impact._example()), _reproduce(sources, item))
-        provenance = ""
+        if "paths" in shared:
+            sources, report, rounds, provenance = _scoped(review, item, args)
+        else:
+            sources = _local(plan, item, args)
+            report, rounds = impact.compare(*_restore(plan, evidence, impact._example()), _reproduce(sources, item))
+            provenance = ""
     if report["impact"]["answersSha256"] != shared["impact"]["answersSha256"]:
         raise ValueError("local responses differ from the selected witnessed answers")
     bundle._same_decisions(report, shared)
     case = runner_case.freeze(report, rounds)
     after = {"jobs/" + name: sources[key] for key, name in proposal.NAMES.items()}
     after[CASE] = _case_bytes(case)
+    label = "Witnessed" if "paths" in shared else "Numbered"
+    original = "" if "paths" in shared else f"Original report SHA-256 {case['reportSha256']}\n"
     preamble = (f"Source review SHA-256 {args.expect}\n{provenance}"
                 f"Attempt {item['number']} of {count}\n"
-                f"Numbered report SHA-256 {item['reportSha256']}\n"
-                f"Original report SHA-256 {case['reportSha256']}\n"
-                f"Regression case SHA-256 {digest(after[CASE])}\n\n")
+                f"{label} report SHA-256 {item['reportSha256']}\n"
+                f"{original}Regression case SHA-256 {digest(after[CASE])}\n\n")
     patch = preamble.encode() + _changes(before, after)
     files.put(args.out, patch)
-    print(f"Reproduced attempt {item['number']} · numbered report {item['reportSha256']}")
+    print(f"Reproduced attempt {item['number']} · {label.lower()} report {item['reportSha256']}")
     extra = f" and {len(case['repair']['rows']):,} later receipts" if "repair" in case else ""
     print(f"Original identities · {case['reportSha256']} · {len(case['jobs']):,} historical receipts{extra} cover all three rounds")
+    if "scope" in case:
+        data = case["scope"]
+        print(f"Retained {data['upstreamJobs']} jobs behind {data['linkedQuestions']} linked questions · "
+              f"{len(data['changed'])} changed requests reach exactly {len(data['targets'])} targets")
     impact._describe(report, replay=False)
     print("Private patch for inspection · SHA-256", digest(patch))
     return 0

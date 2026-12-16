@@ -35,6 +35,9 @@ def arguments(p):
     search.add_argument("--reopen", action="append", metavar="OWNER/REPO#PR[@ASSESSMENT][:ID]",
                         help="exact set of linked questions to block, repeatable. Use @- for the base case or none for no questions")
     search.add_argument("--scope", type=Path, help="replay a saved question selection, budget proposal and optional phase fork")
+    if not PORTABLE:
+        search.add_argument("--checkout", action="store_true",
+                            help="with --source, reproduce the checkout's original or question regression from the full history")
     p.add_argument("--save-scope", type=Path, help="save the exact target, proposal and preview together")
     search.add_argument("--fit", choices=stall_fit.STRATEGIES,
                         help="narrow an earlier budget change to keep question inputs and avoid passing crossings")
@@ -395,6 +398,10 @@ def _received(args):
 
 def run(args, offline):
     live = getattr(args, "source", False)
+    checkout = getattr(args, "checkout", False)
+    if checkout and (not live or args.history or args.rev or args.page or args.evidence or args.rounds or args.intent
+                     or args.branch or args.runner_time or args.timeout_policy):
+        raise ValueError("use --checkout with --source alone to verify the checkout's case and time sources")
     source_files = any(getattr(args, k, None) for k in ("runner_time", "timeout_policy", "save_answers"))
     if live and args.answers or not live and source_files:
         raise ValueError("use --source for trusted candidate files and --answers separately for offline replay")
@@ -405,7 +412,7 @@ def run(args, offline):
     if args.page and (live or args.history or args.rounds or getattr(args, "rev", None) or args.answers or args.intent
                       or args.branch or args.reopen or args.protect != "original" or fit):
         raise ValueError("--page supplies all original inputs. Use --scope alone to check a returned selection")
-    if args.share and not scoped:
+    if args.share and not (scoped or checkout):
         raise ValueError("--share needs a scoped review")
     if (args.reopen and (not args.intent or args.protect not in question_scope.OPTIONS or live or args.answers)
             or args.scope and (args.intent or args.branch or args.protect != "original")
@@ -423,7 +430,7 @@ def run(args, offline):
     if getattr(args, "from_plan_rev", False):
         receipt = plan["intent"]
         args.from_cohort = _cached(receipt["revision"], receipt["historySha256"], plan["evidenceSha256"])
-    if not args.page:
+    if not (args.page or checkout):
         history, sha, data, inputs_pin = _inputs(args)
         if args.rounds != ("session" in data["proof"]):
             raise ValueError("--rounds requires the matching round projection and vice versa")
@@ -431,7 +438,12 @@ def run(args, offline):
         sys.addaudithook(offline)
     intent = plan["intent"] if args.plan else bundle.read(args.intent) if args.intent else None
     branch = bundle.read(args.branch) if args.branch else None
-    if args.page:
+    mismatch = False
+    if checkout:
+        from . import scope_case
+        history, data, report, packet, mismatch = scope_case.checkout(args)
+        scoped = "scope" in report
+    elif args.page:
         history, data, report, packet, rule = _received(args)
     elif scoped:
         saved = bundle.read(args.scope) if args.scope else None
@@ -498,4 +510,4 @@ def run(args, offline):
         sys.stdout.buffer.write(encode(report) + b"\n")
     else:
         describe(report, pin)
-    return int(bool(args.check and (lost or failed or fit and not choice["goals"]["ok"])))
+    return int(bool(mismatch or args.check and (lost or failed or fit and not choice["goals"]["ok"])))

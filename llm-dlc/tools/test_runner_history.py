@@ -9,6 +9,19 @@ import pipeline
 
 
 class RunnerHistory(unittest.TestCase):
+    def test_question_case_requires_each_changed_request_even_when_another_reaches_the_same_target(self):
+        from loop_review import scope_case
+
+        scope = dict(target=[7], preview=dict(blocked=[7], jobs=2))
+        expected = dict(proposal=scope, targets=[dict(id="detector")], changed={
+            key: dict(requestSha256=key * 64, questions=[7]) for key in "ab"})
+        a, b = [dict(id=key, open=True, candidateRequest=key * 64) for key in "ab"]
+        scope_case.check_requests(expected, [a, b])
+        with self.assertRaisesRegex(ValueError, "linked to detector"):
+            scope_case.check_requests(expected, [a, dict(b, candidateRequest="c" * 64)])
+        with self.assertRaisesRegex(ValueError, "outside the reviewed set"):
+            scope_case.check_requests(expected, [a, b, dict(a, id="extra")])
+
     def test_step_rule_only_receives_the_reviewed_inputs(self):
         spec = dict(run="unused", name="unused", timeout="1m30s")
         with mock.patch.object(pipeline.timeout_policy, "step_limit", side_effect=lambda _, args: args):
@@ -22,8 +35,11 @@ class RunnerHistory(unittest.TestCase):
         report, specs = runner_case.replay(case)
         result = report["impact"]
         hint = "Review the full history with python3 llm-dlc/tools/loop.py impact --check"
-        if case.get("baseSchema", case["schema"]) == runner_case.COMBINED:
+        kind = case.get("baseSchema", case["schema"])
+        if kind == runner_case.COMBINED:
             hint = "Recheck the selected combined review with loop.py review and --check-runner"
+        if kind == runner_case.SCOPED:
+            hint = "Rebuild the question review with python3 llm-dlc/tools/loop.py paths --checkout --source"
         for row in report["rows"]:
             self.assertFalse(row["violations"] or row["drift"], f"{row['id']} · {row['drift'][:1]} · {hint}")
             self.check_runner(row, specs[row["id"]])

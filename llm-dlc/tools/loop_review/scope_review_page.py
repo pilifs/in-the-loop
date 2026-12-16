@@ -17,6 +17,8 @@ def render(summary, views, evidence):
         # The declaration and dependencies are shared. Each attempt has its own
         # implementation, answers and forward replay, including its blocked set.
         result = {k: paths[k] for k in ("choices", "impact", "code", "sourceReportSha256")}
+        result["crossings"] = {"job/" + row["id"]: steps for row in view["rows"]
+                               if (steps := [s for s in row["steps"] if s["crossed"]])}
         if controls := paths["impact"]["controls"]:
             result["firstControl"] = _control(controls[0])
         results[number] = result
@@ -96,6 +98,15 @@ for(const a of attempts){
     if(r.elapsedNs!=null)add(entry,"p",num(r.elapsedNs/1e6)+" ms · Exit "+(r.exit??"unknown"));
   }
 }
+function showCrossing(id){
+  const steps=report.crossings?.[id];
+  if(!steps)return;
+  const note=add(box,"div",null,"notice unexpected");
+  add(note,"strong","Originally "+nodes[id].status+" · Over the proposed threshold");
+  for(const s of steps)add(note,"div","Step "+s.index+" took "+seconds(s.wall)+
+    " · Threshold "+seconds(s.before)+" → "+seconds(s.after));
+  add(note,"small","A stall stop also depends on progress. The new outcome is unknown.");
+}
 function displayAttempt(){
   const a=attempts.find(t=>results[t.number]&&location.hash==="#attempt-"+t.number)??attempts[journal.selected-1];
   const result=results[a.number];
@@ -107,6 +118,17 @@ function displayAttempt(){
   if(result.firstControl){
     const fail=add(status,"div","First failed control","notice unexpected");
     add(fail,"code",result.firstControl);
+  }
+  report.crossings=result.crossings;
+  const over=Object.keys(result.crossings),passes=over.filter(k=>nodes[k].status==="passed");
+  if(over.length){
+    const note=add(status,"div",null,"notice unexpected");
+    add(note,"strong","Recorded steps cross the new threshold in "+num(over.length)+
+      (over.length===1?" job":" jobs")+".");
+    const actions=add(note,"div",null,"actions");
+    if(passes.length)add(actions,"button","Historical passes · "+num(passes.length)+" →").onclick=()=>
+      browse("Crossings on historical passes",passes);
+    add(actions,"button","All crossings →").onclick=()=>browse("All crossings",over);
   }
   const drift=result.impact.firstDrift;
   if(drift)add(status,"button","First mismatch · "+drift+" →").onclick=()=>jump("job/"+drift);
