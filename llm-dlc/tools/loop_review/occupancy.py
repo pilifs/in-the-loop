@@ -216,8 +216,11 @@ def prepare(data, sha, require_source, slots_only, *, scalar=False):
                 continue
             tie["required"] = demand
         ties.append(tie)
-    return dict(revision=history["revision"], historySha256=sha, requireSource=require_source, inputs=inputs,
-                rows=[rows[i] for i in projection["order"]], ties=ties)
+    result = dict(revision=history["revision"], historySha256=sha, requireSource=require_source, inputs=inputs,
+                  rows=[rows[i] for i in projection["order"]], ties=ties)
+    if history["sourceGaps"]:
+        result["sourceGaps"] = history["sourceGaps"]
+    return result
 
 
 def slots(context, limit, allow):

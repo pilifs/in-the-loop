@@ -43,7 +43,7 @@ def _command(view, pin):
     return " ".join([*cmd, "--expect", pin])
 
 
-def _alternatives(context, report):
+def _alternatives(comparison, report):
     policy = report["policy"]
     original = dict(workers=None, cpus=None, memoryGiB=None, allow=policy["allow"])
     yield "Proposal" if original != policy else "Original", policy
@@ -55,8 +55,8 @@ def _alternatives(context, report):
             yield "Restore " + (label if label == "CPU" else label.lower()), dict(policy, **{k: None})
     # These are lower bounds on what the recorded starts needed. Hidden
     # work can still conflict. The three peaks can occur at different jobs.
-    demands = [r["required"] for r in context["rows"] if r["basis"] and not r["violations"]]
-    demands.extend(g["required"] for g in context["ties"])
+    demands = [r["required"] for r in comparison.rows if r["basis"] and not r["violations"]]
+    demands.extend(g["required"] for g in comparison.ties)
     if demands:
         yield "Observed peaks", dict(original, workers=max(r["workers"] for r in demands),
                                      cpus=float(max(r["cpus"] for r in demands)),
@@ -65,7 +65,7 @@ def _alternatives(context, report):
 
 def _views(comparison, report, fork=None):
     views, seen = [], set()
-    for label, policy in _alternatives(comparison.context, report):
+    for label, policy in _alternatives(comparison, report):
         if encode(policy) in seen:
             continue
         seen.add(encode(policy))

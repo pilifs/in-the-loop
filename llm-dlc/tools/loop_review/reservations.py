@@ -58,26 +58,26 @@ class Review:
         compiled = native.library()
         if not compiled and not self.source_gaps and not slots_only:
             occupancy.check_claims(data)
-            self.context = capacity.prepare(data, sha, require_source)
+            self._context = capacity.prepare(data, sha, require_source)
         else:
-            self.context = occupancy.prepare(data, sha, require_source, slots_only)
-        self._scalar = None if compiled else self.context
-        self.ties = self.context["ties"]
+            self._context = occupancy.prepare(data, sha, require_source, slots_only)
+        self._scalar = None if compiled else self._context
+        self.ties = self._context["ties"]
         if slots_only:
-            maximum = max(r.get("original", 1) for r in self.context["rows"])
-            self.base = occupancy.slots(self.context, maximum, list(self.allow))
+            maximum = max(r.get("original", 1) for r in self._context["rows"])
+            self.base = occupancy.slots(self._context, maximum, list(self.allow))
             bad = {r["id"] for r in self.base["rows"] if r["violations"]}
             if bad:
                 self.ties = [g for g in self.ties if bad.isdisjoint(g["members"])]
         else:
-            self.base = capacity.compare(self.context, self.policy())
+            self.base = capacity.compare(self._context, self.policy())
         self._coverage(self.base)
         self.rows = self.base["rows"]
         self.positions = {r["id"]: i for i, r in enumerate(self.rows)}
         self.peer_costs = []
         if not slots_only:
             for group in self.ties:
-                charges = capacity._peers(self.context["inputs"], group["peers"])
+                charges = capacity._peers(self._context["inputs"], group["peers"])
                 self.peer_costs.append((len(charges), sum(r["cpus"] for r in charges),
                                         sum(r["memoryBytes"] for r in charges)))
         self.table = self._compile() if compiled else None
@@ -199,7 +199,7 @@ class Review:
         if self.slots_only and not self.source_gaps:
             return workers.review(self.data, self.sha, policy["workers"], list(self.allow))
         if self._scalar is None:
-            require = self.context["requireSource"]
+            require = self._context["requireSource"]
             if self.source_gaps:
                 self._scalar = occupancy.prepare(self._inputs, self.sha, require, self.slots_only, scalar=True)
             else:
@@ -251,21 +251,36 @@ class Review:
                                                     files.source_digest(sys.modules[__name__])]))
         return result
 
+    @property
+    def context(self):
+        """Only complete histories have a v1 context usable outside this adapter."""
+        if self.source_gaps or self.slots_only:
+            raise ValueError("need a complete capacity review for a v1 context")
+        return self._context
+
+    def _check(self, report):
+        capacity_fork.check_context(self._context, report)
+        if report["policy"]["allow"] != list(self.allow):
+            raise ValueError("capacity report has a different scope")
+
     def coverage(self, report):
-        result = capacity_fork.coverage(report)
-        if self.source_gaps:
-            result.update(ok=False, sourceGaps=self.source_gaps)
-        return result
+        self._check(report)
+        return capacity_fork.coverage(report)
 
     def offer(self, parent):
-        """Use the same ceilings and evidence for the scalar and indexed counterproposal."""
+        """Reproduce the parent before deriving an alternative at the same scope."""
+        self._check(parent)
         if self.source_gaps:
             return None
-        fork = capacity_fork.offer(self.context, parent)
+
+        def replay(policy):
+            return self.view(**{k: policy[k] for k in ("workers", "cpus", "memoryGiB")}, audit=True)
+
+        fork = capacity_fork.offer(self._context, parent, replay=replay)
         if not fork:
             return None
         policy = fork["report"]["policy"]
-        child = self.view(**{k: policy[k] for k in ("workers", "cpus", "memoryGiB")}, audit=True)
+        child = replay(policy)
         if self._adjustments(policy):
             summary = child["summary"]
             if summary["unexpected"] or summary["extraUnexpected"] or summary["violations"]:

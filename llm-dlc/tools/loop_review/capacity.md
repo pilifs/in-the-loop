@@ -142,7 +142,8 @@ python3 "$tool" capacity "$out/jobs.loop" --require-source --workers 8 --cpus 12
 
 Replace `--fork FILE` with `--protect-others --save-fork "$out/returned.json"` to produce the same bytes from the terminal.
 Use the original `--rev` in place of the history to verify the returned change directly from Git.
-The [reader](capacity_fork.py) replays both plans, reselects the jobs that explain each raised limit and compares the canonical bytes, including the preview.
+The [reader](capacity_fork.py) checks that the parent matches the selected history, revision, source requirement and scope before computing a counterproposal.
+It replays both plans, reselects the jobs that explain each raised limit and compares the canonical bytes, including the preview.
 The returned file cannot change the original declaration, grant permissions or raise a runner’s live limits.
 
 The calculation leaves unspecified ceilings alone.
@@ -176,8 +177,12 @@ A missing reservation cannot establish available capacity.
 
 ```sh
 python3 "$tool" simulate --capacity-forks --seed 42 --runs 500 \
-  --expect f71b30b915457aa973018242472ccd964f6866924f51b7848975031238addc3c
+  --expect 6e1fc6d5f6fc932385b44cd9404e0d943c68490dd992da529032869c9d42f7ba
 ```
+
+The earlier calibration at `804ef262844e` used `f71b30b915457aa973018242472ccd964f6866924f51b7848975031238addc3c`.
+Only the counterproposal reader's source digest changed in the experiment.
+Every count reproduced, including 5,211 hidden conflicts across 364 adjusted plans.
 
 The reader derives a counterproposal twice, first with the reservations and then with only the older observations.
 It checks each relaxed limit on the complete input and tries one smaller increment on the generator’s grid.

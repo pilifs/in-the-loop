@@ -205,3 +205,63 @@ class ReservationTests(TestCase):
             with mock.patch.object(native, "library", return_value=None):
                 review = reservations.Review(data, "pin", [], slots_only=slots)
                 self.assertEqual(review.view(workers=2)["summary"]["minimum"], 1)
+
+    def test_a_counterproposal_requires_its_own_unchanged_parent_and_scope(self):
+        from loop_review import capacity_fork, digest
+
+        data = cohort()
+        review = reservations.Review(data, digest(encode(data)), ["resolve"])
+        parent = review.report(workers=1)
+        self.assertEqual(review.offer(parent)["report"]["policy"]["workers"], 3)
+        other = cohort()
+        other["history"]["sourceGaps"] = 1
+        partial = reservations.Review(other, digest(encode(other)), ["resolve"])
+        gap = partial.report(workers=1)
+        self.assertFalse(capacity_fork.coverage(partial.report())["ok"])
+        self.assertIsNone(partial.offer(gap))
+        with self.assertRaisesRegex(ValueError, "complete capacity review"):
+            _ = partial.context
+        for compare in (review.coverage, review.offer, lambda r: capacity_fork.offer(review.context, r)):
+            with self.assertRaisesRegex(ValueError, "different review"):
+                compare(gap)
+        with self.assertRaisesRegex(ValueError, "different scope"):
+            reservations.Review(data, review.sha, ["test"]).offer(parent)
+        parent["rows"][0]["required"]["workers"] += 1
+        for compare in (review.offer, lambda r: capacity_fork.offer(review.context, r)):
+            with self.assertRaisesRegex(ValueError, "parent differs"):
+                compare(parent)
+
+    def test_real_runner_reservations_keep_a_missing_charge_in_the_counterproposal(self):
+        import pipeline
+        from loop_review import admission_capture
+
+        runner = pipeline.Runner.__new__(pipeline.Runner)
+        runner.instance, runner.sequence = "a" * 32, 0
+        runner.running, runner.threads = {}, []
+        runner.runner = dict(workers=4, cpus=8, memory=12 << 30, memory_floor=1 << 30)
+        runner.claim = mock.Mock(return_value=True)
+        runner.moment = mock.Mock()
+        data = cohort()
+        del data["inputs"]["a"]
+        data["history"]["jobs"].pop(0)
+        with mock.patch.object(pipeline, "threading"), mock.patch.object(pipeline, "mem_available", return_value=16 << 30):
+            # Record real runner entries. No claim, thread or host measurement leaves the test.
+            for key, cores in (("a", 3), ("b", 2), ("c", 1)):
+                probes = []
+                self.assertIsNone(runner.fits(cores, 2 << 30, probes=probes))
+                job = dict(id=key, purpose="test", workload="generic", environment={"network": "none"})
+                self.assertTrue(runner.start(job, "fixture", "b" * 40, dict(cpus=cores), 2 << 30, probes=probes))
+                if key == "a":
+                    continue
+                entry = runner.running[key]
+                local = dict(backend="local", host="test", pid=7, workers=4, cpus=8, memoryBudgetBytes=12 << 30,
+                             assignment=entry["assignment"], capacity=entry["capacity"])
+                receipt = dict(runner=local, attempt=dict(number=1), limits=dict(cpus=cores, memoryLimitBytes=1 << 30))
+                data["inputs"][key] = admission_capture.project(job, receipt)
+        comparison = reservations.Review(data, "pin", ["resolve"])
+        parent = comparison.report(cpus=4, audit=True)
+        self.assertEqual(parent["rows"][1]["peers"], ["b"])
+        self.assertEqual(parent["rows"][1]["required"], dict(workers=3, cpus=6, memoryBytes=6 << 30))
+        child = comparison.offer(parent)["report"]
+        self.assertEqual(child["policy"]["cpus"], 6)
+        self.assertTrue(comparison.coverage(child)["ok"])

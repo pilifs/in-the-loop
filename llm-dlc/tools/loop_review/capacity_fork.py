@@ -2,11 +2,28 @@
 from . import capacity, digest, encode
 
 
-def offer(context, parent):
+def check_context(context, report):
+    """Do not mix an observation from one import with another import's gate."""
+    if (report.get("schema") != "factory-capacity-review/v1"
+            or report["historySha256"] != context["historySha256"] or report["revision"] != context["revision"]
+            or report["summary"]["requireSource"] is not context["requireSource"]
+            or report["summary"].get("sourceGaps") != context.get("sourceGaps")):
+        raise ValueError("capacity report belongs to a different review")
+
+
+def offer(context, parent, *, replay=None):
+    check_context(context, parent)
+    if context.get("sourceGaps") or "subsetSha256" in parent:
+        return None
     policy = parent["policy"]
     scope = set(policy["allow"])
     if not scope or "all" in scope or parent["summary"]["violations"]:
         return None
+    # The compiled adapter can apply the whole-rate correction that
+    # predates this check. Reproduce the parent with its own reader.
+    original = capacity.compare(context, policy) if replay is None else replay(policy)
+    if encode(original) != encode(parent):
+        raise ValueError("capacity parent differs from replay")
     protected = {r["id"]: r for r in parent["rows"] if r["basis"] and r["purpose"] not in scope}
     if not protected:
         return None
@@ -53,5 +70,8 @@ def coverage(report):
     outside = [r for r in report["rows"] if "all" not in scope and r["purpose"] not in scope]
     gaps = [r["id"] for r in outside if r["outcome"] == "unknown"]
     preserved = sum(r["outcome"] == "preserved" for r in outside)
-    return dict(total=len(outside), preserved=preserved, unknown=len(gaps), firstUnknown=gaps[0] if gaps else None,
-                ok=preserved == len(outside) and not report["summary"]["violations"])
+    result = dict(total=len(outside), preserved=preserved, unknown=len(gaps), firstUnknown=gaps[0] if gaps else None,
+                  ok=preserved == len(outside) and not report["summary"]["violations"])
+    if report["summary"].get("sourceGaps") or "subsetSha256" in report:
+        result.update(ok=False, sourceGaps=report["summary"].get("sourceGaps"))
+    return result
