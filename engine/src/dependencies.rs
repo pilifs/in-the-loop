@@ -1,0 +1,232 @@
+//! Immutable dependency projection. Vertices are dense occurrence IDs, never
+//! names of policies or workflows. Each edge points at a required input.
+//! External observations can refer to the same projection in different sets.
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Error {
+    Unknown(u32),
+    Cycle,
+    TooLarge,
+}
+
+/// Parents are contiguous in topological order. Only construction needs
+/// successors. Preserve declaration order for deterministic shortest paths.
+#[derive(Debug)]
+pub struct Graph {
+    order: Vec<u32>,
+    offsets: Vec<usize>,
+    parents: Vec<u32>,
+}
+
+impl Graph {
+    /// Stable FIFO ordering. Initially ready vertices follow first mention
+    /// (including a forward reference), successors follow declaration order.
+    pub fn new(inputs: &[Vec<u32>]) -> Result<Self, Error> {
+        let n = inputs.len();
+        u32::try_from(n).map_err(|_| Error::TooLarge)?;
+        let mut remaining: Vec<_> = inputs.iter().map(Vec::len).collect();
+        let mut children = vec![Vec::new(); n];
+        let mut order = Vec::with_capacity(n);
+        let mut seen = vec![false; n];
+        for (i, row) in inputs.iter().enumerate() {
+            for id in std::iter::once(i as u32).chain(row.iter().copied()) {
+                let k = id as usize;
+                if k >= n {
+                    return Err(Error::Unknown(id));
+                }
+                if remaining[k] == 0 && !seen[k] {
+                    order.push(id);
+                    seen[k] = true;
+                }
+            }
+            for &parent in row {
+                children[parent as usize].push(i as u32);
+            }
+        }
+        let mut offsets = Vec::with_capacity(n + 1);
+        let mut parents = Vec::new();
+        offsets.push(0);
+        for i in 0..n {
+            let id = *order.get(i).ok_or(Error::Cycle)? as usize;
+            parents.extend_from_slice(&inputs[id]);
+            offsets.push(parents.len());
+            for &child in &children[id] {
+                let count = &mut remaining[child as usize];
+                *count -= 1;
+                if *count == 0 {
+                    order.push(child);
+                }
+            }
+        }
+        Ok(Self { order, offsets, parents })
+    }
+
+    pub fn order(&self) -> &[u32] {
+        &self.order
+    }
+
+    fn index(&self, id: u32) -> Result<usize, Error> {
+        if (id as usize) < self.order.len() {
+            Ok(id as usize)
+        } else {
+            Err(Error::Unknown(id))
+        }
+    }
+
+    fn rows(&self) -> impl DoubleEndedIterator<Item = (usize, &[u32])> {
+        self.order.iter().enumerate().map(|(i, &id)| {
+            (id as usize, &self.parents[self.offsets[i]..self.offsets[i + 1]])
+        })
+    }
+
+    /// The low byte marks all applicable causes, the high byte only those
+    /// inherited. A direct edit can be hidden by an earlier one. A gap can
+    /// coexist with either. Never discard either cause on a merge.
+    pub fn propagate(&self, seeds: &[(u32, u8)]) -> Result<Vec<u16>, Error> {
+        let mut marks = vec![0u16; self.order.len()];
+        for &(id, mask) in seeds {
+            marks[self.index(id)?] |= u16::from(mask);
+        }
+        for (id, parents) in self.rows() {
+            let mut inherited = 0;
+            for &parent in parents {
+                inherited |= marks[parent as usize];
+            }
+            marks[id] |= inherited | (inherited << 8);
+        }
+        Ok(marks)
+    }
+
+    fn upstream(&self, masks: &mut [u64]) {
+        for (id, parents) in self.rows().rev() {
+            let mask = masks[id];
+            if mask != 0 {
+                for &parent in parents {
+                    masks[parent as usize] |= mask;
+                }
+            }
+        }
+    }
+
+    pub fn required(&self, roots: &[u32]) -> Result<Vec<u32>, Error> {
+        let mut masks = vec![0; self.order.len()];
+        for &id in roots {
+            masks[self.index(id)?] = 1;
+        }
+        self.upstream(&mut masks);
+        Ok(self.order.iter().copied().filter(|&id| masks[id as usize] != 0).collect())
+    }
+
+    /// Independently invert reachability, 64 output sets at a time. The
+    /// scratch table is one word per vertex irrespective of output count.
+    /// Stream the pairs so an adapter can cap the size of its result.
+    pub fn consumers(
+        &self,
+        outputs: &[Vec<u32>],
+        selected: &[u32],
+        mut visit: impl FnMut(u32, u32) -> Result<(), Error>,
+    ) -> Result<(), Error> {
+        u32::try_from(outputs.len()).map_err(|_| Error::TooLarge)?;
+        for &id in selected.iter().chain(outputs.iter().flatten()) {
+            self.index(id)?;
+        }
+        let mut masks = vec![0; self.order.len()];
+        for (block, group) in outputs.chunks(64).enumerate() {
+            masks.fill(0);
+            for (bit, roots) in group.iter().enumerate() {
+                for &id in roots {
+                    masks[id as usize] |= 1 << bit;
+                }
+            }
+            self.upstream(&mut masks);
+            for &id in selected {
+                let mut bits = masks[id as usize];
+                while bits != 0 {
+                    visit(id, (block * 64) as u32 + bits.trailing_zeros())?;
+                    bits &= bits - 1;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Evaluate alternative edits in parallel bits of a machine word. Each
+    /// candidate is a set of changed vertices. Report only reached outputs,
+    /// in ascending order per candidate. An empty set has no effects.
+    pub fn sweep(
+        &self,
+        changes: &[Vec<u32>],
+        outputs: &[Vec<u32>],
+        mut visit: impl FnMut(u32, u32) -> Result<(), Error>,
+    ) -> Result<(), Error> {
+        u32::try_from(changes.len()).map_err(|_| Error::TooLarge)?;
+        u32::try_from(outputs.len()).map_err(|_| Error::TooLarge)?;
+        for &id in changes.iter().chain(outputs).flatten() {
+            self.index(id)?;
+        }
+        let mut masks = vec![0u64; self.order.len()];
+        for (block, group) in changes.chunks(64).enumerate() {
+            masks.fill(0);
+            for (bit, roots) in group.iter().enumerate() {
+                for &id in roots {
+                    masks[id as usize] |= 1 << bit;
+                }
+            }
+            for (id, parents) in self.rows() {
+                let mut bits = masks[id];
+                for &parent in parents {
+                    bits |= masks[parent as usize];
+                }
+                masks[id] = bits;
+            }
+            for (i, roots) in outputs.iter().enumerate() {
+                let mut bits = roots.iter().fold(0, |m, &v| m | masks[v as usize]);
+                while bits != 0 {
+                    visit((block * 64) as u32 + bits.trailing_zeros(), i as u32)?;
+                    bits &= bits - 1;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// One predecessor per vertex, with a source pointing to itself.
+    /// O(V+E) space even on a single long chain. Prefer the first parent
+    /// at equal distance, including at the external observation boundary.
+    pub fn routes(&self, sources: &[u32], targets: &[Vec<u32>]) -> Result<Vec<Vec<u32>>, Error> {
+        let mut depth = vec![usize::MAX; self.order.len()];
+        let mut via = vec![0; self.order.len()];
+        for &id in sources.iter().chain(targets.iter().flatten()) {
+            self.index(id)?;
+        }
+        for &source in sources {
+            depth[source as usize] = 0;
+        }
+        for (id, parents) in self.rows() {
+            for &parent in parents {
+                let distance = depth[parent as usize].saturating_add(1);
+                if distance < depth[id] {
+                    depth[id] = distance;
+                    via[id] = parent;
+                }
+            }
+        }
+        Ok(targets.iter().map(|roots| {
+            let mut route = Vec::new();
+            if let Some(&end) = roots.iter().min_by_key(|&&id| depth[id as usize]) {
+                let mut id = end;
+                if depth[id as usize] != usize::MAX {
+                    loop {
+                        route.push(id);
+                        if depth[id as usize] == 0 {
+                            break;
+                        }
+                        id = via[id as usize];
+                    }
+                    route.reverse();
+                }
+            }
+            route
+        }).collect())
+    }
+}

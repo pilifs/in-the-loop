@@ -787,7 +787,12 @@ def _dispatch_codex(turn, n, before, argv, model, effort, observer):
             except ValueError:
                 event = None
             if observer:
-                observer.see(line, event)
+                try:
+                    observer.see(line, event)
+                except Exception:
+                    # Keep the signed start incomplete. A partial stream cannot attest to a reply.
+                    observer = None
+                    print("agent_client.py: turn observation interrupted, continuing client", file=sys.stderr)
             if not isinstance(event, dict):
                 continue
             kind = event.get("type")

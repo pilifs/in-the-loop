@@ -28,6 +28,8 @@ def select(questions, selectors):
     matches = defaultdict(set)
     for i, q in enumerate(questions):
         parts = q["case"].split("/")
+        if len(parts) < 5 or not all(parts[2:5]):
+            raise ValueError("invalid question case path")
         pr = "/".join(parts[2:4]) + "#" + parts[4]
         case = pr + "@" + (q["case"].partition("/assessments/")[2] or "-")
         for key in (pr, case):
@@ -48,15 +50,7 @@ def select(questions, selectors):
 
 def consumers(nodes, ordered, questions, changed):
     """Every downstream question, including paths through a second, shadowed change."""
-    users = defaultdict(set)
-    for i, question in enumerate(questions):
-        for key in question["needs"]:
-            users[key].add(i)
-    for key in reversed(ordered):
-        if key in users:
-            for parent in nodes[key]["needs"]:
-                users[parent].update(users[key])
-    return {key: sorted(users[key]) for key in changed}
+    return ordered.consumers(changed, questions)
 
 
 def cases(questions, scope):

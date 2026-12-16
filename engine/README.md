@@ -23,6 +23,77 @@ The [Rust check](examples/timeout.rs) verifies every decision, sample request an
 A missing CPU value differs from a missing sample.
 An overdue process can keep running while making progress.
 
+## Use the engine from Python
+
+Build once in a trusted checkout. The existing script commands use the in-process Rust implementation automatically when it is present.
+To require Rust and check a signed prompt example, run
+
+```sh
+cargo build --release --locked --manifest-path engine/Cargo.toml
+export ITL_ENGINE=rust
+python3 llm-dlc/tools/loop.py turns --example --expect 75d8595de052c5e16864a7de513c3386d0589fda0462da1c571b663f37ce809e
+PYTHONPATH=llm-dlc/tools python3 -m unittest test_loop_engine
+```
+
+[The adapter](../llm-dlc/tools/loop_review/native.py) looks only in this checkout’s `engine/target/release` for the Linux or macOS library.
+It checks the embedded fingerprint of the Rust sources, build script, manifests, shared digest implementation and lockfile.
+Rebuild after a source change. This detects stale builds and assumes a trusted local compiler, library and checkout.
+No history can specify executable code or a library path.
+Replay does no building, spawning or dispatching.
+`ITL_ENGINE=python` selects the independent reference.
+The default `auto` uses that reference when the library is absent and refuses an inconsistent library.
+The standalone zipapp always uses the reference.
+
+The [bridge](bridge/src/lib.rs) takes one typed batch per call, releases its index registry lock before computing, and copies output before returning to Rust.
+Only this small host interface accesses Python-owned memory.
+The engine crate forbids unsafe code.
+An index holds immutable data and each query has its own scratch space.
+The host releases an index with its Python owner. A retired handle cannot refer to a different index.
+
+### Compare alternative edits
+
+The [graph](src/dependencies.rs) takes one list of required inputs per vertex.
+The [script interface](../llm-dlc/tools/loop_review/dependencies.py) resolves opaque keys once.
+For example, with `PYTHONPATH=llm-dlc/tools` the following code compares three edits on one topology.
+
+```python
+from loop_review.dependencies import Index
+
+graph = Index({"prepare": {"needs": []}, "test": {"needs": ["prepare"]}, "other": {"needs": []}})
+questions = [{"needs": ["test"]}, {"needs": ["other"]}]
+assert graph.sweep([["prepare"], ["other"], ["test", "other"]], questions) == [[0], [1], [0, 1]]
+assert graph.routes(["prepare"], questions) == [["prepare", "test"], []]
+assert graph.consumers(["prepare"], questions) == {"prepare": [0]}
+```
+
+An edit denotes a changed request. The result lists affected output positions, never a predicted reply.
+Build a new index when any input edge changes. Supply the observations to each call, even when only a supplemental link changed.
+Forward sweeps propagate up to 64 alternatives per pass. The reverse walk independently propagates up to 64 observations.
+Both use one scratch word per vertex and return sparse matches.
+The adapter chunks large responses before the bridge’s 32 MiB pair limit.
+A gap can coexist with a change, and a second changed request hidden behind a first one remains a cause.
+Shortest routes preserve declared parent order on ties.
+Unknown keys and cycles invalidate the projection.
+
+The [budget index](src/budget.rs) checks the default and proposed limits for the same worker inputs and binds an edit to every occurrence of an exact purpose and estimate.
+A single unreviewed change invalidates a selected group.
+The [interactive reader](../llm-dlc/tools/loop_review/scope_forks.py) reruns the retained jobs’ decisions with the frozen rule and checks a full replay on the initial selection, on request and every 32 proposals.
+It retains the reference path for values outside the supported numeric representation.
+The [stream rule](src/stream.rs) checks thread identity, call pairing, final message and completion in the optional observer and offline replay.
+The script keeps signatures, source bindings, historical report formats and all outside actions.
+
+### Measure a signed review
+
+Use a checkout with the [December inputs](../llm-dlc/tools/loop_review/reference.md) available locally and the reader's Python dependencies.
+The benchmark restores the signed Tika review, checks both directions of the graph, and compares every timed Tika and Hop fork against an audited response.
+It reports parent verification separately from warm medians over 21 trials, including Python projection, comparison and response encoding.
+The comparison excludes interpreter startup, source import, terminal output and external work.
+
+```sh
+ITL_ENGINE=rust python3 engine/review_benchmark.py
+ITL_ENGINE=python python3 engine/review_benchmark.py
+```
+
 ## Fork a prompt
 
 Run the [eight-turn example](examples/turns.rs) with the Python reader's cryptography dependency installed.

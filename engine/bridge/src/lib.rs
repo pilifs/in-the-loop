@@ -1,0 +1,147 @@
+//! Narrow synchronous ABI for trusted local adapters. Only immutable
+//! indexes live across calls. A stale handle fails as a regular query.
+#![deny(unsafe_op_in_unsafe_fn)]
+use itl_engine::budget;
+use itl_engine::dependencies::{Error, Graph};
+use serde::Deserialize;
+use std::collections::BTreeMap;
+use std::panic::catch_unwind;
+use std::sync::{Arc, Mutex};
+
+mod observations;
+
+type Emit = extern "C" fn(*const u8, usize);
+
+enum Prepared {
+    Graph(Graph),
+    Budget(budget::Index),
+}
+
+#[derive(Deserialize)]
+enum Prepare {
+    Graph(Vec<Vec<u32>>),
+    Budget(budget::Policy, budget::Policy, Vec<budget::Observation>),
+}
+
+struct Registry {
+    next: u64,
+    tables: BTreeMap<u64, Arc<Prepared>>,
+}
+
+static REGISTRY: Mutex<Registry> = Mutex::new(Registry { next: 0, tables: BTreeMap::new() });
+
+#[no_mangle]
+pub extern "C" fn itl_sources_v1() -> *const u8 {
+    concat!(env!("ITL_SOURCES"), "\0").as_ptr()
+}
+
+/// # Safety
+/// The input must remain readable and immutable until the call returns.
+#[no_mangle]
+pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
+    catch_unwind(|| {
+        let bytes = unsafe { std::slice::from_raw_parts(input, size) };
+        let table = match serde_json::from_slice(bytes).ok()? {
+            Prepare::Graph(rows) => Prepared::Graph(Graph::new(&rows).ok()?),
+            Prepare::Budget(base, proposal, rows) => {
+                Prepared::Budget(budget::Index::new(base, proposal, &rows).ok()?)
+            }
+        };
+        let mut registry = REGISTRY.lock().ok()?;
+        let handle = registry.next.checked_add(1)?;
+        registry.next = handle;
+        registry.tables.insert(handle, Arc::new(table));
+        Some(handle)
+    }).ok().flatten().unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "C" fn itl_drop_v1(handle: u64) {
+    if let Ok(mut registry) = REGISTRY.lock() {
+        registry.tables.remove(&handle);
+    }
+}
+
+#[derive(Deserialize)]
+enum Operation {
+    Stream(observations::Close),
+    Turns(Vec<observations::Row>),
+    Graph(Query),
+    Select(Vec<u32>),
+}
+
+#[derive(Deserialize)]
+enum Query {
+    Order,
+    Propagate(Vec<u32>, Vec<u32>),
+    Required(Vec<u32>),
+    Consumers(Vec<u32>, Vec<Vec<u32>>),
+    Sweep(Vec<Vec<u32>>, Vec<Vec<u32>>),
+    Routes(Vec<u32>, Vec<Vec<u32>>),
+}
+
+fn query(handle: u64, op: Operation) -> Result<Vec<u8>, Error> {
+    // Release the registry before doing any work, including calling back.
+    let table = REGISTRY.lock().map_err(|_| Error::TooLarge)?
+        .tables.get(&handle).cloned().ok_or(Error::Unknown(0))?;
+    let (graph, op) = match (table.as_ref(), op) {
+        (Prepared::Graph(graph), Operation::Graph(op)) => (graph, op),
+        (Prepared::Budget(index), Operation::Select(guards)) => {
+            let selected = index.select(&guards).map_err(|_| Error::Unknown(0))?;
+            return serde_json::to_vec(&selected).map_err(|_| Error::TooLarge);
+        }
+        _ => return Err(Error::Unknown(0)),
+    };
+    // Two hot result shapes use packed, little-endian words. Sparse pairs
+    // are bounded even if every input reaches every output.
+    let mut bytes = Vec::new();
+    let mut pair = |node: u32, output: u32| {
+        if bytes.len() >= 32 * 1024 * 1024 {
+            return Err(Error::TooLarge);
+        }
+        bytes.extend_from_slice(&node.to_le_bytes());
+        bytes.extend_from_slice(&output.to_le_bytes());
+        Ok(())
+    };
+    match op {
+        Query::Order => serde_json::to_vec(graph.order()),
+        Query::Propagate(first, second) => {
+            let seeds = first.into_iter().map(|id| (id, 1))
+                .chain(second.into_iter().map(|id| (id, 2))).collect::<Vec<_>>();
+            return Ok(graph.propagate(&seeds)?.into_iter().flat_map(u16::to_le_bytes).collect());
+        }
+        Query::Required(roots) => serde_json::to_vec(&graph.required(&roots)?),
+        Query::Consumers(selected, outputs) => {
+            graph.consumers(&outputs, &selected, &mut pair)?;
+            return Ok(bytes);
+        }
+        Query::Sweep(changes, outputs) => {
+            graph.sweep(&changes, &outputs, &mut pair)?;
+            return Ok(bytes);
+        }
+        Query::Routes(sources, targets) => serde_json::to_vec(&graph.routes(&sources, &targets)?),
+    }.map_err(|_| Error::TooLarge)
+}
+
+/// # Safety
+/// The input must be readable and immutable while borrowed. The callback
+/// must copy its argument before returning and may not unwind.
+#[no_mangle]
+pub unsafe extern "C" fn itl_query_v1(
+    handle: u64, input: *const u8, size: usize, emit: Emit,
+) -> bool {
+    catch_unwind(|| {
+        let bytes = unsafe { std::slice::from_raw_parts(input, size) };
+        let result = serde_json::from_slice(bytes).ok().and_then(|op| match op {
+            Operation::Stream(close) => observations::assess(close),
+            Operation::Turns(rows) => observations::turns(rows),
+            _ => query(handle, op).ok(),
+        });
+        if let Some(data) = result {
+            emit(data.as_ptr(), data.len());
+            true
+        } else {
+            false
+        }
+    }).unwrap_or(false)
+}

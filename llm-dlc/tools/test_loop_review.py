@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from loop_review import implementation, outbox, page, session_worker
+from loop_review import implementation, outbox, page, path_graph, session_worker
 from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, phases, recheck, rules
 from loop_review import admission, admissions, downstream, session_capture, session_case, session_replay as sessions, workers
 from test_viewer_snapshot_jobs import fixture
@@ -47,7 +47,7 @@ class Review(unittest.TestCase):
                   dict(reading, id="detector", linked=0, proposed="open")]
         job = dict(id="base", before=dict(timeout=40), after=dict(timeout=20),
                    recordedRequest="old", candidateRequest="new")
-        rows, requests, extra = finite_paths.trace(graph, joined, list(nodes), [job])
+        rows, requests, extra = finite_paths.trace(graph, joined, path_graph.order(nodes), [job])
         self.assertEqual((requests[0]["users"], extra), ([0, 1], [0]))
         worker = dict(pathsSha256="b"*64, additional=extra)
         rule = dict(comparisonSha256="c"*64)
@@ -185,11 +185,12 @@ class Review(unittest.TestCase):
         with mock.patch.object(scope_minimum.stall_fit, "clocks", return_value=clocks):
             # a is cheaper by tie-break, but would invalidate an upstream input to a protected pass.
             # The phase edit already reaches question 1, so b is needed only for its failure window.
-            self.assertEqual(scope_minimum.select(scope, graph, list(graph), {}, wide, "questions"), {"test": [2]})
-            self.assertEqual(scope_minimum.select(scope, graph, list(graph), {}, wide, "stalls"), {"test": [1, 2]})
+            self.assertEqual(scope_minimum.select(scope, graph, path_graph.order(graph), {}, wide, "questions"), {"test": [2]})
+            self.assertEqual(scope_minimum.select(scope, graph, path_graph.order(graph), {}, wide, "stalls"), {"test": [1, 2]})
             self.assertTrue(scope["minimum"]["exact"])
+            graph["phase/p"] = dict(needs=[])
             graph["job/pass"]["needs"].append("phase/p")
-            scope_minimum.select(scope, graph, list(graph), {}, wide, "stalls")
+            scope_minimum.select(scope, graph, path_graph.order(graph), {}, wide, "stalls")
             self.assertFalse(scope["minimum"]["exact"])
 
     def test_witnessed_rule_can_match_every_call_and_miss_a_question(self):

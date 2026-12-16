@@ -1,0 +1,81 @@
+"""End-to-end contracts shared by the in-process engine and the portable reader."""
+from random import Random
+import unittest
+from unittest import mock
+
+from loop_review import dependencies, digest, encode, native, path_graph, turn_protocol, turns
+
+
+class ReviewEngine(unittest.TestCase):
+    def test_the_same_projection_can_gain_supplemental_paths(self):
+        # The supplemental inventory has its own positions, even if the
+        # upstream worker topology and first few references did not change.
+        graph = dependencies.Index({"read": dict(needs=["setup"]), "unrelated": dict(needs=[]),
+                                    "setup": dict(needs=[])})
+        questions = [dict(needs=["read"])]
+        self.assertEqual(graph.consumers(["setup"], questions), {"setup": [0]})
+        questions.extend(dict(needs=["setup"]) for _ in range(38))
+        self.assertEqual(graph.consumers(["setup", "setup"], questions)["setup"], list(range(39)))
+        self.assertEqual(graph.sweep([["setup"], ["read"], ["unrelated"], []], questions),
+                         [list(range(39)), [0], [], []])
+        with mock.patch.object(native, "PAIR_LIMIT", 2):
+            self.assertEqual(graph.sweep([["read"], ["setup"], [], ["read"]], questions),
+                             [[0], list(range(39)), [], [0]])
+            self.assertEqual(graph.consumers(["read", "unrelated", "setup"], questions)["setup"], list(range(39)))
+        self.assertEqual(graph.routes(["setup"], questions[:2]), [["setup", "read"], ["setup"]])
+        with self.assertRaisesRegex(ValueError, "unknown dependency"):
+            graph.sweep([["missing"]], questions)
+        with self.assertRaisesRegex(ValueError, "unknown dependency"):
+            path_graph.consequences(dict(nodes={}, questions=[dict(needs=["absent"])]), dependencies.Index({}), {})
+        with self.assertRaises(ValueError):
+            dependencies.Index({"job": dict(needs=["job"])})
+
+    def test_generated_edits_match_forward_reverse_and_scalar_replay(self):
+        random = Random(410)
+        keys = list(range(94))
+        nodes = {k: dict(needs=random.sample(range(k), min(k, random.randrange(5))))
+                 for k in random.sample(keys, len(keys))}
+        graph = dependencies.Index(nodes)
+        with mock.patch.object(native, "library", return_value=None):
+            reference = dependencies.Index(nodes)
+        self.assertEqual(list(graph), list(reference))
+        questions = [dict(needs=random.sample(keys, random.randrange(4))) for _ in range(129)]
+        users = graph.consumers(keys, questions)
+        self.assertEqual(users, reference.consumers(keys, questions))
+        edits = [random.sample(keys, random.randrange(6)) for _ in range(131)]
+        reached = graph.sweep(edits, questions)
+        self.assertEqual(reached, reference.sweep(edits, questions))
+        for changed, hits in zip(edits, reached, strict=True):
+            self.assertEqual(hits, sorted({i for k in changed for i in users[k]}))
+            marks = dict(graph.propagate(changed, [13, 31]))
+            self.assertEqual(marks, dict(reference.propagate(changed, [13, 31])))
+            self.assertEqual(hits, [i for i, q in enumerate(questions) if any(marks[k] & 1 for k in q["needs"])])
+        self.assertEqual(graph.routes([2, 7], questions), reference.routes([2, 7], questions))
+
+    def test_stream_keeps_the_first_interruption_and_only_a_supported_reply(self):
+        a, b = digest(b"thread"), digest(b"answer")
+        request = dict(resume=a)
+        prefix = [["thread", a], ["start"]]
+        finish = [["message", b], ["complete"]]
+        for events in ([], prefix, prefix + finish, prefix + finish + [["error"]],
+                       prefix + [["begin", a], ["end", a]] + finish, prefix + [["begin", a]] + finish,
+                       prefix + [["message", b], ["item"], ["complete"]],
+                       prefix + [["failed"], ["invalid"]], prefix + [["end", a]] + finish,
+                       prefix + [["begin", a], ["begin", a]] + finish, [["thread", b], ["start"]] + finish):
+            for code in (0, 1):
+                result = dict(events=events, stream=b, answer=b, exit=code, success=True, elapsedNs=12)
+                self.assertEqual(turn_protocol.assess(request, result), turn_protocol._portable(request, result))
+        for event in (["begin"], ["thread", "wrong"], [], ["start", a], ["missing"]):
+            with self.assertRaises(ValueError):
+                turn_protocol.assess(request, dict(result, events=[event]))
+
+    def test_signed_prompt_fork_reproduces_with_or_without_native_code(self):
+        receipts, proposal = turns.example()
+        rows, pin = turns._history(receipts)
+        report = turns.compare(rows, pin, proposal)
+        self.assertEqual(digest(encode(report)), "75d8595de052c5e16864a7de513c3386d0589fda0462da1c571b663f37ce809e")
+        with mock.patch.object(native, "library", return_value=None):
+            self.assertEqual(report, turns.compare(*turns._history(receipts), proposal))
+        self.assertEqual([r["number"] for r in report["rows"] if r["historicalReply"]], [1, 4, 8])
+        with self.assertRaisesRegex(ValueError, "earlier gap"):
+            turns.compare(rows, pin, dict(proposal, at=7))

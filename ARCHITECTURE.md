@@ -285,7 +285,10 @@ Writable resume and effect recovery still read the complete journal.
 The [turn rule](engine/src/turns.rs) checks historical reply reuse on request commitments from the [Python verifier](llm-dlc/tools/loop_review/turns.py).
 [One writer](engine/src/lib.rs) applies the same rule at each partition offset and exposes proposed effects for comparison.
 The [timeout port](engine/src/timeout.rs) shadows [the runner policy](jobs/timeout_policy.py).
-Python still owns live decisions and all external actions.
+The [Python adapter](llm-dlc/tools/loop_review/native.py) loads the checkout's [in-process bridge](engine/bridge/src/lib.rs) and checks its source fingerprint before using it.
+The optional turn observer and the offline verifier use the same [stream transition](engine/src/stream.rs).
+The factory retains live scheduling, process control and all external actions.
+The portable zipapp carries a source-only implementation for independent replay.
 [Contract tests](lib/tests/event_engine.rs) run in both the engine crate and the tiered suite.
 The [replay benchmark](engine/examples/throughput.rs) measures predecoded histories on one or more independent owners.
 
@@ -314,7 +317,11 @@ The [browser](llm-dlc/tools/loop_review/claims_page.py) returns an ordinary time
 [Dependency review](llm-dlc/tools/loop_review/paths.md) follows changes upstream of these citations.
 The [importer](llm-dlc/tools/loop_review/path_capture.py) takes worker prerequisites, proof launch links and [readiness inputs](llm-dlc/tools/loop_review/supply_capture.py) from one job reconciliation.
 It identifies the job that supplied the actual bundle and can check a collected output when the runner recorded no readiness verdict.
-The [reader](llm-dlc/tools/loop_review/path_graph.py) checks receipt times separately from job completion and traces unsupported inputs through handoffs, phase starts and their jobs.
+The [reader](llm-dlc/tools/loop_review/path_graph.py) checks receipt times separately from job completion and binds explicit inputs through handoffs, phase starts and their jobs.
+The [dependency index](llm-dlc/tools/loop_review/dependencies.py) maps these occurrences to dense vertices.
+The [Rust graph](engine/src/dependencies.rs) propagates changes and gaps, finds required inputs and shortest explanations, and checks many proposed changes against the same graph.
+Every query supplies its own output inventory, including additional publisher measurements.
+The group planner checks forward sweeps against reverse reachability.
 The [comparison](llm-dlc/tools/loop_review/paths.py) accepts time proposals, the same implemented answers as a working-tree review and an optional proof fork.
 With [round evidence](llm-dlc/tools/loop_review/rounds.md), each shared continuation requires the prior session context and the returned worker observation.
 A job already committed before a change can keep its worker inputs while the final review loses support.
@@ -345,6 +352,9 @@ The [reader](llm-dlc/tools/loop_review/scope_forks.py) checks every supported li
 It checks the original selection and periodically compares the resulting choices with ordinary replay.
 The minimum search can suggest a separate target with the fewest additional questions. No earlier implementation answers follow a fork.
 The reader can restore the original page for a separate witnessed implementation.
+The [native budget index](engine/src/budget.rs) checks each supported baseline once and groups the reviewed alternatives by exact input class.
+[Interactive replay](llm-dlc/tools/loop_review/scope_forks.py) rechecks retained changes with the original time rules and regularly compares the complete result against full replay.
+[The benchmark](engine/review_benchmark.py) times question forks and checks their answers on a signed history.
 The [budget planner](llm-dlc/tools/loop_review/precision.md) compares three ways to narrow a proposal with launch choices held fixed.
 It groups changes by purpose and estimate, by those fields plus declared readiness keys and replacement status, or by individual job.
 The [reader](llm-dlc/tools/loop_review/precision.py) recomputes a returned selection against the parent journal, replays the per-job policy and checks the exact additional questions and changed requests.

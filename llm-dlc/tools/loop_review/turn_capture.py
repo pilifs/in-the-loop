@@ -9,7 +9,7 @@ import stat
 import sys
 import time
 
-from . import digest, encode, exchange, files, turn_protocol as protocol
+from . import digest, encode, exchange, files, native, turn_protocol as protocol
 from .turn_protocol import identity
 
 STEPS = {"turn.started": "start", "turn.completed": "complete", "turn.failed": "failed", "error": "error"}
@@ -37,9 +37,10 @@ def _parent(attempt, before):
 
 def _launch():
     run = os.environ.get("FEATURE_LOOP_TURN_RUN")
-    if run and os.environ["FEATURE_LOOP_TURN_LEG"] != "0":
+    leg = os.environ.get("FEATURE_LOOP_TURN_LEG")
+    if run and leg and leg != "0":
         return dict(run=identity("run", run), kind=os.environ["FEATURE_LOOP_TURN_KIND"],
-                    leg=int(os.environ["FEATURE_LOOP_TURN_LEG"]), cycle=int(os.environ["FEATURE_LOOP_TURN_CYCLE"]))
+                    leg=int(leg), cycle=int(os.environ["FEATURE_LOOP_TURN_CYCLE"]))
 
 
 class Observer:
@@ -53,13 +54,17 @@ class Observer:
         search = os.pathsep.join(str(turn.cwd / entry) for entry in os.get_exec_path())
         program = shutil.which(argv[0], path=search)
         executable = Path(program).resolve() if program and Path(program).is_absolute() else None
+        protocol_id = files.source_digest(protocol)
+        if lib := native.library():
+            protocol_id = digest(encode(["turn-engine/v1", protocol_id, files.source_digest(native),
+                                         lib.itl_sources_v1().decode()]))
         self.request = dict(session=identity("session", turn.session), attempt=number,
                             parent=_parent(self.attempt, before), resume=identity("thread", before.get("thread")),
                             manualCompaction=identity("compaction", before.get("compacted")),
                             forkOf=identity("session", (before.get("forkOf") or {}).get("session")),
                             model=model, effort=effort, launch=_launch(),
                             adapter=digest(adapter.read_bytes()), observer=files.source_digest(sys.modules[__name__]),
-                            protocol=files.source_digest(protocol), executable=_hash_file(executable, 256 << 20),
+                            protocol=protocol_id, executable=_hash_file(executable, 256 << 20),
                             invocation=digest(encode([str(turn.cwd), argv[:-1]])),
                             prompt=protocol.commit(self.signer, "prompt", prompt, argv[-1].encode()),
                             promptKey=digest(bytes.fromhex(prompt)))

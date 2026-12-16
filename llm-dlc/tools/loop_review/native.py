@@ -1,0 +1,123 @@
+"""One trusted in-process bridge. A history can never nominate code or a path."""
+from functools import cache
+import json
+import os
+import struct
+import sys
+from weakref import finalize
+
+from . import PORTABLE, ROOT, digest, encode
+
+
+def _sources(root):
+    files = ["../Cargo.lock", "../Cargo.toml", "Cargo.toml", "build.rs", "../../lib/src/digest.rs"]
+    for folder in ("../src", "src"):
+        files.extend(str(path.relative_to(root)) for path in (root / folder).rglob("*.rs"))
+    return digest("".join(f"{path} {digest((root / path).read_bytes())}\n" for path in sorted(files)).encode())
+
+
+@cache
+def library():
+    if PORTABLE:
+        return None
+    mode = os.environ.get("ITL_ENGINE", "auto")
+    if mode == "python":
+        return None
+    if mode not in ("auto", "rust"):
+        raise ValueError("ITL_ENGINE must be auto, rust or python")
+    name = "libitl_bridge.dylib" if sys.platform == "darwin" else "libitl_bridge.so"
+    root = ROOT / "engine"
+    path = root / "target/release" / name
+    if mode == "auto" and not path.exists():
+        return None
+    if not path.is_file():
+        raise ValueError("missing engine, build with cargo build --release --locked --manifest-path engine/Cargo.toml")
+    import ctypes as c
+
+    lib = c.CDLL(str(path))
+    lib.itl_sources_v1.restype = c.c_char_p
+    if lib.itl_sources_v1().decode() != _sources(root / "bridge"):
+        raise ValueError("stale engine, rebuild with cargo build --release --locked --manifest-path engine/Cargo.toml")
+    lib.itl_prepare_v1.argtypes = [c.c_char_p, c.c_size_t]
+    lib.itl_prepare_v1.restype = c.c_uint64
+    lib.itl_drop_v1.argtypes = [c.c_uint64]
+    lib.itl_drop_v1.restype = None
+    lib.emit = c.CFUNCTYPE(None, c.c_void_p, c.c_size_t)
+    lib.itl_query_v1.argtypes = [c.c_uint64, c.c_char_p, c.c_size_t, lib.emit]
+    lib.itl_query_v1.restype = c.c_bool
+    return lib
+
+
+def query(op, handle=0, *, binary=False):
+    import ctypes as c
+
+    lib = library()
+    request = encode(op)
+    response = []
+    emit = lib.emit(lambda data, size: response.append(c.string_at(data, size)))
+    if not lib.itl_query_v1(handle, request, len(request), emit) or not response:
+        raise ValueError("engine rejected " + (op if isinstance(op, str) else next(iter(op))))
+    return response[0] if binary else json.loads(response[0])
+
+
+class Prepared:
+    """An immutable table handle. Keep it alive across each synchronous call."""
+
+    def __init__(self, data):
+        lib = library()
+        raw = encode(data)
+        self._handle = lib.itl_prepare_v1(raw, len(raw))
+        if not self._handle:
+            raise ValueError("invalid or cyclic engine input for " + next(iter(data)))
+        finalize(self, lib.itl_drop_v1, self._handle)
+
+
+class Budget(Prepared):
+    def select(self, guards):
+        return query({"Select": guards}, self._handle)
+
+
+# Keep the worst-case pair response at or below the bridge's 32 MiB limit.
+PAIR_LIMIT = 4 * 1024 * 1024
+
+
+class Graph(Prepared):
+    def __init__(self, rows):
+        super().__init__({"Graph": rows})
+        self.order = self._query("Order")
+
+    def _query(self, op, *, binary=False):
+        return query({"Graph": op}, self._handle, binary=binary)
+
+    def propagate(self, first, second):
+        raw = self._query({"Propagate": [first, second]}, binary=True)
+        return struct.unpack(f"<{len(self.order)}H", raw)
+
+    def required(self, roots):
+        return self._query({"Required": roots})
+
+    def _pairs(self, op, inputs, outputs):
+        if len(inputs) * len(outputs) <= PAIR_LIMIT:
+            raw = self._query({op: [inputs, outputs]}, binary=True)
+            yield from struct.iter_unpack("<II", raw)
+            return
+        # Consumers return vertex IDs. A sweep returns positions in its
+        # proposal batch, which must be rebased if we split that dimension.
+        for i in range(0, len(inputs), PAIR_LIMIT):
+            part = inputs[i:i + PAIR_LIMIT]
+            width = PAIR_LIMIT // len(part)
+            for j in range(0, len(outputs), width):
+                for a, b in self._pairs(op, part, outputs[j:j + width]):
+                    yield (a + i if op == "Sweep" else a), b + j
+
+    def consumers(self, selected, outputs):
+        return self._pairs("Consumers", selected, outputs)
+
+    def sweep(self, changes, outputs):
+        return self._pairs("Sweep", changes, outputs)
+
+    def routes(self, sources, targets):
+        # A longest route can visit every vertex once.
+        width = max(1, PAIR_LIMIT // max(1, len(self.order)))
+        for i in range(0, len(targets), width):
+            yield from self._query({"Routes": [sources, targets[i:i + width]]})

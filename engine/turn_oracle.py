@@ -1,8 +1,10 @@
 """Project the pinned eight-turn stand-in into dense keys and request/reply digests."""
 import json
+import os
 from pathlib import Path
 import sys
 
+os.environ["ITL_ENGINE"] = "python"  # Keep the example independent of the native implementation.
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "llm-dlc/tools"))
 from loop import offline  # noqa: E402

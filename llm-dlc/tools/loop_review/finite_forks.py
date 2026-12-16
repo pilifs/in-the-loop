@@ -29,11 +29,17 @@ class Menu:
         # All members of a group move together. Index a group once, even
         # when hundreds of targets or more than one grouping select it.
         groups, seen, options = [], {}, {}
+        # Re-evaluate all proposals in parallel, including the supplemental
+        # measurement paths. Check the reverse index on this inventory too.
+        alternatives = [jobs for allowed in planner.groups.values() for jobs in allowed.jobs.values()]
+        impacts = iter(study.ordered.sweep(alternatives, joined))
         for by, allowed in planner.groups.items():
             candidates = [[] for _ in joined]
             self.group_ids[by], self.hits[by], self.lost[by] = {}, {}, {}
             for index, jobs in allowed.jobs.items():
-                reached = {i for job in jobs for i in users[job]}
+                reached = set(next(impacts))
+                if reached != {i for job in jobs for i in users[job]}:
+                    raise ValueError("worker sweep differs from reverse dependency index")
                 old = {joined[i]["linked"] for i in reached if joined[i]["linked"] is not None}
                 if old != allowed.hits[index]:
                     raise ValueError("budget group differs from the original worker paths")
@@ -188,16 +194,11 @@ class Menu:
 def routes(study, rows):
     """One shortest explanation for each blocked question. Keep every cause in the comparison."""
     sources = {"job/" + job for r in rows for job in r["causes"]}
-    paths = {}
-    for key in study.ordered:
-        if key in sources:
-            paths[key] = [key]
-        else:
-            parents = study.start["nodes"][key]["needs"]
-            if prefix := min((paths[k] for k in parents if k in paths), key=len, default=None):
-                paths[key] = [*prefix, key]
-    return {str(i): min((paths[k] for k in r["needs"] if k in paths), key=len)
-            for i, r in enumerate(rows) if r["causes"]}
+    indices = [i for i, row in enumerate(rows) if row["causes"]]
+    found = study.ordered.routes(sources, [rows[i] for i in indices])
+    if not all(found):
+        raise ValueError("missing explanation for blocked question")
+    return {str(i): path for i, path in zip(indices, found, strict=True)}
 
 
 def _checked(review, data):

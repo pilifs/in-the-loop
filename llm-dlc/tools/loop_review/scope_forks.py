@@ -1,31 +1,76 @@
 """Explore question targets on one verified registration without reusing any candidate answers."""
 import json
+import math
 
-from . import digest, encode, engine, paths, question_scope, scope_minimum
+from . import digest, encode, engine, native, paths, question_scope, scope_minimum
 
 SCHEMA = "factory-question-fork/v1"
 CHECK_INTERVAL = 32
 
 
-def _exposure(study, rule):
+def _prepare(study):
+    """Bind exact input classes to a checked baseline and a single broad policy."""
+    if not native.library():
+        return None
+    rows, facts, classes = [], [], {}
+    policy = study.original["policy"]
+
+    def representable(value):
+        if type(value) is int:
+            return 0 <= value <= 2**53
+        return type(value) is float and math.isfinite(value) and math.copysign(1, value) > 0
+
+    def terms(p):
+        return p["multiplier"], p["floor"]
+
+    if not all(map(representable, terms(policy))):
+        return None
+    for row in study.original["rows"]:
+        if row["planGap"]:
+            continue
+        fact = row["evidence"]
+        estimate, override = fact["estimate"], fact["explicit"]
+        before, allowed = row["before"]["timeout"], row["after"]["timeout"] if row["open"] else None
+        # Keep arbitrary precision, negative zero and legacy spellings on the
+        # reference path. Never collapse two distinct input classes to f64.
+        if any(v is not None and not representable(v) for v in (estimate, override, fact["ceiling"], before, allowed)):
+            return None
+        key = fact["purpose"], estimate
+        rows.append((classes.setdefault(key, len(classes)), estimate, override, fact["ceiling"], before, allowed))
+        facts.append(fact)
+    index = native.Budget({"Budget": [terms(engine.DEFAULT), terms(policy), rows]})
+
+    def selected(rule):
+        if type(rule) is not question_scope.ExactRule or terms(rule.policy) != terms(policy):
+            raise ValueError("budget selection differs from the indexed policy")
+        ids = [classes[purpose, v] for purpose, values in rule.bands.items() for v in values]
+        return [facts[i] for i in index.select(ids)]
+
+    return selected
+
+
+def _exposure(study, rule, selected=None):
     """Only requests changed by the broad proposal can survive a narrower estimate guard.
 
     Inspect every supported limit. Re-run the original time engine on the retained edits
     alone. This projection feeds the graph and stall checks and is never a time receipt.
     """
-    jobs = []
-    for row in study.original["rows"]:
-        if row["planGap"]:
-            continue
-        fact = row["evidence"]
-        terms = rule.terms(fact)
-        before = row["before"]["timeout"]
-        after = engine.limit(fact, terms)
-        if float(after) == float(before):
-            continue
-        if terms is not rule.policy or not row["open"] or after != row["after"]["timeout"]:
-            raise ValueError("guard would introduce a new worker request")
-        jobs.append(fact)
+    if selected:
+        jobs = selected(rule)
+    else:
+        jobs = []
+        for row in study.original["rows"]:
+            if row["planGap"]:
+                continue
+            fact = row["evidence"]
+            terms = rule.terms(fact)
+            before = row["before"]["timeout"]
+            after = engine.limit(fact, terms)
+            if float(after) == float(before):
+                continue
+            if terms is not rule.policy or not row["open"] or after != row["after"]["timeout"]:
+                raise ValueError("guard would introduce a new worker request")
+            jobs.append(fact)
     if not jobs:
         return dict(rows=[], summary=dict(open=0, crossings=0, crossingPasses=0, unexpected=0, violations=0))
     time = engine.review(dict(study.history, jobs=jobs), None, rule.policy)
@@ -52,6 +97,7 @@ class Trials:
         self.full_only = any(row["before"].get("timeout") == 0 and
                              engine.request(row["evidence"], float(engine.limit(row["evidence"], engine.DEFAULT)))
                              != row["recordedRequest"] for row in study.original["rows"])
+        self.selected = None if self.full_only else _prepare(study)
         self.jobs = {"job/" + row["id"]: row for row in study.original["rows"]}
         all_targets = range(len(study.start["questions"]))
         _, self.all_rules = question_scope.narrow(dict(self.index, target=all_targets), study.original["policy"])
@@ -69,7 +115,7 @@ class Trials:
         report = dict(study.start, selected="rule", scope=dict(self.index, target=target))
         scope = report["scope"]
         _, _, rule = question_scope.rules(scope, report["nodes"], study.ordered, study.original, objective)
-        time = _exposure(study, rule)
+        time = _exposure(study, rule, self.selected)
         choice = paths._choice(report, study.ordered, study.launches, study.original, time, None)
         if minimum := scope.get("minimum"):
             choice["protection"] = scope_minimum.protection(minimum, choice, time)

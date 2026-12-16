@@ -1,7 +1,7 @@
 """The launcher and reader agree on what the Codex CLI stream established."""
 import re
 
-from . import digest, encode
+from . import digest, encode, native
 from .bundle import _hex
 
 FRAME = "factory-codex-turn/v1"
@@ -49,6 +49,21 @@ def request_id(signer, request):
     return digest(encode([FRAME, signer, request]))
 
 
+INTERRUPTIONS = {
+    "Failed": "Client reported failure",
+    "Invalid": "Unreadable or unsupported event",
+    "Error": "Client reported an error",
+    "WrongThread": "Resumed a different thread",
+    "Order": "Unexpected stream order",
+    "Duplicate": "Repeated tool request",
+    "Unmatched": "Unmatched tool result",
+    "Incomplete": "No completed turn",
+    "Outstanding": "Tool request still outstanding",
+    "Exit": "Unsuccessful client or adapter exit",
+    "MissingAnswer": "No matching final message in the stream",
+}
+
+
 def assess(request, result):
     """Replay the redacted order. Even an adapter success can lack a supported closing message."""
     events = result["events"]
@@ -60,6 +75,21 @@ def assess(request, result):
     _hex(result["stream"])
     if result["answer"] is not None:
         _hex(result["answer"])
+    if native.library():
+        close = dict(resume=request["resume"], events=events, answer=result["answer"],
+                     success=result["exit"] == 0 and result["success"])
+        decision = native.query({"Stream": close})["Closed"]
+        reason = decision["interruption"]
+        thread, reply = decision["thread"], decision["reply"]
+        return dict(status="interrupted" if reason else "complete", reason=INTERRUPTIONS[reason] if reason else None,
+                    thread=bytes(thread).hex() if thread else None, reply=bytes(reply).hex() if reply else None,
+                    events=len(events), tools=decision["tools"], elapsedNs=result["elapsedNs"])
+    return _portable(request, result)
+
+
+def _portable(request, result):
+    """Independent wire-compatible implementation for the standalone reader."""
+    events = result["events"]
     thread = final = reason = None
     active, done = set(), set()
     tools = 0

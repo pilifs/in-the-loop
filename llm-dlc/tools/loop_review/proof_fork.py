@@ -157,7 +157,7 @@ def _match(jobs, rows):
 
 def _pass(jobs, key, receipt):
     bundle._hex(receipt)
-    if jobs[key]["status"] != "passed" or jobs[key]["receiptSha256"] != receipt:
+    if key not in jobs or jobs[key]["status"] != "passed" or jobs[key]["receiptSha256"] != receipt:
         raise ValueError(f"unmatched collected pass for {key}")
 
 

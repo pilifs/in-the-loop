@@ -2,7 +2,10 @@
 //! candidate histories all use the same transition. No dispatcher lives here.
 #![forbid(unsafe_code)]
 
+pub mod budget;
+pub mod dependencies;
 pub mod journal;
+pub mod stream;
 pub mod timeout;
 pub mod turns;
 

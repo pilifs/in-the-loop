@@ -435,3 +435,103 @@ mod snapshot {
         assert_eq!(restore(&saved).err().unwrap().to_string(), "corrupt snapshot page");
     }
 }
+
+#[test]
+fn a_reused_graph_preserves_merges_gaps_and_independent_output_inventories() {
+    use dependencies::{Error, Graph};
+    let graph = Graph::new(&[vec![3, 2], vec![], vec![], vec![], vec![0], vec![4]]).unwrap();
+    assert_eq!(graph.order(), [3, 2, 1, 0, 4, 5]); // First mention, then FIFO.
+    assert_eq!(graph.routes(&[2, 3], &[vec![4], vec![1], vec![2, 3]]).unwrap(),
+               [vec![3, 0, 4], vec![], vec![2]]);
+    assert_eq!(graph.required(&[4]).unwrap(), [3, 2, 0, 4]);
+    let marks = graph.propagate(&[(2, 1), (3, 2), (4, 1)]).unwrap();
+    assert_eq!((marks[1], marks[2], marks[3], marks[4], marks[5]), (0, 1, 2, 771, 771));
+    assert_eq!(graph.propagate(&[(8, 1)]), Err(Error::Unknown(8)));
+    assert!(matches!(Graph::new(&[vec![1], vec![0]]), Err(Error::Cycle)));
+    assert!(matches!(Graph::new(&[vec![1]]), Err(Error::Unknown(1))));
+    assert!(graph.sweep(&[vec![0]], &[vec![1], vec![6]], |_, _| panic!()).is_err());
+
+    // Exercise both sides of each 64-bit boundary. Cross-check each edit
+    // with scalar propagation and independent reverse reachability.
+    let keys: Vec<_> = (0..6).collect();
+    let edits: Vec<_> = (0..131).map(|i| vec![i % 6, (i / 5) % 6]).collect();
+    for size in [1, 63, 64, 65, 129] {
+        let outputs: Vec<_> = (0..size).map(|i| vec![i % 6]).collect();
+        let mut inverse = vec![vec![false; size as usize]; 6];
+        graph.consumers(&outputs, &keys, |id, i| {
+            inverse[id as usize][i as usize] = true;
+            Ok(())
+        }).unwrap();
+        let mut forward = vec![vec![false; outputs.len()]; edits.len()];
+        graph.sweep(&edits, &outputs, |edit, i| {
+            assert!(!std::mem::replace(&mut forward[edit as usize][i as usize], true));
+            Ok(())
+        }).unwrap();
+        for (i, sources) in edits.iter().enumerate() {
+            let seeds = sources.iter().map(|&id| (id, 1)).collect::<Vec<_>>();
+            let scalar = graph.propagate(&seeds).unwrap();
+            for (j, target) in outputs.iter().enumerate() {
+                assert_eq!(forward[i][j], scalar[target[0] as usize] != 0);
+                assert_eq!(forward[i][j], sources.iter().any(|&k| inverse[k as usize][j]));
+            }
+        }
+    }
+}
+
+#[test]
+fn a_guard_moves_all_its_occurrences_or_refuses_the_whole_selection() {
+    use budget::{Error, Index, Observation, Policy};
+    let base = Policy { multiplier: 4., floor: 300. };
+    let proposal = Policy { multiplier: 2., ..base };
+    let a = Observation {
+        guard: 7, estimate: 200., explicit: None, ceiling: 900., before: 800., allowed: Some(400.),
+    };
+    let b = Observation { guard: 8, ..a };
+    let fixed = Observation { explicit: Some(0.), before: 0., allowed: None, ..a };
+    let capped = Observation { ceiling: 300., before: 300., allowed: None, ..a };
+    let rows = [b, a, fixed, capped, b, Observation { guard: 9, allowed: None, ..a }];
+    let index = Index::new(base, proposal, &rows).unwrap();
+    assert_eq!(index.select(&[7, 8]).unwrap(), [0, 1, 4]);
+    assert_eq!(index.select(&[7, 9]), Err(Error::Unreviewed(5)));
+    assert_eq!(index.select(&[7, 7]), Err(Error::RepeatedGuard(7)));
+    assert_eq!(index.select(&[1]), Err(Error::UnknownGuard(1)));
+    assert_eq!(index.select(&[7]).unwrap(), [1]);
+    assert!(matches!(Index::new(proposal, base, &rows), Err(Error::Baseline(0))));
+}
+
+#[test]
+fn a_successful_exit_does_not_close_an_incomplete_or_interrupted_stream() {
+    use stream::{Decision, Interruption as Why, Signal::*, Stream};
+    let thread = [1; 32];
+    let tool = [2; 32];
+    let answer = [3; 32];
+    let close = Close { success: true, answer: Some(answer) };
+    let checked = |inputs: Vec<_>| {
+        let mut owner = Owner::new(Stream { resume: Some(thread) }, 1);
+        let tape: Vec<_> = inputs.into_iter().map(|input| Event { run: 0, input }).collect();
+        let mut result = Vec::new();
+        owner.replay(0, &tape, |_, d, effects| {
+            assert!(effects.is_empty());
+            result.push(d);
+        }).unwrap();
+        result
+    };
+    let ok = checked(vec![Bind(thread), Start, Begin(tool), End(tool), Message(answer), Complete, close, close]);
+    assert_eq!(ok[6], Decision::Closed { thread: Some(thread), tools: 1, interruption: None, reply: Some(answer) });
+    assert_eq!(ok[7], Decision::AfterClose);
+    for (stream, expected) in [
+        (vec![Bind(thread), Start, Begin(tool), Message(answer), Complete], Why::Outstanding),
+        (vec![Bind(thread), Start, Message(answer), Activity, Complete], Why::MissingAnswer),
+        (vec![Bind(thread), Start, Message(answer), Begin(tool), End(tool), Complete], Why::MissingAnswer),
+        (vec![Bind(thread), Start, Message(answer)], Why::Incomplete),
+        (vec![Bind(thread), Start, End(tool), Failed], Why::Unmatched),
+        (vec![Bind(thread), Start, Begin(tool), End(tool), Begin(tool)], Why::Duplicate),
+        (vec![Bind(tool), Start, Failed], Why::WrongThread),
+        (vec![Start, Bind(thread), Complete], Why::Order),
+    ] {
+        let closed = checked(stream.into_iter().chain([close]).collect());
+        assert!(matches!(closed.last(), Some(Decision::Closed {
+            interruption: Some(reason), reply: None, ..
+        }) if *reason == expected));
+    }
+}

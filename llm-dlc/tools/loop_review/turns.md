@@ -120,6 +120,9 @@ The adapter strips the settings from the client's environment.
 A missing observer or write failure produces a diagnostic and leaves normal client handling in charge.
 A signed start alone is unconfirmed. Other attempts might be missing entirely.
 
+When the [native engine](../../../engine/README.md) is installed, the protocol commitment also binds the Python bridge and the embedded source fingerprint of the compiled engine.
+The verifier always uses its own local implementation to reproduce the signed assessment.
+An interrupted observer leaves the signed start without a close and cannot change the agent result.
 The observer writes private files beside the existing attempt under `agent-sessions/attempts`.
 The normal restricted archive rules for run records still apply.
 A `.turn.loop` file carries commitments, event kinds, timestamps, model, effort, adapter and executable information, launch and session links.

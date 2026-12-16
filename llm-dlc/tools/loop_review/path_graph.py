@@ -1,8 +1,8 @@
 """Bind worker and launch inputs, then stop each path at its own first unsupported request."""
 from collections import Counter
-from graphlib import TopologicalSorter
 
 from . import admission, bundle, encode, proof_fork
+from .dependencies import Index
 
 
 def _receipt(fact):
@@ -73,6 +73,8 @@ def _supply(nodes, data, facts):
                 node["gap"] = node["gap"] or link["gap"]
                 continue
             source = link["resolver"]
+            if source not in facts:
+                raise ValueError(f"unknown resolver for {key}")
             resolver = facts[source]
             bundle._hex(link["bundleSha256"])
             if link["basis"] == "output" or link["outputSha256"] is not None:
@@ -177,6 +179,8 @@ def graph(history, sha, data, branch):
                                    receiptSha256=_receipt(r), gap=r.get("gap"))
     for job in proof["jobs"]:
         k = job["id"]
+        if k not in facts:
+            raise ValueError(f"unknown proof job {k}")
         if (nodes["job/" + k]["receiptSha256"] != job["receiptSha256"]
                 or any(job[f] != facts[k].get(f) for f in ("purpose", "attempt", "status", "sourceCommit", "wall"))
                 or not job["gap"] and job["specSha256"] != facts[k]["specSha256"]):
@@ -200,37 +204,34 @@ def graph(history, sha, data, branch):
 
 
 def order(nodes):
-    return list(TopologicalSorter({key: node["needs"] for key, node in nodes.items()}).static_order())
+    return Index(nodes)
 
 
 def required(nodes, ordered, questions):
     """Every cited job and every known ancestor must retain its request, even if another root also changes."""
     direct = {key for q in questions for key in q["needs"]}
-    all_inputs = set(direct)
-    for key in reversed(ordered):
-        if key in all_inputs:
-            all_inputs.update(nodes[key]["needs"])
-    return direct, all_inputs
+    return direct, ordered.required(direct)
 
 
 def consequences(base, ordered, changed):
     nodes = base["nodes"]
     blocked, gaps, shadowed = set(), set(), set()
-    for key in ordered:
-        row = nodes[key]
-        if row["gap"] or not gaps.isdisjoint(row["needs"]):
+    missing = (key for key, row in nodes.items() if row["gap"])
+    for key, mask in ordered.propagate(changed, missing):
+        if mask & 1:
+            blocked.add(key)
+        if mask & 2:
             gaps.add(key)
-        if not blocked.isdisjoint(row["needs"]):
-            blocked.add(key)
-            if key in changed:
-                shadowed.add(key)
-        elif key in changed:
-            blocked.add(key)
+        if mask & (1 << 8) and key in changed:
+            shadowed.add(key)
     unknown = gaps - blocked
     states = []
     refuted = indirect = incomplete = publication_only = 0
     for q in base["questions"]:
         needed = q["needs"]
+        for key in needed:
+            if key not in ordered.ids:
+                raise ValueError(f"unknown dependency {key}")
         if not blocked.isdisjoint(needed):
             states.append("blocked")
             refuted += q["verdict"] == "refuted"

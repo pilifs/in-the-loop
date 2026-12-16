@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import bundle, digest, encode, files, turn_protocol as protocol, witness
+from . import bundle, digest, encode, files, native, turn_protocol as protocol, witness
 
 
 FORK = "factory-turn-fork/v1"
@@ -134,32 +134,56 @@ def block(row, role, text, opening):
     return protocol.commit(row["signer"], role, proof["nonce"], raw)
 
 
-def compare(rows, sha, proposal=None, openings=()):
-    """Replay independent chains. No observation can satisfy a different request, even on one thread."""
-    blocked, decisions = {}, []
-    for source in rows:
-        n, q = source["number"], source["request"]
-        keys = [q["session"]]
-        if q["launch"]:
-            keys.append(q["launch"]["run"])
+def _portable(tape):
+    blocked = {}
+    for n, (session, launch, gap, before, requested, reply) in enumerate(tape, 1):
+        keys = (session,) if launch is None else (session, launch)
         prior = min((blocked[k] for k in keys if k in blocked), default=None)
-        row = dict(source, after=None, historicalReply=None, blockedBy=None)
         if prior:
-            row.update(outcome="dependent", blockedBy=prior)
-        elif row["gap"]:
-            row.update(outcome="unknown", reason="Earlier session context outside the supplied chain")
+            outcome = "dependent"
+        elif gap:
+            outcome = "unknown"
+        elif before != requested:
+            outcome = "fresh"
+        elif reply:
+            outcome = "recorded"
         else:
-            proposed = dict(q, prompt=proposal["prompt"]) if proposal and proposal["at"] == n else q
-            row["after"] = protocol.request_id(row["signer"], proposed)
-            if row["before"] != row["after"]:
-                row["outcome"] = "fresh"
-            elif row["reply"]:
-                row.update(outcome="recorded", historicalReply=row["reply"])
-            else:
-                row["outcome"] = "unknown"
-        if row["outcome"] != "recorded":
+            outcome = "unknown"
+        if outcome != "recorded":
             for key in keys:
                 blocked[key] = prior or n
+        yield outcome, prior
+
+
+def project(rows, proposal):
+    """Intern identities once. Only commitments and dense keys enter replay."""
+    ids = {}
+
+    def intern(key):
+        return ids.setdefault(key, len(ids))
+
+    for n, row in enumerate(rows, 1):
+        if row["number"] != n:
+            raise ValueError("noncontiguous turn numbers")
+        q = row["request"]
+        session = intern(q["session"])
+        launch = intern(q["launch"]["run"]) if q["launch"] else None
+        proposed = dict(q, prompt=proposal["prompt"]) if proposal and proposal["at"] == n else q
+        requested = protocol.request_id(row["signer"], proposed)
+        yield session, launch, row["gap"], row["before"], requested, row["reply"]
+
+
+def compare(rows, sha, proposal=None, openings=()):
+    """Replay independent chains. No observation can satisfy a different request, even on one thread."""
+    tape = list(project(rows, proposal))
+    outcomes = native.query({"Turns": tape}) if native.library() else _portable(tape)
+    decisions = []
+    for source, event, (outcome, prior) in zip(rows, tape, outcomes, strict=True):
+        row = dict(source, outcome=outcome, blockedBy=prior,
+                   historicalReply=source["reply"] if outcome == "recorded" else None,
+                   after=None if prior or source["gap"] else event[4])
+        if source["gap"] and not prior:
+            row["reason"] = "Earlier session context outside the supplied chain"
         decisions.append(row)
     if proposal and decisions[proposal["at"] - 1]["after"] is None:
         raise ValueError("cannot edit a prompt behind an earlier gap or interruption")

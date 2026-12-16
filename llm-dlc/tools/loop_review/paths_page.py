@@ -34,7 +34,7 @@ def render(report, pin, *, shared=False, exchange=None, parent_check=None, obser
     if "scope" in report:
         from . import path_graph, scope_page
         scope = report["scope"]
-        view["scope"] = dict(scope, proposal=download(scope["proposal"]), order=path_graph.order(report["nodes"]))
+        view["scope"] = dict(scope, proposal=download(scope["proposal"]), order=list(path_graph.order(report["nodes"])))
         if shared:
             view["shared"] = True
         title = "Which questions should reopen?"

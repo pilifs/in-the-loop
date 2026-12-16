@@ -10,22 +10,13 @@ def origins(nodes, questions, changed, added):
     Include changes below another change. Restoring the upstream input alone
     still leaves a different downstream request.
     """
-    masks = {}
-
-    def inputs(row):
-        mask = 0
-        for parent in row["needs"]:
-            mask |= masks[parent]
-        return mask
-
-    for key in path_graph.order(nodes):
-        mask = inputs(nodes[key])
-        if key in changed:
-            mask |= 2 if nodes[key]["id"] in added else 1
-        masks[key] = mask
+    new = {key for key in changed if nodes[key]["id"] in added}
+    masks = dict(path_graph.order(nodes).propagate(set(changed) - new, new))
     groups = dict(oldOnly=[], newOnly=[], both=[])
     for index, q in enumerate(questions):
-        mask = inputs(q)
+        mask = 0
+        for key in q["needs"]:
+            mask |= masks[key] & 3
         if mask:
             groups[("oldOnly", "newOnly", "both")[mask - 1]].append(index)
     return groups
