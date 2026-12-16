@@ -247,6 +247,8 @@ The reviewer can return an exception proposal without receiving the other job re
 
 [Fork a review with a teammate](sharing.md) to inspect a watcher decision without exposing every job name, return a proposal from the browser and check it against the source tree.
 
+[Replay the queue, controller and trace commands](../../../verification/replay/README.md#check-the-first-difference) in a disposable worker with `python3 llm-dlc/tools/loop.py simulate --workflows --json`.
+The checkout driver can identify the first changed command or recovery poll without shipping the complete worker output.
 [Simulate delivery failures](recovery.md#simulate-worker-interruptions) with a reproducible seed, or [recover the changed notification](recovery.md) after losing a leader and interrupting delivery.
 Check both journals offline.
 
@@ -395,7 +397,7 @@ This adds the stall comparisons to the sweep digest.
   Neither a cancellation nor the cost of running the branch follows from a crossing.
 * [The CLI](../loop.py) installs a Python audit hook during historical replay to reject process and socket operations.
   The reader has no dispatch adapter. The hook guards against accidental calls in this program.
-  Git capture and explicit source verification are separate operations.
+  Git capture, explicit source verification and the isolated workflow experiment are separate operations.
 
 ## Share and verify
 

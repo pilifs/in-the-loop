@@ -108,13 +108,58 @@ def replay(queue, added, started, invoke, outcome):
     return seen
 
 
-def assess(cases, prior, show=False):
-    """Keep the original observations for comparison. Judge the new cuts by the live control."""
-    reference = prior["setup-start-uninterrupted"]
-    control = cases["setup-start-uninterrupted"]["firstPoll"]["disk"]
-    run = control["run"]["name"]
-    errors = []
+CHECKPOINTS = ("atInterruption", "firstPoll", "secondPoll", "moveAfterStop")
 
+
+def expected_cases(baseline):
+    """Derive every cut from the pinned setup event and the reviewed queue defaults."""
+    reference = baseline["setup-start-uninterrupted"]
+    pinned = reference["firstPoll"]["disk"]
+    run, session, entry = pinned["run"]["name"], pinned["run"]["session"], pinned["receiptEntry"]
+    # The original disk projection lacks the request, session history and
+    # complete start. Use the recorded list --json defaults for this format,
+    # never fields from the checkout under test.
+    defaults = json.loads(baseline["hold-after-visibility"][1]["stdout"])["defaults"]
+    settings = dict(setup=defaults["setup"], setupClient=defaults.get("setupClient", "claude"),
+                    setupEffort=defaults["setupEffort"])
+    request = {"entry": entry, "kind": "pull-requests", "phase": "setup", "settings": settings,
+               "from": dict.fromkeys(settings, "built-in")}
+    event = json.loads(Path(__file__).with_name("workflow-corpus.json").read_bytes())["start"]["event"]
+    if (event["name"], event["session"], event["run"]) != (entry, session, run):
+        raise ValueError("launch event disagrees with recorded setup")
+    work = dict(entry=entry, run=run, phase="setup", started=event["time"], workspace=defaults["workspace"])
+    past = dict(client=settings["setupClient"], first=event["time"], kind=request["kind"],
+                forkedAt=None, parent=None, primary=False, worked=[work])
+    disk = {**pinned, "request": request, "ranWith": {"setup": request},
+            "starts": [dict(event, family=entry, turn=1, ranWith=request)], "sessions": {session: past}}
+    saved = {**disk, "starts": [], "journal": []}
+    queued = {**saved, "entryState": "queued", "done": [], "runs": {}, "ranWith": {},
+              "sessions": {}, "queueSessions": [], "settingsRecordedFor": []}
+    unresolved = {**queued, "pidRecorded": False}
+
+    def poll(report, state=disk):
+        return {"status": 0, "stderr": "", "report": {"steps": [], **report}, "disk": state}
+
+    recovered = poll({"started": run, "recovered": True})
+    running = poll({"underWay": run})
+    failed = poll({"failedAt": "setup-start", "problem": f"{run} has no matching launch acknowledgement"}, unresolved)
+    move = reference["moveAfterStop"]
+    refusal = f"brief_queue.py: {entry} cannot move: reconcile the launch of {run} with brief_queue.py next first\n"
+    control_case = {label: {**reference[label], "disk": {**disk, **reference[label]["disk"]}}
+                    for label in ("firstPoll", "secondPoll")}
+    return {
+        "setup-start-uninterrupted": {**control_case, "moveAfterStop": move},
+        "setup-start-running": {"atInterruption": queued, "firstPoll": recovered, "secondPoll": running, "moveAfterStop": move},
+        "setup-start-stopped": {"atInterruption": queued, "firstPoll": recovered,
+                                "secondPoll": poll({"stopped": run}), "moveAfterStop": move},
+        "setup-start-saved": {"atInterruption": saved, "firstPoll": running, "secondPoll": running, "moveAfterStop": move},
+        "setup-start-unconfirmed": {"atInterruption": unresolved, "firstPoll": failed,
+                                    "secondPoll": failed, "moveAfterStop": {**move, "stderr": refusal}},
+    }
+
+
+def show(cases, prior):
+    """The old running and stopped observations demonstrate the original defect."""
     def row(label, case):
         disk = case["secondPoll"]["disk"]
         move = case["moveAfterStop"]
@@ -127,56 +172,12 @@ def assess(cases, prior, show=False):
               f"{disk['entryState']:8} {len(disk['launches']):8} {starts:7} "
               f"{len(disk['queueSessions']):8} {'refused' if move['status'] else 'allowed':>8}")
 
-    if show:
-        print("Injected watcher exits during setup. The launcher is a stand-in.")
-        print("Case                 First poll  Second poll Phase    Launches  Starts Sessions     Move")
-        for name in ("running", "stopped"):
-            row("recorded " + name, prior["setup-start-" + name])
-
+    print("Injected watcher exits during setup. The launcher is a stand-in.")
+    print("Case                 First poll  Second poll Phase    Launches  Starts Sessions     Move")
+    for name in ("running", "stopped"):
+        row("recorded " + name, prior["setup-start-" + name])
     for name in CASES:
-        key = "setup-start-" + name
-        case = cases[key]
-        if show:
-            row(name, case)
-        if name != "uninterrupted":
-            cut = case["atInterruption"]
-            if (cut["journal"] or cut["pidRecorded"] != (name != "unconfirmed")
-                    or cut["entryState"] != ("setup" if name == "saved" else "queued")
-                    or cut["launches"] != [["loop", run]] or cut["legCount"] != 1):
-                errors.append(f"{name}: interruption missed the intended boundary")
-        for label in ("firstPoll", "secondPoll"):
-            poll = case[label]
-            disk, reply = poll["disk"], poll["report"]
-            if name == "uninterrupted":
-                pinned = reference[label]
-                if {**poll, "disk": {k: disk[k] for k in pinned["disk"]}} != pinned:
-                    errors.append(f"uninterrupted {label}: the recorded setup control changed")
-            if name == "unconfirmed":
-                if (reply.get("failedAt") != "setup-start" or not reply.get("problem") or reply.get("started")
-                        or disk["starts"] or disk["done"] or disk["pidRecorded"]
-                        or disk["legCount"] != 1 or disk["launches"] != [["loop", run]]):
-                    errors.append(f"{name} {label}: unacknowledged launch must stay unresolved without another dispatch")
-                continue
-            changed = [k for k in control if disk[k] != control[k]]
-            if changed:
-                errors.append(f"{name} {label}: differs from uninterrupted setup in {', '.join(changed)}")
-            if poll["status"] or reply.get("failedAt"):
-                errors.append(f"{name} {label}: poll failed")
-            if label == "firstPoll" and name in ("running", "stopped"):
-                if reply.get("started") != run or reply.get("recovered") is not True:
-                    errors.append(f"{name}: missing recovery acknowledgement")
-            elif label == "secondPoll" or name == "saved":
-                if reply.get("stopped" if name == "stopped" else "underWay") != run:
-                    errors.append(f"{name} {label}: wrong run status")
-
-        move = case["moveAfterStop"]
-        if not move["status"] or move["order"] != reference["moveAfterStop"]["order"]:
-            errors.append(f"{name}: a launched setup could be moved after stop")
-
-    worked = control["sessions"].get(control["run"]["session"], {}).get("worked", [])
-    if (len(worked) != 1 or worked[0].get("run") != run or worked[0].get("phase") != "setup"
-            or control["launches"] != [["loop", run]] or control["legCount"] != 1
-            or len(control["starts"]) != 1 or control["starts"][0].get("ranWith") != control["request"]
-            or control["ranWith"].get("setup") != control["request"]):
-        errors.append("uninterrupted setup did not keep one launch and its original settings")
-    return errors
+        try:
+            row(name, cases["setup-start-" + name])
+        except (KeyError, TypeError, AttributeError):
+            print(f"{name:20} missing or malformed observations")

@@ -96,9 +96,11 @@ def parser():
     answer = commands.add_parser("answer", help="apply this runner's time rules to projected inputs", allow_abbrev=False)
     answer.add_argument("questions", type=Path)
     answer.add_argument("--out", type=Path, required=True, help="write the answers for a separate baseline reader")
-    sim = commands.add_parser("simulate", help="check worker decisions and interrupted deliveries", allow_abbrev=False)
+    sim = commands.add_parser("simulate", help="check worker decisions and recovery", allow_abbrev=False)
     mode = sim.add_mutually_exclusive_group()
     if not PORTABLE:
+        mode.add_argument("--workflows", action="store_true", help="replay the isolated workflow corpus and watcher exits")
+        sim.add_argument("--recovery", action="store_true", help="only the five setup cases with --workflows")
         mode.add_argument("--failures", action="store_true", help="exercise interrupted delivery in the Rust engine")
         sim.add_argument("--inbox", type=Path, help="use a signed review for --failures instead of generated observations")
         sim.add_argument("--publisher", help="required publisher fingerprint for --inbox")
@@ -108,8 +110,8 @@ def parser():
         sim.add_argument("--out", type=Path, help="save the recovered simulated inbox journal")
     mode.add_argument("--capacity-forks", action="store_true", help="test counterproposals against hidden reservations")
     mode.add_argument("--capacity", action="store_true", help="include CPU, memory and early reservations")
-    sim.add_argument("--seed", type=int, default=42)
-    sim.add_argument("--runs", type=int, default=500, help="number of generated schedules or interruptions")
+    sim.add_argument("--seed", type=int, help="seed for generated cases (default 42)")
+    sim.add_argument("--runs", type=int, help="number of generated schedules or interruptions (default 500)")
     sim.add_argument("--expect", metavar="SHA256", help="require this simulation report digest")
     sim.add_argument("--json", action="store_true", help="print simulation counts and source digests")
     capacity_cli.arguments(commands.add_parser("capacity", help=capacity_cli.__doc__, allow_abbrev=False))
@@ -599,6 +601,14 @@ def main():
         print(f"Captured {len(history['jobs']):,} jobs at {history['revision']} · SHA-256 {sha}")
         return 0
     if args.command == "simulate":
+        if not PORTABLE and args.recovery and not args.workflows:
+            raise ValueError("--recovery requires --workflows")
+        if not PORTABLE and args.workflows and (args.runs is not None or args.seed is not None):
+            raise ValueError("the replay corpus is fixed and takes neither --runs nor --seed")
+        if args.seed is None:
+            args.seed = 42
+        if args.runs is None:
+            args.runs = 500
         if not PORTABLE:
             if args.failures:
                 from loop_review import outbox
@@ -607,6 +617,16 @@ def main():
             if any(value is not None for value in (args.inbox, args.publisher, args.receipt, args.batch,
                                                     args.save_cut, args.out)):
                 raise ValueError("delivery simulation options require --failures")
+            if args.workflows:
+                from loop_review import ROOT
+                command = [sys.executable, str(ROOT / "verification/replay/replay_workflows.py")]
+                if args.recovery:
+                    command.append("--recovery")
+                if args.json:
+                    command.append("--json")
+                if args.expect is not None:
+                    command.extend(["--expect", args.expect])
+                return subprocess.run(command).returncode
         if args.capacity_forks:
             from loop_review import capacity_calibration
             return capacity_calibration.run(args, offline)

@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T23:50:54.191Z",
-  "duration_seconds": 31927,
+  "ended": "2026-12-16T23:54:57.959Z",
+  "duration_seconds": 32171,
   "stats": {
     "turns": 16,
-    "api_calls": 2673,
-    "tool_calls": 4742,
+    "api_calls": 2698,
+    "tool_calls": 4790,
     "tool_errors": 61,
     "compactions": 15,
     "peak_context_tokens": 374224,
     "usage": {
-      "input_tokens": 4883127,
-      "output_tokens": 1013369,
-      "cache_read_input_tokens": 567743069,
+      "input_tokens": 4911689,
+      "output_tokens": 1022183,
+      "cache_read_input_tokens": 574611452,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2405,
-    "Bash": 2192,
+    "exec": 2429,
+    "Bash": 2215,
     "spawn_agent": 50,
+    "followup_task": 40,
     "apply_patch": 39,
-    "followup_task": 39,
     "send_message": 16,
     "list_agents": 1
   },
@@ -298,24 +298,24 @@
     {
       "index": 15,
       "started": "2026-12-16T23:30:04.055Z",
-      "ended": "2026-12-16T23:50:54.191Z",
+      "ended": "2026-12-16T23:54:57.959Z",
       "turns": 1,
-      "api_calls": 122,
+      "api_calls": 147,
       "usage": {
-        "input_tokens": 258500,
-        "output_tokens": 46218,
-        "cache_read_input_tokens": 22695981,
+        "input_tokens": 287062,
+        "output_tokens": 55032,
+        "cache_read_input_tokens": 29564364,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 263367
+      "peak_context_tokens": 290427
     }
   ],
   "log": {
-    "sha256": "6d7ed7ff98164c1a5eea1279d5beb26b471dd1b5935058f83e150fd4add35950",
-    "bytes": 39149525,
-    "lines": 21837,
+    "sha256": "e6eaea21cb0ae89e2c44d6af731ccb9fadb2d3b5f10342c88bd96212ac93692a",
+    "bytes": 39390519,
+    "lines": 22052,
     "gzip_bytes": null,
-    "cutId": "1355dd8c85f3c3876ab4f3aa10ced9809fc94321b536a1241baeee694e9047f8",
+    "cutId": "4cf07c53967234b06f4e5dbbb19c69144d0e95a9c559b4a7d4647495100469be",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -896,6 +896,14 @@
       "summary": "Find and verify the first difference between ordered histories",
       "body": "Use aligned Merkle subtrees to skip matching prefixes. Verify the first differing observations or a missing suffix from two paths against independently pinned roots. The Rust and portable readers agreed on 600 generated pairs and a 100,000-record comparison. Both engine builds and 3,044 selected tests passed.",
       "log_sha256": "6d7ed7ff98164c1a5eea1279d5beb26b471dd1b5935058f83e150fd4add35950"
+    },
+    {
+      "change_id": "vpqyxtkzlslrwqwnykqktpvowqunwvmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check workflow recovery and policy replay against ordered controls",
+      "body": "Use the evidence index for workflow commands and sampled time policies. Reconstruct setup cuts independently from the recorded event and defaults. Add simulate --workflows and replay receipts for the first difference. All 27 cases matched, 1,876 alterations were rejected in both readers, and the selected suite passed 431 tests.",
+      "log_sha256": "e6eaea21cb0ae89e2c44d6af731ccb9fadb2d3b5f10342c88bd96212ac93692a"
     }
   ],
   "logs": {
@@ -1544,6 +1552,15 @@
       "lines": 21837,
       "gzip_bytes": null,
       "cutId": "1355dd8c85f3c3876ab4f3aa10ced9809fc94321b536a1241baeee694e9047f8",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "e6eaea21cb0ae89e2c44d6af731ccb9fadb2d3b5f10342c88bd96212ac93692a": {
+      "url": null,
+      "bytes": 39390519,
+      "lines": 22052,
+      "gzip_bytes": null,
+      "cutId": "4cf07c53967234b06f4e5dbbb19c69144d0e95a9c559b4a7d4647495100469be",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

@@ -173,10 +173,18 @@ class Sweep(timing.Review):
         rows = self.compare(policies)
         if self.index is not None:
             # Audit both edges and regularly spaced interior alternatives.
-            for i in sorted({0, len(rows) - 1, *range(63, len(rows), 64)}):
+            from . import corpus
+            selected = sorted({0, len(rows) - 1, *range(63, len(rows), 64)})
+            basis = digest(encode([self.sha, self.progress, [[i, policies[i]] for i in selected]]))
+            expected, observed = [], []
+            for i in selected:
                 reference = engine.review(self.history, self.sha, policies[i])
-                if encode(rows[i]) != encode(self.reference(files.complete(self.history, reference))):
-                    raise ValueError(f"time policy {i + 1} differs from full replay")
+                name = f"time policy {i + 1}"
+                expected.append((name, self.reference(files.complete(self.history, reference))))
+                observed.append((name, rows[i]))
+            comparison = corpus.Tape(basis, expected).compare(corpus.Tape(basis, observed))
+            if comparison["before"][0] is not None:
+                raise ValueError(f"{comparison['before'][0][0]} differs from full replay")
         coverage = {k: self.base["summary"][k] for k in COVERAGE}
         coverage["linked"] = self.base.get("inbox", {}).get("linked", 0)
         schema = "factory-stall-sweep/v1" if self.progress else SWEEP

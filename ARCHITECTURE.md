@@ -291,6 +291,8 @@ It returns an in-memory owner without a store. Only the original receipts have c
 The reader stages touched slots and new groups privately until replay, the independent destination pin and the end of the update all agree.
 The [evidence index](engine/src/evidence.rs) commits to labelled records in partition order.
 A [selection](engine/README.md#check-a-selection-against-a-growing-journal) authenticates positions and hidden labels against a separately pinned root.
+The [first difference check](engine/README.md#verify-the-first-difference) skips equal aligned subtrees, then reconstructs both preceding prefixes from two membership paths.
+[Ordered comparisons](llm-dlc/tools/loop_review/corpus.py) bind exact JSON observations to an experiment and checkpoint names. The reader checks both paths against separately supplied roots.
 The [journal example](engine/examples/evidence.rs) checks a prefix across an append and audits the selection against full replay.
 For an edit at a fixed position, the [replay index](engine/src/indexed.rs) rebuilds the affected slot from its initial or snapshot state with original partition offsets.
 The adapter must group all shared context in one slot and keep routing fixed. The [storage comparison](engine/examples/storage.rs) checks these edits against full replay.
@@ -707,7 +709,10 @@ Where a writer owns the launch, recovery also needs the matching started or comp
 [The queue](llm-dlc/tools/brief_queue.py) applies a recovered acknowledgement through the ordinary start path and keeps an uncertain launch in place for reconciliation.
 
 The [workflow replay](verification/replay/README.md) checks command behavior across changes to the queue, run controller and trace tools using recorded inputs and a disposable store.
-Its `--recovery` experiment compares interrupted watcher launches with the uninterrupted setup, including a lost acknowledgement and a crash between the queue write and journal delivery.
+`loop.py simulate --workflows` invokes that driver. The isolated worker reports the queue format and the trusted driver chooses its reviewed observations.
+For [setup recovery](verification/replay/interrupted_start.py) it derives the expected cuts and retries from the original uninterrupted start, launch event and recorded defaults.
+The [comparison](verification/replay/README.md#check-the-first-difference) keeps the two historically broken recoveries separate and identifies the first divergence after the launch.
+[Time policy sweeps](llm-dlc/tools/loop_review/budget_forks.py) use the same ordered comparison for their sampled scalar checks.
 
 ## Who owns what
 
