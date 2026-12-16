@@ -236,10 +236,18 @@ def run(args, offline):
     row = next((r for r in result["rows"] if r["id"] == focus), None)
     if args.job and not row:
         raise ValueError("job outside this collection")
+    conditions = []
+    if args.require_all and counts["matched"] != counts["total"]:
+        conditions.append(f"--require-all · {counts['total'] - counts['matched']:,} jobs did not match the selected runner")
+    if args.job and row["state"] != "matched":
+        conditions.append(f"--job {args.job} · {row['state']} · {row['reason']}")
     followup = None
     if prior:
         from . import repair
         followup = repair.followup(report["repair"], prior, result, local=bool(local))
+        if args.require_all or args.job:
+            followup.update(requireAll=args.require_all, selectedJob=args.job, unmet=conditions,
+                            ok=followup["ok"] and not conditions)
     if args.html:
         from . import page
         html = page.render(report, review.evidence, proposal=summary, views=views, followup=followup)
@@ -251,6 +259,8 @@ def run(args, offline):
         call = call_case.freeze(result, row)
         print("Rule call SHA-256", files.save(args.save_call, call), file=sys.stderr)
     if args.job:
+        if followup:
+            row = dict(row, followup={k: followup[k] for k in ("ok", "requireAll", "selectedJob", "unmet")})
         sys.stdout.buffer.write(encode(row) + b"\n")
     elif args.json:
         sys.stdout.buffer.write(encode(dict(result, followup=followup) if followup else result) + b"\n")
@@ -270,9 +280,10 @@ def run(args, offline):
                 print("Last decision checked ·", encode(row["checks"][-1]).decode())
         if followup:
             repair.describe_followup(followup)
+        for condition in conditions:
+            print(condition)
         print("Collection SHA-256", pin)
         print("Audit SHA-256", digest(encode(result)))
         print("Reported runner source and local observations only. Worker execution is not independently certified.")
-    incomplete = args.require_all and counts["matched"] != counts["total"]
-    failed = not counts["matched"] or counts["conflict"] or counts["sourceGaps"] or incomplete
-    return int(bool(failed or (followup and not followup["ok"]) or (args.job and row["state"] != "matched")))
+    failed = not counts["matched"] or counts["conflict"] or counts["sourceGaps"] or conditions
+    return int(bool(failed or (followup and not followup["ok"])))

@@ -147,6 +147,8 @@ For a repair the audit also requires the following evidence.
 
 The HTML follows each original discrepancy to the new evidence on the audited attempt.
 The JSON `followup` field gives the same comparison, with a digest of the underlying audit before the follow-up is attached.
+The follow-up verdict includes any required job and the `--require-all` selection.
+The page and JSON identify unmet conditions even when every corrected call has an example.
 The second collection has its own pin and stays outside the earlier witness signature.
 A distinct example establishes agreement on that call alone.
 It cannot establish timing relative to the review, prove that the worker ran independently or supply the old job's outcome under a corrected request.

@@ -1168,6 +1168,11 @@ function subsequent(host, select, f) {
   const heading = add(box,"div",null,"line");
   add(heading,"strong","Subsequent collection · Attempt "+f.attempt+" · "+(f.ok ? "Check passed" : "Check did not pass"));
   add(heading,"span","Distinct inputs from conflicts · "+num(f.observed)+" of "+num(f.groups.length)+" observed on new jobs");
+  if (f.unmet) {
+    if (f.requireAll) add(box,"p","Every job in the collection must match the selected runner.");
+    if (f.selectedJob) add(box,"p","Required job · "+f.selectedJob);
+    for (const reason of f.unmet) add(box,"p",reason);
+  }
   const result = add(box,"div");
   result.setAttribute("aria-live","polite");
   const pending = f.groups.find(g => !g.matches.length);
