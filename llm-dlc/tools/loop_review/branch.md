@@ -93,6 +93,7 @@ The sample answers a question about a fresh execution, leaving historical outcom
 The [smaller Tika edit](scope.md#change-the-fewest-requests) changes five requests.
 Only one supplies the detector question.
 In the [two-attempt experiment](../../loops/getintheloop-north-star-results.md#one-test-from-the-smaller-tika-edit), the first edit changes too many budgets and the second matches.
+[Restore the original journal](reference.md) with `python3 llm-dlc/tools/loop.py review --example --save-journal signed.loop`.
 Use a trusted checkout with the original Git objects and the private journal.
 Verify the committed job without dispatching it.
 

@@ -9,7 +9,7 @@ MODULES = ("__init__", "admission", "admission_page", "admissions", "answer_v1",
            "capacity_calibration", "capacity_fork", "capacity_page", "capacity_simulation", "claims", "claims_page",
            "combination", "delivery", "downstream",
            "demo", "edits", "engine", "files", "fork_page", "impact", "implementation", "meter", "meter_page", "observation", "outbox", "page",
-           "path_graph", "paths", "paths_page", "phase_replay", "prepared_test", "proof_fork", "question_scope", "scope_exchange", "scope_minimum", "scope_page",
+           "path_graph", "paths", "paths_page", "phase_replay", "prepared_test", "proof_fork", "question_scope", "review_reference", "scope_exchange", "scope_minimum", "scope_page",
            "scope_review", "scope_review_page",
            "progress", "projection", "stall_fit", "stall_transfer", "proposal", "recheck", "repair", "session_case", "session_page", "session_replay", "session_worker", "sessions",
            "time_v1", "tour", "tour_page", "turn_page", "turn_protocol", "turns", "window", "window_example", "window_page",
@@ -29,7 +29,7 @@ def reader(runner_time=None, timeout_policy=None):
     for name in MODULES:
         path = f"loop_review/{name}.py"
         inputs[path] = tools / path
-    for name in ("turns.loop", "stall-preview.json"):
+    for name in ("turns.loop", "stall-preview.json", "tika-review.ref", "tika-test.loop"):
         path = "loop_review/examples/" + name
         inputs[path] = tools / path
     for name in ("correction", "partial", "complete"):

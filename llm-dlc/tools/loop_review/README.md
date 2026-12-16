@@ -1,5 +1,15 @@
 # Review a change to the factory
 
+## Reproduce a change and its worker test
+
+```sh
+python3 llm-dlc/tools/loop.py review --example --html tika.html
+```
+
+[Rebuild a signed review](reference.md) from the December history in a trusted checkout.
+Compare a 45-request edit with a five-request edit, follow one changed test to a fresh worker result and recover the original journal for another fork.
+Keep the page private.
+
 ## Choose which questions to reopen
 
 ```sh

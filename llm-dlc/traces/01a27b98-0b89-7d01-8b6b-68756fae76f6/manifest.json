@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T09:20:18.119Z",
-  "duration_seconds": 42926,
+  "ended": "2026-12-16T09:36:01.624Z",
+  "duration_seconds": 43869,
   "stats": {
-    "turns": 25,
-    "api_calls": 3347,
-    "tool_calls": 5578,
-    "tool_errors": 77,
-    "compactions": 22,
+    "turns": 26,
+    "api_calls": 3417,
+    "tool_calls": 5682,
+    "tool_errors": 78,
+    "compactions": 23,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 6295128,
-      "output_tokens": 1347773,
-      "cache_read_input_tokens": 636461461,
+      "input_tokens": 6504682,
+      "output_tokens": 1375463,
+      "cache_read_input_tokens": 647429700,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2926,
-    "Bash": 2308,
+    "exec": 2979,
+    "Bash": 2354,
     "apply_patch": 148,
-    "spawn_agent": 80,
-    "send_message": 67,
+    "spawn_agent": 82,
+    "send_message": 70,
     "followup_task": 44,
     "list_agents": 5
   },
@@ -417,24 +417,38 @@
     {
       "index": 22,
       "started": "2026-12-16T08:57:08.713Z",
-      "ended": "2026-12-16T09:20:18.119Z",
+      "ended": "2026-12-16T09:24:26.488Z",
       "turns": 1,
-      "api_calls": 128,
+      "api_calls": 135,
       "usage": {
-        "input_tokens": 278615,
-        "output_tokens": 39309,
-        "cache_read_input_tokens": 24640701,
+        "input_tokens": 281183,
+        "output_tokens": 47383,
+        "cache_read_input_tokens": 26595827,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 278198
+      "peak_context_tokens": 280703
+    },
+    {
+      "index": 23,
+      "started": "2026-12-16T09:24:26.495Z",
+      "ended": "2026-12-16T09:36:01.624Z",
+      "turns": 1,
+      "api_calls": 63,
+      "usage": {
+        "input_tokens": 206986,
+        "output_tokens": 19616,
+        "cache_read_input_tokens": 9013113,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 209065
     }
   ],
   "log": {
-    "sha256": "6bdc5455e01c7508082c655bdf9b3bfc73854e29ed5c55828b7d9e0ac4b80fd9",
-    "bytes": 49679952,
-    "lines": 26500,
+    "sha256": "c2b790aa7ad44ca2bb0affd82296327c6fdbbf2f5a05d28f26422fc27f825169",
+    "bytes": 51270873,
+    "lines": 27028,
     "gzip_bytes": null,
-    "cutId": "060a8e0e29356feaaed910981ce046e5921cc8018668437012d99ea9463bd973",
+    "cutId": "852a53c38f20502781de3224acfb8c52fb5e088837282bab2a6a814835c4606b",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -999,6 +1013,14 @@
       "summary": "Trace a reviewed question into a fresh prepared test and back",
       "body": "Draft a separate job for a uniquely changed input from the original Git tree. Require the same prepared bundle, reviewed step thresholds and exact scripts. Reconcile the indexed result and both task logs with the worker's reported JUnit counts. The offline reader attaches this evidence only to the selected signed implementation, leaving the historical answers open.\n\nThe collector at ed91efb2756b recorded job 20261216-091031-loop-test-639840d9f8cf3204a5ba passing at 10,800 seconds. The fix ran 78 tests and the parent 77. Selecting by question or by job reproduced the same observation. Verified isolated replay in a median 1,519 ms over five processes, both Chromium layouts, 28 changed evidence cases and 302 passing tests.",
       "log_sha256": "6bdc5455e01c7508082c655bdf9b3bfc73854e29ed5c55828b7d9e0ac4b80fd9"
+    },
+    {
+      "change_id": "rvwvozylyoqxnwsuknkwkmvvzvvukqvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rebuild signed question reviews from shared history and a small reference",
+      "body": "A reviewer can now reopen both Tika edits and the separate worker observation from a checkout. A 35,072-byte reference restores the entire signed journal against its original digest. Other signed question reviews can share the same pair of inputs offline. The December example checks matching files in its own ancestry for 19 commits on other lines and keeps the ordinary Git importer separate.\n\nReproduced both projections with nonancestor Git reads denied, then checked the recorded matches against their original commits. The Tika and stall journals and HTML matched byte for byte. Reimported the Tika test from the collector. The isolated reader rejected ten bad inputs. All 302 affected tests passed in run 307ff3537e134b06b11ac8e7a7c88f1e.",
+      "log_sha256": "c2b790aa7ad44ca2bb0affd82296327c6fdbbf2f5a05d28f26422fc27f825169"
     }
   ],
   "logs": {
@@ -1629,6 +1651,15 @@
       "lines": 26500,
       "gzip_bytes": null,
       "cutId": "060a8e0e29356feaaed910981ce046e5921cc8018668437012d99ea9463bd973",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "c2b790aa7ad44ca2bb0affd82296327c6fdbbf2f5a05d28f26422fc27f825169": {
+      "url": null,
+      "bytes": 51270873,
+      "lines": 27028,
+      "gzip_bytes": null,
+      "cutId": "852a53c38f20502781de3224acfb8c52fb5e088837282bab2a6a814835c4606b",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

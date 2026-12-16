@@ -37,6 +37,17 @@ def _guard(commit):
     return pin
 
 
+def _launch_guard(commit, recorded):
+    """A recorded binding always reads the same reviewed files on the reference ancestry."""
+    source = recorded and recorded.get(commit)
+    if not source:
+        return _guard(commit)
+    pin = _guard(source["ancestor"])
+    if pin != source["guardSha256"]:
+        raise ValueError(f"recorded launch sources differ for {commit}")
+    return pin
+
+
 def _journal(revision):
     audit = Audit()
     events, problems = watcher_history._journal(JournalTree(ROOT, revision), audit)
@@ -163,7 +174,7 @@ def _commits(tree, paths):
     return found
 
 
-def _base(tree, commit, row, member, info):
+def _base(tree, commit, row, member, info, recorded):
     case, stage = row["case"], row["stage"]
     before = LocalTree(ROOT, commit + "^")
     pair, plan, handoff = (case + "/" + name + ".json" for name in ("comparison", "plan", "handoff"))
@@ -173,10 +184,10 @@ def _base(tree, commit, row, member, info):
     start, comparison = json.loads(raw[row["start"]]), json.loads(files[pair])
     pinned = member["pinned"]
     admitted = member["admitted"]["line"]
-    guard = _guard(row["toolRevision"])
+    guard = _launch_guard(row["toolRevision"], recorded)
     if (row["start"] in files or LocalTree(ROOT, commit).read_many([row["start"]])[row["start"]] != raw[row["start"]]
             or files[pair] != raw[pair] or digest(files[info["membership"]]) != info["membershipSha256"]
-            or _guard(admitted) != guard or comparison["url"] != member["url"]
+            or _launch_guard(admitted, recorded) != guard or comparison["url"] != member["url"]
             or pinned != dict(parent=comparison["before"], fix=comparison["after"])
             or event_key([case, pinned["parent"], pinned["fix"], row["toolRevision"], start["profile"]]) != row["generation"]):
         raise ValueError(f"unmatched round launch base for {row['run']}")
@@ -317,7 +328,7 @@ def _publications(tree, questions, shared, session):
                                     previousJob=match[1] if match else None, job=job)
 
 
-def _prior(proof, history, inferred):
+def _prior(proof, history, inferred, recorded):
     """Only setup inputs already collected at this measurement's admission and still present at launch."""
     jobs = {j["id"]: j for j in proof["jobs"]}
     facts = {j["id"]: j for j in history["jobs"]}
@@ -339,14 +350,17 @@ def _prior(proof, history, inferred):
             path, = (s["path"] for s in facts[key]["sources"] if s["path"].endswith("/result.json") and s["sha256"] == sha)
             for commit in (info["admitted"], info["base"]):
                 if (commit, path, sha) not in checked:
-                    raw = LocalTree(ROOT, commit).read_many([path]).get(path)
+                    source = recorded and recorded.get(commit)
+                    if source and sha not in source["prior"]:
+                        raise ValueError(f"no recorded prior setup pass for {key} at {commit}")
+                    raw = LocalTree(ROOT, source["ancestor"] if source else commit).read_many([path]).get(path)
                     if not raw or digest(raw) != sha or json.loads(raw)["status"] != "passed":
                         raise ValueError(f"no matching prior setup pass for {key} at {commit}")
                     checked.add((commit, path, sha))
             w["prior"] = dict(revision=info["admitted"], path=path)
 
 
-def extend(tree, history, proof):
+def extend(tree, history, proof, *, recorded=None):
     from . import fork_capture, impact, proof_fork
 
     if tree.sha != impact.REVISION or digest(encode(proof)) != proof_fork.REFERENCE:
@@ -390,7 +404,7 @@ def extend(tree, history, proof):
     commits = _commits(tree, [r["start"] for r in inferred.values()])
     for m, _, _, item, _, _ in records:
         if row := inferred.get(item["run"]):
-            _base(tree, commits[row["start"]], row, m, row["round"])
+            _base(tree, commits[row["start"]], row, m, row["round"], recorded)
     shared = {k: r for k, r in inferred.items() if r["round"]["shared"]}
     session, = {row["round"]["session"] for row in shared.values()}
     if sessions[session] != len(shared):
@@ -398,5 +412,5 @@ def extend(tree, history, proof):
     proof.update(schema=proof_fork.ROUND_SCHEMA, session=_session(tree, shared), controls=len(controls))
     _submissions(tree, history, proof["jobs"], shared, proof["session"])
     _publications(tree, proof["questions"], shared, proof["session"])
-    _prior(proof, history, inferred)
+    _prior(proof, history, inferred, recorded)
     return proof

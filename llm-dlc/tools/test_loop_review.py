@@ -59,7 +59,7 @@ class Review(unittest.TestCase):
             self.assertFalse(scope["minimum"]["exact"])
 
     def test_witnessed_rule_can_match_every_call_and_miss_a_question(self):
-        from loop_review import exchange, paths, proposal, scope_exchange, scope_review
+        from loop_review import exchange, paths, proposal, review_reference, scope_exchange, scope_review
 
         h = history()
         sha = digest(encode(h))
@@ -92,7 +92,20 @@ class Review(unittest.TestCase):
                 with mock.patch("runner_time.budget", original_budget), mock.patch("runner_time.warning", lambda _, p, r: rules.warn(r)):
                     proposal.attempts(cases, publish, respond)
             raw = path.read_bytes()
-            summary, _, _ = proposal.inspect(raw, fingerprint=pin, page_sha=digest(page), scope=scope)
+            # Share the evidence once. Restoring even a failed review must keep every signed byte.
+            basis = Path(tmp) / "jobs", Path(tmp) / "dependencies"
+            files.save(basis[0], h)
+            files.save(basis[1], data)
+            ref = review_reference.detach(raw)
+            self.assertNotIn(encode(h), ref)
+            self.assertNotIn(encode(data), ref)
+            rebuilt = review_reference.restore(ref, basis, digest(raw))
+            self.assertEqual(rebuilt, raw)
+            with self.assertRaisesRegex(ValueError, "journal digest"):
+                review_reference.restore(ref.splitlines(keepends=True)[0], basis, digest(raw))
+            with self.assertRaisesRegex(ValueError, "supplied pin"):
+                review_reference.restore(ref, basis[::-1], digest(raw))
+            summary, _, _ = proposal.inspect(rebuilt, fingerprint=pin, page_sha=digest(page), scope=scope)
             attempt, = summary["attempts"]
             self.assertEqual((attempt["controls"], attempt["drift"], attempt["missedQuestions"]), (0, 0, 1))
             self.assertFalse(summary["ok"])

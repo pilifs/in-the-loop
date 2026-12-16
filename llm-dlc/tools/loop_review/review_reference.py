@@ -1,0 +1,141 @@
+"""Transport a witnessed question review separately from two reusable, pinned inputs."""
+import json
+from pathlib import Path
+import sys
+
+from . import PORTABLE, bundle, digest, encode, files, impact, paths, scope_review
+
+SCHEMA = "factory-question-reference/v1"
+JOURNAL = "b8048171b0a902c162ee3d07ad2eada91fd11adef9c24b5ab8c44f6badf27f94"
+WITNESS = "804cde2308552bf252e29a067b2b07dbc9b64cad77bca14308f5d170131dcdec"
+TEST = "bd9cc49b9c66e5a362bd5abe2457d563729ad4d1a8690630f017e1f4ee322d09"
+
+
+def arguments(p):
+    source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument("file", type=Path, nargs="?", help="signed source journal or a question review reference")
+    source.add_argument("--example", action="store_true",
+                        help="rebuild the Tika review and its separate worker observation (attempt 2)")
+    inputs = p.add_mutually_exclusive_group()
+    inputs.add_argument("--basis", nargs=2, type=Path, metavar=("HISTORY", "DEPENDENCIES"),
+                        help="restore a reference using these two private inputs")
+    if not PORTABLE:
+        inputs.add_argument("--from-git", action="store_true",
+                            help="restore a December reference using local Git and recorded source digests")
+    p.add_argument("--save-reference", type=Path, help="save a question review without the two shared inputs")
+    p.add_argument("--save-journal", type=Path, help="write the complete private journal from a verified reference")
+    p.add_argument("--save-basis", nargs=2, type=Path, metavar=("HISTORY", "DEPENDENCIES"),
+                   help="save the two private inputs for other reviews of the same history")
+
+
+def detach(raw):
+    """Call only after verification. Preserve even an interrupted prefix and its exact signed order."""
+    first, _, tail = raw.partition(b"\n")
+    registration = json.loads(first)
+    body = registration["body"]
+    if body["schema"] != scope_review.FRAME:
+        raise ValueError("only a signed question review has a detachable basis")
+    page = body["event"]["page"]
+    del page["history"], page["inputs"]
+    return encode(dict(schema=SCHEMA, registration=registration)) + b"\n" + tail
+
+
+def _header(raw):
+    first, sep, tail = raw.partition(b"\n")
+    header = json.loads(first)
+    if (not sep or set(header) != {"schema", "registration"} or header["schema"] != SCHEMA
+            or encode(header) != first):
+        raise ValueError("expected a canonical question review reference")
+    registration = header["registration"]
+    body = registration["body"]
+    page = body["event"]["page"]
+    if body["schema"] != scope_review.FRAME or set(page) != {"schema", "scope", "answers"}:
+        raise ValueError("unexpected reference registration")
+    return registration, tail
+
+
+def restore(raw, basis, expected):
+    """No authority is attached to a reference. The ordinary verifier must still accept the restored bytes."""
+    registration, tail = _header(raw)
+    page = registration["body"]["event"]["page"]
+    scope = page["scope"]
+    history, _ = files.load(basis[0], scope["historySha256"])
+    data, _ = files.read(basis[1], scope["evidenceSha256"])
+    page.update(history=history, inputs=data)
+    journal = encode(registration) + b"\n" + tail
+    if digest(journal) != expected:
+        raise ValueError("restored review differs from the supplied journal digest")
+    return journal
+
+
+def _december(raw):
+    """Import only the reader's named cohort. No address or arbitrary revision comes from the reference."""
+    import immutable
+    scope = _header(raw)[0]["body"]["event"]["page"]["scope"]
+    pin = scope["evidenceSha256"]
+    if scope["historySha256"] != impact.HISTORY or pin not in (paths.ROUND_REFERENCE, paths.REFERENCE):
+        raise ValueError("supply --basis for a review outside the reference cohort")
+    # Keep a separate cache from the full source import. Both yield identical bytes.
+    root = Path.home() / ".cache/in-the-loop/loop-review/december"
+    basis = [root / (sha + ".loop") for sha in (impact.HISTORY, pin)]
+    count = 19 if pin == paths.ROUND_REFERENCE else 10
+    print(f"December inputs · local Git or pinned cache · recorded source matches for {count} commits "
+          "outside this history", file=sys.stderr)
+    if not all(p.exists() for p in basis):
+        from . import path_capture
+        history, data = path_capture.at(impact.REVISION, rounds=pin == paths.ROUND_REFERENCE, recorded=True)
+        for path, sha, doc in zip(basis, (impact.HISTORY, pin), (history, data), strict=True):
+            raw = encode(doc)
+            if digest(raw) != sha:
+                raise ValueError("local reconstruction differs from the reference inputs")
+            immutable.publish(path, sha.encode() + b"\n" + raw + b"\n")
+    return basis
+
+
+def _example(name):
+    return __loader__.get_data(str(Path(__file__).parent / "examples" / name))
+
+
+def read(args):
+    """Resolve any explicitly requested Git inputs before installing the offline replay guard."""
+    if args.example:
+        if (args.attempt not in (None, 2) or args.branch or args.expect not in (None, JOURNAL)
+                or args.expect_witness not in (None, WITNESS)):
+            raise ValueError("the Tika example fixes its journal, witness and separate test at attempt 2")
+        args.expect, args.expect_witness, args.attempt = JOURNAL, WITNESS, 2
+        raw = _example("tika-review.ref")
+    else:
+        raw = args.file.read_bytes()
+    if args.example or args.basis or getattr(args, "from_git", False):
+        if not args.expect:
+            raise ValueError("pin the complete original journal with --expect")
+        bundle._hex(args.expect)
+        if not args.basis and PORTABLE:
+            raise ValueError("the standalone example needs --basis HISTORY DEPENDENCIES")
+        return restore(raw, args.basis or _december(raw), args.expect)
+    if args.save_journal or raw.startswith(b'{"registration":'):
+        raise ValueError("restore a reference with --basis or use --from-git in a checkout")
+    return raw
+
+
+def branch(args):
+    if args.example:
+        return files.unpack(_example("tika-test.loop"), TEST)
+    bundle._hex(args.branch[1])
+    return files.read(*args.branch)
+
+
+def save(args, raw, review):
+    if args.save_basis or args.save_reference:
+        if not review.summary.get("scoped"):
+            raise ValueError("the reference requires a signed question review")
+        page = review.plan["page"]
+        if args.save_basis:
+            for path, key in zip(args.save_basis, ("history", "inputs"), strict=True):
+                print(f"Private {key} · SHA-256", files.save(path, page[key]), file=sys.stderr)
+        if args.save_reference:
+            ref = detach(raw)
+            files.put(args.save_reference, ref)
+            print(f"Private reference · {len(ref):,} bytes · keep the full journal SHA-256", digest(raw), file=sys.stderr)
+    if args.save_journal:
+        files.put(args.save_journal, raw)

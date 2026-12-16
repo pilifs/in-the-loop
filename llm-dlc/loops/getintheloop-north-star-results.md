@@ -19,6 +19,23 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## Reconstructing the review from a clone
+
+[Run the Tika review](../tools/loop_review/reference.md) with `python3 llm-dlc/tools/loop.py review --example --html tika.html`.
+A 35,072-byte reference restored all 8,362,715 signed bytes, including the first edit's 40 mismatches.
+The 4,275-byte observation of the separate worker test also matched a new import from the original collector.
+The two shared inputs came from Git. They account for nearly all the size of the original journal.
+
+The importer reproduced both December projections while refusing commits outside the 8,431 ancestors including the reference itself.
+For 19 commits on other lines it used a 4,833-byte map of matching files.
+A second import with access to the original commits reproduced the same worker inventories, launch rule digests and prior results.
+The map records the link between those commits and the available files. The ordinary importer still requires the original evidence.
+
+With an empty review cache on this Ryzen host, the checkout command took 12.9 seconds including Git import, checking both attempts, writing the restored journal and rendering the page.
+Five fresh processes with the shared files already available in a network-isolated directory took a median 1,468 ms to check the comparison and worker attachment and print the report.
+The standalone reader regenerated the original page with SHA-256 `5599de7fee7aa0803ff195d13d348fa38654f7b88f78d060bbd82f34a5f0a49e`.
+It refused ten invalid inputs including an edited response, a missing final frame, the wrong key and a swapped pair of files.
+
 ## The fewest changed requests
 
 [Reproduce the comparison](../tools/loop_review/scope.md#change-the-fewest-requests) on the 4,031 jobs at `73efcaff`.

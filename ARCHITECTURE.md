@@ -322,6 +322,11 @@ It retains the original budget and phase edits and cannot inherit implementation
 The [reader](llm-dlc/tools/loop_review/scope_review.py) regenerates the page, reproduces each signed exchange and propagates the resulting requests through the same dependencies.
 The [browser](llm-dlc/tools/loop_review/scope_review_page.py) switches between the returned edits, their source diffs, failed controls and affected questions.
 The witness reports local process exchanges. The historical inputs remain unsigned.
+A [question review reference](llm-dlc/tools/loop_review/reference.md) separates the signed comparison from its two reusable inputs.
+The [reader](llm-dlc/tools/loop_review/review_reference.py) restores the complete journal under its original digest before checking any witness claims.
+The checkout example can rebuild the December inputs from local Git and [recorded matches](llm-dlc/tools/loop_review/examples/december-sources.json) for files from other lines.
+The [importer](llm-dlc/tools/loop_review/path_capture.py) confines those matches to the pinned December projections and checks the resulting digests.
+Ordinary capture still uses the original commits. The example’s test counts come from a separately pinned worker observation.
 [Fitting an earlier stall rule](llm-dlc/tools/loop_review/fit.md) protects the inputs to linked questions and passing jobs exposed by the proposed change.
 The [search](llm-dlc/tools/loop_review/stall_fit.py) selects an estimate range per purpose and checks it against a job-by-job projection.
 The browser returns a plan binding the original declaration, evidence, selected ranges, dependent results and proposed source.
