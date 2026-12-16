@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T18:00:25.606Z",
-  "duration_seconds": 10899,
+  "ended": "2026-12-16T18:04:19.642Z",
+  "duration_seconds": 11133,
   "stats": {
     "turns": 6,
-    "api_calls": 922,
-    "tool_calls": 1577,
+    "api_calls": 941,
+    "tool_calls": 1617,
     "tool_errors": 19,
     "compactions": 5,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 1704530,
-      "output_tokens": 320757,
-      "cache_read_input_tokens": 199153027,
+      "input_tokens": 1740839,
+      "output_tokens": 328662,
+      "cache_read_input_tokens": 201783752,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 808,
-    "Bash": 705,
+    "exec": 826,
+    "Bash": 726,
     "followup_task": 20,
     "spawn_agent": 18,
-    "apply_patch": 16,
+    "apply_patch": 17,
     "send_message": 9,
     "list_agents": 1
   },
@@ -134,24 +134,24 @@
     {
       "index": 5,
       "started": "2026-12-16T17:57:13.296Z",
-      "ended": "2026-12-16T18:00:25.606Z",
+      "ended": "2026-12-16T18:04:19.642Z",
       "turns": 1,
-      "api_calls": 28,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 115163,
-        "output_tokens": 5811,
-        "cache_read_input_tokens": 2290579,
+        "input_tokens": 151472,
+        "output_tokens": 13716,
+        "cache_read_input_tokens": 4921304,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 121163
+      "peak_context_tokens": 156776
     }
   ],
   "log": {
-    "sha256": "e1fca72c5fc69a419dff601a0874180ceb1d53c8c5ab697d3c30280f70ec3264",
-    "bytes": 13851485,
-    "lines": 7601,
+    "sha256": "265177474b2a6c4020c3e48ac1c60d0dd079556850f40b15c4bd1f9a88b81292",
+    "bytes": 14161086,
+    "lines": 7768,
     "gzip_bytes": null,
-    "cutId": "14d5d674385ac92bb37e770da2e80329970e9049e43300367eda0478309e74cb",
+    "cutId": "4092ae28b7f5cf9bace5db8d10ce889906c037e2ef461c51072ea3933790d14f",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -348,6 +348,14 @@
       "summary": "Reject journal values whose encoding changes on recovery",
       "body": "Compare decoded inputs and snapshot states with their exact bytes before publishing receipts and pins. Keep the value check for omitted fields. The signed-zero codec regression reproduced the original failure, then passed in both Rust profiles. All 124 selected tests passed and ten local storage trials produced the same journal and state.",
       "log_sha256": "e1fca72c5fc69a419dff601a0874180ceb1d53c8c5ab697d3c30280f70ec3264"
+    },
+    {
+      "change_id": "qkrmmxkxvlswknlousvoqonqkkmzounw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep committed effect IDs and requests together",
+      "body": "Return detached proposals and pending work from the Python shadow inbox and expose shared references to the Rust batch head and receipts. This prevents a caller from mutating accepted requests under existing effect IDs. All 448 selected tests passed. Both engine profiles passed the mutation contracts, two compile-fail checks and a byte-identical eight-turn replay. Writers and readers agreed at 1,104 synthetic delivery cuts.",
+      "log_sha256": "265177474b2a6c4020c3e48ac1c60d0dd079556850f40b15c4bd1f9a88b81292"
     }
   ],
   "logs": {
@@ -564,6 +572,15 @@
       "lines": 7601,
       "gzip_bytes": null,
       "cutId": "14d5d674385ac92bb37e770da2e80329970e9049e43300367eda0478309e74cb",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "265177474b2a6c4020c3e48ac1c60d0dd079556850f40b15c4bd1f9a88b81292": {
+      "url": null,
+      "bytes": 14161086,
+      "lines": 7768,
+      "gzip_bytes": null,
+      "cutId": "4092ae28b7f5cf9bace5db8d10ce889906c037e2ef461c51072ea3933790d14f",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

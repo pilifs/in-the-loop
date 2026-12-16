@@ -1,4 +1,7 @@
 """Ordered requests and acknowledgements for a shadow copy of the assembly inbox."""
+from copy import deepcopy
+import json
+
 from . import digest, encode
 
 SCHEMA = "factory-inbox-journal/v1"
@@ -27,67 +30,99 @@ def plan(report, batch):
 
 
 class Journal:
-    """One outstanding batch. Only committed requests may reach the sink."""
+    """One outstanding batch. Only committed requests may reach the sink.
+
+    Keep the plan private and retain the exact bytes of each accepted event.
+    Proposals and exported views may be edited independently by the caller.
+    """
 
     def __init__(self, plan, events=()):
-        self.plan = plan
-        self.events = []
-        self.head = digest(encode([SCHEMA, plan["reviewSha256"], plan["batch"]]))
-        self.pending = []
-        self.delivered = {}
+        self._plan = deepcopy(plan)
+        self._events = []
+        self._head = digest(encode([SCHEMA, self._plan["reviewSha256"], self._plan["batch"]]))
+        self._pending = []
+        self._delivered = {}
         for event in events:
             self.apply(event)
 
     @property
+    def plan(self):
+        return deepcopy(self._plan)
+
+    @property
+    def events(self):
+        return [json.loads(raw) for raw in self._events]
+
+    @property
+    def head(self):
+        return self._head
+
+    @property
+    def pending(self):
+        return deepcopy(self._pending)
+
+    @property
+    def delivered(self):
+        return self._delivered.copy()
+
+    @property
     def done(self):
-        return len(self.delivered)
+        return len(self._delivered)
 
     def proposal(self, observed=None):
-        if self.done >= len(self.plan["requests"]):
+        return deepcopy(self._proposal(observed))
+
+    def _proposal(self, observed):
+        if self.done >= len(self._plan["requests"]):
             raise ValueError("journal extends beyond the reviewed inbox")
-        base = dict(position=len(self.events) + 1, previous=self.head)
-        if not self.pending:
+        base = dict(position=len(self._events) + 1, previous=self.head)
+        if not self._pending:
             if observed is not None:
                 raise ValueError("cannot acknowledge before a request")
-            return dict(base, requests=self.plan["requests"][self.done:self.done + self.plan["batch"]])
-        if observed != self.expected():
+            return dict(base, requests=self._plan["requests"][self.done:self.done + self._plan["batch"]])
+        expected = self.expected()
+        if observed != expected:
             raise ValueError("sink differs from committed inbox requests")
-        return dict(base, acknowledge=observed)
+        return dict(base, acknowledge=expected)
 
     def expected(self):
-        return {r["effect"]: digest(encode(r) + b"\n") for r in self.pending}
+        return {r["effect"]: digest(encode(r) + b"\n") for r in self._pending}
 
     def apply(self, event):
-        if encode(event) != encode(self.proposal(event.get("acknowledge"))):
-            raise ValueError(f"unexpected event at inbox position {len(self.events) + 1}")
-        if not self.pending:
-            self.pending = event["requests"]
+        # Advance from the private plan after checking the caller's bytes.
+        proposal = self._proposal(event.get("acknowledge"))
+        raw = encode(proposal)
+        if encode(event) != raw:
+            raise ValueError(f"unexpected event at inbox position {len(self._events) + 1}")
+        if not self._pending:
+            self._pending = proposal["requests"]
         else:
-            self.delivered.update(event["acknowledge"])
-            self.pending = []
-        self.events.append(event)
-        self.head = digest(encode(event))
+            self._delivered.update(proposal["acknowledge"])
+            self._pending = []
+        self._events.append(raw)
+        self._head = digest(raw)
 
     def reconcile(self, inventory):
         """Require every acknowledged file. An outstanding batch may be partially visible."""
-        expected = self.delivered.copy()
+        expected = self._delivered.copy()
         expected.update((key, sha) for key, sha in self.expected().items() if key in inventory)
         if expected != inventory:
             raise ValueError("missing, conflicting or unsolicited inbox output")
 
     def packet(self, inventory):
         self.reconcile(inventory)
-        return dict(schema=SCHEMA, reviewSha256=self.plan["reviewSha256"], batch=self.plan["batch"],
-                    events=self.events.copy(), head=self.head, outputs=inventory.copy())
+        return dict(schema=SCHEMA, reviewSha256=self._plan["reviewSha256"], batch=self._plan["batch"],
+                    events=self.events, head=self.head, outputs=inventory.copy())
 
 
 def _portable(selected, packet):
     state = Journal(selected, packet["events"])
     if encode(packet) != encode(state.packet(packet["outputs"])):
         raise ValueError("inbox journal differs from this review or head")
+    issued = state.done + len(state.pending)
     return ["Acknowledged" if i < state.done else
             "Visible" if r["effect"] in packet["outputs"] else
-            "Pending" if i < state.done + len(state.pending) else "Unrequested"
+            "Pending" if i < issued else "Unrequested"
             for i, r in enumerate(selected["requests"])]
 
 

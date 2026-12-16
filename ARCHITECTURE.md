@@ -280,6 +280,7 @@ The [Rust event engine](engine/README.md) owns local execution of typed event ba
 A [sparse branch](engine/src/branch.rs) borrows a fixed parent, copies slots on first use and compares two equal-length suffixes across the union of their touched slots.
 It uses the same input validation and transitions as a full copy. Neither kind of fork can dispatch work.
 The [engine journal](engine/src/journal.rs) releases receipts after group commit, verifies outcomes during recovery and can restore a pinned history for review.
+It retains the original head and effect positions together. Callers borrow the committed head, receipts and requests.
 A [snapshot](engine/src/journal/snapshot.rs) pins the rule, stream, ordered slot states and committed byte position for read-only recovery.
 An independent snapshot pin authorizes skipping the earlier journal bytes.
 The reader checks the boundary and every later frame against the requested head.
@@ -555,6 +556,7 @@ The [recovery rehearsal](llm-dlc/tools/loop_review/recovery.md) uses [three disp
 The [launcher](llm-dlc/tools/loop_review/quorum/rehearse.py) verifies the prepared tools and projected requests before starting an isolated experiment.
 The [driver](llm-dlc/tools/loop_review/quorum/driver.py) interrupts the leader and worker and can restore an interrupted delivery on fresh peers.
 The [inbox adapter](llm-dlc/tools/loop_review/outbox.py) binds each event and file digest to the numbered review.
+Its shadow journal owns a private plan and the accepted event bytes. Proposals, pending requests and exported packets are detached copies.
 The checkout's [Rust delivery rule](engine/src/delivery.rs) checks ordered batches, complete acknowledgements and output inventories.
 The isolated experiment and standalone reader retain the Python transition as an independent check.
 Reconciliation reports visible but unacknowledged work without dispatching it.

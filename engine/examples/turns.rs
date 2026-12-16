@@ -57,7 +57,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     drop(log.commit(prior.next, &events)?);
     let (log, committed) = Journal::resolve(&path, id, Review, &prior, &events)?;
     let committed = committed.ok_or("missing turn batch")?;
-    for receipt in &committed.receipts {
+    for receipt in committed.receipts() {
         let i = receipt.at.offset as usize;
         check(i, receipt.decision, &receipt.effects, &rows[i].6, events[i].input.before);
     }

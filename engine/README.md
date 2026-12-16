@@ -398,7 +398,7 @@ A failure consumes the writer without returning any speculative state or receipt
 Treat a lost acknowledgement as uncertain. Inspect the original storage before attempting more work.
 
 * `Local` creates a new private file on Unix, takes an exclusive advisory lock, syncs the directory and calls `sync_data` for each frame. Cooperating writers must use the same file.
-* `Committed::requests` identifies each request by the batch digest, offset and ordinal. Preserve those keys across delivery attempts. A receipt establishes a committed request only. Consumers must track external acknowledgements and reconcile ambiguous attempts separately.
+* `Committed::head()` and `receipts()` borrow the committed values. `requests()` identifies each request by the batch digest, offset and ordinal. Preserve those keys across delivery attempts. A receipt establishes a committed request only. Consumers must track external acknowledgements and reconcile ambiguous attempts separately.
 * `recover` streams the log and checks every decision, request and touched slot at each batch boundary. An external `Head` detects rollback to an earlier intact frame. Without that pin it can only check internal consistency. Partial frames fail closed and remain on disk.
 * `history` requires a pin and retains decoded groups for offline review, including original effect IDs. `History::prefix(n)` builds a warm owner after n inputs. Reuse it across candidate suffixes. `Journal::resume` reopens a file for writing only at a verified head.
 

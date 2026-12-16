@@ -138,20 +138,20 @@ fn resume_checks_the_head_and_restores_the_same_requests_and_fork_point() {
     let writer = Journal::create(Local::create(&path).unwrap(), ID, Review).unwrap();
     let (writer, first) = writer.commit(0, &[turn(0, 1, 1), turn(0, 1, 2)]).unwrap();
     assert_eq!(writer.head().next, 2);
-    assert!(Journal::resume(&path, ID, Review, &first.head).is_err());
+    assert!(Journal::resume(&path, ID, Review, first.head()).is_err());
     drop(writer);
-    let writer = Journal::resume(&path, ID, Review, &first.head).unwrap();
+    let writer = Journal::resume(&path, ID, Review, first.head()).unwrap();
     let (writer, second) = writer.commit(2, &[turn(0, 1, 1)]).unwrap();
-    assert_eq!(second.receipts[0].decision, Outcome::Dependent(1));
+    assert_eq!(second.receipts()[0].decision, Outcome::Dependent(1));
     drop(writer);
     let bytes = std::fs::read(&path).unwrap();
     std::fs::remove_file(path).unwrap();
 
-    let saved = history(bytes.as_slice(), ID, Review, &second.head).unwrap();
+    let saved = history(bytes.as_slice(), ID, Review, second.head()).unwrap();
     assert_eq!(saved.groups().count(), 2);
     assert!(saved.groups().next().unwrap().1.requests().eq(first.requests()));
     let (key, req) = first.requests().next().unwrap();
-    assert_eq!((key.batch, key.offset, key.ordinal, *req), (first.head.sha256.as_str(), 1, 0, [2; 32]));
+    assert_eq!((key.batch, key.offset, key.ordinal, *req), (first.head().sha256.as_str(), 1, 0, [2; 32]));
     assert!(saved.prefix(4).is_err());
     let mut branch = saved.prefix(1).unwrap();
     branch.replay(1, &[turn(0, 1, 1)], |_, d, e| {
@@ -160,7 +160,7 @@ fn resume_checks_the_head_and_restores_the_same_requests_and_fork_point() {
     }).unwrap();
     assert!(branch.state(0).unwrap().is_empty());
     assert_eq!(saved.owner().state(0).unwrap()[&0], 1);
-    assert!(history(bytes.as_slice(), ID, Review, &first.head).is_err());
+    assert!(history(bytes.as_slice(), ID, Review, first.head()).is_err());
     let wrong_rules = Identity { revision: "review/v2", ..ID };
     assert!(recover(bytes.as_slice(), wrong_rules, Review, None).is_err());
 }
@@ -214,29 +214,29 @@ fn resolve_a_lost_append_response_keeps_the_lock_and_original_effect_ids() {
     let writer = Journal::create(LostReply(Local::create(&path).unwrap(), 0), ID, Review).unwrap();
     let (writer, prefix) = writer.commit(0, &[turn(0, 1, 1)]).unwrap();
     let attempted = [turn(0, 1, 2), turn(2, 3, 3)];
-    assert!(Journal::resolve(&path, ID, Review, &prefix.head, &attempted).is_err());
+    assert!(Journal::resolve(&path, ID, Review, prefix.head(), &attempted).is_err());
     assert!(writer.commit(1, &attempted).is_err());
     let bytes = std::fs::read(&path).unwrap();
-    assert!(Journal::resume(&path, ID, Review, &prefix.head).is_err());
-    let (writer, recovered) = Journal::resolve(&path, ID, Review, &prefix.head, &attempted).unwrap();
+    assert!(Journal::resume(&path, ID, Review, prefix.head()).is_err());
+    let (writer, recovered) = Journal::resolve(&path, ID, Review, prefix.head(), &attempted).unwrap();
     let batch = recovered.unwrap();
-    assert_eq!(&batch.head, writer.head());
-    assert_eq!(batch.head.next, 3);
+    assert_eq!(batch.head(), writer.head());
+    assert_eq!(batch.head().next, 3);
     assert_eq!(batch.requests().count(), 2);
-    assert!(Journal::resume(&path, ID, Review, &batch.head).is_err());
+    assert!(Journal::resume(&path, ID, Review, batch.head()).is_err());
     assert_eq!(std::fs::read(&path).unwrap(), bytes);
-    let verified = history(bytes.as_slice(), ID, Review, &batch.head).unwrap();
+    let verified = history(bytes.as_slice(), ID, Review, batch.head()).unwrap();
     assert!(batch.requests().eq(verified.groups().last().unwrap().1.requests()));
 
     // A snapshot after resolution must point to the recovered end.
     let mut snapshot = Vec::new();
     let cut = writer.snapshot(&mut snapshot).unwrap();
     let (writer, next) = writer.commit(3, &[turn(1, 3, 1)]).unwrap();
-    assert_eq!(next.receipts[0].decision, Outcome::Dependent(1));
+    assert_eq!(next.receipts()[0].decision, Outcome::Dependent(1));
     drop(writer);
-    assert!(Journal::resolve(&path, ID, Review, &prefix.head, &attempted).is_err());
+    assert!(Journal::resolve(&path, ID, Review, prefix.head(), &attempted).is_err());
     let (restored, _) = journal::recover_from_snapshot(
-        std::fs::File::open(&path).unwrap(), ID, Review, io::Cursor::new(snapshot), &cut, &next.head,
+        std::fs::File::open(&path).unwrap(), ID, Review, io::Cursor::new(snapshot), &cut, next.head(),
     ).unwrap();
     assert_eq!(restored.next_offset(), 4);
     std::fs::remove_file(path).unwrap();
@@ -263,7 +263,7 @@ fn resolve_accepts_an_unchanged_file_but_refuses_torn_or_competing_batches() {
     assert!(resolve(&attempted[..1]).is_err());
     assert!(resolve(&[attempted[1], attempted[0]]).is_err());
     let mut wrong = initial.clone();
-    wrong.sha256 = committed.head.sha256.clone();
+    wrong.sha256 = committed.head().sha256.clone();
     assert!(Journal::resolve(&path, ID, Review, &wrong, &attempted).is_err());
     // Same header and events, different effects under this implementation.
     assert!(Journal::resolve(&path, ID, Drift, &initial, &attempted).is_err());
@@ -291,7 +291,7 @@ fn resolve_binds_the_exact_submitted_encoding_even_for_equal_numbers() {
     drop(writer);
     assert!(Journal::resolve(&path, ID, rule, &initial, &[poll(0, 0.)]).is_err());
     let (writer, resolved) = Journal::resolve(&path, ID, rule, &initial, &[poll(0, -0.)]).unwrap();
-    assert_eq!(resolved.unwrap().head, committed.head);
+    assert_eq!(resolved.unwrap().head(), committed.head());
     drop(writer);
     std::fs::remove_file(path).unwrap();
 }
@@ -336,7 +336,7 @@ fn journal_inputs_decode_once_on_recovery_and_must_round_trip_on_commit() {
     let err = writer.commit(3, &[event(4, true)]).err().unwrap();
     assert_eq!(err.to_string(), "input does not round trip");
     READS.set(0);
-    recover(bytes.as_slice(), ID, Echo, Some(&tip.head)).unwrap();
+    recover(bytes.as_slice(), ID, Echo, Some(tip.head())).unwrap();
     assert_eq!(READS.get(), 3);
 }
 
@@ -371,7 +371,7 @@ fn a_codec_that_changes_signed_zero_cannot_issue_a_receipt_or_snapshot_pin() {
     let (writer, tip) = writer.commit(1, &[event(1.)]).unwrap();
     writer.snapshot(Vec::new()).unwrap();
     assert!(writer.commit(2, &[event(2.), event(-0.)]).is_err());
-    let (owner, _) = recover(bytes.as_slice(), ID, Negate, Some(&tip.head)).unwrap();
+    let (owner, _) = recover(bytes.as_slice(), ID, Negate, Some(tip.head())).unwrap();
     assert_eq!(owner.state(0).unwrap().0, -1.);
 }
 
@@ -385,8 +385,8 @@ fn a_pin_rejects_rollback_and_replay_rejects_edits_and_spliced_groups() {
     let size = |data: &[u8]| 4 + u32::from_le_bytes(data[..4].try_into().unwrap()) as usize + 64;
     let header = size(&bytes);
     let cut = header + size(&bytes[header..]);
-    assert!(recover(&bytes[..cut], ID, Review, Some(&first.head)).is_ok());
-    assert!(recover(&bytes[..cut], ID, Review, Some(&second.head)).is_err());
+    assert!(recover(&bytes[..cut], ID, Review, Some(first.head())).is_ok());
+    assert!(recover(&bytes[..cut], ID, Review, Some(second.head())).is_err());
     for end in [cut + 1, cut + 4, bytes.len() - 1] {
         assert!(recover(&bytes[..end], ID, Review, None).is_err());
     }
@@ -421,7 +421,7 @@ fn replay_detects_changed_effects_even_when_the_state_and_decisions_match() {
     let mut bytes = Vec::new();
     let writer = Journal::create(Memory { bytes: &mut bytes, fail: false }, ID, Review).unwrap();
     let (_, batch) = writer.commit(0, &[turn(0, 1, 1), turn(0, 1, 2)]).unwrap();
-    let error = history(bytes.as_slice(), ID, Drift, &batch.head).err().unwrap();
+    let error = history(bytes.as_slice(), ID, Drift, batch.head()).err().unwrap();
     assert_eq!(error.to_string(), "outcome differs at offset 1");
 }
 
@@ -533,7 +533,7 @@ mod snapshot {
         };
         let canonical = fixture("", 20, "6d3e03aff34acb5b8548d0e264e62fb1075eb56ccbaea290c23a1b7e77a50ad9");
         assert_eq!(log, canonical);
-        recover(&log[..], ID, rule, Some(&tip.head)).unwrap();
+        recover(&log[..], ID, rule, Some(tip.head())).unwrap();
         let spaced = fixture(" ", 20, "0f48fa8039fc2fcde03b4d9fab8e8089bfb2ca877253ea586749d41b68f1c1fc");
         calls.set(0);
         let error = recover(&spaced[..], ID, rule, None).err().unwrap();
@@ -557,14 +557,14 @@ mod snapshot {
         let final_pin = writer.snapshot(&mut final_state).unwrap();
         drop(writer);
 
-        let (full, _) = recover(&log[..], ID, rule, Some(&tip.head)).unwrap();
+        let (full, _) = recover(&log[..], ID, rule, Some(tip.head())).unwrap();
         for (bytes, snapshot_pin, count) in [(&saved, &pin, 1), (&final_state, &final_pin, 0)] {
             calls.set(0);
             let (mut branch, head) = recover_from_snapshot(
-                Cursor::new(&log), ID, rule, Cursor::new(bytes), snapshot_pin, &tip.head,
+                Cursor::new(&log), ID, rule, Cursor::new(bytes), snapshot_pin, tip.head(),
             ).unwrap();
             assert_eq!(calls.get(), count);
-            assert_eq!(head, tip.head);
+            assert_eq!(&head, tip.head());
             for run in 0..ID.slots {
                 assert_eq!(branch.state(run), full.state(run));
             }
@@ -574,11 +574,11 @@ mod snapshot {
         }
         let drift = Sum { drift: true, ..rule };
         let error = recover_from_snapshot(
-            Cursor::new(&log), ID, drift, Cursor::new(&saved), &pin, &tip.head,
+            Cursor::new(&log), ID, drift, Cursor::new(&saved), &pin, tip.head(),
         ).err().unwrap();
         assert_eq!(error.to_string(), "outcome differs at offset 2");
         assert!(recover_from_snapshot(
-            Cursor::new(&log), ID, rule, Cursor::new(&saved), &pin, &prefix.head,
+            Cursor::new(&log), ID, rule, Cursor::new(&saved), &pin, prefix.head(),
         ).is_err());
     }
 
@@ -593,7 +593,7 @@ mod snapshot {
         let (_, tip) = writer.commit(1, &[Event { run: 1, input: 3 }]).unwrap();
         let rejects = |journal: &[u8], snapshot: &[u8], p: &SnapshotPin| {
             assert!(recover_from_snapshot(
-                Cursor::new(journal), ID, rule, Cursor::new(snapshot), p, &tip.head,
+                Cursor::new(journal), ID, rule, Cursor::new(snapshot), p, tip.head(),
             ).is_err());
         };
         let mut changed = saved.clone();
@@ -609,7 +609,7 @@ mod snapshot {
         let writer = Journal::create(Capture(&mut alternate), ID, rule).unwrap();
         let (_, other) = writer.commit(0, &[Event { run: 0, input: 3 }]).unwrap();
         let error = recover_from_snapshot(
-            Cursor::new(&alternate), ID, rule, Cursor::new(&saved), &pin, &other.head,
+            Cursor::new(&alternate), ID, rule, Cursor::new(&saved), &pin, other.head(),
         ).err().unwrap();
         assert_eq!(error.to_string(), "journal differs at snapshot boundary");
         for (id, config) in [
@@ -621,7 +621,7 @@ mod snapshot {
             let writer = Journal::create(Capture(&mut other_log), id, config).unwrap();
             let (_, head) = writer.commit(0, &[Event { run: 0, input: 4 }]).unwrap();
             let error = recover_from_snapshot(
-                Cursor::new(&other_log), id, config, Cursor::new(&saved), &pin, &head.head,
+                Cursor::new(&other_log), id, config, Cursor::new(&saved), &pin, head.head(),
             ).err().unwrap();
             assert_eq!(error.to_string(), "incompatible snapshot or journal");
         }
@@ -651,7 +651,7 @@ mod snapshot {
         let pin = writer.snapshot(&mut saved).unwrap();
         drop(writer);
         let restore = |data: &[u8]| recover_from_snapshot(
-            Cursor::new(&log), ID, Text, Cursor::new(data), &pin, &tip.head,
+            Cursor::new(&log), ID, Text, Cursor::new(data), &pin, tip.head(),
         );
         let (state, _) = restore(&saved).unwrap();
         assert_eq!(state.state(0).unwrap().len(), 1 << 20);
@@ -784,7 +784,7 @@ fn delivery_recovers_a_partial_inventory_and_never_acknowledges_a_different_effe
     drop(writer);
 
     let (mut restored, _) = recover_from_snapshot(
-        Cursor::new(&log), id, plan.clone(), Cursor::new(&snapshot), &pin, &group.head,
+        Cursor::new(&log), id, plan.clone(), Cursor::new(&snapshot), &pin, group.head(),
     ).unwrap();
     assert_eq!(restored.reconcile(0, &inventory).unwrap(), [Pending, Visible, Unrequested]);
     assert_eq!(restored.reconcile(1, &inventory), Err(Error::InvalidState));
@@ -949,10 +949,10 @@ fn shared_contexts_propagate_a_cause_without_overwriting_a_fork_parent() {
     let journal = Journal::create(Memory { bytes: &mut bytes, fail: false }, ID, edit).unwrap();
     let inputs = steps.iter().cloned().map(|input| Event { run: 0, input }).collect::<Vec<_>>();
     let (journal, committed) = journal.commit(0, &inputs).unwrap();
-    assert_eq!(committed.receipts.iter().map(|r| r.decision.unwrap()).collect::<Vec<_>>(), decisions);
+    assert_eq!(committed.receipts().iter().map(|r| r.decision.unwrap()).collect::<Vec<_>>(), decisions);
     let (_, duplicate) = journal.commit(inputs.len() as u64, &inputs[..1]).unwrap();
-    assert_eq!(duplicate.receipts[0].decision, Err(causal::Invalid::Order));
-    let (restored, _) = recover(bytes.as_slice(), ID, edit, Some(&duplicate.head)).unwrap();
+    assert_eq!(duplicate.receipts()[0].decision, Err(causal::Invalid::Order));
+    let (restored, _) = recover(bytes.as_slice(), ID, edit, Some(duplicate.head())).unwrap();
     assert_eq!(restored.state(0).unwrap().blocked(), complete.blocked());
     for cut in 0..=steps.len() {
         let end = if cut == 0 { 0 } else { steps[cut - 1].position };
@@ -1055,12 +1055,12 @@ mod resource_reviews {
         let mut bytes = Vec::new();
         let journal = Journal::create(Memory { bytes: &mut bytes, fail: false }, ID, gate).unwrap();
         let (journal, first) = journal.commit(0, &events).unwrap();
-        assert_eq!(first.receipts.iter().map(|r| r.decision.unwrap()).collect::<Vec<_>>(), expected.decisions);
+        assert_eq!(first.receipts().iter().map(|r| r.decision.unwrap()).collect::<Vec<_>>(), expected.decisions);
         assert_eq!(first.requests().count(), 0);
         let invalid = Some(Observation { need: units(6, 4., 10), ..row });
         let (_, refused) = journal.commit(3, &[Event { run: 0, input: invalid }]).unwrap();
-        assert!(refused.receipts[0].decision.is_err());
-        let (owner, _) = recover(bytes.as_slice(), ID, gate, Some(&refused.head)).unwrap();
+        assert!(refused.receipts()[0].decision.is_err());
+        let (owner, _) = recover(bytes.as_slice(), ID, gate, Some(refused.head())).unwrap();
         assert_eq!(owner.state(0), Some(&expected.summary));
     }
 
@@ -1216,7 +1216,7 @@ fn gate_recovery_preserves_missing_inputs_and_all_known_blockers() {
         step(true, Unknown, vec![parent(1), parent(4), open]),
         step(false, Later, vec![parent(6)]), step(true, Earlier, vec![parent(7)]),
     ]).unwrap();
-    assert!(batch.receipts.iter().map(|r| &r.decision).eq([
+    assert!(batch.receipts().iter().map(|r| &r.decision).eq([
         Decision(MissingResult, vec![]), Decision(MissingDecision, vec![]),
         Decision(Dependent, vec![0, 2]), Decision(MissingBaseline, vec![0]),
         Decision(MissingDecision, vec![]),
@@ -1225,7 +1225,7 @@ fn gate_recovery_preserves_missing_inputs_and_all_known_blockers() {
     let state = log.owner().state(0).unwrap().clone();
     drop(log);
     let (restored, _) = journal::recover_from_snapshot(
-        io::Cursor::new(bytes), ID, Gate, io::Cursor::new(snapshot), &pin, &batch.head,
+        io::Cursor::new(bytes), ID, Gate, io::Cursor::new(snapshot), &pin, batch.head(),
     ).unwrap();
     assert_eq!(restored.state(0), Some(&state));
 }

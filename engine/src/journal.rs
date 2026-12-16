@@ -102,10 +102,27 @@ pub struct Receipt<R: Rule> {
     pub effects: Vec<R::Effect>,
 }
 
-/// Receipts retain their own head even after the writer advances.
+/// Keep the head, offsets and effects together behind shared references.
+/// A caller holding a batch cannot rebind an effect to another position
+/// or change its payload under a committed key. Rules must produce stable
+/// values without interior mutation.
+///
+/// ```compile_fail,E0616
+/// use itl_engine::{journal::Committed, turns::Review};
+/// fn rewrite(mut group: Committed<Review>) {
+///     group.receipts[0].effects.clear();
+/// }
+/// ```
+///
+/// ```compile_fail,E0616
+/// use itl_engine::{journal::Committed, turns::Review};
+/// fn rebind(mut group: Committed<Review>) {
+///     group.head.sha256.clear();
+/// }
+/// ```
 pub struct Committed<R: Rule> {
-    pub head: Head,
-    pub receipts: Vec<Receipt<R>>,
+    head: Head,
+    receipts: Vec<Receipt<R>>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -116,6 +133,15 @@ pub struct EffectId<'a> {
 }
 
 impl<R: Rule> Committed<R> {
+    /// The original batch head, even after the writer advances.
+    pub fn head(&self) -> &Head {
+        &self.head
+    }
+
+    pub fn receipts(&self) -> &[Receipt<R>] {
+        &self.receipts
+    }
+
     pub fn requests(&self) -> impl Iterator<Item = (EffectId<'_>, &R::Effect)> {
         self.receipts.iter().flat_map(|r| {
             r.effects.iter().enumerate().map(|(ordinal, request)| {

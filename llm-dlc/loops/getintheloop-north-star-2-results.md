@@ -4,6 +4,19 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Keeping effects bound to their receipts
+
+Editing a proposed inbox request could change the shadow plan, and editing an exported packet could change pending work under the same head.
+The [adapter](../tools/loop_review/outbox.py) now retains the accepted bytes privately and returns independent copies.
+The [Rust journal](../../engine/src/journal.rs) lends out committed receipts and heads through shared references.
+Two compile-time tests reject attempts to edit either one.
+
+For 213 synthetic notifications in batches of 1, 16 and 64, the earlier and current writers returned identical packets at **1,104 cuts**.
+These included the empty history, each request, each visible file and each acknowledgement.
+Rust and the standalone transition agreed on every output state.
+The [mutation test](../tools/test_loop_engine.py) also edits the original plan, recovered input, pending list and acknowledgements.
+These checks used local memory and exercised no live delivery.
+
 ## Checking a journal before acknowledging it
 
 A test decoder that changed negative zero into positive zero could obtain a snapshot pin that failed on recovery.

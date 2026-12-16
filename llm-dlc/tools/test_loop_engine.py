@@ -80,6 +80,45 @@ class ReviewEngine(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "earlier gap"):
             turns.compare(rows, pin, dict(proposal, at=7))
 
+    def test_inbox_edits_cannot_replace_a_committed_effect_or_its_acknowledgement(self):
+        from loop_review import outbox
+
+        row = dict(id="run", evidence=dict(commitment=digest(b"input")),
+                   delivery=dict(open=False, before=True, after=False))
+        report = dict(rows=[row], inbox=dict(linked=1), summary=dict(violations=0))
+        plan = outbox.plan(report, 1)
+        journal = outbox.Journal(plan)
+        original = journal.head
+        altered = journal.proposal()
+        altered["requests"][0]["flagged"] = True
+        plan["requests"][0]["flagged"] = True
+        journal.plan["requests"][0]["flagged"] = True
+        with self.assertRaisesRegex(ValueError, "unexpected event"):
+            journal.apply(altered)
+        self.assertEqual((journal.head, journal.pending, journal.events), (original, [], []))
+
+        request = journal.proposal()
+        journal.apply(request)
+        cut = journal.packet({})
+        recovered = outbox.Journal(journal.plan, cut["events"])
+        for event in (request, journal.events[0], cut["events"][0]):
+            event["requests"][0]["flagged"] = True
+        journal.pending[0]["flagged"] = True
+        self.assertFalse(journal.pending[0]["flagged"])
+        self.assertEqual(journal.packet({}), recovered.packet({}))
+        self.assertEqual(journal.head, digest(encode(journal.events[0])))
+
+        outputs = journal.expected()
+        observed = outputs.copy()
+        ack = journal.proposal(observed)
+        observed.clear()
+        journal.apply(ack)
+        ack["acknowledge"].clear()
+        journal.delivered.clear()
+        journal.packet(outputs)["events"][1]["acknowledge"].clear()
+        result = outbox.verify(report, journal.packet(outputs))
+        self.assertEqual((result["acknowledged"], result["flagged"]), (1, 0))
+
     def test_reconcile_every_cut_of_a_delivery_with_an_uneven_final_batch(self):
         from loop_review import outbox
 
