@@ -122,7 +122,7 @@ def original(tree, source, job, result, refs, operation, graph):
             if index is None:
                 claim_capture._observations(directory, plan, run, obs, q)
                 continue
-            link = claim_capture._link(directory, doc, q, records, collectors)
+            link = claim_capture._link(directory, doc, q, records, collectors, evidence_class=q["evidenceClass"])
         except claim_capture.Gap as exc:
             raise ValueError(str(exc)) from exc
         if (link["job"] != job["id"]

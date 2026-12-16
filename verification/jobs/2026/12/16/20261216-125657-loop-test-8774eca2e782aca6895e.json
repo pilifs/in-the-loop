@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261216-125657-loop-test-8774eca2e782aca6895e",
+  "title": "Repeat the JVM comparison at the reviewed threshold · Review https://github.com/apache/lucene/pull/16982 on the pinned landed change",
+  "description": "Run the pinned public caller and its controls from 20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6 on both revisions. Request stall checks at 1200s instead of 2400s. Keep the original source and prepared inputs. Record the new measurements separately without changing the published verdicts or deploying a policy.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "factory-policy-review",
+      "public:jvm"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6"
+    ],
+    "loopJournals": [
+      "b8048171b0a902c162ee3d07ad2eada91fd11adef9c24b5ab8c44f6badf27f94"
+    ],
+    "loopReviews": [
+      "cfb24a17933376f52daf393bc711e3f4339277842f6dce5f68afce5d05baa26d"
+    ],
+    "loopPicks": [
+      "5ce6537cdfe324b5d0318738a746e5333e656926efda143ef3d908e84fdae000"
+    ],
+    "loopRequests": [
+      "e18cf160784ba496662cdd67fd5fbfc2ae0c5559e55b7734fe38b9a811ee98c6"
+    ],
+    "preparedBundles": [
+      "d1538cff88c07abea89ab0a91c144f3b73af50b3d997716830d2ae30235717d3"
+    ]
+  },
+  "expected": "Collect the execution, JVM observations and runtime for a separate comparison.",
+  "submitted": {
+    "at": "2026-12-16T12:58:21+00:00",
+    "session": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+    "run": "single-getintheloop-north-star"
+  },
+  "source": {
+    "revision": "cf1626362aae9ea40d0948a6603db6747d5ec171"
+  },
+  "needs": [
+    {
+      "readiness": "875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37"
+    }
+  ],
+  "requires": [
+    "bash",
+    "git",
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m",
+    "timeout": "1200.0s"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1 053433e7dad3ef41e5f7486eda7943533bfb3970fb62c784c1011c0274f2ccde",
+      "phase": "other"
+    }
+  ],
+  "stopOnFailure": true,
+  "outputs": [
+    "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/runs/20261216-125657-loop-test-8774eca2e782aca6895e/execution.json",
+    "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/runs/20261216-125657-loop-test-8774eca2e782aca6895e/observations.json",
+    "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/runs/20261216-125657-loop-test-8774eca2e782aca6895e/runtime.json"
+  ]
+}

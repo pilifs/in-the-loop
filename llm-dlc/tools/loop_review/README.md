@@ -11,6 +11,7 @@ Follow a changed request to three questions, see why the PR would remain partial
 [Try a smaller change](consequences.md#choose-what-else-can-change) for any question and see which other inputs must change with it.
 [Check earlier experiments](consequences.md#which-earlier-runs-still-apply) against the changed requests before commissioning more work.
 [Plan across PRs](consequences.md#plan-a-change-across-prs) to minimize affected questions or protect primary outcomes.
+[Measure a remaining question](consequences.md#measure-one-remaining-question) with a separate worker branch.
 Use `consequences --forks` to check several alternatives on the same history.
 Keep the page private.
 

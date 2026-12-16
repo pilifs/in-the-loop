@@ -111,15 +111,38 @@ def check(fresh, job, row, link, links):
         raise ValueError("job differs from the reviewed prepared test")
 
 
+def _target(review, pick):
+    """Rebuild supplementary links solely from the committed registration before preparing a command."""
+    from . import control_focus, control_source, controls, finite_capture, finite_forks, finite_paths, finite_worker
+    from . import precision
+
+    scope_case.reference(review.plan["scope"])
+    if pick is None:
+        return prepared_test.Target(review)
+    planner = precision.Planner(review)
+    if pick.get("schema") not in (finite_forks.PICK, finite_forks.PLAN):
+        selection = planner.replay(pick)
+        result = prepared_test.Target(review, selection)
+    else:
+        study = planner.study
+        data = controls._capture(impact.REVISION)
+        rows = controls.compare(data, control_focus.INVENTORY, set(), set())["rows"]
+        primary = [dict(indices=indices) for indices, _ in control_source._primary(data, rows)]
+        links = finite_capture.collect(study.history, rows)
+        joined = finite_paths.bind(data, study.start, rows, links)
+        selection = finite_forks.Menu(planner, joined, primary).replay(pick)
+        rows, requests, _ = finite_paths.trace(selection.paths, joined, study.ordered, selection.time["rows"])
+        result = finite_worker.target(review, selection, rows, requests)
+    print("Budget choice · unsigned · report SHA-256", selection.sha)
+    return result
+
+
 def run(args):
     review = proposal.verify(args.receipt.read_bytes(), expected=args.expect, selected=args.attempt)
-    selection = None
-    if args.pick:
-        from . import precision
-        selection = precision.Planner(review).replay(json.loads(args.pick.read_bytes()))
-        print("Budget choice · unsigned · report SHA-256", selection.sha)
-    target = prepared_test.Target(review, selection)
-    scope_case.reference(review.plan["scope"])
+    pick = json.loads(args.pick.read_bytes()) if args.pick else None
+    if args.pick and not isinstance(pick, dict):
+        raise ValueError("expected a budget pick object")
+    target = _target(review, pick)
     row, link = target.select(args.job, args.question)
     links = target.binding(row, link)
     job, operation, before = original(row, link, target.graph)

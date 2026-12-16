@@ -4,6 +4,8 @@ import json
 from . import bundle, digest, encode, engine, jvm_replay
 
 SCHEMA = "factory-jvm-comparison/v1"
+FINITE = "factory-jvm-comparison/v3"
+WORKER = "factory-finite-worker/v1"
 OUTPUTS = ("execution.json", "observations.json", "runtime.json")
 SIDES = jvm_replay.SIDES
 
@@ -88,12 +90,19 @@ def claims(text, graph, directory, job):
             or registered.keys() != qualified.keys() or len({q["id"] for _, q in linked}) != len(linked)):
         raise ValueError("missing or repeated question in the original publication")
 
+    complete = graph.get("schema") == WORKER
+    if complete and len(linked) != len(qualified):
+        raise ValueError("all questions and controls must have paths on the complete inventory")
     questions = []
     for index, question in linked:
         claim = qualified.pop(question["id"], None)
         if (not claim or claim["statement"] != question["statement"] or claim["verdict"] != question["verdict"]
-                or claim["evidenceClass"] != "finite original JVM"):
+                or claim["evidenceClass"] != (question["evidenceClass"] if complete else "finite original JVM")):
             raise ValueError("different published question")
+        if complete and (question["gap"] or question["job"] != job or question["reused"] or question["retained"]
+                         or claim["evidenceClass"] not in ("finite original JVM", "packaged resource check",
+                                                           "optional contract audit")):
+            raise ValueError("need direct finite observations for the complete registration")
         questions.append((index, claim))
 
     # Packaged resource checks run on the same caller but have no question index in the finite JVM graph.
@@ -115,6 +124,9 @@ def claims(text, graph, directory, job):
 
 
 def compare(packet, graph, row):
+    complete = graph.get("schema") == WORKER
+    if complete != (packet.get("schema") == FINITE):
+        raise ValueError("worker evidence belongs to a different question inventory")
     job = row["id"]
     prior = row["evidence"]
     change, = row["steps"]
@@ -134,6 +146,9 @@ def compare(packet, graph, row):
     before, after = original.meta, fresh.meta
     if before["jdkTreeSha256"] != published["setup"]["jdk"]["treeSha256"]:
         raise ValueError("original JDK differs from the registered setup")
+    if complete and any(graph["questions"][i]["observationsSha256"] != before["observationsSha256"]
+                        for i, _ in questions):
+        raise ValueError("original observation differs from the publisher inventory")
     expected = {(q["id"], s) for _, q in questions for s in SIDES}
     if original.values.keys() != expected or fresh.values.keys() != expected:
         raise ValueError("incomplete or unrelated set of measurements")
@@ -154,7 +169,10 @@ def compare(packet, graph, row):
                              same=None if context else encode(old) == encode(new)))
             if index is None:
                 rows[-1]["evidenceClass"] = claim["evidenceClass"]
-    replay = jvm_replay.replay(packet, graph, row, published, questions, original, fresh, context)
+    adapter = jvm_replay
+    if complete and any(q["evidenceClass"] == "optional contract audit" for _, q in questions):
+        from . import optional_audit as adapter
+    replay = adapter.replay(packet, graph, row, published, questions, original, fresh, context)
     return dict(before=before, after=after, context=context, rows=rows,
                 matched=not context and all(r["same"] for r in rows),
                 replay=replay, replaySha256=digest(encode(replay)))

@@ -1111,6 +1111,21 @@ class Review(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differ"):
             jvm_comparison.readings(run, obs, runtime, pin, "fresh")
 
+        # A matching return alone cannot support a registered file effect.
+        from loop_review import optional_audit
+        expected = {"return": "ok", "files": {"windows.txt": pin}}
+        for trial in rows:
+            trial.update(outcome=expected, prediction="matched")
+        rows[1]["outcome"] = {"return": "ok", "files": {"windows.txt": "b" * 64}}
+        run.update(roleAdmission={}, url="local", revisions={s: s for s in sides})
+        claims = dict(control=dict(expected={s: expected for s in sides}))
+        execution = ({("control", r["side"]): r for r in rows}, dict(deployment="pins"), run, obs)
+        with self.assertRaisesRegex(ValueError, "file prediction"):
+            optional_audit._grade(claims, execution, {}, baseline=False)
+        rows[1]["prediction"] = "refuted"
+        grades = optional_audit._grade(claims, execution, {}, baseline=False)
+        self.assertEqual(grades["control"]["sides"]["fix"]["conclusion"], "unexpected difference")
+
     def test_stricter_controls_trace_the_first_loss_through_mutual_checks_in_one_assessment(self):
         from loop_review import controls
 

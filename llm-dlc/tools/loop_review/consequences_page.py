@@ -63,7 +63,9 @@ body {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .outside {--tint:#eceaf4;--tone:#645882}
 #impact {margin:10px 0}
 #impact .actions {margin-top:6px}
-#matches,#plans {margin-top:7px;padding-top:6px}
+#matches,#plans,#branch {margin-top:7px;padding-top:6px}
+#branch p {margin:6px 0}
+#branch .source {background:white;color:#152f32}
 #plans nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #plans nav button {text-align:left;color:#152f32}
 #plans nav small {display:block;color:inherit;font-weight:450}
@@ -144,9 +146,11 @@ h3 {font-size:15px;margin:14px 0 4px}
 SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id),num=n=>n.toLocaleString("en-US"),report=JSON.parse(el("report").textContent);
-const {rows,primary,worker,publisher,observation:obs,views,matches}=report,{focus}=publisher;
+const {rows,primary,worker,publisher,observation:obs,views,matches,branch}=report,{focus}=publisher;
 const runs=matches?matches.filter(m=>m.status==="matched").map(m=>m.observation):obs?[obs]:[];
 const runLabel=matches?"Earlier evidence":"Separate run";
+const evidenceLabel=branch?"With evidence":runLabel;
+const branchChecked=branch?.replay.status==="checked";
 const mobile=matchMedia("(max-width:780px)");
 const labels={preserved:"Preserved",intended:"Intended",unexpected:"Unexpected",blocked:"Needs evidence",
   unknown:"Unknown",outside:"Outside scope"};
@@ -160,15 +164,15 @@ const assessment=new Map(primary.map((p,i)=>[p.case,i]));
 const search=rows.map(q=>[project(q),q.id,q.case,q.role,q.statement,q.control,q.evidenceClass,q.gap].join(" ").toLowerCase());
 const changed=worker.requests.flatMap(r=>r.users);
 const targets=worker.pick?.targets??[];
-const first=targets[0]??worker.pick?.question??obs?.indices[0]??changed.find(i=>rows[i].linked!=null)??changed[0]??focus.target;
+const first=branch?.indices[0]??targets[0]??worker.pick?.question??obs?.indices[0]??changed.find(i=>rows[i].linked!=null)??changed[0]??focus.target;
 const order=Array.from(new Set([first,...targets,focus.target,...changed,...focus.additional,...rows.keys()]));
 const grouping={estimate:"Estimate",prepared:"Prepared inputs",job:"Individual job"};
 const priorities={questions:"Fewest questions",outcomes:"Protect PR outcomes",separate:"Separate choices"};
 const draft={targets:new Set(targets),keep:new Set(targets.length?worker.pick.keep:[]),
              by:worker.pick?.by??"prepared",priority:worker.pick?.priority??"questions",open:false};
 const names={original:"Original",publisher:"Publisher only",budget:"Budget only",both:"Both edits",
-  measured:runLabel+" · original rule",combined:runLabel+" · stricter rule"};
-let view=runs.length?"combined":"both",selected=first,filter="all",hits=[],offset=0;
+  measured:evidenceLabel+" · original rule",combined:evidenceLabel+" · stricter rule"};
+let view=branch?"measured":runs.length?"combined":"both",selected=first,filter="all",hits=[],offset=0;
 const size=30;
 function add(box,tag,text,cls=""){
   const n=document.createElement(tag);
@@ -218,9 +222,10 @@ function refresh(restore=false){
 }
 function matrix(box,primaryIndex){
   const table=add(box,"table");table.id="matrix";
-  add(table,"caption","Select a combination to compare the verdict and primary PR outcome.");
+  add(table,"caption",branch?"Only the original rule can use the branch."+(runs.length?" Earlier matches apply to both rules.":""):
+      "Select a combination to compare the verdict and primary PR outcome.");
   const head=add(add(table,"thead"),"tr"),body=add(table,"tbody");
-  for(const h of ["Publisher","Original budget","New budget",...runs.length?[runLabel]:[]])add(head,"th",h).scope="col";
+  for(const h of ["Publisher","Original budget","New budget",...views.measured?[evidenceLabel]:[]])add(head,"th",h).scope="col";
   for(const [name,...options] of [["Original","original","budget","measured"],["Stricter","publisher","both","combined"]]){
     const line=add(body,"tr");add(line,"th",name).scope="row";
     for(const key of options){
@@ -243,7 +248,14 @@ function readings(box,i,attached){
     add(panel,"small","Registered prediction");add(panel,"code",JSON.stringify(q.expected[side]));
     add(panel,"small","Original reading · "+q.sides[side].outcome);
     add(panel,"code",JSON.stringify(q.sides[side].observed));
-    if(fresh){add(panel,"small",runLabel+" · "+(fresh.same?"same reading":"different reading"));add(panel,"code",fresh.afterText)}
+    if(fresh){
+      const result=fresh.same==null?"different inputs":fresh.same?"same reading":"different reading";
+      add(panel,"small",(attached===branch?"Branch":runLabel)+" · "+result);add(panel,"code",fresh.afterText);
+      if(attached===branch&&branchChecked){
+        const trial=branch.replay.questions.find(r=>r.id===q.id);
+        if(trial)add(panel,"small","Prediction · "+trial.sides[side].grade);
+      }
+    }
   }
 }
 function fork(box,q){
@@ -370,7 +382,9 @@ function inspect(){
   if(selected==null){add(box,"h2","No matching questions");add(box,"p","Try another search or choose All.");return}
   const q=rows[selected],v=views[view],state=v.states[selected],pr=assessment.get(q.case);
   const strict=["publisher","both","combined"].includes(view);
-  const attached=["measured","combined"].includes(view)&&runs.find(run=>run.indices.includes(selected));
+  const onBranch=branch?.indices.includes(selected);
+  const attached=onBranch&&view==="measured"?branch:
+    ["measured","combined"].includes(view)&&runs.find(run=>run.indices.includes(selected));
   const header=add(box,"div",null,"line");
   add(header,"span",labels[state],"tag "+state);add(header,"small",project(q)+" · "+q.role);
   add(box,"h2",q.id);add(box,"p",q.statement);
@@ -378,7 +392,13 @@ function inspect(){
   const notice=add(box,"div",null,"notice "+state);
   add(notice,"b","Published "+q.verdict+" → "+(v.verdicts[selected]??"no supported answer"));
   if(q.gap)add(notice,"div",q.gap);
-  else if(state==="blocked")add(notice,"div","The budget edit changes a required request. Its original result cannot answer the new request.");
+  else if(onBranch&&view==="combined"){
+    add(notice,"div","The signed publisher comparison has no answer for this branch. The stricter verdict needs evidence.");
+  }else if(onBranch&&view==="measured"){
+    const decision=branch.replay.questions.find(r=>r.id===q.id);
+    add(notice,"div",branchChecked?"The original rule was replayed on this branch.":branch.replay.reason);
+    if(decision?.reason)add(notice,"div",decision.reason);
+  }else if(state==="blocked")add(notice,"div","The budget edit changes a required request. Its original result cannot answer the new request.");
   else if(state==="unknown")add(notice,"div","The evidence does not establish all required inputs.");
   else {
     add(notice,"div",!attached?"The original readings still apply here.":matches?
@@ -412,7 +432,8 @@ function inspect(){
     add(box,"p","Stricter rule · "+checks.join(" or ")+". One passing check suffices for this additional requirement.");
     add(box,"p",q.subjectId+" → "+q.controlSubjectId+" · "+q.controlStatement);
     const evidence=add(box,"details");
-    add(evidence,"summary","Predictions and readings"+(attached?" · including "+(matches?"earlier evidence":"the separate run"):""));
+    const extra=onBranch?"branch readings":matches?"earlier evidence":"the separate run";
+    add(evidence,"summary","Predictions and readings"+(attached?" · including "+extra:""));
     add(evidence,"p","Original values are shown for comparison. A changed request needs its own evidence.");
     add(evidence,"h3",q.id+" · "+q.evidenceClass);
     add(evidence,"p",q.domain);readings(evidence,selected,attached);
@@ -434,7 +455,7 @@ function inspect(){
   }
   for(const need of q.needs)pin(evidence,"Dependency",need);
   for(const id of q.causes)pin(evidence,"Changed request upstream",id);
-  if(attached)pin(evidence,runLabel+" · receipt SHA-256",attached.receiptSha256);
+  if(attached)pin(evidence,(onBranch?"Branch":runLabel)+" · receipt SHA-256",attached.receiptSha256);
 }
 function save(box,label,file){
   return button(box,label,()=>{
@@ -447,6 +468,40 @@ function runPins(box,run){
   add(box,"h3","Separate job · "+num(run.stepSeconds)+"s on the step · "+num(run.wallSeconds)+"s overall");
   for(const [k,label] of Object.entries({freshJob:"Job",freshRequest:"Request",revision:"Collector revision",
     packetSha256:"Import",receiptSha256:"Receipt",replaySha256:"Finite replay"}))pin(box,label,run[k]);
+}
+function showBranch(note){
+  const {indices,replay,rows:trials,context}=branch;
+  const open=i=>{view="measured";jump(i)};
+  const b=button(changes,"Worker branch · "+num(branch.wallSeconds)+"s",()=>open(indices[0]));
+  add(b,"small",count(trials.length,"reading")+" · "+count(indices.length,"question")+" · "+replay.status);
+  const message=context.length?"Changed inputs · "+context.join(", "):branch.matched?
+    "All "+count(trials.length,"reading")+" match":
+    count(trials.filter(r=>r.same===false).length,"different reading");
+  const banner=add(note,"div",null,"notice "+(branchChecked&&branch.matched?"preserved":"unexpected"));
+  add(banner,"b",message+" · "+(branchChecked?"Original rule checked":"Branch verdicts withheld"));
+  if(replay.reason&&!context.length)add(banner,"div",replay.reason);
+  add(banner,"div","The signed exchange for the stricter rule has no answers for this branch.");
+  const panel=add(note,"details");panel.id="branch";
+  add(panel,"summary","Inspect the branch · "+project(rows[indices[0]]));
+  const links=add(panel,"div",null,"actions");
+  for(const i of indices){
+    const text=views.measured.verdicts[i]??labels[views.measured.states[i]];
+    button(links,rows[i].id+" · "+text+" →",()=>open(i));
+  }
+  if(replay.omissions.length){
+    const tests=add(panel,"details");
+    add(tests,"summary","Simulation · Remove one branch reading");
+    add(tests,"p","Each trial omits one reading and lists the questions that reopen under the original rule.");
+    const list=add(tests,"ul");
+    for(const o of replay.omissions)add(list,"li",o.id+" · "+o.side+" → "+(o.opened.join(", ")||"none"));
+  }
+  add(panel,"p",replay.baselineChecked?"The reader reproduced the original verdicts.":"Original verdicts could not be checked.");
+  pin(panel,"Original job",branch.originalJob);
+  pin(panel,"Proposed request",branch.candidateRequest);
+  if(replay.setup)pin(panel,"Setup",replay.setup);
+  pin(panel,"Original rule",replay.ruleSha256);
+  pin(panel,"Replay adapter",replay.adapterSha256);
+  runPins(panel,branch);
 }
 function showPlans(note){
   const panel=add(note,"details");panel.id="plans";
@@ -487,7 +542,8 @@ function showMatches(note){
   const b=button(changes,num(runs.length)+" of "+num(matches.length)+" earlier runs matched",()=>{
     panel.open=true;heading.focus();
   });
-  add(b,"small",count(restored,"verdict")+" supported again · "+num(remaining)+" still "+(remaining===1?"needs":"need")+" evidence");
+  add(b,"small",count(restored,"verdict")+" supported again · "+(branch?"stricter rule":
+    num(remaining)+" still "+(remaining===1?"needs":"need")+" evidence"));
   add(panel,"p","Each experiment keeps its own registration and receipt. Matching checks the original job, prepared inputs and all time limits. Request IDs can differ across formats.");
   const cards=add(panel,"div",null,"readings");
   for(const m of matches){
@@ -519,7 +575,8 @@ function showMatches(note){
   }
 }
 el("revision").textContent=report.revision.slice(0,12);
-el("title").textContent=matches?"Which earlier runs still apply?":obs?"What does a fresh run settle?":"What changes with a new budget?";
+el("title").textContent=branch?"What does the branch establish?":matches?"Which earlier runs still apply?":
+  obs?"What does a fresh run settle?":"What changes with a new budget?";
 el("coverage").textContent=count(rows.length,"question")+" · "+count(primary.length,"complete intent set");
 const changes=el("changes");
 const budget=button(changes,count(worker.requests.length,"changed request"),()=>{
@@ -535,16 +592,17 @@ if(obs){
 }
 if(worker.pick?.reached){
   const note=el("impact");
-  note.hidden=false;note.className="notice preserved";
+  note.hidden=false;note.className="notice "+(branch?"unknown":"preserved");
   add(note,"b",targets.length?count(targets.length,"target")+" · "+count(worker.pick.reached.length,"affected question")+
     " · "+count(worker.pick.affectedPrimary.length,"affected PR outcome")+" before matching":
     "The fork declares all "+count(worker.pick.reached.length,"affected question")+".");
   if(worker.pick.keep.length)add(note,"div","Original worker inputs retained for "+count(worker.pick.keep.length,"protected question")+".");
+  if(branch)showBranch(note);
   if(report.plans)showPlans(note);
   if(matches){
-    add(note,"div","No new jobs ran. Earlier readings support only the matching questions. All changed requests stay open.");
+    if(!branch)add(note,"div","No new jobs ran. Earlier readings support only the matching questions. All changed requests stay open.");
     showMatches(note);
-  }else add(note,"div","A new proposal has no attached worker run. The verdicts that rely on those inputs need evidence.");
+  }else if(!branch)add(note,"div","A new proposal has no attached worker run. The verdicts that rely on those inputs need evidence.");
 }
 if(worker.additional.length||worker.expanded){
   const note=el("impact"),n=worker.additional.length;
@@ -573,7 +631,7 @@ for(const request of worker.requests){
   pin(box,"Original request",request.recordedRequest);pin(box,"Proposed request",request.candidateRequest);
   const links=add(box,"div",null,"actions");
   for(const i of request.users)link(links,i,project(rows[i])+" · "+rows[i].id);
-  const run=runs.find(item=>item.originalJob===request.id);
+  const run=branch?.originalJob===request.id?branch:runs.find(item=>item.originalJob===request.id);
   if(run)runPins(box,run);
 }
 function command(){
@@ -583,6 +641,10 @@ function command(){
 let cmd=command();
 if(worker.pick){save(el("save"),"Save pick.json ↓","pick.json");cmd+=" --pick pick.json"}
 if(matches)cmd+=" --match";
+if(branch){
+  cmd+=" --branch branch.loop "+branch.packetSha256;
+  add(el("pins"),"p","Use the private branch.loop packet and check its digest independently. The worker report is an import. Every changed historical request remains open.");
+}
 if(publisher.custom){
   save(el("save"),"Save focus.json ↓","focus.json");
 }

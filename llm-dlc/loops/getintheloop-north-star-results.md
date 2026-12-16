@@ -19,6 +19,26 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## A branch for the remaining four questions
+
+[Reproduce the three-project decision](../tools/loop_review/consequences.md#measure-one-remaining-question).
+On the [prepared pick](../tools/loop_review/examples/hop-lucene-tika.json) for Hop, Lucene and Tika, four requests change and nine questions lose their inputs.
+The two earlier experiments restore five decisions and increase supported primary outcomes from 111 to 113 of 114.
+The comparison before a new worker response has digest `4591bf8e81a222c0593de7d7fb99a963d2580635db5d1943aa741685def5aeba`.
+
+The [separate test request](../../verification/jobs/2026/12/16/20261216-125657-loop-test-8774eca2e782aca6895e.json) names Lucene #16982’s cursor audit.
+It keeps the original caller, both revisions and the prepared bundle.
+Only this job requests the 1,200-second threshold in place of 2,400 seconds.
+The [job status](../tools/loop_review/consequences.md#measure-one-remaining-question) and collector receipt determine whether new readings exist.
+
+The reader reproduced the original eight grades.
+In simulations, changing the digest of `windows.txt` while keeping the worker’s success prediction failed verification.
+Reporting the difference honestly left that question open.
+Changing the control reopened all four decisions.
+A matching simulated response restored four decisions under the original rule.
+The signed publisher edit lacks new calls and still has four blocked decisions.
+These checks exercise the importer and establish no fresh execution result.
+
 ## Plan one change across PRs
 
 [Select Hop and Tika together](../tools/loop_review/consequences.md#plan-a-change-across-prs).

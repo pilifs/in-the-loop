@@ -216,6 +216,64 @@ A `factory-finite-pick/v2` binds the targets, protections, grouping, priority, g
 The reader recomputes all three previews, checks the selected one against the saved bytes and independently replays every time decision, worker path and primary outcome for the selection.
 [Results on the full inventory](../../loops/getintheloop-north-star-results.md#plan-one-change-across-prs)
 
+## Measure one remaining question
+
+[The three-project pick](examples/hop-lucene-tika.json) reaches nine questions through four changed requests.
+Run the [earlier experiment check](#which-earlier-runs-still-apply) first.
+
+```sh
+pick=$examples/hop-lucene-tika.json
+python3 "$tool" consequences --basis "$out/inputs" --pick "$pick" --match --check \
+  --html "$out/three.html" --expect 4591bf8e81a222c0593de7d7fb99a963d2580635db5d1943aa741685def5aeba
+```
+
+Open **Inspect the earlier experiments**.
+Hop and Tika have five answers between them.
+Four questions from the Lucene #16982 cursor audit still need evidence.
+A superseded Tika request contributes no measurement here.
+
+From the checkout, restore the full worker journal and verify the [new test declaration](../../../verification/jobs/2026/12/16/20261216-125657-loop-test-8774eca2e782aca6895e.json).
+This reads Git and starts no worker.
+
+```sh
+sha=b8048171b0a902c162ee3d07ad2eada91fd11adef9c24b5ab8c44f6badf27f94
+python3 "$tool" review --example tika --basis "$out/inputs/history.loop" "$out/inputs/inputs.loop" \
+  --save-journal "$out/signed.loop"
+request=apache/lucene#16982@cursor-audit-1:adjacent
+job=20261216-125657-loop-test-8774eca2e782aca6895e
+python3 "$tool" branch "$out/signed.loop" --expect "$sha" --attempt 2 --pick "$pick" \
+  --question "$request" --check-job "verification/jobs/2026/12/16/$job.json"
+python3 jobs/pipeline.py status "$job"
+```
+
+After collection, import the measurement from the committed job.
+Use the SHA-256 printed for the private worker observation as `packet` in the second command.
+A teammate should verify the digest independently.
+A pending job has no packet.
+
+```sh
+python3 "$tool" branch "$out/signed.loop" --expect "$sha" --attempt 2 --pick "$pick" \
+  --question "$request" --result "$job" --wait 0 --out "$out/branch.loop"
+python3 "$tool" consequences --basis "$out/inputs" --pick "$pick" --match \
+  --branch "$out/branch.loop" "$packet" --html "$out/returned.html" --check
+```
+
+**With evidence** shows the original rule on the branch.
+The stricter publisher never saw the new calls, so its four answers stay unavailable.
+The two earlier experiments retain their own verified answers under both rules.
+An incomparable context, withheld replay or changed observation returns a nonzero status.
+Inspect the branch to distinguish them.
+A different file digest alone cannot establish a return counterexample.
+
+For another full pick the [branch command](branch.md#repeat-a-public-jvm-comparison) can draft one prepared comparison with `--out`.
+It rebuilds the extra links from Git before selecting a direct measurement.
+[The worker projection](finite_worker.py) checks the immutable pick and uses publisher indices for the complete registration.
+A `factory-jvm-comparison/v3` packet binds the job to the solved pick, original journal, prepared input and candidate request.
+The [contract reader](optional_audit.py) compares exact strings and named file hashes on both revisions, checks the published baseline, then regrades the new measurements with their control.
+It reads no file named by an observation.
+An outcome is limited to the registered audit.
+This command never updates a project review.
+
 ## Try several choices in one reader
 
 Start the [offline reader](README.md#share-and-verify) with `python3 -I reader.pyz consequences --basis inputs --forks`.

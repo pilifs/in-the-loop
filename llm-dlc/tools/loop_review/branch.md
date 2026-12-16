@@ -203,6 +203,9 @@ The job keeps the original command, work key, any declared project inputs and th
 It requires three new files in its own run directory, with no registered case, batch or replacement.
 The historical project review stays unchanged. An explicit threshold on one job does not deploy a policy.
 
+A [full budget pick](consequences.md#measure-one-remaining-question) can also select an optional contract audit with file effects.
+Use `consequences --branch` for its returned measurement.
+
 ### Check the four observations offline
 
 ```sh

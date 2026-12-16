@@ -27,6 +27,7 @@ def arguments(p):
     p.add_argument("--prefer", choices=finite_forks.PRIORITIES, help="priority for --questions (default questions)")
     p.add_argument("--save-pick", type=Path, help="write the checked budget choice to a new file")
     p.add_argument("--match", action="store_true", help="compare a full budget pick with prior worker experiments")
+    p.add_argument("--branch", nargs=2, metavar=("FILE", "SHA256"), help="check a new measurement for the full pick")
     p.add_argument("--focus", type=Path, help="replace the publisher proposal with a signed one-question fork")
     p.add_argument("--witness", nargs=2, metavar=("FILE", "FINGERPRINT"), help="signed answers for --focus")
     p.add_argument("--scope", type=Path, help="declare the additional worker effects in an exported scope")
@@ -166,7 +167,7 @@ class Review:
                               ("reviews", data), ("links", links)):
                 files.save(folder / (name + ".loop"), doc)
 
-    def compare(self, pick=None, scope=None, *, match=False):
+    def compare(self, pick=None, scope=None, *, match=False, branch=None):
         packet = None
         if self.example == "tika":
             detector = json.loads(review_reference._example("tika-prepared.json"))
@@ -177,8 +178,8 @@ class Review:
         elif pick is None:
             packet = "hop-test.loop"
         complete = pick is not None and pick.get("schema") in (finite_forks.PICK, finite_forks.PLAN)
-        if match and not complete:
-            raise ValueError("matching prior measurements requires a full budget pick")
+        if (match or branch) and not complete:
+            raise ValueError("use --match or --branch with a full budget pick")
         alternatives = {}
         if complete:
             selection = self.menu.replay(pick, alternatives=alternatives)
@@ -206,14 +207,21 @@ class Review:
         extra = {}
         if match:
             extra["matches"], fresh = self.experiments.compare(target, rows, requests, observe)
+        measured = fresh
+        if branch:
+            from . import finite_worker
+            extra["branch"], answers = finite_worker.attach(branch, self.review, selection, rows, requests)
+            if fresh and not fresh.keys().isdisjoint(extra["branch"]["indices"]):
+                raise ValueError("choose one experiment per measurement, omit --match to review the new worker")
+            measured = {**(fresh or {}), **answers}
         views = {}
-        pairs = [("original", "publisher", False, None), ("budget", "both", True, None)]
-        if fresh:
-            pairs.append(("measured", "combined", True, fresh))
-        for before, after, changed, results in pairs:
-            for name in (before, after):
-                views[name] = _view(rows, self.primary, self.publisher["focus"]["target"],
-                                    budget=changed, publisher=name == after, fresh=results)
+        pairs = [("original", "publisher", False, None, None), ("budget", "both", True, None, None)]
+        if fresh or branch:
+            pairs.append(("measured", "combined", True, measured, fresh))
+        for before, after, changed, baseline, strict in pairs:
+            views[before] = _view(rows, self.primary, None, budget=changed, publisher=False, fresh=baseline)
+            views[after] = _view(rows, self.primary, self.publisher["focus"]["target"],
+                                 budget=changed, publisher=True, fresh=strict)
         if alternatives:
             missing = [j for j, outcome in enumerate(views["budget"]["outcomes"]) if outcome is None]
             if missing != pick["affectedPrimary"]:
@@ -263,6 +271,11 @@ def _describe(report, pin):
             print("  Original journal", case["journalSha256"])
             print("  Shared request context", case["contextSha256"])
             print("  Separate answers", len(case["indices"]), "· measured seconds", case["observation"]["wallSeconds"])
+    if branch := report.get("branch"):
+        from . import jvm_comparison
+        print(f"New measurement · {branch['freshJob']} · pinned worker import")
+        jvm_comparison.describe(branch)
+        print("The signed publisher edit has no answers on the new measurement.")
     print("Publisher target ·", focus["case"], "·", focus["id"], "· accept", " or ".join(focus["acceptAny"]))
     for name, view in views.items():
         counts = view["counts"]
@@ -288,7 +301,7 @@ def run(args, offline):
     scope = _read(args.scope) if args.scope else None
     if not args.questions and any((args.by, args.keep, args.prefer)):
         raise ValueError("use --by, --keep or --prefer with --questions")
-    if args.forks and any((args.questions, args.save_pick, args.match, args.pick, args.scope, args.save_scope,
+    if args.forks and any((args.branch, args.questions, args.save_pick, args.match, args.pick, args.scope, args.save_scope,
                            args.html, args.verify, args.check, args.json, args.expect is not None)):
         raise ValueError("use --forks separately from checking or displaying an individual pick")
     review = Review(args, offline)
@@ -300,7 +313,7 @@ def run(args, offline):
         if missing := plans.get("unreachable"):
             raise ValueError(f"no eligible change under these constraints for publisher indices {missing}")
         pick = plans[args.prefer or "questions"]
-    report = review.compare(pick, scope, match=args.match)
+    report = review.compare(pick, scope, match=args.match, branch=args.branch)
     raw = encode(report)
     pin = digest(raw)
     if args.expect is not None and pin != args.expect:
@@ -324,4 +337,7 @@ def run(args, offline):
         sys.stdout.buffer.write(raw + b"\n")
     else:
         _describe(report, pin)
-    return int(args.check and bool(report["worker"]["additional"] or report["publisher"]["focus"]["additional"]))
+    branch = report.get("branch")
+    different = branch and (not branch["matched"] or branch["replay"]["status"] != "checked")
+    outside = report["worker"]["additional"] or report["publisher"]["focus"]["additional"]
+    return int(bool(different or (args.check and outside)))
