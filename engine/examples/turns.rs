@@ -69,8 +69,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Use an unchanged prefix only after the entire baseline checked out.
     let cut = rows.iter().position(|row| row.3 != row.4).ok_or("missing proposal")?;
     let prefix = verified.prefix(cut as u64)?;
-    let mut branch = prefix.fork();
+    let mut branch = prefix.branch();
     let mut events = verified.groups().flat_map(|(events, _)| events).copied().collect::<Vec<_>>();
+    let mut original = prefix.branch();
+    original.replay(cut as u64, &events[cut..], |at, decision, effects| {
+        let i = at.offset as usize;
+        check(i, decision, effects, &rows[i].6, events[i].input.before);
+    })?;
+    assert_eq!(original.state(0), verified.owner().state(0));
     for (event, row) in events[cut..].iter_mut().zip(&rows[cut..]) {
         event.input.requested = digest(&row.4);
     }
@@ -84,6 +90,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         println!();
     })?;
+    let mut changed = 0;
+    original.compare(&branch, |_, before, after| {
+        changed += usize::from(before != after);
+    })?;
+    assert_eq!(changed, 1);
     // Keep a cold replay control for the prefix optimization.
     let mut cold = verified.prefix(0)?;
     cold.replay(0, &events, |at, decision, effects| {

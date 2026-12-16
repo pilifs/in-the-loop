@@ -2,6 +2,9 @@
 //! candidate histories all use the same transition. No dispatcher lives here.
 #![forbid(unsafe_code)]
 
+mod branch;
+pub use branch::{Branch, ComparisonError};
+
 pub mod budget;
 pub mod causal;
 pub mod cover;
@@ -116,24 +119,49 @@ impl<R: Rule> Owner<R> {
         &mut self,
         first: u64,
         events: &[Event<R::Input>],
-        mut observe: impl FnMut(At, R::Decision, &[R::Effect]),
+        observe: impl FnMut(At, R::Decision, &[R::Effect]),
     ) -> Result<(), ReplayError> {
-        if first != self.next {
-            return Err(ReplayError::Discontinuity { expected: self.next, found: first });
-        }
-        first.checked_add(events.len() as u64).ok_or(ReplayError::OffsetOverflow)?;
-        if let Some(i) = events.iter().position(|e| e.run as usize >= self.states.len()) {
-            return Err(ReplayError::UnknownRun(At { offset: first + i as u64, run: events[i].run }));
-        }
-
-        for event in events {
-            let at = At { run: event.run, offset: self.next };
-            let state = &mut self.states[event.run as usize];
-            self.scratch.clear();
-            let decision = self.rule.transition(state, at, &event.input, &mut self.scratch);
-            self.next += 1;
-            observe(at, decision, &self.scratch);
-        }
-        Ok(())
+        replay(&self.rule, &mut self.states, &mut self.next, &mut self.scratch, first, events, observe)
     }
+}
+
+// The dense owner and a sparse review differ only in slot access. Keep
+// validation, partition order and observable effects on the same path.
+trait Slots<S> {
+    fn len(&self) -> usize;
+    fn slot(&mut self, run: u32) -> &mut S;
+}
+
+impl<S> Slots<S> for Box<[S]> {
+    fn len(&self) -> usize { self.as_ref().len() }
+    fn slot(&mut self, run: u32) -> &mut S { &mut self[run as usize] }
+}
+
+#[inline]
+fn replay<R: Rule>(
+    rule: &R,
+    states: &mut impl Slots<R::State>,
+    next: &mut u64,
+    scratch: &mut Vec<R::Effect>,
+    first: u64,
+    events: &[Event<R::Input>],
+    mut observe: impl FnMut(At, R::Decision, &[R::Effect]),
+) -> Result<(), ReplayError> {
+    if first != *next {
+        return Err(ReplayError::Discontinuity { expected: *next, found: first });
+    }
+    first.checked_add(events.len() as u64).ok_or(ReplayError::OffsetOverflow)?;
+    if let Some(i) = events.iter().position(|e| e.run as usize >= states.len()) {
+        return Err(ReplayError::UnknownRun(At { offset: first + i as u64, run: events[i].run }));
+    }
+
+    for event in events {
+        let at = At { run: event.run, offset: *next };
+        let state = states.slot(event.run);
+        scratch.clear();
+        let decision = rule.transition(state, at, &event.input, scratch);
+        *next += 1;
+        observe(at, decision, scratch);
+    }
+    Ok(())
 }

@@ -318,7 +318,7 @@ The packaged reader uses the scalar path throughout.
 2. Implement [Rule](src/lib.rs) over typed inputs, immutable configuration and a small default state. Keep wall time, external calls, randomness and mutable globals outside. Return a refusal as a decision. Record a result as another input. [StepProgress](src/timeout.rs)
 3. Give each atomic set of facts one slot. Intern external identities to dense u32 slots before replay. Keep the mapping stable with the input tape. Histories sharing a budget belong together, or need explicit reservation requests to a separate owner.
 4. Feed contiguous slices to `Owner::replay`. The caller supplies the first zero-based partition offset. A gap, repeated batch or invalid slot rejects the whole slice before transition. Offsets catch delivery mistakes at batch boundaries. Domain duplicates at new offsets are the rule's responsibility.
-5. Check decisions, ordered effects and state against the oracle before changing the rule. Fork at a known prefix with `Owner::fork`. It clones the table and the pinned rule, so clone cost scales with state size. Apply a changed input only to the branch. Rebuild from the start for a different implementation.
+5. Check decisions, ordered effects and state against the oracle before changing the rule. Fork at a known prefix with `Owner::branch` for a sparse edit or `Owner::fork` for an independent full copy. Apply a changed input only to the branch. Rebuild from the start for a different implementation.
 
 The hot path uses a flat state array, monomorphized calls and a reused effect buffer.
 The observer borrows requests only until the next event.
@@ -326,6 +326,68 @@ There is no dispatch service in the replay API.
 Rust cannot prevent user-supplied code from performing I/O. Only run trusted rules and observers.
 The [contract tests](../lib/tests/event_engine.rs) also run through the repository's tiered suite.
 Keep the crate in this checkout so Cargo can find those tests and the shared SHA-256 implementation.
+
+### Compare two small edits to a warm prefix
+
+Use [`Owner::branch`](src/branch.rs) when a proposal touches only a small fraction of the slots.
+It borrows the same immutable rule and parent table.
+The first input to a slot makes one independent copy of that state.
+Each subsequent access costs a lookup in a sorted map of the touched slots.
+No table or effect buffer is copied at construction.
+
+```rust
+let mut original = prefix.branch();
+let mut candidate = prefix.branch();
+original.replay(prefix.next_offset(), recorded, observe_baseline)?;
+candidate.replay(prefix.next_offset(), edited, observe_candidate)?;
+original.compare(&candidate, |id, before, after| {
+    if before != after {
+        changes.push(id);
+    }
+})?;
+```
+
+The [turn example](examples/turns.rs) compares an edited prompt against a replay from the same verified cut.
+Compare the requests and decisions in the observers as well.
+Equal final states can hide different work.
+`compare` checks parent identity and equal final offsets before calling the visitor.
+It visits the union of touched slots in ascending order, once per slot.
+When an edit routes an event to another slot, both slots participate.
+The caller is responsible for matching the input context and for defining equality on observable state.
+
+`touched_states()` compares a single branch to its starting prefix.
+`into_owner()` moves updated slots and copies the rest to detach a candidate from its parent.
+Use `fork()` directly for a long suffix that will visit most of the table.
+Dense replay avoids a map lookup on each input.
+All three paths check the complete batch before transitioning and leave external dispatch to the caller.
+
+To measure both approaches, run the [branch benchmark](examples/branches.rs).
+
+```sh
+cargo build --manifest-path engine/Cargo.toml --release --locked --example branches
+taskset -c 6 engine/target/release/examples/branches
+```
+
+It processes one million lease events into a 16 MiB table with 262,144 slots and changes the next decision by redirecting one tick.
+The remaining 255 events concentrate on that slot or spread over the table.
+Each process alternates 31 trial pairs after a warmup pair.
+The clock starts before creating the fork, includes accepting the input and recording its result, and ends before teardown.
+The observation vector is preallocated. Generating inputs, preparing the prefix, disk and dispatch are excluded.
+After each trial the benchmark checks every offset, decision, request, final state and unchanged parent slot against scalar execution.
+
+On 16 December 2026 on CPU 6 of the shared virtualized AMD Ryzen AI Max+ 395 host with rustc 1.99.1, three invocations gave the following medians of the trial medians.
+Each time includes fork creation. Sub-microsecond results include clock overhead.
+
+| Slots reached | Method | Through first input | Through 256 inputs | Emitted intents |
+|---|---|---:|---:|---:|
+| 1 | Dense copy | 740.05 µs | 742.41 µs | 140 |
+| 1 | Sparse branch | 0.72 µs | 2.90 µs | 140 |
+| 256 | Dense copy | 766.96 µs | 784.90 µs | 256 |
+| 256 | Sparse branch | 0.69 µs | 26.90 µs | 256 |
+
+Once the first event had run, the remaining scattered inputs cost 26.29 µs on a sparse branch and 17.48 µs on the dense table.
+Most of the saving came from avoiding the initial copy.
+The state checksums were `94de2445b01421be` and `200bbe92cb22b068` for the two layouts of events.
 
 ## Commit and recover
 

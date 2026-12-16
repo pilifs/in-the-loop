@@ -4,6 +4,26 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Comparing a small edit on a large prefix
+
+After one million synthetic lease events, a reviewer can borrow the parent and replay two different suffixes without cloning its entire 16 MiB state table.
+The [sparse branch](../../engine/README.md#compare-two-small-edits-to-a-warm-prefix) copies only the slots receiving events.
+The [comparison](../../engine/src/branch.rs) requires the same parent and final offset, and includes slots reached on just one side.
+Both paths still check every input. A late change can produce a different request even when the state later converges.
+
+| 256-event suffix | Full copy and replay | Sparse fork and replay |
+|---|---:|---:|
+| One repeated slot | 742.41 µs | 2.90 µs |
+| 256 distinct slots | 784.90 µs | 26.90 µs |
+
+The [benchmark](../../engine/examples/branches.rs) checked all 262,144 final states, every decision and every request for each trial and verified that the parent was unchanged.
+The figures use the median of three runs of 31 alternating pairs on CPU 6, excluding input preparation, validation of the results and teardown.
+Dense replay was faster on the remaining 255 scattered events after paying for the initial copy.
+
+The [eight-turn example](../../engine/examples/turns.rs) now compares original and edited branches of the recovered journal.
+Its cold replay control still produced the same state.
+The [storage workload](../../engine/README.md#measure-local-persistence) reproduced the same 21,162,444-byte file, and the timeout oracle matched all 2,873 events across 38 steps.
+
 ## Choosing when a collection rule would take effect
 
 The [December comparison](../tools/loop_review/admissions.md#compare-all-start-times) has 4,031 jobs and 281 consumer admissions.
@@ -264,7 +284,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for projected stream handling, prompt forks, dependency queries, indexed budget selection and receipt replay, minimum planning, compressed time observations, resource comparisons and delivery verification.
+The checkout uses the compiled core for projected stream handling, prompt forks, prerequisite decisions, dependency queries, indexed budget selection and receipt replay, minimum planning, compressed time observations, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.

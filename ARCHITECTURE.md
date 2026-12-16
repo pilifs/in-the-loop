@@ -277,7 +277,9 @@ The [architecture test](llm-dlc/tools/test_architecture.py) checks two boundarie
 The run controller, worker view and admission workflow read the same [run record](llm-dlc/tools/run_record.py). Its helpers also read command text and write run messages atomically. The [queue settings](llm-dlc/tools/queue_settings.py) supply entry names and insertion order. The queue controller records a stopped phase’s landing, and the [queue keeper](llm-dlc/tools/queue_keeping.py) reports a settled setup batch once.
 
 The [Rust event engine](engine/README.md) owns local execution of typed event batches and in-memory forks.
-Its [journal](engine/src/journal.rs) releases receipts after group commit, verifies outcomes during recovery and can restore a pinned history for review.
+A [sparse branch](engine/src/branch.rs) borrows a fixed parent, copies slots on first use and compares two equal-length suffixes across the union of their touched slots.
+It uses the same input validation and transitions as a full copy. Neither kind of fork can dispatch work.
+The [engine journal](engine/src/journal.rs) releases receipts after group commit, verifies outcomes during recovery and can restore a pinned history for review.
 A [snapshot](engine/src/journal/snapshot.rs) pins the rule, stream, ordered slot states and committed byte position for read-only recovery.
 An independent snapshot pin authorizes skipping the earlier journal bytes.
 The reader checks the boundary and every later frame against the requested head.

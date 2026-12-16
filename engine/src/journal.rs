@@ -148,7 +148,8 @@ impl<R: Rule> History<R> {
     }
 
     /// Rebuild the prefix before offset. Keep the returned owner as a warm
-    /// snapshot and call fork() on it for each proposed suffix.
+    /// snapshot. Use [Owner::branch] for sparse edits or [Owner::fork]
+    /// for a fully detached copy of every slot.
     pub fn prefix(&self, offset: u64) -> io::Result<Owner<R>>
     where
         R: Clone,

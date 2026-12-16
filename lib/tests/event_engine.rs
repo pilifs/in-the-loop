@@ -1242,3 +1242,130 @@ fn parallel_cutovers_match_independent_replay_across_uneven_groups() {
     }
     assert!(cutovers(&steps, &labels[1..], 151, &[]).is_none());
 }
+
+#[test]
+fn sparse_branches_copy_only_touched_slots_and_detach_without_recloning_them() {
+    use std::{cell::Cell, rc::Rc};
+
+    #[derive(Default)]
+    struct Slot(u64, Rc<Cell<usize>>);
+    impl Clone for Slot {
+        fn clone(&self) -> Self {
+            self.1.set(self.1.get() + 1);
+            Self(self.0, self.1.clone())
+        }
+    }
+
+    #[derive(Clone)]
+    struct Add;
+    impl Rule for Add {
+        type Input = u64;
+        type State = Slot;
+        type Decision = u64;
+        type Effect = At;
+
+        fn transition(&self, state: &mut Slot, at: At, value: &u64, out: &mut Vec<At>) -> u64 {
+            state.0 += value;
+            if *value > 0 { out.push(at); }
+            state.0
+        }
+    }
+
+    let input = |run, input| Event { run, input };
+    let mut parent = Owner::new(Add, 4);
+    parent.replay(0, &[input(2, 7)], |_, _, _| {}).unwrap();
+    let clones = || (0..4).map(|i| parent.state(i).unwrap().1.get()).collect::<Vec<_>>();
+    let mut first = parent.branch();
+    let mut second = parent.branch();
+    assert_eq!(first.next_offset(), 1);
+    assert!(first.state(4).is_none());
+    assert!(std::ptr::eq(first.state(2).unwrap(), parent.state(2).unwrap()));
+    let invalid = [input(2, 5), input(4, 0)];
+    assert_eq!(first.replay(2, &invalid, |_, _, _| panic!()),
+               Err(ReplayError::Discontinuity { expected: 1, found: 2 }));
+    assert_eq!(first.replay(1, &invalid, |_, _, _| panic!()),
+               Err(ReplayError::UnknownRun(At { offset: 2, run: 4 })));
+    assert_eq!(first.touched(), 0);
+    assert_eq!(clones(), [0, 0, 0, 0]);
+    let mut seen = Vec::new();
+    first.replay(1, &[input(2, 5), input(0, 0), input(2, 1)], |at, decision, outputs| {
+        seen.push((at.offset, decision, outputs.to_vec()));
+    }).unwrap();
+    assert_eq!(seen, [(1, 12, vec![At { run: 2, offset: 1 }]), (2, 0, vec![]),
+                      (3, 13, vec![At { run: 2, offset: 3 }])]);
+    assert_eq!(first.touched(), 2);
+    assert_eq!(first.touched_states().map(|(i, a, b)| (i, a.0, b.0)).collect::<Vec<_>>(),
+               [(0, 0, 0), (2, 7, 13)]);
+    assert_eq!(clones(), [1, 0, 1, 0]);
+    let mut detached = first.into_owner();
+    assert_eq!(clones(), [1, 1, 1, 1]);
+    assert_eq!(detached.next_offset(), 4);
+    assert_eq!(detached.state(2).unwrap().0, 13);
+    second.replay(1, &[input(2, 20)], |_, _, _| {}).unwrap();
+    assert_eq!(second.state(2).unwrap().0, 27);
+    assert_eq!(parent.state(2).unwrap().0, 7);
+    parent.replay(1, &[input(2, 23)], |_, _, _| {}).unwrap();
+    detached.replay(4, &[input(2, 1)], |_, _, _| {}).unwrap();
+    assert_eq!(parent.state(2).unwrap().0, 30);
+    assert_eq!(detached.state(2).unwrap().0, 14);
+}
+
+#[test]
+fn branching_a_pinned_prefix_needs_no_clone_of_the_rule_or_its_scratch() {
+    struct Fixed;
+    impl Rule for Fixed {
+        type Input = u32;
+        type State = Vec<u32>;
+        type Decision = usize;
+        type Effect = u32;
+        fn transition(
+            &self, state: &mut Vec<u32>, _: At, count: &u32, out: &mut Vec<u32>,
+        ) -> usize {
+            assert!(out.is_empty());
+            state.push(*count);
+            out.extend(0..*count);
+            state.len()
+        }
+    }
+
+    let mut owner = Owner::new(Fixed, 2);
+    owner.replay(0, &[Event { run: 1, input: 8192 }], |_, _, _| {}).unwrap();
+    let mut branch = owner.branch();
+    branch.replay(1, &[Event { run: 1, input: 1 }], |at, n, out| {
+        assert_eq!(at.offset, 1);
+        assert_eq!(n, 2);
+        assert_eq!(out, [0]);
+    }).unwrap();
+    assert_eq!(branch.state(1).unwrap(), &[8192, 1]);
+    assert_eq!(owner.state(1).unwrap(), &[8192]);
+}
+
+#[test]
+fn sibling_comparison_includes_rerouted_events_and_refuses_unrelated_prefixes() {
+    let mut owner = runner();
+    owner.replay(0, &[poll(0, 0.5)], |_, _, _| {}).unwrap();
+    let mut original = owner.branch();
+    let mut edited = owner.branch();
+    original.replay(1, &[poll(1, 0.5)], |_, _, _| {}).unwrap();
+    assert_eq!(original.compare(&edited, |_, _, _| panic!()), Err(ComparisonError::DifferentOffset));
+    edited.replay(1, &[poll(0, 2.)], |_, _, _| {}).unwrap();
+    assert_eq!(original.compare(&runner().branch(), |_, _, _| panic!()), Err(ComparisonError::DifferentParent));
+    let mut visited = Vec::new();
+    original.compare(&edited, |slot, a, b| {
+        visited.push(slot);
+        assert_eq!(Some(a), original.state(slot));
+        assert_eq!(Some(b), edited.state(slot));
+        if slot == 0 {
+            assert_eq!(Some(a), owner.state(slot));
+        } else {
+            assert_eq!(Some(b), owner.state(slot));
+        }
+    }).unwrap();
+    assert_eq!(visited, [0, 1]);
+    let mut same = Vec::new();
+    original.compare(&original, |slot, a, b| {
+        assert_eq!(a, b);
+        same.push(slot);
+    }).unwrap();
+    assert_eq!(same, [1]);
+}
