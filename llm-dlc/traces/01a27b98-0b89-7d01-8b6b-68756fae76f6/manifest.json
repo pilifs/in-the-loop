@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T00:00:34.642Z",
-  "duration_seconds": 9342,
+  "ended": "2026-12-16T00:15:47.472Z",
+  "duration_seconds": 10255,
   "stats": {
-    "turns": 7,
-    "api_calls": 775,
-    "tool_calls": 1337,
+    "turns": 8,
+    "api_calls": 848,
+    "tool_calls": 1451,
     "tool_errors": 19,
-    "compactions": 4,
+    "compactions": 5,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 1484194,
-      "output_tokens": 298420,
-      "cache_read_input_tokens": 154131699,
+      "input_tokens": 1657383,
+      "output_tokens": 325838,
+      "cache_read_input_tokens": 164122692,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 672,
-    "Bash": 595,
+    "exec": 733,
+    "Bash": 644,
+    "spawn_agent": 21,
     "apply_patch": 20,
-    "spawn_agent": 18,
-    "followup_task": 16,
+    "followup_task": 17,
     "send_message": 13,
     "list_agents": 3
   },
@@ -120,24 +120,38 @@
     {
       "index": 4,
       "started": "2026-12-15T23:30:48.956Z",
-      "ended": "2026-12-16T00:00:34.642Z",
+      "ended": "2026-12-16T00:03:26.348Z",
       "turns": 1,
-      "api_calls": 166,
+      "api_calls": 170,
       "usage": {
-        "input_tokens": 290473,
-        "output_tokens": 60326,
-        "cache_read_input_tokens": 31725467,
+        "input_tokens": 292302,
+        "output_tokens": 65864,
+        "cache_read_input_tokens": 32880033,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 287968
+      "peak_context_tokens": 289722
+    },
+    {
+      "index": 5,
+      "started": "2026-12-16T00:03:26.355Z",
+      "ended": "2026-12-16T00:15:47.472Z",
+      "turns": 1,
+      "api_calls": 69,
+      "usage": {
+        "input_tokens": 171360,
+        "output_tokens": 21880,
+        "cache_read_input_tokens": 8836427,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 176709
     }
   ],
   "log": {
-    "sha256": "023b83a25c265c370e52f26a73985a186ef5f54272cb34b9a71a1bf7b958cb40",
-    "bytes": 11953126,
-    "lines": 6176,
+    "sha256": "c40de73087a638a65f3bd654a03bf9d985a700e0b5fb55d1975646cbb480312f",
+    "bytes": 13283029,
+    "lines": 6731,
     "gzip_bytes": null,
-    "cutId": "5eb575d7e2095c82feee6d558020d91338c7a4194fde8a81430f610e28f7e86d",
+    "cutId": "a561a416bf23190db6f6e94c66ea381fb4f09ae509e59ccd58aef2d314bbfe88",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -270,6 +284,14 @@
       "summary": "Compare worker ceilings offline and simulate incomplete histories",
       "body": "Track a job across a chart of worker ceilings. Export the chart with peer evidence, a reader and a digest for each decision report. Flag an assignment that drops a peer before its recorded finish. Add a seeded simulation with early setup, delayed starts and releases, missing receipts and whole-second clocks.\n\nChromium at 390 and 1,280 pixels and the isolated reader agreed on all thirteen ceilings. Seed 42 generated 500 schedules and 40,000 starts. The 35,157 retained assignments reproduced all 25,550 conflicts and every bound held when reduced to clocks. All 275 selected tests in nine suites and cost lint passed.",
       "log_sha256": "023b83a25c265c370e52f26a73985a186ef5f54272cb34b9a71a1bf7b958cb40"
+    },
+    {
+      "change_id": "qwktwmzumqrnqmxqpllypqlttoxtyyll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reproduce a worker’s handover response from the journal",
+      "body": "Bind a session regression case to the actual isolated test request, runner code, collector index and full step log. Check the source and original journal prefixes against each other. A teammate can verify the calculated response offline while keeping the worker’s execution and identity separate.\n\nThe December 15 calculation reproduced byte for byte from both commits and in a portable reader without a checkout or network. Five modified observations failed and the earlier failed test branch still imported identically. All 275 tests in the nine selected suites passed. The test inventory lint passed.",
+      "log_sha256": "c40de73087a638a65f3bd654a03bf9d985a700e0b5fb55d1975646cbb480312f"
     }
   ],
   "logs": {
@@ -414,6 +436,15 @@
       "lines": 6176,
       "gzip_bytes": null,
       "cutId": "5eb575d7e2095c82feee6d558020d91338c7a4194fde8a81430f610e28f7e86d",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "c40de73087a638a65f3bd654a03bf9d985a700e0b5fb55d1975646cbb480312f": {
+      "url": null,
+      "bytes": 13283029,
+      "lines": 6731,
+      "gzip_bytes": null,
+      "cutId": "a561a416bf23190db6f6e94c66ea381fb4f09ae509e59ccd58aef2d314bbfe88",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

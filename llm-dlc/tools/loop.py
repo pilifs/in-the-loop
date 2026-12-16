@@ -82,6 +82,12 @@ def parser():
     case.add_argument("--history", type=Path, required=PORTABLE, help="use a portable history instead of the checkout journal")
     case.add_argument("--expect", metavar="SHA256", help="require this digest of the case")
     case.add_argument("--json", action="store_true", help="show all differences, code versions and counts")
+    case.add_argument("--worker", type=Path, help="also reproduce the response in a worker observation")
+    case.add_argument("--expect-worker", metavar="SHA256", help="require this digest of the worker observation")
+    if not PORTABLE:
+        case.add_argument("--collect", nargs=2, metavar=("JOB", "COMMIT"),
+                          help="rebuild a worker observation from a collected test and its source")
+        case.add_argument("--save-worker", type=Path, help="save the verified observation from --collect")
     sessions = commands.add_parser("sessions", help="replay and fork the watcher's session handovers", allow_abbrev=False)
     sessions.add_argument("history", type=Path, nargs="?" if not PORTABLE else None)
     if not PORTABLE:

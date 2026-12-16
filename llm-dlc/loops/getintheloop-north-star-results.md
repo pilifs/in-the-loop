@@ -187,6 +187,15 @@ The log matched its SHA-256 `67ad924d73389fbef3cd9d660a5f1f2f470e2679eeebd08e05d
 The local CLI checked the case in a median 161 ms using the exported journal files or 65 ms from the portable history.
 Both timings include seven fresh Python processes per mode with warm files.
 
+[Reproducing the worker response](../tools/loop_review/sessions.md#reproduce-a-response-reported-by-a-worker) on December 16 gave SHA-256 `f5351431d5324e8897b4bf0e709301a8a9c55964c7fc4d8f7c424366024f91af` for the complete JSON line without its line ending.
+The journal through event 2511 matched at the worker source and the original review commit.
+The runner digest matched the tree it named.
+The [observation](../tools/loop_review/examples/review-worker.json) reproduced from collector commit `43a4be6a264517000bddfa8bc8bebc80e33a6250`.
+The portable reader independently computed that line in a median 68.5 ms including startup across seven fresh processes on this host with warm files and no checkout, network, site packages or executable search path.
+It rejected changes to the case, response and test count, and detected substitutions of the source or log digest against the observation pin.
+This reproduces the comparison using the same rule.
+The execution and isolation remain worker reports.
+
 The 1,477-byte browser download matched the case created from Git.
 The portable reader checked all eight downloads with an empty executable search path.
 A restart from event 2099 reproduced the same HTML as a fresh Git import.

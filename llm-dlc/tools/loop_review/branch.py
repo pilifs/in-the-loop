@@ -94,15 +94,12 @@ def check(job, saved, row, original):
         raise ValueError("job differs from the reviewed branch")
 
 
-def collect(git, saved, row, original, key):
-    """Check the fresh occurrence without supplying a historical answer to a different request."""
+def test_step(git, job, result, refs):
+    """Reconcile one isolated test and its complete log without running any part of it."""
     import evidence
     import layout
 
-    job, result, refs = recorded(git, key)
-    check(job, saved, row, original)
-    if not result:
-        raise ValueError("no collected branch result in this tree")
+    key = job["id"]
     sources = {s["format"]: s for s in refs if s["disposition"] == "imported"}
     if not {"itl-job-result/v2", "verification-results-index/v1"} <= sources.keys():
         raise ValueError("branch needs a collected result and matching index")
@@ -116,6 +113,8 @@ def collect(git, saved, row, original, key):
             or step["network"].get("enforced") is not True or result["outputs"]):
         raise ValueError("branch isolation or command context differs")
     log = step["log"]
+    if set(spec["promises"]["tests"]) != {"min"}:
+        raise ValueError("expected a test count measured from the log alone")
     if log["truncated"] is not False or not re.fullmatch(r"logs/[a-z0-9-]+\.log", log["path"]):
         raise ValueError("full branch log required")
     path = result_path.removesuffix("result.json") + log["path"]
@@ -132,6 +131,20 @@ def collect(git, saved, row, original, key):
         tests = evidence.tests(spec["promises"]["tests"], Path(folder), copy)
     if step["status"] in ("passed", "failed") and encode(step.get("evidence")) != encode([tests]):
         raise ValueError("test count differs from the branch log")
+    return sources, fact, path, raw, tests
+
+
+def collect(git, saved, row, original, key):
+    """Check the fresh occurrence without supplying a historical answer to a different request."""
+    job, result, refs = recorded(git, key)
+    check(job, saved, row, original)
+    if not result:
+        raise ValueError("no collected branch result in this tree")
+    sources, fact, path, _, tests = test_step(git, job, result, refs)
+    result_path = sources["itl-job-result/v2"]["locator"]
+    step, = result["steps"]
+    spec, = job["steps"]
+    log = step["log"]
     return dict(schema=observation.SCHEMA, revision=git.sha, links=job["links"],
                 embedded="embedded itl-job/v2" in sources,
                 resultPath=result_path, logPath=path, receiptSha256=sources["itl-job-result/v2"]["sha256"],

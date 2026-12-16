@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, phases, recheck, rules
+from loop_review import session_worker, branch, bundle, capture, digest, edits, encode, engine, files, observation, phases, recheck, rules
 from loop_review import admission, admissions, downstream, session_capture, session_case, session_replay as sessions, workers
 from test_viewer_snapshot_jobs import fixture
 
@@ -93,6 +93,18 @@ class Review(unittest.TestCase):
         history = session_capture.checkout(case["revision"], case["through"])
         result = session_case.compare(case, history)
         self.assertTrue(result["matched"], result)
+        # Compare the original report in its own code version, so an unrelated
+        # source edit need not freeze the current reader at that version.
+        worker = bundle.read(Path(__file__).parent / "loop_review/examples/review-worker.json")
+        reported = dict(result, testedCode=case["code"])
+        pin = "a1621d6247175cccb041e33d8eebc3348607a0f500d426ab01adeb68be419ae8"
+        session_worker.verify(worker, reported, pin)
+        with self.assertRaisesRegex(ValueError, "response"):
+            session_worker.verify(worker, dict(reported, stateSha256="0" * 64))
+        with self.assertRaisesRegex(ValueError, "observation"):
+            session_worker.verify(dict(worker, logSha256="1" * 64), reported, pin)
+        with self.assertRaisesRegex(ValueError, "test evidence"):
+            session_worker.verify(dict(worker, executed=0), reported)
         # A strict greater-than cutoff gives the same recorded actions at
         # 450k. Only the reviewed fork catches the equality change.
         original = sessions.handover_policy.handover_decision

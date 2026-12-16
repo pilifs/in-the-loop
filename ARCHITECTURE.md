@@ -321,6 +321,9 @@ A session fork can make a job submission uncertain even when the job’s own tim
 The reader reports these jobs separately from repeated runs, preparation work and starts with missing handover evidence.
 A [regression case](llm-dlc/tools/loop_review/session_case.py) from the browser or CLI binds the observations and journal prefix.
 `loop.py check-sessions` applies the checkout’s rule to that prefix in a fresh replay and reports differences from the saved comparison.
+[Worker comparison](llm-dlc/tools/loop_review/sessions.md#reproduce-a-response-reported-by-a-worker) binds that check to a [collected response](llm-dlc/tools/loop_review/session_worker.py).
+The importer checks the original and submitted journal prefixes, runner code, declaration and complete step log, sharing the [branch test reader](llm-dlc/tools/loop_review/branch.py).
+The offline reader recomputes the response while leaving worker identity and physical execution unverified.
 [Sharing procedure and authority](llm-dlc/tools/loop_review/sharing.md)
 [Tests](llm-dlc/tools/test_loop_review.py) cover the evidence boundary, independent gaps and edited copies.
 

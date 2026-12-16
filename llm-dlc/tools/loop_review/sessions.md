@@ -188,3 +188,46 @@ A changed worker request still has no supported result.
 The snapshot and downloaded regression case cover only the session decisions.
 Attaching a time review rebuilds its evidence from the two supplied files on each run.
 The private page includes job IDs and historical times.
+
+## Reproduce a response reported by a worker
+
+A [collected test](examples/review-worker.json) returned the whole handover check in the first line of its step log.
+Compare it locally, with Python 3.11 or later.
+Use the checkout’s journal or add `--history starts.loop` with the portable reader.
+
+```sh
+tool=llm-dlc/tools/loop.py
+ex=llm-dlc/tools/loop_review/examples
+pin=a1621d6247175cccb041e33d8eebc3348607a0f500d426ab01adeb68be419ae8
+python3 -B -S "$tool" check-sessions "$ex/review-at-boundary.json" \
+  --worker "$ex/review-worker.json" --expect-worker "$pin"
+```
+
+The reader checks the regression case as usual.
+It also checks the tested rule and engine digests and the exact bytes of the JSON response, including the state digest and coverage.
+An otherwise harmless change to the rule’s source can therefore break exact reproduction.
+The observation pin covers canonical JSON without the final newline.
+Obtain it independently or check the observation against Git.
+On its own a match with an unverified import says nothing about the worker.
+
+With the collector, runner, source and original review commits available locally, check the evidence from scratch.
+
+```sh
+job=20261215-231729-check-the-review-handover-at-exactly-443-b70266733dd3
+collector=43a4be6a264517000bddfa8bc8bebc80e33a6250
+python3 -B -S "$tool" check-sessions "$ex/review-at-boundary.json" \
+  --worker "$ex/review-worker.json" --expect-worker "$pin" --collect "$job" "$collector"
+```
+
+Here `--collect` only reads local Git objects.
+It reconciles the declaration at the job source with the collected receipt and result index.
+The [importer](session_worker.py) accepts a single network-isolated test step that checks a pinned case under `loop_review/examples` and runs one named companion test.
+It rebuilds the runner code digest, checks the full log against its digest, reads back the test count and name and retains the first line’s digest.
+It requires identical journal projections through the requested event at the case origin and worker source.
+No code or command is loaded from those trees for execution.
+Use `--save-worker FILE` with `--collect` to save a fresh observation after the checks.
+The portable copy omits scripts, log bodies, host details and session identifiers.
+
+The worker reports the execution, network isolation and test outcome.
+The reader reproduces the calculation locally using the same rule.
+It neither reruns the companion process nor authenticates the worker’s identity.

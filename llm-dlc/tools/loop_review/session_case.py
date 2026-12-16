@@ -62,18 +62,37 @@ def compare(case, history):
 
 
 def run(args, offline):
-    sys.addaudithook(offline)
+    from . import session_worker
     case = bundle.read(args.case)
-    if args.expect and digest(encode(case)) != args.expect:
+    if args.expect is not None and digest(encode(case)) != args.expect:
         raise ValueError("regression case differs from the supplied pin")
     if case["schema"] != CASE or not re.fullmatch("[0-9a-f]{40}", case["revision"]):
         raise ValueError("unsupported session case")
-    if args.history:
-        history = files.read(args.history)[0]
-    else:
-        from .session_capture import checkout
-        history = checkout(case["revision"], case["through"])
+    collect, save = getattr(args, "collect", None), getattr(args, "save_worker", None)
+    if (save and not collect) or (args.expect_worker is not None and not (collect or args.worker)) or (collect and args.history):
+        raise ValueError("use --collect without --history to rebuild worker evidence before saving or comparing")
+    packet = bundle.read(args.worker) if args.worker else None
+    if args.worker and not isinstance(packet, dict):
+        raise ValueError("expected a worker observation")
+    if collect:
+        rebuilt, history = session_worker.collect(case, *collect)
+        if packet is not None and encode(rebuilt) != encode(packet):
+            raise ValueError("worker observation differs from the collected job")
+        packet = rebuilt
+    sys.addaudithook(offline)
+    if not collect:
+        if args.history:
+            history = files.read(args.history)[0]
+        else:
+            from .session_capture import checkout
+            history = checkout(case["revision"], case["through"])
     result = compare(case, history)
+    if packet is not None:
+        pin = session_worker.verify(packet, result, args.expect_worker)
+        result = dict(result, worker=dict(observation=packet, sha256=pin, checkedAgainstGit=bool(collect),
+                                         pinned=bool(args.expect_worker), responseReproduced=True))
+        if save:
+            files.put(save, encode(packet) + b"\n")
     if args.json:
         print(encode(result).decode())
     else:
@@ -91,4 +110,10 @@ def run(args, offline):
             print("Source", first["locator"])
         print("State SHA-256", result["stateSha256"])
         print("Case matched." if result["matched"] else "Case differs. Check the recorded expectations and the new state.")
+        if packet is not None:
+            basis = "checked against Git" if collect else "pinned import" if args.expect_worker else "unverified import"
+            print(f"Worker report · {packet['attempt']} · {basis} · 1 test executed · no skips · network disabled")
+            print(f"Reproduced the response from the journal · SHA-256 {packet['responseSha256']}")
+            print("Worker identity and physical execution remain unauthenticated.")
+            print("Observation SHA-256", pin)
     return int(not result["matched"])
