@@ -4,6 +4,18 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Recovering a lost append acknowledgement
+
+The [turn example](../../engine/README.md#fork-a-prompt) discarded the reply to a successful local write.
+Using the previous head and submitted inputs, the [journal](../../engine/README.md#resolve-an-uncertain-append) recovered all eight decisions without a second append.
+The resulting file matched the earlier run byte for byte, SHA-256 `a2d9e256430a5edcca7a06de26f7e3a5262461340eb754c2ed2af6a227cea41c`.
+The fork still needed a fresh reply at turn 2 and retained the recorded replies at turns 1, 4 and 8.
+
+[Failure tests](../../lib/tests/event_engine.rs) injected an error after persistence, checked recovered effect identities against a full audit and restored a snapshot taken immediately after recovery.
+They also exercised an absent batch, a competing writer, signed zero, a changed rule, a torn frame, damaged bytes and an extra append.
+This result assumes an intact local file and an independently retained pre-submit head.
+It says nothing about whether a worker already performed a requested action.
+
 ## Comparing 300 local resource proposals
 
 A fresh process took **239 ms** to compare 300 sets of worker, CPU and memory limits on the 4,031-job [December capacity import](../tools/loop_review/capacity.md#compare-hundreds-of-proposals).

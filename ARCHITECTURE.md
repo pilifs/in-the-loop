@@ -282,6 +282,9 @@ A [snapshot](engine/src/journal/snapshot.rs) pins the rule, stream, ordered slot
 An independent snapshot pin authorizes skipping the earlier journal bytes.
 The reader checks the boundary and every later frame against the requested head.
 Writable resume and effect recovery still read the complete journal.
+After a lost append acknowledgement, the writer can [resolve a single batch](engine/README.md#resolve-an-uncertain-append) under its file lock.
+It checks the prior head, accepts either that exact prefix or its one matching successor and syncs before releasing receipts.
+External delivery still needs separate evidence from the sink.
 The [turn rule](engine/src/turns.rs) checks historical reply reuse on request commitments from the [Python verifier](llm-dlc/tools/loop_review/turns.py).
 [One writer](engine/src/lib.rs) applies the same rule at each partition offset and exposes proposed effects for comparison.
 The [timeout transition](engine/src/timeout.rs) shadows [the runner policy](jobs/timeout_policy.py).

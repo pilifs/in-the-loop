@@ -51,7 +51,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let id = Identity { stream: "stand-in-turns", revision: "turn-review/v1", slots: 1 };
     let log = Journal::create(Local::create(&path)?, id, Review)?;
-    let (log, committed) = log.commit(0, &events)?;
+    // Lose the response to the write. Only the pre-submit head and inputs
+    // survive at the caller. Recover the receipts without a second append.
+    let prior = log.head().clone();
+    drop(log.commit(prior.next, &events)?);
+    let (log, committed) = Journal::resolve(&path, id, Review, &prior, &events)?;
+    let committed = committed.ok_or("missing turn batch")?;
     for receipt in &committed.receipts {
         let i = receipt.at.offset as usize;
         check(i, receipt.decision, &receipt.effects, &rows[i].6, events[i].input.before);

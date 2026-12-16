@@ -12,34 +12,35 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T17:27:13.933Z",
-  "duration_seconds": 8907,
+  "ended": "2026-12-16T17:37:51.604Z",
+  "duration_seconds": 9545,
   "stats": {
-    "turns": 4,
-    "api_calls": 746,
-    "tool_calls": 1279,
+    "turns": 5,
+    "api_calls": 800,
+    "tool_calls": 1368,
     "tool_errors": 16,
-    "compactions": 3,
+    "compactions": 4,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 1316092,
-      "output_tokens": 256320,
-      "cache_read_input_tokens": 168439653,
+      "input_tokens": 1489084,
+      "output_tokens": 277605,
+      "cache_read_input_tokens": 175567558,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 658,
-    "Bash": 575,
-    "followup_task": 14,
-    "spawn_agent": 12,
-    "apply_patch": 10,
+    "exec": 700,
+    "Bash": 616,
+    "followup_task": 16,
+    "spawn_agent": 15,
+    "apply_patch": 11,
     "send_message": 9,
     "list_agents": 1
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "engine/README.md",
+    "engine/examples/turns.rs",
     "engine/review_benchmark.py",
     "engine/src/causal.rs",
     "lib/tests/event_engine.rs",
@@ -100,24 +101,38 @@
     {
       "index": 3,
       "started": "2026-12-16T17:02:16.722Z",
-      "ended": "2026-12-16T17:27:13.933Z",
+      "ended": "2026-12-16T17:29:29.521Z",
       "turns": 1,
-      "api_calls": 144,
+      "api_calls": 147,
       "usage": {
-        "input_tokens": 293939,
-        "output_tokens": 48004,
-        "cache_read_input_tokens": 28250017,
+        "input_tokens": 295901,
+        "output_tokens": 52328,
+        "cache_read_input_tokens": 29126232,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 291445
+      "peak_context_tokens": 293356
+    },
+    {
+      "index": 4,
+      "started": "2026-12-16T17:29:29.528Z",
+      "ended": "2026-12-16T17:37:51.604Z",
+      "turns": 1,
+      "api_calls": 51,
+      "usage": {
+        "input_tokens": 171030,
+        "output_tokens": 16961,
+        "cache_read_input_tokens": 6251690,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 173695
     }
   ],
   "log": {
-    "sha256": "3bda9726803f373e351aa4b90d2d6bad615bab41b3d3ce9aa2eba9b574a2e99d",
-    "bytes": 10773185,
-    "lines": 6158,
+    "sha256": "3e4c8d3a544e1f71b69aa7aa7135a616fbcd0c6ab597eefc512a3137e8edb2f7",
+    "bytes": 12151788,
+    "lines": 6570,
     "gzip_bytes": null,
-    "cutId": "4e5aee9f3e40a16c0ec72d6c29bf56bd4adf15e9cad991ab29912b972e986fba",
+    "cutId": "7e018115f4ef412f9e2f41e56f4be6833ec299a6b7868fdf861a0d762b3b34f5",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -282,6 +297,14 @@
       "summary": "Decode projected turn streams directly into typed events",
       "body": "Validate field counts, commitment bytes and the stream bound during decoding. Avoid building a nested string tree before replay. On 98,004 generated signals, the median assessment went from 65.83 to 36.55 ms and peak process memory from 68.26 to 55.36 MiB. All 5,000 generated streams matched scalar replay. The original signed example and journal reproduced. The 44 selected tests, 96 tests per backend and debug and release Rust suites passed.",
       "log_sha256": "3bda9726803f373e351aa4b90d2d6bad615bab41b3d3ce9aa2eba9b574a2e99d"
+    },
+    {
+      "change_id": "vyzvynnpzktnskzwsxpkozovsuqvzktu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve a lost journal acknowledgement at the previous head",
+      "body": "Check one uncertain local append under the writer lock. Return a synced writer only for the exact prior file or its single verified successor. Recover original request identities without resubmitting any effect. The stand-in turn example dropped the response and reproduced all eight decisions and the earlier file byte for byte. The release engine suite passed, including lost, competing and torn writes. All 380 tests selected across 16 targets passed.",
+      "log_sha256": "3e4c8d3a544e1f71b69aa7aa7135a616fbcd0c6ab597eefc512a3137e8edb2f7"
     }
   ],
   "logs": {
@@ -462,6 +485,15 @@
       "lines": 6158,
       "gzip_bytes": null,
       "cutId": "4e5aee9f3e40a16c0ec72d6c29bf56bd4adf15e9cad991ab29912b972e986fba",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "3e4c8d3a544e1f71b69aa7aa7135a616fbcd0c6ab597eefc512a3137e8edb2f7": {
+      "url": null,
+      "bytes": 12151788,
+      "lines": 6570,
+      "gzip_bytes": null,
+      "cutId": "7e018115f4ef412f9e2f41e56f4be6833ec299a6b7868fdf861a0d762b3b34f5",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

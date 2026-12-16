@@ -190,6 +190,112 @@ fn failed_commit_returns_no_receipt_and_a_torn_tail_never_replays() {
     assert!(recover(bytes.as_slice(), ID, Review, Some(&initial)).is_err());
 }
 
+fn recovery_path(name: &str) -> std::path::PathBuf {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
+    std::fs::create_dir_all(dir).unwrap();
+    dir.join(format!("{name}-{}.itl", std::process::id()))
+}
+
+#[test]
+fn resolve_a_lost_append_response_keeps_the_lock_and_original_effect_ids() {
+    struct LostReply(Local, usize);
+    impl Store for LostReply {
+        fn persist(&mut self, frame: &[u8]) -> io::Result<()> {
+            self.0.persist(frame)?;
+            self.1 += 1;
+            if self.1 == 3 {
+                return Err(io::Error::other("lost reply after persistence"));
+            }
+            Ok(())
+        }
+    }
+
+    let path = recovery_path("lost");
+    let writer = Journal::create(LostReply(Local::create(&path).unwrap(), 0), ID, Review).unwrap();
+    let (writer, prefix) = writer.commit(0, &[turn(0, 1, 1)]).unwrap();
+    let attempted = [turn(0, 1, 2), turn(2, 3, 3)];
+    assert!(Journal::resolve(&path, ID, Review, &prefix.head, &attempted).is_err());
+    assert!(writer.commit(1, &attempted).is_err());
+    let bytes = std::fs::read(&path).unwrap();
+    assert!(Journal::resume(&path, ID, Review, &prefix.head).is_err());
+    let (writer, recovered) = Journal::resolve(&path, ID, Review, &prefix.head, &attempted).unwrap();
+    let batch = recovered.unwrap();
+    assert_eq!(&batch.head, writer.head());
+    assert_eq!(batch.head.next, 3);
+    assert_eq!(batch.requests().count(), 2);
+    assert!(Journal::resume(&path, ID, Review, &batch.head).is_err());
+    assert_eq!(std::fs::read(&path).unwrap(), bytes);
+    let verified = history(bytes.as_slice(), ID, Review, &batch.head).unwrap();
+    assert!(batch.requests().eq(verified.groups().last().unwrap().1.requests()));
+
+    // A snapshot after resolution must point to the recovered end.
+    let mut snapshot = Vec::new();
+    let cut = writer.snapshot(&mut snapshot).unwrap();
+    let (writer, next) = writer.commit(3, &[turn(1, 3, 1)]).unwrap();
+    assert_eq!(next.receipts[0].decision, Outcome::Dependent(1));
+    drop(writer);
+    assert!(Journal::resolve(&path, ID, Review, &prefix.head, &attempted).is_err());
+    let (restored, _) = journal::recover_from_snapshot(
+        std::fs::File::open(&path).unwrap(), ID, Review, io::Cursor::new(snapshot), &cut, &next.head,
+    ).unwrap();
+    assert_eq!(restored.next_offset(), 4);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn resolve_accepts_an_unchanged_file_but_refuses_torn_or_competing_batches() {
+    let path = recovery_path("pending");
+    let writer = Journal::create(Local::create(&path).unwrap(), ID, Review).unwrap();
+    let initial = writer.head().clone();
+    let prefix = std::fs::metadata(&path).unwrap().len() as usize;
+    drop(writer);
+    let attempted = [turn(0, 1, 1), turn(2, 3, 2)];
+    let resolve = |inputs: &[Event<Turn>]| Journal::resolve(&path, ID, Review, &initial, inputs);
+    assert!(resolve(&[]).is_err());
+    assert!(resolve(&[Event { run: 1, ..attempted[0] }]).is_err());
+    let (writer, absent) = resolve(&attempted).unwrap();
+    assert!(absent.is_none());
+    assert_eq!(writer.head(), &initial);
+    assert!(resolve(&attempted).is_err());
+    let (writer, committed) = writer.commit(0, &attempted).unwrap();
+    drop(writer);
+    let bytes = std::fs::read(&path).unwrap();
+    assert!(resolve(&attempted[..1]).is_err());
+    assert!(resolve(&[attempted[1], attempted[0]]).is_err());
+    let mut wrong = initial.clone();
+    wrong.sha256 = committed.head.sha256.clone();
+    assert!(Journal::resolve(&path, ID, Review, &wrong, &attempted).is_err());
+    // Same header and events, different effects under this implementation.
+    assert!(Journal::resolve(&path, ID, Drift, &initial, &attempted).is_err());
+    assert_eq!(std::fs::read(&path).unwrap(), bytes);
+    let mut corrupt = bytes.clone();
+    *corrupt.last_mut().unwrap() ^= 1;
+    let extra = [&bytes[..], &bytes[prefix..]].concat();
+    for bad in [&bytes[..prefix + 1], &bytes[..prefix + 4], &bytes[..bytes.len() - 1],
+                &corrupt, &extra[..bytes.len() + 1], &extra] {
+        std::fs::write(&path, bad).unwrap();
+        assert!(resolve(&attempted).is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), bad);
+    }
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn resolve_binds_the_exact_submitted_encoding_even_for_equal_numbers() {
+    let path = recovery_path("zero");
+    let rule = StepProgress::new(1., 12., 2.).unwrap();
+    let writer = Journal::create(Local::create(&path).unwrap(), ID, rule).unwrap();
+    let initial = writer.head().clone();
+    assert_eq!(poll(0, 0.), poll(0, -0.));
+    let (writer, committed) = writer.commit(0, &[poll(0, -0.)]).unwrap();
+    drop(writer);
+    assert!(Journal::resolve(&path, ID, rule, &initial, &[poll(0, 0.)]).is_err());
+    let (writer, resolved) = Journal::resolve(&path, ID, rule, &initial, &[poll(0, -0.)]).unwrap();
+    assert_eq!(resolved.unwrap().head, committed.head);
+    drop(writer);
+    std::fs::remove_file(path).unwrap();
+}
+
 #[test]
 fn journal_inputs_decode_once_on_recovery_and_must_round_trip_on_commit() {
     use std::cell::Cell;

@@ -169,7 +169,7 @@ Python verifies signatures, thread and parent links, and computes the [full requ
 They bind the signer, attempt, prompt, session, model, configuration and other recorded context.
 Rust takes this verified projection as input. The local journal alone cannot establish attribution.
 
-The example commits and checks the baseline, reopens the journal at its exact head, then forks immediately before the edited prompt.
+The example drops the response to its baseline commit, recovers the receipts using the pre-submit head and original inputs, then forks immediately before the edited prompt.
 The [turn rule](src/turns.rs) decides which historical replies apply. It propagates uncertainty through both session and launch identities.
 A request for a new answer is returned as data. No model is called.
 The example checks the fork against both Python and a complete Rust replay.
@@ -320,6 +320,24 @@ The parent digest commits to the exact preceding bytes, including batch boundari
 Keep the rule, configuration, slot mapping and encoding stable for the revision. Use lossless deterministic serializers and sorted maps.
 Keep large artifacts outside the log and bind their digests. Store pins independently.
 The format is for local experiments with trusted inputs. It provides neither access control nor proof of origin.
+
+### Resolve an uncertain append
+
+Before submitting a batch, retain its ordered inputs and the current head independently.
+After a lost acknowledgement, call `Journal::resolve(path, identity, rule, &previous, &inputs)`.
+The local writer locks the file and checks the original chain through the previous head.
+
+| File after that head | Result |
+|---|---|
+| Ends immediately | A writer at the previous head and no new receipts |
+| Exactly the submitted batch | A writer at its successor and the original decisions and request IDs |
+| Partial frame, different inputs or outcomes, or additional bytes | Error, no writer, file left intact |
+
+Both successful paths sync the file and keep the writer lock.
+Resolution never appends, truncates or dispatches. It assumes cooperating writers and intact storage.
+A missing frame cannot distinguish an uncommitted append from storage loss.
+Record the returned head independently and reconcile any external effects before acting on a recovered request.
+The [turn example](examples/turns.rs) exercises the second case with a discarded response.
 
 ### Recover pending effects
 

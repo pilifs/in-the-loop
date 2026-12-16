@@ -290,6 +290,8 @@ impl<R: JournalRule, S: Store> Journal<R, S> {
 
     /// Consumes the writer. On any error discard speculative state and
     /// recover before admitting more work. No receipt escapes on failure.
+    /// For a local file, retain the current head and proposed batch
+    /// independently before the call so [Journal::resolve] can check it.
     pub fn commit(
         mut self,
         first: u64,
@@ -411,6 +413,29 @@ fn check_header(reader: &mut impl Read, id: Identity, rule: &impl Serialize) -> 
 
 fn scan_tail<R: JournalRule>(
     mut reader: impl Read,
+    owner: Owner<R>,
+    parent: String,
+    pin: Option<&Head>,
+    groups: Option<&mut Vec<Group<R>>>,
+) -> io::Result<(Owner<R>, Head)> {
+    let result = scan_prefix(&mut reader, owner, parent, pin, groups)?;
+    if pin.is_some() {
+        require_end(&mut reader)?;
+    }
+    Ok(result)
+}
+
+fn require_end(reader: &mut impl Read) -> io::Result<()> {
+    if reader.read(&mut [0])? != 0 {
+        return Err(invalid("journal continues past the expected head"));
+    }
+    Ok(())
+}
+
+// Leave the cursor immediately after the pinned frame. Only resolution
+// can accept a successor, and it must verify that frame before returning.
+fn scan_prefix<R: JournalRule>(
+    reader: &mut impl Read,
     mut owner: Owner<R>,
     mut parent: String,
     pin: Option<&Head>,
@@ -418,37 +443,9 @@ fn scan_tail<R: JournalRule>(
 ) -> io::Result<(Owner<R>, Head)> {
     let mut payload = Vec::new();
     let mut batch = Batch::default();
-    while let Some(hash) = read_frame(&mut reader, &mut payload)? {
-        let line = payload.split(|b| *b == b'\n').next().unwrap();
-        let (previous, first, events): (&str, u64, Vec<Event<R::Input>>) = serde_json::from_slice(line)?;
-        if previous != parent {
-            return Err(invalid("broken parent link"));
-        }
-        // The existing bytes are the round-trip witness. Require exact
-        // canonical re-encoding before applying any input to the owner.
-        batch.inputs(&parent, first, &events)?;
-        if batch.frame.body() != line {
-            return Err(invalid(format!("input encoding differs at offset {first}")));
-        }
-        let mut receipts = Vec::new();
-        batch.outcomes(&mut owner, first, &events, |at, decision, effects| {
-            if groups.is_some() {
-                receipts.push(Receipt { at, decision, effects: effects.to_vec() });
-            }
-        })?;
-        let start = line.len();
-        let expected = &batch.frame.body()[start..];
-        let recorded = &payload[start..];
-        if expected != recorded {
-            let mut rows = recorded.split(|b| *b == b'\n').skip(1);
-            let line = expected.split(|b| *b == b'\n').skip(1)
-                .position(|row| Some(row) != rows.next());
-            let detail = match line {
-                Some(n) if n < events.len() => format!("outcome differs at offset {}", first + n as u64),
-                _ => format!("state differs after batch at offset {first}"),
-            };
-            return Err(invalid(detail));
-        }
+    while pin.is_none_or(|p| owner.next_offset() < p.next) {
+        let Some(hash) = read_frame(reader, &mut payload)? else { break };
+        let (events, receipts) = batch.verify(&mut owner, &parent, &payload, groups.is_some())?;
         if let Some(kept) = &mut groups {
             let head = Head { next: owner.next_offset(), sha256: hash.clone() };
             kept.push((events, Committed { head, receipts }));
@@ -462,17 +459,116 @@ fn scan_tail<R: JournalRule>(
     Ok((owner, head))
 }
 
+impl Batch {
+    fn verify<R: JournalRule>(
+        &mut self,
+        owner: &mut Owner<R>,
+        parent: &str,
+        payload: &[u8],
+        retain: bool,
+    ) -> io::Result<(Vec<Event<R::Input>>, Vec<Receipt<R>>)> {
+        let line = payload.split(|b| *b == b'\n').next().unwrap();
+        let (previous, first, events): (&str, u64, Vec<Event<R::Input>>) = serde_json::from_slice(line)?;
+        if previous != parent {
+            return Err(invalid("broken parent link"));
+        }
+        // The existing bytes are the round-trip witness. Require exact
+        // canonical re-encoding before applying any input to the owner.
+        self.inputs(parent, first, &events)?;
+        if self.frame.body() != line {
+            return Err(invalid(format!("input encoding differs at offset {first}")));
+        }
+        let mut receipts = Vec::new();
+        self.outcomes(owner, first, &events, |at, decision, effects| {
+            if retain {
+                receipts.push(Receipt { at, decision, effects: effects.to_vec() });
+            }
+        })?;
+        let start = line.len();
+        let expected = &self.frame.body()[start..];
+        let recorded = &payload[start..];
+        if expected != recorded {
+            let mut rows = recorded.split(|b| *b == b'\n').skip(1);
+            let line = expected.split(|b| *b == b'\n').skip(1)
+                .position(|row| Some(row) != rows.next());
+            let detail = match line {
+                Some(n) if n < events.len() => format!("outcome differs at offset {}", first + n as u64),
+                _ => format!("state differs after batch at offset {first}"),
+            };
+            return Err(invalid(detail));
+        }
+        Ok((events, receipts))
+    }
+}
+
 impl<R: JournalRule> Journal<R, Local> {
     /// Resume only a fully checked history at an externally known head.
     /// Never truncate a tail or resubmit effects during recovery.
     pub fn resume(path: impl AsRef<Path>, id: Identity, rule: R, pin: &Head) -> io::Result<Self> {
+        Self::reopen(path, id, rule, pin, None).map(|(writer, _)| writer)
+    }
+
+    /// Resolve one uncertain local append under the writer lock. Supply
+    /// the independently retained head immediately before [Journal::commit]
+    /// and the exact ordered inputs offered there, including slot IDs.
+    ///
+    /// `None` means the verified file ends at that head. `Some` recovers
+    /// the single matching batch and its original effect IDs. Both outcomes
+    /// return a synced writer holding the same lock. No frame is written,
+    /// truncated or retried. Any other tail fails without returning a writer.
+    ///
+    /// This assumes cooperating writers and an intact local store. It cannot
+    /// distinguish lost storage from an absent append or establish whether
+    /// a committed request reached its sink. Reconcile external effects
+    /// separately, including after repeated resolution of the same batch.
+    pub fn resolve(
+        path: impl AsRef<Path>,
+        id: Identity,
+        rule: R,
+        previous: &Head,
+        attempted: &[Event<R::Input>],
+    ) -> io::Result<(Self, Option<Committed<R>>)> {
+        Self::reopen(path, id, rule, previous, Some(attempted))
+    }
+
+    fn reopen(
+        path: impl AsRef<Path>,
+        id: Identity,
+        rule: R,
+        pin: &Head,
+        attempted: Option<&[Event<R::Input>]>,
+    ) -> io::Result<(Self, Option<Committed<R>>)> {
         let mut file = File::options().read(true).append(true).open(path)?;
         file.try_lock()?;
         let header_sha256 = check_header(&mut file, id, &rule)?;
         let start = Owner::new(rule, id.slots as usize);
-        let (owner, head) = scan_tail(&mut file, start, header_sha256.clone(), Some(pin), None)?;
+        let (mut owner, mut head) = scan_prefix(&mut file, start, header_sha256.clone(), Some(pin), None)?;
+        let mut batch = Batch::default();
+        let mut resolved = None;
+        if let Some(inputs) = attempted {
+            if inputs.iter().any(|event| event.run >= id.slots) || pin.next.checked_add(inputs.len() as u64).is_none() {
+                return Err(invalid("invalid attempted batch"));
+            }
+            batch.inputs(&pin.sha256, pin.next, inputs)?;
+            let mut payload = Vec::new();
+            if let Some(sha256) = read_frame(&mut file, &mut payload)? {
+                // PartialEq alone can equate distinct encodings like 0.0
+                // and -0.0. A lossy codec can also hide unequal inputs.
+                if payload.split(|b| *b == b'\n').next() != Some(batch.frame.body()) {
+                    return Err(invalid("journal differs from attempted batch"));
+                }
+                let (events, receipts) = batch.verify(&mut owner, &pin.sha256, &payload, true)?;
+                if events != inputs {
+                    return Err(invalid("attempted batch does not round trip"));
+                }
+                head = Head { next: owner.next_offset(), sha256 };
+                resolved = Some(Committed { head: head.clone(), receipts });
+            }
+        }
+        require_end(&mut file)?;
         let end = file.stream_position()?;
         file.sync_data()?;
-        Ok(Self { owner, head, header_sha256, end, store: Local(file), batch: Batch::default() })
+        let writer = Self { owner, head, header_sha256, end, store: Local(file), batch };
+        Ok((writer, resolved))
     }
 }
