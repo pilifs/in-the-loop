@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T18:32:54.647Z",
-  "duration_seconds": 12848,
+  "ended": "2026-12-16T18:39:21.970Z",
+  "duration_seconds": 13235,
   "stats": {
     "turns": 7,
-    "api_calls": 1083,
-    "tool_calls": 1883,
-    "tool_errors": 22,
+    "api_calls": 1107,
+    "tool_calls": 1930,
+    "tool_errors": 23,
     "compactions": 6,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 2038430,
-      "output_tokens": 384887,
-      "cache_read_input_tokens": 230829465,
+      "input_tokens": 2075836,
+      "output_tokens": 399834,
+      "cache_read_input_tokens": 234822355,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 955,
-    "Bash": 853,
+    "exec": 979,
+    "Bash": 876,
     "apply_patch": 22,
     "followup_task": 21,
     "spawn_agent": 21,
@@ -158,24 +158,24 @@
     {
       "index": 6,
       "started": "2026-12-16T18:27:45.777Z",
-      "ended": "2026-12-16T18:32:54.647Z",
+      "ended": "2026-12-16T18:39:21.970Z",
       "turns": 1,
-      "api_calls": 37,
+      "api_calls": 61,
       "usage": {
-        "input_tokens": 142738,
-        "output_tokens": 10232,
-        "cache_read_input_tokens": 3783634,
+        "input_tokens": 180144,
+        "output_tokens": 25179,
+        "cache_read_input_tokens": 7776524,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 147783
+      "peak_context_tokens": 184989
     }
   ],
   "log": {
-    "sha256": "dffd48bd200967ff06ce16ecc3d1ebb8212af151a4af4433f1c61c9f7657e9f1",
-    "bytes": 16511141,
-    "lines": 8957,
+    "sha256": "92153677567ee27f175c712fd51cd65e581ba778adc6eb44548e7c37ac8fdf5f",
+    "bytes": 16819649,
+    "lines": 9152,
     "gzip_bytes": null,
-    "cutId": "2925edfcaf79c4448ef6664d007abdc7f74e0b8fe7d09c85571f6d34dcab6ab9",
+    "cutId": "8c356a8f27e312bcc48714d9e5dffe0562effd385b03626123e34a6111fa3053",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -404,6 +404,14 @@
       "summary": "Retain the exact requests serialized at group commit",
       "body": "Move serialized effects into receipts instead of asking each rule to copy them. Refuse raw JSON with a line break where recovery expects one record. A deliberately divergent copy returned 11 for a stored 10 before this change. Verified debug and release tests, 126 selected tests, an eight-turn replay and identical 100,000-event journals.",
       "log_sha256": "dffd48bd200967ff06ce16ecc3d1ebb8212af151a4af4433f1c61c9f7657e9f1"
+    },
+    {
+      "change_id": "mmyvmvtrxvrsyxsxsmqywrvnlzqxqlww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fork inside the verified tail of a pinned snapshot",
+      "body": "Retain late groups with their original batch heads, receipts and offsets. Compare an edit from either a full journal or its trusted snapshot. All 390 selected tests passed. Five 100,000-event comparisons reached the first edited decision in a median 4.18 ms from an in-memory snapshot and 108.68 ms from the full warm file with identical suffix results.",
+      "log_sha256": "92153677567ee27f175c712fd51cd65e581ba778adc6eb44548e7c37ac8fdf5f"
     }
   ],
   "logs": {
@@ -656,6 +664,15 @@
       "lines": 8957,
       "gzip_bytes": null,
       "cutId": "2925edfcaf79c4448ef6664d007abdc7f74e0b8fe7d09c85571f6d34dcab6ab9",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "92153677567ee27f175c712fd51cd65e581ba778adc6eb44548e7c37ac8fdf5f": {
+      "url": null,
+      "bytes": 16819649,
+      "lines": 9152,
+      "gzip_bytes": null,
+      "cutId": "8c356a8f27e312bcc48714d9e5dffe0562effd385b03626123e34a6111fa3053",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

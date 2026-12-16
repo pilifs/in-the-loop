@@ -630,6 +630,81 @@ mod snapshot {
     }
 
     #[test]
+    fn every_snapshot_fork_preserves_the_entire_tail_and_original_batch_identities() {
+        use itl_engine::journal::{history, history_from_snapshot};
+
+        let calls = Cell::new(0);
+        let rule = Sum { scale: 2, calls: &calls, drift: false };
+        let mut log = Vec::new();
+        let mut snapshots = Vec::new();
+        let mut writer = Journal::create(Capture(&mut log), ID, rule).unwrap();
+        for n in [2, 1, 4, 3, 0] {
+            let first = writer.head().next;
+            let mut bytes = Vec::new();
+            let pin = writer.snapshot(&mut bytes).unwrap();
+            snapshots.push((first, pin, bytes));
+            if n > 0 {
+                let events = (first..first + n)
+                    .map(|i| Event { run: (i % 3) as u32, input: i + 1 }).collect::<Vec<_>>();
+                writer = writer.commit(first, &events).unwrap().0;
+            }
+        }
+        let head = writer.head().clone();
+        drop(writer);
+        let full = history(&log[..], ID, rule, &head).unwrap();
+        assert_eq!(full.first_offset(), 0);
+        for (first, pin, bytes) in snapshots {
+            calls.set(0);
+            let tail = history_from_snapshot(
+                Cursor::new(&log), ID, rule, Cursor::new(&bytes), &pin, &head,
+            ).unwrap();
+            assert_eq!(calls.get() as u64, head.next - first);
+            assert_eq!(tail.first_offset(), first);
+            assert!(tail.groups().flat_map(|(_, group)| group.requests()).eq(
+                full.groups().flat_map(|(_, group)| group.requests()).filter(|(id, _)| id.offset >= first)
+            ));
+            for offset in 0..=head.next + 1 {
+                if offset < first || offset > head.next {
+                    assert!(tail.prefix(offset).is_err());
+                    assert!(tail.suffix(offset).is_err());
+                    continue;
+                }
+                let cold = full.prefix(offset).unwrap();
+                calls.set(0);
+                let warm = tail.prefix(offset).unwrap();
+                assert_eq!(calls.get() as u64, offset - first);
+                assert_eq!(warm.next_offset(), offset);
+                for id in 0..ID.slots {
+                    assert_eq!(warm.state(id), cold.state(id));
+                    assert_eq!(tail.owner().state(id), full.owner().state(id));
+                }
+                let mut suffix = tail.suffix(offset).unwrap();
+                for (event, receipt, batch) in full.suffix(0).unwrap().skip(offset as usize) {
+                    let (input, row, head) = suffix.next().unwrap();
+                    assert_eq!((input, row.at, row.decision, &row.effects, head),
+                               (event, receipt.at, receipt.decision, &receipt.effects, batch));
+                }
+                assert!(suffix.next().is_none());
+            }
+            let rejects = |journal: &[u8], rule, expected| {
+                assert!(history_from_snapshot(
+                    Cursor::new(journal), ID, rule, Cursor::new(&bytes), &pin, expected,
+                ).is_err());
+            };
+            let mut extra = log.clone();
+            extra.push(0);
+            rejects(&extra, rule, &head);
+            rejects(&log[..log.len() - 1], rule, &head);
+            let mut other = head.clone();
+            other.sha256.replace_range(0..1, "!");
+            rejects(&log, rule, &other);
+            if first != head.next {
+                rejects(&log, Sum { drift: true, ..rule }, &head);
+            }
+        }
+    }
+
+    #[test]
     fn snapshot_pages_index_boundary_and_final_head_are_independently_checked() {
         let calls = Cell::new(0);
         let rule = Sum { scale: 2, calls: &calls, drift: false };

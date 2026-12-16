@@ -1,8 +1,8 @@
 //! A snapshot is a cache of state for replay. The journal remains the
 //! authority for committed effects and the only source for writable resume.
 use super::{
-    check_encoding, check_header, digest::sha256_hex, invalid, scan_tail, Head, Identity, Journal, JournalRule, Owner,
-    Payload, HASH_BYTES, MAX_BYTES,
+    check_encoding, check_header, digest::sha256_hex, invalid, scan_tail, Head, History, Identity,
+    Journal, JournalRule, Owner, Payload, HASH_BYTES, MAX_BYTES,
 };
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use std::io::{self, Read, Seek, SeekFrom, Write};
@@ -94,15 +94,51 @@ pub fn recover_from_snapshot<R: JournalRule>(
     mut journal: impl Read + Seek,
     id: Identity,
     rule: R,
-    mut snapshot: impl Read + Seek,
+    snapshot: impl Read + Seek,
     pin: &SnapshotPin,
     expected: &Head,
 ) -> io::Result<(Owner<R>, Head)>
 where
     R::State: DeserializeOwned,
 {
+    let (owner, parent) = restore(&mut journal, id, rule, snapshot, pin, expected)?;
+    scan_tail(journal, owner, parent, Some(expected), None)
+}
+
+/// Retain the snapshot state and the verified tail for repeated offline
+/// forks. Both pins are required, as for [recover_from_snapshot]. Earlier
+/// events and effect IDs remain unavailable. Use [super::history] for those.
+pub fn history_from_snapshot<R: JournalRule + Clone>(
+    mut journal: impl Read + Seek,
+    id: Identity,
+    rule: R,
+    snapshot: impl Read + Seek,
+    pin: &SnapshotPin,
+    expected: &Head,
+) -> io::Result<History<R, Owner<R>>>
+where
+    R::State: DeserializeOwned + Clone,
+{
+    let (owner, parent) = restore(&mut journal, id, rule, snapshot, pin, expected)?;
+    let start = owner.fork();
+    let mut groups = Vec::new();
+    let (owner, _) = scan_tail(journal, owner, parent, Some(expected), Some(&mut groups))?;
+    Ok(History { start, owner, groups })
+}
+
+fn restore<R: JournalRule>(
+    journal: &mut (impl Read + Seek),
+    id: Identity,
+    rule: R,
+    mut snapshot: impl Read + Seek,
+    pin: &SnapshotPin,
+    expected: &Head,
+) -> io::Result<(Owner<R>, String)>
+where
+    R::State: DeserializeOwned,
+{
     journal.rewind()?;
-    let header = check_header(&mut journal, id, &rule)?;
+    let header = check_header(journal, id, &rule)?;
     let mut bytes = Vec::new();
     snapshot.seek(SeekFrom::Start(pin.index_offset))?;
     (&mut snapshot).take(MAX_BYTES as u64 + 1).read_to_end(&mut bytes)?;
@@ -153,5 +189,5 @@ where
         next: index.head.next,
         scratch: Vec::with_capacity(1),
     };
-    scan_tail(journal, owner, index.head.sha256, Some(expected), None)
+    Ok((owner, index.head.sha256))
 }

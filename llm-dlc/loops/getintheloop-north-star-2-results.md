@@ -4,6 +4,18 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## A first decision inside the last committed batch
+
+A reviewer can now [fork inside the tail](../../engine/README.md#fork-inside-the-verified-tail) of a trusted snapshot.
+On a 100,000-event synthetic history a clock edit at offset 99,664 took **4.18 ms** to its first decision from the snapshot and **108.68 ms** from the full history.
+The [comparison](../../engine/examples/storage.rs) checked every retained request and its identity, the remaining 336 events on both branches and all 4,096 final slots.
+Five runs on CPU 6 of the same host reproduced the 21,162,444-byte journal and state checksum `112d14d69f31eea0`.
+
+These are medians with a warm filesystem cache. The full comparison ran first.
+Both timings include verification through EOF. The second used a 501,430-byte in-memory snapshot at offset 99,328 and retained 672 events.
+It trusts the separately held snapshot pin for the earlier state. An audit of those bytes still requires the complete history.
+A small history can cost less to replay from the start. With nine events across the same 4,096 slots, one trial took 0.17 ms from the beginning and 3.90 ms from a snapshot.
+
 ## Keeping the exact requests a rule emitted
 
 An adversarial rule serialized a request for 10 but returned 11 from its copy operation.

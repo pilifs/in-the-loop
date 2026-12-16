@@ -284,7 +284,8 @@ It retains the original head and effect positions together. Callers borrow the c
 A [snapshot](engine/src/journal/snapshot.rs) pins the rule, stream, ordered slot states and committed byte position for read-only recovery.
 An independent snapshot pin authorizes skipping the earlier journal bytes.
 The reader checks the boundary and every later frame against the requested head.
-Writable resume and effect recovery still read the complete journal.
+[Snapshot-backed history](engine/README.md#fork-inside-the-verified-tail) retains that tail for offline edits, with the original batch heads and request offsets.
+Writable resume, a complete audit and recovery of earlier effects still read the complete journal.
 After a lost append acknowledgement, the writer can [resolve a single batch](engine/README.md#resolve-an-uncertain-append) under its file lock.
 It checks the prior head, accepts either that exact prefix or its one matching successor and syncs before releasing receipts.
 External delivery still needs separate evidence from the sink.

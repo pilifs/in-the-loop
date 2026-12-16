@@ -2,7 +2,10 @@
 //! Use a new file on the device under study. The example leaves it intact.
 mod workload;
 
-use itl_engine::journal::{recover, recover_from_snapshot, Identity, Journal, Local};
+use itl_engine::journal::{
+    history, history_from_snapshot, recover, recover_from_snapshot, Head, Identity, Journal, Local,
+    SnapshotPin,
+};
 use itl_engine::Event;
 use std::fs::File;
 use std::io::Cursor;
@@ -11,10 +14,15 @@ use workload::{generate, Run, Scheduler};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
-    let usage = "usage: storage NEW_FILE [events [group_size]]";
+    let usage = "usage: storage NEW_FILE [events [group_size [--review]]]";
     let path = args.next().ok_or(usage)?;
     let count: usize = args.next().as_deref().unwrap_or("65536").parse()?;
     let group: usize = args.next().as_deref().unwrap_or("1024").parse()?;
+    let review = match args.next().as_deref() {
+        None => false,
+        Some("--review") => true,
+        _ => return Err(usage.into()),
+    };
     if count == 0 || group == 0 || args.next().is_some() {
         return Err(usage.into());
     }
@@ -79,7 +87,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
          group_p99_us={} commit_ms={:.2} recover_ms={:.2} fork_us={} \
          snapshot_bytes={} snapshot_ms={:.2} tail_events={} catch_up_ms={:.2} state={state:016x}",
         times.len(),
-        std::fs::metadata(path)?.len(),
+        std::fs::metadata(&path)?.len(),
         count as f64 / elapsed.as_secs_f64(),
         p99.as_micros(),
         elapsed.as_secs_f64() * 1e3,
@@ -89,6 +97,69 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         save.as_secs_f64() * 1e3,
         count - cut,
         catch_up.as_secs_f64() * 1e3,
+    );
+    if review {
+        let offset = (cut + (count - cut) / 2) as u64;
+        compare(&path, id, &snapshot, &snapshot_pin, &pin, offset)?;
+    }
+    Ok(())
+}
+
+// Include verification through EOF, prefix reconstruction and the first
+// candidate decision. Check the rest of the suffix outside the timers.
+fn compare(
+    path: &str,
+    id: Identity,
+    snapshot: &[u8],
+    saved: &SnapshotPin,
+    head: &Head,
+    offset: u64,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let mut input = generate(offset + 1, id.slots as usize, 0);
+    input.seq += 1_000_000; // Change the clock on one occurrence.
+    let edit = [Event { run: input.run, input }];
+    let mut original = Vec::new();
+    let mut restored = Vec::new();
+    let start = Instant::now();
+    let full = history(File::open(path)?, id, Scheduler, head)?;
+    let parent = full.prefix(offset)?;
+    let mut cold = parent.branch();
+    cold.replay(offset, &edit, |at, d, e| original.push((at, d, e.to_vec())))?;
+    let cold_time = start.elapsed();
+
+    let start = Instant::now();
+    let tail = history_from_snapshot(File::open(path)?, id, Scheduler, Cursor::new(snapshot), saved, head)?;
+    let prefix = tail.prefix(offset)?;
+    let mut warm = prefix.branch();
+    warm.replay(offset, &edit, |at, d, e| restored.push((at, d, e.to_vec())))?;
+    let warm_time = start.elapsed();
+
+    assert!(full.groups().flat_map(|(_, group)| group.requests())
+        .filter(|(key, _)| key.offset >= tail.first_offset())
+        .eq(tail.groups().flat_map(|(_, group)| group.requests())));
+    let mut remaining = tail.suffix(offset)?;
+    for (a, receipt, batch) in full.suffix(offset)? {
+        let (b, row, enclosing) = remaining.next().unwrap();
+        assert!(a == b && receipt.at == row.at && batch == enclosing);
+        assert!(receipt.decision == row.decision && receipt.effects == row.effects);
+        if row.at.offset > offset {
+            cold.replay(receipt.at.offset, std::slice::from_ref(a),
+                        |at, d, e| original.push((at, d, e.to_vec())))?;
+            warm.replay(row.at.offset, std::slice::from_ref(b),
+                        |at, d, e| restored.push((at, d, e.to_vec())))?;
+        }
+    }
+    assert!(remaining.next().is_none() && original == restored);
+    assert_eq!(warm.next_offset(), head.next);
+    assert_ne!(warm.state(edit[0].run), full.owner().state(edit[0].run));
+    for run in 0..id.slots {
+        assert_eq!(cold.state(run), warm.state(run));
+        assert_eq!(full.owner().state(run), tail.owner().state(run));
+    }
+    println!(
+        "review offset={offset} retained={} checked_suffix={} full_ms={:.2} snapshot_ms={:.2}",
+        head.next - tail.first_offset(), original.len(),
+        cold_time.as_secs_f64() * 1e3, warm_time.as_secs_f64() * 1e3,
     );
     Ok(())
 }

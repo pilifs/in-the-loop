@@ -7,7 +7,7 @@ use std::io::{self, ErrorKind, Read, Seek, Write};
 use std::path::Path;
 
 mod snapshot;
-pub use snapshot::{recover_from_snapshot, SnapshotPin};
+pub use snapshot::{history_from_snapshot, recover_from_snapshot, SnapshotPin};
 
 // Share the repository's offline SHA-256 without linking the JVM verifier.
 #[path = "../../lib/src/digest.rs"]
@@ -158,32 +158,53 @@ impl<R: Rule> Committed<R> {
 
 type Group<R> = (Vec<Event<<R as Rule>::Input>>, Committed<R>);
 
-/// A verified, decoded history for repeated offline review.
-pub struct History<R: Rule> {
+/// A verified, decoded history for repeated offline review. A full history
+/// starts with default state. [history_from_snapshot] retains the verified
+/// starting state and only the groups after that cut.
+pub struct History<R: Rule, Start = ()> {
+    start: Start,
     owner: Owner<R>,
     groups: Vec<Group<R>>,
 }
 
-impl<R: Rule> History<R> {
+impl<R: Rule, Start> History<R, Start> {
+    /// Verified state after the final committed group.
     pub fn owner(&self) -> &Owner<R> {
         &self.owner
     }
 
-    pub fn groups(&self) -> impl Iterator<Item = (&[Event<R::Input>], &Committed<R>)> {
+    /// Earliest available fork point, in original partition coordinates.
+    pub fn first_offset(&self) -> u64 {
+        self.groups.first().map_or(self.owner.next_offset(), |(_, group)| group.receipts[0].at.offset)
+    }
+
+    pub fn groups(&self) -> impl ExactSizeIterator<Item = (&[Event<R::Input>], &Committed<R>)> {
         self.groups.iter().map(|(inputs, batch)| (inputs.as_slice(), batch))
     }
 
-    /// Rebuild the prefix before offset. Keep the returned owner as a warm
-    /// snapshot. Use [Owner::branch] for sparse edits or [Owner::fork]
-    /// for a fully detached copy of every slot.
-    pub fn prefix(&self, offset: u64) -> io::Result<Owner<R>>
-    where
-        R: Clone,
-    {
-        if offset > self.owner.next_offset() {
-            return Err(invalid("fork point past verified history"));
+    fn check_offset(&self, offset: u64) -> io::Result<()> {
+        if offset < self.first_offset() || offset > self.owner.next_offset() {
+            return Err(invalid("fork point outside verified history"));
         }
-        let mut owner = Owner::new(self.owner.rule.clone(), self.owner.states.len());
+        Ok(())
+    }
+
+    /// Borrow the original inputs, receipts and enclosing batch heads from
+    /// offset onward. An interior cut never renumbers or splits a commitment.
+    pub fn suffix(&self, offset: u64) -> io::Result<
+        impl Iterator<Item = (&Event<R::Input>, &Receipt<R>, &Head)>
+    > {
+        self.check_offset(offset)?;
+        let first = self.groups.partition_point(|(_, group)| group.head.next <= offset);
+        Ok(self.groups[first..].iter().flat_map(move |(inputs, group)| {
+            let start = group.head.next - inputs.len() as u64;
+            let skip = offset.saturating_sub(start) as usize;
+            inputs[skip..].iter().zip(&group.receipts[skip..])
+                .map(move |(input, receipt)| (input, receipt, &group.head))
+        }))
+    }
+
+    fn replay_to(&self, offset: u64, mut owner: Owner<R>) -> io::Result<Owner<R>> {
         for (inputs, _) in self.groups() {
             let first = owner.next_offset();
             if first == offset {
@@ -193,6 +214,28 @@ impl<R: Rule> History<R> {
             owner.replay(first, &inputs[..n], |_, _, _| {}).map_err(|e| invalid(e.to_string()))?;
         }
         Ok(owner)
+    }
+}
+
+impl<R: Rule + Clone> History<R> {
+    /// Rebuild the prefix before offset. Keep the returned owner as a warm
+    /// snapshot. Use [Owner::branch] for sparse edits or [Owner::fork]
+    /// for a fully detached copy of every slot.
+    pub fn prefix(&self, offset: u64) -> io::Result<Owner<R>> {
+        self.check_offset(offset)?;
+        self.replay_to(offset, Owner::new(self.owner.rule.clone(), self.owner.states.len()))
+    }
+}
+
+impl<R: Rule + Clone> History<R, Owner<R>>
+where
+    R::State: Clone,
+{
+    /// Rebuild the prefix from the pinned snapshot, including when the
+    /// proposed edit falls inside a committed group.
+    pub fn prefix(&self, offset: u64) -> io::Result<Owner<R>> {
+        self.check_offset(offset)?;
+        self.replay_to(offset, self.start.fork())
     }
 }
 
@@ -451,7 +494,7 @@ pub fn history<R: JournalRule>(
 ) -> io::Result<History<R>> {
     let mut groups = Vec::new();
     let (owner, _) = scan(reader, id, rule, Some(pin), Some(&mut groups))?;
-    Ok(History { owner, groups })
+    Ok(History { start: (), owner, groups })
 }
 
 fn scan<R: JournalRule>(

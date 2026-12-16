@@ -495,6 +495,28 @@ It returns an owner for offline queries or forks.
 The pin vouches for the prefix state. Damage inside skipped frames requires a full audit to detect.
 Use full recovery for an audit, `history` for earlier request identities and `resume` to keep writing.
 
+### Fork inside the verified tail
+
+Use [`history_from_snapshot`](src/journal/snapshot.rs) with the same arguments as `recover_from_snapshot` to review a late edit.
+Keep the snapshot pin and the final journal head independently. The reader checks both before returning any requests.
+It retains two state tables, at the cut and at the head, plus the decoded tail.
+State and rule clones must be independent and preserve every value.
+For a query about the final state alone, `recover_from_snapshot` uses one table and discards each verified batch.
+
+```rust
+let window = history_from_snapshot(journal, id, rule, snapshot, &cut, &head)?;
+let parent = window.prefix(edit_offset)?;
+let mut proposal = parent.branch();
+proposal.replay(edit_offset, &changed, observe)?;
+```
+
+`first_offset()` is the earliest edit the snapshot supports.
+Both `prefix(offset)` and `suffix(offset)` use the original journal offset, even in the middle of a group.
+The suffix seeks the enclosing group by binary search and borrows each original input, receipt and enclosing batch head.
+An edit at the final head has an empty suffix. Earlier than the snapshot or past the head is an error.
+Check the admissibility of each historical response before presenting it to a candidate.
+The reader cannot reconstruct requests before the cut or verify the skipped frames.
+
 ## Measure replay
 
 The [benchmark](examples/throughput.rs) runs the [lease workload](examples/workload/mod.rs) from `durable-workflow-throughput.md`.
@@ -562,6 +584,17 @@ On the same host, two 100,000-event runs produced a 21,162,444-byte log in 98 gr
 Verified readback took 129–136 ms with a warm filesystem cache.
 Both timing paths produced state `112d14d69f31eea0`.
 These measurements characterize this host and reference codec. They establish no physical power-loss or failover guarantee.
+
+To include a proposed clock change halfway through the final group, use a fresh output path.
+
+```sh
+taskset -c 6 engine/target/release/examples/storage "$scratch/fork.itl" 100000 1024 --review
+```
+
+The review timers include opening the warm file, verifying the history through EOF, rebuilding the edit point and executing the first changed event.
+The full comparison runs first. The second starts from the in-memory snapshot and retains only the later groups.
+After timing, the example compares every tail request and identity, the remaining decisions on the edited branches and all final states.
+The full path retains all events and receipts in memory, so choose a bounded event count.
 
 The same benchmark takes an in-memory snapshot before the last group and verifies every restored slot against scalar execution.
 Across three runs on CPU 6 on the same host, with 100,000 events in groups of 1,024, median full recovery was 134.47 ms.
