@@ -24,13 +24,23 @@ def render(report, pin):
     transfer = report.get("transfer")
     if transfer:
         view["transfer"] = dict(transfer, plan=download(transfer["plan"]))
-    payload = encode(view).decode().replace("<", r"\u003c")
     style = STYLE + EXTRA + (FIT_STYLE if fitted else "")
-    script = SCRIPT + (FIT_SCRIPT if fitted else "")
+    panel = FIT_PANEL if fitted else ""
+    script = INSPECT + BROWSER + CHOOSE + NAVIGATE + COMMAND + START + (FIT_SCRIPT if fitted else "")
     title = "Earlier stall checks" if fitted else "Which results still have support?"
     if transfer:
         title = "Can stall checks still start earlier?"
         script += TRANSFER_SCRIPT
+    if "scope" in report:
+        from . import path_graph, scope_page
+        scope = report["scope"]
+        view["scope"] = dict(scope, proposal=download(scope["proposal"]), order=path_graph.order(report["nodes"]))
+        title = "Which questions should reopen?"
+        style += scope_page.STYLE
+        panel = scope_page.PANEL
+        script = (INSPECT + "  explainScope(id, n);\n" + BROWSER + scope_page.SCRIPT
+                  + NAVIGATE + scope_page.COMMAND + START)
+    payload = encode(view).decode().replace("<", r"\u003c")
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(style)}; script-src {integrity(script)}")
     return f"""<!doctype html>
@@ -45,7 +55,7 @@ def render(report, pin):
 {TRANSFER_AIM if transfer else FIT_AIM if fitted else ""}
 <section id="edit" aria-label="Compare time policies">
   <div id="choices" role="group" aria-label="Time policy"></div>
-  {FIT_PANEL if fitted else ""}
+  {panel}
   <div class="line"><p id="scope"></p><button id="plan" hidden>Save plan ↓</button>
     <button id="save" hidden>Save time receipt ↓</button></div>
   <p id="impact" role="status"></p><p id="limits"></p>
@@ -131,7 +141,7 @@ article summary small {display:block;font-weight:500}
 """
 
 
-SCRIPT = r"""
+INSPECT = r"""
 "use strict";
 const el=id=>document.getElementById(id),num=n=>Number(n).toLocaleString("en-US");
 const report=JSON.parse(el("report").textContent),{nodes,questions,choices,fit,transfer}=report;
@@ -301,7 +311,10 @@ function inspect(id){
   add(box,"h2",title(n));
   add(box,"p",effect(id));
   if(transfer)transferOrigin(n);
-  if(n.publication){
+"""
+
+
+BROWSER = r"""  if(n.publication){
     const p=n.publication;
     if(s==="blocked"&&n.workers.every(w=>state("job/"+w.job)==="available"))
       add(box,"p","The worker inputs still match. The final review needs a fresh decision about which evidence to cite.");
@@ -369,7 +382,10 @@ function jump(id,remember=true){
   if(!subset?.keys.includes(id))subset=null;
   mode=nodes[id].kind;search.value="";filter="total";show(id);box.focus();
 }
-function choose(key){
+"""
+
+
+CHOOSE = r"""function choose(key){
   choice=choices[key];
   blocked=new Set(choice.blocked);unknown=new Set(choice.unknown);shadowed=new Set(choice.shadowed);
   for(const b of el("choices").children)b.setAttribute("aria-pressed",b.value===key);
@@ -401,7 +417,10 @@ function choose(key){
     (report.impact?" · "+num(report.impact.drift)+" mismatches · "+num(report.impact.controls.length)+" failed generated checks":"");
   download("save","time-"+key+".json",choice.receipt);
   if(fit)fitView(key);
-  const first=ids.question.find(id=>state(id)==="blocked"&&nodes[id].verdict==="refuted");
+"""
+
+
+NAVIGATE = r"""  const first=ids.question.find(id=>state(id)==="blocked"&&nodes[id].verdict==="refuted");
   const indirect=ids.question.find(id=>state(id)==="blocked"&&!nodes[id].needs.some(changed))??
     ids.job.find(id=>blocked.has(id)&&!changed(id));
   const charge=ids.phase.find(id=>blocked.has(id)&&nodes[id].reportedCents!=null)??
@@ -430,7 +449,10 @@ el("boundary").textContent=(report.branch?"The phase comparison includes "+num(r
   "Historical costs apply only to the original work. New costs, outcomes and scheduling remain open.";
 if(report.reconstructed)el("boundary").textContent+=" In the shared session each return can use the previous leg’s context. "+
   "An earlier job can remain comparable even when the final review must be revisited.";
-el("command").textContent="python3 -I -S reader.pyz paths factory.loop --evidence inputs.loop "+report.evidenceSha256+
+"""
+
+
+COMMAND = r"""el("command").textContent="python3 -I -S reader.pyz paths factory.loop --evidence inputs.loop "+report.evidenceSha256+
   (report.reconstructed?" --rounds":"")+(transfer?" --plan earlier.json --from-cohort earlier.loop earlier-inputs.loop"+(report.selected==="carried"?"":" --narrow "+report.selected):
     fit?(fit.fromPlan?" --plan plan.json":" --intent change.json --fit "+report.selected):
     (report.intent?" --intent change.json":"")+(report.branch?" --branch fork.json":"")+
@@ -451,7 +473,10 @@ if(report.kind==="proposal"&&Object.keys(choices).length>1)for(const [key,label]
   if(transfer)add(b,"small",num(c.summary.questions.blocked)+" questions blocked");
   add(b,"small",fit?num(n)+(n===1?" request":" requests")+" changed":num(c.summary.questions.blocked)+" questions blocked");
 }
-for(const [k,label] of Object.entries(modes)){
+"""
+
+
+START = r"""for(const [k,label] of Object.entries(modes)){
   const b=add(el("mode"),"button",label+" "+num(ids[k].length));
   b.value=k;b.onclick=()=>{trail.length=0;subset=null;mode=k;filter="total";search.value="";show();};
 }

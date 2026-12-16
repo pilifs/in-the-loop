@@ -19,6 +19,39 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## Which questions can reopen alone?
+
+[Try the Tika example](../tools/loop_review/scope.md).
+The 2× test proposal at `73efcaff` changes 470 requests. They present just 23 distinct sets of budget arguments to the runner.
+Of 129 assessments with linked questions, **96 can reopen alone by job and four by purpose and estimate**.
+Every changed request here had a floating-point estimate, no explicit timeout and the same 86,400-second ceiling.
+For these changes, consulting all the arguments to the deterministic budget function cannot separate more jobs.
+The four assessments are Commons CLI #443, Hop #9538, Pulsar #25988 and Resilience4j #2506.
+
+| Target and method | Changed budgets | Intended | Outside target | Missed | Available | Unknown |
+|---|---:|---:|---:|---:|---:|---:|
+| Detector alone, as proposed | 470 | 1 | 1,012 | 0 | 8 | 260 |
+| Detector alone, individual jobs | 291 | 1 | 0 | 0 | 1,020 | 260 |
+| Detector alone, estimate rule | 40 | 0 | 0 | 1 | 1,021 | 260 |
+| All five Tika questions, estimate rule | 45 | 5 | 0 | 0 | 1,016 | 260 |
+| Resilience4j schedule assessment, estimate rule | 44 | 3 | 0 | 0 | 1,018 | 260 |
+| Same target with the effort change | 44 | 3 | 9 | 0 | 968 | 301 |
+| Include Pulsar’s schedule assessment too | 45 | 12 | 0 | 0 | 968 | 301 |
+
+The detector [measurement](../../verification/jobs/2026/12/02/20261202-204738-pr-tika-3543-5accb43-review-9eebe503.json) has the same budget inputs as 33 other tests.
+Its [setup](../../verification/jobs/2026/12/01/20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38.json) also supports the four parser questions.
+Adding those questions lets all five tests estimated at 5,400 seconds change together.
+The rule also retains the proposed budgets for 40 tests at 90, 240 and 2,400 seconds with no linked questions.
+One more job depends on a changed request. No new crossing was observed.
+The draft matched the assessed budget, step and warning decisions and all 91 generated controls.
+These comparisons hold unlinked submissions fixed. A change that reaches a question blocks reuse of the observation. It predicts no replacement verdict.
+
+An independent walk from every question through its inputs agreed with all 516 comparisons across the 129 assessments, both selections and both launch settings.
+Offline Chromium at 390 and 1,280 pixels exercised the proposal downloads. Ten edited previews matched the CLI down to the changed, blocked, unknown and dependent decisions.
+On the same Ryzen host with Python 3.14.4 and warm files, five fresh standalone reader processes per operation took a median 645 ms to check the broader Tika selection and 806 ms with recorded implementation answers.
+Writing HTML in the same call brought these medians to 676 and 850 ms.
+These include startup, hashing and full replay of the 4,215 decisions. They exclude importing from Git, candidate execution and opening the page.
+
 ## When a shared session resumes
 
 [Reproduce the two edits](../tools/loop_review/rounds.md).

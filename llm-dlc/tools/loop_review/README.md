@@ -1,5 +1,14 @@
 # Review a change to the factory
 
+## Choose which questions to reopen
+
+```sh
+python3 llm-dlc/tools/loop.py paths --rounds --scope llm-dlc/tools/loop_review/examples/tika-detector.json --html detector.html
+```
+
+[Follow the Tika detector](scope.md) to two tests with different reasons to keep their budgets.
+Select **Add 4 questions** to find an implementable change, then save and verify the proposal.
+
 ## Challenge a reviewed rule on later work
 
 ```sh

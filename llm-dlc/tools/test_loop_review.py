@@ -35,6 +35,33 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_reopening_one_question_can_require_changing_an_indistinguishable_request(self):
+        from loop_review import path_graph, question_scope
+
+        # A shared input blocks both questions, even when the first has its own changed worker too.
+        nodes = {"job/shared": dict(needs=[]), "job/a": dict(needs=["job/shared"]), "job/b": dict(needs=[])}
+        questions = [dict(case="one", needs=["job/a"]), dict(case="two", needs=["job/b", "job/shared"])]
+        users = question_scope.consumers(nodes, path_graph.order(nodes), questions, nodes)
+        self.assertEqual(users, {"job/a": [0], "job/b": [1], "job/shared": [0, 1]})
+        scope = dict(users=users, target=[0], surprises=[], groups=[
+            dict(purpose="test", estimate=600, jobs=["job/a", "job/b"], protected=[]),
+            dict(purpose="test", estimate=900, jobs=["job/shared"], protected=[])])
+        policy = dict(engine.DEFAULT, multiplier=2, allow=["test"])
+        jobs, rule = question_scope.narrow(scope, policy)
+        self.assertEqual(jobs["keepJobs"], ["b", "shared"])
+        self.assertFalse(rule.bands)
+        self.assertEqual([(c["scoped"], c["rule"]) for c in question_scope.cases(questions, scope)],
+                         [(True, False), (True, False)])
+        scope["target"].append(1)
+        scope["groups"][1]["protected"].append("job/exempt")
+        _, rule = question_scope.narrow(scope, policy)
+        self.assertEqual(rule.bands, {"test": [600]})
+        self.assertIs(rule.terms(dict(purpose="test", estimate=600.0)), rule.policy)
+        self.assertIs(rule.terms(dict(purpose="test", estimate=601)), engine.DEFAULT)
+        # A fixed change can reach publication despite a protected worker.
+        users["phase/edited"] = [0, 1]
+        self.assertFalse(any(c["scoped"] for c in question_scope.cases(questions, scope)))
+
     def test_new_question_can_depend_only_on_an_earlier_change(self):
         from loop_review import stall_transfer
 

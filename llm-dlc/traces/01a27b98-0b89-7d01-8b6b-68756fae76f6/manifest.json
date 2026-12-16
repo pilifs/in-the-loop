@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T07:57:38.891Z",
-  "duration_seconds": 37967,
+  "ended": "2026-12-16T08:17:38.124Z",
+  "duration_seconds": 39166,
   "stats": {
-    "turns": 22,
-    "api_calls": 2949,
-    "tool_calls": 4931,
+    "turns": 23,
+    "api_calls": 3037,
+    "tool_calls": 5074,
     "tool_errors": 68,
-    "compactions": 19,
+    "compactions": 20,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 5479764,
-      "output_tokens": 1206785,
-      "cache_read_input_tokens": 559076782,
+      "input_tokens": 5709388,
+      "output_tokens": 1241055,
+      "cache_read_input_tokens": 573973041,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2582,
-    "Bash": 2060,
-    "apply_patch": 119,
-    "spawn_agent": 71,
-    "send_message": 54,
+    "exec": 2653,
+    "Bash": 2115,
+    "apply_patch": 126,
+    "spawn_agent": 74,
+    "send_message": 61,
     "followup_task": 40,
     "list_agents": 5
   },
@@ -77,6 +77,7 @@
     "llm-dlc/tools/loop_review/proposal.md",
     "llm-dlc/tools/loop_review/proposal.py",
     "llm-dlc/tools/loop_review/proposal_writer.py",
+    "llm-dlc/tools/loop_review/question_scope.py",
     "llm-dlc/tools/loop_review/quorum/rehearse.py",
     "llm-dlc/tools/loop_review/repair.md",
     "llm-dlc/tools/loop_review/repair.py",
@@ -365,24 +366,38 @@
     {
       "index": 19,
       "started": "2026-12-16T07:29:51.180Z",
-      "ended": "2026-12-16T07:57:38.891Z",
+      "ended": "2026-12-16T08:00:55.647Z",
       "turns": 1,
-      "api_calls": 135,
+      "api_calls": 141,
       "usage": {
-        "input_tokens": 266185,
-        "output_tokens": 49759,
-        "cache_read_input_tokens": 24641449,
+        "input_tokens": 268830,
+        "output_tokens": 56221,
+        "cache_read_input_tokens": 26235029,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 264480
+      "peak_context_tokens": 267065
+    },
+    {
+      "index": 20,
+      "started": "2026-12-16T08:00:55.656Z",
+      "ended": "2026-12-16T08:17:38.124Z",
+      "turns": 1,
+      "api_calls": 82,
+      "usage": {
+        "input_tokens": 226979,
+        "output_tokens": 27808,
+        "cache_read_input_tokens": 13302679,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 228500
     }
   ],
   "log": {
-    "sha256": "2b998a0a9c591910e5f13a3e713dfd39877107faa572412fac9dff1e52189712",
-    "bytes": 43146243,
-    "lines": 23450,
+    "sha256": "03365487b1e65c162e672a9eed8fdd3ba1a7826541935307c09ca6f7b9cf29e3",
+    "bytes": 44898728,
+    "lines": 24120,
     "gzip_bytes": null,
-    "cutId": "e7e96d991f70683f52e5779c72737c6b6599b7afcf238d9872a8cf5e29379b2b",
+    "cutId": "fda84377fea7fa4c4881e0cb046ec4a6ec21eba51c6ca3c9b32477447fee3100",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -891,6 +906,14 @@
       "summary": "Recognize existing job owners when checking stronger round evidence",
       "body": "An earlier stall plan appeared to lose three dependencies and 453 questions when the new projection identified submitting legs and prior passes. For the coverage comparison only, require the same run and restore the earlier question shape. Apply the full additional dependencies to the transferred rule.\n\nThe earlier 463-request rule kept all 1,021 linked questions. Fresh source answers matched the saved bytes and 106 controls. The reverse comparison rejected lost evidence. All 32 selected tests passed. An offline extraction reproduced nine reports and seven pages.",
       "log_sha256": "2b998a0a9c591910e5f13a3e713dfd39877107faa572412fac9dff1e52189712"
+    },
+    {
+      "change_id": "rvmuyuryymvvlylxtomtptsyoxqzmrnx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Review worker budgets against an exact set of JVM questions",
+      "body": "Trace each changed request through every dependent question. Compare a proposal with the largest compatible changes by job and by purpose and estimate. A saved selection binds the time receipt and any proof fork. Check actual runner answers against that same target. The offline page shows what must change together and returns a proposal a teammate can replay.\n\nThe 470 affected tests used only 23 distinct budget inputs. Of 129 assessments, 96 could reopen alone by job and four by estimate. The Tika draft reopened exactly five linked questions with no mismatches on recorded calls or 91 controls. A separate graph walk agreed on 516 comparisons. Offline Chromium covered both widths and ten edited previews matched replay. The changed suites passed 296 tests and the cost lint passed.",
+      "log_sha256": "03365487b1e65c162e672a9eed8fdd3ba1a7826541935307c09ca6f7b9cf29e3"
     }
   ],
   "logs": {
@@ -1458,6 +1481,15 @@
       "lines": 23450,
       "gzip_bytes": null,
       "cutId": "e7e96d991f70683f52e5779c72737c6b6599b7afcf238d9872a8cf5e29379b2b",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "03365487b1e65c162e672a9eed8fdd3ba1a7826541935307c09ca6f7b9cf29e3": {
+      "url": null,
+      "bytes": 44898728,
+      "lines": 24120,
+      "gzip_bytes": null,
+      "cutId": "fda84377fea7fa4c4881e0cb046ec4a6ec21eba51c6ca3c9b32477447fee3100",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

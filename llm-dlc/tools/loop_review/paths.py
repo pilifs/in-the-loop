@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 
-from . import PORTABLE, bundle, digest, edits, encode, engine, files, impact, path_graph, stall_fit, stall_transfer
+from . import PORTABLE, bundle, digest, edits, encode, engine, files, impact, path_graph, question_scope, stall_fit, stall_transfer
 
 REFERENCE = "bd4a2252311cee8cb3a892b67fffbc8d76bb1ede0c8b83a286aa49a23a4f6c77"
 ROUND_REFERENCE = "e9089f1bfaf74a9f7b733e16851c936c8babcbe8ebb173f4688da9dcf17cd0af"
@@ -25,8 +25,13 @@ def arguments(p):
     p.add_argument("--intent", type=Path, help="time review to reproduce (default preservation)")
     p.add_argument("--rounds", action="store_true", help="follow reconstructed requests and shared continuations in the December cohort")
     p.add_argument("--branch", type=Path, help="also apply this recorded proof fork")
-    p.add_argument("--protect", choices=SCOPES, default="original", help="which worker requests to retain in a proposal")
+    p.add_argument("--protect", choices=SCOPES + question_scope.OPTIONS[1:], default="original",
+                   help="which requests to retain. With --reopen use scoped for jobs or rule for matching estimates")
     search = p.add_mutually_exclusive_group()
+    search.add_argument("--reopen", action="append", metavar="OWNER/REPO#PR[@ASSESSMENT][:ID]",
+                        help="exact set of linked questions to block, repeatable. Use @- for the base case or none for no questions")
+    search.add_argument("--scope", type=Path, help="replay a saved question selection, budget proposal and optional phase fork")
+    p.add_argument("--save-scope", type=Path, help="save the exact target, proposal and preview together")
     search.add_argument("--fit", choices=stall_fit.STRATEGIES,
                         help="narrow an earlier budget change to keep question inputs and avoid passing crossings")
     search.add_argument("--plan", type=Path, help="reproduce a fitted rule, optionally comparing its implementation")
@@ -41,7 +46,7 @@ def arguments(p):
     p.add_argument("--save-plan", type=Path, help="save the selected rule and the evidence behind it")
     p.add_argument("--draft-rule", type=Path, help="write a runner_time.py draft for a fitted rule meeting its goals")
     p.add_argument("--save", type=Path, help="write this choice as a time receipt")
-    p.add_argument("--check", action="store_true", help="fail on blocked questions, surprises or failed controls")
+    p.add_argument("--check", action="store_true", help="require the exact blocked set (default empty), no surprises and passing controls")
     p.add_argument("--expect", help="require this exact report digest")
     p.add_argument("--html", type=Path, help="inspect the evidence and keep the selected time proposal offline")
     p.add_argument("--json", action="store_true", help="show the entire review")
@@ -214,6 +219,35 @@ def _implemented(args, history, sha, plan, rule, report, label):
     return packet
 
 
+def _scoped(args, history, sha, data, pin, intent, branch):
+    saved = bundle.read(args.scope) if args.scope else None
+    if saved is not None:
+        intent, branch = saved["intent"], saved["branch"]
+        target, selected = saved["target"], saved["selected"]
+    else:
+        target = question_scope.select(data["proof"]["questions"], args.reopen)
+        selected = args.protect
+    base, launches = path_graph.graph(history, sha, data, branch)
+    original = files.reproduce(intent, history, sha)
+    report, ordered = _initial(history, sha, pin, base, launches, original, intent, selected)
+    rule, options = question_scope.alternatives(report, ordered, history, original, target)
+    for key, time in options.items():
+        report["choices"][key] = _choice(base, ordered, launches, original, time, files.receipt(time))
+    question_scope.bind(report, saved)
+    packet = None
+    if args.answers or getattr(args, "source", False):
+        if selected != "rule":
+            raise ValueError("check runner answers against a scope saved with --protect rule")
+        source, packet = impact.evaluate(args, history, sha, saved, fitted=rule)
+        if source["summary"]["violations"]:
+            raise ValueError("time rule violates recorded limits")
+        _source(report, source)
+        actual = _choice(base, ordered, launches, original, source, None)
+        question_scope.classify(actual, target)
+        report["choices"] = {"rule": actual}
+    return report, packet, rule
+
+
 def _transfer(args, plan, history, sha, data, pin):
     # The original plan binds both earlier file digests. Reproduce its entire derivation first.
     old_time, old_inputs = args.from_cohort
@@ -256,6 +290,8 @@ def describe(report, pin):
           f"with earlier pass · {gates.get('unknown', 0)} unknown")
     if "transfer" in report:
         stall_transfer.describe(report["transfer"])
+    if "scope" in report:
+        question_scope.describe(report)
     fit = report.get("fit")
     if fit:
         print(f"Keep {len(fit['linked'])} changed inputs behind linked questions · "
@@ -302,6 +338,8 @@ def describe(report, pin):
         if actual["controls"]:
             print("First generated mismatch ·", encode(actual["controls"][0]).decode())
     blocked = [q for q, state in zip(report["questions"], choice["states"], strict=True) if state == "blocked"]
+    if "scope" in choice and choice["scope"]["unexpected"]:
+        blocked = [report["questions"][i] for i in choice["scope"]["unexpected"]]
     if blocked:
         q = next((q for q in blocked if q["verdict"] == "refuted"), blocked[0])
         print(f"First blocked {q['verdict']} · {q['case']} · {q['id']}")
@@ -322,10 +360,16 @@ def run(args, offline):
     if (live or args.answers) and (args.protect != "original" or args.save):
         raise ValueError("save protected time proposals before checking source")
     fit = bool(args.fit or args.plan)
+    scoped = bool(args.scope or args.reopen)
+    if (args.reopen and (not args.intent or args.protect not in question_scope.OPTIONS or live or args.answers)
+            or args.scope and (args.intent or args.branch or args.protect != "original")
+            or not scoped and (args.save_scope or args.protect not in SCOPES)):
+        raise ValueError("use --reopen with --intent and optionally --protect scoped or rule, or replay --scope alone")
     if (args.fit and not args.intent or args.plan and args.intent or fit and (args.branch or args.protect != "original")
-            or (args.draft_rule or args.save_plan) and (not fit or live or args.answers)
+            or args.save_plan and not fit or args.draft_rule and not (fit or scoped)
+            or (args.draft_rule or args.save_plan or args.save_scope) and (live or args.answers)
             or args.fit and (live or args.answers)):
-        raise ValueError("use --fit with --intent or replay --plan alone. Check source separately with --plan")
+        raise ValueError("save or draft a rule with its fitted plan or scope. Check source separately with --plan or --scope")
     transfer = bool(args.from_cohort or getattr(args, "from_plan_rev", False))
     if (transfer and not args.plan) or (args.narrow and (not transfer or live or args.answers)):
         raise ValueError("transfer a saved --plan, and save any narrower proposal before checking its source")
@@ -340,7 +384,9 @@ def run(args, offline):
         sys.addaudithook(offline)
     intent = plan["intent"] if args.plan else bundle.read(args.intent) if args.intent else None
     branch = bundle.read(args.branch) if args.branch else None
-    if transfer:
+    if scoped:
+        report, packet, rule = _scoped(args, history, sha, data, inputs_pin, intent, branch)
+    elif transfer:
         report, packet = _transfer(args, plan, history, sha, data, inputs_pin)
     elif fit:
         selected = plan["strategy"] if args.plan else args.fit
@@ -360,11 +406,23 @@ def run(args, offline):
         raise ValueError("dependency review differs from the supplied pin")
     choice = report["choices"][report["selected"]]
     lost = transfer and not (report["transfer"]["complete"] and report["transfer"]["earlierMet"])
+    s, i = choice["summary"], report.get("impact", {})
+    failed = s["unexpected"] or i.get("drift") or i.get("controls")
+    if scoped:
+        failed = failed or choice["scope"]["unexpected"] or choice["scope"]["missed"]
+    else:
+        failed = failed or s["questions"]["blocked"]
     if args.draft_rule:
-        rule = stall_fit.Rule(dict(choice["plan"]["intent"]["policy"], keepJobs=[]), choice["bands"])
-        if lost or not choice["goals"]["ok"]:
-            raise ValueError("cannot draft a rule that misses the protection or stall goals or changes no requests")
+        if scoped:
+            if report["selected"] != "rule" or failed or not s["jobs"]["changed"]:
+                raise ValueError("draft needs --protect rule with changed requests meeting the exact question scope")
+        else:
+            rule = stall_fit.Rule(dict(choice["plan"]["intent"]["policy"], keepJobs=[]), choice["bands"])
+            if lost or not choice["goals"]["ok"]:
+                raise ValueError("cannot draft a rule that misses the protection or stall goals or changes no requests")
         files.put(args.draft_rule, rule.source())
+    if args.save_scope:
+        files.put(args.save_scope, encode(report["scope"]["proposal"]) + b"\n")
     if args.save_plan:
         files.put(args.save_plan, encode(choice["plan"]) + b"\n")
     if getattr(args, "save_evidence", None):
@@ -382,6 +440,4 @@ def run(args, offline):
         sys.stdout.buffer.write(encode(report) + b"\n")
     else:
         describe(report, pin)
-    s, i = choice["summary"], report.get("impact", {})
-    failed = s["questions"]["blocked"] or s["unexpected"] or i.get("drift") or i.get("controls")
     return int(bool(args.check and (lost or failed or fit and not choice["goals"]["ok"])))

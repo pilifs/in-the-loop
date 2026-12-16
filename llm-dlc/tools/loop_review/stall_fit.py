@@ -111,7 +111,9 @@ def intervals(rows, fit):
 
 
 @dataclass(frozen=True)
-class Rule:
+class EstimateRule:
+    """Shared execution, probes and projection for rules written on purpose and estimate."""
+
     policy: dict
     bands: dict
 
@@ -120,17 +122,15 @@ class Rule:
         for purpose, bounds in self.bands.items():
             if purpose not in engine.PURPOSES or purpose in self.policy["keep"]:
                 raise ValueError("unsupported purpose in fitted rule")
-            if bounds is not None:
-                low, high = bounds
-                if not engine.number(low) or not engine.number(high) or low > high:
-                    raise ValueError("invalid estimate interval")
+            if bounds is not None and not all(map(engine.number, bounds)):
+                raise ValueError("invalid estimate")
+            self.validate(bounds)
 
     def terms(self, fact, *, warning=False):
         purpose = fact["purpose"]
         if warning or purpose not in self.bands:
             return engine.DEFAULT
-        bounds = self.bands[purpose]
-        if bounds is None or bounds[0] <= fact["estimate"] <= bounds[1]:
+        if self.includes(self.bands[purpose], fact["estimate"]):
             return self.policy
         return engine.DEFAULT
 
@@ -158,10 +158,8 @@ class Rule:
         lines = []
         for purpose, bounds in sorted(self.bands.items()):
             guard = f"purpose == {purpose!r}"
-            if bounds and bounds[0] == bounds[1]:
-                guard += f" and estimate == {bounds[0]!r}"
-            elif bounds:
-                guard += f" and {bounds[0]!r} <= estimate <= {bounds[1]!r}"
+            if bounds:
+                guard += " and " + self.condition(bounds)
             lines.append(f"    if {guard}:\n        return {implementation.budget_call(self.policy)}\n")
         return original.replace(call, "".join(lines).encode() + call)
 
@@ -180,6 +178,20 @@ class Rule:
             if not row["planGap"] and row["after"]["timeout"] != engine.limit(fact, self.terms(fact)):
                 raise ValueError(f"estimate rule and time receipt differ at {row['id']}")
         return result
+
+
+class Rule(EstimateRule):
+    def validate(self, bounds):
+        if bounds is not None and (len(bounds) != 2 or bounds[0] > bounds[1]):
+            raise ValueError("invalid estimate interval")
+
+    def includes(self, bounds, estimate):
+        return bounds is None or bounds[0] <= estimate <= bounds[1]
+
+    def condition(self, bounds):
+        if bounds[0] == bounds[1]:
+            return f"estimate == {bounds[0]!r}"
+        return f"{bounds[0]!r} <= estimate <= {bounds[1]!r}"
 
 
 def goals(fit, choice, time):

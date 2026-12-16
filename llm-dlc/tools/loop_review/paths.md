@@ -6,6 +6,8 @@ Which worker supplied that bundle? Would the proposed rule still ask it the same
 
 [Follow a shared session across projects](rounds.md) to see how a change can reach the final review while leaving its worker requests intact.
 
+[Choose the exact results that may reopen](scope.md) to check a change against a question, assessment or PR.
+
 ## Try a proposal
 
 Use a local checkout with Git history and Python 3.11 or newer.

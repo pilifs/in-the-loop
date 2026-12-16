@@ -1,0 +1,91 @@
+# Choose which results to reopen
+
+Can a reviewer bring the Apache Tika #3543 detector question back for fresh evidence and keep the other results?
+The [test proposal](examples/tika-detector.json) would start checking for stalls at twice the estimate.
+The original duration of every affected test fits inside the proposed limit.
+A new request still needs its own result.
+
+## See the conflict
+
+Use a trusted checkout with local Git history and Python 3.11 or newer.
+The first comparison imports the factory at `73efcaff`. Keep all files private and use fresh output paths.
+
+```sh
+tool=llm-dlc/tools/loop.py
+ex=llm-dlc/tools/loop_review/examples
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/scope.XXXXXXXX")
+python3 "$tool" paths --rounds --scope "$ex/tika-detector.json" --html "$out/index.html" \
+  --save-history "$out/factory.loop" --save-evidence "$out/inputs.loop" \
+  --expect 6271b99a48e6587828ffd54f45ad761374a9d7df991e710e6198f7559e53302b
+```
+
+1. In **Individual jobs**, one changed test reaches the detector question. The other 290 changed requests reach no linked question. Open the test ending in `9eebe503`.
+2. Switch to **Estimate rule** and select **Missed**. The detector needs two tests. The 5,400-second setup test also supports four other Tika questions. The 600-second test has an independent problem. Thirty-three other tests have identical budget inputs. Follow **Peer** to one of those tests.
+3. Select **Add 4 questions** at the setup job to try reopening the five Tika questions together. The estimate rule now changes 45 requests. It reaches all five questions and leaves every other linked question available.
+4. Select **Save scope** and place the download at `$out/scope.json`. The proposal binds the selection, both history digests, the original time proposal, any launch edit and a preview. Each selection is an independent proposal. A time receipt alone has no question target.
+
+## Check the result and the worker implementation
+
+A teammate can reproduce the exact proposal without the browser.
+The first command below recreates the original budget edit. The second reproduces the broader Tika selection.
+Compare the saved scope with the download if available.
+
+```sh
+python3 "$tool" diff "$out/factory.loop" --multiplier 2 --allow test \
+  --keep build --keep legacy --keep maintenance --keep resolve --keep verify --save "$out/change.json"
+python3 "$tool" paths --rounds --intent "$out/change.json" --reopen 'apache/tika#3543' \
+  --protect rule --save-scope "$out/tika.json" --check --draft-rule "$out/runner_time.py" \
+  --expect 74b62d032a8f76638286b8ad4e3da793eda2b9d2ec4dfed7e93c550a49855274
+```
+
+Inspect the draft. On a trusted Linux checkout with Bubblewrap, compare the implementation with all assessed decisions.
+Then give a teammate the two private input files, scope and answers. Obtain the [reader](README.md#share-and-verify) and expected digests independently.
+
+```sh
+python3 "$tool" paths --rounds --scope "$out/tika.json" --source --runner-time "$out/runner_time.py" \
+  --check --save-answers "$out/answers.json" --html "$out/source.html"
+python3 "$tool" reader "$out/reader.pyz"
+(
+  cd "$out"
+  pin=e9089f1bfaf74a9f7b733e16851c936c8babcbe8ebb173f4688da9dcf17cd0af
+  python3 -I -S reader.pyz paths factory.loop --rounds --evidence inputs.loop "$pin" \
+    --scope tika.json --answers answers.json --check --html replay.html \
+    --expect 153ed899e02a4700d052e16af5a6e3b8d97ec7feff5b2f9c162cace5c91111a9
+  cmp source.html replay.html
+)
+```
+
+The reader checks three rounds of [worker decisions](impact.md) and tests the exact estimate values, their floating-point neighbors, explicit limits and ceilings.
+A changed implementation is assessed on its own answers. A recorded answer packet is unsigned.
+Only the local source check executes the trusted candidate. No command installs it.
+
+## Change the conversation too
+
+Under **Try an assessment**, select Resilience4j #2506. A budget change can reach just these three questions.
+Now include the [effort change at session step 17](rounds.md).
+This proposal requires a new final review on Pulsar #25988 even with every Pulsar worker request restored.
+
+```sh
+generation=054ff9ae17c3234823e6c684a12eda01537fc6c8a6c97462ff0d5ba0ea73c9f1
+python3 "$tool" fork --rounds --generation "$generation" --stage domain --effort medium --save "$out/fork.json"
+python3 "$tool" paths --rounds --intent "$out/change.json" --branch "$out/fork.json" \
+  --reopen 'resilience4j/resilience4j#2506@schedule-cover-1' --protect rule \
+  --html "$out/session.html" --save-scope "$out/session.json" \
+  --expect efac6c81f2acb1847f5f684f90ced4373b721902a41fecc22490a5f4c9513bf9
+```
+
+Select **Outside scope** to follow a Pulsar question to the changed conversation.
+Running with `--check` rejects this proposal.
+Adding `--reopen 'apache/pulsar#25988@schedule-cover-1'` explicitly accepts the other nine questions as targets and lets one more test budget change.
+The report still leaves 301 questions unknown.
+
+## What the selection means
+
+* Give `--reopen` a PR, append `@NAME` for a specific assessment or `@-` for the base case, then optionally append `:ID` for a single question. Use `--reopen none` for an empty target. Repeating the option takes the union. Only linked questions can be targeted. A saved selection binds ordered positions to the exact projection. Use the original `--rounds` setting when reading it.
+* **As proposed** applies both edits. **Individual jobs** (`--protect scoped`) keeps the original worker request wherever the change falls outside the declared purposes or reaches any question outside the target. **Estimate rule** (`--protect rule`) also keeps every job with the same purpose and numeric estimate as a protected change or conflicting inherited exception. Unseen estimates keep the original rule. Explicit timeouts and ceilings still apply. A phase fork stays fixed throughout.
+* The [index](question_scope.py) traces all the way back through every changed request, including those downstream of another change. In the dependency model, a change blocks every question it reaches. Keeping all changes that satisfy the constraints therefore retains the most budget changes under each of these two choices. A missed question has no compatible cause. One case can reopen alone only if the fixed fork stays inside that case and the compatible changes together reach every linked question in it.
+* The offline browser previews the effect of editing this set. The CLI independently replays each alternative in dependency order and checks the preview before accepting a saved selection. Verify the full report digest separately. Matching counts alone cannot establish integrity or attribution.
+* `--check` requires the exact set of blocked questions, no worker decisions outside the declaration and no source discrepancies or failed controls. Drafting also requires **Estimate rule** and at least one changed budget. A question is blocked if a required input changes, even on an already incomplete path. The comparison shows prior gaps separately. Success says nothing about unlinked questions, future stalls, execution cost, or the verdict after a new run.
+
+[Measured coverage](../../loops/getintheloop-north-star-results.md#which-questions-can-reopen-alone)
