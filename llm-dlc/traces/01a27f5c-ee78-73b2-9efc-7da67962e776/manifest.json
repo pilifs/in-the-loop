@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T17:25:51.558Z",
-  "duration_seconds": 8824,
+  "ended": "2026-12-16T17:27:13.933Z",
+  "duration_seconds": 8907,
   "stats": {
     "turns": 4,
-    "api_calls": 734,
-    "tool_calls": 1258,
+    "api_calls": 746,
+    "tool_calls": 1279,
     "tool_errors": 16,
     "compactions": 3,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 1310177,
-      "output_tokens": 254347,
-      "cache_read_input_tokens": 164981806,
+      "input_tokens": 1316092,
+      "output_tokens": 256320,
+      "cache_read_input_tokens": 168439653,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 646,
-    "Bash": 566,
+    "exec": 658,
+    "Bash": 575,
     "followup_task": 14,
     "spawn_agent": 12,
     "apply_patch": 10,
@@ -100,24 +100,24 @@
     {
       "index": 3,
       "started": "2026-12-16T17:02:16.722Z",
-      "ended": "2026-12-16T17:25:51.558Z",
+      "ended": "2026-12-16T17:27:13.933Z",
       "turns": 1,
-      "api_calls": 132,
+      "api_calls": 144,
       "usage": {
-        "input_tokens": 288024,
-        "output_tokens": 46031,
-        "cache_read_input_tokens": 24792170,
+        "input_tokens": 293939,
+        "output_tokens": 48004,
+        "cache_read_input_tokens": 28250017,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 285731
+      "peak_context_tokens": 291445
     }
   ],
   "log": {
-    "sha256": "b0ff640c075a57ddfad05ee8df40c8e812ec41f1174d69b99997c30b088a583f",
-    "bytes": 10714709,
-    "lines": 6055,
+    "sha256": "3bda9726803f373e351aa4b90d2d6bad615bab41b3d3ce9aa2eba9b574a2e99d",
+    "bytes": 10773185,
+    "lines": 6158,
     "gzip_bytes": null,
-    "cutId": "6e62a946d45f476a37859d642b99c014ccda1894a4ed3ee1ee9d62c10f78b556",
+    "cutId": "4e5aee9f3e40a16c0ec72d6c29bf56bd4adf15e9cad991ab29912b972e986fba",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -274,6 +274,14 @@
       "summary": "Persist witness creation and stop after uncertain appends",
       "body": "Create each private witness file relative to its synced directory, sign one canonical body and append those exact bytes. Finish short writes and refuse any later append after a write or sync failure. A 4.27 MB synthetic journal was byte-identical in five pairs with the same signer and clock. The signed stand-in turn passed on both backends, as did all 2,902 tests in the 169 targets selected since 69b2b413041e.",
       "log_sha256": "b0ff640c075a57ddfad05ee8df40c8e812ec41f1174d69b99997c30b088a583f"
+    },
+    {
+      "change_id": "uqtuqtrwuqktxuknxxxntqozymzzxvkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Decode projected turn streams directly into typed events",
+      "body": "Validate field counts, commitment bytes and the stream bound during decoding. Avoid building a nested string tree before replay. On 98,004 generated signals, the median assessment went from 65.83 to 36.55 ms and peak process memory from 68.26 to 55.36 MiB. All 5,000 generated streams matched scalar replay. The original signed example and journal reproduced. The 44 selected tests, 96 tests per backend and debug and release Rust suites passed.",
+      "log_sha256": "3bda9726803f373e351aa4b90d2d6bad615bab41b3d3ce9aa2eba9b574a2e99d"
     }
   ],
   "logs": {
@@ -445,6 +453,15 @@
       "lines": 6055,
       "gzip_bytes": null,
       "cutId": "6e62a946d45f476a37859d642b99c014ccda1894a4ed3ee1ee9d62c10f78b556",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "3bda9726803f373e351aa4b90d2d6bad615bab41b3d3ce9aa2eba9b574a2e99d": {
+      "url": null,
+      "bytes": 10773185,
+      "lines": 6158,
+      "gzip_bytes": null,
+      "cutId": "4e5aee9f3e40a16c0ec72d6c29bf56bd4adf15e9cad991ab29912b972e986fba",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

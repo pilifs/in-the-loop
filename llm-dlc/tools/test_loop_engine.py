@@ -304,3 +304,41 @@ class ReviewEngine(unittest.TestCase):
             self.assertTrue(actual[0]["rows"][0]["open"])
             self.assertEqual(actual[1]["summary"]["open"], 1)
             self.assertEqual(actual[1]["summary"]["firstUnexpected"], "a")
+
+    def test_direct_stream_decoding_checks_arity_and_every_digest_nibble(self):
+        a = "0123456789abcdef" * 4
+        b = a[::-1]
+        request = dict(resume=a)
+        start = [["thread", a], ["start"]]
+        finish = [["message", b], ["complete"]]
+
+        def close(events):
+            return dict(events=events, answer=b, success=True)
+
+        def assess(events):
+            return turn_protocol.assess(request, dict(close(events), stream=a, elapsedNs=10, exit=0))
+
+        events = start + [["begin", b], ["item"], ["end", b]] + finish
+        result = assess(events)
+        self.assertEqual((result["thread"], result["reply"], result["tools"]), (a, b, 1))
+        for i in range(len(a)):
+            for bad in ("F", "z", "0" if a[i] != "0" else "f"):
+                edited = a[:i] + bad + a[i+1:]
+                if bad in ("F", "z"):
+                    with self.assertRaises(ValueError):
+                        assess([["thread", edited], *events[1:]])
+                else:
+                    changed = assess([["thread", edited], *events[1:]])
+                    self.assertEqual((changed["thread"], changed["reply"]), (edited, None))
+        for invalid in (["begin", None], ["invalid", None], ["start", a], ["thread", a, b],
+                        ["item", 0], ["end", "é" * 32], ["close"], {}, "message"):
+            with self.assertRaises(ValueError):
+                assess(events + [invalid])
+
+        full = start + [["item"]] * (turn_protocol.LIMIT - 4) + finish
+        self.assertEqual(assess(full)["status"], "complete")
+        with self.assertRaises(ValueError):
+            assess(full + [["item"]])
+        if native.library():
+            with self.assertRaises(ValueError):
+                native.query({"Stream": dict(close(full + [["item"]]), resume=a)})

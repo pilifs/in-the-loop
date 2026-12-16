@@ -3,23 +3,107 @@
 use itl_engine::stream::{Decision, Signal, Stream};
 use itl_engine::turns::{Digest, Outcome, Review, Turn};
 use itl_engine::{Event, Owner};
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer};
+use serde::de::{self, SeqAccess, Visitor};
+use std::fmt;
 
 pub type Row = (u32, Option<u32>, bool, String, String, Option<String>);
 
 #[derive(Deserialize)]
 pub struct Close {
     resume: Option<String>,
-    events: Vec<Vec<String>>,
+    #[serde(deserialize_with = "signals")]
+    events: Vec<Event<Signal>>,
     success: bool,
     answer: Option<String>,
 }
 
+// The adapter supplies canonical lowercase hex. Decode both halves
+// directly and reject anything outside that alphabet, including UTF-8.
 fn digest(s: &str) -> Option<Digest> {
-    if s.len() != 64 || !s.bytes().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()) {
-        return None;
+    const HEX: [u8; 256] = {
+        let mut table = [0xff; 256];
+        let mut i = 0;
+        while i < 16 {
+            table[b"0123456789abcdef"[i] as usize] = i as u8;
+            i += 1;
+        }
+        table
+    };
+    let raw: &[u8; 64] = s.as_bytes().try_into().ok()?;
+    let mut invalid = 0;
+    let result = std::array::from_fn(|i| {
+        let high = HEX[raw[2 * i] as usize];
+        let low = HEX[raw[2 * i + 1] as usize];
+        invalid |= high | low;
+        high << 4 | low
+    });
+    (invalid < 16).then_some(result)
+}
+
+// Convert the variable-width projection straight into the owner's tape.
+// Only the adapter knows these labels. Neither an untrusted event nor a
+// malformed suffix can supply a close, choose a slot or release a result.
+struct Projected(Signal);
+
+impl<'de> Deserialize<'de> for Projected {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct Entry;
+        impl<'de> Visitor<'de> for Entry {
+            type Value = Projected;
+
+            fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                f.write_str("a projected event with its required commitments")
+            }
+
+            fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Projected, A::Error> {
+                let kind = seq.next_element::<&str>()?;
+                let mut id = || seq.next_element::<&str>()?.and_then(digest)
+                    .ok_or_else(|| de::Error::custom("missing or invalid commitment"));
+                let signal = match kind {
+                    Some("thread") => Signal::Bind(id()?),
+                    Some("message") => Signal::Message(id()?),
+                    Some("begin") => Signal::Begin(id()?),
+                    Some("end") => Signal::End(id()?),
+                    Some("start") => Signal::Start,
+                    Some("item") => Signal::Activity,
+                    Some("complete") => Signal::Complete,
+                    Some("failed") => Signal::Failed,
+                    Some("error") => Signal::Error,
+                    Some("invalid") => Signal::Invalid,
+                    _ => return Err(de::Error::custom("unknown projected event")),
+                };
+                if seq.next_element::<de::IgnoredAny>()?.is_some() {
+                    return Err(de::Error::custom("extra projected fields"));
+                }
+                Ok(Projected(signal))
+            }
+        }
+        d.deserialize_seq(Entry)
     }
-    Some(std::array::from_fn(|i| u8::from_str_radix(&s[2*i..2*i+2], 16).unwrap()))
+}
+
+fn signals<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<Event<Signal>>, D::Error> {
+    struct Tape;
+    impl<'de> Visitor<'de> for Tape {
+        type Value = Vec<Event<Signal>>;
+
+        fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            f.write_str("a bounded turn projection")
+        }
+
+        fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
+            let mut events = Vec::new();
+            while let Some(Projected(input)) = seq.next_element()? {
+                if events.len() == 100_000 {
+                    return Err(de::Error::custom("overlong projection"));
+                }
+                events.push(Event { run: 0, input });
+            }
+            Ok(events)
+        }
+    }
+    d.deserialize_seq(Tape)
 }
 
 fn optional(s: Option<&str>) -> Option<Option<Digest>> {
@@ -28,24 +112,7 @@ fn optional(s: Option<&str>) -> Option<Option<Digest>> {
 
 pub fn assess(close: Close) -> Option<Vec<u8>> {
     let stream = Stream { resume: optional(close.resume.as_deref())? };
-    let mut tape = Vec::with_capacity(close.events.len() + 1);
-    for event in close.events {
-        let name = event.first()?.as_str();
-        let input = match (name, event.as_slice()) {
-            ("thread", [_, id]) => Signal::Bind(digest(id)?),
-            ("message", [_, id]) => Signal::Message(digest(id)?),
-            ("begin", [_, id]) => Signal::Begin(digest(id)?),
-            ("end", [_, id]) => Signal::End(digest(id)?),
-            ("start", [_]) => Signal::Start,
-            ("item", [_]) => Signal::Activity,
-            ("complete", [_]) => Signal::Complete,
-            ("failed", [_]) => Signal::Failed,
-            ("error", [_]) => Signal::Error,
-            ("invalid", [_]) => Signal::Invalid,
-            _ => return None,
-        };
-        tape.push(Event { run: 0, input });
-    }
+    let mut tape = close.events;
     tape.push(Event { run: 0, input: Signal::Close {
         success: close.success,
         answer: optional(close.answer.as_deref())?,

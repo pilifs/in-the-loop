@@ -182,6 +182,47 @@ The example checks the fork against both Python and a complete Rust replay.
 | 4, 8 | Keep the recorded replies on an independent chain |
 | 6, 7 | An interrupted turn and its dependent remain unresolved |
 
+### Check a long turn stream
+
+The bridge decodes each projected signal directly into the single-owner input array.
+It validates event names, exact field counts and lowercase 32-byte commitments.
+The host appends the only close after decoding the whole array, up to 100,000 projected signals.
+The signatures, raw source data and tool activities stay outside the engine.
+
+Use this synthetic stream to measure conversion, validation, tool tracking and return of the assessment.
+It contains 49,000 tool calls with distinct commitments and paired results.
+The measurement starts with ordinary Python lists in memory and includes the bridge request encoding.
+It excludes generation, reading and verifying signed receipts, process startup and any real tools.
+
+```sh
+ITL_ENGINE=rust PYTHONPATH=llm-dlc/tools taskset -c 6 python3 - <<'PY'
+from resource import getrusage, RUSAGE_SELF
+from statistics import median
+from time import perf_counter
+from loop_review import digest, encode, native, turn_protocol
+
+assert native.library()
+events = [["thread", digest(b"thread")], ["start"]]
+for i in range(49000):
+    key = digest(str(i).encode())
+    events.extend([["begin", key], ["end", key]])
+events.extend([["message", key], ["complete"]])
+end = dict(events=events, stream=digest(b"stream"), exit=0, answer=key, success=True, elapsedNs=100)
+times = []
+for _ in range(7):
+    t = perf_counter()
+    result = turn_protocol.assess(dict(resume=None), end)
+    times.append((perf_counter() - t) * 1000)
+    assert result["status"] == "complete" and result["tools"] == 49000
+print(median(times), getrusage(RUSAGE_SELF).ru_maxrss, digest(encode(result)))
+PY
+```
+
+Five alternating process pairs compared the release bridge at `4e05a369ffb5` with direct decoding.
+On CPU 6 of the same shared virtualized AMD Ryzen AI Max+ 395 with Python 3.14.4 and rustc 1.99.1, the median of the seven-trial medians fell from 65.83 to 36.55 ms.
+Median peak process memory on Linux, including the generated lists and interpreter, fell from 68.26 to 55.36 MiB.
+All ten processes produced assessment digest `eaedc51d0cec06cfa79533bf84a38011851af3dbfc8e0abaddc3c264098238a5`.
+
 ### Replay changes across shared contexts
 
 The [causal rule](src/causal.rs) takes ordered positions and opaque context IDs.

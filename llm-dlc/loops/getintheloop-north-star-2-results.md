@@ -29,6 +29,19 @@ In the separate [storage experiment](../../engine/README.md#measure-local-persis
 The first fork after recovery rose from 4 to 44 microseconds.
 Both versions produced identical journal files across five paired trials.
 
+## Checking a signed observation
+
+The [local writer](../tools/loop_review/exchange.py) syncs the new directory entry, signs a single encoding of each event and appends the exact bytes that were signed.
+A write or sync failure stops further appends. Tests cover a failed directory sync, late file sync failure, short writes and a writer that makes no progress.
+For one synthetic 4,270,009-byte registration and response sequence, the same signing key and clock gave identical old and new file bytes across five pairs.
+The tests exercise software failures. No power failure was induced.
+
+The [stream decoder](../../engine/README.md#check-a-long-turn-stream) reads projected events directly into the Rust input array.
+Median assessment time for 98,004 generated events went from 65.83 to 36.55 ms, including Python encoding and result conversion.
+Peak process memory fell by about 13 MiB. The assessment digest was unchanged.
+On 5,000 generated streams, the engine and the source-only reader agreed on 287 completions and 4,713 interruptions.
+The signed example and the opt-in stand-in client reproduced the prompt change and blocked its dependent replies.
+
 ## Restricting a verified change
 
 The [benchmark](../../engine/review_benchmark.py) restored and verified the original signed comparison on 4,031 jobs, checked the separate test packet and returned a Tika proposal over the local pipe.
