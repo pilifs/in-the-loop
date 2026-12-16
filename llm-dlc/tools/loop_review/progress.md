@@ -72,6 +72,19 @@ Use `--job ID` for the underlying measurements or `--json` for every row.
 The page shows the fixed policy that supplied the thresholds.
 Use a new diff to test a different proposal.
 
+## Check the original clock
+
+Raw histories, Git imports and signed projections use the [same recording checks](rules.py).
+A complete journal has Boolean truncation and overrun flags, a stop reason or explicit null, bounded typed samples and a final poll or null.
+A sample cannot follow the final poll. When the step wall time is known, the final poll may exceed it by at most one millisecond for rounding.
+The reader rejects a malformed raw record before comparison.
+A contradictory but well-formed stop decision on a standalone journal is a baseline violation.
+A missing, null or truncated journal contributes zero checked journals. The recorded budget can still be compared.
+
+The importer copies sample rows. Standalone journals are replayed in batches of at most 128 steps.
+A raw reader checks all supplied recordings before selecting a policy, even when a missing estimate rules out a budget comparison.
+A complete preview and live journal are checked on their shared clock. A truncated preview still leaves the complete live journal to be checked separately.
+
 ## Collect the missing observations
 
 The draft is a TOML example for an operator to inspect.

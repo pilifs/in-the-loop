@@ -4,6 +4,23 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can a one-second step have a poll at 100 seconds?
+
+The previous raw reader counted that poll as a verified journal. It also accepted integer zero for a false overrun flag and skipped an integer truncation marker.
+[The shared checks](../tools/loop_review/progress.md#check-the-original-clock) now refuse all three.
+The native, portable and detached commands agreed on 12 fixtures.
+A well-typed wrong overrun was still a baseline violation, and a missing or truncated journal still counted as unchecked.
+For jobs with missing estimates, the previous raw reader could also preserve a warning without checking a required sample.
+The new reader rejected 24 omitted samples across eight cohort sizes from 127 through 385 jobs, including both sides of the batch boundaries.
+All four chapters in the signed stall tour retained the prior page digest `f18c44bb845160f03520b41196f77755a4c1fd0b9865cdf4ca5ab69350354dba`.
+
+For a synthetic job with 512 standalone steps, the projection now uses four native calls.
+Each step had one poll at 301 seconds, a 300-second threshold, 7 CPU seconds and 12 output bytes.
+On CPU 6 the median Rust-backed projection fell from 3.89 to 1.91 ms over 31 alternating warm trials against `ece109af8616`.
+The portable path took 1.65 ms with one sample per step. The single-step native median rose from 15.8 to 17.1 microseconds.
+The timers include detaching sample rows and exclude signing and final encoding. The projected bytes matched on every trial.
+The live runner and frozen v1 sources stayed unchanged.
+
 ## Which replies would a prompt edit cost?
 
 The [offline survey](../tools/loop_review/turns.md#which-prompt-should-i-revisit) lists the original replies each independent change would invalidate.

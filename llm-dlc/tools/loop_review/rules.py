@@ -128,6 +128,66 @@ def replay(timeout, ceiling, stall_window, journal):
     return replay_many([(ceiling, stall_window, [(timeout, journal)])])[0][0]
 
 
+def validate_recording(step):
+    """Validate the worker's claims before v1 can compare them by value.
+
+    A well-typed disagreement about a decision is still a baseline violation.
+    """
+    trace = step["journal"]
+    if not isinstance(trace, dict) or type(trace.get("truncated")) is not bool:
+        raise ValueError("invalid timeout journal flag")
+    if not trace["truncated"] or "overranTimeout" in step or "stoppedFor" in step:
+        if (type(step.get("overranTimeout")) is not bool or "stoppedFor" not in step
+                or step["stoppedFor"] not in (None, "ceiling", "stalled")):
+            raise ValueError("invalid timeout decision fields")
+    if trace["truncated"]:
+        return
+
+    _, samples, last = _trace(step.get("timeout"), trace)
+    wall = step.get("wall")
+    if wall is not None and (not _seconds(wall) or last is not None and last > wall + .001):
+        raise ValueError("poll outside recorded step")
+    if samples and (last is None or any(row[0] > last for row in samples)):
+        raise ValueError("sample outside recorded polls")
+
+
+def _copy(trace):
+    # The projection can outlive the worker's mutable sample list.
+    return dict(schema=JOURNAL, truncated=False, lastPoll=trace["lastPoll"],
+                samples=[row.copy() for row in trace["samples"]])
+
+
+def recording(step):
+    """Keep only validated fields and detach the samples from the producer."""
+    validate_recording(step)
+    if step["journal"]["truncated"]:
+        return dict(journal=dict(truncated=True))
+    return dict(journal=_copy(step["journal"]), overranTimeout=step["overranTimeout"],
+                stoppedFor=step["stoppedFor"])
+
+
+def check_recordings(records):
+    """Replay standalone traces before deciding which policies can use them.
+
+    Each record supplies a validated step, ceiling and window. A complete
+    preview already checked the live arm on the union of both clocks.
+    """
+    pending = []
+    for step, ceiling, window in records:
+        trace = step.get("journal")
+        if trace is None or trace["truncated"]:
+            continue
+        if "preview" in step and not step["preview"]["journal"]["truncated"]:
+            continue
+        pending.append((ceiling, window, [(step["timeout"], trace)]))
+        # Limit temporary bridge storage even for a very long job.
+        if len(pending) == 128:
+            replay_many(pending)
+            pending = []
+    if pending:
+        replay_many(pending)
+
+
 def preview(step, observed, ceiling, window):
     """Check both streams on their common clock before projecting a preview."""
     if not isinstance(observed, dict) or not isinstance(step, dict):
@@ -153,5 +213,4 @@ def preview(step, observed, ceiling, window):
         if (arm.get("overranTimeout") is not result["overranTimeout"]
                 or "stoppedFor" not in arm or arm["stoppedFor"] != result["stoppedFor"]):
             raise ValueError("stall journals disagree on shared polls")
-    return dict(timeout=limit, journal={key: trace[key] for key in ("schema", "truncated", "lastPoll", "samples")},
-                **shadow)
+    return dict(timeout=limit, journal=_copy(trace), **shadow)

@@ -72,15 +72,26 @@ def load(path, expected=None):
     doc, sha = read(path, expected)
     check_history(doc)
     # A raw history bypasses both capture and the signed bundle projection.
-    # Check the shared clock here, even when the proposed limit is unchanged.
+    # Check standalone and shared clocks before a v1 comparison can treat
+    # a numeric flag as a Boolean or skip a malformed truncation marker.
+    rules.check_recordings(_raw_steps(doc))
+    return doc, sha
+
+
+def _raw_steps(doc):
     for job in doc["jobs"]:
         for step in job.get("steps", ()):
+            if step.get("journal") is None:
+                if "preview" in step:
+                    raise ValueError("stall preview without a live journal")
+                continue
+            rules.validate_recording(step)
             if "preview" in step:
                 observed = step["preview"]
                 checked = rules.preview(step, observed, job["ceiling"], job["stall"])
                 if encode(checked) != encode(observed):
                     raise ValueError("unexpected preview fields")
-    return doc, sha
+            yield step, job.get("ceiling"), job.get("stall")
 
 
 def check_history(doc):

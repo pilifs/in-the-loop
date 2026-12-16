@@ -54,18 +54,16 @@ def _observations(job, receipt):
             trace = step["timeoutJournal"]
             # Never carry arbitrary strings or extra fields from a worker diagnostic.
             if (trace["schema"] != rules.JOURNAL or type(trace["truncated"]) is not bool
-                    or not isinstance(trace["samples"], list) or len(trace["samples"]) > 512
-                    or type(step["overranTimeout"]) is not bool
-                    or step["stoppedFor"] not in ("ceiling", "stalled", None)):
+                    or not isinstance(trace["samples"], list) or len(trace["samples"]) > 512):
                 raise ValueError("unknown timeout journal")
-            row.update(journal=dict(schema=rules.JOURNAL, truncated=trace["truncated"],
-                                    lastPoll=_time(trace["lastPoll"]), samples=trace["samples"]),
-                       stoppedFor=step["stoppedFor"], overranTimeout=step["overranTimeout"])
-            if not trace["truncated"]:
-                rules.replay(row["timeout"], receipt["runner"]["maxTimeoutSeconds"],
-                             receipt["runner"]["stallWindowSeconds"], row["journal"])
-            else:
-                row["journal"] = {"truncated": True}
+            observed = dict(row, journal=trace, stoppedFor=step["stoppedFor"],
+                            overranTimeout=step["overranTimeout"])
+            row.update(rules.recording(observed))
+            if trace["truncated"]:
+                # The private capture retains the reported outcome separately
+                # even though this journal cannot establish it.
+                _time(trace["lastPoll"])
+                row.update(stoppedFor=step["stoppedFor"], overranTimeout=step["overranTimeout"])
         if "stallPreview" in step:
             preview = step["stallPreview"]
             config = receipt["runner"]["stallPreview"]
@@ -80,6 +78,8 @@ def _observations(job, receipt):
             row["preview"] = rules.preview(row, dict(preview, timeout=preview["timeoutSeconds"]),
                                            ceiling, receipt["runner"]["stallWindowSeconds"])
         steps.append(row)
+    runner = receipt.get("runner") or {}
+    rules.check_recordings((s, runner.get("maxTimeoutSeconds"), runner.get("stallWindowSeconds")) for s in steps)
     return dict(estimate=estimate, timeout=_time(receipt["limits"]["timeoutSeconds"]),
                 explicit=_seconds(resources["timeout"]) if "timeout" in resources else None,
                 steps=steps)

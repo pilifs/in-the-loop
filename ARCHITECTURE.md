@@ -298,6 +298,8 @@ The [turn rule](engine/src/turns.rs) checks historical reply reuse on request co
 The [timeout transition](engine/src/timeout.rs) shadows [the runner policy](jobs/timeout_policy.py).
 Its [history reader](engine/src/timeout/history.rs) reconstructs sample requests and terminal polls from compressed journals.
 The [script adapter](llm-dlc/tools/loop_review/rules.py) checks projected input types and applies the same transition to live and preview observations on their shared clock.
+[Raw imports, capture and disclosure](llm-dlc/tools/loop_review/progress.md#check-the-original-clock) share its checks on recorded decisions and poll bounds.
+Capture and disclosure batch the standalone journals of each job. Complete previews cover both arms together.
 A recorded zero-second string bypasses the raw step rule as it does in the runner. The generated numeric-zero control still calls that raw rule.
 The [Python adapter](llm-dlc/tools/loop_review/native.py) loads the checkout's [in-process bridge](engine/bridge/src/lib.rs) and checks its source fingerprint before using it.
 The optional turn observer and the offline verifier use the same [stream transition](engine/src/stream.rs).

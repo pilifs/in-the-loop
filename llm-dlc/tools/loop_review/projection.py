@@ -39,23 +39,8 @@ def _steps(fact):
             raise ValueError("invalid step order")
         previous = index
         out = dict(index=index, **_times(step, "timeout", "explicit", "wall"))
-        trace = step.get("journal")
-        if trace is not None:
-            if trace["truncated"] is True:
-                out["journal"] = {"truncated": True}
-            else:
-                samples = trace["samples"]
-                if (not isinstance(samples, list) or len(samples) > 512
-                        or any(not isinstance(sample, list) or len(sample) != 3 for sample in samples)
-                        or step["stoppedFor"] not in (None, "ceiling", "stalled")
-                        or type(step["overranTimeout"]) is not bool):
-                    raise ValueError("invalid progress journal")
-                # The runner checks each sample's time, CPU and output size, including
-                # whether a sample was requested. Keep no other journal fields.
-                journal = dict(schema=trace["schema"], truncated=trace["truncated"],
-                               samples=samples, **_times(trace, "lastPoll"))
-                rules.replay(out["timeout"], fact["ceiling"], fact["stall"], journal)
-                out.update(journal=journal, stoppedFor=step["stoppedFor"], overranTimeout=step["overranTimeout"])
+        if step.get("journal") is not None:
+            out.update(rules.recording(step))
         if "preview" in step:
             out["preview"] = rules.preview(out, step["preview"], fact["ceiling"], fact["stall"])
         yield out
@@ -82,4 +67,6 @@ def project(fact, index, commitment):
             or not isinstance(fact["contextSha256"], str) or not re.fullmatch("[0-9a-f]{64}", fact["contextSha256"])):
         raise ValueError("invalid recorded job")
     out.update(_times(fact, "estimate", "explicit", "timeout", "ceiling", "stall", "wall", "ratio"))
-    return dict(out, status=fact["status"], warning=fact["warning"], steps=list(_steps(fact)))
+    steps = list(_steps(fact))
+    rules.check_recordings((s, fact["ceiling"], fact["stall"]) for s in steps)
+    return dict(out, status=fact["status"], warning=fact["warning"], steps=steps)

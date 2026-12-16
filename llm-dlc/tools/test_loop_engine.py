@@ -348,6 +348,78 @@ class ReviewEngine(unittest.TestCase):
         with self.assertRaises(ValueError):
             files.load(files.Embedded(files.frame(raw)))
 
+    def test_standalone_journals_must_fit_the_step_clock_and_have_boolean_flags(self):
+        from loop_review import engine, files, projection, rules
+
+        trace = dict(schema=rules.JOURNAL, samples=[], lastPoll=1.001, truncated=False)
+        step = dict(index=1, explicit=None, wall=1, timeout=300, journal=trace, overranTimeout=False, stoppedFor=None)
+        commitment = digest(b"test")
+
+        def job(item):
+            return dict(id="test", status="passed", purpose="test", steps=[item], estimate=1, timeout=300,
+                        explicit=None, stall=30, ceiling=900, ratio=1, warning=False, wall=1, contextSha256=commitment)
+
+        def load(item):
+            data = dict(schema=files.HISTORY, revision="a" * 40, jobs=[job(item)], sourceGaps=0)
+            return files.load(files.Embedded(files.frame(data)))
+
+        for bad in (dict(step, wall=True), dict(step, overranTimeout=0), dict(step, stoppedFor=False),
+                    dict(step, journal=[]), dict(step, journal={"truncated": 1}),
+                    dict(step, journal=dict(trace, lastPoll=1.002)),
+                    dict(step, journal=dict(trace, samples=[[2, None, 0]]))):
+            for read in (load, lambda item: projection.project(job(item), 1, commitment)):
+                with self.subTest(step=bad), self.assertRaises(ValueError):
+                    read(bad)
+
+        # An absent estimate prevents a budget check. Even a warning-only
+        # reader must refuse an impossible clock before selecting a policy.
+        incomplete = dict(step, journal=dict(trace, lastPoll=301), wall=302)
+        raw = dict(schema=files.HISTORY, revision="a" * 40, sourceGaps=0,
+                   jobs=[dict(job(incomplete), estimate=None)])
+        with self.assertRaises(ValueError):
+            files.load(files.Embedded(files.frame(raw)))
+
+        def review(item):
+            return engine.review(*load(item), engine.DEFAULT)["summary"]
+
+        self.assertEqual(review(step)["journals"], 1)
+        self.assertEqual(review(dict(step, journal={"truncated": True}))["journals"], 0)
+        self.assertEqual(review(dict(step, journal=None))["journals"], 0)
+        mismatch = review(dict(step, overranTimeout=True))
+        self.assertEqual((mismatch["violations"], mismatch["journals"]), (1, 0))
+
+    def test_capture_checks_complete_journals_in_one_batch_and_detaches_samples(self):
+        from loop_review import capture, projection, rules
+
+        trace = dict(schema=rules.JOURNAL, samples=[[301, 7, 12]], lastPoll=301, truncated=False)
+        spec = dict(steps=[dict(run="step")] * 6)
+        steps = [dict(index=i + 1, run="step", wallSeconds=302, timeoutSeconds=300, status="passed",
+                      timeoutJournal=trace, overranTimeout=True, stoppedFor=None) for i in range(6)]
+        receipt = dict(steps=steps, runner=dict(maxTimeoutSeconds=900, stallWindowSeconds=30),
+                       estimate=dict(durationSeconds=10), limits=dict(timeoutSeconds=300))
+        with mock.patch.object(rules, "replay_many", wraps=rules.replay_many) as batch:
+            captured = capture._observations(spec, receipt)
+            self.assertEqual(batch.call_count, 1)
+            self.assertEqual(len(batch.call_args.args[0]), 6)
+            job = dict(captured, id="one", status="passed", purpose="test", ceiling=900, stall=30, wall=1812,
+                       ratio=181.2, warning=True, contextSha256=digest(b"context"))
+            shared = projection.project(job, 1, digest(b"commitment"))
+            self.assertEqual(batch.call_count, 2)
+        trace["samples"][0][1] = 42
+        captured["steps"][0]["journal"]["samples"].clear()
+        self.assertEqual(captured["steps"][1]["journal"]["samples"], [[301, 7, 12]])
+        self.assertEqual(shared["steps"][0]["journal"]["samples"], [[301, 7, 12]])
+        # A truncated preview cannot excuse a missing live measurement.
+        # Put the bad row after a full bridge batch.
+        valid = captured["steps"][1]
+        missing = dict(valid, journal=dict(valid["journal"], samples=[]),
+                       preview=dict(timeout=0, journal={"truncated": True}))
+        with self.assertRaises(ValueError):
+            rules.check_recordings((s, 900, 30) for s in [valid] * 128 + [missing])
+        steps[-1]["wallSeconds"] = 300
+        with self.assertRaisesRegex(ValueError, "poll outside"):
+            capture._observations(spec, receipt)
+
     def test_a_normalized_zero_bypasses_the_raw_step_rule_only_for_the_observed_occurrence(self):
         from loop_review import capture, engine, impact, implementation, rules
 
