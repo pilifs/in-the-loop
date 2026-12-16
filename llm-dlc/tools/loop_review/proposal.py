@@ -174,7 +174,8 @@ def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None
     passed = all(a["status"] == "returned" and not (a["drift"] or a["controls"] or a["violations"]
                                                    or a["unexpected"] or a.get("failed") or a.get("lostWarnings")
                                                    or a.get("remaining") == 0 or a.get("outsideQuestions")
-                                                   or a.get("missedQuestions"))
+                                                   or a.get("missedQuestions") or a.get("protectedPassesLost")
+                                                   or a.get("missedWindows"))
                  for a in checked)
     summary = dict(attempts=attempts, complete=complete, ok=complete and passed, scope=selected or "all",
                    selected=viewing, reproduced=bool(reproduce and displayed))
@@ -284,6 +285,8 @@ def describe_attempt(a):
     if "pathsSha256" in a:
         interaction += (f" · questions {a['intendedQuestions']} intended · {a['outsideQuestions']} outside scope"
                         f" · {a['missedQuestions']} missed · {a['unknownQuestions']} unknown")
+    if "protectedPassesLost" in a:
+        interaction += f" · {a['protectedPassesLost']} exposed passes · {a['missedWindows']} missed windows"
     return (f"{a['changed']:,} changed · {a['open']:,} open · {a['drift']:,} mismatches · "
             f"{a['controls']} failed controls · {a['unexpected']:,} unexpected · {a['violations']:,} violations{interaction}")
 

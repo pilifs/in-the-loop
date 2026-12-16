@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 
-from . import PORTABLE, bundle, digest, edits, encode, engine, files, impact, path_graph, question_scope, stall_fit, stall_transfer
+from . import PORTABLE, bundle, digest, edits, encode, engine, files, impact, path_graph, question_scope, scope_minimum, stall_fit, stall_transfer
 
 REFERENCE = "bd4a2252311cee8cb3a892b67fffbc8d76bb1ede0c8b83a286aa49a23a4f6c77"
 ROUND_REFERENCE = "e9089f1bfaf74a9f7b733e16851c936c8babcbe8ebb173f4688da9dcf17cd0af"
@@ -39,6 +39,9 @@ def arguments(p):
         search.add_argument("--checkout", action="store_true",
                             help="with --source, reproduce the checkout's original or question regression from the full history")
     p.add_argument("--save-scope", type=Path, help="save the exact target, proposal and preview together")
+    p.add_argument("--minimize", choices=scope_minimum.OBJECTIVES,
+                   help="change the fewest requests by estimate for this target, protecting exposed passes. "
+                        "Use stalls to also require every failed job with a full stall window")
     search.add_argument("--fit", choices=stall_fit.STRATEGIES,
                         help="narrow an earlier budget change to keep question inputs and avoid passing crossings")
     search.add_argument("--plan", type=Path, help="reproduce a fitted rule, optionally comparing its implementation")
@@ -235,7 +238,7 @@ class Scope:
         self.original = files.reproduce(intent, history, sha)
         self.start, self.ordered = _initial(history, sha, pin, base, self.launches, self.original, intent, "original")
 
-    def select(self, saved=None, *, selectors=None, selected=None, implementing=False):
+    def select(self, saved=None, *, selectors=None, selected=None, implementing=False, minimize=None):
         start = self.start
         if saved is not None:
             if encode((saved["intent"], saved["branch"])) != encode((start["intent"], start["branch"])):
@@ -243,14 +246,35 @@ class Scope:
             target, selected = saved["target"], saved["selected"]
         else:
             target = question_scope.select(start["questions"], selectors)
+        if minimize is not None:
+            if saved is not None:
+                # The selection being replaced must reproduce on this graph first.
+                self._compare(target, selected, saved=saved, implementing=selected == "rule")
+            return self.minimum(target, minimize)
+        return self._compare(target, selected, saved=saved, implementing=implementing)
+
+    def minimum(self, target, objective):
+        return self._compare(target, "rule", objective=objective)
+
+    def _compare(self, target, selected, *, saved=None, implementing=False, objective=None):
+        start = self.start
+        if saved is not None:
+            objective = saved.get("objective")
         if implementing and selected != "rule":
             raise ValueError("check runner answers against a scope saved with --protect rule")
         report = dict(start, selected=selected, choices={"original": dict(start["choices"]["original"])})
         rule, options = question_scope.alternatives(report, self.ordered, self.history, self.original, target,
-                                                   only_rule=implementing)
+                                                   only_rule=implementing, objective=objective)
+        minimum = report["scope"].get("minimum")
+        if minimum:
+            first = report["choices"]["original"]
+            first["protection"] = scope_minimum.protection(minimum, first, self.original)
         for key, time in options.items():
             receipt = None if implementing else files.receipt(time)
-            report["choices"][key] = _choice(start, self.ordered, self.launches, self.original, time, receipt)
+            choice = _choice(start, self.ordered, self.launches, self.original, time, receipt)
+            if minimum:
+                choice["protection"] = scope_minimum.protection(minimum, choice, time)
+            report["choices"][key] = choice
         question_scope.bind(report, saved)
         return report, rule
 
@@ -259,12 +283,15 @@ class Scope:
         _source(report, source)
         actual = _choice(report, self.ordered, self.launches, self.original, source, None)
         question_scope.classify(actual, report["scope"]["target"])
+        if minimum := report["scope"].get("minimum"):
+            actual["protection"] = scope_minimum.protection(minimum, actual, source)
         report["choices"] = {"rule": actual}
         return report
 
-    def evaluate(self, args, saved=None, answers=None):
+    def evaluate(self, args, saved=None, answers=None, *, minimize=None):
         implementing = bool(answers is not None or args.answers or getattr(args, "source", False))
-        report, rule = self.select(saved, selectors=args.reopen, selected=args.protect, implementing=implementing)
+        report, rule = self.select(saved, selectors=args.reopen, selected=args.protect, implementing=implementing,
+                                   minimize=minimize)
         packet = None
         if implementing:
             source, packet = impact.evaluate(args, self.history, self.sha, saved, fitted=rule, recorded=answers)
@@ -388,10 +415,12 @@ def _received(args):
     report, packet, rule = study.evaluate(args, parent, embedded["answers"])
     if scope_exchange.render(history, data, report, digest(encode(report)), packet) != raw:
         raise ValueError("received page differs from the regenerated review")
-    if packet is not None and (args.scope or args.save or args.draft_rule):
+    if packet is not None and (args.scope or args.save or args.draft_rule or args.minimize):
         raise ValueError("edit the proposal page separately from recorded implementation answers")
     if args.scope:
-        report, packet, rule = study.evaluate(args, bundle.read(args.scope))
+        report, packet, rule = study.evaluate(args, bundle.read(args.scope), minimize=args.minimize)
+    elif args.minimize:
+        report, rule = study.minimum(parent["target"], args.minimize)
     print("Verified the full private page against replay · SHA-256", args.page[1], file=sys.stderr)
     return history, data, report, packet, rule
 
@@ -409,6 +438,8 @@ def run(args, offline):
         raise ValueError("save protected time proposals before checking source")
     fit = bool(args.fit or args.plan)
     scoped = bool(args.scope or args.reopen or args.page)
+    if args.minimize and (not scoped or live or args.answers or args.protect not in ("original", "rule")):
+        raise ValueError("minimize a proposal with --reopen, --scope or --page before checking source")
     if args.page and (live or args.history or args.rounds or getattr(args, "rev", None) or args.answers or args.intent
                       or args.branch or args.reopen or args.protect != "original" or fit):
         raise ValueError("--page supplies all original inputs. Use --scope alone to check a returned selection")
@@ -450,7 +481,7 @@ def run(args, offline):
         if args.scope:
             intent, branch = saved["intent"], saved["branch"]
         study = Scope(history, sha, data, inputs_pin, intent, branch)
-        report, packet, rule = study.evaluate(args, saved)
+        report, packet, rule = study.evaluate(args, saved, minimize=args.minimize)
     elif transfer:
         report, packet = _transfer(args, plan, history, sha, data, inputs_pin)
     elif fit:
@@ -474,7 +505,7 @@ def run(args, offline):
     s, i = choice["summary"], report.get("impact", {})
     failed = s["unexpected"] or i.get("drift") or i.get("controls")
     if scoped:
-        failed = failed or choice["scope"]["unexpected"] or choice["scope"]["missed"]
+        failed = failed or choice["scope"]["unexpected"] or choice["scope"]["missed"] or scope_minimum.failed(choice)
     else:
         failed = failed or s["questions"]["blocked"]
     if args.draft_rule:

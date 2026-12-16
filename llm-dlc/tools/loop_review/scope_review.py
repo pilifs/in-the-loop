@@ -45,6 +45,9 @@ def outcome(report):
     choice = report["choices"]["rule"]
     questions = choice["summary"]["questions"]
     diff = choice["scope"]
-    return dict(intendedQuestions=len(diff["intended"]), missedQuestions=len(diff["missed"]),
-                outsideQuestions=len(diff["unexpected"]), blockedQuestions=questions["blocked"],
-                unknownQuestions=questions["unknown"], pathsSha256=digest(encode(report)))
+    result = dict(intendedQuestions=len(diff["intended"]), missedQuestions=len(diff["missed"]),
+                  outsideQuestions=len(diff["unexpected"]), blockedQuestions=questions["blocked"],
+                  unknownQuestions=questions["unknown"], pathsSha256=digest(encode(report)))
+    if check := choice.get("protection"):
+        result.update(protectedPassesLost=len(check["exposed"]), missedWindows=len(check["missed"]))
+    return result

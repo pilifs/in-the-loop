@@ -41,8 +41,14 @@ def render(report, pin, *, shared=False, exchange=None):
         style += scope_page.STYLE
         panel = scope_page.PANEL
         crossing = "  showCrossing(id);\n" if exchange else ""
-        script = (INSPECT + "  explainScope(id, n);\n" + crossing + BROWSER + scope_page.SCRIPT
-                  + NAVIGATE + scope_page.COMMAND + START)
+        inspect = INSPECT + "  explainScope(id, n);\n" + crossing + BROWSER
+        if "minimum" in scope:
+            title = "Which budget changes do we need?"
+            panel = scope_page.MINIMUM_PANEL
+            style += scope_page.MINIMUM_STYLE
+            script = inspect + scope_page.MINIMUM_SCRIPT + NAVIGATE + scope_page.MINIMUM_COMMAND + START
+        else:
+            script = inspect + scope_page.SCRIPT + NAVIGATE + scope_page.COMMAND + START
     intro = TRANSFER_AIM if transfer else FIT_AIM if fitted else ""
     guidance = """Use a trusted reader and independently checked pins. The command checks the initial selection and all included alternatives.
   A time receipt alone covers runner decisions. A phase fork alone covers launch changes."""
@@ -52,7 +58,7 @@ def render(report, pin, *, shared=False, exchange=None):
         view["exchange"] = exchange
         intro = scope_review_page.PANEL
         style += scope_review_page.STYLE
-        script += scope_review_page.SCRIPT
+        script += scope_review_page.script(minimum="minimum" in report["scope"])
         guidance = ("Use a trusted reader and an independently checked digest of signed.loop. "
                     "This command verifies the whole journal and checks the attempt on display.")
     payload = encode(view).decode().replace("<", r"\u003c")

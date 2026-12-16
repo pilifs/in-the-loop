@@ -15,6 +15,9 @@ A teammate can verify the page against its own evidence and return a different s
 [Draft a patch and keep its evidence](scope.md#bring-the-selection-into-the-checkout).
 Run `python3 llm-dlc/tools/loop.py paths --source --checkout` to reproduce the original or patched case in a trusted checkout.
 
+[Change the fewest requests](scope.md#change-the-fewest-requests) for the same target.
+Use `--minimize questions` on the returned selection or `--minimize stalls` to retain the opportunity to check earlier for stalls on historical failures too.
+
 ## Challenge a reviewed rule on later work
 
 ```sh

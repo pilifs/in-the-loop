@@ -52,6 +52,62 @@ It never runs the received HTML, a candidate or a worker during verification.
 The 64 MiB page limit bounds the file read. Use the separate files for a larger import.
 A matching file establishes reproducibility against this evidence. The history and answers remain unsigned.
 
+## Change the fewest requests
+
+How much of the edit is necessary?
+Start from the same private page and returned five-question selection as above.
+A trusted reader can check the original page and selection, then write a new proposal offline.
+
+```sh
+python3 -I -S reader.pyz paths --page review.html "$PAGE_SHA256" --scope scope.json \
+  --minimize questions --save-scope minimum.json --check --share minimum.html
+```
+
+Open **minimum.html** and compare **Estimate rule** with **Fewest edits**.
+Both reach the same five questions.
+Only one estimate needs to change.
+Select **Would miss 5 questions** for the results that depend on it.
+Try the original **Save scope** for a different target.
+The minimum view keeps the target fixed while you inspect the alternatives.
+Use `minimum.json` in place of `scope.json` in the witness and patch procedure below.
+
+For a change with a second goal, start in a checkout and ask to keep every linked question available.
+Require enough time for a full stall window after the new threshold on each failed job where the original proposal would allow one.
+
+```sh
+python3 llm-dlc/tools/loop.py paths --rounds --reopen none --minimize stalls --check \
+  --intent llm-dlc/tools/loop_review/examples/earlier-stall-checks.json \
+  --save-scope stalls.json --draft-rule earlier.py --html stalls.html
+```
+
+Compare the 706 changes by estimate with a proposal that changes 98.
+Under **Estimate rule**, select **Passes exposed**.
+Both steps finished successfully beyond the proposed thresholds.
+**Fewest edits** keeps those passes and the inputs behind them intact.
+The two necessary groups of legacy jobs account for four and one required windows respectively.
+
+Both objectives protect the historical passes identified by the [step clocks](stall_fit.py).
+This includes a crossing, room for a full stall window or missing clock or window evidence on a step with a reduced threshold.
+Other changed requests still need new results, including original passes.
+A window says nothing about whether the worker would have stalled.
+
+The [search](scope_minimum.py) considers subsets of the compatible purpose and estimate groups.
+It counts changed requests on the assessed history.
+It excludes groups that would invalidate a protected pass, even indirectly.
+A phase change stays fixed.
+With `stalls`, each required failure forces its entire group.
+For the questions still uncovered, the reader tries every group reaching a selected question and reuses the solution for each remaining set.
+Ties favor fewer estimates, then the earliest sorted sequence of purpose and numeric estimate pairs.
+A search exceeding 100,000 branches stops without claiming a minimum.
+When the constraints conflict, the page shows which targets are reachable and `--check` fails.
+Generating a draft requires an exact match and at least one changed budget.
+
+The `factory-question-scope/v2` selection binds the objective, exactness and generated source digest in addition to the original evidence and preview.
+The reader recomputes the optimum on receipt, propagates the changes forward and checks the actual worker clocks on each source attempt.
+The checkout regression retains the protected worker inputs and checks the required windows.
+The minimum concerns these recorded requests under these guards. Dependent jobs, elapsed time and future workloads are separate.
+[Measurements](../../loops/getintheloop-north-star-results.md#the-fewest-changed-requests)
+
 ## Compare implementations with a local witness
 
 Start with the detector proposal `review.html` and the browser download `scope.json` above.

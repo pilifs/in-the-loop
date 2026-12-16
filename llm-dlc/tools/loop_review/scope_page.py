@@ -73,10 +73,11 @@ STYLE = """
 }
 """
 
-SCRIPT = r"""
+_SCOPE = r"""
 const scope=report.scope,source=report.kind==="source",target=new Set(scope.target);
-const excluded=new Set(scope.surprises);
-const labelsByPlan={original:"As proposed",scoped:"Individual jobs",rule:"Estimate rule"};
+"""
+
+_INDEX = r"""
 const groups=new Map(),causes=questions.map(()=>[]),prs=new Map();
 const questionsAt=indices=>indices.map(i=>ids.question[i]);
 const ordered=indices=>[...indices].sort((a,b)=>a-b);
@@ -100,7 +101,43 @@ function browse(label,keys){
 function linked(parent,label,indices){
   if(indices.length)add(parent,"button",label+" →").onclick=()=>browse(label,questionsAt(indices));
 }
-function toggle(indices,replace=false){
+"""
+
+_SCORE = r"""  const {intended,missed,unexpected}=choice.scope,s=choice.summary;
+  const reopened=choice.states.filter(v=>v==="blocked").length,available=choice.states.filter(v=>v==="available").length;
+  const gaps=report.questionsTotal-reopened-available;
+  const unclear=choice.states.filter((v,i)=>v==="blocked"&&scope.baseline[i]==="unknown").length;
+  const p={resumed:ids.phase.filter(k=>nodes[k].last&&!blocked.has(k)&&blocked.has(nodes[k].last))};
+  el("resume").hidden=!p.resumed.length;
+  el("resume").onclick=()=>jump(nodes[p.resumed[0]].last);
+  const score=el("score");
+  score.replaceChildren();
+  for(const [label,indices,color] of [["Target",ordered(target),"intended"],["Intended",intended,"preserved"],
+      ["Outside scope",unexpected,"unexpected"],["Missed",missed,"unexpected"]]){
+    const b=add(score,"button",null,indices.length?color:"unknown");
+    add(b,"strong",num(indices.length));
+    add(b,"span",label+(indices.length?" →":""));
+    b.disabled=!indices.length;
+    b.onclick=()=>browse(label,questionsAt(indices));
+  }
+"""
+
+_RESULTS = r"""  const policy=JSON.parse(report.intent).policy;
+  el("scope").textContent=policy.multiplier+"× estimate · "+seconds(policy.floor)+" floor"+(report.branch?" · Phase fork included":"");
+  el("impact").textContent=num(reopened)+(reopened===1?" question":" questions")+" blocked"+(unclear?" ("+num(unclear)+" already unknown)":"")+
+    " · "+num(available)+" available · "+num(gaps)+" unknown overall.";
+  el("limits").textContent=num(s.jobs.changed)+" worker requests changed · "+
+    num(ids.job.filter(k=>blocked.has(k)&&!changed(k)).length)+" more blocked · "+num(s.crossings)+" new crossings · "+
+    num(ids.job.filter(k=>unknown.has(k)).length)+" jobs unknown. "+
+    num(ids.job.filter(k=>blocked.has(k)&&nodes[k].status==="passed").length)+" original passes affected."+
+    (source?" "+num(report.impact.generated)+" controls checked. Saved answers alone cannot establish execution.":"");
+  el("alert").hidden=!(s.unexpected||s.violations||report.impact?.drift||report.impact?.controls.length);
+  el("alert").textContent=num(s.unexpected)+" unexpected worker decisions · "+num(s.violations??0)+" limit violations"+
+    (report.impact?" · "+num(report.impact.drift)+" mismatches · "+num(report.impact.controls.length)+" failed generated checks":"");
+"""
+
+SCRIPT = _SCOPE + r"""const excluded=new Set(scope.surprises);
+const labelsByPlan={original:"As proposed",scoped:"Individual jobs",rule:"Estimate rule"};""" + _INDEX + r"""function toggle(indices,replace=false){
   const remove=!replace&&indices.every(i=>target.has(i));
   if(replace)target.clear();
   for(const i of indices)if(remove)target.delete(i);else target.add(i);
@@ -226,42 +263,13 @@ function choose(key){
   else{
     blocked=new Set(choice.blocked);unknown=new Set(choice.unknown);shadowed=new Set(choice.shadowed);
   }
-  const {intended,missed,unexpected}=choice.scope,s=choice.summary;
-  const reopened=choice.states.filter(v=>v==="blocked").length,available=choice.states.filter(v=>v==="available").length;
-  const gaps=report.questionsTotal-reopened-available;
-  const unclear=choice.states.filter((v,i)=>v==="blocked"&&scope.baseline[i]==="unknown").length;
-  const p={resumed:ids.phase.filter(k=>nodes[k].last&&!blocked.has(k)&&blocked.has(nodes[k].last))};
-  el("resume").hidden=!p.resumed.length;
-  el("resume").onclick=()=>jump(nodes[p.resumed[0]].last);
-  const score=el("score");
-  score.replaceChildren();
-  for(const [label,indices,color] of [["Target",ordered(target),"intended"],["Intended",intended,"preserved"],
-      ["Outside scope",unexpected,"unexpected"],["Missed",missed,"unexpected"]]){
-    const b=add(score,"button",null,indices.length?color:"unknown");
-    add(b,"strong",num(indices.length));
-    add(b,"span",label+(indices.length?" →":""));
-    b.disabled=!indices.length;
-    b.onclick=()=>browse(label,questionsAt(indices));
-  }
-  const fixed=unexpected.filter(i=>causes[i].some(k=>nodes[k].kind==="phase"));
+""" + _SCORE + r"""  const fixed=unexpected.filter(i=>causes[i].some(k=>nodes[k].kind==="phase"));
   el("explain").textContent=(source?"Implementation check. ":edited?"Browser preview. ":"")+
     (unexpected.length||missed.length?"The blocked results differ from the target. ":"The blocked results match the target. ")+
     (fixed.length?num(fixed.length)+" outside scope depend on the changed phase. ":"")+
     (missed.length&&!source?"Select Missed to inspect the constraints. ":"");
   el("explain").className=unexpected.length||missed.length?"problem":"";
-  const policy=JSON.parse(report.intent).policy;
-  el("scope").textContent=policy.multiplier+"× estimate · "+seconds(policy.floor)+" floor"+(report.branch?" · Phase fork included":"");
-  el("impact").textContent=num(reopened)+(reopened===1?" question":" questions")+" blocked"+(unclear?" ("+num(unclear)+" already unknown)":"")+
-    " · "+num(available)+" available · "+num(gaps)+" unknown overall.";
-  el("limits").textContent=num(s.jobs.changed)+" worker requests changed · "+
-    num(ids.job.filter(k=>blocked.has(k)&&!changed(k)).length)+" more blocked · "+num(s.crossings)+" new crossings · "+
-    num(ids.job.filter(k=>unknown.has(k)).length)+" jobs unknown. "+
-    num(ids.job.filter(k=>blocked.has(k)&&nodes[k].status==="passed").length)+" original passes affected."+
-    (source?" "+num(report.impact.generated)+" controls checked. Saved answers alone cannot establish execution.":"");
-  el("alert").hidden=!(s.unexpected||s.violations||report.impact?.drift||report.impact?.controls.length);
-  el("alert").textContent=num(s.unexpected)+" unexpected worker decisions · "+num(s.violations??0)+" limit violations"+
-    (report.impact?" · "+num(report.impact.drift)+" mismatches · "+num(report.impact.controls.length)+" failed generated checks":"");
-  el("none").disabled=!target.size;
+""" + _RESULTS + r"""  el("none").disabled=!target.size;
   el("reset").disabled=!edited&&key===report.selected;
   el("estimates").replaceChildren();
   for(const g of scope.groups){
@@ -282,7 +290,7 @@ function choose(key){
 """
 
 
-COMMAND = r"""
+_EVIDENCE = r"""
 el("command").textContent=command+(report.shared?"":" --scope initial.json"+(source?" --answers answers.json":""))+
   " --expect "+report.reportSha256;
 if(report.shared){
@@ -301,7 +309,9 @@ for(const k of plansForScope){
   b.value=k;b.onclick=()=>choose(k);b.disabled=source;
   add(b,"small");
 }
-if(source){
+"""
+
+COMMAND = _EVIDENCE + r"""if(source){
   el("selection").hidden=true;
   el("examples").hidden=true;
   el("hint").hidden=true;
@@ -330,4 +340,138 @@ if(source){
   el("none").onclick=()=>toggle([],true);
   el("reset").onclick=()=>replaceTarget(report.selected,scope.target);
 }
+"""
+
+
+# The optimization fixes the target. Browsing a different policy or witnessed
+# attempt never changes the proposal returned to the author.
+MINIMUM_PANEL = """
+<div id="score" role="group" aria-label="Question target"></div>
+<p id="explain"></p>
+<div id="protection" class="actions"></div>
+<details id="guards">
+  <summary></summary>
+  <div id="reasons"></div>
+</details>
+<details id="method">
+  <summary>What counts as a smaller change?</summary>
+  <p>Minimize the number of changed worker requests on this history. Each rule changes all eligible jobs
+  with one purpose and estimate together. Existing exceptions still apply. A phase fork stays fixed.</p>
+  <p>Protect passing jobs whose steps cross an earlier threshold, have room for a full stall window or
+  lack timing evidence for this change. Changing a known input to one of those passes also exposes it.
+  Other passes can still need fresh results.</p>
+  <p>A stall window describes time on a recorded clock. New worker outcomes remain open.</p>
+  <p>Saving the scope always returns the fixed proposal, including when viewing another policy or implementation.</p>
+  <code id="replay" class="source"></code><div id="rulePin"></div>
+</details>
+"""
+
+MINIMUM_STYLE = """
+#score {margin-top:8px}
+#protection,#reasons .actions {margin:6px 0}
+#protection button,#reasons button {font-size:12px;color:var(--tone);border-color:var(--edge)}
+#protection button:disabled {color:var(--muted)}
+#reasons .actions {align-items:center;font-size:13px}
+#edit #guards {padding:8px 10px;background:#fff;border-radius:6px}
+#guards small {display:block;margin-top:5px}
+"""
+
+MINIMUM_SCRIPT = _SCOPE + r"""const minimum=scope.minimum;
+const labelsByPlan={original:"As proposed",wide:"Estimate rule",
+  rule:source?"Implementation":minimum.exact?"Fewest edits":"Partial coverage"};""" + _INDEX + r"""
+function counted(n,label,plural=label+"s"){
+  return num(n)+" "+(n===1?label:plural);
+}
+function jobs(parent,label,keys,color){
+  const b=add(parent,"button",label+" · "+num(keys.length)+(keys.length?" →":""),color);
+  b.disabled=!keys.length;
+  b.onclick=()=>browse(label,keys);
+}
+function explainScope(id,n){
+  const g=groups.get(id),goals=choice.protection;
+  if(n.kind!=="question"&&!g&&!goals.exposed.includes(id))return;
+  const panel=add(box,"div");panel.id="scopeTools";
+  if(n.kind==="question"){
+    const i=n.index,wanted=target.has(i),hit=state(id)==="blocked";
+    add(panel,"strong",wanted?(hit?"Reopens as intended":"Missed target"):(hit?"Unexpected change":"Outside the target"));
+    if(scope.baseline[i]==="unknown")add(panel,"p","This path already lacked evidence.");
+    if(causes[i].some(k=>nodes[k].kind==="phase"))add(panel,"p","The phase fork reaches this question on its own.");
+    if(wanted&&!hit){
+      if(!causes[i].length)add(panel,"p","No proposed change reaches this question.");
+      else jobs(add(panel,"div",null,"actions"),"Inputs in the original proposal",causes[i]);
+    }
+    return;
+  }
+  if(goals.exposed.includes(id))add(panel,"strong","Historical pass exposed");
+  else if(minimum.passes.includes(id))add(panel,"strong","Historical pass protected");
+  if(goals.missed.includes(id))add(panel,"strong","Required stall window missed");
+  if(goals.retained.includes(id))add(panel,"strong","Time for a full stall window on the original clock");
+  if(g){
+    add(panel,"p",g.purpose+" · estimate "+seconds(g.estimate));
+    const links=add(panel,"div",null,"actions"),indices=scope.users[id]??[];
+    jobs(links,"Same estimate",[...g.jobs,...g.protected]);
+    linked(links,"Questions using this input · "+num(indices.length),indices);
+    const others=ordered(new Set(g.jobs.flatMap(k=>scope.users[k]).filter(i=>!target.has(i))));
+    linked(links,"Outside target at this estimate · "+num(others.length),others);
+    if(g.protected.length)jobs(links,"Inherited exceptions",g.protected);
+  }
+}
+function choose(key){
+  if(key!==selected)subset=null;
+  selected=key;choice=choices[key];
+  blocked=new Set(choice.blocked);unknown=new Set(choice.unknown);shadowed=new Set(choice.shadowed);
+  for(const b of el("choices").children){
+    const c=choices[b.value],g=c.protection;
+    b.setAttribute("aria-pressed",b.value===key);
+    b.lastChild.textContent=counted(c.summary.jobs.changed,"edit")+" · "+counted(c.scope.unexpected.length+c.scope.missed.length,
+      "question")+" off target · "+counted(g.exposed.length,"pass","passes")+" exposed";
+  }
+""" + _SCORE + _RESULTS + r"""  const goals=choice.protection;
+  const risk=goals.exposed.length||goals.missed.length||unexpected.length||missed.length;
+  const failed=choice.summary.unexpected||choice.summary.violations||report.impact?.drift||report.impact?.controls.length;
+  el("explain").className=risk||failed?"problem":"";
+  el("explain").textContent=failed?"Worker checks failed. Inspect the discrepancies below.":
+    risk?"This choice misses a goal. Inspect the highlighted counts.":
+    source?"The implementation matches the proposed changes on the checks shown.":
+    key==="rule"?"This rule meets the goals with the fewest changed requests.":"This choice meets the protection and question goals.";
+  const bar=el("protection");
+  bar.replaceChildren();
+  jobs(bar,"Passes exposed",goals.exposed,"unexpected");
+  if(minimum.passes.length)jobs(bar,"Protected passes",minimum.passes.filter(k=>!goals.exposed.includes(k)),"preserved");
+  if(minimum.objective==="stalls"){
+    jobs(bar,"Failure windows retained",goals.retained,"preserved");
+    if(goals.missed.length)jobs(bar,"Windows missed",goals.missed,"unexpected");
+  }
+  jobs(bar,"Changed requests",ids.job.filter(changed),"intended");
+  if(source&&!report.exchange)el("scope").prepend("Proposed · ");
+  el("limits").textContent+=" New outcomes remain open.";
+  download("save","time-"+key+".json",choice.receipt);
+  if(!pick)pick=ids.question[unexpected[0]??missed[0]]??goals.exposed[0]??goals.missed[0]??
+    ids.question[intended[0]]??goals.retained[0];
+"""
+
+MINIMUM_COMMAND = _EVIDENCE + r"""
+if(source)el("choices").classList.add("fixed");
+const guards=el("guards"),reasons=el("reasons");
+guards.querySelector("summary").textContent=(minimum.exact?"Smallest proposal":"No exact solution · Partial proposal")+
+  " · "+num(minimum.wideJobs)+" → "+num(minimum.jobs)+" worker requests changed";
+guards.open=minimum.guards.length<=2;
+if(minimum.guards.length)add(reasons,"small","Each row shows which goals this proposal would miss without that group.");
+else add(reasons,"small",minimum.exact?"The selected goals need no budget change.":"No compatible budget change resolves the conflict.");
+for(const guard of minimum.guards){
+  const g=scope.groups[guard.group],row=add(reasons,"div",null,"actions");
+  jobs(row,g.purpose+" · "+seconds(g.estimate)+" · Requests",g.jobs,"intended");
+  linked(row,"Would miss "+counted(guard.questions.length,"question"),guard.questions);
+  if(guard.failures.length)add(row,"button","Would lose "+counted(guard.failures.length,"stall window")+" →").onclick=()=>
+    browse("Stall windows requiring this change",guard.failures);
+}
+const keep=new Set(minimum.guards.map(g=>g.group));
+const restored=minimum.wideGroups.filter(i=>!keep.has(i)).flatMap(i=>scope.groups[i].jobs);
+if(restored.length)jobs(reasons,"Budgets restored from the estimate rule",restored,"preserved");
+el("plan").textContent=minimum.exact?"Save minimum scope ↓":"Save partial scope ↓";
+download("plan","scope.json",scope.proposal);
+const draft=minimum.exact&&minimum.jobs&&!source;
+if(draft)pin(el("rulePin"),"Draft SHA-256",scope.draftSha256);
+el("replay").textContent=command+(report.shared&&source?"":" --scope scope.json")+
+  (source&&!report.shared?" --answers answers.json":"")+" --check"+(draft?" --draft-rule runner_time.py":"");
 """

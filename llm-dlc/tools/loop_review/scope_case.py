@@ -2,7 +2,7 @@
 import json
 import sys
 
-from . import ROOT, digest, encode, files, impact, path_graph, paths, question_scope
+from . import ROOT, digest, encode, files, impact, path_graph, paths, question_scope, scope_minimum, stall_fit
 
 
 def reference(scope):
@@ -20,7 +20,16 @@ def freeze(report, required):
     if not report["summary"]["open"] or scope["target"] != scope["preview"]["blocked"]:
         raise ValueError("a question regression needs an exact selection with changed requests")
     questions, nodes = graph["questions"], graph["nodes"]
-    users = question_scope.consumers(nodes, path_graph.order(nodes), questions, nodes)
+    ordered = path_graph.order(nodes)
+    users = question_scope.consumers(nodes, ordered, questions, nodes)
+    protection = {}
+    if minimum := graph["scope"].get("minimum"):
+        if not minimum["exact"] or scope_minimum.failed(graph["choices"]["rule"]):
+            raise ValueError("the rule misses a required worker target")
+        _, ancestors = path_graph.required(nodes, ordered, [dict(needs=minimum["passes"])])
+        protected = sorted(k[4:] for k in ancestors if k.startswith("job/"))
+        required.update(protected)
+        protection = dict(protected=protected, windows=[k[4:] for k in minimum["failures"]])
     changes = {}
     linked = 0
     for row in report["rows"]:
@@ -37,7 +46,7 @@ def freeze(report, required):
     targets = [{k: questions[i][k] for k in ("case", "id", "reviewSha256")} for i in scope["target"]]
     return dict(proposal=scope, estimates=report["bands"], targets=targets, changed=changes,
                 upstreamJobs=linked, linkedQuestions=len(questions), totalQuestions=graph["questionsTotal"],
-                pathsSha256=digest(encode(graph)))
+                pathsSha256=digest(encode(graph)), **protection)
 
 
 def _selection(case):
@@ -57,6 +66,13 @@ def replay(case, history, sha, answer):
     rule = question_scope.ExactRule(case["policy"], case["scope"]["estimates"])
     report, _ = impact.fit(history, sha, scope, rule)(answer)
     check_requests(case["scope"], report["rows"])
+    if scope["schema"] == scope_minimum.SCHEMA:
+        _, failed, exposed, _ = stall_fit.clocks(report)
+        known = {r["id"] for r in report["rows"] if not r["open"] and not r["planGap"]}
+        if (not scope["exact"] or digest(rule.source()) != scope["draftSha256"] or exposed
+                or not known.issuperset(case["scope"]["protected"])
+                or not set(failed).issuperset(case["scope"]["windows"])):
+            raise ValueError("reviewed estimate guards, protected inputs or required stall windows differ")
     return report
 
 

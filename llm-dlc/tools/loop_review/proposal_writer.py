@@ -125,8 +125,8 @@ def _scoped(args):
     rule, compare = scope_review.bind(page, args.page[1], scope)
     candidates = _candidates(args) if args.candidate or not args.include_draft else []
     if args.include_draft:
-        if not rule.bands or scope["target"] != scope["preview"]["blocked"]:
-            raise ValueError("the generated rule must change budgets and reach the exact target")
+        if not rule.bands or scope["target"] != scope["preview"]["blocked"] or not scope.get("exact", True):
+            raise ValueError("the generated rule must change budgets and meet the question and worker targets")
         if len(candidates) >= witness.MAX_ATTEMPTS:
             raise ValueError("the generated draft counts towards the attempt limit")
         draft = dict(choices=rule.source().decode(), rules=proposal._source(rules).decode())

@@ -19,6 +19,38 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## The fewest changed requests
+
+[Reproduce the comparison](../tools/loop_review/scope.md#change-the-fewest-requests) on the 4,031 jobs at `73efcaff`.
+Each row starts with the largest compatible estimate rule and minimizes changes under the same question target.
+The last column includes downstream jobs whose own budgets stay unchanged.
+
+| Target | Changed worker requests | Further jobs blocked | Historical passes needing new evidence |
+|---|---:|---:|---:|
+| Tika #3543, five questions | 45 → 5 | 1 → 1 | 37 → 6 |
+| Keep all 1,021 linked questions and five failure windows | 706 → 98 | 20 → 0 | 556 → 84 |
+| Resilience4j and Pulsar, twelve questions with the effort fork | 45 → 0 | 0 → 2 | 36 → 2 |
+
+Tika needs only the 5,400-second estimate for tests.
+Of the five changed requests, only the job ending in `4459dd38` supports the target.
+The other four share its budget inputs.
+The new stall rule changes only the 39 legacy jobs estimated at 600 seconds and the 59 estimated at 1,200 seconds.
+Five historical failures still have time for a full stall window.
+The two passing crossings disappear.
+Both comparisons leave 260 questions unknown.
+The fixed effort fork alone reaches all twelve shared-session questions and leaves 301 unknown.
+
+Each of the first two reviews registered both the previous, wider edit and the new minimum with a local witness.
+Both wider edits reached the intended questions but differed from the minimum on 40 and 608 requests respectively.
+The minimum drafts matched all 3,725 supported budgets and 5,793 step calls, with zero differences on 76 and 81 generated controls.
+Their patches reproduced the full review and 834 and 924 historical receipts respectively in disposable checkouts.
+
+On the same Ryzen host, five in-process runs per target with the original time comparison and dependency graph already loaded took median times of 278, 326 and 284 ms in table order.
+These include generating both alternatives, receipts and the forward comparison.
+They exclude loading, source checks, display and dispatch.
+A separate check compared the search with exhaustive enumeration on 1,000 small generated inputs.
+This optimizes the count of changed requests within the declared rule family. No fresh worker cost or result follows from that count.
+
 ## Three implementations of the same question selection
 
 [Record and verify a source review](../tools/loop_review/scope.md#compare-implementations-with-a-local-witness).

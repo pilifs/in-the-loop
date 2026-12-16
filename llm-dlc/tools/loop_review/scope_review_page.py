@@ -54,7 +54,12 @@ STYLE = """
 @media(max-width:780px){#witness {padding:9px}#attempts button {flex-basis:130px}}
 """
 
-SCRIPT = r"""
+def script(*, minimum):
+    # The original page is itself a pinned input to a signed review.
+    return _HEADER + (_MINIMUM if minimum else _QUESTIONS) + _DETAILS
+
+
+_HEADER = r"""
 const {summary:journal,results,evidence:origin}=report.exchange;
 const {attempts,complete,ok,pinned,filePinned}=journal;
 el("witness").className=ok?"preserved":"alert";
@@ -78,12 +83,26 @@ for(const a of attempts){
     add(b,"small",a.status+" · Rounds started "+a.rounds.length);
   }else{
     const off=a.missedQuestions+a.outsideQuestions;
-    const issues=off||a.drift||a.unexpected||a.controls||a.violations;
+"""
+
+_QUESTIONS = r"""    const issues=off||a.drift||a.unexpected||a.controls||a.violations;
     b.className=issues?"unexpected":"preserved";
     add(b,"small",num(a.open)+" requests changed · "+(off?num(off)+" off target":"Exact target"));
     add(b,"small",issues?"Failed controls "+num(a.controls)+" · Mismatches "+num(a.drift)+" · Unexpected "+
       num(a.unexpected)+" · Violations "+num(a.violations):"Worker decisions and controls match");
-  }
+"""
+
+_MINIMUM = r"""    const issues=off||a.drift||a.unexpected||a.controls||a.violations||a.protectedPassesLost||a.missedWindows;
+    b.className=issues?"unexpected":"preserved";
+    add(b,"small",counted(a.open,"request")+" changed · "+(issues?"Needs review":"Matches the proposal"));
+    if(off)add(b,"small",counted(off,"question")+" off target");
+    if(a.protectedPassesLost)add(b,"small",counted(a.protectedPassesLost,"pass","passes")+" exposed");
+    if(a.missedWindows)add(b,"small",counted(a.missedWindows,"missed stall window"));
+    if(a.drift||a.unexpected||a.controls||a.violations)add(b,"small","Mismatches "+num(a.drift)+
+      " · Failed controls "+num(a.controls)+" · Unexpected "+num(a.unexpected)+" · Violations "+num(a.violations));
+"""
+
+_DETAILS = r"""  }
   const entry=add(receipt,"details");
   add(entry,"summary","Attempt "+a.number+" · "+a.status);
   pin(entry,"Program SHA-256",a.programSha256);

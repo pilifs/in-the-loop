@@ -35,6 +35,29 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_minimum_counts_requests_and_protects_inputs_to_passes(self):
+        from loop_review import question_scope, scope_minimum
+
+        # Choosing a single guard can cost more requests than choosing two.
+        choices = {0: {0, 1}, 1: {0}, 2: {1}, 3: {0, 1}}
+        self.assertEqual(scope_minimum.cover(choices, [4, 1, 2, 4]), (1, 2))
+        self.assertEqual(scope_minimum.cover(choices, [3, 1, 2, 3]), (0,))
+        groups = [dict(purpose="test", estimate=n, jobs=[k]) for n, k in enumerate(("job/a", "job/b", "job/c"))]
+        scope = dict(target=[0, 1], groups=groups,
+                     users={"job/a": [0], "job/b": [1], "job/c": [0], "phase/p": [1]})
+        wide = question_scope.ExactRule(engine.DEFAULT, {"test": [0, 1, 2]})
+        graph = {"job/a": dict(needs=[]), "job/pass": dict(needs=["job/a"])}
+        clocks = ({}, ["b"], ["pass"], 0)
+        with mock.patch.object(scope_minimum.stall_fit, "clocks", return_value=clocks):
+            # a is cheaper by tie-break, but would invalidate an upstream input to a protected pass.
+            # The phase edit already reaches question 1, so b is needed only for its failure window.
+            self.assertEqual(scope_minimum.select(scope, graph, list(graph), {}, wide, "questions"), {"test": [2]})
+            self.assertEqual(scope_minimum.select(scope, graph, list(graph), {}, wide, "stalls"), {"test": [1, 2]})
+            self.assertTrue(scope["minimum"]["exact"])
+            graph["job/pass"]["needs"].append("phase/p")
+            scope_minimum.select(scope, graph, list(graph), {}, wide, "stalls")
+            self.assertFalse(scope["minimum"]["exact"])
+
     def test_witnessed_rule_can_match_every_call_and_miss_a_question(self):
         from loop_review import exchange, paths, proposal, scope_exchange, scope_review
 

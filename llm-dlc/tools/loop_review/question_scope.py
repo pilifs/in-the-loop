@@ -1,7 +1,7 @@
 """Select which published questions to reopen and keep every compatible budget change."""
 from collections import defaultdict
 
-from . import digest, encode, engine, files, implementation, path_graph, stall_fit
+from . import digest, encode, engine, files, implementation, path_graph, scope_minimum, stall_fit
 
 SCHEMA = "factory-question-scope/v1"
 OPTIONS = ("original", "scoped", "rule")
@@ -153,17 +153,32 @@ def bind(report, saved):
             scope["proposal"] = dict(schema=SCHEMA, historySha256=report["historySha256"],
                                      evidenceSha256=report["evidenceSha256"], intent=report["intent"],
                                      branch=report["branch"], target=scope["target"], selected=key, preview=preview)
+            if minimum := scope.get("minimum"):
+                exact = not scope_minimum.failed(choice) and scope["target"] == preview["blocked"]
+                if (key != "rule" or minimum["exact"] != exact or minimum["jobs"] != preview["jobs"]):
+                    raise ValueError("minimum selection differs from forward replay")
+                scope["proposal"].update(schema=scope_minimum.SCHEMA, objective=minimum["objective"],
+                                         exact=exact, draftSha256=scope["draftSha256"])
     if saved is not None and encode(scope["proposal"]) != encode(saved):
         raise ValueError("question scope or preview differs from replay")
 
 
-def alternatives(report, ordered, history, original, target, *, only_rule=False):
+def alternatives(report, ordered, history, original, target, *, only_rule=False, objective=None):
     report["schema"] = "factory-scoped-paths/v1"
     scope = report["scope"] = index(report, ordered, original, target)
-    scope["cases"] = cases(report["questions"], scope)
     policy, rule = narrow(scope, original["policy"])
-    scope["draftSha256"] = digest(rule.source())
     sha = report["historySha256"]
+    if objective is not None:
+        report["schema"] = "factory-scoped-paths/v2"
+        wide = rule
+        bands = scope_minimum.select(scope, report["nodes"], ordered, original, wide, objective)
+        rule = ExactRule(wide.policy, bands)
+        scope["draftSha256"] = digest(rule.source())
+        options = {} if only_rule else {"wide": wide.project(history, sha, original)}
+        options["rule"] = rule.project(history, sha, original)
+        return rule, options
+    scope["cases"] = cases(report["questions"], scope)
+    scope["draftSha256"] = digest(rule.source())
     if only_rule:
         return rule, {"rule": rule.project(history, sha, original)}
     scoped = files.review(history, sha, policy, original) if policy != original["policy"] else original
@@ -172,9 +187,12 @@ def alternatives(report, ordered, history, original, target, *, only_rule=False)
 
 def describe(report):
     scope = report["scope"]
-    cases = scope["cases"]
-    print(f"Of {len(cases)} assessments, {sum(c['scoped'] for c in cases)} can reopen alone by job, "
-          f"{sum(c['rule'] for c in cases)} by purpose and estimate")
+    if "minimum" in scope:
+        scope_minimum.describe(scope, report["choices"])
+    else:
+        cases = scope["cases"]
+        print(f"Of {len(cases)} assessments, {sum(c['scoped'] for c in cases)} can reopen alone by job, "
+              f"{sum(c['rule'] for c in cases)} by purpose and estimate")
     groups = scope["groups"]
     print(f"{len(groups)} estimate groups · {sum(len(g['calls']) for g in groups)} distinct runner inputs "
           "including conflicting exceptions")
