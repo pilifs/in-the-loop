@@ -430,6 +430,10 @@ This is a local observation without independent host or provider attribution.
 [One-file source review](llm-dlc/tools/loop_review/proposal.md) registers a sequence of edits before asking each implementation its own follow-up questions.
 The [writer](llm-dlc/tools/loop_review/proposal_writer.py) records the numbered import, declaration, source bytes, program identities and signed exchanges with the [answer adapter](llm-dlc/tools/loop_review/answer_v1.py).
 The [reader](llm-dlc/tools/loop_review/proposal.py) rebuilds the program bytes, questions and consequences for every registered attempt without executing incoming code.
+The [exchange rule](engine/src/exchange.rs) advances one request at a time through the registered attempts for both live local comparisons and historical replay.
+The [adapter](llm-dlc/tools/loop_review/witness.py) authenticates the signed chain, binds responses to their programs and projects exact question commitments.
+[Streaming review](llm-dlc/tools/loop_review/proposal.md#follow-a-review-as-records-arrive) reuses the active comparison and emits provisional progress after each checked frame.
+Acceptance waits for the end of the input, any final file pin and every registered attempt. A new reader can replay a pinned prefix and consume only the new records from its pipe.
 The [browser](llm-dlc/tools/loop_review/page.py) switches between the verified reports and their source diffs.
 The [combined review](llm-dlc/tools/loop_review/combine.md) checks one budget edit and one warning edit on the same observations.
 Its [reader](llm-dlc/tools/loop_review/combination.py) regenerates both rules from their declarations and identifies changed warnings that lose their supporting worker response.

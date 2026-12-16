@@ -165,9 +165,13 @@ def run(args):
     with journal(args.out, witness.FRAME) as (pin, publish):
         publish(dict(challengeSha256=digest(encode(request)), candidates=[item for item, _ in programs]))
         print("Registered", len(programs), "attempts · witness fingerprint", pin, flush=True)
+        protocol = witness.Exchange(len(programs), 1, report=False)
+        subject = digest(encode(questions))
         for number, (item, program) in enumerate(programs, 1):
+            protocol.start(number, 1, subject)
             publish(dict(start=number, programSha256=item["programSha256"]))
             event = response(program, item, questions)
+            protocol.finish(event, item, questions)
             publish(event)
             print(f"Attempt {number} · {event['status']} · {event['elapsedNs']/1e6:.1f} ms", flush=True)
     _, responses = witness.inspect(args.out.read_bytes(), request, pin)

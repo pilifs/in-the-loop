@@ -24,6 +24,8 @@ def arguments(p):
     source.add_argument("file", type=Path, nargs="?", help="signed source journal or a question review reference")
     source.add_argument("--example", nargs="?", const="tika", choices=tuple(EXAMPLES),
                         help="rebuild a signed review and its separate worker evidence (default Tika)")
+    source.add_argument("--follow", action="store_true",
+                        help="read signed records on stdin and emit JSON progress until EOF, requires --expect-witness")
     inputs = p.add_mutually_exclusive_group()
     inputs.add_argument("--basis", nargs=2, type=Path, metavar=("HISTORY", "DEPENDENCIES"),
                         help="restore a reference using these two private inputs")

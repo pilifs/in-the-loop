@@ -78,7 +78,7 @@ class NoResponse(Exception):
     """The signed completion reports an unsuccessful process."""
 
 
-def _compare(compare, attempt, program, confirm, respond, reproduce):
+def _compare(compare, attempt, program, confirm, respond, reproduce, protocol, notify):
     """The writer and reader take the same path through the three conditional requests."""
     number = attempt["number"]
 
@@ -86,16 +86,23 @@ def _compare(compare, attempt, program, confirm, respond, reproduce):
         n = len(attempt["rounds"])
         sha = digest(encode(q))
         confirm(dict(attempt=number, kind=KINDS[n], questionsSha256=sha, programSha256=attempt["programSha256"]))
+        protocol.start(number, n + 1, sha)
         attempt.update(status="unconfirmed")
         row = dict(kind=KINDS[n], questionsSha256=sha, inputs=len(q["calls"]) + len(q["steps"]), status="unconfirmed")
         attempt["rounds"].append(row)
+        notify()
         event = respond(program, attempt, q)
-        witness._close(event, attempt, q)
+        protocol.finish(event, attempt, q)
         row.update(status=event["status"], exit=event["exit"], elapsedNs=event["elapsedNs"])
         if event["status"] != "returned":
             attempt.update(status=event["status"])
+            notify()
             raise NoResponse
-        attempt["status"] = "awaiting report" if n == len(KINDS) - 1 else f"awaiting {KINDS[n + 1]} round"
+        if "Confirm" in protocol.state:
+            attempt["status"] = "awaiting report"
+        else:
+            upcoming = protocol.state["Ready"]["round"]
+            attempt["status"] = f"awaiting {KINDS[upcoming - 1]} round"
         answer = event["answers"]
         row["answersSha256"] = digest(encode(answer))
         if reproduce:
@@ -104,6 +111,7 @@ def _compare(compare, attempt, program, confirm, respond, reproduce):
                 raise ValueError("the trusted reader's own time sources differ from the selected edit")
             if encode(local) != encode(answer):
                 raise ValueError(f"local runner did not reproduce the witnessed {KINDS[n]} response")
+        notify()
         return answer
 
     from . import scope_review
@@ -114,6 +122,7 @@ def _compare(compare, attempt, program, confirm, respond, reproduce):
         report, _ = compare(ask)
         sha = digest(encode(report))
     confirm(dict(attempt=number, reportSha256=sha))
+    protocol.report(number)
     s, i = report["summary"], report["impact"]
     attempt.update(status="returned", reportSha256=sha, drift=i["drift"], controls=len(i["controls"]),
                    violations=s["violations"], unexpected=s["unexpected"], changed=s["intended"] + s["unexpected"],
@@ -125,6 +134,7 @@ def _compare(compare, attempt, program, confirm, respond, reproduce):
         attempt.update({key: extra[key] for key in ("fixed", "preserved", "failed")})
     if paths := report.get("paths"):
         attempt.update(scope_review.outcome(paths, pin=paths_pin))
+    notify()
     return report
 
 
@@ -150,24 +160,32 @@ def evaluate(plan, confirm, respond, selected=None, reproduce=False, views=None)
     return attempts(_single(plan), confirm, respond, selected, reproduce, views)
 
 
-def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None):
+def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None, *, progress=None):
     if selected is not None and not 1 <= selected <= len(cases):
         raise ValueError("attempt outside the registered range")
     if reproduce and selected is None and len(cases) > 1:
         raise ValueError("choose --attempt when reproducing one of several candidates")
-    attempts, displayed, complete, viewing = [], None, True, selected
-    for number, (candidate, compare) in enumerate(cases, 1):
+    attempts, programs, displayed, viewing = [], [], None, selected
+    for number, (candidate, _) in enumerate(cases, 1):
         rebuilt, program = build(candidate["sources"])
         if rebuilt != candidate:
             raise ValueError("candidate archive does not match its source and the version 1 adapter")
-        attempt = _attempt(number, candidate)
-        attempts.append(attempt)
-        if not complete:
-            continue
+        attempts.append(_attempt(number, candidate))
+        programs.append(program)
+    protocol = witness.Exchange(len(cases), len(KINDS), report=True)
+
+    def notify():
+        if progress is not None:
+            progress(protocol.state, attempts)
+
+    notify()
+    for attempt, program, (_, compare) in zip(attempts, programs, cases, strict=True):
+        number = attempt["number"]
         try:
-            report = _compare(compare, attempt, program, confirm, respond, reproduce and selected in (None, number))
+            report = _compare(compare, attempt, program, confirm, respond, reproduce and selected in (None, number),
+                              protocol, notify)
         except MissingFrame:
-            complete = False
+            break
         except NoResponse:
             continue
         else:
@@ -183,8 +201,8 @@ def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None
                                                    or a.get("missedQuestions") or a.get("protectedPassesLost")
                                                    or a.get("missedWindows"))
                  for a in checked)
-    summary = dict(attempts=attempts, complete=complete, matched=passed, ok=complete and passed, scope=selected or "all",
-                   selected=viewing, reproduced=bool(reproduce and displayed))
+    summary = dict(attempts=attempts, complete=protocol.complete, matched=passed, ok=protocol.complete and passed,
+                   scope=selected or "all", selected=viewing, reproduced=bool(reproduce and displayed))
     return summary, displayed
 
 
@@ -212,7 +230,14 @@ def verify(raw, *, expected=None, fingerprint=None, publisher=None, openings=(),
         raise ValueError("supply the review file SHA-256 or the witness fingerprint")
     if fingerprint is not None:
         bundle._hex(fingerprint)
-    schema, key, frames = witness.open_frames(raw, fingerprint)
+    source = witness.open_frames(raw, fingerprint)
+    review = _replay(source, publisher, openings, selected, reproduce, views, single, page_sha, scope)
+    review.summary.update(transcriptSha256=sha, pinned=fingerprint is not None, filePinned=expected is not None)
+    return review
+
+
+def _replay(source, publisher, openings, selected, reproduce, views, single, page_sha, scope, progress=None):
+    schema, key, frames = source
     from . import combination, repair, scope_review
     kinds = {repair.FRAME: "repair", combination.FRAME: "combined", scope_review.FRAME: "scoped"}
     if schema != FRAME and (single or schema not in kinds):
@@ -251,18 +276,121 @@ def verify(raw, *, expected=None, fingerprint=None, publisher=None, openings=(),
         cases, evidence = combination.prepare(plan["parents"], publisher=publisher, openings=openings)
         if encode(plan) != encode(combination.registration(plan["parents"], cases)):
             raise ValueError("combined registration differs from the derived programs")
-    summary, displayed = attempts(cases, confirm, lambda *_: take(), selected, reproduce, views)
+    summary, displayed = attempts(cases, confirm, lambda *_: take(), selected, reproduce, views, progress=progress)
     if schema != FRAME:
         summary[kinds[schema]] = True
     if next(frames, None) is not None:
         raise ValueError("unexpected frame after the registered attempts")
-    summary.update(transcriptSha256=sha, fingerprint=key, pinned=fingerprint is not None, filePinned=expected is not None)
+    summary["fingerprint"] = key
     return Inspection(summary, displayed, evidence, plan, cases)
+
+
+def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=None, publisher=None,
+           openings=(), reproduce=False, page_sha=None, scope=None):
+    """Emit a provisional projection after each checked record. Only EOF can close the review."""
+    import hashlib
+
+    if not fingerprint:
+        raise ValueError("supply --expect-witness to follow a signed review")
+    bundle._hex(fingerprint)
+    if expected is not None:
+        bundle._hex(expected)
+    if prefix is not None:
+        bundle._hex(prefix[1])
+    transcript = hashlib.sha256()
+    size = count = 0
+    pending = None
+    resuming = prefix is not None
+
+    def lines(source):
+        nonlocal size, count
+        limit = 64 << 20
+        while raw := source.readline(limit + 1):
+            if len(raw) > limit or not raw.endswith(b"\n"):
+                raise ValueError("incomplete witness record or line over 64 MiB")
+            transcript.update(raw)
+            size += len(raw)
+            count += 1
+            yield raw[:-1]
+
+    def records():
+        nonlocal resuming
+        if prefix is not None:
+            yield from lines(prefix[0])
+            if count == 0 or transcript.hexdigest() != prefix[1]:
+                raise ValueError("signed prefix differs from the supplied digest")
+            resuming = False
+            emit(pending)
+        yield from lines(stream)
+
+    def progress(state, attempts):
+        nonlocal pending
+        # Only bounded counters, program identities and commitments leave
+        # this process. Even an echoed diff can contain private source.
+        fields = ("number", "programSha256", "status", "reportSha256", "drift", "controls", "violations",
+                  "unexpected", "changed", "open", "lostWarnings", "restored", "remaining", "fixed", "preserved",
+                  "failed", "intendedQuestions", "missedQuestions", "outsideQuestions", "blockedQuestions",
+                  "unknownQuestions", "pathsSha256", "protectedPassesLost", "missedWindows")
+        items = []
+        for attempt in attempts:
+            item = {k: attempt[k] for k in fields if k in attempt}
+            if attempt["rounds"]:
+                latest = attempt["rounds"][-1]
+                keys = ("kind", "questionsSha256", "inputs", "status", "exit", "elapsedNs", "answersSha256")
+                item["latest"] = {k: latest[k] for k in keys if k in latest}
+            items.append(item)
+        if state == "Complete":
+            upcoming = dict(kind="eof")
+        else:
+            phase, data = next(iter(state.items()))
+            upcoming = dict(kind={"Ready": "start", "Pending": "answer", "Confirm": "report"}[phase],
+                            attempt=data["attempt"])
+            if "round" in data:
+                upcoming["round"] = KINDS[data["round"] - 1]
+        pending = dict(schema="factory-review-progress/v1", fingerprint=fingerprint, records=count, bytes=size,
+                       transcriptSha256=transcript.hexdigest(), attempts=items, next=upcoming, final=False)
+        if not resuming:
+            emit(pending)
+
+    source = witness.open_lines(records(), fingerprint)
+    review = _replay(source, publisher, openings, selected, reproduce, None, False, page_sha, scope, progress)
+    sha = transcript.hexdigest()
+    if expected is not None and sha != expected:
+        raise ValueError("source review differs from supplied digest")
+    summary = review.summary
+    summary.update(transcriptSha256=sha, pinned=True, filePinned=expected is not None)
+    result = {k: summary[k] for k in ("complete", "matched", "ok", "selected", "scope", "reproduced", "filePinned")}
+    emit(dict(pending, final=True, next=None if result["complete"] else pending["next"], **result))
+    return review
+
+
+def _follow(args, offline):
+    from contextlib import ExitStack
+
+    if (args.basis or getattr(args, "from_git", False) or args.save_reference or args.save_page or args.save_journal
+            or args.save_basis or args.branch or args.expect_replay or args.html or args.json or args.forks
+            or args.map or args.pick or args.expect_pick):
+        raise ValueError("--follow reads signed records and emits JSON progress only")
+    sys.addaudithook(offline)
+    selection = bundle.read(args.scope) if args.scope else None
+    if args.scope and not isinstance(selection, dict):
+        raise ValueError("expected a question selection")
+    with ExitStack() as stack:
+        prefix = None
+        if args.resume:
+            prefix = stack.enter_context(open(args.resume[0], "rb")), args.resume[1]
+        review = follow(sys.stdin.buffer, lambda row: print(encode(row).decode(), flush=True),
+                        fingerprint=args.expect_witness, expected=args.expect, prefix=prefix,
+                        publisher=args.publisher, selected=args.attempt, reproduce=args.check_runner,
+                        page_sha=args.expect_page, scope=selection, openings=[bundle.read(p) for p in args.open or []])
+    return int(not review.summary["ok"])
 
 
 def arguments(parser):
     from . import review_reference
     review_reference.arguments(parser)
+    parser.add_argument("--resume", nargs=2, metavar=("PREFIX", "SHA256"),
+                        help="with --follow, recheck this signed prefix before reading new records on stdin")
     parser.add_argument("--expect", help="pin the SHA-256 of the complete signed journal")
     parser.add_argument("--expect-witness", help="pin the local witness key (required without --expect)")
     parser.add_argument("--expect-page", help="require this original private question page SHA-256")
@@ -305,6 +433,10 @@ def describe_attempt(a):
 
 def run(args, offline):
     from . import review_reference
+    if args.follow:
+        return _follow(args, offline)
+    if args.resume:
+        raise ValueError("--resume requires --follow")
     if ((args.expect_pick is not None and not args.pick) or args.forks and (args.map or args.pick)
             or args.map and args.html):
         raise ValueError("choose --forks, --map, or --pick [--expect-pick SHA256] [--html FILE]")

@@ -514,6 +514,27 @@ A missing frame cannot distinguish an uncommitted append from storage loss.
 Record the returned head independently and reconcile any external effects before acting on a recovered request.
 The [turn example](examples/turns.rs) exercises the second case with a discarded response.
 
+### Follow signed exchanges
+
+[Exchange plans](src/exchange.rs) specify the attempt count, rounds per attempt and whether successful attempts must also supply a report.
+Each slot tracks one registration. The initial position is attempt 1, round 1.
+A start issues a single request. A returned observation must name its pending subject.
+A recorded failure settles the request and skips the remaining rounds of this attempt. Silence leaves the request pending.
+The rule supports [pending recovery](#recover-pending-effects) with original effect IDs.
+An out-of-order input, repeated start or wrong answer leaves the position and any outstanding request intact.
+
+The adapter must establish order, authenticity and the meaning of a subject before calling the rule.
+In [factory reviews](../llm-dlc/tools/loop_review/proposal.md#follow-a-review-as-records-arrive) Ed25519 covers each record, including the sequence number and previous record digest.
+The script rebuilds the registered program and checks every request, answer and report against that program and the reviewed inputs.
+The [conditional planner](src/conditional.rs) supplies the three rounds of dependent questions.
+The same exchange rule also drives single-round runner checks without an additional report.
+The original signed JSON lines remain the exchange evidence. No second local journal is required.
+
+Run `ITL_ENGINE=rust python3 engine/review_benchmark.py --follow` with the cached December inputs.
+Repeat with `ITL_ENGINE=python` to use the independent adapter.
+The benchmark checks each emitted byte count and prefix digest, the entire progress stream and the final report, summary and evidence against ordinary file review.
+It times nine passes per case with journal bytes already in memory.
+
 ### Follow a growing journal
 
 Keep the verified `History` from `history` or `history_from_snapshot` in memory.

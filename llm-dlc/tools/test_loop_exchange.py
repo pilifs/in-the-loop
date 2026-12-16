@@ -1,0 +1,115 @@
+"""A growing local review never releases a conclusion before its final boundary."""
+from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from loop_review import demo, digest, encode, exchange, native, proposal, witness
+
+
+PIN = "6f2b3cb76b7a964fc752daa19e6e1d73d5779b24004e4786028eee927d7be710"
+
+
+class SignedProgress(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.raw = demo._read("correction")
+        cls.frames = cls.raw.splitlines(keepends=True)
+
+    def test_each_input_advances_one_step_before_the_reader_asks_for_more(self):
+        updates = []
+
+        class Feed(BytesIO):
+            def readline(source, limit):
+                self.assertEqual(len(updates), self.raw[:source.tell()].count(b"\n"))
+                return super().readline(limit)
+
+        with patch("loop_review.implementation.answer", side_effect=AssertionError("ran local rule")):
+            result = proposal.follow(Feed(self.raw), updates.append, selected=3, fingerprint=PIN, expected=demo.REVIEW)
+            full = proposal.verify(self.raw, selected=3, fingerprint=PIN, expected=demo.REVIEW)
+        self.assertEqual(encode(result.summary), encode(full.summary))
+        self.assertEqual(encode(result.report), encode(full.report))
+        self.assertEqual(len(updates), 23)
+        for i, item in enumerate(updates[:-1], 1):
+            self.assertFalse(item["final"])
+            self.assertNotIn("ok", item)
+            prefix = b"".join(self.frames[:i])
+            self.assertEqual((item["records"], item["bytes"], item["transcriptSha256"]),
+                             (i, len(prefix), digest(prefix)))
+        self.assertNotIn(b'"diff"', encode(updates))
+        self.assertNotIn(b'"answers"', encode(updates))
+        self.assertNotIn(b'"sources"', encode(updates))
+        self.assertEqual(updates[1]["next"], dict(kind="answer", attempt=1, round="budget"))
+        self.assertEqual(updates[-3]["next"], dict(kind="report", attempt=3))
+        self.assertEqual(updates[-2]["next"], dict(kind="eof"))
+        self.assertIsNone(updates[-1]["next"])
+        self.assertTrue(updates[-1]["ok"])
+        self.assertEqual([item["fixed"] for item in updates[-1]["attempts"]], [0, 2, 3])
+        portable = []
+        with patch.object(native, "library", return_value=None):
+            proposal.follow(BytesIO(self.raw), portable.append, selected=3, fingerprint=PIN, expected=demo.REVIEW)
+        self.assertEqual(encode(portable), encode(updates))
+
+    def test_resume_rechecks_the_old_digest_and_the_link_across_the_cut(self):
+        left, right = b"".join(self.frames[:10]), b"".join(self.frames[10:])
+        original = []
+        proposal.follow(BytesIO(self.raw), original.append, selected=3, fingerprint=PIN)
+        received = []
+        proposal.follow(BytesIO(right), received.append, selected=3, fingerprint=PIN, prefix=(BytesIO(left), digest(left)))
+        self.assertEqual(received, original[9:])
+        for prefix, suffix in [(left[:-1], right), (left, self.frames[9] + right), (left, b"".join(self.frames[11:])),
+                               (left, right[:-1]), (left, right + self.frames[0])]:
+            received.clear()
+            with self.assertRaises(ValueError):
+                proposal.follow(BytesIO(suffix), received.append, fingerprint=PIN, prefix=(BytesIO(prefix), digest(left)))
+            self.assertFalse(any(row["final"] for row in received))
+        received.clear()
+        with self.assertRaisesRegex(ValueError, "prefix"):
+            proposal.follow(BytesIO(right), received.append, fingerprint=PIN, prefix=(BytesIO(left), demo.REVIEW))
+        self.assertEqual(received, [])
+
+    def test_selected_match_is_provisional_when_a_later_attempt_lacks_a_report(self):
+        # Build a new two-attempt registration from a successful existing source review.
+        import json
+        parent = json.loads(self.frames[0])["body"]["event"]["parent"]
+        frames = [json.loads(line)["body"]["event"] for line in parent["review"].splitlines()]
+        self.assertEqual(len(frames), 8)
+        plan = dict(frames[0], candidates=frames[0]["candidates"] * 2)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "reviews"
+            with exchange.journal(path, proposal.FRAME) as (key, publish):
+                publish(plan)
+                for item in frames[1:]:
+                    publish(item)
+                for item in frames[1:-1]:
+                    publish(dict(item, attempt=2) if "attempt" in item else item)
+            raw = path.read_bytes()
+        updates = []
+        proposal.follow(BytesIO(raw), updates.append, fingerprint=key, selected=1)
+        result = updates[-1]
+        self.assertTrue(result["final"] and result["matched"])
+        self.assertFalse(result["ok"] or result["complete"])
+        self.assertEqual(result["next"], dict(kind="report", attempt=2))
+        self.assertEqual(result["attempts"][1]["status"], "awaiting report")
+
+    def test_missing_or_conflicting_pins_never_issue_a_final_result(self):
+        for key, expected in [(None, demo.REVIEW), (digest(b"wrong"), demo.REVIEW), (PIN, digest(b"wrong"))]:
+            received = []
+            with self.assertRaises(ValueError):
+                proposal.follow(BytesIO(self.raw), received.append, fingerprint=key, expected=expected)
+            self.assertFalse(any(row["final"] for row in received))
+
+    def test_a_refused_transition_does_not_consume_the_pending_answer(self):
+        key = digest(b"one")
+        protocol = witness.Exchange(2, 1, report=False)
+        protocol.start(1, 1, key)
+        for attempt in (1, 2):
+            with self.assertRaises(ValueError):
+                protocol.start(attempt, 1, key)
+        protocol.finish(dict(status="failed", exit=1, answers=None, elapsedNs=1), {}, {})
+        protocol.start(2, 1, key)
+        protocol.finish(dict(status="timeout", exit=None, answers=None, elapsedNs=1), {}, {})
+        self.assertTrue(protocol.complete)
+        with self.assertRaises(ValueError):
+            protocol.report(2)

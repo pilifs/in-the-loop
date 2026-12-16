@@ -1,7 +1,7 @@
 //! Narrow synchronous ABI for trusted local adapters. Only immutable
 //! indexes live across calls. A stale handle fails as a regular query.
 #![deny(unsafe_op_in_unsafe_fn)]
-use itl_engine::{bindings, budget, causal, continuity, cover, delivery, precedence, resources, timeout};
+use itl_engine::{bindings, budget, causal, continuity, cover, delivery, exchange, precedence, resources, timeout};
 use itl_engine::dependencies::{Error, Graph};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -85,6 +85,7 @@ pub extern "C" fn itl_drop_v1(handle: u64) {
 
 #[derive(Deserialize)]
 enum Operation {
+    Exchange(exchange::Plan, exchange::State, exchange::Input),
     Bindings(Vec<bindings::Record>, Vec<bindings::Record>),
     Propose(usize, Option<delivery::Inventory>),
     Inspect(usize, delivery::Inventory),
@@ -208,6 +209,7 @@ pub unsafe extern "C" fn itl_query_v1(
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let result = serde_json::from_slice(bytes).ok().and_then(|op| match op {
+            Operation::Exchange(plan, state, input) => serde_json::to_vec(&plan.advance(state, input)).ok(),
             Operation::Bindings(expected, observed) => serde_json::to_vec(&bindings::check(&expected, &observed)).ok(),
             Operation::Resolve(records, requests) => {
                 serde_json::to_vec(&precedence::resolve(&records, &requests).ok()?).ok()

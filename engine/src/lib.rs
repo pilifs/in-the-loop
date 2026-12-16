@@ -15,6 +15,7 @@ pub mod continuity;
 pub mod cover;
 pub mod delivery;
 pub mod dependencies;
+pub mod exchange;
 pub mod journal;
 pub mod precedence;
 pub mod resources;

@@ -4,6 +4,31 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## What is the next missing piece of a signed review?
+
+The [stream reader](../tools/loop_review/proposal.md#follow-a-review-as-records-arrive) reports the next request, answer or report while the pipe stays open.
+The local witness and the offline reader share [one exchange rule](../../engine/src/exchange.rs).
+Stopping after the last answer in the repair example leaves a report outstanding.
+Supplying the final signed record after the pinned prefix closes the third attempt with all three discrepancies fixed.
+
+| Signed review | Records | Registration | Remaining bytes | After registration | Total | Source-only total |
+|---|---:|---:|---:|---:|---:|---:|
+| Tika | 15 | 399 ms | 20,981 | 217 ms | 621 ms | 949 ms |
+| Hop | 8 | 418 ms | 10,493 | 107 ms | 519 ms | 744 ms |
+
+The [benchmark](../../engine/README.md#follow-signed-exchanges) ran nine trials per reader on CPU 6 of a Ryzen AI Max+ 395.
+Each column gives its own median. Timers cover in-memory input, signatures, comparison and progress encoding.
+They exclude startup, obtaining the signed journal, time waiting for records and separate worker attachments.
+The two registrations occupied 8,341,734 and 8,336,388 bytes respectively.
+
+A separate pipe test waited for each update before sending the next signed record.
+The native command, isolated network-free zipapp and a restart at the first frame produced identical streams.
+The Tika progress SHA-256 was `2a8f51df9b3826491df89640ee0f76811864cfc2acde9e14391eaccbbdbef5e3`.
+Hop gave `67679622c96a1edd30a8b44a9c1ec87c2131348030595818daaa8462cf41f76c`.
+Full reports, summaries and evidence stayed byte-identical to the prior reader at all 53 prefixes of four signed reviews. Both subsequent audit comparisons also matched.
+[Regression tests](../tools/test_loop_exchange.py) cover incomplete selections, wrong pins and omissions at restart.
+The signatures describe local process observations. They cannot establish provider identity or disclosure of every registration.
+
 ## How fast can a reviewer follow a growing journal?
 
 The [incremental reader](../../engine/README.md#follow-a-growing-journal) loaded 98,304 synthetic lease events across 65,536 slots in 128.51 ms.

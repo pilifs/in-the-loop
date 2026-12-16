@@ -2146,3 +2146,56 @@ fn a_prepared_delivery_checks_the_whole_prefix_against_its_original_cut() {
     rows[1].push(b' ');
     assert_eq!(chain.check(rows.iter().map(Vec::as_slice), &key, &outputs), Err(Mismatch::Position(2)));
 }
+
+#[test]
+fn exchange_obligations_cannot_be_reordered_or_satisfied_by_a_sibling_request() {
+    use exchange::{Error, Input::*, Plan, Request, State::*};
+    let plan = Plan { attempts: 2, rounds: 2, report: true };
+    let ask = |attempt, round| Request { attempt, round, subject: [attempt as u8 + 10 * round as u8; 32] };
+    let a = ask(1, 1);
+    let b = ask(1, 2);
+    let c = ask(2, 1);
+    let initial = exchange::State::default();
+    for malformed in [Plan { attempts: 0, ..plan }, Plan { rounds: 0, ..plan }] {
+        assert_eq!(malformed.advance(initial, Start(a)), Err(Error::InvalidPosition));
+    }
+    let next = Ready { attempt: 2, round: 1 };
+    let steps = [
+        (Start(b), Err(Error::Order)),
+        (Start(a), Ok(Pending(a))),
+        (Finish(Some(b.subject)), Err(Error::WrongSubject)),
+        (Start(a), Err(Error::Order)),
+        (Finish(Some(a.subject)), Ok(Ready { attempt: 1, round: 2 })),
+        (Report(1), Err(Error::Order)),
+        (Start(b), Ok(Pending(b))),
+        (Finish(Some(b.subject)), Ok(Confirm { attempt: 1 })),
+        (Start(c), Err(Error::Order)),
+        (Report(2), Err(Error::Order)),
+        (Report(1), Ok(next)),
+        (Start(c), Ok(Pending(c))),
+        (Finish(None), Ok(Complete)),
+        (Report(2), Err(Error::AlreadyComplete)),
+    ];
+    let events = steps.map(|(input, _)| Event { run: 0, input });
+    let mut log = journal::simulation::Simulation::new(ID, plan).unwrap();
+    for (i, event) in events.iter().enumerate() {
+        let (writer, batch) = log.submit(std::slice::from_ref(event), None).unwrap();
+        assert_eq!(batch.receipts()[0].decision, steps[i].1);
+        let restored = writer.restart_pending().unwrap();
+        let pending: Vec<_> = restored.requests(0).map(|(id, req)| (id.offset, *req)).collect();
+        match i {
+            1..=3 => assert_eq!(pending, [(1, a)]),
+            6 => assert_eq!(pending, [(6, b)]),
+            11 => assert_eq!(pending, [(11, c)]),
+            _ => assert!(pending.is_empty()),
+        }
+        log = restored.into_writer();
+    }
+    let view = history(log.bytes(), ID, plan, log.head()).unwrap();
+    assert_eq!(view.owner().state(0), Some(&Complete));
+    let issued = view.groups().flat_map(|(_, batch)| batch.requests().map(|(id, r)| (id.offset, *r)));
+    assert!(issued.eq([(1, a), (6, b), (11, c)]));
+    let once = Plan { attempts: 1, rounds: 1, report: false };
+    assert_eq!(once.advance(Pending(a), Finish(Some(a.subject))), Ok(Complete));
+    assert_eq!(once.advance(Confirm { attempt: 1 }, Report(1)), Err(Error::InvalidPosition));
+}

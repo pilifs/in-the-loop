@@ -83,6 +83,47 @@ Never run a program from an incoming review.
 The import publisher vouches for the historical import.
 The witness reports the local exchanges, with no assurance of independent execution, deployment or disclosure of other registrations.
 
+## Follow a review as records arrive
+
+`review --follow` consumes signed JSON lines from standard input.
+It can follow a source, repair, combined or question review.
+Use a trusted copy of the witness fingerprint even when you already know the final file digest.
+Keep the input and progress private. Never execute received source.
+
+Try the three-attempt [repair example](repair.md) from the repository root.
+The first command ends while the last candidate still owes its report.
+It returns 1. The second rechecks the saved prefix and consumes only the last line from the pipe.
+
+```sh
+tool=llm-dlc/tools/loop.py
+journal=llm-dlc/tools/loop_review/examples/repair/correction.loop
+issuer=6f2b3cb76b7a964fc752daa19e6e1d73d5779b24004e4786028eee927d7be710
+final=a10bb30a49835d8ee68bf84369ab46167419baa17610f73d05d3333eaf785697
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/progress.XXXXXXXX")
+head -n 21 "$journal" > "$out/before"
+python3 "$tool" review --follow --expect-witness "$issuer" --attempt 3 < "$out/before" > "$out/progress"
+prior=$(python3 -c 'import json,sys; print(json.loads(list(sys.stdin)[-1])["transcriptSha256"])' < "$out/progress")
+tail -n 1 "$journal" | python3 "$tool" review --follow --resume "$out/before" "$prior" \
+  --expect-witness "$issuer" --attempt 3 --expect "$final"
+```
+
+A script can keep the pipe open, write a whole signed record including its LF and read one flushed JSON line in return.
+The reader keeps the checked registration and current comparison in memory while waiting.
+Each `factory-review-progress/v1` update includes the following fields.
+
+* `records`, `bytes` and `transcriptSha256` cover the prefix through this record, including all line endings. Retain the digest independently of the input file.
+* `attempts` shows each program digest, latest round and available counts. No source, job rows, arguments or answer values appear in the progress feed.
+* `next` names the expected start, answer, report or end of input. An answer can be missing even when the request was signed.
+* `final: false` means provisional. Even after the last report the reader still needs EOF and must check any supplied `--expect` digest. A malformed record, trailing bytes or a pin mismatch stops the stream without a final result.
+* At EOF one additional line has `final: true`. Only that line has `ok`, `matched` and `complete`. A valid but incomplete prefix reports the outstanding obligation and exits 1. Selecting one attempt cannot hide omissions from a later attempt.
+
+Use `--resume FILE SHA256` after losing the reader. A new process authenticates and replays the prior file once.
+It emits one update at the supplied pin before accepting the first new record.
+Supply only successor records on stdin. Duplicates, wrong parents and missing records break the chain.
+The stream accepts at most 64 MiB per line. Use ordinary file review for larger registrations, HTML, private attachments or forks.
+A trusted digest identifies one disclosed history. This local protocol cannot establish that no other history exists.
+
 ## Return to the checkout
 
 An author can turn a selected attempt into a patch for inspection.

@@ -2,7 +2,7 @@
 from itertools import chain
 import json
 
-from . import bundle, digest, encode, implementation
+from . import bundle, digest, encode, implementation, native
 
 CHALLENGE = "factory-runner-challenge/v1"
 FRAME = "factory-runner-witness/v1"
@@ -22,18 +22,23 @@ def check_candidate(candidate):
         bundle._hex(sha)
 
 
-def _records(raw, fingerprint, schema):
-    from cryptography.exceptions import InvalidSignature
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-
-    prior = None
-    offset = index = 0
-    public = None
+def _lines(raw):
+    offset = 0
     while offset < len(raw):
         end = raw.find(b"\n", offset)
         if end < 0:
             raise ValueError("incomplete or noncanonical witness record")
-        line = raw[offset:end]
+        yield raw[offset:end]
+        offset = end + 1
+
+
+def _records(lines, fingerprint, schema):
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+    prior = None
+    public = None
+    for index, line in enumerate(lines):
         record = json.loads(line)
         if not isinstance(record, dict) or set(record) != {"body", "signature"}:
             raise ValueError("incomplete or noncanonical witness record")
@@ -65,7 +70,7 @@ def _records(raw, fingerprint, schema):
             public.verify(signature, signed)
         except InvalidSignature:
             raise ValueError("invalid witness signature") from None
-        prior, offset, index = digest(line), end + 1, index + 1
+        prior = digest(line)
         event = body["unixNs"], body["event"]
         del line, record, signed, body
         yield schema, fingerprint, event
@@ -73,7 +78,12 @@ def _records(raw, fingerprint, schema):
 
 def open_frames(raw, fingerprint=None, schema=None):
     """Read the signed registration once. With no pin this identifies only the file's own signer."""
-    records = _records(raw, fingerprint, schema)
+    return open_lines(_lines(raw), fingerprint, schema)
+
+
+def open_lines(lines, fingerprint, schema=None):
+    """Each input is one complete LF-delimited record with its LF removed."""
+    records = _records(lines, fingerprint, schema)
     try:
         kind, signer, first = next(records)
     except StopIteration:
@@ -104,6 +114,57 @@ def _close(event, candidate, questions):
         raise ValueError("inconsistent witness response")
 
 
+class Exchange:
+    """Follow one checked registration, including interrupted and failed attempts."""
+
+    def __init__(self, attempts, rounds, *, report):
+        self.plan = dict(attempts=attempts, rounds=rounds, report=report)
+        self.state = {"Ready": dict(attempt=1, round=1)}
+
+    @property
+    def complete(self):
+        return self.state == "Complete"
+
+    def start(self, number, step, sha):
+        self._apply("Start", dict(attempt=number, round=step, subject=list(bundle._hex(sha))))
+
+    def finish(self, event, candidate, questions):
+        _close(event, candidate, questions)
+        answer = event["answers"]
+        self._apply("Finish", list(bundle._hex(answer["questionsSha256"])) if answer is not None else None)
+
+    def report(self, number):
+        self._apply("Report", number)
+
+    def _apply(self, kind, value):
+        if native.library():
+            decision = native.query({"Exchange": [self.plan, self.state, {kind: value}]})
+            if "Err" in decision:
+                raise ValueError("unexpected exchange event: " + decision["Err"])
+            self.state = decision["Ok"]
+        else:
+            self.state = self._portable(kind, value)
+
+    def _portable(self, kind, value):
+        if self.complete:
+            raise ValueError("event outside the registered range")
+        phase, item = next(iter(self.state.items()))
+        n = item["attempt"]
+        if phase == "Ready" and kind == "Start" and (value["attempt"], value["round"]) == (n, item["round"]):
+            return {"Pending": value}
+        if phase == "Pending" and kind == "Finish":
+            if value is not None:
+                if value != item["subject"]:
+                    raise ValueError("answer belongs to a different request")
+                if item["round"] < self.plan["rounds"]:
+                    return {"Ready": dict(attempt=n, round=item["round"] + 1)}
+                if self.plan["report"]:
+                    return {"Confirm": dict(attempt=n)}
+        elif phase != "Confirm" or kind != "Report" or value != n:
+            raise ValueError("unexpected exchange event")
+        return "Complete" if n == self.plan["attempts"] else {"Ready": dict(attempt=n + 1, round=1)}
+
+
 def inspect(raw, request, pin, *, previous=None):
     """A signed prefix can show a launch without a completion. Never turn it into a pass."""
     if not pin:
@@ -115,6 +176,8 @@ def inspect(raw, request, pin, *, previous=None):
     if (set(plan) != {"challengeSha256", "candidates"} or plan["challengeSha256"] != digest(encode(request))
             or not isinstance(plan["candidates"], list) or not 1 <= len(plan["candidates"]) <= MAX_ATTEMPTS):
         raise ValueError("expected a registration for this exact review and challenge")
+    exchange = Exchange(len(plan["candidates"]), 1, report=False)
+    subject = digest(encode(request["questions"]))
     attempts, responses = [], {}
     for number, candidate in enumerate(plan["candidates"], 1):
         check_candidate(candidate)
@@ -125,11 +188,12 @@ def inspect(raw, request, pin, *, previous=None):
             continue
         if encode(event) != encode(dict(start=number, programSha256=candidate["programSha256"])):
             raise ValueError("witness start differs from the registered order")
+        exchange.start(number, 1, subject)
         attempt.update(started=started, status="unconfirmed")
         finished, event = next(frames, (None, None))
         if finished is None:
             continue
-        _close(event, candidate, request["questions"])
+        exchange.finish(event, candidate, request["questions"])
         attempt.update(finished=finished, status=event["status"], exit=event["exit"], elapsedNs=event["elapsedNs"])
         if event["status"] == "returned":
             responses[number] = event["answers"]
@@ -137,7 +201,7 @@ def inspect(raw, request, pin, *, previous=None):
     if next(frames, None) is not None:
         raise ValueError("witness event outside the registered range")
     summary = dict(schema=FRAME, fingerprint=pin, registered=registered, challengeSha256=plan["challengeSha256"],
-                   transcriptSha256=digest(raw), complete="finished" in attempts[-1], attempts=attempts)
+                   transcriptSha256=digest(raw), complete=exchange.complete, attempts=attempts)
     return summary, responses
 
 

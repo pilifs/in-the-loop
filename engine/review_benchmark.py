@@ -127,6 +127,49 @@ def run(*, rounds=False):
         print(name, "median_ms", ms, "exact", audited["exact"], "full_sha256", pin)
 
 
+def follow():
+    """Time progress on a complete in-memory journal, including the final EOF check."""
+    import io
+
+    ref = review_reference
+    basis = ref._december(ref._example("tika-review.ref"))
+    sys.addaudithook(offline)
+    for name, (pin, key, _, attempt) in ref.EXAMPLES.items():
+        raw = ref.restore(ref._example(name + "-review.ref"), basis, pin)
+
+        def result(review):
+            return digest(encode([review.summary, review.report, review.evidence]))
+
+        expected = result(proposal.verify(raw, expected=pin, fingerprint=key, selected=attempt))
+        times, progress = [], None
+        cuts = [i + 1 for i, b in enumerate(raw) if b == 10]
+        prefixes = [digest(raw[:end]) for end in cuts]
+        for _ in range(9):
+            replies, ticks = [], []
+
+            def emit(row):
+                replies.append(encode(row) + b"\n")
+                ticks.append(perf_counter_ns())
+
+            start = perf_counter_ns()
+            review = proposal.follow(io.BytesIO(raw), emit, fingerprint=key, expected=pin, selected=attempt)
+            rows = [json.loads(line) for line in replies]
+            sha = digest(b"".join(replies))
+            if (result(review) != expected or not rows[-1]["ok"] or not rows[-1]["final"]
+                    or [row["bytes"] for row in rows[:-1]] != cuts
+                    or [row["transcriptSha256"] for row in rows[:-1]] != prefixes
+                    or any(row["final"] or "ok" in row for row in rows[:-1])
+                    or progress not in (None, sha)):
+                raise ValueError("progress differs from the signed history")
+            progress = sha
+            times.append((ticks[0] - start, ticks[-1] - ticks[0], ticks[-1] - start))
+            del review
+        first, remaining, total = (round(median(column) / 1e6, 3) for column in zip(*times))
+        print("engine", "rust" if native.library() else "python", "case", name, "records", len(cuts),
+              "registration_bytes", cuts[0], "tail_bytes", len(raw) - cuts[0], "registration_ms", first,
+              "tail_ms", remaining, "total_ms", total, "progress_sha256", progress)
+
+
 def launches():
     """Time the complete survey and check every launch against one full fork."""
     from loop_review import files, proof_fork
@@ -209,6 +252,8 @@ if __name__ == "__main__":
         startup()
     elif sys.argv[1:] == ["--calls"]:
         run(rounds=True)
+    elif sys.argv[1:] == ["--follow"]:
+        follow()
     elif sys.argv[1:] == ["--launches"]:
         launches()
     elif sys.argv[1:] == ["--prompts"]:
@@ -218,4 +263,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --launches | --prompts | --inbox PACKAGE PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --inbox PACKAGE PIN]")
