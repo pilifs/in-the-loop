@@ -63,6 +63,12 @@ class Target:
             raise ValueError("the original test needs a supported readiness producer and no other dependencies")
         return row, link
 
+    def schema(self, job):
+        """A measured question requires the actual observations, even with valid test counts."""
+        measured = any(w["job"] == job and w["role"] == "measurement"
+                       for q in self.graph["questions"] for w in q["workers"])
+        return self.jvm if measured else self.junit
+
     def binding(self, row, link):
         return dict(jobs=[row["id"]], loopJournals=[self.parent], **self.pins,
                     loopRequests=[row["candidateRequest"]], preparedBundles=[link["bundleSha256"]])
@@ -93,8 +99,8 @@ def _test(step, clock, job, index):
 def verify(packet, target):
     """Check the separate claim about execution. Never feed it back into the original replay."""
     origin = {k: packet[k] for k in ("number", "pickSha256") if k in packet}
-    if packet["schema"] not in (target.junit, target.jvm) or encode(origin) != encode(target.origin):
-        raise ValueError("prepared test belongs to another attempt or budget choice")
+    if packet["schema"] != target.schema(packet["original"]) or encode(origin) != encode(target.origin):
+        raise ValueError("prepared test belongs to another attempt, budget choice or evidence class")
     row, link = target.select(packet["original"], None)
     old, fact = row["evidence"], packet["fact"]
     key = fact["id"]

@@ -55,6 +55,29 @@ The original script and raw log stay behind. Source comparison requires `--again
 The HTML opens on that job. **Fresh branch** brings it back after browsing.
 The parent report, open counts, saved receipt and exception proposals remain independent of the new evidence.
 
+## Find the collector automatically
+
+For a job already committed in this checkout or on the local writer line, replace `--rev COMMIT` with `--wait 0` to look up its recorded result once.
+A positive value sets the polling deadline in seconds. A read already in progress can finish after that deadline.
+For example, after [picking the detector](precision.md#test-one-request-in-a-pick), use the original job ID returned by submission.
+
+```sh
+python3 "$tool" branch "$out/signed.loop" --expect "$sha" --attempt 2 --pick "$pick" \
+  --question "$question" --result "$job" --wait 600 --out "$out/branch.loop"
+```
+
+The [checkout reader](branch_result.py) checks the requested ID against a regenerated draft.
+It compares committed declarations, rejects contradictory receipts and pins the commit that wrote the receipt.
+The ordinary import then verifies the exact evidence at that revision.
+`--rev` continues to work independently of the live queue, including for a result retained on another line.
+
+When a matching job has finished in another workspace, a positive wait can send the [keeper](../../../jobs/README.md) one advisory collection timestamp.
+The keeper retains control of collection. The command reads no staged output and never submits a job.
+A timeout leaves the output path unused. Use `python3 jobs/pipeline.py status ID` to check progress before waiting again.
+An unavailable queue view, a held or blocked job or an invalid receipt stops the wait.
+A failed prepared JUnit test writes its observation and returns a nonzero status.
+A JVM measurement requires its execution evidence even if the supplied test counts would pass.
+
 ## Prepare a new branch
 
 Select one intended changed worker request on a reproduced baseline.

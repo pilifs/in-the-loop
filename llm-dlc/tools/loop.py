@@ -70,7 +70,10 @@ def parser():
         pick.add_argument("--job", help="historical job ID")
         pick.add_argument("--question", help="one OWNER/REPO#PR@ASSESSMENT:ID with a single changed input")
         branch.add_argument("--result", help="return a fresh test observation by job ID")
-        branch.add_argument("--rev", help="exact commit with the collected result and its log")
+        collection = branch.add_mutually_exclusive_group()
+        collection.add_argument("--rev", help="exact commit with the collected result and its log")
+        collection.add_argument("--wait", type=int, metavar="SECONDS",
+                                help="find the receipt on the writer or checkout line, optionally waiting for collection")
         target = branch.add_mutually_exclusive_group(required=True)
         target.add_argument("--out", type=Path, help="write the submission draft or observation outside the checkout")
         target.add_argument("--check-job", type=Path, help="compare a draft or job declaration with the reviewed request")

@@ -414,6 +414,9 @@ For a [new budget choice](llm-dlc/tools/loop_review/precision.md#test-one-reques
 The version 2 test and JVM observations name that pick in place of an implementation attempt.
 A finite comparison may also carry packaged resource checks from the same registered caller.
 They are checked against the original publication and the two executions and stay outside the linked question count.
+The checkout's [result lookup](llm-dlc/tools/loop_review/branch_result.py) can locate the receipt on the writer line or the checkout parent and bind it to the commit that wrote it.
+An explicit wait for a committed branch can send the keeper one collection timestamp when that job has finished in another workspace.
+The importer still verifies the immutable receipt, including the evidence class required by the original question. The keeper owns collection.
 Only the runner acts on live jobs.
 [Worker claims](jobs/assembly_capacity.py) stage outside the active ledger before an exclusive link or a download charge update.
 Under the same budget lock the [runner](jobs/pipeline.py) releases claims and on restart clears interrupted writes and dead local owners.

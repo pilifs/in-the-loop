@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import tempfile
 
-from . import ROOT, capture, digest, encode, files, observation
+from . import ROOT, branch_result, capture, digest, encode, files, observation
 from viewer_snapshot import job_history
 from viewer_snapshot.snapshot_inventory import Audit
 
@@ -166,8 +166,8 @@ def from_git(revision, saved, row, original, key):
 
 
 def run(args):
-    if bool(args.result) != bool(args.rev) or args.result and not args.out:
-        raise ValueError("return a branch with --result ID --rev COMMIT --out FILE")
+    if bool(args.result) != bool(args.rev or args.wait is not None) or args.result and not args.out:
+        raise ValueError("return a branch with --result ID (--rev COMMIT or --wait SECONDS) --out FILE")
     if args.expect is not None:
         from . import scope_branch
         return scope_branch.run(args)
@@ -182,7 +182,8 @@ def run(args):
     if args.out.resolve().is_relative_to(ROOT):
         raise ValueError("write the draft outside the checkout, separate from the queue")
     if args.result:
-        packet = from_git(args.rev, saved, row, original, args.result)
+        rev = branch_result.revision(args, lambda stamp: draft(saved, row, original, stamp))
+        packet = from_git(rev, saved, row, original, args.result)
         sha = files.save(args.out, packet)
         print("Private branch observation · SHA-256", sha)
         observation.describe(packet, source=True)

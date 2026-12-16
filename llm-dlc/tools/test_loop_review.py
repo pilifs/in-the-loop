@@ -992,7 +992,19 @@ class Review(unittest.TestCase):
         self.assertTrue(row["open"])
 
     def test_jvm_comparison_requires_both_revisions_and_typed_execution_evidence(self):
-        from loop_review import jvm_comparison
+        from loop_review import jvm_comparison, prepared_test
+        from types import SimpleNamespace
+
+        workers = [dict(job="measure", role="measurement"), dict(job="prepare", role="setup")]
+        graph = dict(branch=None, questions=[dict(workers=workers)])
+        review = SimpleNamespace(summary=dict(scoped=True, ok=True, transcriptSha256="a"*64, scope=2))
+        choice = SimpleNamespace(paths=dict(graph, pick=dict(parentSha256="a"*64)), time=dict(rows=[]),
+                                 users={}, sha="b"*64)
+        target = prepared_test.Target(review, choice)
+        self.assertEqual(target.schema("prepare"), prepared_test.PICK_TEST)
+        self.assertEqual(target.schema("measure"), prepared_test.PICK_JVM)
+        with self.assertRaisesRegex(ValueError, "evidence class"):
+            prepared_test.verify(dict(target.origin, schema=prepared_test.PICK_TEST, original="measure"), target)
 
         pin = "a" * 64
         sides = ("parent", "fix")

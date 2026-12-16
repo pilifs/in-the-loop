@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import json
 import re
 
-from . import ROOT, branch, capture, digest, encode, files, impact, observation
+from . import ROOT, branch_result, branch, capture, digest, encode, files, impact, observation
 from . import prepared_logs, prepared_test, proposal, scope_case
 
 
@@ -123,6 +123,8 @@ def run(args):
     row, link = target.select(args.job, args.question)
     links = target.binding(row, link)
     job, operation, before = original(row, link, target.graph)
+    if isinstance(before, dict) != (target.schema(row["id"]) == target.jvm):
+        raise ValueError("the original test evidence differs from its role in the linked review")
     print("Changed request ·", row["id"], "·", row["candidateRequest"])
     print("Prepared inputs ·", link["bundleSha256"])
     if isinstance(before, dict):
@@ -136,10 +138,11 @@ def run(args):
     if args.out.resolve().is_relative_to(ROOT):
         raise ValueError("write outside the checkout, separate from the queue")
     if args.result:
-        packet, comparison = collect(args.rev, args.result, target, job, row, link, links, before)
+        rev = branch_result.revision(args, lambda stamp: draft(job, row, link, links, stamp))
+        packet, comparison = collect(rev, args.result, target, job, row, link, links, before)
         print("Private worker observation · SHA-256", files.save(args.out, packet))
         prepared_test.describe(packet, source=True, comparison=comparison)
-        return int(comparison is not None and not comparison["matched"])
+        return int(packet["fact"]["status"] != "passed" or comparison is not None and not comparison["matched"])
     fresh = draft(job, row, link, links, datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"))
     available(link, operation)
     files.put(args.out, json.dumps(fresh, indent=2).encode() + b"\n")
