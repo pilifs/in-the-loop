@@ -1,6 +1,7 @@
 """Explore precomputed stall thresholds and return a choice for full replay."""
 from base64 import b64encode
 from hashlib import sha256
+from string import Template
 
 from . import digest, encode
 from .page import STYLE
@@ -10,9 +11,29 @@ def render(data):
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
+    stall = data.get("criterion") == "stall"
+    if stall:
+        headline = "Which steps had time to stall?"
+        aim = ("Keep the failed jobs with time for a full stall window at 1×, while leaving no passing job "
+               "with that much time. Count only earlier thresholds, including on steps already over the original one.")
+        explanation = ("A stall needs a sample past the threshold and a full window without progress. "
+                       "These counts use clocks alone. CPU, output, actual stops and outcomes remain open.")
+        catalog = "Jobs with room for a stall window at one estimate"
+        title = "Time for a stall at 1×"
+        legend = "Each bar ends at the last earlier threshold with room for a full window."
+    else:
+        headline = "How early can stall checks start?"
+        aim = ("Try to keep every failed job that newly crossed a step threshold at 1× in view, while avoiding new crossings\n"
+               "on historical passes.")
+        explanation = ("Each changed request leaves the worker outcome open. A crossing means a recorded step ran\n"
+                       "  past the proposed threshold. Whether the runner would stop the job stays unknown.")
+        catalog = "Jobs crossing at one estimate"
+        title = "Crossings at 1×"
+        legend = "Each bar ends at the job’s last crossing."
     style = STYLE + EXTRA
+    script = _script(stall)
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
+              f"style-src {integrity(style)}; script-src {integrity(script)}")
     payload = encode(data).decode("ascii").replace("<", r"\u003c")
     return f"""<!doctype html>
 <html lang="en"><head>
@@ -22,9 +43,8 @@ def render(data):
 <body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="rev"></code></div></header>
 <noscript>This local file needs JavaScript to display the comparisons.</noscript>
 <main class="wrap">
-<div class="headline"><h1>How early can stall checks start?</h1><span id="coverage"></span></div>
-<p>Try to keep every failed job that newly crossed a step threshold at 1× in view, while avoiding new crossings
-on historical passes. <span id="scope"></span></p>
+<div class="headline"><h1>{headline}</h1><span id="coverage"></span></div>
+<p>{aim} <span id="scope"></span></p>
 <div id="alerts"></div>
 <div class="panels">
 <section class="panel" aria-label="Compare rules">
@@ -43,8 +63,7 @@ on historical passes. <span id="scope"></span></p>
   <div class="line"><h2>Historical exposure</h2><b id="selected"></b></div>
   <table id="comparison"></table>
   <small id="transfer"></small>
-  <p>Each changed request leaves the worker outcome open. A crossing means a recorded step ran
-  past the proposed threshold. Whether the runner would stop the job stays unknown.</p>
+  <p>{explanation}</p>
 </section>
 </div>
 <details id="limits"><summary>Coverage and missing evidence</summary><div id="gaps"></div></details>
@@ -53,9 +72,9 @@ on historical passes. <span id="scope"></span></p>
   <div id="bounds"><button id="pass">Limiting pass →</button><button id="fail">Limiting failure →</button></div>
 </div>
 <div class="review">
-  <section id="catalog" aria-label="Jobs crossing at one estimate">
-    <h2 id="crossings">Crossings at 1×</h2>
-    <p>Each bar ends at the job’s last crossing. The mark tracks your selection.</p>
+  <section id="catalog" aria-label="{catalog}">
+    <h2 id="crossings">{title}</h2>
+    <p>{legend} The mark tracks your selection.</p>
     <div id="list"></div>
   </section>
   <article id="job" tabindex="-1" aria-label="Step evidence"></article>
@@ -68,7 +87,7 @@ and the preview counts for the first history. The reader replays the choice befo
 <p>Reproduce the initial selection and the complete comparison with the reader.</p>
 <code class="source" id="original" data-pin="{digest(encode(data))}"></code><div id="sources"></div>
 </details></main>
-<script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+<script id="report" type="application/json">{payload}</script><script>{script}</script></body></html>"""
 
 
 EXTRA = """
@@ -125,7 +144,83 @@ svg {display:block;width:100%;height:18px;margin:5px 0}
 """
 
 
-SCRIPT = r"""
+def _script(stall):
+    # Only fixed labels and controls enter the program. Preserve the original
+    # crossing review byte for byte, including its reproducible offline tour.
+    if stall:
+        return SCRIPT.substitute(
+            passes="Passes with time", failures="Failures with time", count=" jobs with time at 1×",
+            empty="No measured step has an earlier threshold and room for a full stall window at 1× in this scope.",
+            yes="Time available", no="No earlier window", protect="Exclude this pass at",
+            last="Last with room", next="First excluded", see="See the exposed pass",
+            step=STALL_STEP, tooltip='b.title="Threshold "+limit+" s · window "+s.stall+" s";',
+            note=('"One qualifying step counts the job once. The time bound includes one millisecond for rounding '
+                  'when the last poll is unavailable. A hard ceiling takes precedence."'),
+            conflict=STALL_CONFLICT, double=STALL_DOUBLE, option=" --progress", hint=STALL_HINT,
+            command='cmd+" --choice stall-choice.json";')
+    return SCRIPT.substitute(
+        passes="Passing crossings", failures="Failed crossings", count=" crossings at 1×",
+        empty="No measured step newly crossed a threshold at 1× in this scope.",
+        yes="Crosses", no="Within limit", protect="Keep this pass within the threshold at",
+        last="Last crossing", next="First within", see="See the passing crossing",
+        step=CROSSING_STEP, tooltip='b.title="Recorded "+s.wall+" s · threshold "+limit+" s";',
+        note=CROSSING_NOTE, conflict=CROSSING_CONFLICT, double="", option="", hint="",
+        command='cmd+" --choice stall-choice.json "+(exampleSha256?"--check":"--save review.json");')
+
+
+CROSSING_STEP = r'''add(box,"h3","Step "+s.index+" · "+num(s.wall)+" s recorded");
+    add(box,"p","Stall threshold · "+num(s.before)+" s originally · "+num(s.atStart)+" s at 1×");'''
+CROSSING_NOTE = r'''"The recorded time must exceed the new threshold and stay within the original one. "+
+    "One crossing step counts the job once. Times shown to six decimal places at most."'''
+CROSSING_CONFLICT = r'''if(!valid)add(el("alerts"),"div",title+" · The pass bound exceeds the failure bound. No choice meets both.","notice alert");'''
+
+
+STALL_STEP = r"""
+    const threshold=Math.min(s.before,s.ceiling,s.explicit||Infinity,Math.max(300,(tick/1000)*s.estimate));
+    const clock=s.lastPoll??s.wall;
+    const margin=Math.min(clock,s.ceiling)-threshold-s.stall;
+    const room=tick<=s.until;
+    add(box,"h3","Step "+s.index+" · "+num(clock)+(s.lastPoll==null?" s elapsed":" s at last poll"));
+    add(box,"p","Original threshold "+num(s.before)+" s · proposed "+num(threshold)+" s · window "+num(s.stall)+" s");
+    const detail=add(box,"div",null,"notice "+(room?"intended":""));
+    add(detail,"strong","Time left after threshold and window · "+(margin>0?"+":"")+num(margin)+" s");
+    add(detail,"div","Clock bound "+num(s.end)+" s · "+
+        (threshold>=s.before?"Threshold unchanged":room?"Time for a full window":"Too little time"));
+"""
+
+
+STALL_CONFLICT = r"""
+  if(!valid)add(el("alerts"),"div",title+" · No single multiplier fits. Excluding passes requires at least "+
+    times(c.lower)+". Keeping all "+num(c.targets)+" failures requires at most "+times(c.upper)+
+    ". Try the two bound buttons below to see which jobs set them.","notice alert");
+  add(el("gaps"),"p",title+" at 1× · "+num(c.missingClocks)+" missing clocks · "+
+    num(c.missingWindows)+" missing stall windows. Steps with missing evidence impose no constraint.");
+"""
+
+
+STALL_DOUBLE = r"""
+el("double").onclick=()=>{
+  const c=later??first;
+  select(2000);
+  catalog(c);
+  const eligible=c.jobs.filter(j=>j.until>=tick);
+  if(eligible.length){
+    inspect(eligible.reduce((a,b)=>a.until<=b.until?a:b));
+    box.focus();
+  }
+};
+"""
+
+
+STALL_HINT = r"""
+el("hint").textContent=(exampleSha256?"Both December samples are included. ":"Replace the history names with your private files. ")+
+  "Check the download with a trusted reader. Add --check to require that every range fits. "+
+  "To draft observation settings for an earlier policy, add --draft-preview preview.toml. "+
+  "The draft cannot stop work. A rule draft needs a choice that fits all histories.";
+"""
+
+
+SCRIPT = Template(r"""
 "use strict";
 const el=id=>document.getElementById(id);
 const data=JSON.parse(el("report").textContent), {first,later,allowed,selection,transfer,exampleSha256}=data;
@@ -201,8 +296,8 @@ function comparison(){
       add(tr,"td",num(v[field])+(field==="failures"?" / "+num(v.targets):""),bad?"bad":"");
     }
   }
-  row("Passing crossings","passes");
-  row("Failed crossings","failures");
+  row("$passes","passes");
+  row("$failures","failures");
   row("Open requests","open");
   row("Unknown budgets","unknown");
   row("All jobs","total");
@@ -215,36 +310,34 @@ function inspect(j){
   job=j;
   box.replaceChildren();
   for(const b of el("list").children)b.setAttribute("aria-pressed",b.dataset.id===j?.id);
-  if(!j){add(box,"p","No measured step newly crossed a threshold at 1× in this scope.");return;}
+  if(!j){add(box,"p","$empty");return;}
   const pass=j.status==="passed",fail=j.status==="failed";
   const line=add(box,"div",null,"line");
   add(line,"span",name(current)+" · "+j.purpose+" · "+j.status);
   const cross=tick<=j.until;
-  add(line,"span",(cross?"Crosses":"Within limit")+" at "+times(tick),
+  add(line,"span",(cross?"$yes":"$no")+" at "+times(tick),
       "tag "+((pass&&cross || fail&&!cross)?"alert":"preserved"));
   add(box,"h2",j.id);
   const role=pass && j.until+1===current.lower?"This pass sets the lower bound. ":
     fail && j.until===current.upper?"This failure sets the upper bound. ":"";
-  add(box,"div",role+(pass?"Keep this pass within the threshold at "+times(j.until+1)+" or higher.":
+  add(box,"div",role+(pass?"$protect "+times(j.until+1)+" or higher.":
     fail?"Keep this failure in view at "+times(j.until)+" or lower.":"This job imposes no constraint."),"notice");
   const decisive=j.steps.find(s=>s.until===j.until);
   for(const s of j.steps){
-    add(box,"h3","Step "+s.index+" · "+num(s.wall)+" s recorded");
-    add(box,"p","Stall threshold · "+num(s.before)+" s originally · "+num(s.atStart)+" s at 1×");
+    $step
     const pair=add(box,"div",null,"pair");
-    for(const [id,t,limit,label] of [["last",s.until,s.atLast,"Last crossing"],["next",s.until+1,s.atNext,"First within"]]){
+    for(const [id,t,limit,label] of [["last",s.until,s.atLast,"$last"],["next",s.until+1,s.atNext,"$next"]]){
       const b=add(pair,"button");
       if(s===decisive)b.id=id;
       b.dataset.tick=t;
       b.setAttribute("aria-pressed",tick===t);
       add(b,"span",label+" · "+times(t));
       add(b,"strong",num(limit)+" s");
-      b.title="Recorded "+s.wall+" s · threshold "+limit+" s";
+      $tooltip
       b.onclick=()=>select(t);
     }
   }
-  add(box,"p","The recorded time must exceed the new threshold and stay within the original one. "+
-    "One crossing step counts the job once. Times shown to six decimal places at most.");
+  add(box,"p",$note);
 }
 function pick(j){
   inspect(j);
@@ -253,7 +346,7 @@ function pick(j){
 function catalog(c){
   current=c;
   for(const b of el("cohorts").children)b.setAttribute("aria-pressed",b.id===name(c).toLowerCase());
-  el("crossings").textContent=num(c.jobs.length)+" crossings at 1×";
+  el("crossings").textContent=num(c.jobs.length)+"$count";
   for(const [id,status] of [["pass","passed"],["fail","failed"]]){
     const j=limiting(c,status);
     el(id).disabled=!j;
@@ -306,7 +399,7 @@ function select(t,typing=false){
   el("inspect").hidden=!issue;
   if(issue){
     const status=tick<issue.lower?"passed":"failed";
-    el("inspect").textContent=name(issue)+(status==="passed"?" · See the passing crossing →":" · See the missed failure →");
+    el("inspect").textContent=name(issue)+(status==="passed"?" · $see →":" · See the missed failure →");
     el("inspect").onclick=()=>{catalog(issue);inspect(limiting(issue,status));box.focus();};
   }
   el("save").disabled=false;
@@ -341,7 +434,7 @@ el("coverage").textContent="First history · "+num(first.assessed)+" of "+num(fi
 el("scope").textContent="Change "+(allowed.includes("all")?"all purposes":allowed.join(", "))+
   ". Keep the 300 s floor, explicit limits and runner ceilings.";
 preset("start","Try",1000);
-preset("double","Try",2000);
+preset("double","Try",2000);$double
 for(const c of histories){
   const title=name(c), id=title.toLowerCase(), prefix=c===first?"":"later-";
   const valid=c.lower<=c.upper;
@@ -351,7 +444,7 @@ for(const c of histories){
   b.id=id;
   b.onclick=()=>catalog(c);
   if(c.violations)add(el("alerts"),"div",title+" · "+num(c.violations)+" baseline violations. Resolve before relying on this range.","notice alert");
-  if(!valid)add(el("alerts"),"div",title+" · The pass bound exceeds the failure bound. No choice meets both.","notice alert");
+  $conflict
   if(!c.targets)add(el("alerts"),"div",title+" · No failed job imposes an upper bound.","notice");
   add(el("gaps"),"strong",title+" · "+num(c.assessed)+" budgets assessed · "+num(c.unknown)+" unknown");
   const gaps=Object.entries(c.gaps).map(([k,n])=>num(n)+" "+k);
@@ -377,10 +470,10 @@ if(exampleSha256){
 }else{
   el("hint").textContent="Use a trusted reader. Replace HISTORY"+(later?" and LATER":"")+" with the corresponding private files.";
 }
-const cmd="python3 -I reader.pyz window "+(exampleSha256?"--example":"HISTORY"+(later?" --later LATER":""))+
+${hint}const cmd="python3 -I reader.pyz window$option "+(exampleSha256?"--example":"HISTORY"+(later?" --later LATER":""))+
   (allowed.includes("all")?"":allowed.map(p=>" --allow "+p).join(""));
-el("command").textContent=cmd+" --choice stall-choice.json "+(exampleSha256?"--check":"--save review.json");
+el("command").textContent=$command
 el("original").textContent=cmd+" --multiplier "+(data.tick/1000).toFixed(3)+" --expect "+el("original").dataset.pin;
 select(tick);
 catalog(first);
-"""
+""")

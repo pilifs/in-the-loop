@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 
-from . import PORTABLE, digest, encode, engine, files, recheck, rules, window_example
+from . import PORTABLE, digest, encode, engine, files, progress, recheck, rules, window_example
 
 START, END = 1000, 4000
 SCHEMA = "factory-stall-window/v1"
@@ -19,22 +19,27 @@ def policy(tick, allowed):
     return dict(engine.DEFAULT, multiplier=tick / 1000, allow=allowed, keep=keep)
 
 
-def cohort(start):
+def cohort(start, *, stalls=False):
     """Index only transitions away from the 1× review. All test inputs stay fixed."""
     summary = start["summary"]
     lower, upper = START, END
     jobs = []
     closed, restored = Counter(), Counter()
+    missing_clocks = missing_windows = 0
 
     @cache
-    def first_at_least(estimate, ceiling, override, seconds):
+    def first_excluded(estimate, ceiling, override, seconds, end=None, stall=None):
         # Only a step that changes can constrain a boundary. Ask the frozen
         # rules at actual grid points to preserve equality and float rounding.
         def threshold(tick):
             limit = rules.job_limit(estimate, {}, ceiling, multiplier=tick / 1000)
             return limit if override is None else rules.step_limit(limit, {"timeout": override})
 
-        tick = START + bisect_left(range(START, END + 1), seconds, key=threshold)
+        def out_of_scope(tick):
+            limit = threshold(tick)
+            return limit >= seconds or (end is not None and not progress.room(limit, end, stall))
+
+        tick = START + bisect_left(range(START, END + 1), True, key=out_of_scope)
         if not START < tick <= END:
             raise ValueError("expected a strict change at 1× and recovery by 4×")
         return tick, threshold(tick - 1), threshold(tick)
@@ -46,17 +51,31 @@ def cohort(start):
         if fact["explicit"] is not None or row["after"]["timeout"] >= fact["timeout"]:
             raise ValueError("expected an earlier threshold without a job override")
         args = fact["estimate"], fact["ceiling"]
-        closed[first_at_least(*args, None, fact["timeout"])[0]] += 1
+        closed[first_excluded(*args, None, fact["timeout"])[0]] += 1
         steps = []
         for step, recorded in zip(row["steps"], fact["steps"], strict=True):
             if step["after"] == step["before"]:
                 continue
             cap = recorded["explicit"]
-            restored[first_at_least(*args, cap, step["before"])[0]] += 1
-            if step["crossed"]:
-                end, last, following = first_at_least(*args, cap, step["wall"])
-                steps.append(dict(index=step["index"], before=step["before"], wall=step["wall"],
-                                  until=end - 1, atStart=step["after"], atLast=last, atNext=following))
+            restored[first_excluded(*args, cap, step["before"])[0]] += 1
+            extra = {}
+            if stalls:
+                end = progress.clock(recorded, fact["ceiling"])
+                stall = fact.get("stall")
+                missing_clocks += end is None
+                missing_windows += not engine.number(stall)
+                if end is None or not engine.number(stall) or not progress.room(step["after"], end, stall):
+                    continue
+                trace = recorded.get("journal") or {}
+                extra = dict(estimate=args[0], ceiling=args[1], explicit=cap, end=end, stall=stall,
+                             lastPoll=trace.get("lastPoll"))
+                excluded, last, following = first_excluded(*args, cap, step["before"], end, stall)
+            elif step["crossed"]:
+                excluded, last, following = first_excluded(*args, cap, step["wall"])
+            else:
+                continue
+            steps.append(dict(index=step["index"], before=step["before"], wall=step["wall"],
+                              until=excluded - 1, atStart=step["after"], atLast=last, atNext=following, **extra))
         if steps:
             until = max(s["until"] for s in steps)
             status = fact["status"]
@@ -76,6 +95,8 @@ def cohort(start):
         raise ValueError("incomplete return to the recorded thresholds")
     coverage = {k: summary[k] for k in ("total", "assessed", "unknown", "gaps", "violations",
                                         "sourceGaps", "missingStepTimes")}
+    if stalls:
+        coverage.update(criterion="stall", missingClocks=missing_clocks, missingWindows=missing_windows)
     return dict(revision=start["revision"], historySha256=start["historySha256"], **coverage,
                 lower=lower, upper=upper, targets=sum(j["status"] == "failed" for j in jobs),
                 jobs=jobs, events=events)
@@ -84,6 +105,8 @@ def cohort(start):
 def binding(first, allowed):
     shape = dict(schema=SCHEMA, allowed=allowed, first=first,
                  engineSha256=files.source_digest(engine), rulesSha256=files.source_digest(rules))
+    if first.get("criterion") == "stall":
+        shape.update(criterion="stall", progressSha256=files.source_digest(progress))
     return dict(schema="factory-stall-choice/v1", windowSha256=digest(encode(shape)))
 
 
@@ -97,13 +120,28 @@ def preview(group, tick):
 def validate(group, report, tick):
     """Check the compact index against a complete comparison on the chosen rule."""
     summary = report["summary"]
-    crossings = [(row["id"], step["index"]) for row in report["rows"] for step in row["steps"] if step["crossed"]]
+    selected = []
+    counts = Counter()
+    for row in report["rows"]:
+        fact = row["evidence"]
+        found = False
+        for i, step in enumerate(row["steps"]):
+            if group.get("criterion") == "stall":
+                end = progress.clock(fact["steps"][i], fact["ceiling"])
+                stall = fact.get("stall")
+                include = (step["after"] < step["before"] and end is not None and engine.number(stall)
+                           and progress.room(step["after"], end, stall))
+            else:
+                include = step["crossed"]
+            if include:
+                selected.append((row["id"], step["index"]))
+                found = True
+        if found:
+            counts[fact["status"]] += 1
     projected = [(job["id"], step["index"]) for job in group["jobs"] for step in job["steps"] if tick <= step["until"]]
-    counts = preview(group, tick)
-    failures = sum(row["evidence"].get("status") == "failed" and any(step["crossed"] for step in row["steps"])
-                   for row in report["rows"])
-    if (crossings != projected or any(counts[k] != summary[k] for k in ("open", "changedSteps"))
-            or summary["crossingPasses"] != counts["passes"] or failures != counts["failures"]
+    shown = preview(group, tick)
+    if (selected != projected or any(shown[k] != summary[k] for k in ("open", "changedSteps"))
+            or counts["passed"] != shown["passes"] or counts["failed"] != shown["failures"]
             or summary["assessed"] != group["assessed"] or summary["unexpected"]):
         raise ValueError("window projection differs from full replay")
 
@@ -129,6 +167,8 @@ def arguments(parser):
     parser.set_defaults(against_git=False)
     if not PORTABLE:
         parser.add_argument("--against-git", action="store_true", help="rebuild the example from the local Git trees")
+    parser.add_argument("--progress", action="store_true", help="require room for a stall window on the recorded step clock")
+    parser.add_argument("--draft-preview", type=Path, help="write observer settings for this choice without installing them")
     parser.add_argument("--draft-rule", type=Path, help="draft runner_time.py for a choice that fits every history")
     parser.add_argument("--later", type=Path, help="check the same choice on a second capture")
     parser.add_argument("--allow", choices=(*engine.PURPOSES, "all"), action="append",
@@ -165,18 +205,26 @@ def describe(group, tick, label):
     print(f"  {group['assessed']:,}/{group['total']:,} assessed · {group['unknown']:,} unknown · "
           f"{group['missingStepTimes']} missing step times · {group['sourceGaps']} source gaps · "
           f"{group['violations']} baseline violations")
+    if group.get("criterion") == "stall":
+        print(f"  {group['missingClocks']} missing clocks · {group['missingWindows']} missing stall windows at 1×")
     for status, edge in (("passed", low - 1), ("failed", high)):
         for job in group["jobs"]:
             if job["status"] == status and job["until"] == edge:
                 step = next(s for s in job["steps"] if s["until"] == edge)
-                print(f"  {status} · {job['id']} step {step['index']} · {step['wall']}s elapsed · "
+                clock = (f"{step['end']:.12g}s upper bound · {step['stall']:g}s window"
+                         if "end" in step else f"{step['wall']}s elapsed")
+                print(f"  {status} · {job['id']} step {step['index']} · {clock} · "
                       f"threshold {step['atLast']:.12g}s at {edge/1000:.3f}× → "
                       f"{step['atNext']:.12g}s at {(edge+1)/1000:.3f}×")
                 break
     p = preview(group, tick)
-    print(f"  At {tick/1000:.3f}× · {p['passes']} passing jobs newly over a threshold · "
-          f"{p['failures']}/{group['targets']} failed crossings retained · "
-          f"{p['changedSteps']:,} changed steps · {p['open']:,} worker outcomes open")
+    if group.get("criterion") == "stall":
+        observation = f"With room for a stall · passes {p['passes']} · failures {p['failures']}/{group['targets']}"
+    else:
+        observation = (f"{p['passes']} passing jobs newly over a threshold · "
+                       f"{p['failures']}/{group['targets']} failed crossings retained")
+    print(f"  At {tick/1000:.3f}× · {observation} · {p['changedSteps']:,} changed steps · "
+          f"{p['open']:,} worker outcomes open")
 
 
 def inputs(args, offline):
@@ -201,10 +249,10 @@ def inputs(args, offline):
     return files.load(args.history), files.load(args.later) if args.later else None, None
 
 
-def compare(original, later, names, *, allowed, example, choice=None, multiplier=None):
+def compare(original, later, names, *, allowed, example, choice=None, multiplier=None, stalls=False):
     """Choose from the first cohort before looking for new constraints in the second."""
     start = files.review(*original, policy(START, allowed))
-    group = cohort(start)
+    group = cohort(start, stalls=stalls)
     first = window_example.identify(group, names) if names else group
     token = binding(first, allowed)
     tick = select(first, token, choice, multiplier)
@@ -213,9 +261,11 @@ def compare(original, later, names, *, allowed, example, choice=None, multiplier
     validate(group, report, tick)
     followup = None
     data = dict(schema=SCHEMA, first=first, later=None, selection=token, tick=tick, allowed=allowed)
+    if stalls:
+        data.update(criterion="stall", progressSha256=files.source_digest(progress))
     if later:
         current = files.review(*later, policy(START, allowed))
-        group = cohort(current)
+        group = cohort(current, stalls=stalls)
         followup = files.review(*later, chosen) if tick != START else current
         validate(group, followup, tick)
         second = window_example.identify(group, names) if names else group
@@ -242,7 +292,7 @@ def run(args, offline):
     if args.choice and not isinstance(choice, dict):
         raise ValueError("expected a window proposal")
     data, report, followup = compare(original, later, names, allowed=allowed, example=args.example,
-                                     choice=choice, multiplier=args.multiplier)
+                                     choice=choice, multiplier=args.multiplier, stalls=args.progress)
     tick = data["tick"]
     groups = [group for group in (data["first"], data["later"]) if group]
     sha = digest(encode(data))
@@ -262,7 +312,10 @@ def run(args, offline):
                   f"{len(disrupted):,} missing jobs or altered observations")
             if disrupted:
                 print("First missing or altered job ·", disrupted[0])
-        print("Only recorded step crossings count. Stopping, future outcomes and cost remain unknown.")
+        if args.progress:
+            print("Only a bound on recorded clocks. Use verify --progress to check any matching preview observations.")
+        else:
+            print("Only recorded step crossings count. Stopping, future outcomes and cost remain unknown.")
         print("Comparison SHA-256", sha)
     if args.html:
         from . import window_page
@@ -274,6 +327,10 @@ def run(args, offline):
     outside = any(not g["assessed"] or not g["lower"] <= tick <= g["upper"] for g in groups)
     disrupted = data.get("transfer", {}).get("disrupted")
     invalid = any(g["violations"] for g in groups)
+    if args.draft_preview:
+        if disrupted or invalid:
+            raise ValueError("observer settings need intact histories without baseline violations")
+        files.put(args.draft_preview, progress.settings(followup or report, comparison=sha))
     if args.draft_rule:
         from . import implementation
 

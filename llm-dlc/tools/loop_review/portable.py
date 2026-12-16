@@ -26,7 +26,9 @@ def reader(runner_time=None, timeout_policy=None):
     for name in MODULES:
         path = f"loop_review/{name}.py"
         inputs[path] = tools / path
-    inputs["loop_review/examples/turns.loop"] = tools / "loop_review/examples/turns.loop"
+    for name in ("turns.loop", "stall-preview.json"):
+        path = "loop_review/examples/" + name
+        inputs[path] = tools / path
     for name in ("correction", "partial", "complete"):
         path = f"loop_review/examples/repair/{name}.loop"
         inputs[path] = tools / path

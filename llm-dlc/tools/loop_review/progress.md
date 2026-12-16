@@ -7,6 +7,46 @@ On December 15 a 2× threshold added five crossings on failed jobs.
 Its following step depends on what happened there.
 [Measurements and limits](../../loops/getintheloop-north-star-results.md#which-steps-had-time-to-stall)
 
+## Follow the whole comparison offline
+
+Choose a new output directory. From a checkout with Python 3.11 or later and cryptography 40 or later, run
+
+```sh
+python3 llm-dlc/tools/loop.py tour --progress --html tour.html
+python3 llm-dlc/tools/loop.py tour --progress --verify tour.html
+```
+
+A [standalone reader](README.md#share-and-verify) works with no Git history or network.
+Before opening a received page, check the file using a trusted reader of the same revision.
+Use `--expect SHA256` to compare with a separate pin.
+The reader builds each chapter from its own inputs and checks every byte of the page.
+Each chapter starts with its own selection.
+
+1. **Try two estimates.** The first review counts recorded crossings. At 2×, five failures and no passes newly crossed a threshold.
+2. **Allow time for a stall.** Select **Try 2.000×** to see the Spring step and **First excluded** to move to 2.001×.
+   Open the later pass and failure bounds to see why the two goals disagree. [Compare all multipliers](window.md#require-time-for-a-stall).
+3. **Observe both decisions.** The jobs here are from a separate experiment with short thresholds.
+   Open **First earlier stop** and expand the preview for step 1. Two samples show unchanged CPU and log size.
+   The observer stopped sampling while the live process continued. The next step actually ran but stays open in the proposal.
+4. **Which samples still apply?** Open **First unresolved step**.
+   The first sample of the quiet step came at 0.601154 seconds, before the new 0.6015-second threshold.
+   Two steps lose their first sample. Four comparisons still hold, including two steps that required no sample.
+
+In **Reproduce all four reviews**, save the signed import to a new file.
+The [same file](examples/stall-preview.json) is in the checkout.
+The ephemeral publisher key covers an import of eight jobs collected in a disposable repository.
+It gives no independent assurance of execution. No job commands, log text or private openings are included.
+The short thresholds demonstrate the evidence rules and say nothing about how the original December jobs would have finished.
+
+With a trusted reader, try the recorded threshold and then a different one.
+
+```sh
+key=85605f8a178c6898b914ff14b4a326863627b49bd9701e9e2f18fcf62418ef8a
+python3 -I reader.pyz verify stall-preview.json --publisher "$key" --progress --job job-000004
+python3 -I reader.pyz diff stall-preview.json --publisher "$key" --progress --multiplier 1.1
+python3 -I reader.pyz diff stall-preview.json --publisher "$key" --progress --multiplier 1.203 --html fork.html
+```
+
 ## Start with a time review
 
 Use Python 3.11 or newer from a full clone.
@@ -45,10 +85,17 @@ Capture the commit containing the new results and repeat the same comparison on 
 The observations belong to the new steps alone.
 Do not attach a similar job's samples to an old request.
 
-* A matching preview has the exact proposed step threshold and complete journals.
+* A matching preview has complete journals and the same sampling requests.
   The reader rebuilds both decisions on the union of the two sets of sample times and final polls.
   Shared measurements must agree. A known poll requiring a missing observation invalidates the comparison.
   The producer asserts that omitted polls changed no decision. These are runner reports, without independent execution attestation.
+* A threshold can move **later** from the preview up to, but excluding, the first sample time.
+  Any earlier poll past the preview threshold would have requested the first sample there.
+  Thus all omitted earlier polls also preceded the new threshold.
+  After the same first observation, the same progress state and increasing clock force the same requests.
+  If neither rule needs a sample, only the unchanged hard ceiling could request a stop.
+  The reader also replays the measurements with the new threshold and checks both decisions.
+  Moving earlier than the preview can expose an omitted poll, so those samples stay unavailable.
 * A stop before the original decision is a request the preview would have made on those inputs.
   A matching decision covers only the observed polls. If the live rule stopped while the preview kept running, there are no later polls.
   A changed or unresolved stop blocks conclusions about subsequent changed steps in the same job.

@@ -1,5 +1,17 @@
 # Review a change to the factory
 
+## Follow a timeout change from proposal to worker
+
+```sh
+python3 llm-dlc/tools/loop.py tour --progress --html tour.html
+```
+
+Open the file offline with JavaScript enabled.
+Use Python 3.11 or later and cryptography 40 or later to generate or verify it.
+A threshold crossed by five failed jobs leaves room for a stall on only one.
+The next two chapters show the difference between having observations and asking for a different threshold.
+[Reproduce all four chapters, check the signed example and fork the proposal](progress.md#follow-the-whole-comparison-offline).
+
 ## Try four reviews in one file
 
 From the repository root, use Python 3.11 or later with cryptography 40 or later.

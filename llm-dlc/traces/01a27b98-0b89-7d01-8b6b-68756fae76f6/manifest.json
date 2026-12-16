@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T05:09:36.541Z",
-  "duration_seconds": 27884,
+  "ended": "2026-12-16T05:23:27.925Z",
+  "duration_seconds": 28716,
   "stats": {
     "turns": 17,
-    "api_calls": 2168,
-    "tool_calls": 3677,
+    "api_calls": 2228,
+    "tool_calls": 3780,
     "tool_errors": 50,
     "compactions": 14,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 4054890,
-      "output_tokens": 888861,
-      "cache_read_input_tokens": 407614023,
+      "input_tokens": 4116800,
+      "output_tokens": 913167,
+      "cache_read_input_tokens": 422638961,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1909,
-    "Bash": 1550,
-    "apply_patch": 102,
+    "exec": 1969,
+    "Bash": 1592,
+    "apply_patch": 103,
     "spawn_agent": 55,
     "send_message": 31,
     "followup_task": 26,
@@ -80,6 +80,7 @@
     "llm-dlc/tools/loop_review/repair.py",
     "llm-dlc/tools/loop_review/review_patch.py",
     "llm-dlc/tools/loop_review/runner_case.py",
+    "llm-dlc/tools/loop_review/tour.py",
     "llm-dlc/tools/loop_review/window.py",
     "llm-dlc/tools/loop_review/window_example.py",
     "llm-dlc/tools/loop_review/window_page.py",
@@ -290,24 +291,24 @@
     {
       "index": 14,
       "started": "2026-12-16T04:55:45.689Z",
-      "ended": "2026-12-16T05:09:36.541Z",
+      "ended": "2026-12-16T05:23:27.925Z",
       "turns": 1,
-      "api_calls": 77,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 211400,
-        "output_tokens": 29141,
-        "cache_read_input_tokens": 11281142,
+        "input_tokens": 273310,
+        "output_tokens": 53447,
+        "cache_read_input_tokens": 26306080,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 215474
+      "peak_context_tokens": 276820
     }
   ],
   "log": {
-    "sha256": "1ceef792f7bcda2ead923789cebf97169d0347eb3baa3f2d6a001cdf733774ce",
-    "bytes": 32218699,
-    "lines": 17329,
+    "sha256": "84118b108259c8c90c9cd43878020e1635ee696e66cdcf4195be392bb238628f",
+    "bytes": 32724093,
+    "lines": 17812,
     "gzip_bytes": null,
-    "cutId": "32a616a45b32b835cac3cbd6e6ca812c985c15f54e24d2538dade0567657bd0f",
+    "cutId": "f6465584f2968817091036b9a3c033926edaca5c7d7f7ab986585df027ae2157",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -704,6 +705,14 @@
       "summary": "Observe earlier stall checks beside the live runner",
       "body": "An opt-in observer shares the live polls and measurements while the original rule retains sole authority to stop work. The reader can draft inactive settings, replay both journals together, and follow a changed or unresolved stop into later steps. Without samples it can rule out an earlier stop when the recorded clock is too short. At twice the estimate only one of five newly crossing failed jobs had time for a full stall window.\n\nEight jobs in a disposable offline runner included a quiet step that passed after its preview requested a stop. Chromium reproduced the private and signed numbered comparisons at two widths. Across 12,000 generated histories all 133,889 polls preserved the live decisions and 20 invalid journals were refused. Changed tests passed in 166 files with 2,942 tests executed and two skipped. The operator settings and live time rules are unchanged.",
       "log_sha256": "1ceef792f7bcda2ead923789cebf97169d0347eb3baa3f2d6a001cdf733774ce"
+    },
+    {
+      "change_id": "spntswvwoquzqrtskzsovsxvylsmqkox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check which thresholds leave time to observe a stall",
+      "body": "The offline search can now require a full stall window. On 4,031 December jobs the last multiplier keeping five failures in view was 1.204, while excluding the Pulsar pass needed at least 1.335. A four-part tour pairs this disagreement with a signed disposable runner experiment. A new threshold may reuse observations only when the same first sample and subsequent requests follow from the recorded polls.\n\nAn independent calculation checked all 3,001 settings on both histories. All 66,294 accepted sampling comparisons among 96,000 generated changes agreed with full replay. Two additional disposable jobs exercised just the unresolved cases under the exported settings. The earlier records stayed open. With networking disabled, Chromium returned the proposals and signed import at two widths and a fresh reader verified the tour in a median 602 ms. All 2,758 changed tests passed.",
+      "log_sha256": "84118b108259c8c90c9cd43878020e1635ee696e66cdcf4195be392bb238628f"
     }
   ],
   "logs": {
@@ -1145,6 +1154,15 @@
       "lines": 17329,
       "gzip_bytes": null,
       "cutId": "32a616a45b32b835cac3cbd6e6ca812c985c15f54e24d2538dade0567657bd0f",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "84118b108259c8c90c9cd43878020e1635ee696e66cdcf4195be392bb238628f": {
+      "url": null,
+      "bytes": 32724093,
+      "lines": 17812,
+      "gzip_bytes": null,
+      "cutId": "f6465584f2968817091036b9a3c033926edaca5c7d7f7ab986585df027ae2157",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

@@ -278,6 +278,7 @@ The run controller, worker view and admission workflow read the same [run record
 
 [Factory policy review](llm-dlc/tools/loop_review/README.md) applies the runner’s time rules to committed inputs.
 The [offline tour](llm-dlc/tools/loop_review/tour.py) regenerates four examples from this reader’s pinned inputs.
+Its [stall comparison](llm-dlc/tools/loop_review/progress.md#follow-the-whole-comparison-offline) pairs the historical search with a signed import from a separate runner experiment and a fork of that import.
 The [combined page](llm-dlc/tools/loop_review/tour_page.py) opens each original review in its own frame.
 Verification compares the received bytes with a fresh build without interpreting the received file.
 [Capture](llm-dlc/tools/loop_review/capture.py) consumes the viewer’s reconciled jobs before rendering and joins explicit run identities to the queue journal.
@@ -288,6 +289,8 @@ The reader preserves the [version 1 time rules](llm-dlc/tools/loop_review/time_v
 [Stall threshold search](llm-dlc/tools/loop_review/window.md) finds a range of multipliers from the recorded step times.
 The [reader](llm-dlc/tools/loop_review/window.py) uses the original rules to locate each crossing boundary and checks the selected policy by full replay.
 The [browser](llm-dlc/tools/loop_review/window_page.py) returns a choice bound to the first history so later jobs can challenge it without changing it.
+With `--progress`, a separate choice tests whether a full stall window fits after an earlier threshold on each recorded step clock.
+The reader can draft inactive observation settings for a disputed choice while withholding a runner edit.
 The [portable example](llm-dlc/tools/loop_review/window_example.py) retains each December timing observation once, with membership in the earlier cohort.
 It can return the same proposal and draft from those inputs. Only the original histories can supply worker request identities for full review receipts.
 [Working-tree review](llm-dlc/tools/loop_review/impact.md) compares two candidate source files against a pinned history and optional declaration of intent.
@@ -439,6 +442,7 @@ Each executed step keeps a bounded [observation journal](jobs/README.md#step-tim
 With an operator’s [stall preview](jobs/README.md#observe-an-earlier-threshold), a second instance of the same rule can request observations on the live polls.
 Only the original instance can cause a signal.
 The [progress reader](llm-dlc/tools/loop_review/progress.py) replays both journals on their shared polls and bounds earlier stops on recorded clocks where observations are missing.
+A later preview threshold can reuse the observations only when the same first sample and subsequent requests follow from those polls.
 [Review procedure](llm-dlc/tools/loop_review/progress.md)
 
 The runner supplies the executable search path for its jobs. An empty-home worker receives the machine's ripgrep executable through one read-only mount. Submission and the worker check declared tool prerequisites against the same machine environment. [Step tools](jobs/README.md)

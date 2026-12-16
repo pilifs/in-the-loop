@@ -52,7 +52,8 @@ class Review(unittest.TestCase):
             return [s["state"] for s in progress.compare(review)["rows"][0]["steps"]]
 
         self.assertEqual(comparison(3), ["stop", "blocked"])
-        self.assertEqual(comparison(3.1), ["open", "blocked"])
+        self.assertEqual(comparison(3.1), ["stop", "blocked"])  # first poll past either threshold at 315
+        self.assertEqual(comparison(3.15), ["open", "blocked"])  # equality skips that sample
         self.assertEqual(comparison(3.8), ["short", "short"])
         # At 405 the original requested a sample. The preview cannot omit
         # that same poll and claim it kept running through its own last poll.
@@ -71,6 +72,12 @@ class Review(unittest.TestCase):
         self.assertEqual(data["tick"], 2000)
         self.assertEqual(window.preview(current, original["lower"])["passes"], 1)
         self.assertEqual(window.preview(current, data["tick"])["passes"], 0)
+        # Counting steps with room for a stall is a different question.
+        clocks, _, _ = window.compare(*window_example.unpack(), allowed=["all"], example=True, stalls=True)
+        later = clocks["later"]
+        self.assertNotEqual(clocks["selection"], data["selection"])
+        self.assertEqual((later["lower"], later["upper"]), (1335, 1204))
+        self.assertEqual([window.preview(later, tick)["failures"] for tick in (2000, 2001)], [1, 0])
 
     def test_stall_window_checks_the_last_crossing_and_the_next_thousandth(self):
         from loop_review import runner_case, window

@@ -1,9 +1,9 @@
 # Reviewing changes to the proof factory
 
-**Starting stall checks at two estimates kept five failed jobs over a new threshold without adding a crossing on any recorded pass.**
+**Five failures crossed a proposed 2× threshold. Only one had time for a stall stop.**
 The comparison covers 3,725 of 4,031 budgets and leaves 1,949 changed requests without a supported outcome.
 The factory still runs its original policy.
-[Try the comparison offline](../tools/loop_review/README.md#try-four-reviews-in-one-file)
+[Follow the timeout decision offline](../tools/loop_review/progress.md#follow-the-whole-comparison-offline)
 
 ## What a reviewer can do now
 
@@ -18,6 +18,55 @@ On the same Ryzen host, seven fresh processes per operation with warm files and 
 Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
+
+## When the stall windows disagree
+
+[Follow the change through four offline comparisons](../tools/loop_review/progress.md#follow-the-whole-comparison-offline).
+The [clock search](../tools/loop_review/window.md#require-time-for-a-stall) asked whether an earlier stall check could have left room to stop all five failures without exposing a pass.
+**No single multiplier from 1× through 4× in thousandths met both goals on December 15.**
+The first blocker was the Pulsar pass added after December 5.
+At a 1.334× threshold the test had at least 600 seconds left on the recorded clock.
+At 1.335× the threshold plus window was 5,406 seconds, just beyond the observed 5,405.985.
+The shortest of the five failures lost room at 1.205×.
+This rules out the joint clock criterion on this grid.
+Revisit it with a different scope or criterion. Actual earlier stop decisions require matching preview samples on new work.
+
+| Multiplier | Passes with time on December 15 | Failures with time on December 15 |
+|---|---:|---:|
+| 1.000× to 1.204× | 1 | 5 |
+| 1.205× to 1.334× | 1 | 4 |
+| 1.335× to 1.367× | 0 | 4 |
+| 1.368× to 1.376× | 0 | 3 |
+| 1.377× to 1.492× | 0 | 2 |
+| 1.493× to 2.000× | 0 | 1 |
+| 2.001× to 4.000× | 0 | 0 |
+
+The previous 3,197 jobs allowed 1.000× through 1.204×.
+All five failures used the first job format.
+Limiting the change to those older jobs at 1.204× excluded every pass on both histories, though two still crossed the threshold.
+That draft matched 3,725 budgets, 5,793 step limits, 3,269 supported warnings and 71 generated controls.
+It left 588 worker outcomes open.
+The observations do not establish an advantage for jobs of the current format.
+
+The compact clock index matched 24,242 full comparisons on 600 generated histories, including all 3,001 settings on six histories.
+The real data checks included all 63 nonempty purpose selections.
+The two criteria reproduced the same ordinary 2× receipt on the original Git histories.
+The [signed example](../tools/loop_review/examples/stall-preview.json) retained six comparable previews at 0.5 seconds.
+At 0.55 seconds all six still requested the same samples, including two steps that took none.
+At 0.6015 seconds the quiet step and the hard-ceiling control lost their first samples.
+Four previews remained comparable and the following step of the quiet job stayed dependent.
+Moving earlier to 0.45 seconds left four unresolved, two short and one dependent.
+On 96,000 generated changes, the reader recognized 66,294 equivalent sampling sequences.
+Every one reproduced the full poll replay. It withheld reuse on the other 29,706.
+The live rule agreed with the unobserved control across 133,889 polls on 12,000 generated histories.
+Twenty malformed or inconsistent journals were refused.
+
+On the Ryzen host during changed tests, seven fresh processes with warm files and networking isolated took a median 602 ms to regenerate and verify the 275,542-byte tour.
+Checking the clock proposal and writing observation settings took 368 ms.
+Verifying the signed sample and comparing its stop decisions took 158 ms.
+The standalone reader reproduced each chapter separately.
+Chromium at 390 and 1,280 pixels opened all four and returned both proposals and the signed import unchanged.
+The original four-topic tour still reproduced byte for byte.
 
 ## Which steps had time to stall?
 

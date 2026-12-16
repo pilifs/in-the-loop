@@ -8,6 +8,38 @@ Which multipliers keep all five failed jobs in view without adding a crossing fo
 A reviewer can inspect all 3,001 choices, return a small proposal, and test the corresponding Python edit.
 This question concerns historical exposure. The cause of a failure and the effect of acting earlier remain unknown.
 
+## Require time for a stall
+
+```sh
+python3 llm-dlc/tools/loop.py window --example --progress --multiplier 2 --html clocks.html
+```
+
+The ordinary search counts new threshold crossings.
+Here the question is whether the step clock could fit a full stall window after an earlier threshold.
+Even steps that crossed the original threshold can be relevant.
+The 1× targets are the failed jobs with time for a stall on any such step.
+The reader looks for a multiplier that keeps them all while excluding passes.
+It treats the steps independently and counts each job once.
+It uses the [same clock bound](progress.md#collect-the-missing-observations) as the fixed comparison, without consulting CPU or output values to select a multiplier.
+The two examples use 600 seconds for every assessed budget, checked against the original trees with `--against-git`.
+A missing clock or stall window imposes no constraint and appears in coverage.
+
+Choose **Later pass bound** and **Later failure bound**.
+No single multiplier meets both goals in the second history.
+Select **Try 2.000×**, then **Save proposal** to draft settings for further observation.
+The download binds the criterion, so a proposal from the ordinary crossing search cannot answer this question.
+
+```sh
+python3 llm-dlc/tools/loop.py window --example --progress --choice stall-choice.json --draft-preview preview.toml
+```
+
+`--check` returns 1 on that choice. `--draft-rule` also refuses it.
+The [observer](../../../jobs/README.md#observe-an-earlier-threshold) can still gather evidence for a disputed proposal.
+The command only writes the settings example.
+With the original repositories, add `--against-git --save-later later.json` to save a full receipt and run `verify later.json --against-git --progress`.
+To try a narrower scope, replace `--choice stall-choice.json` with `--allow legacy --multiplier 1.204`.
+All five failures used that older format. Success on this subset establishes no benefit for current jobs.
+
 ## Start with the reader alone
 
 Use Python 3.11 or later. Choose new output paths.

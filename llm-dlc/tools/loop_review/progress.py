@@ -63,6 +63,47 @@ def project(step, preview, ceiling, stall):
     return result
 
 
+def clock(step, ceiling):
+    """Upper bound on a poll that can sample, including step-clock rounding."""
+    trace = step.get("journal")
+    wall = step["wall"]
+    if trace and not trace["truncated"]:
+        last = trace["lastPoll"]
+        if last is None:
+            return 0
+        if not engine.number(last) or (engine.number(wall) and last > wall + .001):
+            raise ValueError("poll outside recorded step")
+        return min(last, ceiling)
+    if engine.number(wall):
+        return min(wall + .001, ceiling)
+    return None
+
+
+def room(limit, end, stall):
+    # Equality in the subtraction is conservative near a floating-point boundary.
+    return end > limit and end - limit >= stall
+
+
+def _equivalent(preview, limit, ceiling, stall):
+    """Can only move later, strictly before the first sample.
+
+    The preview would have requested a sample at ANY earlier poll past
+    its own threshold. Thus every omitted poll before the first sample
+    also precedes the new threshold. Once the first sample matches, both
+    policies have identical progress and all later polls exceed both limits.
+    With no sample, only an unchanged ceiling could have stopped the step.
+    """
+    trace = preview["journal"]
+    if trace["truncated"] or limit < preview["timeout"]:
+        return False
+    if trace["samples"] and limit >= trace["samples"][0][0]:
+        return False
+    replayed = rules.replay(limit, ceiling, stall, trace)
+    if any(preview[k] != v for k, v in replayed.items()):
+        raise ValueError("equivalent sample requests produced a different decision")
+    return True
+
+
 def _classify(change, observed, fact):
     live = observed.get("journal")
     preview = observed.get("preview")
@@ -73,20 +114,25 @@ def _classify(change, observed, fact):
                lastPoll=last, originalStop=observed.get("stoppedFor"), at=None, matched=False)
 
     def result(state, reason):
+        if row.get("equivalent"):
+            samples = preview["journal"]["samples"]
+            why = f"Same first sample at {samples[0][0]} s" if samples else "Neither threshold requested a sample"
+            reason = f"{why}. {reason}"
         return dict(row, state=state, reason=reason)
 
     if limit > change["before"]:
         return result("open", "Later threshold outside the earlier sampling comparison")
     if not engine.number(stall):
         return result("open", "Missing stall window")
-    if last is not None and (not engine.number(last) or (engine.number(wall) and last > wall + .001)):
-        raise ValueError("poll outside recorded step")
+    end = clock(observed, ceiling)
     if preview is not None:
         checked = project(observed, preview, ceiling, stall)
         if encode(checked) != encode(preview):
             raise ValueError("unexpected preview fields")
-        if preview["timeout"] == limit and not preview["journal"]["truncated"]:
+        if _equivalent(preview, limit, ceiling, stall):
             row["matched"] = True
+            if preview["timeout"] != limit:
+                row["equivalent"] = True
             if preview["stoppedFor"]:
                 row["at"] = preview["journal"]["lastPoll"]
                 if row["at"] != last or preview["stoppedFor"] != row["originalStop"]:
@@ -98,21 +144,18 @@ def _classify(change, observed, fact):
     # The first possible sample is strictly after the limit. A second one can
     # stop for a stall only after at least one whole window. Allow a millisecond
     # for the runner's rounded step clock. An unchanged hard ceiling wins first.
-    if live and not live["truncated"]:
-        if last is None:
-            return result("short", "No timeout poll")
-        end = last
-    elif engine.number(wall):
-        end = wall + .001
-    else:
+    if end is None:
         return result("open", "Missing step clock and final poll")
-    end = min(end, ceiling)
-    if end <= limit or end - limit < stall:
+    if live and not live["truncated"] and last is None:
+        return result("short", "No timeout poll")
+    if not room(limit, end, stall):
         return result("short", "No room for an earlier stall stop on this clock")
     if preview is not None:
-        if preview["timeout"] != limit:
-            return result("open", "Different preview threshold")
-        return result("open", "Incomplete progress journal")
+        if preview["journal"]["truncated"]:
+            return result("open", "Incomplete progress journal")
+        if preview["timeout"] > limit:
+            return result("open", "An earlier poll could have requested a sample")
+        return result("open", "The proposal skips the first preview sample")
     return result("open", "No preview samples for this threshold")
 
 
@@ -131,6 +174,7 @@ def compare(report):
                 continue
             item = _classify(change, observed, fact)
             if blocked is not None:
+                item.pop("equivalent", None)
                 item.update(state="blocked", reason=f"Step {blocked} may change later work", at=None, matched=False)
             elif item["state"] in ("stop", "later", "open"):
                 blocked = item["index"]
@@ -138,11 +182,14 @@ def compare(report):
             first.setdefault(state, row["id"])
             counts[state] += 1
             counts["matched"] += item["matched"]
+            counts["equivalent"] += item.get("equivalent", False)
             steps.append(item)
         if steps:
             rows.append(dict(id=row["id"], steps=steps))
     summary = dict(changedSteps=report["summary"]["changedSteps"], matched=counts["matched"],
                    firstStop=first.get("stop"), firstOpen=first.get("open"), **{k: counts[k] for k in STATES})
+    if counts["equivalent"]:
+        summary["equivalent"] = counts["equivalent"]
     if sum(summary[k] for k in STATES) != summary["changedSteps"]:
         raise ValueError("incomplete stall comparison")
     return dict(schema="factory-stall-progress/v1", reviewSha256=digest(encode(files.receipt(report))),
@@ -155,6 +202,8 @@ def describe(data):
           f"{s['short']:,} too short for an earlier stall stop · {s['open']:,} unresolved · {s['blocked']:,} dependent")
     print(f"  {s['matched']:,} matching previews · {s['same']:,} same stop decision · "
           f"{s['stop']:,} stopped earlier · {s['later']:,} still running at a live stop")
+    if count := s.get("equivalent"):
+        print(f"  {count:,} of the matches requested the same samples at a different threshold")
     for key, label in (("firstStop", "First earlier stop"), ("firstOpen", "First unresolved")):
         if s[key]:
             print(label, "·", s[key])
@@ -162,7 +211,7 @@ def describe(data):
     print("Progress SHA-256", digest(encode(data)))
 
 
-def settings(report):
+def settings(report, *, comparison=None):
     """Produce an inactive TOML example. A job exception or undeclared scope cannot be carried forward."""
     policy, summary = report["policy"], report["summary"]
     selected = sorted(set(engine.PURPOSES) - set(policy["keep"]))
@@ -170,7 +219,8 @@ def settings(report):
             or ("all" not in policy["allow"] and not set(selected) <= set(policy["allow"]))
             or policy["multiplier"] > rules.DEFAULT_MULTIPLIER or policy["floor"] > rules.DEFAULT_FLOOR):
         raise ValueError("preview needs a valid earlier rule with every changed purpose declared and no named exceptions")
-    return (f'# Observer only · reviewed receipt SHA-256 {digest(encode(files.receipt(report)))}\n'
+    reference = f"window SHA-256 {comparison}" if comparison else f"reviewed receipt SHA-256 {digest(encode(files.receipt(report)))}"
+    return (f'# Observer only · {reference}\n'
             '[runner.stall_preview]\n'
             f'multiplier = {policy["multiplier"]}\nfloor = {policy["floor"]}\n'
             f'purposes = {encode(selected).decode()}\n').encode()

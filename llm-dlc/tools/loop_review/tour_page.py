@@ -6,11 +6,19 @@ import json
 import re
 
 
-def render(entries):
+def render(entries, *, preview=None):
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
-    styles, scripts = [integrity(STYLE)], [integrity(SCRIPT)]
+    option = context = ""
+    style = STYLE
+    if preview is not None:
+        option = " --progress"
+        style += "#home #signed{display:block;width:fit-content;padding:10px;color:#006d65}"
+        context = f"""<p>The last two commands use the same numbered, signed import.</p>
+<a id="signed" download="stall-preview.json" href="data:application/json;base64,{b64encode(preview).decode()}">Save stall-preview.json ↓</a>
+<p>Import SHA-256 · {sha256(preview).hexdigest()}</p>"""
+    styles, scripts = [integrity(style)], [integrity(SCRIPT)]
     cards, checks, pages = [], [], {}
     for i, item in enumerate(entries, 1):
         key, page = item["key"], item["html"]
@@ -34,7 +42,7 @@ def render(entries):
 <html lang="en"><head>
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Review the proof factory · In the Loop</title><style>{STYLE}</style></head>
+<title>Review the proof factory · In the Loop</title><style>{style}</style></head>
 <body><main id="home">
 <header><div class="wrap"><strong>In the Loop</strong>Offline review</div></header>
 <div class="wrap"><h1>Where does the evidence stop?</h1>
@@ -44,7 +52,7 @@ Everything runs in this file. No jobs or model calls start.</p>
 <nav aria-label="Reviews">{''.join(cards)}</nav>
 <details id="verify"><summary>Reproduce all four reviews</summary>
 <p>Check this file with a trusted copy of the same reader before opening it. Use Python 3.11 or later with cryptography 40 or later.</p>
-<code>python3 -I reader.pyz tour --verify tour.html</code>
+<code>python3 -I reader.pyz tour{option} --verify tour.html</code>{context}
 <p>To rebuild one page, use its command and compare the saved HTML digest.</p>{''.join(checks)}</details>
 </div></main>
 <section id="viewer" hidden><nav id="controls" aria-label="Review navigation">

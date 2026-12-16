@@ -8,6 +8,9 @@ NAME = "examples/stall-inputs.jsonl"
 PIN = "744276d2803fbd170a018627567c0f0fa686e4f3936a3526e6b0ba433bca76e0"
 FIRST = ("0d3841859eb3006ba5cfcc419cef72cd103da09f", "c5fe244789e2abe9ade3f3d42e22a6e6b5616db8791f1a20c2b99ef7b8a52d87")
 LAST = ("73efcaffb19e9e7c4bdada73914ec6077f4510e9", "ab848359caa081aa2b141839c4ac8627619205ff726a496146321381c06725d7")
+# This field was constant across the assessed budgets, so it takes no
+# space per job. Check it when reproducing the table from the two Git trees.
+STALL = 600.0
 FIELDS = ("status", "estimate", "explicit", "ceiling", "timeout", "ratio", "warning", "wall")
 STEP = ("index", "explicit", "timeout", "wall")
 
@@ -30,6 +33,8 @@ def table(first, later):
         if row.get("gap") != "missing receipt":
             if any("journal" in step for step in row["steps"]):
                 raise ValueError("example does not cover a progress journal")
+            if row["stall"] != (STALL if row["ceiling"] is not None else None):
+                raise ValueError("unexpected stall window in the example")
             args.extend(row[field] for field in FIELDS)
             args.append([[s[k] for k in STEP] for s in row["steps"]])
         rows.append(encode(args))
@@ -70,7 +75,7 @@ def unpack():
         if values:
             steps = values.pop()
             fact.update(zip(FIELDS, values, strict=True))
-            fact.update(steps=[dict(zip(STEP, s, strict=True)) for s in steps],
+            fact.update(stall=STALL if fact["ceiling"] is not None else None, steps=[dict(zip(STEP, s, strict=True)) for s in steps],
                         contextSha256=digest(encode([PIN, i])))
         else:
             fact["gap"] = "missing receipt"
