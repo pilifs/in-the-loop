@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T01:27:26.011Z",
-  "duration_seconds": 14554,
+  "ended": "2026-12-16T01:33:08.737Z",
+  "duration_seconds": 14896,
   "stats": {
     "turns": 10,
-    "api_calls": 1179,
-    "tool_calls": 1990,
-    "tool_errors": 31,
+    "api_calls": 1208,
+    "tool_calls": 2044,
+    "tool_errors": 33,
     "compactions": 7,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 2258204,
-      "output_tokens": 466337,
-      "cache_read_input_tokens": 228741430,
+      "input_tokens": 2294024,
+      "output_tokens": 476815,
+      "cache_read_input_tokens": 235979508,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1031,
-    "Bash": 864,
+    "exec": 1060,
+    "Bash": 887,
+    "apply_patch": 28,
     "spawn_agent": 28,
-    "apply_patch": 26,
     "followup_task": 22,
     "send_message": 15,
     "list_agents": 4
@@ -61,8 +61,10 @@
     "llm-dlc/tools/loop_review/page.py",
     "llm-dlc/tools/loop_review/portable.py",
     "llm-dlc/tools/loop_review/quorum/rehearse.py",
+    "llm-dlc/tools/loop_review/runner_case.py",
     "llm-dlc/tools/loop_review/workers.py",
     "llm-dlc/tools/test_loop_review.py",
+    "llm-dlc/tools/test_runner_history.py",
     "verification/schema/result.schema.json",
     "verification/test_pipeline.py"
   ],
@@ -168,24 +170,24 @@
     {
       "index": 7,
       "started": "2026-12-16T01:09:35.982Z",
-      "ended": "2026-12-16T01:27:26.011Z",
+      "ended": "2026-12-16T01:33:08.737Z",
       "turns": 1,
-      "api_calls": 81,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 228347,
-        "output_tokens": 34218,
-        "cache_read_input_tokens": 13031073,
+        "input_tokens": 264167,
+        "output_tokens": 44696,
+        "cache_read_input_tokens": 20269151,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 234622
+      "peak_context_tokens": 270220
     }
   ],
   "log": {
-    "sha256": "17942c781fa674a6483e9f23ae66a67f22db637ab73895e5a9c7d6341c2f799a",
-    "bytes": 18113563,
-    "lines": 9358,
+    "sha256": "553398004d0ea32868326d25a2c435e0e1f2207de0287aad239e9d23ad802bbe",
+    "bytes": 18439777,
+    "lines": 9577,
     "gzip_bytes": null,
-    "cutId": "bae94dff2474da631fdc76d4fdc637bd7235bce3ec95ae2ab8cb83bd12bb30ea",
+    "cutId": "1ea4abb2d428008e0c869f6b5b0e8d2455b17dbcb96393cf014f7d38b2d42317",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -382,6 +384,14 @@
       "summary": "Review working-tree time rules against recorded factory decisions",
       "body": "Run loop.py impact --check to compare actual runner source with 4,031 jobs in a median 623 ms after import. Keep the version 1 rules fixed for historical receipts, preserve the argument types and ask a separate local process for each round of budgets, step limits and supported warnings. A changed step alone leaves the worker response unresolved. Optional intent detects both unintended and missing changes.\n\nChecked 3,873 jobs including 169 with partial observations. A floating-point zero control exposed 360 differences, and a step-only edit left 188 outcomes open. Reproduced both signed-input reports byte for byte from unsigned answers offline, rejected seven altered inputs, checked nine reports at two browser widths and replayed the previous signed exchanges and recovery journal. All 2,780 selected tests in 159 suites passed and cost lint passed. No live policy changed.",
       "log_sha256": "17942c781fa674a6483e9f23ae66a67f22db637ab73895e5a9c7d6341c2f799a"
+    },
+    {
+      "change_id": "urkrsprmvwwlkxonmlvruyoqworrpsny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Turn a reviewed runner edit into a fast regression on real receipts",
+      "body": "Select a small set of local result files from a clean source comparison. Require the selected files and their embedded specifications to reproduce every original typed question before writing the case. The normal changed-test run now checks actual planning, step overrides and the ratio and warnings produced by the runner.\n\nThe 535 selected jobs retained 865 distinct historical calls and all generated controls with identical question and answer digests. The check took a median 111 ms warm. Read-only isolated checkouts passed with the original rules and with two separately reviewed edits, and rejected missing, extra and equality changes. Controls also caught reporting and rounding changes. All 279 selected tests in 10 files and cost lint passed.",
+      "log_sha256": "553398004d0ea32868326d25a2c435e0e1f2207de0287aad239e9d23ad802bbe"
     }
   ],
   "logs": {
@@ -598,6 +608,15 @@
       "lines": 9358,
       "gzip_bytes": null,
       "cutId": "bae94dff2474da631fdc76d4fdc637bd7235bce3ec95ae2ab8cb83bd12bb30ea",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "553398004d0ea32868326d25a2c435e0e1f2207de0287aad239e9d23ad802bbe": {
+      "url": null,
+      "bytes": 18439777,
+      "lines": 9577,
+      "gzip_bytes": null,
+      "cutId": "1ea4abb2d428008e0c869f6b5b0e8d2455b17dbcb96393cf014f7d38b2d42317",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

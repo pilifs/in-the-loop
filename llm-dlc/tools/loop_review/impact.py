@@ -20,6 +20,7 @@ def arguments(parser):
         parser.add_argument("--runner-time", type=Path, help="trusted replacement for jobs/runner_time.py")
         parser.add_argument("--timeout-policy", type=Path, help="trusted replacement for jobs/timeout_policy.py")
         parser.add_argument("--save", type=Path, help="save the three responses for offline comparison")
+        parser.add_argument("--save-case", type=Path, help="select a regression case from a matching checkout review")
     parser.add_argument("--answers", type=Path, required=PORTABLE, help="replay responses without running candidate code")
     parser.add_argument("--intent", type=Path, help="require this reproduced policy (default: preserve all decisions)")
     parser.add_argument("--publisher", help="require a signed import from this key fingerprint")
@@ -306,7 +307,7 @@ def _describe(report, replay):
 
 
 def run(args, offline):
-    if args.answers and any(getattr(args, k, None) for k in ("save", "runner_time", "timeout_policy")):
+    if args.answers and any(getattr(args, k, None) for k in ("save", "save_case", "runner_time", "timeout_policy")):
         raise ValueError("use saved answers separately from a candidate run")
     if args.answers and args.history:
         sys.addaudithook(offline)
@@ -338,6 +339,12 @@ def run(args, offline):
         raise ValueError("recorded answers do not reproduce this review")
     if args.expect is not None and args.expect != pin:
         raise ValueError("impact report differs from the supplied pin")
+    if getattr(args, "save_case", None):
+        from . import runner_case
+        case = runner_case.freeze(report, rounds)
+        files.put(args.save_case, (json.dumps(case, indent=2, sort_keys=True) + "\n").encode())
+        print(f"Reproduced every question with {len(case['jobs']):,} receipts · "
+              f"{sum(case['distinct'].values()):,} distinct historical inputs", file=sys.stderr)
     if getattr(args, "save", None):
         files.put(args.save, encode(packet) + b"\n")
     if args.html:

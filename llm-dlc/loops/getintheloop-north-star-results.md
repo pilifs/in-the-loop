@@ -46,6 +46,27 @@ Chromium opened nine reviews offline at widths of 390 and 1,280 pixels.
 The observations cover the two time-rule modules on one host.
 No host budget or live warning threshold changed.
 
+## From a review to the ordinary tests
+
+The [regression case](../tools/loop_review/impact.md#keep-a-review-as-a-regression-test) selects 535 of the 4,031 jobs.
+They supply every distinct supported historical input under the original rule.
+There were 380 for job budgets, 72 for step limits and 413 for warnings.
+Each selected job contributed at least one call unique within this selection.
+Including generated controls, full and reduced comparisons produced the same questions and answers across all three rounds.
+The question digest was `648c1d4a558177cd4ceeab8f0cd6a93aea3fc5c75274a00c68945c199e9eed25`.
+The subset alone cannot establish the number of affected jobs.
+
+The [test](../tools/test_runner_history.py) exercised 533 plans, 797 step limits and 534 warnings from those receipts.
+It took a median 111 ms across seven checks in one Python process with warm files.
+The changed-test selector chose it for either time module, the pipeline and the case.
+Changing a reported ratio from two decimal places to one or suppressing a warning in the pipeline failed the test.
+In read-only checkouts with no network, executable search path, Git or user settings,
+the test-only warning edit failed against the current expectation on the Pulsar job and passed with its matching case.
+Including equality then failed on a generated input.
+The resolution exception passed on its own 501 receipts and failed against the warning case.
+The two alternatives remain private experiments.
+The checked-in expectation preserves current decisions.
+
 ## Two implementations and a local witness
 
 A [separate signing process](../tools/loop_review/witness.md) registered two runner programs for a review of the 1.50 warning threshold.

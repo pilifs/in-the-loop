@@ -90,3 +90,45 @@ The original [witness protocol](witness.md) checks a separate, fixed list of nor
 The source comparison is unsigned. Its offline check recomputes the questions and report.
 It gives no independent evidence of execution. A publisher signature covers only the imported history.
 [Measured results](../../loops/getintheloop-north-star-results.md#start-with-the-source-edit)
+
+## Keep a review as a regression test
+
+The [ordinary test](../test_runner_history.py) reopens the [selected receipts](examples/runner-case.json)
+from the checkout. It needs no local Git history, cache, network, Bubblewrap or worker.
+It runs in the changed tests for the runner, either time module and the case itself.
+
+```sh
+python3 -B -S llm-dlc/tools/test_runner_history.py
+```
+
+To inspect how a future change would update the expectation, start from the
+[example edit](#try-an-edit-with-a-known-intention) above.
+
+```sh
+python3 "$tool" impact --runner-time "$out/edited.py" --intent "$intent" \
+    --check --save-case "$out/runner-case.json"
+diff -u llm-dlc/tools/loop_review/examples/runner-case.json "$out/runner-case.json"
+```
+
+Review the new policy and its consequences together.
+The command writes a new file. An intentional change can include its reviewed case alongside the runner source.
+The test accepts refactors with the same answers. The full report digest records provenance for later comparison.
+To verify that provenance, regenerate the case at the original edit and compare bytes.
+
+The [selector](runner_case.py) considers distinct typed calls, starting with the least common.
+It prefers a receipt covering many remaining calls, then prunes redundant selections.
+Each retained receipt contributes at least one input that the others omit.
+This is a coverage guarantee. A different set might be smaller.
+The case stores job IDs, a digest of the selected receipt identities and bytes, the expected policy,
+the original review references and the digest of all three rounds of questions.
+Generation reopens the local receipts and checks the original answers against the reduced questions before writing.
+It requires the original job identities, matching decisions and controls, and no named exceptions.
+A numbered import must first [return to its original identities](sharing.md#open-one-record-and-return-the-change-to-the-author).
+
+The unit test checks the selected receipt bytes and replays the policy using their embedded specifications.
+It checks the question digest including generated controls.
+It also passes the original duration arguments through the runner’s planner, checks the step rule on the original overrides
+and recomputes supported warnings from step times through the runner’s reporting code.
+That last check uses neutral successful step records so that only the duration warning matters.
+Use full replay to measure affected job counts, newly exposed passes or inbox effects.
+The smaller case checks coverage of rule inputs and represents no frequency or outcome estimate.

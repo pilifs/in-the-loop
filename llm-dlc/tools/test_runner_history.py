@@ -1,0 +1,53 @@
+"""Exercise the real runner's decision boundaries without starting a worker or reading host settings."""
+import json
+from pathlib import Path
+import unittest
+
+from loop_review import runner_case
+import pipeline
+
+
+class RunnerHistory(unittest.TestCase):
+    def test_reviewed_time_decisions(self):
+        case = json.loads((Path(__file__).parent / "loop_review/examples/runner-case.json").read_bytes())
+        report, specs = runner_case.replay(case)
+        result = report["impact"]
+        hint = "Review the full history with python3 llm-dlc/tools/loop.py impact --check"
+        for row in report["rows"]:
+            self.assertFalse(row["violations"] or row["drift"], f"{row['id']} · {row['drift'][:1]} · {hint}")
+            self.check_runner(row, specs[row["id"]])
+        self.assertFalse(result["controls"], f"{result['controls'][:1]} · {hint}")
+        self.assertEqual(result["questionsSha256"], case["questionsSha256"], hint)
+
+    def check_runner(self, row, spec):
+        # Exercise plan with the original duration strings and timeout overrides.
+        # Keep workload, filesystem, budget admission and networking outside the projection.
+        fact, after = row["evidence"], row["after"]
+        key = fact["id"]
+        resources = {k: v for k, v in spec.get("resources", {}).items() if k in ("duration", "timeout")}
+        resources.setdefault("duration", fact["estimate"])
+        job = dict(schema=pipeline.JOB_SCHEMA_V2, id=key, resources=resources)
+        if "purpose" in spec:
+            job["purpose"] = spec["purpose"]
+        if "timeout" in after:
+            runner = dict(memory=1 << 34, job_memory_max=1 << 32, cpus=1, max_timeout=fact["ceiling"])
+            plan = pipeline.plan(job, dict(defaults=pipeline.DEFAULTS["defaults"], runner=runner))
+            self.assertEqual(plan["durationEstimate"], fact["estimate"], key)
+            self.assertEqual(plan["timeout"], after["timeout"], key)
+            for step in row["steps"]:
+                raw = spec["steps"][step["index"] - 1]
+                limit = pipeline.timeout_policy.step_limit(plan["timeout"], raw)
+                self.assertEqual(limit, step["after"], key)
+        # Recompute the ratio from step clocks. Never pass an old result across a changed request.
+        if type(after.get("warning")) is bool:
+            steps = [dict(index=s["index"], name="timing", status="passed", peakMemoryBytes=None,
+                          cpuSeconds=None, wallSeconds=s["wall"]) for s in fact["steps"]]
+            result = dict(status="passed", steps=steps, attention=[], outputs=[])
+            pipeline.Runner.finish(None, job, result, dict(memoryEstimate=1 << 30, durationEstimate=fact["estimate"]))
+            self.assertEqual(result["usage"]["durationOfEstimate"], fact["ratio"], key)
+            warned = any(a.startswith("took ") and "× the estimate" in a for a in result["attention"])
+            self.assertEqual(warned, after["warning"], key)
+
+
+if __name__ == "__main__":
+    unittest.main()
