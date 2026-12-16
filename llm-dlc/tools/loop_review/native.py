@@ -78,7 +78,7 @@ def query(op, handle=0, *, binary=False):
 
 
 class Prepared:
-    """An immutable table handle. Keep it alive across each synchronous call."""
+    """A local table or single-use capture. Keep it alive across each synchronous call."""
 
     def __init__(self, data):
         lib = library()

@@ -649,6 +649,9 @@ A prompt edit stops at the missing context measurement. A newly admitted request
 The [browser](llm-dlc/tools/loop_review/meter_page.py) shows each side of the admission boundary.
 [Turn review](llm-dlc/tools/loop_review/turns.md) follows an exact prompt change through signed local Codex observations.
 With observation enabled, [the adapter](llm-dlc/tools/agent_client.py) uses [a private observer](llm-dlc/tools/loop_review/turn_capture.py) to commit to the input before dispatch and the CLI stream and result at close.
+The observer translates client events to commitments. The [Rust recorder](engine/src/stream/recorder.rs) consumes bounded batches in order, replaces earlier message commitments with activity and validates the stream as it arrives.
+The [bridge](engine/bridge/src/observations.rs) exports canonical event bytes only at close. The [local signer](llm-dlc/tools/loop_review/exchange.py) binds those bytes into the same two-frame receipt.
+The source-only observer retains the independent Python implementation. A cached executable digest is local to the process and requires the same file identity, size, modification and change times. Parent receipts are always hashed again.
 The [shared rule](llm-dlc/tools/loop_review/turn_protocol.py) checks completion and message agreement.
 The [offline reader](llm-dlc/tools/loop_review/turns.py) verifies each signature and interns receipt, session and thread identities.
 The [continuity check](engine/src/continuity.rs) checks issuer uniqueness, resumed context, attempt order and parent commitments before replay.

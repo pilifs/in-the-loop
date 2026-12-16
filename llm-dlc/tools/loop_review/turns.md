@@ -148,6 +148,10 @@ A missing observer or write failure produces a diagnostic and leaves normal clie
 A signed start alone is unconfirmed. Other attempts might be missing entirely.
 
 When the [native engine](../../../engine/README.md) is installed, the protocol commitment also binds the Python bridge and the embedded source fingerprint of the compiled engine.
+The [recorder](../../../engine/README.md#check-a-long-turn-stream) receives projected commitments in batches.
+Only the last message can retain a reply commitment. Earlier messages become activity markers before the event list leaves the recorder.
+An overflow replaces the 100,000th signal with an invalid marker. The observer still hashes the remaining client lines.
+Until close, the signed request is the only durable turn frame. A batch acknowledgement establishes no completion.
 The verifier always uses its own local implementation to reproduce the signed assessment.
 An interrupted observer leaves the signed start without a close and cannot change the agent result.
 The observer writes private files beside the existing attempt under `agent-sessions/attempts`.
@@ -168,6 +172,8 @@ Malformed, unsupported and overlong streams cannot earn completion.
 Each text commitment hashes the canonical array of format, signer fingerprint, role, private random nonce and SHA-256 of the bytes.
 The invocation digest covers the adapter's working directory and command arguments before the final prompt argument.
 The executable digest, if present, covers the launcher file found at observation time. It may itself be a wrapper.
+Within a process the observer can reuse this digest after reopening the same regular file and matching device, inode, size and nanosecond modification and change times.
+It reads each prior receipt again to establish the parent link.
 The stream digest includes a discarded random prefix and gives no way to reconstruct or open the raw stream.
 
 This is a local claim about one client process.

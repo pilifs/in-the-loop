@@ -94,13 +94,17 @@ def journal(path, schema):
     pin = digest(public)
     head, sequence, ready = None, 0, True
 
-    def publish(event):
+    def publish(event, **encoded):
+        """Optional fragments must be canonical JSON from the trusted local encoder."""
         nonlocal head, sequence, ready
         if not ready or stream.closed:
             raise ValueError("witness journal closed or previous append uncertain")
         ready = False
-        body = encode(dict(schema=schema, witness=public.hex(), previous=head, sequence=sequence,
-                           unixNs=time.time_ns(), event=event))
+        envelope = dict(schema=schema, witness=public.hex(), previous=head, sequence=sequence, unixNs=time.time_ns())
+        if encoded:
+            body = files.object_bytes(envelope, event=files.object_bytes(event, **encoded))
+        else:
+            body = encode(dict(envelope, event=event))
         # Append the exact signed bytes even for a large registration.
         raw = files.object_bytes(dict(signature=key.sign(body).hex()), body=body)
         remaining = memoryview(raw + b"\n")

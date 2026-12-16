@@ -290,9 +290,31 @@ The example checks the fork against both Python and a complete Rust replay.
 
 ### Check a long turn stream
 
-The bridge decodes each projected signal directly into the single-owner input array.
+During capture the [recorder](src/stream/recorder.rs) runs the same stream rule as the verifier.
+An append must start at the exact next offset. A misplaced batch or an embedded close leaves the cursor untouched.
+Only the final message commitment survives replacement. Earlier messages appear as activities, including across batch boundaries.
+The last slot at the limit remains provisional. If one more signal arrives, an invalid marker takes that slot and no reply can be accepted.
+
+The bridge holds one lock per live recording and releases it before encoding the result or calling the host.
+The only export consumes the recorder. Dropping one earlier leaves a signed start with no supported reply.
+The checkout sends up to 256 signals at a time and receives canonical event bytes at close.
+Signatures and side effects stay with the caller.
+
+Compare building a whole list at once with incremental capture using
+
+```sh
+ITL_ENGINE=rust python3 engine/review_benchmark.py --record whole
+ITL_ENGINE=rust python3 engine/review_benchmark.py --record batches
+```
+
+Each process generates 49,000 synthetic tool pairs per trial and checks the resulting event bytes against one digest.
+Seven trials measure generation through encoding and the portion after the last signal.
+The maximum resident size includes the interpreter and imports. Linux reports it in KiB.
+The times exclude signing, disk and model or tool execution.
+
+During offline replay the bridge decodes the projected signals directly into the rule's input array.
 It validates event names, exact field counts and lowercase 32-byte commitments.
-The host appends the only close after decoding the whole array, up to 100,000 projected signals.
+The bridge applies the only close after decoding the whole array, up to 100,000 projected signals.
 The signatures, raw source data and tool activities stay outside the engine.
 
 Use this synthetic stream to measure conversion, validation, tool tracking and return of the assessment.

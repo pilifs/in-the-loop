@@ -1,5 +1,8 @@
 //! Validate a projected response stream in order. Only content commitments
 //! enter the rule. A transport success alone cannot establish completion.
+mod recorder;
+pub use recorder::{Error as CaptureError, Recorder};
+
 use crate::{At, Rule};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;

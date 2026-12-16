@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T21:57:54.132Z",
-  "duration_seconds": 25147,
+  "ended": "2026-12-16T22:06:23.809Z",
+  "duration_seconds": 25657,
   "stats": {
     "turns": 13,
-    "api_calls": 2071,
-    "tool_calls": 3656,
+    "api_calls": 2121,
+    "tool_calls": 3743,
     "tool_errors": 47,
     "compactions": 12,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 3903613,
-      "output_tokens": 784082,
-      "cache_read_input_tokens": 430599921,
+      "input_tokens": 3959660,
+      "output_tokens": 801396,
+      "cache_read_input_tokens": 444195660,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1850,
-    "Bash": 1683,
+    "exec": 1895,
+    "Bash": 1721,
     "spawn_agent": 41,
-    "apply_patch": 36,
-    "followup_task": 33,
+    "apply_patch": 38,
+    "followup_task": 35,
     "send_message": 12,
     "list_agents": 1
   },
@@ -76,6 +76,8 @@
     "llm-dlc/tools/loop_review/sessions.md",
     "llm-dlc/tools/loop_review/sessions.py",
     "llm-dlc/tools/loop_review/supply_capture.py",
+    "llm-dlc/tools/loop_review/turn_capture.py",
+    "llm-dlc/tools/loop_review/turns.md",
     "llm-dlc/tools/sync_commands/check.py",
     "llm-dlc/tools/test_agy.py",
     "llm-dlc/tools/test_loop_causal.py",
@@ -254,24 +256,24 @@
     {
       "index": 12,
       "started": "2026-12-16T21:40:04.108Z",
-      "ended": "2026-12-16T21:57:54.132Z",
+      "ended": "2026-12-16T22:06:23.809Z",
       "turns": 1,
-      "api_calls": 96,
+      "api_calls": 146,
       "usage": {
-        "input_tokens": 242688,
-        "output_tokens": 38636,
-        "cache_read_input_tokens": 15771105,
+        "input_tokens": 298735,
+        "output_tokens": 55950,
+        "cache_read_input_tokens": 29366844,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 245864
+      "peak_context_tokens": 299192
     }
   ],
   "log": {
-    "sha256": "ebe043fa7a16d520b961407e6ea78ca82e27e58ba86e41e430aaac47ecc03d0e",
-    "bytes": 31240204,
-    "lines": 16908,
+    "sha256": "2fae1eb05204ecc898cf2c0732a4dbc11fe35e773b1aa53a503193ed14e53a35",
+    "bytes": 31689074,
+    "lines": 17316,
     "gzip_bytes": null,
-    "cutId": "08fe622072ecedc13a86bdbf2a377b743536b188c84c8cd6341e034ee1c2b45c",
+    "cutId": "107cd4316c90f4d2a026362a57502c6a3947760de6f1e765d52917c431fd5850",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -708,6 +710,14 @@
       "summary": "Use the occupancy ledger for worker and capacity reviews",
       "body": "Reconstruct observed peers and simultaneous starts once for both commands. Missing admission clocks can no longer hide a release that is too late. An incomplete import carries its gap count and any quarantined jobs through inspection, and cannot certify preservation. The changed suite passed 432 tests. Both engines and an isolated Python reader matched the December worker, capacity, counterproposal and 300-policy pins. Two thousand generated reports agreed with scalar replay.",
       "log_sha256": "ebe043fa7a16d520b961407e6ea78ca82e27e58ba86e41e430aaac47ecc03d0e"
+    },
+    {
+      "change_id": "uxswortkspnlsnqzvvvulvlpkwryutpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stream opt-in turn evidence through a bounded Rust recorder",
+      "body": "The live observer submits commitment-only batches with an exact cursor, retaining one close and a canonical projection. Replay reuses the stream rule and can check the existing signed format independently in Python. Executable digests are reused within a process while their file identity and clocks agree. Both engine profiles and 3,013 changed-suite tests passed. A network-isolated reader matched a fresh three-turn stand-in fork. The v1 overflow behavior can retain a prefix commitment without an opening when the final reply lies beyond the limit. A separate hardening change will cover that boundary.",
+      "log_sha256": "2fae1eb05204ecc898cf2c0732a4dbc11fe35e773b1aa53a503193ed14e53a35"
     }
   ],
   "logs": {
@@ -1194,6 +1204,15 @@
       "lines": 16908,
       "gzip_bytes": null,
       "cutId": "08fe622072ecedc13a86bdbf2a377b743536b188c84c8cd6341e034ee1c2b45c",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "2fae1eb05204ecc898cf2c0732a4dbc11fe35e773b1aa53a503193ed14e53a35": {
+      "url": null,
+      "bytes": 31689074,
+      "lines": 17316,
+      "gzip_bytes": null,
+      "cutId": "107cd4316c90f4d2a026362a57502c6a3947760de6f1e765d52917c431fd5850",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

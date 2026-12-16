@@ -1,5 +1,5 @@
-//! Narrow synchronous ABI for trusted local adapters. Only immutable
-//! indexes live across calls. A stale handle fails as a regular query.
+//! Narrow synchronous ABI for trusted local adapters. Indexes are immutable.
+//! A capture has a single append cursor and a consuming close.
 #![deny(unsafe_op_in_unsafe_fn)]
 use itl_engine::{bindings, budget, causal, continuity, cover, delivery, exchange, precedence, resources, timeout};
 use itl_engine::dependencies::{Error, Graph};
@@ -40,6 +40,7 @@ fn digest(s: &str) -> Option<[u8; 32]> {
 }
 
 enum Prepared {
+    Capture(observations::Capture),
     Evidence(itl_engine::evidence::Index),
     Inbox(inbox::Review),
     Delivery(delivery::Plan),
@@ -53,6 +54,7 @@ enum Prepared {
 
 #[derive(Deserialize)]
 enum Prepare {
+    Capture(Option<String>),
     Evidence(Vec<evidence::Pair>),
     Inbox(inbox::Selection),
     Delivery(usize, Vec<delivery::Item>),
@@ -83,6 +85,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let table = match serde_json::from_slice(bytes).ok()? {
+            Prepare::Capture(resume) => Prepared::Capture(observations::Capture::new(resume)?),
             Prepare::Evidence(rows) => Prepared::Evidence(evidence::prepare(rows)?),
             Prepare::Inbox(selection) => Prepared::Inbox(inbox::Review::prepare(selection)?),
             Prepare::Delivery(width, items) => Prepared::Delivery(delivery::Plan::new(width, items).ok()?),
@@ -116,6 +119,7 @@ pub extern "C" fn itl_drop_v1(handle: u64) {
 
 #[derive(Deserialize)]
 enum Operation<'a> {
+    Capture(observations::CaptureOp),
     Occupancy(Vec<resources::occupancy::Record>),
     Revisions(#[serde(borrow)] transfer::Pair<'a>),
     Evidence(u64, Vec<u64>),
@@ -162,6 +166,7 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
     let table = REGISTRY.lock().map_err(|_| Error::TooLarge)?
         .tables.get(&handle).cloned().ok_or(Error::Unknown(0))?;
     let (graph, op) = match (table.as_ref(), op) {
+        (Prepared::Capture(stream), Operation::Capture(op)) => return stream.apply(op).ok_or(Error::Unknown(0)),
         (Prepared::Evidence(index), Operation::Evidence(mask, positions)) => {
             return evidence::select(index, mask, &positions).ok_or(Error::Unknown(0));
         }

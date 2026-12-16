@@ -64,27 +64,37 @@ INTERRUPTIONS = {
 }
 
 
-def assess(request, result):
-    """Replay the redacted order. Even an adapter success can lack a supported closing message."""
-    events = result["events"]
-    if (set(result) != {"events", "stream", "exit", "success", "answer", "elapsedNs"}
-            or not isinstance(events, list) or len(events) > LIMIT
+def validate_result(result):
+    if (set(result) != {"stream", "exit", "success", "answer", "elapsedNs"}
             or type(result["exit"]) is not int or type(result["success"]) is not bool
             or type(result["elapsedNs"]) is not int or result["elapsedNs"] < 0):
         raise ValueError("invalid turn result")
     _hex(result["stream"])
     if result["answer"] is not None:
         _hex(result["answer"])
+
+
+def assess(request, result):
+    """Replay the redacted order. Even an adapter success can lack a supported closing message."""
+    events = result.get("events")
+    if not isinstance(events, list) or len(events) > LIMIT:
+        raise ValueError("invalid turn result")
+    validate_result({k: v for k, v in result.items() if k != "events"})
     if native.library():
         close = dict(resume=request["resume"], events=events, answer=result["answer"],
                      success=result["exit"] == 0 and result["success"])
         decision = native.query({"Stream": close})["Closed"]
-        reason = decision["interruption"]
-        thread, reply = decision["thread"], decision["reply"]
-        return dict(status="interrupted" if reason else "complete", reason=INTERRUPTIONS[reason] if reason else None,
-                    thread=bytes(thread).hex() if thread else None, reply=bytes(reply).hex() if reply else None,
-                    events=len(events), tools=decision["tools"], elapsedNs=result["elapsedNs"])
+        return closed(decision, len(events), result["elapsedNs"])
     return _portable(request, result)
+
+
+def closed(decision, count, elapsed):
+    """Present the same transition result from incremental capture and full replay."""
+    reason = decision["interruption"]
+    thread, reply = decision["thread"], decision["reply"]
+    return dict(status="interrupted" if reason else "complete", reason=INTERRUPTIONS[reason] if reason else None,
+                thread=bytes(thread).hex() if thread else None, reply=bytes(reply).hex() if reply else None,
+                events=count, tools=decision["tools"], elapsedNs=elapsed)
 
 
 def _portable(request, result):

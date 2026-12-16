@@ -65,7 +65,15 @@ def object_bytes(fields, **encoded):
     """Join canonical JSON fragments by field, never by replacing marker text in a document."""
     values = {key: encode(value) for key, value in fields.items() if key not in encoded}
     values.update(encoded)
-    return b"{" + b",".join(encode(key) + b":" + values[key] for key in sorted(values)) + b"}"
+    # Large pre-encoded arrays can be views of a bridge response. Copy
+    # each only once, directly into its final position in the envelope.
+    parts = [b"{"]
+    for i, key in enumerate(sorted(values)):
+        if i:
+            parts.append(b",")
+        parts.extend((encode(key), b":", values[key]))
+    parts.append(b"}")
+    return b"".join(parts)
 
 
 def load(path, expected=None):

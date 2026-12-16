@@ -247,6 +247,61 @@ def inbox(path, pin):
               "result_sha256", digest(encode(first)))
 
 
+def record(mode):
+    """Measure generating and closing the same projected stream two ways."""
+    import gc
+    import resource
+    from loop_review import files, turn_capture, turn_protocol
+
+    sys.addaudithook(offline)
+    if not native.library():
+        raise ValueError("use the release bridge for both capture measurements")
+    answer = digest(b"message")
+    thread = digest(b"thread")
+    result = dict(stream=digest(b"stream"), exit=0, answer=answer, success=True, elapsedNs=100)
+
+    def signals():
+        yield ["thread", thread]
+        yield ["start"]
+        for i in range(49_000):
+            key = digest(str(i).encode())
+            yield ["begin", key]
+            yield ["end", key]
+        yield ["message", answer]
+        yield ["complete"]
+
+    def measure():
+        if mode == "whole":
+            events = list(signals())
+            start = perf_counter_ns()
+            end = dict(events=events, **result)
+            checked = turn_protocol.assess(dict(resume=None), end)
+            raw = encode(dict(result=end, assessment=checked))
+        else:
+            recorder = turn_capture.Recorder(None)
+            for signal in signals():
+                recorder.push(signal)
+            start = perf_counter_ns()
+            events, checked = recorder.finish(result)
+            raw = files.object_bytes(dict(assessment=checked), result=files.object_bytes(result, events=events))
+        return raw, perf_counter_ns() - start
+
+    times, closes = [], []
+    for _ in range(7):
+        gc.collect()
+        start = perf_counter_ns()
+        raw, elapsed = measure()
+        times.append((perf_counter_ns() - start) / 1e6)
+        closes.append(elapsed / 1e6)
+        pin = digest(raw)
+        if pin != "7df7aac4282d591b1f3b77d7cad854fe5ca9df225c15c8ed0c39bc945f117325":
+            raise ValueError("the synthetic closing event differs from the original projection")
+        del raw
+    print("capture", mode, "events", 98_004, "generate_and_close_ms", round(median(times), 3),
+          "close_ms", round(median(closes), 3), "maxrss", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+          "event_sha256", pin)
+
+
 def occupancy(path):
     """Check a prepared comparison and its source-only reproduction on one capture."""
     from loop_review import files, reservations
@@ -314,6 +369,8 @@ if __name__ == "__main__":
         launches()
     elif sys.argv[1:] == ["--prompts"]:
         prompts()
+    elif len(sys.argv) == 3 and sys.argv[1] == "--record" and sys.argv[2] in ("whole", "batches"):
+        record(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == "--occupancy":
         occupancy(sys.argv[2])
     elif len(sys.argv) == 4 and sys.argv[1] == "--inbox":
@@ -323,4 +380,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --occupancy CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --record whole|batches | --occupancy CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")

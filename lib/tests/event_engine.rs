@@ -2445,3 +2445,47 @@ mod occupancy_checks {
         assert_eq!(project(&repeated, 0), Err(Error(1, Invalid::Sequence)));
     }
 }
+
+#[test]
+fn only_the_last_message_survives_every_capture_cut_and_overflow() {
+    use stream::{CaptureError, Decision, Recorder, Signal::*, Stream};
+    let rule = Stream { resume: Some([1; 32]) };
+    let final_id = [9; 32];
+    let tape = [
+        Bind([1; 32]), Start, Message([2; 32]), Begin([3; 32]), Message([4; 32]),
+        End([3; 32]), Message(final_id), Complete,
+    ];
+    let close = Close { success: true, answer: Some(final_id) };
+    assert!(matches!(Recorder::new(rule, 0), Err(CaptureError::EmptyLimit)));
+    for cap in 1..=tape.len() + 1 {
+        for cut in 0..=tape.len() {
+            let mut writer = Recorder::new(rule, cap).unwrap();
+            writer.append(0, &tape[..cut]).unwrap();
+            let offset = cut as u64;
+            assert_eq!(writer.append(offset + 1, &[Error]), Err(CaptureError::Offset));
+            assert_eq!(writer.append(offset, &[Failed, close]), Err(CaptureError::CloseInBatch));
+            assert_eq!(writer.next_offset(), offset);
+            writer.append(offset, &tape[cut..]).unwrap();
+            assert_eq!(writer.next_offset(), tape.len() as u64);
+            let (projection, observed) = writer.finish(true, Some(final_id));
+            let mut expected = tape[..cap.min(tape.len())].to_vec();
+            if let Some(last) = expected.iter().rposition(|m| matches!(m, Message(_))) {
+                for item in &mut expected[..last] {
+                    if matches!(item, Message(_)) {
+                        *item = Activity;
+                    }
+                }
+            }
+            if cap < tape.len() {
+                expected[cap - 1] = Invalid;
+            }
+            assert_eq!(projection, expected);
+            let mut full = Owner::new(rule, 1);
+            let events: Vec<_> = expected.into_iter().chain([close]).map(|input| Event { run: 0, input }).collect();
+            let mut final_decision = Decision::Pending;
+            full.replay(0, &events, |_, decision, _| final_decision = decision).unwrap();
+            assert_eq!(observed, final_decision);
+            assert_eq!(matches!(observed, Decision::Closed { reply: Some(_), .. }), cap >= tape.len());
+        }
+    }
+}
