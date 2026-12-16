@@ -19,6 +19,38 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## Asking for the smallest expansion
+
+[Try a different question](../tools/loop_review/forks.md) on the verified Tika registration at `73efcaff`.
+For each target the reader first tries to isolate it. If that fails it can suggest the fewest additional linked questions, then minimize changed requests.
+The test-only proposal holds all other job purposes fixed. The history has 3,725 supported worker budgets among 4,031 jobs and 1,021 linked questions among 1,281.
+
+| Requested independently | Exact | Needs more questions | Unreachable | Median | 95th percentile |
+|---|---:|---:|---:|---:|---:|
+| Each of 129 assessments | 4 | 124 | 1 | 7.50 ms | 11.89 ms |
+| Each of 1,021 linked questions | 0 | 1,013 | 8 | 9.94 ms | 19.85 ms |
+
+All eight unreachable questions belong to the eviction assessment of Pulsar #25988.
+Its cited build keeps its budget and its test has an explicit 4,800-second timeout.
+Among the rest, 459 questions each need 776 others to move with them.
+The Tika detector needs four. Taking that suggestion reproduced the exact five-job selection behind the fresh test.
+
+The standalone reader ran in a network-isolated directory on the Ryzen AI Max+ 395 with the two private files already present.
+Startup took 1,473 ms including parent and worker verification.
+The timings cover writing each request through parsing its reply, including suggested expansions and four and 32 automatic full comparisons respectively.
+The slowest responses took 284 and 333 ms. Each distinct suggestion also passed an explicitly requested full comparison, 16 in the first survey and 20 in the second.
+The measurements exclude those separate checks, import from Git, rendering and new worker execution.
+An independent comparison against exhaustive search agreed on 1,250 generated sets with each of two objectives.
+Full replay matched 1,050 generated trials and 24 selections across Tika, shared sessions and stall windows.
+
+### A new edit for Hop
+
+Four assessments could reopen alone. The smallest rules changed six worker requests for Commons CLI #443, one for Hop #9538, one for Pulsar #25988's schedule assessment and four for Resilience4j #2506.
+The [Hop implementation](../tools/loop_review/examples/hop-review.ref) came from the restored starting page under a new local witness.
+It changes the 1,320-second test estimate from a threshold of 5,280 seconds to 2,640 and reaches exactly two questions.
+All 76 generated controls matched. The patch reproduced the entire review and 830 receipts in a disposable checkout.
+This leaves one changed worker request open. No fresh Hop test ran.
+
 ## Reconstructing the review from a clone
 
 [Run the Tika review](../tools/loop_review/reference.md) with `python3 llm-dlc/tools/loop.py review --example --html tika.html`.

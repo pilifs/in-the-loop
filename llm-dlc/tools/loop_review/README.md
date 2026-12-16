@@ -10,6 +10,9 @@ python3 llm-dlc/tools/loop.py review --example --html tika.html
 Compare a 45-request edit with a five-request edit, follow one changed test to a fresh worker result and recover the original journal for another fork.
 Keep the page private.
 
+[Try another question in milliseconds](forks.md) with `review --example --forks`.
+Find the smallest compatible set of questions, check it against full replay and use the original page to review a new edit for Apache Hop.
+
 ## Choose which questions to reopen
 
 ```sh

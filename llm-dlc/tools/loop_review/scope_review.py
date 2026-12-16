@@ -1,7 +1,30 @@
 """Bind one private question selection to every attempt in a local source review."""
+from dataclasses import dataclass
+from typing import Callable
+
 from . import digest, encode, impact, paths, scope_exchange, witness
 
 FRAME = "factory-question-review/v1"
+
+
+@dataclass(frozen=True)
+class Comparison:
+    study: paths.Scope
+    target: dict
+    apply: Callable
+
+    def __call__(self, answer):
+        source, rounds = self.apply(answer)
+        result = self.study.implemented(self.target, source)
+        return dict(source, paths=result), rounds
+
+
+def original(study, page, page_sha):
+    initial, rule = study.select(page["scope"])
+    regenerated = scope_exchange.render(page["history"], page["inputs"], initial, digest(encode(initial)), None)
+    if digest(regenerated) != page_sha:
+        raise ValueError("original question page differs from the regenerated review")
+    return initial, rule, regenerated
 
 
 def bind(page, page_sha, scope):
@@ -11,23 +34,13 @@ def bind(page, page_sha, scope):
     sha, pin = scope_exchange.validate(page)
     parent, history, inputs = page["scope"], page["history"], page["inputs"]
     study = paths.Scope(history, sha, inputs, pin, parent["intent"], parent["branch"])
-    initial, rule = study.select(parent)
-    regenerated = scope_exchange.render(history, inputs, initial, digest(encode(initial)), None)
-    if digest(regenerated) != page_sha:
-        raise ValueError("original question page differs from the regenerated review")
+    initial, rule, _ = original(study, page, page_sha)
     if scope["selected"] != "rule":
         raise ValueError("select the estimate rule before reviewing its implementation")
     target = initial
     if encode(scope) != encode(parent):
         target, rule = study.select(scope, implementing=True)
-    apply = impact.fit(history, sha, scope, rule)
-
-    def compare(answer):
-        source, rounds = apply(answer)
-        result = study.implemented(target, source)
-        return dict(source, paths=result), rounds
-
-    return rule, compare
+    return rule, Comparison(study, target, impact.fit(history, sha, scope, rule))
 
 
 def prepare(plan):

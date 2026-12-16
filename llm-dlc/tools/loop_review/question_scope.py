@@ -163,22 +163,27 @@ def bind(report, saved):
         raise ValueError("question scope or preview differs from replay")
 
 
+def rules(scope, nodes, ordered, original, objective):
+    by_job, wide = narrow(scope, original["policy"])
+    rule = wide
+    if objective is not None:
+        bands = scope_minimum.select(scope, nodes, ordered, original, wide, objective)
+        rule = ExactRule(wide.policy, bands)
+    scope["draftSha256"] = digest(rule.source())
+    return by_job, wide, rule
+
+
 def alternatives(report, ordered, history, original, target, *, only_rule=False, objective=None):
     report["schema"] = "factory-scoped-paths/v1"
     scope = report["scope"] = index(report, ordered, original, target)
-    policy, rule = narrow(scope, original["policy"])
+    policy, wide, rule = rules(scope, report["nodes"], ordered, original, objective)
     sha = report["historySha256"]
     if objective is not None:
         report["schema"] = "factory-scoped-paths/v2"
-        wide = rule
-        bands = scope_minimum.select(scope, report["nodes"], ordered, original, wide, objective)
-        rule = ExactRule(wide.policy, bands)
-        scope["draftSha256"] = digest(rule.source())
         options = {} if only_rule else {"wide": wide.project(history, sha, original)}
         options["rule"] = rule.project(history, sha, original)
         return rule, options
     scope["cases"] = cases(report["questions"], scope)
-    scope["draftSha256"] = digest(rule.source())
     if only_rule:
         return rule, {"rule": rule.project(history, sha, original)}
     scoped = files.review(history, sha, policy, original) if policy != original["policy"] else original

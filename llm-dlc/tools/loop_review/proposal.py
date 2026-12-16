@@ -272,7 +272,9 @@ def arguments(parser):
     parser.add_argument("--open", type=Path, action="append", help="verify an opening (warning import for combined reviews)")
     parser.add_argument("--check-runner", action="store_true", help="also ask this trusted reader's own runner functions")
     parser.add_argument("--html", type=Path, help="write the selected edit and its consequences")
-    parser.add_argument("--json", action="store_true", help="print the selected report, all attempts and evidence")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true", help="print the selected report, all attempts and evidence")
+    output.add_argument("--forks", action="store_true", help="try question targets on this verified history over JSON lines")
 
 
 def describe_attempt(a):
@@ -319,6 +321,8 @@ def run(args, offline):
             raise ValueError("noncanonical worker observation")
         prepared_test.verify(packet, review)
         branch = dict(packet=packet, sha256=pin)
+    if args.forks and not review.summary.get("scoped"):
+        raise ValueError("forking question targets requires a signed question review")
     review_reference.save(args, raw, review)
     if args.html and report:
         if summary.get("scoped"):
@@ -330,7 +334,10 @@ def run(args, offline):
         files.put(args.html, html.encode())
     elif args.html:
         print("No complete report to render for this selection.", file=sys.stderr)
-    if args.json:
+    if args.forks:
+        from . import scope_forks
+        scope_forks.serve(review, branch, sys.stdin.buffer, sys.stdout.buffer)
+    elif args.json:
         data = dict(proposal=summary, report=report, evidence=evidence)
         if branch:
             data["branch"] = branch

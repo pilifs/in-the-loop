@@ -23,6 +23,7 @@ def arguments(p):
         inputs.add_argument("--from-git", action="store_true",
                             help="restore a December reference using local Git and recorded source digests")
     p.add_argument("--save-reference", type=Path, help="save a question review without the two shared inputs")
+    p.add_argument("--save-page", type=Path, help="recover the private starting page for a new implementation review")
     p.add_argument("--save-journal", type=Path, help="write the complete private journal from a verified reference")
     p.add_argument("--save-basis", nargs=2, type=Path, metavar=("HISTORY", "DEPENDENCIES"),
                    help="save the two private inputs for other reviews of the same history")
@@ -126,10 +127,15 @@ def branch(args):
 
 
 def save(args, raw, review):
-    if args.save_basis or args.save_reference:
+    if args.save_basis or args.save_reference or args.save_page:
         if not review.summary.get("scoped"):
             raise ValueError("the reference requires a signed question review")
         page = review.plan["page"]
+        if args.save_page:
+            study = review.cases[0][1].study
+            _, _, original = scope_review.original(study, page, review.plan["pageSha256"])
+            files.put(args.save_page, original)
+            print("Private starting page · SHA-256", digest(original), file=sys.stderr)
         if args.save_basis:
             for path, key in zip(args.save_basis, ("history", "inputs"), strict=True):
                 print(f"Private {key} · SHA-256", files.save(path, page[key]), file=sys.stderr)

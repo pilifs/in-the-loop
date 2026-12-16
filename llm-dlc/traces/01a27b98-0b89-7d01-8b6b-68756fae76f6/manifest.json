@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T09:36:01.624Z",
-  "duration_seconds": 43869,
+  "ended": "2026-12-16T09:50:28.847Z",
+  "duration_seconds": 44736,
   "stats": {
     "turns": 26,
-    "api_calls": 3417,
-    "tool_calls": 5682,
-    "tool_errors": 78,
+    "api_calls": 3477,
+    "tool_calls": 5781,
+    "tool_errors": 79,
     "compactions": 23,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 6504682,
-      "output_tokens": 1375463,
-      "cache_read_input_tokens": 647429700,
+      "input_tokens": 6573855,
+      "output_tokens": 1401588,
+      "cache_read_input_tokens": 662370007,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2979,
-    "Bash": 2354,
+    "exec": 3037,
+    "Bash": 2394,
     "apply_patch": 148,
-    "spawn_agent": 82,
+    "spawn_agent": 83,
     "send_message": 70,
     "followup_task": 44,
     "list_agents": 5
@@ -431,24 +431,24 @@
     {
       "index": 23,
       "started": "2026-12-16T09:24:26.495Z",
-      "ended": "2026-12-16T09:36:01.624Z",
+      "ended": "2026-12-16T09:50:28.847Z",
       "turns": 1,
-      "api_calls": 63,
+      "api_calls": 123,
       "usage": {
-        "input_tokens": 206986,
-        "output_tokens": 19616,
-        "cache_read_input_tokens": 9013113,
+        "input_tokens": 276159,
+        "output_tokens": 45741,
+        "cache_read_input_tokens": 23953420,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 209065
+      "peak_context_tokens": 279720
     }
   ],
   "log": {
-    "sha256": "c2b790aa7ad44ca2bb0affd82296327c6fdbbf2f5a05d28f26422fc27f825169",
-    "bytes": 51270873,
-    "lines": 27028,
+    "sha256": "618df91e60a3ba8502914f7c91c3031e3d9209b4f0271914ac9a52798b9945f6",
+    "bytes": 51871553,
+    "lines": 27516,
     "gzip_bytes": null,
-    "cutId": "852a53c38f20502781de3224acfb8c52fb5e088837282bab2a6a814835c4606b",
+    "cutId": "a75537c46d1552530b62ecaf02b134ee2243995b37533a5d709d4933e48d65b2",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -1021,6 +1021,14 @@
       "summary": "Rebuild signed question reviews from shared history and a small reference",
       "body": "A reviewer can now reopen both Tika edits and the separate worker observation from a checkout. A 35,072-byte reference restores the entire signed journal against its original digest. Other signed question reviews can share the same pair of inputs offline. The December example checks matching files in its own ancestry for 19 commits on other lines and keeps the ordinary Git importer separate.\n\nReproduced both projections with nonancestor Git reads denied, then checked the recorded matches against their original commits. The Tika and stall journals and HTML matched byte for byte. Reimported the Tika test from the collector. The isolated reader rejected ten bad inputs. All 302 affected tests passed in run 307ff3537e134b06b11ac8e7a7c88f1e.",
       "log_sha256": "c2b790aa7ad44ca2bb0affd82296327c6fdbbf2f5a05d28f26422fc27f825169"
+    },
+    {
+      "change_id": "mvvyrxlmtwmntpwpvsuunrqxoooozxsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fork a signed review and suggest the fewest extra questions",
+      "body": "Keep a verified history open over JSON lines. Try a new target without carrying over any implementation answers. Check the selected consequences periodically against full replay. If a question cannot reopen alone, suggest the smallest expansion or identify the first unreachable input. Recover the starting page to witness a new edit, as in the Hop example.\n\nOn the Tika history, 1,021 individual targets took a median 9.94 ms after startup, including periodic comparisons. Full replay reproduced all 20 distinct suggested expansions. The new Hop edit reached two questions with one change and matched 830 checkout receipts. Checked 2,500 solver comparisons, 1,050 generated and 24 real replay comparisons, a deliberate mismatch and a network-isolated archive readback. All 302 affected tests passed in run b3e70c62fb8945a2bf0baa9aa9832416.",
+      "log_sha256": "618df91e60a3ba8502914f7c91c3031e3d9209b4f0271914ac9a52798b9945f6"
     }
   ],
   "logs": {
@@ -1660,6 +1668,15 @@
       "lines": 27028,
       "gzip_bytes": null,
       "cutId": "852a53c38f20502781de3224acfb8c52fb5e088837282bab2a6a814835c4606b",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "618df91e60a3ba8502914f7c91c3031e3d9209b4f0271914ac9a52798b9945f6": {
+      "url": null,
+      "bytes": 51871553,
+      "lines": 27516,
+      "gzip_bytes": null,
+      "cutId": "a75537c46d1552530b62ecaf02b134ee2243995b37533a5d709d4933e48d65b2",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

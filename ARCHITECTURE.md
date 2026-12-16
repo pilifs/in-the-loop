@@ -327,6 +327,11 @@ The [reader](llm-dlc/tools/loop_review/review_reference.py) restores the complet
 The checkout example can rebuild the December inputs from local Git and [recorded matches](llm-dlc/tools/loop_review/examples/december-sources.json) for files from other lines.
 The [importer](llm-dlc/tools/loop_review/path_capture.py) confines those matches to the pinned December projections and checks the resulting digests.
 Ordinary capture still uses the original commits. The example’s test counts come from a separately pinned worker observation.
+[Interactive forks](llm-dlc/tools/loop_review/forks.md) keep the verified history, time proposal and phase fork fixed while accepting new question targets.
+The [reader](llm-dlc/tools/loop_review/scope_forks.py) checks every supported limit, replays retained worker changes and propagates them through the full dependency graph.
+It checks the original selection and periodically compares the resulting choices with ordinary replay.
+The minimum search can suggest a separate target with the fewest additional questions. No earlier implementation answers follow a fork.
+The reader can restore the original page for a separate witnessed implementation.
 [Fitting an earlier stall rule](llm-dlc/tools/loop_review/fit.md) protects the inputs to linked questions and passing jobs exposed by the proposed change.
 The [search](llm-dlc/tools/loop_review/stall_fit.py) selects an estimate range per purpose and checks it against a job-by-job projection.
 The browser returns a plan binding the original declaration, evidence, selected ranges, dependent results and proposed source.

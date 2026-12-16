@@ -42,6 +42,9 @@ class Review(unittest.TestCase):
         choices = {0: {0, 1}, 1: {0}, 2: {1}, 3: {0, 1}}
         self.assertEqual(scope_minimum.cover(choices, [4, 1, 2, 4]), (1, 2))
         self.assertEqual(scope_minimum.cover(choices, [3, 1, 2, 3]), (0,))
+        # A single question reached twice still counts only once outside the target.
+        extra = {0: {2, 3}, 1: {4}, 2: {4}, 3: {5, 6}}
+        self.assertEqual(scope_minimum.cover(choices, [1, 2, 2, 1], extra=extra), (1, 2))
         groups = [dict(purpose="test", estimate=n, jobs=[k]) for n, k in enumerate(("job/a", "job/b", "job/c"))]
         scope = dict(target=[0, 1], groups=groups,
                      users={"job/a": [0], "job/b": [1], "job/c": [0], "phase/p": [1]})
@@ -109,6 +112,16 @@ class Review(unittest.TestCase):
             attempt, = summary["attempts"]
             self.assertEqual((attempt["controls"], attempt["drift"], attempt["missedQuestions"]), (0, 0, 1))
             self.assertFalse(summary["ok"])
+            from loop_review import scope_forks
+            trials = scope_forks.Trials(cases[0][1])
+            # This recorded pass was exposed to a stall. Expanding the question
+            # scope cannot authorize losing the pass under the minimum objective.
+            protected = trials.request(dict(target=[0], minimize="questions", suggest=True))
+            self.assertEqual(protected["suggestion"]["unreachable"], [0])
+            full = trials.request(dict(target=[0, 1], audit=True))
+            self.assertTrue(full["exact"])
+            self.assertEqual(full["questions"]["intended"], [0, 1])
+            self.assertEqual(trials.request(dict(target=[0]))["scope"], scope)
             with self.assertRaisesRegex(ValueError, "another selection"):
                 proposal.inspect(raw, fingerprint=pin, scope=dict(scope, target=[1]))
 
