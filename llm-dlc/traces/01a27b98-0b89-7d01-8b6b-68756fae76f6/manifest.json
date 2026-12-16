@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T09:10:16.159Z",
-  "duration_seconds": 42324,
+  "ended": "2026-12-16T09:11:17.061Z",
+  "duration_seconds": 42385,
   "stats": {
     "turns": 25,
-    "api_calls": 3289,
-    "tool_calls": 5482,
+    "api_calls": 3296,
+    "tool_calls": 5493,
     "tool_errors": 76,
     "compactions": 22,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 6237074,
-      "output_tokens": 1330183,
-      "cache_read_input_tokens": 622012395,
+      "input_tokens": 6243942,
+      "output_tokens": 1331772,
+      "cache_read_input_tokens": 623590772,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2872,
-    "Bash": 2271,
+    "exec": 2879,
+    "Bash": 2275,
     "apply_patch": 145,
     "spawn_agent": 80,
     "send_message": 66,
@@ -414,24 +414,24 @@
     {
       "index": 22,
       "started": "2026-12-16T08:57:08.713Z",
-      "ended": "2026-12-16T09:10:16.159Z",
+      "ended": "2026-12-16T09:11:17.061Z",
       "turns": 1,
-      "api_calls": 70,
+      "api_calls": 77,
       "usage": {
-        "input_tokens": 220561,
-        "output_tokens": 21719,
-        "cache_read_input_tokens": 10191635,
+        "input_tokens": 227429,
+        "output_tokens": 23308,
+        "cache_read_input_tokens": 11770012,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 222030
+      "peak_context_tokens": 228811
     }
   ],
   "log": {
-    "sha256": "e1a19f2bd70852a8a6c8785e5c1cbef39feda2ce04c0b11f9a270750f5b72665",
-    "bytes": 49180500,
-    "lines": 26041,
+    "sha256": "83a6ad7494b22ab5484eb8b3ec3752569a97d9f806c712adbf55015c8ed5f1d2",
+    "bytes": 49238196,
+    "lines": 26089,
     "gzip_bytes": null,
-    "cutId": "88cc5d3751f3f17691f0f20005ddfe46aea3f003396531fff5f0b49ce8c0f191",
+    "cutId": "f77af97a83b0c6d6c54085a70c5f21f59b8087d42c0a10645f658d2ffb9efd74",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -980,6 +980,14 @@
       "summary": "Find the fewest worker edits that reopen a set of questions",
       "body": "Compare the broad estimate rule with a minimum over compatible groups. Keep phase edits fixed and protect the inputs behind exposed passes. Optionally require a full stall window on each eligible failure. Carry the objective through the signed comparison and the regression patch.\n\nOn the 4,031-job history the Tika change fell from 45 requests to five. Keeping all five failure windows took 98 changes instead of 706, with no passing crossings. Checked against 1,000 exhaustive comparisons, two witnessed pairs, two applied patches and 32 browser downloads. All 301 selected tests passed.",
       "log_sha256": "e1a19f2bd70852a8a6c8785e5c1cbef39feda2ce04c0b11f9a270750f5b72665"
+    },
+    {
+      "change_id": "tmmxnvxutzstokozwsptxkzzupsorlor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test the budget behind five Tika questions (verification pending)",
+      "body": "Freeze the smaller Tika selection and request a fresh test of the only changed input supporting those questions. Job 20261216-091031-loop-test-639840d9f8cf3204a5ba repeats the fix and parent steps at the original pinned source, with the original prepared inputs and the reviewed threshold. It exports no output patch.\n\nReproduced the proposal and source report digests, all 76 generated controls and the rule bytes. Verified the original logs, local bundle and job declaration against the second witnessed implementation. The changed-test selector chose no additional suites.",
+      "log_sha256": "83a6ad7494b22ab5484eb8b3ec3752569a97d9f806c712adbf55015c8ed5f1d2"
     }
   ],
   "logs": {
@@ -1592,6 +1600,15 @@
       "lines": 26041,
       "gzip_bytes": null,
       "cutId": "88cc5d3751f3f17691f0f20005ddfe46aea3f003396531fff5f0b49ce8c0f191",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "83a6ad7494b22ab5484eb8b3ec3752569a97d9f806c712adbf55015c8ed5f1d2": {
+      "url": null,
+      "bytes": 49238196,
+      "lines": 26089,
+      "gzip_bytes": null,
+      "cutId": "f77af97a83b0c6d6c54085a70c5f21f59b8087d42c0a10645f658d2ffb9efd74",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

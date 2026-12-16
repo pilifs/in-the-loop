@@ -51,6 +51,26 @@ They exclude loading, source checks, display and dispatch.
 A separate check compared the search with exhaustive enumeration on 1,000 small generated inputs.
 This optimizes the count of changed requests within the declared rule family. No fresh worker cost or result follows from that count.
 
+### One test from the smaller Tika edit
+
+The [five-request selection](../tools/loop_review/examples/tika-minimum.json) has a single changed input behind the detector.
+Its worker ran tests on the fix and parent of Tika #3543.
+The [fresh test](../../verification/jobs/2026/12/16/20261216-091031-loop-test-639840d9f8cf3204a5ba.json) requests both steps at 10,800 seconds instead of 21,600.
+It keeps the original source, readiness operation, report requirements and network isolation.
+It exports no output patch and replaces no earlier result.
+
+The second attempt of the private source review `b8048171b0a902c162ee3d07ad2eada91fd11adef9c24b5ab8c44f6badf27f94` supplies the proposed limits.
+Reproduce its dependency report and runner draft without the private journal from a trusted checkout.
+
+```sh
+tool=llm-dlc/tools/loop.py
+scope=llm-dlc/tools/loop_review/examples/tika-minimum.json
+python3 "$tool" paths --rounds --scope "$scope" --draft-rule runner_time.py --check \
+  --expect e41f1599805153d9201148bad29e858af63f1bd1823c6745edea8c9a7d2f9a27
+python3 "$tool" paths --rounds --scope "$scope" --source --runner-time runner_time.py --check \
+  --expect 9c2b1fb5f52fbc2ff31111a5106bd8ed58643a98584dd6d04c461323d5ac53f0
+```
+
 ## Three implementations of the same question selection
 
 [Record and verify a source review](../tools/loop_review/scope.md#compare-implementations-with-a-local-witness).
