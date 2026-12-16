@@ -588,6 +588,8 @@ It shares propagation with prompt forks and distinguishes contexts a decision on
 The adapter checks recorded actions first and consults the watcher's rule on each admissible alternative.
 The [v1 replay](llm-dlc/tools/loop_review/session_replay.py) supplies independent audits, portable replay and fallback if the rule changes.
 The [case reader](llm-dlc/tools/loop_review/session_case.py) accepts a retained measurement after compaction and includes it in the input commitment.
+When the handover considered a session distinct from both fork parent and child, a changed start can affect that prior session too.
+Prefixes containing such a start also bind the case reader in the engine digest, including in [worker comparisons](llm-dlc/tools/loop_review/session_worker.py).
 Restart requires a compatible snapshot with a separate pin or full comparison.
 The snapshot belongs to this read-only analysis and grants no permission to restore the live queue.
 [Downstream comparison](llm-dlc/tools/loop_review/downstream.py) checks the journal references in a time review from the same commit.

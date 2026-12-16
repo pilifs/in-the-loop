@@ -40,10 +40,44 @@ pub enum Invalid {
     Order,
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct State {
     through: u64,
     blocked: BTreeMap<u32, Cause>,
+}
+
+impl<'de> Deserialize<'de> for State {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Saved {
+            through: u64,
+            #[serde(deserialize_with = "entries")]
+            blocked: Vec<(u32, Cause)>,
+        }
+        // Retain duplicate keys until restore checks them. Deserializing
+        // straight into a map would silently discard the first occurrence.
+        fn entries<'de, D: serde::Deserializer<'de>>(input: D) -> Result<Vec<(u32, Cause)>, D::Error> {
+            struct Entries;
+            impl<'de> serde::de::Visitor<'de> for Entries {
+                type Value = Vec<(u32, Cause)>;
+                fn expecting(&self, fmt: &mut std::fmt::Formatter) -> std::fmt::Result {
+                    fmt.write_str("a map of context identifiers to causes")
+                }
+                fn visit_map<M: serde::de::MapAccess<'de>>(self, mut map: M) -> Result<Self::Value, M::Error> {
+                    let mut entries = Vec::new();
+                    while let Some(entry) = map.next_entry()? {
+                        entries.push(entry);
+                    }
+                    Ok(entries)
+                }
+            }
+            input.deserialize_map(Entries)
+        }
+        let saved = Saved::deserialize(deserializer)?;
+        Self::restore(saved.through, saved.blocked)
+            .map_err(|_| serde::de::Error::custom("invalid causal state"))
+    }
 }
 
 // The decision runs before any writes. Rules using the original turn format

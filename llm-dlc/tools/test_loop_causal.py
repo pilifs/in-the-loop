@@ -3,7 +3,7 @@ from random import Random
 import unittest
 from unittest.mock import patch
 
-from loop_review import encode, native, session_case, session_replay as reference, sessions
+from loop_review import digest, encode, native, session_case, session_replay as reference, sessions
 
 
 def start(n, brief, session, tokens, *, phase="review", hand="compact", previous=None, **fields):
@@ -62,6 +62,32 @@ class CausalReplay(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs at event 5"):
             sessions.replay(data, policy, 8)
 
+    def test_a_fork_reads_its_parent_and_can_still_change_a_distinct_prior_session(self):
+        prior, parent, child = ("a" * 64, "b" * 64, "c" * 64)
+        data = history([start(1, "first", prior, 100),
+                        start(2, "proving", child, 6000, hand="new", previous=prior, forkOf=parent, override=True),
+                        start(3, "own", prior, 4010), start(4, "other", parent, 4000)])
+        policy = dict(reference.BASE, threshold=7000)
+        session_case.validate(data)
+        earlier = reference.replay(data, policy, 1)
+        prefix = sessions.replay(data, policy, 2, earlier)
+        result = sessions.replay(data, policy, 4, prefix)
+        self.assertEqual(encode(result), encode(session_case.replay(data, policy, 4)))
+        rows = result["state"]["decisions"]
+        self.assertEqual([r["outcome"] for r in rows], ["preserved", "unknown", "dependent", "preserved"])
+        self.assertEqual((rows[2]["blockedBy"], rows[2]["via"]), (2, 2))
+        self.assertNotIn("session/" + parent, result["state"]["blocked"])
+        with self.assertRaisesRegex(ValueError, "incompatible"):
+            sessions.replay(data, policy, 4, reference.replay(data, policy, 2))
+        for invalid in ([0, 1], [1, 3], [2, 1], [True, 2]):
+            state = dict(prefix["state"], blocked={"session/" + prior: invalid})
+            bad = dict(prefix, state=state, stateSha256=digest(encode(state)))
+            with self.assertRaisesRegex(ValueError, "snapshot cause"):
+                sessions.replay(data, policy, 4, bad)
+        data["starts"][1]["forkOf"] = child
+        with self.assertRaisesRegex(ValueError, "fork"):
+            session_case.validate(data)
+
     def test_changed_live_rule_and_large_counts_still_go_through_the_reader(self):
         data = history([start(1, "a", "a" * 64, 4000)])
         policy = dict(reference.BASE, threshold=4000)
@@ -95,11 +121,11 @@ class CausalReplay(unittest.TestCase):
             variants = sessions._replays(data, policies, 121)
         if native.library():
             self.assertEqual(invoke.call_count, 1)
-        self.assertEqual(encode(variants), encode([reference.replay(data, p, 121) for p in policies]))
+        self.assertEqual(encode(variants), encode([session_case.replay(data, p, 121) for p in policies]))
         for bound in (2000, 4000, 5000, 5001):
             for phase in ("review", "all"):
                 policy = dict(reference.BASE, threshold=bound, phase=phase, allow=["review"])
-                expected = reference.replay(data, policy, 121)
+                expected = session_case.replay(data, policy, 121)
                 with patch.object(native, "query", wraps=native.query) as invoke:
                     first = sessions.replay(data, policy, 60)
                     actual = sessions.replay(data, policy, 121, first)

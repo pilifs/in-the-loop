@@ -12,39 +12,42 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T16:49:02.200Z",
-  "duration_seconds": 6615,
+  "ended": "2026-12-16T16:54:19.269Z",
+  "duration_seconds": 6932,
   "stats": {
     "turns": 3,
-    "api_calls": 569,
-    "tool_calls": 981,
+    "api_calls": 588,
+    "tool_calls": 1016,
     "tool_errors": 12,
     "compactions": 2,
-    "peak_context_tokens": 355288,
+    "peak_context_tokens": 356000,
     "usage": {
-      "input_tokens": 1002075,
-      "output_tokens": 197171,
-      "cache_read_input_tokens": 128499789,
+      "input_tokens": 1015426,
+      "output_tokens": 202474,
+      "cache_read_input_tokens": 135159792,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 504,
-    "Bash": 442,
+    "exec": 523,
+    "Bash": 455,
     "followup_task": 11,
+    "apply_patch": 9,
     "spawn_agent": 9,
     "send_message": 8,
-    "apply_patch": 6,
     "list_agents": 1
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "engine/README.md",
     "engine/review_benchmark.py",
+    "engine/src/causal.rs",
+    "lib/tests/event_engine.rs",
     "llm-dlc/loops/getintheloop-north-star-2-results.md",
     "llm-dlc/tools/loop_review/budget_forks.py",
     "llm-dlc/tools/loop_review/files.py",
     "llm-dlc/tools/loop_review/session_case.py",
+    "llm-dlc/tools/loop_review/session_worker.py",
     "llm-dlc/tools/loop_review/sessions.md",
     "llm-dlc/tools/loop_review/sessions.py",
     "llm-dlc/tools/test_loop_causal.py"
@@ -81,24 +84,24 @@
     {
       "index": 2,
       "started": "2026-12-16T16:19:16.385Z",
-      "ended": "2026-12-16T16:49:02.200Z",
+      "ended": "2026-12-16T16:54:19.269Z",
       "turns": 1,
-      "api_calls": 179,
+      "api_calls": 198,
       "usage": {
-        "input_tokens": 348338,
-        "output_tokens": 53481,
-        "cache_read_input_tokens": 41344025,
+        "input_tokens": 361689,
+        "output_tokens": 58784,
+        "cache_read_input_tokens": 48004028,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 342884
+      "peak_context_tokens": 356000
     }
   ],
   "log": {
-    "sha256": "c8a3a21f035270cf88e487383612ae526e1e22f7408977c30d6d6f28335ff2fd",
-    "bytes": 8299619,
-    "lines": 4729,
+    "sha256": "4ddcda9b0bf9e3e961ca77f13a4e7ead81be78babaf672bd9340e0971ab99068",
+    "bytes": 8416329,
+    "lines": 4887,
     "gzip_bytes": null,
-    "cutId": "f996f661e8e8f46348318af5b1544e5a3089cb573a2774d3ac64bb5500cbbed8",
+    "cutId": "752fa0e478e633d70f8b96b39ac74fe2dccad5c5dca4bbe7f1f7f2ea734acee7",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -215,6 +218,14 @@
       "summary": "Keep signed-zero request changes visible in narrowed reviews",
       "body": "An inherited exception can carry a request change even when numeric values compare equal. Use full replay whenever an excluded row contributes a change. Both job and purpose exceptions now preserve the original open request and first unexpected decision. The changed suite passed 78 tests across seven targets.",
       "log_sha256": "c8a3a21f035270cf88e487383612ae526e1e22f7408977c30d6d6f28335ff2fd"
+    },
+    {
+      "change_id": "xtqzozkxluolnwuppnxwnyxyywpsprnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track prior sessions separately from read-only fork parents",
+      "body": "A proving run can leave a prior session before forking an unrelated parent. Carry uncertainty to the prior session, keep the fork parent read-only and require a compatible reader for snapshots covering this case. Reject invalid causes during restoration. The native and portable readers matched across 2,000 generated restarts and reproduced the historical worker response, and all 421 changed tests passed.",
+      "log_sha256": "4ddcda9b0bf9e3e961ca77f13a4e7ead81be78babaf672bd9340e0971ab99068"
     }
   ],
   "logs": {
@@ -341,6 +352,15 @@
       "lines": 4729,
       "gzip_bytes": null,
       "cutId": "f996f661e8e8f46348318af5b1544e5a3089cb573a2774d3ac64bb5500cbbed8",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "4ddcda9b0bf9e3e961ca77f13a4e7ead81be78babaf672bd9340e0971ab99068": {
+      "url": null,
+      "bytes": 8416329,
+      "lines": 4887,
+      "gzip_bytes": null,
+      "cutId": "752fa0e478e633d70f8b96b39ac74fe2dccad5c5dca4bbe7f1f7f2ea734acee7",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

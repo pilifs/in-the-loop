@@ -16,7 +16,7 @@ CODE = {"engine": "llm-dlc/tools/loop_review/session_replay.py", "rule": "llm-dl
 
 
 def collect(case, key, revision):
-    from . import branch, session_capture, worker_version
+    from . import branch, session_capture, session_case, worker_version
     from .capture import LocalTree
 
     class WorkerTree(LocalTree):
@@ -78,12 +78,20 @@ def collect(case, key, revision):
     passed = f"{test.split('.')[1]} (__main__.{test}) ... ok".encode()
     if not response or companion.splitlines()[:1] != [passed]:
         raise ValueError("missing response or requested test in the worker log")
+
+    def adapter():
+        path = "llm-dlc/tools/loop_review/session_case.py"
+        if source.regular_paths([path]) != {path}:
+            raise ValueError("missing worker session context adapter")
+        return digest(source.read_many([path])[path])
+
+    code = {name: digest(blobs[path]) for name, path in CODE.items()}
     packet = dict(schema=SCHEMA, job=key, attempt=fact["attempt"], source=source.sha, collector=git.sha,
                   runner=fact["runnerCommit"], runnerSha256=fact["runnerDigest"],
                   jobSha256=fact["specSha256"], indexSha256=refs["verification-results-index/v1"]["sha256"],
                   receiptSha256=refs["itl-job-result/v2"]["sha256"], logPath=log_path, logSha256=step["log"]["sha256"],
                   commandSha256=digest(spec["run"].encode()), caseSha256=match[2], responseSha256=digest(response),
-                  code={key: digest(blobs[path]) for key, path in CODE.items()},
+                  code=session_case.bind_code(history, case["through"], code, adapter),
                   test=match[3], executed=tests["executed"], skipped=tests["skipped"], network="none")
     return packet, history
 

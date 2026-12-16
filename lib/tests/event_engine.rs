@@ -747,6 +747,10 @@ fn invalid_causal_ranges_leave_the_previous_prefix_intact() {
     assert_eq!(State::restore(5, [(1, Cause(2, 3)); 2]), Err(Invalid::State));
     let edit = causal::Review { bound: Some(10) };
     let mut state = State::restore(5, [(4, Cause(2, 4))]).unwrap();
+    let raw = serde_json::to_vec(&state).unwrap();
+    assert_eq!(serde_json::from_slice::<State>(&raw).unwrap(), state);
+    assert!(serde_json::from_str::<State>(r#"{"through":0,"blocked":{"1":[99,99]}}"#).is_err());
+    assert!(serde_json::from_str::<State>(r#"{"through":3,"blocked":{"1":[1,1],"1":[2,3]}}"#).is_err());
     let before = state.clone();
     let step = |position| Step { position, reads: vec![4], writes: vec![u32::MAX], test: Test::Same };
     assert_eq!(edit.replay(&mut state, 4, &[]), Err(Invalid::Order));

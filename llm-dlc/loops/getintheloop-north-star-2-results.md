@@ -48,6 +48,12 @@ The separate worker comparison could link 127 of 4,031 jobs to unique starts.
 It reproduced the two recorded threshold results with 41 and 25 blocked jobs respectively.
 The remaining jobs have no such attribution.
 
+Two generated cases exposed errors that these historical inputs missed.
+An already exempt job can still carry a different request when a recorded negative zero is compared with a computed positive zero.
+Such an edit now goes through full replay and keeps that request in its summary.
+When a run leaves one session and forks a second to create a third, the first session can lose support while the second stays read-only.
+Both readers now enforce that distinction and reject old snapshots that skipped the dependency.
+
 ## Rebuilding runner code identities
 
 The [runner inventory reader](../tools/loop_review/runner_inventory.py) rebuilds the code identities used by admission, capacity and time reviews in batches.

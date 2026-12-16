@@ -46,18 +46,19 @@ def _replays(history, policies, through, checkpoint=None):
     if checkpoint is not None and len(policies) != 1:
         raise ValueError("a restart requires a single policy")
     if not native.library():
-        return [engine.replay(history, p, through, checkpoint) for p in policies]
-    code = engine.version()
+        return [session_case.replay(history, p, through, checkpoint) for p in policies]
     if type(through) is not int or not 0 < through <= len(history["eventSha256"]):
         raise ValueError("choose a position in the journal")
     for policy in policies:
         engine.check_policy(policy, history["starts"], through)
-    pos, state = (engine.restore(history, checkpoint, policies[0], through, code) if checkpoint else
-                  (0, dict(blocked={}, decisions=[])))
+    if not policies:
+        return []
+    code = session_case.version(history, through)
+    pos, state = session_case.restore(history, checkpoint, policies[0], through)
     starts = [s for s in history["starts"] if pos < s["sequence"] <= through]
     if (any((p["threshold"] or 0).bit_length() > 64 for p in policies)
             or any(((s["handover"] or {}).get("contextTokens") or 0).bit_length() > 64 for s in starts)):
-        return [engine.replay(history, p, through, checkpoint) for p in policies]
+        return [session_case.replay(history, p, through, checkpoint) for p in policies]
     prefix = engine.prefix(history, through)
     ids = {}
 
@@ -76,8 +77,10 @@ def _replays(history, policies, through, checkpoint=None):
         hand, fork = item["handover"], item.get("forkOf")
         writes = [slot("brief/" + item["brief"]), slot("session/" + item["session"])]
         reads = [slot("session/" + fork)] if fork else []
-        if hand and hand["session"] != item["session"]:
-            (reads if fork else writes).append(slot("session/" + hand["session"]))
+        # A proving session may fork B after deciding to leave A. A change
+        # could continue A. Only the actual fork parent B is read-only.
+        if hand and hand["session"] not in (item["session"], fork):
+            writes.append(slot("session/" + hand["session"]))
         test = "Same"
         if active and engine.selected(item, active[0]):
             if item.get("override"):
@@ -95,7 +98,7 @@ def _replays(history, policies, through, checkpoint=None):
             # A disagreement invalidates the suffix before we read it.
             row = _row(item, policy, decision)
             if row is None:
-                snapshots.append(engine.replay(history, policy, through, checkpoint))
+                snapshots.append(session_case.replay(history, policy, through, checkpoint))
                 break
             rows.append(row)
         else:
@@ -199,9 +202,9 @@ def run(args, offline):
     end = len(history["eventSha256"]) if args.through is None else args.through
     snapshot = replay(history, policy, end, saved)
     if args.audit:
-        if encode(saved) != encode(engine.replay(history, saved["policy"], saved["through"])):
+        if encode(saved) != encode(session_case.replay(history, saved["policy"], saved["through"])):
             raise ValueError("snapshot differs from full replay at its recorded position")
-        if encode(snapshot) != encode(engine.replay(history, policy, end)):
+        if encode(snapshot) != encode(session_case.replay(history, policy, end)):
             raise ValueError("restored decisions or state differ from full replay")
         print("Restart matched a full replay.", file=sys.stderr)
     report = engine.report(history, sha, snapshot)

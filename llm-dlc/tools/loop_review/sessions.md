@@ -95,6 +95,11 @@ A fork or proving override might change the ordinary rule.
 The reader leaves such choices unassessed.
 
 A changed action opens that session and brief to fresh work.
+The parent of a fork supplies an input and stays untouched.
+A proving run can consider continuing one session, leave it behind and start a child of a different parent.
+In that case the proposal could also have continued the first session. Its later measurements become unsupported.
+Prefixes that contain this three-session case bind the [extended reader](session_case.py) in the engine digest.
+A snapshot from before such an event remains usable. An older reader's snapshot covering it needs a fresh replay.
 Subsequent starts that touch either pass the uncertainty to their own sessions and briefs, even without a handover.
 For these rows `blockedBy` traces the original change, `via` the preceding dependency, and `proposed` stays empty.
 Other starts are conditional on the recorded launch order and session selection.
