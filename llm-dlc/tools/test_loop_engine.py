@@ -286,3 +286,21 @@ class ReviewEngine(unittest.TestCase):
         with self.assertRaises(ValueError):
             forks(dict(policy, keepJobs=["absent-name"]))
         self.assertEqual(encode(original), encode(files.review(history, "pin", policy)))
+
+    def test_inherited_exceptions_keep_signed_zero_requests_in_summary(self):
+        from loop_review import budget_forks, engine, files
+
+        first = dict(id="a", purpose="verify", estimate=150, ceiling=0, timeout=-0.0, ratio=2, warning=False,
+                     contextSha256="1" * 64, explicit=None, status="passed", wall=2, steps=[])
+        second = dict(first, id="b", purpose="test", ceiling=1000, timeout=600)
+        history = dict(jobs=[first, second], revision="1" * 40, sourceGaps=0)
+        for exceptions in (dict(keepJobs=["a"]), dict(keep=["verify"])):
+            policy = dict(engine.DEFAULT, multiplier=2, **exceptions)
+            saved = files.receipt(files.review(history, "pin", policy))
+            forks = budget_forks.Forks(history, "pin", saved)
+            child = dict(policy, keepJobs=["a", "b"])
+            actual = forks(child)
+            self.assertEqual(encode(actual), encode(forks.full(child)))
+            self.assertTrue(actual[0]["rows"][0]["open"])
+            self.assertEqual(actual[1]["summary"]["open"], 1)
+            self.assertEqual(actual[1]["summary"]["firstUnexpected"], "a")

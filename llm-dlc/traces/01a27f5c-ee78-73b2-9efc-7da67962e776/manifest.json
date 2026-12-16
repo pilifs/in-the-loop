@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T16:47:54.644Z",
-  "duration_seconds": 6548,
+  "ended": "2026-12-16T16:49:02.200Z",
+  "duration_seconds": 6615,
   "stats": {
     "turns": 3,
-    "api_calls": 563,
-    "tool_calls": 969,
+    "api_calls": 569,
+    "tool_calls": 981,
     "tool_errors": 12,
     "compactions": 2,
     "peak_context_tokens": 355288,
     "usage": {
-      "input_tokens": 997984,
-      "output_tokens": 195239,
-      "cache_read_input_tokens": 126456892,
+      "input_tokens": 1002075,
+      "output_tokens": 197171,
+      "cache_read_input_tokens": 128499789,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 498,
-    "Bash": 436,
+    "exec": 504,
+    "Bash": 442,
     "followup_task": 11,
     "spawn_agent": 9,
     "send_message": 8,
@@ -81,24 +81,24 @@
     {
       "index": 2,
       "started": "2026-12-16T16:19:16.385Z",
-      "ended": "2026-12-16T16:47:54.644Z",
+      "ended": "2026-12-16T16:49:02.200Z",
       "turns": 1,
-      "api_calls": 173,
+      "api_calls": 179,
       "usage": {
-        "input_tokens": 344247,
-        "output_tokens": 51549,
-        "cache_read_input_tokens": 39301128,
+        "input_tokens": 348338,
+        "output_tokens": 53481,
+        "cache_read_input_tokens": 41344025,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 338900
+      "peak_context_tokens": 342884
     }
   ],
   "log": {
-    "sha256": "af3f82b12af67aeb005edef585f5bdb2b25c2c747672d43fc2bc1d01c63a92c0",
-    "bytes": 8261654,
-    "lines": 4677,
+    "sha256": "c8a3a21f035270cf88e487383612ae526e1e22f7408977c30d6d6f28335ff2fd",
+    "bytes": 8299619,
+    "lines": 4729,
     "gzip_bytes": null,
-    "cutId": "45840100faa14ebc2c1c9f4bdc81bbb5a10b53afe9603083dd9f4bcb2b5ef1c9",
+    "cutId": "f996f661e8e8f46348318af5b1544e5a3089cb573a2774d3ac64bb5500cbbed8",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -207,6 +207,14 @@
       "summary": "Batch source verification for runner admission and time reviews",
       "body": "Build both historical runner inventories once from verified Git objects and share them across the three projections. Compared all three against their previous results for 299 runner commits. Worker verification used 333 Git commands instead of 2,413. Pinned admission, capacity, fork and dependency digests matched. The changed suite passed 340 tests across 15 targets.",
       "log_sha256": "af3f82b12af67aeb005edef585f5bdb2b25c2c747672d43fc2bc1d01c63a92c0"
+    },
+    {
+      "change_id": "wlqumyxrrportnzymowyvrompwkwyvpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep signed-zero request changes visible in narrowed reviews",
+      "body": "An inherited exception can carry a request change even when numeric values compare equal. Use full replay whenever an excluded row contributes a change. Both job and purpose exceptions now preserve the original open request and first unexpected decision. The changed suite passed 78 tests across seven targets.",
+      "log_sha256": "c8a3a21f035270cf88e487383612ae526e1e22f7408977c30d6d6f28335ff2fd"
     }
   ],
   "logs": {
@@ -324,6 +332,15 @@
       "lines": 4677,
       "gzip_bytes": null,
       "cutId": "45840100faa14ebc2c1c9f4bdc81bbb5a10b53afe9603083dd9f4bcb2b5ef1c9",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "c8a3a21f035270cf88e487383612ae526e1e22f7408977c30d6d6f28335ff2fd": {
+      "url": null,
+      "bytes": 8299619,
+      "lines": 4729,
+      "gzip_bytes": null,
+      "cutId": "f996f661e8e8f46348318af5b1544e5a3089cb573a2774d3ac64bb5500cbbed8",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

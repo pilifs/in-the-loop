@@ -45,7 +45,11 @@ class Forks:
         for i, row in enumerate(self.parent["rows"]):
             key, purpose = row["id"], row["purpose"]
             if row["planGap"] or key in keep or purpose in policy["keep"]:
-                continue  # invariant across all narrower proposals
+                # An inherited exception can still be open. In particular
+                # -0.0 and 0 compare equal but have different request bytes.
+                if row["open"] or row["outcome"] in ("intended", "unexpected"):
+                    return None
+                continue
             fact = row["evidence"]
             values = fact["estimate"], fact["explicit"], fact["ceiling"], fact["timeout"], row["after"]["timeout"]
             if any(n is not None and not representable(n) for n in values):
