@@ -38,10 +38,10 @@ def clocks(report):
     return steps, targets, passes, missing
 
 
-def constraints(original, base, ordered):
+def constraints(original, base, ordered, *, allow_empty=False):
     policy = original["policy"]
     if (implementation.scope(policy) != "budget" or policy["floor"] > engine.DEFAULT["floor"]
-            or policy["multiplier"] > engine.DEFAULT["multiplier"] or not original["summary"]["open"]):
+            or policy["multiplier"] > engine.DEFAULT["multiplier"] or not allow_empty and not original["summary"]["open"]):
         raise ValueError("fit needs an earlier budget proposal with at least one changed request")
     nodes = base["nodes"]
     _, targets, passes, _ = clocks(original)

@@ -19,6 +19,35 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## When new questions depend on old changes
+
+[Reproduce the comparison](../tools/loop_review/fit.md#does-a-rule-still-work-on-later-jobs).
+The [December 5 rule](../tools/loop_review/examples/december-5-stalls.json) satisfied the review goals on the 3,197 jobs and 92 linked questions at `0d384185`.
+All 535 changed requests still changed on December 15 at `73efcaff`, alongside 98 of 834 added jobs.
+The implementation matched every checked decision and all 121 generated controls.
+**The rule still failed the later goals.**
+
+* Two passing resolution steps crossed 300 seconds at 311.491 and 358.019 seconds.
+* Of 1,021 linked questions, 194 lost support. One was a refutation at Spring Data Elasticsearch #3023, D10.5. Its measurement request moved from 1,680 to 420 seconds.
+* Changes to added jobs alone blocked 188 questions. Changes to both groups blocked three at Commons CLI #443. Changes only to earlier jobs blocked three at JUnit #6046 through `20261201-043000-java-pr-fast-follow-junit-framework-6046-9c8575ec`.
+* The wider repair restored 170 requests. It retained 463 changes including four on added jobs. Nine more jobs depended on those changes. The focused repair kept 162 changes. Both retained all five failure windows, removed both passing crossings and protected all 1,021 linked questions. Another 260 questions remained unknown. Neither repair establishes a faster or more effective worker.
+
+The first blocker for using the frozen rule as reviewed was loss of required evidence.
+Reconsider it with new worker observations under the changed limits or after narrowing the rule.
+The two narrower drafts agreed with the declarations and 106 and 81 generated checks respectively.
+The scope matters. A fresh search on December 15 would also change three jobs outside the earlier ranges.
+
+At an intermediate revision on December 11 (`76d884bd`, 3,460 jobs), the same December 5 rule blocked ten jsoup #2615 questions despite zero passing crossings.
+Narrowing there preserved every linked question on December 11.
+That repair then blocked 184 questions on December 15.
+Narrowing twice produced the same Python source as narrowing directly from December 5 to 15.
+An independent enumeration matched changed requests, blocked jobs, launches and questions for the original and wider repair on all three pairs of dates, including the December 11 rule fitted independently.
+These are retrospective comparisons. The rules were derived during this review.
+
+On this host, five fresh Python 3.14.4 processes per operation with warm local files and an empty executable search path took a median 795 ms for the December 15 search, 1,041 ms to reproduce the earlier choice and compare both repairs on December 15, and 813 ms to check saved answers for the wider repair.
+Writing the interactive page brought those medians to 826, 1,089 and 833 ms.
+The comparisons include reading and verifying the inputs. They exclude Git capture, live source execution and browser startup.
+
 ## An estimate range the runner can use
 
 [Fit a proposed budget change](../tools/loop_review/fit.md) at `73efcaff`.

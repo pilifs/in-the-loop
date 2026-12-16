@@ -1,5 +1,15 @@
 # Review a change to the factory
 
+## Challenge a reviewed rule on later work
+
+```sh
+python3 llm-dlc/tools/loop.py paths --from-plan-rev \
+  --plan llm-dlc/tools/loop_review/examples/december-5-stalls.json --html comparison.html
+```
+
+[Inspect the 194 blocked questions](fit.md#does-a-rule-still-work-on-later-jobs) and try two narrower rules.
+Choose **Earlier jobs only** to see why checking just the added jobs would miss three JUnit observations.
+
 ## Find a narrower rule
 
 [Choose a range of estimates](fit.md) that preserves the known inputs behind all linked questions and leaves time to check for a stall on five historical failures.

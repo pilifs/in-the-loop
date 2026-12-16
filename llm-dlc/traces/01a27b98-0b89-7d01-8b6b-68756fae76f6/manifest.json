@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T07:16:41.049Z",
-  "duration_seconds": 35509,
+  "ended": "2026-12-16T07:26:23.954Z",
+  "duration_seconds": 36092,
   "stats": {
     "turns": 21,
-    "api_calls": 2754,
-    "tool_calls": 4615,
-    "tool_errors": 59,
+    "api_calls": 2807,
+    "tool_calls": 4711,
+    "tool_errors": 60,
     "compactions": 18,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 5156840,
-      "output_tokens": 1131853,
-      "cache_read_input_tokens": 520648904,
+      "input_tokens": 5210698,
+      "output_tokens": 1149577,
+      "cache_read_input_tokens": 532674980,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2406,
-    "Bash": 1936,
-    "apply_patch": 111,
+    "exec": 2459,
+    "Bash": 1971,
+    "apply_patch": 119,
     "spawn_agent": 68,
     "send_message": 54,
     "followup_task": 35,
@@ -70,6 +70,7 @@
     "llm-dlc/tools/loop_review/implementation.py",
     "llm-dlc/tools/loop_review/page.py",
     "llm-dlc/tools/loop_review/paths.py",
+    "llm-dlc/tools/loop_review/paths_page.py",
     "llm-dlc/tools/loop_review/portable.py",
     "llm-dlc/tools/loop_review/progress.py",
     "llm-dlc/tools/loop_review/projection.py",
@@ -82,6 +83,7 @@
     "llm-dlc/tools/loop_review/review_patch.py",
     "llm-dlc/tools/loop_review/runner_case.py",
     "llm-dlc/tools/loop_review/stall_fit.py",
+    "llm-dlc/tools/loop_review/stall_transfer.py",
     "llm-dlc/tools/loop_review/tour.py",
     "llm-dlc/tools/loop_review/window.py",
     "llm-dlc/tools/loop_review/window_example.py",
@@ -349,24 +351,24 @@
     {
       "index": 18,
       "started": "2026-12-16T07:01:39.328Z",
-      "ended": "2026-12-16T07:16:41.049Z",
+      "ended": "2026-12-16T07:26:23.954Z",
       "turns": 1,
-      "api_calls": 79,
+      "api_calls": 132,
       "usage": {
-        "input_tokens": 200159,
-        "output_tokens": 27151,
-        "cache_read_input_tokens": 11210124,
+        "input_tokens": 254017,
+        "output_tokens": 44875,
+        "cache_read_input_tokens": 23236200,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 196910
+      "peak_context_tokens": 250116
     }
   ],
   "log": {
-    "sha256": "d33982ee7b1ceaee07c2ec408153bdafc6b84fe6b0693cf54097e88358f536c8",
-    "bytes": 40637526,
-    "lines": 21891,
+    "sha256": "b29b93dc4cbf83d65f5d3b157fd652bd03d8b9e52415eebb5da3f6e54ecdf6ca",
+    "bytes": 41087980,
+    "lines": 22322,
     "gzip_bytes": null,
-    "cutId": "245b2c079a86b8a1725948e4646f4290c1ce5f5fa0e14f5fe5494995409674a1",
+    "cutId": "5bc02fc55e09e5df282855ea1bcfa3b22ea5e685107fe190bdba90a47711f224",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -851,6 +853,14 @@
       "summary": "Fit earlier stall checks to the worker inputs behind JVM results",
       "body": "A reviewer can keep the requests behind linked questions and exposed passing jobs while choosing how many other requests to change. The CLI and offline page share a plan with at most one estimate range per purpose. Replay checks its job-level projection and the actual runner functions, including probes next to each endpoint.\n\nAt 73efcaff the focused rule changed 162 older jobs. Five failed jobs had time for a full stall window, zero passes newly crossed a threshold and all 1,021 linked questions kept their inputs. The wider rule changed 466 jobs. Both drafts agreed on all comparable decisions and 81 and 111 controls. Widening one endpoint by one representable value failed a control while agreeing on history.\n\nThe changed tests passed 2,763 checks. An independent enumeration matched the interval choices on three cohorts and 3,000 generated examples. Chromium checked 20 downloads against the CLI at two widths. No live threshold changed.",
       "log_sha256": "d33982ee7b1ceaee07c2ec408153bdafc6b84fe6b0693cf54097e88358f536c8"
+    },
+    {
+      "change_id": "vsqpwylrpsqpyvxpnmmvrosnlmskksry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Challenge a frozen stall rule on new jobs and question paths",
+      "body": "Reproduce an earlier fit from local Git or pinned files. Transfer its executable ranges to a second history and trace blocked results through earlier and added jobs. The offline review can return a narrower plan constrained to the original ranges.\n\nThe December 5 rule met its goals on 3,197 jobs. On December 15 it exposed two passing crossings and blocked 194 questions, three through changes solely on earlier jobs. The wider repair kept 463 changes and all five failure windows without blocking any of the 1,021 linked questions. It also agreed with the implementation on 4,033 jobs at the collector revision fb3c0124, including 106 generated controls. New outcomes remain open.\n\nAll 294 selected tests passed. Independent traversals matched three pairs of histories. Direct and two-stage repairs produced identical Python. A network-isolated reader reproduced nine report digests and 17 files. Chromium checked 10 downloads on desktop and mobile widths. Reversing the transfer flagged lost jobs and questions.",
+      "log_sha256": "b29b93dc4cbf83d65f5d3b157fd652bd03d8b9e52415eebb5da3f6e54ecdf6ca"
     }
   ],
   "logs": {
@@ -1391,6 +1401,15 @@
       "lines": 21891,
       "gzip_bytes": null,
       "cutId": "245b2c079a86b8a1725948e4646f4290c1ce5f5fa0e14f5fe5494995409674a1",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "b29b93dc4cbf83d65f5d3b157fd652bd03d8b9e52415eebb5da3f6e54ecdf6ca": {
+      "url": null,
+      "bytes": 41087980,
+      "lines": 22322,
+      "gzip_bytes": null,
+      "cutId": "5bc02fc55e09e5df282855ea1bcfa3b22ea5e685107fe190bdba90a47711f224",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

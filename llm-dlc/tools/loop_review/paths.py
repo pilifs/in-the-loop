@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 
-from . import PORTABLE, bundle, digest, edits, encode, engine, files, impact, path_graph, stall_fit
+from . import PORTABLE, bundle, digest, edits, encode, engine, files, impact, path_graph, stall_fit, stall_transfer
 
 REFERENCE = "bd4a2252311cee8cb3a892b67fffbc8d76bb1ede0c8b83a286aa49a23a4f6c77"
 SCOPES = ("original", "cited", "inputs", "purposes")
@@ -28,6 +28,14 @@ def arguments(p):
     search.add_argument("--fit", choices=stall_fit.STRATEGIES,
                         help="narrow an earlier budget change to keep question inputs and avoid passing crossings")
     search.add_argument("--plan", type=Path, help="reproduce a fitted rule, optionally comparing its implementation")
+    earlier = p.add_mutually_exclusive_group()
+    earlier.add_argument("--from-cohort", nargs=2, metavar=("HISTORY", "INPUTS"),
+                         help="verify --plan on these earlier files and transfer its rule onto the current history")
+    if not PORTABLE:
+        earlier.add_argument("--from-plan-rev", action="store_true",
+                             help="transfer from the plan's pinned revision using local Git and the digest cache")
+    p.add_argument("--narrow", choices=("focused", "wide"),
+                   help="select a narrower alternative on the new history, staying inside the earlier ranges")
     p.add_argument("--save-plan", type=Path, help="save the selected rule and the evidence behind it")
     p.add_argument("--draft-rule", type=Path, help="write a runner_time.py draft for a fitted rule meeting its goals")
     p.add_argument("--save", type=Path, help="write this choice as a time receipt")
@@ -61,21 +69,29 @@ def _inputs(args):
             raise ValueError("paths differ from the pinned Git history")
         return history, sha, imported, imported_pin
 
+    job_path, inputs = _cached(impact.REVISION, impact.HISTORY, REFERENCE)
+    history, sha = files.load(args.history or job_path, impact.HISTORY)
+    return history, sha, files.read(inputs, REFERENCE)[0], REFERENCE
+
+
+def _cached(revision, history_pin, inputs_pin):
     import immutable
+    bundle._hex(revision, 40)
+    bundle._hex(history_pin)
+    bundle._hex(inputs_pin)
     root = Path.home() / ".cache/in-the-loop/loop-review"
-    job_path, inputs = (root / (pin + ".loop") for pin in (impact.HISTORY, REFERENCE))
+    job_path, inputs = (root / (pin + ".loop") for pin in (history_pin, inputs_pin))
     if not inputs.exists() or not job_path.exists():
         from . import path_capture
-        print(f"Importing dependencies at {impact.REVISION} from local Git…", file=sys.stderr)
-        history, data = path_capture.at(impact.REVISION)
-        for path, pin, doc in ((job_path, impact.HISTORY, history), (inputs, REFERENCE, data)):
+        print(f"Importing dependencies at {revision} from local Git…", file=sys.stderr)
+        history, data = path_capture.at(revision)
+        for path, pin, doc in ((job_path, history_pin, history), (inputs, inputs_pin, data)):
             raw = encode(doc)
             if digest(raw) != pin:
                 raise ValueError("dependency import differs from the reference cohort")
             if not path.exists():
                 immutable.publish(path, pin.encode() + b"\n" + raw + b"\n")
-    history, sha = files.load(args.history or job_path, impact.HISTORY)
-    return history, sha, files.read(inputs, REFERENCE)[0], REFERENCE
+    return job_path, inputs
 
 
 def _choice(base, ordered, launches, original, time, receipt):
@@ -97,13 +113,22 @@ def _source(report, source):
                   sourceReportSha256=digest(encode(source)))
 
 
-def _fit(report, ordered, history, original, plan):
+def _fit(report, ordered, history, original, plan, *, carried=None, alternatives=True):
     selected, intent = report["selected"], report["intent"]
-    fit = stall_fit.constraints(original, report, ordered)
+    fit = stall_fit.constraints(original, report, ordered, allow_empty=carried is not None)
     bands = stall_fit.intervals(original["rows"], fit)
     report.update(schema="factory-fitted-paths/v1", fit=dict(fit, fromPlan=plan is not None))
     choices = report["choices"]
-    if plan is None:
+    if carried is not None:
+        first = choices["carried"] = choices.pop("original")
+        first.update(bands=carried["bands"], plan=carried, goals=stall_fit.goals(fit, first, original))
+        if not alternatives or not fit["changed"]:
+            if selected != "carried":
+                raise ValueError("no changed requests to narrow on this cohort")
+            return report
+        # Whole-purpose generalization could widen the inherited range between observed estimates.
+        del bands["purposes"]
+    elif plan is None:
         first = choices["original"]
         first.update(bands=None, plan=None, goals=stall_fit.goals(fit, first, original))
     else:
@@ -112,6 +137,8 @@ def _fit(report, ordered, history, original, plan):
         choices.clear()
     for label in (bands if plan is None else [selected]):
         rule = stall_fit.Rule(dict(original["policy"], keepJobs=[]), bands[label])
+        if carried is not None:
+            stall_transfer.contained(carried["bands"], rule.bands)
         time = rule.project(history, report["historySha256"], original)
         choice = _choice(report, ordered, {}, original, time, files.receipt(time))
         choice.update(bands=rule.bands, goals=stall_fit.goals(fit, choice, time))
@@ -125,29 +152,14 @@ def _fit(report, ordered, history, original, plan):
 def compare(history, sha, data, pin, branch, intent, selected, *, source=None, fit=False, plan=None):
     base, launches = path_graph.graph(history, sha, data, branch)
     original = source or (files.reproduce(intent, history, sha) if intent else files.review(history, sha, engine.DEFAULT))
-    if original["summary"]["violations"]:
-        raise ValueError("time rule violates recorded limits")
-    nodes = base["nodes"]
-    for row in original["rows"]:
-        if not row.get("recordedRequest"):
-            node = nodes["job/" + row["id"]]
-            node["gap"] = node["gap"] or row["planGap"] or row["warningGap"] or "unknown worker request"
-    ordered = path_graph.order(nodes)
-    report = dict(base, schema="factory-path-review/v1", revision=history["revision"], historySha256=sha,
-                  evidenceSha256=pin, selected=selected, kind="source" if source else "proposal", intent=intent)
-    if source:
-        if selected != "original":
-            raise ValueError("check implemented rules with the original policy selection")
-        _source(report, source)
-        receipt = None
-    else:
-        receipt = intent or files.receipt(original)
-    choices = report["choices"] = {"original": _choice(base, ordered, launches, original, original, receipt)}
+    report, ordered = _initial(history, sha, pin, base, launches, original, intent, selected, source)
     if fit:
         return _fit(report, ordered, history, original, plan)
     if source:
         return report
 
+    choices = report["choices"]
+    nodes = report["nodes"]
     # The immediate and complete alternatives share the same parent, even when it is already a fork.
     direct, required = path_graph.required(nodes, ordered, base["questions"])
     policy = original["policy"]
@@ -166,6 +178,67 @@ def compare(history, sha, data, pin, branch, intent, selected, *, source=None, f
     return report
 
 
+def _initial(history, sha, pin, base, launches, original, intent, selected, source=None):
+    if original["summary"]["violations"]:
+        raise ValueError("time rule violates recorded limits")
+    nodes = base["nodes"]
+    for row in original["rows"]:
+        if not row.get("recordedRequest"):
+            node = nodes["job/" + row["id"]]
+            node["gap"] = node["gap"] or row["planGap"] or row["warningGap"] or "unknown worker request"
+    ordered = path_graph.order(nodes)
+    report = dict(base, schema="factory-path-review/v1", revision=history["revision"], historySha256=sha,
+                  evidenceSha256=pin, selected=selected, kind="source" if source else "proposal", intent=intent)
+    if source:
+        if selected != "original":
+            raise ValueError("check implemented rules with the original policy selection")
+        _source(report, source)
+        receipt = None
+    else:
+        receipt = intent or files.receipt(original)
+    report["choices"] = {"original": _choice(base, ordered, launches, original, original, receipt)}
+    return report, ordered
+
+
+def _implemented(args, history, sha, plan, rule, report, label):
+    source, packet = impact.evaluate(args, history, sha, plan, fitted=rule)
+    if source["summary"]["violations"]:
+        raise ValueError("time rule violates recorded limits")
+    _source(report, source)
+    actual = _choice(report, path_graph.order(report["nodes"]), {}, report["intent"], source, None)
+    actual.update(plan=plan, bands=rule.bands, goals=stall_fit.goals(report["fit"], actual, source))
+    report["choices"] = {label: actual}
+    return packet
+
+
+def _transfer(args, plan, history, sha, data, pin):
+    # The original plan binds both earlier file digests. Reproduce its entire derivation first.
+    old_time, old_inputs = args.from_cohort
+    previous, saved = files.load(old_time, plan["intent"]["historySha256"])
+    earlier, evidence = files.read(old_inputs, plan["evidenceSha256"])
+    if digest(encode(earlier)) != evidence:
+        raise ValueError("noncanonical earlier path inputs")
+    prior = compare(previous, saved, earlier, evidence, None, plan["intent"], plan["strategy"], fit=True, plan=plan)
+    # Rebuild every answer. Only the executable rule crosses histories. The
+    # projection supplies today's named exceptions to the ordinary fitter.
+    rule = stall_fit.Rule(dict(plan["intent"]["policy"], keepJobs=[]), plan["bands"])
+    broad = files.review(history, sha, rule.policy)
+    if broad["summary"]["violations"]:
+        raise ValueError("time rule violates recorded limits")
+    frozen = rule.project(history, sha, broad)
+    base, launches = path_graph.graph(history, sha, data, None)
+    report, ordered = _initial(history, sha, pin, base, launches, frozen, files.receipt(frozen),
+                               args.narrow or "carried")
+    check_source = args.answers or getattr(args, "source", False)
+    _fit(report, ordered, history, frozen, None, carried=plan, alternatives=not check_source)
+    packet = None
+    if check_source:
+        packet = _implemented(args, history, sha, plan, rule, report, "carried")
+    report.update(schema="factory-stall-transfer/v1",
+                  transfer=stall_transfer.compare(plan, previous, prior, history, report))
+    return report, packet
+
+
 def describe(report, pin):
     supply, gates = report["supply"], report["gates"]
     mode = "checking launch inputs" if report["branch"] else "holding launch choices fixed"
@@ -175,6 +248,8 @@ def describe(report, pin):
           f"{supply['early']} uses before resolver finish")
     print(f"Job prerequisites · {gates.get('admission', 0)} at admission · {gates.get('declaration', 0)} declared "
           f"with earlier pass · {gates.get('unknown', 0)} unknown")
+    if "transfer" in report:
+        stall_transfer.describe(report["transfer"])
     fit = report.get("fit")
     if fit:
         print(f"Keep {len(fit['linked'])} changed inputs behind linked questions · "
@@ -241,38 +316,41 @@ def run(args, offline):
             or (args.draft_rule or args.save_plan) and (not fit or live or args.answers)
             or args.fit and (live or args.answers)):
         raise ValueError("use --fit with --intent or replay --plan alone. Check source separately with --plan")
+    transfer = bool(args.from_cohort or getattr(args, "from_plan_rev", False))
+    if (transfer and not args.plan) or (args.narrow and (not transfer or live or args.answers)):
+        raise ValueError("transfer a saved --plan, and save any narrower proposal before checking its source")
+    plan = bundle.read(args.plan) if args.plan else None
+    if getattr(args, "from_plan_rev", False):
+        receipt = plan["intent"]
+        args.from_cohort = _cached(receipt["revision"], receipt["historySha256"], plan["evidenceSha256"])
     history, sha, data, inputs_pin = _inputs(args)
     if not live:
         sys.addaudithook(offline)
-    plan = bundle.read(args.plan) if args.plan else None
     intent = plan["intent"] if args.plan else bundle.read(args.intent) if args.intent else None
     branch = bundle.read(args.branch) if args.branch else None
-    selected = plan["strategy"] if args.plan else args.fit or args.protect
-    if fit:
+    if transfer:
+        report, packet = _transfer(args, plan, history, sha, data, inputs_pin)
+    elif fit:
+        selected = plan["strategy"] if args.plan else args.fit
         report = compare(history, sha, data, inputs_pin, None, intent, selected, fit=True, plan=plan)
-        choice = report["choices"][selected]
-        rule = stall_fit.Rule(dict(intent["policy"], keepJobs=[]), choice["bands"])
         if live or args.answers:
-            source, packet = impact.evaluate(args, history, sha, plan, fitted=rule)
-            if source["summary"]["violations"]:
-                raise ValueError("time rule violates recorded limits")
-            _source(report, source)
-            actual = _choice(report, path_graph.order(report["nodes"]), {}, intent, source, None)
-            actual.update(plan=plan, bands=rule.bands, goals=stall_fit.goals(report["fit"], actual, source))
-            report["choices"][selected] = actual
+            rule = stall_fit.Rule(dict(intent["policy"], keepJobs=[]), plan["bands"])
+            packet = _implemented(args, history, sha, plan, rule, report, selected)
     else:
         source = None
         if live or args.answers:
             source, packet = impact.evaluate(args, history, sha, intent)
-        report = compare(history, sha, data, inputs_pin, branch, intent, selected, source=source)
+        report = compare(history, sha, data, inputs_pin, branch, intent, args.protect, source=source)
     if live:
         sys.addaudithook(offline)
     pin = digest(encode(report))
     if args.expect is not None and args.expect != pin:
         raise ValueError("dependency review differs from the supplied pin")
-    choice = report["choices"][selected]
+    choice = report["choices"][report["selected"]]
+    lost = transfer and not (report["transfer"]["complete"] and report["transfer"]["earlierMet"])
     if args.draft_rule:
-        if not choice["goals"]["ok"]:
+        rule = stall_fit.Rule(dict(choice["plan"]["intent"]["policy"], keepJobs=[]), choice["bands"])
+        if lost or not choice["goals"]["ok"]:
             raise ValueError("cannot draft a rule that misses the protection or stall goals or changes no requests")
         files.put(args.draft_rule, rule.source())
     if args.save_plan:
@@ -294,4 +372,4 @@ def run(args, offline):
         describe(report, pin)
     s, i = choice["summary"], report.get("impact", {})
     failed = s["questions"]["blocked"] or s["unexpected"] or i.get("drift") or i.get("controls")
-    return int(bool(args.check and (failed or fit and not choice["goals"]["ok"])))
+    return int(bool(args.check and (lost or failed or fit and not choice["goals"]["ok"])))

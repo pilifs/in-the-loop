@@ -81,3 +81,76 @@ Gaps remain visible on success. Launch choices are held fixed.
 Budgets that change still need fresh observations even for jobs that finished well before the proposed threshold.
 The recorded clocks establish neither a stall nor savings.
 [Results and limits](../../loops/getintheloop-north-star-results.md#an-estimate-range-the-runner-can-use)
+
+## Does a rule still work on later jobs?
+
+A [rule fitted to December 5](examples/december-5-stalls.json) preserved every linked question on that history.
+By December 15 the very same code would have blocked 194 questions, including three through changes to earlier jobs alone.
+
+```sh
+tool=llm-dlc/tools/loop.py
+old=llm-dlc/tools/loop_review/examples/december-5-stalls.json
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/transfer.XXXXXXXX")
+python3 "$tool" paths --plan "$old" --from-plan-rev --html "$out/index.html" \
+  --expect 7c87a2c0e0b2c80db4c4e17977a06d24aa255b9831734f6a0d83dcb0fc58e5f0
+```
+
+Start with Spring Data Elasticsearch #3023.
+The newly linked refutation needs a measurement job added after the earlier review.
+Select **Earlier jobs only**, then inspect the JUnit setup input.
+Switch to **Wider repair** with the same question selected.
+The repair would keep that input, so the same comparison stays available.
+Open **Passes exposed** to inspect the jobs the repair protects.
+
+```sh
+python3 "$tool" paths --plan "$old" --from-plan-rev --narrow wide --check \
+  --save-plan "$out/plan.json" --draft-rule "$out/runner_time.py" \
+  --expect 4c4f52804d136a0073809f01eb0736a7ba775bd1477e691559d9bb0e7c9a0dfd
+python3 "$tool" paths --plan "$out/plan.json" --source --runner-time "$out/runner_time.py" --check \
+  --save-answers "$out/answers.json" --html "$out/source.html"
+```
+
+To test another revision, use `--rev COMMIT` with the full local hash and omit the December 15 report digest.
+Use a revision containing the [required study records](fork.md).
+To exercise the original implementation on the later inputs, add `--source --runner-time FILE` to a transfer without `--narrow`.
+Expect `--check` to fail for the December 5 rule on December 15 even with zero implementation mismatches.
+
+### Give a teammate both histories
+
+The checkout uses the plan's revision and both file digests for `--from-plan-rev`.
+It imports missing files from local Git into a disposable cache.
+Rebuild the earlier inputs directly and save the later ones for independent review with these commands.
+Use new output paths.
+
+```sh
+cp "$old" "$out/earlier.json"
+python3 "$tool" paths --plan "$old" --rev 0d3841859eb3006ba5cfcc419cef72cd103da09f \
+  --save-history "$out/earlier.loop" --save-evidence "$out/earlier-inputs.loop" --check
+python3 "$tool" paths --save-history "$out/factory.loop" --save-evidence "$out/inputs.loop"
+python3 "$tool" reader "$out/reader.pyz"
+cd "$out"
+python3 -I -S reader.pyz paths factory.loop \
+  --evidence inputs.loop bd4a2252311cee8cb3a892b67fffbc8d76bb1ede0c8b83a286aa49a23a4f6c77 \
+  --plan earlier.json --from-cohort earlier.loop earlier-inputs.loop --html received.html \
+  --expect 7c87a2c0e0b2c80db4c4e17977a06d24aa255b9831734f6a0d83dcb0fc58e5f0
+cmp received.html index.html
+```
+
+The reader verifies the plan on the earlier cohort before applying its exact ranges.
+It checks the baseline and computes every outcome on the later cohort independently.
+Only the executable scope carries over. The earlier time receipt's exceptions by ID stay on the earlier history.
+The transfer follows every changed request on a dependency path, including a change downstream of another change.
+A new question can cite a new job whose only changed input comes from an earlier job.
+
+The repair search starts from the transferred rule's time receipt on the later cohort.
+Each new estimate interval must lie entirely within its predecessor, including between observed estimates.
+Saving a repair gives a standalone plan on that later cohort.
+Keep the earlier plan, both histories, both dependency files and the transfer digest to verify its relationship to the earlier rule.
+The files do not establish ancestry or the date a proposal was made.
+
+`--check` also requires that the previous plan met its goals.
+It rejects missing or revised job observations, a lost dependency or new gap on an earlier decision, and absent or changed linked questions.
+A reference-only update, such as a changed index, is allowed.
+A newly linked question always participates in the full review.
+[Results across three revisions](../../loops/getintheloop-north-star-results.md#when-new-questions-depend-on-old-changes)

@@ -10,7 +10,7 @@ MODULES = ("__init__", "admission", "admission_page", "admissions", "answer_v1",
            "combination", "delivery", "downstream",
            "demo", "edits", "engine", "files", "fork_page", "impact", "implementation", "meter", "meter_page", "observation", "outbox", "page",
            "path_graph", "paths", "paths_page", "phase_replay", "proof_fork",
-           "progress", "projection", "stall_fit", "proposal", "recheck", "repair", "session_case", "session_page", "session_replay", "session_worker", "sessions",
+           "progress", "projection", "stall_fit", "stall_transfer", "proposal", "recheck", "repair", "session_case", "session_page", "session_replay", "session_worker", "sessions",
            "time_v1", "tour", "tour_page", "turn_page", "turn_protocol", "turns", "window", "window_example", "window_page",
            "witness", "worker_cli", "worker_page", "worker_simulation", "workers")
 

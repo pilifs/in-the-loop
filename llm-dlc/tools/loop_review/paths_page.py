@@ -21,10 +21,16 @@ def render(report, pin):
             c["plan"] = download(c.get("plan"))
     view = dict(report, reportSha256=pin, choices=choices, branch=download(report["branch"]),
                 intent=download(report.get("intent")))
+    transfer = report.get("transfer")
+    if transfer:
+        view["transfer"] = dict(transfer, plan=download(transfer["plan"]))
     payload = encode(view).decode().replace("<", r"\u003c")
     style = STYLE + EXTRA + (FIT_STYLE if fitted else "")
     script = SCRIPT + (FIT_SCRIPT if fitted else "")
     title = "Earlier stall checks" if fitted else "Which results still have support?"
+    if transfer:
+        title = "Can stall checks still start earlier?"
+        script += TRANSFER_SCRIPT
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(style)}; script-src {integrity(script)}")
     return f"""<!doctype html>
@@ -36,7 +42,7 @@ def render(report, pin):
 <noscript>This local file needs JavaScript to display the review.</noscript>
 <main class="wrap">
 <div class="headline"><h1>{title}</h1><span id="coverage"></span></div>
-{FIT_AIM if fitted else ""}
+{TRANSFER_AIM if transfer else FIT_AIM if fitted else ""}
 <section id="edit" aria-label="Compare time policies">
   <div id="choices" role="group" aria-label="Time policy"></div>
   {FIT_PANEL if fitted else ""}
@@ -68,6 +74,7 @@ def render(report, pin):
   A time receipt alone covers runner decisions. A phase fork alone covers launch changes.</p>
   <code class="source" id="command"></code>
   <div class="actions"><button id="intent" hidden>Save original time receipt ↓</button>
+    <button id="earlier" hidden>Save earlier plan ↓</button>
     <button id="fork" hidden>Save phase fork ↓</button></div>
   <div id="pins"></div>
 </details>
@@ -127,9 +134,9 @@ article summary small {display:block;font-weight:500}
 SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id),num=n=>Number(n).toLocaleString("en-US");
-const report=JSON.parse(el("report").textContent),{nodes,questions,choices,fit}=report;
+const report=JSON.parse(el("report").textContent),{nodes,questions,choices,fit,transfer}=report;
 const list=el("list"),box=el("detail"),search=el("search");
-const plans=fit?{original:"As proposed",purposes:"Whole purposes",focused:"Focused range",wide:"Wider range"}:
+const plans=transfer?{carried:"Frozen rule",focused:"Focused repair",wide:"Wider repair"}:fit?{original:"As proposed",purposes:"Whole purposes",focused:"Focused range",wide:"Wider range"}:
   {original:"As proposed",cited:"Keep cited jobs",inputs:"Keep upstream jobs too",purposes:"Keep whole purposes"};
 const modes={question:"Questions",job:"Jobs",phase:"Phases"};
 const tone={available:"preserved",blocked:"unexpected",unknown:"unknown"};
@@ -269,6 +276,7 @@ function inspect(id){
   add(head,"small",n.kind==="question"?"Originally "+subtitle(n):subtitle(n));
   add(box,"h2",title(n));
   add(box,"p",effect(id));
+  if(transfer)transferOrigin(n);
   if(n.kind==="phase")add(box,"small",n.reportedCents==null?"No watcher charge linked":
     usd(n.reportedCents)+" reported on this original phase");
   if(n.kind==="job"){
@@ -350,7 +358,9 @@ function choose(key){
     el(name).onclick=()=>jump(id);
   }
   if(pick&&filter!=="total"&&state(pick)!==filter)filter="total";
-  const focus=pick??(fit&&fit.targets.length?"job/"+fit.targets[0]:null)??first??indirect??ids.question.find(id=>state(id)==="blocked")??charge;
+  const affected=first??indirect??ids.question.find(id=>state(id)==="blocked");
+  const focus=pick??(transfer&&key==="carried"?first??ids.question.find(id=>state(id)==="blocked"):null)??
+    (fit&&fit.targets.length?"job/"+fit.targets[0]:null)??affected??charge;
   if(focus)mode=nodes[focus].kind;
   show(focus);
 }
@@ -366,12 +376,14 @@ el("boundary").textContent=(report.branch?"The phase comparison includes "+num(r
   "Submissions with no linked launch stay fixed. "+
   "Historical costs apply only to the original work. New costs, outcomes and scheduling remain open.";
 el("command").textContent="python3 -I -S reader.pyz paths factory.loop --evidence inputs.loop "+report.evidenceSha256+
-  (fit?(fit.fromPlan?" --plan plan.json":" --intent change.json --fit "+report.selected):
+  (transfer?" --plan earlier.json --from-cohort earlier.loop earlier-inputs.loop"+(report.selected==="carried"?"":" --narrow "+report.selected):
+    fit?(fit.fromPlan?" --plan plan.json":" --intent change.json --fit "+report.selected):
     (report.intent?" --intent change.json":"")+(report.branch?" --branch fork.json":"")+
     (report.selected==="original"?"":" --protect "+report.selected))+(report.kind==="source"?" --answers answers.json":"")+
   " --expect "+report.reportSha256;
 download("intent","change.json",report.intent);
 download("fork","fork.json",report.branch);
+if(transfer)beginTransfer();
 for(const [k,v] of Object.entries({"Git revision":report.revision,"Time history SHA-256":report.historySha256,
   "Inputs SHA-256":report.evidenceSha256,"Report SHA-256":report.reportSha256,
   "runner_time.py SHA-256":report.code?.choices,"timeout_policy.py SHA-256":report.code?.rules}))pin(el("pins"),k,v);
@@ -381,6 +393,7 @@ if(report.kind==="proposal"&&Object.keys(choices).length>1)for(const [key,label]
   b.value=key;b.onclick=()=>choose(key);
   const c=choices[key];
   const n=c.summary.jobs.changed;
+  if(transfer)add(b,"small",num(c.summary.questions.blocked)+" questions blocked");
   add(b,"small",fit?num(n)+(n===1?" request":" requests")+" changed":num(c.summary.questions.blocked)+" questions blocked");
 }
 for(const [k,label] of Object.entries(modes)){
@@ -401,6 +414,7 @@ Avoid new crossings on passing jobs and preserve the inputs behind linked questi
 
 FIT_PANEL = """
   <div id="goals" aria-label="Inspect the review goals" role="group"></div>
+  <div id="cohorts" class="actions" hidden></div>
   <details id="estimates">
     <summary>Compare jobs with the same purpose and estimate</summary>
     <div class="line">
@@ -412,7 +426,8 @@ FIT_PANEL = """
     <small>Each button opens jobs affected by the original proposal or protected by a named exception.
     Keeping an input can exclude other jobs with the same estimate. Ranges include both endpoints.</small>
     <p>The range choices each use one interval per purpose to cover as many target failures as possible.
-    Focused then changes the fewest requests and Wider changes the most. Whole purposes excludes any purpose with a protected input.</p>
+    <span id="strategy">
+    Focused then changes the fewest requests and Wider changes the most. Whole purposes excludes any purpose with a protected input.</span></p>
     <p>A pass counts as exposed if a step newly crosses its threshold, has time to stall after an earlier threshold
     or lacks timing evidence for the change. A change to an input behind one of those passes also counts.</p>
   </details>
@@ -425,6 +440,10 @@ FIT_PANEL = """
 """
 
 FIT_STYLE = """
+#choices.transfer {grid-template-columns:repeat(3,minmax(0,1fr))}
+#cohorts:not([hidden]) {margin-top:8px;align-items:center;font-size:13px}
+#cohorts[hidden] {display:none}
+#cohorts button {font-size:12px;color:var(--teal)}
 #goals {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 #goals button {border-color:transparent;text-align:left;background:white;font-size:13px;border-left:4px solid var(--tone)}
 #goals button:hover:enabled,#groups button:hover:enabled {border-color:var(--tone)}
@@ -525,12 +544,12 @@ function fitView(key){
       (origin.keepJobs.length?" · "+num(origin.keepJobs.length)+" named exceptions":"");
   el("scope").textContent=(report.kind==="source"?"Checked against ":"")+plans[key]+" · "+
     origin.multiplier+"× estimate · "+seconds(origin.floor)+" floor · "+policy;
-  const ok=g.ok&&!report.impact?.drift&&!report.impact?.controls.length;
+  const ok=g.ok&&(!transfer||transfer.complete&&transfer.earlierMet)&&!report.impact?.drift&&!report.impact?.controls.length;
   el("impact").textContent=(ok?"Review goals met. ":"Review goals unmet. ")+
     num(q.available)+" questions available · "+num(q.unknown)+" unknown · "+num(g.missingClocks)+" missing clocks or windows.";
   el("limits").textContent=num(j.changed)+" changed requests · "+num(j.dependent)+" more jobs blocked · "+
     num(j.blockedPasses)+" historical passes affected ("+num(choice.summary.crossingPasses)+" new crossings) · "+
-    num(j.unknown)+" jobs unknown · "+num(p.dependent)+" affected phases";
+    num(j.unknown)+" jobs unknown · "+num(p.dependent)+" affected phase"+(p.dependent===1?"":"s");
   if(report.impact)el("limits").textContent+=" · "+num(report.impact.generated)+" generated checks. Saved answers alone cannot establish execution.";
   download("plan","plan.json",choice.plan);
   el("draft").hidden=!choice.plan;
@@ -547,5 +566,83 @@ function fitView(key){
     el("subset").onclick=()=>{subset=null;show(pick);};
   }
   estimateGroups();
+  if(transfer)transferView(key,ok);
+}
+"""
+
+
+TRANSFER_AIM = """
+<p id="comparison"></p>
+<p id="loss" class="notice unexpected" hidden></p>
+"""
+
+
+TRANSFER_SCRIPT = r"""
+function beginTransfer(){
+  const t=transfer,old=t.previous,plan=JSON.parse(t.plan);
+  const method={focused:"focused range",wide:"wider range",purposes:"purpose rule"}[plan.strategy];
+  el("choices").className="transfer";
+  el("strategy").textContent="Both repairs stay within the frozen ranges and retain as many failure windows as possible. "+
+    "Focused then changes the fewest requests and Wider the most.";
+  el("comparison").textContent=t.revision.slice(0,12)+" → "+report.revision.slice(0,12)+" · "+
+    num(t.jobs)+" → "+num(ids.job.length)+" jobs · "+num(t.questions)+" → "+num(questions.length)+" linked questions. "+
+    "The earlier "+method+" changed "+num(old.jobs.changed)+" requests and blocked "+
+    num(old.questions.blocked)+" questions. On the later history the "+comparisonName()+" changes "+num(t.retained)+" of those requests and "+
+    num(t.addedChanges.length)+" of "+num(t.added.length)+" added jobs.";
+  if(!t.complete){
+    el("loss").hidden=false;
+    el("loss").textContent="Evidence coverage declined. Check source gaps, "+num(t.lost.length)+
+      " missing or revised jobs, "+num(t.lostInputs.length)+" decisions with lost inputs and "+
+      num(t.lostQuestions.length)+" lost or revised questions before using this comparison.";
+  }
+  if(!t.earlierMet){
+    el("loss").hidden=false;
+    el("loss").textContent+=" The earlier plan missed its original goals.";
+  }
+  el("intent").textContent="Save time receipt on later history ↓";
+  download("earlier","earlier.json",t.plan);
+  for(const [name,value] of Object.entries({"Earlier Git revision":t.revision,"Earlier time history SHA-256":t.historySha256,
+    "Earlier inputs SHA-256":t.evidenceSha256,"Frozen draft SHA-256":plan.draftSha256}))pin(el("pins"),name,value);
+}
+function transferOrigin(n){
+  if(n.kind==="job"){
+    const earlier=!transfer.added.includes(n.id);
+    add(box,"small",(earlier?"Earlier job":"Added job")+
+      (Object.hasOwn(choices.carried.changed,"job/"+n.id)?" · Changed under the "+comparisonName():"")+" · ");
+  }
+  if(n.kind!=="question")return;
+  const i=n.index,group=transfer.oldOnly.includes(i)?"earlier jobs only":
+    transfer.newOnly.includes(i)?"added jobs only":transfer.both.includes(i)?"earlier and added jobs":null;
+  add(box,"small",(transfer.newQuestions.includes(i)?"Newly linked question":"Earlier question")+
+    (group?" · The "+comparisonName()+" blocked it through changes to "+group:""));
+}
+function comparisonName(){
+  return report.impact?.drift?"tested implementation":"frozen rule";
+}
+function transferView(key,ok){
+  const t=transfer,carried=key==="carried";
+  const bar=el("cohorts");
+  bar.hidden=false;
+  bar.replaceChildren();
+  add(bar,"strong","Questions blocked by the "+comparisonName());
+  for(const [field,label] of [["oldOnly","Earlier jobs only"],["both","Both"],["newOnly","Added jobs only"]]){
+    const keys=t[field].map(i=>"question/"+i);
+    const remaining=keys.filter(id=>state(id)==="blocked");
+    const b=add(bar,"button",label+" · "+num(keys.length)+(carried?"":" ("+num(remaining.length)+" still blocked)"));
+    b.disabled=!keys.length;
+    b.onclick=()=>{
+      trail.length=0;
+      subset={label,keys};
+      jump(keys.find(k=>nodes[k].verdict==="refuted")??keys[0],false);
+    };
+  }
+  if(t.addedChanges.length)add(bar,"button","Added jobs with a change →").onclick=()=>inspectJobs("Added jobs with a change",t.addedChanges);
+  el("plan").textContent=carried?"Save earlier plan ↓":"Save current plan ↓";
+  if(carried){
+    download("plan","earlier.json",t.plan);
+    el("draft").hidden=!ok||!t.complete;
+    el("draftCommand").textContent="python3 -I -S reader.pyz paths earlier.loop --evidence earlier-inputs.loop "+
+      t.evidenceSha256+" --plan earlier.json --check --draft-rule runner_time.py";
+  }
 }
 """

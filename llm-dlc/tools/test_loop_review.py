@@ -35,6 +35,17 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_new_question_can_depend_only_on_an_earlier_change(self):
+        from loop_review import stall_transfer
+
+        nodes = {"old": dict(id="old", needs=[]), "new": dict(id="new", needs=["old"]),
+                 "consumer": dict(id="consumer", needs=["old"]), "other": dict(id="other", needs=[])}
+        questions = [dict(needs=[key]) for key in ("consumer", "new", "other")]
+        groups = stall_transfer.origins(nodes, questions, {"old", "new", "other"}, {"consumer", "new", "other"})
+        self.assertEqual(groups, dict(oldOnly=[0], both=[1], newOnly=[2]))
+        with self.assertRaisesRegex(ValueError, "widen"):
+            stall_transfer.contained({"test": [100, 200]}, {"test": [100, 201]})
+
     def test_fit_separates_guarded_estimates_and_verifies_the_range_edges(self):
         from loop_review import stall_fit
 
