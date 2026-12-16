@@ -191,6 +191,50 @@ fn failed_commit_returns_no_receipt_and_a_torn_tail_never_replays() {
 }
 
 #[test]
+fn journal_inputs_decode_once_on_recovery_and_must_round_trip_on_commit() {
+    use std::cell::Cell;
+    thread_local! { static READS: Cell<u32> = const { Cell::new(0) }; }
+
+    fn decode<'de, D: serde::Deserializer<'de>>(d: D) -> Result<u32, D::Error> {
+        READS.set(READS.get() + 1);
+        serde::Deserialize::deserialize(d)
+    }
+
+    #[derive(PartialEq, serde::Serialize, serde::Deserialize)]
+    struct Value {
+        #[serde(deserialize_with = "decode")]
+        number: u32,
+        #[serde(skip)]
+        lost: bool,
+    }
+
+    #[derive(serde::Serialize)]
+    struct Echo;
+
+    impl Rule for Echo {
+        type Input = Value;
+        type State = ();
+        type Decision = u32;
+        type Effect = ();
+
+        fn transition(&self, _: &mut (), _: At, item: &Value, _: &mut Vec<()>) -> u32 {
+            item.number
+        }
+    }
+
+    let event = |number, lost| Event { run: 0, input: Value { number, lost } };
+    let mut bytes = Vec::new();
+    let writer = Journal::create(Memory { bytes: &mut bytes, fail: false }, ID, Echo).unwrap();
+    let (writer, _) = writer.commit(0, &[event(1, false), event(2, false)]).unwrap();
+    let (writer, tip) = writer.commit(2, &[event(3, false)]).unwrap();
+    let err = writer.commit(3, &[event(4, true)]).err().unwrap();
+    assert_eq!(err.to_string(), "input does not round trip");
+    READS.set(0);
+    recover(bytes.as_slice(), ID, Echo, Some(&tip.head)).unwrap();
+    assert_eq!(READS.get(), 3);
+}
+
+#[test]
 fn a_pin_rejects_rollback_and_replay_rejects_edits_and_spliced_groups() {
     let mut bytes = Vec::new();
     let writer = Journal::create(Memory { bytes: &mut bytes, fail: false }, ID, Review).unwrap();
@@ -316,6 +360,47 @@ mod snapshot {
             }
             *total
         }
+    }
+
+    #[test]
+    fn v1_frame_bytes_and_rechecks_survive_buffer_reuse() {
+        let calls = Cell::new(0);
+        let rule = Sum { scale: 2, calls: &calls, drift: false };
+        let mut log = Vec::new();
+        let writer = Journal::create(Capture(&mut log), ID, rule).unwrap();
+        let (_, tip) = writer.commit(0, &[
+            Event { run: 2, input: 3 }, Event { run: 0, input: 5 }, Event { run: 2, input: 7 },
+        ]).unwrap();
+
+        // Independent v1 bytes and SHA-256 values. Every variant has the
+        // correct length and checksum, including the noncanonical one.
+        fn frame(bytes: &mut Vec<u8>, body: &str, checksum: &str) {
+            bytes.extend_from_slice(&(body.len() as u32).to_le_bytes());
+            bytes.extend_from_slice(body.as_bytes());
+            bytes.extend_from_slice(checksum.as_bytes());
+        }
+        let fixture = |separator: &str, state: u32, checksum: &str| {
+            let mut bytes = Vec::new();
+            let parent = "f7883c51f5cc8b5665941b91b456f24b3d423f2c9c7fdc5b3189aeb9ddf8bd0b";
+            frame(&mut bytes,
+                  r#"["itl-journal/v1",{"stream":"totals","revision":"sum/v1","slots":3},{"scale":2}]"#,
+                  parent);
+            let events = r#"[{"run":2,"input":3},{"run":0,"input":5},{"run":2,"input":7}]"#;
+            let body = format!("[\"{parent}\",0,{separator}{events}]\n[6,[0]]\n[10,[1]]\n[20,[2]]\n[0,10]\n[2,{state}]");
+            frame(&mut bytes, &body, checksum);
+            bytes
+        };
+        let canonical = fixture("", 20, "6d3e03aff34acb5b8548d0e264e62fb1075eb56ccbaea290c23a1b7e77a50ad9");
+        assert_eq!(log, canonical);
+        recover(&log[..], ID, rule, Some(&tip.head)).unwrap();
+        let spaced = fixture(" ", 20, "0f48fa8039fc2fcde03b4d9fab8e8089bfb2ca877253ea586749d41b68f1c1fc");
+        calls.set(0);
+        let error = recover(&spaced[..], ID, rule, None).err().unwrap();
+        assert_eq!(error.to_string(), "input encoding differs at offset 0");
+        assert_eq!(calls.get(), 0);
+        let wrong = fixture("", 10, "fcf1af3565e3f14575608060e246c4b35ff0b449c653ae1e5ce1b0fb466acc63");
+        let error = recover(&wrong[..], ID, rule, None).err().unwrap();
+        assert_eq!(error.to_string(), "state differs after batch at offset 0");
     }
 
     #[test]

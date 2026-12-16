@@ -56,8 +56,8 @@ impl<R: JournalRule, S> Journal<R, S> {
             journal_end: self.end,
             pages: Vec::new(),
         };
-        let mut page = Payload(Vec::new());
-        let mut row = Payload(Vec::new());
+        let mut page = Payload::<0>::default();
+        let mut row = Payload::<0>::default();
         for state in &self.owner.states {
             row.0.clear();
             row.line(state)?;
@@ -124,7 +124,7 @@ where
 
     snapshot.rewind()?;
     let mut states = Vec::new();
-    let mut row = Payload(Vec::new());
+    let mut row = Payload::<0>::default();
     for (size, digest) in index.pages {
         if size == 0 || size as usize > MAX_BYTES {
             return Err(invalid("invalid snapshot page length"));

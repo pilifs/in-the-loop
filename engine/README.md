@@ -344,3 +344,15 @@ The same benchmark takes an in-memory snapshot before the last group and verifie
 Across three runs on CPU 6 on the same host, with 100,000 events in groups of 1,024, median full recovery was 134.47 ms.
 Saving 501,430 bytes took 3.53 ms and restoring them plus 672 later events took 4.58 ms.
 The journal was warm in the filesystem cache. These timings exclude snapshot disk I/O.
+
+The v1 writer reuses the frame and touched-slot buffers across groups.
+It still decodes every proposed input before committing the frame.
+On recovery the original input bytes are available, so the reader decodes them once and requires a byte-exact re-encoding before applying the group.
+It then compares the complete sequence of decisions, requests and touched states.
+A frame with a valid checksum can still fail either comparison.
+
+Five alternating trials of the storage command above compared the earlier implementation at `69b2b413041e` with this change.
+On CPU 6 of the same shared host with rustc 1.99.1, the median time for full recovery fell from 134.18 to 105.68 ms.
+Median group commit time for all 98 groups was 636.41 ms before and 614.77 ms after.
+The first fork after readback took 4 µs before and 44 µs after, including allocation of the copied state.
+All ten files were byte-identical, with SHA-256 `b5175ba7647f9eed1ef3d12d08ada2cec6c2a128c7d7d249d07eb719c911e9a3`.

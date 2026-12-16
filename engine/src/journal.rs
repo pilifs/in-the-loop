@@ -2,7 +2,6 @@
 //! requests and observed state. Cold storage is separate from decoded replay.
 use super::{At, Event, Owner, Rule};
 use serde::{de::DeserializeOwned, Serialize};
-use std::collections::BTreeSet;
 use std::fs::File;
 use std::io::{self, ErrorKind, Read, Seek, Write};
 use std::path::Path;
@@ -176,23 +175,10 @@ pub struct Journal<R: Rule, S = Local> {
     header_sha256: String,
     end: u64,
     store: S,
+    batch: Batch,
 }
 
-// Little-endian length, canonical payload, then its SHA-256. Every group
-// starts with the previous hash, so removing or swapping groups breaks it.
-fn frame(payload: &[u8]) -> io::Result<(Vec<u8>, String)> {
-    if payload.len() > MAX_BYTES {
-        return Err(invalid("journal frame exceeds 16 MiB"));
-    }
-    let hash = digest::sha256_hex(payload);
-    let mut bytes = Vec::with_capacity(4 + payload.len() + HASH_BYTES);
-    bytes.extend_from_slice(&(payload.len() as u32).to_le_bytes());
-    bytes.extend_from_slice(payload);
-    bytes.extend_from_slice(hash.as_bytes());
-    Ok((bytes, hash))
-}
-
-fn read_frame(reader: &mut impl Read) -> io::Result<Option<(Vec<u8>, String)>> {
+fn read_frame(reader: &mut impl Read, payload: &mut Vec<u8>) -> io::Result<Option<String>> {
     let mut len = [0; 4];
     if reader.read(&mut len[..1])? == 0 {
         return Ok(None);
@@ -202,24 +188,32 @@ fn read_frame(reader: &mut impl Read) -> io::Result<Option<(Vec<u8>, String)>> {
     if n > MAX_BYTES {
         return Err(invalid("invalid frame length"));
     }
-    let mut payload = vec![0; n];
-    reader.read_exact(&mut payload)?;
+    payload.resize(n, 0);
+    reader.read_exact(payload)?;
     let mut hash = [0; HASH_BYTES];
     reader.read_exact(&mut hash)?;
-    let actual = digest::sha256_hex(&payload);
+    let actual = digest::sha256_hex(payload);
     if hash != actual.as_bytes() {
         return Err(invalid("corrupt journal frame"));
     }
-    Ok(Some((payload, actual)))
+    Ok(Some(actual))
 }
 
 // Bound memory while encoding, including for large states. Avoid building
 // an oversized uncommittable frame before discovering the length limit.
-struct Payload(Vec<u8>);
+// Journal frames reserve space for the length before encoding. Snapshot
+// pages have no prefix. In both cases the bound covers the payload alone.
+struct Payload<const PREFIX: usize>(Vec<u8>);
 
-impl Write for Payload {
+impl<const PREFIX: usize> Default for Payload<PREFIX> {
+    fn default() -> Self {
+        Self(vec![0; PREFIX])
+    }
+}
+
+impl<const PREFIX: usize> Write for Payload<PREFIX> {
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
-        if bytes.len() > MAX_BYTES - self.0.len() {
+        if bytes.len() > MAX_BYTES + PREFIX - self.0.len() {
             return Err(invalid("journal frame exceeds 16 MiB"));
         }
         self.0.extend_from_slice(bytes);
@@ -231,9 +225,9 @@ impl Write for Payload {
     }
 }
 
-impl Payload {
+impl<const PREFIX: usize> Payload<PREFIX> {
     fn line(&mut self, value: &impl Serialize) -> io::Result<()> {
-        if !self.0.is_empty() {
+        if self.0.len() > PREFIX {
             self.write_all(b"\n")?;
         }
         serde_json::to_writer(self, value)?;
@@ -241,13 +235,31 @@ impl Payload {
     }
 }
 
-fn header(id: Identity, rule: &impl Serialize) -> io::Result<Vec<u8>> {
+type Frame = Payload<4>;
+
+impl Frame {
+    fn body(&self) -> &[u8] {
+        &self.0[4..]
+    }
+
+    // Seal once immediately before persistence. The next batch resets
+    // the buffer before reusing it. The hash excludes the length and itself.
+    fn seal(&mut self) -> String {
+        let len = self.body().len() as u32;
+        let hash = digest::sha256_hex(self.body());
+        self.0[..4].copy_from_slice(&len.to_le_bytes());
+        self.0.extend_from_slice(hash.as_bytes());
+        hash
+    }
+}
+
+fn header(id: Identity, rule: &impl Serialize) -> io::Result<Frame> {
     if id.stream.is_empty() || id.revision.is_empty() || id.slots == 0 {
         return Err(invalid("missing stream, revision or slots"));
     }
-    let mut out = Payload(Vec::new());
+    let mut out = Frame::default();
     out.line(&(FORMAT, id, rule))?;
-    Ok(out.0)
+    Ok(out)
 }
 
 impl<R: Rule, S> Journal<R, S> {
@@ -263,12 +275,14 @@ impl<R: Rule, S> Journal<R, S> {
 impl<R: JournalRule, S: Store> Journal<R, S> {
     /// The store must be empty and positioned at its start.
     pub fn create(mut store: S, id: Identity, rule: R) -> io::Result<Self> {
-        let (bytes, sha256) = frame(&header(id, &rule)?)?;
-        store.persist(&bytes)?;
+        let mut frame = header(id, &rule)?;
+        let sha256 = frame.seal();
+        store.persist(&frame.0)?;
         Ok(Self {
             owner: Owner::new(rule, id.slots as usize),
             header_sha256: sha256.clone(),
-            end: bytes.len() as u64,
+            end: frame.0.len() as u64,
+            batch: Batch { frame, slots: Vec::new() },
             head: Head { next: 0, sha256 },
             store,
         })
@@ -281,51 +295,73 @@ impl<R: JournalRule, S: Store> Journal<R, S> {
         first: u64,
         events: &[Event<R::Input>],
     ) -> io::Result<(Self, Committed<R>)> {
-        let mut staged = Vec::new();
-        let body = batch(&mut self.owner, &self.head.sha256, first, events, |at, decision, effects| {
+        self.batch.inputs(&self.head.sha256, first, events)?;
+        // A lossy serializer could create a journal its own writer cannot
+        // read. Keep this check on commit and release its copy before replay.
+        {
+            let (_, _, decoded): (&str, u64, Vec<Event<R::Input>>) =
+                serde_json::from_slice(self.batch.frame.body())?;
+            if decoded != events {
+                return Err(invalid("input does not round trip"));
+            }
+        }
+        let mut staged = Vec::with_capacity(events.len());
+        self.batch.outcomes(&mut self.owner, first, events, |at, decision, effects| {
             staged.push(Receipt { at, decision, effects: effects.to_vec() });
         })?;
-        let (bytes, sha256) = frame(&body)?;
+        let sha256 = self.batch.frame.seal();
+        let bytes = &self.batch.frame.0;
         self.end = self.end.checked_add(bytes.len() as u64).ok_or_else(|| invalid("journal length overflow"))?;
-        self.store.persist(&bytes)?;
+        self.store.persist(bytes)?;
         self.head = Head { next: self.owner.next_offset(), sha256 };
         let committed = Committed { head: self.head.clone(), receipts: staged };
         Ok((self, committed))
     }
 }
 
-fn batch<R: JournalRule>(
-    owner: &mut Owner<R>,
-    parent: &str,
-    first: u64,
-    events: &[Event<R::Input>],
-    mut stage: impl FnMut(At, R::Decision, &[R::Effect]),
-) -> io::Result<Vec<u8>> {
-    if events.is_empty() {
-        return Err(invalid("empty journal batch"));
-    }
-    let mut out = Payload(Vec::new());
-    out.line(&(parent, first, events))?;
-    // A lossy serializer could create a journal its own writer cannot read.
-    let (_, _, decoded): (&str, u64, Vec<Event<R::Input>>) = serde_json::from_slice(&out.0)?;
-    if decoded != events {
-        return Err(invalid("input does not round trip"));
-    }
-    let mut written = Ok(());
-    owner.replay(first, events, |at, decision, effects| {
-        if written.is_ok() {
-            written = out.line(&(&decision, effects));
-            stage(at, decision, effects);
-        }
-    }).map_err(|e| invalid(e.to_string()))?;
-    written?;
+// Reuse both allocations across groups. Commit and recovery share the
+// canonical encoding for inputs, decisions, requests and sorted slot states.
+#[derive(Default)]
+struct Batch {
+    frame: Frame,
+    slots: Vec<u32>,
+}
 
-    // A growing state written at each event would make a group quadratic.
-    // Compare each touched slot once, after the entire group.
-    for slot in events.iter().map(|e| e.run).collect::<BTreeSet<_>>() {
-        out.line(&(slot, owner.state(slot).unwrap()))?;
+impl Batch {
+    fn inputs<I: Serialize>(&mut self, parent: &str, first: u64, events: &[Event<I>]) -> io::Result<()> {
+        if events.is_empty() {
+            return Err(invalid("empty journal batch"));
+        }
+        self.frame.0.truncate(4);
+        self.frame.line(&(parent, first, events))
     }
-    Ok(out.0)
+
+    fn outcomes<R: JournalRule>(
+        &mut self,
+        owner: &mut Owner<R>,
+        first: u64,
+        events: &[Event<R::Input>],
+        mut stage: impl FnMut(At, R::Decision, &[R::Effect]),
+    ) -> io::Result<()> {
+        let mut written = Ok(());
+        owner.replay(first, events, |at, decision, effects| {
+            if written.is_ok() {
+                written = self.frame.line(&(&decision, effects));
+                stage(at, decision, effects);
+            }
+        }).map_err(|e| invalid(e.to_string()))?;
+        written?;
+
+        // Compare each touched slot once, after the entire group.
+        self.slots.clear();
+        self.slots.extend(events.iter().map(|e| e.run));
+        self.slots.sort_unstable();
+        self.slots.dedup();
+        for &slot in &self.slots {
+            self.frame.line(&(slot, owner.state(slot).unwrap()))?;
+        }
+        Ok(())
+    }
 }
 
 /// Verify the entire chain, including the original rule and every outcome,
@@ -365,8 +401,9 @@ fn scan<R: JournalRule>(
 }
 
 fn check_header(reader: &mut impl Read, id: Identity, rule: &impl Serialize) -> io::Result<String> {
-    let (metadata, parent) = read_frame(reader)?.ok_or_else(|| invalid("missing header"))?;
-    if metadata != header(id, rule)? {
+    let mut metadata = Vec::new();
+    let parent = read_frame(reader, &mut metadata)?.ok_or_else(|| invalid("missing header"))?;
+    if metadata != header(id, rule)?.body() {
         return Err(invalid("unexpected history, configuration or rule revision"));
     }
     Ok(parent)
@@ -379,25 +416,35 @@ fn scan_tail<R: JournalRule>(
     pin: Option<&Head>,
     mut groups: Option<&mut Vec<Group<R>>>,
 ) -> io::Result<(Owner<R>, Head)> {
-    while let Some((payload, hash)) = read_frame(&mut reader)? {
+    let mut payload = Vec::new();
+    let mut batch = Batch::default();
+    while let Some(hash) = read_frame(&mut reader, &mut payload)? {
         let line = payload.split(|b| *b == b'\n').next().unwrap();
         let (previous, first, events): (&str, u64, Vec<Event<R::Input>>) = serde_json::from_slice(line)?;
         if previous != parent {
             return Err(invalid("broken parent link"));
         }
+        // The existing bytes are the round-trip witness. Require exact
+        // canonical re-encoding before applying any input to the owner.
+        batch.inputs(&parent, first, &events)?;
+        if batch.frame.body() != line {
+            return Err(invalid(format!("input encoding differs at offset {first}")));
+        }
         let mut receipts = Vec::new();
-        let expected = batch(&mut owner, &parent, first, &events, |at, decision, effects| {
+        batch.outcomes(&mut owner, first, &events, |at, decision, effects| {
             if groups.is_some() {
                 receipts.push(Receipt { at, decision, effects: effects.to_vec() });
             }
         })?;
-        if expected != payload {
-            let line = expected.split(|b| *b == b'\n')
-                .zip(payload.split(|b| *b == b'\n'))
-                .position(|(a, b)| a != b);
+        let start = line.len();
+        let expected = &batch.frame.body()[start..];
+        let recorded = &payload[start..];
+        if expected != recorded {
+            let mut rows = recorded.split(|b| *b == b'\n').skip(1);
+            let line = expected.split(|b| *b == b'\n').skip(1)
+                .position(|row| Some(row) != rows.next());
             let detail = match line {
-                Some(0) => format!("input encoding differs at offset {first}"),
-                Some(n) if n <= events.len() => format!("outcome differs at offset {}", first + n as u64 - 1),
+                Some(n) if n < events.len() => format!("outcome differs at offset {}", first + n as u64),
                 _ => format!("state differs after batch at offset {first}"),
             };
             return Err(invalid(detail));
@@ -426,6 +473,6 @@ impl<R: JournalRule> Journal<R, Local> {
         let (owner, head) = scan_tail(&mut file, start, header_sha256.clone(), Some(pin), None)?;
         let end = file.stream_position()?;
         file.sync_data()?;
-        Ok(Self { owner, head, header_sha256, end, store: Local(file) })
+        Ok(Self { owner, head, header_sha256, end, store: Local(file), batch: Batch::default() })
     }
 }
