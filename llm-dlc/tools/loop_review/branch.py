@@ -168,6 +168,11 @@ def from_git(revision, saved, row, original, key):
 def run(args):
     if bool(args.result) != bool(args.rev) or args.result and not args.out:
         raise ValueError("return a branch with --result ID --rev COMMIT --out FILE")
+    if args.expect is not None:
+        from . import scope_branch
+        return scope_branch.run(args)
+    if args.attempt is not None or args.question is not None:
+        raise ValueError("use --expect SHA256 with a signed question review")
     saved, row, original = selected(args.receipt, args.job)
     if args.check_job:
         job = json.loads(args.check_job.read_bytes())

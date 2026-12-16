@@ -58,7 +58,7 @@ def render(report, pin, *, shared=False, exchange=None):
         view["exchange"] = exchange
         intro = scope_review_page.PANEL
         style += scope_review_page.STYLE
-        script += scope_review_page.script(minimum="minimum" in report["scope"])
+        script += scope_review_page.script(minimum="minimum" in report["scope"], branch="branch" in exchange)
         guidance = ("Use a trusted reader and an independently checked digest of signed.loop. "
                     "This command verifies the whole journal and checks the attempt on display.")
     payload = encode(view).decode().replace("<", r"\u003c")

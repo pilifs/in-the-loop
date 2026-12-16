@@ -934,6 +934,24 @@ class Review(unittest.TestCase):
                 observation.check(dict(packet, **changed), saved, row)
         self.assertTrue(row["open"])
 
+    def test_prepared_test_requires_matching_junit_and_task_counts_at_the_requested_revision(self):
+        from loop_review import prepared_logs
+
+        revision = "a" * 40
+        spec = dict(name="fix", run=f"CASE_FIX={revision} bash task.sh",
+                    promises=dict(tests=dict(min=1, reports=["reports/**/*.xml"])))
+        tests = dict(type="tests", source="junit-xml", reports=2, executed=7, skipped=1, failed=0, errors=0,
+                     promised=dict(min=1), unreadable=[], unmet=[])
+        step = dict(evidence=[tests], status="passed", expectExit=[0], exitCode=0)
+        record = dict(case="reader", step="fix", revision=revision, buildExit=0, reports=2,
+                      tests=8, skipped=1, failures=0, errors=0)
+        self.assertEqual(prepared_logs._counts({}, spec, step, encode(record))["executed"], 7)
+        for changed in (dict(tests=7), dict(skipped=0), dict(revision="b" * 40), dict(buildExit=1)):
+            with self.assertRaises(ValueError):
+                prepared_logs._counts({}, spec, step, encode(dict(record, **changed)))
+        with self.assertRaises(ValueError):
+            prepared_logs._counts({}, spec, step, (encode(record) + b"\n") * 2)
+
     def test_recheck_joins_by_identity_and_refuses_a_replaced_exception(self):
         old = history()
         job, = old["jobs"]

@@ -71,6 +71,27 @@ python3 "$tool" paths --rounds --scope "$scope" --source --runner-time runner_ti
   --expect 9c2b1fb5f52fbc2ff31111a5106bd8ed58643a98584dd6d04c461323d5ac53f0
 ```
 
+**The separate test passed.**
+The collector recorded the [result on its own line](../tools/loop_review/branch.md#return-a-prepared-test-to-a-signed-review) at `ed91efb2756b6897a118acb8d1776b684e9b63fd`.
+The runner recorded both steps at the requested 10,800 seconds, with enforced network isolation and the repository door closed.
+Preparation and interpretation used runner `fb3c012425c7`.
+The test script came from `2556e9c8ff22` and used the same prepared bundle as the original.
+The reader checked all four complete log digests and matched their task summaries to the worker’s JUnit counts.
+
+| Revision | Original executed | Fresh executed | Fresh skipped | Fresh step seconds |
+|---|---:|---:|---:|---:|
+| Fix `5992a150` | 78 | 78 | 5 | 86.315 |
+| Parent `339693b6` | 77 | 77 | 5 | 79.013 |
+
+There were no reported failures or errors.
+The two steps took 165.328 seconds in total and the job took 178 seconds including preparation.
+The 4,275-byte observation has payload SHA-256 `bd9cc49b9c66e5a362bd5abe2457d563729ad4d1a8690630f017e1f4ee322d09`.
+Selecting the detector or naming its changed job produced identical bytes.
+The steps ended before either threshold.
+The execution gives no evidence of the stop decision for a stalled worker.
+The counts cannot establish test identity or requalify any of the five questions.
+The live policy stayed unchanged.
+
 ## Three implementations of the same question selection
 
 [Record and verify a source review](../tools/loop_review/scope.md#compare-implementations-with-a-local-witness).

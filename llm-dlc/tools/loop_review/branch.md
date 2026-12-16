@@ -87,3 +87,63 @@ Here the test writes `explore.log` in the worker tree and echoes it into the ord
 The collector leaves the current checkout's copy intact.
 These differences and the new attempt matter when interpreting results.
 The sample answers a question about a fresh execution, leaving historical outcomes and later queue effects open.
+
+## Return a prepared test to a signed review
+
+The [smaller Tika edit](scope.md#change-the-fewest-requests) changes five requests.
+Only one supplies the detector question.
+In the [two-attempt experiment](../../loops/getintheloop-north-star-results.md#one-test-from-the-smaller-tika-edit), the first edit changes too many budgets and the second matches.
+Use a trusted checkout with the original Git objects and the private journal.
+Verify the committed job without dispatching it.
+
+```sh
+tool=llm-dlc/tools/loop.py
+sha=b8048171b0a902c162ee3d07ad2eada91fd11adef9c24b5ab8c44f6badf27f94
+question='apache/tika#3543@-:detector'
+job=20261216-091031-loop-test-639840d9f8cf3204a5ba
+python3 "$tool" branch signed.loop --expect "$sha" --attempt 2 --question "$question" \
+  --check-job "verification/jobs/2026/12/16/$job.json"
+```
+
+Use `--job` with the historical ID to select a specific input when several change behind the same question.
+The [selection](prepared_test.py) requires a complete, matching review on the reference cohort and a test with a single known readiness producer.
+Another upstream change, a phase fork or an unsupported preparation prevents branching.
+The [draft](scope_branch.py) comes from local Git.
+It checks the original logs, source revision and readiness operation.
+It takes no command or candidate code from the journal.
+
+For a new experiment, use `--out` with a fresh path outside the checkout in place of `--check-job`.
+The draft requires the original bundle locally.
+Review its commands, dependencies and resources and use the ordinary submission procedure above.
+The job requests the reviewed time limit explicitly on all test steps.
+It has a new ID and carries the journal, selected report, request, scope and prepared bundle digests.
+It inherits no producer or batch identity and collects no output patch.
+The worker still applies its own limits.
+
+When the job is collected, locate its commit with `python3 jobs/pipeline.py view "$job"`.
+Set `collector` to that commit and `work` to a fresh private folder outside the checkout.
+
+```sh
+python3 "$tool" branch signed.loop --expect "$sha" --attempt 2 --question "$question" \
+  --result "$job" --rev "$collector" --out "$work/branch.loop"
+```
+
+The importer checks the exact job, result index, runner code digest, source and prepared bundle.
+The [log reader](prepared_logs.py) requires complete step logs and checks each test summary against the worker’s JUnit counts and the prepared revisions.
+The worker must report enforced network isolation and a closed repository door.
+An incomplete test, missing report or unsupported log format cannot establish this comparison.
+
+A teammate with a trusted reader, both private files and both digests can reopen the result offline.
+Set `pin` to the observation digest printed during import.
+
+```sh
+python3 -I reader.pyz review signed.loop --expect "$sha" --attempt 2 \
+  --branch branch.loop "$pin" --html checked.html
+```
+
+Switch implementations to see which one the test exercised.
+The observation supplies projected counts, log paths and digests.
+Recreate it from Git to check the underlying files.
+The local witness covers only the source review.
+The test reports a separate execution with an explicit threshold.
+It cannot establish deployment, replace earlier worker responses or requalify any published question.

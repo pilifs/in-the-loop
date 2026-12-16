@@ -18,6 +18,9 @@ Run `python3 llm-dlc/tools/loop.py paths --source --checkout` to reproduce the o
 [Change the fewest requests](scope.md#change-the-fewest-requests) for the same target.
 Use `--minimize questions` on the returned selection or `--minimize stalls` to retain the opportunity to check earlier for stalls on historical failures too.
 
+[Follow the Tika question into a separate test](branch.md#return-a-prepared-test-to-a-signed-review).
+Check which implementation the worker tested, the prepared inputs and the reported counts on both revisions.
+
 ## Challenge a reviewed rule on later work
 
 ```sh

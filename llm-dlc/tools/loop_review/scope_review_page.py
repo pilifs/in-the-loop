@@ -9,7 +9,7 @@ def _control(item):
     return f"{item['purpose']} · {item['rule']}({inputs}) · Expected {expected} · Received {actual}"
 
 
-def render(summary, views, evidence):
+def render(summary, views, evidence, *, branch=None):
     selected = summary["selected"]
     results = {}
     for number, view in views.items():
@@ -24,6 +24,8 @@ def render(summary, views, evidence):
         results[number] = result
     pin = summary["attempts"][selected - 1]["pathsSha256"]
     exchange = dict(summary=summary, results=results, evidence=evidence)
+    if branch is not None:
+        exchange["branch"] = branch
     return paths_page.render(views[selected]["paths"], pin, exchange=exchange)
 
 
@@ -54,9 +56,10 @@ STYLE = """
 @media(max-width:780px){#witness {padding:9px}#attempts button {flex-basis:130px}}
 """
 
-def script(*, minimum):
+
+def script(*, minimum, branch=False):
     # The original page is itself a pinned input to a signed review.
-    return _HEADER + (_MINIMUM if minimum else _QUESTIONS) + _DETAILS
+    return _HEADER + (_MINIMUM if minimum else _QUESTIONS) + _DETAILS + (_BRANCH if branch else "") + _END
 
 
 _HEADER = r"""
@@ -173,7 +176,57 @@ function displayAttempt(){
   for(const [name,value] of Object.entries({"Git revision":report.revision,"Time history SHA-256":report.historySha256,
     "Inputs SHA-256":report.evidenceSha256,"Dependency report SHA-256":a.pathsSha256,
     "Source comparison SHA-256":result.sourceReportSha256,"Report SHA-256":a.reportSha256}))pin(el("pins"),name,value);
-}
+"""
+
+
+_BRANCH = r"""  const {packet,sha256}=report.exchange.branch;
+  if(packet.number===a.number){
+    el("command").textContent+=" --branch branch.loop "+sha256;
+    el("replay").textContent=el("command").textContent;
+    const {fact,original,input,before,after}=packet,key="job/"+original;
+    const complete=after.length===before.length&&after.length===fact.steps.length&&after.length>0;
+    const outcome=complete?fact.status:"incomplete";
+    const panel=add(status,"div",null,"notice "+(outcome==="passed"?"preserved":"unexpected"));
+    panel.id="fresh";
+    add(panel,"strong","Fresh test · Worker reported "+outcome+" · "+seconds(fact.wall));
+    add(panel,"p","Explicit threshold "+seconds(nodes[key].before)+" → "+seconds(fact.timeout)+
+      " for this job only. Deployment remains unverified. The original verdicts stay on their own branch.");
+    const actions=add(panel,"div",null,"actions");
+    add(actions,"button","Original job →").onclick=()=>jump(key);
+    const affected=scope.users[key];
+    linked(actions,"Questions using this job · "+num(affected.length),affected);
+    if(nodes["job/"+input.resolver])add(actions,"button","Prepared inputs →").onclick=()=>jump("job/"+input.resolver);
+    const detail=add(panel,"details");
+    add(detail,"summary","Worker evidence and log digests");
+    add(detail,"p","The local witness covers only the rule comparison. The imported worker logs lack independent authentication.");
+    pin(detail,"Fresh job · Attempt "+fact.attempt,fact.id);
+    pin(detail,"Branch SHA-256",sha256);
+    pin(detail,"Collector commit",packet.revision);
+    pin(detail,"Worker source",fact.sourceCommit);
+    pin(detail,"Readiness operation",input.key);
+    pin(detail,"Prepared bundle SHA-256",input.bundleSha256);
+    for(const [i,old] of before.entries()){
+      const fresh=after[i],step=fact.steps[i];
+      add(panel,"p",old.name+" · "+num(old.executed)+" executed originally · "+(fresh&&step?
+        num(fresh.executed)+" on this branch · "+fresh.status+" · "+seconds(step.wall):"missing result"));
+      for(const [label,row] of [["Original",old],["Fresh",fresh]]){
+        if(!row)continue;
+        const d=add(detail,"details");
+        add(d,"summary",label+" · "+row.name+" · "+row.status+" · Exit "+row.exit);
+        add(d,"p",num(row.reports)+" reports · "+num(row.executed)+" executed · "+num(row.minimum)+" required · "+
+          num(row.failed)+" failed · "+num(row.errors)+" errors · "+num(row.skipped)+" skipped");
+        add(d,"p","Network "+row.network+" · Repository door "+row.door+" · "+
+          (row.overran?"Exceeded threshold":"Within threshold")+(row.stoppedFor?" · "+row.stoppedFor:""));
+        pin(d,"Test revision",row.revision);
+        pin(d,"Step log",row.logPath);
+        pin(d,"Log SHA-256",row.logSha256);
+      }
+    }
+  }
+"""
+
+
+_END = r"""}
 window.addEventListener("hashchange",displayAttempt);
 displayAttempt();
 """

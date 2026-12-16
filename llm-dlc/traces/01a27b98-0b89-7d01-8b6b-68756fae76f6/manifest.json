@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T09:11:17.061Z",
-  "duration_seconds": 42385,
+  "ended": "2026-12-16T09:20:18.119Z",
+  "duration_seconds": 42926,
   "stats": {
     "turns": 25,
-    "api_calls": 3296,
-    "tool_calls": 5493,
-    "tool_errors": 76,
+    "api_calls": 3347,
+    "tool_calls": 5578,
+    "tool_errors": 77,
     "compactions": 22,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 6243942,
-      "output_tokens": 1331772,
-      "cache_read_input_tokens": 623590772,
+      "input_tokens": 6295128,
+      "output_tokens": 1347773,
+      "cache_read_input_tokens": 636461461,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2879,
-    "Bash": 2275,
-    "apply_patch": 145,
+    "exec": 2926,
+    "Bash": 2308,
+    "apply_patch": 148,
     "spawn_agent": 80,
-    "send_message": 66,
-    "followup_task": 43,
+    "send_message": 67,
+    "followup_task": 44,
     "list_agents": 5
   },
   "files_touched": [
@@ -57,6 +57,7 @@
     "llm-dlc/tools/loop_review/audit.md",
     "llm-dlc/tools/loop_review/audit_capture.py",
     "llm-dlc/tools/loop_review/audit_runner.py",
+    "llm-dlc/tools/loop_review/branch.py",
     "llm-dlc/tools/loop_review/call_case.py",
     "llm-dlc/tools/loop_review/capacity_versions.py",
     "llm-dlc/tools/loop_review/capture.py",
@@ -72,6 +73,7 @@
     "llm-dlc/tools/loop_review/paths.py",
     "llm-dlc/tools/loop_review/paths_page.py",
     "llm-dlc/tools/loop_review/portable.py",
+    "llm-dlc/tools/loop_review/prepared_test.py",
     "llm-dlc/tools/loop_review/progress.py",
     "llm-dlc/tools/loop_review/projection.py",
     "llm-dlc/tools/loop_review/proposal.md",
@@ -84,6 +86,7 @@
     "llm-dlc/tools/loop_review/review_patch.py",
     "llm-dlc/tools/loop_review/runner_case.py",
     "llm-dlc/tools/loop_review/scope.md",
+    "llm-dlc/tools/loop_review/scope_branch.py",
     "llm-dlc/tools/loop_review/scope_case.py",
     "llm-dlc/tools/loop_review/scope_exchange.py",
     "llm-dlc/tools/loop_review/scope_minimum.py",
@@ -414,24 +417,24 @@
     {
       "index": 22,
       "started": "2026-12-16T08:57:08.713Z",
-      "ended": "2026-12-16T09:11:17.061Z",
+      "ended": "2026-12-16T09:20:18.119Z",
       "turns": 1,
-      "api_calls": 77,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 227429,
-        "output_tokens": 23308,
-        "cache_read_input_tokens": 11770012,
+        "input_tokens": 278615,
+        "output_tokens": 39309,
+        "cache_read_input_tokens": 24640701,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 228811
+      "peak_context_tokens": 278198
     }
   ],
   "log": {
-    "sha256": "83a6ad7494b22ab5484eb8b3ec3752569a97d9f806c712adbf55015c8ed5f1d2",
-    "bytes": 49238196,
-    "lines": 26089,
+    "sha256": "6bdc5455e01c7508082c655bdf9b3bfc73854e29ed5c55828b7d9e0ac4b80fd9",
+    "bytes": 49679952,
+    "lines": 26500,
     "gzip_bytes": null,
-    "cutId": "f77af97a83b0c6d6c54085a70c5f21f59b8087d42c0a10645f658d2ffb9efd74",
+    "cutId": "060a8e0e29356feaaed910981ce046e5921cc8018668437012d99ea9463bd973",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -988,6 +991,14 @@
       "summary": "Test the budget behind five Tika questions (verification pending)",
       "body": "Freeze the smaller Tika selection and request a fresh test of the only changed input supporting those questions. Job 20261216-091031-loop-test-639840d9f8cf3204a5ba repeats the fix and parent steps at the original pinned source, with the original prepared inputs and the reviewed threshold. It exports no output patch.\n\nReproduced the proposal and source report digests, all 76 generated controls and the rule bytes. Verified the original logs, local bundle and job declaration against the second witnessed implementation. The changed-test selector chose no additional suites.",
       "log_sha256": "83a6ad7494b22ab5484eb8b3ec3752569a97d9f806c712adbf55015c8ed5f1d2"
+    },
+    {
+      "change_id": "vtpttkmmrvxrpqtltprrlovpqnqyywuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace a reviewed question into a fresh prepared test and back",
+      "body": "Draft a separate job for a uniquely changed input from the original Git tree. Require the same prepared bundle, reviewed step thresholds and exact scripts. Reconcile the indexed result and both task logs with the worker's reported JUnit counts. The offline reader attaches this evidence only to the selected signed implementation, leaving the historical answers open.\n\nThe collector at ed91efb2756b recorded job 20261216-091031-loop-test-639840d9f8cf3204a5ba passing at 10,800 seconds. The fix ran 78 tests and the parent 77. Selecting by question or by job reproduced the same observation. Verified isolated replay in a median 1,519 ms over five processes, both Chromium layouts, 28 changed evidence cases and 302 passing tests.",
+      "log_sha256": "6bdc5455e01c7508082c655bdf9b3bfc73854e29ed5c55828b7d9e0ac4b80fd9"
     }
   ],
   "logs": {
@@ -1609,6 +1620,15 @@
       "lines": 26089,
       "gzip_bytes": null,
       "cutId": "f77af97a83b0c6d6c54085a70c5f21f59b8087d42c0a10645f658d2ffb9efd74",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "6bdc5455e01c7508082c655bdf9b3bfc73854e29ed5c55828b7d9e0ac4b80fd9": {
+      "url": null,
+      "bytes": 49679952,
+      "lines": 26500,
+      "gzip_bytes": null,
+      "cutId": "060a8e0e29356feaaed910981ce046e5921cc8018668437012d99ea9463bd973",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

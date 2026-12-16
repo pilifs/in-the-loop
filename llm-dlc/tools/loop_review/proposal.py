@@ -264,6 +264,8 @@ def arguments(parser):
     parser.add_argument("--expect-witness", help="pin the local witness key (required without --expect)")
     parser.add_argument("--expect-page", help="require this original private question page SHA-256")
     parser.add_argument("--scope", type=Path, help="require this exact returned question selection")
+    parser.add_argument("--branch", nargs=2, metavar=("FILE", "SHA256"),
+                        help="attach a separately checked prepared test to this question review")
     parser.add_argument("--publisher", help="require this import publisher (warning import for a combined review)")
     parser.add_argument("--attempt", type=int, help="check one registered edit (default: require all to match)")
     parser.add_argument("--open", type=Path, action="append", help="verify an opening (warning import for combined reviews)")
@@ -297,14 +299,24 @@ def run(args, offline):
     selection = bundle.read(args.scope) if args.scope else None
     if args.scope and not isinstance(selection, dict):
         raise ValueError("expected a question selection")
-    summary, report, evidence = inspect(args.file.read_bytes(), expected=args.expect, fingerprint=args.expect_witness,
-                                        publisher=args.publisher, selected=args.attempt, reproduce=args.check_runner,
-                                        page_sha=args.expect_page, scope=selection,
-                                        openings=[bundle.read(p) for p in args.open or []], views=views)
+    review = verify(args.file.read_bytes(), expected=args.expect, fingerprint=args.expect_witness,
+                    publisher=args.publisher, selected=args.attempt, reproduce=args.check_runner,
+                    page_sha=args.expect_page, scope=selection,
+                    openings=[bundle.read(p) for p in args.open or []], views=views)
+    summary, report, evidence = review.summary, review.report, review.evidence
+    branch = None
+    if args.branch:
+        from . import prepared_test
+        bundle._hex(args.branch[1])
+        packet, pin = files.read(*args.branch)
+        if digest(encode(packet)) != pin:
+            raise ValueError("noncanonical worker observation")
+        prepared_test.verify(packet, review)
+        branch = dict(packet=packet, sha256=pin)
     if args.html and report:
         if summary.get("scoped"):
             from . import scope_review_page
-            html = scope_review_page.render(summary, views, evidence)
+            html = scope_review_page.render(summary, views, evidence, branch=branch)
         else:
             from . import page
             html = page.render(report, evidence, proposal=summary, views=views)
@@ -312,7 +324,10 @@ def run(args, offline):
     elif args.html:
         print("No complete report to render for this selection.", file=sys.stderr)
     if args.json:
-        sys.stdout.buffer.write(encode(dict(proposal=summary, report=report, evidence=evidence)) + b"\n")
+        data = dict(proposal=summary, report=report, evidence=evidence)
+        if branch:
+            data["branch"] = branch
+        sys.stdout.buffer.write(encode(data) + b"\n")
     else:
         if summary.get("scoped"):
             print("Original page · unsigned history · SHA-256", evidence["pageSha256"])
@@ -342,4 +357,6 @@ def run(args, offline):
                 repair.describe(report["repair"])
             if summary["reproduced"]:
                 print("All three answers reproduced by the local runner functions.")
-    return int(not summary["ok"])
+        if branch:
+            prepared_test.describe(packet, source=False)
+    return int(not summary["ok"] or bool(branch and packet["fact"]["status"] != "passed"))

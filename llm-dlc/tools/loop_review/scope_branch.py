@@ -1,0 +1,167 @@
+"""Draft one prepared test from a verified implementation and the checkout's own history."""
+from datetime import datetime, timezone
+import json
+import re
+
+from . import ROOT, branch, capture, digest, encode, files, impact, observation
+from . import prepared_logs, prepared_test, proposal, scope_case
+
+
+def original(row, link):
+    """Take the command only from local Git. Check both the reviewed result and the worker source."""
+    import readiness
+
+    key = row["id"]
+    git = capture.LocalTree(ROOT, impact.REVISION)
+    job, result, refs = branch.recorded(git, key)
+    fact = capture.project(job, result, {}, [])
+    old = row["evidence"]
+    receipt, = [s["sha256"] for s in old["sources"] if s["path"].endswith("/result.json")]
+    if (encode(fact) != encode(dict(old, sources=[], lineage=None))
+            or not any(r["format"] == "itl-job-result/v2" and r["sha256"] == receipt for r in refs)):
+        raise ValueError("local test differs from the reviewed occurrence")
+    source = capture.LocalTree(ROOT, fact["sourceCommit"])
+    path = f"{readiness.FOLDER}/{link['key']}.json"
+    operation = json.loads(source.read_many([path])[path])
+    if (source.sha != fact["sourceCommit"] or readiness.key(operation) != link["key"]
+            or operation["level"] != "tests-run" or not operation.get("door")
+            or operation["describes"]["case"] != job["case"]):
+        raise ValueError("expected an original tests-run operation with an isolated repository door")
+    original_steps = prepared_logs.collect(git, job, result, refs)
+    revisions = operation["describes"]["revisions"]
+    if any(step["revision"] != revisions[step["name"]] for step in original_steps):
+        raise ValueError("a recorded test revision differs from the prepared operation")
+    return job, operation, original_steps
+
+
+def available(link, operation):
+    """Check local availability before drafting. The queue owns admission and execution."""
+    import pipeline
+    import readiness
+    import storage
+
+    runner = pipeline.load_config()["runner"]
+    store = readiness.Store(runner["readiness_dir"], storage.Router.from_runner(runner))
+    k = link["key"]
+    receipt = store.receipt(k)
+    installed = pipeline.request_operation(k)
+    if (not installed or readiness.key(installed) != k or not receipt or receipt.get("state") != "ready"
+            or receipt["bundle"]["digest"] != link["bundleSha256"] or store.verify(k)):
+        raise ValueError("the prepared bundle and declared reads must be available locally at their original digests")
+    try:
+        readiness.check_reads(operation)
+    except readiness.Withheld as exc:
+        raise ValueError("the original preparation inputs are unavailable") from exc
+
+
+def draft(job, row, link, links, stamp):
+    if (job["schema"] != "itl-job/v2" or job["purpose"] != "test" or job.get("workload", "generic") != "generic"
+            or set(job) - {"$schema", "schema", "id", "title", "description", "purpose", "labels", "expected",
+                           "case", "batch", "submitted", "resources", "needs", "requires", "steps", "outputs",
+                           "environment", "source", "workload", "stopOnFailure"}
+            or set(job.get("labels", {})) - {"setup"}
+            or job["environment"] != {"network": "none"} or job["needs"] != [{"readiness": link["key"]}]
+            or not {"cpus", "memory", "duration"} <= job["resources"].keys()
+            or len(job["steps"]) != len(row["steps"]) or not row["steps"] or row["evidence"]["explicit"] is not None):
+        raise ValueError("expected a generic prepared test with a single readiness dependency")
+    for i, (step, decision) in enumerate(zip(job["steps"], row["steps"], strict=True), 1):
+        tests = step["promises"]["tests"]
+        if (set(step) != {"run", "name", "phase", "promises"} or step["phase"] != "test"
+                or set(step["promises"]) != {"tests"} or set(tests) != {"min", "reports"}
+                or not tests["reports"] or tests["min"] < 1 or decision["index"] != i
+                or decision["after"] != row["after"]["timeout"] or decision["before"] == decision["after"]):
+            raise ValueError("each step must be a changed test with report-backed evidence")
+    duration = f"{float(row['after']['timeout'])}s"
+    if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?s", duration):
+        raise ValueError("timeout cannot be expressed as a job duration")
+    intent = dict(schema="itl-job/v2", purpose="test", links=links,
+                  source=dict(revision=row["evidence"]["sourceCommit"]), needs=job["needs"],
+                  resources=dict(job["resources"], timeout=duration), environment=job["environment"],
+                  labels=dict(capability=["factory-policy-review"]), steps=job["steps"],
+                  stopOnFailure=job.get("stopOnFailure", True))
+    intent["requires"] = sorted(set(job.get("requires", ())) | {"bash", "git", "python3"})
+    effect = digest(encode(["prepared-test-branch/v1", intent]))
+    return dict(intent, id=f"{stamp}-loop-test-{effect[:20]}",
+                title=("Test the reviewed budget on " + job["title"])[:200],
+                description=f"Repeat {row['id']} at its original source on the prepared inputs with networking disabled. "
+                            f"Request stall checks at {row['after']['timeout']:g}s instead of {row['before']['timeout']:g}s. "
+                            "Keep this test separate from the original setup and collect no output patch. "
+                            "An explicit budget tests the new request without deploying the proposed rule.",
+                expected="Every step runs the promised tests and the worker records the reviewed threshold.")
+
+
+def check(fresh, job, row, link, links):
+    if not observation.ID.fullmatch(fresh["id"]):
+        raise ValueError("expected a separate test job ID")
+    requested = draft(job, row, link, links, fresh["id"][:15])
+    if encode(requested) != encode({k: v for k, v in fresh.items() if k not in ("$schema", "submitted")}):
+        raise ValueError("job differs from the reviewed prepared test")
+
+
+def run(args):
+    review = proposal.verify(args.receipt.read_bytes(), expected=args.expect, selected=args.attempt)
+    if args.attempt is None and len(review.summary["attempts"]) != 1:
+        raise ValueError("select one registered implementation with --attempt")
+    row, link = prepared_test.select(review, args.job, args.question)
+    scope_case.reference(review.report["paths"]["scope"]["proposal"])
+    links = prepared_test.binding(review, row, link)
+    job, operation, before = original(row, link)
+    print("Changed request ·", row["id"], "·", row["candidateRequest"])
+    print("Prepared inputs ·", link["bundleSha256"])
+    if args.check_job:
+        fresh = json.loads(args.check_job.read_bytes())
+        check(fresh, job, row, link, links)
+        print("Job matches the reviewed prepared test ·", fresh["id"])
+        return 0
+    if args.out.resolve().is_relative_to(ROOT):
+        raise ValueError("write outside the checkout, separate from the queue")
+    if args.result:
+        packet = collect(args.rev, args.result, review, job, row, link, links, before)
+        print("Private worker observation · SHA-256", files.save(args.out, packet))
+        prepared_test.describe(packet, source=True)
+        return 0
+    fresh = draft(job, row, link, links, datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"))
+    available(link, operation)
+    files.put(args.out, json.dumps(fresh, indent=2).encode() + b"\n")
+    r = fresh["resources"]
+    print(f"Draft only · {fresh['id']} · {len(fresh['steps'])} steps at {fresh['source']['revision']}")
+    print(f"{r['cpus']:g} CPU · {r['memory']} estimated peak · {r['duration']} estimate · {r['timeout']} threshold")
+    print("Review the original commands before submission. No worker started.")
+    return 0
+
+
+def collect(revision, key, review, job, row, link, links, before):
+    """Reconcile the collector's declaration, preparation and tests at one immutable commit."""
+    from . import worker_version
+
+    if not re.fullmatch("[a-f0-9]{40}", revision) or not observation.ID.fullmatch(key):
+        raise ValueError("expected an exact collector commit and a loop test job")
+    git = capture.LocalTree(ROOT, revision)
+    fresh, result, refs = branch.recorded(git, key)
+    check(fresh, job, row, link, links)
+    if git.sha != revision or not result or result["outputs"]:
+        raise ValueError("need a separate collected observation without an output patch")
+    layout, = result["readiness"]
+    if (layout["level"] != "tests-run" or layout["key"] != link["key"] or layout["bundleDigest"] != link["bundleSha256"]
+            or layout["receiptAt"] != link["receiptAt"]
+            or layout["resolvedBy"]["job"] != link["resolver"]):
+        raise ValueError("branch used different prepared inputs")
+    fact = capture.project(fresh, result, {}, [])
+    roles = result["runnerRoles"]
+    inputs = [{k: layout[k] for k in ("key", "bundleDigest", "resolvedBy")}]
+    if (roles["source"] != fact["sourceCommit"] or roles["preparation"]["inputs"] != inputs
+            or fact["runnerDigest"] not in worker_version.read(git, fact["runnerCommit"])["digests"]):
+        raise ValueError("worker evidence differs from the prepared inputs or the reported runner revision")
+    for name in ("preparation", "interpretation"):
+        role = roles[name]
+        if (role["state"] != "completed" or role["code"]["digest"] != fact["runnerDigest"]
+                or role["code"]["commit"] != fact["runnerCommit"]):
+            raise ValueError(f"cannot establish the runner that handled {name}")
+    sources = {r["format"]: r["sha256"] for r in refs if r["disposition"] == "imported"}
+    after = prepared_logs.collect(git, fresh, result, refs)
+    packet = dict(schema=prepared_test.SCHEMA, number=review.summary["selected"], original=row["id"],
+                  links=fresh["links"], revision=revision, fact=fact, input=link, before=before, after=after,
+                  receiptSha256=sources["itl-job-result/v2"], indexSha256=sources["verification-results-index/v1"],
+                  fulfillment=result["fulfillment"]["state"])
+    prepared_test.verify(packet, review)
+    return packet

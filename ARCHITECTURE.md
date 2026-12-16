@@ -388,6 +388,10 @@ The [private export](llm-dlc/tools/loop_review/admissions.py) includes the same 
 [The branch reader](llm-dlc/tools/loop_review/branch.py) checks the job against that selection and rebuilds the test count from a digest-matched, collected step log.
 [The portable observation](llm-dlc/tools/loop_review/observation.py) binds a separate attempt to a changed request and leaves the original outcome open.
 The reader can verify the attachment offline against a pin or reimport both histories from Git.
+For a [signed question selection](llm-dlc/tools/loop_review/branch.md#return-a-prepared-test-to-a-signed-review), the [draft](llm-dlc/tools/loop_review/scope_branch.py) follows the selected question to a prepared test in the original Git tree.
+It pins the requested budget on a separate job and checks the collector's preparation, source and runner identities.
+The [log reader](llm-dlc/tools/loop_review/prepared_logs.py) compares each task's own counts with the reported JUnit evidence.
+The [portable reader](llm-dlc/tools/loop_review/prepared_test.py) checks the separate observation against the matching witnessed attempt without changing any historical answers.
 Only the runner acts on live jobs.
 [Worker claims](jobs/assembly_capacity.py) stage outside the active ledger before an exclusive link or a download charge update.
 Under the same budget lock the [runner](jobs/pipeline.py) releases claims and on restart clears interrupted writes and dead local owners.
@@ -930,7 +934,7 @@ The system timer uses the existing ordinary archive reader to supply a release p
 
 [Factory policy review](llm-dlc/loops/getintheloop-north-star-results.md) covers time decisions, job prerequisites and local worker, CPU and memory limits at recorded admissions.
 Replaying complete scheduling decisions, including resource contention and later queue order, needs an ordered record of the scheduler’s other inputs.
-General branch execution beyond independent tests, independent witness receipts and replicated recovery of the live factory across hosts remain open.
+General branch execution beyond independent tests and prepared tests with matching report evidence, independent witness receipts and replicated recovery of the live factory across hosts remain open.
 
 Publishing guarded evidence to production still needs separate long-lived key custody, an isolated release service and protected collector destinations. The local rehearsal uses ephemeral keys. Unsupported private material stays in the writer's outstanding coverage until it has its own producer binding. [Activation and rollback](llm-dlc/publication-guard.md#activation-and-rollback)
 
