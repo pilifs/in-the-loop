@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import PORTABLE, bundle, conditional, delivery, digest, encode, engine, files, implementation, rules
+from . import PORTABLE, bundle, conditional, delivery, digest, encode, engine, files, implementation, rules, timing
 
 SCHEMA = "factory-runner-impact/v1"
 OBSERVATION = "factory-runner-observation/v1"
@@ -294,11 +294,7 @@ def baseline(history):
     if not keys or keys != sorted(set(keys)):
         raise ValueError("empty, unordered or repeated job history")
     rows = []
-    for fact in facts:
-        try:
-            plan, warning, errors, checked = engine.baseline(fact)
-        except (KeyError, TypeError, AttributeError, OverflowError) as exc:
-            raise ValueError(f"invalid baseline input for {fact['id']}") from exc
+    for fact, (plan, warning, errors, checked) in zip(facts, timing.baselines(facts), strict=True):
         if errors:
             raise ValueError(f"baseline violation for {fact['id']} · {errors[0]}")
         row = dict(id=fact["id"], purpose=fact.get("purpose"), evidence=fact, checkedJournals=checked,

@@ -7,7 +7,7 @@ import re
 from typing import NamedTuple
 
 from . import digest, encode, rules
-from . import engine
+from . import engine, timing
 
 HISTORY = "factory-time-history/v1"
 RECEIPT = "factory-time-receipt/v1"
@@ -166,7 +166,11 @@ def verify(path, history, sha):
 
 
 def review(history, sha, policy, parent=None):
-    report = engine.review(history, sha, policy)
+    return complete(history, timing.review(history, sha, policy), parent)
+
+
+def complete(history, report, parent=None):
+    """Bind optional delivery observations and the preceding proposal to a time review."""
     if "inbox" in history:
         from . import delivery
         import inbox_policy
@@ -188,8 +192,9 @@ def reproduce(saved, history, sha, *, split=False):
     """Check a receipt. Optionally retain the very row bytes used for that check."""
     if saved["schema"] != RECEIPT or saved["historySha256"] != sha:
         raise ValueError("review belongs to another history or format")
-    parent = review(history, sha, saved["fork"]["policy"]) if saved.get("fork") else None
-    report = review(history, sha, saved["policy"], parent)
+    reader = timing.Review(history, sha)
+    parent = complete(history, reader.review(saved["fork"]["policy"])) if saved.get("fork") else None
+    report = complete(history, reader.review(saved["policy"]), parent)
     if split:
         parts = list(map(encode, report["rows"]))
         replayed = receipt_from_rows(report, parts)

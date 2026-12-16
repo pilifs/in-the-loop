@@ -638,6 +638,17 @@ A changed request leaves both the signal and any linked decision unresolved.
 
 The [factory adapter](../llm-dlc/tools/loop_review/README.md#compare-many-time-policies) checks the full recording and maps names to ordinals first.
 It uses scalar replay for values outside the compiled numeric domain, including negative zero.
+[The script interface](../llm-dlc/tools/loop_review/timing.py) borrows one immutable history.
+Use `timing.Review(history, pin).review(policy)` to inspect full decisions and keep the reader for further proposals.
+The [bridge](bridge/src/budgets.rs) returns a JSON summary followed by one 13-byte record per position and one byte per visible stage.
+Python restores the operand types, gaps, original evidence and v1 commitments.
+Use `files.review` when including inbox observations or a parent policy.
+
+Run `python3 engine/review_benchmark.py --budgets HISTORY` on a [captured history](../llm-dlc/tools/loop_review/README.md#change-a-rule).
+The benchmark checks the entire encoded report and receipt digest against the Python reference.
+It times constructing the index with a first proposal, reusing it and producing a receipt separately.
+All three start from the decoded input. Select each reader with `ITL_ENGINE=rust` or `ITL_ENGINE=python`.
+
 To measure a prepared batch, call `Sweep.compare` repeatedly with complete policies. The command additionally checks a sample by full replay and hashes the complete comparison.
 
 ### Follow signed exchanges

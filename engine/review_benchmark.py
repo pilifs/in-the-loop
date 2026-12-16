@@ -302,6 +302,27 @@ def record(mode):
           "event_sha256", pin)
 
 
+def budgets(path):
+    """Price the entire detailed projection, including every unchanged row."""
+    from loop_review import engine, files, timing
+
+    sys.addaudithook(offline)
+    data, sha = files.load(path)
+    policy = dict(engine.DEFAULT, multiplier=2, warning=1, allow=["verify"])
+    expected = encode(engine.review(data, sha, policy))
+    reader = timing.Review(data, sha)
+    if native.library() and reader.index is None:
+        raise ValueError("this history requires the portable numeric reader")
+    report, prepare = timed(lambda: timing.Review(data, sha).review(policy), 11)
+    warm, reused = timed(lambda: reader.review(policy), 31)
+    receipt, hashed = timed(lambda: files.receipt(reader.review(policy)), 11)
+    if encode(warm) != expected or encode(report) != expected or receipt["reportSha256"] != digest(expected):
+        raise ValueError("complete policy decisions differ from the reference reader")
+    print("engine", "rust" if native.library() else "python", "jobs", len(report["rows"]),
+          "assessed", report["summary"]["assessed"], "prepare_review_ms", prepare, "warm_ms", reused,
+          "warm_receipt_ms", hashed, "bytes", len(expected), "report_sha256", digest(expected))
+
+
 def admissions(path):
     """Include decoding at the native boundary and periodic scalar comparisons."""
     from loop_review import admissions, files, gates
@@ -391,6 +412,8 @@ if __name__ == "__main__":
         prompts()
     elif len(sys.argv) == 3 and sys.argv[1] == "--record" and sys.argv[2] in ("whole", "batches"):
         record(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "--budgets":
+        budgets(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == "--admissions":
         admissions(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == "--occupancy":
@@ -402,4 +425,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --record whole|batches | --admissions CAPTURE | --occupancy CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --record whole|batches | --budgets HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")

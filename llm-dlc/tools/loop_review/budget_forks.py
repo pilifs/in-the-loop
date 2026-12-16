@@ -3,19 +3,9 @@
 The index is local to the reader of this immutable parent. It never survives
 a change in evidence and contains no answers from an implementation review.
 """
-import math
 
-from . import digest, encode, engine, files, native
-
-
-def representable(value):
-    if type(value) is int:
-        return 0 <= value <= 2**53
-    return type(value) is float and math.isfinite(value) and math.copysign(1, value) > 0
-
-
-def terms(policy):
-    return policy["multiplier"], policy["floor"]
+from . import digest, encode, engine, files, native, timing
+from .timing import representable, terms
 
 
 class Forks:
@@ -137,76 +127,13 @@ def counts(report):
                 linkedOpen=inbox.get("open", 0))
 
 
-def _terms(policy):
-    return terms(policy), policy["warning"]
-
-
-def _mask(purposes):
-    if "all" in purposes:
-        return (1 << (len(engine.PURPOSES) + 1)) - 1
-    return sum(1 << engine.PURPOSES.index(purpose) for purpose in purposes)
-
-
-def _trial(policy, positions):
-    return (_terms(policy), _mask(policy["keep"]), _mask(policy["allow"]), [positions[k] for k in policy["keepJobs"]])
-
-
-def _project(rows):
-    from inbox_policy import flagged
-
-    groups = {purpose: i for i, purpose in enumerate(engine.PURPOSES)}
-    projected = []
-    for row in rows:
-        fact = row["evidence"]
-        signal = request = linked = None
-        if "delivery" in row:
-            link = row["delivery"]
-            if not fact.get("status"):
-                if not row["warningGap"] and not row["violations"]:
-                    return None
-                linked = False  # Neither signal can be used, so this link stays open.
-            else:
-                flags = [flagged(fact["status"], link["otherAttention"] + warning, link["conflicts"])
-                         for warning in (0, 1)]
-                linked = flags[0] != flags[1]
-        if not row["violations"]:
-            if not row["warningGap"]:
-                if not representable(fact["ratio"]):
-                    return None
-                signal = fact["ratio"], fact["warning"]
-            if not row["planGap"]:
-                values = fact["estimate"], fact["explicit"], fact["ceiling"], fact["timeout"]
-                if any(n is not None and not representable(n) for n in values):
-                    return None
-                # Two Python integers can have a product that rounds to
-                # the same float as the previous limit. The ceiling must
-                # clip such products before they affect an exact comparison.
-                if type(fact["estimate"]) is int and fact["ceiling"] > 2**53:
-                    return None
-                stages = []
-                for step in fact["steps"]:
-                    stage = step["explicit"], step["timeout"], step["wall"]
-                    if any(n is not None and not representable(n) for n in stage):
-                        return None
-                    stages.append(stage)
-                request = (*values, stages)
-        projected.append((groups.get(row["purpose"], len(groups)), request, signal,
-                          fact.get("status") == "passed", linked))
-    return projected
-
-
-class Sweep:
+class Sweep(timing.Review):
     """Compile a complete original history once. A proposal never becomes a sibling's parent."""
 
     def __init__(self, history, sha):
-        self.history, self.sha = history, sha
-        self.base = files.review(history, sha, engine.DEFAULT)
-        rows = self.base["rows"]
-        self.names = [r["id"] for r in rows]
-        self.positions = {key: i for i, key in enumerate(self.names)}
-        self.index = None
-        if native.library() and (projected := _project(rows)) is not None:
-            self.index = native.Prepared({"Policies": [_terms(engine.DEFAULT), projected]})
+        super().__init__(history, sha, delivery=True)
+        self.base = files.complete(history, self.review(engine.DEFAULT))
+        self.names = list(self.positions)
 
     def compare(self, policies):
         if not 1 <= len(policies) <= 4096:
@@ -216,8 +143,8 @@ class Sweep:
         # Preserve Python's integer products, signed zero and duration
         # strings outside the lossless domain of the compiled projection.
         if self.index is None or not all(all(map(representable, (*terms(p), p["warning"]))) for p in policies):
-            return [counts(files.review(self.history, self.sha, p)) for p in policies]
-        results = self.index.query({"Policies": [_trial(p, self.positions) for p in policies]})
+            return [counts(files.complete(self.history, self.review(p))) for p in policies]
+        results = self.index.query({"Policies": [timing.trial(p, self.positions) for p in policies]})
         for item, _ in zip(results, policies, strict=True):
             for key in ("first", "firstUnexpected", "firstCrossing"):
                 if item[key] is not None:
@@ -235,7 +162,8 @@ class Sweep:
         if self.index is not None:
             # Audit both edges and regularly spaced interior alternatives.
             for i in sorted({0, len(rows) - 1, *range(63, len(rows), 64)}):
-                if encode(rows[i]) != encode(counts(files.review(self.history, self.sha, policies[i]))):
+                reference = engine.review(self.history, self.sha, policies[i])
+                if encode(rows[i]) != encode(counts(files.complete(self.history, reference))):
                     raise ValueError(f"time policy {i + 1} differs from full replay")
         coverage = {k: self.base["summary"][k] for k in COVERAGE}
         coverage["linked"] = self.base.get("inbox", {}).get("linked", 0)
@@ -255,7 +183,8 @@ def choose(history, sha, parent, path, selected, expected):
         return values
 
     changes = json.loads(path.read_bytes(), object_pairs_hook=unique)
-    result = Sweep(history, sha).report(changes, parent)
+    sweep = Sweep(history, sha)
+    result = sweep.report(changes, parent)
     pin = digest(encode(result))
     if expected is not None and pin != expected:
         raise ValueError("time policies or their effects differ from the supplied sweep digest")
@@ -264,7 +193,7 @@ def choose(history, sha, parent, path, selected, expected):
     if not 1 <= selected <= len(changes):
         raise ValueError("select a policy within the sweep")
     choice = result["choices"][selected - 1]
-    report = files.review(history, sha, choice["policy"], parent)
+    report = files.complete(history, sweep.review(choice["policy"]), parent)
     actual = counts(report)
     if encode({k: choice[k] for k in actual}) != encode(actual):
         raise ValueError("selected time policy differs from full replay")

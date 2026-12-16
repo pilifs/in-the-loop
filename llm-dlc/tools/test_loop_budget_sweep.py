@@ -90,3 +90,74 @@ class Budgets(unittest.TestCase):
         with patch.object(index, "index", object()), patch.object(index, "compare", return_value=rows):
             with self.assertRaisesRegex(ValueError, "64 differs"):
                 index.report([{}] * 66, None)
+
+    def test_detailed_reviews_preserve_v1_operand_types_gaps_and_receipts(self):
+        from loop_review import timing
+
+        history = cohort()
+        jobs = history["jobs"]
+        jobs[0].update(id='a"\u2603\n', estimate=75, timeout=300.0,
+                       steps=[dict(index=i+1, timeout=300, explicit=x, wall=299.5)
+                              for i, x in enumerate((None, 300., 400))])
+        jobs[1].update(steps=[dict(index=1, timeout=None)])
+        jobs.append(dict(jobs[0], id="g", timeout=299))
+        sha = digest(encode(history))
+        reader = timing.Review(history, sha)
+        if native.library():
+            self.assertIsNotNone(reader.index)
+        for m, floor, warning, keep in itertools.product((2, 4, 4.), (300, 300.), (1., 2), ([], ["test"])):
+            policy = dict(engine.DEFAULT, multiplier=m, floor=floor, warning=warning, keep=keep)
+            original = engine.review(history, sha, policy)
+            current = reader.review(policy)
+            self.assertEqual(encode(current), encode(original))
+            self.assertEqual(files.receipt(current), files.receipt(original))
+        self.assertEqual(current["summary"]["violations"], 2)
+        self.assertEqual(digest(encode(history)), sha)
+
+    def test_clock_mismatch_on_a_link_withholds_both_arms_without_losing_the_inbox(self):
+        from loop_review import rules
+
+        history = cohort()
+        job = history["jobs"][0]
+        job.update(stall=10, steps=[
+            dict(timeout=400, wall=410, explicit=None, index=i + 1, overranTimeout=i == 128, stoppedFor=None,
+                 journal=dict(schema=rules.JOURNAL, lastPoll=1., samples=[], truncated=False))
+            for i in range(130)])
+        sha = digest(encode(history))
+        with patch.object(native, "library", return_value=None):
+            oracle = files.review(history, sha, engine.DEFAULT)
+        sweep = budget_forks.Sweep(history, sha)
+        self.assertEqual(encode(sweep.base), encode(oracle))
+        self.assertEqual(sweep.base["summary"]["journals"], 129)
+        self.assertEqual(sweep.compare([engine.DEFAULT]), [budget_forks.counts(oracle)])
+        self.assertEqual(sweep.base["rows"][0]["violations"], ["step 129 stop decision differs from receipt"])
+
+    def test_native_full_review_and_source_audit_skip_scalar_decisions_on_complete_inputs(self):
+        from loop_review import impact, timing
+
+        history = cohort()
+        history["jobs"] = history["jobs"][:1]
+        sha = digest(encode(history))
+        expected = engine.review(history, sha, engine.DEFAULT)
+        if native.library():
+            with patch.object(engine, "baseline", side_effect=AssertionError), \
+                    patch.object(engine, "compare", side_effect=AssertionError):
+                reader = timing.Review(history, sha)
+                self.assertEqual(encode(reader.review(engine.DEFAULT)), encode(expected))
+                self.assertTrue(reader.review(dict(engine.DEFAULT, multiplier=1))["rows"][0]["open"])
+                self.assertEqual(len(impact.baseline(history).rows), 1)
+        for gap in ("", False, 0):
+            history["jobs"][0]["gap"] = gap
+            self.assertEqual(encode(timing.review(history, None, engine.DEFAULT)),
+                             encode(engine.review(history, None, engine.DEFAULT)))
+        job = history["jobs"][0]
+        del job["gap"], job["status"]
+        with self.assertRaises((ValueError, KeyError)):
+            timing.review(history, None, dict(engine.DEFAULT, multiplier=1))
+        job["status"] = "passed"
+        for value in (-0., 2**53 + 1, "30s"):
+            job = history["jobs"][0]
+            job["explicit"] = value
+            self.assertIsNone(timing.Review(history, None).index)
+            self.assertEqual(encode(timing.review(history, None, engine.DEFAULT)),
+                             encode(engine.review(history, None, engine.DEFAULT)))

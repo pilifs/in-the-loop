@@ -1,8 +1,8 @@
 """Explore question targets on one verified registration without reusing any candidate answers."""
 import json
 
-from .budget_forks import representable, terms
-from . import digest, encode, engine, native, paths, question_scope, scope_minimum, stall_fit
+from .timing import representable, terms
+from . import digest, encode, engine, native, paths, question_scope, scope_minimum, stall_fit, timing
 
 SCHEMA = "factory-question-fork/v1"
 CHECK_INTERVAL = 32
@@ -65,7 +65,7 @@ def _exposure(study, rule, selected=None):
             jobs.append(fact)
     if not jobs:
         return dict(rows=[], summary=dict(open=0, crossings=0, crossingPasses=0, unexpected=0, violations=0))
-    time = engine.review(dict(study.history, jobs=jobs), None, rule.policy)
+    time = timing.review(dict(study.history, jobs=jobs), None, rule.policy)
     if time["summary"]["open"] != len(jobs) or time["summary"]["violations"]:
         raise ValueError("retained requests differ from their replay")
     return time

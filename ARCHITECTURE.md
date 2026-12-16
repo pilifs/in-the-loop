@@ -326,11 +326,13 @@ The [journal reader](llm-dlc/tools/viewer_snapshot/watcher_history.py) binds eac
 The viewer reports partial evidence when a listed file is missing or malformed.
 The three review projections refuse that journal because a gap can change the meaning of every later position.
 Job imports from trees without any journal files carry no launch links.
-[The engine](llm-dlc/tools/loop_review/engine.py) checks the baseline, compares a proposed budget or duration warning and leaves changed worker requests unanswered.
-[Time policy sweeps](llm-dlc/tools/loop_review/README.md#compare-many-time-policies) compare edits on the same verified parent.
-The [adapter](llm-dlc/tools/loop_review/budget_forks.py) binds purpose groups, individual exceptions and the effect of a warning on each linked flag.
-The [Rust index](engine/src/budget/sweep.rs) checks original limits and thresholds and counts the consequences of each edit across the full cohort.
-A missing budget and a missing warning are independent. The reader checks sampled choices and every selected receipt by ordinary replay.
+The [Rust budget index](engine/src/budget/sweep.rs) checks original limits, stages and thresholds before a policy or source comparison.
+It returns individual decisions for ordinary replay and counts for [time policy sweeps](llm-dlc/tools/loop_review/README.md#compare-many-time-policies) from the same comparison.
+The [adapter](llm-dlc/tools/loop_review/timing.py) binds recorded clocks, purpose groups, exceptions and links to inbox flags.
+It restores the selected numeric types and request commitments in each v1 report.
+The [source reader](llm-dlc/tools/loop_review/engine.py) supplies legacy diagnostics, independent replay for sampled choices and exact comparisons outside the index's numeric range.
+Its original bytes remain the reference identified by v1 receipts.
+A missing budget and a missing warning are independent. A changed request leaves its worker outcome and warning open.
 The [runner](jobs/pipeline.py) supplies the job purpose to its [budget and warning functions](jobs/runner_time.py).
 Its `step_timeout` projects the step specification to the same duration inputs as the review and handles an explicit zero ceiling directly.
 The reader preserves the [version 1 time rules](llm-dlc/tools/loop_review/time_v1.py) by their original source bytes so the baseline stays fixed across runner edits.

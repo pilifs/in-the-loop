@@ -364,7 +364,7 @@ No conclusion about a fresh run follows from avoiding crossings.
 * Each object may replace `multiplier`, `floor`, `warning`, `keep`, `keepJobs` or `allow`. Omitted fields carry over. Lists replace the entire previous list and must be sorted and unique. An empty list clears that field. An empty object measures the unchanged parent policy.
 * Each choice compares with the recorded baseline. `unknown` counts unassessed jobs. `open` counts changed requests whose outcomes cannot be carried over. `linkedChanges` and `linkedOpen` count changed and unresolved inbox decisions. The three first differences follow job ID order.
 * The JSON output carries the history pin, parent report pin when present, coverage, effective policies, counts and `sweepSha256` over the result without that last field. `--expect` still checks the history. Use `--publisher` separately for signed inputs.
-* The native reader cross-checks the first, last and every 64th choice by full replay. The standalone reader replays every choice. Both recheck `--select N` through the ordinary review and receipt path. `--check` covers all choices unless one is selected. Only a selected review can write receipts, open job identities or render HTML.
+* The native reader cross-checks the first, last and every 64th choice by full replay through the Python reference. The standalone reader replays every choice. Both recheck `--select N` through the ordinary review and receipt path. `--check` covers all choices unless one is selected. Only a selected review can write receipts, open job identities or render HTML.
 
 ## What the comparison establishes
 
@@ -377,7 +377,10 @@ No conclusion about a fresh run follows from avoiding crossings.
   It follows ordering and definition events up to the first matching launch.
   A later job can belong to a resumed leg.
   Missing clocks stay unknown. Collection and the committed index establish local availability only.
-* [Replay](engine.py) uses the [script adapter](rules.py) with the [version 1 rules](time_v1.py) preserved from [the runner](../../../jobs/timeout_policy.py) on recorded estimates, explicit overrides, ceilings and requested steps.
+* [Replay](timing.py) checks recorded estimates, explicit overrides, ceilings and requested steps using the [budget index](../../../engine/src/budget/sweep.rs).
+  The [Python reference](engine.py) and [version 1 rules](time_v1.py) retain the original source pins in receipts.
+  Those pins identify the reproducible comparison contract. The checkout [checks the compiled bridge](native.py) against local source separately.
+  The portable reader uses the reference throughout. The checkout also uses it for inputs such as negative zero and integers outside the exact projection range.
   The duration warning is checked separately against the runner’s attention entry.
   The comparison holds admission fixed for each job. It does not simulate cascading scheduler changes.
   A step threshold starts stall checks. Only the separate runner ceiling stops work regardless of progress.

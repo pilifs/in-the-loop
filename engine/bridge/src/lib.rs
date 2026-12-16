@@ -49,7 +49,7 @@ enum Prepared {
     Graph(Graph),
     Resources(resources::Index),
     Budget(budget::Index),
-    Policies(budget::sweep::Index),
+    Policies(budgets::Review),
     Forks(budget::forks::Forks),
 }
 
@@ -98,7 +98,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
                 Prepared::Resources(resources::Index::new(tolerance, rows, ties).ok()?)
             }
             Prepare::Graph(rows) => Prepared::Graph(Graph::new(&rows).ok()?),
-            Prepare::Policies(base, rows) => Prepared::Policies(budget::sweep::Index::new(base, rows).ok()?),
+            Prepare::Policies(base, rows) => Prepared::Policies(budgets::Review::new(base, rows)?),
             Prepare::Budget(base, proposal, rows) => {
                 Prepared::Budget(budget::Index::new(base, proposal, &rows).ok()?)
             }
@@ -121,7 +121,8 @@ pub extern "C" fn itl_drop_v1(handle: u64) {
 #[derive(Deserialize)]
 enum Operation<'a> {
     Capture(observations::CaptureOp),
-    Budgets(budget::sweep::Terms, Vec<budget::sweep::Row>, Option<budget::sweep::Proposal>),
+    Violations,
+    Decisions(budget::sweep::Proposal),
     Occupancy(Vec<resources::occupancy::Record>),
     Revisions(#[serde(borrow)] transfer::Pair<'a>),
     Evidence(u64, Vec<u64>),
@@ -199,9 +200,14 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
             let delta = index.restrict(&groups, &positions).map_err(|_| Error::Unknown(0))?;
             return serde_json::to_vec(&delta).map_err(|_| Error::TooLarge);
         }
+        (Prepared::Policies(index), Operation::Violations) => {
+            return index.violations().ok_or(Error::TooLarge);
+        }
+        (Prepared::Policies(index), Operation::Decisions(edit)) => {
+            return index.details(&edit).ok_or(Error::TooLarge);
+        }
         (Prepared::Policies(index), Operation::Policies(edits)) if edits.len() <= 4096 => {
-            let results = index.sweep(&edits).map_err(|_| Error::TooLarge)?;
-            return serde_json::to_vec(&results).map_err(|_| Error::TooLarge);
+            return index.sweep(&edits).ok_or(Error::TooLarge);
         }
         (Prepared::Budget(index), Operation::Select(guards)) => {
             let selected = index.select(&guards).map_err(|_| Error::Unknown(0))?;
@@ -261,7 +267,6 @@ pub unsafe extern "C" fn itl_query_v1(
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let result = serde_json::from_slice(bytes).ok().and_then(|op| match op {
-            Operation::Budgets(base, rows, edit) => budgets::inspect(base, rows, edit),
             Operation::Occupancy(records) => {
                 let result = resources::occupancy::project(&records, 2_000_000);
                 serde_json::to_vec(&result).ok().filter(|bytes| bytes.len() <= 32 << 20)

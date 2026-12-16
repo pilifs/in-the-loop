@@ -3,7 +3,7 @@ from collections import Counter
 import json
 import re
 
-from . import ROOT, capture, digest, encode, engine, files, impact, implementation, rules
+from . import ROOT, capture, digest, encode, engine, files, impact, implementation, rules, timing
 import layout  # verification/layout.py, via the capture reader
 
 SCHEMA = "factory-runner-case/v1"
@@ -73,7 +73,7 @@ def _stall_evidence(report):
         rule = ExactRule(policy, report["bands"])
         exempt = [f["id"] for f in facts if not f.get("gap") and rule.terms(f) is engine.DEFAULT]
     start = dict(engine.DEFAULT, multiplier=1.0, keep=policy["keep"], keepJobs=exempt, allow=policy["allow"])
-    group = window.cohort(engine.review(history, report["historySha256"], start))
+    group = window.cohort(timing.review(history, report["historySha256"], start))
     if not group["jobs"]:
         return None
     crossings = {row["id"]: [s["index"] for s in row["steps"] if s["crossed"]] for row in report["rows"]

@@ -8,7 +8,7 @@ import subprocess
 import sys
 import time
 
-from loop_review import PORTABLE, bundle, digest, edits, encode, engine, files
+from loop_review import PORTABLE, bundle, digest, edits, encode, engine, files, timing
 
 
 def parser():
@@ -489,7 +489,7 @@ def evaluate(args):
             if args.against_git:
                 sys.addaudithook(offline)
     else:
-        report = proposal(args, history, sha) if args.command == "diff" else engine.review(history, sha, engine.DEFAULT)
+        report = proposal(args, history, sha) if args.command == "diff" else timing.review(history, sha, engine.DEFAULT)
     return report, None, packet
 
 
