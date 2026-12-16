@@ -89,9 +89,16 @@ def _case_bytes(case):
     return (json.dumps(case, indent=2, sort_keys=True) + "\n").encode()
 
 
+def _parent_case(before, report, rounds):
+    """Regenerate the exact parent format, including cases made before crossing evidence."""
+    from . import runner_case
+
+    legacy = json.loads(before[CASE])["schema"] == runner_case.SCHEMA
+    return _case_bytes(runner_case.freeze(report, rounds, legacy=legacy))
+
+
 def _combined(plan, shared, item, before, baseline):
     """Reconcile both independent imports. Only replace a parent we can regenerate in full."""
-    from . import runner_case
     from .combination import Joint
 
     pair = shared["combination"]
@@ -112,7 +119,7 @@ def _combined(plan, shared, item, before, baseline):
         sources = dict(choices=generated, rules=proposal._source(rules))
         candidate = proposal._attempt(parent["attempt"], registration["candidates"][parent["attempt"] - 1])
         report, rounds = impact.compare(*inputs, _reproduce(sources, candidate))
-        if before[CASE] != _case_bytes(runner_case.freeze(report, rounds)):
+        if before[CASE] != _parent_case(before, report, rounds):
             raise ValueError(f"the checkout case differs from the reviewed {kind} parent")
         base = kind
     if not base:
@@ -129,7 +136,7 @@ def _combined(plan, shared, item, before, baseline):
 
 def _repair(plan, evidence, shared, item, before, baseline, args):
     """Check the later collection in Git and the earlier checkout case before replacing either rule."""
-    from . import audit_capture, repair, runner_case
+    from . import audit_capture, repair
 
     result = shared["repair"]
     collection = audit_capture.at(args.repo or ROOT, result["revision"])
@@ -143,7 +150,7 @@ def _repair(plan, evidence, shared, item, before, baseline, args):
         current = {k: before["jobs/" + name] for k, name in proposal.NAMES.items()}
         original = proposal._attempt(number, candidate)
         report, replies = impact.compare(*inputs, _reproduce(current, original))
-        if before[CASE] != _case_bytes(runner_case.freeze(report, replies)):
+        if before[CASE] != _parent_case(before, report, replies):
             raise ValueError("the checkout regression differs from the audited parent")
         base = "audited parent"
     # Build from version 1 even when the current checkout contains the erroneous rule.

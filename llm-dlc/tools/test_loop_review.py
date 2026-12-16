@@ -47,7 +47,7 @@ class Review(unittest.TestCase):
         self.assertEqual(window.preview(current, data["tick"])["passes"], 0)
 
     def test_stall_window_checks_the_last_crossing_and_the_next_thousandth(self):
-        from loop_review import window
+        from loop_review import runner_case, window
 
         def job(name, status, *walls):
             return dict(id=name, status=status, purpose="test", estimate=300, explicit=None, ceiling=1200,
@@ -65,6 +65,11 @@ class Review(unittest.TestCase):
         self.assertEqual((group["lower"], group["upper"], group["unknown"]), (2000, 2000, 1))
         for tick in (1000, 1999, 2000, 2001, 4000):
             window.validate(group, review(tick), tick)
+        protected = runner_case._stall_evidence(review(2000))
+        self.assertEqual(protected["jobs"], ["a", "b"])
+        self.assertEqual(protected["crossingSteps"], {"b": [2]})
+        with self.assertRaisesRegex(ValueError, "a · expected steps"):
+            runner_case._check_stalls(dict(schema=runner_case.STALL, stall=protected), review(1999))
         h["jobs"].append(job("d", "passed", 601))
         later = review(1000)
         self.assertGreater(window.cohort(later)["lower"], group["upper"])

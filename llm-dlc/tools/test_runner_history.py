@@ -22,7 +22,7 @@ class RunnerHistory(unittest.TestCase):
         report, specs = runner_case.replay(case)
         result = report["impact"]
         hint = "Review the full history with python3 llm-dlc/tools/loop.py impact --check"
-        if case["schema"] == runner_case.COMBINED:
+        if case.get("baseSchema", case["schema"]) == runner_case.COMBINED:
             hint = "Recheck the selected combined review with loop.py review and --check-runner"
         for row in report["rows"]:
             self.assertFalse(row["violations"] or row["drift"], f"{row['id']} · {row['drift'][:1]} · {hint}")

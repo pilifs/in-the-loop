@@ -295,6 +295,8 @@ The [impact reader](llm-dlc/tools/loop_review/impact.py) asks for budgets, step 
 It reconstructs those questions and their effects from saved answers offline.
 A changed step alone can invalidate the recorded worker response.
 The [regression selector](llm-dlc/tools/loop_review/runner_case.py) reopens a subset of local receipts and requires that they reproduce all three rounds of rule questions before saving a case.
+For [earlier stall checks](llm-dlc/tools/loop_review/impact.md#retain-the-steps-behind-an-earlier-stall-check), that selection also retains every in-scope job newly over the 1× threshold.
+The case reader recomputes the multiplier bounds and checks which measured steps cross with the selected runner.
 The [runner regression](llm-dlc/tools/test_runner_history.py) checks the selected bytes and typed decisions as well as planning and warning generation on the recorded time inputs.
 A [source comparison](llm-dlc/tools/loop_review/implementation.md) can draft those functions from a review and challenge a separate implementation on the same inputs.
 The [reader](llm-dlc/tools/loop_review/implementation.py) compares the reported decisions with the reproduced proposal and checks generated boundaries separately.

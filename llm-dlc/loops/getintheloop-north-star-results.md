@@ -57,6 +57,22 @@ In seven fresh processes with warm files and no network, the standalone reader t
 It took 300 ms to check the returned 2× choice and write the same draft as the full reader.
 Three out-of-range downloads produced no draft. Changes to membership, job name, order or length failed verification.
 
+## What the smaller regression kept
+
+The 2× draft's first regression reproduced all 716 distinct historical rule inputs with 447 receipts.
+**It kept none of the 17 jobs behind the choice of multiplier.**
+The [revised selector](../tools/loop_review/impact.md#retain-the-steps-behind-an-earlier-stall-check) kept all 17 in 456 receipts, including the five failures that still cross.
+It reproduced the same 380 budget, 67 step and 269 warning inputs.
+The direct source check and the patch from the signed local review produced identical cases.
+The two ordinary runner tests passed with the patch mounted in a disposable copy.
+
+Moving the runner to 1.501× made the regression identify the Pulsar pass.
+At 2.205× it identified the first lost failure.
+Nine alterations to the case were refused.
+The combined rule that retains a warning for long tests kept seven crossing jobs after applying its exceptions.
+Starting from the original code, the earlier resolution rule or the same rule with the new regression produced identical combined source and case bytes.
+The factory’s installed rule and original regression are unchanged.
+
 ## A model request that missed its ceiling by 2,237 tokens
 
 [Open the comparison](../tools/loop_review/model-budget.md) with the standalone reader or checkout.

@@ -122,7 +122,7 @@ To verify that provenance, regenerate the case at the original edit and compare 
 
 The [selector](runner_case.py) considers distinct typed calls, starting with the least common.
 It prefers a receipt covering many remaining calls, then prunes redundant selections.
-Each retained receipt contributes at least one input that the others omit.
+Each retained receipt contributes at least one input that the others omit or supports a required observation.
 This is a coverage guarantee. A different set might be smaller.
 The case stores job IDs, a digest of the selected receipt identities and bytes, the expected policy,
 the original review references and the digest of all three rounds of questions.
@@ -137,3 +137,25 @@ and recomputes supported warnings from step times through the runner’s reporti
 That last check uses neutral successful step records so that only the duration warning matters.
 Use full replay to measure affected job counts, newly exposed passes or inbox effects.
 The smaller case checks coverage of rule inputs and represents no frequency or outcome estimate.
+
+### Retain the steps behind an earlier stall check
+
+The [multiplier review](window.md) uses the jobs that crossed at one estimate to find the earliest and latest compatible thresholds.
+Different jobs with the same budget inputs can have very different measured times.
+A selection that covers each rule input once can discard every crossing.
+
+For an earlier multiplier from 1× up to but excluding 4× with the original floor, the selector first reserves **every job with a new crossing at 1×** in scope.
+It respects the purpose exceptions and the estimate guards in a [combined change](combine.md).
+The remaining selection still covers all the typed inputs.
+This applies to both `impact --save-case` and `draft-patch`.
+The [2× example](../../loops/getintheloop-north-star-results.md#what-the-smaller-regression-kept) requires nine additional receipts.
+
+When there are crossings to keep, `factory-stall-case/v1` records the underlying case format in `baseSchema`.
+The `stall` record names the jobs, binds the steps and adjacent limits by digest, records both bounds in thousandths, and lists the steps that cross at the chosen rule.
+Replay reopens the local receipts, derives the bounds independently at 1× and compares the selected crossings with the runner's actual answers.
+A difference names the first affected job. Even a rule within the range must still reproduce its own reviewed decisions.
+The check can preserve a review outside the range as well. It checks the recorded choice and grants no approval.
+
+A saved case only establishes what its selected receipts show.
+Regenerate from the full history to check that every required observation was selected.
+A patch based on an older review still requires an exact reproduction of that earlier case in its own format.

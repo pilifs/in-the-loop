@@ -9,6 +9,7 @@ import layout  # verification/layout.py, via the capture reader
 SCHEMA = "factory-runner-case/v1"
 COMBINED = "factory-combined-case/v1"
 REPAIR = "factory-runner-repair-case/v1"
+STALL = "factory-stall-case/v1"
 
 
 def _inputs(row):
@@ -51,7 +52,46 @@ def _protected(report):
             and type(r["after"].get("warning")) is bool and r["before"]["warning"] != r["after"]["warning"]]
 
 
-def freeze(report, rounds):
+def _stall_evidence(report):
+    """Keep every job responsible for a boundary, including steps just inside the chosen threshold."""
+    from . import window
+
+    policy = report["policy"]
+    if not (1 <= policy["multiplier"] < engine.DEFAULT["multiplier"] and policy["floor"] == engine.DEFAULT["floor"]):
+        return None
+    facts = [row["evidence"] for row in report["rows"]]
+    history = dict(jobs=facts, revision=report["revision"], sourceGaps=report["summary"]["sourceGaps"])
+    # A combined change may restore the old budget above a particular estimate.
+    # Preserve that guard when identifying the jobs affected at one estimate.
+    guards = report.get("minimumEstimates", {})
+    exempt = [f["id"] for f in facts if f.get("purpose") in guards and f.get("estimate") is not None
+              and f["estimate"] >= guards[f["purpose"]]]
+    start = dict(engine.DEFAULT, multiplier=1.0, keep=policy["keep"], keepJobs=exempt, allow=policy["allow"])
+    group = window.cohort(engine.review(history, report["historySha256"], start))
+    if not group["jobs"]:
+        return None
+    crossings = {row["id"]: [s["index"] for s in row["steps"] if s["crossed"]] for row in report["rows"]
+                 if any(s["crossed"] for s in row["steps"])}
+    return dict(lower=group["lower"], upper=group["upper"], jobs=[j["id"] for j in group["jobs"]],
+                observationsSha256=digest(encode(group["jobs"])), crossingSteps=crossings)
+
+
+def _check_stalls(case, report):
+    if case["schema"] != STALL:
+        return
+    expected = case["stall"]
+    actual = _stall_evidence(report)
+    if actual and encode(expected) == encode(actual):
+        return
+    if actual:
+        left, right = expected["crossingSteps"], actual["crossingSteps"]
+        for key in sorted(left.keys() | right.keys()):
+            if left.get(key) != right.get(key):
+                raise ValueError(f"{key} · expected steps {left.get(key, [])} to cross, observed {right.get(key, [])}")
+    raise ValueError("stall boundaries or supporting observations differ from the reviewed case")
+
+
+def freeze(report, rounds, *, legacy=False):
     policy, summary, source = report["policy"], report["summary"], report["impact"]
     if (summary["violations"] or summary["unexpected"] or source["controls"]
             or source["drift"] or policy["keepJobs"]):
@@ -60,7 +100,11 @@ def freeze(report, rounds):
     if any(r["evidence"].get("withheld") for r in rows.values()):
         raise ValueError("save a case with original job identities")
     protected = _protected(report) if "warningPolicy" in report else []
-    selected, distinct = _cover({k: set(_inputs(r)) for k, r in rows.items()}, set(protected))
+    stalls = None if legacy else _stall_evidence(report)
+    required = set(protected)
+    if stalls:
+        required.update(stalls["jobs"])
+    selected, distinct = _cover({k: set(_inputs(r)) for k, r in rows.items()}, required)
     refs = []
     for k in selected:
         receipt, = [s for s in rows[k]["evidence"]["sources"] if s["path"].endswith("/result.json")]
@@ -78,6 +122,8 @@ def freeze(report, rounds):
         from . import repair
         extra = repair.regression(report["repair"])
         case.update(schema=REPAIR, repair=extra, repairSha256=digest(encode(extra)))
+    if stalls:
+        case.update(schema=STALL, baseSchema=case["schema"], stall=stalls)
     # Reopen the selected bytes. Every round must accept the original answers,
     # even if a generated probe also supplied one of the historical arguments.
     replies = iter(rounds)
@@ -91,7 +137,14 @@ def freeze(report, rounds):
 def replay(case, answer=implementation.answer):
     """Check immutable local receipts before recomputing the reduced comparison. No Git or job dispatch."""
     jobs = case["jobs"]
-    if case["schema"] not in (SCHEMA, COMBINED, REPAIR) or not jobs or jobs != sorted(set(jobs)):
+    kind = case["schema"]
+    if kind == STALL:
+        if not isinstance(case.get("stall"), dict):
+            raise ValueError("missing reviewed stall evidence")
+        kind = case["baseSchema"]
+    elif "stall" in case or "baseSchema" in case:
+        raise ValueError("unexpected stall evidence for an earlier case format")
+    if kind not in (SCHEMA, COMBINED, REPAIR) or not jobs or jobs != sorted(set(jobs)):
         raise ValueError("expected a nonempty runner case in job order")
     engine.check_policy(case["policy"], set())
     if case["intentSha256"] is None and case["policy"] != engine.DEFAULT:
@@ -115,7 +168,7 @@ def replay(case, answer=implementation.answer):
         raise ValueError("source receipts changed")
     history = dict(schema=files.HISTORY, revision=case["revision"], sourceGaps=0, jobs=facts)
     sha = digest(encode(history))
-    if case["schema"] == COMBINED:
+    if kind == COMBINED:
         from .combination import Joint
         joint = Joint(case["policy"], case["warningPolicy"], case["minimumEstimates"])
         report, _ = joint.apply(history, sha, {}, answer)
@@ -126,11 +179,12 @@ def replay(case, answer=implementation.answer):
         if actual != expected:
             first = min(set(expected).symmetric_difference(actual), default="warning order")
             raise ValueError(f"{first} · protected warning or supporting request differs from the review")
+        _check_stalls(case, report)
         return report, specs
     # The declaration supplies a policy. The case covers a subset with its own digest.
     intent = files.receipt(files.review(history, sha, case["policy"])) if case["intentSha256"] else None
     extra = None
-    if case["schema"] == REPAIR:
+    if kind == REPAIR:
         from . import repair
         if digest(encode(case["repair"])) != case["repairSha256"]:
             raise ValueError("worker regression inputs changed")
@@ -140,4 +194,5 @@ def replay(case, answer=implementation.answer):
         row = next(r for r in report["repair"]["rows"] if r["state"] in ("failed", "open"))
         check = next(c for c in row["checks"] if not c["matched"])
         raise ValueError(f"{row['job']} · {check['typedInput']} expected {check['expected']!r}, got {check['actual']!r}")
+    _check_stalls(case, report)
     return report, specs
