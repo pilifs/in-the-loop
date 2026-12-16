@@ -2490,3 +2490,81 @@ fn only_the_last_message_survives_every_capture_cut_and_overflow() {
         }
     }
 }
+
+#[test]
+fn prerequisite_baseline_separates_support_from_declaration_and_checks_both_clocks() {
+    use precedence::baseline::{project, Evidence, Gap, Observation, ResultKind::*, Use, Violation};
+    let use_at = |id| Use(id, Evidence::Matched, vec![0]);
+    let mut observations = [
+        Observation(None, Success, Some(0), Some(1), Some(5), Some(10)),
+        Observation(None, Success, Some(6), Some(7), None, None),
+        Observation(None, Excluded, None, Some(6), None, None),
+    ];
+    let checks = [use_at(1), use_at(2), Use(1, Evidence::Incomplete, vec![0, 0])];
+    let rows = project(&observations, &checks).unwrap().decisions;
+    assert_eq!(rows[0].edges[0].provider, Some(0));
+    assert_eq!(rows[0].edges[0].delay, Some(4));
+    assert_eq!(rows[0].edges[0].visibility, precedence::Visibility::Later);
+    assert_eq!(rows[1].gap, Some(Gap::Undated));
+    assert_eq!(rows[1].edges[0].provider, None);
+    assert!(rows[1].edges[0].declared);
+    assert_eq!(rows[2].gap, Some(Gap::Incomplete));
+    assert_eq!(rows[2].edges, [rows[0].edges[0]; 2]);
+
+    for stamp in [4, 5] {
+        observations[1].2 = Some(stamp);
+        let row = &project(&observations, &checks).unwrap().decisions[0];
+        assert_eq!(row.gap, Some(Gap::Witness));
+        assert!(!row.edges[0].declared);
+    }
+    observations[1].2 = Some(6);
+    for bad in [
+        Observation(None, Success, Some(4), Some(1), Some(5), None),
+        Observation(None, Success, Some(7), None, Some(5), None),
+        Observation(None, Success, None, Some(6), Some(5), None),
+        Observation(None, Success, None, None, Some(5), Some(4)),
+    ] {
+        observations[0] = bad;
+        let rows = project(&observations, &checks).unwrap().decisions;
+        assert_eq!(rows[0].violations, [if bad.5.is_some() {
+            Violation::ProviderVisibility
+        } else {
+            Violation::ProviderClocks
+        }]);
+        assert!(!rows[1].edges[0].declared);
+    }
+    observations[0] = Observation(None, Success, None, None, Some(-2), Some(i64::MAX));
+    observations[1].2 = Some(-1);
+    assert_eq!(project(&observations, &checks), Err(dependencies::Error::TooLarge));
+    assert_eq!(project(&[], &checks), Err(dependencies::Error::Unknown(1)));
+}
+
+#[test]
+fn prerequisite_baseline_uses_only_unique_witnesses_even_on_overlapping_lines() {
+    use precedence::baseline::{project, Evidence, Gap, Observation, ResultKind::*, Use};
+    let mut observations = [
+        Observation(Some(2), Success, None, None, Some(2), Some(8)),
+        Observation(Some(2), Success, Some(8), Some(9), Some(10), None),
+        Observation(Some(3), Excluded, None, None, None, None),
+        Observation(None, Excluded, None, None, None, None),
+        Observation(Some(3), Success, None, None, Some(11), None),
+    ];
+    let uses = [Use(1, Evidence::Matched, vec![0, 2, 3, 3])];
+    for (kind, time, expected) in [
+        (Success, Some(11), Some(0)), (Success, Some(8), None),
+        (Unknown, Some(11), None), (Excluded, Some(1), Some(0)),
+    ] {
+        observations[4].1 = kind;
+        observations[4].4 = time;
+        let p = project(&observations, &uses).unwrap();
+        assert_eq!(p.relevant, [0, 1, 2, 3, 4]);
+        let row = &p.decisions[0];
+        assert_eq!(row.gap, expected.is_none().then_some(Gap::Witness));
+        for (i, (edge, provider)) in row.edges.iter().zip([Some(0), Some(0), expected, expected]).enumerate() {
+            assert_eq!(edge.provider, provider);
+            assert_eq!(edge.declared, i == 0);
+            assert_eq!(edge.visibility, precedence::Visibility::Unknown);
+            assert_eq!(edge.delay, provider.map(|_| 0));
+        }
+    }
+}

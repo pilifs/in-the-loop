@@ -131,6 +131,7 @@ enum Operation<'a> {
     Failures(usize, Vec<delivery::Item>, usize, u64, usize),
     Limits(limits::Query),
     Resolve(Vec<precedence::Record>, Vec<precedence::Request>),
+    Baseline(Vec<precedence::baseline::Observation>, Vec<precedence::baseline::Use>),
     Handoffs(Vec<precedence::handoffs::Source>, Vec<precedence::handoffs::Use>),
     Gates(Vec<precedence::Step>),
     Cutovers(Vec<precedence::Step>, Vec<[bool; 3]>, usize, Vec<usize>),
@@ -265,6 +266,9 @@ pub unsafe extern "C" fn itl_query_v1(
             Operation::VerifyEvidence(proof) => serde_json::to_vec(&evidence::verify(proof)?).ok(),
             Operation::Exchange(plan, state, input) => serde_json::to_vec(&plan.advance(state, input)).ok(),
             Operation::Bindings(expected, observed) => serde_json::to_vec(&bindings::check(&expected, &observed)).ok(),
+            Operation::Baseline(rows, uses) => {
+                serde_json::to_vec(&precedence::baseline::project(&rows, &uses).ok()?).ok()
+            }
             Operation::Resolve(records, requests) => {
                 serde_json::to_vec(&precedence::resolve(&records, &requests).ok()?).ok()
             }

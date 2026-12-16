@@ -9,6 +9,31 @@ pub enum Error {
     TooLarge,
 }
 
+/// A forest needs just the number of remaining children at each vertex.
+/// Its single parent link suffices to advance the queue. This specialization
+/// avoids allocating adjacency lists on the common single-input path.
+pub(crate) fn leaves_first(
+    len: usize, parent: impl Fn(usize) -> Option<u32>,
+) -> Result<Vec<u32>, Error> {
+    u32::try_from(len).map_err(|_| Error::TooLarge)?;
+    let mut count = vec![0u32; len];
+    for id in (0..len).filter_map(&parent) {
+        *count.get_mut(id as usize).ok_or(Error::Unknown(id))? += 1;
+    }
+    let mut order = Vec::with_capacity(len);
+    order.extend((0..len as u32).filter(|&i| count[i as usize] == 0));
+    for i in 0..len {
+        let id = *order.get(i).ok_or(Error::Cycle)?;
+        if let Some(p) = parent(id as usize) {
+            count[p as usize] -= 1;
+            if count[p as usize] == 0 {
+                order.push(p);
+            }
+        }
+    }
+    Ok(order)
+}
+
 /// A primary witness. A source points to itself. Other vertices point
 /// to a direct input and carry the source and first marker on its path.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

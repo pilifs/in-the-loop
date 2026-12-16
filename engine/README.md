@@ -133,7 +133,22 @@ A second completion exactly at the boundary also defeats uniqueness.
 The index validates the forest with the dependency graph and merges its nodes in reverse order.
 At most three candidates per node suffice. After removing the consumer, the first two decide whether the result is unambiguous.
 Unknown clocks come first. Construction and lookup together take linear work in occurrences and declared requirements.
-The separate scheduler check in the [factory adapter](../llm-dlc/tools/loop_review/gates.py) still traverses the original replacement lines.
+A [forest](src/dependencies.rs) needs a child count and one parent per occurrence. Removing leaves in order avoids building a list for each vertex.
+
+The [baseline projection](src/precedence/baseline.rs) takes decision, start, finish and visibility times on the same clock.
+The caller identifies the rule, source and attempt independently. A missing result can conceal another successful replacement.
+Each requirement can have at most one strictly earlier success and no other possible success through the decision tick.
+Exposing just those successes at a poll forces a pass-first rule to pick the named providers, even when several inputs share a replacement line.
+There is no pending edge to follow. This reduction only applies to checking recorded admissions with this evidence restriction.
+
+For dependency tracking a separate flag records whether the named occurrence itself passed before the recorded start and any known admission.
+Any replacement, clock contradiction or equality at either use boundary disqualifies that weaker link.
+It never establishes an admission. Inspect all violations before using any provider.
+The [experiment](examples/prerequisites.rs) sends 50,000 consumers to a line of 50,000 replacements with one earlier pass at the far end.
+
+```sh
+cargo run --manifest-path engine/Cargo.toml --release --offline --locked --example prerequisites
+```
 
 `precedence::Gate` is a journal rule over ordered decisions.
 A step refers to earlier decisions by zero-based occurrence number within its slot.

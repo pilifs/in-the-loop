@@ -1,10 +1,11 @@
 //! Recover the evidence that could justify a decision at a recorded instant.
 //! The forest describes possible substitutions, not causal dependencies.
 //! A later result must never become evidence for an earlier decision.
+pub mod baseline;
 pub mod handoffs;
 pub mod rollout;
 
-use crate::dependencies::{Error, Graph};
+use crate::dependencies::{leaves_first, Error};
 use serde::{Deserialize, Serialize};
 
 /// A common exact clock, with the same units and origin for all inputs.
@@ -68,23 +69,30 @@ impl Earliest {
 /// O(records + requirements) time and space even when every request names
 /// the head of a long replacement chain. Validate all IDs before returning.
 pub fn resolve(records: &[Record], requests: &[Request]) -> Result<Resolution, Error> {
-    let links: Vec<_> = records.iter().map(|r| r.0.into_iter().collect()).collect();
-    let forest = Graph::new(&links)?;
+    resolve_inputs(records, requests.iter().map(|r| (r.0, r.1, r.2.as_slice())))
+}
+
+fn resolve_inputs<'a>(
+    records: &[Record],
+    requests: impl ExactSizeIterator<Item = (u32, Option<Time>, &'a [u32])> + Clone,
+) -> Result<Resolution, Error> {
+    let order = leaves_first(records.len(), |i| records[i].0)?;
     let mut relevant = vec![false; records.len()];
-    for request in requests {
-        for &id in &request.2 {
+    for (id, _, roots) in requests.clone() {
+        if id as usize >= records.len() { return Err(Error::Unknown(id)); }
+        for &id in roots {
             *relevant.get_mut(id as usize).ok_or(Error::Unknown(id))? = true;
         }
     }
     // Only the descendants of requested roots can be witnesses. A
     // consumer's own successors are irrelevant unless it too is required.
-    for &id in forest.order() {
+    for &id in order.iter().rev() {
         if let Some(parent) = records[id as usize].0 {
             relevant[id as usize] |= relevant[parent as usize];
         }
     }
     let mut index = vec![Earliest::default(); records.len()];
-    for &id in forest.order().iter().rev() {
+    for id in order {
         let i = id as usize;
         if !relevant[i] { continue; }
         let Record(parent, outcome) = records[i];
@@ -101,10 +109,10 @@ pub fn resolve(records: &[Record], requests: &[Request]) -> Result<Resolution, E
         }
     }
     let mut providers = Vec::with_capacity(requests.len());
-    for Request(id, at, roots) in requests {
-        *relevant.get_mut(*id as usize).ok_or(Error::Unknown(*id))? = true;
+    for (id, at, roots) in requests {
+        relevant[id as usize] = true;
         providers.push(roots.iter().map(|&key| {
-            at.and_then(|time| index[key as usize].unique(*id, time))
+            at.and_then(|time| index[key as usize].unique(id, time))
         }).collect());
     }
     let relevant = relevant.iter().enumerate()

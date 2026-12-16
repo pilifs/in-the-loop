@@ -474,6 +474,7 @@ The [proposal reader](llm-dlc/tools/loop_review/edits.py) can replace named exce
 The [importer](llm-dlc/tools/loop_review/admission_capture.py) retains the worker assignment and [rebuilds the runner digest](llm-dlc/tools/loop_review/worker_version.py) from the reported revision.
 The [admission adapter](llm-dlc/tools/loop_review/gates.py) supplies the same resolved providers to the admission and worker dependency reviews.
 The [Rust precedence rule](engine/src/precedence.rs) resolves replacement lines, excludes the consumer itself and propagates blocked or uncertain inputs in recorded order.
+The [baseline projection](engine/src/precedence/baseline.rs) checks order across decision, execution and publication and distinguishes a declared input from a reproduced decision.
 The adapter independently checks the observed gate with the runner scheduler and uses the dependency graph to find required exceptions.
 `admissions --cutovers` [compares all recorded start times](llm-dlc/tools/loop_review/admissions.md#compare-all-start-times) in [batches of 64](engine/src/precedence/rollout.rs) with periodic reference comparisons.
 The [source-only reference](llm-dlc/tools/loop_review/admission.py) applies the [runner’s prerequisite rule](jobs/scheduling.py) to earlier passes, follows replacements and tests a proposal to wait for collection.
