@@ -2,7 +2,11 @@
 //! names, source locations and legacy diagnostics stay with the caller.
 use itl_engine::budget::{sweep::{Index, Outcome, Proposal, Row, Terms}, Source};
 
+use itl_engine::timeout::comparison::{Decision, Evidence, Sequence, Step, Summary};
+use serde::Serialize;
+
 pub struct Review {
+    clocks: Option<Vec<Vec<Step>>>,
     index: Index,
     violations: Vec<u32>,
 }
@@ -10,7 +14,7 @@ pub struct Review {
 impl Review {
     pub fn new(base: Terms, rows: Vec<Row>) -> Option<Self> {
         let (index, violations) = Index::audit(base, rows).ok()?;
-        Some(Self { index, violations })
+        Some(Self { index, violations, clocks: None })
     }
 
     pub fn violations(&self) -> Option<Vec<u8>> {
@@ -50,4 +54,83 @@ impl Review {
         bytes.extend(stages);
         Some(bytes)
     }
+}
+
+// The recorder rounds elapsed seconds to three decimal places.
+const TOLERANCE: f64 = 0.001;
+
+#[derive(Serialize)]
+struct Analysis<T> {
+    #[serde(flatten)]
+    counts: T,
+    progress: Summary,
+}
+
+impl Review {
+    pub fn observed(base: Terms, inputs: Vec<(Row, Vec<Evidence>)>) -> Option<Self> {
+        let mut rows = Vec::with_capacity(inputs.len());
+        let mut clocks = Vec::with_capacity(inputs.len());
+        for (row, observations) in inputs {
+            let mut steps = Vec::with_capacity(observations.len());
+            if let Some(req) = &row.request {
+                if req.stages.len() != observations.len() {
+                    return None;
+                }
+                for (stage, recording) in req.stages.iter().zip(observations) {
+                    steps.push(recording.prepare(stage.before, req.ceiling, stage.elapsed, TOLERANCE).ok()?);
+                }
+            } else if !observations.is_empty() {
+                return None;
+            }
+            rows.push(row);
+            clocks.push(steps);
+        }
+        let mut review = Self::new(base, rows)?;
+        review.clocks = Some(clocks);
+        Some(review)
+    }
+
+    pub fn progress(&self, edits: &[Proposal]) -> Option<Vec<u8>> {
+        let clocks = self.clocks.as_ref()?;
+        let mut totals: Vec<_> = edits.iter().map(|_| Summary::default()).collect();
+        let mut last = None;
+        let mut sequence = Sequence::default();
+        let counts = self.index.sweep_stages(edits, |trial, row, stage, after| {
+            if last != Some((trial, row)) {
+                sequence = Sequence::default();
+                last = Some((trial, row));
+            }
+            let clock = &clocks[row as usize][stage];
+            if let Ok(Some(decision)) = sequence.compare(stage, clock, after) {
+                totals[trial].observe(row, decision);
+            }
+        }).ok()?;
+        let mut replies = Vec::with_capacity(edits.len());
+        for (counts, progress) in counts.into_iter().zip(totals) {
+            if counts.changed_steps != progress.changed_steps {
+                return None;
+            }
+            replies.push(Analysis { counts, progress });
+        }
+        serde_json::to_vec(&replies).ok()
+    }
+}
+
+pub type Change = (f64, f64, Option<f64>, Evidence);
+
+/// The caller supplies only changed stages, in order within each sequence.
+pub fn decisions(rows: Vec<(f64, Vec<Change>)>) -> Option<Vec<u8>> {
+    let mut totals = Summary::default();
+    let mut details: Vec<Decision> = Vec::new();
+    for (row, (ceiling, stages)) in rows.into_iter().enumerate() {
+        let row = u32::try_from(row).ok()?;
+        let mut sequence = Sequence::default();
+        for (position, (before, after, elapsed, evidence)) in stages.into_iter().enumerate() {
+            let step = evidence.prepare(before, ceiling, elapsed, TOLERANCE).ok()?;
+            let decision = sequence.compare(position, &step, after).ok()??;
+            totals.observe(row, decision);
+            details.push(decision);
+        }
+    }
+    serde_json::to_vec(&(totals, details)).ok()
 }

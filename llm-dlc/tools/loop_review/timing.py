@@ -129,11 +129,24 @@ def _inputs(facts, inbox):
     return rows, coverage
 
 
-def _prepare(facts, inbox=None):
+def _prepare(facts, inbox=None, *, progress=False):
     if not native.library() or (inputs := _inputs(facts, inbox)) is None:
         return None, None
     rows, coverage = inputs
-    index = native.Prepared({"Policies": (_terms(engine.DEFAULT), rows)})
+    if progress:
+        observed = []
+        for row, fact in zip(rows, facts, strict=True):
+            steps = []
+            if row[1] is not None:
+                window = fact.get("stall")
+                if engine.number(window) and not representable(window):
+                    return None, None
+                window = window if engine.number(window) else None
+                steps = [rules.progress_evidence(step, window) for step in fact["steps"]]
+            observed.append((row, steps))
+        index = native.Prepared({"ObservedPolicies": (_terms(engine.DEFAULT), observed)})
+    else:
+        index = native.Prepared({"Policies": (_terms(engine.DEFAULT), rows)})
     for i in index.query("Violations"):
         coverage[i] = engine.baseline(facts[i])
         if not coverage[i][2]:
@@ -245,14 +258,14 @@ def _report(history, sha, policy, coverage, packet):
 class Review:
     """Borrow one immutable, validated history across independent proposals."""
 
-    def __init__(self, history, sha, *, delivery=False):
+    def __init__(self, history, sha, *, delivery=False, progress=False):
         self.history, self.sha = history, sha
         facts = history["jobs"]
         self.positions = {f["id"]: i for i, f in enumerate(facts)}
         if not facts or len(self.positions) != len(facts) or list(self.positions) != sorted(self.positions):
             raise ValueError("empty, unordered or repeated job history")
         inbox = history.get("inbox", {}) if delivery else None
-        self.index, self.coverage = _prepare(facts, inbox)
+        self.index, self.coverage = _prepare(facts, inbox, progress=progress)
 
     def review(self, policy):
         engine.check_policy(policy, self.positions)

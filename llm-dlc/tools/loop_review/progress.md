@@ -72,6 +72,48 @@ Use `--job ID` for the underlying measurements or `--json` for every row.
 The page shows the fixed policy that supplied the thresholds.
 Use a new diff to test a different proposal.
 
+## Compare stops across many proposals
+
+Use the [300 policies](README.md#compare-many-time-policies) and the same capture.
+Keep `--progress` when opening a choice. The digest includes the additional observations in each row of `factory-stall-sweep/v1`.
+A digest from a budget-only sweep checks only that earlier format. Use it without `--progress` and verify the selected receipt with `--progress` separately.
+
+```sh
+pin=d146e53908a4b6f1a9d0fe13510c4f5bddf9140ca47e97099fc98bff5129d541
+python3 "$tool" diff "$out/factory.loop" --sweep "$out/policies.json" --progress \
+    --expect-sweep "$pin" > "$out/stalls.json"
+python3 "$tool" diff "$out/factory.loop" --sweep "$out/policies.json" --progress \
+    --expect-sweep "$pin" --select 101 --html "$out/spring.html"
+```
+
+Compare the `progress` rows at choices 101 and 102. Both have five crossings.
+At 2× one step lacks measurements and blocks a later step.
+At 2.01× the recorded clocks exclude an earlier stall on all 3,398 changed steps.
+The outer `open` count still includes 1,949 changed job requests in each comparison.
+
+The six counts `short`, `same`, `stop`, `later`, `open` and `blocked` account for every changed step.
+`firstOpen` and `firstStop` name the first job with each outcome.
+`matched` counts comparisons supported by a complete preview. When present, `equivalent` counts the matches at a different threshold.
+An earlier preview and the original journal are checked together even behind a blocker.
+A comparison against a new threshold reads the shared observations only within the interval supported by the first sample.
+
+To see a measured stop, use the signed eight-job experiment from this page.
+The four proposals share a parent and all have three crossings.
+
+```sh
+key=85605f8a178c6898b914ff14b4a326863627b49bd9701e9e2f18fcf62418ef8a
+printf '%s\n' '[{},{"multiplier":1.203},{"multiplier":1.1},{"multiplier":1.202308}]' > "$out/previews.json"
+python3 "$tool" diff llm-dlc/tools/loop_review/examples/stall-preview.json --publisher "$key" \
+    --sweep "$out/previews.json" --progress \
+    --expect-sweep 70603f04e6e4f7fc6ee2917ba006b0278d29108ae7ca6e79edeef24991467567
+```
+
+Choices 1 and 3 retain all six previews including the request to stop job 4.
+Choice 4 sets the threshold exactly at the first sample of that step.
+It loses the observation and leaves the following step dependent.
+Choice 2 loses a second observation.
+An omitted poll can also rule out reuse below the preview threshold.
+
 ## Check the original clock
 
 Raw histories, Git imports and signed projections use the [same recording checks](rules.py).

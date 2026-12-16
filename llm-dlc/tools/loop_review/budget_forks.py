@@ -130,10 +130,18 @@ def counts(report):
 class Sweep(timing.Review):
     """Compile a complete original history once. A proposal never becomes a sibling's parent."""
 
-    def __init__(self, history, sha):
-        super().__init__(history, sha, delivery=True)
+    def __init__(self, history, sha, *, progress=False):
+        self.progress = progress
+        super().__init__(history, sha, delivery=True, progress=progress)
         self.base = files.complete(history, self.review(engine.DEFAULT))
         self.names = list(self.positions)
+
+    def reference(self, report):
+        result = counts(report)
+        if self.progress:
+            from . import progress
+            result["progress"] = progress.compare(report)["summary"]
+        return result
 
     def compare(self, policies):
         if not 1 <= len(policies) <= 4096:
@@ -143,12 +151,16 @@ class Sweep(timing.Review):
         # Preserve Python's integer products, signed zero and duration
         # strings outside the lossless domain of the compiled projection.
         if self.index is None or not all(all(map(representable, (*terms(p), p["warning"]))) for p in policies):
-            return [counts(files.complete(self.history, self.review(p))) for p in policies]
-        results = self.index.query({"Policies": [timing.trial(p, self.positions) for p in policies]})
+            return [self.reference(files.complete(self.history, self.review(p))) for p in policies]
+        operation = "Progress" if self.progress else "Policies"
+        results = self.index.query({operation: [timing.trial(p, self.positions) for p in policies]})
         for item, _ in zip(results, policies, strict=True):
             for key in ("first", "firstUnexpected", "firstCrossing"):
                 if item[key] is not None:
                     item[key] = self.names[item[key]]
+            if self.progress:
+                from . import stalls
+                stalls.summary(item["progress"], self.names, item["changedSteps"])
             if sum(item[k] for k in COUNTS[:4]) != len(self.names):
                 raise ValueError("time comparison omitted an observation")
         return results
@@ -163,16 +175,17 @@ class Sweep(timing.Review):
             # Audit both edges and regularly spaced interior alternatives.
             for i in sorted({0, len(rows) - 1, *range(63, len(rows), 64)}):
                 reference = engine.review(self.history, self.sha, policies[i])
-                if encode(rows[i]) != encode(counts(files.complete(self.history, reference))):
+                if encode(rows[i]) != encode(self.reference(files.complete(self.history, reference))):
                     raise ValueError(f"time policy {i + 1} differs from full replay")
         coverage = {k: self.base["summary"][k] for k in COVERAGE}
         coverage["linked"] = self.base.get("inbox", {}).get("linked", 0)
-        return dict(schema=SWEEP, revision=self.history["revision"], historySha256=self.sha, coverage=coverage,
+        schema = "factory-stall-sweep/v1" if self.progress else SWEEP
+        return dict(schema=schema, revision=self.history["revision"], historySha256=self.sha, coverage=coverage,
                     parentReportSha256=digest(encode(parent)) if parent else None,
                     choices=[dict(number=i, policy=p, **row) for i, (p, row) in enumerate(zip(policies, rows, strict=True), 1)])
 
 
-def choose(history, sha, parent, path, selected, expected):
+def choose(history, sha, parent, path, selected, expected, *, progress=False):
     """Expand replacements on a fixed parent. Reopen the selected edit through ordinary replay."""
     import json
 
@@ -183,7 +196,7 @@ def choose(history, sha, parent, path, selected, expected):
         return values
 
     changes = json.loads(path.read_bytes(), object_pairs_hook=unique)
-    sweep = Sweep(history, sha)
+    sweep = Sweep(history, sha, progress=progress)
     result = sweep.report(changes, parent)
     pin = digest(encode(result))
     if expected is not None and pin != expected:
@@ -194,7 +207,7 @@ def choose(history, sha, parent, path, selected, expected):
         raise ValueError("select a policy within the sweep")
     choice = result["choices"][selected - 1]
     report = files.complete(history, sweep.review(choice["policy"]), parent)
-    actual = counts(report)
+    actual = sweep.reference(report)
     if encode({k: choice[k] for k in actual}) != encode(actual):
         raise ValueError("selected time policy differs from full replay")
     return report

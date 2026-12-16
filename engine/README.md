@@ -689,6 +689,10 @@ The benchmark checks the entire encoded report and receipt digest against the Py
 It times constructing the index with a first proposal, reusing it and producing a receipt separately.
 All three start from the decoded input. Select each reader with `ITL_ENGINE=rust` or `ITL_ENGINE=python`.
 
+With `--progress HISTORY` the benchmark uses the same [300 policies and optional clock checks](../llm-dlc/tools/loop_review/progress.md#compare-stops-across-many-proposals).
+The native measurement is the median of 31 prepared batches. The reference measurement runs once and includes full v1 report and receipt construction for each policy.
+Both print the digest of the same ordered summaries. Import and the native reader’s sampled full comparisons are outside those timings.
+
 To measure a prepared batch, call `Sweep.compare` repeatedly with complete policies. The command additionally checks a sample by full replay and hashes the complete comparison.
 
 ### Follow signed exchanges

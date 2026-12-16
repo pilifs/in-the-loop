@@ -214,3 +214,38 @@ def preview(step, observed, ceiling, window):
                 or "stoppedFor" not in arm or arm["stoppedFor"] != result["stoppedFor"]):
             raise ValueError("stall journals disagree on shared polls")
     return dict(timeout=limit, journal=_copy(trace), **shadow)
+
+
+def progress_evidence(step, window):
+    """Bind a validated step to the common-clock comparison without converting JSON truth values."""
+    live = step.get("journal")
+    preview = step.get("preview")
+    if live is None and preview is None:
+        return window, None, None
+    traces = []
+
+    def arm(source):
+        trace = source["journal"]
+        if trace.get("truncated") is True:
+            return None
+        info = _trace(source["timeout"], trace)
+        traces.append(info)
+        stop = source["stoppedFor"]
+        overran = source["overranTimeout"]
+        if type(overran) is not bool or stop not in (None, "ceiling", "stalled"):
+            raise ValueError("invalid timeout decision fields")
+        return info[1], info[2], stop.capitalize() if stop else None, overran
+
+    original = arm(step)
+    if preview is None:
+        return window, original, None
+    shadow = arm(preview)
+    if shadow is None:
+        if set(preview) != {"journal", "timeout"} or set(preview["journal"]) != {"truncated"}:
+            raise ValueError("unexpected preview fields")
+    else:
+        if (original is None or set(preview) != {"journal", "timeout", "stoppedFor", "overranTimeout"}
+                or any(set(t) != {"schema", "truncated", "lastPoll", "samples"} for t in (live, preview["journal"]))):
+            raise ValueError("invalid shared journals")
+        _shared_types(traces)
+    return window, original, (preview["timeout"], shadow)

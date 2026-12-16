@@ -266,9 +266,9 @@ def proposal(args, history, sha, parent=None):
         from loop_review import budget_forks
         if args.by_purpose or args.patch or changes:
             raise ValueError("put each edit in the sweep including any exception and intent lists")
-        if args.select is None and (args.job or args.html or args.save or args.progress or args.draft_preview or args.open):
-            raise ValueError("use --select N for a full review, openings, progress or a saved receipt")
-        return budget_forks.choose(history, sha, parent, args.sweep, args.select, args.expect_sweep)
+        if args.select is None and (args.job or args.html or args.save or args.draft_preview or args.open):
+            raise ValueError("use --select N for a full review, openings, a draft or a saved receipt")
+        return budget_forks.choose(history, sha, parent, args.sweep, args.select, args.expect_sweep, progress=args.progress)
     if args.select is not None or args.expect_sweep is not None:
         raise ValueError("--select and --expect-sweep require --sweep")
     if args.by_purpose:
@@ -662,8 +662,8 @@ def main():
         return int(bool(report["coverage"]["violations"] or args.check and any(r["unexpected"] for r in report["choices"])))
     observed = None
     if getattr(args, "progress", False) or getattr(args, "draft_preview", None):
-        from loop_review import progress
-        observed = progress.compare(report)
+        from loop_review import progress, stalls
+        observed = stalls.compare(report)
         if args.draft_preview:
             files.put(args.draft_preview, progress.settings(report))
             print("Observer settings only · no runner settings changed", file=sys.stderr)

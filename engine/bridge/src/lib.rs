@@ -65,6 +65,7 @@ enum Prepare {
     Resources(f64, Vec<Option<resources::Observation>>, Vec<resources::Tie>),
     Budget(budget::Policy, budget::Policy, Vec<budget::Observation>),
     Policies(budget::sweep::Terms, Vec<budget::sweep::Row>),
+    ObservedPolicies(budget::sweep::Terms, Vec<(budget::sweep::Row, Vec<timeout::comparison::Evidence>)>),
 }
 
 struct Registry {
@@ -98,6 +99,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
                 Prepared::Resources(resources::Index::new(tolerance, rows, ties).ok()?)
             }
             Prepare::Graph(rows) => Prepared::Graph(Graph::new(&rows).ok()?),
+            Prepare::ObservedPolicies(base, rows) => Prepared::Policies(budgets::Review::observed(base, rows)?),
             Prepare::Policies(base, rows) => Prepared::Policies(budgets::Review::new(base, rows)?),
             Prepare::Budget(base, proposal, rows) => {
                 Prepared::Budget(budget::Index::new(base, proposal, &rows).ok()?)
@@ -153,6 +155,8 @@ enum Operation<'a> {
     Sweep(Vec<resources::Resources>),
     Select(Vec<u32>),
     Policies(Vec<budget::sweep::Proposal>),
+    Progress(Vec<budget::sweep::Proposal>),
+    Stalls(Vec<(f64, Vec<budgets::Change>)>),
     Restrict(Vec<u32>, Vec<u32>),
 }
 
@@ -206,6 +210,9 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
         }
         (Prepared::Policies(index), Operation::Decisions(edit)) => {
             return index.details(&edit).ok_or(Error::TooLarge);
+        }
+        (Prepared::Policies(index), Operation::Progress(edits)) if edits.len() <= 4096 => {
+            return index.progress(&edits).ok_or(Error::TooLarge);
         }
         (Prepared::Policies(index), Operation::Policies(edits)) if edits.len() <= 4096 => {
             return index.sweep(&edits).ok_or(Error::TooLarge);
@@ -316,6 +323,7 @@ pub unsafe extern "C" fn itl_query_v1(
                 }
                 serde_json::to_vec(&results).ok()
             }
+            Operation::Stalls(rows) => budgets::decisions(rows),
             Operation::Timeout(histories) => {
                 let results: Vec<_> = histories.into_iter().map(|(ceiling, window, traces)| {
                     timeout::shared(&traces, ceiling, window).map(|arms| {

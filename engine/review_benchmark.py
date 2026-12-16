@@ -349,6 +349,30 @@ def budgets(path):
           "warm_receipt_ms", hashed, "bytes", len(expected), "report_sha256", digest(expected))
 
 
+def progress(path):
+    """Measure a prepared sweep separately from import and sampled scalar checks."""
+    from loop_review import budget_forks, engine, files
+
+    sys.addaudithook(offline)
+    data, sha = files.load(path)
+    policies = [dict(engine.DEFAULT, multiplier=i / 100, allow=["all"]) for i in range(100, 400)]
+    reader = budget_forks.Sweep(data, sha, progress=True)
+    if native.library() and reader.index is None:
+        raise ValueError("this history requires the portable numeric reader")
+    # The portable reader already replays and hashes all 300 complete
+    # reports. Measure that path once to keep the experiment bounded.
+    answers, elapsed = timed(lambda: reader.compare(policies), 31 if reader.index else 1)
+    if reader.index:
+        checked = reader.report(policies, None)["choices"]
+        for row, choice in zip(answers, checked, strict=True):
+            if encode(row) != encode({key: choice[key] for key in row}):
+                raise ValueError("prepared comparison differs from the audited sweep")
+    print("engine", "rust" if reader.index else "python", "jobs", len(data["jobs"]),
+          "steps", reader.base["summary"]["steps"], "policies", len(answers),
+          "changed_steps", sum(a["progress"]["changedSteps"] for a in answers),
+          "comparison_ms", elapsed, "answers_sha256", digest(encode(answers)))
+
+
 def admissions(path):
     """Include decoding at the native boundary and periodic scalar comparisons."""
     from loop_review import admissions, files, gates
@@ -442,6 +466,8 @@ if __name__ == "__main__":
         record(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == "--budgets":
         budgets(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "--progress":
+        progress(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == "--admissions":
         admissions(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == "--occupancy":
@@ -453,4 +479,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --journal | --record whole|batches | --budgets HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")

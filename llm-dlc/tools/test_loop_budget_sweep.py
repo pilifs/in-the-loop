@@ -161,3 +161,91 @@ class Budgets(unittest.TestCase):
             self.assertIsNone(timing.Review(history, None).index)
             self.assertEqual(encode(timing.review(history, None, engine.DEFAULT)),
                              encode(engine.review(history, None, engine.DEFAULT)))
+
+
+class Progress(unittest.TestCase):
+    @staticmethod
+    def recorded():
+        from loop_review import rules
+        job = cohort()["jobs"][0]
+        job.update(stall=30, ceiling=900)
+        first = job["steps"][0]
+        live, earlier = rules.StepProgress(400, 900, 30), rules.StepProgress(300, 900, 30)
+        for elapsed in (315., 345.):
+            live.stop(elapsed, lambda: (None, 1))
+            stop = earlier.stop(elapsed, lambda: (0., 1))
+        first.update(index=7, wall=345., journal=live.journal(), overranTimeout=False, stoppedFor=None,
+                     preview=dict(timeout=300, journal=earlier.journal(), overranTimeout=True, stoppedFor=stop))
+        job["steps"] = [first, dict(first, index=12)]
+        h = dict(schema=files.HISTORY, revision="a"*40, sourceGaps=0,
+                 jobs=[job, dict(job, id="b", steps=[dict(first, preview=dict(timeout=300, journal=dict(truncated=True)))]),
+                       dict(job, id="c", steps=[dict(index=2, explicit=None, timeout=400, wall=299)]),
+                       dict(job, id="d", warning=True)])
+        files.validate_history(h)
+        return h
+
+    def test_full_progress_rows_and_prepared_sweep_agree_on_strict_boundaries(self):
+        from loop_review import progress, stalls
+        from math import nextafter
+
+        h = self.recorded()
+        pin = digest(encode(h))
+        reader = budget_forks.Sweep(h, pin, progress=True)
+        proposals = [dict(engine.DEFAULT, multiplier=m, floor=1) for m in (
+            3, nextafter(3.15, 0.), 3.15, 3.2, 2.9, 4.1, 4)]
+        proposals += [dict(proposals[0], keepJobs=["a"]), dict(engine.DEFAULT, warning=1)]
+        with patch.object(native, "library", return_value=None):
+            baseline = [progress.compare(engine.review(h, pin, p)) for p in proposals]
+        if native.library():
+            self.assertIsNotNone(reader.index)
+            with patch.object(progress, "compare", side_effect=AssertionError):
+                reader.compare(proposals)
+                stalls.compare(reader.review(proposals[1]))
+        replies = reader.compare(proposals)
+        self.assertEqual(replies, reader.compare(proposals[::-1])[::-1])
+        for policy, answer, original in zip(proposals, replies, baseline, strict=True):
+            self.assertEqual(encode(answer["progress"]), encode(original["summary"]))
+            self.assertEqual(encode(stalls.compare(reader.review(policy))), encode(original))
+        self.assertEqual(replies[0]["progress"]["firstStop"], "a")
+        self.assertEqual(replies[0]["progress"]["firstOpen"], "b")
+        self.assertEqual(replies[1]["progress"]["equivalent"], 1)
+        self.assertEqual(replies[2]["progress"]["firstOpen"], "a")
+        self.assertEqual(replies[3]["progress"]["short"], 4)
+        self.assertEqual(baseline[0]["rows"][0]["steps"][1]["reason"], "Step 7 may change later work")
+        self.assertEqual(reader.base["summary"]["violations"], 1)
+        self.assertEqual(digest(encode(h)), pin)
+
+    def test_progress_select_pins_the_clocks_and_reopens_every_decision(self):
+        from loop_review import stalls
+
+        h = self.recorded()
+        pin = digest(encode(h))
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "policies"
+            path.write_bytes(encode([{"multiplier": 3.1}, {"multiplier": 3.15}]))
+            args = loop.parser().parse_args(["diff", "unused", "--sweep", str(path), "--progress"])
+            batch = loop.proposal(args, h, pin)
+            self.assertEqual(batch["schema"], "factory-stall-sweep/v1")
+            args.select = 2
+            args.expect_sweep = batch["sweepSha256"]
+            selected = loop.proposal(args, h, pin)
+            self.assertEqual(batch["choices"][1]["progress"], stalls.compare(selected)["summary"])
+            args.progress = False
+            with self.assertRaisesRegex(ValueError, "digest"):
+                loop.proposal(args, h, pin)
+            batch["choices"][1]["progress"]["firstOpen"] = None
+            with patch.object(budget_forks.Sweep, "report", return_value=batch), self.assertRaisesRegex(
+                    ValueError, "selected time policy"):
+                budget_forks.choose(h, pin, None, path, 2, None, progress=True)
+
+    def test_complete_preview_checked_even_behind_an_earlier_stop(self):
+        from loop_review import stalls
+
+        h = self.recorded()
+        step = h["jobs"][0]["steps"][1]
+        step["preview"] = dict(step["preview"], stoppedFor=None)
+        with self.assertRaises(ValueError):
+            files.validate_history(h)
+        report = files.review(h, digest(encode(h)), dict(engine.DEFAULT, multiplier=3))
+        with self.assertRaises(ValueError):
+            stalls.compare(report)

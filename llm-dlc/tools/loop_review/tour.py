@@ -65,14 +65,14 @@ PUBLISHER = "85605f8a178c6898b914ff14b4a326863627b49bd9701e9e2f18fcf62418ef8a"
 
 def _observations(raw, *, fork=False):
     import json
-    from . import bundle, page, progress
+    from . import bundle, page, stalls
 
     package = json.loads(raw)
     report, evidence = bundle.inspect(package, publisher=PUBLISHER)
     if fork:
         policy = dict(report["policy"], multiplier=1.203)
         report = files.review(package["history"], report["historySha256"], policy, report)
-    result = progress.compare(report)
+    result = stalls.compare(report)
     _checked(result, "1fc1d90f1a78aaf33d345a995711c0c7e7a5614d2c3d34188108436c481b51fd" if fork else
              "ffe3959d4a09e6dc1ee1faf5d087a9ebd0d5db4299ac4b459b30d87bb2c165d8")
     return page.render(report, evidence, progress=result)

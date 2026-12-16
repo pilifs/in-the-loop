@@ -729,7 +729,11 @@ The runner owns the clock, CPU and output measurements, and process signals.
 Each executed step keeps a bounded [observation journal](jobs/README.md#step-timeout-evidence) for replay under the original limits.
 With an operator’s [stall preview](jobs/README.md#observe-an-earlier-threshold), a second instance of the same rule can request observations on the live polls.
 Only the original instance can cause a signal.
-The [progress reader](llm-dlc/tools/loop_review/progress.py) replays both journals on their shared polls and bounds earlier stops on recorded clocks where observations are missing.
+The [Rust timeout comparison](engine/src/timeout/comparison.rs) checks both journals on their shared polls and retains the interval of thresholds with identical sampling requests.
+It bounds earlier stops on incomplete clocks. Changed or unresolved decisions block later comparisons in the same job.
+The [bridge](engine/bridge/src/budgets.rs) visits changed stages in budget order for each proposal in a [progress sweep](llm-dlc/tools/loop_review/progress.md#compare-stops-across-many-proposals).
+The [script](llm-dlc/tools/loop_review/stalls.py) restores job names, original clock values and explanations.
+The [v1 reader](llm-dlc/tools/loop_review/progress.py) remains pinned for the window comparison, portable replay and independent checks of sampled and selected proposals.
 A later preview threshold can reuse the observations only when the same first sample and subsequent requests follow from those polls.
 [Review procedure](llm-dlc/tools/loop_review/progress.md)
 

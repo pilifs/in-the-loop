@@ -359,6 +359,8 @@ python3 "$tool" verify "$out/factory.loop" "$out/choice.json"
 
 Choice 52 sets the multiplier to 1.51. Five jobs still cross and 1,949 worker requests differ.
 No conclusion about a fresh run follows from avoiding crossings.
+Add [`--progress`](progress.md#compare-stops-across-many-proposals) to check how many changed steps could have stopped earlier.
+This adds the stall comparisons to the sweep digest.
 
 * Supply a JSON array of 1 to 4,096 objects. Each starts from the same policy, the original by default or the reproduced policy from a signed package or `--from-review`.
 * Each object may replace `multiplier`, `floor`, `warning`, `keep`, `keepJobs` or `allow`. Omitted fields carry over. Lists replace the entire previous list and must be sorted and unique. An empty list clears that field. An empty object measures the unchanged parent policy.
