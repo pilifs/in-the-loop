@@ -44,6 +44,31 @@
         "host": {"type": "string"},
         "pid": {"type": "integer"},
         "workers": {"type": "integer"},
+        "capacity": {
+          "description": "Inputs to the local reservation checks on this assignment, in order. The second probe on early work includes foreground headroom. An unavailable physical memory sample is null.",
+          "type": "object",
+          "required": ["schema", "active", "floorBytes", "probes"],
+          "properties": {
+            "schema": {"const": "itl-runner-capacity/v1"},
+            "floorBytes": {"type": "integer", "minimum": 0},
+            "active": {"type": "array", "items": {
+              "type": "object", "required": ["sequence", "cpus", "memoryBytes"],
+              "properties": {
+                "sequence": {"type": "integer", "minimum": 1},
+                "cpus": {"type": "number", "minimum": 0},
+                "memoryBytes": {"type": "integer", "minimum": 0}
+              }
+            }},
+            "probes": {"type": "array", "minItems": 1, "maxItems": 2, "items": {
+              "type": "object", "required": ["cpus", "memoryBytes", "availableBytes"],
+              "properties": {
+                "cpus": {"type": "number", "minimum": 0},
+                "memoryBytes": {"type": "integer", "minimum": 0},
+                "availableBytes": {"type": ["integer", "null"], "minimum": 0}
+              }
+            }}
+          }
+        },
         "assignment": {
           "description": "The local worker-count check, captured under the runner lock before this claim. Active entries are earlier claim numbers on this instance. An early setup also leaves the last worker free.",
           "type": "object",

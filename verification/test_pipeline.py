@@ -615,6 +615,9 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(self.repo.result(long, False)["runner"]["assignment"], claim)
         self.assertEqual((claim["sequence"], claim["active"], claim["early"]), (1, [], False))
         self.assertEqual(self.repo.result(short)["runner"]["assignment"], dict(claim, sequence=2, active=[1]))
+        capacity = self.repo.result(short)["runner"]["capacity"]
+        self.assertEqual(capacity["active"], [dict(sequence=1, cpus=1, memoryBytes=768 << 20)])
+        self.assertEqual(capacity["probes"][0]["memoryBytes"], 768 << 20)
         # Freeze the instant after the long result was published but before its claim was removed.
         # There is one additional claim for another job, which must still count.
         claims = self.repo.dir / "verification/.state/claims"
@@ -1169,6 +1172,9 @@ class MemoryOrderTest(unittest.TestCase):
         self.assertIn("which keeps 1.0 GiB free", out)
         self.set_available(4 << 30)
         self.assertIn(f"{job_id}: passed", repo.pipeline("run", "--rev", "HEAD", env=self.env).stdout)
+        self.assertEqual(repo.result(job_id, False)["runner"]["capacity"],
+                         dict(schema="itl-runner-capacity/v1", active=[], floorBytes=1 << 30,
+                              probes=[dict(cpus=1, memoryBytes=384 << 20, availableBytes=4 << 30)]))
 
     def runner(self, repo):
         proc = subprocess.Popen([sys.executable, "verification/pipeline.py", "run", "--rev", "HEAD"], cwd=repo.dir,

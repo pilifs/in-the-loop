@@ -106,6 +106,7 @@ timeout_policy = records.load("jobs_timeout_policy", Path(__file__).resolve().pa
 # Whether a committed job may start, and why not: one decision, for the runner and for every view.
 scheduling = records.load("jobs_scheduling", Path(__file__).resolve().parent / "scheduling.py")
 worker_slots = records.load("jobs_worker_slots", Path(__file__).resolve().parent / "worker_slots.py")
+runner_capacity = records.load("jobs_runner_capacity", Path(__file__).resolve().parent / "runner_capacity.py")
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
 batch = records.load("jobs_batch", Path(__file__).resolve().parent / "batch.py")
 import storage
@@ -1993,18 +1994,22 @@ class Runner:
             self.timed = job_times.Seen()
         job_moment(self.state, job_id, event, self.timed, pid=os.getpid(), **fields)
 
-    def fits(self, cpus, memory):
+    def fits(self, cpus, memory, *, probes=None):
         used_cpus = sum(r["cpus"] for r in self.running.values())
         used_memory = sum(r["memory"] for r in self.running.values())
         if not worker_slots.room(len(self.running), self.runner["workers"]):
             return "all workers busy"
-        if used_cpus + cpus > self.runner["cpus"] + 1e-9:
+        conflicts = runner_capacity.exceeded(used_cpus + cpus, used_memory + memory,
+                                             self.runner["cpus"], self.runner["memory"])
+        if "cpus" in conflicts:
             return f"{used_cpus:g} of {self.runner['cpus']:g} CPUs in use"
-        if used_memory + memory > self.runner["memory"]:
+        if "memoryBytes" in conflicts:
             return f"{fmt_bytes(used_memory)} of {fmt_bytes(self.runner['memory'])} reserved"
         available = mem_available()
         floor = self.runner["memory_floor"]
-        if available is not None and available - floor < memory:
+        if probes is not None:
+            probes.append(dict(cpus=cpus, memoryBytes=memory, availableBytes=available))
+        if runner_capacity.below_floor(available, floor, memory):
             return (f"only {fmt_bytes(available)} available on the machine" +
                     (f", which keeps {fmt_bytes(floor)} free" if floor else ""))
         return None
@@ -2022,7 +2027,7 @@ class Runner:
             owed += max(0, (entry.get("disk") or {}).get("reservation", 0) - (peak.last if peak is not None else 0))
         return owed
 
-    def early_fits(self, data, request, fetch):
+    def early_fits(self, data, request, fetch, *, probes=None):
         """Leave a slot and the policy's proof envelope under both machine budgets."""
         if not worker_slots.room(len(self.running), self.runner["workers"], early=True):
             return "early setup leaves the last worker for foreground work"
@@ -2031,7 +2036,7 @@ class Runner:
         if why := assembly_capacity.early_reason(self.state, data, request, fetch=fetch):
             return why
         spare = assembly_capacity.headroom(data)
-        if why := self.fits(request["cpus"] + spare["cpus"], request["memory"] + spare["memory"]):
+        if why := self.fits(request["cpus"] + spare["cpus"], request["memory"] + spare["memory"], probes=probes):
             return f"early setup leaves foreground capacity: {why}"
 
     def disk_look(self, job_id, reservation, *, spare=None):
@@ -2171,7 +2176,7 @@ class Runner:
             result["attention"].append(f"{why}, {n} times now. Regroup: resubmit it with a higher --memory "
                                        f"estimate (so fewer jobs run beside it), run fewer workers, or split it")
 
-    def start(self, job, path, source, job_plan, memory, disk_look=None, *, early=False):
+    def start(self, job, path, source, job_plan, memory, disk_look=None, *, early=False, probes=None):
         job_id = job["id"]
         resources = assembly_capacity.demand(job_plan["cpus"], memory, download=download_at_start(job), spool=job_spool(job))
         if early:
@@ -2180,6 +2185,7 @@ class Runner:
         # set that passed the slot gate, even when a worker is about to finish.
         assignment = worker_slots.assignment(self.instance, self.sequence + 1,
                                              (e["assignment"]["sequence"] for e in self.running.values()), early)
+        capacity = runner_capacity.observation(self.running, self.runner["memory_floor"], probes) if probes else None
         if not self.claim(job_id, resources, assignment=assignment):
             return False
         self.sequence += 1
@@ -2189,6 +2195,8 @@ class Runner:
                  # Its reservation for the free-disk floor, and whether the floor would have held it back (report mode).
                  "disk": {"reservation": job_plan.get("diskReservation", 0), "wouldDefer": bool(disk_look and disk_look["held"]),
                           "freeAtStart": disk_look["freeBytes"] if disk_look else None}}
+        if capacity:
+            entry["capacity"] = capacity
         self.running[job_id] = entry
         thread = threading.Thread(target=self.execute, args=(job, path, source, job_plan, entry), daemon=True)
         entry["thread"] = thread
@@ -2284,6 +2292,7 @@ class Runner:
                        "memoryBudgetBytes": self.runner["memory"], "maxTimeoutSeconds": self.runner["max_timeout"],
                        "stallWindowSeconds": self.runner["stall_window"],
                        **({"assignment": entry["assignment"]} if "assignment" in entry else {}),
+                       **({"capacity": entry["capacity"]} if "capacity" in entry else {}),
                        **({"code": {k: self.code[k] for k in ("digest", "commit", "formatLevel")}} if getattr(self, "code", None) else {})},
             "limits": {"cpus": job_plan["cpus"], "memoryLimitBytes": job_plan["memoryLimit"],
                        "timeoutSeconds": job_plan["timeout"]},
@@ -3915,11 +3924,12 @@ def cmd_run(args):
                 continue
             with runner.lock, assembly_capacity.locked(runner.state):
                 memory = runner.reservation(job, job_plan, source)
-                why = runner.fits(job_plan["cpus"], memory)
+                probes = []
+                why = runner.fits(job_plan["cpus"], memory, probes=probes)
                 if why is None:
                     request = assembly_capacity.demand(job_plan["cpus"], memory, download=download_at_start(job), spool=job_spool(job))
                     budget = assembly_capacity.read(runner.state)
-                    why = (runner.early_fits(budget, request, fetches(job)) if early else
+                    why = (runner.early_fits(budget, request, fetches(job), probes=probes) if early else
                            assembly_capacity.reason(runner.state, budget, request))
                 # The free-disk floor, asked last and only of a job that would start now: in report mode it is logged
                 # and started all the same; enforced, it waits as a job does that has no room in memory.
@@ -3962,7 +3972,7 @@ def cmd_run(args):
                                                  **({"earlyReason": "refresh"} if family_gate.tagged(job) else {})}
                             stuck.append(job_id)
                             continue
-                        started = runner.start(job, path, source, job_plan, memory, look, early=early)
+                        started = runner.start(job, path, source, job_plan, memory, look, early=early, probes=probes)
                 if started:
                     last_look = False
                     if look and look["held"]:

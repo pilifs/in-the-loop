@@ -312,6 +312,9 @@ Only the runner acts on live jobs.
 Under the same budget lock the [runner](jobs/pipeline.py) releases claims and on restart clears interrupted writes and dead local owners.
 [Process exit tests](jobs/test_family_gate.py) cover both sides of each publication.
 The runner uses the [worker-count rule](jobs/worker_slots.py) and includes its assignment sequence and active peers in the claim and result.
+The [local capacity rule](jobs/runner_capacity.py) checks CPU and reserved memory and applies the physical memory floor.
+The runner includes its probes and active reservations with the [assignment](jobs/README.md#local-capacity-at-admission) in the result.
+[Admission capture](llm-dlc/tools/loop_review/admission_capture.py) checks that the probes correspond to the active claim numbers.
 [Worker review](llm-dlc/tools/loop_review/workers.py) applies the same rule to those inputs or bounds earlier occupancy from strict clock overlaps.
 It distinguishes individual conflicts from unavoidable excess among jobs admitted in the same second.
 The [offline chart](llm-dlc/tools/loop_review/worker_page.py) presents separate, reproducible comparisons across limits.
