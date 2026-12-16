@@ -19,6 +19,47 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## When a setup change reaches a refutation
+
+[Trace the six refutations](../tools/loop_review/claims.md) at `73efcaffb19e9e7c4bdada73914ec6077f4510e9`.
+In [Commons Codec #455](../../verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/review.json), the original prediction of uniform agreement failed on the parent.
+The worker observed zero agreements in 65,793 trials there and agreement on all 65,793 on the fix.
+The JVM job kept its 3,000-second limit.
+The [setup job](../../verification/results/2026/12/03/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/result.json) behind both assessments would get 1,800 seconds instead of 7,200.
+Its historical pass remains evidence for the original request alone.
+
+The importer found 1,281 qualified questions in 182 of 325 reviews.
+It linked 984 established observations and six refutations across 126 reviews to 126 JVM jobs and 132 setup jobs.
+The [1× proposal](../tools/loop_review/examples/earlier-stall-checks.json) changes 98 of the JVM requests and all 132 setup requests.
+**151 questions lose support from setup alone**, including four refutations.
+An independent enumeration reproduced both sets of named exceptions.
+The sets include no job with a new threshold crossing.
+
+| Protection at 1× | Changed requests restored | Questions with matching requests | Blocked refutations | Whole cohort requests still open |
+|---|---:|---:|---:|---:|
+| Original proposal | 0 | 0 | 6 | 1,949 |
+| Linked refutations | 7 | 20 | 0 | 1,942 |
+| Every linked question | 230 | 990 | 0 | 1,719 |
+| All build, test and verify jobs | 640 | 990 | 0 | 1,309 |
+
+291 questions remain unknown under every choice.
+149 were already open and 111 use other evidence classes, including seven more refutations.
+Another 26 refer to outputs from a different assessment and five cite reused measurements.
+Checking these last 31 needs an exact link to the earlier attempt and its registration.
+The strict check therefore fails. Availability covers only the cited worker requests with other inputs fixed.
+
+A [2× alternative](../tools/loop_review/examples/protect-jvm.json) also keeps resolution unchanged.
+It preserves all 990 checked paths while still changing 589 job requests.
+Five historical failures and no passes cross a proposed limit.
+The [clock comparison](../tools/loop_review/progress.md) leaves one step with enough time for a stall and one later step dependent on it.
+The generated source matched the intended limits on 3,725 jobs, 5,793 steps and 71 generated checks.
+No host setting changed and no job was rerun.
+
+On the same Ryzen host a fresh Git import and HTML review took 6.84 seconds.
+Seven fresh processes per operation with warm files, an isolated network and an empty executable search path took a median 711 ms for the four alternatives and 755 ms with HTML output.
+The portable reader reproduced both pages, all four receipts, the observer settings, the source draft and the comparison against recorded runner answers.
+Offline Chromium at 390 and 1,280 pixels returned eight byte-identical receipt downloads across the four choices.
+
 ## When the stall windows disagree
 
 [Follow the change through four offline comparisons](../tools/loop_review/progress.md#follow-the-whole-comparison-offline).

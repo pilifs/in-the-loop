@@ -1,0 +1,157 @@
+"""Resolve qualified questions to collected execution and setup receipts at one local commit."""
+import json
+import re
+
+from . import ROOT, capture, digest, encode
+from .claims import EVIDENCE
+
+OBSERVATIONS = re.compile(r"runs/([A-Za-z0-9][A-Za-z0-9_.+-]{0,159})/observations\.json")
+
+
+class Gap(Exception):
+    """The publisher's link needs a different source or a format we do not check."""
+
+
+def _single(values, **fields):
+    found = [r for r in values if all(r.get(k) == v for k, v in fields.items())]
+    if len(found) != 1:
+        raise ValueError(f"missing or ambiguous evidence for {fields}")
+    return found[0]
+
+
+def _inputs(case, question):
+    if question["verdict"] == "open":
+        raise Gap("Original question still open")
+    if question.get("evidenceClass") != "finite original JVM":
+        raise Gap("Outside finite original JVM observations")
+    sides = question["sides"]
+    if set(sides) != {"parent", "fix"}:
+        raise Gap("Missing one revision")
+    path = sides["parent"].get("receipt")
+    match = OBSERVATIONS.fullmatch(path or "")
+    if not match or sides["fix"].get("receipt") != path:
+        raise Gap("No common observation file from one job")
+    return match[1], [f"{case}/{name}" for name in (
+        "plan.json", "handoff.json", f"runs/{match[1]}/execution.json", path)]
+
+
+def _link(case, review, q, records, collectors):
+    job, paths = _inputs(case, q)
+    attempt = _single(review["attempts"], job=job)
+    if attempt.get("retainedFrom"):
+        raise Gap("Evidence retained from another assessment")
+    if attempt.get("reusedObservations"):
+        raise Gap("Measurements reused from another job")
+    if job not in collectors or not all(p in records for p in paths):
+        raise Gap("Missing worker output or source record")
+    if (attempt["status"] != "passed" or not collectors[job]["fulfilled"]
+            or attempt.get("state") not in ("collected", "recorded-elsewhere")):
+        raise Gap("Missing fulfilled collector receipt")
+    if attempt["sourceCommit"] != collectors[job]["source"]:
+        raise ValueError(f"conflicting attempt source for {job}")
+    for path in paths[2:]:
+        outputs = collectors[job]["outputs"]
+        if path not in outputs:
+            raise Gap("Collector did not inventory both outputs for this assessment")
+        if records[path][0] != outputs[path]:
+            raise ValueError(f"collected output digest mismatch at {path}")
+    (plan_sha, plan), (hand_sha, hand), (exec_sha, run), (obs_sha, obs) = [records[p] for p in paths]
+    if (review["schema"], plan["schema"], hand["schema"], run["schema"], obs["schema"]) != (
+            "project-pr-review/v1", "project-review-plan/v1", "project-setup-handoff/v1",
+            "project-execution/v1", "public-observations/v1"):
+        raise Gap("Unsupported project record format")
+    if run.get("measurement", {}).get("reused"):
+        raise Gap("Measurements reused from another job")
+    if (run["job"] != job or run["observations"] != "observations.json"
+            or any(doc[k] != review[k] for k in ("url", "revisions") for doc in (plan, hand, run))
+            or not plan_sha == review["planSha256"] == run["planSha256"] or hand_sha != run["handoffSha256"]):
+        raise ValueError(f"execution differs from registered inputs at {case}")
+    tasks = hand["tasks"]
+    if not tasks or any(t["jobStatus"] != "passed" for t in tasks):
+        raise Gap("No complete setup handoff")
+    claim = _single(plan["claims"], id=q["id"])
+    if any(encode(claim.get(k)) != encode(q.get(k)) for k in ("statement", "expected", "control")):
+        raise ValueError(f"question differs from plan at {case}")
+    deployments = obs["deployments"]
+    deployment = claim.get("deployment")
+    if not deployment:
+        if len(deployments) != 1:
+            raise Gap("Ambiguous deployment")
+        deployment = next(iter(deployments))
+    sides = {}
+    for side in ("parent", "fix"):
+        reported = q["sides"][side]
+        executed = _single(run["rows"], claim=q["id"], side=side)
+        measured = _single(deployments[deployment]["observations"], id=q["id"], side=side)
+        if not encode(executed["outcome"]) == encode(reported["observed"]) == encode(measured["outcome"]):
+            raise ValueError(f"observation differs for {q['id']} on {side} at {case}")
+        if {"matched": "matched", "refuted": "unexpected difference"}.get(measured["prediction"]) != reported["outcome"]:
+            raise ValueError(f"reported outcome differs from measured prediction for {q['id']} at {case}")
+        sides[side] = dict(outcome=reported["outcome"], observed=reported["observed"])
+    return dict(job=job, receiptSha256=attempt["receiptSha256"], revisions=review["revisions"],
+                planSha256=plan_sha, handoffSha256=hand_sha, observationsSha256=obs_sha, executionSha256=exec_sha,
+                deployment=deployment, expected=claim["expected"], sides=sides,
+                tasks=[dict(job=t["job"], task=t["task"], receiptSha256=t["jobReceiptSha256"]) for t in tasks])
+
+
+def _read(tree, paths):
+    blobs = tree.read_many(sorted(paths))
+    if blobs.keys() != set(paths):
+        raise ValueError("incomplete project history")
+    return {p: (digest(raw), json.loads(raw)) for p, raw in blobs.items()}
+
+
+def collect(tree, collectors):
+    paths = set(tree.list_paths("verification/projects"))
+    cases = sorted(p.removesuffix("/review.json") for p in paths if p.endswith("/review.json"))
+    if not cases:
+        raise ValueError("no project reviews at this revision")
+    inventory, rows = [], []
+    for i in range(0, len(cases), 16):
+        batch = cases[i:i+16]
+        reviews = _read(tree, [f"{case}/review.json" for case in batch])
+        wanted = set()
+        for case in batch:
+            sha, review = reviews[f"{case}/review.json"]
+            questions = review.get("qualifiedQuestions", [])
+            inventory.append(dict(case=case, sha256=sha, ids=[q["id"] for q in questions]))
+            for q in questions:
+                try:
+                    wanted.update(_inputs(case, q)[1])
+                except Gap:
+                    pass
+        records = _read(tree, wanted & paths)
+        for case in batch:
+            sha, review = reviews[f"{case}/review.json"]
+            for q in review.get("qualifiedQuestions", []):
+                row = dict(case=case, reviewSha256=sha, id=q["id"], verdict=q["verdict"], statement=q["statement"],
+                           evidenceClass=q.get("evidenceClass"), gap=None)
+                try:
+                    row.update(_link(case, review, q, records, collectors))
+                except Gap as exc:
+                    row["gap"] = str(exc)
+                rows.append(row)
+    return dict(inventory=inventory, rows=rows)
+
+
+def at(revision, history_sha):
+    tree = capture.LocalTree(ROOT, revision)
+    collectors = {}
+
+    def observe(job, result):
+        if not result:
+            return
+        outputs = {}
+        for item in result.get("outputs") or ():
+            path = item["path"]
+            if path.startswith("verification/projects/") and path.endswith(("/execution.json", "/observations.json")):
+                if path in outputs:
+                    raise ValueError(f"ambiguous output at {path}")
+                outputs[path] = item["sha256"]
+        if outputs:
+            collectors[job["id"]] = dict(outputs=outputs, source=result["sourceCommit"],
+                                         fulfilled=(result.get("fulfillment") or {}).get("state") == "fulfilled")
+
+    if digest(encode(capture.capture(tree, observe=observe))) != history_sha:
+        raise ValueError("time history differs from the project evidence revision")
+    return dict(schema=EVIDENCE, revision=revision, historySha256=history_sha, **collect(tree, collectors))

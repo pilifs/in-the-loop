@@ -12,7 +12,7 @@ from loop_review import PORTABLE, bundle, digest, edits, encode, engine, files
 
 
 def parser():
-    from loop_review import audit_runner, capacity_cli, impact, meter, proposal as source_review, tour, turns, window
+    from loop_review import audit_runner, capacity_cli, claims, impact, meter, proposal as source_review, tour, turns, window
 
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = cli.add_subparsers(dest="command", required=True)
@@ -21,6 +21,7 @@ def parser():
     tour.arguments(commands.add_parser("tour", help=tour.__doc__, allow_abbrev=False))
     window.arguments(commands.add_parser("window", help=window.__doc__, allow_abbrev=False))
     meter.arguments(commands.add_parser("model-budget", help=meter.__doc__, allow_abbrev=False))
+    claims.arguments(commands.add_parser("claims", help=claims.__doc__, allow_abbrev=False))
     turns.arguments(commands.add_parser("turns", help=turns.__doc__, allow_abbrev=False))
     impact.arguments(commands.add_parser("impact", help=impact.__doc__, allow_abbrev=False))
     source_review.arguments(commands.add_parser("review", help=source_review.__doc__, allow_abbrev=False))
@@ -442,6 +443,9 @@ def main():
     if args.command == "model-budget":
         from loop_review import meter
         return meter.run(args, offline)
+    if args.command == "claims":
+        from loop_review import claims
+        return claims.run(args, offline)
     if args.command == "turns":
         from loop_review import turns
         return turns.run(args, offline)

@@ -293,6 +293,10 @@ With `--progress`, a separate choice tests whether a full stall window fits afte
 The reader can draft inactive observation settings for a disputed choice while withholding a runner edit.
 The [portable example](llm-dlc/tools/loop_review/window_example.py) retains each December timing observation once, with membership in the earlier cohort.
 It can return the same proposal and draft from those inputs. Only the original histories can supply worker request identities for full review receipts.
+[Project evidence review](llm-dlc/tools/loop_review/claims.md) follows a time proposal through the observation and setup jobs cited by published JVM comparisons.
+The [importer](llm-dlc/tools/loop_review/claim_capture.py) checks the plan, handoff, worker inventories and both measured values against the same Git revision as the time history.
+The [reader](llm-dlc/tools/loop_review/claims.py) checks each cited receipt, withholds the link after any changed request and derives named or purpose exceptions.
+The [browser](llm-dlc/tools/loop_review/claims_page.py) returns an ordinary time receipt for the selected alternative.
 [Working-tree review](llm-dlc/tools/loop_review/impact.md) compares two candidate source files against a pinned history and optional declaration of intent.
 The [impact reader](llm-dlc/tools/loop_review/impact.py) asks for budgets, step limits under those budgets and supported warnings in separate local processes.
 It reconstructs those questions and their effects from saved answers offline.

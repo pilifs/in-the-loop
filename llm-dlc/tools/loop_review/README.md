@@ -1,5 +1,10 @@
 # Review a change to the factory
 
+## Follow a timeout change into a published claim
+
+[Open a historical refutation](claims.md) and trace it through the original JVM observations to the setup job behind them.
+Try protecting only the refutations, then check the wider rule the runner can implement.
+
 ## Follow a timeout change from proposal to worker
 
 ```sh

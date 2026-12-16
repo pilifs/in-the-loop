@@ -35,6 +35,35 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_setup_change_withholds_a_refutation_at_an_unchanged_jvm_request(self):
+        from loop_review import claims
+
+        h = history()
+        setup, = h["jobs"]
+        jvm = dict(setup, id="two", explicit=400, purpose="verify")
+        jvm["sources"] = [dict(path="two/result.json", sha256="b"*64), dict(path="two/index.json")]
+        h["jobs"].append(jvm)
+        sha = digest(encode(h))
+        report = files.review(h, sha, dict(engine.DEFAULT, multiplier=1, allow=["all"]))
+        ref = next(s["sha256"] for s in setup["sources"] if s["path"].endswith("/result.json"))
+        sides = dict(parent=dict(outcome="unexpected difference"), fix=dict(outcome="matched"))
+        row = dict(case="sample", reviewSha256=sha, id="one", verdict="refuted", gap=None,
+                   sides=sides, revisions=dict(parent="a"*40, fix="b"*40), expected=dict(parent={}, fix={}),
+                   evidenceClass="finite original JVM", planSha256=sha, handoffSha256=sha,
+                   observationsSha256=sha, executionSha256=sha, job="two", receiptSha256="b"*64,
+                   tasks=[dict(job=setup["id"], task="build", receiptSha256=ref)])
+        links = dict(schema=claims.EVIDENCE, historySha256=sha, revision=h["revision"], rows=[row],
+                     inventory=[dict(case="sample", sha256=sha, ids=["one"])])
+        choices = claims.compare(h, report, links, "original")["choices"]
+        self.assertEqual(choices["original"]["summary"]["setupOnly"], 1)
+        kept = choices["refuted"]
+        self.assertEqual(kept["states"], ["available"])
+        self.assertEqual(kept["restored"], [setup["id"]])
+        self.assertFalse(files.reproduce(kept["receipt"], h, sha)["summary"]["open"])
+        row["tasks"][0]["receiptSha256"] = "b"*64
+        with self.assertRaisesRegex(ValueError, "matching collected pass"):
+            claims.compare(h, report, links, "all")
+
     def test_earlier_stall_stop_requires_matching_polls_and_blocks_the_next_step(self):
         from loop_review import progress
 

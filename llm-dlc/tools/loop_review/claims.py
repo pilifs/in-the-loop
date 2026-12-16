@@ -1,0 +1,197 @@
+"""Trace a worker policy change to published JVM observations and their setup jobs."""
+from collections import Counter
+from pathlib import Path
+import sys
+
+from . import PORTABLE, bundle, digest, encode, files
+
+EVIDENCE = "factory-question-links/v1"
+SCOPES = ("original", "refuted", "all", "purposes")
+
+
+def arguments(p):
+    p.add_argument("history", type=Path, help="original private time history")
+    p.add_argument("receipt", type=Path, help="time review to reproduce")
+    p.add_argument("--evidence", nargs=2, metavar=("FILE", "SHA256"), required=PORTABLE,
+                   help="read the question links against an independent pin")
+    if not PORTABLE:
+        p.add_argument("--against-git", action="store_true", help="rebuild job and question evidence locally")
+        p.add_argument("--save-evidence", type=Path, help="save the private projection from Git")
+    p.add_argument("--protect", choices=SCOPES, default="original", help="keep the cited worker requests for this scope")
+    p.add_argument("--save", type=Path, help="write the selected time receipt for verify or recheck")
+    p.add_argument("--html", type=Path, help="compare all four choices and inspect original observations offline")
+    p.add_argument("--json", action="store_true", help="show the full deterministic review")
+    p.add_argument("--expect", help="require this digest of the question review")
+    p.add_argument("--check", action="store_true", help="fail on any blocked link or unexpected time decision")
+    p.add_argument("--require-all", action="store_true", help="also fail on any unassessed question")
+
+
+def _dependencies(row):
+    return {row["job"], *(t["job"] for t in row["tasks"])}
+
+
+def _bind(evidence, original):
+    if (evidence["schema"] != EVIDENCE or evidence["revision"] != original["revision"]
+            or evidence["historySha256"] != original["historySha256"]):
+        raise ValueError("question evidence belongs to another job history")
+    inventory = evidence["inventory"]
+    cases = [m["case"] for m in inventory]
+    if not cases or cases != sorted(set(cases)):
+        raise ValueError("missing, unordered or repeated review")
+    time = {r["id"]: r for r in original["rows"]}
+    jobs = {}
+    rows = iter(evidence["rows"])
+    for item in inventory:
+        bundle._hex(item["sha256"])
+        if len(item["ids"]) != len(set(item["ids"])):
+            raise ValueError("duplicate question in one review")
+        for key in item["ids"]:
+            row = next(rows, None)
+            if not row or (row["case"], row["reviewSha256"], row["id"]) != (item["case"], item["sha256"], key):
+                raise ValueError("question differs from review inventory")
+            if row["gap"]:
+                continue
+            if (row["gap"] is not None or row["evidenceClass"] != "finite original JVM" or not row["tasks"]
+                    or any(set(row[k]) != {"parent", "fix"} for k in ("revisions", "expected", "sides"))):
+                raise ValueError("unsupported question evidence")
+            for k in ("planSha256", "handoffSha256", "observationsSha256", "executionSha256"):
+                bundle._hex(row[k])
+            outcomes = {s["outcome"] for s in row["sides"].values()}
+            if (not outcomes <= {"matched", "unexpected difference"}
+                    or row["verdict"] != ("refuted" if "unexpected difference" in outcomes else "established")):
+                raise ValueError("question verdict differs from cited outcomes")
+            for link in (row, *row["tasks"]):
+                job = link["job"]
+                decision = time[job]
+                fact = decision["evidence"]
+                sources = fact["sources"]
+                paths = {s["path"] for s in sources if s["path"].endswith("/result.json")
+                         and s["sha256"] == link["receiptSha256"]}
+                if (not paths or not any(s["path"].endswith("/index.json") for s in sources)
+                        or fact.get("status") != "passed"):
+                    raise ValueError(f"missing matching collected pass for {job}")
+                jobs[job] = dict(receipt=min(paths), receiptSha256=link["receiptSha256"], purpose=fact["purpose"],
+                                 sourceCommit=fact["sourceCommit"], wall=fact["wall"], changed=decision["open"],
+                                 before=decision["before"].get("timeout"), after=decision["after"].get("timeout"),
+                                 crossed=any(s["crossed"] for s in decision["steps"]))
+    if any(True for _ in rows) or not evidence["rows"]:
+        raise ValueError("unexpected or empty question range")
+    return jobs
+
+
+def _choice(rows, report, changed):
+    decisions = {r["id"]: r for r in report["rows"]}
+    states = []
+    refuted = indirect = 0
+    for row in rows:
+        state = "unknown"
+        if not row["gap"]:
+            cited = [decisions[j] for j in _dependencies(row)]
+            if any(d["open"] for d in cited):
+                state = "blocked"
+                refuted += row["verdict"] == "refuted"
+                indirect += not decisions[row["job"]]["open"]
+            elif all(d.get("recordedRequest") and d["recordedRequest"] == d["candidateRequest"] for d in cited):
+                state = "available"
+        states.append(state)
+    counts = Counter(states)
+    restored = sorted(j for j in changed if decisions[j].get("recordedRequest")
+                      and decisions[j]["recordedRequest"] == decisions[j]["candidateRequest"])
+    summary = dict(available=counts["available"], blocked=counts["blocked"], unknown=counts["unknown"],
+                   blockedRefutations=refuted, setupOnly=indirect, openJobs=report["summary"]["open"],
+                   unexpected=report["summary"]["unexpected"], restoredJobs=len(restored))
+    return dict(states=states, restored=restored, summary=summary, receipt=files.receipt(report))
+
+
+def compare(history, original, evidence, selected):
+    """Each recorded observation requires its own job AND every setup task in the bound handoff."""
+    if original["summary"]["violations"]:
+        raise ValueError("worker baseline has violations")
+    jobs = _bind(evidence, original)
+    rows = evidence["rows"]
+    changed = {r["id"]: r["purpose"] for r in original["rows"] if r["open"]}
+    protect = set()
+    counterexamples = set()
+    for row in rows:
+        if not row["gap"]:
+            needed = _dependencies(row) & changed.keys()
+            protect.update(needed)
+            if row["verdict"] == "refuted":
+                counterexamples.update(needed)
+    policy = original["policy"]
+    choices = {"original": _choice(rows, original, changed)}
+    for name, required in (("refuted", counterexamples), ("all", protect), ("purposes", protect)):
+        names = set(policy["keepJobs"]) | required
+        if name == "purposes":
+            by_id = {r["id"]: r["purpose"] for r in original["rows"]}
+            proposed = dict(policy, keep=sorted(set(policy["keep"]) | {by_id[j] for j in names}), keepJobs=[])
+        else:
+            proposed = dict(policy, keepJobs=sorted(names))
+        # Reproduce the entire worker receipt, including the effects outside the linked project cohort.
+        fork = original if proposed == policy else files.review(history, original["historySha256"], proposed, original)
+        choices[name] = _choice(rows, fork, changed)
+    return dict(schema="factory-question-review/v1", revision=original["revision"],
+                historySha256=original["historySha256"], evidenceSha256=digest(encode(evidence)),
+                reviews=len(evidence["inventory"]), withQuestions=sum(bool(r["ids"]) for r in evidence["inventory"]),
+                rows=rows, jobs=jobs, selected=selected, choices=choices)
+
+
+def describe(report, sha):
+    print(f"{len(report['rows']):,} qualified questions in {report['withQuestions']}/{report['reviews']} reviews")
+    for name in SCOPES:
+        s = report["choices"][name]["summary"]
+        label = " *" if name == report["selected"] else ""
+        print(f"{name}{label} · {s['available']} available · {s['blocked']} blocked ({s['setupOnly']} by setup alone, "
+              f"{s['blockedRefutations']} refutations) · {s['unknown']} unknown · {s['restoredJobs']} requests restored "
+              f"· {s['openJobs']} still open · {s['unexpected']} unexpected")
+    choice = report["choices"][report["selected"]]
+    affected = [r for r, state in zip(report["rows"], choice["states"]) if state == "blocked"]
+    if affected:
+        first = next((r for r in affected if r["verdict"] == "refuted"), affected[0])
+        print(f"Inspect {first['verdict']} · {first['case']} · {first['id']}")
+        for job in sorted(_dependencies(first)):
+            d = report["jobs"][job]
+            if d["changed"] and job not in choice["restored"]:
+                print(f"  {job} · {d['before']:g}s → {d['after']:g}s")
+    for reason, n in Counter(r["gap"] for r in report["rows"] if r["gap"]).items():
+        print(f"  {n} · {reason}")
+    print("Original observations only. No new JVM execution, proof or cancellation inferred.")
+    print("Evidence SHA-256", report["evidenceSha256"])
+    print("Report SHA-256", sha)
+
+
+def run(args, offline):
+    history, sha = files.load(args.history)
+    if args.evidence:
+        bundle._hex(args.evidence[1])
+    if getattr(args, "against_git", False):
+        from . import claim_capture
+        evidence = claim_capture.at(history["revision"], sha)
+        if args.evidence and encode(files.read(*args.evidence)[0]) != encode(evidence):
+            raise ValueError("question links differ from pinned Git evidence")
+    elif not args.evidence or getattr(args, "save_evidence", None):
+        raise ValueError("supply --evidence FILE SHA256 or use --against-git to import or save evidence")
+    else:
+        evidence, _ = files.read(*args.evidence)
+    sys.addaudithook(offline)
+    if args.evidence and digest(encode(evidence)) != args.evidence[1]:
+        raise ValueError("question evidence has a noncanonical digest")
+    report = compare(history, files.verify(args.receipt, history, sha), evidence, args.protect)
+    pin = digest(encode(report))
+    if args.expect is not None and pin != args.expect:
+        raise ValueError("question report differs from supplied pin")
+    if getattr(args, "save_evidence", None):
+        files.save(args.save_evidence, evidence)
+    choice = report["choices"][args.protect]
+    if args.save:
+        files.put(args.save, encode(choice["receipt"]) + b"\n")
+    if args.html:
+        from . import claims_page
+        files.put(args.html, claims_page.render(report, pin).encode())
+    if args.json:
+        print(encode(report).decode())
+    else:
+        describe(report, pin)
+    s = choice["summary"]
+    return int(bool((args.check or args.require_all) and (s["unexpected"] or s["blocked"]
+                                                         or args.require_all and s["unknown"])))
