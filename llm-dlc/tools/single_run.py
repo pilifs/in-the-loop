@@ -1000,7 +1000,8 @@ def _locked_loop(run: Run) -> int:
     folder = Path(data["folder"])
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("FEATURE_LOOP_", "RUN_STREAMS_", "LOOP_WATCH_")) and k not in ("TMUX", "TMUX_PANE")}
-    for key in ("FEATURE_LOOP_UNCAPPED", "FEATURE_LOOP_AUTOCOMPACT", "FEATURE_LOOP_UNWATCHED", "FEATURE_LOOP_CONDUCTOR_WAIT"):
+    for key in ("FEATURE_LOOP_UNCAPPED", "FEATURE_LOOP_AUTOCOMPACT", "FEATURE_LOOP_UNWATCHED", "FEATURE_LOOP_CONDUCTOR_WAIT",
+                "FEATURE_LOOP_TURN_RECEIPTS"):
         if key in os.environ:  # the caller's own word on these stands
             env[key] = os.environ[key]
     env.pop("ITL_SETUP_ROUTING_INDEX",None)

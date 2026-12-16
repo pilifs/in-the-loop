@@ -462,6 +462,7 @@ run_claude() {
   [[ -n "$COMPACT_AT" ]] && compact=(--autocompact "$COMPACT_AT")
   local codex_compact=()
   [[ -n "$COMPACT_AT" ]] && codex_compact=(--compact-at "$COMPACT_AT")
+  local observe=${FEATURE_LOOP_TURN_RECEIPTS:-} leg=${FEATURE_LOOP_LEG:-0}
   local agent_options=() expected_thread=${FEATURE_LOOP_REQUIRE_RESUME:-}
   if [[ -n "${FEATURE_LOOP_SINGLE_PARENT:-}" || -n "${FEATURE_LOOP_REQUIRE_RESUME:-}" ]]; then
     case "$CLIENT" in
@@ -490,6 +491,11 @@ run_claude() {
       # Compacting is an operation of the client's, not a text the model is sent.
       if [[ "$1" == /compact ]]; then
         exec python3 "$AGENT_CLIENT" compact --client "$CLIENT" --session "$SESSION_ID" --cwd "$ROOT"
+      fi
+      # Private observation belongs to the wrapper. Its child receives none of these variables.
+      if [[ "$CLIENT" == codex && "$observe" == 1 ]]; then
+        export FEATURE_LOOP_TURN_RECEIPTS=1 FEATURE_LOOP_TURN_RUN="$PROMPT" FEATURE_LOOP_TURN_LEG="$leg"
+        export FEATURE_LOOP_TURN_CYCLE="${cycle:-0}" FEATURE_LOOP_TURN_KIND="${3:-turn}"
       fi
       exec python3 "$AGENT_CLIENT" run --client "$CLIENT" --session "$SESSION_ID" --model "$MODEL" --effort "$EFFORT" \
         --cwd "$ROOT" "${codex_compact[@]}" "${agent_options[@]}" "$1"

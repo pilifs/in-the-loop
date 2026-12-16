@@ -12,6 +12,23 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## What a changed prompt can keep
+
+A [private turn review](../tools/loop_review/turns.md) now starts with the exact text handed to the Codex CLI.
+I ran the real feature loop in a disposable workspace with the repository’s stand-in client.
+The signed cycle prompt matched the first text with the loop’s guidance and brief reminder appended.
+Editing only the guidance left the cycle without a supported reply and blocked its summary.
+Both original messages still checked as complete.
+
+Eight separate adapter calls exercised three sessions.
+Seven completed and one stream broke.
+Changing turn 2 required a new answer there and blocked turns 3 and 5.
+A malformed stream at 6 withheld its answer and blocked 7.
+Turns 1, 4 and 8 retained their observations.
+The standalone reader checked separate prompt and reply openings at turn 1 and reproduced the comparison.
+Chromium followed both dependencies at widths of 390 and 1,280 pixels.
+These local signatures cover stand-in exchanges. No provider call or new model spend was needed.
+
 ## An example that travels with the reader
 
 Run `python3 llm-dlc/tools/loop.py demo --html review.html` and [follow the missing step](../tools/loop_review/repair.md#the-eight-job-example).

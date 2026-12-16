@@ -49,6 +49,8 @@ Carry the missed input into the checkout regression alongside the corrected sour
 
 [Fork a session handover](sessions.md) to trace a compaction change across briefs, save the branch and restart from a checked snapshot.
 
+[Change the exact prompt of a signed client turn](turns.md) and see which later replies lose their context. Try it locally with the stand-in client.
+
 [Change an instruction or model effort](phases.md) to see which recorded phase would need new work and which later decisions depend on it.
 
 [Follow a session change into a worker decision](sessions.md#follow-the-fork-into-a-worker-decision) to see why one warning depends on an earlier brief.

@@ -373,6 +373,11 @@ It joins the two cohorts by job ID, refuses to transfer exceptions to changed oc
 [The phase reader](llm-dlc/tools/loop_review/phases.py) uses the client’s invocation planner and resolves launch plans, handoffs and task receipts by digest before comparing a change.
 A changed frozen brief or effort setting stops reuse of phase finishes within that generation.
 The [offline phase view](llm-dlc/tools/loop_review/phase_page.py) presents those decisions in order alongside the original evidence.
+[Turn review](llm-dlc/tools/loop_review/turns.md) follows an exact prompt change through signed local Codex observations.
+With observation enabled, [the adapter](llm-dlc/tools/agent_client.py) uses [a private observer](llm-dlc/tools/loop_review/turn_capture.py) to commit to the input before dispatch and the CLI stream and result at close.
+The [shared rule](llm-dlc/tools/loop_review/turn_protocol.py) checks completion and message agreement.
+The [offline reader](llm-dlc/tools/loop_review/turns.py) verifies the signatures, links resumed attempts and withholds replies after an unsupported decision.
+Only the [projection](llm-dlc/tools/loop_review/turn_page.py) appears in the browser. No model provider attests to these records.
 [Session review](llm-dlc/tools/loop_review/sessions.md) uses the watcher’s [handover rule](llm-dlc/tools/handover_policy.py) at recorded queue starts.
 New handover records distinguish an already compacted session from an unavailable count with an explicit flag.
 [The importer](llm-dlc/tools/loop_review/session_capture.py) hashes session identifiers and preserves the order of the committed journal without reading conversation files.

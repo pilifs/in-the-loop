@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T03:49:54.725Z",
-  "duration_seconds": 23102,
+  "ended": "2026-12-16T04:08:31.608Z",
+  "duration_seconds": 24219,
   "stats": {
-    "turns": 14,
-    "api_calls": 1804,
-    "tool_calls": 3055,
-    "tool_errors": 41,
-    "compactions": 11,
+    "turns": 15,
+    "api_calls": 1884,
+    "tool_calls": 3186,
+    "tool_errors": 42,
+    "compactions": 12,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 3306314,
-      "output_tokens": 729990,
-      "cache_read_input_tokens": 342948204,
+      "input_tokens": 3513284,
+      "output_tokens": 769983,
+      "cache_read_input_tokens": 355074705,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1590,
-    "Bash": 1284,
+    "exec": 1657,
+    "Bash": 1343,
     "apply_patch": 86,
-    "spawn_agent": 41,
+    "spawn_agent": 46,
     "followup_task": 26,
     "send_message": 24,
     "list_agents": 4
@@ -243,24 +243,38 @@
     {
       "index": 11,
       "started": "2026-12-16T03:18:40.395Z",
-      "ended": "2026-12-16T03:49:54.725Z",
+      "ended": "2026-12-16T03:53:11.642Z",
       "turns": 1,
-      "api_calls": 153,
+      "api_calls": 157,
       "usage": {
-        "input_tokens": 255160,
-        "output_tokens": 56115,
-        "cache_read_input_tokens": 26836654,
+        "input_tokens": 257388,
+        "output_tokens": 63534,
+        "cache_read_input_tokens": 27862441,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 255624
+      "peak_context_tokens": 257798
+    },
+    {
+      "index": 12,
+      "started": "2026-12-16T03:53:11.648Z",
+      "ended": "2026-12-16T04:08:31.608Z",
+      "turns": 1,
+      "api_calls": 76,
+      "usage": {
+        "input_tokens": 204742,
+        "output_tokens": 32574,
+        "cache_read_input_tokens": 11100714,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 207336
     }
   ],
   "log": {
-    "sha256": "3cb32bb79851eec4dfa59216a02176bcdcb07542ae262af19e1a1a96e7b6726c",
-    "bytes": 26486257,
-    "lines": 14419,
+    "sha256": "da854d33012f54e2ac589860121bacd4727170ce96b7dba575ebf0a8aaaf25d0",
+    "bytes": 28012825,
+    "lines": 15040,
     "gzip_bytes": null,
-    "cutId": "89849bae9655192e51fcbb4943ecb0f7ba055ff71ffa3cb234d3337a26dc2231",
+    "cutId": "a898fd9dbb1012e3847114664bccd6bce101d4f5b73236de0bb639bbb4cbada9",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -593,6 +607,14 @@
       "summary": "Show the requested job scope in the worker follow-up verdict",
       "body": "A caller could require every job or select a job on an older runner and get a failed command beside a passing worker panel. Compute these conditions before rendering the report. The page and JSON now explain which requirement failed separately from the observed corrections.\n\nChecked the command exit, JSON and rendered verdict for ten combinations of job and collection scope, including both fixture snapshots. Chromium passed at 390 and 1,280 pixels, and all 24 selected tests passed.",
       "log_sha256": "3cb32bb79851eec4dfa59216a02176bcdcb07542ae262af19e1a1a96e7b6726c"
+    },
+    {
+      "change_id": "mrwnmkmwqwzkkvtprnzzpwkvznptzyvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow a prompt change through signed local client observations",
+      "body": "The Codex adapter can now sign a private start and close without passing observer settings to the child. The reader checks the ordered projection with the same completion rule and can open either final text independently. A prompt edit cuts off the historical reply and downstream context. These are opt-in local observations with no provider authentication.\n\nChecked the actual cycle and summary in a disposable feature loop with the stand-in. Across eight calls on three sessions, editing turn 2 blocked 3 and 5, interruption at 6 blocked 7 and three observations survived. Eight interrupted prefixes, twelve rejected inputs and sixteen completion controls exercised the boundary. Seven isolated reader runs reproduced the interactive page byte for byte in a median 141 ms. Chromium checked both widths. All 2,784 selected tests passed in c55f31573c7c4469bc2f2b145f9691bc and tier lint passed.",
+      "log_sha256": "da854d33012f54e2ac589860121bacd4727170ce96b7dba575ebf0a8aaaf25d0"
     }
   ],
   "logs": {
@@ -962,6 +984,15 @@
       "lines": 14419,
       "gzip_bytes": null,
       "cutId": "89849bae9655192e51fcbb4943ecb0f7ba055ff71ffa3cb234d3337a26dc2231",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "da854d33012f54e2ac589860121bacd4727170ce96b7dba575ebf0a8aaaf25d0": {
+      "url": null,
+      "bytes": 28012825,
+      "lines": 15040,
+      "gzip_bytes": null,
+      "cutId": "a898fd9dbb1012e3847114664bccd6bce101d4f5b73236de0bb639bbb4cbada9",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

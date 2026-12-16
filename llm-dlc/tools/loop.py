@@ -12,12 +12,13 @@ from loop_review import PORTABLE, bundle, digest, edits, encode, engine, files
 
 
 def parser():
-    from loop_review import audit_runner, capacity_cli, impact, proposal as source_review
+    from loop_review import audit_runner, capacity_cli, impact, proposal as source_review, turns
 
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = cli.add_subparsers(dest="command", required=True)
     demo = commands.add_parser("demo", help="follow a runner fix across eight recorded fixture jobs", allow_abbrev=False)
     demo.add_argument("--html", type=Path, help="write an interactive offline walkthrough to a new file")
+    turns.arguments(commands.add_parser("turns", help=turns.__doc__, allow_abbrev=False))
     impact.arguments(commands.add_parser("impact", help=impact.__doc__, allow_abbrev=False))
     source_review.arguments(commands.add_parser("review", help=source_review.__doc__, allow_abbrev=False))
     audit_runner.arguments(commands.add_parser("audit-runner", help=audit_runner.__doc__, allow_abbrev=False))
@@ -427,6 +428,9 @@ def evaluate(args):
 def main():
     started = time.perf_counter()
     args = parser().parse_args()
+    if args.command == "turns":
+        from loop_review import turns
+        return turns.run(args, offline)
     if args.command == "demo":
         from loop_review import demo
         return demo.run(args, offline)
