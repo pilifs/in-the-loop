@@ -298,6 +298,21 @@ A complete v1 journal has at most 512 samples.
 Use `python3 llm-dlc/tools/loop.py tour --progress --html FILE` to reproduce the original signed stall example and its fork.
 The runner remains responsible for all measurements and signals.
 
+### Compare earlier thresholds
+
+[Evidence::prepare](src/timeout/comparison.rs) replays the original and any complete preview on their common clock.
+It checks both decisions and releases the sample arrays.
+The retained interval starts at the preview threshold and ends just before its first sample, if any.
+A poll omitted before the first sample could not have crossed the preview threshold.
+For every threshold in that interval, the first request is therefore unchanged.
+Subsequent polls exceed both thresholds and see the same progress state and observations.
+
+Pass stages in order to a new `Sequence` for each independent proposal and history.
+Outside the interval a short clock may still exclude an earlier stall.
+A changed stop or missing evidence blocks dependent comparisons until the next independent history.
+The [budget index](src/budget/sweep.rs) can deliver just the changed stages to this check with `sweep_stages`.
+The caller binds the original threshold, clock, window and tolerance and keeps the outputs private until the entire sweep returns successfully.
+
 ## Fork a prompt
 
 Run the [eight-turn example](examples/turns.rs) with the Python reader's cryptography dependency installed.

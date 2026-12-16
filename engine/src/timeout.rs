@@ -9,6 +9,7 @@ use crate::{At, Rule};
 use serde::{Deserialize, Serialize};
 
 mod history;
+pub mod comparison;
 pub use history::{shared, Reading, Trace};
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -37,6 +38,7 @@ pub enum Stop {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Invalid {
+    DecisionMismatch,
     ConflictingSample,
     BadLimits,
     BadTime,

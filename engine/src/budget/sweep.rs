@@ -183,20 +183,32 @@ impl Index {
     pub fn review(
         &self, proposal: &Proposal, emit: impl FnMut(Decision<'_>),
     ) -> Result<Counts, Error> {
-        self.compare::<true>(proposal, &mut vec![0; self.rows.len()], 1, emit)
+        self.compare::<true>(proposal, &mut vec![0; self.rows.len()], 1, emit, |_, _, _| {})
     }
 
     /// One marker per observation shared by all trials. The hot loop
     /// allocates nothing and skips unchanged stage inventories.
     pub fn sweep(&self, proposals: &[Proposal]) -> Result<Vec<Counts>, Error> {
+        self.sweep_stages(proposals, |_, _, _, _| {})
+    }
+
+    /// As in sweep, also visit each changed stage in proposal, row and
+    /// stage order. The final argument is its new effective limit. Discard
+    /// all observations on error, including those for earlier proposals.
+    pub fn sweep_stages(
+        &self, proposals: &[Proposal], mut visit: impl FnMut(usize, u32, usize, f64),
+    ) -> Result<Vec<Counts>, Error> {
         let mut kept = vec![0; self.rows.len()];
-        proposals.iter().enumerate()
-            .map(|(i, p)| self.compare::<false>(p, &mut kept, i + 1, |_| {}))
-            .collect()
+        proposals.iter().enumerate().map(|(i, p)| {
+            self.compare::<false>(p, &mut kept, i + 1, |_| {}, |row, stage, after| {
+                visit(i, row, stage, after)
+            })
+        }).collect()
     }
 
     fn compare<const DETAIL: bool>(
         &self, proposal: &Proposal, kept: &mut [usize], mark: usize, mut emit: impl FnMut(Decision<'_>),
+        mut stage_changed: impl FnMut(u32, usize, f64),
     ) -> Result<Counts, Error> {
         let terms = proposal.terms;
         if !terms.valid() {
@@ -236,9 +248,12 @@ impl Index {
                     if d.open {
                         counts.open += 1;
                         let mut crossing = false;
-                        for stage in &req.stages {
+                        for (i, stage) in req.stages.iter().enumerate() {
                             let (after, _, crossed) = stage.compare(limit.0);
-                            counts.changed_steps += usize::from(after != stage.before);
+                            if after != stage.before {
+                                counts.changed_steps += 1;
+                                stage_changed(pos, i, after);
+                            }
                             crossing |= crossed;
                         }
                         if crossing {

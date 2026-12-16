@@ -2658,7 +2658,14 @@ fn detailed_budget_decisions_preserve_operand_identity_and_quarantine_contradict
         (Outcome::Unknown, None, None, false, vec![]),
         (Outcome::Unknown, None, None, false, vec![]),
     ]);
-    assert_eq!(index.sweep(std::slice::from_ref(&p)).unwrap(), [got]);
+    let proposals = std::slice::from_ref(&p);
+    let mut stages = Vec::new();
+    let counts = index.sweep_stages(proposals, |i, row, stage, after| {
+        stages.push((i, row, stage, after));
+    }).unwrap();
+    assert_eq!(stages, [(0, 0, 1, 4.)]);
+    assert_eq!(counts, index.sweep(proposals).unwrap());
+    assert_eq!(counts, [got]);
     p.terms.budget.multiplier = 4.;
     let mut results = Vec::new();
     index.review(&p, |d| results.push((d.limit.is_some(), d.signal))).unwrap();
@@ -2743,4 +2750,85 @@ fn turn_trace_binds_the_selection_and_tracks_a_prompt_across_a_batch_boundary() 
     assert!(turns::trace(pin, &rows, Some(256)).is_err());
     assert!(turns::trace(pin, &rows, Some(rows.len())).is_err());
     assert!(turns::trace(pin, &[], None).is_err());
+}
+
+mod stall_comparison {
+    use super::*;
+    use timeout::comparison::{Arm, Change, Decision::*, Evidence, Gap, Sequence, Summary};
+    use timeout::Reading;
+
+    fn paired() -> Evidence {
+        let live = Arm { samples: vec![], last: Some(6.), stopped: None, overran: false };
+        let preview = Arm {
+            samples: vec![Reading(2., None, 4), Reading(4., Some(0.), 4)],
+            last: Some(4.), stopped: Some(Stop::Stalled), overran: true,
+        };
+        Evidence { window: Some(2.), live: Some(live), preview: Some((1., Some(preview))) }
+    }
+
+    #[test]
+    fn reuse_ends_strictly_before_the_first_sample_and_only_blocks_one_sequence() {
+        let step = paired().prepare(8., 12., Some(6.), 0.).unwrap();
+        let mut summary = Summary::default();
+        for (i, (after, expected)) in [
+            (1., Matched(Change::Stop, false)),
+            (2f64.next_down(), Matched(Change::Stop, true)),
+            (2., Open(Gap::SkippedSample)),
+            (1f64.next_down(), Open(Gap::EarlierPoll)),
+            (4f64.next_up(), TooShort),
+            (9., Open(Gap::LaterThreshold)),
+        ].into_iter().enumerate() {
+            let mut sequence = Sequence::default();
+            assert_eq!(sequence.compare(0, &step, 8.), Ok(None));
+            assert_eq!(sequence.compare(1, &step, after), Ok(Some(expected)));
+            summary.observe(i as u32, expected);
+            assert_eq!(sequence.compare(2, &step, f64::NAN), Err(Invalid::BadLimits));
+            let next = if expected == TooShort { Matched(Change::Stop, false) } else { Blocked(1) };
+            assert_eq!(sequence.compare(3, &step, 1.), Ok(Some(next)));
+            summary.observe(i as u32, next);
+        }
+        assert_eq!(summary, Summary {
+            changed_steps: 12, short: 1, stop: 3, open: 3, matched: 3, equivalent: 1, blocked: 5,
+            first_stop: Some(0), first_open: Some(2), ..Summary::default()
+        });
+    }
+
+    #[test]
+    fn distinguish_missing_measurements_empty_clocks_and_a_hard_ceiling() {
+        let check = |e: Evidence, wall| {
+            let step = e.prepare(8., 10., wall, 0.001).unwrap();
+            Sequence::default().compare(0, &step, 2.).unwrap().unwrap()
+        };
+        let mut e = Evidence::default();
+        assert_eq!(check(e.clone(), None), Open(Gap::NoWindow));
+        e.window = Some(8.);
+        assert_eq!(check(e.clone(), None), Open(Gap::NoClock));
+        assert_eq!(check(e.clone(), Some(9.998)), TooShort);
+        assert_eq!(check(e.clone(), Some(9.999)), Open(Gap::NoPreview));
+        e.preview = Some((1., None));
+        assert_eq!(check(e.clone(), Some(15.)), Open(Gap::Incomplete));
+        e.window = Some(8f64.next_up());
+        assert_eq!(check(e.clone(), Some(15.)), TooShort);
+        let arm = Arm { samples: vec![], last: None, stopped: None, overran: false };
+        e.live = Some(arm.clone());
+        assert_eq!(check(e.clone(), None), NoPoll);
+        e.preview = Some((1., Some(arm)));
+        assert_eq!(check(e, None), Matched(Change::Same, true));
+    }
+
+    #[test]
+    fn never_compile_a_disputed_measurement_or_claim_into_coverage() {
+        let mut e = paired();
+        assert_eq!(e.clone().prepare(8., 12., Some(5.), 0.001).unwrap_err(), Invalid::BadTime);
+        e.live.as_mut().unwrap().overran = true;
+        assert_eq!(e.prepare(8., 12., None, 0.).unwrap_err(), Invalid::DecisionMismatch);
+        let mut e = paired();
+        e.live = None;
+        assert_eq!(e.prepare(8., 12., None, 0.).unwrap_err(), Invalid::MissingSample);
+        let mut e = paired();
+        e.live = Some(Arm {
+            samples: vec![Reading(4., Some(1.), 4)], last: Some(4.), overran: true, stopped: None,
+        });
+        assert_eq!(e.prepare(3., 12., None, 0.).unwrap_err(), Invalid::ConflictingSample);
+    }
 }
