@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T10:17:14.230Z",
-  "duration_seconds": 46342,
+  "ended": "2026-12-16T10:33:51.895Z",
+  "duration_seconds": 47340,
   "stats": {
-    "turns": 27,
-    "api_calls": 3611,
-    "tool_calls": 6016,
-    "tool_errors": 80,
-    "compactions": 24,
+    "turns": 28,
+    "api_calls": 3694,
+    "tool_calls": 6151,
+    "tool_errors": 82,
+    "compactions": 25,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 6849380,
-      "output_tokens": 1448774,
-      "cache_read_input_tokens": 689545398,
+      "input_tokens": 7070735,
+      "output_tokens": 1481927,
+      "cache_read_input_tokens": 702683562,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3162,
-    "Bash": 2500,
-    "apply_patch": 148,
-    "spawn_agent": 86,
-    "send_message": 70,
-    "followup_task": 45,
+    "exec": 3227,
+    "Bash": 2549,
+    "apply_patch": 161,
+    "spawn_agent": 89,
+    "send_message": 73,
+    "followup_task": 47,
     "list_agents": 5
   },
   "files_touched": [
@@ -73,6 +73,8 @@
     "llm-dlc/tools/loop_review/paths.py",
     "llm-dlc/tools/loop_review/paths_page.py",
     "llm-dlc/tools/loop_review/portable.py",
+    "llm-dlc/tools/loop_review/precision.py",
+    "llm-dlc/tools/loop_review/precision_page.py",
     "llm-dlc/tools/loop_review/prepared_test.py",
     "llm-dlc/tools/loop_review/progress.py",
     "llm-dlc/tools/loop_review/projection.py",
@@ -89,6 +91,7 @@
     "llm-dlc/tools/loop_review/scope_branch.py",
     "llm-dlc/tools/loop_review/scope_case.py",
     "llm-dlc/tools/loop_review/scope_exchange.py",
+    "llm-dlc/tools/loop_review/scope_forks.py",
     "llm-dlc/tools/loop_review/scope_minimum.py",
     "llm-dlc/tools/loop_review/scope_review.py",
     "llm-dlc/tools/loop_review/scope_review_page.py",
@@ -445,24 +448,38 @@
     {
       "index": 24,
       "started": "2026-12-16T09:53:46.991Z",
-      "ended": "2026-12-16T10:17:14.230Z",
+      "ended": "2026-12-16T10:20:42.606Z",
       "turns": 1,
-      "api_calls": 128,
+      "api_calls": 132,
       "usage": {
-        "input_tokens": 273027,
-        "output_tokens": 40979,
-        "cache_read_input_tokens": 25489606,
+        "input_tokens": 275851,
+        "output_tokens": 47907,
+        "cache_read_input_tokens": 26618439,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 280783
+      "peak_context_tokens": 283553
+    },
+    {
+      "index": 25,
+      "started": "2026-12-16T10:20:42.611Z",
+      "ended": "2026-12-16T10:33:51.895Z",
+      "turns": 1,
+      "api_calls": 79,
+      "usage": {
+        "input_tokens": 218531,
+        "output_tokens": 26225,
+        "cache_read_input_tokens": 12009331,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 222073
     }
   ],
   "log": {
-    "sha256": "f412973efba525f7816968fb2f3668102791dd2bc641c639df9b698e75fb1c2c",
-    "bytes": 54300229,
-    "lines": 28580,
+    "sha256": "31ddd7b8bed3de6ae8e3aa48bdb3870f5d1632dd9be7c1b665a23fb9e241f063",
+    "bytes": 55996154,
+    "lines": 29209,
     "gzip_bytes": null,
-    "cutId": "58fb10e0a9e2c340b2cfea7b195846a5710d0f4cb0715d24d5f5f56bb92dcb61",
+    "cutId": "6f2cccd775ec1b916c57be0a6b5dd68b8eaf9e93a6c0c732b5303d1ac300a120",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -1059,6 +1076,14 @@
       "summary": "Compare fresh JVM observations with a witnessed budget review",
       "body": "The separate worker job 20261216-095836-loop-test-1d072be4ffd25eb87dfb passed. The collector at 1522db0c retained all three outputs. Both Hop calls on both revisions matched their original JVM observations with the same caller classes and 119 classpath entries per side. The step took 98.702 seconds and never reached the 2,640-second threshold. The signed source review, historical answers and worker report stay separate.\n\nRun loop.py review --example hop to verify the comparison. In a directory without Git or network access the standalone reader reproduced both example pages and the complete signed journal. Five fresh processes took a median 1.315 seconds for Hop. Checked the browser at 390 and 1,280 pixels, 17 invalid packets, a changed result and a changed caller. All 303 selected tests passed.",
       "log_sha256": "f412973efba525f7816968fb2f3668102791dd2bc641c639df9b698e75fb1c2c"
+    },
+    {
+      "change_id": "lopqstvosomlzrqwrlkovqxqyzntsvmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find the smallest budget fork by declared preparation",
+      "body": "Let a reviewer compare estimate, preparation and individual job edits across a verified history. Check a saved choice by solving it again, replaying every worker budget and following every affected dependency. The Tika detector can reopen without its four parser questions. No runner setting changes.\n\nAll 304 selected tests passed. Independent enumeration agreed on all 3,450 choices and the full engine checked all 185 distinct request sets. In an isolated directory the warm reader took a median 134 ms to suggest and verify a detector choice. Chromium checked the downloads and evidence navigation.",
+      "log_sha256": "31ddd7b8bed3de6ae8e3aa48bdb3870f5d1632dd9be7c1b665a23fb9e241f063"
     }
   ],
   "logs": {
@@ -1725,6 +1750,15 @@
       "lines": 28580,
       "gzip_bytes": null,
       "cutId": "58fb10e0a9e2c340b2cfea7b195846a5710d0f4cb0715d24d5f5f56bb92dcb61",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "31ddd7b8bed3de6ae8e3aa48bdb3870f5d1632dd9be7c1b665a23fb9e241f063": {
+      "url": null,
+      "bytes": 55996154,
+      "lines": 29209,
+      "gzip_bytes": null,
+      "cutId": "6f2cccd775ec1b916c57be0a6b5dd68b8eaf9e93a6c0c732b5303d1ac300a120",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

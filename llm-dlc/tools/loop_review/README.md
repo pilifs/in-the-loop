@@ -10,6 +10,9 @@ python3 llm-dlc/tools/loop.py review --example --html tika.html
 Compare a 45-request edit with a five-request edit, follow one changed test to a fresh worker result and recover the original journal for another fork.
 Keep the page private.
 
+[Compare the smallest forks](precision.md) with `review --example --map map.html`.
+Choose a budget by estimate, by preparation or by job. Reopen just the detector and check the result with `review --example --pick pick.json`.
+
 [Try another question in milliseconds](forks.md) with `review --example --forks`.
 Find the smallest compatible set of questions, check it against full replay and use the original page to review a new edit for Apache Hop.
 

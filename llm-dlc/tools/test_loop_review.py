@@ -35,6 +35,37 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_budget_pick_keeps_unlinked_peers_and_separates_replacements(self):
+        from types import SimpleNamespace
+        from loop_review import paths, precision
+
+        h = history()
+        keys = ("first", "other", "peer", "replacement")
+        h["jobs"] = [dict(h["jobs"][0], id=k, steps=[]) for k in keys]
+        sha = digest(encode(h))
+        intent = files.receipt(files.review(h, sha, dict(engine.DEFAULT, multiplier=2, allow=["all"])))
+        gates = {k: dict(supersedes="first" if k in ("peer", "replacement") else None) for k in keys}
+        nodes = {"job/" + k: dict(kind="job", needs=[], wall=1, status="passed", gap=None, purpose="legacy",
+                                  before=400, inputs=[dict(key="b" if k == "other" else "a")]) for k in keys}
+        questions = [dict(case="a/b/owner/project/123", id=k, needs=["job/" + k], verdict="established")
+                     for k in ("replacement", "first", "other")]
+        graph = dict(nodes=nodes, questions=questions, questionsTotal=3, branch=None)
+        with mock.patch("loop_review.path_graph.graph", return_value=(graph, {})):
+            study = paths.Scope(h, sha, {}, "d" * 64, intent, None)
+            report, _ = study.minimum([0], "questions")
+        parent = SimpleNamespace(summary=dict(scoped=True, complete=True, ok=False, scope="all", transcriptSha256="e"*64),
+                                 cases=[(None, SimpleNamespace(study=study, target=report))],
+                                 plan=dict(page=dict(inputs=dict(gates=gates))))
+        planner = precision.Planner(parent)
+        offers = planner.offers([0])["options"]
+        self.assertEqual(offers["estimate"]["added"], [1, 2])
+        self.assertEqual(offers["job"]["jobs"], ["replacement"])
+        pick = offers["prepared"]
+        self.assertEqual(pick["jobs"], ["peer", "replacement"])
+        self.assertEqual(planner.replay(pick).paths["choices"]["picked"]["states"], ["blocked", "available", "available"])
+        with self.assertRaisesRegex(ValueError, "minimum"):
+            planner.replay(dict(pick, jobs=["replacement"]))
+
     def test_minimum_counts_requests_and_protects_inputs_to_passes(self):
         from loop_review import question_scope, scope_minimum
 

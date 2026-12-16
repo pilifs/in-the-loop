@@ -332,6 +332,10 @@ The [reader](llm-dlc/tools/loop_review/scope_forks.py) checks every supported li
 It checks the original selection and periodically compares the resulting choices with ordinary replay.
 The minimum search can suggest a separate target with the fewest additional questions. No earlier implementation answers follow a fork.
 The reader can restore the original page for a separate witnessed implementation.
+The [budget planner](llm-dlc/tools/loop_review/precision.md) compares three ways to narrow a proposal with launch choices held fixed.
+It groups changes by purpose and estimate, by those fields plus declared readiness keys and replacement status, or by individual job.
+The [reader](llm-dlc/tools/loop_review/precision.py) recomputes a returned selection against the parent journal, replays the per-job policy and checks the exact additional questions and changed requests.
+The [private page](llm-dlc/tools/loop_review/precision_page.py) and interactive reader offer the same choices. Each is an unsigned proposal on that history.
 [Fitting an earlier stall rule](llm-dlc/tools/loop_review/fit.md) protects the inputs to linked questions and passing jobs exposed by the proposed change.
 The [search](llm-dlc/tools/loop_review/stall_fit.py) selects an estimate range per purpose and checks it against a job-by-job projection.
 The browser returns a plan binding the original declaration, evidence, selected ranges, dependent results and proposed source.

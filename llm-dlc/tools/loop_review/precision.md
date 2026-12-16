@@ -1,0 +1,77 @@
+# Which results can reopen alone?
+
+Open the signed Tika review in a trusted checkout with [the December history](reference.md).
+Keep the generated files private. The planner includes jobs and questions outside the selected PR.
+
+```sh
+tool=llm-dlc/tools/loop.py
+ex=llm-dlc/tools/loop_review/examples
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/scope.XXXXXXXX")
+python3 "$tool" review --example --map "$out/map.html" --save-journal "$out/signed.loop" \
+  --save-basis "$out/history.loop" "$out/inputs.loop"
+```
+
+Select **Questions** and search for **Tika**. Open **detector**.
+An earlier stall check changes the request to the worker. We want fresh evidence for the detector and want to keep the other linked results.
+
+| Group requests by | Other linked questions needed | Requests changed |
+|---|---:|---:|
+| Estimate | 4 | 5 |
+| Preparation | 0 | 2 |
+| Job | 0 | 1 |
+
+**Estimate** changes all matching budgets together when purpose and numeric estimate match.
+The smallest option reaches the detector through the setup test, which also supports four parser questions.
+Inspect the additions before including them.
+
+**Preparation** further requires the same nonempty set of declared readiness keys and the same answer to “Does this job declare that it replaces another?”
+Two replacement jobs share the same inputs and 600-second estimate. Both change from 2,400 to 1,200 seconds.
+Only the job ending in `9eebe503` supplies the linked result. A replacement declaration does not establish which attempt ran first or how it finished.
+
+**Job** allows a separate budget on every occurrence. This is the lower bound under the fixed dependencies.
+Try **Hop**. Even at this precision both linked questions need the same worker.
+Select **Assessments** and filter to **Unreachable** to find a case where the proposal changes none of the required inputs.
+
+## Check a returned choice
+
+Choose **Preparation** for the detector and **Save pick**.
+The download contains the parent journal digest, grouping, requested and additional question indices and changed jobs in dependency order.
+Use the download in place of the [recorded choice](examples/tika-prepared.json) below.
+Obtain the expected report digest independently.
+
+```sh
+pick="$ex/tika-prepared.json"
+report=ad5c8b905d5de7eb8ba878ebae75567bb2d479a1f581409eea6ba633a1836e28
+python3 "$tool" review --example --pick "$pick" --expect-pick "$report" --html "$out/checked.html"
+```
+
+Open **checked.html** and compare **Broad proposal** with **Your choice**.
+Follow the detector to its worker and readiness producer. Inspect the other changed request under **Changed jobs**.
+**Save time receipt** exports the complete per-job policy and time report digest.
+Use the pick and parent journal to reproduce the dependency comparison.
+
+On a second machine, give the recipient the two private basis files and the small selection.
+Use a [trusted reader](README.md#share-and-verify) with cryptography and add `--basis history.loop inputs.loop` to the example.
+Or use the whole signed journal with `review signed.loop --expect SHA256 --attempt 2` in place of `review --example`.
+The original witness covers the parent implementation comparison. These budget choices and historical inputs remain unsigned.
+
+## Make a choice from an agent
+
+Start [the interactive reader](forks.md#drive-the-reader-from-an-agent) with `review --example --forks`.
+After the ready line, send `{"compare":[460]}`. Indices are ascending, distinct, nonempty and specific to this parent.
+Each entry of `options` contains either an unreachable list or a complete `factory-budget-pick/v1`.
+To check a choice, send a new object with the chosen option as its `pick` value.
+Require `kind=checked` and compare `reportSha256` against the digest from a separate full review.
+A refused choice has no effect on later requests. Check the original review and the individual replies separately.
+
+The [planner](precision.py) starts from the parent time proposal and holds launches fixed.
+It excludes job groups touching inherited exceptions, unexpected changes, exposed passes or their known inputs.
+A declared readiness key describes an operation. It gives no guarantee that the bundle is available.
+The [minimum search](scope_minimum.py) minimizes the union of additional linked questions, then the changed requests, then groups and their sorted keys.
+Explicit limits, ceilings and unsupported decisions stay in force.
+The search stops after 100,000 branches without claiming a minimum.
+The map and comparison replies are suggestions. The checked choice recomputes the optimum, replays the time policy and checks the actual changes, protected passes and blocked questions by forward propagation.
+
+The returned policy applies to this history alone. It installs no runner changes.
+[Measurements and limits](../../loops/getintheloop-north-star-results.md#how-preparation-changes-the-smallest-fork)

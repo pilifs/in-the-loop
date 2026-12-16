@@ -275,6 +275,10 @@ def arguments(parser):
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true", help="print the selected report, all attempts and evidence")
     output.add_argument("--forks", action="store_true", help="try question targets on this verified history over JSON lines")
+    search = parser.add_mutually_exclusive_group()
+    search.add_argument("--map", type=Path, help="compare budget groupings for every assessment and linked question offline")
+    search.add_argument("--pick", type=Path, help="recompute a budget selection and replay its full consequences")
+    parser.add_argument("--expect-pick", help="require this SHA-256 of the complete dependency report for --pick")
 
 
 def describe_attempt(a):
@@ -298,13 +302,16 @@ def describe_attempt(a):
 
 def run(args, offline):
     from . import review_reference
+    if ((args.expect_pick is not None and not args.pick) or args.forks and (args.map or args.pick)
+            or args.map and args.html):
+        raise ValueError("choose --forks, --map, or --pick [--expect-pick SHA256] [--html FILE]")
     importing = not args.basis and (args.example or getattr(args, "from_git", False))
     if not importing:
         sys.addaudithook(offline)
     raw = review_reference.read(args)
     if importing:
         sys.addaudithook(offline)
-    views = {} if args.html else None
+    views = {} if args.html and not args.pick else None
     selection = bundle.read(args.scope) if args.scope else None
     if args.scope and not isinstance(selection, dict):
         raise ValueError("expected a question selection")
@@ -325,6 +332,13 @@ def run(args, offline):
             branch["comparison"] = comparison
     if args.forks and not review.summary.get("scoped"):
         raise ValueError("forking question targets requires a signed question review")
+    failed = (not summary["ok"] or bool(branch and packet["fact"]["status"] != "passed")
+              or (comparison is not None and not comparison["matched"]))
+    if args.map or args.pick:
+        from . import precision
+        precision.run(args, review)
+        review_reference.save(args, raw, review)
+        return int(failed)
     review_reference.save(args, raw, review)
     if args.html and report:
         if summary.get("scoped"):
@@ -375,5 +389,4 @@ def run(args, offline):
                 print("All three answers reproduced by the local runner functions.")
         if branch:
             prepared_test.describe(packet, source=False, comparison=comparison)
-    return int(not summary["ok"] or bool(branch and packet["fact"]["status"] != "passed")
-               or (comparison is not None and not comparison["matched"]))
+    return int(failed)

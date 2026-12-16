@@ -6,7 +6,7 @@ from . import encode
 from .page import STYLE
 
 
-def render(report, pin, *, shared=False, exchange=None):
+def render(report, pin, *, shared=False, exchange=None, parent_check=None):
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
@@ -52,6 +52,13 @@ def render(report, pin, *, shared=False, exchange=None):
     intro = TRANSFER_AIM if transfer else FIT_AIM if fitted else ""
     guidance = """Use a trusted reader and independently checked pins. The command checks the initial selection and all included alternatives.
   A time receipt alone covers runner decisions. A phase fork alone covers launch changes."""
+    if "pick" in report:
+        title = "What does this budget choice change?"
+        view["parentCheck"] = parent_check
+        intro = '<section id="picked" aria-label="Selected scope"></section>'
+        script = INSPECT + BROWSER + CHOOSE + NAVIGATE + PICK + START + PICK_FOCUS
+        guidance = ("Use the original signed journal and the returned pick. The witness covered the parent "
+                    "comparison only. A time receipt covers the worker decisions on this history.")
     if exchange:
         from . import scope_review_page
         title = "Which edit meets the target?"
@@ -495,6 +502,38 @@ if(report.kind==="proposal"&&Object.keys(choices).length>1)for(const [key,label]
 }
 """
 
+
+PICK = r"""const selection=report.pick,statusPanel=el("picked");
+const group={estimate:"Purpose and estimate",prepared:"Prepared inputs and replacement",job:"Individual jobs"};
+el("subset").onclick=()=>{subset=null;show(pick);};
+add(statusPanel,"strong",group[selection.by]+" · "+num(selection.target.length)+" requested · "+
+  num(selection.added.length)+" additional linked questions");
+add(statusPanel,"p","Full replay on this history. The new selection is unsigned. No rule has been installed.");
+const linksPanel=add(statusPanel,"div",null,"actions");
+for(const [name,keys] of [["Requested",selection.target.map(i=>ids.question[i])],
+    ["Additional",selection.added.map(i=>ids.question[i])],["Changed jobs",selection.jobs.map(k=>"job/"+k)]]){
+  if(keys.length)add(linksPanel,"button",name+" · "+num(keys.length)+" →").onclick=()=>{
+    trail.length=0;subset={label:name,keys};jump(keys[0],false);
+  };
+}
+if(!report.parentCheck.matched)add(statusPanel,"p","The parent implementation missed its goal.","notice unexpected");
+const attempt=report.parentCheck.scope==="all"?"":" --attempt "+report.parentCheck.scope;
+el("command").textContent="python3 -I reader.pyz review signed.loop --expect "+selection.parentSha256+attempt+
+  " --pick pick.json --expect-pick "+report.reportSha256;
+for(const [name,value] of Object.entries({"Parent journal SHA-256":selection.parentSha256,
+  "Time history SHA-256":report.historySha256,"Inputs SHA-256":report.evidenceSha256,
+  "Report SHA-256":report.reportSha256}))pin(el("pins"),name,value);
+download("fork","pick.json",JSON.stringify(selection)+"\n");
+el("fork").textContent="Save pick ↓";
+for(const [key,label] of [["original","Broad proposal"],["picked","Your choice"]]){
+  const b=add(el("choices"),"button",label);
+  b.value=key;b.onclick=()=>choose(key);
+  add(b,"small",num(choices[key].summary.jobs.changed)+" requests changed");
+}
+"""
+
+PICK_FOCUS = r"""jump(ids.question[selection.target[0]],false);
+"""
 
 START = r"""for(const [k,label] of Object.entries(modes)){
   const b=add(el("mode"),"button",label+" "+num(ids[k].length));

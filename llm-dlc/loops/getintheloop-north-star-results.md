@@ -19,6 +19,39 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## How preparation changes the smallest fork
+
+[Compare all three choices](../tools/loop_review/precision.md) with `python3 llm-dlc/tools/loop.py review --example --map map.html`.
+On the same 4,031 jobs at `73efcaff`, 3,725 budgets have supporting evidence.
+The proposal changes 470 test requests. Of these, 405 declare preparation inputs and 290 reach no linked question.
+The search uses only declarations to group requests. The runner policy remains unchanged.
+
+| Grouping | Assessments alone | Need others | Unreachable | Total extra questions | Requests changed |
+|---|---:|---:|---:|---:|---:|
+| Purpose and estimate | 4 | 124 | 1 | 33,211 | 6,837 |
+| Also match readiness keys and replacement status | 96 | 32 | 1 | 967 | 131 |
+| Individual job | 96 | 32 | 1 | 967 | 128 |
+
+Each of the 129 assessments is a separate request. Totals sum the 128 reachable proposals and count repeated work across them.
+The preparation choice reaches 93 assessments alone with one change each.
+Across 1,021 individual linked questions, only the Tika detector can reopen alone. Eight Pulsar questions are unreachable.
+For every reachable target the preparation choice names exactly the same additional questions as the individual job optimum.
+Even at that precision, 1,012 individual questions still require other questions to move with them.
+The graph excludes 260 questions, including other evidence classes.
+
+The [detector choice](../tools/loop_review/examples/tika-prepared.json) changes two worker requests, leaves 1,020 linked questions available and needs no parser change.
+Full replay found zero unexpected worker changes, limit violations or threshold crossings.
+An independent search followed the graph forward and enumerated subsets for all 3,450 choices.
+It agreed on every changed job, addition and unreachable target. All 185 distinct sets of changed jobs passed full replay.
+
+With warm files on the Ryzen host in a network-isolated directory, five fresh processes took a median 1,720 ms to write the private planner and 1,646 ms to check a choice.
+These include verification of the parent and its separate test, with Git capture and worker execution excluded.
+On a verified parent, returning all three suggestions over the local pipe took a median 0.24 ms per assessment and 0.28 ms per question.
+Requesting the detector choices and checking one by full replay took a median 134 ms across 15 pairs of requests, with a maximum of 151 ms.
+The reader refused 13 malformed or altered choices and accepted the next valid one.
+Chromium reproduced all three downloads and required explicit confirmation of additional questions.
+The standalone reader regenerated the map and checked page byte for byte.
+
 ## A fresh JVM comparison after the budget edit
 
 [Open the result offline](../tools/loop_review/branch.md#check-the-four-observations-offline) with `python3 llm-dlc/tools/loop.py review --example hop --html hop.html`.

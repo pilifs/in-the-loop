@@ -157,6 +157,7 @@ def serve(review, branch, source, output):
     study = trials.study
     s = review.summary
     parent = s["transcriptSha256"]
+    planner = None
 
     def emit(i, result):
         output.write(encode(dict(result, schema=SCHEMA, parentSha256=parent, sequence=i)) + b"\n")
@@ -172,7 +173,17 @@ def serve(review, branch, source, output):
                  auditInterval=CHECK_INTERVAL))
     for i, line in enumerate(source, 1):
         try:
-            result = trials.request(json.loads(line))
+            data = json.loads(line)
+            if isinstance(data, dict) and set(data) in ({"compare"}, {"pick"}):
+                from . import precision
+                if planner is None:
+                    planner = precision.Planner(review)
+                if "pick" in data:
+                    result = planner.replay(data["pick"]).result()
+                else:
+                    result = planner.offers(data["compare"])
+            else:
+                result = trials.request(data)
         except (ValueError, RecursionError) as exc:
             result = dict(kind="refused", reason=str(exc))
         emit(i, result)
