@@ -163,18 +163,21 @@ class EstimateRule:
             lines.append(f"    if {guard}:\n        return {implementation.budget_call(self.policy)}\n")
         return original.replace(call, "".join(lines).encode() + call)
 
-    def project(self, history, sha, original, *, receipt=True):
-        """An ordinary time receipt for this cohort only, checked against the general rule."""
+    def projection(self, original):
+        """Express this rule on one cohort as named exceptions."""
         parent = original["policy"]
         keep = sorted(set(engine.PURPOSES) - self.bands.keys())
         names = set(parent["keepJobs"])
         for row in original["rows"]:
             if row["open"] and row["purpose"] not in keep and self.terms(row["evidence"]) is engine.DEFAULT:
                 names.add(row["id"])
-        policy = dict(parent, keep=keep, keepJobs=sorted(names))
-        # The implementation comparison consumes all decisions but never
-        # emits the derived time receipt or its parent row commitment.
-        result = files.review(history, sha, policy, original if receipt else None)
+        return dict(parent, keep=keep, keepJobs=sorted(names))
+
+    def project(self, history, sha, original, *, receipt=True):
+        policy = self.projection(original)
+        return self.check(files.review(history, sha, policy, original if receipt else None))
+
+    def check(self, result):
         for row in result["rows"]:
             fact = row["evidence"]
             if not row["planGap"] and row["after"]["timeout"] != engine.limit(fact, self.terms(fact)):

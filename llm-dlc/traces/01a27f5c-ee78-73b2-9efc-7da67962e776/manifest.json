@@ -12,33 +12,37 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T16:29:44.786Z",
-  "duration_seconds": 5458,
+  "ended": "2026-12-16T16:37:59.539Z",
+  "duration_seconds": 5952,
   "stats": {
     "turns": 3,
-    "api_calls": 465,
-    "tool_calls": 792,
+    "api_calls": 510,
+    "tool_calls": 874,
     "tool_errors": 12,
     "compactions": 2,
     "peak_context_tokens": 355288,
     "usage": {
-      "input_tokens": 871467,
-      "output_tokens": 161928,
-      "cache_read_input_tokens": 98840501,
+      "input_tokens": 937993,
+      "output_tokens": 178291,
+      "cache_read_input_tokens": 109997101,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 407,
-    "Bash": 357,
+    "exec": 449,
+    "Bash": 394,
     "followup_task": 9,
     "spawn_agent": 9,
     "send_message": 8,
-    "apply_patch": 1,
+    "apply_patch": 4,
     "list_agents": 1
   },
   "files_touched": [
-    "ARCHITECTURE.md"
+    "ARCHITECTURE.md",
+    "engine/README.md",
+    "engine/review_benchmark.py",
+    "llm-dlc/tools/loop_review/budget_forks.py",
+    "llm-dlc/tools/loop_review/files.py"
   ],
   "context_windows": [
     {
@@ -72,24 +76,24 @@
     {
       "index": 2,
       "started": "2026-12-16T16:19:16.385Z",
-      "ended": "2026-12-16T16:29:44.786Z",
+      "ended": "2026-12-16T16:37:59.539Z",
       "turns": 1,
-      "api_calls": 75,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 217730,
-        "output_tokens": 18238,
-        "cache_read_input_tokens": 11684737,
+        "input_tokens": 284256,
+        "output_tokens": 34601,
+        "cache_read_input_tokens": 22841337,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 217143
+      "peak_context_tokens": 281448
     }
   ],
   "log": {
-    "sha256": "4afabfcdd14e83891dcb818b4eec920e9240b47d97e2aa6545114c031de6028a",
-    "bytes": 7240952,
-    "lines": 3892,
+    "sha256": "3bb7bf58b13d73074c1430c1da2d8e1b0cf3c4733f5c7b6915c5c213a0c748b7",
+    "bytes": 7769631,
+    "lines": 4243,
     "gzip_bytes": null,
-    "cutId": "01378be8548913b316f662a51e0599280b79729a2900908c537f4cdccabf5a63",
+    "cutId": "771e1ee9bb6e0ffa1e5b237c8af7920c9c6c132a193690dcc0fba0ee68a8658a",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -174,6 +178,14 @@
       "summary": "Bind queue events to source bytes before projecting review histories",
       "body": "Job lineage, session starts and proof rounds now use the same ordered journal reader. A missing, ambiguous or corrupt event stops dependent review while the viewer inventories partial evidence. Local Git reproduced the original 2,511-event handover report and both December dependency inputs. The changed suite passed 2,803 tests across 160 targets and the cost inventory lint passed.",
       "log_sha256": "4afabfcdd14e83891dcb818b4eec920e9240b47d97e2aa6545114c031de6028a"
+    },
+    {
+      "change_id": "vrpqzukrnoprpukvqkyvvmwmuxptvvvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay narrower budget forks from a verified parent in Rust",
+      "body": "Compile the original and proposed limits at every eligible occurrence, preserve typed decisions and stream complete fork receipts in order. On the cached 4,031-job review a new process returned the first proposal in 825 ms median. Rebuilding the complete Tika fork receipt took 5.11 ms median. Both the standalone reader and 2,000 generated restrictions matched full replay. The changed suite passed 2,869 tests across 166 targets, including the shared Rust contracts.",
+      "log_sha256": "3bb7bf58b13d73074c1430c1da2d8e1b0cf3c4733f5c7b6915c5c213a0c748b7"
     }
   ],
   "logs": {
@@ -264,6 +276,15 @@
       "lines": 3892,
       "gzip_bytes": null,
       "cutId": "01378be8548913b316f662a51e0599280b79729a2900908c537f4cdccabf5a63",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "3bb7bf58b13d73074c1430c1da2d8e1b0cf3c4733f5c7b6915c5c213a0c748b7": {
+      "url": null,
+      "bytes": 7769631,
+      "lines": 4243,
+      "gzip_bytes": null,
+      "cutId": "771e1ee9bb6e0ffa1e5b237c8af7920c9c6c132a193690dcc0fba0ee68a8658a",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

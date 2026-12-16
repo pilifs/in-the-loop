@@ -1,4 +1,5 @@
 """Portable inputs and small reproducible review receipts. No paths are read from a history."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -94,13 +95,43 @@ def source_digest(module):
 
 
 def receipt(report):
+    return _receipt(report, digest(encode(report)))
+
+
+def receipt_from_rows(report, parts):
+    """Stream locally encoded decisions into the v1 commitment in field order."""
+    if len(parts) != len(report["rows"]):
+        raise ValueError("incomplete review decisions")
+    pin = hashlib.sha256(b"{")
+    for index, key in enumerate(sorted(report)):
+        if index:
+            pin.update(b",")
+        pin.update(encode(key) + b":")
+        if key == "rows":
+            _array(pin, parts)
+        else:
+            pin.update(encode(report[key]))
+    pin.update(b"}")
+    return _receipt(report, pin.hexdigest())
+
+
+def _array(pin, parts):
+    pin.update(b"[")
+    for i, part in enumerate(parts):
+        if i:
+            pin.update(b",")
+        pin.update(part)
+    pin.update(b"]")
+
+
+def _receipt(report, pin):
     fork = report.get("fork")
     if fork:
         # The complete lists stay in the hashed report. Save just the binding
         # and counts so that a source review stays small as the cohort grows.
         fork = {key: len(value) if isinstance(value, list) else value for key, value in fork.items()}
     return dict(schema=RECEIPT, historySha256=report["historySha256"], revision=report["revision"],
-                policy=report["policy"], summary=report["summary"], reportSha256=digest(encode(report)),
+                policy=report["policy"], summary=report["summary"], reportSha256=pin,
                 fork=fork,
                 rulesSha256=source_digest(rules.time_v1),
                 engineSha256=source_digest(engine))
@@ -129,11 +160,21 @@ def review(history, sha, policy, parent=None):
     return engine.fork(report, parent) if parent else report
 
 
-def reproduce(saved, history, sha):
+def reproduce(saved, history, sha, *, split=False):
+    """Check a receipt. Optionally retain the very row bytes used for that check."""
     if saved["schema"] != RECEIPT or saved["historySha256"] != sha:
         raise ValueError("review belongs to another history or format")
     parent = review(history, sha, saved["fork"]["policy"]) if saved.get("fork") else None
     report = review(history, sha, saved["policy"], parent)
-    if encode(saved) != encode(receipt(report)):
+    if split:
+        parts = list(map(encode, report["rows"]))
+        replayed = receipt_from_rows(report, parts)
+    else:
+        replayed = receipt(report)
+    if encode(saved) != encode(replayed):
         raise ValueError("review differs from replay, check the engine, time rules and report digest")
+    if split:
+        decisions = hashlib.sha256()
+        _array(decisions, parts)
+        return report, parts, decisions.hexdigest()
     return report

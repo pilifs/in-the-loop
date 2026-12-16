@@ -1,6 +1,8 @@
 //! Compile a bounded family of policy forks. A guard names one exact
 //! equivalence class of inputs. Every row in it moves together. The index
 //! belongs to a checked, immutable baseline and one proposed rule.
+pub mod forks;
+
 use serde::Deserialize;
 use std::collections::BTreeMap;
 

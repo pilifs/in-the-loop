@@ -654,3 +654,43 @@ fn a_second_arm_can_disprove_an_individually_valid_journal() {
     fixed.samples[0].1 = None;
     assert_eq!(shared(&[fixed, preview], 10., 2.), Err(Invalid::ConflictingSample));
 }
+
+#[test]
+fn budget_forks_validate_both_arms_and_count_each_crossing_once() {
+    use budget::forks::{Forks, Invalid, Stage, Trial};
+    use budget::{Observation, Policy};
+
+    let base = Policy { multiplier: 4., floor: 300. };
+    let edit = Policy { multiplier: 2., ..base };
+    let old = Observation {
+        guard: 11, estimate: 100., explicit: None, ceiling: 900., before: 400., allowed: Some(300.),
+    };
+    let stage = Stage { explicit: None, before: 400., after: 300., elapsed: Some(400.) };
+    let a = Trial {
+        budget: old, passed: true, intended: true,
+        stages: vec![stage.clone(), stage.clone(), Stage { elapsed: Some(300.), ..stage }],
+    };
+    let mut b = Trial { budget: Observation { guard: 12, ..old }, intended: false, ..a.clone() };
+    b.stages.truncate(1);
+    b.stages[0].elapsed = Some(300.);
+    let tied = Trial {
+        budget: Observation { estimate: 75., before: 300., ..old }, stages: vec![], ..a.clone()
+    };
+    let mut trials = [a, b, tied];
+    let index = Forks::new(base, edit, &trials).unwrap();
+    let all = index.restrict(&[], &[]).unwrap();
+    assert_eq!(all.pending, [0, 1]);
+    assert_eq!((all.crossings, all.changed_stages, all.first_unexpected), (1, 4, Some(1)));
+    let part = index.restrict(&[11], &[0, 0]).unwrap();
+    assert_eq!(part.substitute, [0, 2]);
+    assert_eq!(part.restored, [0]);
+    assert_eq!(part.covered, [0]);
+    assert_eq!(part.pending, [1]);
+    assert_eq!((part.covered_passes, part.crossings, part.changed_stages), (1, 0, 1));
+    assert_eq!(index.restrict(&[], &[3]), Err(Invalid::Position(3)));
+    assert_eq!(index.restrict(&[], &[]).unwrap(), all);
+    trials[0].stages[1].before = 399.;
+    assert!(matches!(Forks::new(base, edit, &trials), Err(Invalid::Stage(0, 1))));
+    trials[0].budget.allowed = Some(299.);
+    assert!(matches!(Forks::new(base, edit, &trials), Err(Invalid::Budget(0))));
+}

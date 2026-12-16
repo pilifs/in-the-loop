@@ -82,6 +82,22 @@ It retains the reference path for values outside the supported numeric represent
 The [stream rule](src/stream.rs) checks thread identity, call pairing, final message and completion in the optional observer and offline replay.
 The script keeps signatures, source bindings, historical report formats and all outside actions.
 
+### Reproduce a complete fork receipt
+
+The [fork index](src/budget/forks.rs) applies to independent decisions with nested limits.
+It accepts only the supported occurrences that received the original edit.
+It checks both effective limits and every nested limit against the observed and proposed values before indexing any decision.
+Give it groups and individual positions to restore. Their union chooses the original policy at those occurrences.
+It reports each remaining changed request in order, counts a crossing once per occurrence and lists the requests restored by the fork.
+Elapsed time is historical evidence. A new request still needs its own answer.
+
+The [Python reader](../llm-dlc/tools/loop_review/budget_forks.py) first reproduces the parent receipt from the full history.
+It retains its checked decision bytes for this comparison only.
+The reader regenerates restored rows even when a limit compares equal, since an integer and a float can have different encodings.
+The receipt covers every row in order, including the unchanged ones and gaps.
+Increasing the scope, changing a numeric term or the declaration of intent, and reviewing an inbox require a fresh full replay.
+The source-only reader uses full replay throughout.
+
 ### Choose a minimum set of changes
 
 The [cover optimizer](src/cover.rs) accepts groups of targets and their costs.
@@ -104,6 +120,8 @@ It verifies a plan by propagating the chosen requests through the original depen
 Use a checkout with the [December inputs](../llm-dlc/tools/loop_review/reference.md) available locally and the reader's Python dependencies.
 The benchmark restores the signed Tika review, checks both directions of the graph, and compares every timed Tika and Hop fork against an audited response.
 It reports parent verification separately from warm medians over 21 trials, including Python projection, comparison and response encoding.
+The separate `receipt_ms` line times five complete Tika forks on the verified parent.
+After each measurement it compares the full report and receipt byte for byte with ordinary replay.
 The comparison excludes interpreter startup, source import, terminal output and external work.
 With `--startup` the benchmark launches a fresh local review process and times the first Tika reply through the pipe.
 That includes interpreter startup, the separately pinned test packet and the first edit.

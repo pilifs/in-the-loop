@@ -55,8 +55,8 @@ def run():
     trials = scope_forks.Trials(review.cases[0][1])
     startup = (perf_counter_ns() - started) / 1e6
     study = trials.study
-    if native.library() and not trials.selected:
-        raise ValueError("the reference history did not use the native budget index")
+    if native.library() and (not trials.selected or not study.replay.index):
+        raise ValueError("the reference history did not use both native budget indexes")
     keys = list(study.start["choices"]["original"]["changed"])
     questions = study.start["questions"]
     edits = [[key] for key in keys]
@@ -68,6 +68,21 @@ def run():
           "linked", len(questions), "total", study.start["questionsTotal"])
     print("single_edits", len(edits), "sweep_ms", latency, "links", sum(map(len, sweep)),
           "sha256", digest(encode(sweep)))
+
+    # Measure a complete fork receipt, including the commitments to both
+    # sets of decisions. Check each against independent scalar replay.
+    _, rule = trials.fork([460, 461, 462, 463, 464], "questions")
+    policy = rule.projection(study.original)
+    reference = encode(study.replay.full(policy))
+    times = []
+    for _ in range(5):
+        start = perf_counter_ns()
+        result = study.replay(policy)
+        times.append((perf_counter_ns() - start) / 1e6)
+        if encode(result) != reference:
+            raise ValueError("fork decisions or receipt differ from full replay")
+    print("receipt_ms", round(median(times), 3), "restored", result[1]["fork"]["restored"],
+          "open", result[1]["summary"]["open"], "sha256", result[1]["reportSha256"])
 
     # Keep the 32nd-request full audit enabled. Compare every timed reply
     # with the audited result, excluding only the audit's optional digest.

@@ -365,6 +365,9 @@ It checks the original selection and periodically compares the resulting choices
 The minimum search can suggest a separate target with the fewest additional questions. No earlier implementation answers follow a fork.
 The reader can restore the original page for a separate witnessed implementation.
 The [native budget index](engine/src/budget.rs) checks each supported baseline once and groups the reviewed alternatives by exact input class.
+For a narrower edit, the [Rust fork index](engine/src/budget/forks.rs) checks job and step limits under both policies, then computes restored requests, remaining differences and measured crossings in observation order.
+The [adapter](llm-dlc/tools/loop_review/budget_forks.py) keeps the canonical decisions from one verified parent, formats each restored occurrence with the v1 rule and streams the full ordered result into the receipt digest.
+Wider proposals, changes of terms or intent, inbox histories and unsupported numbers go through full replay.
 [Interactive replay](llm-dlc/tools/loop_review/scope_forks.py) rechecks retained changes with the original time rules and regularly compares the complete result against full replay.
 [The benchmark](engine/review_benchmark.py) times question forks and checks their answers on a signed history.
 The [budget planner](llm-dlc/tools/loop_review/precision.md) compares three ways to narrow a proposal with launch choices held fixed.

@@ -1,7 +1,7 @@
 """Explore question targets on one verified registration without reusing any candidate answers."""
 import json
-import math
 
+from .budget_forks import representable, terms
 from . import digest, encode, engine, native, paths, question_scope, scope_minimum, stall_fit
 
 SCHEMA = "factory-question-fork/v1"
@@ -14,14 +14,6 @@ def _prepare(study):
         return None
     rows, facts, classes = [], [], {}
     policy = study.original["policy"]
-
-    def representable(value):
-        if type(value) is int:
-            return 0 <= value <= 2**53
-        return type(value) is float and math.isfinite(value) and math.copysign(1, value) > 0
-
-    def terms(p):
-        return p["multiplier"], p["floor"]
 
     if not all(map(representable, terms(policy))):
         return None
@@ -175,7 +167,7 @@ class Trials:
         self.count += 1
         pin = None
         if audit or self.count % CHECK_INTERVAL == 0:
-            full, _ = study._compare(target, "rule", objective=objective)
+            full, _ = study._compare(target, "rule", objective=objective, audit=True)
             _check(fork, full)
             pin = digest(encode(full))
         scope = fork["scope"]["proposal"]

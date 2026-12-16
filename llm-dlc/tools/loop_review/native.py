@@ -88,10 +88,13 @@ class Prepared:
             raise ValueError("invalid or cyclic engine input for " + next(iter(data)))
         finalize(self, lib.itl_drop_v1, self._handle)
 
+    def query(self, operation, *, binary=False):
+        return query(operation, self._handle, binary=binary)
+
 
 class Budget(Prepared):
     def select(self, guards):
-        return query({"Select": guards}, self._handle)
+        return self.query({"Select": guards})
 
 
 # Keep the worst-case pair response at or below the bridge's 32 MiB limit.
@@ -104,7 +107,7 @@ class Graph(Prepared):
         self.order = self._query("Order")
 
     def _query(self, op, *, binary=False):
-        return query({"Graph": op}, self._handle, binary=binary)
+        return self.query({"Graph": op}, binary=binary)
 
     def propagate(self, first, second):
         raw = self._query({"Propagate": [first, second]}, binary=True)

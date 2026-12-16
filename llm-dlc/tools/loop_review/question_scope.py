@@ -1,7 +1,7 @@
 """Select which published questions to reopen and keep every compatible budget change."""
 from collections import defaultdict
 
-from . import digest, encode, engine, files, implementation, path_graph, scope_minimum, stall_fit
+from . import digest, encode, engine, implementation, path_graph, scope_minimum, stall_fit
 
 SCHEMA = "factory-question-scope/v1"
 OPTIONS = ("original", "scoped", "rule")
@@ -176,21 +176,26 @@ def rules(scope, nodes, ordered, original, objective, *, clocks=None):
     return by_job, wide, rule
 
 
-def alternatives(report, ordered, history, original, target, *, only_rule=False, objective=None):
+def alternatives(report, ordered, original, target, replay, *, only_rule=False, objective=None):
     report["schema"] = "factory-scoped-paths/v1"
     scope = report["scope"] = index(report, ordered, original, target)
     policy, wide, rule = rules(scope, report["nodes"], ordered, original, objective)
-    sha = report["historySha256"]
+
+    def apply(proposal):
+        time, receipt = replay(proposal.projection(original), receipt=not only_rule)
+        return proposal.check(time), receipt
+
+    options = {}
     if objective is not None:
         report["schema"] = "factory-scoped-paths/v2"
-        options = {} if only_rule else {"wide": wide.project(history, sha, original)}
-        options["rule"] = rule.project(history, sha, original, receipt=not only_rule)
-        return rule, options
-    scope["cases"] = cases(report["questions"], scope)
-    if only_rule:
-        return rule, {"rule": rule.project(history, sha, original, receipt=False)}
-    scoped = files.review(history, sha, policy, original) if policy != original["policy"] else original
-    return rule, {"scoped": scoped, "rule": rule.project(history, sha, original)}
+        if not only_rule:
+            options["wide"] = apply(wide)
+    else:
+        scope["cases"] = cases(report["questions"], scope)
+        if not only_rule:
+            options["scoped"] = replay(policy) if policy != original["policy"] else (original, report["intent"])
+    options["rule"] = apply(rule)
+    return rule, options
 
 
 def describe(report):

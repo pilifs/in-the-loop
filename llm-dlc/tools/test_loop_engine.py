@@ -246,3 +246,43 @@ class ReviewEngine(unittest.TestCase):
         for raw in (body[:-1], body + b",{}", body + b"{}", b"null", b"[]"):
             with self.assertRaises(ValueError):
                 native.header(raw)
+
+    def test_restricted_budgets_match_full_replay_including_receipt_types(self):
+        from loop_review import budget_forks, engine, files
+
+        random = Random(231)
+        jobs = [dict(id="absent", gap="missing receipt")]
+        for i in range(60):
+            estimate = random.choice([0, 75, 100., 150, 225, 101.25])
+            explicit = random.choice([None, None, 350., 0.])
+            fact = dict(id=f"job-{i:02}", contextSha256=digest(encode(i)), purpose=["test", "build", "verify"][i % 3],
+                        estimate=estimate, explicit=explicit, ceiling=800, wall=random.choice([None, 1, .3756]),
+                        ratio=3.0, warning=True, status="failed" if i % 4 else "passed")
+            fact["timeout"] = before = engine.limit(fact, engine.DEFAULT)
+            fact["steps"] = [dict(index=n, explicit=limit, wall=random.choice([None, before, 320, 300]),
+                                  timeout=before if limit is None else min(float(limit), before))
+                             for n, limit in enumerate((None, 0., 475), 1)]
+            if i % 11 == 0:
+                fact["ratio"] = None
+            if i % 17 == 0:
+                fact["ceiling"] = None
+            jobs.append(fact)
+        history = dict(jobs=jobs, revision="1" * 40, sourceGaps=2)
+        policy = dict(engine.DEFAULT, multiplier=2., floor=300., keepJobs=["job-02"], allow=["test"])
+        original = files.review(history, "pin", policy)
+        forks = budget_forks.Forks(history, "pin", files.receipt(original))
+        if native.library():
+            self.assertIsNotNone(forks.index)
+        for _ in range(20):
+            named = {r["id"] for r in random.sample(jobs, 12)}
+            proposal = dict(policy, keepJobs=sorted(named | {"job-02"}),
+                            keep=sorted(random.sample(["build", "test", "verify"], random.randrange(4))))
+            actual = forks(proposal)
+            self.assertEqual(encode(actual), encode(forks.full(proposal)))
+            self.assertEqual(encode(actual[1]), encode(files.receipt(actual[0])))
+            self.assertEqual(encode(forks(proposal, receipt=False)), encode(forks.full(proposal, receipt=False)))
+        for wider in (dict(policy, keepJobs=[]), dict(policy, floor=300), dict(policy, warning=3)):
+            self.assertEqual(encode(forks(wider)), encode(forks.full(wider)))
+        with self.assertRaises(ValueError):
+            forks(dict(policy, keepJobs=["absent-name"]))
+        self.assertEqual(encode(original), encode(files.review(history, "pin", policy)))

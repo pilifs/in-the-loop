@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 
-from . import PORTABLE, bundle, digest, edits, encode, engine, files, impact, path_graph, question_scope, scope_minimum, stall_fit, stall_transfer
+from . import PORTABLE, budget_forks, bundle, digest, edits, encode, engine, files, impact, path_graph, question_scope, scope_minimum, stall_fit, stall_transfer
 
 REFERENCE = "bd4a2252311cee8cb3a892b67fffbc8d76bb1ede0c8b83a286aa49a23a4f6c77"
 ROUND_REFERENCE = "e9089f1bfaf74a9f7b733e16851c936c8babcbe8ebb173f4688da9dcf17cd0af"
@@ -235,7 +235,8 @@ class Scope:
     def __init__(self, history, sha, data, pin, intent, branch):
         self.history, self.sha = history, sha
         base, self.launches = path_graph.graph(history, sha, data, branch)
-        self.original = files.reproduce(intent, history, sha)
+        self.replay = budget_forks.Forks(history, sha, intent)
+        self.original = self.replay.parent
         self.start, self.ordered = _initial(history, sha, pin, base, self.launches, self.original, intent, "original")
 
     def select(self, saved=None, *, selectors=None, selected=None, implementing=False, minimize=None):
@@ -256,21 +257,21 @@ class Scope:
     def minimum(self, target, objective):
         return self._compare(target, "rule", objective=objective)
 
-    def _compare(self, target, selected, *, saved=None, implementing=False, objective=None):
+    def _compare(self, target, selected, *, saved=None, implementing=False, objective=None, audit=False):
         start = self.start
         if saved is not None:
             objective = saved.get("objective")
         if implementing and selected != "rule":
             raise ValueError("check runner answers against a scope saved with --protect rule")
         report = dict(start, selected=selected, choices={"original": dict(start["choices"]["original"])})
-        rule, options = question_scope.alternatives(report, self.ordered, self.history, self.original, target,
+        replay = self.replay.full if audit else self.replay
+        rule, options = question_scope.alternatives(report, self.ordered, self.original, target, replay,
                                                    only_rule=implementing, objective=objective)
         minimum = report["scope"].get("minimum")
         if minimum:
             first = report["choices"]["original"]
             first["protection"] = scope_minimum.protection(minimum, first, self.original)
-        for key, time in options.items():
-            receipt = None if implementing else files.receipt(time)
+        for key, (time, receipt) in options.items():
             choice = _choice(start, self.ordered, self.launches, self.original, time, receipt)
             if minimum:
                 choice["protection"] = scope_minimum.protection(minimum, choice, time)

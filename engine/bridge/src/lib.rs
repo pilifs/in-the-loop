@@ -15,10 +15,12 @@ type Emit = extern "C" fn(*const u8, usize);
 enum Prepared {
     Graph(Graph),
     Budget(budget::Index),
+    Forks(budget::forks::Forks),
 }
 
 #[derive(Deserialize)]
 enum Prepare {
+    Forks(budget::Policy, budget::Policy, Vec<budget::forks::Trial>),
     Graph(Vec<Vec<u32>>),
     Budget(budget::Policy, budget::Policy, Vec<budget::Observation>),
 }
@@ -42,6 +44,9 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let table = match serde_json::from_slice(bytes).ok()? {
+            Prepare::Forks(base, edit, rows) => {
+                Prepared::Forks(budget::forks::Forks::new(base, edit, &rows).ok()?)
+            }
             Prepare::Graph(rows) => Prepared::Graph(Graph::new(&rows).ok()?),
             Prepare::Budget(base, proposal, rows) => {
                 Prepared::Budget(budget::Index::new(base, proposal, &rows).ok()?)
@@ -76,6 +81,7 @@ enum Operation {
     Turns(Vec<observations::Row>),
     Graph(Query),
     Select(Vec<u32>),
+    Restrict(Vec<u32>, Vec<u32>),
 }
 
 #[derive(Deserialize)]
@@ -94,6 +100,10 @@ fn query(handle: u64, op: Operation) -> Result<Vec<u8>, Error> {
         .tables.get(&handle).cloned().ok_or(Error::Unknown(0))?;
     let (graph, op) = match (table.as_ref(), op) {
         (Prepared::Graph(graph), Operation::Graph(op)) => (graph, op),
+        (Prepared::Forks(index), Operation::Restrict(groups, positions)) => {
+            let delta = index.restrict(&groups, &positions).map_err(|_| Error::Unknown(0))?;
+            return serde_json::to_vec(&delta).map_err(|_| Error::TooLarge);
+        }
         (Prepared::Budget(index), Operation::Select(guards)) => {
             let selected = index.select(&guards).map_err(|_| Error::Unknown(0))?;
             return serde_json::to_vec(&selected).map_err(|_| Error::TooLarge);

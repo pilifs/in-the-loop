@@ -1,14 +1,42 @@
 # Reviewing loop changes with the Rust event engine
 
-**The first reply from a fresh local process took 1.097 seconds. Subsequent Tika and Hop edits took 1.52 ms and 1.38 ms.**
+**A fresh local process returned its first signed-history comparison in 825 ms. A complete Tika fork receipt took 5.11 ms on a warm parent.**
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
-## From a signed parent to the first edit
+## Restricting a verified change
+
+The [benchmark](../../engine/review_benchmark.py) restored and verified the original signed comparison on 4,031 jobs, checked the separate test packet and returned a Tika proposal over the local pipe.
+The three fresh native processes took 853, 825 and 804 ms.
+The same checkout, interpreter and pins with the Python reference took 1,106, 1,047 and 1,069 ms.
+These are local observations on a shared host with the evidence in the filesystem cache.
+
+| Operation | Rust with script adapter | Source-only reference |
+|---|---:|---:|
+| First reply from a new process | 825 ms | 1,069 ms |
+| Open parent in an existing interpreter | 768 ms | 1,013 ms |
+| Complete fork report and receipt | 5.11 ms | 113.95 ms |
+| Tika proposal, five linked questions | 1.53 ms | 3.01 ms |
+| Hop proposal, two linked questions | 1.40 ms | 3.00 ms |
+
+Each column uses the median of three alternating invocations on CPU 6 of a virtualized AMD Ryzen AI Max+ 395 on 16 December 2026, with rustc 1.99.1 release.
+Within each invocation the benchmark takes the median of five receipt trials and 21 proposal trials per example.
+The parent measurement excludes interpreter startup and the separate packet.
+The [Rust fork index](../../engine/src/budget/forks.rs) checked the recorded and proposed limits before restoring 465 of 470 changes.
+The [adapter](../tools/loop_review/budget_forks.py) streamed every row into the receipt, including the 306 jobs without comparable plans.
+Each complete report and receipt matched full replay byte for byte. The five remaining worker requests need new observations.
+The standalone reader also reproduced the four [interactive replies](../tools/loop_review/forks.md) and the 129-case planner page exactly.
+Both expanded publisher checks retained their original digests.
+
+The [queue journal reader](../tools/viewer_snapshot/watcher_history.py) now binds positions to their source bytes before the three projections use them.
+Local Git reproduced the 2,511-event session report and both December inputs, including the shared continuations.
+A missing listed event blocks review, and the viewer identifies the missing file.
+
+## Previous startup measurement
 
 The [benchmark](../../engine/review_benchmark.py) opened the same Tika registration three times on CPU 6 of the shared virtualized AMD Ryzen AI Max+ 395 host.
 Each new process verified the journal, checked the separate test packet and returned the same first proposal through the local pipe.
-The three times were 1.037, 1.097 and 1.098 seconds. This path remains above the one-second target.
+The three times were 1.037, 1.097 and 1.098 seconds. This earlier version exceeded the one-second target.
 
 A separate benchmark measured opening the parent in an existing interpreter, then 21 edits per example with automatic full audits.
 The figures below are medians of three invocations per path on 16 December 2026, using the release build and rustc 1.99.1.
@@ -126,7 +154,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for projected stream handling, prompt forks, dependency queries, indexed budget selection, minimum planning, compressed time observations and delivery verification.
+The checkout uses the compiled core for projected stream handling, prompt forks, dependency queries, indexed budget selection and receipt replay, minimum planning, compressed time observations and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.
