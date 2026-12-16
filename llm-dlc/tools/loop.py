@@ -35,12 +35,13 @@ def parser():
     call.add_argument("--expect", required=True, help="trusted digest of the saved call")
     if not PORTABLE:
         call.add_argument("--source", type=Path, help="run a trusted local finite_review.py on the saved publisher cases")
-        from loop_review import proposal_writer, review_patch
+        from loop_review import control_patch, proposal_writer, review_patch
         proposal_writer.arguments(commands.add_parser("propose", help=proposal_writer.__doc__, allow_abbrev=False))
         proposal_writer.repair_arguments(commands.add_parser(
             "repair", help="test corrections against a signed review and later worker discrepancies", allow_abbrev=False))
         proposal_writer.combine_arguments(commands.add_parser(
             "combine", help="check two witnessed rules together and recover unsupported warnings", allow_abbrev=False))
+        control_patch.arguments(commands.add_parser("publisher", help=control_patch.__doc__, allow_abbrev=False))
         review_patch.arguments(commands.add_parser("draft-patch", help=review_patch.__doc__, allow_abbrev=False))
         from loop_review.quorum import rehearse
         rehearse.arguments(commands.add_parser("rehearse-inbox", help=rehearse.__doc__, allow_abbrev=False))
@@ -495,6 +496,9 @@ def main():
     if args.command == "combine":
         from loop_review import proposal_writer
         return proposal_writer.combine(args)
+    if args.command == "publisher":
+        from loop_review import control_patch
+        return control_patch.run(args, offline)
     if args.command == "draft-patch":
         from loop_review import review_patch
         return review_patch.run(args)

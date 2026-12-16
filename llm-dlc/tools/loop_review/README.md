@@ -15,6 +15,9 @@ See the first disagreement, what it means for the PR and which other proposals t
 
 [Keep the first counterexamples](controls.md#keep-counterexamples-for-the-next-edit) as a small regression file for the next change to the publisher.
 
+[Test the checkout publisher](controls.md#bring-the-rule-into-the-checkout) with `python3 llm-dlc/tools/loop.py publisher`.
+A matching signed comparison can become a patch with its regression and the expected PR outcomes.
+
 ## Reproduce a change and its worker test
 
 ```sh

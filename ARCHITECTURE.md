@@ -418,6 +418,9 @@ It compares verdicts and side decisions, checks the primary outcome on complete 
 The portable reader reconstructs the signed exchange without loading the candidate.
 The [regression selector](llm-dlc/tools/loop_review/control_cases.py) checks a matching reference exchange and retains representative decisions and the first counterexamples from other edits to the same proposal.
 The checkout’s [check-call command](llm-dlc/tools/loop_review/controls.md#keep-counterexamples-for-the-next-edit) runs explicitly selected local publisher code against those pinned inputs.
+The [publisher regression](llm-dlc/tools/loop_review/publisher_history.py) regenerates all reviewed calls from the pinned checkout evidence and exercises the actual assessment summary before later qualifiers.
+The [publisher command](llm-dlc/tools/loop_review/controls.md#bring-the-rule-into-the-checkout) can test the current rule or check both files against a witnessed review.
+Its [patch writer](llm-dlc/tools/loop_review/control_patch.py) replays the locally generated direct rule on the original inputs and requires exact signed answers and declared reopenings before offering a patch to the rule and case.
 Only the project publisher changes published verdicts.
 [Finite branch replay](llm-dlc/tools/loop_review/branch.md#check-the-decision-on-the-new-branch) checks setup, environment admission, predictions and direct dependencies before computing separate answers from a new worker response.
 The [reader](llm-dlc/tools/loop_review/jvm_replay.py) reproduces the original grades and verdicts and simulates losing each fresh reading.

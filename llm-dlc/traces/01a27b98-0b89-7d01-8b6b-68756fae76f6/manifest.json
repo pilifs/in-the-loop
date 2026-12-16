@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T11:36:12.078Z",
-  "duration_seconds": 51080,
+  "ended": "2026-12-16T11:53:08.873Z",
+  "duration_seconds": 52097,
   "stats": {
-    "turns": 30,
-    "api_calls": 3994,
-    "tool_calls": 6644,
+    "turns": 31,
+    "api_calls": 4064,
+    "tool_calls": 6750,
     "tool_errors": 85,
-    "compactions": 27,
+    "compactions": 28,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 7610837,
-      "output_tokens": 1601785,
-      "cache_read_input_tokens": 761064063,
+      "input_tokens": 7803820,
+      "output_tokens": 1635102,
+      "cache_read_input_tokens": 771043037,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3484,
-    "Bash": 2746,
+    "exec": 3538,
+    "Bash": 2793,
     "apply_patch": 176,
-    "spawn_agent": 95,
+    "spawn_agent": 97,
     "send_message": 84,
-    "followup_task": 53,
+    "followup_task": 56,
     "list_agents": 6
   },
   "files_touched": [
@@ -494,24 +494,38 @@
     {
       "index": 27,
       "started": "2026-12-16T11:15:36.955Z",
-      "ended": "2026-12-16T11:36:12.078Z",
+      "ended": "2026-12-16T11:39:52.888Z",
       "turns": 1,
-      "api_calls": 107,
+      "api_calls": 113,
       "usage": {
-        "input_tokens": 202859,
-        "output_tokens": 37576,
-        "cache_read_input_tokens": 15921213,
+        "input_tokens": 205203,
+        "output_tokens": 45410,
+        "cache_read_input_tokens": 17146748,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 203112
+      "peak_context_tokens": 205375
+    },
+    {
+      "index": 28,
+      "started": "2026-12-16T11:39:52.895Z",
+      "ended": "2026-12-16T11:53:08.873Z",
+      "turns": 1,
+      "api_calls": 64,
+      "usage": {
+        "input_tokens": 190639,
+        "output_tokens": 25483,
+        "cache_read_input_tokens": 8753439,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 190521
     }
   ],
   "log": {
-    "sha256": "f96654029298ab93053338632baf90c8f30e22854470159783037d18dbf340b7",
-    "bytes": 60149170,
-    "lines": 31576,
+    "sha256": "93866443593617082703d1a5e5108975c639b5ce4d79a2ff54b6e8fc25b88b7f",
+    "bytes": 61547899,
+    "lines": 32129,
     "gzip_bytes": null,
-    "cutId": "f1680a95de82d547f3d1a6f389d13c66158caa5276f6b689590854ee80fab6bb",
+    "cutId": "e47864c97687b7e6e112f3b766da453b9eaa67f26f68ef2dc78fb1a233274695",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -1172,6 +1186,14 @@
       "summary": "Keep publisher counterexamples as fast local regressions",
       "body": "Select representative verdict changes, the two worker branches and the first disagreements with a matching reference implementation. Preserve the exact input order, evidence identities and missing-evidence checks. Let check-call run a trusted local publisher edit against that selection.\n\nThe checkout and standalone reader produced identical 83-call selections from four signed exchanges. They distinguished three faulty edits from the corrected draft in a median 104 ms per local correction check. A separate 51-call selection agreed with the unchanged publisher. The 308 selected tests passed in bf10af943fd44f0da59664d7113f438c.",
       "log_sha256": "f96654029298ab93053338632baf90c8f30e22854470159783037d18dbf340b7"
+    },
+    {
+      "change_id": "smtqoononuyxypypypkkstpkxzvxrnpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Turn witnessed publisher edits into tested patches",
+      "body": "Replay the real assessment summary beside every reviewed finite call. The checkout regression reconstructs 10,859 calls from 117 assessments, both earlier worker packets and simulations. The patch writer accepts only locally generated source matching the registered rule and reproduces its exact signed answers before drafting the rule and new case together.\n\nAll 309 selected tests passed in 7838f11c20514008a32dbdf9cbe3d1b8. All 15 direct edits applied in a disposable checkout. The stable prediction patch reopened 25 decisions and changed three PR summaries without changing observed findings. Both the patched regression and the witnessed comparison passed without Git or network access. The factory keeps the original rule.",
+      "log_sha256": "93866443593617082703d1a5e5108975c639b5ce4d79a2ff54b6e8fc25b88b7f"
     }
   ],
   "logs": {
@@ -1910,6 +1932,15 @@
       "lines": 31576,
       "gzip_bytes": null,
       "cutId": "f1680a95de82d547f3d1a6f389d13c66158caa5276f6b689590854ee80fab6bb",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "93866443593617082703d1a5e5108975c639b5ce4d79a2ff54b6e8fc25b88b7f": {
+      "url": null,
+      "bytes": 61547899,
+      "lines": 32129,
+      "gzip_bytes": null,
+      "cutId": "e47864c97687b7e6e112f3b766da453b9eaa67f26f68ef2dc78fb1a233274695",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

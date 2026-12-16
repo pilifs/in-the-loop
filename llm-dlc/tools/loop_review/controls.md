@@ -188,3 +188,62 @@ The standalone reader can reproduce the selection from the full evidence and exc
 Only the checkout runs a new candidate, using the local file you name.
 The smaller check relies on the case digest and assumes deterministic, independent calls.
 An edit may still break other decisions. Repeat the full comparison before relying on the change.
+
+## Bring the rule into the checkout
+
+Run the default regression in a trusted checkout.
+
+```sh
+python3 llm-dlc/tools/loop.py publisher
+```
+
+The [case](examples/publisher-case.json) lists the public observation files for the 117 assessments that supply all 943 eligible decisions.
+The [regression](publisher_history.py) reopens those files and the corresponding reviews and regenerates the original 10,859 calls, including both worker packets and the simulations.
+The [test](../test_publisher_history.py) runs the local rule and then the [publisher’s actual caller](../project_assessment.py) on all 1,029 questions in those assessments.
+It checks the qualified questions, primary outcomes and observed findings.
+One question in Commons Codec #434, `RT.5`, has to stay open at this point.
+A later finite-domain qualifier supplies its published verdict.
+
+This check requires no Git access, signature keys or saved private comparison.
+The original source bytes in `verification/projects` are pinned. A replacement or removal of a file in the case needs the original input retained for this test.
+New assessments do not enter the case automatically.
+
+### Draft a reviewed change
+
+The [patch writer](control_patch.py) accepts a locally generated combination of the four direct checks.
+It needs a signed exchange with every changed role declared in advance.
+For this example, use the original inventory and locally generated prediction draft from [the source comparison](#check-an-edit-to-the-publisher).
+Use the roles below only if you intend all five kinds of question to reopen.
+Inspect the evidence behind each decision in the page before continuing.
+
+```sh
+set -- --evidence "$out/reviews.loop" "$pin" --allow Control --allow Intent \
+  --allow Variation --allow Challenge --allow 'Remaining defect'
+python3 "$tool" controls "$@" --require stable --check \
+  --source "$out/predictions.py" --record "$out/stable.loop" --html "$out/stable.html"
+```
+
+Save the local witness fingerprint as `witness` and the comparison digest as `comparison`.
+For an exchange from a teammate, get both independently.
+The following commands use the same shell arguments as above.
+
+```sh
+python3 "$tool" publisher "$@" --witness "$out/stable.loop" "$witness" \
+  --expect "$comparison" --out "$out/stable.patch"
+git apply --check "$out/stable.patch"
+```
+
+The writer checks the registered selection, every signed response and the full December inventory.
+Omit the `--evidence` pair to rebuild the same inventory from Git.
+A different source with matching verdicts still fails this step.
+Only a rule regenerated locally from the pinned baseline runs in the separate process.
+It must reproduce the signed answers including diagnostic reasons.
+The patch starts from the original rule and case and contains just the rule and its new regression expectations.
+No incoming program runs and the command leaves the checkout as it found it.
+
+After inspecting and applying the patch in a disposable checkout, repeat the last publisher command without `--out`.
+It matches the source and case to the signed review before running the regression and showing the changed review headlines.
+Subsequent `publisher` runs without a witness check behaviour, so a refactor can change the wording of internal diagnostics.
+Neither path repeats downstream qualifiers, starts a worker or republishes assessments.
+
+[Results with the real caller](../../loops/getintheloop-north-star-results.md#what-would-the-publisher-tell-maintainers)

@@ -19,6 +19,34 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## What would the publisher tell maintainers?
+
+[Repeat the regression and draft a patch](../tools/loop_review/controls.md#bring-the-rule-into-the-checkout).
+Requiring identical predictions on the named control reopened 25 questions.
+The checkout’s actual publisher changed its primary outcome from covered to open on **Tika #3473, Tika #3543 and Caffeine #1990**.
+In each case the review still says that the change was observed as predicted on both revisions.
+It now explains that the verdict remains open.
+The observed findings stayed the same.
+
+The ordinary test reconstructs all 10,859 calls from public checkout files, the existing worker packets and generated inputs.
+It then exercises the real summary on the 117 affected or preserved assessments.
+Alongside the 943 reviewed decisions, those contain 81 already open questions, four formal or paired decisions and one question in Commons Codec #434 that a later qualifier establishes.
+The check stops before that qualifier.
+It compares the three primary outcomes with incomplete intent evidence to their original values as a separate preservation check.
+The original signed comparison still covers 114 complete primary outcomes.
+
+All 15 stricter direct combinations produced patches that applied and passed the caller check in a disposable copy.
+The most restrictive combination reopened 539 questions and changed 29 primary outcomes.
+The original rule still governs the factory.
+A change to the caller, omitted receipt check, observation comparison and incomplete prediction check each failed the regression.
+A different reviewed source with identical answers, an undeclared reopening, a changed observation file, a different witness or comparison digest and an edited starting rule each prevented a patch.
+
+The same-prediction patch from local Git and the pinned evidence envelope matched byte for byte.
+Its SHA-256 is `57c34b90d02f2a4cb949473d2afbc2214fde2883aec65c719b4bfab3d9a098c9` for the earlier local comparison `e409661faeb30f75dc41e524cba32c680ae5d39c0e099957993ba78d8005b200`.
+The patched test and signed comparison passed in a directory without Git or network access.
+On the Ryzen AI Max+ 395, seven fresh Python 3.14.4 processes with warm files took a median **619 ms** for the checkout regression and **645 ms** for the separate signed verification and patch generation from the envelope.
+Those times include startup, input checks and terminal output. The latter includes an isolated local reproduction of the signed answers.
+
 ## What should the next edit test first?
 
 [Keep the counterexamples](../tools/loop_review/controls.md#keep-counterexamples-for-the-next-edit).
