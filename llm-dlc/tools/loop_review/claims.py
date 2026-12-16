@@ -105,7 +105,7 @@ def _bind(evidence, original):
     return jobs
 
 
-def _choice(rows, report, changed):
+def _availability(rows, report):
     decisions = {r["id"]: r for r in report["rows"]}
     states = []
     refuted = indirect = earlier = 0
@@ -126,14 +126,53 @@ def _choice(rows, report, changed):
                 state = "available"
         states.append(state)
     counts = Counter(states)
-    restored = sorted(j for j in changed if decisions[j].get("recordedRequest")
-                      and decisions[j]["recordedRequest"] == decisions[j]["candidateRequest"])
     summary = dict(available=counts["available"], blocked=counts["blocked"], unknown=counts["unknown"],
                    blockedRefutations=refuted, setupOnly=indirect, openJobs=report["summary"]["open"],
-                   unexpected=report["summary"]["unexpected"], restoredJobs=len(restored))
+                   unexpected=report["summary"]["unexpected"])
     if any("measured" in row for row in rows):
         summary["changedMeasurements"] = earlier
-    return dict(states=states, restored=restored, summary=summary, receipt=files.receipt(report))
+    return states, summary
+
+
+def _choice(rows, report, changed):
+    states, summary = _availability(rows, report)
+    restored = sorted(r["id"] for r in report["rows"] if r["id"] in changed and r.get("recordedRequest")
+                      and r["recordedRequest"] == r["candidateRequest"])
+    return dict(states=states, restored=restored, summary=dict(summary, restoredJobs=len(restored)),
+                receipt=files.receipt(report))
+
+
+def consequences(report, evidence):
+    """Use the source comparison's effective worker requests, including the individual step limits."""
+    jobs = _bind(evidence, report)
+    rows = evidence["rows"]
+    states, summary = _availability(rows, report)
+    paths = []
+    for row, state in zip(rows, states, strict=True):
+        if row["gap"]:
+            continue
+        workers = [dict(job=row["job"], role="qualification" if row.get("measured") else "measurement")]
+        if "measured" in row:
+            workers.append(dict(job=row["measured"]["job"], role="measurement"))
+        workers.extend(dict(job=t["job"], role="setup · " + t["task"]) for t in row["tasks"])
+        paths.append(dict(case=row["case"], id=row["id"], verdict=row["verdict"], statement=row["statement"],
+                          reviewSha256=row["reviewSha256"], workers=workers, state=state))
+    if not paths:
+        raise ValueError("no linked JVM observations to check")
+    summary.update(linked=len(paths), total=len(rows), jobs=len(jobs))
+    return dict(evidenceSha256=digest(encode(evidence)), summary=summary, paths=paths)
+
+
+def describe_impact(result):
+    s = result["summary"]
+    print(f"Published JVM questions · {s['available']:,}/{s['linked']:,} linked paths retained · "
+          f"{s['blocked']:,} blocked · refutations blocked {s['blockedRefutations']} · "
+          f"{s['unknown']:,} unknown across {s['total']:,} questions")
+    affected = [p for p in result["paths"] if p["state"] == "blocked"]
+    if affected:
+        first = next((p for p in affected if p["verdict"] == "refuted"), affected[0])
+        print(f"First affected {first['verdict']} question · {first['case']} · {first['id']}")
+    print("Question evidence SHA-256", result["evidenceSha256"])
 
 
 def compare(history, original, evidence, selected):

@@ -78,7 +78,8 @@ The version 1 historical rule interprets numeric zero as absent.
 A receipt where those two interpretations conflict fails the baseline check.
 The review does not inspect other changes to the caller.
 
-The reader builds one executable in memory and calls it in three fresh processes with separate filesystems
+The reader uses [the proposal builder](proposal.py) to package the two UTF-8 rule files with [the answer adapter](answer_v1.py).
+It calls the same executable in three fresh processes with separate filesystems
 and no external network. A process sees projected arguments and its own code.
 It receives no job names, scripts, expected answers or recorded results.
 The first response supplies job limits. The second uses those limits with the observed step overrides.
@@ -159,3 +160,52 @@ The check can preserve a review outside the range as well. It checks the recorde
 A saved case only establishes what its selected receipts show.
 Regenerate from the full history to check that every required observation was selected.
 A patch based on an older review still requires an exact reproduction of that earlier case in its own format.
+
+## Check published JVM observations
+
+```sh
+python3 llm-dlc/tools/loop.py impact --claims --check --html impact.html
+```
+
+Run this from a trusted checkout after editing a rule.
+The first use imports the [original measurement links](claims.md#challenge-the-exceptions-with-earlier-evidence) from the same local Git revision as the reference jobs.
+The cache is private and the reader verifies its digest before use.
+The new check covers 1,021 finite JVM questions, including six refutations.
+Another 260 questions are open or use different evidence.
+
+With `--claims`, `--check` requires matching requests on all linked paths.
+This requirement applies even if the proposed rule intentionally changes the request.
+A changed step limit can block a path even when every job limit stays the same.
+Every qualification using an earlier measurement also needs its original measuring job.
+The review holds other inputs fixed and makes no new JVM claim.
+
+To reproduce the [step-only example](../../loops/getintheloop-north-star-results.md#a-one-second-edit-to-the-step-rule), change a copy of the rule.
+The check should return 1.
+Choose **Blocked refutation** in the page and expand **negative**.
+Follow **landed-tests** to inspect the setup decision.
+
+```sh
+tool=llm-dlc/tools/loop.py
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/step.XXXXXXXX")
+sed '/^def step_limit(limit, spec):/a\    if limit == 4320.0 and not spec.get("timeout"):\n        return 4319.0' \
+  jobs/timeout_policy.py > "$out/short.py"
+python3 "$tool" impact --claims --timeout-policy "$out/short.py" --check \
+  --html "$out/step.html" --save "$out/answers.json" \
+  --expect f6821018915a22d7db759f4de12b37fc09b197102a713b57ed33ab0449f265d1
+```
+
+To try the [protected 2× proposal](examples/protect-jvm.json), use the source returned by `verify --draft-rule` in [the policy comparison](claims.md#turn-a-choice-into-a-runner-edit).
+
+```sh
+python3 "$tool" impact --claims --check --intent llm-dlc/tools/loop_review/examples/protect-jvm.json \
+  --runner-time "$work/runner_time.py" --expect d1cf616646c1e03a79677e074fe5e31d12a937df223e9616f952cf96cb5a697e
+```
+
+The portable reader accepts `--claim-evidence FILE SHA256` with a private history and `--answers`.
+Use the question projection and its independent pin from the same import.
+The checkout also accepts this form with other histories.
+A numbered import lacks the original job identities.
+A saved answer packet or a runner regression case records the source comparison alone.
+The report digest with either question option binds the comparison, the projection digest and every linked path.
+Repeating the comparison with a different coverage boundary needs its own report pin.

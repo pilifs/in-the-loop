@@ -47,7 +47,7 @@ class Review(unittest.TestCase):
         report = files.review(h, sha, dict(engine.DEFAULT, multiplier=1, allow=["all"]))
         ref = next(s["sha256"] for s in setup["sources"] if s["path"].endswith("/result.json"))
         sides = dict(parent=dict(outcome="unexpected difference"), fix=dict(outcome="matched"))
-        row = dict(case="sample", reviewSha256=sha, id="one", verdict="refuted", gap=None,
+        row = dict(case="sample", reviewSha256=sha, id="one", verdict="refuted", gap=None, statement="Check both sides.",
                    sides=sides, revisions=dict(parent="a"*40, fix="b"*40), expected=dict(parent={}, fix={}),
                    evidenceClass="finite original JVM", planSha256=sha, handoffSha256=sha,
                    observationsSha256=sha, executionSha256=sha, job="two", receiptSha256="b"*64,
@@ -73,6 +73,9 @@ class Review(unittest.TestCase):
         self.assertEqual(choices["original"]["summary"]["setupOnly"], 0)
         self.assertEqual(choices["original"]["states"], ["blocked"])
         self.assertEqual(choices["all"]["restored"], ["three"])
+        paths = claims.consequences(report, links)
+        self.assertEqual(paths["summary"]["blockedRefutations"], 1)
+        self.assertIn(dict(role="measurement", job="three"), paths["paths"][0]["workers"])
         row["tasks"][0]["receiptSha256"] = "b"*64
         with self.assertRaisesRegex(ValueError, "matching collected pass"):
             claims.compare(h, report, links, "all")

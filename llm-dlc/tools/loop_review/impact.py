@@ -22,6 +22,12 @@ def arguments(parser):
         parser.add_argument("--timeout-policy", type=Path, help="trusted replacement for jobs/timeout_policy.py")
         parser.add_argument("--save", type=Path, help="save the three responses for offline comparison")
         parser.add_argument("--save-case", type=Path, help="select a regression case from a matching checkout review")
+    questions = parser.add_mutually_exclusive_group()
+    if not PORTABLE:
+        questions.add_argument("--claims", action="store_true",
+                               help="show linked JVM observations at the reference revision, requiring retention with --check")
+    questions.add_argument("--claim-evidence", nargs=2, metavar=("FILE", "SHA256"),
+                           help="check paths from a claims import, requiring retention with --check")
     parser.add_argument("--answers", type=Path, required=PORTABLE, help="replay responses without running candidate code")
     parser.add_argument("--intent", type=Path, help="require this reproduced policy (default: preserve all decisions)")
     parser.add_argument("--publisher", help="require a signed import from this key fingerprint")
@@ -53,6 +59,30 @@ def _example():
     if digest(encode(inbox)) != INBOX:
         raise ValueError("unexpected reference inbox")
     return files.load(doc, HISTORY), inbox
+
+
+def _questions(args):
+    if args.claim_evidence:
+        path, pin = args.claim_evidence
+        bundle._hex(pin)
+        data, _ = files.read(path, pin)
+        if digest(encode(data)) != pin:
+            raise ValueError("noncanonical question evidence")
+        return data
+    if not getattr(args, "claims", False):
+        return None
+    from . import claim_capture
+    import immutable
+
+    pin = "0dd8a808adae9ca66331f058c59c4b126037e7e0fdf15d5814c53e2f79a453e0"
+    path = Path.home() / ".cache/in-the-loop/loop-review" / (pin + ".loop")
+    if not path.exists():
+        print(f"Importing project evidence at {REVISION} from local Git…", file=sys.stderr)
+        raw = encode(claim_capture.at(REVISION, HISTORY, follow=True))
+        if digest(raw) != pin:
+            raise ValueError("the local Git import differs from the reference project evidence")
+        immutable.publish(path, pin.encode() + b"\n" + raw + b"\n")
+    return files.read(path, pin)[0]
 
 
 def _inputs(args):
@@ -99,10 +129,11 @@ def check_scope(candidate):
 
 def _candidate(args):
     """Build once, then use exactly these bytes for all three decision boundaries."""
-    from . import exchange, portable
-    program = portable.reader(args.runner_time, args.timeout_policy)
-    sources = exchange.sources(program)
-    check_scope(sources["rules"])
+    from . import ROOT, exchange, proposal
+
+    paths = {"choices": args.runner_time, "rules": args.timeout_policy}
+    sources = {key: (paths[key] or ROOT / "jobs" / name).read_bytes() for key, name in proposal.NAMES.items()}
+    _, program = proposal.build({k: v.decode("utf-8") for k, v in sources.items()})
     expected = {k: digest(v) for k, v in sources.items()}
 
     def ask(questions):
@@ -341,6 +372,7 @@ def _describe(report, replay, *, witnessed=False):
 def run(args, offline):
     if args.answers and any(getattr(args, k, None) for k in ("save", "save_case", "runner_time", "timeout_policy")):
         raise ValueError("use saved answers separately from a candidate run")
+    questions = _questions(args)
     if args.answers and args.history:
         sys.addaudithook(offline)
     history, sha, evidence, extra = _inputs(args)
@@ -369,6 +401,16 @@ def run(args, offline):
                   intentSha256=report["impact"]["intentSha256"], referenceInbox=extra, rounds=rounds, reportSha256=pin)
     if args.answers and encode(saved) != encode(packet):
         raise ValueError("recorded answers do not reproduce this review")
+    # Saved answers and the runner test case still describe only the rule.
+    # The optional review digest binds both the answers and the consumer paths.
+    result = report
+    lost = False
+    if questions is not None:
+        from . import claims
+        links = claims.consequences(report, questions)
+        lost = links["summary"]["available"] != links["summary"]["linked"]
+        result = dict(report, claims=links)
+        pin = digest(encode(result))
     if args.expect is not None and args.expect != pin:
         raise ValueError("impact report differs from the supplied pin")
     if getattr(args, "save_case", None):
@@ -381,19 +423,24 @@ def run(args, offline):
         files.put(args.save, encode(packet) + b"\n")
     if args.html:
         from . import page
-        files.put(args.html, page.render(report, evidence).encode())
+        files.put(args.html, page.render(result, evidence).encode())
     if evidence:
         print("Signed import ·", evidence["publisher"], "·", "pinned" if evidence["pinned"] else "unpinned", file=sys.stderr)
     if args.job:
         row = next((r for r in report["rows"] if r["id"] == args.job), None)
         if not row:
             raise ValueError("job outside this history")
+        if questions is not None:
+            paths = [p for p in links["paths"] if any(w["job"] == row["id"] for w in p["workers"])]
+            row = dict(row, questions=paths)
         print(json.dumps(dict(row=row, opening=evidence["opened"].get(args.job) if evidence else None,
                               reportSha256=pin), indent=2, sort_keys=True))
     elif args.json:
-        sys.stdout.buffer.write(encode(report) + b"\n")
+        sys.stdout.buffer.write(encode(result) + b"\n")
     else:
         _describe(report, args.answers is not None)
+        if questions is not None:
+            claims.describe_impact(links)
         print("Report SHA-256", pin)
     s, i = report["summary"], report["impact"]
-    return int(bool(s["violations"] or args.check and (i["drift"] or i["controls"] or s["unexpected"])))
+    return int(bool(s["violations"] or args.check and (lost or i["drift"] or i["controls"] or s["unexpected"])))

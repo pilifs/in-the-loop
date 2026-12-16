@@ -19,6 +19,31 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## A one-second edit to the step rule
+
+[Check a working copy](../tools/loop_review/impact.md#check-published-jvm-observations).
+A disposable edit lowered the step limit from 4,320 to 4,319 seconds when the job had a 4,320-second budget and the step had no override.
+Every job budget stayed the same.
+No measured step crossed the new threshold.
+The edit still changed 14 worker requests and withheld their duration warnings.
+Five of those jobs supplied observations for 19 questions, including one [refutation on Commons Numbers #225](../../verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/review.json).
+Its step took 59.950 seconds.
+The original result remains on record. The reader has no result for the changed step.
+
+The 1× implementation passed the ordinary comparison to its own declaration.
+Requiring retention of the linked measurements rejected it on 1,021 paths.
+The [protected 2× implementation](../tools/loop_review/examples/protect-jvm.json) and the unmodified checkout both retained all 1,021 paths.
+The 260 questions outside the comparison stay visible in all three reviews.
+
+The local source check now runs the same three-file executable as the signed proposal.
+Across the unmodified checkout and all three changes, the answer files were byte-identical to those from the full reader.
+On the same Ryzen host the 2× comparison took a median 607 ms, down from 1,039 ms.
+The unmodified checkout took 470 ms and the one-second change took 453 ms.
+Each median uses seven fresh Python processes with warm files and the reference histories cached.
+Timing includes reading and hashing, replay, all three isolated child processes, checking the 1,021 paths and terminal output.
+It excludes the initial Git import and HTML generation.
+The host was shared and the two measurements had different concurrent test loads.
+
 ## The job that actually measured the result
 
 [Challenge the earlier exceptions](../tools/loop_review/claims.md#challenge-the-exceptions-with-earlier-evidence).

@@ -51,7 +51,11 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
         view["progress"] = progress
         style += PROGRESS_STYLE
         script += PROGRESS
+    if "claims" in report:
+        script += CLAIMS
     script += JOB
+    if "claims" in report:
+        script += "  showQuestions(panel, row);\n"
     if progress is not None:
         script += "  showProgress(panel, row);\n"
     script += CONTROLS
@@ -1381,5 +1385,65 @@ if (later.attempt === observation.selected) {
   }
   if (select) select.addEventListener("change",() => refreshReceipt());
   showCollection(choices[0]);
+}
+"""
+
+CLAIMS = r"""
+const questionsByJob = new Map();
+function goToJob(id) {
+  filter = "total";
+  search.value = "";
+  refresh(id);
+  el("job").focus();
+}
+{
+  const {summary:s,paths,evidenceSha256} = viewData.claims;
+  const box = document.createElement("section");
+  box.id = "questions";
+  box.className = "notice " + (s.available===s.linked ? "preserved" : "alert");
+  el("filters").before(box);
+  add(box,"strong",num(s.available)+" of "+num(s.linked)+" linked JVM observations retained");
+  add(box,"div",num(s.blocked)+" blocked · "+num(s.blockedRefutations)+" refutations blocked · "+
+      num(s.unknown)+" unknown across "+num(s.total)+" questions");
+  add(box,"small","This comparison holds other inputs fixed. All verdicts describe the historical execution.");
+  const actions = add(box,"div",null,"actions");
+  for (const q of paths) for (const w of q.workers) {
+    if (!questionsByJob.has(w.job)) questionsByJob.set(w.job,[]);
+    questionsByJob.get(w.job).push(q);
+  }
+  for (const [label,predicate] of [
+    ["Blocked refutation",q=>q.state==="blocked" && q.verdict==="refuted"],
+    ["First blocked question",q=>q.state==="blocked"],
+    ["Retained example",q=>q.state==="available"]
+  ]) {
+    const q = paths.find(predicate);
+    if (!q) continue;
+    const w = q.workers.find(w=>byId.get(w.job).open) ?? q.workers[0];
+    add(actions,"button",label+" →").onclick=()=>goToJob(w.job);
+  }
+  add(el("identity"),"small","Question evidence SHA-256");
+  add(el("identity"),"code",evidenceSha256,"source");
+}
+function showQuestions(panel,row) {
+  const paths = questionsByJob.get(row.id);
+  if (!paths) return;
+  const group = add(panel,"div");
+  add(group,"h3",num(paths.length)+" linked JVM "+(paths.length===1?"question":"questions"));
+  for (const q of paths) {
+    const [,,owner,repo,number] = q.case.split("/");
+    const d=add(group,"details");
+    add(d,"summary",owner+"/"+repo+" #"+number+" · "+q.id+" · "+q.verdict+" · "+q.state);
+    add(d,"p",q.statement);
+    for (const w of q.workers) {
+      const step = byId.get(w.job);
+      const state = step.open?"changed":step.recordedRequest?"same request":"unknown";
+      const label = w.role+" · "+state;
+      if (row.id === w.job) add(d,"strong",label+" · selected");
+      else add(d,"button",label+" →").onclick=()=>goToJob(w.job);
+      add(d,"code",w.job,"source");
+    }
+    add(d,"code",q.case+"/review.json","source");
+    add(d,"code",q.reviewSha256,"source");
+  }
 }
 """

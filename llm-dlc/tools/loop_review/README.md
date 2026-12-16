@@ -2,6 +2,12 @@
 
 ## Follow a timeout change into a published claim
 
+After editing the runner, [check its effect on published JVM observations](impact.md#check-published-jvm-observations) from a trusted Linux checkout with Bubblewrap.
+
+```sh
+python3 llm-dlc/tools/loop.py impact --claims --check --html impact.html
+```
+
 [Open a historical refutation](claims.md) and trace it through the original JVM observations to the setup job behind them.
 Try protecting only the refutations, then check the wider rule the runner can implement.
 

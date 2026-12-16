@@ -300,8 +300,11 @@ With [earlier evidence](llm-dlc/tools/loop_review/claims.md#challenge-the-except
 The [browser](llm-dlc/tools/loop_review/claims_page.py) returns an ordinary time receipt for the selected alternative.
 [Working-tree review](llm-dlc/tools/loop_review/impact.md) compares two candidate source files against a pinned history and optional declaration of intent.
 The [impact reader](llm-dlc/tools/loop_review/impact.py) asks for budgets, step limits under those budgets and supported warnings in separate local processes.
+It builds the same three-file candidate as a signed source review.
 It reconstructs those questions and their effects from saved answers offline.
 A changed step alone can invalidate the recorded worker response.
+With [project evidence](llm-dlc/tools/loop_review/impact.md#check-published-jvm-observations), the source review checks the actual job and step limits along each linked measurement, qualification and setup path.
+The optional check requires all linked requests to match, including requests that the time proposal allowed to change.
 The [regression selector](llm-dlc/tools/loop_review/runner_case.py) reopens a subset of local receipts and requires that they reproduce all three rounds of rule questions before saving a case.
 For [earlier stall checks](llm-dlc/tools/loop_review/impact.md#retain-the-steps-behind-an-earlier-stall-check), that selection also retains every in-scope job newly over the 1× threshold.
 The case reader recomputes the multiplier bounds and checks which measured steps cross with the selected runner.
