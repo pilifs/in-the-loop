@@ -152,7 +152,9 @@ A focused report also gives individual differences, including a changed reason f
 ## Review an incomplete import
 
 When the capture retains every declaration, the reader can attribute a missing index entry or result to a specific job.
-It checks that those unmatched pairs account for the full gap count.
+The checkout and standalone reader both use the [factory layout](../../../verification/layout.py) to check job and receipt locators.
+They check digest consistency across copies and count unmatched receipt and index pairs even when the import claims zero gaps.
+They interpret locators as data. Verifying source bytes requires the Git import.
 Such a job cannot establish its own admission. Its result becomes uncertain on every replacement line that contains it.
 Even a later or unsuccessful replacement can matter once its result evidence is missing.
 The reader keeps other observations and the original history digest.

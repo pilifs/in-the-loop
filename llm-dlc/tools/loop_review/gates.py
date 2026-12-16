@@ -4,13 +4,16 @@ The source-pinned v1 reader remains an independent scheduler oracle.
 """
 from collections import Counter
 from datetime import datetime, timedelta, timezone
+from functools import cache
 import re
 
-from . import admission, dependencies, digest, encode, engine, files, native
+from . import PORTABLE, ROOT, admission, dependencies, digest, encode, engine, files, native
 
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 TICK = timedelta(microseconds=1)
 JOB = re.compile("[A-Za-z0-9][A-Za-z0-9_.+-]{0,159}")
+_PIN = re.compile("[a-f0-9]{64}")
+_INDEX = re.compile(r"verification/results/(?:(?:[0-9]{4}/[0-9]{2}/[0-9]{2}|undated)/)?index\.json")
 _CLOCK = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6}0*)?(?:Z|[+-]\d\d:[0-5]\d)", re.ASCII)
 _GAPS = {None: None, "Undated": "No recorded admission time", "Rule": "Scheduler version unavailable or different",
          "Source": "Runner digest could not be reproduced", "Attempt": "Uncertain attempt history",
@@ -37,32 +40,66 @@ def clock(value):
     return admission.clock(value)
 
 
-def _incomplete(history):
-    """Only a result without its index, or an index without its result,
-    identifies one gap without obscuring any substitution declarations.
+@cache
+def _layout():
+    """Use the factory's own locator rules without importing the runner."""
+    if PORTABLE:
+        from . import verification_layout
+        return verification_layout
+    from importlib import util
+    spec = util.spec_from_file_location("verification_layout", ROOT / "verification/layout.py")
+    module = util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _incomplete(history, require_sources):
+    """Count unpaired sources independently, even when zero gaps are claimed.
+    The importer checks the underlying bytes. No locator is opened here.
     """
     count = history["sourceGaps"]
     if type(count) is not int or count < 0:
         raise ValueError("invalid count of source gaps")
-    if not count:
+    # A synthetic script can supply an entire cohort of bare facts.
+    # Imports and dependency tracking always require the source records.
+    if not require_sources and not count and all("sources" not in f for f in history["jobs"]):
         return set()
-    incomplete = set()
+    layout = _layout()
+    incomplete, indexes = set(), {}
     for fact in history["jobs"]:
         key = fact["id"]
         refs = fact.get("sources")
-        if not isinstance(refs, list) or not refs or any(
-                not isinstance(r, dict) or not isinstance(r.get("path"), str)
-                or not isinstance(r.get("sha256"), str) or not re.fullmatch("[a-f0-9]{64}", r["sha256"])
-                for r in refs):
+        if not isinstance(refs, list) or not refs:
             raise ValueError(f"missing source inventory for {key}")
-        paths = [r["path"] for r in refs]
-        result = any(p.endswith(f"/{key}/result.json") for p in paths)
-        index = any(p.endswith("/index.json") for p in paths)
-        spec = any(p.endswith(f"/{key}.json") for p in paths)
-        embedded = result and index and any(p.endswith(f"/{key}/result.json#/job/spec") for p in paths)
-        if not (spec or embedded) or result != (fact.get("status") is not None):
+        spec = result = embedded = None
+        indexed = False
+        for ref in refs:
+            if not isinstance(ref, dict):
+                raise ValueError(f"invalid source inventory for {key}")
+            path, pin = ref.get("path"), ref.get("sha256")
+            if not isinstance(path, str) or not isinstance(pin, str) or not _PIN.fullmatch(pin):
+                raise ValueError(f"invalid source inventory for {key}")
+            if path.endswith("/result.json") and layout.result_id_of(path) == (key, "result.json"):
+                if result and pin != result:
+                    raise ValueError(f"divergent result copies for {key}")
+                result = pin
+            elif path.endswith("/index.json") and _INDEX.fullmatch(path):
+                if indexes.setdefault(path, pin) != pin:
+                    raise ValueError("inconsistent result index")
+                indexed = True
+            elif layout.job_id_of(path) == key:
+                if spec and pin != spec:
+                    raise ValueError(f"divergent specification copies for {key}")
+                spec = pin
+            elif path.endswith("/result.json#/job/spec") and embedded is None:
+                embedded = path.removesuffix("#/job/spec")
+            else:
+                raise ValueError(f"unrecognized admission source for {key}")
+        if embedded and (not indexed or spec or not any(r["path"] == embedded for r in refs)):
+            raise ValueError(f"missing embedded specification source for {key}")
+        if not (spec or embedded) or bool(result) != (fact.get("status") is not None):
             raise ValueError(f"inconsistent source inventory for {key}")
-        if result != index:
+        if bool(result) != indexed:
             incomplete.add(key)
     if len(incomplete) != count:
         raise ValueError("cannot attribute every source gap to a recorded job")
@@ -72,7 +109,7 @@ def _incomplete(history):
 def _evidence(fact, version, rules, attempt):
     code = fact.get("runnerDigest")
     if (version is not None and (not isinstance(version, dict) or not isinstance(version.get("digests"), list))
-            or code is not None and (not isinstance(code, str) or not re.fullmatch("[a-f0-9]{64}", code))):
+            or code is not None and (not isinstance(code, str) or not _PIN.fullmatch(code))):
         raise ValueError(f"invalid runner evidence for {fact['id']}")
     if not version or version.get("scheduler") != rules:
         return "Rule"
@@ -167,7 +204,7 @@ def _reference(data, clocks, rules, incomplete, declarations):
     return sorted(relevant), rows
 
 
-def context(data, sha, receipt=None, *, declarations=False):
+def context(data, sha, receipt=None, *, declarations=False, require_sources=False):
     history, inputs = data["history"], data["inputs"]
     files.check_history(history)
     facts = history["jobs"]
@@ -175,7 +212,7 @@ def context(data, sha, receipt=None, *, declarations=False):
     if (data["schema"] != admission.HISTORY or not ids or len(ids) != len(facts)
             or list(ids) != sorted(inputs)):
         raise ValueError("need the complete reconciled job declarations in order")
-    incomplete = _incomplete(history)
+    incomplete = _incomplete(history, require_sources or declarations)
     if incomplete and declarations:
         raise ValueError("dependency tracking requires a complete source inventory")
     requests, clocks = [], {}
@@ -384,9 +421,9 @@ def _scenarios(facts, unit):
             if not isinstance(ref, dict) or not isinstance(ref.get("path"), str):
                 raise ValueError(f"invalid result source for {key}")
             path = ref["path"]
-            if path.endswith("/index.json"):
-                if (not re.fullmatch(r"verification/results/(?:(?:[0-9]{4}/[0-9]{2}/[0-9]{2}|undated)/)?index.json", path)
-                        or not isinstance(ref.get("sha256"), str) or not re.fullmatch("[a-f0-9]{64}", ref["sha256"])
+            if path.startswith("verification/results/") and path.endswith("/index.json"):
+                if (not _INDEX.fullmatch(path)
+                        or not isinstance(ref.get("sha256"), str) or not _PIN.fullmatch(ref["sha256"])
                         or pins.setdefault(path, ref["sha256"]) != ref["sha256"]):
                     raise ValueError("inconsistent result index")
                 indexes.add(path)

@@ -27,6 +27,11 @@ def scenario(size):
     return data
 
 
+def sources(k):
+    return [dict(path=p, sha256="e" * 64) for p in (
+        f"verification/jobs/{k}.json", f"verification/results/{k}/result.json", "verification/results/index.json")]
+
+
 class AdmissionReview(unittest.TestCase):
     def check_readers(self, data):
         context, rows = gates.context(data, "pin")
@@ -116,6 +121,9 @@ class AdmissionReview(unittest.TestCase):
 
     def test_impossible_provider_and_finish_after_admission_never_supply_a_dependency(self):
         data = scenario(2)
+        for f in data["history"]["jobs"]:
+            f["sources"] = sources(f["id"])
+
         def graph():
             nodes = {"job/job001": dict(needs=[], prerequisites=[], gap=None)}
             return path_graph._gates(nodes, data["history"], dict(gates=data["inputs"], versions=data["versions"]))
@@ -142,9 +150,7 @@ class AdmissionReview(unittest.TestCase):
     def partial():
         data = scenario(7)
         for f in data["history"]["jobs"]:
-            k = f["id"]
-            paths = [f"jobs/{k}.json", f"results/{k}/result.json", "results/index.json"]
-            f["sources"] = [dict(path=p, sha256="e" * 64) for p in paths]
+            f["sources"] = sources(f["id"])
         data["inputs"]["job004"].update(needs=[], supersedes="job000")
         data["inputs"]["job005"].update(needs=[])
         data["history"]["jobs"][4]["sources"].pop()
@@ -171,13 +177,15 @@ class AdmissionReview(unittest.TestCase):
         self.assertEqual(gates.compare(context, rows, admissions.BASE)["summary"]["unknown"], 4)
 
     def test_partial_replay_requires_every_gap_to_have_a_matching_declaration(self):
-        for edit in ("spec", "count", "pin", "result", "missing", "promotion"):
+        for edit in ("spec", "count", "zero", "pin", "result", "missing", "promotion"):
             data = self.partial()
             refs = data["history"]["jobs"][4]["sources"]
             if edit == "spec":
                 refs.pop(0)
             elif edit == "count":
                 data["history"]["sourceGaps"] = 2
+            elif edit == "zero":
+                data["history"]["sourceGaps"] = 0
             elif edit == "pin":
                 refs[0]["sha256"] = ""
             elif edit == "result":
@@ -228,9 +236,7 @@ class AdmissionReview(unittest.TestCase):
         shared = dict(path="verification/results/index.json", sha256="a" * 64)
         other = dict(path="verification/results/undated/index.json", sha256="b" * 64)
         for i, f in enumerate(jobs):
-            key = f["id"]
-            paths = [f"jobs/{key}.json", f"results/{key}/result.json"]
-            f["sources"] = [dict(path=p, sha256="e" * 64) for p in paths]
+            f["sources"] = sources(f["id"])[:2]
             f["sources"].append(shared if i % 2 else other)
         jobs[1]["sources"].extend([dict(shared), other])
         context, rows = self.checked(data)
@@ -272,3 +278,25 @@ class AdmissionReview(unittest.TestCase):
                 gates.losses(context, rows, POLICY, "index")
         with self.assertRaises(ValueError):
             gates.losses(*self.checked(self.partial()), POLICY, "result")
+
+    def test_a_zero_count_cannot_hide_an_unpaired_receipt_or_a_divergent_source(self):
+        data = scenario(2)
+        with self.assertRaisesRegex(ValueError, "missing source"):
+            gates.context(data, "pin", require_sources=True)
+        first, second = data["history"]["jobs"]
+        first["sources"] = sources(first["id"])
+        second["sources"] = sources(second["id"])
+        original = first["sources"]
+        for refs in (original[:-1], original[::2], original[1:], [],
+                     [*original[:2], dict(original[2], sha256="d" * 64)],
+                     [*original, dict(original[1], sha256="d" * 64)],
+                     [dict(original[0], path="verification/jobs/2026/12/01/job000.json"), *original[1:]]):
+            first["sources"] = refs
+            with self.assertRaises(ValueError):
+                gates.context(data, "pin")
+        # A reconciled receipt may be the sole source of the spec.
+        first["sources"] = [*original[1:], dict(original[0], path=original[1]["path"] + "#/job/spec")]
+        self.assertIsNone(self.checked(data, require_sources=True)[1][0]["gap"])
+        first["sources"][-1]["path"] = second["sources"][1]["path"] + "#/job/spec"
+        with self.assertRaisesRegex(ValueError, "embedded"):
+            gates.context(data, "pin")

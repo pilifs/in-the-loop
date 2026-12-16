@@ -22,6 +22,7 @@ def reader(runner_time=None, timeout_policy=None):
     tools = ROOT / "llm-dlc/tools"
     inputs = {"__main__.py": tools / "loop.py", "inbox_policy.py": tools / "inbox_policy.py",
               "scheduling.py": ROOT / "jobs/scheduling.py",
+              "loop_review/verification_layout.py": ROOT / "verification/layout.py",
               "runner_time.py": runner_time or ROOT / "jobs/runner_time.py",
               "runner_capacity.py": ROOT / "jobs/runner_capacity.py",
               "worker_slots.py": ROOT / "jobs/worker_slots.py",

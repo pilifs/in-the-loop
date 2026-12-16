@@ -167,7 +167,7 @@ def run(args, offline):
         if sha != digest(encode(data)):
             raise ValueError("expected a canonical history")
     review = json.loads(args.time_review.read_bytes()) if args.time_review else None
-    context, baselines = gates.context(data, sha, review)
+    context, baselines = gates.context(data, sha, review, require_sources=True)
     if context.get("sourceGaps"):
         print(f"Partial import · {context['sourceGaps']} source gaps · "
               "affected admissions cannot establish preservation", file=sys.stderr)
