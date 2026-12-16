@@ -1,35 +1,22 @@
 """Import time observations and the reported runner versions, without loading code from the tree."""
-import hashlib
 import re
-import subprocess
 
-from . import capacity_versions, capture, digest, encode, proposal
+from . import capture, digest, encode, proposal, runner_inventory
 
 
-def _version(tree, commit):
-    # The current caller uses the expanded code_files inventory. Older inventories
-    # and callers do not establish use of the reviewed interface.
-    if not isinstance(commit, str) or not re.fullmatch("[0-9a-f]{40}", commit):
-        return None
-    try:
-        runner = capture.LocalTree(tree.repo_root, commit)
-        if runner.sha != commit:
-            return None
-        layout = capacity_versions._layout(runner, commit)
-        paths = [p for p, _ in layout]
-        if "jobs/runner_time.py" not in paths:
-            return dict(legacy=True)
-        blobs = runner.read_many(paths)
-        inventory = hashlib.sha256()
-        for path, (_, size) in layout:
-            raw = blobs[path]
-            if len(raw) != size:
-                raise ValueError("incomplete runner inventory")
-            inventory.update(f"{path}\0{size}\0".encode() + raw)
-        return dict(digest=inventory.hexdigest(), caller=digest(blobs["jobs/pipeline.py"]),
-                    code={k: digest(blobs["jobs/" + name]) for k, name in proposal.NAMES.items()})
-    except (OSError, ValueError, KeyError, subprocess.CalledProcessError):
-        return None
+def runner_versions(tree, commits):
+    # Only runners with the reviewed time interface use this inventory.
+    names = {key: "jobs/" + name for key, name in proposal.NAMES.items()}
+    sources = ("jobs/pipeline.py", *names.values())
+    versions = dict.fromkeys(commits)
+    inventories = runner_inventory.read(tree, versions, sources=sources, marker="jobs/runner_time.py")
+    for key, source in inventories.items():
+        if source is runner_inventory.NO_MARKER:
+            versions[key] = dict(legacy=True)
+        elif all(path in source.files for path in sources):
+            versions[key] = dict(digest=source.expanded, caller=source.files["jobs/pipeline.py"],
+                                 code={k: source.files[path] for k, path in names.items()})
+    return versions
 
 
 def _fields(job, result):
@@ -68,5 +55,5 @@ def at(root, revision):
 
     history = capture.capture(tree, observe=observe)
     commits = sorted({row["runnerCommit"] for row in history["jobs"] if row.get("runnerCommit")})
-    versions = {sha: _version(tree, sha) for sha in commits}
+    versions = runner_versions(tree, commits)
     return dict(schema=SCHEMA, history=history, versions=versions, evidence=details)

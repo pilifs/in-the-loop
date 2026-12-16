@@ -48,6 +48,19 @@ The separate worker comparison could link 127 of 4,031 jobs to unique starts.
 It reproduced the two recorded threshold results with 41 and 25 blocked jobs respectively.
 The remaining jobs have no such attribution.
 
+## Rebuilding runner code identities
+
+The [runner inventory reader](../tools/loop_review/runner_inventory.py) rebuilds the code identities used by admission, capacity and time reviews in batches.
+On the 299 distinct runner commits named by the December result files, all three projections matched their previous outputs.
+Rebuilding worker identities used 333 Git calls and 20,935,392 output bytes, down from 2,413 calls and 446,000,814 bytes.
+This comparison counts the local read commands and their standard output for the sorted commit list.
+It excludes finding the list and opening the repository.
+The capacity importer already batched these reads and now shares its pass with admission checks.
+The [admission comparison](../tools/loop_review/admissions.md) and [capacity report and fork](../tools/loop_review/capacity.md) retained their original digests.
+Only 85 of the 281 admissions with explicit prerequisites have the clocks needed to reproduce their gate.
+The capacity report still has 28 source mismatches.
+A match establishes the reported source identity under a known file layout. It cannot establish that the machine executed those bytes.
+
 ## Previous startup measurement
 
 The [benchmark](../../engine/review_benchmark.py) opened the same Tika registration three times on CPU 6 of the shared virtualized AMD Ryzen AI Max+ 395 host.

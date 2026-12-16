@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T16:43:10.158Z",
-  "duration_seconds": 6263,
+  "ended": "2026-12-16T16:47:54.644Z",
+  "duration_seconds": 6548,
   "stats": {
     "turns": 3,
-    "api_calls": 534,
-    "tool_calls": 920,
+    "api_calls": 563,
+    "tool_calls": 969,
     "tool_errors": 12,
     "compactions": 2,
     "peak_context_tokens": 355288,
     "usage": {
-      "input_tokens": 965410,
-      "output_tokens": 187283,
-      "cache_read_input_tokens": 117042082,
+      "input_tokens": 997984,
+      "output_tokens": 195239,
+      "cache_read_input_tokens": 126456892,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 473,
-    "Bash": 414,
-    "followup_task": 9,
+    "exec": 498,
+    "Bash": 436,
+    "followup_task": 11,
     "spawn_agent": 9,
     "send_message": 8,
     "apply_patch": 6,
@@ -81,24 +81,24 @@
     {
       "index": 2,
       "started": "2026-12-16T16:19:16.385Z",
-      "ended": "2026-12-16T16:43:10.158Z",
+      "ended": "2026-12-16T16:47:54.644Z",
       "turns": 1,
-      "api_calls": 144,
+      "api_calls": 173,
       "usage": {
-        "input_tokens": 311673,
-        "output_tokens": 43593,
-        "cache_read_input_tokens": 29886318,
+        "input_tokens": 344247,
+        "output_tokens": 51549,
+        "cache_read_input_tokens": 39301128,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 308564
+      "peak_context_tokens": 338900
     }
   ],
   "log": {
-    "sha256": "f780607ea5ee27cec8974fc3636340700ea982bd1fe1b3a8c47d59e856d1d46f",
-    "bytes": 7999896,
-    "lines": 4443,
+    "sha256": "af3f82b12af67aeb005edef585f5bdb2b25c2c747672d43fc2bc1d01c63a92c0",
+    "bytes": 8261654,
+    "lines": 4677,
     "gzip_bytes": null,
-    "cutId": "d371e98c41732c1ba9f200f96699a9e690deaab2eb08cf25c7b49057309d92fd",
+    "cutId": "45840100faa14ebc2c1c9f4bdc81bbb5a10b53afe9603083dd9f4bcb2b5ef1c9",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -199,6 +199,14 @@
       "summary": "Replay shared session forks with one causal transition",
       "body": "Track the first divergence and the latest propagation step across shared contexts. The Rust journal and projected session histories use one transition, and prompt forks share the read and write propagation rule. The adapter checks all baselines and keeps the source-only reader for independent audits. Pinned restarts, both linked job comparisons and 2,000 generated histories matched. The changed suite passed 420 tests across 19 targets.",
       "log_sha256": "f780607ea5ee27cec8974fc3636340700ea982bd1fe1b3a8c47d59e856d1d46f"
+    },
+    {
+      "change_id": "ymontwuvtxuuqmzwskstpkuppkktlunl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Batch source verification for runner admission and time reviews",
+      "body": "Build both historical runner inventories once from verified Git objects and share them across the three projections. Compared all three against their previous results for 299 runner commits. Worker verification used 333 Git commands instead of 2,413. Pinned admission, capacity, fork and dependency digests matched. The changed suite passed 340 tests across 15 targets.",
+      "log_sha256": "af3f82b12af67aeb005edef585f5bdb2b25c2c747672d43fc2bc1d01c63a92c0"
     }
   ],
   "logs": {
@@ -307,6 +315,15 @@
       "lines": 4443,
       "gzip_bytes": null,
       "cutId": "d371e98c41732c1ba9f200f96699a9e690deaab2eb08cf25c7b49057309d92fd",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "af3f82b12af67aeb005edef585f5bdb2b25c2c747672d43fc2bc1d01c63a92c0": {
+      "url": null,
+      "bytes": 8261654,
+      "lines": 4677,
+      "gzip_bytes": null,
+      "cutId": "45840100faa14ebc2c1c9f4bdc81bbb5a10b53afe9603083dd9f4bcb2b5ef1c9",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

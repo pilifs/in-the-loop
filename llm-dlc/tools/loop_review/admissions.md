@@ -78,7 +78,11 @@ A reviewer who cannot access these records should use a [numbered time review](s
 [Capture](admission_capture.py) reads explicit job prerequisites, replacement links and worker resources from the same reconciled records as the time review.
 A local worker group hashes the machine label and PID.
 It conveys neither an authenticated identity nor a unique slot.
-[Worker verification](worker_version.py) hashes paths and bytes from the runner revision under the two recorded file inventories without executing historical Python.
+The [inventory reader](runner_inventory.py) hashes paths, lengths and bytes at the runner revision under both recorded layouts without executing historical Python.
+[Worker verification](worker_version.py) selects the scheduler and candidate digests from that inventory.
+The capacity and time audit readers check their own subsets from the same representation.
+A batch reads identical objects once while they fit in its local cache and verifies each supplied object against its Git identifier.
+The runner digest remains SHA-256.
 An unavailable or unmatched inventory, a different scheduler, a missing admission clock or an uncertain attempt leaves a gap.
 
 The [reader](admission.py) checks a necessary condition at an observed admission.

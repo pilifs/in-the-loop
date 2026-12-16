@@ -1,9 +1,5 @@
 """Rebuild the versions behind local resource admissions without running historical code."""
-import hashlib
-import re
-import subprocess
-
-from .worker_version import _CORE, _EXTRA, _VERIFY
+from . import runner_inventory
 
 
 # The combinations of jobs/pipeline.py and all workload modules at the runner
@@ -46,81 +42,20 @@ _RECORDED = {
 }
 
 
-def _layout(tree, commit):
-    listing = tree._git_bytes("ls-tree", "-rlz", commit, "--", "jobs", "verification/schema", *_VERIFY, *_EXTRA)
-    files = {}
-    for row in filter(None, listing.split(b"\0")):
-        meta, name = row.split(b"\t", 1)
-        path = name.decode()
-        if path not in _VERIFY + _EXTRA and (not _CORE.fullmatch(path) or path.rsplit("/", 1)[1].startswith("test_")):
-            continue
-        mode, kind, oid, size = meta.split()
-        if kind != b"blob" or mode not in (b"100644", b"100755") or "\n" in path or path in files:
-            raise ValueError("unexpected runner source entry")
-        files[path] = oid, int(size)
-    if "jobs/pipeline.py" not in files or sum(size for _, size in files.values()) > 8 << 20:
-        raise ValueError("missing or oversized runner inventory")
-    return tuple(sorted(files.items()))
-
-
-def _version(tree, layout, blobs):
-    if sum(map(len, blobs.values())) > 32 << 20:
-        blobs.clear()
-    needed = sorted({oid for _, (oid, _) in layout} - blobs.keys())
-    if needed:
-        raw = tree._git_bytes("cat-file", "--batch", input_bytes=b"\n".join(needed) + b"\n")
-        pos = 0
-        for oid in needed:
-            start = raw.index(b"\n", pos) + 1
-            given, kind, size = raw[pos:start].split()
-            pos = start + int(size) + 1
-            if given != oid or kind != b"blob" or raw[pos-1:pos] != b"\n":
-                raise ValueError("incomplete runner source")
-            blobs[oid] = raw[start:pos-1]
-    core, expanded, gate = hashlib.sha256(), hashlib.sha256(), hashlib.sha256()
-    recorded = hashlib.sha256()
-    for path, (oid, size) in layout:
-        data = blobs[oid]
-        if len(data) != size:
-            raise ValueError("runner source length mismatch")
-        entry = f"{path}\0{size}\0".encode() + data
-        expanded.update(entry)
-        if path not in _EXTRA:
-            core.update(entry)
-        if path == "jobs/pipeline.py" or path.startswith("jobs/workloads/"):
-            gate.update(entry)
-            recorded.update(entry)
-        elif path in ("jobs/runner_capacity.py", "jobs/worker_slots.py"):
-            recorded.update(entry)
-    if recorded.hexdigest() in _RECORDED:
-        return dict(digests=[expanded.hexdigest()], gate="recorded")
-    if gate.hexdigest() in _LEGACY_CORE:
-        return dict(digests=[core.hexdigest()], gate="legacy")
-    if gate.hexdigest() in _LEGACY_EXPANDED:
-        return dict(digests=[expanded.hexdigest()], gate="legacy")
-    return dict(digests=sorted({core.hexdigest(), expanded.hexdigest()}), gate=None)
+def project(inventory):
+    if inventory is None:
+        return dict(digests=[], gate=None)
+    if inventory.recorded in _RECORDED:
+        return dict(digests=[inventory.expanded], gate="recorded")
+    if inventory.gate in _LEGACY_CORE:
+        return dict(digests=[inventory.core], gate="legacy")
+    if inventory.gate in _LEGACY_EXPANDED:
+        return dict(digests=[inventory.expanded], gate="legacy")
+    return dict(digests=inventory.digests, gate=None)
 
 
 def read(tree, commits):
-    """Use capture.LocalTree for local-only Git reads. A missing tree leaves just its own gap."""
-    results = {c: dict(digests=[], gate=None) for c in commits if isinstance(c, str)}
-    candidates = [c for c in results if re.fullmatch("[0-9a-f]{40}", c)]
-    if not candidates:
-        return results
-    try:
-        rows = tree._git_bytes("cat-file", "--batch-check=%(objectname) %(objecttype)",
-                               input_bytes="".join(c + "\n" for c in candidates).encode())
-    except (OSError, subprocess.CalledProcessError):
-        return results
-    versions, blobs = {}, {}
-    for commit, row in zip(candidates, rows.splitlines()):
-        if row != (commit + " commit").encode():
-            continue
-        try:
-            layout = _layout(tree, commit)
-            if layout not in versions:
-                versions[layout] = _version(tree, layout, blobs)
-            results[commit] = versions[layout]
-        except (ValueError, OSError, subprocess.CalledProcessError):
-            continue
-    return results
+    """A missing tree leaves just its own gap."""
+    keys = dict.fromkeys(c for c in commits if isinstance(c, str))
+    inventories = runner_inventory.read(tree, keys)
+    return {key: project(inventories.get(key)) for key in keys}

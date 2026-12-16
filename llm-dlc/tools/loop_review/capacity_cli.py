@@ -152,10 +152,8 @@ def run(args, offline):
     if bool(revision) == bool(args.history) or save and not revision:
         raise ValueError("supply a history or --rev with optional --save")
     if revision:
-        from . import ROOT, admission_capture, capacity_versions, capture
-        data = admission_capture.at(revision)
-        commits = sorted({f["runnerCommit"] for f in data["history"]["jobs"] if f.get("runnerCommit")})
-        data["capacityVersions"] = capacity_versions.read(capture.LocalTree(ROOT, revision), commits)
+        from . import admission_capture
+        data = admission_capture.at(revision, include_capacity=True)
         sha = digest(encode(data))
     sys.addaudithook(offline)
     if not revision:

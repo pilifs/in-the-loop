@@ -129,7 +129,7 @@ A preservation check that passed despite a hidden out-of-scope conflict would st
 
 ## Evidence for an admission
 
-* The [version importer](capacity_versions.py) reconstructs the code inventory at the commit each worker named.
+* The [version importer](capacity_versions.py) checks the recorded gate signatures against the [source inventory](runner_inventory.py) at the commit each worker named.
   It reuses Git blobs and identical inventories and never executes historical code.
   It recognizes the runner and workload files examined for the example, and the first runner with capacity observations.
   A new combination needs a review of its planner, reservation and admission rules before adding its digest.

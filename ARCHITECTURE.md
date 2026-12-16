@@ -421,7 +421,9 @@ For a [combined edit](llm-dlc/tools/loop_review/combine.md#apply-the-second-chan
 The combined regression retains the receipts for the protected warning changes even when other jobs exercise the same calls.
 No incoming code runs and the checkout remains unchanged.
 The [runner audit](llm-dlc/tools/loop_review/audit.md) checks collected time decisions against a selected signed review.
-The [importer](llm-dlc/tools/loop_review/audit_capture.py) reconstructs each reported runner inventory at the runner's own commit.
+The [collector import](llm-dlc/tools/loop_review/audit_capture.py), admission importer and capacity review use one [runner inventory reader](llm-dlc/tools/loop_review/runner_inventory.py).
+It reconstructs the original and expanded file sets at the commit each worker reported, verifies the Git objects before reuse and computes the same ordered digest as the runner.
+Each review selects its own source checks from those inventories. A matching inventory alone cannot establish which rules a worker used.
 The [reader](llm-dlc/tools/loop_review/audit_runner.py) checks the caller and both rule digests, verifies the decisions and distinguishes calls seen on reviewed jobs from new inputs.
 A [single-call regression](llm-dlc/tools/loop_review/call_case.py) can retain a conflicting input for a trusted local runner to repeat.
 [Repair review](llm-dlc/tools/loop_review/repair.md) brings the whole pinned collection back to the original declaration and history.
@@ -522,7 +524,7 @@ The [offline chart](llm-dlc/tools/loop_review/worker_page.py) presents separate,
 The [worker CLI](llm-dlc/tools/loop_review/worker_cli.py) exports the reader, history and comparison commands together.
 `loop.py simulate` [generates schedules](llm-dlc/tools/loop_review/worker_simulation.py) to check the reader with delayed releases and missing evidence against known occupancy.
 [Capacity review](llm-dlc/tools/loop_review/capacity.md) combines all three local limits and the runner’s original physical memory checks.
-The [version importer](llm-dlc/tools/loop_review/capacity_versions.py) rebuilds runner digests from local Git without loading old code.
+The [capacity version reader](llm-dlc/tools/loop_review/capacity_versions.py) identifies recognized gate implementations from the same source inventory used for admissions, without loading old code.
 The [reader](llm-dlc/tools/loop_review/capacity.py) checks each recorded reservation and bounds earlier simultaneous starts by the largest subset that fits all three limits.
 The [command](llm-dlc/tools/loop_review/capacity_cli.py) exports the [offline comparisons](llm-dlc/tools/loop_review/capacity_page.py), each with its own report digest.
 The [counterproposal reader](llm-dlc/tools/loop_review/capacity_fork.py) derives the relaxed ceilings from the visible demand outside the original scope and verifies [a returned preview](llm-dlc/tools/loop_review/capacity.md#return-a-counterproposal) against both plans.

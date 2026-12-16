@@ -580,16 +580,14 @@ class Review(unittest.TestCase):
     def test_collected_rule_uses_the_runner_revision_and_stops_at_a_bad_budget(self):
         from loop_review import audit_capture, audit_runner, call_case
 
-        # The collector and the original runner can have different source bytes.
-        runner = mock.Mock(sha="1" * 40)
-        blobs = {"jobs/pipeline.py": b"caller", "jobs/timeout_policy.py": b"rules", "jobs/runner_time.py": b"edit"}
-        runner.read_many.return_value = blobs
-        layout = [(path, (None, len(raw))) for path, raw in sorted(blobs.items())]
-        collector = mock.Mock(sha="2" * 40)
-        with (mock.patch.object(capture, "LocalTree", return_value=runner) as open_tree,
-              mock.patch.object(audit_capture.capacity_versions, "_layout", return_value=layout)):
-            version = audit_capture._version(collector, runner.sha)
-            open_tree.assert_called_once_with(collector.repo_root, runner.sha)
+        # The audit uses the reported runner commit, independent of the collector.
+        runner, collector = "1" * 40, mock.Mock(sha="2" * 40)
+        files_at_runner = {"jobs/pipeline.py": digest(b"caller"), "jobs/timeout_policy.py": digest(b"rules"),
+                           "jobs/runner_time.py": digest(b"edit")}
+        inventory = mock.Mock(expanded=digest(b"inventory"), files=files_at_runner)
+        with mock.patch.object(audit_capture.runner_inventory, "read", return_value={runner: inventory}) as read:
+            version = audit_capture.runner_versions(collector, [runner])[runner]
+            self.assertEqual(list(read.call_args.args[1]), [runner])
             self.assertEqual(version["code"]["choices"], digest(b"edit"))
             collector.read_many.assert_not_called()
 
