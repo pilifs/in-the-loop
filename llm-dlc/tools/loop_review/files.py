@@ -25,7 +25,11 @@ def save(path, document):
 
 
 def read(path, expected=None):
-    sha, separator, data = Path(path).read_bytes().partition(b"\n")
+    return unpack(Path(path).read_bytes(), expected)
+
+
+def unpack(raw, expected=None):
+    sha, separator, data = raw.partition(b"\n")
     if not separator or not data.endswith(b"\n") or digest(data[:-1]).encode() != sha:
         raise ValueError("history digest mismatch or truncated history")
     if expected and sha.decode() != expected:

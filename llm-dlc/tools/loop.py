@@ -16,6 +16,8 @@ def parser():
 
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = cli.add_subparsers(dest="command", required=True)
+    demo = commands.add_parser("demo", help="follow a runner fix across eight recorded fixture jobs", allow_abbrev=False)
+    demo.add_argument("--html", type=Path, help="write an interactive offline walkthrough to a new file")
     impact.arguments(commands.add_parser("impact", help=impact.__doc__, allow_abbrev=False))
     source_review.arguments(commands.add_parser("review", help=source_review.__doc__, allow_abbrev=False))
     audit_runner.arguments(commands.add_parser("audit-runner", help=audit_runner.__doc__, allow_abbrev=False))
@@ -425,6 +427,9 @@ def evaluate(args):
 def main():
     started = time.perf_counter()
     args = parser().parse_args()
+    if args.command == "demo":
+        from loop_review import demo
+        return demo.run(args, offline)
     if args.command == "review":
         from loop_review import proposal as source_review
         return source_review.run(args, offline)

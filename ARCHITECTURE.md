@@ -318,6 +318,8 @@ The [repair reader](llm-dlc/tools/loop_review/repair.py) derives the conflicting
 The patch writer also reimports that collection from Git and includes the later calls and receipt bindings in the checkout regression.
 For a repair, the [subsequent audit](llm-dlc/tools/loop_review/repair.md#check-the-next-collection) requires the earlier checked receipts to remain intact and a distinct new observation of each corrected input.
 The browser shows those separately pinned observations only for the audited attempt.
+The [offline example](llm-dlc/tools/loop_review/repair.md#the-eight-job-example) uses the same readers on eight disposable jobs.
+Both the checkout and the standalone reader include the [demo command](llm-dlc/tools/loop_review/demo.py), signed journal and two collection snapshots.
 The reader [groups conflicting calls](llm-dlc/tools/loop_review/implementation.md#when-identical-inputs-need-different-answers) and bounds unavoidable differences for a deterministic rule.
 The [proposal reader](llm-dlc/tools/loop_review/edits.py) can replace named exceptions with their purposes after comparing the broader rule on the same jobs.
 [Admission review](llm-dlc/tools/loop_review/admissions.md) checks the explicit job prerequisite gate at recorded admissions.

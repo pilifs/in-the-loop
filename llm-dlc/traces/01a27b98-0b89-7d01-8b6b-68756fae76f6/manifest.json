@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T03:40:16.150Z",
-  "duration_seconds": 22524,
+  "ended": "2026-12-16T03:49:02.583Z",
+  "duration_seconds": 23050,
   "stats": {
     "turns": 14,
-    "api_calls": 1759,
-    "tool_calls": 2977,
+    "api_calls": 1798,
+    "tool_calls": 3045,
     "tool_errors": 40,
     "compactions": 11,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 3258361,
-      "output_tokens": 712444,
-      "cache_read_input_tokens": 332329674,
+      "input_tokens": 3302942,
+      "output_tokens": 728866,
+      "cache_read_input_tokens": 341425420,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1548,
-    "Bash": 1253,
-    "apply_patch": 82,
-    "spawn_agent": 40,
+    "exec": 1584,
+    "Bash": 1280,
+    "apply_patch": 86,
+    "spawn_agent": 41,
     "followup_task": 26,
     "send_message": 24,
     "list_agents": 4
@@ -62,6 +62,7 @@
     "llm-dlc/tools/loop_review/capture.py",
     "llm-dlc/tools/loop_review/combination.py",
     "llm-dlc/tools/loop_review/combine.md",
+    "llm-dlc/tools/loop_review/demo.py",
     "llm-dlc/tools/loop_review/exchange.py",
     "llm-dlc/tools/loop_review/files.py",
     "llm-dlc/tools/loop_review/impact.md",
@@ -73,6 +74,7 @@
     "llm-dlc/tools/loop_review/proposal.py",
     "llm-dlc/tools/loop_review/proposal_writer.py",
     "llm-dlc/tools/loop_review/quorum/rehearse.py",
+    "llm-dlc/tools/loop_review/repair.md",
     "llm-dlc/tools/loop_review/repair.py",
     "llm-dlc/tools/loop_review/review_patch.py",
     "llm-dlc/tools/loop_review/runner_case.py",
@@ -241,24 +243,24 @@
     {
       "index": 11,
       "started": "2026-12-16T03:18:40.395Z",
-      "ended": "2026-12-16T03:40:16.150Z",
+      "ended": "2026-12-16T03:49:02.583Z",
       "turns": 1,
-      "api_calls": 108,
+      "api_calls": 147,
       "usage": {
-        "input_tokens": 207207,
-        "output_tokens": 38569,
-        "cache_read_input_tokens": 16218124,
+        "input_tokens": 251788,
+        "output_tokens": 54991,
+        "cache_read_input_tokens": 25313870,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 209433
+      "peak_context_tokens": 252353
     }
   ],
   "log": {
-    "sha256": "408bf8c9770389d6cee7cdd31f9990d84229f6a9f7b92d2016aa10ca081663cc",
-    "bytes": 26054217,
-    "lines": 14063,
+    "sha256": "5ab47a9d96c73e5345991eaefacd954a61c5438b2514e416e4687df6a11edafe",
+    "bytes": 26443893,
+    "lines": 14365,
     "gzip_bytes": null,
-    "cutId": "2c0f8ad4418e218883e0b28761a3a69cb4d1cb44971c8278a63494cddde83f53",
+    "cutId": "7ad1e5c4f194968497ff162a30c94918153241cc21af9af6e93c9686f48dfa6c",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -575,6 +577,14 @@
       "summary": "Reuse verified inputs across a source review and its repair",
       "body": "A parent review could reproduce the same declaration three times before a teammate saw the result. Reuse the checked policy only for identical canonical receipts in one verification and keep the original comparison available to the repair. Every edit still needs its own three rounds of answers.\n\nIn seven paired trials, checking the two drafts took a median 774 ms instead of 1,049 ms and rendering them took 884 ms instead of 1,181 ms. The three-draft audit fell from 1,168 to 891 ms. Earlier JSON, HTML, digests, return codes and patch bytes reproduced. All 23 selected tests passed.",
       "log_sha256": "408bf8c9770389d6cee7cdd31f9990d84229f6a9f7b92d2016aa10ca081663cc"
+    },
+    {
+      "change_id": "sqwprmvollnypurpukootszzmqoyoyol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ship an eight-job worker review in the offline reader",
+      "body": "Run loop.py demo --html review.html to see why a passing job got 60 seconds for a 91-second step. Choose among three real source comparisons and switch collections to see which worker receipt resolved the remaining question. The reader includes only the signed fixture review and two projected collections for this example, so it needs no Git history or worker.\n\nThe checkout and an isolated reader produced identical pages. Rendering took a median 152 ms across nine fresh processes with warm files. The audits matched a restored fixture repository, six altered or missing data files were rejected, and Chromium exercised both widths. All 366 selected tests and cost lint passed.",
+      "log_sha256": "5ab47a9d96c73e5345991eaefacd954a61c5438b2514e416e4687df6a11edafe"
     }
   ],
   "logs": {
@@ -926,6 +936,15 @@
       "lines": 14063,
       "gzip_bytes": null,
       "cutId": "2c0f8ad4418e218883e0b28761a3a69cb4d1cb44971c8278a63494cddde83f53",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "5ab47a9d96c73e5345991eaefacd954a61c5438b2514e416e4687df6a11edafe": {
+      "url": null,
+      "bytes": 26443893,
+      "lines": 14365,
+      "gzip_bytes": null,
+      "cutId": "7ad1e5c4f194968497ff162a30c94918153241cc21af9af6e93c9686f48dfa6c",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

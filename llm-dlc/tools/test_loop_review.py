@@ -35,6 +35,17 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_offline_example_keeps_the_last_step_open_until_the_eighth_job(self):
+        from loop_review import demo
+
+        with mock.patch.object(implementation, "answer", side_effect=AssertionError("demo executed a rule")):
+            review, _, (seven, eight) = demo.compare()
+        self.assertEqual([a["fixed"] for a in review.summary["attempts"]], [0, 2, 3])
+        self.assertEqual((seven["observed"], seven["ok"]), (1, False))
+        self.assertEqual((eight["observed"], eight["ok"]), (2, True))
+        step, = [g for g in seven["groups"] if not g["matches"]]
+        self.assertEqual(step["typedInput"], '["step",14392.0,91.0]')
+
     def test_repaired_input_needs_a_distinct_observation_and_the_old_receipts(self):
         from loop_review import repair
 

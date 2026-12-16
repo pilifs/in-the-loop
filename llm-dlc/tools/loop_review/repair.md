@@ -5,6 +5,36 @@ Keep the earlier review intact.
 Give the next reviewer both the original comparison and the first unsupported decision on the new job.
 [The 60-second fault](../../loops/getintheloop-north-star-results.md#the-missed-input-in-the-next-review) is an example.
 
+## The eight-job example
+
+[Open the offline walkthrough](README.md#try-an-offline-review) to see the difference between a rule answering correctly and a worker reporting that answer.
+The example came from a disposable repository with the factory's real pipeline.
+A short test took 1.60 times its one-second estimate.
+Three drafts all add a warning for test jobs over 1.25 times the estimate.
+The first also introduced two mistakes, both returning 60 seconds.
+The next fixed only job budgets. The last also fixed the explicit step limit.
+
+The [journal](examples/repair/correction.loop) contains the signed one-job review, the first five collected receipts and the three witnessed attempts.
+The [seven-job collection](examples/repair/partial.loop) contains two jobs on the corrected runner.
+The [eighth job](examples/repair/complete.loop) exercises the remaining step.
+All eight jobs passed with their respective limits.
+The example contains test inputs, time-rule sources, signatures and projected observations from these fixtures.
+The review keys are local, and the collection pins identify the included observations.
+This example starts with one job. The [larger comparison](../../loops/getintheloop-north-star-results.md#which-corrections-did-a-worker-actually-report) starts with 4,031.
+
+To verify the two stages separately, run these commands in the checkout.
+The first audit exits 1 for the missing step.
+The second exits 0.
+
+```sh
+demo=llm-dlc/tools/loop_review/examples/repair
+pin=a10bb30a49835d8ee68bf84369ab46167419baa17610f73d05d3333eaf785697
+python3 llm-dlc/tools/loop.py audit-runner "$demo/correction.loop" --expect "$pin" --attempt 3 \
+  --collection "$demo/partial.loop" --pin 4f00b0e775388763638e9d528e43a55d7c004177643171cb51a3d357777c9499
+python3 llm-dlc/tools/loop.py audit-runner "$demo/correction.loop" --expect "$pin" --attempt 3 \
+  --collection "$demo/complete.loop" --pin d70daea72d68974989bfcf116cf5cae16df4e9b2958698d55375117fba5144bf
+```
+
 ## Compare the two implementations
 
 Start with a [single source review](proposal.md) and a [collection from the runner audit](audit.md).

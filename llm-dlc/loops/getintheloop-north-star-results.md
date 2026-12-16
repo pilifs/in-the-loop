@@ -12,6 +12,19 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## An example that travels with the reader
+
+Run `python3 llm-dlc/tools/loop.py demo --html review.html` and [follow the missing step](../tools/loop_review/repair.md#the-eight-job-example).
+The example contains eight disposable jobs collected in a separate repository.
+The first test supplied an example of an intended warning, four jobs exposed the effect of the erroneous edit and three tested the corrected rule.
+The reader verifies a 56,212-byte signed journal and two separate snapshots.
+The earlier snapshot lacks the corrected step. The last one supplies it.
+
+The checkout and standalone reader generated identical HTML.
+Nine fresh processes with warm files took a median 152 ms to verify and render the example on the same Ryzen host.
+Each process saw the reader, Python, an empty output directory and no network or executable search path.
+Chromium exercised the three attempts, both snapshots and receipt navigation at 390 and 1,280 pixels.
+
 ## Time from a correction to a checked comparison
 
 Recording the corrected warning rule against the original review and the single missed budget input below took a median **708 ms** across seven fresh processes with warm files.

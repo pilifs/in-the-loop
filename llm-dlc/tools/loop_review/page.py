@@ -60,6 +60,8 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
         title = "Budget and warning review"
     if "repair" in report:
         title = "Runner repair review"
+    if followup and "previous" in followup:
+        title = "Eight passing jobs, two wrong limits"
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(STYLE)}; script-src {integrity(script)}")
     return f"""<!doctype html>
@@ -338,7 +340,8 @@ if (disclosure) {
   const receipt = add(trust, "button", (combination ? "Warning import · " : "") +
     (disclosure.pinned ? "Publisher key matched" : "Signature valid · key unpinned"));
   add(trust, "span").id = "scope";
-  add(trust, "span", " · " + num(summary.total-opened.size) + " names omitted · " + num(opened.size) + " opened");
+  const withheld = summary.total-opened.size;
+  add(trust, "span", " · " + num(withheld) + (withheld === 1 ? " name" : " names") + " omitted · " + num(opened.size) + " opened");
   add(el("identity"), "p", "Anyone with the source revision can recover the names in job order. Timings may also identify jobs.");
   fields(el("identity"), {"Publisher key SHA-256":disclosure.publisher, "Signed manifest":disclosure.manifestSha256,
     "Import scope":combination ? "Warning review import and openings" : sourceEdit ? "Historical import only" :
@@ -482,7 +485,7 @@ if (repair) {
   const progress = s.conflict === 1 ? (fixed ? "Conflict fixed" : "Conflict unresolved") :
     num(fixed)+" of "+num(s.conflict)+" conflicts fixed";
   add(heading,"strong","Attempt "+observation.selected+" · "+progress);
-  if (s.matched) add(heading,"span",num(preserved)+" of "+num(s.matched)+" prior matches preserved · "+num(failed)+" unresolved");
+  if (s.matched) add(heading,"span","Prior matches preserved · "+num(preserved)+" of "+num(s.matched)+" · "+num(failed)+" unresolved");
   const first = rows.find(r => r.conflict) ?? rows[0];
   const picker = add(box,"div",null,"line");
   const panel = add(box,"div");
@@ -539,8 +542,8 @@ if (repair) {
     select.selectedIndex = rows.indexOf(first);
     select.onchange = () => show(rows[select.selectedIndex]);
   }
-  add(picker,"p",num(rows.length)+" of "+num(s.total)+" later jobs checked · "+num(s.outside)+
-    " other versions · "+num(s.unknown)+" unknown · "+num(s.sourceGaps)+" source gaps");
+  add(picker,"p",num(rows.length)+" of "+num(s.total)+" collected jobs checked · "+num(s.outside)+
+    " on other versions · "+num(s.unknown)+" unknown · "+num(s.sourceGaps)+" source gaps");
   show(first);
   sourceDiff(box,repair,"Source changes from the original reviewed attempt",false);
   add(box,"p","This comparison repeats only the recorded rule calls. Worker outcomes remain open. The historical counts below are separate.");
@@ -1158,11 +1161,9 @@ update();
 
 
 FOLLOWUP = r"""
-if (viewData.followup.attempt === observation.selected) {
-  const f = viewData.followup, s = f.summary;
-  const select = el("repair").querySelector("select");
-  const box = add(el("repair"),"section",null,"notice "+(f.ok ? "intended" : "alert"));
-  box.id = "followup";
+function subsequent(host, select, f) {
+  const s = f.summary;
+  const box = add(host,"section",null,"notice "+(f.ok ? "intended" : "alert"));
   box.setAttribute("aria-label","Subsequent collection");
   const heading = add(box,"div",null,"line");
   add(heading,"strong","Subsequent collection · Attempt "+f.attempt+" · "+(f.ok ? "Check passed" : "Check did not pass"));
@@ -1194,7 +1195,6 @@ if (viewData.followup.attempt === observation.selected) {
       };
     }
   }
-  if (select) select.addEventListener("change",showFollowup);
   showFollowup();
   add(box,"p",num(f.added)+(f.added===1?" new job":" new jobs")+" · Earlier checked receipts retained "+num(f.retained)+
     " of "+num(f.prior)+" · Conflicts "+num(s.conflict)+" · Source gaps "+num(s.sourceGaps));
@@ -1204,5 +1204,58 @@ if (viewData.followup.attempt === observation.selected) {
     "Checked against Git":f.sourceChecked ? "Yes" : "No · Offline comparison",
     "Jobs":num(s.matched)+" matched of "+num(s.total)+" · "+num(s.outside)+" other versions · "+num(s.unknown)+" unknown"});
   add(box,"p","This separate pinned collection is outside the signed review. A match on another job leaves the original outcome open. Worker execution is not independently verified.");
+  return showFollowup;
+}
+const later = viewData.followup;
+if (later.previous) {
+  el("coverage").textContent = "1 baseline job · 8 jobs in all";
+  const intro = document.createElement("section");
+  intro.className = "notice intended";
+  el("repair").before(intro);
+  add(intro,"strong","Offline example · Disposable worker jobs");
+  add(intro,"p","A test took 1.60 times its estimate. All three drafts add the requested warning. Later jobs exposed two limits set to 60 seconds by mistake.");
+  const nav = add(intro,"div",null,"line");
+  const actions = add(nav,"div",null,"actions");
+  for (const a of observation.attempts) {
+    const label = ["Original edit","Budget fix","Both fixes"][a.number-1];
+    const button = add(actions,"button",a.number+" · "+label);
+    button.disabled = a.number === observation.selected;
+    button.onclick = () => { location.hash = "attempt-"+a.number; };
+  }
+  add(nav,"small",observation.selected === later.attempt ?
+    "Choose After 8 jobs below to see the missing step." : "Choose Both fixes to check the new jobs.");
+}
+if (later.attempt === observation.selected) {
+  const select = el("repair").querySelector("select");
+  const host = add(el("repair"),"div");
+  host.id = "followup";
+  const choices = later.previous ? [later.previous, later] : [later];
+  const buttons = [];
+  const controls = add(host,"div",null,"actions");
+  const content = add(host,"div");
+  content.setAttribute("aria-live","polite");
+  let refreshReceipt;
+  function showCollection(f) {
+    for (const [index,button] of buttons.entries()) {
+      button.disabled = f === choices[index];
+      button.setAttribute("aria-pressed",button.disabled);
+    }
+    content.replaceChildren();
+    refreshReceipt = subsequent(content,select,f);
+  }
+  if (later.previous) {
+    for (const f of choices) {
+      const button = add(controls,"button","After "+f.summary.total+" jobs");
+      button.onclick = () => showCollection(f);
+      buttons.push(button);
+    }
+    const missing = later.previous.groups.find(g => !g.matches.length);
+    if (select && missing) {
+      select.selectedIndex = repair.rows.findIndex(r => r.job === missing.original[0]);
+      select.dispatchEvent(new Event("change"));
+    }
+  }
+  if (select) select.addEventListener("change",() => refreshReceipt());
+  showCollection(choices[0]);
 }
 """

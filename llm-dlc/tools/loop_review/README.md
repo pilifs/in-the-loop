@@ -1,5 +1,26 @@
 # Review a change to the factory
 
+## Try an offline review
+
+Eight jobs passed. Two limits were wrong.
+See how a new worker receipt changes the review with Python 3.11 or later and `cryptography` 40 or later.
+Choose a fresh output path.
+
+```sh
+python3 llm-dlc/tools/loop.py demo --html review.html
+```
+
+Open `review.html` and choose **After 8 jobs**.
+The missing 91-second step now has a matching receipt.
+Expand **New job** to see the evidence, then select **Budget fix** to see which mistake that earlier draft left in place.
+[How to verify each stage](repair.md#the-eight-job-example)
+
+The [standalone reader](#share-and-verify) includes the same small example.
+Run `python3 -I reader.pyz demo --html review.html` with no checkout, Git history, network or worker.
+The example uses disposable jobs. No command in this walkthrough runs the source inside a review.
+
+## Review your own changes
+
 [Check an edit already in the checkout](impact.md) with `python3 llm-dlc/tools/loop.py impact --check`.
 It compares the runner’s actual job budgets, step limits and warnings with recorded decisions.
 Add `--intent RECEIPT` for an intentional change.
