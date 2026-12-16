@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T05:56:42.424Z",
-  "duration_seconds": 30710,
+  "ended": "2026-12-16T06:15:30.139Z",
+  "duration_seconds": 31838,
   "stats": {
-    "turns": 18,
-    "api_calls": 2393,
-    "tool_calls": 4060,
-    "tool_errors": 56,
-    "compactions": 15,
+    "turns": 19,
+    "api_calls": 2488,
+    "tool_calls": 4204,
+    "tool_errors": 57,
+    "compactions": 16,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 4416538,
-      "output_tokens": 979214,
-      "cache_read_input_tokens": 457620793,
+      "input_tokens": 4634983,
+      "output_tokens": 1016942,
+      "cache_read_input_tokens": 471574232,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2118,
-    "Bash": 1714,
+    "exec": 2188,
+    "Bash": 1776,
     "apply_patch": 103,
-    "spawn_agent": 59,
-    "send_message": 35,
-    "followup_task": 27,
+    "spawn_agent": 62,
+    "send_message": 42,
+    "followup_task": 29,
     "list_agents": 4
   },
   "files_touched": [
@@ -305,24 +305,38 @@
     {
       "index": 15,
       "started": "2026-12-16T05:27:06.210Z",
-      "ended": "2026-12-16T05:56:42.424Z",
+      "ended": "2026-12-16T05:59:34.337Z",
       "turns": 1,
-      "api_calls": 161,
+      "api_calls": 165,
       "usage": {
-        "input_tokens": 297709,
-        "output_tokens": 58724,
-        "cache_read_input_tokens": 33871406,
+        "input_tokens": 299630,
+        "output_tokens": 64643,
+        "cache_read_input_tokens": 35070615,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 298958
+      "peak_context_tokens": 300825
+    },
+    {
+      "index": 16,
+      "started": "2026-12-16T05:59:34.347Z",
+      "ended": "2026-12-16T06:15:30.139Z",
+      "turns": 1,
+      "api_calls": 91,
+      "usage": {
+        "input_tokens": 216524,
+        "output_tokens": 31809,
+        "cache_read_input_tokens": 12754230,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 215203
     }
   ],
   "log": {
-    "sha256": "7a8f0e0864946bdd1b8c7de06843d1472287df86151897c02dc5118bc5ad5f25",
-    "bytes": 35127763,
-    "lines": 19111,
+    "sha256": "ce2c2a6e2f2cdb9a99fb3582b973678acc32972531816bd092a22cac89acca30",
+    "bytes": 36776785,
+    "lines": 19815,
     "gzip_bytes": null,
-    "cutId": "93d66c3ae7c653ad4846dc3e6a30ca8ca6693382097752752ffa75d95d93cabd",
+    "cutId": "1ca0401f3ba003188c944bcc12388f2d6c2e58bb8e27a6eb5d5a2b131c1951dd",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -751,6 +765,14 @@
       "summary": "Check published observations on actual runner edits",
       "body": "Add impact --claims for the pinned factory history and --claim-evidence for a portable source comparison. The check follows actual job and step limits through 262 worker receipts. A one-second step edit preserved all job limits and crossed no threshold yet blocked 19 questions, including one refutation. The 2× draft retained all 1,021 checked paths.\n\nUse the signed proposal builder for the three local answer rounds. Four edits and controls returned identical answer files. Seven fresh checkout runs per choice with warm inputs took a median 607 ms for the protected draft, 470 ms for the unmodified checkout and 453 ms for the step change. One checkout run from an empty application cache took 12.4 seconds. The portable replay verified all four sets of answers. Offline Chromium followed the blocked refutation to its setup at two widths.\n\nAfter correcting a missing statement in the test fixture, run 45dd2852308649549c53a635f4e311c8 passed all 331 tests with no skips. The 149 originally open questions and 111 questions using other forms of evidence remain outside this check.",
       "log_sha256": "7a8f0e0864946bdd1b8c7de06843d1472287df86151897c02dc5118bc5ad5f25"
+    },
+    {
+      "change_id": "nqozywmozpwonxnkmsmkolykrnknkkzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile worker, assembly and project inputs in one pass",
+      "body": "Let project readers consume the same job specifications, receipts and assembly audit as the time importer. This lets the proof fork check job ownership without a second reconciliation or copying scripts into the review. Verified the existing pins for 4,031 jobs and 1,021 JVM paths at 73efcaff. All 2,760 tests selected for this work passed in 7d8ed1c2409844f1b755958e8f46c8ff.",
+      "log_sha256": "ce2c2a6e2f2cdb9a99fb3582b973678acc32972531816bd092a22cac89acca30"
     }
   ],
   "logs": {
@@ -1228,6 +1250,15 @@
       "lines": 19111,
       "gzip_bytes": null,
       "cutId": "93d66c3ae7c653ad4846dc3e6a30ca8ca6693382097752752ffa75d95d93cabd",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "ce2c2a6e2f2cdb9a99fb3582b973678acc32972531816bd092a22cac89acca30": {
+      "url": null,
+      "bytes": 36776785,
+      "lines": 19815,
+      "gzip_bytes": null,
+      "cutId": "1ca0401f3ba003188c944bcc12388f2d6c2e58bb8e27a6eb5d5a2b131c1951dd",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

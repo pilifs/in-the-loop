@@ -174,13 +174,15 @@ def collect(tree, collectors, *, follow=False):
     return dict(inventory=inventory, rows=rows)
 
 
-def at(revision, history_sha, *, follow=False):
-    tree = capture.LocalTree(ROOT, revision)
+def inputs(tree, *, follow=False, extra=None, audit=None):
+    """Read the reconciled time and project inputs together, including any assembly links."""
     collectors = {}
 
     names = ("/execution.json", "/observations.json") + (("/runtime.json",) if follow else ())
 
     def observe(job, result):
+        if extra:
+            extra(job, result)
         if not result:
             return
         outputs = {}
@@ -194,7 +196,13 @@ def at(revision, history_sha, *, follow=False):
             collectors[job["id"]] = dict(outputs=outputs, source=result["sourceCommit"],
                                          fulfilled=(result.get("fulfillment") or {}).get("state") == "fulfilled")
 
-    if digest(encode(capture.capture(tree, observe=observe))) != history_sha:
+    return capture.capture(tree, observe=observe, audit=audit), collectors
+
+
+def at(revision, history_sha, *, follow=False):
+    tree = capture.LocalTree(ROOT, revision)
+    history, collectors = inputs(tree, follow=follow)
+    if digest(encode(history)) != history_sha:
         raise ValueError("time history differs from the project evidence revision")
     return dict(schema=REUSE if follow else EVIDENCE, revision=revision, historySha256=history_sha,
                 **collect(tree, collectors, follow=follow))

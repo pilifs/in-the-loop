@@ -130,8 +130,8 @@ def project(job, receipt, runs, sources):
     return row
 
 
-def capture(git, *, observe=None):
-    runs, audit, rows = lineage.by_run(git), Audit(), []
+def capture(git, *, observe=None, audit=None):
+    runs, audit, rows = lineage.by_run(git), audit or Audit(), []
     for batch, refs in job_history.reconciled(git, audit):
         for key, (job, receipt) in batch.items():
             if observe:
