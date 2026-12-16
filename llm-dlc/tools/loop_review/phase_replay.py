@@ -72,10 +72,12 @@ def compare(rows, phase, effort, generation, replacement, invoke, *, proof=False
             row.update(outcome="preserved", historicalFinish=row["finish"])
         elif not row.get("gap") and "briefChanged" not in row:
             row["blockedBy"] = gaps[run].source
-            if proof:
-                row["gap"] = "preceding invocation unavailable"
-            else:
+            if not proof:
                 row["outcome"] = "dependent"
+        # The proof view counts paths that were incomplete *before* this edit.
+        # A changed frozen input and its dependents can still carry that gap.
+        if proof and run in gaps and not row.get("gap"):
+            row["gap"] = "preceding invocation unavailable"
     summary = dict(counts=dict(Counter(r["outcome"] for r in rows)), gaps=dict(reasons),
                    first=next((r["run"] for r in rows if r["outcome"] == "fresh"), None),
                    invocations=sum("invocation" in r for r in rows),

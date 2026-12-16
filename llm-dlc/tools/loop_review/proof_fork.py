@@ -36,6 +36,7 @@ def arguments(p):
     p.add_argument("--evidence", nargs=2, metavar=("FILE", "SHA256"), required=PORTABLE,
                    help="use this independently pinned projection")
     p.add_argument("--rounds", action="store_true", help="include reconstructed requests in the December reference cohort")
+    p.add_argument("--survey", action="store_true", help="compare every supported launch edit independently")
     p.add_argument("--stage", choices=phase_replay.STAGES, help="stage for the effort change")
     p.add_argument("--effort", help="proposed effort setting")
     p.add_argument("--generation", help="restrict the edit to this full generation digest")
@@ -76,6 +77,26 @@ def _inputs(args):
     return files.read(path, reference)[0]
 
 
+def _check_charge(row):
+    """A missing handoff can coexist with a real charge. Always bind it to the invocation."""
+    cost, stage = row["cost"], row["stage"]
+    if not isinstance(cost, dict) or not isinstance(row.get("invocation"), dict):
+        raise ValueError("unbound phase charge")
+    bundle._hex(cost.get("promptSha256"))
+    bundle._hex(cost.get("baseCommit"), 40)
+    if (cost.get("run") != row["run"] or cost.get("stage") != stage or not row["finish"]
+            or "launchChoice" in row or row.get("effortReceipt")
+            or any(not isinstance(cost.get(k), str) or cost[k] != row["invocation"].get(k)
+                   for k in ("model", "client", "effort"))
+            or any(type(cost.get(k)) is not int or cost[k] < 0 for k in ("legs", "reservedCents", "reportedCents"))
+            or not cost["legs"]):
+        raise ValueError("unbound phase charge")
+    if stage != "generate":
+        bundle._hex(cost.get("planSha256"))
+        if cost["planSha256"] != row.get("planSha256") or cost["baseCommit"] != row.get("planRevision"):
+            raise ValueError("unbound phase charge")
+
+
 def _check_launches(launches):
     """Bind each stage to one start and one finite set of client planner answers."""
     ordered = []
@@ -108,6 +129,8 @@ def _check_launches(launches):
             if (stage == "generate" or r["brief"] != f"{case}/assembly/{gen}/brief.md"
                     or briefs.setdefault(gen, sha) != sha):
                 raise ValueError(f"inconsistent frozen brief for {run}")
+        if "cost" in r:
+            _check_charge(r)
         if r.get("gap"):
             continue
         bundle._hex(r["contextSha256"])
@@ -116,25 +139,18 @@ def _check_launches(launches):
             bundle._hex(r["planSha256"])
         if stage == "domain" and not r.get("tasks"):
             raise ValueError("missing setup handoff")
-        if cost := r.get("cost"):
-            bundle._hex(cost["promptSha256"])
-            bundle._hex(cost["baseCommit"], 40)
-            if (cost["run"] != run or cost["stage"] != stage or not r["finish"]
-                    or any(cost[k] != r["invocation"][k] for k in ("model", "client", "effort"))
-                    or any(type(cost[k]) is not int or cost[k] < 0 for k in ("legs", "reservedCents", "reportedCents"))
-                    or not cost["legs"] or stage != "generate" and
-                    (cost["planSha256"] != r["planSha256"] or cost["baseCommit"] != r["planRevision"])):
-                raise ValueError("unbound phase charge")
-        elif "launchChoice" in r:
+        if "launchChoice" in r:
             choice = dict(schema="proof-launch-choice/v1", requested=r["requested"], selectedInvocation=r["invocation"],
                           planSha256=r.get("planSha256"))
             if digest(encode(choice)) != r["launchChoice"]:
                 raise ValueError("phase differs from the queue's launch choice")
-        elif not r.get("effortReceipt") and "round" not in r:
+        elif "cost" not in r and not r.get("effortReceipt") and "round" not in r:
             raise ValueError("missing invocation source")
         choices = r["choices"]
         key = stage, encode(r["requested"])
-        if (menus.setdefault(key, choices) != choices or choices.get(r["requested"]["effort"]) != r["invocation"]
+        prior = menus.setdefault(key, choices)
+        if (prior is not choices and encode(prior) != encode(choices)
+                or encode(choices.get(r["requested"]["effort"])) != encode(r["invocation"])
                 or any(v["client"] != r["invocation"]["client"] or v["model"] != r["invocation"]["model"]
                        or v["client"] != "agy" and v["effort"] != level for level, v in choices.items())):
             raise ValueError("inconsistent invocation choices")
@@ -248,7 +264,9 @@ def _round_summary(rows, questions, summary):
 
 def _work(evidence, rows, summary):
     ids = [j["id"] for j in evidence["jobs"]]
-    if not ids or ids != sorted(set(ids)) or len(ids) > evidence["jobsTotal"]:
+    if type(evidence["questionsTotal"]) is not int or len(evidence["questions"]) > evidence["questionsTotal"]:
+        raise ValueError("inconsistent question inventory")
+    if type(evidence["jobsTotal"]) is not int or not ids or ids != sorted(set(ids)) or len(ids) > evidence["jobsTotal"]:
         raise ValueError("empty, repeated or unordered jobs")
     jobs = {j["id"]: dict(j, questions=[], state="unknown") for j in evidence["jobs"]}
     owners = _match(jobs, rows)
@@ -390,9 +408,133 @@ def alternatives(evidence, report):
         if row["generation"] != gen or stage not in eligible:
             continue
         for level, resolved in sorted(row["choices"].items()):
-            if resolved == row["invocation"] or (stage, level) == (report["stage"], report["effort"]):
+            if encode(resolved) == encode(row["invocation"]) or (stage, level) == (report["stage"], report["effort"]):
                 continue
             yield review(evidence, generation=gen, stage=stage, effort=level)
+
+
+def _options(row, launch):
+    """All edits here change the same single request, regardless of the replacement value."""
+    levels = []
+    if row["outcome"] == "preserved":
+        recorded = encode(launch["invocation"])
+        levels = sorted(k for k, choice in launch["choices"].items() if k and encode(choice) != recorded)
+    brief = row["stage"] == "setup" and bool(row.get("briefSha256"))
+    return levels, brief
+
+
+def _audit(evidence, row, jobs, questions, counts):
+    """Exercise one concrete edit against a fresh full review, including all bindings."""
+    proposal = dict(generation=row["generation"], stage=row["stage"])
+    if row["efforts"]:
+        proposal["effort"] = row["efforts"][0]
+    else:
+        # A deterministic unequal commitment. No brief content is needed or inferred.
+        old = row["briefSha256"]
+        proposal["replacementBriefSha256"] = ("0" if old[0] != "0" else "1") + old[1:]
+    checked = review(evidence, **proposal)
+    summary = checked["summary"]
+    actual = sorted(j["id"] for r in checked["rows"] for j in r["jobs"] if j["state"] == "blocked")
+    affected = [i for i, q in enumerate(checked["questions"]) if q["state"] == "blocked"]
+    if (summary["first"] != row["run"] or actual != jobs or affected != questions
+            or counts["passes"] != summary["jobs"]["blockedPasses"]
+            or counts["alreadyUnknown"] != summary["questions"]["alreadyUnknown"]
+            or counts["refutations"] != summary["questions"]["blockedRefutations"]
+            or counts["publicationOnly"] != summary.get("rounds", {}).get("publicationOnly", 0)):
+        raise ValueError("launch survey differs from full fork replay")
+
+
+def survey(evidence, *, audit=False):
+    """Review each eligible launch independently on a single checked projection."""
+    base, nodes = replay(evidence)
+    rows, edits = [], []
+    for launch, row in zip(evidence["launches"], base["rows"], strict=True):
+        levels, brief = _options(row, launch)
+        item = dict(run=row["run"], generation=row["generation"], stage=row["stage"],
+                    case=row["case"], gap=row.get("gap"), efforts=levels,
+                    briefSha256=row["briefSha256"] if brief else None)
+        rows.append(item)
+        if levels or brief:
+            edits.append(item)
+        else:
+            item["unavailable"] = item["gap"] or "no distinct supported edit"
+
+    jobs = sorted((j for r in base["rows"] for j in r["jobs"]), key=lambda j: j["id"])
+    questions = base["questions"]
+    outputs = [dict(needs=["job/" + j["id"]]) for j in jobs]
+    for q in questions:
+        needs = ["job/" + w["job"] for w in q["workers"] if "prior" not in w]
+        if stamp := q.get("publication"):
+            needs.append(nodes["phase/" + stamp["run"]]["last"])
+        outputs.append(dict(needs=needs))
+
+    # Forward batches use one bit per proposal. Reverse batches use one bit per output.
+    index = Index(nodes)
+    selected = ["phase/" + row["run"] for row in edits]
+    reached = index.sweep([[key] for key in selected], outputs)
+    reverse = index.consumers(selected, outputs)
+    for i, (key, row, hits) in enumerate(zip(selected, edits, reached, strict=True)):
+        if hits != reverse[key]:
+            raise ValueError("launch survey differs from reverse dependencies")
+        blocked = [jobs[n] for n in hits if n < len(jobs)]
+        names = [j["id"] for j in blocked]
+        ids = [n - len(jobs) for n in hits if n >= len(jobs)]
+        affected = [questions[n] for n in ids]
+        missing = sum(q["state"] == "unknown" for q in affected)
+        lost = set(names)
+        publication = sum(
+            q["state"] == "available" and not any(w["job"] in lost and "prior" not in w for w in q["workers"])
+            for q in affected
+        )
+        counts = dict(passes=sum(j["status"] == "passed" for j in blocked), previouslyAvailable=len(ids) - missing,
+                      alreadyUnknown=missing, publicationOnly=publication,
+                      refutations=sum(q["verdict"] == "refuted" for q in affected))
+        if audit or i % 32 == 0:
+            _audit(evidence, row, names, ids, counts)
+        row.update(jobs=names, questions=ids, counts=counts)
+    return dict(schema="factory-launch-survey/v1", revision=base["revision"], evidenceSha256=base["evidenceSha256"],
+                baselineSha256=digest(encode(base)), baseline=base["summary"], eligible=len(edits), rows=rows,
+                questions=[{k: q[k] for k in ("case", "id", "state", "verdict")} for q in questions])
+
+
+def _survey(args, evidence):
+    import shlex
+
+    selectors = (args.stage, args.generation, args.effort, args.branch, args.brief, args.save, args.html)
+    if any(value is not None for value in selectors):
+        raise ValueError("use --survey alone, then select one fork to save or inspect")
+    report = survey(evidence)
+    raw = encode(report)
+    pin = digest(raw)
+    if args.expect is not None and pin != args.expect:
+        raise ValueError("launch survey differs from the supplied pin")
+    if getattr(args, "save_evidence", None):
+        files.save(args.save_evidence, evidence)
+    touched = [r for r in report["rows"] if r.get("questions")]
+    if args.json:
+        print(raw.decode())
+    else:
+        jobs, questions = report["baseline"]["jobs"], report["baseline"]["questions"]
+        print(f"{report['eligible']}/{len(report['rows'])} launches have a distinct edit · "
+              f"{len(touched)} reach a linked question")
+        print(f"Linked jobs {jobs['linked']}/{jobs['total']} · questions {questions['linked']}/{questions['total']} · "
+              f"{questions['available']} available · {questions['unknown']} already incomplete")
+        print("Up to eight launches by previously available questions affected · use --json for all launches")
+        flags = ["--rounds"] if args.rounds else []
+        if args.evidence:
+            flags.extend(["--evidence", *args.evidence])
+        if getattr(args, "rev", None):
+            flags.extend(["--rev", args.rev])
+        for item in sorted(touched, key=lambda r: -r["counts"]["previouslyAvailable"])[:8]:
+            counts = item["counts"]
+            print(f"{item['run']} · {len(item['jobs'])} jobs · {counts['previouslyAvailable']} available paths lost · "
+                  f"{counts['alreadyUnknown']} already incomplete · {counts['publicationOnly']} at publication alone")
+            edit = ["--stage", item["stage"], "--effort", item["efforts"][0]] if item["efforts"] else ["--brief", "FILE"]
+            print(" ", shlex.join([*flags, "--generation", item["generation"], *edit]))
+        print("Each change starts from the same baseline. No work dispatched.")
+        print("Evidence SHA-256", report["evidenceSha256"])
+        print("Survey SHA-256", pin)
+    return int(bool(args.check and touched))
 
 
 def describe(report, pin):
@@ -449,6 +591,8 @@ def run(args, offline):
     if args.rounds != (evidence["schema"] == ROUND_SCHEMA):
         raise ValueError("--rounds requires the matching round projection and vice versa")
     sys.addaudithook(offline)
+    if args.survey:
+        return _survey(args, evidence)
     saved = replacement = None
     if args.brief:
         raw = args.brief.read_bytes()

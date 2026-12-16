@@ -146,3 +146,148 @@ class LaunchForks(unittest.TestCase):
         a = dict(rows=[], summary=dict(gaps={}, counts={}))
         b = dict(summary=dict(counts={}, gaps={}), rows=[])
         self.assertEqual(phase_page.render(a, digest(encode(a))), phase_page.render(b, digest(encode(b))))
+
+
+class Survey(unittest.TestCase):
+    def fixture(self, *, missing=False):
+        generation, sha = digest(b"generation"), digest(b"receipt")
+        base = f"case/assembly/{generation}"
+        launches = []
+        request = dict(client="agy", model="model", effort="high")
+        for stage in phase_replay.STAGES:
+            start = digest(encode([stage, stage, "start", None]))
+            launch = dict(case="case", stage=stage, run=stage, generation=generation,
+                          start=f"{base}/{start}.json", finish=None)
+            if stage != "generate":
+                launch.update(brief=f"{base}/brief.md", briefSha256=sha, planSha256=sha)
+            if stage == "domain":
+                launch.update(tasks=[dict(job="task", sha256=sha)])
+            if missing:
+                launch["gap"] = "no recorded invocation"
+            else:
+                launch.update(requested=request, invocation=request, contextSha256=sha, effortReceipt="effort",
+                              choices=dict(low=dict(request, effort="low"), medium=request, high=request))
+            launches.append(launch)
+
+        def job(key, producer):
+            scope = dict(case="case", generation=generation, producer=producer)
+            return dict(id=key, scope=scope, gap=None, status="passed", wall=3, specSha256=sha,
+                        manifestSha256=sha, receiptSha256=sha, sourceCommit="b"*40)
+
+        workers = [dict(job="task", role="setup · test", receiptSha256=sha),
+                   dict(job="test", role="measurement", receiptSha256=sha)]
+        q = dict(case="case", id="q1", reviewSha256=sha, verdict="refuted", workers=workers)
+        return dict(schema="factory-proof-inputs/v1", revision="1"*40, historySha256=sha,
+                    questionEvidenceSha256=sha, launches=launches, **proof_fork.STUDY,
+                    jobs=[job("task", "setup"), job("test", "domain")], jobsTotal=4, questions=[q], questionsTotal=3)
+
+    def test_each_edit_is_independent_and_identity_choices_do_not_count(self):
+        evidence = self.fixture()
+        original = encode(evidence)
+        report = proof_fork.survey(evidence, audit=True)
+        self.assertEqual(encode(evidence), original)
+        self.assertEqual(report["eligible"], 3)
+        self.assertEqual(report["baseline"]["questions"]["total"], 3)
+        self.assertEqual(report["baselineSha256"], digest(encode(proof_fork.review(evidence))))
+        for row in report["rows"]:
+            self.assertEqual(row["efforts"], ["low"])
+            self.assertEqual(row["questions"], [0])
+            self.assertEqual(row["counts"]["previouslyAvailable"], 1)
+            self.assertEqual(row["counts"]["refutations"], 1)
+        self.assertEqual(report["rows"][1]["jobs"], ["task", "test"])
+        self.assertEqual(report["rows"][2]["jobs"], ["test"])
+        self.assertEqual(report, proof_fork.survey(evidence))
+
+    def test_missing_settings_are_visible_and_a_brief_only_cut_preserves_uncertainty(self):
+        report = proof_fork.survey(self.fixture(missing=True))
+        self.assertEqual(report["eligible"], 1)
+        first, setup, last = report["rows"]
+        self.assertIn("unavailable", first)
+        self.assertNotIn("questions", last)
+        self.assertEqual(setup["efforts"], [])
+        self.assertEqual(setup["counts"]["alreadyUnknown"], 1)
+        self.assertEqual(setup["counts"]["previouslyAvailable"], 0)
+        self.assertEqual(setup["counts"]["passes"], 2)
+
+    def test_reject_lost_links_in_either_or_both_graph_queries(self):
+        from unittest.mock import patch
+
+        with patch.object(proof_fork.Index, "sweep", return_value=[[], [], []]):
+            with self.assertRaisesRegex(ValueError, "reverse dependencies"):
+                proof_fork.survey(self.fixture())
+        with patch.object(proof_fork.Index, "sweep", return_value=[[], [], []]), \
+             patch.object(proof_fork.Index, "consumers", return_value={"phase/generate": []}):
+            with self.assertRaisesRegex(ValueError, "full fork replay"):
+                proof_fork.survey(self.fixture())
+
+    def test_editing_one_known_input_does_not_erase_an_earlier_gap_in_the_same_generation(self):
+        evidence = self.fixture()
+        evidence["launches"][0] = self.fixture(missing=True)["launches"][0]
+        row = proof_fork.survey(evidence)["rows"][1]
+        self.assertEqual(row["counts"]["alreadyUnknown"], 1)
+        for value in (row["briefSha256"], digest(b"other")):
+            checked = proof_fork.review(evidence, stage="setup", generation=row["generation"],
+                                        replacementBriefSha256=value)
+            for item in checked["rows"][1:]:
+                self.assertEqual(item["gap"], "preceding invocation unavailable")
+                self.assertIsNone(item["historicalFinish"])
+            q = checked["summary"]["questions"]
+            self.assertEqual(q["available"], 0)
+            self.assertEqual(q["alreadyUnknown"], q["blocked"])
+
+    def test_choice_records_cannot_substitute_equal_looking_values_of_another_type(self):
+        evidence = self.fixture()
+        launch = evidence["launches"][0]
+        launch["invocation"] = dict(launch["invocation"], value=1)
+        launch["choices"]["high"] = dict(launch["invocation"], value=True)
+        with self.assertRaisesRegex(ValueError, "inconsistent invocation"):
+            proof_fork.survey(evidence)
+
+    def test_import_cannot_claim_an_impossible_inventory_or_attach_a_charge_to_an_unknown_invocation(self):
+        for field, value in (("jobsTotal", True), ("questionsTotal", False), ("questionsTotal", 0)):
+            with self.assertRaises(ValueError):
+                proof_fork.survey(dict(self.fixture(), **{field: value}))
+        evidence = self.fixture(missing=True)
+        launch = evidence["launches"][0]
+        launch["cost"] = dict(legs=4, reportedCents=1000)
+        with self.assertRaisesRegex(ValueError, "unbound phase charge"):
+            proof_fork.survey(evidence)
+
+        # A recorded, priced invocation can still lack the worker handoff.
+        evidence = self.fixture()
+        launch = evidence["launches"][2]
+        launch.pop("effortReceipt")
+        launch.pop("tasks")
+        gen = launch["generation"]
+        key = digest(encode(["domain", "domain", "finish", None]))
+        launch.update(gap="missing handoff", finish=f"case/assembly/{gen}/{key}.json", planRevision="a"*40,
+                      cost=dict(legs=1, run="domain", stage="domain", baseCommit="a"*40, promptSha256=digest(b"p"),
+                                planSha256=launch["planSha256"], reportedCents=45, reservedCents=50,
+                                **launch["invocation"]))
+        self.assertEqual(proof_fork.survey(evidence)["baseline"]["costs"]["reportedCents"], 45)
+        launch["cost"]["planSha256"] = digest(b"other")
+        with self.assertRaisesRegex(ValueError, "unbound phase charge"):
+            proof_fork.survey(evidence)
+
+    def test_survey_pins_the_whole_inventory_and_preserves_the_evidence_selection(self):
+        import argparse
+        from contextlib import redirect_stdout
+        import io
+        import shlex
+
+        parser = argparse.ArgumentParser()
+        proof_fork.arguments(parser)
+        evidence = self.fixture()
+        pin = digest(encode(proof_fork.survey(evidence)))
+        flags = ["--evidence", "separate file.loop", digest(encode(evidence)), "--rev", evidence["revision"]]
+        args = parser.parse_args(["--survey", "--check", "--expect", pin, *flags])
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(proof_fork._survey(args, evidence), 1)
+        suggestion = next(line for line in out.getvalue().splitlines() if "--generation" in line)
+        self.assertEqual(shlex.split(suggestion)[:len(flags)], flags)
+        with self.assertRaisesRegex(ValueError, "differs from the supplied pin"):
+            proof_fork._survey(args, dict(evidence, questionsTotal=5))
+        args.stage = "setup"
+        with self.assertRaisesRegex(ValueError, "survey alone"):
+            proof_fork._survey(args, evidence)

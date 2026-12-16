@@ -4,6 +4,31 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Comparing every eligible launch
+
+[The survey](../tools/loop_review/fork.md#compare-all-launches) compares independent edits to the same 178 launches.
+One change to Commons Codec #434 reaches 262 previously available paths through only three passing jobs.
+The ordinary cohort links 136 available and 513 incomplete questions. Adding reconstructed choices and prior receipts gives 599 available and 50 incomplete.
+Both leave 632 of the 1,281 questions outside this projection. Only 223 of 4,031 jobs have linked launches.
+
+| Evidence | Eligible launches | Reach any question | Reach an available question | Warm survey | New process |
+|---|---:|---:|---:|---:|---:|
+| Ordinary | 112 | 87 | 59 | 100.20 ms | 211.26 ms |
+| Including round evidence | 155 | 121 | 110 | 132.14 ms | 246.17 ms |
+
+The [benchmark](../../engine/review_benchmark.py) ran on CPU 6 with the release bridge.
+Warm medians cover 11 complete surveys including baseline checks, both graph directions, periodic full forks and canonical output encoding.
+A separate run checking **every** eligible launch against a full fork took 2.11 s and 3.25 s respectively. All 267 sets of worker IDs and question positions matched.
+The scalar reader produced identical surveys in 100.01 ms and 139.28 ms warm.
+The gain here comes from checking many edits together. Both paths still spend time on evidence binding and full fork comparisons.
+New process medians cover nine calls through `fork --survey --json`, including reading local caches and collecting all output through exit.
+The detached reader reproduced both reports byte for byte.
+
+In a separate simulated evidence loss, removing the generation settings from jsoup #2615 left all 22 affected paths incomplete before the setup brief edit.
+The earlier reader reported only ten of them as already incomplete.
+Both the full fork and the survey now keep all 22 gaps.
+[Regression tests](../tools/test_loop_phases.py) also reject impossible totals, charges unrelated to a launch and planner answers with mismatched JSON types.
+
 ## The same launch edges behind two reviews
 
 The [Rust graph](../../engine/src/dependencies.rs) now explains changes by their original source, the input that carried them and the first marked decision along that path.
@@ -381,6 +406,9 @@ The commands read local evidence and generate no new verification work.
 cargo build --release --locked --offline --manifest-path engine/Cargo.toml
 cargo test --locked --offline --manifest-path engine/Cargo.toml
 ITL_ENGINE=rust PYTHONPATH=llm-dlc/tools python3 -m unittest test_loop_engine test_loop_evidence test_loop_phases
+ITL_ENGINE=rust python3 llm-dlc/tools/loop.py fork --survey
+ITL_ENGINE=rust python3 llm-dlc/tools/loop.py fork --rounds --survey
+ITL_ENGINE=rust python3 engine/review_benchmark.py --launches
 ITL_ENGINE=rust python3 engine/review_benchmark.py --startup
 ITL_ENGINE=rust python3 engine/review_benchmark.py --calls
 ITL_ENGINE=python python3 engine/review_benchmark.py --calls

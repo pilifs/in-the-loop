@@ -581,6 +581,9 @@ The [Rust graph](engine/src/dependencies.rs) traces the first missing or changed
 The [fork reader](llm-dlc/tools/loop_review/proof_fork.py) preserves worker evidence from earlier legs and withholds any finish that needs new work.
 The phase view and proof fork report gaps separately from the positive evidence of a changed brief.
 [A proof fork](llm-dlc/tools/loop_review/fork.md) follows the same change into other generations that cite the original setup.
+[The launch survey](llm-dlc/tools/loop_review/fork.md#compare-all-launches) compares single edits on that checked projection.
+The Rust graph evaluates the affected jobs and question paths in both directions. The adapter checks the first edit of each block of 32 against a complete fork.
+The survey distinguishes losing a previously supported path from reaching one with missing evidence before the edit.
 The [importer](llm-dlc/tools/loop_review/fork_capture.py) records the client planner's choices, reconciles labelled jobs with their sealed attempts and checks published question paths against the worker history.
 The optional [round importer](llm-dlc/tools/loop_review/round_capture.py) checks the historical launch guards, replays queue acknowledgements and distinguishes inferred settings from recorded choices.
 It binds each earlier request and prior setup pass to its Git evidence and checks the shared session’s order and publication inputs.

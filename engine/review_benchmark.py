@@ -127,12 +127,43 @@ def run(*, rounds=False):
         print(name, "median_ms", ms, "exact", audited["exact"], "full_sha256", pin)
 
 
+def launches():
+    """Time the complete survey and check every launch against one full fork."""
+    from loop_review import files, proof_fork
+
+    root = Path.home() / ".cache/in-the-loop/loop-review"
+    sys.addaudithook(offline)
+    for name, pin in (("ordinary", proof_fork.REFERENCE), ("rounds", proof_fork.ROUND_REFERENCE)):
+        path = root / (pin + ".loop")
+        if not path.exists():
+            raise ValueError("import both December cohorts with loop.py fork and loop.py fork --rounds first")
+        evidence, _ = files.read(path, pin)
+        if digest(encode(evidence)) != pin:
+            raise ValueError("unexpected launch projection")
+        start = perf_counter_ns()
+        audited = proof_fork.survey(evidence, audit=True)
+        expected = encode(audited)
+        full = (perf_counter_ns() - start) / 1e6
+
+        def check():
+            if encode(proof_fork.survey(evidence)) != expected:
+                raise ValueError("launch survey differs from the audited report")
+
+        _, latency = timed(check, 11)
+        print("engine", "rust" if native.library() else "python", "cohort", name,
+              "eligible", audited["eligible"], "total", len(audited["rows"]),
+              "linked", len(audited["questions"]), "median_ms", latency,
+              "audit_all_ms", round(full, 3), "survey_sha256", digest(expected))
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--startup"]:
         startup()
     elif sys.argv[1:] == ["--calls"]:
         run(rounds=True)
+    elif sys.argv[1:] == ["--launches"]:
+        launches()
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --launches]")
