@@ -1807,6 +1807,14 @@
       "summary": "Build a single-writer Rust engine for replay and inference forks",
       "body": "Apply typed inputs in dense, partition-local state and return ordered effects. Commit groups to a local hash-linked journal, verify decisions and state on recovery, and branch from a checked prefix. The Python factory remains authoritative. Shadow its timeout decisions and its rules for reusing signed turn observations.\n\nOn a shared host, one pinned CPU replayed 10 million decoded lease events in 256 to 506 ms across five-trial medians. Independent partitions matched every scalar decision and final state. The separate local storage measurement reached 231 to 244 thousand events per second with 1,024 inputs per full group.\n\nAll 2,548 selected tests passed. Debug and release engine tests covered rollback, failed writes, replay drift, restart and skewed ownership. Rust matched Python across 2,873 timeout events and the eight-turn prompt fork. An independent Python read checked the frame hashes.",
       "log_sha256": "c14c84e676456ecd3e2f36a72693d32f6b96e7481fa36eb3596c9b45c12390d5"
+    },
+    {
+      "change_id": "rwnyowvlxoytywlxqzrwrkstltosvkun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "c14c84e676456ecd3e2f36a72693d32f6b96e7481fa36eb3596c9b45c12390d5"
     }
   ],
   "logs": {
