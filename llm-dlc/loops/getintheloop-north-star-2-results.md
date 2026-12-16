@@ -4,6 +4,97 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can a missing clock hide a late release?
+
+**Three claims previously passed both occupancy reviews despite an impossible order.**
+On a clock measured in seconds, the first finished at 10. The second had already dropped the first and started at 12, with no recorded admission.
+The third reported admission at 5. That puts the second admission both at or after 10 and at or before 5.
+
+The [occupancy ledger](../../engine/src/resources/occupancy.rs) at `ad152677dc95` keeps each active claim and the lower bound from all observed releases.
+The [regressions](../../lib/tests/event_engine.rs) reject the third claim even after losing the second batch's acknowledgement and recovering the writer.
+A separate fork at 10 is consistent with those clocks.
+An independent finite search over partial clocks and membership histories agreed on 11,371 cohorts, including 8,556 refusals.
+On CPU 6 the [synthetic experiment](../../engine/examples/occupancy.rs) checked 699,972 peer links on 100,000 predecoded claims in 4.15 ms.
+Building the separate 100,000-row delayed-start projection took 14.88 ms.
+Both are medians of eleven single-thread trials. They exclude persistence and JSON conversion.
+One input that would have produced 2,001,000 peer links stopped at the bridge limit of two million and returned no partial projection.
+
+The [worker](../tools/loop_review/admissions.md#change-the-worker-ceiling) and [joint capacity](../tools/loop_review/capacity.md) commands at `6210db72d20d` reproduced their December pins, including the 300 proposals and the returned counterproposal.
+The import at `73efcaffb19e` has no sequenced claim snapshots.
+Both reviews linked 1,223 peers using clocks. With source checks, 83 starts conflicted individually and at least 127 conflicted after counting simultaneous starts.
+These are lower bounds with the other reservations held fixed.
+A partial import now retains the gap count and explicit quarantines. It cannot pass the preservation check.
+
+| Time on 4,031 jobs | Worker ceiling | Workers, CPU and memory |
+|---|---:|---:|
+| Prepare and compare with Rust | 11.60 ms | 33.38 ms |
+| Prepared comparison with Rust | 0.42 ms | 2.64 ms |
+| Prepared comparison in Python | 12.07 ms | 4.24 ms |
+| New Rust-backed process through complete JSON | 193 ms | 230 ms |
+
+The [benchmark](../../engine/review_benchmark.py) used CPU 6 of a shared Ryzen AI Max+ 395, release mode and a warm filesystem cache.
+The decoded comparisons used one capacity import, with 11 fresh preparations and 31 warm queries per mode.
+At `804ef262844e` the new-process medians of seven trials include startup, checking the history and report digests, and collecting JSON on a pipe, with concurrent tests.
+Those used each command's original input, so the worker-only history omits the extra version inventory.
+Neither measurement includes rebuilding the history from Git.
+
+On 500 generated schedules per command, the original readers agreed on all 2,000 reports across retained claims and clock-only observations.
+A separate exercise called the real runner's fit and start methods 2,000 times with simulated clocks, headroom and releases, substituting the claim store, host memory reading and worker thread.
+Dropping every thirteenth receipt left 1,847 admissions. All 1,847 decisions agreed with the runner check at six workers, twelve CPUs and 28 GiB, including 1,669 conflicts.
+The experiment changed no live settings and started no jobs. A [smaller regression](../tools/test_loop_reservations.py) checks the missing charge through to a counterproposal.
+
+## Do the observed limits transfer to later jobs?
+
+The [landed cohort](../tools/loop_review/capacity.md#recognize-a-runner-after-a-collector-change) includes 4,038 jobs.
+The seven later results initially had unrecognized runner code.
+Their program changed collection and resolver submission.
+The admission path and workload bytes still matched the reviewed version.
+Independent syntax comparisons confirmed the match. A separate mutation exercise changed admission or workload code in 52 ways, each of which broke the contract match.
+All 14 edits confined to the excluded definitions retained it.
+
+The [version reader](../tools/loop_review/capacity_versions.py) at `af3e375b7a9b` recognizes the capacity path in those seven revisions.
+Their runner digests must still match the full inventories at those revisions.
+The local import changed only the seven version entries.
+There were 1,121 source matches, 28 mismatches and 2,731 unavailable sources.
+All seven new observations remain unknown at the proposed limits for lack of exact reservations.
+The later report still identifies 83 conflicts and establishes at least 127.
+A detached reader reproduced the report digest `4cfd713d9a5898c53008a264df999a34b45e7374f0653b8b2cfa79c6b376c2b1`.
+
+The [counterproposal](../tools/loop_review/capacity.md#return-a-counterproposal) retained 10 workers, 24 CPUs and 60 GiB.
+Eight individual conflicts remained and at least 15 including ties.
+None was established outside the declared scope, but 4,030 individual decisions were still unknown.
+The later reader rejected the older counterproposal even though it proposed the same limits.
+The script API also rejects a different review parent or scope and checks the full parent before using its charges.
+The 500-schedule calibration changed only the counterproposal reader digest.
+All 5,211 hidden conflicts in 364 adjusted plans remained visible when checked against the complete inputs.
+
+## How quickly can a signed turn close?
+
+At `804ef262844e` the [turn recorder](../../engine/src/stream/recorder.rs) checks each batch against the same stream rule used during verification.
+It exports the projected event list once. The observer signs that list after the client returns.
+On a synthetic turn of 98,004 signals, most of the work moved before the last signal.
+
+| Projected turn | Whole list | Batches of 256 |
+|---|---:|---:|
+| Last signal through canonical closing event | 57.79 ms | 11.52 ms |
+| Generate signals through canonical closing event | 85.35 ms | 85.11 ms |
+| Process peak memory | 65.91 MiB | 56.64 MiB |
+
+These [measurements](../../engine/README.md#check-a-long-turn-stream) used the median of three alternating process pairs on CPU 6 of the same host under concurrent tests.
+Each process checked seven trials against the same digest. They exclude signing, disk and external execution.
+Separately, the opt-in observer signed a synthetic stream with 49,000 tool pairs.
+Closing, signing, syncing and writing the reply opening took 55 ms on one run.
+Reading and verifying the 7,450,158-byte file took 101 ms with Rust and 155 ms with Python, medians of five.
+Both rejected a changed event.
+
+At 100,002 signals a boundary test found that the original observer retained a message commitment from the prefix when the final reply fell outside it.
+The interrupted turn had no reply opening. Both recorders now clear every projected message on overflow.
+The [signed checks](../tools/test_loop_recorder.py) and separate boundary runs confirmed completion at 99,999 and 100,000 and interruption at 100,001 and 100,002.
+Both implementations matched the projected bytes and assessments on 2,213 generated turns with 1,016,566 signals.
+A network-isolated reader also verified three fresh stand-in attempts. It reproduced two recorded replies and an interrupted third attempt.
+Editing the first prompt required a fresh response and invalidated both continuations.
+All keys were local. No provider was contacted or authenticated.
+
 ## Can a reviewer propose a fix from just five jobs?
 
 **The five crossings of [choice 52](#which-budget-changes-avoid-a-new-crossing-on-a-historical-pass) took 5,496 bytes to disclose from a 1,845,387-byte numbered import.**
@@ -783,6 +874,10 @@ ITL_ENGINE=python python3 engine/review_benchmark.py --calls
 ITL_ENGINE=rust python3 engine/review_benchmark.py --follow
 cargo run --release --offline --locked --manifest-path engine/Cargo.toml --example follow
 cargo run --release --offline --locked --manifest-path engine/Cargo.toml --example evidence
+cargo run --release --offline --locked --manifest-path engine/Cargo.toml --example occupancy
+ITL_ENGINE=rust python3 engine/review_benchmark.py --record whole
+ITL_ENGINE=rust python3 engine/review_benchmark.py --record batches
+ITL_ENGINE=rust PYTHONPATH=llm-dlc/tools python3 -m unittest test_loop_reservations test_loop_inventory test_loop_recorder
 ITL_ENGINE=rust python3 engine/review_benchmark.py
 ITL_ENGINE=python python3 engine/review_benchmark.py
 ITL_ENGINE=rust python3 llm-dlc/tools/loop.py consequences --expect ba88a9dd972be83e841fed7d9639ea52a6bfe88d8c1b1bc59e43a3f5e614df7e
@@ -792,11 +887,12 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for evidence selection, history comparison, projected stream handling, signed exchange order, prompt and launch forks, prerequisite decisions, dependency queries, conditional requests, time policy sweeps, indexed budget selection and receipt replay, minimum planning, compressed time observations, resource comparisons and delivery verification.
+The checkout uses the compiled core for evidence selection, history comparison, incremental turn capture, signed exchange order, prompt and launch forks, prerequisite decisions, dependency queries, conditional requests, time policy sweeps, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.
 The original factory and historical publication policy are unchanged.
 
-Migrating the entire scheduler, commissioning independent witnesses and testing recovery across separate hosts remain outside this cycle.
+The factory remains authoritative for worker scheduling. The occupancy rule checks observed admissions, without forecasting a different queue.
+Independent provider witnessing and recovery across separate hosts remain open.
 No new formal proof was attempted.
