@@ -235,7 +235,7 @@ def run(args, offline):
                  for (case, gen), group in sorted(groups.items()) for stage in STAGES if (stage, "start") in group]
     rows, summary = compare(baselines, phase, args.effort, args.generation, replacement)
     chosen = [r for r in rows if r["generation"] == args.generation]
-    if args.generation and not any(not phase or r["stage"] == phase and r["outcome"] in ("fresh", "preserved") for r in chosen):
+    if args.generation and not any(phase_replay.eligible(r, phase) for r in chosen):
         raise ValueError("choose a recorded generation with the requested phase and its inputs")
     report = dict(schema="factory-phase-review/v1", revision=args.rev, generation=args.generation, stage=phase,
                   effort=args.effort, replacementBriefSha256=replacement, rows=rows, summary=summary)

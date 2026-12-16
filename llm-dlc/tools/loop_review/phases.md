@@ -40,6 +40,9 @@ The totals include every recorded phase start, even with one generation selected
 A branch compares raw brief bytes conservatively, including whitespace.
 No command changes the frozen file, commissions a run or authorizes a new launch.
 
+When the start and generation freeze establish the original brief, changing its bytes identifies a new setup request even without the effort setting.
+Matching that file leaves other missing inputs unresolved. [Try a local edit in the offline fork review](fork.md#edit-a-brief-when-the-effort-setting-is-missing).
+
 ## Compare effort settings
 
 Run either proposal on all eligible generations.

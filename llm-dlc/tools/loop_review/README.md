@@ -11,6 +11,9 @@ Follow a changed resolution job to the prepared inputs of a test, then to the pr
 [Compare two effort changes on jsoup #2615](fork.md).
 Follow one shared setup receipt through two generations and see which historical jobs, watcher charges and published JVM observations each change reaches.
 
+[Edit the setup brief for Jackson Core #1825 offline](fork.md#edit-a-brief-when-the-effort-setting-is-missing) and follow its tasks into eight later assessments.
+The downloaded fork keeps the replacement digest. The file stays on the reviewer's device.
+
 ## Follow a timeout change into a published claim
 
 After editing the runner, [check its effect on published JVM observations](impact.md#check-published-jvm-observations) from a trusted Linux checkout with Bubblewrap.

@@ -708,6 +708,16 @@ class Review(unittest.TestCase):
         _, same = phases.compare(inputs, "setup", None, "one", "old")
         self.assertEqual(same["finishes"], 6)
 
+        # Losing the settings doesn't erase the bytes frozen for setup.
+        missing = [dict(generation=r["generation"], stage=r["stage"], run=r["run"],
+                        briefSha256="old", gap="no recorded invocation") for r in inputs[:3]]
+        for replacement, expected in (("old", ["unknown"] * 3), ("edited", ["unknown", "fresh", "dependent"])):
+            rows, counts = phases.compare(missing, "setup", None, "one", replacement)
+            self.assertEqual([r["outcome"] for r in rows], expected)
+            self.assertEqual((counts["finishes"], counts["invocations"]), (0, 0))
+            self.assertNotIn("after", rows[1])
+        self.assertEqual(rows[2]["blockedBy"], "onesetup")
+
     def test_shared_setup_blocks_another_generation_even_without_its_invocation(self):
         from loop_review import proof_fork
 

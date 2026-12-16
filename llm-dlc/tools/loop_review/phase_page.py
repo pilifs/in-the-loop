@@ -107,12 +107,12 @@ function inspect(group, pick) {
     button.onclick=()=>{inspect(group,r);box.querySelector(".flow [aria-pressed=true]").focus({preventScroll:true});};
   }
   const explanations = {
-    unknown:"Cannot compare this launch · " + row.gap,
+    unknown:row.briefChanged===false?"Frozen bytes match. Other launch inputs remain unknown.":"Cannot compare this launch · " + row.gap,
     preserved:row.historicalFinish ? "The recorded inputs match. A historical finish is linked." : "The recorded inputs match. No finish is recorded.",
     dependent:"The preceding decision needs evidence. No proposed launch or finish can be inferred.",
     fresh:(replacement ? "The brief changed." : "The effort setting changed.") + " The historical finish cannot answer this request."
   };
-  add(box,"div",explanations[row.outcome],"notice " + row.outcome);
+  add(box,"div",explanations[row.outcome]+(row.briefChanged?" Only the brief is comparable.":""),"notice " + row.outcome);
   const data=add(box,"dl");
   function field(k,v){add(data,"dt",k);add(data,"dd",v);}
   field("Run",row.run);

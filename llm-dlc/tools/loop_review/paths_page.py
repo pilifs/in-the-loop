@@ -316,7 +316,8 @@ function choose(key){
     num(q.blockedRefutations)+(q.blockedRefutations===1?" refutation. ":" refutations. ")+num(q.available)+" available · "+num(q.unknown)+" unknown overall.";
   el("limits").textContent=num(j.changed)+" job requests changed · "+num(j.dependent)+" more blocked · "+
     num(s.restored)+" restored · "+num(s.crossings)+" new crossings ("+num(s.crossingPasses)+" passes) · "+
-    num(p.changed+p.dependent)+" affected phases · "+usd(p.blockedCents)+" in recorded charges";
+    num(p.changed+p.dependent)+" affected phases · "+usd(p.blockedCents)+" reported on "+
+    num(ids.phase.filter(id=>blocked.has(id)&&nodes[id].reportedCents!=null).length)+" of them";
   el("alert").hidden=!(s.unexpected||s.violations||report.impact?.drift||report.impact?.controls.length);
   el("alert").textContent=num(s.unexpected)+" unexpected decisions · "+num(s.violations)+" limit violations"+
     (report.impact?" · "+num(report.impact.drift)+" mismatches · "+num(report.impact.controls.length)+" failed generated checks":"");

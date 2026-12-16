@@ -19,6 +19,28 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## A brief edit without a recorded effort setting
+
+[Change the Jackson Core #1825 brief locally](../tools/loop_review/fork.md#edit-a-brief-when-the-effort-setting-is-missing).
+The original [setup](../../verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-1/assembly/1d47d3d20af0e914ddd8d0339b28e14bdf763ecb0f4bafc00e498be9ea518a5b/brief.md) had no domain launch of its own.
+Eight later assessments used its three task receipts.
+One extra instruction changed the setup input and blocked those downstream launches, 22 jobs and 41 published questions.
+All 41 already lacked complete invocation evidence.
+The original jobs included 21 passes and 2,663 measured seconds. No per-phase charges were available for these launches.
+
+The protected time rule changed another 589 worker requests on distinct jobs.
+Replaying both edits together left 517 questions with matching inputs, 41 blocked and 723 unknown across the 1,281 questions.
+This comparison follows known job and task links. It holds other conversation history, including shared parent context, fixed.
+
+Across all 59 setups at `73efcaff`, 30 lacked invocation settings.
+A separate check read the original brief, generation freeze and setup start from Git for every case.
+For each original and edited input an independent traversal reproduced the affected jobs, launches and question identities.
+Of the 59 single edits, 53 reached jobs, 46 reached questions and seven reached other generations.
+Matching just the brief never restored an unknown invocation or finish.
+Chromium at 390 and 1,280 pixels saved 12 local file forks. Each returned the same report digest as the standalone reader.
+Neither the brief text nor the local file name enters the download.
+
+
 ## When the worker that prepared the input changes
 
 [Reproduce the comparison](../tools/loop_review/paths.md) at `73efcaffb19e9e7c4bdada73914ec6077f4510e9`.

@@ -19,7 +19,42 @@ def _delta(base, alternative):
     return patch
 
 
-def render(report, sha, alternatives=()):
+def _parts(raw, **values):
+    """Keep canonical bytes, including numeric spellings, between the few digests that can change."""
+    result, start = [], 0
+    for i, name in sorted((raw.index(v), k) for k, v in values.items()):
+        if i < start or raw.count(values[name]) != 1:
+            raise ValueError("ambiguous brief template")
+        result.extend((raw[start:i].decode("ascii"), name))
+        start = i + len(values[name])
+    return [*result, raw[start:].decode("ascii")]
+
+
+def _editor(evidence, generation):
+    """A byte change stops at setup. All changes therefore have the same dependent outcomes."""
+    from . import phase_replay, proof_fork
+
+    row = next((r for r in evidence["launches"] if r["generation"] == generation and r["stage"] == "setup"), None)
+    if not row or not row.get("briefSha256"):
+        return None
+    marker = digest(encode(["brief-template/v1", generation, row["briefSha256"]]))
+    changed = proof_fork.review(evidence, generation=generation, stage="setup", replacementBriefSha256=marker)
+    setup = next(r for r in changed["rows"] if r["run"] == row["run"])
+    holes = dict(brief=marker.encode())
+    request = None
+    if "after" in setup:
+        request = _parts(phase_replay.request_bytes(setup, setup["proposed"], marker), **holes)
+        holes["after"] = setup["after"].encode()
+    # The branch binds the report without itself. The external pin covers both.
+    full = encode(changed)
+    branch = changed.pop("branch")
+    body, saved = encode(changed), encode(branch)
+    return dict(original=row["briefSha256"], request=request, body=_parts(body, **holes),
+                branch=_parts(saved, brief=marker.encode(), review=branch["reviewSha256"].encode()),
+                full=_parts(full, body=body[1:-1], branch=saved))
+
+
+def render(report, sha, alternatives=(), *, evidence=None):
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
@@ -28,6 +63,8 @@ def render(report, sha, alternatives=()):
               f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
     data = _view(report, sha)
     data["alternatives"] = [_delta(report, r) for r in alternatives]
+    if evidence is not None and report["generation"]:
+        data["editor"] = _editor(evidence, report["generation"])
     payload = encode(data).decode().replace("<", r"\u003c")
     return f"""<!doctype html>
 <html lang="en"><head>
@@ -43,6 +80,11 @@ def render(report, sha, alternatives=()):
     <button id="first">First change →</button><button id="save">Save fork ↓</button>
   </div></div>
   <label id="picker" hidden>Compare forks by blocked work <select id="choices"></select></label>
+  <div id="localEdit" hidden>
+    <label>Compare a local brief at setup <input type="file" id="brief"></label>
+    <small>Frozen digest <code id="original"></code> · File stays on this device</small>
+    <span id="briefStatus" role="status"></span>
+  </div>
   <div id="impact" aria-live="polite">
     <button id="worker"></button><button id="question"></button><button id="charge"></button>
   </div>
@@ -76,6 +118,14 @@ EXTRA = """
 body {font-variant-numeric:tabular-nums}
 .fresh {--tone:#934111;--tint:#fff0d9}
 .dependent {--tone:#60429a;--tint:#f1ebfb}
+#localEdit {margin:10px 0;color:#274e4c;font-size:13px}
+#localEdit label {font-weight:650}
+#localEdit input {width:135px;color:transparent;margin-left:4px;cursor:pointer}
+#localEdit input::file-selector-button {color:var(--teal);background:white;border:1px solid #9bbab4;
+          border-radius:6px;padding:6px 16px;font-weight:600;cursor:pointer}
+#localEdit small,#briefStatus {font-size:13px}
+#briefStatus:not(:empty) {display:block;margin-top:5px}
+@media(max-width:700px){#localEdit small {display:block;margin-top:6px}}
 #picker {font-size:13px;font-weight:650;color:#345851}
 #picker:not([hidden]) {display:flex;align-items:center;gap:12px;margin-top:10px}
 #choices {background:white;color:#163a34;padding:7px;border:1px solid #9bbab4;border-radius:6px;
@@ -233,7 +283,7 @@ function inspect(row,focus){
   const {invocation:a,proposed:b,cost}=row;
   if(a)add(box,"strong",a.client+" · "+a.model+" · "+a.effort+(b && b.effort!==a.effort?" → "+b.effort:"")+" effort");
   const explanation={
-    unknown:"The reader cannot compare this launch.",
+    unknown:row.briefChanged===false?"The frozen brief matches. Other launch inputs remain unknown.":"The reader cannot compare this launch.",
     preserved:row.historicalFinish?"The inputs match. The original phase finish remains linked.":
       "The inputs match. No finish was recorded.",
     fresh:(replacement?"The frozen brief changed.":"The effort changed.")+
@@ -345,7 +395,7 @@ function card(id,title,detail,action,r,focus){
   }
 }
 el("rev").textContent=short(report.revision);
-el("title").textContent=replacement?"Edit the frozen brief":stage?stages[stage]+" at "+effort+" effort":"Original proof launches";
+el("title").textContent=replacement?(summary.first?"Edited setup brief":"Frozen brief matches"):stage?stages[stage]+" at "+effort+" effort":"Original proof launches";
 el("coverage").textContent=count(rows.length,"phase")+" across "+count(grouped.size,"generation");
 el("scope").textContent=report.generation?(stage?"Change only ":"Focus on ")+short(report.generation):stage?"Change every comparable "+stage+" launch":"Replay recorded decisions";
 const first=rows.find(r=>r.outcome==="fresh"),pass=rows.flatMap(r=>r.jobs).find(job=>job.state==="blocked"&&job.status==="passed");
@@ -359,7 +409,9 @@ card("worker",count(j.blocked,"job")+" blocked",num(j.blockedPasses)+" passed or
   "First blocked pass",owners.get(pass?.id),pass);
 card("question",count(q.blocked,"question")+" blocked",count(q.blockedRefutations,"refutation")+" · "+num(q.available)+" available",
   path?.verdict==="refuted"?"First blocked refutation":"First blocked question",owners.get(path?.workers.find(w=>w.state==="blocked")?.job),path);
-card("charge",usd(c.blockedCents)+" in original charges",count(c.blockedPhases,"affected phase")+" · "+usd(c.reportedCents)+" total reported",
+const affected=rows.filter(changed).length;
+card("charge",affected&&!c.blockedPhases?"No linked charge":usd(c.blockedCents)+" in original charges",
+  num(c.blockedPhases)+" of "+count(affected,"affected phase")+" priced · "+usd(c.reportedCents)+" total reported",
   "First affected charge",rows.find(r=>r.cost&&changed(r)));
 el("limits").textContent="Linked "+num(j.linked)+" of "+num(j.total)+" jobs ("+num(j.missing)+" missing receipts), "+
   num(q.linked)+" of "+num(q.total)+" questions and "+num(c.phases)+" watcher charges. "+
@@ -389,23 +441,74 @@ search.oninput=()=>show(selected);
 show(first??rows.find(r=>r.generation===report.generation)??rows.find(r=>r.outcome==="preserved"));
 }
 
-const menu=el("choices");
-if(base.alternatives.length){
-  el("picker").hidden=false;
-  for(const [i,choice] of [base,...base.alternatives].entries()){
-    const what=choice.replacementBriefSha256?"Edited brief":choice.stage?
-      stages[choice.stage]+" · "+choice.effort:"Original";
-    const s=choice.summary;
-    const label=what+" — "+count(s.jobs.blocked,"job")+" · "+count(s.questions.blocked,"question");
-    const option=add(menu,"option",label);
-    option.value=String(i);
-  }
-  menu.value="0";
-  menu.onchange=()=>{
-    const picked=base.alternatives[Number(menu.value)-1];
-    display(!picked?base:{...picked,rows:Object.assign([...base.rows],picked.rows),
-      questions:Object.assign([...base.questions],picked.questions)});
+const menu=el("choices"), options=[base,...base.alternatives], status=el("briefStatus");
+function label(choice,what){
+  const s=choice.summary;
+  return what+" — "+count(s.jobs.blocked,"job")+" · "+count(s.questions.blocked,"question");
+}
+function showOption(index){
+  menu.value=String(index);
+  const picked=options[index];
+  if(index===0||index>base.alternatives.length)display(picked);
+  else display({...picked,rows:Object.assign([...base.rows],picked.rows),
+    questions:Object.assign([...base.questions],picked.questions)});
+}
+for(const [i,choice] of options.entries()){
+  const what=choice.replacementBriefSha256?"Saved brief":choice.stage?
+    stages[choice.stage]+" · "+choice.effort:"Original";
+  add(menu,"option",label(choice,what)).value=String(i);
+}
+el("picker").hidden=options.length===1;
+menu.onchange=()=>{status.textContent="";showOption(Number(menu.value));};
+showOption(0);
+
+async function sha256(value){
+  const bytes=typeof value==="string"?new TextEncoder().encode(value):value;
+  const hash=await crypto.subtle.digest("SHA-256",bytes);
+  return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function edit(brief){
+  const plan=base.editor, values={brief};
+  const fill=parts=>parts.map((part,i)=>i%2?values[part]:part).join("");
+  if(plan.request)values.after=await sha256(fill(plan.request));
+  const body=fill(plan.body);
+  values.review=await sha256(body);
+  values.body=body.slice(1,-1);
+  values.branch=fill(plan.branch);
+  return {...JSON.parse(body),branch:values.branch+"\n",reportSha256:await sha256(fill(plan.full))};
+}
+if(base.editor){
+  const file=el("brief"),index=options.length;
+  el("localEdit").hidden=false;
+  el("original").textContent=short(base.editor.original);
+  file.onchange=async()=>{
+    const item=file.files[0];
+    if(!item)return;
+    file.disabled=menu.disabled=el("save").disabled=true;
+    status.textContent="Comparing the file locally…";
+    try{
+      const bytes=new Uint8Array(await item.arrayBuffer());
+      if(!bytes.some(b=>b!==32&&(b<9||b>13)))throw Error("Select a nonempty brief.");
+      const pin=await sha256(bytes);
+      if(pin===base.editor.original){
+        showOption(options.findIndex(c=>!c.stage));
+        status.textContent="Identical to the frozen brief. Showing the original run.";
+      }else{
+        const choice=await edit(pin);
+        options[index]=choice;
+        const option=menu.options[index]??add(menu,"option");
+        option.value=String(index);
+        option.textContent=label(choice,"Local brief");
+        el("picker").hidden=false;
+        showOption(index);
+        status.textContent="Changed at setup · "+short(pin)+" · Save fork keeps the digest only.";
+      }
+    }catch(err){
+      status.textContent=(err.message==="Select a nonempty brief."?err.message:"Cannot compare here. Try the reader with --brief.")+
+        " The previous selection still applies.";
+    }finally{
+      file.value="";file.disabled=menu.disabled=el("save").disabled=false;
+    }
   };
 }
-display(base);
 """

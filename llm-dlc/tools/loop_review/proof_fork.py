@@ -19,7 +19,7 @@ def arguments(p):
     p.add_argument("--stage", choices=phase_replay.STAGES, help="stage for the effort change")
     p.add_argument("--effort", help="proposed effort setting")
     p.add_argument("--generation", help="restrict the edit to this full generation digest")
-    p.add_argument("--brief", type=Path, help="replace the frozen brief for one generation at setup")
+    p.add_argument("--brief", type=Path, help="replace a frozen brief at setup, or check the exact bytes of a saved edit")
     p.add_argument("--branch", type=Path, help="reproduce this saved fork and require identical results")
     p.add_argument("--save", type=Path, help="save this fork without any prompt text")
     p.add_argument("--html", type=Path, help="write a private offline comparison")
@@ -58,7 +58,7 @@ def _inputs(args):
 def _check_launches(launches):
     """Bind each stage to one start and one finite set of client planner answers."""
     ordered = []
-    menus, generations, seen = {}, {}, set()
+    menus, generations, briefs, seen = {}, {}, {}, set()
     for r in launches:
         case, gen, stage, run = r["case"], r["generation"], r["stage"], r["run"]
         bundle._hex(gen)
@@ -78,6 +78,12 @@ def _check_launches(launches):
             key = digest(encode([run, stage, action, None]))
             if r[action] != f"{case}/assembly/{gen}/{key}.json" and (action == "start" or r[action] is not None):
                 raise ValueError(f"unexpected {action} locator for {run}")
+        if "briefSha256" in r:
+            sha = r["briefSha256"]
+            bundle._hex(sha)
+            if (stage == "generate" or r["brief"] != f"{case}/assembly/{gen}/brief.md"
+                    or briefs.setdefault(gen, sha) != sha):
+                raise ValueError(f"inconsistent frozen brief for {run}")
         if r.get("gap"):
             continue
         bundle._hex(r["contextSha256"])
@@ -274,8 +280,7 @@ def review(evidence, *, stage=None, effort=None, generation=None, replacementBri
     launches = evidence["launches"]
     invoke = _check_launches(launches)
     rows, summary = phase_replay.compare(launches, stage, effort, generation, replacementBriefSha256, invoke)
-    if not any((not generation or r["generation"] == generation) and
-               (not stage or r["stage"] == stage and r["outcome"] in ("preserved", "fresh")) for r in rows):
+    if not any(phase_replay.eligible(r, stage) for r in rows if not generation or r["generation"] == generation):
         raise ValueError("choose a generation with a comparable launch at this stage")
     _dependencies(rows)
     for r in rows:
@@ -317,6 +322,8 @@ def describe(report, pin):
     print(" · ".join(f"{s['counts'].get(k, 0)} {k}" for k in ("preserved", "fresh", "dependent", "unknown")))
     if s["first"]:
         print("First changed launch", s["first"])
+    if any("briefChanged" in r for r in report["rows"]):
+        print("Only the frozen brief is comparable here. The launch settings and response remain unknown.")
     shared = next((r for r in report["rows"] if r.get("blockedBy")
                    and any(p["run"] == r["blockedBy"] and p["generation"] != r["generation"]
                            for p in report["rows"])), None)
@@ -328,7 +335,10 @@ def describe(report, pin):
     print(f"Published questions · {q['linked']}/{q['total']:,} linked · {q['available']} available · "
           f"{q['blocked']} blocked ({q['blockedRefutations']} refutations) · {q['unknown']} unknown")
     print(f"Original watcher charges · US${c['reportedCents']/100:.2f} across {c['phases']} launches and {c['legs']} legs · "
-          f"US${c['blockedCents']/100:.2f} on {c['blockedPhases']} affected launches")
+          f"US${c['blockedCents']/100:.2f} on {c['blockedPhases']} affected launches with charges")
+    missing = sum(r["outcome"] in BLOCKED and "cost" not in r for r in report["rows"])
+    if missing:
+        print(f"No original charge linked for {missing} affected launches.")
     if q["alreadyUnknown"]:
         print(f"Of the blocked questions, {q['alreadyUnknown']} already lacked launch evidence.")
     print("No new work dispatched. Future costs, model replies and outcomes remain open.")
@@ -339,21 +349,22 @@ def describe(report, pin):
 def run(args, offline):
     evidence = _inputs(args)
     sys.addaudithook(offline)
-    saved = None
+    saved = replacement = None
+    if args.brief:
+        raw = args.brief.read_bytes()
+        if not raw.strip():
+            raise ValueError("empty replacement brief")
+        replacement = digest(raw)
     if args.branch:
-        if any(v is not None for v in (args.generation, args.stage, args.effort, args.brief)):
+        if any(v is not None for v in (args.generation, args.stage, args.effort)):
             raise ValueError("choose a saved fork or a new proposal")
         saved = json.loads(args.branch.read_bytes())
         proposal = saved["proposal"]
+        if replacement and replacement != proposal["replacementBriefSha256"]:
+            raise ValueError("supplied brief differs from the saved edit")
     else:
-        replacement = None
-        if args.brief:
-            if args.stage is not None or args.effort is not None or not args.generation:
-                raise ValueError("a replacement brief needs just --generation and --brief")
-            raw = args.brief.read_bytes()
-            if not raw.strip():
-                raise ValueError("empty replacement brief")
-            replacement = digest(raw)
+        if replacement and (args.stage is not None or args.effort is not None or not args.generation):
+            raise ValueError("a replacement brief needs just --generation and --brief")
         proposal = dict(stage="setup" if replacement else args.stage, effort=args.effort, generation=args.generation,
                         replacementBriefSha256=replacement)
     report = review(evidence, **proposal)
@@ -368,7 +379,7 @@ def run(args, offline):
         files.put(args.save, encode(report["branch"]) + b"\n")
     if args.html:
         from . import fork_page
-        files.put(args.html, fork_page.render(report, pin, alternatives(evidence, report)).encode())
+        files.put(args.html, fork_page.render(report, pin, alternatives(evidence, report), evidence=evidence).encode())
     if args.json:
         print(encode(report).decode())
     else:

@@ -408,6 +408,9 @@ The [importer](llm-dlc/tools/loop_review/fork_capture.py) records the client pla
 [Study charges](llm-dlc/tools/loop_review/phase_costs.py) require an exact roster, producer, start and finish. They describe the original phase across all its legs.
 The [portable reader](llm-dlc/tools/loop_review/proof_fork.py) checks the handoffs and job receipts and keeps missing evidence visible alongside blocked questions.
 The [browser](llm-dlc/tools/loop_review/fork_page.py) can return the proposed change and expected result without carrying the proposed brief text.
+A verified frozen brief can establish a changed setup input even when its invocation settings are missing.
+For [local brief edits](llm-dlc/tools/loop_review/fork.md#edit-a-brief-when-the-effort-setting-is-missing) the page binds the selected file digest to the precomputed consequences of changing that input.
+The reader replays the fork independently and can compare the edited file with its commitment.
 The [offline phase view](llm-dlc/tools/loop_review/phase_page.py) presents those decisions in order alongside the original evidence.
 [Model budget review](llm-dlc/tools/loop_review/model-budget.md) checks four frozen native planner reports alongside their original profiles.
 The [reader](llm-dlc/tools/loop_review/meter.py) reproduces token reservations and charges before changing the ceiling.

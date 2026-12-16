@@ -148,7 +148,8 @@ def describe(report, pin):
     choice = report["choices"][report["selected"]]
     s = choice["summary"]
     j, p = s["jobs"], s["phases"]
-    print(f"{p['changed']} launch changes · US${p['blockedCents']/100:.2f} reported on affected launches · "
+    priced = sum(report["nodes"][k].get("reportedCents") is not None for k in choice["blocked"])
+    print(f"{p['changed']} launch changes · US${p['blockedCents']/100:.2f} reported on {priced} affected launches · "
           f"{j['unknown']} jobs and {p['unknown']} launches unknown")
     print(f"{j['blockedSeconds']/3600:.2f} original worker hours affected ({j['unmeasured']} without measurements) · "
           f"{len(choice['shadowed'])} edits also blocked upstream")
