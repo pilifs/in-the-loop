@@ -12,6 +12,7 @@ mod evidence;
 mod inbox;
 mod limits;
 mod observations;
+mod transfer;
 
 type Emit = extern "C" fn(*const u8, usize);
 
@@ -114,7 +115,8 @@ pub extern "C" fn itl_drop_v1(handle: u64) {
 }
 
 #[derive(Deserialize)]
-enum Operation {
+enum Operation<'a> {
+    Revisions(#[serde(borrow)] transfer::Pair<'a>),
     Evidence(u64, Vec<u64>),
     VerifyEvidence(evidence::Proof),
     Exchange(exchange::Plan, exchange::State, exchange::Input),
@@ -154,7 +156,7 @@ enum Query {
     Routes(Vec<u32>, Vec<Vec<u32>>),
 }
 
-fn query(handle: u64, op: Operation) -> Result<Vec<u8>, Error> {
+fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
     // Release the registry before doing any work, including calling back.
     let table = REGISTRY.lock().map_err(|_| Error::TooLarge)?
         .tables.get(&handle).cloned().ok_or(Error::Unknown(0))?;
@@ -249,6 +251,7 @@ pub unsafe extern "C" fn itl_query_v1(
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let result = serde_json::from_slice(bytes).ok().and_then(|op| match op {
+            Operation::Revisions(pair) => transfer::compare(pair),
             Operation::VerifyEvidence(proof) => serde_json::to_vec(&evidence::verify(proof)?).ok(),
             Operation::Exchange(plan, state, input) => serde_json::to_vec(&plan.advance(state, input)).ok(),
             Operation::Bindings(expected, observed) => serde_json::to_vec(&bindings::check(&expected, &observed)).ok(),

@@ -20,6 +20,7 @@ pub mod exchange;
 pub mod journal;
 pub mod precedence;
 pub mod resources;
+pub mod revisions;
 pub mod stream;
 pub mod timeout;
 pub mod turns;

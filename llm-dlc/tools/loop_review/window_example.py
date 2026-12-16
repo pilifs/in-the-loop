@@ -17,19 +17,19 @@ STEP = ("index", "explicit", "timeout", "wall")
 
 def table(first, later):
     """Retain each time observation once. Number occurrences in later ID order."""
-    previous = {r["id"]: r for r in first["jobs"]}
+    changes = recheck.changes(first["jobs"], later["jobs"])
     start = files.review(later, LAST[1], dict(engine.DEFAULT, multiplier=1.0, allow=["all"]))
     named = {r["id"] for r in start["rows"] if any(s["crossed"] for s in r["steps"])}
     labels = {}
     rows = []
     for i, row in enumerate(later["jobs"], 1):
         key = row["id"]
-        before = previous.pop(key, None)
-        if before and recheck._change(before, row) not in ("identical", "references"):
+        before = changes[key] != "added"
+        if before and changes[key] not in ("identical", "references"):
             raise ValueError("a timing observation changed between the two examples")
         if key in named:
             labels[projection.alias(i)] = key
-        args = [bool(before), row["purpose"]]
+        args = [before, row["purpose"]]
         if row.get("gap") != "missing receipt":
             if any("journal" in step for step in row["steps"]):
                 raise ValueError("example does not cover a progress journal")
@@ -38,7 +38,7 @@ def table(first, later):
             args.extend(row[field] for field in FIELDS)
             args.append([[s[k] for k in STEP] for s in row["steps"]])
         rows.append(encode(args))
-    if previous or first["sourceGaps"] or later["sourceGaps"] or start["summary"]["violations"]:
+    if "absent" in changes.values() or first["sourceGaps"] or later["sourceGaps"] or start["summary"]["violations"]:
         raise ValueError("incomplete example histories")
     header = dict(schema="factory-stall-inputs/v1", sources=[FIRST, LAST], names=labels,
                   fields=["presentEarlier", "purpose", *FIELDS, list(STEP)])

@@ -59,7 +59,7 @@ def compare(plan, first, prior, history, report):
     """Keep both input inventories visible. Losing or rewriting evidence fails the check."""
     before = {f["id"]: f for f in first["jobs"]}
     after = {f["id"]: f for f in history["jobs"]}
-    kinds = {k: recheck._change(before.get(k), after.get(k)) for k in sorted(before.keys() | after.keys())}
+    kinds = recheck.changes(first["jobs"], history["jobs"])
     added = after.keys() - before.keys()
     lost = [key for key, kind in kinds.items() if kind in ("absent", "replaced", "revised")]
     # Even a byte-identical collector record can lose a previously known

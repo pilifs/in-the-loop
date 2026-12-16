@@ -70,12 +70,17 @@ def object_bytes(fields, **encoded):
 
 def load(path, expected=None):
     doc, sha = read(path, expected)
+    validate_history(doc)
+    return doc, sha
+
+
+def validate_history(doc):
+    """Apply the same input checks to a file and an in-memory reconstruction."""
     check_history(doc)
     # A raw history bypasses both capture and the signed bundle projection.
     # Check standalone and shared clocks before a v1 comparison can treat
     # a numeric flag as a Boolean or skip a malformed truncation marker.
     rules.check_recordings(_raw_steps(doc))
-    return doc, sha
 
 
 def _raw_steps(doc):

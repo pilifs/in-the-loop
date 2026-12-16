@@ -608,6 +608,9 @@ The [offline reader](llm-dlc/tools/loop_review/portable.py) verifies the import,
 The checkout can restore reviewed proposals to the original identities after rebuilding from Git.
 [Rechecking a proposal](llm-dlc/tools/loop_review/recheck.md) verifies the original receipt and replays both policies on a second capture.
 It joins the two cohorts by job ID, refuses to transfer exceptions to changed occurrences and reports lost coverage and new passing jobs over a threshold.
+The [ordered comparison](engine/src/revisions.rs) and its [format adapter](engine/bridge/src/transfer.rs) distinguish locator changes, replacements and revised inputs.
+[The same check](llm-dlc/tools/loop_review/recheck.py) serves the threshold search, portable example and transfers between dependency reviews.
+A [private history update](llm-dlc/tools/loop_review/recheck.md#transfer-just-the-changed-evidence) must reconstruct the independently pinned target and reproduce the canonical set of edits.
 [Phase review](llm-dlc/tools/loop_review/phases.md) checks launch inputs and effort choices from the Proof Workflow.
 [The phase reader](llm-dlc/tools/loop_review/phases.py) uses the client’s invocation planner and resolves launch plans, handoffs and task receipts by digest before comparing a change.
 The [local Git reader](llm-dlc/tools/loop_review/pinned.py) resolves earlier versions at the same path, checking batched blob contents by object ID before comparing the requested SHA-256. The runner inventory uses the same blob checks.

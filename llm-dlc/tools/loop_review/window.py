@@ -151,10 +151,10 @@ def continuity(start, current):
     before = {row["id"]: row for row in start["rows"]}
     after = {row["id"]: row for row in current["rows"]}
     added = after.keys() - before.keys()
+    changes = recheck.changes((r["evidence"] for r in start["rows"]), (r["evidence"] for r in current["rows"]))
     disrupted = []
     for key, row in before.items():
-        if key not in after or (row["outcome"] != "unknown" and recheck._change(
-                row["evidence"], after[key]["evidence"]) not in ("identical", "references")):
+        if changes[key] == "absent" or (row["outcome"] != "unknown" and changes[key] not in ("identical", "references")):
             disrupted.append(key)
     return dict(added=len(added), addedAssessed=sum(after[k]["outcome"] != "unknown" for k in added),
                 disrupted=disrupted)

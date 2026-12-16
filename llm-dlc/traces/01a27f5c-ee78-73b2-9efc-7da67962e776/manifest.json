@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T21:27:18.515Z",
-  "duration_seconds": 23311,
+  "ended": "2026-12-16T21:36:23.825Z",
+  "duration_seconds": 23857,
   "stats": {
     "turns": 12,
-    "api_calls": 1920,
-    "tool_calls": 3400,
-    "tool_errors": 44,
+    "api_calls": 1965,
+    "tool_calls": 3484,
+    "tool_errors": 46,
     "compactions": 11,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 3616488,
-      "output_tokens": 722169,
-      "cache_read_input_tokens": 399160989,
+      "input_tokens": 3656820,
+      "output_tokens": 739698,
+      "cache_read_input_tokens": 411824859,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1717,
-    "Bash": 1570,
-    "spawn_agent": 37,
-    "apply_patch": 33,
+    "exec": 1760,
+    "Bash": 1609,
+    "spawn_agent": 38,
+    "apply_patch": 34,
     "followup_task": 31,
     "send_message": 11,
     "list_agents": 1
@@ -66,6 +66,7 @@
     "llm-dlc/tools/loop_review/phases.py",
     "llm-dlc/tools/loop_review/pinned.py",
     "llm-dlc/tools/loop_review/proof_fork.py",
+    "llm-dlc/tools/loop_review/recheck.py",
     "llm-dlc/tools/loop_review/recovery.md",
     "llm-dlc/tools/loop_review/selection.py",
     "llm-dlc/tools/loop_review/session_case.py",
@@ -237,24 +238,24 @@
     {
       "index": 11,
       "started": "2026-12-16T21:07:38.209Z",
-      "ended": "2026-12-16T21:27:18.515Z",
+      "ended": "2026-12-16T21:36:23.825Z",
       "turns": 1,
-      "api_calls": 104,
+      "api_calls": 149,
       "usage": {
-        "input_tokens": 255124,
-        "output_tokens": 42033,
-        "cache_read_input_tokens": 16858241,
+        "input_tokens": 295456,
+        "output_tokens": 59562,
+        "cache_read_input_tokens": 29522111,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 259256
+      "peak_context_tokens": 298703
     }
   ],
   "log": {
-    "sha256": "ceb71d1ea03dc3f38eb9a2a8f287ea8b9bd4787f23ba14132f8e5599dc7d3971",
-    "bytes": 28969481,
-    "lines": 15676,
+    "sha256": "82720eea393d556a6a829bb1e59dd3f0cae6ceed39f0c0673658fee8c9698457",
+    "bytes": 29306390,
+    "lines": 16061,
     "gzip_bytes": null,
-    "cutId": "57a5f8d2bf5151b1fc43e1e1a7e1cbc9ef19add8565d709de1bf254fba10b21d",
+    "cutId": "bf7a02cf9796c804dcd992a35276faadf3cdb5429b449c1a31576ff12193b439",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -659,6 +660,14 @@
       "summary": "Verify and fork selected jobs from a signed import",
       "body": "Sign a separate Merkle index with the existing one-use publisher key. Let a reviewer verify an exact query, reopen identities and return a named exception proposal for full replay. Both readers checked five crossings in 5,496 bytes. A network-isolated reader returned the same 450-byte proposal and the restored Git receipt matched the earlier browser result byte for byte. The changed suite ran 3,868 tests with 19 skipped. Debug and release passed, as did 2,222 differential selections and 23,576 refusal checks.",
       "log_sha256": "ceb71d1ea03dc3f38eb9a2a8f287ea8b9bd4787f23ba14132f8e5599dc7d3971"
+    },
+    {
+      "change_id": "txnnulyvoqlupqmkzusluqrnlnmvtvov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile factory histories in Rust and transfer changed evidence",
+      "body": "Share an ordered comparison across recheck, threshold search, example reconstruction and stall transfer. Carry only changed facts and reference updates under independent history pins and replay the entire reconstructed target. An isolated reader restored 4,031 jobs from a 1,526,893-byte update and a prior capture. Both historical policies matched direct comparison, including 194 blocked questions in the separate transfer study. All 3,002 changed tests and both Rust profiles passed.",
+      "log_sha256": "82720eea393d556a6a829bb1e59dd3f0cae6ceed39f0c0673658fee8c9698457"
     }
   ],
   "logs": {
@@ -1109,6 +1118,15 @@
       "lines": 15676,
       "gzip_bytes": null,
       "cutId": "57a5f8d2bf5151b1fc43e1e1a7e1cbc9ef19add8565d709de1bf254fba10b21d",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "82720eea393d556a6a829bb1e59dd3f0cae6ceed39f0c0673658fee8c9698457": {
+      "url": null,
+      "bytes": 29306390,
+      "lines": 16061,
+      "gzip_bytes": null,
+      "cutId": "bf7a02cf9796c804dcd992a35276faadf3cdb5429b449c1a31576ff12193b439",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

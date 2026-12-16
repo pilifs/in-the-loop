@@ -2330,3 +2330,28 @@ fn growing_evidence_preserves_every_earlier_cut_and_rejects_rewritten_prefixes()
         assert_eq!(root.verify_prefix(old, &proof), Err(Error::Shape));
     }
 }
+
+#[test]
+fn revisions_decode_only_unequal_pairs_and_keep_unbound_attribution_in_scope() {
+    use revisions::{Change::*, Observation, reconcile};
+    use std::collections::BTreeMap;
+    use std::cell::Cell;
+    // Identity, observation, attribution, locator. The first and last
+    // records are one-sided and never need projection.
+    let a = (Some(1), true, 3, 4);
+    let b = (None, true, 3, 4);
+    let old: BTreeMap<_, _> = [(0, a), (2, b), (3, a), (4, a), (5, b), (6, b), (8, b)].into();
+    let new: BTreeMap<_, _> = [
+        (1, a), (2, (None, true, 3, 9)), (3, (Some(1), true, 2, 7)), (4, (Some(2), true, 3, 4)),
+        (5, (None, true, 4, 4)), (6, b), (7, a), (8, a), (9, b),
+    ].into();
+    let visits = Cell::new(0);
+    let kinds = reconcile(&old, &new, PartialEq::eq, |&(context, inputs, attribution, _)| {
+        visits.set(visits.get() + 1);
+        Ok::<_, ()>(Observation { context, inputs, attribution })
+    }).unwrap();
+    assert_eq!(visits.get(), 10);
+    assert_eq!(kinds, [Absent, Added, References, References, Replaced, Revised, Identical, Added, Revised, Added]);
+    let result = reconcile(&old, &new, PartialEq::eq, |_| Err::<Observation<(), (), ()>, _>("bad observation"));
+    assert_eq!(result, Err("bad observation"));
+}

@@ -1,7 +1,93 @@
 """Re-evaluate a reviewed policy on another capture. Only rules carry over."""
 from collections import Counter
 
-from . import encode, files
+from . import bundle, digest, encode, files, native
+
+
+UPDATE = "factory-time-update/v1"
+
+
+def changes(before, after):
+    """Reconcile unique occurrences, retaining missing IDs in the ordered union."""
+    def inventory(rows):
+        by_id = {}
+        for fact in rows:
+            key = fact["id"]
+            if not isinstance(key, str) or not key or key in by_id:
+                raise ValueError("empty or repeated history identity")
+            if fact.get("contextSha256") is not None:
+                bundle.unhex(fact["contextSha256"])
+            by_id[key] = fact
+        return by_id
+
+    a, b = inventory(before), inventory(after)
+    keys = sorted(a.keys() | b.keys())
+    # Restore shares only untouched facts with its checked, immutable
+    # parent. Keep their keys in the merge without sending their bodies.
+    # One-sided entries never need comparison either.
+    if native.library():
+        for key in keys:
+            if key not in a:
+                b[key] = None
+            elif key not in b:
+                a[key] = None
+            elif a[key] is b[key]:
+                a[key] = b[key] = None
+        kinds = native.query({"Revisions": [a, b]})
+        return dict(zip(keys, kinds, strict=True))
+    return {key: _change(a.get(key), b.get(key)) for key in keys}
+
+
+def update(before_sha, history, after_sha, kinds):
+    """Only locators and bound attribution can travel separately from the facts."""
+    header = {k: v for k, v in history.items() if k != "jobs"}
+    rows, references = [], {}
+    for fact in history["jobs"]:
+        key = fact["id"]
+        change = kinds[key]
+        if change == "references":
+            references[key] = {k: fact[k] for k in ("sources", "lineage") if k in fact}
+        elif change != "identical":
+            rows.append(fact)
+    return dict(schema=UPDATE, beforeSha256=before_sha, afterSha256=after_sha, header=header, rows=rows,
+                references=references, absent=[k for k in kinds if kinds[k] == "absent"])
+
+
+def restore(before, before_sha, packet, expected):
+    """Always reconstruct and check the whole next history before replay."""
+    if not expected or packet.get("afterSha256") != expected:
+        raise ValueError("a history update requires --expect with the independent target history digest")
+    if (set(packet) != {"schema", "beforeSha256", "afterSha256", "header", "rows", "references", "absent"}
+            or packet["schema"] != UPDATE or packet["beforeSha256"] != before_sha
+            or not isinstance(packet["header"], dict) or "jobs" in packet["header"]
+            or not isinstance(packet["references"], dict) or not isinstance(packet["rows"], list)
+            or not isinstance(packet["absent"], list)):
+        raise ValueError("invalid history update or wrong parent")
+    facts = {r["id"]: r for r in before["jobs"]}
+    for key in packet["absent"]:
+        if key not in facts:
+            raise ValueError("invalid removal from history")
+        del facts[key]
+    for key, metadata in packet["references"].items():
+        if key not in facts or not isinstance(metadata, dict) or not metadata.keys() <= {"sources", "lineage"}:
+            raise ValueError("invalid reference update")
+        fact = facts[key].copy()
+        fact.pop("sources", None)
+        fact.pop("lineage", None)
+        facts[key] = dict(fact, **metadata)
+    previous = None
+    removed = set(packet["absent"])
+    for row in packet["rows"]:
+        key = row["id"]
+        if ((previous is not None and previous >= key) or key in removed or key in packet["references"]):
+            raise ValueError("unordered or repeated history edit")
+        facts[key] = row
+        previous = key
+    target = dict(packet["header"], jobs=[facts[k] for k in sorted(facts)])
+    if digest(encode(target)) != expected:
+        raise ValueError("reconstructed history differs from supplied pin")
+    files.validate_history(target)
+    return target, expected
 
 
 def _change(a, b):
@@ -9,7 +95,7 @@ def _change(a, b):
         return "added"
     if b is None:
         return "absent"
-    if encode(a) == encode(b):
+    if a is b or encode(a) == encode(b):
         return "identical"
     ignore = dict(sources=None)
     if a.get("contextSha256") and b.get("contextSha256"):
@@ -31,11 +117,14 @@ def _passing(rows):
     return [r["id"] for r in rows if r["evidence"].get("status") == "passed"]
 
 
+def _decision(row):
+    return encode([row.get(k) for k in ("before", "after", "outcome", "open", "steps", "violations")])
+
+
 def compare(prior, history, sha):
     """Reapply both proposals, with full baseline checks, including for retained IDs."""
     before = {r["id"]: r for r in prior["rows"]}
-    facts = {f["id"]: f for f in history["jobs"]}
-    inputs = {k: _change(before.get(k, {}).get("evidence"), facts.get(k)) for k in sorted(before.keys() | facts.keys())}
+    inputs = changes((r["evidence"] for r in prior["rows"]), history["jobs"])
     parent = (prior.get("fork") or {}).get("policy")
     for policy in filter(None, (parent, prior["policy"])):
         for key in policy["keepJobs"]:
@@ -68,7 +157,7 @@ def compare(prior, history, sha):
             lost.append(key)
         if old["outcome"] == "unknown" and row["outcome"] != "unknown":
             gained.append(key)
-        if any(old.get(f) != row.get(f) for f in ("before", "after", "outcome", "open", "steps", "violations")):
+        if inputs[key] in ("replaced", "revised") and _decision(old) != _decision(row):
             changed.append(key)
 
     # Input categories partition the union. Coverage and risk lists can overlap.
@@ -97,9 +186,26 @@ def describe(delta):
 
 def run(args, describe_review):
     old, old_sha = files.load(args.before)
-    history, sha = files.load(args.after, args.expect)
     prior = files.verify(args.receipt, old, old_sha)
+    if args.from_update:
+        packet, pin = files.read(args.after)
+        history, sha = restore(old, old_sha, packet, args.expect)
+    else:
+        if args.restore:
+            raise ValueError("--restore needs --from-update")
+        history, sha = files.load(args.after, args.expect)
     report, delta = compare(prior, history, sha)
+    if args.from_update or args.save_update:
+        expected = update(old_sha, history, sha, delta["inputs"])
+        if args.from_update:
+            if digest(encode(expected)) != pin:
+                raise ValueError("update differs from the canonical changes between these histories")
+            if args.restore:
+                files.save(args.restore, history)
+        else:
+            if digest(encode(history)) != sha:
+                raise ValueError("a portable update needs a canonical target history")
+            files.save(args.save_update, expected)
     if args.json:
         print(encode(delta).decode())
     else:
