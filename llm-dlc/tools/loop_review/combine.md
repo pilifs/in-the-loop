@@ -89,3 +89,36 @@ It never executes incoming Python.
 The file pin binds the selection and its parents.
 The local witness reports process exchanges without independent certification.
 `--publisher` and `--open` refer to the warning import.
+
+## Apply the second change
+
+The two reviews can arrive in either order.
+Use a trusted checkout with the original version 1 time rules and regression, or one where either parent's generated patch is already applied.
+With the pins and files above, draft a change and inspect whether the patch fits.
+
+```sh
+python3 "$tool" draft-patch "$work/together.loop" --expect "$pin" --attempt 3 --out "$work/combined.patch"
+git apply --check "$work/combined.patch"
+```
+
+The [writer](review_patch.py) reopens both original imports and checks each against local history and any named promotion.
+It verifies the checkout's starting point, including the existing regression.
+An already applied parent must be byte-identical to the locally generated rule, the signed program and its matching case.
+This keeps unrelated edits in either source or the case from being overwritten.
+The command writes a new private file and never applies it.
+
+The selected program must reproduce all three responses in isolated processes on the original identities.
+The patch header names the starting point, both reviews, the combined selection and the new case.
+Only a selection supporting every changed warning and retaining budget changes can produce a patch.
+The [case](runner_case.py) includes both declarations, any estimate thresholds, the changed warnings by job ID and the receipts needed to exercise the full set of typed inputs.
+The selector keeps the actual jobs that justify the warning change, even when the budget and warning inputs also occur separately elsewhere.
+
+After applying a reviewed patch, run the [ordinary regression](../test_runner_history.py).
+To check the full responses as well, run this from the edited trusted checkout.
+
+```sh
+python3 -B -S llm-dlc/tools/test_runner_history.py
+python3 "$tool" review "$work/together.loop" --expect "$pin" --attempt 3 --check-runner
+```
+
+[Three starting points and the resulting case](../../loops/getintheloop-north-star-results.md#one-correction-from-three-starting-points)

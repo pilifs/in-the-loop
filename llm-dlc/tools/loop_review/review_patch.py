@@ -5,7 +5,7 @@ from pathlib import Path
 from . import ROOT, bundle, digest, exchange, files, impact, implementation, proposal, rules
 
 CASE = "llm-dlc/tools/loop_review/examples/runner-case.json"
-# The patch compares against the version 1 source and its complete 535-receipt case.
+# Version 1 source goes with this complete 535-receipt case.
 BASE_CASE = "aa857958163b633917aa0832720e89c7c47b1083d127ed9b8bb7986b25d7a7ec"
 
 
@@ -26,7 +26,7 @@ def _inputs(raw, args):
         raise ValueError("draft only from a complete review and a matching attempt")
     plan = json.loads(raw.partition(b"\n")[0])["body"]["event"]
     item = summary["attempts"][summary["selected"] - 1]
-    return plan, evidence, item, report
+    return plan, evidence, item, report, len(summary["attempts"])
 
 
 def _local(plan, item, args):
@@ -40,17 +40,28 @@ def _local(plan, item, args):
         raise ValueError("supply --runner-time to reproduce an edit without a declared policy")
     sources = dict(choices=runner.read_bytes() if runner else implementation.draft(intent),
                    rules=args.timeout_policy.read_bytes() if args.timeout_policy else proposal._source(rules))
+    return sources
+
+
+def _reproduce(sources, item):
     built, program = proposal.build({key: data.decode() for key, data in sources.items()})
     if built["programSha256"] != item["programSha256"]:
         raise ValueError("local sources differ from the witnessed edit. Supply the exact trusted source files")
-    return sources, program
+
+    def answer(q):
+        event = exchange.response(program, item, q)
+        if event["status"] != "returned":
+            raise ValueError(f"local reproduction {event['status']}")
+        return event["answers"]
+
+    return answer
 
 
-def _restore(plan, evidence):
+def _restore(plan, evidence, reference):
     package, intent = plan["package"], plan["intent"]
     if package["history"]["originalSha256"] != impact.HISTORY:
         raise ValueError("the checkout regression needs the complete reference history")
-    (original, sha), inbox = impact._example()
+    (original, sha), inbox = reference
     promotion = None
     if evidence["promotion"]:
         from . import published
@@ -73,33 +84,75 @@ def _changes(before, after):
     return "".join(lines).encode()
 
 
+def _case_bytes(case):
+    return (json.dumps(case, indent=2, sort_keys=True) + "\n").encode()
+
+
+def _combined(plan, shared, item, before, baseline):
+    """Reconcile both independent imports. Only replace a parent we can regenerate in full."""
+    from . import runner_case
+    from .combination import Joint
+
+    pair = shared["combination"]
+    base = "original" if baseline else None
+    reference = impact._example()
+    for kind, parent in pair["parents"].items():
+        link = plan["parents"][kind]
+        registration = json.loads(link["review"].partition("\n")[0])["body"]["event"]
+        _, evidence = bundle.inspect(registration["package"], publisher=parent["publisher"])
+        inputs = _restore(registration, evidence, reference)
+        if base:
+            continue
+        # A hand-written parent can include work outside the reviewed declarations.
+        # Require an exact match to the local template, the signed program and the original case.
+        generated = implementation.edit(proposal.BASE.encode(), parent["policy"])
+        if before["jobs/runner_time.py"] != generated:
+            continue
+        sources = dict(choices=generated, rules=proposal._source(rules))
+        candidate = proposal._attempt(parent["attempt"], registration["candidates"][parent["attempt"] - 1])
+        report, rounds = impact.compare(*inputs, _reproduce(sources, candidate))
+        if before[CASE] != _case_bytes(runner_case.freeze(report, rounds)):
+            raise ValueError(f"the checkout case differs from the reviewed {kind} parent")
+        base = kind
+    if not base:
+        raise ValueError("start from version 1 or one of the two generated parents with its exact regression")
+    joint = Joint(shared["policy"], shared["warningPolicy"], shared["minimumEstimates"])
+    sources = {k: v.encode() for k, v in joint.sources().items()}
+    (history, sha), inbox = reference
+    report, rounds = joint.apply(history, sha, inbox, _reproduce(sources, item))
+    provenance = f"Checkout base {base}\n" + "".join(
+        f"{kind.title()} review SHA-256 {parent['sha256']} attempt {parent['attempt']}\n"
+        for kind, parent in pair["parents"].items())
+    return sources, report, rounds, provenance
+
+
 def run(args):
     from . import runner_case
 
-    plan, evidence, item, shared = _inputs(args.file.read_bytes(), args)
+    plan, evidence, item, shared, count = _inputs(args.file.read_bytes(), args)
     before = {"jobs/" + name: (ROOT / "jobs" / name).read_bytes() for name in proposal.NAMES.values()}
     before[CASE] = (ROOT / CASE).read_bytes()
-    if (before["jobs/runner_time.py"] != proposal.BASE.encode() or before["jobs/timeout_policy.py"] != proposal._source(rules)
-            or digest(before[CASE]) != BASE_CASE):
-        raise ValueError("start from the original time rules and reference regression case")
-    sources, program = _local(plan, item, args)
-    inputs = _restore(plan, evidence)
-
-    def answer(q):
-        event = exchange.response(program, item, q)
-        if event["status"] != "returned":
-            raise ValueError(f"local reproduction {event['status']}")
-        return event["answers"]
-
-    report, rounds = impact.compare(*inputs, answer)
+    if before["jobs/timeout_policy.py"] != proposal._source(rules):
+        raise ValueError("start from the original timeout_policy.py")
+    baseline = before["jobs/runner_time.py"] == proposal.BASE.encode() and digest(before[CASE]) == BASE_CASE
+    if "combination" in shared:
+        if args.runner_time or args.timeout_policy:
+            raise ValueError("combined patches use both generated rules and take no source overrides")
+        sources, report, rounds, provenance = _combined(plan, shared, item, before, baseline)
+    else:
+        if not baseline:
+            raise ValueError("start from the original time rules and reference regression case")
+        sources = _local(plan, item, args)
+        report, rounds = impact.compare(*_restore(plan, evidence, impact._example()), _reproduce(sources, item))
+        provenance = ""
     if report["impact"]["answersSha256"] != shared["impact"]["answersSha256"]:
         raise ValueError("local responses differ from the selected witnessed answers")
     bundle._same_decisions(report, shared)
     case = runner_case.freeze(report, rounds)
     after = {"jobs/" + name: sources[key] for key, name in proposal.NAMES.items()}
-    after[CASE] = (json.dumps(case, indent=2, sort_keys=True) + "\n").encode()
-    preamble = (f"Source review SHA-256 {args.expect}\n"
-                f"Attempt {item['number']} of {len(plan['candidates'])}\n"
+    after[CASE] = _case_bytes(case)
+    preamble = (f"Source review SHA-256 {args.expect}\n{provenance}"
+                f"Attempt {item['number']} of {count}\n"
                 f"Numbered report SHA-256 {item['reportSha256']}\n"
                 f"Original report SHA-256 {case['reportSha256']}\n"
                 f"Regression case SHA-256 {digest(after[CASE])}\n\n")

@@ -306,6 +306,8 @@ The writer registers the joint rule and any derived exceptions together before s
 The warning import supplies the numbered job identities and openings.
 The [patch writer](llm-dlc/tools/loop_review/review_patch.py) restores a selected edit to the original receipt identities and reproduces it with generated or explicitly trusted local source.
 It writes a [patch for inspection](llm-dlc/tools/loop_review/proposal.md#return-to-the-checkout) containing the rule and its matching regression case.
+For a [combined edit](llm-dlc/tools/loop_review/combine.md#apply-the-second-change) it reconciles both imports and can start from either exact generated parent and its case.
+The combined regression retains the receipts for the protected warning changes even when other jobs exercise the same calls.
 No incoming code runs and the checkout remains unchanged.
 The reader [groups conflicting calls](llm-dlc/tools/loop_review/implementation.md#when-identical-inputs-need-different-answers) and bounds unavoidable differences for a deterministic rule.
 The [proposal reader](llm-dlc/tools/loop_review/edits.py) can replace named exceptions with their purposes after comparing the broader rule on the same jobs.

@@ -7,6 +7,7 @@ from . import ROOT, capture, digest, encode, engine, files, impact, implementati
 import layout  # verification/layout.py, via the capture reader
 
 SCHEMA = "factory-runner-case/v1"
+COMBINED = "factory-combined-case/v1"
 
 
 def _inputs(row):
@@ -19,13 +20,15 @@ def _inputs(row):
         yield encode(implementation.warning_input(fact))
 
 
-def _cover(rows):
-    """Choose rare inputs first. Each retained receipt must have at least one unique contribution."""
+def _cover(rows, required=()):
+    """Keep required interactions, then cover the remaining typed inputs, rarest first."""
     providers = {}
     for key, items in rows.items():
         for item in items:
             providers.setdefault(item, []).append(key)
-    remaining, selected = set(providers), []
+    remaining, selected = set(providers), list(required)
+    for key in required:
+        remaining.difference_update(rows[key])
     for item in sorted(providers, key=lambda k: (len(providers[k]), k)):
         if item in remaining:
             key = min(providers[item], key=lambda k: (-len(rows[k] & remaining), k))
@@ -34,11 +37,17 @@ def _cover(rows):
     counts = Counter(call for key in selected for call in rows[key])
     kept = []
     for key in reversed(selected):
-        if all(counts[c] > 1 for c in rows[key]):
+        if key not in required and all(counts[c] > 1 for c in rows[key]):
             counts.subtract(rows[key])
         else:
             kept.append(key)
     return sorted(kept), dict(Counter(json.loads(k)[0] for k in providers))
+
+
+def _protected(report):
+    """Keep the actual warning changes, even when other receipts cover all their inputs separately."""
+    return [r["id"] for r in report["rows"] if not r["planGap"] and not r["open"]
+            and type(r["after"].get("warning")) is bool and r["before"]["warning"] != r["after"]["warning"]]
 
 
 def freeze(report, rounds):
@@ -49,7 +58,8 @@ def freeze(report, rounds):
     rows = {r["id"]: r for r in report["rows"]}
     if any(r["evidence"].get("withheld") for r in rows.values()):
         raise ValueError("save a case with original job identities")
-    selected, distinct = _cover({k: set(_inputs(r)) for k, r in rows.items()})
+    protected = _protected(report) if "warningPolicy" in report else []
+    selected, distinct = _cover({k: set(_inputs(r)) for k, r in rows.items()}, set(protected))
     refs = []
     for k in selected:
         receipt, = [s for s in rows[k]["evidence"]["sources"] if s["path"].endswith("/result.json")]
@@ -58,6 +68,11 @@ def freeze(report, rounds):
                 reportSha256=digest(encode(report)), intentSha256=source["intentSha256"], policy=policy,
                 distinct=distinct, questionsSha256=source["questionsSha256"],
                 receiptsSha256=digest(encode(refs)), jobs=selected)
+    if "warningPolicy" in report:
+        if not protected or not summary["open"]:
+            raise ValueError("a combined case needs both reviewed effects")
+        case.update(schema=COMBINED, warningPolicy=report["warningPolicy"],
+                    minimumEstimates=report["minimumEstimates"], protectedWarnings=protected)
     # Reopen the selected bytes. Every round must accept the original answers,
     # even if a generated probe also supplied one of the historical arguments.
     replies = iter(rounds)
@@ -71,7 +86,7 @@ def freeze(report, rounds):
 def replay(case, answer=implementation.answer):
     """Check immutable local receipts before recomputing the reduced comparison. No Git or job dispatch."""
     jobs = case["jobs"]
-    if case["schema"] != SCHEMA or not jobs or jobs != sorted(set(jobs)):
+    if case["schema"] not in (SCHEMA, COMBINED) or not jobs or jobs != sorted(set(jobs)):
         raise ValueError("expected a nonempty runner case in job order")
     engine.check_policy(case["policy"], set())
     if case["intentSha256"] is None and case["policy"] != engine.DEFAULT:
@@ -95,6 +110,18 @@ def replay(case, answer=implementation.answer):
         raise ValueError("source receipts changed")
     history = dict(schema=files.HISTORY, revision=case["revision"], sourceGaps=0, jobs=facts)
     sha = digest(encode(history))
+    if case["schema"] == COMBINED:
+        from .combination import Joint
+        joint = Joint(case["policy"], case["warningPolicy"], case["minimumEstimates"])
+        report, _ = joint.apply(history, sha, {}, answer)
+        expected = case["protectedWarnings"]
+        actual = _protected(report)
+        if case["intentSha256"] != report["impact"]["intentSha256"] or not expected:
+            raise ValueError("the combined case needs the reviewed policies and protected warnings")
+        if actual != expected:
+            first = min(set(expected).symmetric_difference(actual), default="warning order")
+            raise ValueError(f"{first} · protected warning or supporting request differs from the review")
+        return report, specs
     # The declaration supplies a policy. The case covers a subset with its own digest.
     intent = files.receipt(files.review(history, sha, case["policy"])) if case["intentSha256"] else None
     report, _ = impact.compare(history, sha, intent, {}, answer)

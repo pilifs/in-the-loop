@@ -47,6 +47,22 @@ On 16 December 2026, five fresh Python processes on the same host with warm file
 The standalone reader in a network namespace with an empty executable path took a median 1,705 ms for the full verification and 1,904 ms including rendering the selected correction.
 Each page matched the checkout's bytes.
 
+## One correction from three starting points
+
+The [combined patch](../tools/loop_review/combine.md#apply-the-second-change) for the one-hour exception was generated in three disposable copies.
+One started at the original runner, one with the test warning correction and one with the budget edit.
+The writer checked both original imports and the warning parent's promotion against local Git.
+All three patches passed `git apply --check` and applied cleanly.
+All produced the same rule and the same 504-receipt regression, SHA-256 `d03a08343b623732f7d10af6ab16b7c92cd8c93d0327515c14d2e74818051915`.
+The regression keeps the passing Pulsar test by name and covers all 380 distinct historical budget inputs, 68 step inputs and 344 supported warning inputs.
+The other 1,097 warning occurrences have changed worker requests.
+The regression gives no verdict on them.
+
+Each applied copy passed the two runner tests and 18 review tests with network access disabled.
+Changing the estimate comparison to strict greater-than, undoing the warning and undoing the budget each broke the runner regression.
+A missing selection, the unsupported first attempt, a source override, a different starting rule and an old case beside the warning rule each prevented patch generation.
+The original single-review budget patch still reproduced byte for byte.
+
 ## Three drafts in one review
 
 The [source review](../tools/loop_review/proposal.md) used the existing signed import at `73efcaffb19e` and the numbered test-only warning proposal.

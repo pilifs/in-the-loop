@@ -102,7 +102,8 @@ For a hand-written edit, supply the exact trusted local source via `--runner-tim
 Only a byte match to the selected program permits execution.
 The patch writer never extracts executable code from the received file.
 
-The [writer](review_patch.py) requires the version 1 time sources and original regression in the checkout.
+For a single review the [writer](review_patch.py) requires the version 1 time sources and original regression in the checkout.
+For two reviews it can [start from either generated parent](combine.md#apply-the-second-change).
 It verifies the complete signed registration and requires a matching selected attempt.
 It checks the numbered import against the full reference history and inbox, including both local cache pins.
 If the import names a promotion it also recomputes the matches from the local tag and Git trees.
