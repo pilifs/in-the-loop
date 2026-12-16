@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T01:33:08.737Z",
-  "duration_seconds": 14896,
+  "ended": "2026-12-16T01:38:40.461Z",
+  "duration_seconds": 15228,
   "stats": {
     "turns": 10,
-    "api_calls": 1208,
-    "tool_calls": 2044,
-    "tool_errors": 33,
+    "api_calls": 1235,
+    "tool_calls": 2090,
+    "tool_errors": 34,
     "compactions": 7,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 2294024,
-      "output_tokens": 476815,
-      "cache_read_input_tokens": 235979508,
+      "input_tokens": 2316903,
+      "output_tokens": 486040,
+      "cache_read_input_tokens": 243606544,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1060,
-    "Bash": 887,
-    "apply_patch": 28,
+    "exec": 1087,
+    "Bash": 903,
+    "apply_patch": 31,
     "spawn_agent": 28,
     "followup_task": 22,
     "send_message": 15,
@@ -62,6 +62,7 @@
     "llm-dlc/tools/loop_review/portable.py",
     "llm-dlc/tools/loop_review/quorum/rehearse.py",
     "llm-dlc/tools/loop_review/runner_case.py",
+    "llm-dlc/tools/loop_review/witness.py",
     "llm-dlc/tools/loop_review/workers.py",
     "llm-dlc/tools/test_loop_review.py",
     "llm-dlc/tools/test_runner_history.py",
@@ -170,24 +171,24 @@
     {
       "index": 7,
       "started": "2026-12-16T01:09:35.982Z",
-      "ended": "2026-12-16T01:33:08.737Z",
+      "ended": "2026-12-16T01:38:40.461Z",
       "turns": 1,
-      "api_calls": 110,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 264167,
-        "output_tokens": 44696,
-        "cache_read_input_tokens": 20269151,
+        "input_tokens": 287046,
+        "output_tokens": 53921,
+        "cache_read_input_tokens": 27896187,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 270220
+      "peak_context_tokens": 292780
     }
   ],
   "log": {
-    "sha256": "553398004d0ea32868326d25a2c435e0e1f2207de0287aad239e9d23ad802bbe",
-    "bytes": 18439777,
-    "lines": 9577,
+    "sha256": "5f588042a1457562fef91f3bb4cdd66bd353cfaebcae26d4613c53bd7c695b9c",
+    "bytes": 18633016,
+    "lines": 9798,
     "gzip_bytes": null,
-    "cutId": "1ea4abb2d428008e0c869f6b5b0e8d2455b17dbcb96393cf014f7d38b2d42317",
+    "cutId": "c19b72aa2927aadc98b20cb8f0ee1c62b380b00a13ded3e91d9befb6d637a7d2",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -392,6 +393,14 @@
       "summary": "Turn a reviewed runner edit into a fast regression on real receipts",
       "body": "Select a small set of local result files from a clean source comparison. Require the selected files and their embedded specifications to reproduce every original typed question before writing the case. The normal changed-test run now checks actual planning, step overrides and the ratio and warnings produced by the runner.\n\nThe 535 selected jobs retained 865 distinct historical calls and all generated controls with identical question and answer digests. The check took a median 111 ms warm. Read-only isolated checkouts passed with the original rules and with two separately reviewed edits, and rejected missing, extra and equality changes. Controls also caught reporting and rounding changes. All 279 selected tests in 10 files and cost lint passed.",
       "log_sha256": "553398004d0ea32868326d25a2c435e0e1f2207de0287aad239e9d23ad802bbe"
+    },
+    {
+      "change_id": "qsswqyokurskzruxwplrsxynquqnopmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop crediting unasked input types in runner exchanges",
+      "body": "The earlier fixed challenge merged floating-point zero with a generated integer zero. Deduplicate and match on canonical argument bytes in new comparisons. Reconstruct older signed challenges by exact digest, mark jobs whose types were omitted, and withhold the affected warning and inbox checks. Strict verification fails on missing types.\n\nA previously accepted control differed on 360 warnings and 16 flags. A fresh witnessed comparison identified all of them and matched all 3,852 supported warnings for the strict rule. Reopening the old registration preserved the signatures and left 372 additional jobs unassessed. Three HTML files reproduced byte for byte in isolation, Chromium checked both widths, and substituted key and program pins failed. All 279 selected tests in 10 suites passed.",
+      "log_sha256": "5f588042a1457562fef91f3bb4cdd66bd353cfaebcae26d4613c53bd7c695b9c"
     }
   ],
   "logs": {
@@ -617,6 +626,15 @@
       "lines": 9577,
       "gzip_bytes": null,
       "cutId": "1ea4abb2d428008e0c869f6b5b0e8d2455b17dbcb96393cf014f7d38b2d42317",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "5f588042a1457562fef91f3bb4cdd66bd353cfaebcae26d4613c53bd7c695b9c": {
+      "url": null,
+      "bytes": 18633016,
+      "lines": 9798,
+      "gzip_bytes": null,
+      "cutId": "c19b72aa2927aadc98b20cb8f0ee1c62b380b00a13ded3e91d9befb6d637a7d2",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

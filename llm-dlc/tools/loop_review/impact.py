@@ -217,16 +217,12 @@ def compare(history, sha, intent, inbox, answer):
         raise ValueError("no supported observations")
     responses = []
 
-    def unique(values):
-        # Python sets merge 0 and 0.0. The runner sees different argument types.
-        return sorted({encode(value): value for value in values}.values(), key=encode)
-
     def ask(kind, calls=(), steps=()):
         q = dict(schema=implementation.QUESTIONS, kind=kind,
-                 calls=unique(calls), steps=unique(steps))
+                 calls=implementation.unique(calls), steps=implementation.unique(steps))
         implementation.validate_questions(q)
         reply = answer(q)
-        result = implementation.validate(q, reply, identity=encode)
+        result = implementation.validate(q, reply)
         if responses and reply["code"] != responses[0]["code"]:
             raise ValueError("candidate changed between rounds")
         responses.append(reply)

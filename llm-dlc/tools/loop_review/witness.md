@@ -69,6 +69,26 @@ Neither the key nor the registration guarantees that other registrations were di
 Trusting the key requires an independent reason to trust whoever controls it.
 This is a local process observation with no model provider attribution, independent clock or assertion that this code was deployed.
 
+## Older exchanges
+
+An earlier reader combined numerically equal inputs before building the challenge.
+That could leave only a generated integer zero even when a recorded duration ratio was a floating-point zero.
+The current reader asks about both. It also uses the reported budget type when looking up a step decision.
+
+Earlier signatures and answer pins still identify exactly what was asked.
+The verifier reconstructs the old question list only for an exact digest match.
+It never infers the missing answer from a numerically equal argument.
+Open **Missing inputs** to see each affected job and the first unavailable rule.
+An unanswered step also leaves the later warning and inbox comparison open.
+A separately established difference on another step remains a difference.
+
+Use `--check` with `verify --answers` or `verify --witness` to fail on an omitted input type,
+including a missing generated control, within the checked attempts.
+Without that option the reader can verify the original exchange and report the remaining gaps.
+Adding `--check-runner` reproduces exactly the questions in that exchange.
+To cover omissions, issue a fresh challenge against the same proposal.
+[Results on two registrations](../../loops/getintheloop-north-star-results.md#when-the-question-omitted-an-input-type)
+
 ## Receipt format
 
 * A `factory-runner-challenge/v1` binds the [normalized questions](implementation.md#keep-the-baseline-reader-separate), reviewed report SHA-256 and signed manifest SHA-256 or null. The [canonical encoding](sharing.md#what-is-bound) applies throughout.

@@ -204,6 +204,7 @@ const additions = new Set(Object.keys(comparison?.inputs ?? {}).filter(k => comp
 const coveredAdditions = new Set(comparison?.additions.coveredPasses ?? []);
 const newRisk = new Set(comparison?.newPassingCrossings ?? []);
 const mismatches = new Map(implementation?.differences.map(d => [d.id, d]));
+const unasked = new Map(Object.entries(implementation?.unasked ?? {}));
 const drift = sourceEdit && original.filter(r => r.drift?.length);
 const breaches = new Map();
 for (const v of implementation?.violations ?? []) {
@@ -303,7 +304,7 @@ if (fork) {
 if (witness) {
   const box = el("witness"), attempts = witness.attempts;
   box.hidden = false;
-  box.className = witness.ok ? "preserved" : "alert";
+  box.className = witness.ok && !witness.missingInputs ? "preserved" : "alert";
   const heading = add(box,"div",null,"line");
   add(heading,"strong","Local witness · Key matched · " + (witness.complete ? "Complete" : "Incomplete"));
   add(heading,"small", "Registered attempts · " + attempts.length + " · CLI checked " +
@@ -311,7 +312,8 @@ if (witness) {
   for (const a of attempts) {
     const selected = viewing === a.number;
     const detail = a.status === "returned" ? "Differences · "+num(a.differences)+" historical · "+
-      num(a.controls)+" generated · Limit violations · "+num(a.violations) : a.status;
+      num(a.controls)+" generated · Limit violations · "+num(a.violations)+
+      (a.unasked ? " · "+num(a.unasked)+" jobs missing inputs" : "") : a.status;
     const line = add(box,"div",null,"line");
     const control = add(line,"button","Attempt "+a.number+" · "+a.programSha256.slice(0,12));
     control.disabled = selected || a.status !== "returned";
@@ -380,7 +382,7 @@ if (implementation) {
   const {summary:s,kind,code,controls=[]} = implementation;
   const panel = el("implementation");
   panel.hidden = false;
-  panel.className = s.differences || s.violations || controls.length ? "alert" : "preserved";
+  panel.className = s.differences || s.violations || controls.length || s.unasked || s.unaskedControls ? "alert" : "preserved";
   const heading = add(panel,"div",null,"line");
   add(heading,"strong",kind === "warning" ? "Implementation check · Duration warnings" : "Implementation check · Stall thresholds");
   add(heading,"small",implementation.locallyComputed ? "Computed by this reader" :
@@ -388,7 +390,9 @@ if (implementation) {
   add(panel,"p",num(s.matched)+" matched · "+num(s.differences)+" differed · "+num(s.unknown)+" unassessed · "+
     "Limit violations · "+num(s.violations));
   add(panel,"p",num(s.budgets)+" job budgets and "+num(s.warnings)+" warnings checked on available evidence.");
-  if (s.withheldWarnings) add(panel,"p","Warning comparisons withheld for differing limits · "+num(s.withheldWarnings));
+  if (s.unasked || s.unaskedControls) add(panel,"p","Missing exact input types for "+num(s.unasked)+
+      " jobs and "+num(s.unaskedControls)+" generated checks. Request a new comparison to cover them.");
+  if (s.withheldWarnings) add(panel,"p","Warning comparisons withheld for changed or unknown limits · "+num(s.withheldWarnings));
   if (inbox && s.flags != null) add(panel,"p","Inbox differences from the proposal · "+num(s.flags)+" across "+
     num(s.linked)+" comparisons · "+num(inbox.linked-s.linked)+" linked jobs unresolved.");
   if (s.uncheckedSteps) add(panel,"p","Step comparisons withheld for differing job limits · "+num(s.uncheckedSteps));
@@ -402,6 +406,12 @@ if (implementation) {
 }
 function checkAnswer(panel, row) {
   const d = mismatches.get(row.id);
+  const omitted = unasked.get(row.id);
+  if (omitted) {
+    const labels = omitted.map(x => x.index == null ? x.rule : "step "+x.index);
+    add(panel,"div","Missing input · "+labels.join(", ")+". This exchange has no answer for that exact argument type.","notice alert");
+    if (!d) return;
+  }
   for (const v of breaches.get(row.id) ?? []) {
     const where = v.index == null ? "Job" : "Step "+v.index;
     add(panel,"div","Limit violation · "+where+" reports "+v.actual+"s above the "+v.maximum+"s "+v.rule,"notice alert");
@@ -626,6 +636,7 @@ const labels = {total:"All jobs", ...outcomes, crossings:"New crossings", open:"
 if (sourceEdit) labels.drift = "Intent mismatches";
 if (implementation) {
   labels.mismatches = "Implementation differences";
+  if (unasked.size) labels.unasked = "Missing inputs";
   labels.violations = "Baseline violations";
   if (breaches.size) labels.breaches = "Jobs over limits";
 }
@@ -659,6 +670,7 @@ function page(index, focus = false) {
     badge(title, row);
     add(title, "small", row.purpose);
     if (mismatches.has(row.id)) add(b, "small", "Implementation differs", "tag alert");
+    if (unasked.has(row.id)) add(b, "small", "Missing input", "tag alert");
     if (row.drift?.length) add(b, "small", "Intent mismatch", "tag alert");
     add(b, "code", row.id);
     b.onclick = () => select(i, true);
@@ -685,6 +697,7 @@ function refresh(target) {
   matches = rows.filter(r => {
     const hit = filter === "total" || filter === r.outcome || (filter === "open" && r.open)
       || (filter === "mismatches" && mismatches.has(r.id)) || (filter === "breaches" && breaches.has(r.id))
+      || (filter === "unasked" && unasked.has(r.id))
       || (filter === "drift" && r.drift?.length)
       || (filter === "deliveries" && deliveries.has(r.id))
       || (filter === "toAck" && toAck.has(r.id)) || (filter === "toPublish" && toPublish.has(r.id))
@@ -742,6 +755,7 @@ function update() {
   if (journal) Object.assign(counts,{deliveries:deliveries.size,toAck:toAck.size,toPublish:toPublish.size});
   if (implementation) {
     counts.mismatches = mismatches.size;
+    counts.unasked = unasked.size;
     counts.breaches = breaches.size;
   }
   if (comparison) {

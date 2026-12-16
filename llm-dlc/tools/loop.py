@@ -505,12 +505,13 @@ def main():
             if packet or args.job:
                 raise ValueError("check the implementation on the whole review without branch or job selection")
             if not exchanges and (args.answers or args.check_runner):
+                supplied = bundle.read(args.answers) if args.answers else None
                 if args.check_runner:
-                    answers = implementation.answer(implementation.questions(report))
-                    if args.answers and encode(answers) != encode(bundle.read(args.answers)):
+                    answers = implementation.answer(implementation.recorded_questions(report, supplied))
+                    if args.answers and encode(answers) != encode(supplied):
                         raise ValueError("supplied answers differ from the local runner rules or their code digests")
                 else:
-                    answers = bundle.read(args.answers)
+                    answers = supplied
                 if args.expect_answers is not None and args.expect_answers != digest(encode(answers)):
                     raise ValueError("implementation answers differ from the supplied pin")
                 comparison = implementation.compare(report, answers)
@@ -587,6 +588,8 @@ def main():
         print("Incomplete inbox journal. Some supported deliveries remain open.", file=sys.stderr)
         return 1
     if comparison and (comparison["violations"] or comparison["differences"] or comparison["controls"]):
+        return 1
+    if comparison and args.check and (comparison["unasked"] or comparison["unaskedControls"]):
         return 1
     return int(bool(s["violations"] or (getattr(args, "check", False) and (s["unexpected"] or failed_branch))))
 

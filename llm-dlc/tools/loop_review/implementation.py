@@ -1,5 +1,6 @@
 """Check answers from a separately built runner against a review. Do not load a candidate here."""
 from collections import Counter
+import json
 import re
 
 from . import digest, encode, engine, files, rules
@@ -42,26 +43,44 @@ def controls(policy):
             yield ("budget", purpose, estimate, explicit, maximum), value
 
 
-def questions(report):
+def unique(values):
+    # Numeric equality in Python would conflate e.g. recorded 0.0 with a generated integer 0.
+    return sorted({encode(v): v for v in values}.values(), key=encode)
+
+
+def questions(report, *, legacy=False):
     """Only numeric rule arguments and purpose cross the boundary, no job names or expected answers."""
     kind = scope(report["policy"])
     if report["summary"]["violations"]:
         raise ValueError("resolve the baseline violations before checking an implementation")
     if not report["summary"]["assessed"]:
         raise ValueError("no assessed decisions in this review")
-    probes = set(dict(controls(report["policy"])))
-    steps = set()
+    probes = [k for k, _ in controls(report["policy"])]
+    steps = []
     for row in report["rows"]:
         if row["outcome"] == "unknown":
             continue
         # Ask about the unchanged rule too. A proposed warning can match perfectly
         # while an implementation accidentally changes the request that led to it.
         if "timeout" in row["after"]:
-            probes.add(budget_input(row["evidence"]))
-            steps.update(_step(row, s) for s in row["evidence"]["steps"])
+            probes.append(budget_input(row["evidence"]))
+            steps.extend(_step(row, s) for s in row["evidence"]["steps"])
         if type(row["after"].get("warning")) is bool:
-            probes.add(warning_input(row["evidence"]))
-    return dict(schema=QUESTIONS, kind=kind, calls=sorted(probes, key=encode), steps=sorted(steps, key=encode))
+            probes.append(warning_input(row["evidence"]))
+    if legacy:
+        # Reconstruction only, for recorded input digests. Never issue these
+        # questions for a new comparison or reuse one type's reply for another.
+        return dict(schema=QUESTIONS, kind=kind, calls=sorted(set(probes), key=encode), steps=sorted(set(steps), key=encode))
+    return dict(schema=QUESTIONS, kind=kind, calls=unique(probes), steps=unique(steps))
+
+
+def recorded_questions(report, answers):
+    q = questions(report)
+    if answers is not None and digest(encode(q)) != answers["questionsSha256"]:
+        q = questions(report, legacy=True)
+        if digest(encode(q)) != answers["questionsSha256"]:
+            raise ValueError("answers belong to another set of time rule inputs")
+    return q
 
 
 def _valid(limit):
@@ -104,20 +123,19 @@ def answer(q):
                 code=dict(choices=files.source_digest(runner_time), rules=files.source_digest(candidate)))
 
 
-def _answers(keys, values, identity):
+def _answers(keys, values):
     if not isinstance(values, list) or len(keys) != len(values):
         raise ValueError("missing or extra time decisions")
     result = {}
     for key, value in zip(keys, values, strict=True):
         if not (type(value) is bool if key[0] == "warning" else engine.number(value)):
             raise ValueError("invalid time decision")
-        result[identity(key)] = value
+        result[encode(key)] = value
     return result
 
 
-def _limits(row, calls, steps, violations):
+def _limits(row, actual, steps, violations, missing):
     fact = row["evidence"]
-    actual = calls[budget_input(fact)]
     expected = row["after"]["timeout"]
     if actual > fact["ceiling"]:
         violations.append(dict(id=row["id"], rule="runner ceiling", maximum=fact["ceiling"], actual=actual))
@@ -126,7 +144,11 @@ def _limits(row, calls, steps, violations):
                     uncheckedSteps=len(row["steps"]))
     differing = []
     for step, result in zip(fact["steps"], row["steps"], strict=True):
-        limit = steps[_step(row, step)]
+        # Even a numerically equal budget may change the type passed to the next call.
+        limit = steps.get(encode((actual, step["explicit"])))
+        if limit is None:
+            missing.append(dict(rule="step", index=step["index"]))
+            continue
         if limit > actual:
             violations.append(dict(id=row["id"], rule="job budget", index=step["index"], maximum=actual, actual=limit))
         if result["after"] != limit:
@@ -134,9 +156,8 @@ def _limits(row, calls, steps, violations):
     return dict(rule="step", steps=differing) if differing else None
 
 
-def _flag(row, calls):
+def _flag(row, actual):
     fact = row["evidence"]
-    actual = calls[warning_input(fact)]
     expected = row["after"]["warning"]
     if actual == expected:
         return None
@@ -149,54 +170,66 @@ def _flag(row, calls):
     return change
 
 
-def validate(q, answers, *, identity=tuple):
+def validate(q, answers):
     """Check a typed response even when the original jobs are unavailable."""
     if (not isinstance(answers, dict) or set(answers) != {"schema", "questionsSha256", "calls", "steps", "code"}
             or answers["schema"] != ANSWERS or answers["questionsSha256"] != digest(encode(q))
             or not isinstance(answers["code"], dict) or set(answers["code"]) != {"choices", "rules"}
             or not all(isinstance(v, str) and HEX.fullmatch(v) for v in answers["code"].values())):
         raise ValueError("answers belong to another set of time rule inputs or code is missing")
-    calls = _answers(q["calls"], answers["calls"], identity)
-    steps = _answers(q["steps"], answers["steps"], identity)
+    calls = _answers(q["calls"], answers["calls"])
+    steps = _answers(q["steps"], answers["steps"])
     return calls, steps
 
 
 def compare(report, answers):
     """Compare every assessed job. Never reclassify a gap as agreement."""
-    q = questions(report)
+    q = recorded_questions(report, answers)
     calls, steps = validate(q, answers)
-    changes, violations = [], []
+    changes, violations, unasked = [], [], {}
     agreements = budgets = warnings = withheld = notifications = 0
     for row in report["rows"]:
         if row["outcome"] == "unknown":
             continue
-        change = None
+        change, missing = None, []
+        fact = row["evidence"]
         if "timeout" in row["after"]:
-            budgets += 1
-            change = _limits(row, calls, steps, violations)
+            budget = calls.get(encode(budget_input(fact)))
+            if budget is None:
+                missing.append(dict(rule="budget"))
+            else:
+                budgets += 1
+                change = _limits(row, budget, steps, violations, missing)
         if type(row["after"].get("warning")) is bool:
-            if change:
+            if change or missing:
                 withheld += 1
+            elif (warning := calls.get(encode(warning_input(fact)))) is None:
+                missing.append(dict(rule="warning"))
             else:
                 warnings += 1
                 notifications += "delivery" in row and not row["delivery"]["open"]
-                change = _flag(row, calls)
+                change = _flag(row, warning)
+        if missing:
+            unasked[row["id"]] = missing
         if change:
             changes.append(dict(id=row["id"], purpose=row["purpose"], **change))
-        else:
+        elif not missing:
             agreements += 1
 
-    samples = dict(controls(report["policy"]))
-    missed = [dict(purpose=k[1], rule=k[0], input=k[2:], reviewed=value, implemented=calls[k])
-              for k, value in samples.items() if calls[k] != value]
+    samples = {encode(k): (k, v) for k, v in controls(report["policy"])}
+    omitted = [k for key, (k, _) in samples.items() if key not in calls]
+    missed = [dict(purpose=k[1], rule=k[0], input=k[2:], reviewed=value, implemented=calls[key])
+              for key, (k, value) in samples.items() if key in calls and calls[key] != value]
     counts = Counter(c["rule"] for c in changes)
-    summary = dict(generated=len(samples), matched=agreements, differences=len(changes), byRule=dict(counts),
-                   unknown=report["summary"]["unknown"], violations=len(violations),
+    summary = dict(generated=len(samples) - len(omitted), matched=agreements, differences=len(changes), byRule=dict(counts),
+                   unknown=len(report["rows"]) - agreements - len(changes), violations=len(violations),
+                   unasked=len(unasked), unaskedControls=len(omitted),
                    budgets=budgets, warnings=warnings, withheldWarnings=withheld,
                    linked=notifications, flags=sum(c["flag"]["reviewed"] != c["flag"]["implemented"] for c in changes if "flag" in c),
                    uncheckedSteps=sum(c.get("uncheckedSteps", 0) for c in changes))
     return dict(schema="factory-time-implementation/v1", reviewSha256=digest(encode(report)),
                 questionsSha256=answers["questionsSha256"], answersSha256=digest(encode(answers)),
+                unasked=unasked, unaskedControls=omitted,
                 kind=q["kind"], code=answers["code"], controls=missed, summary=summary, differences=changes, violations=violations)
 
 
@@ -211,10 +244,11 @@ def conflicts(report):
             if answer is None:
                 continue
             call = arguments(row["evidence"])
-            side = required.setdefault(call, {}).setdefault(answer, dict(answer=answer, example=row["id"], jobs=0))
+            side = required.setdefault(encode(call), {}).setdefault(answer, dict(answer=answer, example=row["id"], jobs=0))
             side["jobs"] += 1
     groups = []
-    for (kind, purpose, *args), by_answer in required.items():
+    for raw, by_answer in required.items():
+        kind, purpose, *args = json.loads(raw)
         if len(by_answer) > 1:
             counts = [side["jobs"] for side in by_answer.values()]
             groups.append(dict(rule=kind, purpose=purpose, inputs=args, choices=list(by_answer.values()),
@@ -271,8 +305,11 @@ def describe(result):
     print(f"Implementation · {result['kind']} · {s['matched']:,} matched · {s['differences']:,} differed · "
           f"{s['unknown']:,} unassessed · {s['violations']} limit violations")
     print(f"Compared {s['budgets']:,} job budgets and {s['warnings']:,} warnings on the available evidence.")
+    if s["unasked"] or s["unaskedControls"]:
+        print(f"Missing exact input types for {s['unasked']:,} jobs and {s['unaskedControls']} generated checks. "
+              "Request fresh answers for a complete comparison.")
     if s["withheldWarnings"]:
-        print(f"Withheld {s['withheldWarnings']:,} warning comparisons behind different limits.")
+        print(f"Withheld {s['withheldWarnings']:,} warning comparisons behind different or unconfirmed limits.")
     if s["uncheckedSteps"]:
         print(f"Withheld {s['uncheckedSteps']:,} step comparisons behind different job limits.")
     if s["linked"]:

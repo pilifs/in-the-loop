@@ -62,6 +62,17 @@ class Review(unittest.TestCase):
         replies = iter(answers)
         self.assertEqual(impact.compare(h, digest(encode(h)), None, inbox, lambda _: next(replies))[0], report)
 
+        # The original fixed challenge kept the generated integer zero and lost
+        # the observed floating-point argument. Its answer cannot fill that gap.
+        review = files.review(h, digest(encode(h)), dict(engine.DEFAULT, warning=1.25))
+        with mock.patch.object(runner_time, "warning", warn):
+            old = implementation.answer(implementation.questions(review, legacy=True))
+            new = implementation.answer(implementation.questions(review))
+        partial = implementation.compare(review, old)
+        self.assertEqual(partial["unasked"], {"two": [dict(rule="warning")]})
+        self.assertEqual(partial["summary"]["unknown"], 1)
+        self.assertEqual(implementation.compare(review, new)["differences"][0]["id"], "two")
+
     def test_witness_accounts_for_a_missing_answer_even_after_an_earlier_match(self):
         import io
         import json

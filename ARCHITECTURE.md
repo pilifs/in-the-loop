@@ -290,6 +290,8 @@ The [runner regression](llm-dlc/tools/test_runner_history.py) checks the selecte
 A [source comparison](llm-dlc/tools/loop_review/implementation.md) can draft those functions from a review and challenge a separate implementation on the same inputs.
 The [reader](llm-dlc/tools/loop_review/implementation.py) compares the reported decisions with the reproduced proposal and checks generated boundaries separately.
 An implementation mismatch can withhold downstream comparisons even when the proposal kept the original worker request.
+The comparison uses the canonical argument bytes to distinguish integer and floating-point calls.
+When [an earlier exchange](llm-dlc/tools/loop_review/witness.md#older-exchanges) omitted the required argument type, the reader withholds the comparison and any dependent warning or inbox decision.
 The checkout’s [local witness](llm-dlc/tools/loop_review/exchange.py) signs the requested candidate order, starts and responses under a separate ephemeral key.
 The [offline verifier](llm-dlc/tools/loop_review/witness.py) checks the [exchange journal](llm-dlc/tools/loop_review/witness.md) against the exact review and leaves interrupted attempts unresolved.
 This is a local observation without independent host or provider attribution.

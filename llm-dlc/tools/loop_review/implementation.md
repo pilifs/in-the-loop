@@ -66,6 +66,8 @@ The candidate and verifier can run on different machines.
 Treat inputs and answers as private.
 Exact times, purposes and limits can identify work.
 The input is canonical JSON containing the distinct normalized function arguments, sorted by encoded bytes.
+The encoding distinguishes an integer such as `0` from a floating-point value such as `0.0`.
+A candidate can distinguish them too. [Read an older exchange](witness.md#older-exchanges)
 The answers are ordered lists of numbers and booleans bound to that input digest.
 A job appears once in the comparison even when several jobs share the same inputs.
 The checker expands answers over all occurrences.

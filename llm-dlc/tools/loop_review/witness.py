@@ -63,12 +63,14 @@ def _close(event, candidate, questions):
         raise ValueError("inconsistent witness response")
 
 
-def inspect(raw, request, pin):
+def inspect(raw, request, pin, *, previous=None):
     """A signed prefix can show a launch without a completion. Never turn it into a pass."""
     if not pin:
         raise ValueError("supply the witness key fingerprint with --expect-witness")
     frames = _verify(raw, pin)
     registered, plan = next(frames, (None, {}))
+    if previous and plan.get("challengeSha256") != digest(encode(request)):
+        request = previous()
     if (set(plan) != {"challengeSha256", "candidates"} or plan["challengeSha256"] != digest(encode(request))
             or not isinstance(plan["candidates"], list) or not 1 <= len(plan["candidates"]) <= MAX_ATTEMPTS):
         raise ValueError("expected a registration for this exact review and challenge")
@@ -99,7 +101,9 @@ def inspect(raw, request, pin):
 
 
 def check(report, evidence, args):
-    summary, responses = inspect(args.witness.read_bytes(), challenge(report, evidence), args.expect_witness)
+    request = challenge(report, evidence)
+    summary, responses = inspect(args.witness.read_bytes(), request, args.expect_witness,
+                                 previous=lambda: dict(request, questions=implementation.questions(report, legacy=True)))
     choices = summary["attempts"]
     if args.attempt is not None and not 1 <= args.attempt <= len(choices):
         raise ValueError("attempt outside the registered range")
@@ -117,6 +121,7 @@ def check(report, evidence, args):
         comparison = implementation.compare(report, responses[number])
         counts = comparison["summary"]
         attempt.update(differences=counts["differences"], controls=len(comparison["controls"]),
+                       unasked=counts["unasked"], unaskedControls=counts["unaskedControls"],
                        violations=counts["violations"], matched=counts["matched"], unknown=counts["unknown"])
         comparison.update(locallyComputed=False, witnessed=True)
         if number == selected:
@@ -124,13 +129,14 @@ def check(report, evidence, args):
         else:
             attempt["comparison"] = comparison
     if args.check_runner:
-        local = implementation.answer(implementation.questions(report))
+        local = implementation.answer(implementation.recorded_questions(report, responses.get(selected)))
         if encode(local) != encode(responses.get(selected)):
             raise ValueError("local runner did not reproduce the selected witnessed answers")
         displayed["locallyComputed"] = True
-    summary["ok"] = summary["complete"] and all(
-        a["status"] == "returned" and not (a["differences"] or a["controls"] or a["violations"])
-        for a in choices if args.attempt is None or args.attempt == a["number"])
+    checked = [a for a in choices if args.attempt is None or args.attempt == a["number"]]
+    summary["missingInputs"] = any(a.get("unasked") or a.get("unaskedControls") for a in checked)
+    summary["ok"] = summary["complete"] and not (args.check and summary["missingInputs"]) and all(
+        a["status"] == "returned" and not (a["differences"] or a["controls"] or a["violations"]) for a in checked)
     summary["scope"] = "selected" if args.attempt else "all"
     return summary, displayed
 
@@ -142,6 +148,6 @@ def describe(summary):
     for a in summary["attempts"]:
         shown = " · selected" if a["number"] == summary["selected"] else ""
         detail = (f" · {a['differences']} historical and {a['controls']} generated differences"
-                  f" · {a['violations']} violations" if "differences" in a else "")
+                  f" · {a['violations']} violations · {a['unasked']} jobs missing exact inputs" if "differences" in a else "")
         print(f"  {a['number']} · {a['programSha256']} · {a['status']}{detail}{shown}")
     print("This key reports local subprocess exchanges only. Other cohorts may exist.")

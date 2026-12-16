@@ -67,6 +67,27 @@ The resolution exception passed on its own 501 receipts and failed against the w
 The two alternatives remain private experiments.
 The checked-in expectation preserves current decisions.
 
+## When the question omitted an input type
+
+The first comparison reader grouped `0` with `0.0`.
+A control on the test-only warning proposal added a warning only for floating-point zero.
+The earlier fixed question list incorrectly credited 3,852 agreements.
+The [source review](../tools/loop_review/impact.md) exposed 360 differences, including 16 additional inbox flags.
+The [exchange verifier](../tools/loop_review/witness.md#older-exchanges) now distinguishes those inputs too.
+
+Reopening the earlier test-only registration with the strict rule still verifies its signatures.
+Only 3,480 comparisons can be credited to the exact recorded arguments.
+Of the 372 newly unassessed jobs, 15 lacked the requested step argument type and the rest lacked a warning input.
+That leaves 192 comparable inbox flags.
+The original 179 jobs without warning evidence stay unassessed.
+
+A fresh registration under key fingerprint `cadfa0ca67c2b5f67f964d8a247c69332a7901beb309b3cb6acb92968dfbdfbd`
+used the same numbered history and proposal, with 855 rule inputs and 72 step inputs.
+The control differed on 360 warnings and 16 flags.
+The strict attempt matched all 3,852 supported warnings, 213 flags and 66 generated controls.
+Local re-execution of the strict rule reproduced each registration’s exact answers separately.
+The counts below describe the earlier reader as it ran at the time.
+
 ## Two implementations and a local witness
 
 A [separate signing process](../tools/loop_review/witness.md) registered two runner programs for a review of the 1.50 warning threshold.
