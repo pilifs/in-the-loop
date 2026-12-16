@@ -4,7 +4,6 @@ import re
 
 import brief_lifecycle
 from viewer_snapshot import watcher_history
-from viewer_snapshot.snapshot_inventory import Audit
 
 
 def _name(value):
@@ -17,15 +16,11 @@ def by_run(git):
     The job records a run, not which turn of that run submitted it. Ordinary
     submissions can carry the single- prefix. Early setup names its run directly.
     """
-    audit = Audit()
-    rows, problems = watcher_history._journal(git, audit)
-    if problems:
-        return {}  # Missing rows could change either the order or the owner.
-    sources = (source for source in audit.inputs.values()
-               if source["format"] in ("frozen-event", "journal-event"))
-    additions = Counter(row["name"] for row in rows if row["action"] == "add" and _name(row.get("name")))
+    records = watcher_history.journal(git, allow_absent=True)
+    additions = Counter()
     history, owners, launches = defaultdict(list), defaultdict(set), {}
-    for sequence, (row, source) in enumerate(zip(rows, sources, strict=True), 1):
+    for record in records:
+        row = record.row
         action, name, run = row["action"], row.get("name"), row.get("run")
         if action == "preparation" and row.get("state") != "running":
             continue
@@ -33,11 +28,13 @@ def by_run(git):
             continue
         if action not in ("add", "move", "set", "start", "preparation"):
             continue
-        event = dict(action=action, sequence=sequence, time=brief_lifecycle._date(row.get("time")),
-                     locator=source["locator"], sha256=source["sha256"])
+        event = dict(action=action, sequence=record.sequence, time=brief_lifecycle._date(row.get("time")),
+                     locator=record.locator, sha256=record.sha256)
         if action in ("add", "move", "set"):
             if not _name(name):
                 continue
+            if action == "add":
+                additions[name] += 1
             if row.get("position") in ("before", "after", "first", "last"):
                 event["position"] = row["position"]
             if _name(row.get("other")):

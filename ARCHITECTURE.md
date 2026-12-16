@@ -301,6 +301,10 @@ Its [stall comparison](llm-dlc/tools/loop_review/progress.md#follow-the-whole-co
 The [combined page](llm-dlc/tools/loop_review/tour_page.py) opens each original review in its own frame.
 Verification compares the received bytes with a fresh build without interpreting the received file.
 [Capture](llm-dlc/tools/loop_review/capture.py) consumes the viewer’s reconciled jobs before rendering and joins explicit run identities to the queue journal.
+The [journal reader](llm-dlc/tools/viewer_snapshot/watcher_history.py) binds each event to its position, source locator and exact byte digest before projecting job lineage, session starts and round launches.
+The viewer reports partial evidence when a listed file is missing or malformed.
+The three review projections refuse that journal because a gap can change the meaning of every later position.
+Job imports from trees without any journal files carry no launch links.
 [The engine](llm-dlc/tools/loop_review/engine.py) checks the baseline, compares a proposed budget or duration warning and leaves changed worker requests unanswered.
 The [runner](jobs/pipeline.py) supplies the job purpose to its [budget and warning functions](jobs/runner_time.py).
 Its `step_timeout` projects the step specification to the same duration inputs as the review and handles an explicit zero ceiling directly.
@@ -572,6 +576,7 @@ The recipient recomputes the consequences and checks any disclosures locally.
 Only the [projection](llm-dlc/tools/loop_review/turn_page.py) appears in the browser. No model provider attests to these records.
 [Session review](llm-dlc/tools/loop_review/sessions.md) uses the watcher’s [handover rule](llm-dlc/tools/handover_policy.py) at recorded queue starts.
 New handover records distinguish an already compacted session from an unavailable count with an explicit flag.
+For older records without the flag the importer recognizes only the watcher's original wording for compaction after the last model call.
 [The importer](llm-dlc/tools/loop_review/session_capture.py) hashes session identifiers and preserves the order of the committed journal without reading conversation files.
 [The replay](llm-dlc/tools/loop_review/session_replay.py) follows changed contexts through shared sessions and briefs, and resumes from a compatible snapshot with a separate pin or full comparison.
 The snapshot belongs to this read-only analysis and grants no permission to restore the live queue.

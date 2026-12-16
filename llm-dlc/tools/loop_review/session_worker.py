@@ -17,11 +17,19 @@ CODE = {"engine": "llm-dlc/tools/loop_review/session_replay.py", "rule": "llm-dl
 
 def collect(case, key, revision):
     from . import branch, session_capture, worker_version
+    from .capture import LocalTree
+
+    class WorkerTree(LocalTree):
+        def read_many(self, paths):
+            rows = super().read_many(paths)
+            if len(rows) != len(paths) or rows.keys() != set(paths):
+                raise ValueError("missing session worker inputs")
+            return rows
 
     def tree(pin):
         if not COMMIT.fullmatch(pin):
             raise ValueError("expected an exact source or collector commit")
-        git = session_capture.JournalTree(ROOT, pin)
+        git = WorkerTree(ROOT, pin)
         if git.sha != pin:
             raise ValueError("worker evidence must name commits directly")
         return git
@@ -62,8 +70,8 @@ def collect(case, key, revision):
     # The worker read a later checkout than the one that supplied the case.
     # Require the same inputs through the declared position in BOTH commits.
     origin = case["revision"]
-    history = session_capture._project(tree(origin), origin, case["through"])
-    if encode(session_capture._project(source, origin, case["through"])) != encode(history):
+    history = session_capture.project(tree(origin), origin, case["through"])
+    if encode(session_capture.project(source, origin, case["through"])) != encode(history):
         raise ValueError("source and original journal prefixes differ")
     response, _, companion = raw.partition(b"\n")
     test = match[3]

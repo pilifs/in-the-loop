@@ -1,6 +1,7 @@
 """Queue, linked briefs and landing history from a private watcher cut."""
 
 from collections import Counter, defaultdict
+from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
@@ -25,13 +26,53 @@ def _object(raw):
     return value if isinstance(value, dict) else None
 
 
+@dataclass(frozen=True, slots=True)
+class JournalEvent:
+    sequence: int
+    row: dict
+    locator: str
+    sha256: str
+
+
+def journal(git, *, allow_absent=False):
+    """Return ordered occurrences with the digest of each original line.
+
+    One bad or unreadable input can change all later positions. Only imports
+    predating the journal can opt into an entirely absent inventory.
+    """
+    events, problems = _read_journal(git, None, allow_absent=allow_absent)
+    if problems:
+        first = problems[0]
+        where = f" at {first['path']}" if "path" in first else ""
+        raise ValueError(f"incomplete queue journal{where} ({first['why']})")
+    return events
+
+
 def _journal(git, audit=None):
-    paths = [p for p in git.list_paths(queue_state.JOURNAL, queue_state.JOURNAL_DIR)
-             if p == queue_state.JOURNAL or p.endswith(".json")]
-    paths.sort(key=lambda p: (p != queue_state.JOURNAL, p))
+    """The viewer can inventory partial evidence and report replay differences."""
+    events, problems = _read_journal(git, audit)
+    return [event.row for event in events], problems
+
+
+def _read_journal(git, audit, *, allow_absent=False):
+    listed = [p for p in git.list_paths(queue_state.JOURNAL, queue_state.JOURNAL_DIR)
+              if p == queue_state.JOURNAL or p.endswith(".json")]
+    if not listed and allow_absent:
+        return [], []
+    paths = sorted(set(listed), key=lambda p: (p != queue_state.JOURNAL, p))
     events, problems = [], []
-    for path, raw in git.read_many(paths).items():
+    if len(paths) != len(listed):
+        problems.append({"why": "duplicate journal path"})
+    blobs = git.read_many(paths)
+    for path in paths:
         flat = path == queue_state.JOURNAL
+        raw = blobs.get(path)
+        if raw is None:
+            if audit is not None:
+                audit.input("queue", path, None, "missing", origin="journal",
+                            format="frozen-jsonl" if flat else "journal-event")
+            problems.append({"path": path, "why": "missing journal bytes"})
+            continue
         if flat and audit is not None:
             audit.input("queue", path, raw, origin="journal", format="frozen-jsonl")
         lines = enumerate(raw.splitlines(keepends=True), 1) if flat else [(1, raw)]
@@ -40,19 +81,20 @@ def _journal(git, audit=None):
                 continue
             locator = f"{path}:{number}" if flat else path
             rows = queue_state.parsed_rows([line])
-            valid = rows and isinstance(rows[0].get("action"), str)
+            sha = hashlib.sha256(line).hexdigest()
+            valid = bool(rows and isinstance(rows[0].get("action"), str) and rows[0]["action"])
             if not flat:
                 name = queue_state.JOURNAL_NAME.fullmatch(path.removeprefix(queue_state.JOURNAL_DIR + "/"))
-                valid = valid and name and name[4] == hashlib.sha256(line).hexdigest()[:12]
+                valid = valid and name and name[4] == sha[:12]
             if audit is not None:
                 audit.input("queue", locator, line, "imported" if valid else "invalid",
                             origin="journal", format="frozen-event" if flat else "journal-event",
                             period=str(rows[0]["time"])[:7] if rows and rows[0].get("time") else None)
             if valid:
-                events.extend(rows)
+                events.append(JournalEvent(len(events) + 1, rows[0], locator, sha))
             else:
                 problems.append({"path": locator, "why": "malformed journal or digest mismatch"})
-    if not events:
+    if not events and not problems:
         if audit is not None:
             audit.input("queue", queue_state.JOURNAL, None, "missing", origin="journal")
         problems.append({"why": "no journal evidence"})

@@ -11,10 +11,9 @@ import queue_state
 import rounds
 from proof_line import digest as event_key
 from viewer_snapshot import watcher_history
-from viewer_snapshot.snapshot_inventory import Audit
 from . import ROOT, digest, encode, phases
 from .capture import LocalTree
-from .session_capture import JournalTree, _identity
+from .session_capture import identity
 
 # Reviewed together. bind installs the settings, start_phase refuses drift,
 # single_run supplies the setup client, and the two planners preserve effort.
@@ -49,27 +48,24 @@ def _launch_guard(commit, recorded):
 
 
 def _journal(revision):
-    audit = Audit()
-    events, problems = watcher_history._journal(JournalTree(ROOT, revision), audit)
-    if problems:
-        raise ValueError("incomplete queue journal")
-    sources = (s for s in audit.inputs.values() if s["format"] in ("frozen-event", "journal-event"))
+    records = watcher_history.journal(LocalTree(ROOT, revision))
     adds, bindings, changed, ordinary = {}, {}, set(), set()
-    for seq, (event, source) in enumerate(zip(events, sources, strict=True), 1):
+    for record in records:
+        seq, event = record.sequence, record.row
         action, name = event["action"], event.get("name")
         if action == "add":
             if name in adds:
                 changed.add(name)
-            adds[name] = seq, event, source["sha256"]
+            adds[name] = seq, event, record.sha256
         elif action == "set":
             changed.add(name)
         elif action == "start":
-            ordinary.add(_identity(event["session"]))
+            ordinary.add(identity(event["session"]))
         elif action == "transition":
             for op in event["operations"]:
                 if op["event"] == "bind-run":
                     run = op["args"]["record"]
-                    bindings[run] = None if run in bindings else (seq, event, source["sha256"])
+                    bindings[run] = None if run in bindings else (seq, event, record.sha256)
     return adds, bindings, changed, ordinary
 
 
@@ -368,7 +364,7 @@ def extend(tree, history, proof, *, recorded=None):
     journal = _journal(tree.sha)
     rows = {r["run"]: r for r in proof["launches"]}
     records = list(_records(tree))
-    sessions = Counter(_identity(item["session"]) for _, _, _, item, _, _ in records)
+    sessions = Counter(identity(item["session"]) for _, _, _, item, _, _ in records)
     inferred, controls, seen = {}, set(), set()
     for m, effective, stage, item, info, costs in records:
         run = item["run"]
@@ -389,7 +385,7 @@ def extend(tree, history, proof, *, recorded=None):
             continue
         if row.get("gap") != "no recorded invocation" or not journal[1].get(run):
             continue
-        session = _identity(item["session"])
+        session = identity(item["session"])
         shared = sessions[session] > 1
         if (session in journal[3] or shared and stage != "domain" or not shared and item["legs"] != 1
                 or effective["viewSha256"] != m["requested"]["viewSha256"] or selected != request):
