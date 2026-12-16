@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T23:26:11.879Z",
-  "duration_seconds": 30445,
+  "ended": "2026-12-16T23:27:05.738Z",
+  "duration_seconds": 30499,
   "stats": {
     "turns": 15,
-    "api_calls": 2540,
-    "tool_calls": 4496,
+    "api_calls": 2546,
+    "tool_calls": 4508,
     "tool_errors": 59,
     "compactions": 14,
     "peak_context_tokens": 374224,
     "usage": {
-      "input_tokens": 4617860,
-      "output_tokens": 960450,
-      "cache_read_input_tokens": 541709497,
+      "input_tokens": 4622227,
+      "output_tokens": 961841,
+      "cache_read_input_tokens": 543520870,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2283,
-    "Bash": 2074,
+    "exec": 2289,
+    "Bash": 2080,
     "spawn_agent": 47,
     "apply_patch": 39,
     "followup_task": 39,
@@ -284,24 +284,24 @@
     {
       "index": 14,
       "started": "2026-12-16T23:01:49.401Z",
-      "ended": "2026-12-16T23:26:11.879Z",
+      "ended": "2026-12-16T23:27:05.738Z",
       "turns": 1,
-      "api_calls": 145,
+      "api_calls": 151,
       "usage": {
-        "input_tokens": 297949,
-        "output_tokens": 52569,
-        "cache_read_input_tokens": 29941978,
+        "input_tokens": 302316,
+        "output_tokens": 53960,
+        "cache_read_input_tokens": 31753351,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 300121
+      "peak_context_tokens": 304412
     }
   ],
   "log": {
-    "sha256": "46e556fbb4c4b59ffa63c405ae37f1ed7a8fc21f732dba2124d00963a7d006c5",
-    "bytes": 36933113,
-    "lines": 20760,
+    "sha256": "00adb2b855636edaa4f882848a789a1b55f15603c6d3edf3b65ec68bfa340832",
+    "bytes": 36978503,
+    "lines": 20810,
     "gzip_bytes": null,
-    "cutId": "ed6686e7296eafeba0f8cccd0b042428bcead49ca1ed5878e352acf9bf4b383a",
+    "cutId": "af7901c64c938f758dbf0c993240f199bb396a62747f1fff378959ae7ec1f6bf",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -850,6 +850,14 @@
       "summary": "Recover an offline turn journal and compare a prompt edit from its verified prefix",
       "body": "Full histories and snapshot tails compare an input edit without committing its effects. Signed turn selections now yield an optional reproducible v1 journal, state commitments and per-turn receipts checked against cold replay. The detached reader reproduced the same bytes without network access. A separate Rust client refused changed state, replies and effects even under replacement hashes. Both screen sizes navigated the three affected turns. Debug and release passed 76 engine tests and both doctests. Both adapters passed 200 Python tests, all 590 changed tests passed and 27 workflows matched.",
       "log_sha256": "46e556fbb4c4b59ffa63c405ae37f1ed7a8fc21f732dba2124d00963a7d006c5"
+    },
+    {
+      "change_id": "suoowppmxxlquluntpspvrommysxqosz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record independent recovery and complete budget review measurements",
+      "body": "Document the offline prompt edit, corrected historical coverage and the measured effect of reusing a policy index. The results distinguish decoded and new-process timings and account for slower full journal checks. Checked local links, the pinned example and the benchmark commands. The changed-test selector found no additional targets for this report.",
+      "log_sha256": "00adb2b855636edaa4f882848a789a1b55f15603c6d3edf3b65ec68bfa340832"
     }
   ],
   "logs": {
@@ -1462,6 +1470,15 @@
       "lines": 20760,
       "gzip_bytes": null,
       "cutId": "ed6686e7296eafeba0f8cccd0b042428bcead49ca1ed5878e352acf9bf4b383a",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "00adb2b855636edaa4f882848a789a1b55f15603c6d3edf3b65ec68bfa340832": {
+      "url": null,
+      "bytes": 36978503,
+      "lines": 20810,
+      "gzip_bytes": null,
+      "cutId": "af7901c64c938f758dbf0c993240f199bb396a62747f1fff378959ae7ec1f6bf",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

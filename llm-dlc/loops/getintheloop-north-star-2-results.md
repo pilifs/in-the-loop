@@ -4,6 +4,89 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can a teammate reopen the original prompt decisions?
+
+**The original journal stayed byte-identical when the reviewer edited turn 2. Only the replay receipts at turns 2, 3 and 5 changed.**
+The [eight signed stand-in observations](../tools/loop_review/turns.md#check-a-recovered-prompt-edit) supported six original replies.
+The candidate requested one new answer. It could still use the replies at turns 1, 4 and 8.
+The independent interruption at turn 6 and its dependent turn 7 stayed unresolved.
+
+```sh
+ITL_ENGINE=rust python3 llm-dlc/tools/loop.py turns --example --trace \
+  --expect db5adc3190d110a19a261789937cd4cd1ec252ce4fb7a794bce77916f4d507ed
+```
+
+At `193838d72230` the [engine](../../engine/src/turns/trace.rs) recovered the original binary journal before making a [single edit](../../engine/src/journal/comparison.rs).
+An edit after the first group also used a snapshot at the preceding group boundary.
+The reader checked the final baseline state against full recovery and every proposed receipt against replay from the start.
+The [offline page](../tools/loop_review/turn_page.py) selected exactly those three changed receipts.
+At 390 and 1,250 pixels, a browser with networking disabled followed turn 5 to its blocker and found turn 2 by its proposed receipt digest.
+
+* The native reader and the portable reader produced the same 4,568 bytes with SHA-256 `10583132e537cb0b88dcc3eb0da6c83dfc2851883563b5cbd2118d50725968a4`.
+  A separate Rust client read each file with `journal::history`, recovering six supported replies and no requests for new work.
+* The Rust client rejected changes to a reply, an effect and a blocked context even after recomputing the frame hash and supplying the resulting head.
+  The first two diverged at offset zero. The third diverged at the state check after that group.
+  The detached reader refused each file, a truncated journal and extra trailing data.
+* A fresh local test client completed two turns and interrupted the third. A prompt edit at turn one left one proposed request and two dependents.
+  A new network-isolated Python process verified the signed fork, original journal and comparison. No provider was contacted.
+* On 75 generated selections with 9,992 total turns, both implementations agreed on the original projections and all 66 supported edits.
+  The engine refused nine edits behind gaps or earlier interruptions.
+
+On 16,384 synthetic turns across 128 sessions, the [journal benchmark](../../engine/README.md#reproduce-a-prompt-journal-outside-rust) produced 9,301,857 identical bytes and compared an edit at turn 16,382.
+Median time over seven trials was 204 ms with Rust including recovery and 199 ms with Python reconstructing the projection.
+The native path does additional work to check the snapshot. These similar times show no speed advantage for this full audit.
+The test starts with commitments and cold decisions in memory. It excludes files and signature verification.
+The original adapter signatures cover the supplied observations alone. The extra file is private, reproducible and disposable.
+
+## Does selecting one policy reproduce the whole report?
+
+**A prepared review of 4,031 jobs took 13.27 ms with Rust and 36.81 ms with the reference reader.**
+The [comparison](../../engine/src/budget/sweep.rs) at `b0bac3ced577` drives both the policy sweep and the individual decision display.
+The [adapter](../tools/loop_review/timing.py) at `95b760bc2684` also supplies the baseline for a source review.
+The v1 report binds numeric types. For a tie between a computed timeout, a floor and a ceiling, Rust records which operand supplied the value so that the adapter can restore its original representation.
+
+The proposal used twice the duration estimate, a 300-second floor and a warning threshold of one. The reviewer declared changes to verification jobs intentional.
+The history at `73efcaffb19e` supported 3,725 budgets and 3,852 warnings with zero baseline violations.
+The joint edit left 1,698 decisions unchanged, 71 intended changes, 1,944 surprises and 318 unknowns.
+The 1,949 changed requests need new observations. Five jobs crossed a threshold and none of the five had passed.
+The original cohort has step durations and no recorded polling journals.
+
+| Median on the decoded history unless specified | Rust | Python |
+|---|---:|---:|
+| Prepare and produce the first detailed comparison | 29.51 ms | 35.61 ms |
+| Evaluate again on the same preparation | 13.27 ms | 36.81 ms |
+| Evaluate again and compute the complete receipt | 49.45 ms | 68.81 ms |
+| Fresh interpreter through the last byte of JSON and digest check | 176 ms | 184 ms |
+
+The [benchmark](../../engine/README.md#compare-whole-policies) used CPU 6 on the shared Ryzen AI Max+ 395 with a release build, warm files and other tests running.
+The first three rows used 11, 31 and 11 trials. The complete report was 8,033,358 bytes with digest `059c5190d8933b6598ab3233bfa9eec3099a10e2e2fbd1ce2ba7d5f55cb198d1`.
+The last row used five processes for `diff HISTORY --multiplier 2 --warning 1 --allow verify --json` through a pipe, including reading the capture and excluding Git import.
+The CLI parses both terms as floats. Its output including LF was 8,033,363 bytes. Both readers agreed on the body digest `ba1a636c0f8e63a7132777370f0480de3bc0665ef08a711056f0f3bc65c9abcb`.
+Under heavier concurrent load that measurement was 225 ms with Rust and 231 ms with Python. Most of the improvement is in repeated comparisons.
+
+The [300 policies](#which-budget-changes-avoid-a-new-crossing-on-a-historical-pass) retained their original sweep digest.
+The prepared batch took 4.85 ms over 31 trials compared with the earlier 4.44 ms.
+Both drivers and a separate portable reader reproduced the selected policy, a parent edit and its purpose exception byte for byte.
+Generated comparisons matched 514 complete reports across 23,254 job decisions, including 706 violations and 768 reproduced step journals.
+Additional checks caught a literal empty gap marker changing to null and a missing status being counted as a non-pass.
+The [regressions](../tools/test_loop_budget_sweep.py) keep those inputs on the original reader as well as signed zero and values outside the lossless projection.
+The signed question map, interactive forks, stall tour, two expanded publisher comparisons and four admission comparisons retained their earlier digests.
+
+With the [pinned capture](../tools/loop_review/README.md#change-a-rule), these commands repeat the two measurements for each reader.
+
+```sh
+for mode in rust python
+do
+    ITL_ENGINE=$mode taskset -c 6 python3 engine/review_benchmark.py --budgets "$out/factory.loop"
+    ITL_ENGINE=$mode taskset -c 6 python3 engine/review_benchmark.py --journal
+done
+```
+
+The selected suites passed 227 tests for the engine change, 2,987 for the adapter and 590 for journal replay.
+The selections overlap. Both drivers passed the same 200 Python tests.
+All 76 engine tests, the bridge and digest checks and both documentation tests passed in debug and release.
+All 27 workflow cases matched. The interruption checks left an unconfirmed setup unresolved.
+
 ## Why keep the receipt from a failed Spring job?
 
 **Withholding one failed result hid an unexpected change and left three more decisions unresolved.**
@@ -957,7 +1040,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for evidence selection, history comparison, incremental turn capture, signed exchange order, prompt and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, time policy sweeps, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
+The checkout uses the compiled core for evidence selection, history comparison, incremental turn capture, signed exchange order, prompt and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.
