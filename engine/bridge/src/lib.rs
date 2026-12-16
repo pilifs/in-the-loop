@@ -116,6 +116,7 @@ pub extern "C" fn itl_drop_v1(handle: u64) {
 
 #[derive(Deserialize)]
 enum Operation<'a> {
+    Occupancy(Vec<resources::occupancy::Record>),
     Revisions(#[serde(borrow)] transfer::Pair<'a>),
     Evidence(u64, Vec<u64>),
     VerifyEvidence(evidence::Proof),
@@ -251,6 +252,10 @@ pub unsafe extern "C" fn itl_query_v1(
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let result = serde_json::from_slice(bytes).ok().and_then(|op| match op {
+            Operation::Occupancy(records) => {
+                let result = resources::occupancy::project(&records, 2_000_000);
+                serde_json::to_vec(&result).ok().filter(|bytes| bytes.len() <= 32 << 20)
+            }
             Operation::Revisions(pair) => transfer::compare(pair),
             Operation::VerifyEvidence(proof) => serde_json::to_vec(&evidence::verify(proof)?).ok(),
             Operation::Exchange(plan, state, input) => serde_json::to_vec(&plan.advance(state, input)).ok(),

@@ -1,6 +1,8 @@
 //! Compare resource ceilings over independent observed reservations. The
 //! inputs describe the demand visible at each decision, never a forecast
 //! of releases or a rescheduled queue. Bits 0..2 denote slots, rate, size.
+pub mod occupancy;
+
 use crate::{At, Rule};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;

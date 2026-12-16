@@ -565,6 +565,8 @@ The [worker CLI](llm-dlc/tools/loop_review/worker_cli.py) exports the reader, hi
 [Capacity review](llm-dlc/tools/loop_review/capacity.md) combines all three local limits and the runner’s original physical memory checks.
 The [capacity version reader](llm-dlc/tools/loop_review/capacity_versions.py) identifies recognized gate implementations from the same source inventory used for admissions, without loading old code.
 The [reservation reader](llm-dlc/tools/loop_review/capacity.py) checks recorded charges and constructs the lower bounds from older receipts.
+The [Rust occupancy ledger](engine/src/resources/occupancy.rs) follows one stream per slot, retaining active charges and the earliest possible next admission after known releases.
+Its batch projection uses the same transition on ordered claims and a separate strict interval index for observations without sequence numbers.
 The [resource adapter](llm-dlc/tools/loop_review/reservations.py) checks incomplete claim clocks and maps both worker and capacity observations to the [Rust gate](engine/src/resources.rs).
 The same test runs on individual journal events and a prepared history. The batch index also computes the largest subset of simultaneous starts that can fit each proposal.
 [Capacity sweeps](llm-dlc/tools/loop_review/capacity.md#compare-hundreds-of-proposals) pin ordered summaries against a fixed history, scope and source requirement.

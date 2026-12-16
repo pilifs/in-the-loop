@@ -2355,3 +2355,93 @@ fn revisions_decode_only_unequal_pairs_and_keep_unbound_attribution_in_scope() {
     let result = reconcile(&old, &new, PartialEq::eq, |_| Err::<Observation<(), (), ()>, _>("bad observation"));
     assert_eq!(result, Err("bad observation"));
 }
+
+mod occupancy_checks {
+    use super::*;
+    use resources::occupancy::{project, Active, Claim, Clocks, Error, Invalid, Ledger, Occupied, Record};
+
+    fn claim(n: u64, active: &[u64], at: Option<i64>, end: i64) -> Claim {
+        Claim { group: Some(7), own: Active(n, Some(1)),
+                active: active.iter().map(|&id| Active(id, Some(1))).collect(),
+                clocks: Clocks(at, at, Some(end)) }
+    }
+
+    #[test]
+    fn a_missing_claim_cannot_erase_a_charge_or_reappear_after_release() {
+        let mut state = resources::occupancy::State::default();
+        let mut apply = |input| Ledger.transition(&mut state, At { offset: 0, run: 0 }, &input, &mut vec![]);
+        assert_eq!(apply(claim(3, &[1], Some(-1), 0)),
+                   Ok(Occupied { earliest: Some(-1), peers: vec![], missing: 1 }));
+        let mut next = claim(4, &[1, 3], None, 3);
+        next.active[0].1 = None;
+        assert_eq!(apply(next).unwrap().peers, [3]);
+        for (list, issue) in [
+            (&[1, 1][..], Invalid::Membership), (&[2], Invalid::Reappeared(2)),
+            (&[0], Invalid::Membership), (&[5], Invalid::Membership), (&[3, 1], Invalid::Membership),
+        ] {
+            assert_eq!(apply(claim(5, list, Some(3), 4)), Err(issue));
+        }
+        let mut changed = claim(5, &[1, 3, 4], None, 7);
+        changed.active[0].1 = Some(2);
+        assert_eq!(apply(changed), Err(Invalid::Changed(1)));
+        let mut bad = claim(5, &[], None, 3);
+        bad.group = None;
+        assert_eq!(apply(bad), Err(Invalid::Identity));
+        // All refusals leave the same previous membership intact.
+        assert_eq!(apply(claim(5, &[1, 3, 4], None, 3)).unwrap().peers, [3, 4]);
+        assert_eq!(apply(claim(6, &[], None, 2)), Err(Invalid::Clocks));
+        assert_eq!(apply(claim(6, &[], None, 3)).unwrap().earliest, Some(3));
+        assert_eq!(apply(claim(7, &[1], Some(4), 6)), Err(Invalid::Reappeared(1)));
+    }
+
+    #[test]
+    fn a_released_finish_constrains_later_claims_across_a_restart_and_a_fork() {
+        use journal::simulation::{Cut, Simulation};
+        let id = Identity { stream: "slots", revision: "observed/v1", slots: 2 };
+        let first = claim(1, &[], Some(0), 10);
+        let mut second = claim(2, &[], None, 14);
+        second.clocks.1 = Some(12);
+        let third = claim(3, &[2], Some(5), 17);
+        let rows = [
+            Record::Claim(0, third.clone()), Record::Claim(0, first.clone()), Record::Claim(0, second.clone()),
+        ];
+        assert_eq!(project(&rows, 10), Err(Error(0, Invalid::Clocks)));
+        let mut writer = Simulation::new(id, Ledger).unwrap();
+        let tape = [Event { run: 0, input: first }, Event { run: 0, input: second }];
+        writer = writer.submit(&tape, Some(Cut::LostReply)).unwrap().0.restart().unwrap();
+        let mut fork = writer.owner().fork();
+        let requests = [Event { run: 0, input: third.clone() }, Event { run: 1, input: third }];
+        let (_, committed) = writer.submit(&requests, None).unwrap();
+        assert_eq!(committed.receipts()[0].decision, Err(Invalid::Clocks));
+        assert_eq!(committed.receipts()[1].decision.as_ref().unwrap().missing, 1);
+        let tied = Event { run: 0, input: claim(3, &[2], Some(10), 17) };
+        fork.replay(2, &[tied], |_, d, _| assert_eq!(d.unwrap().peers, [2])).unwrap();
+        // A known start also survives an absent finish and release clock.
+        let mut prior = claim(1, &[], None, 0);
+        prior.clocks = Clocks(None, Some(6), None);
+        assert_eq!(project(&[Record::Claim(0, prior), Record::Claim(0, claim(2, &[], Some(5), 9))], 0),
+                   Err(Error(1, Invalid::Clocks)));
+    }
+
+    #[test]
+    fn clock_bounds_are_strict_and_do_not_bind_a_claim_to_an_interval() {
+        use Record::Interval;
+        let interval = |group, a, s, f| Interval(Some(group), Clocks(Some(a), Some(s), Some(f)));
+        let records = [
+            interval(3, 5, 5, 7), interval(2, 5, 5, 6), interval(3, 0, 1, 7),
+            interval(3, 5, 5, 9), interval(2, 5, 5, 8), interval(3, 2, 2, 5),
+            interval(3, 3, 7, 7), Interval(None, Clocks::default()),
+            Record::Claim(1, claim(2, &[1], Some(5), 6)), Record::Claim(1, claim(1, &[], Some(5), 7)),
+        ];
+        let projection = project(&records, 4).unwrap();
+        assert_eq!(projection.order, [2, 5, 6, 0, 1, 3, 4, 9, 8, 7]);
+        assert_eq!(projection.ties, [vec![0, 3], vec![1, 4]]);
+        assert_eq!(projection.peers, [
+            Some(vec![2]), Some(vec![]), Some(vec![]), Some(vec![2]), Some(vec![]),
+            Some(vec![2]), Some(vec![]), None, Some(vec![9]), Some(vec![]),
+        ]);
+        assert_eq!(project(&records, 3), Err(Error(3, Invalid::TooLarge)));
+        let repeated = [Record::Claim(1, claim(2, &[], None, 9)), Record::Claim(1, claim(2, &[], None, 5))];
+        assert_eq!(project(&repeated, 0), Err(Error(1, Invalid::Sequence)));
+    }
+}

@@ -349,6 +349,42 @@ Use `--audit` on restart to check the whole original prefix and the final state 
 
 ## Compare resource limits
 
+### Establish which reservations overlapped
+
+Give each sequence of claims its own slot in the [occupancy ledger](src/resources/occupancy.rs).
+Each claim lists all still active numbers in increasing order.
+A missing receipt still costs a slot. Optional charge identifiers must be interned consistently across the stream and its snapshots.
+Once seen, a charge stays bound to the claim through intervening unknowns.
+The ledger rejects a reappearing number, an identity change or an impossible clock.
+The first refusal ends an import. The last accepted state is still available for a corrected branch.
+
+An admission cannot precede the start or finish of a peer that has already released.
+That lower bound survives missing clocks, restarts and later admissions.
+For example, suppose claim 1 finishes at 10 and is absent from claim 2, whose only clock is its start at 12.
+Claim 3 cannot have been admitted at 5 even though the admission time of claim 2 is missing.
+The ledger keeps only the latest active set and the lower bound.
+
+`occupancy::project` accepts records in stable identity order and restores the claim sequences.
+For records with no claim sequence, it indexes comparable intervals by finish as they start.
+A peer must have started strictly before admission and finished strictly after this start.
+The query skips all peers that ended in the intervening delay.
+Equal admission and start ticks with positive duration form simultaneous groups.
+Their presentation order gives no member priority. The bridge limits output to two million peer links and 32 MiB.
+
+Run the two [predecoded experiments](examples/occupancy.rs) with
+
+```sh
+cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example occupancy
+```
+
+Each reports a median over eleven trials on one thread.
+The first checks all 699,972 peer links during timed replay of 100,000 claims.
+The second builds a fresh interval index for 50,000 simultaneous starts and 50,000 delayed starts.
+It checks the complete empty overlap lists, order and one tie group after timing.
+Neither includes decoding, storage or dispatch.
+
+### Compare demand with ceilings
+
 The [resource gate](src/resources.rs) works on slots, a fractional rate and an integer size.
 It accepts a tolerance for the combined rate. An individual request must fit strictly.
 Each observed demand is either exact or a lower bound on each dimension.
