@@ -417,6 +417,7 @@ The [log reader](llm-dlc/tools/loop_review/prepared_logs.py) compares each task'
 The [portable reader](llm-dlc/tools/loop_review/prepared_test.py) checks the separate observation against the matching witnessed attempt without changing any historical answers.
 For a [finite JVM comparison](llm-dlc/tools/loop_review/branch.md#repeat-a-public-jvm-comparison), the [project reader](llm-dlc/tools/loop_review/project_branch.py) checks the original caller, published measurements and executed classpath against the source and prepared inputs.
 The new job keeps the registered command and requires its own execution, observations and runtime files without replacing a project attempt.
+The [projection scheduler](llm-dlc/tools/writer_projections.py) excludes receipts marked `factory-policy-review` from project review intake even when the worker writes under the original project’s `runs/` path.
 The [offline JVM comparison](llm-dlc/tools/loop_review/jvm_comparison.py) checks the original project review against the registered digest and reads the observations from both executions.
 A different caller or runtime blocks equivalence even if the worker passed. Fresh outcomes stay separate from published verdicts.
 [Reviewing control rules](llm-dlc/tools/loop_review/controls.md) applies stricter evidence requirements to published project questions.
@@ -427,7 +428,8 @@ It compares verdicts and side decisions, checks the primary outcome on complete 
 The portable reader reconstructs the signed exchange without loading the candidate.
 The [regression selector](llm-dlc/tools/loop_review/control_cases.py) checks a matching reference exchange and retains representative decisions and the first counterexamples from other edits to the same proposal.
 The checkout’s [check-call command](llm-dlc/tools/loop_review/controls.md#keep-counterexamples-for-the-next-edit) runs explicitly selected local publisher code against those pinned inputs.
-The [publisher regression](llm-dlc/tools/loop_review/publisher_history.py) regenerates all reviewed calls from the pinned checkout evidence and exercises the actual assessment summary before later qualifiers.
+The [publisher regression](llm-dlc/tools/loop_review/publisher_history.py) selects the original review and observation bytes from one local Git batch at the reference commit or from a verified full inventory.
+Offline replay regenerates every call and exercises the actual assessment summary before later qualifiers.
 The [publisher command](llm-dlc/tools/loop_review/controls.md#bring-the-rule-into-the-checkout) can test the current rule or check both files against a witnessed review.
 Its [patch writer](llm-dlc/tools/loop_review/control_patch.py) replays the locally generated direct rule on the original inputs and requires exact signed answers and declared reopenings before offering a patch to the rule and case.
 A [one-question fork](llm-dlc/tools/loop_review/controls.md#reopen-one-question) fixes the intended change to the selected question.

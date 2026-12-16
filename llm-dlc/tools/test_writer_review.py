@@ -26,6 +26,30 @@ from cost_tier import cost  # noqa: E402
 
 
 class PublishedReviews(unittest.TestCase):
+    def test_policy_branch_receipts_never_schedule_a_project_review(self):
+        host = mock.MagicMock()
+        host.call.return_value = b""
+        case = "verification/projects/fixture/library/1/pair"
+        job = "20261216-010203-loop-test-branch"
+        folder = f"verification/results/2026/12/16/{job}/"
+        output = f"{case}/runs/{job}/observations.json"
+        paths = [folder + "result.json", folder + "outputs/" + output, output]
+        event = {"repository": "fixture", "id": "event", "after": "tip", "evidence": {"changedPaths": paths}}
+        labels = {"capability": ["factory-policy-review", "public:jvm"]}
+        receipt = {"id": job, "job": {"spec": {"labels": labels}}, "outputs": [{"path": output}]}
+
+        def schedule():
+            host.command.return_value = SimpleNamespace(returncode=0, stdout=json.dumps(receipt).encode())
+            return writer_projections.schedule(host, event)["reviews"]
+
+        self.assertEqual(schedule(), [])
+        labels["proof-case"] = [case]
+        self.assertEqual(schedule(), [])
+        facts = host.ledger.return_value.__enter__.return_value.fact
+        self.assertNotIn("ReviewEvidenceAvailable", [c.args[1] for c in facts.call_args_list])
+        labels["capability"].remove("factory-policy-review")
+        self.assertEqual([r["case"] for r in schedule()], [case])
+
     def test_schedule_reads_only_job_receipts_and_rejects_a_mismatched_id(self):
         root = "verification/results/"
         folder = root + "2026/12/07/20261207-early/"

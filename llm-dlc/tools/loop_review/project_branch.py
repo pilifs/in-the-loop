@@ -72,7 +72,9 @@ def sources(source, route, obs, handoff, task, executed):
         path = f"verification/readiness/receipts/{task['receiptKey']}.json"
         if path != task["receipt"]:
             raise ValueError("unexpected prepared runtime receipt path")
-        with tempfile.TemporaryDirectory() as temp:
+        base = Path.home() / ".cache/in-the-loop"
+        base.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=base, prefix="project-branch-") as temp:
             root = Path(temp)
             (root / path).parent.mkdir(parents=True)
             (root / path).write_bytes(source.read_many([path])[path])

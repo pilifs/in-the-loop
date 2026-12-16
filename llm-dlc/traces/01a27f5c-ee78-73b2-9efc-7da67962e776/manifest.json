@@ -1,0 +1,89 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Our initial development cycles on `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/0edef6107be5815e3804b2d94747f70c43202cd8f04c4d9b5080504e9be66e93` were very successful, but have started to trend to",
+  "client": {
+    "tool": "codex",
+    "version": "0.177.4"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-16T14:58:47.099Z",
+  "ended": "2026-12-16T15:17:30.192Z",
+  "duration_seconds": 1123,
+  "stats": {
+    "turns": 1,
+    "api_calls": 100,
+    "tool_calls": 175,
+    "tool_errors": 4,
+    "compactions": 0,
+    "peak_context_tokens": 261907,
+    "usage": {
+      "input_tokens": 258673,
+      "output_tokens": 38385,
+      "cache_read_input_tokens": 16805044,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 86,
+    "Bash": 81,
+    "send_message": 4,
+    "spawn_agent": 3,
+    "followup_task": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-16T14:58:47.099Z",
+      "ended": "2026-12-16T15:17:30.192Z",
+      "turns": 1,
+      "api_calls": 100,
+      "usage": {
+        "input_tokens": 258673,
+        "output_tokens": 38385,
+        "cache_read_input_tokens": 16805044,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 261907
+    }
+  ],
+  "log": {
+    "sha256": "93c9ded619618922cf7c08b5a9a696be5cb58b011cca843f2a6a270ae2a59b4f",
+    "bytes": 2195173,
+    "lines": 817,
+    "gzip_bytes": null,
+    "cutId": "5f845515cf004c4f8e0b8517aeb376abc5a55b64b1012f8ea10e9961765d462e",
+    "generation": 1,
+    "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "kkuuxtxrmrvumyxvovumpqrywzpntpxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate policy forks from project review intake and pin replay",
+      "body": "Keep experimental receipts out of publication even when their worker writes under an existing project. Reconstruct the publisher regression from the reference Git objects or the verified inventory. The four later project changes remain intact.\n\nReplayed the five test receipts with zero review triggers. Removing the marker restored four triggers. All 10,859 calls matched. Writer, publisher, runner and loop tests passed. The changed-test run passed each target but reported an input change as concurrent work added tests. It needs a stable rerun across the line.",
+      "log_sha256": "93c9ded619618922cf7c08b5a9a696be5cb58b011cca843f2a6a270ae2a59b4f"
+    }
+  ],
+  "logs": {
+    "93c9ded619618922cf7c08b5a9a696be5cb58b011cca843f2a6a270ae2a59b4f": {
+      "url": null,
+      "bytes": 2195173,
+      "lines": 817,
+      "gzip_bytes": null,
+      "cutId": "5f845515cf004c4f8e0b8517aeb376abc5a55b64b1012f8ea10e9961765d462e",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

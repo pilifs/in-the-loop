@@ -47,15 +47,15 @@ def _review(args):
     if digest(source) != meta["sourceSha256"]:
         raise ValueError("the signed source differs from the locally generated rule")
     expected = {history.RULE: source, history.CASE: review_patch._case_bytes(case)}
-    return expected, inputs, meta, choice
+    return expected, inputs, meta, choice, data
 
 
-def _draft(path, before, expected, inputs, meta, choice):
+def _draft(path, before, expected, inputs, meta, choice, evidence):
     from . import exchange
 
     if before[history.RULE] != control_source.BASE or digest(before[history.CASE]) != BASE_CASE:
         raise ValueError("start from the original finite rule and publisher regression")
-    if digest(encode(history.inventory(json.loads(before[history.CASE])))) != history.SUBSET:
+    if digest(encode(history.inventory(json.loads(before[history.CASE]), evidence))) != history.SUBSET:
         raise ValueError("the checkout publisher evidence differs from the reference")
     if not choice["require"]:
         raise ValueError("the original publisher needs no patch")
@@ -81,20 +81,23 @@ def run(args, offline):
     if args.witness and not args.expect:
         raise ValueError("supply the registered comparison digest with --expect")
     before = {path: (ROOT / path).read_bytes() for path in (history.RULE, history.CASE)}
+    evidence = None
     if args.witness:
-        expected, inputs, meta, choice = _review(args)
+        expected, inputs, meta, choice, evidence = _review(args)
         if args.out:
-            _draft(args.out, before, expected, inputs, meta, choice)
+            _draft(args.out, before, expected, inputs, meta, choice, evidence)
             return 0
         if before != expected:
             raise ValueError("the local rule or its regression differs from the reviewed patch")
         print("Matched registered comparison", choice["sha256"])
 
+    case = json.loads(before[history.CASE])
+    data = history.inventory(case, evidence)
     sys.addaudithook(offline)
     import finite_review
     from project_review import project_assessment
 
-    result = history.replay(json.loads(before[history.CASE]), finite_review.qualify, project_assessment.live_summary)
+    result = history.replay(case, finite_review.qualify, project_assessment.live_summary, data=data)
     print(f"Checkout publisher · {', '.join(result['require']) or 'original rule'} · {result['calls']:,} calls matched")
     print(f"{result['finite']} reviewed decisions · {result['reopened']} reopened · "
           f"{result['questions']} questions in {result['assessments']} assessments before later qualification")

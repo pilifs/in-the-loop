@@ -272,8 +272,9 @@ It checks the qualified questions, primary outcomes and observed findings.
 One question in Commons Codec #434, `RT.5`, has to stay open at this point.
 A later finite-domain qualifier supplies its published verdict.
 
-This check requires no Git access, signature keys or saved private comparison.
-The original source bytes in `verification/projects` are pinned. A replacement or removal of a file in the case needs the original input retained for this test.
+The default check reads the 234 original files in one local Git batch at the [reference commit](impact.py) before offline replay.
+It disables lazy fetching and requires the original objects locally. Later changes to the same review paths leave the regression intact.
+With a signed review and `--evidence`, the reader takes the same subset from the verified inventory.
 New assessments do not enter the case automatically.
 
 ### Draft a reviewed change
