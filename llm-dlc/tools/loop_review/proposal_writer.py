@@ -9,6 +9,11 @@ def arguments(parser):
     parser.add_argument("--publisher", help="fingerprint of the supplied import's publisher")
     parser.add_argument("--private", type=Path, help="new private folder for the reference import and its openings")
     parser.add_argument("--intent", type=Path, help="review receipt for this history (default: preserve all decisions)")
+    parser.add_argument("--page", nargs=2, metavar=("FILE", "SHA256"),
+                        help="review a private question proposal instead of a numbered import")
+    parser.add_argument("--scope", type=Path, help="selection returned from this --page (default: original selection)")
+    parser.add_argument("--include-draft", action="store_true",
+                        help="include the locally generated estimate rule as the last candidate for --page")
     _edits(parser)
 
 
@@ -97,6 +102,10 @@ def repair_run(args):
 
 
 def run(args):
+    if args.page:
+        return _scoped(args)
+    if args.scope or args.include_draft:
+        raise ValueError("--scope and --include-draft require a private --page")
     candidates = _candidates(args)
     package, intent = _inputs(args)
     plan = dict(package=package, intent=intent, candidates=candidates)
@@ -106,10 +115,34 @@ def run(args):
                    lambda publish, respond: proposal.evaluate(plan, publish, respond), args.check)
 
 
+def _scoped(args):
+    from . import rules, scope_exchange, scope_review
+
+    if args.package or args.private or args.intent or args.publisher:
+        raise ValueError("a private proposal page already contains the original history and intent")
+    _, page, _, _ = scope_exchange.read(*args.page)
+    scope = bundle.read(args.scope) if args.scope else page["scope"]
+    rule, compare = scope_review.bind(page, args.page[1], scope)
+    candidates = _candidates(args) if args.candidate or not args.include_draft else []
+    if args.include_draft:
+        if not rule.bands or scope["target"] != scope["preview"]["blocked"]:
+            raise ValueError("the generated rule must change budgets and reach the exact target")
+        if len(candidates) >= witness.MAX_ATTEMPTS:
+            raise ValueError("the generated draft counts towards the attempt limit")
+        draft = dict(choices=rule.source().decode(), rules=proposal._source(rules).decode())
+        candidates.append(proposal.build(draft)[0])
+    plan = dict(page=page, pageSha256=args.page[1], scope=scope, candidates=candidates)
+    cases = [(candidate, compare) for candidate in candidates]
+    print("Private review includes the full unsigned page inputs, job identities and candidate sources.")
+    print("Question scope SHA-256", digest(encode(scope)))
+    return _record(args.out, scope_review.FRAME, plan, len(cases),
+                   lambda publish, respond: proposal.attempts(cases, publish, respond), args.check)
+
+
 def _record(path, schema, plan, count, evaluate, check):
     with exchange.journal(path, schema) as (pin, publish):
         publish(plan)
-        print("Registered", count, "attempts · witness fingerprint", pin, flush=True)
+        print("Registered", count, "attempt ·" if count == 1 else "attempts ·", "witness fingerprint", pin, flush=True)
 
         def respond(program, attempt, q):
             event = exchange.response(program, attempt, q)

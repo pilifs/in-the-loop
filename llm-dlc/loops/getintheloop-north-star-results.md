@@ -19,6 +19,31 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## Three implementations of the same question selection
+
+[Record and verify a source review](../tools/loop_review/scope.md#compare-implementations-with-a-local-witness).
+A local witness registered the original Tika detector page, its returned five-question scope and all three programs before launching any candidate.
+All 22 signed frames verified, including three rounds of calls per program and a separate dependency report for each.
+
+| Implementation | Changed requests | Historical mismatches | Failed controls out of 91 | Questions reached out of five |
+|---|---:|---:|---:|---:|
+| Current checkout | 0 | 45 | 4 | 0 |
+| Include estimates strictly between 5,399 and 5,401 seconds | 45 | 0 | 2 | 5 |
+| Check exactly 5,400 seconds at this boundary | 45 | 0 | 0 | 5 |
+
+Both edits also include 90, 240 and 2,400 seconds.
+At 5,399.999999999999 seconds only the wider edit halves the deadline.
+The successful implementation reproduced the [earlier dependency report](../tools/loop_review/scope.md#check-the-result-and-the-worker-implementation) with SHA-256 `153ed899e02a4700d052e16af5a6e3b8d97ec7feff5b2f9c162cace5c91111a9`.
+This leaves 260 questions unknown. The local witness makes no claim about who supplied the history or whether a new worker would pass.
+
+The 8,378,754-byte private journal has SHA-256 `5419c00def3a128ea257fc7d4a734c9aff71517b2a4824e8bead9e1a1941cc52`.
+On the same Ryzen host, five fresh Python 3.14 processes with warm files, no network and an empty executable search path verified all three attempts in a median 1,660 ms.
+A one-attempt review with the shared-session fork took 1,281 ms and reached the 12 intended questions with 301 unknown.
+These measurements include startup, signature checks, regeneration of the original page, replay and terminal output. They exclude source execution and writing HTML.
+The checkout and standalone reader produced identical HTML. A trusted reader built with the selected rule also reproduced all three answers.
+Three signed prefixes left work open. Dropped, duplicated and altered records, wrong page and scope pins and a mismatched reproduction build all failed their checks.
+Offline Chromium at widths 390 and 1,280 switched among all three edits and returned six identical selections.
+
 ## Which questions can reopen alone?
 
 [Try the Tika example](../tools/loop_review/scope.md).

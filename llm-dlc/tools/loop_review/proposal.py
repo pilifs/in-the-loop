@@ -116,6 +116,9 @@ def _compare(compare, attempt, program, confirm, respond, reproduce):
                        restored=len(pair["restored"]), remaining=pair["budgetChanges"] - len(pair["restored"]))
     if extra := report.get("repair"):
         attempt.update({key: extra[key] for key in ("fixed", "preserved", "failed")})
+    if paths := report.get("paths"):
+        from . import scope_review
+        attempt.update(scope_review.outcome(paths))
     return report
 
 
@@ -170,7 +173,8 @@ def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None
     checked = [attempts[selected - 1]] if selected else attempts
     passed = all(a["status"] == "returned" and not (a["drift"] or a["controls"] or a["violations"]
                                                    or a["unexpected"] or a.get("failed") or a.get("lostWarnings")
-                                                   or a.get("remaining") == 0)
+                                                   or a.get("remaining") == 0 or a.get("outsideQuestions")
+                                                   or a.get("missedQuestions"))
                  for a in checked)
     summary = dict(attempts=attempts, complete=complete, ok=complete and passed, scope=selected or "all",
                    selected=viewing, reproduced=bool(reproduce and displayed))
@@ -193,7 +197,7 @@ def inspect(raw, **options):
 
 
 def verify(raw, *, expected=None, fingerprint=None, publisher=None, openings=(), selected=None, reproduce=False,
-           views=None, single=False):
+           views=None, single=False, page_sha=None, scope=None):
     sha = digest(raw)
     if expected is not None and sha != expected:
         raise ValueError("source review differs from supplied digest")
@@ -204,10 +208,13 @@ def verify(raw, *, expected=None, fingerprint=None, publisher=None, openings=(),
     header = json.loads(raw.partition(b"\n")[0])["body"]
     key = fingerprint or digest(bundle._hex(header["witness"]))
     schema = header["schema"]
-    if schema != FRAME:
-        from . import combination, repair
-        if single or schema not in (combination.FRAME, repair.FRAME):
-            raise ValueError("expected a single source review")
+    del header
+    from . import combination, repair, scope_review
+    kinds = {repair.FRAME: "repair", combination.FRAME: "combined", scope_review.FRAME: "scoped"}
+    if schema != FRAME and (single or schema not in kinds):
+        raise ValueError("expected a single source review")
+    if (page_sha is not None or scope is not None) and schema != scope_review.FRAME:
+        raise ValueError("page and scope pins require a question review")
     frames = witness._verify(raw, key, schema=schema)
 
     def take():
@@ -227,6 +234,14 @@ def verify(raw, *, expected=None, fingerprint=None, publisher=None, openings=(),
     if schema == FRAME:
         signed, evidence = bundle.inspect(plan["package"], openings, publisher)
         cases = _single(plan, signed)
+    elif schema == scope_review.FRAME:
+        if publisher is not None or openings:
+            raise ValueError("the private page contains an unsigned history without openings")
+        if page_sha is not None and plan["pageSha256"] != page_sha:
+            raise ValueError("question review starts from another page")
+        if scope is not None and encode(scope) != encode(plan["scope"]):
+            raise ValueError("question review uses another selection")
+        cases, evidence = scope_review.prepare(plan)
     elif schema == repair.FRAME:
         cases, evidence = repair.prepare(plan, publisher=publisher, openings=openings)
     else:
@@ -235,7 +250,7 @@ def verify(raw, *, expected=None, fingerprint=None, publisher=None, openings=(),
             raise ValueError("combined registration differs from the derived programs")
     summary, displayed = attempts(cases, confirm, lambda *_: take(), selected, reproduce, views)
     if schema != FRAME:
-        summary["repair" if schema == repair.FRAME else "combined"] = True
+        summary[kinds[schema]] = True
     if next(frames, None) is not None:
         raise ValueError("unexpected frame after the registered attempts")
     summary.update(transcriptSha256=sha, fingerprint=key, pinned=fingerprint is not None, filePinned=expected is not None)
@@ -243,9 +258,11 @@ def verify(raw, *, expected=None, fingerprint=None, publisher=None, openings=(),
 
 
 def arguments(parser):
-    parser.add_argument("file", type=Path, help="signed source review including the numbered history")
+    parser.add_argument("file", type=Path, help="signed source review including its historical inputs")
     parser.add_argument("--expect", help="pin the SHA-256 of this entire file")
     parser.add_argument("--expect-witness", help="pin the local witness key (required without --expect)")
+    parser.add_argument("--expect-page", help="require this original private question page SHA-256")
+    parser.add_argument("--scope", type=Path, help="require this exact returned question selection")
     parser.add_argument("--publisher", help="require this import publisher (warning import for a combined review)")
     parser.add_argument("--attempt", type=int, help="check one registered edit (default: require all to match)")
     parser.add_argument("--open", type=Path, action="append", help="verify an opening (warning import for combined reviews)")
@@ -264,6 +281,9 @@ def describe_attempt(a):
     if "fixed" in a:
         interaction += (f" · later receipts {a['fixed']} fixed · {a['preserved']} preserved · "
                         f"{a['failed']} failed or open")
+    if "pathsSha256" in a:
+        interaction += (f" · questions {a['intendedQuestions']} intended · {a['outsideQuestions']} outside scope"
+                        f" · {a['missedQuestions']} missed · {a['unknownQuestions']} unknown")
     return (f"{a['changed']:,} changed · {a['open']:,} open · {a['drift']:,} mismatches · "
             f"{a['controls']} failed controls · {a['unexpected']:,} unexpected · {a['violations']:,} violations{interaction}")
 
@@ -271,19 +291,32 @@ def describe_attempt(a):
 def run(args, offline):
     sys.addaudithook(offline)
     views = {} if args.html else None
+    selection = bundle.read(args.scope) if args.scope else None
+    if args.scope and not isinstance(selection, dict):
+        raise ValueError("expected a question selection")
     summary, report, evidence = inspect(args.file.read_bytes(), expected=args.expect, fingerprint=args.expect_witness,
                                         publisher=args.publisher, selected=args.attempt, reproduce=args.check_runner,
+                                        page_sha=args.expect_page, scope=selection,
                                         openings=[bundle.read(p) for p in args.open or []], views=views)
     if args.html and report:
-        from . import page
-        files.put(args.html, page.render(report, evidence, proposal=summary, views=views).encode())
+        if summary.get("scoped"):
+            from . import scope_review_page
+            html = scope_review_page.render(summary, views, evidence)
+        else:
+            from . import page
+            html = page.render(report, evidence, proposal=summary, views=views)
+        files.put(args.html, html.encode())
     elif args.html:
         print("No complete report to render for this selection.", file=sys.stderr)
     if args.json:
         sys.stdout.buffer.write(encode(dict(proposal=summary, report=report, evidence=evidence)) + b"\n")
     else:
-        label = "Warning import" if summary.get("combined") else "Signed import"
-        print(label, "·", evidence["publisher"], "·", "pinned" if evidence["pinned"] else "unpinned")
+        if summary.get("scoped"):
+            print("Original page · unsigned history · SHA-256", evidence["pageSha256"])
+            print("Question scope SHA-256", evidence["scopeSha256"])
+        else:
+            label = "Warning import" if summary.get("combined") else "Signed import"
+            print(label, "·", evidence["publisher"], "·", "pinned" if evidence["pinned"] else "unpinned")
         print("Local witness ·", summary["fingerprint"], "·", "pinned" if summary["pinned"] else "unpinned")
         state = "complete" if summary["complete"] else "INCOMPLETE"
         print("Source review ·", summary["transcriptSha256"], "·", state + (" · file digest matched" if summary["filePinned"] else ""))
@@ -295,6 +328,9 @@ def run(args, offline):
             selected = summary["selected"]
             print(f"Viewing attempt {selected} · report SHA-256", summary["attempts"][selected-1]["reportSha256"])
             impact._describe(report, replay=True, witnessed=True)
+            if summary.get("scoped"):
+                from . import paths
+                paths.describe(report["paths"], summary["attempts"][selected-1]["pathsSha256"])
             if "combination" in report:
                 from . import combination
                 combination.describe(report)

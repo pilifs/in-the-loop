@@ -6,7 +6,7 @@ from . import encode
 from .page import STYLE
 
 
-def render(report, pin, *, shared=False):
+def render(report, pin, *, shared=False, exchange=None):
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
@@ -42,6 +42,18 @@ def render(report, pin, *, shared=False):
         panel = scope_page.PANEL
         script = (INSPECT + "  explainScope(id, n);\n" + BROWSER + scope_page.SCRIPT
                   + NAVIGATE + scope_page.COMMAND + START)
+    intro = TRANSFER_AIM if transfer else FIT_AIM if fitted else ""
+    guidance = """Use a trusted reader and independently checked pins. The command checks the initial selection and all included alternatives.
+  A time receipt alone covers runner decisions. A phase fork alone covers launch changes."""
+    if exchange:
+        from . import scope_review_page
+        title = "Which edit meets the target?"
+        view["exchange"] = exchange
+        intro = scope_review_page.PANEL
+        style += scope_review_page.STYLE
+        script += scope_review_page.SCRIPT
+        guidance = ("Use a trusted reader and an independently checked digest of signed.loop. "
+                    "This command verifies the whole journal and checks the attempt on display.")
     payload = encode(view).decode().replace("<", r"\u003c")
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(style)}; script-src {integrity(script)}")
@@ -54,7 +66,7 @@ def render(report, pin, *, shared=False):
 <noscript>This local file needs JavaScript to display the review.</noscript>
 <main class="wrap">
 <div class="headline"><h1>{title}</h1><span id="coverage"></span></div>
-{TRANSFER_AIM if transfer else FIT_AIM if fitted else ""}
+{intro}
 <section id="edit" aria-label="Compare time policies">
   <div id="choices" role="group" aria-label="Time policy"></div>
   {panel}
@@ -82,8 +94,7 @@ def render(report, pin, *, shared=False):
 </div>
 <details><summary>Reproduce this review and check its limits</summary>
   <p id="basis"></p><p id="boundary"></p>
-  <p>Use a trusted reader and independently checked pins. The command checks the initial selection and all included alternatives.
-  A time receipt alone covers runner decisions. A phase fork alone covers launch changes.</p>
+  <p>{guidance}</p>
   <code class="source" id="command"></code>
   <div class="actions"><button id="intent" hidden>Save original time receipt ↓</button>
     <button id="earlier" hidden>Save earlier plan ↓</button>

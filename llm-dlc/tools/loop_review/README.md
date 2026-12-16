@@ -11,6 +11,7 @@ Select **Add 4 questions** to find an implementable change, then save and verify
 
 [Send one private file](scope.md#send-one-private-file) with `--share review.html`.
 A teammate can verify the page against its own evidence and return a different selection.
+[Check the implementation](scope.md#compare-implementations-with-a-local-witness) against that selection and compare signed attempts in one offline view.
 
 ## Challenge a reviewed rule on later work
 

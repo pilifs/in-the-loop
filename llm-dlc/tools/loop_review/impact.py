@@ -369,6 +369,18 @@ def _describe(report, replay, *, witnessed=False):
     print("Scope · normalized job limits, step limits and warnings. No worker execution or new stop decisions.")
 
 
+def fit(history, sha, intent, rule, *, inbox=None):
+    """Ask every candidate about the same rule, with follow-up inputs from its own answers."""
+    apply = bind_policy(history, sha, intent, inbox or history.get("inbox", {}), rule.policy)
+
+    def compare(answer):
+        report, rounds = apply(answer, joint=rule)
+        report.update(schema="factory-fitted-impact/v1", bands=rule.bands)
+        return report, rounds
+
+    return compare
+
+
 def evaluate(args, history, sha, intent, *, evidence=None, extra=None, fitted=None, recorded=None):
     """Use the same answer packet for the time review and its dependent proof paths."""
     saved = bundle.read(args.answers) if args.answers else recorded
@@ -391,8 +403,7 @@ def evaluate(args, history, sha, intent, *, evidence=None, extra=None, fitted=No
     if fitted is None:
         report, rounds = compare(history, sha, intent, inbox, answer)
     else:
-        report, rounds = _apply(history, sha, intent, inbox, fitted.policy, baseline(history), answer, joint=fitted)
-        report.update(schema="factory-fitted-impact/v1", bands=fitted.bands)
+        report, rounds = fit(history, sha, intent, fitted, inbox=inbox)(answer)
     pin = digest(encode(report))
     packet = dict(schema=OBSERVATION, historySha256=sha, manifestSha256=evidence["manifestSha256"] if evidence else None,
                   intentSha256=report["impact"]["intentSha256"], referenceInbox=extra, rounds=rounds, reportSha256=pin)

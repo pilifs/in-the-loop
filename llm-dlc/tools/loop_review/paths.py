@@ -223,40 +223,52 @@ def _implemented(args, history, sha, plan, rule, report, label):
     return packet
 
 
-def _prepare_scope(args, history, sha, data, pin, intent, branch):
-    """Share the validated inputs between a received page and a new target. No candidate answers cross."""
-    base, launches = path_graph.graph(history, sha, data, branch)
-    original = files.reproduce(intent, history, sha)
-    start, ordered = _initial(history, sha, pin, base, launches, original, intent, "original")
+class Scope:
+    """Share the checked graph and original proposal, never a candidate's answers."""
 
-    def evaluate(saved=None, answers=None):
+    def __init__(self, history, sha, data, pin, intent, branch):
+        self.history, self.sha = history, sha
+        base, self.launches = path_graph.graph(history, sha, data, branch)
+        self.original = files.reproduce(intent, history, sha)
+        self.start, self.ordered = _initial(history, sha, pin, base, self.launches, self.original, intent, "original")
+
+    def select(self, saved=None, *, selectors=None, selected=None, implementing=False):
+        start = self.start
         if saved is not None:
-            if encode((saved["intent"], saved["branch"])) != encode((intent, branch)):
+            if encode((saved["intent"], saved["branch"])) != encode((start["intent"], start["branch"])):
                 raise ValueError("returned scope changes the original time proposal or phase fork")
             target, selected = saved["target"], saved["selected"]
         else:
-            target = question_scope.select(base["questions"], args.reopen)
-            selected = args.protect
-        implemented = bool(answers is not None or args.answers or getattr(args, "source", False))
-        if implemented and selected != "rule":
+            target = question_scope.select(start["questions"], selectors)
+        if implementing and selected != "rule":
             raise ValueError("check runner answers against a scope saved with --protect rule")
         report = dict(start, selected=selected, choices={"original": dict(start["choices"]["original"])})
-        rule, options = question_scope.alternatives(report, ordered, history, original, target, only_rule=implemented)
+        rule, options = question_scope.alternatives(report, self.ordered, self.history, self.original, target,
+                                                   only_rule=implementing)
         for key, time in options.items():
-            report["choices"][key] = _choice(base, ordered, launches, original, time, files.receipt(time))
+            receipt = None if implementing else files.receipt(time)
+            report["choices"][key] = _choice(start, self.ordered, self.launches, self.original, time, receipt)
         question_scope.bind(report, saved)
+        return report, rule
+
+    def implemented(self, proposal, source):
+        report = dict(proposal)
+        _source(report, source)
+        actual = _choice(report, self.ordered, self.launches, self.original, source, None)
+        question_scope.classify(actual, report["scope"]["target"])
+        report["choices"] = {"rule": actual}
+        return report
+
+    def evaluate(self, args, saved=None, answers=None):
+        implementing = bool(answers is not None or args.answers or getattr(args, "source", False))
+        report, rule = self.select(saved, selectors=args.reopen, selected=args.protect, implementing=implementing)
         packet = None
-        if implemented:
-            source, packet = impact.evaluate(args, history, sha, saved, fitted=rule, recorded=answers)
+        if implementing:
+            source, packet = impact.evaluate(args, self.history, self.sha, saved, fitted=rule, recorded=answers)
             if source["summary"]["violations"]:
                 raise ValueError("time rule violates recorded limits")
-            _source(report, source)
-            actual = _choice(base, ordered, launches, original, source, None)
-            question_scope.classify(actual, target)
-            report["choices"] = {"rule": actual}
+            report = self.implemented(report, source)
         return report, packet, rule
-
-    return evaluate
 
 
 def _transfer(args, plan, history, sha, data, pin):
@@ -369,14 +381,14 @@ def _received(args):
     raw, embedded, sha, pin = scope_exchange.read(*args.page)
     history, data = embedded["history"], embedded["inputs"]
     parent = embedded["scope"]
-    evaluate = _prepare_scope(args, history, sha, data, pin, parent["intent"], parent["branch"])
-    report, packet, rule = evaluate(parent, embedded["answers"])
+    study = Scope(history, sha, data, pin, parent["intent"], parent["branch"])
+    report, packet, rule = study.evaluate(args, parent, embedded["answers"])
     if scope_exchange.render(history, data, report, digest(encode(report)), packet) != raw:
         raise ValueError("received page differs from the regenerated review")
     if packet is not None and (args.scope or args.save or args.draft_rule):
         raise ValueError("edit the proposal page separately from recorded implementation answers")
     if args.scope:
-        report, packet, rule = evaluate(bundle.read(args.scope))
+        report, packet, rule = study.evaluate(args, bundle.read(args.scope))
     print("Verified the full private page against replay · SHA-256", args.page[1], file=sys.stderr)
     return history, data, report, packet, rule
 
@@ -425,8 +437,8 @@ def run(args, offline):
         saved = bundle.read(args.scope) if args.scope else None
         if args.scope:
             intent, branch = saved["intent"], saved["branch"]
-        evaluate = _prepare_scope(args, history, sha, data, inputs_pin, intent, branch)
-        report, packet, rule = evaluate(saved)
+        study = Scope(history, sha, data, inputs_pin, intent, branch)
+        report, packet, rule = study.evaluate(args, saved)
     elif transfer:
         report, packet = _transfer(args, plan, history, sha, data, inputs_pin)
     elif fit:

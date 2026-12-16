@@ -43,7 +43,8 @@ def _verify(raw, fingerprint, schema=FRAME):
                 or type(body["sequence"]) is not int or body["sequence"] != index
                 or type(body["unixNs"]) is not int or body["unixNs"] < 0):
             raise ValueError("broken witness sequence or previous digest")
-        prior = digest(encode(record))
+        # Canonical equality above already checked these exact bytes, including the LF.
+        prior = digest(line[:-1])
         yield body["unixNs"], body["event"]
 
 

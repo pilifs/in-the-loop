@@ -314,6 +314,10 @@ A [shared page](llm-dlc/tools/loop_review/scope.md#send-one-private-file) can in
 The [reader](llm-dlc/tools/loop_review/scope_exchange.py) checks the independent file digest, decodes the data section and compares the entire page with a fresh rendering after replay.
 The verifier never executes the supplied page. A returned selection can change the target and protection method on a verified proposal.
 It retains the original budget and phase edits and cannot inherit implementation answers.
+[Witnessed question reviews](llm-dlc/tools/loop_review/scope.md#compare-implementations-with-a-local-witness) bind the original private page and the returned selection before the first candidate runs.
+The [reader](llm-dlc/tools/loop_review/scope_review.py) regenerates the page, reproduces each signed exchange and propagates the resulting requests through the same dependencies.
+The [browser](llm-dlc/tools/loop_review/scope_review_page.py) switches between the returned edits, their source diffs, failed controls and affected questions.
+The witness reports local process exchanges. The historical inputs remain unsigned.
 [Fitting an earlier stall rule](llm-dlc/tools/loop_review/fit.md) protects the inputs to linked questions and passing jobs exposed by the proposed change.
 The [search](llm-dlc/tools/loop_review/stall_fit.py) selects an estimate range per purpose and checks it against a job-by-job projection.
 The browser returns a plan binding the original declaration, evidence, selected ranges, dependent results and proposed source.

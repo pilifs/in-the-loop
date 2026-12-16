@@ -52,6 +52,49 @@ It never runs the received HTML, a candidate or a worker during verification.
 The 64 MiB page limit bounds the file read. Use the separate files for a larger import.
 A matching file establishes reproducibility against this evidence. The history and answers remain unsigned.
 
+## Compare implementations with a local witness
+
+Start with the detector proposal `review.html` and the browser download `scope.json` above.
+Use a trusted Linux checkout with Bubblewrap and cryptography 40 or later.
+The [writer](proposal_writer.py) includes the **full private page inputs and both source files per attempt**.
+Use only trusted local candidates and keep the file private.
+
+This example checks the checkout first, then a draft generated locally from the returned selection.
+
+```sh
+python3 "$tool" propose --page review.html "$PAGE_SHA256" --scope scope.json \
+  --candidate jobs/runner_time.py jobs/timeout_policy.py --include-draft --out signed.loop
+```
+
+The first edit keeps the current factory policy. It misses all five targets.
+The draft changes 45 requests and reaches the five Tika questions.
+Repeat `--candidate` to include hand-written edits before the draft.
+Without either option the writer checks only the checkout. With `--include-draft` alone it checks only the generated edit.
+The writer prints the witness fingerprint before any candidate runs and the file digest after recording.
+By default it accepts completed comparisons with differences. Use `--check` to require all edits to meet the goal.
+
+The recipient needs only the signed file and a trusted reader with cryptography.
+Obtain `SHA` and `KEY` independently. Either pin suffices to start verification.
+When available, use `--expect-page` and the returned `--scope` to require the original page digest and exact selection as well.
+
+```sh
+python3 -I reader.pyz review signed.loop --expect "$SHA" --expect-witness "$KEY" \
+  --expect-page "$PAGE_SHA256" --scope scope.json --attempt 2 --html checked.html
+```
+
+Switch attempts in **checked.html** to see each edit, its first failed control and the paths behind affected or missed questions.
+The CLI verdict stays attached to the chosen attempt. Omit `--attempt` to check all of them.
+The reader verifies the entire registration in either case. Any incomplete attempt prevents success.
+Use `--check-runner` only with a trusted build containing the chosen sources to reproduce its three answers locally.
+
+The [registration](scope_review.py) uses [witness frames](witness.md#receipt-format) with schema `factory-question-review/v1`.
+It binds the replay data for the original proposal page, its SHA-256, the selected scope and all candidate sources and program identities.
+The reader regenerates the entire original page from the data. An implementation page cannot be used in place of a proposal.
+The [signed rounds](proposal.md#receipt) use fresh step inputs and supported warnings for each candidate.
+The final digest covers both its time comparison and its dependency report.
+A passing selection requires the exact blocked set as well as agreement on worker calls, limits and generated controls.
+These signatures cover local exchanges. They establish no independent origin for the history, reviewer identity, deployment or replacement verdicts.
+
 ## See the conflict
 
 Use a trusted checkout with local Git history and Python 3.11 or newer.

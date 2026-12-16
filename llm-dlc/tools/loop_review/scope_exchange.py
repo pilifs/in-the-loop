@@ -36,11 +36,16 @@ def read(path, expected):
     if begin == -1 or end == -1:
         raise ValueError("expected a shared page with replay inputs")
     data = json.loads(raw[begin + len(START):end])
+    return raw, data, *validate(data)
+
+
+def validate(data):
     history, inputs = data["history"], data["inputs"]
-    if data["schema"] != SCHEMA or history["schema"] != files.HISTORY:
+    if (set(data) != {"schema", "history", "inputs", "scope", "answers"}
+            or data["schema"] != SCHEMA or history["schema"] != files.HISTORY):
         raise ValueError("unsupported review data")
     bundle._hex(history["revision"], 40)
     sha, pin = digest(encode(history)), digest(encode(inputs))
     if sha != inputs["proof"]["historySha256"] or pin != data["scope"]["evidenceSha256"]:
         raise ValueError("embedded evidence differs from the selected history")
-    return raw, data, sha, pin
+    return sha, pin

@@ -49,6 +49,9 @@ def _catalog(report):
 
 
 def _terms(report):
+    if "paths" in report:
+        from .question_scope import ExactRule
+        return ExactRule(report["policy"], report["bands"]).terms
     if "warningPolicy" in report:
         from .combination import Joint
         return Joint(report["policy"], report["warningPolicy"], report["minimumEstimates"]).terms

@@ -35,6 +35,47 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_witnessed_rule_can_match_every_call_and_miss_a_question(self):
+        from loop_review import exchange, paths, proposal, scope_exchange, scope_review
+
+        h = history()
+        sha = digest(encode(h))
+        data = dict(proof=dict(historySha256=sha))
+        intent = files.receipt(files.review(h, sha, dict(engine.DEFAULT, multiplier=2, allow=["all"])))
+        # Two published observations require the same measurement. No estimate guard can isolate one.
+        questions = [dict(case="a/b/owner/project/123", id=k, needs=["job/one"], verdict="established")
+                     for k in ("first", "second")]
+        graph = dict(nodes={"job/one": dict(kind="job", needs=[], wall=1, status="passed", gap=None)},
+                     questions=questions, questionsTotal=2, branch=None)
+        with mock.patch("loop_review.path_graph.graph", return_value=(graph, {})), tempfile.TemporaryDirectory() as tmp:
+            study = paths.Scope(h, sha, data, digest(encode(data)), intent, None)
+            report, rule = study.select(selectors=["owner/project#123@-:first"], selected="rule")
+            page = scope_exchange.render(h, data, report, digest(encode(report)), None)
+            scope = report["scope"]["proposal"]
+            candidate, _ = proposal.build(dict(choices=rule.source().decode(), rules=proposal._source(rules).decode()))
+            plan = dict(page=dict(schema=scope_exchange.SCHEMA, history=h, inputs=data, scope=scope, answers=None),
+                        pageSha256=digest(page), scope=scope, candidates=[candidate])
+            cases, _ = scope_review.prepare(plan)
+            path = Path(tmp) / "signed"
+            with exchange.journal(path, scope_review.FRAME) as (pin, publish):
+                publish(plan)
+
+                def respond(program, attempt, q):
+                    answers = dict(implementation.answer(q), code=attempt["code"])
+                    result = dict(status="returned", exit=0, answers=answers, elapsedNs=1)
+                    publish(result)
+                    return result
+
+                with mock.patch("runner_time.budget", original_budget), mock.patch("runner_time.warning", lambda _, p, r: rules.warn(r)):
+                    proposal.attempts(cases, publish, respond)
+            raw = path.read_bytes()
+            summary, _, _ = proposal.inspect(raw, fingerprint=pin, page_sha=digest(page), scope=scope)
+            attempt, = summary["attempts"]
+            self.assertEqual((attempt["controls"], attempt["drift"], attempt["missedQuestions"]), (0, 0, 1))
+            self.assertFalse(summary["ok"])
+            with self.assertRaisesRegex(ValueError, "another selection"):
+                proposal.inspect(raw, fingerprint=pin, scope=dict(scope, target=[1]))
+
     def test_reopening_one_question_can_require_changing_an_indistinguishable_request(self):
         from loop_review import path_graph, question_scope
 

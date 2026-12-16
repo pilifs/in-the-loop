@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T08:25:10.186Z",
-  "duration_seconds": 39618,
+  "ended": "2026-12-16T08:43:42.053Z",
+  "duration_seconds": 40730,
   "stats": {
-    "turns": 23,
-    "api_calls": 3077,
-    "tool_calls": 5140,
-    "tool_errors": 70,
-    "compactions": 20,
+    "turns": 24,
+    "api_calls": 3160,
+    "tool_calls": 5279,
+    "tool_errors": 73,
+    "compactions": 21,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 5750868,
-      "output_tokens": 1253028,
-      "cache_read_input_tokens": 583976908,
+      "input_tokens": 5958847,
+      "output_tokens": 1284334,
+      "cache_read_input_tokens": 597322360,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2691,
-    "Bash": 2142,
-    "apply_patch": 126,
-    "spawn_agent": 74,
-    "send_message": 61,
+    "exec": 2763,
+    "Bash": 2198,
+    "apply_patch": 133,
+    "spawn_agent": 77,
+    "send_message": 62,
     "followup_task": 41,
     "list_agents": 5
   },
@@ -83,6 +83,8 @@
     "llm-dlc/tools/loop_review/repair.py",
     "llm-dlc/tools/loop_review/review_patch.py",
     "llm-dlc/tools/loop_review/runner_case.py",
+    "llm-dlc/tools/loop_review/scope.md",
+    "llm-dlc/tools/loop_review/scope_exchange.py",
     "llm-dlc/tools/loop_review/stall_fit.py",
     "llm-dlc/tools/loop_review/stall_transfer.py",
     "llm-dlc/tools/loop_review/tour.py",
@@ -380,24 +382,38 @@
     {
       "index": 20,
       "started": "2026-12-16T08:00:55.656Z",
-      "ended": "2026-12-16T08:25:10.186Z",
+      "ended": "2026-12-16T08:28:37.657Z",
       "turns": 1,
-      "api_calls": 122,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 268459,
-        "output_tokens": 39781,
-        "cache_read_input_tokens": 23306546,
+        "input_tokens": 270809,
+        "output_tokens": 46417,
+        "cache_read_input_tokens": 24385595,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 268717
+      "peak_context_tokens": 271013
+    },
+    {
+      "index": 21,
+      "started": "2026-12-16T08:28:37.665Z",
+      "ended": "2026-12-16T08:43:42.053Z",
+      "turns": 1,
+      "api_calls": 79,
+      "usage": {
+        "input_tokens": 205629,
+        "output_tokens": 24670,
+        "cache_read_input_tokens": 12266403,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 212288
     }
   ],
   "log": {
-    "sha256": "52891a4f3282e2f8f9196023617661cf1da1db421341fa48e74ff56f67d5f73b",
-    "bytes": 45241768,
-    "lines": 24440,
+    "sha256": "55eb339019c2d809d5c9063823ec7e52d417db3fece1ff50558f881d571ef6ae",
+    "bytes": 46969952,
+    "lines": 25061,
     "gzip_bytes": null,
-    "cutId": "a9c63beb67b5fb9dd5c5e1a7fe0a7efbdcefdbb40d38965d5f3352e634cce9c8",
+    "cutId": "1ee94cbf5e836b0fc9cb1628784a49255e66d6889d3653ea250731503f976792",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -922,6 +938,14 @@
       "summary": "Verify a private review and a returned proposal from one page",
       "body": "Embed the time history, dependency inputs, selection and optional implementation answers in one offline HTML file. Verify the entire page before interpreting a returned selection. Reuse the checked baseline and graph while keeping the phase and budget edits fixed. A recorded implementation cannot answer a new proposal.\n\nA fresh Git import matched the standalone page. Six pages and two browser counterproposals reproduced byte for byte without network or checkout. Twelve altered inputs and incompatible requests were rejected. A wider draft matched every historical job and still failed two of 91 generated controls, both locally and on replay. All 298 selected tests passed.",
       "log_sha256": "52891a4f3282e2f8f9196023617661cf1da1db421341fa48e74ff56f67d5f73b"
+    },
+    {
+      "change_id": "ymvvtutvwnoymxzvompyllqvzmlpmwum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify witnessed runner edits against a reviewer's question selection",
+      "body": "Bind the original private page, the returned selection and every candidate before the first process runs. Verify the complete signed exchange offline and follow each implementation to its own worker requests and affected questions. The history remains unsigned. The existing time policy stays in force.\n\nReplayed three Tika attempts and a shared-session edit in an isolated reader. The two Tika edits reached the same five questions, but only the exact rule passed all 91 controls. Signed prefixes stayed open and altered records failed verification. Desktop and mobile Chromium returned six identical selections. All 2,767 selected tests passed in run 1e5f3db44e4e43a480117384e815be8c.",
+      "log_sha256": "55eb339019c2d809d5c9063823ec7e52d417db3fece1ff50558f881d571ef6ae"
     }
   ],
   "logs": {
@@ -1507,6 +1531,15 @@
       "lines": 24440,
       "gzip_bytes": null,
       "cutId": "a9c63beb67b5fb9dd5c5e1a7fe0a7efbdcefdbb40d38965d5f3352e634cce9c8",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "55eb339019c2d809d5c9063823ec7e52d417db3fece1ff50558f881d571ef6ae": {
+      "url": null,
+      "bytes": 46969952,
+      "lines": 25061,
+      "gzip_bytes": null,
+      "cutId": "1ee94cbf5e836b0fc9cb1628784a49255e66d6889d3653ea250731503f976792",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

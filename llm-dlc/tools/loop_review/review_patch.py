@@ -22,6 +22,8 @@ def arguments(parser):
 def _inputs(raw, args):
     review = proposal.verify(raw, expected=args.expect, selected=args.attempt)
     summary = review.summary
+    if summary.get("scoped"):
+        raise ValueError("a question review needs its original dependency graph for a checkout regression")
     if args.attempt is None and len(summary["attempts"]) != 1:
         raise ValueError("select one reviewed edit with --attempt")
     if not summary["ok"]:

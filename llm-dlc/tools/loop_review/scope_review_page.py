@@ -1,0 +1,138 @@
+"""Inspect the checked edits against one fixed target and one private dependency graph."""
+from . import encode, paths_page
+
+
+def _control(item):
+    # Preserve typed arguments and floating-point neighbors through the browser.
+    inputs = ", ".join(encode(v).decode() for v in item["input"])
+    expected, actual = (encode(item[k]).decode() for k in ("reviewed", "implemented"))
+    return f"{item['purpose']} · {item['rule']}({inputs}) · Expected {expected} · Received {actual}"
+
+
+def render(summary, views, evidence):
+    selected = summary["selected"]
+    results = {}
+    for number, view in views.items():
+        paths = view["paths"]
+        # The declaration and dependencies are shared. Each attempt has its own
+        # implementation, answers and forward replay, including its blocked set.
+        result = {k: paths[k] for k in ("choices", "impact", "code", "sourceReportSha256")}
+        if controls := paths["impact"]["controls"]:
+            result["firstControl"] = _control(controls[0])
+        results[number] = result
+    pin = summary["attempts"][selected - 1]["pathsSha256"]
+    exchange = dict(summary=summary, results=results, evidence=evidence)
+    return paths_page.render(views[selected]["paths"], pin, exchange=exchange)
+
+
+PANEL = """
+<section id="witness" aria-label="Witnessed source review">
+  <div class="line" id="verdict"></div>
+  <div id="attempts" role="group" aria-label="View an attempt"></div>
+  <div id="current" role="status"></div>
+  <details id="source"><summary></summary><div class="patch" tabindex="0"></div></details>
+  <details><summary>Witness, sources and signed rounds</summary>
+    <p>The local witness signed the registration and reported its process exchanges.
+    The historical import is unsigned. Other registrations may exist.
+    Independent execution and deployment remain unverified.</p>
+    <div id="receipts"></div>
+  </details>
+</section>
+"""
+
+STYLE = """
+#attempts {display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#attempts button {flex:1 1 180px;text-align:left;color:var(--tone);border-left:4px solid}
+#attempts button[aria-pressed=true] {color:white}
+#attempts small {display:block;color:inherit;font-weight:500}
+#current code {display:block}
+#current button {margin-top:6px}
+#witness .patch {max-height:14rem}
+#witness details {margin-top:8px;padding-top:6px}
+@media(max-width:780px){#witness {padding:9px}#attempts button {flex-basis:130px}}
+"""
+
+SCRIPT = r"""
+const {summary:journal,results,evidence:origin}=report.exchange;
+const {attempts,complete,ok,pinned,filePinned}=journal;
+el("witness").className=ok?"preserved":"alert";
+add(el("verdict"),"strong","Local witness · "+(pinned?"Key matched":"Signature valid · key unpinned"));
+add(el("verdict"),"span",complete?"All attempts accounted for":"Incomplete journal · Results remain open");
+const checked=journal.scope==="all"?"All attempts":"Attempt "+journal.scope;
+add(el("verdict"),"small",checked+" · CLI check "+(ok?"passed":"did not pass"));
+const receipt=el("receipts");
+if(filePinned)add(receipt,"p","The review file matched the supplied digest.");
+if(journal.reproduced)add(receipt,"p","Local runner functions reproduced the answers for attempt "+journal.selected+".");
+pin(receipt,"Local witness key SHA-256",journal.fingerprint);
+pin(receipt,"Signed review SHA-256",journal.transcriptSha256);
+pin(receipt,"Original private page SHA-256",origin.pageSha256);
+pin(receipt,"Proposed scope SHA-256",origin.scopeSha256);
+for(const a of attempts){
+  const b=add(el("attempts"),"button","Attempt "+a.number);
+  b.disabled=a.status!=="returned";
+  b.onclick=()=>{location.hash="attempt-"+a.number;};
+  if(b.disabled){
+    b.className="unknown";
+    add(b,"small",a.status+" · Rounds started "+a.rounds.length);
+  }else{
+    const off=a.missedQuestions+a.outsideQuestions;
+    const issues=off||a.drift||a.unexpected||a.controls||a.violations;
+    b.className=issues?"unexpected":"preserved";
+    add(b,"small",num(a.open)+" requests changed · "+(off?num(off)+" off target":"Exact target"));
+    add(b,"small",issues?"Failed controls "+num(a.controls)+" · Mismatches "+num(a.drift)+" · Unexpected "+
+      num(a.unexpected)+" · Violations "+num(a.violations):"Worker decisions and controls match");
+  }
+  const entry=add(receipt,"details");
+  add(entry,"summary","Attempt "+a.number+" · "+a.status);
+  pin(entry,"Program SHA-256",a.programSha256);
+  pin(entry,"runner_time.py",a.code.choices);
+  pin(entry,"timeout_policy.py",a.code.rules);
+  pin(entry,"Report SHA-256",a.reportSha256);
+  pin(entry,"Dependency report SHA-256",a.pathsSha256);
+  for(const r of a.rounds){
+    add(entry,"b",r.kind+" · "+num(r.inputs)+" inputs · "+r.status);
+    pin(entry,"Questions SHA-256",r.questionsSha256);
+    pin(entry,"Answers SHA-256",r.answersSha256);
+    if(r.elapsedNs!=null)add(entry,"p",num(r.elapsedNs/1e6)+" ms · Exit "+(r.exit??"unknown"));
+  }
+}
+function displayAttempt(){
+  const a=attempts.find(t=>results[t.number]&&location.hash==="#attempt-"+t.number)??attempts[journal.selected-1];
+  const result=results[a.number];
+  for(const [i,b] of [...el("attempts").children].entries())b.setAttribute("aria-pressed",i+1===a.number);
+  const status=el("current");
+  status.replaceChildren();
+  add(status,"b","Viewing attempt "+a.number+" · "+num(a.intendedQuestions)+" intended · "+
+    num(a.outsideQuestions)+" outside scope · "+num(a.missedQuestions)+" missed · "+num(a.unknownQuestions)+" unknown");
+  if(result.firstControl){
+    const fail=add(status,"div","First failed control","notice unexpected");
+    add(fail,"code",result.firstControl);
+  }
+  const drift=result.impact.firstDrift;
+  if(drift)add(status,"button","First mismatch · "+drift+" →").onclick=()=>jump("job/"+drift);
+  const source=el("source"),patch=source.querySelector(".patch");
+  source.querySelector("summary").textContent="Attempt "+a.number+" · "+(a.diff?"Source changes from version 1":"Source unchanged");
+  patch.replaceChildren();
+  patch.hidden=!a.diff;
+  for(const line of a.diff.split("\n")){
+    const kind=/^(--- |\+\+\+ )/.test(line)?"file":line.startsWith("@@")?"range":
+      line.startsWith("+")?"added":line.startsWith("-")?"removed":"";
+    add(patch,"code",line,kind);
+  }
+  // Preserve the graph and original CLI verdict. Replace all candidate evidence together.
+  Object.assign(choices,result.choices);
+  report.impact=result.impact;report.code=result.code;
+  report.sourceReportSha256=result.sourceReportSha256;report.reportSha256=a.pathsSha256;
+  subset=null;trail.length=0;pick=null;search.value="";filter="total";mode="question";
+  choose(report.selected);
+  el("scope").prepend("Proposed · ");
+  el("command").textContent=el("replay").textContent="python3 -I reader.pyz review signed.loop --expect "+
+    journal.transcriptSha256+" --attempt "+a.number;
+  el("pins").replaceChildren();
+  for(const [name,value] of Object.entries({"Git revision":report.revision,"Time history SHA-256":report.historySha256,
+    "Inputs SHA-256":report.evidenceSha256,"Dependency report SHA-256":a.pathsSha256,
+    "Source comparison SHA-256":result.sourceReportSha256,"Report SHA-256":a.reportSha256}))pin(el("pins"),name,value);
+}
+window.addEventListener("hashchange",displayAttempt);
+displayAttempt();
+"""
