@@ -960,6 +960,28 @@ class Review(unittest.TestCase):
                 observation.check(dict(packet, **changed), saved, row)
         self.assertTrue(row["open"])
 
+    def test_jvm_comparison_requires_both_revisions_and_typed_execution_evidence(self):
+        from loop_review import jvm_comparison
+
+        pin = "a" * 64
+        sides = ("parent", "fix")
+        cp = {s: ["archive"] for s in sides}
+        runtime = dict(sha256={"archive": pin}, jdkReleaseSha256=pin, deployments=dict(pins=dict(classpath=cp)))
+        rows = [dict(side=s, id="control", outcome={"return": 1}) for s in sides]
+        caller = dict(callerClasses={"Caller.class": pin}, observations=rows)
+        obs = dict(schema="public-observations/v1", runtimeSha256=pin, comparisonSha256=pin, inputs={"Caller.java": pin},
+                   launcherSha256=pin, deployments=dict(pins=caller))
+        run = dict(schema="project-execution/v1", jdk="21", job="fresh", observations="observations.json", planSha256=pin,
+                   handoffSha256=pin, classpath=dict(pins={s: [dict(file="archive", sha256=pin)] for s in sides}),
+                   rows=[dict(side=s, claim="control", kind="finite", outcome={"return": 1}) for s in sides])
+        self.assertEqual(len(jvm_comparison.readings(run, obs, runtime, pin, "fresh")), 2)
+        for change in (dict(rows=run["rows"][:1]), dict(measurement=dict(reused=True)), dict(job="old")):
+            with self.assertRaises(ValueError):
+                jvm_comparison.readings(dict(run, **change), obs, runtime, pin, "fresh")
+        rows[1]["outcome"] = {"return": True}
+        with self.assertRaisesRegex(ValueError, "differ"):
+            jvm_comparison.readings(run, obs, runtime, pin, "fresh")
+
     def test_prepared_test_requires_matching_junit_and_task_counts_at_the_requested_revision(self):
         from loop_review import prepared_logs
 

@@ -313,14 +313,16 @@ def run(args, offline):
                     page_sha=args.expect_page, scope=selection,
                     openings=[bundle.read(p) for p in args.open or []], views=views)
     summary, report, evidence = review.summary, review.report, review.evidence
-    branch = None
+    branch = comparison = None
     if args.example or args.branch:
         from . import prepared_test
         packet, pin = review_reference.branch(args)
         if digest(encode(packet)) != pin:
             raise ValueError("noncanonical worker observation")
-        prepared_test.verify(packet, review)
+        comparison = prepared_test.verify(packet, review)
         branch = dict(packet=packet, sha256=pin)
+        if comparison is not None:
+            branch["comparison"] = comparison
     if args.forks and not review.summary.get("scoped"):
         raise ValueError("forking question targets requires a signed question review")
     review_reference.save(args, raw, review)
@@ -372,5 +374,6 @@ def run(args, offline):
             if summary["reproduced"]:
                 print("All three answers reproduced by the local runner functions.")
         if branch:
-            prepared_test.describe(packet, source=False)
-    return int(not summary["ok"] or bool(branch and packet["fact"]["status"] != "passed"))
+            prepared_test.describe(packet, source=False, comparison=comparison)
+    return int(not summary["ok"] or bool(branch and packet["fact"]["status"] != "passed")
+               or (comparison is not None and not comparison["matched"]))

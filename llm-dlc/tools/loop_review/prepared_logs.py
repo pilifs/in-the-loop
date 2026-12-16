@@ -1,4 +1,4 @@
-"""Check a prepared test's worker-reported JUnit counts against the task's own log summaries."""
+"""Check isolated step logs and reconcile any JUnit counts with the task summaries."""
 import json
 import re
 

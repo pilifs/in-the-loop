@@ -1,7 +1,7 @@
 """Bind a separate, prepared test to one attempt of a witnessed question review."""
 import re
 
-from . import bundle, encode, engine, observation, question_scope
+from . import bundle, encode, engine, jvm_comparison, observation, question_scope
 
 SCHEMA = "factory-prepared-test/v1"
 
@@ -68,7 +68,7 @@ def _test(step, clock, job, index):
 def verify(packet, review):
     """Check the separate claim about execution. Never feed it back into the original replay."""
     number = review.summary["selected"]
-    if (packet["schema"] != SCHEMA or type(packet["number"]) is not int or packet["number"] != number
+    if (packet["schema"] not in (SCHEMA, jvm_comparison.SCHEMA) or type(packet["number"]) is not int or packet["number"] != number
             or len(review.summary["attempts"]) > 1 and review.summary["scope"] == "all"):
         raise ValueError("select the attempt that requested this prepared test")
     row, link = select(review, packet["original"], None)
@@ -89,6 +89,8 @@ def verify(packet, review):
     gap, _, violations, _ = engine.baseline(fact)
     if gap or violations:
         raise ValueError("worker clocks do not reproduce the explicit budget")
+    if packet["schema"] == jvm_comparison.SCHEMA:
+        return jvm_comparison.compare(packet, review, row)
     tests = zip(packet["before"], packet["after"], row["steps"], old["steps"], fact["steps"], strict=True)
     for i, (before, after, decision, prior, fresh) in enumerate(tests, 1):
         if (any(before[k] != after[k] for k in ("case", "revision", "name", "minimum"))
@@ -105,11 +107,16 @@ def verify(packet, review):
         raise ValueError("worker fulfillment differs from its outcome")
 
 
-def describe(packet, *, source):
+def describe(packet, *, source, comparison=None):
     fact = packet["fact"]
     origin = "checked against Git" if source else "pinned import, logs and source unchecked"
     print(f"Separate test · attempt {packet['number']} · {origin}")
     print(f"  {fact['id']} · worker reported {fact['status']} · explicit threshold {fact['timeout']:g}s")
+    if comparison is not None:
+        step, = fact["steps"]
+        print(f"  Comparison step · {step['wall']:g}s · overall {fact['wall']:g}s")
+        print("  Collector", packet["revision"])
+        return jvm_comparison.describe(comparison)
     for old, step, clock in zip(packet["before"], packet["after"], fact["steps"], strict=True):
         print(f"  {step['name']} · {step['revision'][:12]} · {old['executed']} → {step['executed']} executed · "
               f"{step['skipped']} skipped · {step['failed']} failed · {step['errors']} errors · {clock['wall']:g}s")

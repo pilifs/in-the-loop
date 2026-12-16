@@ -131,13 +131,11 @@ def run(args):
         return 0
     if args.out.resolve().is_relative_to(ROOT):
         raise ValueError("write outside the checkout, separate from the queue")
-    if args.result and isinstance(before, dict):
-        raise ValueError("JVM comparisons need project evidence import, not JUnit counts")
     if args.result:
-        packet = collect(args.rev, args.result, review, job, row, link, links, before)
+        packet, comparison = collect(args.rev, args.result, review, job, row, link, links, before)
         print("Private worker observation · SHA-256", files.save(args.out, packet))
-        prepared_test.describe(packet, source=True)
-        return 0
+        prepared_test.describe(packet, source=True, comparison=comparison)
+        return int(comparison is not None and not comparison["matched"])
     fresh = draft(job, row, link, links, datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"))
     available(link, operation)
     files.put(args.out, json.dumps(fresh, indent=2).encode() + b"\n")
@@ -158,8 +156,8 @@ def collect(revision, key, review, job, row, link, links, before):
     git = capture.LocalTree(ROOT, revision)
     fresh, result, refs = branch.recorded(git, key)
     check(fresh, job, row, link, links)
-    if git.sha != revision or not result or result["outputs"]:
-        raise ValueError("need a separate collected observation without an output patch")
+    if git.sha != revision or not result or (result["outputs"] and not isinstance(before, dict)):
+        raise ValueError("expected a separate collected observation with the declared outputs")
     layout, = result["readiness"]
     if (layout["level"] != "tests-run" or layout["key"] != link["key"] or layout["bundleDigest"] != link["bundleSha256"]
             or layout["receiptAt"] != link["receiptAt"]
@@ -177,10 +175,13 @@ def collect(revision, key, review, job, row, link, links, before):
                 or role["code"]["commit"] != fact["runnerCommit"]):
             raise ValueError(f"cannot establish the runner that handled {name}")
     sources = {r["format"]: r["sha256"] for r in refs if r["disposition"] == "imported"}
-    after = prepared_logs.collect(git, fresh, result, refs)
-    packet = dict(schema=prepared_test.SCHEMA, number=review.summary["selected"], original=row["id"],
-                  links=fresh["links"], revision=revision, fact=fact, input=link, before=before, after=after,
+    if isinstance(before, dict):
+        from . import project_branch
+        evidence = project_branch.collect(git, fresh, result, refs, before)
+    else:
+        evidence = dict(schema=prepared_test.SCHEMA, before=before, after=prepared_logs.collect(git, fresh, result, refs))
+    packet = dict(evidence, number=review.summary["selected"], original=row["id"],
+                  links=fresh["links"], revision=revision, fact=fact, input=link,
                   receiptSha256=sources["itl-job-result/v2"], indexSha256=sources["verification-results-index/v1"],
                   fulfillment=result["fulfillment"]["state"])
-    prepared_test.verify(packet, review)
-    return packet
+    return packet, prepared_test.verify(packet, review)

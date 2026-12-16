@@ -13,6 +13,9 @@ Keep the page private.
 [Try another question in milliseconds](forks.md) with `review --example --forks`.
 Find the smallest compatible set of questions, check it against full replay and use the original page to review a new edit for Apache Hop.
 
+[Compare the fresh JVM observations](branch.md#check-the-four-observations-offline) with `review --example hop --html hop.html`.
+Inspect the same external caller on the parent and fix, then follow the control to its published question.
+
 ## Choose which questions to reopen
 
 ```sh

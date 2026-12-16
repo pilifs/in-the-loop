@@ -4,12 +4,12 @@ from pathlib import Path
 import re
 import tempfile
 
-from . import claim_capture, digest, encode, prepared_logs
+from . import claim_capture, digest, encode, jvm_comparison, prepared_logs
+from .jvm_comparison import OUTPUTS
 
 COMMAND = re.compile(r"python3 llm-dlc/tools/project_worker\.py "
                      r"(verification/projects/(?:[a-zA-Z0-9_-][a-zA-Z0-9_.-]*/)*[a-zA-Z0-9_-][a-zA-Z0-9_.-]*) "
                      r"([a-f0-9]{64})")
-OUTPUTS = ("execution.json", "observations.json", "runtime.json")
 
 
 def registration(job):
@@ -30,23 +30,24 @@ def outputs(tree, directory, job, result):
     if (result["status"] != "passed" or result["id"] != key or result["fulfillment"]["state"] != "fulfilled"
             or len(inventory) != len(result["outputs"]) or set(names) != inventory.keys()):
         raise ValueError("expected one fulfilled comparison with execution, observations and runtime")
-    records = claim_capture._read(tree, names)
+    data = tree.read_many(names)
+    records = {p: (digest(data[p]), json.loads(data[p])) for p in names}
     for path, (sha, _) in records.items():
-        if inventory[path]["change"] != "added" or inventory[path]["sha256"] != sha:
+        if (inventory[path]["change"] != "added" or inventory[path]["sha256"] != sha
+                or inventory[path]["bytes"] != len(data[path])):
             raise ValueError("comparison output differs from the collector inventory")
     (_, run), (_, obs), (runtime_sha, runtime) = (records[p] for p in names)
-    if (run["schema"] != "project-execution/v1" or run["job"] != key or run.get("blocker")
-            or run.get("measurement", {}).get("reused") or run.get("freshBuilds")
-            or run["observations"] != "observations.json" or obs["schema"] != "public-observations/v1"
-            or obs["runtimeSha256"] != runtime_sha or len(obs["deployments"]) != 1
-            or not run["rows"] or any(r["kind"] != "finite" for r in run["rows"])):
-        raise ValueError("need fresh finite observations on a single deployment without substituted builds")
-    deployment, = obs["deployments"]
-    expected = {side: [dict(file=f, sha256=runtime["sha256"][f]) for f in paths]
-                for side, paths in runtime["deployments"][deployment]["classpath"].items()}
-    if set(expected) != {"parent", "fix"} or run["classpath"] != {deployment: expected}:
-        raise ValueError("execution differs from the ordered runtime classpaths")
-    return records, run, obs
+    jvm_comparison.readings(run, obs, runtime, runtime_sha, key)
+    return records, run, obs, {p.removeprefix(prefix): raw.decode() for p, raw in data.items()}
+
+
+def measurement(tree, directory, job, result, refs, jdk):
+    records, run, obs, files = outputs(tree, directory, job, result)
+    step, = prepared_logs.collect(tree, job, result, refs, comparison=True)
+    layout, = result["readiness"]
+    if not any(r.get("verified") is True and r.get("sha256") == jdk for r in layout["reads"]):
+        raise ValueError("the worker did not verify the original JDK")
+    return records, run, obs, dict(step=step, files=files, jdkTreeSha256=jdk)
 
 
 def sources(source, route, obs, handoff, task, executed):
@@ -86,13 +87,11 @@ def original(tree, source, job, result, refs, operation, review):
     import pipeline
     import project_pr
 
-    directory, key = registration(job)
+    directory, _ = registration(job)
     if problems := pipeline.project_problems(job, source.sha):
         raise ValueError(problems[0])
-    records, run, obs = outputs(tree, directory, job, result)
-    prepared_logs.collect(tree, job, result, refs, comparison=True)
     paths = [f"{directory}/{p}.json" for p in ("comparison", "plan", "handoff")]
-    records.update(claim_capture._read(source, paths))
+    records = claim_capture._read(source, paths)
     (_, pair), (_, plan), (_, handoff) = (records[p] for p in paths)
     spec = operation["describes"]
     route = plan["route"]
@@ -105,6 +104,8 @@ def original(tree, source, job, result, refs, operation, review):
             or route["kind"] != "public-comparison" or route.get("formalAttempt") or route.get("discovery")
             or route["asset"] != directory + "/public"):
         raise ValueError("project worker must use its registered public caller and prepared task")
+    artifacts, run, obs, before = measurement(tree, directory, job, result, refs, handoff["jdk"]["treeSha256"])
+    records.update(artifacts)
     sources(source, route, obs, handoff, task, records[f"{directory}/runs/{job['id']}/runtime.json"][1])
     published = tree.read_text(directory + "/review.json")
     doc = json.loads(published)
@@ -115,11 +116,8 @@ def original(tree, source, job, result, refs, operation, review):
                                   outputs={o["path"]: o["sha256"] for o in result["outputs"]})}
     if not questions or sorted(q["id"] for q in questions) != sorted(c["id"] for c in plan["claims"]):
         raise ValueError("the signed review must cover every measured question and control")
-    expected = sorted((q["id"], side) for q in questions for side in ("parent", "fix"))
-    deployment, = obs["deployments"].values()
-    if (not deployment["callerClasses"] or sorted((r["id"], r["side"]) for r in deployment["observations"]) != expected
-            or sorted((r["claim"], r["side"]) for r in run["rows"]) != expected):
-        raise ValueError("expected one result per claim and revision")
+    if sorted({r["claim"] for r in run["rows"]}) != sorted(q["id"] for q in questions):
+        raise ValueError("expected all linked claims at both revisions")
     for question in questions:
         q = claim_capture._single(doc["qualifiedQuestions"], id=question["id"])
         try:
@@ -130,9 +128,15 @@ def original(tree, source, job, result, refs, operation, review):
                 or link["job"] != job["id"] or question["verdict"] != q["verdict"]
                 or link["receiptSha256"] != graph["nodes"]["job/" + job["id"]]["receiptSha256"]):
             raise ValueError("the measured project question differs from the signed history")
-    return dict(directory=directory, workKey=key, ids=[q["id"] for q in questions],
-                observationsSha256=link["observationsSha256"], executionSha256=link["executionSha256"],
-                runtimeSha256=obs["runtimeSha256"], planSha256=run["planSha256"], handoffSha256=run["handoffSha256"])
+    return dict(directory=directory, ids=[q["id"] for q in questions], published=published,
+                observationsSha256=link["observationsSha256"], measurement=before)
+
+
+def collect(tree, fresh, result, refs, original):
+    directory = original["directory"]
+    _, _, _, after = measurement(tree, directory, fresh, result, refs, original["measurement"]["jdkTreeSha256"])
+    return dict(schema=jvm_comparison.SCHEMA, directory=directory, published=original["published"],
+                before=original["measurement"], after=after)
 
 
 def draft(job, intent, stamp, row):

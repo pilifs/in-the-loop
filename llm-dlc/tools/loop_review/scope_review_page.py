@@ -57,9 +57,10 @@ STYLE = """
 """
 
 
-def script(*, minimum, branch=False):
+def script(*, minimum, branch=None):
     # The original page is itself a pinned input to a signed review.
-    return _HEADER + (_MINIMUM if minimum else _QUESTIONS) + _DETAILS + (_BRANCH if branch else "") + _END
+    extra = (_JVM if "comparison" in branch else _BRANCH) if branch else ""
+    return _HEADER + (_MINIMUM if minimum else _QUESTIONS) + _DETAILS + extra + _END
 
 
 _HEADER = r"""
@@ -221,6 +222,90 @@ _BRANCH = r"""  const {packet,sha256}=report.exchange.branch;
         pin(d,"Step log",row.logPath);
         pin(d,"Log SHA-256",row.logSha256);
       }
+    }
+  }
+"""
+
+
+_JVM = r"""  const {packet,sha256,comparison}=report.exchange.branch;
+  if(packet.number===a.number){
+    el("command").textContent+=" --branch branch.loop "+sha256;
+    el("replay").textContent=el("command").textContent;
+    el("verdict").lastChild.textContent=checked+" · Source check "+(ok?"passed":"did not pass")+
+      " · JVM comparison "+(comparison.matched?"matched":"needs review");
+    const {fact,original,input}=packet,{before,after}=comparison,key="job/"+original;
+    const {rows,context}=comparison,comparable=!context.length;
+    const differences=rows.filter(r=>!r.same);
+    const panel=add(status,"div",null,"notice "+
+      (comparable&&!differences.length&&fact.status==="passed"?"preserved":"unexpected"));
+    panel.id="fresh";
+    add(panel,"strong","Fresh JVM comparison · Worker reported "+fact.status+" · "+seconds(fact.wall)+" overall");
+    const step=fact.steps[0];
+    add(panel,"p","Explicit threshold "+seconds(nodes[key].before)+" → "+seconds(fact.timeout)+
+      " for this job only. The comparison took "+seconds(step.wall)+
+      (step.wall<step.timeout?" and finished before the new threshold.":" on the worker clock.")+
+      " The original verdicts stay on the original branch.");
+    if(comparable){
+      add(panel,"b",num(rows.length-differences.length)+" of "+num(rows.length)+
+        " observations matched the original run · "+num(differences.length)+" changed");
+    }else{
+      add(panel,"b","Cannot compare outcomes across different execution contexts.");
+      add(panel,"p","Changed inputs · "+context.join(", "));
+    }
+    const actions=add(panel,"div",null,"actions");
+    add(actions,"button","Original job →").onclick=()=>jump(key);
+    if(nodes["job/"+input.resolver])add(actions,"button","Prepared inputs →").onclick=()=>jump("job/"+input.resolver);
+    const groups=new Map();
+    for(const row of rows){
+      if(!groups.has(row.index))groups.set(row.index,[]);
+      groups.get(row.index).push(row);
+    }
+    const results=add(panel,"details");
+    add(results,"summary",project(questions[rows[0].index])+" · Observations on parent and fix");
+    results.open=groups.size<=4||!comparable||!!differences.length;
+    for(const [i,pair] of groups){
+      const head=add(results,"div",null,"line");
+      add(head,"button",pair[0].id+" →").onclick=()=>jump(ids.question[i]);
+      add(head,"small",pair[0].role);
+      const values=add(results,"dl");
+      for(const r of pair){
+        const side=add(values,"dt",r.side==="parent"?"Parent":"Fix"),cell=add(values,"dd");
+        if(comparable&&r.same){
+          add(cell,"small","Both runs");
+          add(cell,"code",r.afterText);
+        }else{
+          if(comparable)add(side,"div","Changed","tag unexpected");
+          add(cell,"small","Original");
+          add(cell,"code",r.beforeText);
+          add(cell,"small","Fresh");
+          add(cell,"code",r.afterText);
+        }
+      }
+    }
+    add(panel,"p","The witness signed the rule comparison. The separate worker report is unsigned. "+
+      "These observations cover only the calls shown.");
+    const detail=add(panel,"details");
+    add(detail,"summary","Caller classes, runtime and worker receipts");
+    pin(detail,"Fresh job · Attempt "+fact.attempt,fact.id);
+    pin(detail,"Branch SHA-256",sha256);
+    pin(detail,"Collector commit",packet.revision);
+    pin(detail,"Fresh collector receipt SHA-256",packet.receiptSha256);
+    pin(detail,"Original review SHA-256",questions[rows[0].index].reviewSha256);
+    pin(detail,"Original receipt SHA-256",nodes[key].receiptSha256);
+    pin(detail,"Worker source",fact.sourceCommit);
+    pin(detail,"Readiness operation",input.key);
+    pin(detail,"Prepared bundle SHA-256",input.bundleSha256);
+    for(const [label,run] of [["Original",before],["Fresh",after]]){
+      const d=add(detail,"details");
+      add(d,"summary",label+" · JDK "+run.jdk+" · "+num(run.classpath.parent)+
+        " classpath entries on parent · "+num(run.classpath.fix)+" on fix");
+      for(const [name,pinValue] of Object.entries(run.callerClasses))pin(d,name+" SHA-256",pinValue);
+      pin(d,"JDK tree SHA-256",run.jdkTreeSha256);
+      pin(d,"Launcher SHA-256",run.launcherSha256);
+      pin(d,"Runtime SHA-256",run.runtimeSha256);
+      pin(d,"Execution SHA-256",run.executionSha256);
+      pin(d,"Observations SHA-256",run.observationsSha256);
+      pin(d,"Step log SHA-256",run.logSha256);
     }
   }
 """

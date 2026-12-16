@@ -404,6 +404,8 @@ The [log reader](llm-dlc/tools/loop_review/prepared_logs.py) compares each task'
 The [portable reader](llm-dlc/tools/loop_review/prepared_test.py) checks the separate observation against the matching witnessed attempt without changing any historical answers.
 For a [finite JVM comparison](llm-dlc/tools/loop_review/branch.md#repeat-a-public-jvm-comparison), the [project reader](llm-dlc/tools/loop_review/project_branch.py) checks the original caller, published measurements and executed classpath against the source and prepared inputs.
 The new job keeps the registered command and requires its own execution, observations and runtime files without replacing a project attempt.
+The [offline JVM comparison](llm-dlc/tools/loop_review/jvm_comparison.py) checks the original project review against the registered digest and reads the observations from both executions.
+A different caller or runtime blocks equivalence even if the worker passed. Fresh outcomes stay separate from published verdicts.
 Only the runner acts on live jobs.
 [Worker claims](jobs/assembly_capacity.py) stage outside the active ledger before an exclusive link or a download charge update.
 Under the same budget lock the [runner](jobs/pipeline.py) releases claims and on restart clears interrupted writes and dead local owners.

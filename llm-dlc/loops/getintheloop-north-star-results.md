@@ -19,6 +19,40 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## A fresh JVM comparison after the budget edit
+
+[Open the result offline](../tools/loop_review/branch.md#check-the-four-observations-offline) with `python3 llm-dlc/tools/loop.py review --example hop --html hop.html`.
+The [Hop #9538 edit](../tools/loop_review/examples/hop-review.ref) changes one test from 5,280 to 2,640 seconds.
+The [new job](../../verification/jobs/2026/12/16/20261216-095836-loop-test-1d072be4ffd25eb87dfb.json) ran the same public caller at source `65d5c7fe`, with the original prepared bundle, a closed repository door and the new threshold set explicitly.
+It produced a [separate worker record](../tools/loop_review/examples/hop-test.loop) at collector `1522db0c`.
+
+| Call | Revision | Original observation | Fresh observation |
+|---|---|---|---|
+| External constructor | Parent | `java.lang.IllegalAccessError` | `java.lang.IllegalAccessError` |
+| External constructor | Fix | `legacy\|2` | `legacy\|2` |
+| Factory control | Parent | `factory\|2` | `factory\|2` |
+| Factory control | Fix | `factory\|2` | `factory\|2` |
+
+The three compiled caller class hashes, JDK tree, runtime and all 119 ordered classpath entries on each side matched.
+The observation files were byte-identical. The execution files differed only in job ID.
+The new comparison step took 98.702 seconds, 112 seconds overall and 1.9 GiB peak.
+It finished before either threshold. This test cannot say how the worker would have responded to a stall.
+
+On 4,031 recorded jobs, the implementation check covered 3,725 budgets with no unexpected differences or limit violations.
+The original replay keeps one changed request open, two questions blocked, 1,019 available and 260 unknown.
+The witness signed the policy comparison. The separate worker measurement is an unsigned import checked against Git.
+It supports these four observations and changes no published verdict or live policy.
+
+Among 62 candidate comparisons, the draft and readback checks handled 38 with 162 questions.
+Fifteen had additional outputs, eight lacked the required prepared test operation and one lacked complete linked coverage.
+Only Hop ran afresh. The other readback checks used copies of the original values as controls.
+The reader refused 17 inconsistent packets. A separate valid change to one outcome showed three matches, and changing a caller digest withheld the comparison.
+
+On the same Ryzen host, five fresh processes with warm files in a directory without network or Git took a median 1,315 ms for Hop and 1,526 ms for Tika.
+This includes interpreter startup, input and signature checks, replay, the branch comparison and terminal output.
+It excludes Git capture, page rendering and worker execution.
+The standalone reader produced identical pages to the checkout. Chromium at 390 and 1,280 pixels followed both questions and returned the exact Hop selection.
+
 ## Asking for the smallest expansion
 
 [Try a different question](../tools/loop_review/forks.md) on the verified Tika registration at `73efcaff`.
@@ -49,7 +83,7 @@ Four assessments could reopen alone. The smallest rules changed six worker reque
 The [Hop implementation](../tools/loop_review/examples/hop-review.ref) came from the restored starting page under a new local witness.
 It changes the 1,320-second test estimate from a threshold of 5,280 seconds to 2,640 and reaches exactly two questions.
 All 76 generated controls matched. The patch reproduced the entire review and 830 receipts in a disposable checkout.
-This leaves one changed worker request open. No fresh Hop test ran.
+The [separate Hop comparison](#a-fresh-jvm-comparison-after-the-budget-edit) follows that one changed request.
 
 ## Reconstructing the review from a clone
 

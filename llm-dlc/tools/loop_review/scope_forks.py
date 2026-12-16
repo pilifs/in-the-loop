@@ -168,6 +168,7 @@ def serve(review, branch, source, output):
                  historySha256=study.sha, evidenceSha256=study.start["evidenceSha256"],
                  jobs=study.original["summary"]["total"], plans=study.original["summary"]["plans"],
                  linked=len(study.start["questions"]), questions=study.start["questionsTotal"],
+                 **({"measurementsMatched": branch["comparison"]["matched"]} if branch and "comparison" in branch else {}),
                  auditInterval=CHECK_INTERVAL))
     for i, line in enumerate(source, 1):
         try:

@@ -179,3 +179,44 @@ Review the original source before any submission.
 The job keeps the original command, work key, any declared project inputs and the proposed threshold.
 It requires three new files in its own run directory, with no registered case, batch or replacement.
 The historical project review stays unchanged. An explicit threshold on one job does not deploy a policy.
+
+### Check the four observations offline
+
+```sh
+python3 "$tool" review --example hop --html "$out/comparison.html"
+```
+
+In **Fresh JVM comparison**, open **legacy** or **factory** to see the original question.
+**Original job** shows the input that changes under the proposed budget.
+**Caller classes, runtime and worker receipts** gives the identities on each side.
+The [standalone reader](reference.md#share-the-history-once) accepts the same command with `--basis history.loop inputs.loop`.
+To inspect the original local witness separately, run the first command above with the reference file and no worker attachment.
+
+A reviewer with the original Git objects and the collector commit can import the branch again.
+
+```sh
+collector=1522db0c2f6df92d7b787b7969302fa64d822bd1
+pin=c64a61bb4c92b8c1ae56118470f2c1d5955741d8382f3421ff6051fd01283ec8
+python3 "$tool" branch "$out/hop.loop" --expect "$sha" --question 'apache/hop#9538@-:legacy' \
+  --result "$job" --rev "$collector" --out "$out/branch.loop"
+python3 "$tool" review "$out/hop.loop" --expect "$sha" --attempt 1 \
+  --branch "$out/branch.loop" "$pin" --html "$out/checked.html"
+```
+
+Keep `branch.loop` private. The `factory-jvm-comparison/v1` packet carries the original project review and the exact UTF-8 contents of three files for each execution.
+It binds the declared attempt, proposed request, worker source, prepared bundle, threshold and collector digests like the JUnit branch.
+Import checks the job declarations, result inventories, runner records, JDK, network isolation and complete log digests in Git.
+
+The [offline reader](jvm_comparison.py) checks the original published bytes against the signed registration.
+Each side needs one execution row and one observation per claim, control included.
+They must agree on the typed value.
+The worker must have measured both sides itself.
+The reader checks classpath order and hashes against each runtime, then compares handoffs, deployments, registered inputs, launcher, caller classes, JDK and runtime across the two executions.
+A changed context leaves the values incomparable. A different outcome on comparable inputs is a difference even if both match a broad prediction.
+Both conditions yield a nonzero exit with the evidence still available for inspection.
+An invalid packet fails verification.
+
+The source witness covers the policy comparison only.
+The separate packet is an unsigned worker import and requires a digest from a trusted source.
+Passing checks establish what the two records say on the measured calls.
+The reader leaves the changed historical request open and never updates project verdicts or predicts when a worker would have stalled.

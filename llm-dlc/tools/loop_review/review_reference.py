@@ -11,11 +11,19 @@ WITNESS = "804cde2308552bf252e29a067b2b07dbc9b64cad77bca14308f5d170131dcdec"
 TEST = "bd9cc49b9c66e5a362bd5abe2457d563729ad4d1a8690630f017e1f4ee322d09"
 
 
+EXAMPLES = {
+    "tika": (JOURNAL, WITNESS, TEST, 2),
+    "hop": ("45fd5604a1f4fea7d8d1c87871bbe0e5f4ecd01905aea0c44f8ddc8fceab7ef4",
+            "4e2dc47f1b282744bfe9e35a2d9e62fab60aaab23328e3cf04aee2261a404ac9",
+            "c64a61bb4c92b8c1ae56118470f2c1d5955741d8382f3421ff6051fd01283ec8", 1),
+}
+
+
 def arguments(p):
     source = p.add_mutually_exclusive_group(required=True)
     source.add_argument("file", type=Path, nargs="?", help="signed source journal or a question review reference")
-    source.add_argument("--example", action="store_true",
-                        help="rebuild the Tika review and its separate worker observation (attempt 2)")
+    source.add_argument("--example", nargs="?", const="tika", choices=tuple(EXAMPLES),
+                        help="rebuild a signed review and its separate worker evidence (default Tika)")
     inputs = p.add_mutually_exclusive_group()
     inputs.add_argument("--basis", nargs=2, type=Path, metavar=("HISTORY", "DEPENDENCIES"),
                         help="restore a reference using these two private inputs")
@@ -100,11 +108,12 @@ def _example(name):
 def read(args):
     """Resolve any explicitly requested Git inputs before installing the offline replay guard."""
     if args.example:
-        if (args.attempt not in (None, 2) or args.branch or args.expect not in (None, JOURNAL)
-                or args.expect_witness not in (None, WITNESS)):
-            raise ValueError("the Tika example fixes its journal, witness and separate test at attempt 2")
-        args.expect, args.expect_witness, args.attempt = JOURNAL, WITNESS, 2
-        raw = _example("tika-review.ref")
+        journal, witness, _, number = EXAMPLES[args.example]
+        if (args.attempt not in (None, number) or args.branch or args.expect not in (None, journal)
+                or args.expect_witness not in (None, witness)):
+            raise ValueError(f"the {args.example} example fixes its journal, witness and separate test at attempt {number}")
+        args.expect, args.expect_witness, args.attempt = journal, witness, number
+        raw = _example(args.example + "-review.ref")
     else:
         raw = args.file.read_bytes()
     if args.example or args.basis or getattr(args, "from_git", False):
@@ -121,7 +130,7 @@ def read(args):
 
 def branch(args):
     if args.example:
-        return files.unpack(_example("tika-test.loop"), TEST)
+        return files.unpack(_example(args.example + "-test.loop"), EXAMPLES[args.example][2])
     bundle._hex(args.branch[1])
     return files.read(*args.branch)
 

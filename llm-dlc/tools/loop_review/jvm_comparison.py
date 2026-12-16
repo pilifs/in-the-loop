@@ -1,0 +1,133 @@
+"""Compare fresh JVM readings with the values committed by the original project review."""
+import json
+
+from . import bundle, digest, encode, engine
+
+SCHEMA = "factory-jvm-comparison/v1"
+OUTPUTS = ("execution.json", "observations.json", "runtime.json")
+SIDES = ("parent", "fix")
+
+
+def _pairs(rows, field, claims):
+    keys = [(r[field], r["side"]) for r in rows]
+    if sorted(keys) != sorted((claim, side) for claim in claims for side in SIDES):
+        raise ValueError("expected one measurement for every claim and revision")
+    return dict(zip(keys, rows, strict=True))
+
+
+def readings(run, obs, runtime, runtime_sha, key):
+    """Check both paths to each typed measurement. Never infer it from worker success."""
+    if (run["schema"] != "project-execution/v1" or run["job"] != key or run.get("blocker")
+            or run.get("measurement", {}).get("reused") or run.get("freshBuilds")
+            or run["observations"] != "observations.json" or obs["schema"] != "public-observations/v1"
+            or obs["runtimeSha256"] != runtime_sha or len(obs["deployments"]) != 1
+            or not run["rows"] or any(r["kind"] != "finite" for r in run["rows"])):
+        raise ValueError("need fresh finite observations on a single deployment without substituted builds")
+    deployment, = obs["deployments"]
+    expected = {side: [dict(file=f, sha256=runtime["sha256"][f]) for f in paths]
+                for side, paths in runtime["deployments"][deployment]["classpath"].items()}
+    if set(expected) != set(SIDES) or run["classpath"] != {deployment: expected} or not all(expected.values()):
+        raise ValueError("execution differs from the ordered runtime classpaths")
+    measured = obs["deployments"][deployment]
+    if not measured["callerClasses"] or not obs["inputs"] or not isinstance(run["jdk"], str) or not run["jdk"]:
+        raise ValueError("missing caller sources or classes")
+    for pin in (run["planSha256"], run["handoffSha256"], runtime["jdkReleaseSha256"], obs["comparisonSha256"],
+                obs["launcherSha256"], *obs["inputs"].values(), *measured["callerClasses"].values(),
+                *runtime["sha256"].values()):
+        bundle._hex(pin)
+    claims = {r["claim"] for r in run["rows"]}
+    executed = _pairs(run["rows"], "claim", claims)
+    values = _pairs(measured["observations"], "id", claims)
+    if any(encode(row["outcome"]) != encode(executed[k]["outcome"]) for k, row in values.items()):
+        raise ValueError("reported JVM observations differ from execution")
+    return values
+
+
+def _execution(evidence, fact, publication):
+    raw = evidence["files"]
+    if set(raw) != set(OUTPUTS):
+        raise ValueError("expected exactly three JVM output files")
+    execution, observations, runtime = (json.loads(raw[p]) for p in OUTPUTS)
+    pins = {p: digest(raw[p].encode()) for p in OUTPUTS}
+    values = readings(execution, observations, runtime, pins["runtime.json"], fact["id"])
+    step, = fact["steps"]
+    log = evidence["step"]
+    bundle._hex(log["logSha256"])
+    bundle._hex(evidence["jdkTreeSha256"])
+    if (execution["revisions"] != publication["revisions"] or execution["url"] != publication["url"]
+            or execution["planSha256"] != publication["planSha256"] or fact["status"] != "passed"
+            or type(step["index"]) is not int or step["index"] != 1 or step["explicit"] is not None or not engine.number(step["wall"])
+            or log["network"] != "none" or log["door"] != "closed" or log["status"] != "passed"
+            or type(log["exit"]) is not int or log["exit"] or log["stoppedFor"] is not None
+            or type(log["overran"]) is not bool or log["overran"] != step.get("overranTimeout", log["overran"])
+            or step.get("stoppedFor")):
+        raise ValueError("different registration or incomplete JVM comparison")
+    name, = observations["deployments"]
+    return values, dict(executionSha256=pins["execution.json"], observationsSha256=pins["observations.json"],
+                        runtimeSha256=pins["runtime.json"], handoffSha256=execution["handoffSha256"],
+                        jdk=execution["jdk"], jdkTreeSha256=evidence["jdkTreeSha256"], logSha256=log["logSha256"],
+                        classpath={s: len(paths) for s, paths in execution["classpath"][name].items()},
+                        deployment=name, callerClasses=observations["deployments"][name]["callerClasses"],
+                        launcherSha256=observations["launcherSha256"], comparisonSha256=observations["comparisonSha256"],
+                        inputs=observations["inputs"])
+
+
+def compare(packet, review, row):
+    graph = review.report["paths"]
+    job = row["id"]
+    prior = row["evidence"]
+    change, = row["steps"]
+    current, = packet["fact"]["steps"]
+    if (not engine.number(current["timeout"]) or change["after"] != current["timeout"] or change["before"] == change["after"]
+            or packet["fulfillment"] != "fulfilled"):
+        raise ValueError("JVM comparison did not run with the proposed step budget")
+    published = json.loads(packet["published"])
+    pin = digest(packet["published"].encode())
+    questions = [(i, q) for i, q in enumerate(graph["questions"])
+                 if any(w["job"] == job and w["role"] == "measurement" for w in q["workers"])]
+    attempt, = [a for a in published["attempts"] if a["job"] == job]
+    if (not questions or published["schema"] != "project-pr-review/v1"
+            or any(q["reviewSha256"] != pin or q["case"] != packet["directory"] for _, q in questions)
+            or attempt["sourceCommit"] != prior["sourceCommit"] or attempt["status"] != "passed"
+            or attempt["receiptSha256"] != graph["nodes"]["job/" + job]["receiptSha256"]
+            or attempt.get("reusedObservations") or attempt.get("retainedFrom")):
+        raise ValueError("original measurement differs from the signed project reference")
+
+    original, before = _execution(packet["before"], prior, published)
+    fresh, after = _execution(packet["after"], packet["fact"], published)
+    if before["jdkTreeSha256"] != published["setup"]["jdk"]["treeSha256"]:
+        raise ValueError("original JDK differs from the registered setup")
+    expected = {(q["id"], s) for _, q in questions for s in SIDES}
+    if original.keys() != expected or fresh.keys() != expected:
+        raise ValueError("incomplete or unrelated set of measurements")
+    context = [k for k in ("handoffSha256", "comparisonSha256", "launcherSha256", "inputs", "deployment",
+                           "jdk", "jdkTreeSha256", "runtimeSha256", "callerClasses")
+               if encode(before[k]) != encode(after[k])]
+    rows = []
+    for index, question in questions:
+        claim, = [q for q in published["qualifiedQuestions"] if q["id"] == question["id"]]
+        if (claim["statement"] != question["statement"] or claim["verdict"] != question["verdict"]
+                or claim["evidenceClass"] != "finite original JVM"):
+            raise ValueError("different published question")
+        for side in SIDES:
+            key = claim["id"], side
+            old, new = original[key]["outcome"], fresh[key]["outcome"]
+            report = claim["sides"][side]
+            if (report["receipt"] != f"runs/{job}/observations.json"
+                    or encode(report["observed"]) != encode(old)):
+                raise ValueError("original JVM response differs from the published observation")
+            rows.append(dict(index=index, id=claim["id"], role=claim["role"], side=side,
+                             beforeText=encode(old).decode(), afterText=encode(new).decode(),
+                             same=None if context else encode(old) == encode(new)))
+    return dict(before=before, after=after, context=context, rows=rows,
+                matched=not context and all(r["same"] for r in rows))
+
+
+def describe(result):
+    if result["context"]:
+        print("  Cannot compare measurements · different inputs ·", ", ".join(result["context"]))
+    else:
+        print("  JVM outcomes matching the original ·", sum(r["same"] for r in result["rows"]), "of", len(result["rows"]))
+    for row in result["rows"]:
+        print(f"  {row['role']} · {row['id']} · {row['side']} · {row['beforeText']} → {row['afterText']}")
+    print("  The worker reports finite observations. The original verdicts remain separate.")
