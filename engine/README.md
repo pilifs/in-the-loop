@@ -102,6 +102,26 @@ A resumed first position can have unknown earlier context. A parent claimed acro
 A selection cannot establish that no other histories exist.
 The [turn reader](../llm-dlc/tools/loop_review/turns.py) retains a portable inventory check for detached readers and positions exceeding the native unsigned 64-bit range.
 
+### Measure the consequences of a prompt change
+
+The [survey](src/turns/survey.rs) first replays the unchanged requests on a single owner slot.
+A turn reads and updates the last context of its session and any reported run.
+The dependency graph connects those predecessors and propagates up to 64 independent edits per pass.
+Only originally supported replies can be lost.
+The graph also groups weakly connected vertices into slots for indexed audits, including connections made near the end of the selection.
+The first supported edit, every 32nd after it and the last are checked by rerunning the transition on that slot.
+No synthetic request is dispatched. The [standalone reader](../llm-dlc/tools/loop_review/turns.md#which-prompt-should-i-revisit) replays all edits on a single slot.
+
+For a warm measurement on 1,024 generated occurrences, run both commands from the root.
+
+```sh
+ITL_ENGINE=rust taskset -c 6 python3 engine/review_benchmark.py --prompts
+ITL_ENGINE=python taskset -c 6 python3 engine/review_benchmark.py --prompts
+```
+
+Both start on projected commitments, rebuild the survey 11 times after one warmup and check the final answer against the known sequence for every session.
+They include bridge encoding and decoding when used. They exclude signature verification, final report encoding, rendering and startup.
+
 ### Replay prerequisites at a recorded instant
 
 The [precedence index](src/precedence.rs) accepts one optional predecessor and one result per occurrence.

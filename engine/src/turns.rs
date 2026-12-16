@@ -1,6 +1,9 @@
 //! Decision rule from the factory's turn reader. The importer authenticates
 //! receipts and computes request IDs. All sessions and runs that could share
 //! context must route to one owner slot. IDs are dense in that namespace.
+mod survey;
+pub use survey::survey;
+
 use crate::{causal, At, Rule};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;

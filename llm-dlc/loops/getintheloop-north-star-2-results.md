@@ -4,6 +4,26 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Which replies would a prompt edit cost?
+
+The [offline survey](../tools/loop_review/turns.md#which-prompt-should-i-revisit) lists the original replies each independent change would invalidate.
+The eight signed stand-in turns support six replies. Changing the second prompt loses replies 2, 3 and 5.
+Starting over and changing only the fourth loses 4 and 8. The interrupted turn and its continuation were unavailable before either edit.
+Native, source-only and detached readers agreed on SHA-256 `bbdc110fd7e8bcda732cf0c7b8ff9377947393d748897911a9f1b02525672bd8`.
+An offline Chromium check followed the affected replies and returned to the blocking turn at 1,250 and 390 pixels.
+
+On 175 generated selections with joins, interruptions and missing context, the Rust graph agreed with independent scalar replay on 12,255 supported edits across 13,175 positions.
+The [warm benchmark](../../engine/README.md#measure-the-consequences-of-a-prompt-change) measured 1,024 independent edits of synthetic commitments on CPU 6.
+
+| Sessions | Lost reply pairs | Rust median | Portable median |
+|---|---:|---:|---:|
+| 256 interleaved | 2,560 | 0.985 ms | 224.754 ms |
+| One shared context | 524,800 | 38.491 ms | 281.692 ms |
+
+The 11 trials include building the survey and returning all pairs through the script interface.
+They exclude startup, signature checks and presentation. The dense result itself is about 2.1 MB in JSON.
+The survey limits the quadratic output to selections of at most 2,048 turns. Ordinary comparisons keep their original coverage.
+
 ## Can a missing turn explain this parent?
 
 Attempt three can follow an omitted second attempt. It cannot name the first attempt as that missing parent.

@@ -60,6 +60,9 @@ h3 {font-size:14px;margin:0}
 #branch {background:var(--tint);color:var(--tone)}
 .pair small {display:block;margin-top:8px;color:inherit}
 .pair code {display:block;font-size:13px}
+.survey {background:#f3f6f6;border-left:3px solid var(--teal);margin:14px 0;padding:12px}
+.survey p {margin:6px 0}
+.survey div {display:flex;flex-wrap:wrap;gap:6px;max-height:12rem;overflow:auto;margin-top:6px}
 article button {color:var(--teal)}
 article .source {font-size:12px;user-select:all}
 article details small {display:block;margin-top:10px}
@@ -77,7 +80,7 @@ article details small {display:block;margin-top:10px}
 SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id);
-const {rows,summary,proposal,openings,reportSha256}=JSON.parse(el("report").textContent);
+const {rows,summary,proposal,openings,reportSha256,survey}=JSON.parse(el("report").textContent);
 const labels={total:"All turns",recorded:"Retained",fresh:"New work",dependent:"Blocked",unknown:"Unknown"};
 const short=sha=>sha.slice(0,12);
 const first=rows.find(r=>r.outcome==="fresh") ?? rows.find(r=>r.status!=="complete") ??
@@ -123,6 +126,24 @@ function inspect(row){
     const b=add(box,"button","← Inspect turn "+blockedBy+" that blocked this one");
     b.id="blocker";
     b.onclick=()=>jump(blockedBy);
+  }
+  if(survey){
+    const lost=survey.lostReplies[number-1], panel=add(box,"section",null,"survey");
+    add(panel,"h3","Change only the original prompt at turn "+number);
+    if(!lost.length){
+      add(panel,"p","The original reply was already unavailable. This turn was excluded from the survey.");
+    }else{
+      add(panel,"p",(survey.supported-lost.length)+" of "+survey.supported+
+          " supported replies would remain. A fresh reply would be needed here.");
+      if(lost.length>1){
+        add(panel,"small","Later replies that would lose their context");
+        const links=add(panel,"div");
+        for(const target of lost.slice(1)){
+          const b=add(links,"button","Turn "+target+" →");
+          b.onclick=()=>jump(target);
+        }
+      }
+    }
   }
   const pair=add(box,"div",null,"pair");
   const proposed=proposal?.at===number ? proposal.prompt : row.after && q.prompt;
@@ -178,6 +199,10 @@ function list(pick){
     add(line,"strong","Turn "+row.number+" · "+q.model);
     add(line,"span",labels[row.outcome],"tag "+row.outcome);
     add(b,"small",short(q.session)+" · attempt "+q.attempt+" · "+row.status);
+    if(survey){
+      const lost=survey.lostReplies[row.number-1].length;
+      add(b,"small",lost ? "Edit alone loses "+lost+(lost===1 ? " reply" : " replies") : "No supported original reply");
+    }
     b.onclick=()=>{inspect(row);if(matchMedia("(max-width:780px)").matches)box.focus();};
     if(!choice || row.number===pick)choice=row;
   }

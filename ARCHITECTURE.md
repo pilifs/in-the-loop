@@ -618,6 +618,8 @@ The [shared rule](llm-dlc/tools/loop_review/turn_protocol.py) checks completion 
 The [offline reader](llm-dlc/tools/loop_review/turns.py) verifies each signature and interns receipt, session and thread identities.
 The [continuity check](engine/src/continuity.rs) checks issuer uniqueness, resumed context, attempt order and parent commitments before replay.
 An omitted predecessor leaves a gap. A contradictory parent stops the review, even across a gap.
+[Turn surveys](llm-dlc/tools/loop_review/turns.md#which-prompt-should-i-revisit) compare each supported original prompt independently.
+The [engine](engine/src/turns/survey.rs) connects the last writer of each session and run, computes lost replies on the dependency graph and checks sampled edits by indexed replay.
 A [shared fork](llm-dlc/tools/loop_review/turns.md#send-a-fork-without-disclosing-the-prompts) carries the signed frames in order and the reviewer’s proposed commitment under a separate file digest.
 The recipient recomputes the consequences and checks any disclosures locally.
 Only the [projection](llm-dlc/tools/loop_review/turn_page.py) appears in the browser. No model provider attests to these records.

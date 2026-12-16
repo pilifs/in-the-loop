@@ -22,6 +22,29 @@ Turn 7 leads to the broken stream at turn 6.
 Its reply has a valid local completion on the original session but the reader cannot establish the prior context.
 Select **Retained** for the three observations that remain available.
 
+## Which prompt should I revisit?
+
+Ask which original replies would need new evidence for each possible change.
+
+```sh
+python3 llm-dlc/tools/loop.py turns --example --survey --html survey.html \
+  --expect bbdc110fd7e8bcda732cf0c7b8ff9377947393d748897911a9f1b02525672bd8
+```
+
+Six original replies have adequate context.
+Changing turn two loses replies 2, 3 and 5. Changing turn four instead loses 4 and 8.
+The survey starts each edit from the original receipts. Turns six and seven were already unavailable and are excluded.
+Select a turn to see the effect of changing its prompt alone, then follow a link to see which later context depends on it.
+The selected fork still has its own comparison. `--check` applies to that comparison.
+
+With `--json`, `survey.lostReplies` has one list per turn in review order.
+A nonempty list starts with the edited turn's one-based number. Later numbers are the additional original replies lost.
+An empty list means the original reply lacked support.
+The survey accepts at most 2,048 turns because one long chain can produce a quadratic result.
+Keep the complete selection for ordinary comparisons, including all earlier context.
+Use the same flag when checking a survey digest in a detached reader.
+No new request is sent, and the survey cannot predict what a fresh response would say.
+
 ## Try it without a model
 
 From the repository root, these commands run the real adapter with the [test client](../codex_standin.py) in a new private directory.

@@ -122,13 +122,22 @@ pub fn assess(close: Close) -> Option<Vec<u8>> {
     serde_json::to_vec(&last).ok()
 }
 
+fn decode((session, launch, gap, before, requested, reply): Row) -> Option<Turn> {
+    Some(Turn {
+        session, launch, gap, before: digest(&before)?, requested: digest(&requested)?,
+        reply: optional(reply.as_deref())?,
+    })
+}
+
+pub fn survey(rows: Vec<Row>) -> Option<Vec<u8>> {
+    let turns = rows.into_iter().map(decode).collect::<Option<Vec<_>>>()?;
+    serde_json::to_vec(&itl_engine::turns::survey(&turns)?).ok()
+}
+
 pub fn turns(rows: Vec<Row>) -> Option<Vec<u8>> {
     let mut tape = Vec::with_capacity(rows.len());
-    for (session, launch, gap, before, requested, reply) in rows {
-        tape.push(Event { run: 0, input: Turn {
-            session, launch, gap, before: digest(&before)?, requested: digest(&requested)?,
-            reply: optional(reply.as_deref())?,
-        }});
+    for row in rows {
+        tape.push(Event { run: 0, input: decode(row)? });
     }
     let mut result = Vec::with_capacity(tape.len());
     Owner::new(Review, 1).replay(0, &tape, |_, decision, _| {

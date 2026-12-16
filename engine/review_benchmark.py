@@ -156,6 +156,24 @@ def launches():
               "audit_all_ms", round(full, 3), "survey_sha256", digest(expected))
 
 
+def prompts():
+    """Time the prompt survey on decoded stand-in commitments with known dependencies."""
+    from loop_review import turns
+
+    sys.addaudithook(offline)
+    request, reply = digest(b"request"), digest(b"reply")
+    for sessions in (256, 1):
+        tape = [(i % sessions, None, False, request, request, reply) for i in range(1024)]
+        wanted = [list(range(i + 1, 1025, sessions)) for i in range(1024)]
+        turns.prompt_survey(tape)
+        result, latency = timed(lambda: turns.prompt_survey(tape), 11)
+        if result != dict(supported=1024, lostReplies=wanted):
+            raise ValueError("a prompt change crossed or skipped a context")
+        print("engine", "rust" if native.library() else "python", "sessions", sessions,
+              "edits", len(tape), "lost_pairs", sum(map(len, wanted)), "median_ms", latency,
+              "survey_sha256", digest(encode(result)))
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--startup"]:
         startup()
@@ -163,7 +181,9 @@ if __name__ == "__main__":
         run(rounds=True)
     elif sys.argv[1:] == ["--launches"]:
         launches()
+    elif sys.argv[1:] == ["--prompts"]:
+        prompts()
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --launches]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --launches | --prompts]")

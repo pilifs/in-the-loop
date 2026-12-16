@@ -70,6 +70,49 @@ impl Graph {
         Ok(Self { order, offsets, parents })
     }
 
+    /// Group every connected occurrence into one slot, ignoring direction.
+    /// Even a join late in the tape must put both earlier paths together.
+    /// The externally visible numbering follows first occurrence order.
+    pub fn components(&self) -> Vec<u32> {
+        fn root(forest: &mut [u32], mut id: u32) -> u32 {
+            while forest[id as usize] != id {
+                let parent = forest[id as usize];
+                forest[id as usize] = forest[parent as usize];
+                id = parent;
+            }
+            id
+        }
+
+        let n = self.order.len();
+        let mut forest: Vec<_> = (0..n as u32).collect();
+        let mut rank = vec![0u8; n];
+        for (id, parents) in self.rows() {
+            let mut a = root(&mut forest, id as u32);
+            for &parent in parents {
+                let mut b = root(&mut forest, parent);
+                if a == b { continue; }
+                if rank[a as usize] < rank[b as usize] {
+                    std::mem::swap(&mut a, &mut b);
+                }
+                forest[b as usize] = a;
+                if rank[a as usize] == rank[b as usize] {
+                    rank[a as usize] += 1;
+                }
+            }
+        }
+
+        let mut slots = vec![u32::MAX; n];
+        let mut next = 0;
+        (0..n as u32).map(|id| {
+            let slot = &mut slots[root(&mut forest, id) as usize];
+            if *slot == u32::MAX {
+                *slot = next;
+                next += 1;
+            }
+            *slot
+        }).collect()
+    }
+
     pub fn order(&self) -> &[u32] {
         &self.order
     }

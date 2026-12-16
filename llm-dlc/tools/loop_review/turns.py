@@ -19,6 +19,8 @@ def arguments(p):
     p.add_argument("--share", type=Path, help="export the selected receipts and proposal without openings")
     p.add_argument("receipts", type=Path, nargs="*", help="one or more signed .turn.loop files in review order")
     p.add_argument("--pin", help="require this digest of the ordered original receipts")
+    p.add_argument("--survey", action="store_true",
+                   help="show replies lost by changing each supported original prompt independently")
     p.add_argument("--at", type=int, help="one-based turn to change")
     p.add_argument("--prompt", nargs=2, type=Path, metavar=("TEXT", "OPENING"),
                    help="compare exact candidate bytes with this turn's prompt using its .prompt.open file")
@@ -220,7 +222,29 @@ def project(rows, proposal):
         yield session, launch, row["gap"], row["before"], requested, row["reply"]
 
 
-def compare(rows, sha, proposal=None, openings=()):
+def prompt_survey(tape):
+    """Ask about the original supported replies, independently of the displayed fork."""
+    if len(tape) > 2048:
+        raise ValueError("a prompt survey supports at most 2048 turns")
+    original = [(s, launch, gap, before, before, reply) for s, launch, gap, before, _, reply in tape]
+    if native.library():
+        losses = native.query({"TurnSurvey": original})
+    else:
+        # Independent full replay for every supported change. None stands
+        # for an unequal request and can never become a usable commitment.
+        baseline = [d == "recorded" for d, _ in _portable(original)]
+        losses = [[] for _ in tape]
+        for i, supported in enumerate(baseline):
+            if supported:
+                s, launch, gap, before, _, reply = original[i]
+                edit = original.copy()
+                edit[i] = (s, launch, gap, before, None, reply)
+                losses[i] = [j for j, (d, _) in enumerate(_portable(edit)) if baseline[j] and d != "recorded"]
+    lost = [[i + 1 for i in group] for group in losses]
+    return dict(supported=sum(map(bool, lost)), lostReplies=lost)
+
+
+def compare(rows, sha, proposal=None, openings=(), *, survey=False):
     """Replay independent chains. No observation can satisfy a different request, even on one thread."""
     tape = list(project(rows, proposal))
     outcomes = native.query({"Turns": tape}) if native.library() else _portable(tape)
@@ -239,8 +263,18 @@ def compare(rows, sha, proposal=None, openings=()):
     summary.update(total=len(rows), complete=sum(r["status"] == "complete" for r in rows),
                    unconfirmed=sum(r["status"] == "unconfirmed" for r in rows),
                    interrupted=sum(r["status"] == "interrupted" for r in rows))
-    return dict(schema="factory-turn-review/v1", historySha256=sha, proposal=proposal,
-                openings=list(openings), summary=summary, rows=decisions)
+    report = dict(schema="factory-turn-review/v1", historySha256=sha, proposal=proposal,
+                  openings=list(openings), summary=summary, rows=decisions)
+    if survey:
+        report["survey"] = prompt_survey(tape)
+        losses = report["survey"]["lostReplies"]
+        # Independently check the selected edit against the displayed replay.
+        actual = [n for n, row in enumerate(decisions, 1) if losses[n - 1] and row["outcome"] != "recorded"]
+        changed = proposal and decisions[proposal["at"] - 1]["outcome"] == "fresh"
+        if (report["survey"]["supported"] != summary["recorded"] + len(actual)
+                or actual != (losses[proposal["at"] - 1] if changed else [])):
+            raise ValueError("prompt survey differs from the selected replay")
+    return report
 
 
 def run(args, offline):
@@ -283,7 +317,7 @@ def run(args, offline):
         if checked in openings:
             raise ValueError("repeated turn opening")
         openings.append(checked)
-    report = compare(rows, sha, proposal, openings)
+    report = compare(rows, sha, proposal, openings, survey=args.survey)
     pin = digest(encode(report))
     if args.expect is not None and args.expect != pin:
         raise ValueError("turn report differs from the supplied pin")
@@ -311,6 +345,13 @@ def run(args, offline):
             why = f"blocked by turn {row['blockedBy']}" if row["blockedBy"] else row["reason"]
             print(f"  {row['number']} · {q['model']} · {q['effort']} · {row['outcome']}"
                   + (f" · {why}" if why else ""))
+        if args.survey:
+            print(f"Independent prompt changes · {report['survey']['supported']} original replies supported")
+            for number, lost in enumerate(report["survey"]["lostReplies"], 1):
+                if lost:
+                    print(f"  Change turn {number} · lose {len(lost)} · replies", ", ".join(map(str, lost)))
+                else:
+                    print(f"  Turn {number} · original reply unavailable")
         print("Signers report local CLI activity only. Provider, full context and omitted attempts remain unverified.")
         print("History SHA-256", sha)
         print("Report SHA-256", pin)

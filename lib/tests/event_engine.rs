@@ -1855,3 +1855,43 @@ fn a_gap_allows_an_absent_predecessor_but_cannot_reassign_one() {
     let interrupted = Occurrence { complete: false, observed: None, ..third };
     assert_eq!(gaps(&[interrupted, fourth]), Ok(vec![true, false]));
 }
+
+#[test]
+fn late_joins_share_one_slot_even_across_interleaved_histories() {
+    use dependencies::Graph;
+    let graph = Graph::new(&[vec![4], vec![], vec![], vec![1, 2], vec![], vec![3, 3], vec![]]).unwrap();
+    assert_eq!(graph.components(), [0, 1, 1, 1, 0, 1, 2]);
+    assert!(Graph::new(&[]).unwrap().components().is_empty());
+
+    let mut interrupted = turn(30, 40, 1).input;
+    interrupted.reply = None;
+    let turns = [
+        turn(1, 10, 1).input, turn(2, 20, 1).input, turn(3, 11, 1).input,
+        turn(1, 20, 1).input, interrupted, turn(2, 10, 1).input,
+        turn(3, 40, 1).input, turn(2, 20, 1).input,
+    ];
+    let losses = turns::survey(&turns).unwrap();
+    assert_eq!(losses, [
+        vec![0, 3, 5, 7], vec![1, 3, 5, 7], vec![2], vec![3, 7], vec![], vec![5, 7], vec![], vec![7],
+    ]);
+    assert!(turns::survey(&[turn(1, 2, 2).input]).is_none());
+    assert!(turns::survey(&vec![turns[0]; 2049]).is_none());
+}
+
+#[test]
+fn all_survey_edits_match_the_unpartitioned_rule_across_word_boundaries() {
+    let mut tape: Vec<_> = (0..155).map(|i| turn(i % 17, (i % 13) + 17, 1)).collect();
+    let turns: Vec<_> = tape.iter().map(|e| e.input).collect();
+    for (i, row) in turns::survey(&turns).unwrap().iter().enumerate() {
+        tape[i].input.requested[0] ^= 1;
+        let mut expected = Vec::new();
+        Owner::new(Review, 1).replay(0, &tape, |at, decision, effects| {
+            if !matches!(decision, Outcome::Recorded(_)) {
+                expected.push(at.offset as u32);
+            }
+            assert_eq!(!effects.is_empty(), at.offset == i as u64);
+        }).unwrap();
+        assert_eq!(row, &expected);
+        tape[i].input.requested[0] ^= 1;
+    }
+}

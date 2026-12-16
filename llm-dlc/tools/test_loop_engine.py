@@ -77,6 +77,32 @@ class ReviewEngine(unittest.TestCase):
             with self.assertRaises(ValueError):
                 turn_protocol.assess(request, dict(result, events=[event]))
 
+    def test_prompt_survey_uses_only_original_supported_replies(self):
+        receipts, proposal = turns.example()
+        rows, pin = turns._history(receipts)
+        report = turns.compare(rows, pin, proposal, survey=True)
+        expected = [[1, 2, 3, 5], [2, 3, 5], [3, 5], [4, 8], [5], [], [], [8]]
+        self.assertEqual(report["survey"], dict(supported=6, lostReplies=expected))
+        with mock.patch.object(native, "library", return_value=None):
+            self.assertEqual(report, turns.compare(rows, pin, proposal, survey=True))
+        for n, lost in enumerate(expected, 1):
+            if lost:
+                branch = turns.compare(rows, pin, dict(at=n, prompt=digest(b"independent edit")))
+                self.assertEqual(branch["summary"]["recorded"], 6 - len(lost))
+        with self.assertRaisesRegex(ValueError, "2048"):
+            turns.prompt_survey([None] * 2049)
+
+    def test_survey_matches_scalar_replay_across_late_joins_gaps_and_interruptions(self):
+        rng = Random(1909)
+        request, answer = digest(b"request"), digest(b"answer")
+        for count in (0, 1, 32, 67, 135):
+            tape = [(rng.randrange(17), rng.choice([None, *range(17, 56)]),
+                     rng.randrange(55) == 0, request, request, None if rng.randrange(40) == 0 else answer)
+                    for _ in range(count)]
+            fast = turns.prompt_survey(tape)
+            with mock.patch.object(native, "library", return_value=None):
+                self.assertEqual(fast, turns.prompt_survey(tape))
+
     def test_signed_prompt_fork_reproduces_with_or_without_native_code(self):
         receipts, proposal = turns.example()
         rows, pin = turns._history(receipts)
