@@ -143,6 +143,25 @@ A refusal produces no suggested minimum.
 The [script](../llm-dlc/tools/loop_review/scope_minimum.py) decides which recorded passes to protect and which jobs must retain a sampling window.
 It verifies a plan by propagating the chosen requests through the original dependency index.
 
+### Replay conditional calls
+
+Use [`conditional::Plan`](src/conditional.rs) for pure rules where an initial answer supplies an argument to several other calls.
+Each occurrence has an optional request with its recorded values and an optional observation for a final call.
+Requests may include fixed components that bypass the second rule.
+The plan assigns positions in first occurrence order and keeps components in a flat array.
+
+1. Ask the initial questions once each. Bind each answer to its complete typed input and program.
+2. Pass the exact answer identities and effective values to `expand`. A pair selects one initial answer and one recorded argument. Equal pairs share a call.
+3. Supply the answers in pair order to `resolve`. Inspect `changed` for every occurrence and issue the selected final questions. Consume an answer only at the occurrences listed by `admitted`, even when another occurrence supplied the same question.
+
+The plan carries no process, time or storage policy. The caller defines both equality domains and authenticates each round.
+Only deterministic calls with the same context can share an identity. A raw model prompt alone is insufficient.
+Prepare a new plan for a different history. Each attempt borrows the original plan independently and holds its own answers.
+
+The [runner adapter](../llm-dlc/tools/loop_review/conditional.py) uses exact canonical JSON for calls and the binary64 representation of seconds for effective values.
+It checks every changed or unchanged request against the full worker digest before asking about historical warnings.
+Keep the borrowed history and the evidence shared by returned reports read-only while using a prepared comparison.
+
 ### Measure a signed review
 
 Use a checkout with the [December inputs](../llm-dlc/tools/loop_review/reference.md) available locally and the reader's Python dependencies.
@@ -154,11 +173,16 @@ The comparison excludes interpreter startup, source import, terminal output and 
 With `--startup` the benchmark launches a fresh local review process and times the first Tika reply through the pipe.
 That includes interpreter startup, the separately pinned test packet and the first edit.
 Run with the same preloaded local evidence for comparison. The reader still verifies its signatures on each run.
+With `--calls`, the benchmark first verifies the signed Tika review, then replays the second edit on the prepared parent 11 times.
+The median covers question generation, answer validation, worker commitments and construction of the source report.
+After each trial it checks that report against the signed comparison. The timer excludes that final encoding, path traversal and candidate execution.
 
 ```sh
 ITL_ENGINE=rust python3 engine/review_benchmark.py
 ITL_ENGINE=python python3 engine/review_benchmark.py
 ITL_ENGINE=rust python3 engine/review_benchmark.py --startup
+ITL_ENGINE=rust python3 engine/review_benchmark.py --calls
+ITL_ENGINE=python python3 engine/review_benchmark.py --calls
 ```
 
 ## Replay compressed observations

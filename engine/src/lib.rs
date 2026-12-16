@@ -7,6 +7,7 @@ pub use branch::{Branch, ComparisonError};
 
 pub mod budget;
 pub mod causal;
+pub mod conditional;
 pub mod cover;
 pub mod delivery;
 pub mod dependencies;

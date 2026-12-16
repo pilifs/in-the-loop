@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import PORTABLE, bundle, delivery, digest, encode, engine, files, implementation, rules
+from . import PORTABLE, bundle, conditional, delivery, digest, encode, engine, files, implementation, rules
 
 SCHEMA = "factory-runner-impact/v1"
 OBSERVATION = "factory-runner-observation/v1"
@@ -148,14 +148,24 @@ def _candidate(args):
     return ask
 
 
-def _request(fact, limit, steps):
-    # A step-only change also invalidates the result, even at an unchanged job limit.
-    return digest(encode(["timed-worker/v1", fact["id"], fact["contextSha256"], float(limit), steps]))
+def worker_request(fact, limit, steps):
+    """Bind the occurrence, context and every effective limit in recorded step order."""
+    limits = []
+    previous = 0
+    for index, value in steps:
+        if type(index) is not int or index <= previous:
+            raise ValueError("expected increasing positive worker step indices")
+        limits.append([index, conditional.effective(value)])
+        previous = index
+    return digest(encode(["timed-worker/v1", fact["id"], fact["contextSha256"], conditional.effective(limit), limits]))
 
 
-def _limits(row, policy, budgets, steps):
+# Older finite replay adapters include their own source digest in v1 reports.
+_request = worker_request
+
+
+def _limits(row, policy, actual, parts):
     fact = row["evidence"]
-    actual = budgets[encode(implementation.budget_input(fact))]
     expected = engine.limit(fact, policy)
     if actual > fact["ceiling"]:
         row["violations"].append("job timeout exceeds runner ceiling")
@@ -166,10 +176,10 @@ def _limits(row, policy, budgets, steps):
     row["before"]["timeout"], row["after"]["timeout"] = fact["timeout"], actual
     for step in fact["steps"]:
         index, old, wall = step["index"], step["timeout"], step["wall"]
-        # A retained zero denotes a nonempty duration. The recorded caller
-        # handles that ceiling itself. Keep the raw zero control independent.
-        new = 0.0 if not rules.calls_step(step["explicit"]) else steps[encode((actual, step["explicit"]))]
-        target = rules.step_limit(expected, engine._resources(step))
+        new = next(parts, None)
+        if new is None:
+            raise ValueError("missing worker step answer")
+        target = rules.step_limit(expected, {"timeout": step["explicit"]})
         if new > actual:
             row["violations"].append(f"step {index} timeout exceeds job limit")
         if step["explicit"] and new > step["explicit"]:
@@ -178,20 +188,20 @@ def _limits(row, policy, budgets, steps):
             row["drift"].append(dict(rule="step", index=index, expected=target, actual=new))
         row["steps"].append(dict(index=index, before=old, after=new, wall=wall,
                                  crossed=engine.number(wall) and new < wall <= old))
-    for side, field in (("before", "recordedRequest"), ("after", "candidateRequest")):
-        limits = [[s["index"], float(s[side])] for s in row["steps"]]
-        row[field] = _request(fact, row[side]["timeout"], limits)
+    row["candidateRequest"] = worker_request(fact, actual, ((s["index"], s["after"]) for s in row["steps"]))
     row["open"] = row["candidateRequest"] != row["recordedRequest"]
 
 
-def _decide(row, policy, warnings, notice):
+def _decide(row, policy, warning, notice):
     fact, before, after = row["evidence"], row["before"], row["after"]
     if not row["warningGap"]:
         before["warning"] = fact["warning"]
         if row["open"]:
             after["warning"] = None
         else:
-            actual = after["warning"] = warnings[encode(implementation.warning_input(fact))]
+            if type(warning) is not bool:
+                raise ValueError("missing admitted warning")
+            actual = after["warning"] = warning
             expected = rules.warn(fact["ratio"], policy["warning"])
             if actual != expected:
                 row["drift"].append(dict(rule="warning", expected=expected, actual=actual))
@@ -238,7 +248,7 @@ def compare(history, sha, intent, inbox, answer):
 
 
 def prepare(history, sha, intent, inbox):
-    """Validate the shared history and intent once. Each candidate gets its own decisions."""
+    """Borrow immutable inputs. Reports share evidence, each candidate gets its own decisions."""
     policy = engine.DEFAULT
     if intent is not None:
         policy = files.reproduce(intent, history, sha)["policy"]
@@ -247,7 +257,7 @@ def prepare(history, sha, intent, inbox):
 
 def bind_policy(history, sha, intent, inbox, policy):
     """Bind a reproduced policy to checked baseline rows, never to another program's answers."""
-    return partial(_apply, history, sha, intent, inbox, policy, baseline(history))
+    return partial(apply, history, sha, intent, inbox, policy, baseline(history))
 
 
 def baseline(history):
@@ -257,71 +267,74 @@ def baseline(history):
         raise ValueError("empty, unordered or repeated job history")
     rows = []
     for fact in facts:
-        plan, warning, errors, checked = engine.baseline(fact)
+        try:
+            plan, warning, errors, checked = engine.baseline(fact)
+        except (KeyError, TypeError, AttributeError, OverflowError) as exc:
+            raise ValueError(f"invalid baseline input for {fact['id']}") from exc
         if errors:
             raise ValueError(f"baseline violation for {fact['id']} · {errors[0]}")
-        rows.append(dict(id=fact["id"], purpose=fact.get("purpose"), evidence=fact, checkedJournals=checked,
-                         planGap=plan, warningGap=warning))
+        row = dict(id=fact["id"], purpose=fact.get("purpose"), evidence=fact, checkedJournals=checked,
+                   planGap=plan, warningGap=warning)
+        if not plan:
+            steps = ((s.get("index"), s["timeout"]) for s in fact["steps"])
+            row["recordedRequest"] = worker_request(fact, fact["timeout"], steps)
+        rows.append(row)
     if all(r["planGap"] and r["warningGap"] for r in rows):
         raise ValueError("no supported observations")
-    return rows
+    return conditional.prepare(rows)
 
 
-def _apply(history, sha, intent, inbox, policy, baseline, answer, *, joint=None, repair=None):
+def apply(history, sha, intent, inbox, policy, baseline, answer, *, joint=None, repair=None):
+    """Apply one candidate to the same checked inputs as the baseline."""
     rows = [dict(row, outcome="unknown", reason=None, open=False, before={}, after={}, steps=[],
-                 violations=[], drift=[]) for row in baseline]
+                 violations=[], drift=[]) for row in baseline.rows]
     responses = []
-
-    def ask(kind, calls=(), steps=()):
-        if repair:
-            extra = repair.questions(kind)
-            if kind == "step":
-                steps = [*steps, *extra]
-            else:
-                calls = [*calls, *extra]
-        q = dict(schema=implementation.QUESTIONS, kind="budget" if kind == "step" else kind,
-                 calls=implementation.unique(calls), steps=implementation.unique(steps))
-        implementation.validate_questions(q)
-        reply = answer(q)
-        result = implementation.validate(q, reply)
-        if responses and reply["code"] != responses[0]["code"]:
-            raise ValueError("candidate changed between rounds")
-        responses.append(reply)
-        if repair:
-            repair.record(kind, result[1 if kind == "step" else 0])
-        return result
 
     controls = joint.controls() if joint else implementation.controls(policy)
     samples = {encode(k): (k, v) for k, v in controls}.values()
-    plans = [r for r in rows if not r["planGap"]]
-    probes = [k for k, _ in samples if k[0] == "budget"]
-    budgets, _ = ask("budget", [*probes, *(implementation.budget_input(r["evidence"]) for r in plans)])
     boundaries = [(600, None), (600, 600), (600, 601), (600, 599), (600, 0)]
-    limits = []
-    for row in plans:
-        limit = budgets[encode(implementation.budget_input(row["evidence"]))]
-        limits.extend((limit, s["explicit"]) for s in row["evidence"]["steps"] if rules.calls_step(s["explicit"]))
-    _, steps = ask("step", steps=boundaries + limits)
+    answers = {}
+
+    def ask(kind, calls):
+        probes = boundaries if kind == "step" else [k for k, _ in samples if k[0] == kind]
+        extra = repair.questions(kind) if repair else ()
+        unique = implementation.unique([*probes, *calls, *extra])
+        q = dict(schema=implementation.QUESTIONS, kind="budget" if kind == "step" else kind,
+                 calls=[] if kind == "step" else unique, steps=unique if kind == "step" else [])
+        implementation.validate_questions(q)
+        reply = answer(q)
+        try:
+            result = implementation.validate(q, reply)[1 if kind == "step" else 0]
+        except OverflowError:
+            raise ValueError("time decision exceeds binary64 range") from None
+        if responses and reply["code"] != responses[0]["code"]:
+            raise ValueError("candidate changed between rounds")
+        responses.append(reply)
+        answers[kind] = result
+        if repair:
+            repair.record(kind, result)
+        return result
 
     def terms(r, *, warning=False):
+        if r["planGap"] and r["warningGap"]:
+            return engine.DEFAULT
         if joint:
             return joint.terms(r["evidence"], warning=warning)
         return engine.DEFAULT if r["id"] in policy["keepJobs"] or r["purpose"] in policy["keep"] else policy
 
-    for row in plans:
-        _limits(row, terms(row), budgets, steps)
-    probes = [k for k, _ in samples if k[0] == "warning"]
-    supported = [implementation.warning_input(r["evidence"]) for r in rows if not r["warningGap"] and not r["open"]]
-    warnings, _ = ask("warning", [*probes, *supported])
-    for row in rows:
-        _decide(row, terms(row, warning=not row["open"]), warnings, inbox.get(row["id"]))
+    def project(row, actual, parts):
+        _limits(row, terms(row), actual, parts)
 
-    actual = {**budgets, **warnings}
+    warnings = baseline.replay(rows, ask, project)
+    for row, warning in zip(rows, warnings, strict=True):
+        _decide(row, terms(row, warning=not row["open"]), warning, inbox.get(row["id"]))
+
+    actual = {**answers["budget"], **answers["warning"]}
     missed = [dict(rule=k[0], purpose=k[1], input=k[2:], reviewed=v, implemented=actual[encode(k)])
               for k, v in samples if v != actual[encode(k)]]
     for limit, explicit in boundaries:
         expected = rules.time_v1.step_limit(limit, {"timeout": explicit})
-        observed = steps[encode((limit, explicit))]
+        observed = answers["step"][encode((limit, explicit))]
         if expected != observed:
             missed.append(dict(rule="step", purpose="all", input=[limit, explicit], reviewed=expected, implemented=observed))
     impact = dict(code=responses[0]["code"], intentSha256=digest(encode(intent)) if intent else None,
@@ -373,10 +386,10 @@ def _describe(report, replay, *, witnessed=False):
 
 def fit(history, sha, intent, rule, *, inbox=None):
     """Ask every candidate about the same rule, with follow-up inputs from its own answers."""
-    apply = bind_policy(history, sha, intent, inbox or history.get("inbox", {}), rule.policy)
+    bound = bind_policy(history, sha, intent, inbox or history.get("inbox", {}), rule.policy)
 
     def compare(answer):
-        report, rounds = apply(answer, joint=rule)
+        report, rounds = bound(answer, joint=rule)
         report.update(schema="factory-fitted-impact/v1", bands=rule.bands)
         return report, rounds
 

@@ -8,11 +8,13 @@ use std::collections::BTreeMap;
 use std::panic::catch_unwind;
 use std::sync::{Arc, Mutex};
 
+mod limits;
 mod observations;
 
 type Emit = extern "C" fn(*const u8, usize);
 
 enum Prepared {
+    Limits(limits::Limits),
     Graph(Graph),
     Resources(resources::Index),
     Budget(budget::Index),
@@ -21,6 +23,7 @@ enum Prepared {
 
 #[derive(Deserialize)]
 enum Prepare {
+    Limits(Vec<limits::Row>),
     Forks(budget::Policy, budget::Policy, Vec<budget::forks::Trial>),
     Graph(Vec<Vec<u32>>),
     Resources(f64, Vec<Option<resources::Observation>>, Vec<resources::Tie>),
@@ -46,6 +49,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let table = match serde_json::from_slice(bytes).ok()? {
+            Prepare::Limits(rows) => Prepared::Limits(limits::prepare(rows)?),
             Prepare::Forks(base, edit, rows) => {
                 Prepared::Forks(budget::forks::Forks::new(base, edit, &rows).ok()?)
             }
@@ -74,6 +78,7 @@ pub extern "C" fn itl_drop_v1(handle: u64) {
 
 #[derive(Deserialize)]
 enum Operation {
+    Limits(limits::Query),
     Resolve(Vec<precedence::Record>, Vec<precedence::Request>),
     Gates(Vec<precedence::Step>),
     Cutovers(Vec<precedence::Step>, Vec<[bool; 3]>, usize, Vec<usize>),
@@ -110,6 +115,9 @@ fn query(handle: u64, op: Operation) -> Result<Vec<u8>, Error> {
     let table = REGISTRY.lock().map_err(|_| Error::TooLarge)?
         .tables.get(&handle).cloned().ok_or(Error::Unknown(0))?;
     let (graph, op) = match (table.as_ref(), op) {
+        (Prepared::Limits(plan), Operation::Limits(op)) => {
+            return limits::query(plan, op).ok_or(Error::Unknown(0));
+        }
         (Prepared::Graph(graph), Operation::Graph(op)) => (graph, op),
         (Prepared::Resources(index), Operation::Review(cap)) => {
             let report = index.review(cap).map_err(|_| Error::TooLarge)?;

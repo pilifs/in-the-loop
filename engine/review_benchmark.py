@@ -42,7 +42,30 @@ def startup():
     print("first_process_ms", round(elapsed / 1e6, 3), "reply_sha256", digest(reply))
 
 
-def run():
+def calls(review, raw):
+    """Replay all three rounds of the second signed edit on its fixed baseline."""
+    from loop_review import witness
+
+    _, _, records = witness.open_frames(raw, review_reference.WITNESS)
+    answers = [event["answers"] for _, event in records if "answers" in event]
+    if len(answers) != 6:
+        raise ValueError("expected two complete attempts")
+    apply = review.cases[1][1].apply
+    pin = review.report["paths"]["sourceReportSha256"]
+    trials = []
+    for _ in range(11):
+        replies = iter(answers[3:])
+        start = perf_counter_ns()
+        report, used = apply(lambda q: next(replies))
+        trials.append((perf_counter_ns() - start) / 1e6)
+        if len(used) != 3 or digest(encode(report)) != pin:
+            raise ValueError("conditional calls differ from the signed source review")
+        del report
+    print("engine", "rust" if native.library() else "python", "warm_calls_ms", round(median(trials), 3),
+          "round_sizes", [len(r["calls"]) + len(r["steps"]) for r in used], "source_sha256", pin)
+
+
+def run(*, rounds=False):
     ref = review_reference
     source = ref._example("tika-review.ref")
     basis = ref._december(source)
@@ -52,6 +75,8 @@ def run():
     review = proposal.verify(raw, expected=ref.JOURNAL, fingerprint=ref.WITNESS, selected=2)
     if not review.summary["complete"] or not review.summary["ok"]:
         raise ValueError("incomplete or failed signed parent")
+    if rounds:
+        return calls(review, raw)
     trials = scope_forks.Trials(review.cases[0][1])
     startup = (perf_counter_ns() - started) / 1e6
     study = trials.study
@@ -105,7 +130,9 @@ def run():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--startup"]:
         startup()
+    elif sys.argv[1:] == ["--calls"]:
+        run(rounds=True)
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls]")

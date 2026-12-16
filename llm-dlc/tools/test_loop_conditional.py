@@ -1,0 +1,118 @@
+"""Question identity, partial evidence and the boundary between two attempts."""
+import unittest
+from unittest import mock
+
+from loop_review import digest, encode, engine, impact, implementation, native, question_scope
+
+
+def fact(name, **edits):
+    fields = dict(id=name, purpose="test", estimate=100, explicit=None, ceiling=900, timeout=400,
+                  contextSha256=digest(encode(name)), status="passed", ratio=3.125, warning=True,
+                  steps=[dict(index=2, timeout=400, explicit=None, wall=403)])
+    return dict(fields, **edits)
+
+
+def history(*jobs):
+    return dict(jobs=list(jobs), sourceGaps=0, revision="a" * 40)
+
+
+def answer(q):
+    # Independent, deterministic stand-in. A wrong control answer is a
+    # reported difference and never authorizes another call.
+    calls = [True if key[0] == "warning" else 400 for key in q["calls"]]
+    return dict(schema=implementation.ANSWERS, questionsSha256=digest(encode(q)), calls=calls,
+                steps=[limit for limit, _ in q["steps"]], code=dict(rules="b" * 64, choices="c" * 64))
+
+
+class ConditionalCalls(unittest.TestCase):
+    def test_only_matching_occurrences_use_a_shared_warning_and_rejected_edits_leave_no_cursor(self):
+        cohort = history(fact("a"), fact("b", estimate=100.0), fact("c", estimate=100.0),
+                         fact("d", ceiling=None, ratio=3.5), dict(id="e", gap="missing receipt"))
+        policy = question_scope.ExactRule(engine.DEFAULT, {"test": [100]})
+
+        def run():
+            questions = []
+            compare = impact.fit(cohort, None, None, policy)
+
+            def respond(q):
+                questions.append(encode(q))
+                reply = answer(q)
+                for i, key in enumerate(q["calls"]):
+                    if key[0] == "budget" and encode(key[2]) == b"100.0":
+                        reply["calls"][i] = 400.0
+                for i, pair in enumerate(q["steps"]):
+                    if encode(pair) == b"[400.0,null]":
+                        reply["steps"][i] = 399.0
+                return reply
+
+            def stale(q):
+                result = respond(q)
+                if q["steps"]:
+                    result["questionsSha256"] = digest(b"another candidate")
+                return result
+
+            with self.assertRaisesRegex(ValueError, "another set"):
+                compare(stale)
+            self.assertEqual(len(questions), 2)
+            report, replies = compare(respond)
+            self.assertEqual(questions[:2], questions[2:4])
+            self.assertIn(b"[400,null]", questions[3])
+            self.assertIn(b"[400.0,null]", questions[3])
+            self.assertEqual(questions[4].count(b'["warning","test",3.125]'), 1)
+            self.assertIn(b'["warning","test",3.5]', questions[4])
+            self.assertEqual([r["after"].get("warning") for r in report["rows"]], [True, None, None, True, None])
+            self.assertEqual(report["impact"]["withheldWarnings"], 2)
+            self.assertEqual(report["rows"][-1]["outcome"], "unknown")
+            self.assertEqual(report["rows"][-1]["reason"], "missing receipt")
+            return questions, encode((report, replies))
+
+        result = run()
+        with mock.patch.object(native, "library", return_value=None):
+            self.assertEqual(run(), result)
+
+    def test_signed_zero_is_a_worker_change_even_when_the_limits_compare_equal(self):
+        item = fact("a", explicit=0, timeout=-0.0, steps=[])
+        calls = []
+
+        def respond(q):
+            calls.extend(q["calls"])
+            reply = answer(q)
+            for i, key in enumerate(q["calls"]):
+                if key[0] == "budget" and key[3] == 0:
+                    reply["calls"][i] = 0
+            return reply
+
+        report, _ = impact.compare(history(item), None, None, {}, respond)
+        row, = report["rows"]
+        self.assertTrue(row["open"])
+        self.assertFalse(any(k[0] == "warning" and k[2] == item["ratio"] for k in calls))
+        self.assertIsNone(row["after"]["warning"])
+
+    def test_a_lossy_integer_cannot_admit_a_warning_and_step_order_is_bound(self):
+        n = 2 ** 54
+        job = fact("a", estimate=n // 4, ceiling=n * 2, timeout=n,
+                   steps=[dict(index=3, explicit=None, wall=1, timeout=n)])
+        compare = impact.prepare(history(job), None, None, {})
+        for stop in (1, 2):
+            questions = []
+
+            def respond(q):
+                questions.append(q)
+                result = answer(q)
+                if len(questions) == 1:
+                    result["calls"] = [n + (stop == 1)] * len(q["calls"])
+                if len(questions) == 2:
+                    result["steps"] = [n + 1] * len(q["steps"])
+                return result
+
+            with self.assertRaisesRegex(ValueError, "represented exactly"):
+                compare(respond)
+            self.assertEqual(len(questions), stop)
+
+        lost = fact("b", estimate=n + 1, ceiling=n * 8, timeout=(n + 1) * 4, steps=[])
+        with self.assertRaisesRegex(ValueError, "represented exactly"):
+            impact.baseline(history(lost))
+        step, = job["steps"]
+        for index in (True, 3, 2, 4.0):
+            with self.assertRaisesRegex(ValueError, "step indices"):
+                impact.baseline(history(dict(job, steps=[step, dict(step, index=index)])))

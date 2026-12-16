@@ -57,7 +57,7 @@ class Joint:
 
     def apply(self, history, sha, inbox, answer, baseline=None):
         intent = dict(budget=self.budget, warning=self.warning, minimumEstimates=self.minimums)
-        report, replies = impact._apply(history, sha, intent, inbox, self.budget,
+        report, replies = impact.apply(history, sha, intent, inbox, self.budget,
                                         baseline or impact.baseline(history), answer, joint=self)
         report["schema"] = "factory-combined-impact/v1"
         report["warningPolicy"] = self.warning

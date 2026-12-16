@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T18:04:19.642Z",
-  "duration_seconds": 11133,
+  "ended": "2026-12-16T18:15:01.249Z",
+  "duration_seconds": 11774,
   "stats": {
     "turns": 6,
-    "api_calls": 941,
-    "tool_calls": 1617,
-    "tool_errors": 19,
+    "api_calls": 999,
+    "tool_calls": 1731,
+    "tool_errors": 21,
     "compactions": 5,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 1740839,
-      "output_tokens": 328662,
-      "cache_read_input_tokens": 201783752,
+      "input_tokens": 1842243,
+      "output_tokens": 352386,
+      "cache_read_input_tokens": 213515294,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 826,
-    "Bash": 726,
-    "followup_task": 20,
+    "exec": 882,
+    "Bash": 780,
+    "followup_task": 21,
+    "apply_patch": 20,
     "spawn_agent": 18,
-    "apply_patch": 17,
     "send_message": 9,
     "list_agents": 1
   },
@@ -50,8 +50,12 @@
     "llm-dlc/tools/loop.py",
     "llm-dlc/tools/loop_review/admissions.py",
     "llm-dlc/tools/loop_review/budget_forks.py",
+    "llm-dlc/tools/loop_review/conditional.py",
     "llm-dlc/tools/loop_review/files.py",
+    "llm-dlc/tools/loop_review/finite_match.py",
     "llm-dlc/tools/loop_review/gates.py",
+    "llm-dlc/tools/loop_review/impact.md",
+    "llm-dlc/tools/loop_review/impact.py",
     "llm-dlc/tools/loop_review/session_case.py",
     "llm-dlc/tools/loop_review/session_worker.py",
     "llm-dlc/tools/loop_review/sessions.md",
@@ -134,24 +138,24 @@
     {
       "index": 5,
       "started": "2026-12-16T17:57:13.296Z",
-      "ended": "2026-12-16T18:04:19.642Z",
+      "ended": "2026-12-16T18:15:01.249Z",
       "turns": 1,
-      "api_calls": 47,
+      "api_calls": 105,
       "usage": {
-        "input_tokens": 151472,
-        "output_tokens": 13716,
-        "cache_read_input_tokens": 4921304,
+        "input_tokens": 252876,
+        "output_tokens": 37440,
+        "cache_read_input_tokens": 16652846,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 156776
+      "peak_context_tokens": 256881
     }
   ],
   "log": {
-    "sha256": "265177474b2a6c4020c3e48ac1c60d0dd079556850f40b15c4bd1f9a88b81292",
-    "bytes": 14161086,
-    "lines": 7768,
+    "sha256": "f4d753b5b18820c9235d5c6fcc3d3e81205be5d17fa6e1353599cf3f440b5857",
+    "bytes": 15039244,
+    "lines": 8273,
     "gzip_bytes": null,
-    "cutId": "4092ae28b7f5cf9bace5db8d10ce889906c037e2ef461c51072ea3933790d14f",
+    "cutId": "f0086c07ffaab87b5235de9e1985d41d1dc831d8e23d4424abb2af024305f398",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -356,6 +360,14 @@
       "summary": "Keep committed effect IDs and requests together",
       "body": "Return detached proposals and pending work from the Python shadow inbox and expose shared references to the Rust batch head and receipts. This prevents a caller from mutating accepted requests under existing effect IDs. All 448 selected tests passed. Both engine profiles passed the mutation contracts, two compile-fail checks and a byte-identical eight-turn replay. Writers and readers agreed at 1,104 synthetic delivery cuts.",
       "log_sha256": "265177474b2a6c4020c3e48ac1c60d0dd079556850f40b15c4bd1f9a88b81292"
+    },
+    {
+      "change_id": "znvwqslpswstlwnxlrtmswmvnokynktu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Plan conditional review calls and gate each historical response",
+      "body": "Move typed follow-up call grouping and per-occurrence admission to an immutable Rust plan. The script checks the complete worker commitment, projects evidence and still reproduces the scalar reader. Reject lossy integer limits and ambiguous step order. Preserve isolated warnings and unsupported rows. Replaying three signed rounds took 31.60 ms warm against 57.51 ms with Python. The one-second step edit reproduced all 19 blocked JVM paths. Both backends matched 1,332 generated comparisons. The cumulative changed suite executed 907 tests across 38 targets with two skips, and Rust passed in debug and release.",
+      "log_sha256": "f4d753b5b18820c9235d5c6fcc3d3e81205be5d17fa6e1353599cf3f440b5857"
     }
   ],
   "logs": {
@@ -581,6 +593,15 @@
       "lines": 7768,
       "gzip_bytes": null,
       "cutId": "4092ae28b7f5cf9bace5db8d10ce889906c037e2ef461c51072ea3933790d14f",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "f4d753b5b18820c9235d5c6fcc3d3e81205be5d17fa6e1353599cf3f440b5857": {
+      "url": null,
+      "bytes": 15039244,
+      "lines": 8273,
+      "gzip_bytes": null,
+      "cutId": "f0086c07ffaab87b5235de9e1985d41d1dc831d8e23d4424abb2af024305f398",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

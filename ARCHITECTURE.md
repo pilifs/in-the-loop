@@ -389,6 +389,9 @@ The [transfer comparison](llm-dlc/tools/loop_review/stall_transfer.py) checks fo
 These choices affect replay alone.
 [Working-tree review](llm-dlc/tools/loop_review/impact.md) compares two candidate source files against a pinned history and optional declaration of intent.
 The [impact reader](llm-dlc/tools/loop_review/impact.py) asks for budgets, step limits under those budgets and supported warnings in separate local processes.
+The [Rust planner](engine/src/conditional.rs) groups equal input keys, constructs follow-up calls from the current candidate’s exact answers and gates reuse of each observation on the entire effective request.
+The [bridge](engine/bridge/src/limits.rs) preserves canonical JSON call identities and compares effective limits by their binary64 bits.
+The [script adapter](llm-dlc/tools/loop_review/conditional.py) matches these batches to the signed question order and checks eligibility against the original worker commitments. The standalone reader derives each call directly.
 It builds the same three-file candidate as a signed source review.
 It reconstructs those questions and their effects from saved answers offline.
 A changed step alone can invalidate the recorded worker response.

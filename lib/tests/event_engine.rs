@@ -1404,3 +1404,47 @@ fn sibling_comparison_includes_rerouted_events_and_refuses_unrelated_prefixes() 
     }).unwrap();
     assert_eq!(same, [1]);
 }
+
+#[test]
+fn conditional_calls_share_exact_inputs_but_keep_admission_local() {
+    use conditional::{Error, Occurrence, Plan, Request, Source::{Call, Fixed}};
+    let request = |key, steps, observation| Occurrence {
+        request: Some(Request { question: key, recorded: 8, parts: steps }),
+        observation,
+    };
+    let plan = Plan::new([
+        request("a", vec![(Call("x"), 7), (Call("x"), 7)], Some("shared")),
+        request("b", vec![(Call("x"), 7)], Some("shared")),
+        request("c", vec![(Call("x"), 7), (Call("y"), 5)], Some("hidden")),
+        request("a", vec![(Fixed(0), 0)], Some("fixed")),
+        request("a", vec![(Fixed(0), 1)], None),
+        Occurrence { request: None, observation: Some("standalone") },
+        Occurrence { request: None, observation: None },
+    ]);
+    assert_eq!(plan.questions(), ["a", "b", "c"]);
+    assert_eq!(plan.arguments(), ["x", "y"]);
+    assert_eq!(plan.observations(), ["shared", "hidden", "fixed", "standalone"]);
+    assert_eq!(plan.positions().collect::<Vec<_>>(), [Some(0), Some(1), Some(2), Some(0), Some(0), None, None]);
+
+    // Two interleaved attempts. The same measured value has two distinct
+    // call encodings. The second attempt merges them but changes a parent.
+    let one = plan.expand(&[("8", 8), ("8.0", 8), ("8", 8)]).unwrap();
+    let two = plan.expand(&[("6", 6), ("8", 8), ("8", 8)]).unwrap();
+    assert_eq!(one.questions(), [(0, 0), (1, 0), (0, 1)]);
+    assert_eq!(one.parts(), [Call(0), Call(0), Call(1), Call(0), Call(2), Fixed(0), Fixed(0)]);
+    assert_eq!(two.questions(), [(0, 0), (1, 0), (1, 1)]);
+    let result = two.resolve(&[7, 7, 5]).unwrap();
+    assert_eq!(result.changed, [true, false, false, true, true, false, false]);
+    assert_eq!(result.questions, [0, 1, 3]);
+    let result = one.resolve(&[6, 7, 5]).unwrap();
+    assert_eq!(result.changed, [true, false, true, false, true, false, false]);
+    assert_eq!(result.admitted, [None, Some(0), None, Some(2), None, Some(3), None]);
+    assert_eq!(result.questions, [0, 2, 3]);
+
+    let same = [("8", 8); 3];
+    assert_eq!(plan.expand(&same[..2]).err(), Some(Error::FirstCount));
+    assert_eq!(plan.expand(&[("8", 8), ("8", 7), ("8", 8)]).err(), Some(Error::InconsistentIdentity));
+    assert_eq!(plan.expand(&same).unwrap().resolve(&[7]), Err(Error::SecondCount));
+    assert_eq!(plan.expand(&same).unwrap().resolve(&[7, 5, 5]), Err(Error::SecondCount));
+    assert_eq!(plan.expand(&same).unwrap().resolve(&[7, 5]).unwrap().questions, [0, 1, 2, 3]);
+}

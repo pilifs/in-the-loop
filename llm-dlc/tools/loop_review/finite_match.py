@@ -1,7 +1,7 @@
 """Compare a budget fork to earlier experiments, keeping each receipt on its own branch."""
 import json
 
-from . import bundle, control_source, digest, encode, engine, files, impact, precision, prepared_test, proposal, review_reference, rules
+from . import bundle, conditional, control_source, digest, encode, engine, files, impact, precision, prepared_test, proposal, review_reference, rules
 from . import finite_answer, finite_forks, finite_paths, finite_worker
 
 # The publisher challenge names exactly these two imports. Each has its own
@@ -45,10 +45,10 @@ def context(target, job):
     if job != fact["id"] or row["violations"] or row.get("drift") or not row["steps"]:
         raise ValueError("expected an exact reviewed worker request")
     for side, field in (("before", "recordedRequest"), ("after", "candidateRequest")):
-        seconds = float(row[side]["timeout"])
-        steps = [[s["index"], float(s[side])] for s in row["steps"]]
+        seconds = conditional.effective(row[side]["timeout"])
+        steps = [[s["index"], conditional.effective(s[side])] for s in row["steps"]]
         if "number" in target.origin:
-            expected = impact._request(fact, seconds, steps)
+            expected = impact.worker_request(fact, seconds, steps)
         else:
             derived = [[s["index"], float(rules.step_limit(seconds, engine._resources(s)))] for s in fact["steps"]]
             if encode(steps) != encode(derived):

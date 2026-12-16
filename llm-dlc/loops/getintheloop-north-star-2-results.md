@@ -1,8 +1,35 @@
 # Reviewing loop changes with the Rust event engine
 
-**A fresh local process returned its first signed-history comparison in 825 ms. A complete Tika fork receipt took 5.11 ms on a warm parent.**
+**A fresh local process returned its first signed-history comparison in 747 ms. A complete Tika fork receipt took 5.20 ms on a warm parent.**
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
+
+## Replaying a candidate's own follow-up questions
+
+The [conditional planner](../../engine/README.md#replay-conditional-calls) now drives the three rounds of questions in a [runner source review](../tools/loop_review/impact.md).
+One historical warning can be shared by many jobs, each with a different reason to keep or withhold it.
+The same number as an integer and a float can require two step calls while both represent the same worker limit.
+Previously an integer step limit of `2**55 - 1` could even be reported as preserved against `2**55` after rounding.
+The [reader](../tools/loop_review/conditional.py) now rejects that conversion before asking for warnings.
+
+The December baseline reproduced 3,873 of 4,031 jobs, including 169 partial observations. Another 158 remained unknown.
+The unchanged rule regenerated the original 535-receipt regression file byte for byte.
+The test-only warning change flagged one Pulsar job. A separate one-second step edit withheld 14 warnings and blocked 19 of 1,021 linked JVM questions, including one refutation.
+Its original [report digest](../tools/loop_review/impact.md#check-published-jvm-observations) matched and the native and scalar readers produced identical HTML.
+The portable reader also reproduced the warning edit's HTML and the signed question map.
+
+Against the previous reader, 1,332 generated comparisons covering 35,336 job rows and 84,852 steps matched in every question, reply and report byte.
+Both paths rejected 348 malformed replies in the same round.
+The [regressions](../tools/test_loop_conditional.py) exercise partial evidence, repeated input types, stale answers, signed zero and lossy limits.
+
+On CPU 6 of the shared host, the [benchmark](../../engine/review_benchmark.py) replayed 415 budget questions, 77 step questions and 445 warning questions including controls for Tika's second edit.
+Across three alternating pairs of 11 trials each, the median of the warm medians was **31.60 ms** with Rust and **57.51 ms** with the scalar reader.
+Each result reproduced source report `7b53b58736a8b9fb94a73bfe41848fd548a25205b66d949ea71cdbe4397ccbaa`.
+This excludes initial verification, final report encoding and path traversal.
+
+Five fresh processes before the migration took a median 856.15 ms to the first Tika answer. Five after it took 746.53 ms (743.78–762.44 ms).
+These were separate runs with local inputs already cached. Each verified the signed parent and worker evidence and produced the same reply bytes.
+The warm Tika and Hop edits took 1.52 ms and 1.39 ms with periodic full comparisons enabled.
 
 ## Keeping effects bound to their receipts
 
@@ -299,6 +326,8 @@ cargo build --release --locked --offline --manifest-path engine/Cargo.toml
 cargo test --locked --offline --manifest-path engine/Cargo.toml
 ITL_ENGINE=rust PYTHONPATH=llm-dlc/tools python3 -m unittest test_loop_engine test_loop_evidence
 ITL_ENGINE=rust python3 engine/review_benchmark.py --startup
+ITL_ENGINE=rust python3 engine/review_benchmark.py --calls
+ITL_ENGINE=python python3 engine/review_benchmark.py --calls
 ITL_ENGINE=rust python3 engine/review_benchmark.py
 ITL_ENGINE=python python3 engine/review_benchmark.py
 ITL_ENGINE=rust python3 llm-dlc/tools/loop.py consequences --expect ba88a9dd972be83e841fed7d9639ea52a6bfe88d8c1b1bc59e43a3f5e614df7e
@@ -308,7 +337,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for projected stream handling, prompt forks, prerequisite decisions, dependency queries, indexed budget selection and receipt replay, minimum planning, compressed time observations, resource comparisons and delivery verification.
+The checkout uses the compiled core for projected stream handling, prompt forks, prerequisite decisions, dependency queries, conditional requests, indexed budget selection and receipt replay, minimum planning, compressed time observations, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.

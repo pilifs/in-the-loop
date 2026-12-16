@@ -87,7 +87,10 @@ A change to either limit leaves the worker response open.
 Only then does the third process receive supported warning inputs and generated controls.
 A warning with a missing budget is checked in isolation and cannot supply an inbox prediction.
 An integer and a floating-point input with the same numeric value are distinct calls.
-The effective limits compare as seconds.
+The [conditional planner](../../../engine/README.md#replay-conditional-calls) groups exact arguments across jobs within a candidate.
+The worker request binds the effective limits as binary64 seconds, including the sign of zero.
+The reader rejects integers that would lose precision in this representation and requires increasing positive step indices.
+If two jobs have the same duration ratio and only one changes a step limit, the unchanged job may still use the warning. The changed job's warning remains open.
 
 Each response binds the questions and identifies both rule files.
 The reader checks argument types, count, ordering, question digests, consistent code identities and all three replies.
