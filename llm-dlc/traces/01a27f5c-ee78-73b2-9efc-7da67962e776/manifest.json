@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T15:18:24.812Z",
-  "duration_seconds": 1178,
+  "ended": "2026-12-16T15:19:25.025Z",
+  "duration_seconds": 1238,
   "stats": {
     "turns": 1,
-    "api_calls": 106,
-    "tool_calls": 186,
-    "tool_errors": 4,
+    "api_calls": 112,
+    "tool_calls": 198,
+    "tool_errors": 5,
     "compactions": 0,
-    "peak_context_tokens": 266190,
+    "peak_context_tokens": 272193,
     "usage": {
-      "input_tokens": 263040,
-      "output_tokens": 40146,
-      "cache_read_input_tokens": 18388472,
+      "input_tokens": 269119,
+      "output_tokens": 42159,
+      "cache_read_input_tokens": 20000573,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 92,
-    "Bash": 86,
+    "exec": 98,
+    "Bash": 92,
     "send_message": 4,
     "spawn_agent": 3,
     "followup_task": 1
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-16T14:58:47.099Z",
-      "ended": "2026-12-16T15:18:24.812Z",
+      "ended": "2026-12-16T15:19:25.025Z",
       "turns": 1,
-      "api_calls": 106,
+      "api_calls": 112,
       "usage": {
-        "input_tokens": 263040,
-        "output_tokens": 40146,
-        "cache_read_input_tokens": 18388472,
+        "input_tokens": 269119,
+        "output_tokens": 42159,
+        "cache_read_input_tokens": 20000573,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 266190
+      "peak_context_tokens": 272193
     }
   ],
   "log": {
-    "sha256": "e624532c8702b0ba21321ddf5bc43625f034a1daec1d3408fe1dd922fc9516b8",
-    "bytes": 2234927,
-    "lines": 866,
+    "sha256": "e2660b082ed9fd2a60bf878c0dffcff644288253b55786f4456e8a895bf0302e",
+    "bytes": 2288146,
+    "lines": 916,
     "gzip_bytes": null,
-    "cutId": "a42065a62e1fe568a86aeb224f5022a3f13c6fffad755ab419bdd8c7f925cc48",
+    "cutId": "ef0082ffd019847c9d8d69e30dbc839bf2030caa336f1555fc9b450bda8f887d",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -78,6 +78,14 @@
       "summary": "Restore a pinned engine snapshot and verify its journal tail",
       "body": "Store bounded state pages and bind their index to the rule, journal cut and header. Independent pins for the snapshot and final head let offline forks skip earlier frame verification. Full effect recovery and writable resume still scan the original log.\n\nAll 13 engine tests and six architecture checks passed. Three 100,000-input runs checked all 4,096 states. Median recovery took 4.58 ms with the snapshot in memory and 672 later events, against 134.47 ms for full replay.",
       "log_sha256": "e624532c8702b0ba21321ddf5bc43625f034a1daec1d3408fe1dd922fc9516b8"
+    },
+    {
+      "change_id": "yknmvtwzkputwkqmyvmzyxqmusllrtlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check evidence reuse and named exceptions per occurrence",
+      "body": "Allow fresh workers alongside retained attempts while checking the named receipt and registration exactly. Refuse unknown citations and exceptions explicitly. Permit changes to derived queue lineage for an unchanged execution context and compare all decision inputs with exact JSON types.\n\nAll 48 evidence and review tests passed. Both original and reuse comparisons reproduced their December digests for 1,021 linked questions.",
+      "log_sha256": "e2660b082ed9fd2a60bf878c0dffcff644288253b55786f4456e8a895bf0302e"
     }
   ],
   "logs": {
@@ -96,6 +104,15 @@
       "lines": 866,
       "gzip_bytes": null,
       "cutId": "a42065a62e1fe568a86aeb224f5022a3f13c6fffad755ab419bdd8c7f925cc48",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "e2660b082ed9fd2a60bf878c0dffcff644288253b55786f4456e8a895bf0302e": {
+      "url": null,
+      "bytes": 2288146,
+      "lines": 916,
+      "gzip_bytes": null,
+      "cutId": "ef0082ffd019847c9d8d69e30dbc839bf2030caa336f1555fc9b450bda8f887d",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

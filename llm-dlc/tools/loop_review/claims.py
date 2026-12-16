@@ -88,9 +88,11 @@ def _bind(evidence, original):
             _check_origin(row, evidence["schema"])
             for link in _links(row):
                 job = link["job"]
+                if not isinstance(job, str) or job not in time:
+                    raise ValueError(f"question {key} cites an unknown job in this history: {job}")
                 decision = time[job]
                 fact = decision["evidence"]
-                sources = fact["sources"]
+                sources = fact.get("sources") or ()
                 paths = {s["path"] for s in sources if s["path"].endswith("/result.json")
                          and s["sha256"] == link["receiptSha256"]}
                 if (not paths or not any(s["path"].endswith("/index.json") for s in sources)
@@ -191,11 +193,14 @@ def compare(history, original, evidence, selected):
             if row["verdict"] == "refuted":
                 counterexamples.update(needed)
     policy = original["policy"]
+    by_id = {r["id"]: r["purpose"] for r in original["rows"]}
+    for job in policy["keepJobs"]:
+        if not isinstance(job, str) or job not in by_id:
+            raise ValueError(f"cannot keep an unknown job in this history: {job}")
     choices = {"original": _choice(rows, original, changed)}
     for name, required in (("refuted", counterexamples), ("all", protect), ("purposes", protect)):
         names = set(policy["keepJobs"]) | required
         if name == "purposes":
-            by_id = {r["id"]: r["purpose"] for r in original["rows"]}
             proposed = dict(policy, keep=sorted(set(policy["keep"]) | {by_id[j] for j in names}), keepJobs=[])
         else:
             proposed = dict(policy, keepJobs=sorted(names))

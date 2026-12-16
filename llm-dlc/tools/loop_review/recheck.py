@@ -9,12 +9,17 @@ def _change(a, b):
         return "added"
     if b is None:
         return "absent"
-    if a == b:
+    if encode(a) == encode(b):
         return "identical"
-    if dict(a, sources=None) == dict(b, sources=None):
+    ignore = dict(sources=None)
+    if a.get("contextSha256") and b.get("contextSha256"):
+        if a["contextSha256"] != b["contextSha256"]:
+            return "replaced"
+        # A later queue import can locate the same job more precisely.
+        # Keep the run, recorded facts and exact JSON types in the comparison.
+        ignore["lineage"] = None
+    if encode(dict(a, **ignore)) == encode(dict(b, **ignore)):
         return "references"
-    if a.get("contextSha256") and b.get("contextSha256") and a["contextSha256"] != b["contextSha256"]:
-        return "replaced"
     return "revised"
 
 
@@ -36,7 +41,7 @@ def compare(prior, history, sha):
         for key in policy["keepJobs"]:
             # A named exception is only for this recorded decision, even if an
             # unrelated day index later changes or the spec gains a second locator.
-            if inputs[key] not in ("identical", "references") or not before[key]["evidence"].get("contextSha256"):
+            if inputs.get(key) not in ("identical", "references") or not before[key]["evidence"].get("contextSha256"):
                 raise ValueError(f"cannot carry a named exception for {key} to an absent, changed or unbound job")
 
     previous = files.review(history, sha, parent) if parent else None
