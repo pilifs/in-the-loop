@@ -182,6 +182,53 @@ impl Store for Memory<'_> {
 }
 
 #[test]
+fn retained_requests_keep_nonclone_values_and_escaped_line_breaks_at_every_boundary() {
+    #[derive(serde::Serialize, Debug, PartialEq)]
+    struct Request(String);
+
+    #[derive(serde::Serialize)]
+    struct Emit;
+
+    impl Rule for Emit {
+        type State = String;
+        type Input = String;
+        type Decision = usize;
+        type Effect = Request;
+
+        fn transition(&self, state: &mut String, _: At, input: &String, out: &mut Vec<Request>) -> usize {
+            assert!(out.is_empty());
+            state.push_str(input);
+            out.extend(input.split_inclusive('\n').map(|part| Request(part.to_owned())));
+            out.len()
+        }
+    }
+
+    let path = recovery_path("nonclone");
+    let writer = Journal::create(Local::create(&path).unwrap(), ID, Emit).unwrap();
+    let before = writer.head().clone();
+    let events = ["first\nsecond", "", "last\n"].map(|input| Event { run: 0, input: input.to_owned() });
+    let (writer, committed) = writer.commit(0, &events).unwrap();
+    let mut snapshot = Vec::new();
+    let pin = writer.snapshot(&mut snapshot).unwrap();
+    drop(writer);
+    let expected = [(0, 0, "first\n"), (0, 1, "second"), (2, 0, "last\n")];
+    let requests = committed.requests().map(|(id, request)| (id.offset, id.ordinal, request.0.as_str()));
+    assert!(requests.eq(expected));
+    let (writer, recovered) = Journal::resolve(&path, ID, Emit, &before, &events).unwrap();
+    assert!(recovered.unwrap().requests().eq(committed.requests()));
+    drop(writer);
+    let bytes = std::fs::read(&path).unwrap();
+    std::fs::remove_file(path).unwrap();
+    let full = history(&bytes[..], ID, Emit, committed.head()).unwrap();
+    assert!(full.groups().next().unwrap().1.requests().eq(committed.requests()));
+    let (restored, _) = journal::recover_from_snapshot(
+        io::Cursor::new(bytes), ID, Emit, io::Cursor::new(snapshot), &pin, committed.head(),
+    ).unwrap();
+    assert_eq!(restored.state(0), full.owner().state(0));
+    assert_eq!(restored.state(0).unwrap(), "first\nsecondlast\n");
+}
+
+#[test]
 fn failed_commit_returns_no_receipt_and_a_torn_tail_never_replays() {
     let mut bytes = Vec::new();
     let writer = Journal::create(Memory { bytes: &mut bytes, fail: true }, ID, Review).unwrap();

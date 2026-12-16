@@ -4,6 +4,17 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Keeping the exact requests a rule emitted
+
+An adversarial rule serialized a request for 10 but returned 11 from its copy operation.
+The [writer](../../engine/src/journal.rs) now moves the original values into each receipt.
+[An effect without a copy operation](../../lib/tests/event_engine.rs) survived commit, uncertain append recovery and history replay with the same offsets and ordinals.
+A separate [raw JSON case](../../engine/bridge/src/lib.rs) exposed an input and a snapshot that both passed the round trip but broke the line boundaries used by recovery.
+The writer now rejects both before issuing a receipt or pin, and escaped newlines still work.
+
+The 100,000-event [storage workload](../../engine/README.md#measure-local-persistence) produced the same 21,162,444 bytes as before both changes.
+The eight-turn journal reproduced digest `a2d9e256430a5edcca7a06de26f7e3a5262461340eb754c2ed2af6a227cea41c` and the same first change at turn two.
+
 ## A fork before the study was published
 
 The [5 December example](../tools/loop_review/fork.md#fork-a-revision-before-the-study-was-published) previously stopped because the study charges had yet to be committed.

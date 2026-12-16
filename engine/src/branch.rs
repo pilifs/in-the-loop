@@ -118,12 +118,13 @@ impl<R: Rule> Branch<'_, R> {
         &mut self,
         first: u64,
         events: &[Event<R::Input>],
-        observe: impl FnMut(At, R::Decision, &[R::Effect]),
+        mut observe: impl FnMut(At, R::Decision, &[R::Effect]),
     ) -> Result<(), ReplayError>
     where
         R::State: Clone,
     {
-        replay(&self.parent.rule, &mut self.states, &mut self.next, &mut self.scratch, first, events, observe)
+        replay(&self.parent.rule, &mut self.states, &mut self.next, &mut self.scratch,
+               first, events, |at, decision, effects| observe(at, decision, effects))
     }
 
     /// Detach a long-lived candidate, moving touched states and cloning

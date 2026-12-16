@@ -28,7 +28,7 @@ pub trait JournalRule:
     Serialize + Rule<
         Input: Serialize + DeserializeOwned + PartialEq,
         Decision: Serialize,
-        Effect: Serialize + Clone,
+        Effect: Serialize,
         State: Serialize,
     >
 {
@@ -39,7 +39,7 @@ where
     R: Rule + Serialize,
     R::Input: Serialize + DeserializeOwned + PartialEq,
     R::Decision: Serialize,
-    R::Effect: Serialize + Clone,
+    R::Effect: Serialize,
     R::State: Serialize,
 {
 }
@@ -282,6 +282,11 @@ fn check_encoding(bytes: &[u8], value: &impl Serialize) -> io::Result<()> {
         }
     }
 
+    // Recovery splits the input and snapshot records at LF. A raw JSON
+    // fragment can contain that delimiter even after a byte-exact round trip.
+    if bytes.contains(&b'\n') {
+        return Err(invalid("embedded line break in journal record"));
+    }
     let mut remaining = Compare(bytes);
     serde_json::to_writer(&mut remaining, value)?;
     if !remaining.0.is_empty() {
@@ -361,10 +366,7 @@ impl<R: JournalRule, S: Store> Journal<R, S> {
             }
             check_encoding(line, &(&self.head.sha256, first, &decoded))?;
         }
-        let mut staged = Vec::with_capacity(events.len());
-        self.batch.outcomes(&mut self.owner, first, events, |at, decision, effects| {
-            staged.push(Receipt { at, decision, effects: effects.to_vec() });
-        })?;
+        let staged = self.batch.outcomes(&mut self.owner, first, events, true)?;
         let sha256 = self.batch.frame.seal();
         let bytes = &self.batch.frame.0;
         self.end = self.end.checked_add(bytes.len() as u64).ok_or_else(|| invalid("journal length overflow"))?;
@@ -397,13 +399,20 @@ impl Batch {
         owner: &mut Owner<R>,
         first: u64,
         events: &[Event<R::Input>],
-        mut stage: impl FnMut(At, R::Decision, &[R::Effect]),
-    ) -> io::Result<()> {
+        retain: bool,
+    ) -> io::Result<Vec<Receipt<R>>> {
+        let mut staged = Vec::with_capacity(if retain { events.len() } else { 0 });
         let mut written = Ok(());
-        owner.replay(first, events, |at, decision, effects| {
+        owner.apply(first, events, |at, decision, effects| {
             if written.is_ok() {
-                written = self.frame.line(&(&decision, effects));
-                stage(at, decision, effects);
+                written = self.frame.line(&(&decision, &*effects));
+                if retain && written.is_ok() {
+                    // Move the exact serialized values. A rule's Clone
+                    // implementation must never get to rewrite a request.
+                    // Keep any excess scratch capacity for the next event.
+                    let requests = Vec::from_iter(effects.drain(..));
+                    staged.push(Receipt { at, decision, effects: requests });
+                }
             }
         }).map_err(|e| invalid(e.to_string()))?;
         written?;
@@ -416,7 +425,7 @@ impl Batch {
         for &slot in &self.slots {
             self.frame.line(&(slot, owner.state(slot).unwrap()))?;
         }
-        Ok(())
+        Ok(staged)
     }
 }
 
@@ -532,12 +541,7 @@ impl Batch {
         if self.frame.body() != line {
             return Err(invalid(format!("input encoding differs at offset {first}")));
         }
-        let mut receipts = Vec::new();
-        self.outcomes(owner, first, &events, |at, decision, effects| {
-            if retain {
-                receipts.push(Receipt { at, decision, effects: effects.to_vec() });
-            }
-        })?;
+        let receipts = self.outcomes(owner, first, &events, retain)?;
         let start = line.len();
         let expected = &self.frame.body()[start..];
         let recorded = &payload[start..];

@@ -430,10 +430,14 @@ The v1 frame is a little-endian u32 payload length, up to 16 MiB of payload, the
 The first payload is compact JSON `["itl-journal/v1", identity, rule]`.
 Each subsequent payload begins with `[parentSha256, firstOffset, events]`, followed by one `[decision, effects]` per event and one `[slot, state]` per touched slot in ascending order.
 LF separates rows with no trailing LF.
+The writer rejects embedded line feeds in input records and snapshot states, including raw JSON fragments.
+Ordinary strings containing newlines round trip through JSON escaping.
 The parent digest commits to the exact preceding bytes, including batch boundaries.
 Keep the rule, configuration, slot mapping and encoding stable for the revision. Use lossless deterministic serializers and sorted maps.
 Before committing inputs or returning a snapshot pin, the writer decodes the values and checks both value equality and the exact re-encoded bytes.
 The first check catches fields skipped by the codec. The second catches a decoder that normalizes a signed zero.
+Receipts take ownership of the serialized effects. The rule can emit requests that do not implement `Clone`.
+Recovery retains those values only when a caller requests the committed groups.
 Rules still own the meaning of their values and must exclude mutable shared state and lossy formats.
 Keep large artifacts outside the log and bind their digests. Store pins independently.
 The format is for local experiments with trusted inputs. It provides neither access control nor proof of origin.

@@ -262,3 +262,49 @@ pub unsafe extern "C" fn itl_header_v1(input: *const u8, size: usize, emit: Emit
         Some(())
     }).ok().flatten().is_some()
 }
+
+// This crate enables serde_json's raw_value feature. A raw fragment can
+// contain LF even when the serializer and deserializer agree byte for byte.
+#[test]
+fn multiline_fragments_cannot_obtain_a_snapshot_pin_or_input_receipt() {
+    use itl_engine::{journal::{recover, Identity, Journal, Store}, At, Event, Rule};
+    use serde_json::value::RawValue;
+
+    #[derive(serde::Serialize, Deserialize)]
+    #[serde(transparent)]
+    struct Raw(Box<RawValue>);
+    impl Default for Raw {
+        fn default() -> Self {
+            Self(RawValue::from_string("{\"x\":\n1}".into()).unwrap())
+        }
+    }
+    impl PartialEq for Raw {
+        fn eq(&self, other: &Self) -> bool { self.0.get() == other.0.get() }
+    }
+
+    #[derive(serde::Serialize)]
+    struct Ignore;
+    impl Rule for Ignore {
+        type Input = Raw;
+        type State = Raw;
+        type Effect = ();
+        type Decision = ();
+
+        fn transition(&self, _: &mut Raw, _: At, _: &Raw, _: &mut Vec<()>) {}
+    }
+    struct Log<'a>(&'a mut Vec<u8>);
+    impl Store for Log<'_> {
+        fn persist(&mut self, frame: &[u8]) -> std::io::Result<()> {
+            self.0.extend_from_slice(frame);
+            Ok(())
+        }
+    }
+
+    let mut bytes = Vec::new();
+    let id = Identity { stream: "raw", revision: "test", slots: 1 };
+    let writer = Journal::create(Log(&mut bytes), id, Ignore).unwrap();
+    let head = writer.head().clone();
+    assert!(writer.snapshot(Vec::new()).is_err());
+    assert!(writer.commit(0, &[Event { run: 0, input: Raw::default() }]).is_err());
+    recover(&bytes[..], id, Ignore, Some(&head)).unwrap();
+}
