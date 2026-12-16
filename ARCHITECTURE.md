@@ -280,6 +280,7 @@ The run controller, worker view and admission workflow read the same [run record
 [Capture](llm-dlc/tools/loop_review/capture.py) consumes the viewer’s reconciled jobs before rendering and joins explicit run identities to the queue journal.
 [The engine](llm-dlc/tools/loop_review/engine.py) checks the baseline, compares a proposed budget or duration warning and leaves changed worker requests unanswered.
 The [runner](jobs/pipeline.py) supplies the job purpose to its [budget and warning functions](jobs/runner_time.py).
+Its `step_timeout` projects the step specification to the same duration inputs as the review and handles an explicit zero ceiling directly.
 The reader preserves the [version 1 time rules](llm-dlc/tools/loop_review/time_v1.py) by their original source bytes so the baseline stays fixed across runner edits.
 [Working-tree review](llm-dlc/tools/loop_review/impact.md) compares two candidate source files against a pinned history and optional declaration of intent.
 The [impact reader](llm-dlc/tools/loop_review/impact.py) asks for budgets, step limits under those budgets and supported warnings in separate local processes.

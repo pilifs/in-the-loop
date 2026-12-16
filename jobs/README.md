@@ -119,6 +119,9 @@ rounded to two decimals, strictly above two.
 
 The [runner decisions](runner_time.py) receive the job purpose, or `legacy` when absent.
 The current functions use the same defaults for every purpose.
+The runner passes only the job limit and the parsed override to the step rule.
+An omitted or empty duration leaves the override absent.
+An explicit `0s` fixes the threshold at zero before the rule runs.
 [Review the working tree](../llm-dlc/tools/loop_review/impact.md) with `python3 llm-dlc/tools/loop.py impact --check`.
 [Check a proposed edit against recorded work](../llm-dlc/tools/loop_review/implementation.md) with the offline reader.
 A review or draft has no effect on running jobs.

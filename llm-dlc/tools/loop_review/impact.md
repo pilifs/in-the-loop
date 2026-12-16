@@ -72,7 +72,11 @@ The [comparison](impact.py) accepts trusted Python source, including a separate 
 It checks for changes outside the three normalized functions and their numeric defaults in that file.
 Parsing, poll decisions, sampling and arbitrary pipeline changes need their own review.
 This check assumes pure, deterministic functions and normalized inputs.
-It does not inspect how those functions are called elsewhere.
+The [live step adapter](../../../jobs/pipeline.py) passes only the job limit and parsed override.
+It handles a zero ceiling such as `0s` directly.
+The version 1 historical rule interprets numeric zero as absent.
+A receipt where those two interpretations conflict fails the baseline check.
+The review does not inspect other changes to the caller.
 
 The reader builds one executable in memory and calls it in three fresh processes with separate filesystems
 and no external network. A process sees projected arguments and its own code.

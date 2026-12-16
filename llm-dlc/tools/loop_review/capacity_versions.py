@@ -39,7 +39,10 @@ _LEGACY_EXPANDED = {
 
 # The first runner that records actual reservations. Include both shared
 # gates in the policy signature for this format.
-_RECORDED = "2521b214b990b843972cfadeda49848a40529a079712689b0adfee0ec06f080e"
+_RECORDED = {
+    "2521b214b990b843972cfadeda49848a40529a079712689b0adfee0ec06f080e",
+    "76c03655e13f51d8280d70963aaddd157976437403118f000ec4177d1697b6b1",  # normalized step inputs
+}
 
 
 def _layout(tree, commit):
@@ -88,7 +91,7 @@ def _version(tree, layout, blobs):
             recorded.update(entry)
         elif path in ("jobs/runner_capacity.py", "jobs/worker_slots.py"):
             recorded.update(entry)
-    if recorded.hexdigest() == _RECORDED:
+    if recorded.hexdigest() in _RECORDED:
         return dict(digests=[expanded.hexdigest()], gate="recorded")
     if gate.hexdigest() in _LEGACY_CORE:
         return dict(digests=[core.hexdigest()], gate="legacy")

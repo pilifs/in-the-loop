@@ -46,6 +46,17 @@ Chromium opened nine reviews offline at widths of 390 and 1,280 pixels.
 The observations cover the two time-rule modules on one host.
 No host budget or live warning threshold changed.
 
+## When the runner knew more than the review
+
+The original step rule received the entire step specification.
+A control returning one second whenever the specification included a command passed the normalized comparison and disagreed with all 5,793 measured step limits.
+The runner now supplies only the job limit and parsed override to the rule.
+With the same control the live adapter and comparison agreed on all 5,793 steps reopened by receipt digest.
+None of those steps supplied an override.
+Another 20,000 generated calls with seed 42 compared the new adapter with the old rule on raw specifications.
+Return values, types and parse errors matched, including the distinction between an explicit `0s` and a missing duration.
+The [runner regression](../tools/test_runner_history.py) exercises the adapter and checks its argument boundary.
+
 ## From a review to the ordinary tests
 
 The [regression case](../tools/loop_review/impact.md#keep-a-review-as-a-regression-test) selects 535 of the 4,031 jobs.

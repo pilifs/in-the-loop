@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T02:11:48.012Z",
-  "duration_seconds": 17216,
+  "ended": "2026-12-16T02:23:49.616Z",
+  "duration_seconds": 17937,
   "stats": {
-    "turns": 11,
-    "api_calls": 1385,
-    "tool_calls": 2329,
+    "turns": 12,
+    "api_calls": 1426,
+    "tool_calls": 2395,
     "tool_errors": 36,
-    "compactions": 8,
+    "compactions": 9,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 2565143,
-      "output_tokens": 545902,
-      "cache_read_input_tokens": 269846869,
+      "input_tokens": 2700825,
+      "output_tokens": 569079,
+      "cache_read_input_tokens": 274247371,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1219,
-    "Bash": 1002,
-    "apply_patch": 32,
-    "spawn_agent": 31,
+    "exec": 1251,
+    "Bash": 1031,
+    "apply_patch": 34,
+    "spawn_agent": 34,
     "followup_task": 24,
     "send_message": 17,
     "list_agents": 4
@@ -54,9 +54,11 @@
     "llm-dlc/tools/loop_review/admission_page.py",
     "llm-dlc/tools/loop_review/admissions.md",
     "llm-dlc/tools/loop_review/admissions.py",
+    "llm-dlc/tools/loop_review/capacity_versions.py",
     "llm-dlc/tools/loop_review/capture.py",
     "llm-dlc/tools/loop_review/exchange.py",
     "llm-dlc/tools/loop_review/files.py",
+    "llm-dlc/tools/loop_review/impact.md",
     "llm-dlc/tools/loop_review/impact.py",
     "llm-dlc/tools/loop_review/implementation.py",
     "llm-dlc/tools/loop_review/page.py",
@@ -186,24 +188,38 @@
     {
       "index": 8,
       "started": "2026-12-16T01:42:20.615Z",
-      "ended": "2026-12-16T02:11:48.012Z",
+      "ended": "2026-12-16T02:15:02.890Z",
       "turns": 1,
-      "api_calls": 146,
+      "api_calls": 149,
       "usage": {
-        "input_tokens": 245936,
-        "output_tokens": 52667,
-        "cache_read_input_tokens": 25064895,
+        "input_tokens": 247794,
+        "output_tokens": 59519,
+        "cache_read_input_tokens": 25809988,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 247584
+      "peak_context_tokens": 249391
+    },
+    {
+      "index": 9,
+      "started": "2026-12-16T02:15:02.900Z",
+      "ended": "2026-12-16T02:23:49.616Z",
+      "turns": 1,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 133824,
+        "output_tokens": 16325,
+        "cache_read_input_tokens": 3655409,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 140121
     }
   ],
   "log": {
-    "sha256": "af301a0efe66ae25f4f207ce536750850aceee2aff4c6d950d0421d0d319a69e",
-    "bytes": 20616909,
-    "lines": 10968,
+    "sha256": "9d7237aaa778dc2130f361ed989a4745540e2f7fea0ebe1524203f44411aa498",
+    "bytes": 21594639,
+    "lines": 11300,
     "gzip_bytes": null,
-    "cutId": "e58822a2a155a4a87de5750f6cab6e90e43e2c3fbd53464ddd9a0b0a223aaa63",
+    "cutId": "8208e2ca658e6c667e216b410d25a13d426bee67a46a14f8a9b268e69033d731",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -448,6 +464,14 @@
       "summary": "Require evidence for the admissions a proposal should preserve",
       "body": "A capacity fork can clear every observed surprise while leaving the other jobs unresolved. The review now shows the preservation count and first gap outside scope. The optional strict check rejects unconfirmed jobs. The 10-worker fork leaves all 3,275 non-test jobs open because historical reservations are incomplete.\n\nWith seed 42, restoring reservations exposed hidden conflicts in 364 of 405 clock-based adjustments. None passed the strict check. A second seed also withheld every false clearance. The four fixture jobs with recorded reservations passed under a lower memory ceiling. Verified ten comparisons and the downloadable fork in a private offline package, desktop and mobile Chromium, 280 tests and cost lint.",
       "log_sha256": "af301a0efe66ae25f4f207ce536750850aceee2aff4c6d950d0421d0d319a69e"
+    },
+    {
+      "change_id": "qurmyypspnkpuqoqutymouzrktstxzkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give live step rules the same inputs as historical replay",
+      "body": "A rule that looked for the command in the step specification could pass every projected check and differ at all 5,793 assessed steps. The runner now supplies only the budget and parsed override, with the existing explicit zero ceiling handled before the call. Keep both runner versions available for capacity review.\n\nReopened the 5,793 step specifications by digest. The command-sensitive control now agreed on all of them. Compared values, types and errors on 20,000 generated specifications with the original rule. The changed tests passed across 158 suites with 2,826 executed and no skips. The test inventory lint passed.",
+      "log_sha256": "9d7237aaa778dc2130f361ed989a4745540e2f7fea0ebe1524203f44411aa498"
     }
   ],
   "logs": {
@@ -718,6 +742,15 @@
       "lines": 10968,
       "gzip_bytes": null,
       "cutId": "e58822a2a155a4a87de5750f6cab6e90e43e2c3fbd53464ddd9a0b0a223aaa63",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "9d7237aaa778dc2130f361ed989a4745540e2f7fea0ebe1524203f44411aa498": {
+      "url": null,
+      "bytes": 21594639,
+      "lines": 11300,
+      "gzip_bytes": null,
+      "cutId": "8208e2ca658e6c667e216b410d25a13d426bee67a46a14f8a9b268e69033d731",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

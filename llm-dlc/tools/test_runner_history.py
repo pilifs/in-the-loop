@@ -2,12 +2,21 @@
 import json
 from pathlib import Path
 import unittest
+from unittest import mock
 
 from loop_review import runner_case
 import pipeline
 
 
 class RunnerHistory(unittest.TestCase):
+    def test_step_rule_only_receives_the_reviewed_inputs(self):
+        spec = dict(run="unused", name="unused", timeout="1m30s")
+        with mock.patch.object(pipeline.timeout_policy, "step_limit", side_effect=lambda _, args: args):
+            self.assertEqual(pipeline.step_timeout(600, spec), {"timeout": 90.0})
+            self.assertEqual(pipeline.step_timeout(600, dict(run="unused")), {})
+        self.assertEqual(pipeline.step_timeout(600, dict(spec, timeout="0s")), 0)
+        self.assertEqual(pipeline.step_timeout(600, dict(spec, timeout=0)), 600)
+
     def test_reviewed_time_decisions(self):
         case = json.loads((Path(__file__).parent / "loop_review/examples/runner-case.json").read_bytes())
         report, specs = runner_case.replay(case)
@@ -36,7 +45,7 @@ class RunnerHistory(unittest.TestCase):
             self.assertEqual(plan["timeout"], after["timeout"], key)
             for step in row["steps"]:
                 raw = spec["steps"][step["index"] - 1]
-                limit = pipeline.timeout_policy.step_limit(plan["timeout"], raw)
+                limit = pipeline.step_timeout(plan["timeout"], raw)
                 self.assertEqual(limit, step["after"], key)
         # Recompute the ratio from step clocks. Never pass an old result across a changed request.
         if type(after.get("warning")) is bool:

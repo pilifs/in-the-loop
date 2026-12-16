@@ -1702,6 +1702,18 @@ def session_cpu_seconds(sid):
 StepProgress = timeout_policy.StepProgress
 
 
+def step_timeout(limit, spec):
+    """Give the rule exactly the arguments available in a time review."""
+    if not spec.get("timeout"):
+        return timeout_policy.step_limit(limit, {})
+    seconds = parse_seconds(spec["timeout"])
+    # A nonempty duration such as "0s" sets a zero ceiling. The rule would
+    # interpret a numeric zero as an absent override. Nothing can lower it.
+    if seconds == 0:
+        return min(seconds, limit)
+    return timeout_policy.step_limit(limit, {"timeout": seconds})
+
+
 class Step:
     """One step, run to its end or until it is stopped: past its timeout once it has stalled (no CPU, no output for
     the stall window), and at the hard ceiling whatever it is doing. The timeout is where a hang starts to be looked
@@ -2612,7 +2624,7 @@ class Runner:
                 result["steps"].append({"index": i, "name": name, "run": spec["run"], "cwd": spec.get("cwd", "."),
                                         "status": "skipped", "why": why})
                 continue
-            timeout = timeout_policy.step_limit(result["limits"]["timeoutSeconds"], spec)
+            timeout = step_timeout(result["limits"]["timeoutSeconds"], spec)
             network, offline = step_network(job, spec), None
             if network == "none":
                 # Shown, not assumed: the probe runs in the sandbox the step gets, and the result keeps what it saw.
