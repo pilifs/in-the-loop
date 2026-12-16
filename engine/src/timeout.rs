@@ -8,6 +8,9 @@
 use crate::{At, Rule};
 use serde::{Deserialize, Serialize};
 
+mod history;
+pub use history::{shared, Reading, Trace};
+
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Input {
     /// Monotonic elapsed seconds since the step began.
@@ -34,6 +37,7 @@ pub enum Stop {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Invalid {
+    ConflictingSample,
     BadLimits,
     BadTime,
     BadCpu,

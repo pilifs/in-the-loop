@@ -105,11 +105,35 @@ Use a checkout with the [December inputs](../llm-dlc/tools/loop_review/reference
 The benchmark restores the signed Tika review, checks both directions of the graph, and compares every timed Tika and Hop fork against an audited response.
 It reports parent verification separately from warm medians over 21 trials, including Python projection, comparison and response encoding.
 The comparison excludes interpreter startup, source import, terminal output and external work.
+With `--startup` the benchmark launches a fresh local review process and times the first Tika reply through the pipe.
+That includes interpreter startup, the separately pinned test packet and the first edit.
+Run with the same preloaded local evidence for comparison. The reader still verifies its signatures on each run.
 
 ```sh
 ITL_ENGINE=rust python3 engine/review_benchmark.py
 ITL_ENGINE=python python3 engine/review_benchmark.py
+ITL_ENGINE=rust python3 engine/review_benchmark.py --startup
 ```
+
+## Replay compressed observations
+
+The [history reader](src/timeout/history.rs) accepts a threshold, requested samples and a final clock.
+Each observation follows a poll and must answer the request at that exact offset.
+The final poll can be the poll that requested the last sample.
+A stopped history retains its decision and cannot take more inputs.
+
+For a shared clock the first trace is the live one.
+An earlier observer may stop monitoring while the worker continues.
+Every sample request proves that every arm still running saw a poll there.
+The reader checks all arms on those polls, including any unavailable CPU readings, and rejects conflicting answers.
+The caller must supply only arms that shared measurements on one occurrence.
+The reader cannot establish which polls were omitted by the producer.
+
+The [adapter](../llm-dlc/tools/loop_review/rules.py) accepts a batch of independent histories through `replay_many`.
+A row contains the ceiling, stall window and a list of threshold and journal pairs.
+A complete v1 journal has at most 512 samples.
+Use `python3 llm-dlc/tools/loop.py tour --progress --html FILE` to reproduce the original signed stall example and its fork.
+The runner remains responsible for all measurements and signals.
 
 ## Fork a prompt
 

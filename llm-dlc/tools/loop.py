@@ -180,7 +180,7 @@ def parser():
     recheck.add_argument("--html", type=Path, help="open the changes on the new history in a standalone report")
     recheck.add_argument("--check", action="store_true",
                          help="fail on surprises, missing jobs, lost coverage or new passing crossings")
-    for command, help_text in (("replay", "check recorded decisions against the live rules"),
+    for command, help_text in (("replay", "check recorded decisions against the pinned time rules"),
                                ("diff", "compare a proposed rule with reproduced decisions"),
                                ("verify", "reproduce a saved review or a signed package")):
         p = commands.add_parser(command, help=help_text, allow_abbrev=False)
@@ -288,6 +288,9 @@ def describe(report, evidence=None):
         print(f"{s['linkedBriefs']:,} jobs linked to a brief.")
     print(f"Assessed {s['assessed']:,}/{s['total']:,} jobs · {s['preserved']:,} preserved · {s['intended']:,} intended · "
           f"{s['unexpected']:,} unexpected · {s['unknown']:,} unknown · {s['violations']:,} baseline violations")
+    partial = [row for row in report["rows"] if row.get("warningGap") and row["outcome"] != "unknown"]
+    if partial:
+        print(f"  {len(partial):,} assessed job budgets lack warning evidence · first {partial[0]['id']}")
     for reason, count in sorted(s["gaps"].items()):
         print(f"  {count:,} {reason}")
     if s["sourceGaps"]:

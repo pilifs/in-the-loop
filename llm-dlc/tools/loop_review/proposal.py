@@ -27,6 +27,9 @@ def warning(rules, purpose, ratio):
 
 
 def _source(module):
+    # A v1 candidate embeds the actual policy, never the local replay adapter.
+    if module is rules:
+        module = rules.time_v1
     return module.__loader__.get_data(module.__file__)
 
 
@@ -103,8 +106,13 @@ def _compare(compare, attempt, program, confirm, respond, reproduce):
                 raise ValueError(f"local runner did not reproduce the witnessed {KINDS[n]} response")
         return answer
 
-    report, _ = compare(ask)
-    sha = digest(encode(report))
+    from . import scope_review
+    paths_pin = None
+    if isinstance(compare, scope_review.Comparison):
+        report, sha, paths_pin = compare.witnessed(ask)
+    else:
+        report, _ = compare(ask)
+        sha = digest(encode(report))
     confirm(dict(attempt=number, reportSha256=sha))
     s, i = report["summary"], report["impact"]
     attempt.update(status="returned", reportSha256=sha, drift=i["drift"], controls=len(i["controls"]),
@@ -116,8 +124,7 @@ def _compare(compare, attempt, program, confirm, respond, reproduce):
     if extra := report.get("repair"):
         attempt.update({key: extra[key] for key in ("fixed", "preserved", "failed")})
     if paths := report.get("paths"):
-        from . import scope_review
-        attempt.update(scope_review.outcome(paths))
+        attempt.update(scope_review.outcome(paths, pin=paths_pin))
     return report
 
 

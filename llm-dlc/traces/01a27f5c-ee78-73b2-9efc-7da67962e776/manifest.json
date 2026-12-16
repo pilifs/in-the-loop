@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T16:00:41.566Z",
-  "duration_seconds": 3714,
+  "ended": "2026-12-16T16:16:57.639Z",
+  "duration_seconds": 4691,
   "stats": {
     "turns": 2,
-    "api_calls": 310,
-    "tool_calls": 548,
-    "tool_errors": 9,
+    "api_calls": 385,
+    "tool_calls": 673,
+    "tool_errors": 10,
     "compactions": 1,
     "peak_context_tokens": 355288,
     "usage": {
-      "input_tokens": 588908,
-      "output_tokens": 115866,
-      "cache_read_input_tokens": 65260260,
+      "input_tokens": 652261,
+      "output_tokens": 139972,
+      "cache_read_input_tokens": 85667691,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 279,
-    "Bash": 254,
+    "exec": 349,
+    "Bash": 307,
+    "followup_task": 6,
     "spawn_agent": 6,
-    "followup_task": 4,
     "send_message": 4,
     "list_agents": 1
   },
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-16T15:39:53.327Z",
-      "ended": "2026-12-16T16:00:41.566Z",
+      "ended": "2026-12-16T16:16:57.639Z",
       "turns": 1,
-      "api_calls": 116,
+      "api_calls": 191,
       "usage": {
-        "input_tokens": 234603,
-        "output_tokens": 38606,
-        "cache_read_input_tokens": 19162819,
+        "input_tokens": 297956,
+        "output_tokens": 62712,
+        "cache_read_input_tokens": 39570250,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 236399
+      "peak_context_tokens": 296960
     }
   ],
   "log": {
-    "sha256": "e55fd1c2d8d13e1c0b3b70d1bcd0e5b2ec239c3be8b3ee6a9117b72850cd2562",
-    "bytes": 4928667,
-    "lines": 2564,
+    "sha256": "62ac8666f0f5abbf5fa04eaf9f5a55d6ae3d293904cc770661b76bb65b4f20c0",
+    "bytes": 5452964,
+    "lines": 3313,
     "gzip_bytes": null,
-    "cutId": "94bd5cb26bbd48fc402e97b418c2612dee5d3235ca8cb628c5dca827518e0e6a",
+    "cutId": "933f5341c2dbe133954f318632f26d04215e0027bf756a7c9068f4d9a235383d",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -141,6 +141,14 @@
       "summary": "Plan minimum changes across overlapping effects in Rust",
       "body": "Use a stack and shared sparse bitsets to bound exact selection by distinct consequences, work and stable ties. Reuse the selector map and original clock checks in one verified review. The portable implementation and all-subsets oracle matched 100 generated inputs. The Rust contract covers a 4,096-deep selection and branch exhaustion. Both signed fork responses and the combined publisher comparison reproduced, and 420 tests passed across 20 changed targets.",
       "log_sha256": "e55fd1c2d8d13e1c0b3b70d1bcd0e5b2ec239c3be8b3ee6a9117b72850cd2562"
+    },
+    {
+      "change_id": "vunsvumqowmqktyptwpmovqmvputmotm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay compressed timeout journals on the Rust event engine",
+      "body": "Rebuild sample requests on the recorded clock, including polls known only from a second observer. Reject conflicting readings, observations after a live stop and incomplete streams at the diagnostic limit. Treat a retained zero-second override as the runner does while keeping raw rule controls independent. Reuse verified row encodings for signed source comparisons and measure a fresh process through its first reply. All 2,863 changed tests passed, the Python oracle matched 2,873 events, and the standalone reader reproduced the signed stall tour, planner and four interactive responses byte for byte.",
+      "log_sha256": "62ac8666f0f5abbf5fa04eaf9f5a55d6ae3d293904cc770661b76bb65b4f20c0"
     }
   ],
   "logs": {
@@ -213,6 +221,15 @@
       "lines": 2564,
       "gzip_bytes": null,
       "cutId": "94bd5cb26bbd48fc402e97b418c2612dee5d3235ca8cb628c5dca827518e0e6a",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "62ac8666f0f5abbf5fa04eaf9f5a55d6ae3d293904cc770661b76bb65b4f20c0": {
+      "url": null,
+      "bytes": 5452964,
+      "lines": 3313,
+      "gzip_bytes": null,
+      "cutId": "933f5341c2dbe133954f318632f26d04215e0027bf756a7c9068f4d9a235383d",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

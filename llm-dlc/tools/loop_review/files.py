@@ -70,6 +70,15 @@ def object_bytes(fields, **encoded):
 def load(path, expected=None):
     doc, sha = read(path, expected)
     check_history(doc)
+    # A raw history bypasses both capture and the signed bundle projection.
+    # Check the shared clock here, even when the proposed limit is unchanged.
+    for job in doc["jobs"]:
+        for step in job.get("steps", ()):
+            if "preview" in step:
+                observed = step["preview"]
+                checked = rules.preview(step, observed, job["ceiling"], job["stall"])
+                if encode(checked) != encode(observed):
+                    raise ValueError("unexpected preview fields")
     return doc, sha
 
 
@@ -93,7 +102,7 @@ def receipt(report):
     return dict(schema=RECEIPT, historySha256=report["historySha256"], revision=report["revision"],
                 policy=report["policy"], summary=report["summary"], reportSha256=digest(encode(report)),
                 fork=fork,
-                rulesSha256=source_digest(rules),
+                rulesSha256=source_digest(rules.time_v1),
                 engineSha256=source_digest(engine))
 
 

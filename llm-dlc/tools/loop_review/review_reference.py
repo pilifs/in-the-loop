@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import PORTABLE, bundle, digest, encode, files, impact, paths, scope_review
+from . import PORTABLE, bundle, digest, encode, files, impact, native, paths, scope_review
 
 SCHEMA = "factory-question-reference/v1"
 JOURNAL = "b8048171b0a902c162ee3d07ad2eada91fd11adef9c24b5ab8c44f6badf27f94"
@@ -73,9 +73,8 @@ def restore(raw, basis, expected):
     # two inner digests and the signature are checked again by the reader.
     history, _ = files.payload(files.content(basis[0]), scope["historySha256"])
     inputs, _ = files.payload(files.content(basis[1]), scope["evidenceSha256"])
-    files.check_history(json.loads(history))
-    if not isinstance(json.loads(inputs), dict):
-        raise ValueError("unsupported question review basis")
+    files.check_history(native.header(history))
+    native.header(inputs)
     body = registration["body"]
     page_bytes = files.object_bytes(page, history=history, inputs=inputs)
     event = files.object_bytes(body["event"], page=page_bytes)

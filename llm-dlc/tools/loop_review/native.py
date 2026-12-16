@@ -45,7 +45,24 @@ def library():
     lib.emit = c.CFUNCTYPE(None, c.c_void_p, c.c_size_t)
     lib.itl_query_v1.argtypes = [c.c_uint64, c.c_char_p, c.c_size_t, lib.emit]
     lib.itl_query_v1.restype = c.c_bool
+    lib.itl_header_v1.argtypes = [c.c_char_p, c.c_size_t, lib.emit]
+    lib.itl_header_v1.restype = c.c_bool
     return lib
+
+
+def header(raw):
+    """Read only the envelope. A caller must still verify the resulting document."""
+    if lib := library():
+        import ctypes as c
+        response = []
+        emit = lib.emit(lambda data, size: response.append(c.string_at(data, size)))
+        if lib.itl_header_v1(raw, len(raw), emit) and response:
+            return json.loads(response[0])
+        # V1 permits headers with escaped values outside the borrowed subset.
+    document = json.loads(raw)
+    if not isinstance(document, dict):
+        raise ValueError("expected an object in a review reference")
+    return {key: document.get(key) for key in ("schema", "revision")}
 
 
 def query(op, handle=0, *, binary=False):

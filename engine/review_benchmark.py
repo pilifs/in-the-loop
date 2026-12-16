@@ -1,6 +1,8 @@
 """Whole, pinned question forks through the ordinary script adapter. No worker or dispatch."""
+import json
 from pathlib import Path
 from statistics import median
+import subprocess
 import sys
 from time import perf_counter_ns
 
@@ -16,6 +18,28 @@ def timed(call, count):
         result = call()
         elapsed.append((perf_counter_ns() - start) / 1e6)
     return result, round(median(elapsed), 3)
+
+
+def startup():
+    """Measure a new interpreter through the first reply, including the separate test packet."""
+    tool = Path(__file__).resolve().parents[1] / "llm-dlc/tools/loop.py"
+    command = [sys.executable, str(tool), "review", "--example", "tika", "--forks"]
+    query = encode(dict(target=[460, 461, 462, 463, 464], minimize="questions")) + b"\n"
+    start = perf_counter_ns()
+    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
+        child.stdin.write(query)
+        child.stdin.close()
+        header, reply = child.stdout.readline(), child.stdout.readline()
+        elapsed = perf_counter_ns() - start
+        if child.stdout.read() or child.wait() != 0:
+            raise ValueError("unexpected review process output or exit")
+    ready, result = json.loads(header), json.loads(reply)
+    if (not ready["complete"] or not ready["matched"] or ready["workerStatus"] != "passed"
+            or ready["parentSha256"] != review_reference.JOURNAL
+            or result["parentSha256"] != ready["parentSha256"] or result["sequence"] != 1
+            or result["kind"] != "proposal" or not result["exact"]):
+        raise ValueError("first reply did not reproduce the signed selection")
+    print("first_process_ms", round(elapsed / 1e6, 3), "reply_sha256", digest(reply))
 
 
 def run():
@@ -64,4 +88,9 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    if sys.argv[1:] == ["--startup"]:
+        startup()
+    elif len(sys.argv) == 1:
+        run()
+    else:
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup]")

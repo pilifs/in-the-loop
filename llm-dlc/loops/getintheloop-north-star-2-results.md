@@ -1,10 +1,39 @@
 # Reviewing loop changes with the Rust event engine
 
-**A warm review of the signed Tika selection took 2.08 ms and the Hop selection took 3.25 ms.**
-The two implementations returned the same four fork responses byte for byte.
-Opening the signed parent still took 1.37 seconds with the source evidence cached locally.
-The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how fast a reviewer can learn the consequences of a change.
-These are separate measurements of an initial review and the next edit.
+**The first reply from a fresh local process took 1.097 seconds. Subsequent Tika and Hop edits took 1.52 ms and 1.38 ms.**
+The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
+The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
+
+## From a signed parent to the first edit
+
+The [benchmark](../../engine/review_benchmark.py) opened the same Tika registration three times on CPU 6 of the shared virtualized AMD Ryzen AI Max+ 395 host.
+Each new process verified the journal, checked the separate test packet and returned the same first proposal through the local pipe.
+The three times were 1.037, 1.097 and 1.098 seconds. This path remains above the one-second target.
+
+A separate benchmark measured opening the parent in an existing interpreter, then 21 edits per example with automatic full audits.
+The figures below are medians of three invocations per path on 16 December 2026, using the release build and rustc 1.99.1.
+The parent measurement excludes interpreter startup, the separate test packet and import from Git.
+
+| Operation | Previous checkout on the same CPU | Current checkout with Rust | Current Python reference |
+|---|---:|---:|---:|
+| Verify parent and prepare the first query | 1,308 ms | 991 ms | 1,017 ms |
+| Sweep 470 edits | 0.597 ms | 0.602 ms | 0.771 ms |
+| Tika, five linked questions | 2.12 ms | 1.52 ms | 3.16 ms |
+| Hop, two linked questions | 3.00 ms | 1.38 ms | 2.89 ms |
+
+The [witness reader](../tools/loop_review/witness.py) checks framing and signatures against one canonical encoding.
+The [time review](../tools/loop_review/scope_review.py) reuses exact row bytes within a single comparison.
+No earlier trust verdict or candidate answer is cached.
+The [minimum search](../../engine/src/cover.rs) counts overlapping effects once and reports exhaustion without returning an uncertified plan.
+The script reuses the selector index and clock observations of the verified parent.
+The two full comparison digests and the 2,483 links in the sweep were unchanged.
+
+The 4,031-job benchmark has no step progress journals.
+For [compressed timeout replay](../../engine/src/timeout/history.rs), the scalar runner and the engine agreed on 2,873 events across 38 synthetic steps.
+The tests also check both arms on shared clocks, including a missing measurement that independent replays would accept.
+The signed eight-job example retained all nine journals, and the standalone reader regenerated the [four chapters](../tools/loop_review/progress.md) byte for byte.
+A nonempty zero-second override bypasses the raw step rule. The generated numeric-zero control still tests that rule directly.
+All these checks are offline. The runner keeps sole authority over sampling and termination.
 
 ## What runs
 
@@ -29,7 +58,7 @@ The factory retains scheduling, dispatch, process control, publication and signi
   A visible file after interruption still needs acknowledgement.
   A missing file cannot establish whether an external action ran.
 
-## What the measurements cover
+## Measurements from the first engine integration
 
 The [benchmark](../../engine/review_benchmark.py) restores the signed Tika comparison on the December cohort.
 It covers 4,031 jobs, 4,215 graph vertices and 1,021 linked questions out of 1,281.
@@ -87,6 +116,7 @@ The commands read local evidence and generate no new verification work.
 cargo build --release --locked --offline --manifest-path engine/Cargo.toml
 cargo test --locked --offline --manifest-path engine/Cargo.toml
 ITL_ENGINE=rust PYTHONPATH=llm-dlc/tools python3 -m unittest test_loop_engine test_loop_evidence
+ITL_ENGINE=rust python3 engine/review_benchmark.py --startup
 ITL_ENGINE=rust python3 engine/review_benchmark.py
 ITL_ENGINE=python python3 engine/review_benchmark.py
 ITL_ENGINE=rust python3 llm-dlc/tools/loop.py consequences --expect ba88a9dd972be83e841fed7d9639ea52a6bfe88d8c1b1bc59e43a3f5e614df7e
@@ -96,7 +126,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for projected stream handling, prompt forks, dependency queries, indexed budget selection and delivery verification.
+The checkout uses the compiled core for projected stream handling, prompt forks, dependency queries, indexed budget selection, minimum planning, compressed time observations and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.

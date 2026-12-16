@@ -242,8 +242,12 @@ class Review(unittest.TestCase):
                 review_reference.restore(ref.splitlines(keepends=True)[0], basis, digest(raw))
             with self.assertRaisesRegex(ValueError, "supplied pin"):
                 review_reference.restore(ref, basis[::-1], digest(raw))
-            summary, _, _ = proposal.inspect(rebuilt, fingerprint=pin, page_sha=digest(page), scope=scope)
+            summary, shown, _ = proposal.inspect(rebuilt, fingerprint=pin, page_sha=digest(page), scope=scope)
             attempt, = summary["attempts"]
+            self.assertEqual(attempt["reportSha256"], digest(encode(shown)))
+            self.assertEqual(attempt["pathsSha256"], digest(encode(shown["paths"])))
+            source = {k: v for k, v in shown.items() if k != "paths"}
+            self.assertEqual(shown["paths"]["sourceReportSha256"], digest(encode(source)))
             self.assertEqual((attempt["controls"], attempt["drift"], attempt["missedQuestions"]), (0, 0, 1))
             self.assertFalse(summary["ok"])
             from loop_review import scope_forks
@@ -663,7 +667,7 @@ class Review(unittest.TestCase):
                             estimate, explicit, ceiling = args
                             resources = {} if explicit is None else {"timeout": explicit}
                             calls.append(301.0 if attempt["number"] == 1 else rules.job_limit(estimate, resources, ceiling))
-                    steps = [rules.step_limit(limit, {"timeout": explicit}) for limit, explicit in q["steps"]]
+                    steps = [rules.time_v1.step_limit(limit, {"timeout": explicit}) for limit, explicit in q["steps"]]
                     answers = dict(schema=implementation.ANSWERS, code=attempt["code"],
                                    calls=calls, steps=steps, questionsSha256=digest(encode(q)))
                     event = dict(status="returned", exit=0, answers=answers, elapsedNs=1)

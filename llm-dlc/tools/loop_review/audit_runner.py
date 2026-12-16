@@ -37,6 +37,8 @@ def _catalog(report):
             limit = after["timeout"]
             seen.setdefault(encode(implementation.budget_input(fact)), (row["id"], limit))
             for s, effect in zip(fact["steps"], row["steps"], strict=True):
+                if not rules.calls_step(s["explicit"]):
+                    continue  # The runner handled this ceiling before calling a rule.
                 key = encode(("step", limit, s["explicit"]))
                 seen.setdefault(key, (row["id"], effect["after"]))
         if type(after.get("warning")) is bool:
@@ -110,8 +112,8 @@ def _decisions(fact, evidence, terms, seen, row):
             return "unknown", f"missing step {index} limit"
         # In this caller a nonempty duration string parsing to zero bypasses the
         # step rule. A raw numeric zero was projected as no override.
-        call = None if override == 0 else ("step", limit, override)
-        target = 0 if override == 0 else rules.step_limit(limit, engine._resources(s))
+        call = ("step", limit, override) if rules.calls_step(override) else None
+        target = rules.step_limit(limit, engine._resources(s))
         if not compare(f"step {index}", s["timeout"], target, call):
             return "conflict", f"step {index} limit differs"
         journal = s.get("journal")

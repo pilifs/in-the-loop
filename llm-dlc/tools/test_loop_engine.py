@@ -154,3 +154,95 @@ class ReviewEngine(unittest.TestCase):
             kwargs = dict(outcomes=primary, extra=extra, reach=reach)
             self.assertEqual(scope_minimum.cover(hits, weights, **kwargs), expected)
             self.assertEqual(scope_minimum._portable(hits, weights, **kwargs), expected)
+
+    def test_compressed_samples_match_the_original_runner_in_one_batch(self):
+        from loop_review import rules
+
+        histories, expected = [], []
+        for i in range(96):
+            live = rules.StepProgress(i % 9, 17, 1 + i % 5)
+            preview = rules.StepProgress(0, 17, live.stall_window)
+            stop = earlier = None
+            for t in range(i % 20):
+                def measurement():
+                    return (None if t % 7 == 0 else t // (1 + i % 6), 2 * (t // (1 + i % 8)))
+
+                stop = live.stop(t, measurement)
+                earlier = earlier or preview.stop(t, measurement)
+                if stop:
+                    break
+            for pair in ([(live, stop)], [(live, stop), (preview, earlier)]):
+                histories.append((17, live.stall_window, [(arm.timeout, arm.journal()) for arm, _ in pair]))
+                expected.append([dict(stoppedFor=decision, overranTimeout=arm.overran) for arm, decision in pair])
+        self.assertEqual(rules.replay_many(histories), expected)
+        with mock.patch.object(native, "library", return_value=None):
+            self.assertEqual(rules.replay_many(histories), expected)
+
+    def test_timeout_records_reject_missing_ambiguous_and_unbounded_values(self):
+        from loop_review import rules
+
+        valid = dict(schema=rules.JOURNAL, lastPoll=2, samples=[[2, None, 0]], truncated=False)
+        for trace in (None, {}, dict(valid, lastPoll=False), dict(valid, truncated=0), dict(valid, samples=None),
+                      dict(valid, lastPoll=None), dict(valid, samples=[[2, 1]]), dict(valid, samples=[[2, 0, True]]),
+                      dict(valid, samples=[[2, False, 0]]), dict(valid, samples=[[2, None, -1]]),
+                      dict(valid, samples=[[2, 0, 0]] * 513), dict(valid, samples=[])):
+            with self.assertRaises(ValueError):
+                rules.replay(1, 4, 2, trace)
+        earlier = dict(valid, samples=[[2, 0, 0]])
+        with self.assertRaises(ValueError):
+            rules.replay_many([(4, 2, [(1, valid), (0, earlier)])])
+        with self.assertRaises(ValueError):
+            rules.replay_many([(4, 2, [(1, earlier), (0, dict(earlier, samples=[[2, 0., 0]]))])])
+        self.assertEqual(rules.replay(1, 4, 2, valid), dict(stoppedFor=None, overranTimeout=True))
+
+        # The early arm hit the 512-sample diagnostic limit. The final live
+        # reading proves there had to be one further measurement on that arm.
+        live = dict(valid, lastPoll=513, samples=[[t, None, 0] for t in range(2, 514)])
+        early = dict(valid, lastPoll=513, samples=[[t, None, 0] for t in range(1, 513)])
+        case = [(600, 1, [(1, live), (0, early)])]
+        with self.assertRaises(ValueError):
+            rules.replay_many(case)
+        with mock.patch.object(native, "library", return_value=None), self.assertRaises(ValueError):
+            rules.replay_many(case)
+
+        # No raw input can extend the preview past the authoritative stop.
+        from loop_review import files
+        step = dict(timeout=1, wall=6, journal=dict(valid, lastPoll=4, samples=[[2, 1, 0], [4, 1, 0]]),
+                    overranTimeout=True, stoppedFor="stalled")
+        step["preview"] = dict(timeout=0, overranTimeout=True, stoppedFor="stalled",
+                               journal=dict(valid, lastPoll=5, samples=[[1, 0, 0], [3, 1, 0], [5, 1, 0]]))
+        raw = dict(schema=files.HISTORY, revision="a" * 40, jobs=[dict(ceiling=9, stall=2, steps=[step])])
+        with self.assertRaises(ValueError):
+            files.load(files.Embedded(files.frame(raw)))
+
+    def test_a_normalized_zero_bypasses_the_raw_step_rule_only_for_the_observed_occurrence(self):
+        from loop_review import capture, engine, impact, implementation, rules
+
+        job = dict(steps=[dict(run="a", timeout="0s"), dict(run="b", timeout=0)])
+        receipt = dict(estimate=dict(durationSeconds=100), limits=dict(timeoutSeconds=400),
+                       steps=[dict(index=i, status="passed", run=run, timeoutSeconds=limit, wallSeconds=0)
+                              for i, run, limit in [(1, "a", 0), (2, "b", 400)]])
+        fact = dict(capture._observations(job, receipt), id="test", ratio=0, warning=False, purpose="test",
+                    ceiling=500, contextSha256=digest(b"example"), wall=0, status="passed")
+        self.assertEqual([s["explicit"] for s in fact["steps"]], [0., None])
+        history = dict(jobs=[fact], sourceGaps=0, revision="a" * 40)
+        report = engine.review(history, None, engine.DEFAULT)
+        self.assertFalse(report["summary"]["violations"])
+        self.assertEqual([s["after"] for s in report["rows"][0]["steps"]], [0, 400])
+        self.assertEqual(rules.time_v1.step_limit(400, {"timeout": 0}), 400)
+        with mock.patch("runner_time.budget", lambda p, k, e, x, c: p.job_limit(e, {} if x is None else {"timeout": x}, c)), \
+                mock.patch("runner_time.warning", lambda p, k, r: p.warn(r)):
+            result, rounds = impact.compare(history, None, None, {}, implementation.answer)
+        self.assertNotIn(encode((400, 0.0)), [encode(x) for x in implementation.questions(
+            engine.review(history, None, dict(engine.DEFAULT, warning=3)))["steps"]])
+        self.assertTrue(rounds[1]["steps"])
+        self.assertEqual(result["summary"]["preserved"], 1)
+        self.assertFalse(result["impact"]["controls"])
+
+    def test_an_embedded_basis_must_be_one_complete_object(self):
+        header = dict(schema="envelope", revision="a" * 40)
+        body = encode(dict(header, items=[dict(key='quote " brace }'), None, 4.0]))
+        self.assertEqual(native.header(body), header)
+        for raw in (body[:-1], body + b",{}", body + b"{}", b"null", b"[]"):
+            with self.assertRaises(ValueError):
+                native.header(raw)

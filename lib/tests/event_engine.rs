@@ -613,3 +613,44 @@ fn cover_sparse_effects_and_deep_selection() {
     let wide = (0..100_001).map(|i| group(i, vec![1], vec![], vec![], vec![], 1)).collect();
     assert_eq!(minimum(wide), Err(Error::Budget));
 }
+
+#[test]
+fn a_compressed_trace_is_bound_to_the_requested_polls_and_final_clock() {
+    use timeout::{Reading, Trace};
+    let mut trace = Trace {
+        timeout: 1.0, samples: vec![Reading(2.0, Some(0.), 4), Reading(4.0, Some(0.02), 4)],
+        last: Some(4.0),
+    };
+    let end = trace.replay(10.0, 2.0).unwrap();
+    assert_eq!(end.stopped, Some(Stop::Stalled));
+    assert!(end.overran);
+    assert!(end.pending.is_none());
+    trace.last = Some(5.0);
+    assert_eq!(trace.replay(10.0, 2.0), Err(Invalid::BadTime));
+    trace.samples.pop();
+    assert_eq!(trace.replay(10.0, 2.0), Err(Invalid::MissingSample));
+    trace.last = None;
+    assert_eq!(trace.replay(10.0, 2.0), Err(Invalid::BadTime));
+    trace.samples.clear();
+    assert_eq!(trace.replay(10.0, 2.0), Ok(timeout::State::default()));
+    trace.last = Some(11.0);
+    assert_eq!(trace.replay(10.0, 2.0).unwrap().stopped, Some(Stop::Ceiling));
+}
+
+#[test]
+fn a_second_arm_can_disprove_an_individually_valid_journal() {
+    use timeout::{shared, Reading, Trace};
+    let first = Trace { timeout: 3., samples: vec![Reading(5., None, 0)], last: Some(5.) };
+    let preview = Trace {
+        timeout: 1., samples: vec![Reading(2., None, 0), Reading(4., Some(0.), 0)], last: Some(4.),
+    };
+    assert!(first.replay(10., 2.).is_ok());
+    assert!(preview.replay(10., 2.).is_ok());
+    assert_eq!(shared(&[first.clone(), preview.clone()], 10., 2.), Err(Invalid::UnexpectedSample));
+    let mut fixed = Trace { samples: vec![Reading(4., Some(0.), 0)], ..first };
+    let results = shared(&[fixed.clone(), preview.clone()], 10., 2.).unwrap();
+    assert_eq!(results[0].stopped, None);
+    assert_eq!(results[1].stopped, Some(Stop::Stalled));
+    fixed.samples[0].1 = None;
+    assert_eq!(shared(&[fixed, preview], 10., 2.), Err(Invalid::ConflictingSample));
+}

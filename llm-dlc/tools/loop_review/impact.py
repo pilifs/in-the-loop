@@ -123,7 +123,7 @@ def check_scope(candidate):
             fixed.append(ast.dump(node))
         return fixed
 
-    if outside(candidate) != outside(rules.__loader__.get_data(rules.__file__)):
+    if outside(candidate) != outside(rules.time_v1.__loader__.get_data(rules.time_v1.__file__)):
         raise ValueError("unsupported timeout_policy.py change outside job_limit, step_limit, warn or their numeric defaults")
 
 
@@ -166,7 +166,9 @@ def _limits(row, policy, budgets, steps):
     row["before"]["timeout"], row["after"]["timeout"] = fact["timeout"], actual
     for step in fact["steps"]:
         index, old, wall = step["index"], step["timeout"], step["wall"]
-        new = steps[encode((actual, step["explicit"]))]
+        # A retained zero denotes a nonempty duration. The recorded caller
+        # handles that ceiling itself. Keep the raw zero control independent.
+        new = 0.0 if not rules.calls_step(step["explicit"]) else steps[encode((actual, step["explicit"]))]
         target = rules.step_limit(expected, engine._resources(step))
         if new > actual:
             row["violations"].append(f"step {index} timeout exceeds job limit")
@@ -298,7 +300,7 @@ def _apply(history, sha, intent, inbox, policy, baseline, answer, *, joint=None,
     limits = []
     for row in plans:
         limit = budgets[encode(implementation.budget_input(row["evidence"]))]
-        limits.extend((limit, s["explicit"]) for s in row["evidence"]["steps"])
+        limits.extend((limit, s["explicit"]) for s in row["evidence"]["steps"] if rules.calls_step(s["explicit"]))
     _, steps = ask("step", steps=boundaries + limits)
 
     def terms(r, *, warning=False):
@@ -318,12 +320,12 @@ def _apply(history, sha, intent, inbox, policy, baseline, answer, *, joint=None,
     missed = [dict(rule=k[0], purpose=k[1], input=k[2:], reviewed=v, implemented=actual[encode(k)])
               for k, v in samples if v != actual[encode(k)]]
     for limit, explicit in boundaries:
-        expected = rules.step_limit(limit, {"timeout": explicit})
+        expected = rules.time_v1.step_limit(limit, {"timeout": explicit})
         observed = steps[encode((limit, explicit))]
         if expected != observed:
             missed.append(dict(rule="step", purpose="all", input=[limit, explicit], reviewed=expected, implemented=observed))
     impact = dict(code=responses[0]["code"], intentSha256=digest(encode(intent)) if intent else None,
-                  rulesSha256=files.source_digest(rules), engineSha256=files.source_digest(engine),
+                  rulesSha256=files.source_digest(rules.time_v1), engineSha256=files.source_digest(engine),
                   answersSha256=digest(encode(responses)), questionsSha256=digest(encode([a["questionsSha256"] for a in responses])),
                   partial=sum(bool(r["planGap"]) != bool(r["warningGap"]) for r in rows),
                   withheldWarnings=sum(r["open"] and not r["warningGap"] for r in rows),

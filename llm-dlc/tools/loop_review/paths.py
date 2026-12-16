@@ -126,9 +126,9 @@ def _choice(base, ordered, launches, original, time, receipt):
     return result
 
 
-def _source(report, source):
+def _source(report, source, *, rows=None):
     report.update(kind="source", code=source["impact"]["code"], impact=source["impact"],
-                  sourceReportSha256=digest(encode(source)))
+                  sourceReportSha256=digest(encode(source) if rows is None else files.object_bytes(source, rows=rows)))
 
 
 def _fit(report, ordered, history, original, plan, *, carried=None, alternatives=True):
@@ -278,9 +278,9 @@ class Scope:
         question_scope.bind(report, saved)
         return report, rule
 
-    def implemented(self, proposal, source):
+    def implemented(self, proposal, source, *, rows=None):
         report = dict(proposal)
-        _source(report, source)
+        _source(report, source, rows=rows)
         actual = _choice(report, self.ordered, self.launches, self.original, source, None)
         question_scope.classify(actual, report["scope"]["target"])
         if minimum := report["scope"].get("minimum"):

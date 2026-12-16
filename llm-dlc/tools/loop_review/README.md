@@ -348,7 +348,7 @@ An unknown job contributes to the gap count even on a successful check.
   It follows ordering and definition events up to the first matching launch.
   A later job can belong to a resumed leg.
   Missing clocks stay unknown. Collection and the committed index establish local availability only.
-* [Replay](engine.py) calls the [version 1 rules](time_v1.py) preserved from [the runner](../../../jobs/timeout_policy.py) on recorded estimates, explicit overrides, ceilings and requested steps.
+* [Replay](engine.py) uses the [script adapter](rules.py) with the [version 1 rules](time_v1.py) preserved from [the runner](../../../jobs/timeout_policy.py) on recorded estimates, explicit overrides, ceilings and requested steps.
   The duration warning is checked separately against the runner’s attention entry.
   The comparison holds admission fixed for each job. It does not simulate cascading scheduler changes.
   A step threshold starts stall checks. Only the separate runner ceiling stops work regardless of progress.

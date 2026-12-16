@@ -45,7 +45,8 @@ def controls(policy):
 
 def unique(values):
     # Numeric equality in Python would conflate e.g. recorded 0.0 with a generated integer 0.
-    return sorted({encode(v): v for v in values}.values(), key=encode)
+    by_bytes = {encode(v): v for v in values}
+    return [by_bytes[key] for key in sorted(by_bytes)]
 
 
 def questions(report, *, legacy=False):
@@ -64,7 +65,7 @@ def questions(report, *, legacy=False):
         # while an implementation accidentally changes the request that led to it.
         if "timeout" in row["after"]:
             probes.append(budget_input(row["evidence"]))
-            steps.extend(_step(row, s) for s in row["evidence"]["steps"])
+            steps.extend(_step(row, s) for s in row["evidence"]["steps"] if rules.calls_step(s["explicit"]))
         if type(row["after"].get("warning")) is bool:
             probes.append(warning_input(row["evidence"]))
     if legacy:
@@ -139,7 +140,7 @@ def _limits(row, actual, steps, violations, missing):
     differing = []
     for step, result in zip(fact["steps"], row["steps"], strict=True):
         # Even a numerically equal budget may change the type passed to the next call.
-        limit = steps.get(encode((actual, step["explicit"])))
+        limit = 0.0 if not rules.calls_step(step["explicit"]) else steps.get(encode((actual, step["explicit"])))
         if limit is None:
             missing.append(dict(rule="step", index=step["index"]))
             continue

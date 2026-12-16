@@ -1,7 +1,7 @@
 //! Narrow synchronous ABI for trusted local adapters. Only immutable
 //! indexes live across calls. A stale handle fails as a regular query.
 #![deny(unsafe_op_in_unsafe_fn)]
-use itl_engine::{budget, cover, delivery};
+use itl_engine::{budget, cover, delivery, timeout};
 use itl_engine::dependencies::{Error, Graph};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -64,6 +64,7 @@ pub extern "C" fn itl_drop_v1(handle: u64) {
 
 #[derive(Deserialize)]
 enum Operation {
+    Timeout(Vec<(f64, f64, Vec<timeout::Trace>)>),
     Cover(Vec<cover::Group>),
     Delivery {
         width: usize,
@@ -140,6 +141,14 @@ pub unsafe extern "C" fn itl_query_v1(
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let result = serde_json::from_slice(bytes).ok().and_then(|op| match op {
+            Operation::Timeout(histories) => {
+                let results: Vec<_> = histories.into_iter().map(|(ceiling, window, traces)| {
+                    timeout::shared(&traces, ceiling, window).map(|arms| {
+                        arms.into_iter().map(|arm| (arm.stopped, arm.overran)).collect::<Vec<_>>()
+                    })
+                }).collect();
+                serde_json::to_vec(&results).ok()
+            }
             Operation::Cover(groups) => serde_json::to_vec(&cover::minimum(groups)).ok(),
             Operation::Delivery { width, items, events, outputs } => {
                 let result = delivery::Plan::new(width, items)
@@ -157,4 +166,32 @@ pub unsafe extern "C" fn itl_query_v1(
             false
         }
     }).unwrap_or(false)
+}
+
+/// Validate that a pinned fragment is one complete object before embedding
+/// it. Skip the possibly large event inventory without allocating a tree.
+/// The ordinary reader still decodes the full signed document and checks
+/// canonical bytes, schema, signatures and internal commitments.
+///
+/// # Safety
+/// The input must be readable and immutable until return. The callback must
+/// copy its argument before returning and may not unwind.
+#[no_mangle]
+pub unsafe extern "C" fn itl_header_v1(input: *const u8, size: usize, emit: Emit) -> bool {
+    #[derive(Deserialize, serde::Serialize)]
+    struct Header<'a> {
+        schema: Option<&'a str>,
+        revision: Option<&'a str>,
+    }
+
+    catch_unwind(|| {
+        let bytes = unsafe { std::slice::from_raw_parts(input, size) };
+        if !bytes.starts_with(b"{") || !bytes.ends_with(b"}") {
+            return None;
+        }
+        let header: Header = serde_json::from_str(std::str::from_utf8(bytes).ok()?).ok()?;
+        let result = serde_json::to_vec(&header).ok()?;
+        emit(result.as_ptr(), result.len());
+        Some(())
+    }).ok().flatten().is_some()
 }

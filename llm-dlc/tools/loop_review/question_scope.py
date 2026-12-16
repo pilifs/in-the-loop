@@ -184,11 +184,11 @@ def alternatives(report, ordered, history, original, target, *, only_rule=False,
     if objective is not None:
         report["schema"] = "factory-scoped-paths/v2"
         options = {} if only_rule else {"wide": wide.project(history, sha, original)}
-        options["rule"] = rule.project(history, sha, original)
+        options["rule"] = rule.project(history, sha, original, receipt=not only_rule)
         return rule, options
     scope["cases"] = cases(report["questions"], scope)
     if only_rule:
-        return rule, {"rule": rule.project(history, sha, original)}
+        return rule, {"rule": rule.project(history, sha, original, receipt=False)}
     scoped = files.review(history, sha, policy, original) if policy != original["policy"] else original
     return rule, {"scoped": scoped, "rule": rule.project(history, sha, original)}
 

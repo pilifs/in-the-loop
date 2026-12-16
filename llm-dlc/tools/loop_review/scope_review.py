@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from typing import Callable
 
-from . import digest, encode, impact, paths, scope_exchange, witness
+from . import digest, encode, files, impact, paths, scope_exchange, witness
 
 FRAME = "factory-question-review/v1"
 
@@ -17,6 +17,16 @@ class Comparison:
         source, rounds = self.apply(answer)
         result = self.study.implemented(self.target, source)
         return dict(source, paths=result), rounds
+
+    def witnessed(self, answer):
+        """The same verified rows occur in both the source and enclosing report."""
+        source, _ = self.apply(answer)
+        rows = encode(source["rows"])
+        result = self.study.implemented(self.target, source, rows=rows)
+        paths_raw = encode(result)
+        report = dict(source, paths=result)
+        raw = files.object_bytes(report, rows=rows, paths=paths_raw)
+        return report, digest(raw), digest(paths_raw)
 
 
 def original(study, page, page_sha, *, payload=None):
@@ -56,13 +66,13 @@ def prepare(plan):
     return [(candidate, compare) for candidate in candidates], evidence
 
 
-def outcome(report):
+def outcome(report, *, pin=None):
     choice = report["choices"]["rule"]
     questions = choice["summary"]["questions"]
     diff = choice["scope"]
     result = dict(intendedQuestions=len(diff["intended"]), missedQuestions=len(diff["missed"]),
                   outsideQuestions=len(diff["unexpected"]), blockedQuestions=questions["blocked"],
-                  unknownQuestions=questions["unknown"], pathsSha256=digest(encode(report)))
+                  unknownQuestions=questions["unknown"], pathsSha256=pin or digest(encode(report)))
     if check := choice.get("protection"):
         result.update(protectedPassesLost=len(check["exposed"]), missedWindows=len(check["missed"]))
     return result

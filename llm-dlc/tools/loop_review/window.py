@@ -104,7 +104,7 @@ def cohort(start, *, stalls=False):
 
 def binding(first, allowed):
     shape = dict(schema=SCHEMA, allowed=allowed, first=first,
-                 engineSha256=files.source_digest(engine), rulesSha256=files.source_digest(rules))
+                 engineSha256=files.source_digest(engine), rulesSha256=files.source_digest(rules.time_v1))
     if first.get("criterion") == "stall":
         shape.update(criterion="stall", progressSha256=files.source_digest(progress))
     return dict(schema="factory-stall-choice/v1", windowSha256=digest(encode(shape)))

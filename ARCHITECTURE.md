@@ -284,7 +284,10 @@ The reader checks the boundary and every later frame against the requested head.
 Writable resume and effect recovery still read the complete journal.
 The [turn rule](engine/src/turns.rs) checks historical reply reuse on request commitments from the [Python verifier](llm-dlc/tools/loop_review/turns.py).
 [One writer](engine/src/lib.rs) applies the same rule at each partition offset and exposes proposed effects for comparison.
-The [timeout port](engine/src/timeout.rs) shadows [the runner policy](jobs/timeout_policy.py).
+The [timeout transition](engine/src/timeout.rs) shadows [the runner policy](jobs/timeout_policy.py).
+Its [history reader](engine/src/timeout/history.rs) reconstructs sample requests and terminal polls from compressed journals.
+The [script adapter](llm-dlc/tools/loop_review/rules.py) checks projected input types and applies the same transition to live and preview observations on their shared clock.
+A recorded zero-second string bypasses the raw step rule as it does in the runner. The generated numeric-zero control still calls that raw rule.
 The [Python adapter](llm-dlc/tools/loop_review/native.py) loads the checkout's [in-process bridge](engine/bridge/src/lib.rs) and checks its source fingerprint before using it.
 The optional turn observer and the offline verifier use the same [stream transition](engine/src/stream.rs).
 The factory retains live scheduling, process control and all external actions.
@@ -347,6 +350,8 @@ The [browser](llm-dlc/tools/loop_review/scope_review_page.py) switches between t
 The witness reports local process exchanges. The historical inputs remain unsigned.
 A [question review reference](llm-dlc/tools/loop_review/reference.md) separates the signed comparison from its two reusable inputs.
 The [reader](llm-dlc/tools/loop_review/review_reference.py) restores the complete journal under its original digest before checking any witness claims.
+The [bridge](engine/bridge/src/lib.rs) reads the envelope of each pinned input without building a second object tree.
+The verifier still decodes the entire assembled registration and checks canonical encoding, both inner digests and the signature.
 The checkout example can rebuild the December inputs from local Git and [recorded matches](llm-dlc/tools/loop_review/examples/december-sources.json) for files from other lines.
 The [importer](llm-dlc/tools/loop_review/path_capture.py) confines those matches to the pinned December projections and checks the resulting digests.
 Ordinary capture still uses the original commits. The example’s test counts come from a separately pinned worker observation.

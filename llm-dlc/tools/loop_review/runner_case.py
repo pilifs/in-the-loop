@@ -3,7 +3,7 @@ from collections import Counter
 import json
 import re
 
-from . import ROOT, capture, digest, encode, engine, files, impact, implementation
+from . import ROOT, capture, digest, encode, engine, files, impact, implementation, rules
 import layout  # verification/layout.py, via the capture reader
 
 SCHEMA = "factory-runner-case/v1"
@@ -18,7 +18,8 @@ def _inputs(row):
     if "timeout" in after:
         yield encode(implementation.budget_input(fact))
         for step in fact["steps"]:
-            yield encode(("step", after["timeout"], step["explicit"]))
+            if rules.calls_step(step["explicit"]):
+                yield encode(("step", after["timeout"], step["explicit"]))
     if type(after.get("warning")) is bool:
         yield encode(implementation.warning_input(fact))
 
