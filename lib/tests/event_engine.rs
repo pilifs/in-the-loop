@@ -535,3 +535,50 @@ fn a_successful_exit_does_not_close_an_incomplete_or_interrupted_stream() {
         }) if *reason == expected));
     }
 }
+
+#[test]
+fn delivery_recovers_a_partial_inventory_and_never_acknowledges_a_different_effect() {
+    use delivery::{verify, Error, Input, Inventory, Item, Plan, Status::*};
+    use journal::recover_from_snapshot;
+    use std::io::Cursor;
+
+    let item = |id: &str| Item(id.to_owned(), format!("{id}-digest"));
+    let items = vec![item("a"), item("b"), item("c")];
+    let plan = Plan::new(2, items.clone()).unwrap();
+    assert!(Plan::new(1, vec![item("a"), item("a")]).is_err());
+    let issue = Input::Issue(items[..2].to_vec());
+    let mut inventory = Inventory::from([("b".into(), "b-digest".into())]);
+    let id = Identity { stream: "delivery", revision: "fixed/v1", slots: 1 };
+    let mut log = Vec::new();
+    let writer = Journal::create(Memory { bytes: &mut log, fail: false }, id, plan.clone()).unwrap();
+    let (writer, group) = writer.commit(0, &[Event { run: 0, input: issue.clone() }]).unwrap();
+    assert_eq!(group.requests().map(|(_, r)| r).collect::<Vec<_>>(), [&items[0], &items[1]]);
+    let mut snapshot = Vec::new();
+    let pin = writer.snapshot(&mut snapshot).unwrap();
+    drop(writer);
+
+    let (mut restored, _) = recover_from_snapshot(
+        Cursor::new(&log), id, plan.clone(), Cursor::new(&snapshot), &pin, &group.head,
+    ).unwrap();
+    assert_eq!(restored.reconcile(0, &inventory).unwrap(), [Pending, Visible, Unrequested]);
+    assert_eq!(restored.reconcile(1, &inventory), Err(Error::InvalidState));
+    let wrong = Input::Acknowledge(inventory.clone());
+    restored.replay(1, &[Event { run: 0, input: wrong.clone() }], |_, result, effects| {
+        assert_eq!(result, Err(Error::UnexpectedAcknowledgement));
+        assert!(effects.is_empty());
+    }).unwrap();
+    assert_eq!(restored.reconcile(0, &inventory).unwrap(), [Pending, Visible, Unrequested]);
+
+    inventory.insert("a".into(), "a-digest".into());
+    let ack = Input::Acknowledge(inventory.clone());
+    let partial = vec![issue.clone(), ack.clone()];
+    assert_eq!(verify(plan.clone(), vec![issue.clone(), wrong, ack.clone()], &inventory),
+               Err(Error::UnexpectedAcknowledgement));
+    assert_eq!(verify(plan.clone(), vec![issue.clone(), issue], &inventory), Err(Error::UnexpectedBatch));
+    assert_eq!(verify(plan.clone(), partial.clone(), &inventory).unwrap(), [Acknowledged, Acknowledged, Unrequested]);
+    let mut unsolicited = inventory.clone();
+    unsolicited.insert("c".into(), "c-digest".into());
+    assert_eq!(verify(plan.clone(), partial.clone(), &unsolicited), Err(Error::UnsolicitedOutput));
+    inventory.remove("b");
+    assert_eq!(verify(plan, partial, &inventory), Err(Error::MissingOrConflictingOutput));
+}

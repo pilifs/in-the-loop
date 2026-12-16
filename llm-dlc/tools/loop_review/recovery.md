@@ -80,7 +80,10 @@ cmp "$out/restored.json" "$out/recovered.json"
 
 ## What the reader checks
 
-The [state machine](outbox.py) takes only supported decisions from the verified report.
+The [inbox adapter](outbox.py) takes only supported decisions from the verified report.
+In a checkout with the compiled bridge, the [Rust delivery rule](../../../engine/src/delivery.rs) checks request order, acknowledgements and output commitments.
+The standalone reader and the isolated experiment use the Python reference.
+Both distinguish a pending request from an output that is visible and still awaiting acknowledgement.
 Missing notifications and open comparisons never become deliveries.
 Requests are ordered by numbered job ID, independently of actual dispatch times.
 The [adapter](quorum/Journal.java) commits one event per ZooKeeper transaction.

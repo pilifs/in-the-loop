@@ -160,6 +160,26 @@ Keep the rule, configuration, slot mapping and encoding stable for the revision.
 Keep large artifacts outside the log and bind their digests. Store pins independently.
 The format is for local experiments with trusted inputs. It provides neither access control nor proof of origin.
 
+### Recover pending effects
+
+[Delivery](src/delivery.rs) is a rule for a fixed plan and an inspectable sink.
+Each item carries a stable application key and a commitment to the expected output.
+The ordered keys must be unique. Changing the batch size preserves those keys.
+Each owner slot represents an independent delivery history.
+Use a single slot for one queue.
+
+* An `Issue` must match the entire next batch, including the shorter last group.
+  It produces one request per item. Dispatch only the requests returned by a successful journal commit.
+* An `Acknowledge` must bind every outstanding key to its exact output.
+  A rejected transition leaves the state unchanged and emits nothing.
+* After interruption, reconcile the reported inventory with committed state.
+  Every acknowledged file must match. A pending group may have any subset visible.
+  A visible output still needs acknowledgement. Absence alone cannot justify retrying an irreversible action.
+
+The [inbox reader](../llm-dlc/tools/loop_review/recovery.md) applies this rule to a separate copy of recorded notifications.
+The Python adapter verifies v1 framing and computes each commitment from the original request bytes, including the file's final line feed.
+It attributes the supplied inventory to the experiment alone.
+
 ### Restore a snapshot and check the tail
 
 Call `Journal::snapshot` with a new, empty output at a committed boundary.

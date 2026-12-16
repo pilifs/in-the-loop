@@ -79,3 +79,49 @@ class ReviewEngine(unittest.TestCase):
         self.assertEqual([r["number"] for r in report["rows"] if r["historicalReply"]], [1, 4, 8])
         with self.assertRaisesRegex(ValueError, "earlier gap"):
             turns.compare(rows, pin, dict(proposal, at=7))
+
+    def test_reconcile_every_cut_of_a_delivery_with_an_uneven_final_batch(self):
+        from loop_review import outbox
+
+        rows = [dict(id=str(n), evidence=dict(commitment=digest(encode(n))),
+                     delivery=dict(open=False, before=False, after=n % 2 == 0)) for n in range(5)]
+        report = dict(rows=rows, inbox=dict(linked=5), summary=dict(violations=0))
+        with self.assertRaisesRegex(ValueError, "duplicate inbox effect"):
+            outbox.plan(dict(report, rows=[*rows, rows[0]]), 2)
+        journal = outbox.Journal(outbox.plan(report, 2))
+        outputs = {}
+
+        def check():
+            packet = journal.packet(outputs)
+            result = outbox.verify(report, packet)
+            with mock.patch.object(native, "library", return_value=None):
+                self.assertEqual(result, outbox.verify(report, packet))
+            return result
+
+        self.assertEqual(check()["pending"], 0)
+        with self.assertRaises(ValueError):
+            outbox.verify(report, dict(journal.packet({}), events={}))
+        while journal.done < len(rows):
+            journal.apply(journal.proposal())
+            check()
+            batch = journal.expected()
+            for key, sha in batch.items():
+                outputs[key] = sha
+                result = check()
+                self.assertEqual(result["acknowledged"], journal.done)
+                self.assertFalse(result["complete"])
+                self.assertEqual(result["pending"], len(batch))
+            journal.apply(journal.proposal(batch))
+            check()
+        self.assertEqual((check()["flagged"], check()["complete"]), (3, True))
+        wrong = journal.packet(outputs)
+        wrong["outputs"][key] = digest(b"other")
+        with self.assertRaisesRegex(ValueError, "missing|conflicting"):
+            outbox.verify(report, wrong)
+        start = journal.events[0]
+        for event in (dict(start, position=True), dict(start, previous=digest(b"other")),
+                      dict(start, requests=start["requests"][::-1]),
+                      dict(start, requests=[dict(start["requests"][0], flagged=1), start["requests"][1]])):
+            packet = dict(journal.packet(outputs), events=[event], head=digest(encode(event)), outputs={})
+            with self.assertRaises(ValueError):
+                outbox.verify(report, packet)

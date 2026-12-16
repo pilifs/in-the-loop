@@ -520,7 +520,10 @@ The marker says nothing about whether a person read it.
 The [recovery rehearsal](llm-dlc/tools/loop_review/recovery.md) uses [three disposable peers](llm-dlc/tools/loop_review/quorum/peers.py) and [a conditional append](llm-dlc/tools/loop_review/quorum/Journal.java) to journal numbered decisions on a separate copy.
 The [launcher](llm-dlc/tools/loop_review/quorum/rehearse.py) verifies the prepared tools and projected requests before starting an isolated experiment.
 The [driver](llm-dlc/tools/loop_review/quorum/driver.py) interrupts the leader and worker and can restore an interrupted delivery on fresh peers.
-Both the experiment and the offline reader use the [same transition](llm-dlc/tools/loop_review/outbox.py) to check the request, acknowledgement and output inventory.
+The [inbox adapter](llm-dlc/tools/loop_review/outbox.py) binds each event and file digest to the numbered review.
+The checkout's [Rust delivery rule](engine/src/delivery.rs) checks ordered batches, complete acknowledgements and output inventories.
+The isolated experiment and standalone reader retain the Python transition as an independent check.
+Reconciliation reports visible but unacknowledged work without dispatching it.
 The [package writer](llm-dlc/tools/loop_review/bundle.py) signs a numbered import with individual commitments to the original evidence.
 A [local promotion comparison](llm-dlc/tools/loop_review/published.py) can link the job and its queue history to an annotated tag’s tree.
 The [offline reader](llm-dlc/tools/loop_review/portable.py) verifies the import, openings and proposed exceptions.

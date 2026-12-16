@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 pub mod budget;
+pub mod delivery;
 pub mod dependencies;
 pub mod journal;
 pub mod stream;

@@ -21,6 +21,8 @@ def plan(report, batch):
         requests.append(dict(effect=effect, job=job, before=notice["before"], flagged=notice["after"]))
     if not requests:
         raise ValueError("no supported inbox decisions")
+    if len({r["effect"] for r in requests}) != len(requests):
+        raise ValueError("duplicate inbox effect")
     return dict(reviewSha256=review, batch=batch, requests=requests)
 
 
@@ -79,27 +81,75 @@ class Journal:
                     events=self.events.copy(), head=self.head, outputs=inventory.copy())
 
 
-def verify(report, packet):
-    selected = plan(report, packet["batch"])
+def _portable(selected, packet):
     state = Journal(selected, packet["events"])
     if encode(packet) != encode(state.packet(packet["outputs"])):
         raise ValueError("inbox journal differs from this review or head")
+    return ["Acknowledged" if i < state.done else
+            "Visible" if r["effect"] in packet["outputs"] else
+            "Pending" if i < state.done + len(state.pending) else "Unrequested"
+            for i, r in enumerate(selected["requests"])]
+
+
+def _replay(selected, packet):
+    # The isolated cluster driver only needs Journal. A source-only reader
+    # always takes the independent transition above.
+    from . import native
+
+    if (not isinstance(packet["events"], list) or not isinstance(packet["outputs"], dict)
+            or any(not isinstance(event, dict) for event in packet["events"])):
+        raise ValueError("invalid inbox events or outputs")
+    if not native.library():
+        return _portable(selected, packet)
+
+    def items(rows):
+        if not isinstance(rows, list) or any(not isinstance(r, dict) or "effect" not in r for r in rows):
+            raise ValueError("invalid inbox request batch")
+        return [(r["effect"], digest(encode(r) + b"\n")) for r in rows]
+
+    head = digest(encode([SCHEMA, selected["reviewSha256"], selected["batch"]]))
+    events = []
+    for n, event in enumerate(packet["events"], 1):
+        field = "requests" if "requests" in event else "acknowledge"
+        if (set(event) != {"position", "previous", field} or type(event["position"]) is not int
+                or event["position"] != n or event["previous"] != head):
+            raise ValueError(f"unexpected event at inbox position {n}")
+        if field == "requests":
+            events.append({"Issue": items(event["requests"])})
+        else:
+            events.append({"Acknowledge": event["acknowledge"]})
+        head = digest(encode(event))
+    if (set(packet) != {"schema", "reviewSha256", "batch", "events", "head", "outputs"}
+            or packet["schema"] != SCHEMA or packet["reviewSha256"] != selected["reviewSha256"]
+            or packet["head"] != head):
+        raise ValueError("inbox journal differs from this review or head")
+    result = native.query({"Delivery": dict(width=selected["batch"], items=items(selected["requests"]),
+                                           events=events, outputs=packet["outputs"])})
+    if "Err" in result:
+        if result["Err"] in ("MissingOrConflictingOutput", "UnsolicitedOutput"):
+            raise ValueError("missing, conflicting or unsolicited inbox output")
+        raise ValueError("unexpected event in inbox journal: " + result["Err"])
+    return result["Ok"]
+
+
+def verify(report, packet):
+    selected = plan(report, packet["batch"])
+    states = _replay(selected, packet)
+    labels = dict(Acknowledged="acknowledged", Visible="awaiting acknowledgement",
+                  Pending="pending", Unrequested="unrequested")
     rows = []
-    for i, request in enumerate(selected["requests"]):
-        key = request["effect"]
-        position = i // packet["batch"] * 2 + 1
-        status = ("acknowledged" if i < state.done else
-                  "awaiting acknowledgement" if key in packet["outputs"] else
-                  "pending" if position <= len(state.events) else "unrequested")
-        rows.append(dict(request, position=position, status=status, sha256=packet["outputs"].get(key)))
-    return dict(reviewSha256=selected["reviewSha256"], journalSha256=digest(encode(packet)), head=state.head,
-                batch=packet["batch"], events=len(state.events), supported=len(rows), acknowledged=state.done,
-                outputs=len(packet["outputs"]), flagged=sum(r["flagged"] for r in rows[:state.done]),
-                pending=len(state.pending), complete=state.done == len(rows), rows=rows)
+    for i, (request, state) in enumerate(zip(selected["requests"], states, strict=True)):
+        rows.append(dict(request, position=i // packet["batch"] * 2 + 1, status=labels[state],
+                         sha256=packet["outputs"].get(request["effect"])))
+    done = states.count("Acknowledged")
+    return dict(reviewSha256=selected["reviewSha256"], journalSha256=digest(encode(packet)), head=packet["head"],
+                batch=packet["batch"], events=len(packet["events"]), supported=len(rows), acknowledged=done,
+                outputs=len(packet["outputs"]), flagged=sum(r["flagged"] for r in rows[:done]),
+                pending=states.count("Visible") + states.count("Pending"), complete=done == len(rows), rows=rows)
 
 
 def require_prefix(prior, packet):
-    if (prior["batch"] != packet["batch"] or prior["events"] != packet["events"][:len(prior["events"])]
+    if (prior["batch"] != packet["batch"] or encode(prior["events"]) != encode(packet["events"][:len(prior["events"])])
             or not prior["outputs"].items() <= packet["outputs"].items()):
         raise ValueError("missing events or outputs from the earlier inbox journal")
 
