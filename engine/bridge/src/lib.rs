@@ -319,4 +319,34 @@ fn multiline_fragments_cannot_obtain_a_snapshot_pin_or_input_receipt() {
     assert!(writer.snapshot(Vec::new()).is_err());
     assert!(writer.commit(0, &[Event { run: 0, input: Raw::default() }]).is_err());
     recover(&bytes[..], id, Ignore, Some(&head)).unwrap();
+
+    // Outcomes are checked by byte comparison on recovery. The same raw
+    // fragment on both sides would otherwise look like a valid record.
+    #[derive(serde::Serialize)]
+    struct Emit(Option<Raw>);
+    impl Rule for Emit {
+        type Input = u8;
+        type State = Option<Raw>;
+        type Effect = Raw;
+        type Decision = Option<Raw>;
+
+        fn transition(&self, state: &mut Option<Raw>, _: At, n: &u8, effects: &mut Vec<Raw>) -> Option<Raw> {
+            match n {
+                0 => return Some(Raw::default()),
+                1 => effects.push(Raw::default()),
+                _ => *state = Some(Raw::default()),
+            }
+            None
+        }
+    }
+    let mut bytes = Vec::new();
+    assert!(Journal::create(Log(&mut bytes), id, Emit(Some(Raw::default()))).is_err());
+    assert!(bytes.is_empty());
+    for input in 0..3 {
+        let mut bytes = Vec::new();
+        let writer = Journal::create(Log(&mut bytes), id, Emit(None)).unwrap();
+        let head = writer.head().clone();
+        assert!(writer.commit(0, &[Event { run: 0, input }]).is_err());
+        recover(&bytes[..], id, Emit(None), Some(&head)).unwrap();
+    }
 }

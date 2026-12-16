@@ -300,7 +300,13 @@ impl<const PREFIX: usize> Payload<PREFIX> {
         if self.0.len() > PREFIX {
             self.write_all(b"\n")?;
         }
-        serde_json::to_writer(self, value)?;
+        // Raw JSON fragments may carry literal LF. Check every row here,
+        // including outputs that are compared as bytes and never decoded.
+        let start = self.0.len();
+        serde_json::to_writer(&mut *self, value)?;
+        if self.0[start..].contains(&b'\n') {
+            return Err(invalid("embedded line break in journal record"));
+        }
         Ok(())
     }
 }
@@ -325,11 +331,6 @@ fn check_encoding(bytes: &[u8], value: &impl Serialize) -> io::Result<()> {
         }
     }
 
-    // Recovery splits the input and snapshot records at LF. A raw JSON
-    // fragment can contain that delimiter even after a byte-exact round trip.
-    if bytes.contains(&b'\n') {
-        return Err(invalid("embedded line break in journal record"));
-    }
     let mut remaining = Compare(bytes);
     serde_json::to_writer(&mut remaining, value)?;
     if !remaining.0.is_empty() {

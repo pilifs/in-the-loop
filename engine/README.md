@@ -437,7 +437,7 @@ The v1 frame is a little-endian u32 payload length, up to 16 MiB of payload, the
 The first payload is compact JSON `["itl-journal/v1", identity, rule]`.
 Each subsequent payload begins with `[parentSha256, firstOffset, events]`, followed by one `[decision, effects]` per event and one `[slot, state]` per touched slot in ascending order.
 LF separates rows with no trailing LF.
-The writer rejects embedded line feeds in input records and snapshot states, including raw JSON fragments.
+The writer rejects literal line feeds inside any encoded row, including raw JSON in the rule, decisions, effects and states.
 Ordinary strings containing newlines round trip through JSON escaping.
 The parent digest commits to the exact preceding bytes, including batch boundaries.
 Keep the rule, configuration, slot mapping and encoding stable for the revision. Use lossless deterministic serializers and sorted maps.

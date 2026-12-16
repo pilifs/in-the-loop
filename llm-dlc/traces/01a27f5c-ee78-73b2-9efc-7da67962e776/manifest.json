@@ -12,34 +12,35 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T18:55:19.811Z",
-  "duration_seconds": 14193,
+  "ended": "2026-12-16T19:01:18.335Z",
+  "duration_seconds": 14551,
   "stats": {
-    "turns": 7,
-    "api_calls": 1197,
-    "tool_calls": 2105,
+    "turns": 8,
+    "api_calls": 1231,
+    "tool_calls": 2156,
     "tool_errors": 24,
-    "compactions": 6,
+    "compactions": 7,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 2193824,
-      "output_tokens": 432150,
-      "cache_read_input_tokens": 256259731,
+      "input_tokens": 2320084,
+      "output_tokens": 443509,
+      "cache_read_input_tokens": 260140949,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1066,
-    "Bash": 963,
-    "apply_patch": 22,
-    "followup_task": 22,
-    "spawn_agent": 21,
+    "exec": 1089,
+    "Bash": 984,
+    "apply_patch": 25,
+    "spawn_agent": 24,
+    "followup_task": 23,
     "send_message": 10,
     "list_agents": 1
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "engine/README.md",
+    "engine/bridge/src/lib.rs",
     "engine/examples/turns.rs",
     "engine/review_benchmark.py",
     "engine/src/causal.rs",
@@ -158,24 +159,38 @@
     {
       "index": 6,
       "started": "2026-12-16T18:27:45.777Z",
-      "ended": "2026-12-16T18:55:19.811Z",
+      "ended": "2026-12-16T18:58:06.206Z",
       "turns": 1,
-      "api_calls": 151,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 298132,
-        "output_tokens": 57495,
-        "cache_read_input_tokens": 29213900,
+        "input_tokens": 300812,
+        "output_tokens": 63437,
+        "cache_read_input_tokens": 30349394,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 282983
+      "peak_context_tokens": 285590
+    },
+    {
+      "index": 7,
+      "started": "2026-12-16T18:58:06.215Z",
+      "ended": "2026-12-16T19:01:18.335Z",
+      "turns": 1,
+      "api_calls": 30,
+      "usage": {
+        "input_tokens": 123580,
+        "output_tokens": 5417,
+        "cache_read_input_tokens": 2745724,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 129653
     }
   ],
   "log": {
-    "sha256": "f3f2695d043d2c2a547be46e9d254b67aa158008624ed6db69caae3ce1ee74a1",
-    "bytes": 17692594,
-    "lines": 9883,
+    "sha256": "ce789757e7ec0fa10865e59987313cb49f23bc735c2a3e13d1a18a919f40387a",
+    "bytes": 18627447,
+    "lines": 10139,
     "gzip_bytes": null,
-    "cutId": "c9cb2956b20039f834c9233cc360581c894dfaee41e2ff62ea2cd7adb18516d4",
+    "cutId": "b36f57656ac5b9195f817c59ab888911a652b1837f9297b20de5d6fdbda81cd3",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -436,6 +451,14 @@
       "summary": "Check time rule signatures while allowing private helpers",
       "body": "Compare the structure of the fixed timeout policy and keep the exact program bytes. Reject duplicate and missing rules and edits to polling or sampling. Isolated execution of a factored warning preserved 4,031 job rows with distinct source commitments. All 100 selected tests passed, and both backends passed 121 focused tests.",
       "log_sha256": "f3f2695d043d2c2a547be46e9d254b67aa158008624ed6db69caae3ce1ee74a1"
+    },
+    {
+      "change_id": "mpozrnumvpsxwoxxqmqxqtpvnznzzwpp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Validate all journal row boundaries before commit",
+      "body": "Raw JSON in outcomes could introduce extra lines while still matching recovery byte for byte. Check each newly encoded row including the header before sealing a frame. Debug and release Cargo suites and all 45 selected tests passed. The 100,000-event storage exercise retained its exact v1 digest.",
+      "log_sha256": "ce789757e7ec0fa10865e59987313cb49f23bc735c2a3e13d1a18a919f40387a"
     }
   ],
   "logs": {
@@ -724,6 +747,15 @@
       "lines": 9883,
       "gzip_bytes": null,
       "cutId": "c9cb2956b20039f834c9233cc360581c894dfaee41e2ff62ea2cd7adb18516d4",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "ce789757e7ec0fa10865e59987313cb49f23bc735c2a3e13d1a18a919f40387a": {
+      "url": null,
+      "bytes": 18627447,
+      "lines": 10139,
+      "gzip_bytes": null,
+      "cutId": "b36f57656ac5b9195f817c59ab888911a652b1837f9297b20de5d6fdbda81cd3",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }
