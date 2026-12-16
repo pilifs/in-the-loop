@@ -1604,3 +1604,39 @@ fn conditional_calls_share_exact_inputs_but_keep_admission_local() {
     assert_eq!(plan.expand(&same).unwrap().resolve(&[7, 5, 5]), Err(Error::SecondCount));
     assert_eq!(plan.expand(&same).unwrap().resolve(&[7, 5]).unwrap().questions, [0, 1, 2, 3]);
 }
+
+#[test]
+fn interruptions_preserve_every_effect_or_end_at_the_torn_frame() {
+    use journal::simulation::{Cut, Simulation};
+    let first = [turn(1, 2, 1), turn(2, 3, 2)];
+    let next = [turn(2, 4, 1), turn(5, 6, 2), turn(7, 8, 2)];
+    let open = |cut| Simulation::new(ID, Review).unwrap().submit(&first, cut).unwrap();
+    let (base, original) = open(None);
+    let start = base.bytes().len();
+    let (control, expected) = base.submit(&next, None).unwrap();
+    assert_eq!(expected.requests().count(), 2);
+    for a in [None, Some(Cut::Before), Some(Cut::LostReply)] {
+        for b in [None, Some(Cut::Before), Some(Cut::LostReply)] {
+            let (sim, head) = open(a);
+            assert!(head.requests().eq(original.requests()));
+            let (sim, tail) = sim.restart().unwrap().submit(&next, b).unwrap();
+            assert!(tail.requests().eq(expected.requests()));
+            assert_eq!(tail.receipts()[0].decision, Outcome::Dependent(1));
+            let sim = sim.restart().unwrap();
+            assert_eq!(sim.bytes(), control.bytes());
+            assert_eq!(sim.head(), control.head());
+            assert_eq!(sim.owner().state(0), control.owner().state(0));
+        }
+    }
+    let len = control.bytes().len() - start;
+    for n in [1, 2, 3, 4, 5, len / 2, len - 65, len - 64, len - 1] {
+        let error = open(None).0.submit(&next, Some(Cut::Inside(n))).err().unwrap();
+        assert_eq!(error.kind(), io::ErrorKind::UnexpectedEof);
+    }
+    for n in [0, len, usize::MAX] {
+        let error = open(None).0.submit(&next, Some(Cut::Inside(n))).err().unwrap();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+    }
+    let bad = [Event { run: 1, ..next[0] }];
+    assert!(open(None).0.submit(&bad, Some(Cut::LostReply)).is_err());
+}

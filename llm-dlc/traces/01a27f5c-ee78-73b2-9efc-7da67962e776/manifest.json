@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T19:01:18.335Z",
-  "duration_seconds": 14551,
+  "ended": "2026-12-16T19:07:59.621Z",
+  "duration_seconds": 14953,
   "stats": {
     "turns": 8,
-    "api_calls": 1231,
-    "tool_calls": 2156,
-    "tool_errors": 24,
+    "api_calls": 1260,
+    "tool_calls": 2210,
+    "tool_errors": 25,
     "compactions": 7,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 2320084,
-      "output_tokens": 443509,
-      "cache_read_input_tokens": 260140949,
+      "input_tokens": 2368949,
+      "output_tokens": 458805,
+      "cache_read_input_tokens": 264563564,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1089,
-    "Bash": 984,
-    "apply_patch": 25,
+    "exec": 1116,
+    "Bash": 1009,
+    "apply_patch": 27,
     "spawn_agent": 24,
     "followup_task": 23,
     "send_message": 10,
@@ -173,24 +173,24 @@
     {
       "index": 7,
       "started": "2026-12-16T18:58:06.215Z",
-      "ended": "2026-12-16T19:01:18.335Z",
+      "ended": "2026-12-16T19:07:59.621Z",
       "turns": 1,
-      "api_calls": 30,
+      "api_calls": 59,
       "usage": {
-        "input_tokens": 123580,
-        "output_tokens": 5417,
-        "cache_read_input_tokens": 2745724,
+        "input_tokens": 172445,
+        "output_tokens": 20713,
+        "cache_read_input_tokens": 7168339,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 129653
+      "peak_context_tokens": 177495
     }
   ],
   "log": {
-    "sha256": "ce789757e7ec0fa10865e59987313cb49f23bc735c2a3e13d1a18a919f40387a",
-    "bytes": 18627447,
-    "lines": 10139,
+    "sha256": "f270c362993bab3c02547f4fcde75ef666cee4d4d0f13a54209282b8935f01c8",
+    "bytes": 19030538,
+    "lines": 10361,
     "gzip_bytes": null,
-    "cutId": "b36f57656ac5b9195f817c59ab888911a652b1837f9297b20de5d6fdbda81cd3",
+    "cutId": "62c5203a35bd40e6b72f5e617685393f3d371cbe991ce34d1a072fc3de25f27f",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -459,6 +459,14 @@
       "summary": "Validate all journal row boundaries before commit",
       "body": "Raw JSON in outcomes could introduce extra lines while still matching recovery byte for byte. Check each newly encoded row including the header before sealing a frame. Debug and release Cargo suites and all 45 selected tests passed. The 100,000-event storage exercise retained its exact v1 digest.",
       "log_sha256": "ce789757e7ec0fa10865e59987313cb49f23bc735c2a3e13d1a18a919f40387a"
+    },
+    {
+      "change_id": "wkxrvnwmuxtrqtxxrtrtpskkltluquuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise journal interruptions through the writer recovery path",
+      "body": "Inject an absent append, a lost reply or a torn frame into any journal rule in disposable memory. The local writer keeps its exclusive lock and syncs separately. All 16 interruptions of a signed stand-in prompt change retained exact decisions, bytes and effect IDs. Nine interior frame cuts refused recovery. Debug and release Cargo suites, tier lint and 392 selected tests passed.",
+      "log_sha256": "f270c362993bab3c02547f4fcde75ef666cee4d4d0f13a54209282b8935f01c8"
     }
   ],
   "logs": {
@@ -756,6 +764,15 @@
       "lines": 10139,
       "gzip_bytes": null,
       "cutId": "b36f57656ac5b9195f817c59ab888911a652b1837f9297b20de5d6fdbda81cd3",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "f270c362993bab3c02547f4fcde75ef666cee4d4d0f13a54209282b8935f01c8": {
+      "url": null,
+      "bytes": 19030538,
+      "lines": 10361,
+      "gzip_bytes": null,
+      "cutId": "62c5203a35bd40e6b72f5e617685393f3d371cbe991ce34d1a072fc3de25f27f",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

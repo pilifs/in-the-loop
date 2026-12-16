@@ -6,6 +6,7 @@ use std::fs::File;
 use std::io::{self, ErrorKind, Read, Seek, Write};
 use std::path::Path;
 
+pub mod simulation;
 mod snapshot;
 pub use snapshot::{history_from_snapshot, recover_from_snapshot, SnapshotPin};
 
@@ -642,9 +643,33 @@ impl<R: JournalRule> Journal<R, Local> {
     ) -> io::Result<(Self, Option<Committed<R>>)> {
         let mut file = File::options().read(true).append(true).open(path)?;
         file.try_lock()?;
-        let header_sha256 = check_header(&mut file, id, &rule)?;
+        let (checked, resolved) = Checked::read(&mut file, id, rule, pin, attempted)?;
+        file.sync_data()?;
+        Ok((checked.attach(Local(file)), resolved))
+    }
+}
+
+// An exact prefix and at most one verified successor. Both the locked file
+// and the simulated store must pass the same checks before writing again.
+struct Checked<R: Rule> {
+    owner: Owner<R>,
+    head: Head,
+    header_sha256: String,
+    end: u64,
+    batch: Batch,
+}
+
+impl<R: JournalRule> Checked<R> {
+    fn read(
+        mut reader: impl Read + Seek,
+        id: Identity,
+        rule: R,
+        pin: &Head,
+        attempted: Option<&[Event<R::Input>]>,
+    ) -> io::Result<(Self, Option<Committed<R>>)> {
+        let header_sha256 = check_header(&mut reader, id, &rule)?;
         let start = Owner::new(rule, id.slots as usize);
-        let (mut owner, mut head) = scan_prefix(&mut file, start, header_sha256.clone(), Some(pin), None)?;
+        let (mut owner, mut head) = scan_prefix(&mut reader, start, header_sha256.clone(), Some(pin), None)?;
         let mut batch = Batch::default();
         let mut resolved = None;
         if let Some(inputs) = attempted {
@@ -653,7 +678,7 @@ impl<R: JournalRule> Journal<R, Local> {
             }
             batch.inputs(&pin.sha256, pin.next, inputs)?;
             let mut payload = Vec::new();
-            if let Some(sha256) = read_frame(&mut file, &mut payload)? {
+            if let Some(sha256) = read_frame(&mut reader, &mut payload)? {
                 // PartialEq alone can equate distinct encodings like 0.0
                 // and -0.0. A lossy codec can also hide unequal inputs.
                 if payload.split(|b| *b == b'\n').next() != Some(batch.frame.body()) {
@@ -667,10 +692,13 @@ impl<R: JournalRule> Journal<R, Local> {
                 resolved = Some(Committed { head: head.clone(), receipts });
             }
         }
-        require_end(&mut file)?;
-        let end = file.stream_position()?;
-        file.sync_data()?;
-        let writer = Self { owner, head, header_sha256, end, store: Local(file), batch };
-        Ok((writer, resolved))
+        require_end(&mut reader)?;
+        let end = reader.stream_position()?;
+        Ok((Self { owner, head, header_sha256, end, batch }, resolved))
+    }
+
+    fn attach<S: Store>(self, store: S) -> Journal<R, S> {
+        let Self { owner, head, header_sha256, end, batch } = self;
+        Journal { owner, head, header_sha256, end, batch, store }
     }
 }

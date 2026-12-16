@@ -289,6 +289,8 @@ Writable resume, a complete audit and recovery of earlier effects still read the
 After a lost append acknowledgement, the writer can [resolve a single batch](engine/README.md#resolve-an-uncertain-append) under its file lock.
 It checks the prior head, accepts either that exact prefix or its one matching successor and syncs before releasing receipts.
 External delivery still needs separate evidence from the sink.
+The [interruption simulator](engine/src/journal/simulation.rs) runs the same writer and recovery checks against an in-memory store that can fail before, during or after a frame write.
+The [turn experiment](engine/examples/turns.rs) compares recovered decisions and request identities with the uninterrupted prompt edit.
 The [turn rule](engine/src/turns.rs) checks historical reply reuse on request commitments from the [Python verifier](llm-dlc/tools/loop_review/turns.py).
 [One writer](engine/src/lib.rs) applies the same rule at each partition offset and exposes proposed effects for comparison.
 The [timeout transition](engine/src/timeout.rs) shadows [the runner policy](jobs/timeout_policy.py).

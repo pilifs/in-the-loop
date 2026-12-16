@@ -4,6 +4,18 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Interrupting a prompt edit
+
+The [Rust simulator](../../engine/README.md#interrupt-the-writer-in-memory) interrupted each of eight stand-in turns both before writing and after persisting the frame in memory.
+All **16 trials** reproduced the complete edited journal, effect IDs and state, with head `4a8be5ed991e300109f389594dd48992cf530b31ce9378b401f21519f51150b4`.
+The [Python reader](../../engine/turn_oracle.py) independently checked the signatures and supplied both sets of expected answers.
+Only turn two needed a fresh reply. Turns three and five depended on it. Turn six was already unsupported, and seven depended on six.
+The original file retained its digest. No model ran.
+
+In a separate multi-input test, nine partial writes across a frame's length, payload and digest all stopped recovery.
+The writer also rejects raw line breaks in rule metadata, outcomes and touched states.
+The 100,000-event storage run still reproduced the original journal bytes.
+
 ## Comparing every eligible launch
 
 [The survey](../tools/loop_review/fork.md#compare-all-launches) compares independent edits to the same 178 launches.

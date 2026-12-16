@@ -467,6 +467,26 @@ A missing frame cannot distinguish an uncommitted append from storage loss.
 Record the returned head independently and reconcile any external effects before acting on a recovered request.
 The [turn example](examples/turns.rs) exercises the second case with a discarded response.
 
+### Interrupt the writer in memory
+
+The [simulator](src/journal/simulation.rs) accepts any journal rule whose configuration can be cloned exactly.
+Start a `Simulation::new(id, rule)` and submit each group with the following cut.
+
+| Cut | Expected result |
+|---|---|
+| `None` | Uninterrupted control |
+| `Some(Cut::Before)` | The store refuses the write, resolution verifies the old head and the simulator submits once more |
+| `Some(Cut::LostReply)` | The store keeps the whole frame and returns an error, resolution recovers the receipts |
+| `Some(Cut::Inside(n))` | The first n bytes survive including the length prefix, resolution fails with `UnexpectedEof` |
+
+Count from the first byte of the interrupted frame. Both endpoints are invalid for `Inside`.
+Use `restart()` at a committed boundary to discard the owner and verify the bytes through its pinned head.
+Compare `bytes()`, returned request IDs and observable state against the uninterrupted history with the same batch boundaries.
+The [turn example](examples/turns.rs) checks the edited prompt at every before-write and lost-reply boundary.
+Each trial gets a private buffer. Keep the whole history small enough for memory.
+No simulated receipt authorizes dispatch. The retry assumes this store loses no committed data.
+The test covers serialization, commit and recovery. File locks, device flushes and real worker actions need independent tests.
+
 ### Recover pending effects
 
 [Delivery](src/delivery.rs) is a rule for a fixed plan and an inspectable sink.
