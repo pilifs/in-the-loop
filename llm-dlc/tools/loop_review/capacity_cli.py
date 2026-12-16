@@ -25,6 +25,7 @@ def arguments(cmd):
     cmd.add_argument("--json", action="store_true", help="print all comparisons and group bounds")
     cmd.add_argument("--html", type=Path, help="open a comparison of alternatives offline")
     cmd.add_argument("--expect", metavar="SHA256", help="require this report digest")
+    cmd.add_argument("--require-preserved", action="store_true", help="require preservation of every job outside --allow")
     cmd.add_argument("--check", action="store_true", help="fail on established changes outside the intended scope")
 
 
@@ -77,6 +78,8 @@ def _views(context, report, fork=None):
             command = _command(report, child_pin) + " --protect-others"
             views.append(dict(child, label="Cover others", command=command, reportSha256=child_pin,
                               reasons=fork["reasons"], proposal=(encode(fork["receipt"]) + b"\n").decode()))
+    for view in views:
+        view["coverage"] = capacity_fork.coverage(view)
     return views
 
 
@@ -178,6 +181,7 @@ def run(args, offline):
     if args.expect is not None and pin != args.expect:
         raise ValueError("capacity review differs from supplied pin")
     s = report["summary"]
+    coverage = capacity_fork.coverage(report)
     if args.job:
         row = next((r for r in report["rows"] if r["id"] == args.job), None)
         if not row:
@@ -202,6 +206,9 @@ def run(args, offline):
                 label = f"{value/capacity.GiB:g} GiB" if name == "memoryBytes" else f"{value:g} {unit}"
                 print(f"Cover {label} · {item['id']}" + (f" with {len(peers)-1} simultaneous starts" if peers else ""))
             print("Other jobs can still be affected where reservations are missing.")
+        if coverage["total"]:
+            print(f"Outside scope · {coverage['preserved']:,} of {coverage['total']:,} preserved · "
+                  f"{coverage['unknown']:,} individually unknown")
         _describe(s, pin)
     if args.save_fork:
         files.put(args.save_fork, encode(fork["receipt"]) + b"\n")
@@ -209,4 +216,10 @@ def run(args, offline):
         files.save(save, data)
     if args.html or export:
         _page(data, context, parent, export, args.html, fork, selected)
+    if args.require_preserved and not coverage["ok"]:
+        print("Preservation unconfirmed ·", coverage["preserved"], "of", coverage["total"],
+              "outside scope established ·", s["violations"], "baseline violations", file=sys.stderr)
+        if coverage["firstUnknown"]:
+            print("First unconfirmed job ·", coverage["firstUnknown"], file=sys.stderr)
+        return 1
     return int(bool(s["violations"] or args.check and (s["unexpected"] or s["extraUnexpected"])))

@@ -45,3 +45,13 @@ def offer(context, parent):
 def check(offer, raw):
     if not offer or raw != encode(offer["receipt"]) + b"\n":
         raise ValueError("fork differs from the original review, derived ceilings, evidence or preview")
+
+
+def coverage(report):
+    """Separate the absence of an identified surprise from support for every protected admission."""
+    scope = set(report["policy"]["allow"])
+    outside = [r for r in report["rows"] if "all" not in scope and r["purpose"] not in scope]
+    gaps = [r["id"] for r in outside if r["outcome"] == "unknown"]
+    preserved = sum(r["outcome"] == "preserved" for r in outside)
+    return dict(total=len(outside), preserved=preserved, unknown=len(gaps), firstUnknown=gaps[0] if gaps else None,
+                ok=preserved == len(outside) and not report["summary"]["violations"])

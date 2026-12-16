@@ -94,6 +94,39 @@ For incomplete histories this covers **lower bounds**.
 An unknown decision can remain unknown even when the scope check succeeds.
 No alternative appears for a missing or unrestricted scope, a contradictory baseline or when the available evidence needs no relaxation.
 
+## Require evidence of preservation
+
+The counterproposal removes all established conflicts outside the test scope.
+Can the reader show that the other jobs would still have passed this gate?
+Add `--require-preserved` to the command that checks the returned file.
+It exits 1 in this example.
+Select **First unknown outside scope** in the chart to inspect the first gap.
+A missing reservation cannot establish available capacity.
+
+* `--check` rejects a demonstrated change outside the allowed purposes.
+* `--require-preserved` requires an individually preserved decision for every job outside those purposes.
+  An unknown or a conflict fails it.
+  With no `--allow`, every job must be preserved.
+  With `--allow all` there are no jobs outside scope.
+  The check covers this local gate only, at the stated evidence level.
+  Combine it with `--require-source` for the source requirement.
+  Every baseline violation still fails.
+* A group's minimum is additional information about individual unknowns.
+  The same job never becomes two failed checks.
+
+[Replay the comparison under missing evidence](capacity_calibration.py) with the same generated schedules as the capacity experiment.
+
+```sh
+python3 "$tool" simulate --capacity-forks --seed 42 --runs 500 \
+  --expect f71b30b915457aa973018242472ccd964f6866924f51b7848975031238addc3c
+```
+
+The reader derives a counterproposal twice, first with the reservations and then with only the older observations.
+It checks each relaxed limit on the complete input and tries one smaller increment on the generator’s grid.
+Finally it applies the clock-based alternative to the retained reservation observations.
+A preservation check that passed despite a hidden out-of-scope conflict would stop the experiment on that schedule.
+[Results and first unconfirmed admission](../../loops/getintheloop-north-star-results.md#what-the-counterproposal-cannot-establish)
+
 ## Evidence for an admission
 
 * The [version importer](capacity_versions.py) reconstructs the code inventory at the commit each worker named.

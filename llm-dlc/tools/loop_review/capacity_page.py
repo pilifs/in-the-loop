@@ -31,6 +31,7 @@ def render(views, evidence, variants, initial):
   </div>
   <section id="edit" role="status">
     <strong id="impact"></strong><p id="scope"></p><p id="source"></p><p id="risk"></p>
+    <div id="preservation"><span id="protected"></span> <button id="unconfirmed">First unknown outside scope →</button></div>
   </section>
   <section id="fork" hidden aria-label="Review a counterproposal">
     <div class="line"><strong>Cover demand outside the declared scope</strong>
@@ -79,6 +80,9 @@ button.plan {border:0;border-top:1px solid var(--edge);border-radius:0;font-weig
 #together button {display:block;margin-top:5px;overflow-wrap:anywhere;white-space:normal;text-align:left}
 #alert,#risk {color:#a13711}
 #risk:empty {display:none}
+#preservation {margin-top:8px;border-top:1px solid var(--edge);padding-top:10px}
+#protected {font-size:14px;font-weight:600;margin-right:6px}
+#unconfirmed {font-size:13px;margin:4px 0}
 #job summary {font:12px/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
 #job details {margin-top:8px;padding:8px 0 2px}
 #job h3 {font-size:14px;margin:16px 0 6px}
@@ -289,6 +293,12 @@ function choose(v,tracked){
     " No later execution is predicted.";
   el("risk").textContent=[s.violations?plural(s.violations,"baseline violation"):"",s.extraUnexpected?
     "At least "+plural(s.extraUnexpected,"additional conflict")+" outside scope in tied groups":""].filter(Boolean).join(" · ");
+  const keep=v.coverage;
+  el("preservation").hidden=!keep.total;
+  el("protected").textContent="Outside scope · "+num(keep.preserved)+" of "+num(keep.total)+
+    " preserved · "+num(keep.unknown)+" individually unknown";
+  el("unconfirmed").hidden=!keep.firstUnknown;
+  el("unconfirmed").onclick=()=>jump(v.jobs.get(keep.firstUnknown));
   el("unknown").textContent=num(s.unknown)+" individually unknown · What limits this comparison?";
   el("gaps").replaceChildren();
   for(const [reason,n] of Object.entries(s.gaps))add(el("gaps"),"p",num(n)+" · "+reason);

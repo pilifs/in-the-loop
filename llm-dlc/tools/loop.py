@@ -58,7 +58,9 @@ def parser():
     answer.add_argument("questions", type=Path)
     answer.add_argument("--out", type=Path, required=True, help="write the answers for a separate baseline reader")
     sim = commands.add_parser("simulate", help="check worker decisions with missing and delayed receipts", allow_abbrev=False)
-    sim.add_argument("--capacity", action="store_true", help="include CPU, memory and early reservations")
+    mode = sim.add_mutually_exclusive_group()
+    mode.add_argument("--capacity-forks", action="store_true", help="test counterproposals against hidden reservations")
+    mode.add_argument("--capacity", action="store_true", help="include CPU, memory and early reservations")
     sim.add_argument("--seed", type=int, default=42)
     sim.add_argument("--runs", type=int, default=500, help="number of generated schedules of 80 starts")
     sim.add_argument("--expect", metavar="SHA256", help="require this simulation report digest")
@@ -446,6 +448,9 @@ def main():
         print(f"Captured {len(history['jobs']):,} jobs at {history['revision']} · SHA-256 {sha}")
         return 0
     if args.command == "simulate":
+        if args.capacity_forks:
+            from loop_review import capacity_calibration
+            return capacity_calibration.run(args, offline)
         if args.capacity:
             from loop_review import capacity_simulation
             return capacity_simulation.run(args, offline)

@@ -326,6 +326,24 @@ Rechecking the download took a median 241 ms over seven fresh isolated processes
 The reader refused changes to the parent limits, allowed purpose, source requirement, history, either report pin, explanation digest, proposal or preview.
 No job was dispatched by this review.
 
+## What the counterproposal cannot establish
+
+[Requiring preservation](../tools/loop_review/capacity.md#require-evidence-of-preservation) leaves all **3,275 jobs outside the test scope unconfirmed** on the returned plan.
+The first blocker is a [passing dependency pin](../../verification/results/2026/12/04/20261204-230517-java-pr-proof-transf-pin-d22bd169/result.json) at 23:06:33 UTC on 4 December.
+Its worker digest matched.
+Its own limits of one CPU and 1.5 GiB fit, but the clocks cannot establish the complete active reservations.
+Revisit this historical claim only with the missing contemporaneous admission evidence.
+A new cohort with reservation snapshots can answer the question for those later starts.
+The four collected fixture jobs with snapshots passed the stricter check with a 1.875 GiB ceiling.
+
+In 500 simulated schedules with seed 42, 458 counterproposals derived from the reservations preserved every retained admission outside the test scope.
+Tightening any one of the raised limits by one generator increment exposed a conflict in all 788 checks.
+With only the older clocks and job limits, 405 schedules generated counterproposals.
+The preservation check withheld 380.
+Restoring the reservations exposed 5,211 conflicts outside scope across 364 of those 380 schedules.
+None of the 25 plans that cleared the stricter check hid such a conflict.
+This measures the generated schedules alone.
+
 ## Eight workers on the recorded schedule
 
 [Reproduce the worker comparison](../tools/loop_review/admissions.md#change-the-worker-ceiling).

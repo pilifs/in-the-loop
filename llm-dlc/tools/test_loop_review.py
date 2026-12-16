@@ -167,6 +167,12 @@ class Review(unittest.TestCase):
         fork = capacity_fork.offer(context, parent)
         self.assertEqual(fork["report"]["policy"], dict(plan, cpus=12, memoryGiB=12, allow=["test"]))
         self.assertEqual(fork["reasons"][0]["together"], list("abcd"))
+        # The recalculated proposal fits the entire visible tie. Hidden
+        # reservations still prevent crediting the protected admission.
+        coverage = capacity_fork.coverage(fork["report"])
+        self.assertEqual((coverage["ok"], coverage["unknown"], coverage["firstUnknown"]), (False, 1, "a"))
+        original = capacity.compare(context, dict(plan, cpus=None, memoryGiB=None, allow=["test"]))
+        self.assertTrue(capacity_fork.coverage(original)["ok"])
         packet = encode(fork["receipt"]) + b"\n"
         capacity_fork.check(fork, packet)
         with self.assertRaisesRegex(ValueError, "fork differs"):
