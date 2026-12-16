@@ -7,6 +7,7 @@ mod indexed;
 pub use indexed::{Edited, ReplayIndex};
 pub use branch::{Branch, ComparisonError};
 
+pub mod bindings;
 pub mod budget;
 pub mod causal;
 pub mod conditional;

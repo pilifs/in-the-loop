@@ -59,6 +59,7 @@ def parser():
         capture = commands.add_parser("capture", help="import committed specifications and collector receipts")
         capture.add_argument("history", type=Path)
         capture.add_argument("--rev", help="commit or branch (defaults to the committed workspace parent)")
+        capture.add_argument("--inbox-audit", type=Path, help="account for every notification in a separate private JSON file")
         phases = commands.add_parser("phases", help="fork a recorded proof phase at an input change", allow_abbrev=False)
         phases.add_argument("--rev", required=True, help="exact commit carrying proof phase events")
         phases.add_argument("--stage", choices=["generate", "setup", "domain"], help="stage for the effort change")
@@ -339,11 +340,11 @@ def offline(event, args):
 
 
 def source(revision, promotion=None):
-    from loop_review import capture, delivery, published
+    from loop_review import inbox_capture, published
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("expected an exact source commit")
-    history = capture.at(revision)
-    inbox = delivery.capture(history)
+    history, inbox, coverage = inbox_capture.at(revision)
+    inbox_capture.describe(coverage)
     record = published.attest(history, promotion) if promotion else None
     return history, inbox, record
 
@@ -553,7 +554,15 @@ def main():
         return recheck.run(args, describe)
     if args.command == "capture":
         from loop_review import capture
-        history = capture.at(args.rev)
+        if args.inbox_audit:
+            from loop_review import inbox_capture
+            if args.inbox_audit.resolve() == args.history.resolve():
+                raise ValueError("use separate paths for the private audit and history")
+            history, _, coverage = inbox_capture.at(args.rev)
+            files.put(args.inbox_audit, encode(coverage) + b"\n")
+            inbox_capture.describe(coverage)
+        else:
+            history = capture.at(args.rev)
         sha = files.save(args.history, history)
         print(f"Captured {len(history['jobs']):,} jobs at {history['revision']} · SHA-256 {sha}")
         return 0

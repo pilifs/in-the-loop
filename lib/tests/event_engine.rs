@@ -1990,3 +1990,31 @@ fn an_inconsistent_single_flight_contract_cannot_erase_a_request() {
     let (sim, _) = Simulation::new(ID, Broken).unwrap().submit(&[event(true)], None).unwrap();
     assert_eq!(sim.restart_pending().unwrap().requests(0).count(), 1);
 }
+
+#[test]
+fn inventory_accounts_for_both_sides_and_never_breaks_ties_in_input_order() {
+    use bindings::{check, Record, Status::*};
+    let row = |key: &str, owner: &str, value: Option<&str>| {
+        Record(key.into(), owner.into(), value.map(str::to_owned))
+    };
+    let entry = |key| row(key, "one", Some("sha"));
+    let expected = [
+        entry("a"), entry("b"), entry("b"), entry("c"), entry("d"), entry("e"),
+        entry("f"), row("g", "one", None), entry("h"), entry(""),
+    ];
+    let mut observed = [
+        entry("i"), entry("b"), entry("a"), entry("c"), row("d", "two", Some("sha")),
+        row("e", "one", Some("other")), row("f", "one", None), entry("g"), entry("c"), entry(""),
+    ];
+    let left = [Matched, Ambiguous, Ambiguous, Ambiguous, WrongSubject, Conflict, Unreadable,
+                Unbound, Missing, Ambiguous];
+    let mut right = [Unexpected, Ambiguous, Matched, Ambiguous, WrongSubject, Conflict,
+                     Unreadable, Unbound, Ambiguous, Ambiguous];
+    for _ in 0..observed.len() {
+        let (a, b) = check(&expected, &observed);
+        assert_eq!(a, left);
+        assert_eq!(b, right);
+        observed.rotate_left(1);
+        right.rotate_left(1);
+    }
+}

@@ -38,13 +38,38 @@ Numbered jobs still reveal purpose, status, the exact timing inputs and observat
 Anyone with the source revision can reconstruct every numbered identity in job order. Timings may also identify jobs.
 Treat the choice of audience as a disclosure decision.
 
+## Check notification coverage
+
+Ask for a private account of which current attempts and notification files the importer could pair.
+Use new paths for both outputs.
+
+```sh
+python3 "$tool" capture "$out/times.loop" --rev 73efcaffb19e9e7c4bdada73914ec6077f4510e9 \
+  --inbox-audit "$out/coverage.json"
+```
+
+The [importer](inbox_capture.py) checks the current sealed attempt and the collector copy while the reconciled job is in memory.
+The [inventory check](../../../engine/src/bindings.rs) requires a unique destination, the correct job and a match to the exact expected bytes including the final newline.
+The JSON binds the revision and both input digests. Its digest covers the canonical JSON without the final newline.
+`pack` and `verify --against-git` print the same coverage count and digest on stderr.
+The audit is separate from the signed review. Keep it private because it identifies jobs and paths.
+
+* `summary.byJob` covers every job. `Unscoped` means there is no assembly recipient. `NoCurrentAttempt` counts scoped jobs without a usable attempt ID.
+  `Unbound` means a current attempt lacks sufficient verified evidence to predict the file. `Missing` means the expected bytes are known and the file is absent.
+  `absent` lists every current attempt whose destination was absent, including unbound attempts.
+* `summary.files` counts every path listed under notifications. `rejected` identifies each file left out of the review.
+  A conflicting digest, wrong job, ambiguous destination or unreadable record cannot supply a flag decision.
+  `EarlierAttemptClaim` names a superseded attempt at the claimed producer's path. Its contents have not been verified as a current notification.
+* The two counts answer different questions. A missing file can predate notification capture.
+  Even an exact match cannot establish who read a notification or acted on it.
+
 ## Try a fork offline
 
 From an authorized copy of `peer/`, set `pin` to the fingerprint printed by the publisher, obtained separately.
 Without `--publisher "$pin"`, the reader checks internal consistency and labels the signing key as unpinned.
 
 ```sh
-python3 -I reader.pyz verify test.loop --publisher "$pin" --html review.html
+python3 reader.pyz verify test.loop --publisher "$pin" --html review.html
 ```
 
 Open the generated HTML locally.
@@ -55,8 +80,8 @@ Reset, then **Limit changes to test jobs** to keep that one change and remove al
 Use the downloaded path for `patch` below.
 
 ```sh
-python3 -I reader.pyz diff test.loop --publisher "$pin" --patch "$patch" --check --save narrowed.json
-python3 -I reader.pyz verify test.loop narrowed.json --publisher "$pin" --html narrowed.html
+python3 reader.pyz diff test.loop --publisher "$pin" --patch "$patch" --check --save narrowed.json
+python3 reader.pyz verify test.loop narrowed.json --publisher "$pin" --html narrowed.html
 ```
 
 The reader recomputes the proposal from the policy and refuses a different parent or preview.
@@ -104,7 +129,7 @@ Encoding uses sorted keys, ASCII escaping, finite numbers and compact separators
 * The numbered receipt binds the [engine](engine.py), time rules, history digest, proposals and report digest. The report includes the watcher decision and the code digests used to compare it. A local fork has its own report digest. The signature covers the initial review only.
 * The signed history covers all positions in source job ID order. Its [projection](projection.py) creates one alias per job starting at `job-000001`, including gaps and invalid rows. Each commitment hashes the encoded array `["factory-review-opening/v1", originalSha256, index, nonce, fact, notification]`. The index starts at one. Each nonce is 32 fresh random bytes encoded as lowercase hex. The notification is the projected delivery evidence or JSON null. This commitment replaces the context digest for numbered request comparisons.
 * An opening supplies that index, nonce, fact and notification and names the signed manifest by digest. The reader checks the commitment and reprojects the record. Repeated, misplaced and cross-package openings fail. `--against-git` additionally compares every projected input, the original history and receipt, delivered evidence, requested promotion and every opening against local Git. Unopened commitments remain opaque.
-* [Delivery](delivery.py) links only the selected, sealed assembly attempt, matching collector copy and exact notification to its owner. The [same watcher rule](../inbox_policy.py) sees the recorded status, count of other alerts, proposed duration warning and conflicts. A changed worker request leaves the new flag open. The existence of a notification establishes neither consumption nor an agent’s response.
+* [Capture](inbox_capture.py) links only the selected, sealed assembly attempt, matching collector copy and exact notification to its owner. The [v1 delivery comparison](delivery.py) stays pinned by its original source digest. The [same watcher rule](../inbox_policy.py) sees the recorded status, count of other alerts, proposed duration warning and conflicts. A changed worker request leaves the new flag open. The existence of a notification establishes neither consumption nor an agent’s response.
 * [Promotion](published.py) checks an annotated tag and its receipt, tree and ancestry, then compares the raw source digests in the two imports. The index must also match, so a later edit to an unrelated row in a day index can suppress a match. Queue evidence additionally requires identical history through launch. The local tag cannot attest to the current remote.
 
 A key pinned independently can identify the signer of this import.

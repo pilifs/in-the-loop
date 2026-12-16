@@ -564,6 +564,9 @@ A [preservation check](llm-dlc/tools/loop_review/capacity.md#require-evidence-of
 The [counterproposal experiment](llm-dlc/tools/loop_review/capacity_calibration.py) derives plans with and without reservations, then measures hidden conflicts against the retained claims.
 [Worker review procedure](llm-dlc/tools/loop_review/admissions.md#change-the-worker-ceiling)
 The [assembly inbox rule](llm-dlc/tools/inbox_policy.py) decides which deliveries the watcher flags and also applies to [reconciled notifications](llm-dlc/tools/loop_review/delivery.py) in a policy review.
+[Inbox capture](llm-dlc/tools/loop_review/inbox_capture.py) checks the current sealed attempts within the job import batches. Packaging, Git verification and reference import use this path.
+The [Rust inventory check](engine/src/bindings.rs) accounts for both expected and observed records, matching only unique keys with the same subject and commitment.
+[Private coverage](llm-dlc/tools/loop_review/sharing.md#check-notification-coverage) lists excluded files and jobs with gaps separately from the signed review. The original v1 delivery module stays byte-pinned for comparison.
 The [run controller](llm-dlc/tools/single_run.py) holds assembly attempts pending across polls of `wait`, `jobs` and `collect`.
 Only after flushing the report does it ask the [keeper](llm-dlc/tools/queue_keeping.py) to merge those attempts into `assemblyDelivered` under the writer lock.
 An interrupted acknowledgement can repeat a report.

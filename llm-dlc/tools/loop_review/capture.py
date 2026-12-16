@@ -10,6 +10,9 @@ from .files import HISTORY
 from .pinned import LocalTree
 
 
+JOB_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,159}")
+
+
 def _seconds(value):
     if type(value) is bool:
         raise ValueError("boolean duration")
@@ -122,9 +125,11 @@ def project(job, receipt, runs, sources):
     return row
 
 
-def capture(git, *, observe=None, audit=None):
+def capture(git, *, observe=None, audit=None, project_batch=None):
+    """Project optional evidence while the reconciled source batch is still available."""
     runs, audit, rows = lineage.by_run(git), audit or Audit(), []
     for batch, refs in job_history.reconciled(git, audit):
+        start = len(rows)
         for key, (job, receipt) in batch.items():
             if observe:
                 observe(job, receipt)
@@ -134,20 +139,26 @@ def capture(git, *, observe=None, audit=None):
                 rows.append(project(job, receipt, runs, sources))
             except (KeyError, TypeError, IndexError, AttributeError, ValueError, OverflowError):
                 rows.append(dict(id=key, sources=sources, gap="invalid time evidence", invalid=True))
+        if project_batch:
+            project_batch(batch, refs, rows[start:])
     for key, reason in audit.details["jobs"]["conflicts"].items():
         rows.append(dict(id=key, gap=reason, invalid=True, sources=[]))
     if not rows:
         raise ValueError("no factory jobs in the selected tree")
-    if any(not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,159}", row["id"]) for row in rows):
+    if any(not JOB_ID.fullmatch(row["id"]) for row in rows):
         raise ValueError("unsupported job identifier in cohort")
     return dict(schema=HISTORY, revision=git.sha, jobs=sorted(rows, key=lambda row: row["id"]),
                 sourceGaps=len(audit.gaps["job"]))
 
 
-def at(revision=None):
+def tree(revision=None):
     if revision is None:
         from records import head
         revision = head(ROOT)
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_./~-]*", revision):
         raise ValueError("expected a commit or branch")
-    return capture(LocalTree(ROOT, revision))
+    return LocalTree(ROOT, revision)
+
+
+def at(revision=None):
+    return capture(tree(revision))

@@ -41,15 +41,15 @@ def arguments(parser):
 
 def _example():
     """The cache is disposable. Its two pins come from this reader, never from the cache."""
-    from . import capture
+    from . import inbox_capture
     import immutable
 
     root = Path.home() / ".cache/in-the-loop/loop-review"
     doc, notices = root / (HISTORY + ".loop"), root / (INBOX + ".json")
     if not doc.exists() or not notices.exists():
         print(f"Importing {REVISION} from local Git for first use…", file=sys.stderr)
-        history = capture.at(REVISION)
-        inbox = delivery.capture(history)
+        history, inbox, coverage = inbox_capture.at(REVISION)
+        inbox_capture.describe(coverage)
         data, extra = encode(history), encode(inbox)
         if digest(data) != HISTORY or digest(extra) != INBOX:
             raise ValueError("the local Git import differs from the reference corpus")

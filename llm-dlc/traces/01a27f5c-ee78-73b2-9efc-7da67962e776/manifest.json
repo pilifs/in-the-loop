@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T20:14:24.525Z",
-  "duration_seconds": 18937,
+  "ended": "2026-12-16T20:23:16.412Z",
+  "duration_seconds": 19469,
   "stats": {
     "turns": 10,
-    "api_calls": 1559,
-    "tool_calls": 2762,
+    "api_calls": 1598,
+    "tool_calls": 2830,
     "tool_errors": 34,
     "compactions": 9,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 2917362,
-      "output_tokens": 571687,
-      "cache_read_input_tokens": 323749359,
+      "input_tokens": 2971085,
+      "output_tokens": 591303,
+      "cache_read_input_tokens": 331093406,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1392,
-    "Bash": 1274,
+    "exec": 1428,
+    "Bash": 1305,
     "apply_patch": 30,
-    "spawn_agent": 29,
+    "spawn_agent": 30,
     "followup_task": 26,
     "send_message": 10,
     "list_agents": 1
@@ -205,24 +205,24 @@
     {
       "index": 9,
       "started": "2026-12-16T20:05:21.483Z",
-      "ended": "2026-12-16T20:14:24.525Z",
+      "ended": "2026-12-16T20:23:16.412Z",
       "turns": 1,
-      "api_calls": 47,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 158571,
-        "output_tokens": 19556,
-        "cache_read_input_tokens": 5317340,
+        "input_tokens": 212294,
+        "output_tokens": 39172,
+        "cache_read_input_tokens": 12661387,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 165180
+      "peak_context_tokens": 217396
     }
   ],
   "log": {
-    "sha256": "78da00b393fceee18d7bbe665c90d2586be95109a6ddbe0b0ecb122717aa05c0",
-    "bytes": 23380356,
-    "lines": 12801,
+    "sha256": "d4f916677de97fc4cb46442c5f405a2174d513f528540fc809ac488898fcc5e5",
+    "bytes": 23803441,
+    "lines": 13125,
     "gzip_bytes": null,
-    "cutId": "cb24c7653aea1b2ce93cc8708740ad17a821eeafad4d66c02a49ce504e69994b",
+    "cutId": "d2836c32c41fc8e4b2c79c7f3fa9fd498b0a34d8a3d6e7a5d9a1d5795ec5bee8",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -563,6 +563,14 @@
       "summary": "Recover outstanding effects and their original journal positions",
       "body": "Recover a single outstanding group per slot while resuming a locked journal. The sample clock and delivery rule identify accepted settlements. The simulator checks each missing effect ID against its uninterrupted control. All 465 changed tests passed, along with debug and release engine tests and both 500-trial delivery pins. On 204,544 inputs the two readers agreed on all 256 outstanding sample requests with 2,932 versus 23,568 KiB median peak RSS.",
       "log_sha256": "78da00b393fceee18d7bbe665c90d2586be95109a6ddbe0b0ecb122717aa05c0"
+    },
+    {
+      "change_id": "spwvsvuvvwrmzwtlzwszlrwlrxomrxvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Account for every inbox file during the original job import",
+      "body": "Bind the current sealed attempt, collector receipt and expected notification before matching inventories in Rust. Expose a private coverage audit and keep prior signed reviews intact. Both readers reproduced all pins across 4,031 jobs and 213 deliveries, with 1,516 fewer Git path reads. Existing and newly signed packages verified against Git. All 2,974 changed tests passed.",
+      "log_sha256": "d4f916677de97fc4cb46442c5f405a2174d513f528540fc809ac488898fcc5e5"
     }
   ],
   "logs": {
@@ -941,6 +949,15 @@
       "lines": 12801,
       "gzip_bytes": null,
       "cutId": "cb24c7653aea1b2ce93cc8708740ad17a821eeafad4d66c02a49ce504e69994b",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "d4f916677de97fc4cb46442c5f405a2174d513f528540fc809ac488898fcc5e5": {
+      "url": null,
+      "bytes": 23803441,
+      "lines": 13125,
+      "gzip_bytes": null,
+      "cutId": "d2836c32c41fc8e4b2c79c7f3fa9fd498b0a34d8a3d6e7a5d9a1d5795ec5bee8",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

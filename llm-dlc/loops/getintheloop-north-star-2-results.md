@@ -4,6 +4,23 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How many notifications can a reviewer account for?
+
+The [private inbox audit](../tools/loop_review/sharing.md#check-notification-coverage) counted all 4,031 jobs and every notification file at `73efcaffb19e`.
+3,803 jobs were outside assembly delivery. Of 228 scoped jobs, 10 lacked a current attempt and five more lacked both a verified seal and a notification.
+The five attempts finished on 1 December, before the first recorded notifications. The evidence cannot establish a delivery failure.
+All 213 files matched current attempts, including three with integration conflicts.
+The workspace at `7fcad2581637` added seven unscoped jobs and gave the same coverage for scoped jobs.
+
+Native and source-only capture produced identical audit JSON, SHA-256 `d5d6197c49ea3d2043075e9c30cbeff7f409006f523cd19747e04931282bfcec` at the older revision.
+An existing signed package verified against Git. The detached reader and the local Git check both reproduced a new one.
+The historical time and inbox digests stayed unchanged.
+[Regression cases](../tools/test_loop_inbox.py) include duplicated destinations, missing and superseded attempts, altered alerts, invented conflicts and a mistyped attempt number.
+
+A fresh import used 10,679 Git path reads, one per distinct path, down from 12,195.
+Three warm filesystem trials per implementation on CPU 6 gave median import times of 3.80 seconds before and 3.38 seconds after, including the new coverage account.
+These were consecutive sets of in-process imports with local Git and read counting enabled. They exclude writing files, signing and isolated replay.
+
 ## What does a worker still owe after restart?
 
 The [new recovery path](../../engine/README.md#recover-pending-effects) checked 204,544 synthetic clock inputs across 512 slots in 200 groups.
