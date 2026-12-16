@@ -288,6 +288,9 @@ The reader checks the boundary and every later frame against the requested head.
 For an edit at a fixed position, the [replay index](engine/src/indexed.rs) rebuilds the affected slot from its initial or snapshot state with original partition offsets.
 The adapter must group all shared context in one slot and keep routing fixed. The [storage comparison](engine/examples/storage.rs) checks these edits against full replay.
 Writable resume, a complete audit and recovery of earlier effects still read the complete journal.
+For rules with one outstanding group per slot, the [pending projection](engine/src/journal/pending.rs) retains the original issuing positions and payloads under the writer lock.
+The clock settles only an accepted sample. Delivery settles only an exact acknowledgement and verifies the whole sink inventory before selecting missing committed requests.
+The [comparison](engine/examples/pending.rs) checks the projected sample requests against a retained history.
 After a lost append acknowledgement, the writer can [resolve a single batch](engine/README.md#resolve-an-uncertain-append) under its file lock.
 It checks the prior head, accepts either that exact prefix or its one matching successor and syncs before releasing receipts.
 External delivery still needs separate evidence from the sink.

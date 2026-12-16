@@ -1895,3 +1895,98 @@ fn all_survey_edits_match_the_unpartitioned_rule_across_word_boundaries() {
         tape[i].input.requested[0] ^= 1;
     }
 }
+
+#[test]
+fn resume_matches_only_outstanding_committed_ids_across_slots_and_refusals() {
+    use delivery::{Error, Input::*, Inventory, Item, Plan};
+    use std::fs;
+    let path = recovery_path("outstanding");
+    let items: Vec<_> = (0..5).map(|i| Item(format!("k{i}"), format!("d{i}"))).collect();
+    let plan = Plan::new(4, items.clone()).unwrap();
+    let id = Identity { slots: 2, ..ID };
+    let issue = |run| Event { run, input: Issue(items[..4].to_vec()) };
+    let outputs = |n: usize| items[..n].iter().map(|Item(k, v)| (k.clone(), v.clone())).collect::<Inventory>();
+    let ack = |run, n| Event { run, input: Acknowledge(outputs(n)) };
+    let writer = Journal::create(Local::create(&path).unwrap(), id, plan.clone()).unwrap();
+    let (writer, a) = writer.commit(0, &[issue(0), issue(0), issue(1)]).unwrap();
+    let (writer, b) = writer.commit(3, &[ack(0, 2), ack(1, 4), issue(0)]).unwrap();
+    let resume = |pin: &journal::Head| Journal::resume_pending(&path, id, plan.clone(), pin);
+    assert!(resume(b.head()).is_err());
+    drop(writer);
+    assert!(resume(a.head()).is_err());
+    let mut wrong = b.head().clone();
+    wrong.sha256 = a.head().sha256.clone();
+    assert!(resume(&wrong).is_err());
+    let view = resume(b.head()).unwrap();
+    assert!(resume(b.head()).is_err());
+    assert!(view.slots().eq([0]));
+    assert!(view.requests(0).eq(a.requests().take(4)));
+    assert!(view.requests(1).next().is_none());
+    assert_eq!(view.missing(2, &outputs(0)), Err(Error::InvalidState));
+    assert_eq!(view.missing(1, &outputs(3)), Err(Error::MissingOrConflictingOutput));
+    assert_eq!(view.missing(0, &outputs(5)), Err(Error::UnsolicitedOutput));
+    let mut visible = outputs(3);
+    visible.remove("k1");
+    let missing = view.missing(0, &visible).unwrap();
+    assert!(missing.iter().copied().eq(a.requests().take(4).skip(1).step_by(2)));
+    visible.insert("k2".into(), "edited".into());
+    assert_eq!(view.missing(0, &visible), Err(Error::MissingOrConflictingOutput));
+    assert!(view.missing(0, &outputs(4)).unwrap().is_empty());
+    assert!(view.slots().eq([0])); // Visibility alone cannot settle it.
+
+    let next = Event { run: 0, input: Issue(items[4..].to_vec()) };
+    let (writer, c) = view.into_writer().commit(6, &[ack(0, 4), next]).unwrap();
+    drop(writer);
+    let view = resume(c.head()).unwrap();
+    assert!(view.missing(0, &outputs(4)).unwrap().into_iter().eq(c.requests()));
+    assert_eq!(view.requests(0).next().unwrap().0.offset, 7);
+    drop(view);
+    let bytes = fs::read(&path).unwrap();
+    fs::write(&path, &bytes[..bytes.len() - 1]).unwrap();
+    assert!(resume(c.head()).is_err());
+    fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn refused_samples_leave_the_request_at_its_original_poll() {
+    use journal::simulation::Simulation;
+    let id = Identity { slots: 2, ..ID };
+    let sim = Simulation::new(id, StepProgress::new(1.0, 20.0, 2.0).unwrap()).unwrap();
+    let (sim, group) = sim.submit(&[poll(1, 3.0), poll(0, 2.0)], None).unwrap();
+    let (sim, _) = sim.submit(&[sample(0, 1, None), sample(1, 1, None), poll(1, 4.0)], None).unwrap();
+    let view = sim.restart_pending().unwrap();
+    assert!(view.slots().eq([1]));
+    assert!(view.requests(1).eq(group.requests().take(1)));
+    let (sim, _) = view.into_writer().submit(&[sample(1, 0, None)], None).unwrap();
+    assert_eq!(sim.restart_pending().unwrap().slots().len(), 0);
+}
+
+#[test]
+fn an_inconsistent_single_flight_contract_cannot_erase_a_request() {
+    use journal::{simulation::Simulation, SingleFlight};
+    #[derive(Clone, serde::Serialize)]
+    struct Broken;
+    #[derive(serde::Serialize)]
+    struct Message;
+    impl Rule for Broken {
+        type State = ();
+        type Input = bool;
+        type Decision = ();
+        type Effect = Message;
+        fn transition(&self, _: &mut (), _: At, issue: &bool, effects: &mut Vec<Message>) {
+            if *issue {
+                effects.push(Message);
+            }
+        }
+    }
+    impl SingleFlight for Broken {
+        fn settles(issue: &bool, _: &()) -> bool { !issue }
+    }
+    let event = |input| Event { run: 0, input };
+    for invalid in [vec![event(false)], vec![event(true), event(true)]] {
+        let sim = Simulation::new(ID, Broken).unwrap().submit(&invalid, None).unwrap().0;
+        assert!(sim.restart_pending().is_err());
+    }
+    let (sim, _) = Simulation::new(ID, Broken).unwrap().submit(&[event(true)], None).unwrap();
+    assert_eq!(sim.restart_pending().unwrap().requests(0).count(), 1);
+}

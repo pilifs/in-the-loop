@@ -161,3 +161,9 @@ impl Rule for StepProgress {
         Ok(state.stopped)
     }
 }
+
+impl crate::journal::SingleFlight for StepProgress {
+    fn settles(input: &Input, decision: &Self::Decision) -> bool {
+        matches!(input, Input::Sample { .. }) && decision.is_ok()
+    }
+}

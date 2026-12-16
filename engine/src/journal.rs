@@ -6,6 +6,8 @@ use std::fs::File;
 use std::io::{self, ErrorKind, Read, Seek, Write};
 use std::path::Path;
 
+mod pending;
+pub use pending::{Recovered, SingleFlight};
 pub mod simulation;
 mod snapshot;
 pub use snapshot::{history_from_snapshot, recover_from_snapshot, SnapshotPin};
@@ -144,20 +146,32 @@ impl<R: Rule> Committed<R> {
     }
 
     pub fn requests(&self) -> impl Iterator<Item = (EffectId<'_>, &R::Effect)> {
-        self.receipts.iter().flat_map(|r| {
-            r.effects.iter().enumerate().map(|(ordinal, request)| {
-                let key = EffectId {
-                    batch: &self.head.sha256,
-                    offset: r.at.offset,
-                    ordinal,
-                };
-                (key, request)
-            })
-        })
+        self.receipts.iter().flat_map(|r| requests(&self.head.sha256, r.at, &r.effects))
     }
 }
 
+fn requests<'a, E>(batch: &'a str, at: At, effects: &'a [E])
+    -> impl ExactSizeIterator<Item = (EffectId<'a>, &'a E)>
+{
+    effects.iter().enumerate().map(move |(ordinal, request)| {
+        (EffectId { batch, offset: at.offset, ordinal }, request)
+    })
+}
+
 type Group<R> = (Vec<Event<<R as Rule>::Input>>, Committed<R>);
+
+// Internal only. Never let a callback see an intermediate group before
+// the final pin, EOF and (for a writer) storage sync have been checked.
+trait Projection<R: Rule> {
+    fn retain(&mut self, group: Group<R>) -> io::Result<()>;
+}
+
+impl<R: Rule> Projection<R> for Vec<Group<R>> {
+    fn retain(&mut self, group: Group<R>) -> io::Result<()> {
+        self.push(group);
+        Ok(())
+    }
+}
 
 /// A verified, decoded history for repeated offline review. A full history
 /// starts with default state. [history_from_snapshot] retains the verified
@@ -519,10 +533,10 @@ fn scan<R: JournalRule>(
     id: Identity,
     rule: R,
     pin: Option<&Head>,
-    groups: Option<&mut Vec<Group<R>>>,
+    projection: Option<&mut dyn Projection<R>>,
 ) -> io::Result<(Owner<R>, Head)> {
     let parent = check_header(&mut reader, id, &rule)?;
-    scan_tail(reader, Owner::new(rule, id.slots as usize), parent, pin, groups)
+    scan_tail(reader, Owner::new(rule, id.slots as usize), parent, pin, projection)
 }
 
 fn check_header(reader: &mut impl Read, id: Identity, rule: &impl Serialize) -> io::Result<String> {
@@ -539,9 +553,9 @@ fn scan_tail<R: JournalRule>(
     owner: Owner<R>,
     parent: String,
     pin: Option<&Head>,
-    groups: Option<&mut Vec<Group<R>>>,
+    projection: Option<&mut dyn Projection<R>>,
 ) -> io::Result<(Owner<R>, Head)> {
-    let result = scan_prefix(&mut reader, owner, parent, pin, groups)?;
+    let result = scan_prefix(&mut reader, owner, parent, pin, projection)?;
     if pin.is_some() {
         require_end(&mut reader)?;
     }
@@ -562,16 +576,16 @@ fn scan_prefix<R: JournalRule>(
     mut owner: Owner<R>,
     mut parent: String,
     pin: Option<&Head>,
-    mut groups: Option<&mut Vec<Group<R>>>,
+    mut projection: Option<&mut dyn Projection<R>>,
 ) -> io::Result<(Owner<R>, Head)> {
     let mut payload = Vec::new();
     let mut batch = Batch::default();
     while pin.is_none_or(|p| owner.next_offset() < p.next) {
         let Some(hash) = read_frame(reader, &mut payload)? else { break };
-        let (events, receipts) = batch.verify(&mut owner, &parent, &payload, groups.is_some())?;
-        if let Some(kept) = &mut groups {
+        let (events, receipts) = batch.verify(&mut owner, &parent, &payload, projection.is_some())?;
+        if let Some(kept) = &mut projection {
             let head = Head { next: owner.next_offset(), sha256: hash.clone() };
-            kept.push((events, Committed { head, receipts }));
+            kept.retain((events, Committed { head, receipts }))?;
         }
         parent = hash;
     }
@@ -623,7 +637,7 @@ impl<R: JournalRule> Journal<R, Local> {
     /// Resume only a fully checked history at an externally known head.
     /// Never truncate a tail or resubmit effects during recovery.
     pub fn resume(path: impl AsRef<Path>, id: Identity, rule: R, pin: &Head) -> io::Result<Self> {
-        Self::reopen(path, id, rule, pin, None).map(|(writer, _)| writer)
+        Self::reopen(path, id, rule, pin, Reopen::Resume).map(|(writer, _)| writer)
     }
 
     /// Resolve one uncertain local append under the writer lock. Supply
@@ -646,7 +660,7 @@ impl<R: JournalRule> Journal<R, Local> {
         previous: &Head,
         attempted: &[Event<R::Input>],
     ) -> io::Result<(Self, Option<Committed<R>>)> {
-        Self::reopen(path, id, rule, previous, Some(attempted))
+        Self::reopen(path, id, rule, previous, Reopen::Resolve(attempted))
     }
 
     fn reopen(
@@ -654,14 +668,22 @@ impl<R: JournalRule> Journal<R, Local> {
         id: Identity,
         rule: R,
         pin: &Head,
-        attempted: Option<&[Event<R::Input>]>,
+        mode: Reopen<'_, R>,
     ) -> io::Result<(Self, Option<Committed<R>>)> {
         let mut file = File::options().read(true).append(true).open(path)?;
         file.try_lock()?;
-        let (checked, resolved) = Checked::read(&mut file, id, rule, pin, attempted)?;
+        let (checked, resolved) = Checked::read(&mut file, id, rule, pin, mode)?;
         file.sync_data()?;
         Ok((checked.attach(Local(file)), resolved))
     }
+}
+
+// A projection must cover the whole journal. Resolution may consume a
+// successor past the supplied pin and returns that group separately.
+enum Reopen<'a, R: Rule> {
+    Resume,
+    Project(&'a mut dyn Projection<R>),
+    Resolve(&'a [Event<R::Input>]),
 }
 
 // An exact prefix and at most one verified successor. Both the locked file
@@ -680,11 +702,18 @@ impl<R: JournalRule> Checked<R> {
         id: Identity,
         rule: R,
         pin: &Head,
-        attempted: Option<&[Event<R::Input>]>,
+        mode: Reopen<'_, R>,
     ) -> io::Result<(Self, Option<Committed<R>>)> {
         let header_sha256 = check_header(&mut reader, id, &rule)?;
         let start = Owner::new(rule, id.slots as usize);
-        let (mut owner, mut head) = scan_prefix(&mut reader, start, header_sha256.clone(), Some(pin), None)?;
+        let (attempted, projection) = match mode {
+            Reopen::Resume => (None, None),
+            Reopen::Project(view) => (None, Some(view)),
+            Reopen::Resolve(inputs) => (Some(inputs), None),
+        };
+        let (mut owner, mut head) = scan_prefix(
+            &mut reader, start, header_sha256.clone(), Some(pin), projection,
+        )?;
         let mut batch = Batch::default();
         let mut resolved = None;
         if let Some(inputs) = attempted {

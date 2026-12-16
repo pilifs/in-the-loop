@@ -236,3 +236,28 @@ pub fn verify(plan: Plan, events: Vec<Input>, inventory: &Inventory) -> Result<V
     }
     owner.reconcile(0, inventory)
 }
+
+impl crate::journal::SingleFlight for Plan {
+    fn settles(input: &Input, decision: &Self::Decision) -> bool {
+        matches!(input, Input::Acknowledge(_)) && decision.is_ok()
+    }
+}
+
+impl<W: AsRef<crate::Owner<Plan>>> crate::journal::Recovered<Plan, W> {
+    /// Return only the missing committed effects after checking every
+    /// observed output. Each slot needs its own independent inventory.
+    pub fn missing(&self, run: u32, inventory: &Inventory)
+        -> Result<Vec<(crate::journal::EffectId<'_>, &Item)>, Error>
+    {
+        let owner = self.owner();
+        let statuses = owner.reconcile(run, inventory)?;
+        let state = owner.state(run).ok_or(Error::InvalidState)?;
+        let range = state.acknowledged..state.issued;
+        if !self.requests(run).map(|(_, item)| item).eq(&owner.rule.items[range.clone()]) {
+            return Err(Error::InvalidState);
+        }
+        Ok(self.requests(run).zip(&statuses[range])
+            .filter_map(|(pair, status)| (*status == Status::Pending).then_some(pair))
+            .collect())
+    }
+}

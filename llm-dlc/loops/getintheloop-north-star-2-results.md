@@ -4,6 +4,27 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## What does a worker still owe after restart?
+
+The [new recovery path](../../engine/README.md#recover-pending-effects) checked 204,544 synthetic clock inputs across 512 slots in 200 groups.
+It found the same 256 unsettled requests as the full history, including the issuing frame, offset, ordinal and elapsed time.
+The last group contains refused polls and samples against earlier outstanding polls.
+Both readers printed SHA-256 `4abfa2ea69c419a00a24ff8d4bc952b7bcc4820a340ece6495a6b558da0d4b0a`.
+
+| Reader | Median peak RSS | Median time |
+|---|---:|---:|
+| Full history and selection | 23,568 KiB | 174.56 ms |
+| Locked resume with pending requests | 2,932 KiB | 173.93 ms |
+
+Nine alternating pairs used new release processes on CPU 6 with the same warm 29,866,498-byte file.
+Linux VmHWM covers the whole process. The timers run from parsed arguments through printing the requests and dropping the history or writer.
+Both paths reread every frame. The resumed writer also locks and syncs the file.
+
+Every one of the 500 [signed inbox simulations](../tools/loop_review/recovery.md#simulate-worker-interruptions) now checks the original committed positions of the recovered outputs against the uninterrupted control.
+The trials restored 3,721 missing outputs and reused 3,828 visible outputs across interrupted batches.
+The report retained SHA-256 `e849afdfdc028ca1b42e5dd91f7a1bfb20635c31cef8528f74fabfb682a675ad`.
+The detached reader verified all 213 supported outputs in the final simulated inventory. No external delivery took place.
+
 ## Can a one-second step have a poll at 100 seconds?
 
 The previous raw reader counted that poll as a verified journal. It also accepted integer zero for a false overrun flag and skipped an integer truncation marker.

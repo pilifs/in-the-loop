@@ -491,7 +491,7 @@ Keep the rule, configuration, slot mapping and encoding stable for the revision.
 Before committing inputs or returning a snapshot pin, the writer decodes the values and checks both value equality and the exact re-encoded bytes.
 The first check catches fields skipped by the codec. The second catches a decoder that normalizes a signed zero.
 Receipts take ownership of the serialized effects. The rule can emit requests that do not implement `Clone`.
-Recovery retains those values only when a caller requests the committed groups.
+Recovery discards those values unless a caller requests the history or outstanding effects.
 Rules still own the meaning of their values and must exclude mutable shared state and lossy formats.
 Keep large artifacts outside the log and bind their digests. Store pins independently.
 The format is for local experiments with trusted inputs. It provides neither access control nor proof of origin.
@@ -539,6 +539,33 @@ Each trial owns its writer. An error identifies the earliest failing trial when 
 
 ### Recover pending effects
 
+When a slot has at most one outstanding group, implement [SingleFlight](src/journal/pending.rs).
+The rule identifies which accepted input settles the group. A refusal leaves it open.
+Replay refuses a second outstanding group or a settlement with no corresponding issue.
+Rules with overlapping groups or partial acknowledgements need their own accounting over the full history.
+
+`Journal::resume_pending` holds the exclusive writer lock and checks the full journal through the exact external head and EOF.
+After sync, `slots()` lists every slot with outstanding work.
+`requests(run)` borrows the original committed effects with their issuing frame digest, offset and ordinal.
+The projection retains one group per outstanding slot plus temporary space for the frame being checked.
+No snapshot contains those original frame IDs. Consume the view with `into_writer()` to admit more inputs.
+`Simulation::restart_pending` uses the same projection in memory.
+
+The [sample clock](src/timeout.rs) settles a request only on a valid sample at the requested offset.
+The [comparison](examples/pending.rs) prints each unsettled sample request and its original ID.
+Run each reader in its own process to compare peak resident memory on Linux.
+Use a fresh directory on the device under study.
+
+```sh
+cargo build --locked --offline --manifest-path engine/Cargo.toml --release --example pending
+bench=engine/target/release/examples/pending
+dir=$(mktemp -d "$TMPDIR/pending-XXXXXXXX")
+pin=$("$bench" create "$dir/log")
+"$bench" resume "$dir/log" "$pin" >"$dir/resumed"
+"$bench" audit "$dir/log" "$pin" >"$dir/history"
+cmp "$dir/resumed" "$dir/history"
+```
+
 [Delivery](src/delivery.rs) is a rule for a fixed plan and an inspectable sink.
 Each item carries a stable application key and a commitment to the expected output.
 The ordered keys must be unique. Changing the batch size preserves those keys.
@@ -552,6 +579,10 @@ Use a single slot for one queue.
 * After interruption, reconcile the reported inventory with committed state.
   Every acknowledged file must match. A pending group may have any subset visible.
   A visible output still needs acknowledgement. Absence alone cannot justify retrying an irreversible action.
+
+For a recovered plan, `missing(run, &inventory)` validates the full slot inventory and returns the original IDs and payloads of just the absent requests.
+An empty list can mean that all outstanding requests are visible. Commit the corresponding acknowledgement separately.
+Use a distinct sink namespace for each slot.
 
 The [inbox reader](../llm-dlc/tools/loop_review/recovery.md) applies this rule to a separate copy of recorded notifications.
 The Python adapter verifies v1 framing and computes each commitment from the original request bytes, including the file's final line feed.

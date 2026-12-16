@@ -1,6 +1,7 @@
 //! Exercise the actual writer and restart path in disposable memory.
 //! Only the store is simulated. Receipts are for comparison, never dispatch.
 use super::{invalid, Checked, Committed, Event, Head, Identity, Journal, JournalRule, Owner, Store};
+use super::{pending::Pending, Reopen, Recovered, SingleFlight};
 use std::fmt;
 use std::io::{self, Cursor, ErrorKind};
 
@@ -63,6 +64,12 @@ pub struct Simulation<'a, R: JournalRule> {
     writer: Journal<R, Memory>,
 }
 
+impl<R: JournalRule> AsRef<Owner<R>> for Simulation<'_, R> {
+    fn as_ref(&self) -> &Owner<R> {
+        self.writer.owner()
+    }
+}
+
 impl<'a, R: JournalRule + Clone> Simulation<'a, R> {
     pub fn new(id: Identity<'a>, rule: R) -> io::Result<Self> {
         let writer = Journal::create(Memory::default(), id, rule.clone())?;
@@ -82,9 +89,23 @@ impl<'a, R: JournalRule + Clone> Simulation<'a, R> {
     }
 
     /// Discard the owner and reopen the bytes at the exact committed head.
-    pub fn restart(mut self) -> io::Result<Self> {
+    pub fn restart(self) -> io::Result<Self> {
+        self.reopen(Reopen::Resume)
+    }
+
+    /// Recover outstanding requests with the same checks as the local writer.
+    pub fn restart_pending(self) -> io::Result<Recovered<R, Self>>
+    where
+        R: SingleFlight,
+    {
+        let mut pending = Pending::default();
+        let writer = self.reopen(Reopen::Project(&mut pending))?;
+        Ok(Recovered::new(writer, pending))
+    }
+
+    fn reopen(mut self, mode: Reopen<'_, R>) -> io::Result<Self> {
         let Journal { store, head, .. } = self.writer;
-        let (checked, _) = Checked::read(Cursor::new(&store.bytes), self.id, self.rule.clone(), &head, None)?;
+        let (checked, _) = Checked::read(Cursor::new(&store.bytes), self.id, self.rule.clone(), &head, mode)?;
         self.writer = checked.attach(store);
         Ok(self)
     }
@@ -105,7 +126,7 @@ impl<'a, R: JournalRule + Clone> Simulation<'a, R> {
             Err(error) => {
                 let Interrupted(bytes) = error.downcast::<Interrupted>()?;
                 let restored = Checked::read(
-                    Cursor::new(&bytes), self.id, self.rule.clone(), &previous, Some(inputs),
+                    Cursor::new(&bytes), self.id, self.rule.clone(), &previous, Reopen::Resolve(inputs),
                 );
                 let (checked, resolved) = match restored {
                     Err(e) if matches!(cut, Some(Cut::Inside(_))) && e.kind() == ErrorKind::UnexpectedEof => {

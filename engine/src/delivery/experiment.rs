@@ -120,24 +120,22 @@ fn execute(plan: &Plan, trial: Option<&Trial>, control: Option<&Run>) -> io::Res
                 }
                 if let Some(t) = selected {
                     interrupted = outputs.clone();
-                    log = log.restart()?;
+                    let recovered = log.restart_pending()?;
                     // A different digest must stop all recovery, even
                     // when the rest of the group has not yet been written.
                     let mut bad = outputs.clone();
                     bad.insert(expected[0].0.clone(), String::new());
-                    check(log.owner().next_action(0, &bad) == Err(Error::MissingOrConflictingOutput),
+                    check(recovered.missing(0, &bad) == Err(Error::MissingOrConflictingOutput),
                           "conflicting visible output accepted")?;
-                    let pending = expected.iter().enumerate()
-                        .filter_map(|(i, item)| (t.visible >> i & 1 == 0).then_some(item));
-                    match action(log.owner(), &outputs)? {
-                        Action::Missing(items) if !items.is_empty() && items.iter().copied().eq(pending.clone()) => {
-                            for item in items {
-                                publish(&mut outputs, item)?;
-                            }
-                        }
-                        Action::Propose(Input::Acknowledge(_)) if pending.count() == 0 => {}
-                        _ => return Err(io::Error::other("wrong recovery after worker restart")),
+                    let missing = recovered.missing(0, &outputs)
+                        .map_err(|e| io::Error::other(format!("inventory differs: {e:?}")))?;
+                    let original = &control.unwrap().groups[position];
+                    let pending = original.requests().filter(|(key, _)| t.visible >> key.ordinal & 1 == 0);
+                    check(missing.iter().copied().eq(pending), "changed request after worker restart")?;
+                    for (_, item) in missing {
+                        publish(&mut outputs, item)?;
                     }
+                    log = recovered.into_writer();
                 }
             } else {
                 check(group.requests().next().is_none(), "acknowledgement issued work")?;
