@@ -52,8 +52,9 @@ Fork a different proposal on the [ordinary review page](README.md).
 An author can answer the rule inputs without receiving the recorded jobs, outcomes, real commands or expected answers.
 The baseline reader reconstructs the questions and evaluates the returned data.
 It never imports a module named by the answer file.
-Build that reader **before editing the rules**.
-This also lets you check changes to `timeout_policy.py` whose source digest would prevent a candidate reader from reproducing the original receipt on its own.
+Use a trusted reader built separately from the candidate.
+The reader retains [version 1](time_v1.py) for the baseline while `answer` uses the executable’s runner functions.
+[Check a working-tree edit directly](impact.md) for typed input comparisons including both limits and warnings.
 
 ```sh
 python3 -I -S "$out/candidate.pyz" answer "$out/inputs.json" --out "$out/answers.json"

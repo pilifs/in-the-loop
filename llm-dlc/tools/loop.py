@@ -12,8 +12,11 @@ from loop_review import PORTABLE, bundle, digest, edits, encode, engine, files
 
 
 def parser():
+    from loop_review import impact
+
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = cli.add_subparsers(dest="command", required=True)
+    impact.arguments(commands.add_parser("impact", help=impact.__doc__, allow_abbrev=False))
     if not PORTABLE:
         from loop_review.quorum import rehearse
         rehearse.arguments(commands.add_parser("rehearse-inbox", help=rehearse.__doc__, allow_abbrev=False))
@@ -406,6 +409,9 @@ def evaluate(args):
 def main():
     started = time.perf_counter()
     args = parser().parse_args()
+    if args.command == "impact":
+        from loop_review import impact
+        return impact.run(args, offline)
     if args.command == "rehearse-inbox":
         from loop_review.quorum import rehearse
         return rehearse.run(args)

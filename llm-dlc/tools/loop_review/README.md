@@ -1,5 +1,9 @@
 # Review a change to the factory
 
+[Check an edit already in the checkout](impact.md) with `python3 llm-dlc/tools/loop.py impact --check`.
+It compares the runner’s actual job budgets, step limits and warnings with recorded decisions.
+Add `--intent RECEIPT` for an intentional change.
+
 [Turn a proposal into a runner edit](implementation.md) and check the actual code against the review, including an equality case that history alone misses.
 
 [Witness both implementations](witness.md) to record the exact question, program, order and response for each attempt under a separate signing key.
@@ -106,7 +110,7 @@ An unknown job contributes to the gap count even on a successful check.
   It follows ordering and definition events up to the first matching launch.
   A later job can belong to a resumed leg.
   Missing clocks stay unknown. Collection and the committed index establish local availability only.
-* [Replay](engine.py) calls the [live rules](../../../jobs/timeout_policy.py) on recorded estimates, explicit overrides, ceilings and requested steps.
+* [Replay](engine.py) calls the [version 1 rules](time_v1.py) preserved from [the runner](../../../jobs/timeout_policy.py) on recorded estimates, explicit overrides, ceilings and requested steps.
   The duration warning is checked separately against the runner’s attention entry.
   The comparison holds admission fixed for each job. It does not simulate cascading scheduler changes.
   A step threshold starts stall checks. Only the separate runner ceiling stops work regardless of progress.

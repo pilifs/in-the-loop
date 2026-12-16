@@ -12,6 +12,40 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## Start with the source edit
+
+[One command](../tools/loop_review/impact.md) checks a working tree even when the edit came before the proposal.
+At `73efcaffb19e`, 3,704 jobs had both a budget and a warning, 148 had only a warning, 21 had only a budget and 158 had neither.
+The unchanged runner matched every supported decision, including 5,793 step limits and 213 inbox flags.
+The reference rules remain byte-identical to those in earlier review receipts.
+
+| Edit on 16 December | Changes among 3,873 assessed jobs | Open worker outcomes | Warnings withheld | Inbox flags changed / open |
+|---|---:|---:|---:|---:|
+| [Test warnings above 1.25](../tools/loop_review/examples/test-only.json) | 1 | 0 | 0 | 1 / 0 |
+| Same warning with an accidental 1× budget | 1,949 | 1,949 | 1,940 | 0 / 187 |
+| [1× budget except resolution](../tools/loop_review/examples/keep-resolution.json) | 1,229 | 1,229 | 1,223 | 0 / 105 |
+| Change just the step limit to 599 seconds at floating-point 600 | 188 | 188 | 188 | 0 / 1 |
+
+The step edit left every job limit alone.
+Three recorded passes newly crossed a step threshold.
+The reader cannot predict whether they would stop.
+A control that warned on floating-point zero exposed a false pass during development.
+Combining numerically equal questions had substituted the generated integer zero.
+Keeping their encodings separate caught all 360 changed warnings and 16 flag changes.
+The test-only edit including equality passed the historical comparisons but failed one of 71 generated controls.
+Leaving the runner unedited against that declaration missed the intended Pulsar warning.
+
+Seven fresh Python 3.14.4 processes on the same Ryzen machine with warm files took a median 623 ms for the checkout check,
+798 ms for the test warning with its intent and 806 ms for the resolution exception with its intent.
+These include startup, input verification, three isolated candidate processes and terminal output.
+The first Git import and baseline check took 6.16 seconds.
+Replaying the strict warning comparison from the numbered import and unsigned answers in a separate network namespace with an empty executable path took a median 471 ms.
+Both numbered versions reproduced their HTML byte for byte.
+Changes to response types, order, count, values or code identities failed, as did omitting the declared intent.
+Chromium opened nine reviews offline at widths of 390 and 1,280 pixels.
+The observations cover the two time-rule modules on one host.
+No host budget or live warning threshold changed.
+
 ## Two implementations and a local witness
 
 A [separate signing process](../tools/loop_review/witness.md) registered two runner programs for a review of the 1.50 warning threshold.

@@ -9,7 +9,9 @@ PORTABLE = isinstance(__loader__, zipimporter)
 ROOT = None if PORTABLE else Path(__file__).resolve().parents[3]
 if not PORTABLE:
     sys.path.insert(0, str(ROOT / "jobs"))
-import timeout_policy as rules  # noqa: E402
+# V1 receipts bind the original jobs/timeout_policy.py byte for byte. Never
+# import a working-tree candidate while reconstructing its expected answers.
+from . import time_v1 as rules  # noqa: E402
 
 
 def encode(value):

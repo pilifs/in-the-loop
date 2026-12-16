@@ -51,23 +51,29 @@ def observe(program: bytes, inputs: bytes) -> tuple[str, int | None, bytes | Non
 
 
 def _candidate(path, expected):
-    import io
-    import zipfile
     from . import digest
 
     raw = Path(path).read_bytes()
     if digest(raw) != expected:
         raise ValueError("candidate differs from the trusted program digest")
+    code = {k: digest(v) for k, v in sources(raw).items()}
+    return dict(programSha256=expected, code=code), raw
+
+
+def sources(raw):
+    import io
+    import zipfile
+
     code = {}
     try:
         with zipfile.ZipFile(io.BytesIO(raw)) as program:
             for key, name in (("choices", "runner_time.py"), ("rules", "timeout_policy.py")):
                 if program.namelist().count(name) != 1:
                     raise ValueError("missing or ambiguous runner source in program")
-                code[key] = digest(program.read(name))
+                code[key] = program.read(name)
     except zipfile.BadZipFile as exc:
         raise ValueError("expected a trusted Python reader archive") from exc
-    return dict(programSha256=expected, code=code), raw
+    return code
 
 
 def run(args):

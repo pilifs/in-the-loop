@@ -30,6 +30,38 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_source_edit_keeps_typed_partial_inputs_and_stops_at_a_changed_step(self):
+        import runner_time
+        import timeout_policy
+        from loop_review import impact
+
+        h = history()
+        full, = h["jobs"]
+        h["jobs"] += [dict(full, id="two", ceiling=None, ratio=0.0, warning=False)]
+        inbox = {f["id"]: dict(otherAttention=0, conflicts=0) for f in h["jobs"]}
+        seen = []
+
+        def respond(q):
+            seen.extend(q["calls"])
+            return implementation.answer(q)
+
+        def warn(_, purpose, ratio):
+            return (type(ratio) is float and ratio == 0) or rules.warn(ratio)
+
+        with mock.patch.object(runner_time, "warning", warn), mock.patch.object(timeout_policy, "step_limit", return_value=300):
+            report, answers = impact.compare(h, digest(encode(h)), None, inbox, respond)
+        changed, partial = report["rows"]
+        self.assertEqual(changed["before"]["timeout"], changed["after"]["timeout"])
+        self.assertNotEqual(changed["candidateRequest"], changed["recordedRequest"])
+        self.assertTrue(changed["delivery"]["open"])
+        self.assertNotIn(("warning", full["purpose"], 4.1), seen)
+        self.assertEqual(partial["drift"], [dict(rule="warning", expected=False, actual=True)])
+        self.assertTrue(partial["delivery"]["open"])
+        self.assertEqual(report["impact"]["partial"], 1)
+        self.assertEqual(report["impact"]["withheldWarnings"], 1)
+        replies = iter(answers)
+        self.assertEqual(impact.compare(h, digest(encode(h)), None, inbox, lambda _: next(replies))[0], report)
+
     def test_witness_accounts_for_a_missing_answer_even_after_an_earlier_match(self):
         import io
         import json

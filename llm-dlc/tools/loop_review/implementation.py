@@ -9,11 +9,11 @@ ANSWERS = "factory-time-answers/v1"
 HEX = re.compile("[0-9a-f]{64}")
 
 
-def _budget(fact):
+def budget_input(fact):
     return ("budget", fact["purpose"], fact["estimate"], fact["explicit"], fact["ceiling"])
 
 
-def _warning(fact):
+def warning_input(fact):
     return ("warning", fact["purpose"], fact["ratio"])
 
 
@@ -57,10 +57,10 @@ def questions(report):
         # Ask about the unchanged rule too. A proposed warning can match perfectly
         # while an implementation accidentally changes the request that led to it.
         if "timeout" in row["after"]:
-            probes.add(_budget(row["evidence"]))
+            probes.add(budget_input(row["evidence"]))
             steps.update(_step(row, s) for s in row["evidence"]["steps"])
         if type(row["after"].get("warning")) is bool:
-            probes.add(_warning(row["evidence"]))
+            probes.add(warning_input(row["evidence"]))
     return dict(schema=QUESTIONS, kind=kind, calls=sorted(probes, key=encode), steps=sorted(steps, key=encode))
 
 
@@ -92,31 +92,32 @@ def validate_questions(q):
 
 def answer(q):
     """Run the candidate checkout's own functions. The input never names a module or command."""
-    import runner_time
-
     validate_questions(q)
-    steps = [rules.step_limit(limit, {} if explicit is None else {"timeout": explicit})
+    import runner_time
+    import timeout_policy as candidate
+
+    steps = [candidate.step_limit(limit, {} if explicit is None else {"timeout": explicit})
              for limit, explicit in q["steps"]]
-    calls = [runner_time.warning(rules, *args) if kind == "warning" else runner_time.budget(rules, *args)
+    calls = [runner_time.warning(candidate, *args) if kind == "warning" else runner_time.budget(candidate, *args)
              for kind, *args in q["calls"]]
     return dict(schema=ANSWERS, questionsSha256=digest(encode(q)), calls=calls, steps=steps,
-                code=dict(choices=files.source_digest(runner_time), rules=files.source_digest(rules)))
+                code=dict(choices=files.source_digest(runner_time), rules=files.source_digest(candidate)))
 
 
-def _answers(keys, values):
+def _answers(keys, values, identity):
     if not isinstance(values, list) or len(keys) != len(values):
         raise ValueError("missing or extra time decisions")
     result = {}
     for key, value in zip(keys, values, strict=True):
         if not (type(value) is bool if key[0] == "warning" else engine.number(value)):
             raise ValueError("invalid time decision")
-        result[tuple(key)] = value
+        result[identity(key)] = value
     return result
 
 
 def _limits(row, calls, steps, violations):
     fact = row["evidence"]
-    actual = calls[_budget(fact)]
+    actual = calls[budget_input(fact)]
     expected = row["after"]["timeout"]
     if actual > fact["ceiling"]:
         violations.append(dict(id=row["id"], rule="runner ceiling", maximum=fact["ceiling"], actual=actual))
@@ -135,7 +136,7 @@ def _limits(row, calls, steps, violations):
 
 def _flag(row, calls):
     fact = row["evidence"]
-    actual = calls[_warning(fact)]
+    actual = calls[warning_input(fact)]
     expected = row["after"]["warning"]
     if actual == expected:
         return None
@@ -148,15 +149,15 @@ def _flag(row, calls):
     return change
 
 
-def validate(q, answers):
+def validate(q, answers, *, identity=tuple):
     """Check a typed response even when the original jobs are unavailable."""
     if (not isinstance(answers, dict) or set(answers) != {"schema", "questionsSha256", "calls", "steps", "code"}
             or answers["schema"] != ANSWERS or answers["questionsSha256"] != digest(encode(q))
             or not isinstance(answers["code"], dict) or set(answers["code"]) != {"choices", "rules"}
             or not all(isinstance(v, str) and HEX.fullmatch(v) for v in answers["code"].values())):
         raise ValueError("answers belong to another set of time rule inputs or code is missing")
-    calls = _answers(q["calls"], answers["calls"])
-    steps = _answers(q["steps"], answers["steps"])
+    calls = _answers(q["calls"], answers["calls"], identity)
+    steps = _answers(q["steps"], answers["steps"], identity)
     return calls, steps
 
 
@@ -205,7 +206,7 @@ def conflicts(report):
     for row in report["rows"]:
         if row["outcome"] == "unknown":
             continue
-        for key, arguments in (("timeout", _budget), ("warning", _warning)):
+        for key, arguments in (("timeout", budget_input), ("warning", warning_input)):
             answer = row["after"].get(key)
             if answer is None:
                 continue

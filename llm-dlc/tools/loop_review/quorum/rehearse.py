@@ -53,7 +53,7 @@ def exercise(plan, work, jdk, jars, backup):
     for name, path in jars.items():
         box.extend(["--ro-bind", path, "/jars/" + name])
     for path in (HERE / "Journal.java", HERE / "peers.py", HERE / "driver.py", ROOT / "jobs/immutable.py",
-                 ROOT / "jobs/timeout_policy.py", ROOT / "llm-dlc/tools/loop_review/__init__.py",
+                 ROOT / "llm-dlc/tools/loop_review/time_v1.py", ROOT / "llm-dlc/tools/loop_review/__init__.py",
                  ROOT / "llm-dlc/tools/loop_review/outbox.py"):
         dest = "loop_review/" + path.name if path.parent.name == "loop_review" else path.name
         box.extend(["--ro-bind", path, "/src/llm-dlc/tools/" + dest])

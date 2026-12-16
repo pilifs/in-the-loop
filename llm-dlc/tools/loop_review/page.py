@@ -12,12 +12,14 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
-    view = dict(report, baseline=DEFAULT, disclosure=evidence, alternate={} if implementation or journal or witness else edits.alternatives(report),
+    fixed = implementation or journal or witness or report.get("impact")
+    view = dict(report, baseline=DEFAULT, disclosure=evidence, alternate={} if fixed else edits.alternatives(report),
                 parent=edits.identity(report), allPurposes=PURPOSES, comparison=comparison,
                 branch=branch, sourceChecked=checked, implementation=implementation, journal=journal, witness=witness)
-    if not implementation and not journal and not witness and report["policy"]["keepJobs"]:
+    if not fixed and report["policy"]["keepJobs"]:
         view["purposeOffer"] = edits.offer(report, view["alternate"], view["parent"])
     payload = json.dumps(view, sort_keys=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
+    title = "Runner source review" if report.get("impact") else "Runner policy review"
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(STYLE)}; script-src {integrity(SCRIPT)}")
     return f"""<!doctype html>
@@ -25,7 +27,7 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{policy}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Runner policy review · In the Loop</title>
+<title>{title} · In the Loop</title>
 <style>{STYLE}</style></head><body>
 <header><div class="wrap bar">
   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
@@ -36,7 +38,7 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
 </div></header>
 <noscript>This local file needs JavaScript to display the report.</noscript>
 <main class="wrap">
-  <div class="headline"><h1>Runner policy review</h1><span id="coverage"></span></div>
+  <div class="headline"><h1>{title}</h1><span id="coverage"></span></div>
   <div id="rules"></div><p id="intent"></p>
   <div id="trust" hidden></div>
   <div id="delta" class="notice" role="status" hidden></div>
@@ -185,7 +187,8 @@ main {padding-bottom:36px}
 SCRIPT = r"""
 "use strict";
 const el = id => document.getElementById(id);
-const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,comparison,branch,sourceChecked,implementation:checked,purposeOffer,journal,witness}
+const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,
+  comparison,branch,sourceChecked,implementation:checked,purposeOffer,journal,witness,impact:sourceEdit}
   = JSON.parse(el("report").textContent);
 const choice = witness?.attempts.find(a => a.comparison && location.hash === "#attempt-"+a.number);
 const implementation = choice?.comparison ?? checked;
@@ -201,6 +204,7 @@ const additions = new Set(Object.keys(comparison?.inputs ?? {}).filter(k => comp
 const coveredAdditions = new Set(comparison?.additions.coveredPasses ?? []);
 const newRisk = new Set(comparison?.newPassingCrossings ?? []);
 const mismatches = new Map(implementation?.differences.map(d => [d.id, d]));
+const drift = sourceEdit && original.filter(r => r.drift?.length);
 const breaches = new Map();
 for (const v of implementation?.violations ?? []) {
   if (!breaches.has(v.id)) breaches.set(v.id, []);
@@ -240,9 +244,9 @@ el("revision").textContent = revision.slice(0,12);
 el("coverage").textContent = num(summary.assessed) + " of " + num(summary.total) + " jobs assessed";
 fields(el("identity"), {"Revision":revision, "History SHA-256":historySha256,
   "Plans checked":num(summary.plans), "Warnings checked":num(summary.warnings),
-  "Stop decisions checked":num(summary.journals), "Jobs linked to briefs":disclosure ? "Withheld except for opened records" : num(summary.linkedBriefs),
+  "Baseline stop decisions checked":num(summary.journals), "Jobs linked to briefs":disclosure ? "Withheld except for opened records" : num(summary.linkedBriefs),
   "Source gaps":num(summary.sourceGaps), "Steps without times":num(summary.missingStepTimes),
-  "Gaps before drafting":Object.entries(summary.gaps).map(([reason,n]) => num(n)+" "+reason).join(" · ") || "None"});
+  "Evidence gaps":Object.entries(summary.gaps).map(([reason,n]) => num(n)+" "+reason).join(" · ") || "None"});
 if (comparison) {
   el("delta").hidden = false;
   fields(el("identity"), {"Earlier capture":comparison.prior.revision, "Earlier history":comparison.prior.historySha256,
@@ -259,7 +263,8 @@ if (disclosure) {
   add(trust, "span", " · " + num(summary.total-opened.size) + " names omitted · " + num(opened.size) + " opened");
   add(el("identity"), "p", "Anyone with the source revision can recover the names in job order. Timings may also identify jobs.");
   fields(el("identity"), {"Publisher key SHA-256":disclosure.publisher, "Signed manifest":disclosure.manifestSha256,
-    "Import scope":disclosure.signedReportSha256 === binding.parentReportSha256 ? "This initial review" : "Parent import only. This is a local proposal.",
+    "Import scope":sourceEdit ? "Historical import only" :
+      disclosure.signedReportSha256 === binding.parentReportSha256 ? "This initial review" : "Parent import only. This is a local proposal.",
     "Original history":disclosure.originalSha256, "Source comparison":disclosure.sourceChecked ? "Timing inputs and openings checked against Git" : "Not requested"});
   add(el("identity"),"p","The publisher signed an import. The signature does not establish who ran a job, what a model saw or whether other runs were omitted.");
   if (inbox) fields(el("identity"), {"Inbox notifications":num(inbox.linked)+" linked · "+num(summary.total-inbox.linked)+" without evidence"});
@@ -271,11 +276,12 @@ if (disclosure) {
     el("identity").parentNode.scrollIntoView();
   };
 }
+if (sourceEdit) add(el("rules"), "strong", sourceEdit.intentSha256 ? "Declared intent" : "Baseline");
 for (const [label,before,after] of [
   ["Stall checks after", ratio(baseline.multiplier), ratio(policy.multiplier)],
   ["Minimum", duration(baseline.floor), duration(policy.floor)],
   ["Warn above", ratio(baseline.warning), ratio(policy.warning)]]) {
-  add(add(el("rules"), "span", label + " "), "b", before === after ? before : before + " → " + after);
+  add(add(el("rules"), "span", label + " "), "b", sourceEdit || before === after ? after : before + " → " + after);
 }
 const exceptions = policy.keep.concat(policy.keepJobs);
 const scopeLabels = [...policy.keep];
@@ -285,7 +291,8 @@ if (policy.keepJobs.length) {
   for (const id of policy.keepJobs) add(names,"code",id,"source");
 }
 el("intent").textContent = (policy.allow.length ? "Changes allowed for " + policy.allow.join(", ") : "No changes declared")
-  + "." + (exceptions.length ? " Original rules retained for " + scopeLabels.join(", ") + "." : "");
+  + "." + (exceptions.length ? (sourceEdit ? " Expect the original rules for " : " Original rules retained for ") +
+    scopeLabels.join(", ") + "." : "");
 
 if (fork) {
   add(el("intent"), "strong", " Fork restored " + num(fork.restored.length) + " decisions and covered "
@@ -340,6 +347,35 @@ if (journal) {
     "Last event":journal.head,...(prior ? {"Earlier journal":prior.journalSha256} : {})});
 }
 const flag = value => value == null ? "Open" : value ? "Flagged" : "Unflagged";
+function generated(panel, total, controls) {
+  add(panel,"p","Generated checks · "+num(controls.length)+" of "+num(total)+" differed, counted separately.");
+  let more;
+  for (const [i,c] of controls.entries()) {
+    const box = i === 0 ? panel : (more ??= section(panel,"More generated differences"));
+    add(box,"div",(i === 0 ? "First generated difference · " : "")+c.purpose+" · "+c.rule+" · input "+JSON.stringify(c.input)+
+      " · expected "+JSON.stringify(c.reviewed)+" · reported "+JSON.stringify(c.implemented),"notice alert");
+  }
+}
+if (sourceEdit) {
+  const panel = el("implementation");
+  panel.hidden = false;
+  const {code,controls,partial,withheldWarnings,intentSha256} = sourceEdit;
+  panel.className = drift.length || controls.length || summary.violations || summary.unexpected ? "alert" : "preserved";
+  const heading = add(panel,"div",null,"line");
+  add(heading,"strong","Candidate vs. history · "+num(summary.intended+summary.unexpected)+" changed jobs");
+  add(heading,"small","runner_time.py · "+code.choices.slice(0,12)+" · timeout_policy.py · "+code.rules.slice(0,12));
+  add(panel,"p",num(summary.plans)+" job budgets · "+num(summary.warnings)+" warning comparisons · "+
+    num(partial)+" partially assessed jobs · "+num(withheldWarnings)+" warnings withheld after changed requests");
+  if (inbox) add(panel,"p","Watcher inbox · "+num(inbox.changed)+" flag changes across "+num(inbox.linked)+
+    " linked jobs · "+num(inbox.open)+" unresolved");
+  const missed = drift.filter(r => r.outcome === "preserved").length;
+  add(panel,"p","Candidate vs. "+(intentSha256 ? "declared intent" : "expected preservation")+" · "+
+    num(drift.length)+" jobs with mismatches"+(missed ? " · "+num(missed)+" kept their old decision despite an expected change" : ""));
+  generated(panel,sourceEdit.generated,controls);
+  add(panel,"small","Unsigned answers for normalized limits and warnings. Replay checks the comparison. Worker execution and new stop decisions remain unverified.");
+  fields(el("identity"), {"Intent SHA-256":intentSha256 ?? "Preserve the baseline", "Rule inputs":sourceEdit.questionsSha256,
+    "Candidate answers":sourceEdit.answersSha256, "runner_time.py":code.choices, "timeout_policy.py":code.rules});
+}
 if (implementation) {
   const {summary:s,kind,code,controls=[]} = implementation;
   const panel = el("implementation");
@@ -356,12 +392,7 @@ if (implementation) {
   if (inbox && s.flags != null) add(panel,"p","Inbox differences from the proposal · "+num(s.flags)+" across "+
     num(s.linked)+" comparisons · "+num(inbox.linked-s.linked)+" linked jobs unresolved.");
   if (s.uncheckedSteps) add(panel,"p","Step comparisons withheld for differing job limits · "+num(s.uncheckedSteps));
-  if (s.generated != null) {
-    add(panel,"p","Generated checks · "+num(controls.length)+" of "+num(s.generated)+" differed, counted separately.");
-    const c = controls[0];
-    if (c) add(panel,"div","First generated difference · "+c.purpose+" · "+c.rule+" · input "+JSON.stringify(c.input)+
-      " · reviewed "+JSON.stringify(c.reviewed)+" · reported "+JSON.stringify(c.implemented),"notice alert");
-  }
+  if (s.generated != null) generated(panel,s.generated,controls);
   fields(el("identity"), {"Reviewed report":implementation.reviewSha256,"Rule inputs":implementation.questionsSha256,
     "Reported answers":implementation.answersSha256,"Reported decision code":code.choices,"Reported time rules":code.rules});
   add(el("identity"),"p",witness ? "The witness reports matching code digests in the candidate archive and answers." :
@@ -503,13 +534,18 @@ function inspect(row) {
   for (const message of row.violations) add(panel, "div", "Invariant violation · " + message, "notice alert");
   if (retained && changed) add(panel,"div","Draft exception · This job uses its original policy.","notice");
   if (implementation) checkAnswer(panel, row);
+  for (const d of row.drift ?? []) {
+    const decision = d.rule === "warning" ? warn : (seconds => seconds+"s");
+    const label = d.rule === "step" ? "step "+d.index : d.rule;
+    add(panel,"div","Intent mismatch · "+label+" · Expected "+decision(d.expected)+" · Candidate "+decision(d.actual),"notice alert");
+  }
   if (row.id === branched) fresh(panel, retained);
   if (row.open) add(panel, "div", "The timeout changes the worker request. The outcome and duration warning remain open.", "notice");
   else if (row.reason && row.before.warning !== row.after.warning)
     add(panel,"div","Step time reached " + ratio(e.ratio) + " the estimate. " +
-      (row.after.warning ? "The proposal adds a warning." : "The proposal removes a warning."), "notice");
+      (sourceEdit ? "The candidate" : "The proposal")+(row.after.warning ? " adds a warning." : " removes a warning."), "notice");
   else if (row.reason) add(panel, "div", row.reason, "notice");
-  else if (exceptions.includes(row.id) || exceptions.includes(row.purpose))
+  else if (!sourceEdit && (exceptions.includes(row.id) || exceptions.includes(row.purpose)))
     add(panel, "div", "This job retains the original rules.", "notice");
 
   if (row.outcome !== "unknown" && (row.planGap || row.warningGap))
@@ -519,7 +555,7 @@ function inspect(row) {
     const d = row.delivery;
     add(panel,"div","Watcher inbox · " + flag(d.before) + " → " + flag(d.after),
       "notice" + (d.changed ? " flag" : ""));
-    add(panel,"p",d.open ? "The proposed notification cannot be inferred." :
+    add(panel,"p",d.open ? "The notification cannot be inferred." :
       num(d.otherAttention) + " other alerts · " + num(d.conflicts) + " conflicts. The watcher's response remains unknown.");
   } else if (inbox) add(panel,"p","No matching assembly notification for this job.");
   if (deliveries.has(row.id)) {
@@ -536,7 +572,7 @@ function inspect(row) {
   }
   const table = add(panel, "table");
   const header = add(add(table, "thead"), "tr");
-  for (const title of ["Stall check", "Original", "Proposed", "Recorded time"]) add(header, "th", title).scope = "col";
+  for (const title of ["Stall check", "Original", sourceEdit ? "Candidate" : "Proposed", "Recorded time"]) add(header, "th", title).scope = "col";
   const body = add(table, "tbody");
   function comparisonRow(label, before, after, observed, crossed) {
     const tr = add(body, "tr", null, crossed ? "alert" : "");
@@ -551,9 +587,10 @@ function inspect(row) {
     "Hard ceiling":duration(e.ceiling), "Job elapsed":duration(e.wall), "Step total / estimate":ratio(e.ratio),
     "Warning":warn(row.before?.warning) + " → " + warn(row.after?.warning)});
 
+  const requestLabel = sourceEdit ? "Candidate request" : "Proposed request";
   if (e.withheld) {
     const refs = section(panel, "Commitment and request digests");
-    fields(refs, {"Commitment":e.commitment, "Recorded request":row.recordedRequest, "Proposed request":row.candidateRequest});
+    fields(refs, {"Commitment":e.commitment, "Recorded request":row.recordedRequest, [requestLabel]:row.candidateRequest});
     add(refs,"p","These request digests use the numbered job and its commitment. An opening can identify the source record later.");
     return;
   }
@@ -573,7 +610,7 @@ function inspect(row) {
   const refs = section(panel, "Evidence and digests");
   fields(refs, {"Source commit":e.sourceCommit, "Runner commit":e.runnerCommit, "Runner digest":e.runnerDigest,
     "Specification":e.specSha256, "Context":e.contextSha256, "Recorded request":row.recordedRequest,
-    "Proposed request":row.candidateRequest, "Stop decisions checked":row.checkedJournals});
+    [requestLabel]:row.candidateRequest, "Stop decisions checked":row.checkedJournals});
   if (opening?.notification) {
     const n = opening.notification;
     fields(refs, {"Notification":n.notificationSha256, "Manifest":n.manifestSha256, "Staged receipt":n.receiptSha256});
@@ -586,6 +623,7 @@ function inspect(row) {
 }
 
 const labels = {total:"All jobs", ...outcomes, crossings:"New crossings", open:"Open outcomes", violations:"Violations"};
+if (sourceEdit) labels.drift = "Intent mismatches";
 if (implementation) {
   labels.mismatches = "Implementation differences";
   labels.violations = "Baseline violations";
@@ -621,6 +659,7 @@ function page(index, focus = false) {
     badge(title, row);
     add(title, "small", row.purpose);
     if (mismatches.has(row.id)) add(b, "small", "Implementation differs", "tag alert");
+    if (row.drift?.length) add(b, "small", "Intent mismatch", "tag alert");
     add(b, "code", row.id);
     b.onclick = () => select(i, true);
   }
@@ -646,6 +685,7 @@ function refresh(target) {
   matches = rows.filter(r => {
     const hit = filter === "total" || filter === r.outcome || (filter === "open" && r.open)
       || (filter === "mismatches" && mismatches.has(r.id)) || (filter === "breaches" && breaches.has(r.id))
+      || (filter === "drift" && r.drift?.length)
       || (filter === "deliveries" && deliveries.has(r.id))
       || (filter === "toAck" && toAck.has(r.id)) || (filter === "toPublish" && toPublish.has(r.id))
       || (filter === "fresh" && r.id === branched)
@@ -679,7 +719,7 @@ const differs = row => row.outcome === "unexpected" || row.outcome === "intended
 const outside = allPurposes.filter(k => !policy.allow.includes(k) && !policy.keep.includes(k));
 function update() {
   const target = selected?.id ?? byId.get(location.hash.slice(1))?.id ?? implementation?.differences[0]?.id ??
-    implementation?.violations[0]?.id ?? branched ?? inbox?.first ??
+    implementation?.violations[0]?.id ?? branched ?? sourceEdit?.firstDrift ?? (sourceEdit ? summary.first : inbox?.first) ??
     comparison?.newPassingCrossings[0] ?? comparison?.additions.coveredPasses[0] ??
     comparison?.lostCoverage[0] ?? summary.first;
   const editing = !!(purposes.size || jobs.size);
@@ -698,6 +738,7 @@ function update() {
     }
   }
   const counts = {...preview, total:rows.length, fresh:branch ? 1 : 0, opened:opened.size, complete:complete.size};
+  if (sourceEdit) counts.drift = drift.length;
   if (journal) Object.assign(counts,{deliveries:deliveries.size,toAck:toAck.size,toPublish:toPublish.size});
   if (implementation) {
     counts.mismatches = mismatches.size;
@@ -744,7 +785,7 @@ function update() {
   }
   if (disclosure) {
     const origin = disclosure.signedReportSha256 === binding.parentReportSha256 ? "Signed import" : "Local fork of signed import";
-    el("scope").textContent = (editing ? "Unsigned preview on signed inputs" : origin) +
+    el("scope").textContent = (sourceEdit ? "Candidate answers on signed inputs" : editing ? "Unsigned preview on signed inputs" : origin) +
       (disclosure.sourceChecked ? " · Inputs checked against Git" : "");
   }
   const affected = preview.preserved - summary.preserved;
