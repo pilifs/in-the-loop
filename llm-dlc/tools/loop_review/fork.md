@@ -25,10 +25,14 @@ python3 "$tool" fork --generation "$gen" --stage setup --effort medium \
   --expect 150a32caea4054af1814c7af52db5e50593913b5def729a0ad02e45f3a28430a
 ```
 
-In the first page, select **First blocked pass**.
+With one generation selected, each page includes the original and all distinct single-stage effort edits.
+The menu shows the number of blocked jobs and questions. Switch among **Original**, **Domain · medium** and **Setup · medium**.
+Each option starts at the same original launch history. Changing the choice replaces the complete comparison, including its evidence links and downloadable fork.
+
+In the first page, select **Domain · medium**, then **First blocked pass**.
 The original domain job passed in 138 seconds after two failed jobs.
 Open a question to see the jobs behind the original verdict.
-In the second page, select **Shared setup**.
+In the second page, select **Setup · medium**, then **Shared setup**.
 A different domain run has no recorded invocation, yet the handoff identifies exactly which setup task it used.
 Follow the task back to the changed launch.
 The original assessment and this later one have different handoff digests.
@@ -42,7 +46,7 @@ Unknown and out-of-scope work stays visible. A passing check makes no assertion 
 
 ## Give a teammate the fork
 
-Use **Save fork** in the setup review and place the download beside `phases.loop` as `branch.json`.
+With **Setup · medium** selected, use **Save fork** in the setup review and place the download beside `phases.loop` as `branch.json`.
 The recipient needs a [trusted reader](README.md#share-and-verify) and an independently checked evidence digest.
 The fork binds one proposal, the original evidence and the expected result.
 The report digest also covers that fork.

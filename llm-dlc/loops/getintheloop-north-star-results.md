@@ -44,9 +44,27 @@ The study's published plan differed from the plan on the first leg's base commit
 For jsoup the claims themselves changed. The reader used the first leg's plan for the launch and followed the published review separately.
 All 19 frozen briefs and eight domain handoffs matched the first leg's inputs.
 
-The first checkout import and setup comparison took 7.32 seconds, including saving the projection, fork and page.
+Before adding the menu of alternatives, the first checkout import and setup comparison took 7.32 seconds, including saving the projection, fork and page.
 Seven fresh offline reader processes with warm files and an empty executable search path took a median 171 ms to reopen the fork, check its inputs, replay and write HTML on the same Ryzen host.
 All three pages reproduced byte for byte. Chromium at 390 and 1,280 pixels followed the shared handoffs and returned identical forks from the single and broad setup reviews.
+
+### Pick another effort in the review
+
+The [single-generation page](../tools/loop_review/fork.md#compare-two-edits) for jsoup #2615 now holds the original and 14 alternative decisions.
+The full comparison for each choice reproduced from the downloaded fork on both 390 and 1,280 pixel screens.
+The browser made no external requests. With warm files on the same host, seven fresh offline reader processes took a median 189 ms to verify one fork and 443 ms to verify it and write the page with all 15 choices.
+These measurements include interpreter startup and exclude the initial import and browser rendering.
+
+Across all 82 comparable launches, the planner offered 463 effort choices, including 82 repetitions of the original.
+For each choice, a separate traversal followed the edges from each stage to the next, from setup jobs to consuming phases, from phases to assigned jobs and from jobs to cited questions.
+The affected sets agreed on every choice.
+Of the 82 launches, changing 62 could block a published path. Another 14 reached jobs without a linked question and six reached neither.
+A missing link leaves the consequences outside that evidence open.
+
+The queue can now [observe future choices](../tools/loop_review/phases.md#read-a-new-launch).
+Using the queue step with a stand-in controller, a disposable three-stage run and a second run reusing setup made five launches.
+Simulating a lost queue write after each launch produced identical start events and no duplicate calls.
+No live provider took part in that check.
 
 ## A one-second edit to the step rule
 

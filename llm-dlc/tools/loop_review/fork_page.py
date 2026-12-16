@@ -2,18 +2,32 @@
 from base64 import b64encode
 from hashlib import sha256
 
-from . import encode
+from . import digest, encode
 from .page import STYLE
 
 
-def render(report, sha):
+def _view(report, sha):
+    return dict(report, reportSha256=sha, branch=encode(report["branch"]).decode() + "\n")
+
+
+def _delta(base, alternative):
+    """Share unchanged rows. Each changed row is replaced whole, including any missing fields."""
+    patch = _view(alternative, digest(encode(alternative)))
+    for name in ("rows", "questions"):
+        pairs = zip(base[name], alternative[name], strict=True)
+        patch[name] = {str(i): new for i, (old, new) in enumerate(pairs) if old != new}
+    return patch
+
+
+def render(report, sha, alternatives=()):
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
     style = STYLE + EXTRA
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
-    data = dict(report, reportSha256=sha, branch=encode(report["branch"]).decode() + "\n")
+    data = _view(report, sha)
+    data["alternatives"] = [_delta(report, r) for r in alternatives]
     payload = encode(data).decode().replace("<", r"\u003c")
     return f"""<!doctype html>
 <html lang="en"><head>
@@ -28,7 +42,8 @@ def render(report, sha):
   <div class="line"><strong id="scope"></strong><div class="actions">
     <button id="first">First change →</button><button id="save">Save fork ↓</button>
   </div></div>
-  <div id="impact">
+  <label id="picker" hidden>Compare forks by blocked work <select id="choices"></select></label>
+  <div id="impact" aria-live="polite">
     <button id="worker"></button><button id="question"></button><button id="charge"></button>
   </div>
   <p id="limits"></p>
@@ -61,6 +76,11 @@ EXTRA = """
 body {font-variant-numeric:tabular-nums}
 .fresh {--tone:#934111;--tint:#fff0d9}
 .dependent {--tone:#60429a;--tint:#f1ebfb}
+#picker {font-size:13px;font-weight:650;color:#345851}
+#picker:not([hidden]) {display:flex;align-items:center;gap:12px;margin-top:10px}
+#choices {background:white;color:#163a34;padding:7px;border:1px solid #9bbab4;border-radius:6px;
+          font:inherit;min-width:0;max-width:100%}
+@media(max-width:520px){#picker:not([hidden]) {display:block}#choices {width:100%;margin-top:4px}}
 #impact {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 #impact button {text-align:left;border-color:#c7dfda;font-size:14px}
 #impact button:hover:enabled {background:#f4fcfa;border-color:var(--teal)}
@@ -116,7 +136,7 @@ article summary code {font-size:12px}
 SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id), num=n=>n.toLocaleString("en-US");
-const report=JSON.parse(el("report").textContent), box=el("phase"), list=el("list"), search=el("search");
+const base=JSON.parse(el("report").textContent), box=el("phase"), list=el("list"), search=el("search");
 const labels={total:"All phases",fresh:"New work",dependent:"Dependent",preserved:"Preserved",unknown:"Unknown"};
 const stages={total:"All stages",generate:"Generate",setup:"Setup",domain:"Domain"};
 const short=s=>s.slice(0,12), usd=cents=>"US$"+(cents/100).toFixed(2);
@@ -134,6 +154,9 @@ function pin(parent,name,value){
   add(parent,"small",name);
   add(parent,"code",value,"source");
 }
+function display(report){
+for(const key of ["totals","stages","worker","question","charge","pins"])el(key).replaceChildren();
+search.value="";
 const {rows,questions,summary,stage,effort,replacementBriefSha256:replacement}=report;
 const {jobs:j,questions:q,costs:c}=summary;
 const grouped=new Map(),owners=new Map();
@@ -364,4 +387,25 @@ for(const [key,value] of Object.entries({"Git revision":report.revision,"Phase e
   "Report SHA-256":report.reportSha256}))pin(el("pins"),key,value);
 search.oninput=()=>show(selected);
 show(first??rows.find(r=>r.generation===report.generation)??rows.find(r=>r.outcome==="preserved"));
+}
+
+const menu=el("choices");
+if(base.alternatives.length){
+  el("picker").hidden=false;
+  for(const [i,choice] of [base,...base.alternatives].entries()){
+    const what=choice.replacementBriefSha256?"Edited brief":choice.stage?
+      stages[choice.stage]+" · "+choice.effort:"Original";
+    const s=choice.summary;
+    const label=what+" — "+count(s.jobs.blocked,"job")+" · "+count(s.questions.blocked,"question");
+    const option=add(menu,"option",label);
+    option.value=String(i);
+  }
+  menu.value="0";
+  menu.onchange=()=>{
+    const picked=base.alternatives[Number(menu.value)-1];
+    display(!picked?base:{...picked,rows:Object.assign([...base.rows],picked.rows),
+      questions:Object.assign([...base.questions],picked.questions)});
+  };
+}
+display(base);
 """

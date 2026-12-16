@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T06:25:34.439Z",
-  "duration_seconds": 32442,
+  "ended": "2026-12-16T06:27:23.550Z",
+  "duration_seconds": 32551,
   "stats": {
     "turns": 19,
-    "api_calls": 2536,
-    "tool_calls": 4285,
+    "api_calls": 2546,
+    "tool_calls": 4302,
     "tool_errors": 57,
     "compactions": 16,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 4679545,
-      "output_tokens": 1035332,
-      "cache_read_input_tokens": 482977457,
+      "input_tokens": 4688541,
+      "output_tokens": 1039089,
+      "cache_read_input_tokens": 485597844,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2232,
-    "Bash": 1810,
+    "exec": 2242,
+    "Bash": 1817,
     "apply_patch": 103,
     "spawn_agent": 62,
     "send_message": 43,
@@ -319,24 +319,24 @@
     {
       "index": 16,
       "started": "2026-12-16T05:59:34.347Z",
-      "ended": "2026-12-16T06:25:34.439Z",
+      "ended": "2026-12-16T06:27:23.550Z",
       "turns": 1,
-      "api_calls": 139,
+      "api_calls": 149,
       "usage": {
-        "input_tokens": 261086,
-        "output_tokens": 50199,
-        "cache_read_input_tokens": 24157455,
+        "input_tokens": 270082,
+        "output_tokens": 53956,
+        "cache_read_input_tokens": 26777842,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 257699
+      "peak_context_tokens": 266570
     }
   ],
   "log": {
-    "sha256": "468f55f8f2e5400d40f2551c3759eb6bcc3c6c0b9862012301075b559f6018f9",
-    "bytes": 37151077,
-    "lines": 20192,
+    "sha256": "6b24770b29e5e56a7d1be74b322f9b300aa76828198b96d76a3cb4d61e0c9035",
+    "bytes": 37230952,
+    "lines": 20278,
     "gzip_bytes": null,
-    "cutId": "0ed1ca23d52f59ab48990bbcc264c92ed3c37be20d1d75b51aa3111d242b8f4f",
+    "cutId": "0ff6408f671d4aeeab59665d07528f0f8e12ff5d79436ee0d0b6092ac2f8217d",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -789,6 +789,14 @@
       "summary": "Keep acknowledged proof launch choices across queue recovery",
       "body": "Use the queue acknowledgement to retain the requested and resolved invocation and the pre-launch plan digest for a non-intake proof phase. Record a reused setup without inventing a launch. Keep old events byte-identical on recovery and leave unavailable choices unknown. Both the checkout and standalone fork readers can now check the new inputs.\n\nPassed all 2,761 selected tests in 05efc58d2c3c43d5a31761d7c8ef75df. Used the actual queue step with a stand-in controller for five launches across normal and reused setups. Repeated each step after simulating a lost queue write. No second dispatch occurred and all five start records matched. Reimported the reference cohort and verified the three earlier forks offline.",
       "log_sha256": "468f55f8f2e5400d40f2551c3759eb6bcc3c6c0b9862012301075b559f6018f9"
+    },
+    {
+      "change_id": "spmkmvqnxxtpostlksytxwzrynurpsux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let reviewers switch effort forks and save one offline",
+      "body": "For one generation, replay every supported effort edit from the same original observations. The browser switches whole decisions, including omissions, and downloads the selected branch. On jsoup #2615 the page offers 15 choices. Seven fresh offline processes on warm files took a median 443 ms through HTML generation.\n\nAll 28 selected tests passed in 95d8c636f76c4b26b8424d8441ab2f1a. A separate graph traversal matched the impacted launches, jobs and questions for all 463 planner choices across 82 launches. Replayed all 30 browser downloads at two widths with no external requests. The extracted private archive reproduced all three starting pages byte for byte.",
+      "log_sha256": "6b24770b29e5e56a7d1be74b322f9b300aa76828198b96d76a3cb4d61e0c9035"
     }
   ],
   "logs": {
@@ -1293,6 +1301,15 @@
       "lines": 20192,
       "gzip_bytes": null,
       "cutId": "0ed1ca23d52f59ab48990bbcc264c92ed3c37be20d1d75b51aa3111d242b8f4f",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "6b24770b29e5e56a7d1be74b322f9b300aa76828198b96d76a3cb4d61e0c9035": {
+      "url": null,
+      "bytes": 37230952,
+      "lines": 20278,
+      "gzip_bytes": null,
+      "cutId": "0ff6408f671d4aeeab59665d07528f0f8e12ff5d79436ee0d0b6092ac2f8217d",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

@@ -290,6 +290,25 @@ def review(evidence, *, stage=None, effort=None, generation=None, replacementBri
     return report
 
 
+def alternatives(evidence, report):
+    """Pick one launch to change. Always recompute from the same unmodified cohort."""
+    gen = report["generation"]
+    if not gen:
+        return
+    original = review(evidence, generation=gen)
+    if report["branch"] != original["branch"]:
+        yield original
+    eligible = {r["stage"] for r in original["rows"] if r["generation"] == gen and r["outcome"] == "preserved"}
+    for row in evidence["launches"]:
+        stage = row["stage"]
+        if row["generation"] != gen or stage not in eligible:
+            continue
+        for level, resolved in sorted(row["choices"].items()):
+            if resolved == row["invocation"] or (stage, level) == (report["stage"], report["effort"]):
+                continue
+            yield review(evidence, generation=gen, stage=stage, effort=level)
+
+
 def describe(report, pin):
     s = report["summary"]
     j, q, c = s["jobs"], s["questions"], s["costs"]
@@ -349,7 +368,7 @@ def run(args, offline):
         files.put(args.save, encode(report["branch"]) + b"\n")
     if args.html:
         from . import fork_page
-        files.put(args.html, fork_page.render(report, pin).encode())
+        files.put(args.html, fork_page.render(report, pin, alternatives(evidence, report)).encode())
     if args.json:
         print(encode(report).decode())
     else:
