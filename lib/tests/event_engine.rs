@@ -694,3 +694,64 @@ fn budget_forks_validate_both_arms_and_count_each_crossing_once() {
     trials[0].budget.allowed = Some(299.);
     assert!(matches!(Forks::new(base, edit, &trials), Err(Invalid::Budget(0))));
 }
+
+#[test]
+fn shared_contexts_propagate_a_cause_without_overwriting_a_fork_parent() {
+    use causal::{Cause, Decision, State, Step, Test};
+    let steps = [
+        Step { position: 2, reads: vec![0], writes: vec![1], test: Test::AtLeast(10, false) },
+        Step { position: 4, reads: vec![], writes: vec![0], test: Test::AtLeast(9, false) },
+        Step { position: 5, reads: vec![1], writes: vec![2], test: Test::Changed },
+        Step { position: 7, reads: vec![], writes: vec![3], test: Test::Changed },
+        Step { position: 8, reads: vec![3, 2], writes: vec![4], test: Test::Same },
+        Step { position: 9, reads: vec![4, 2], writes: vec![2], test: Test::Same },
+        Step { position: 12, reads: vec![], writes: vec![2], test: Test::Changed },
+    ];
+    let edit = causal::Review { bound: Some(10) };
+    let mut complete = State::default();
+    let decisions = edit.replay(&mut complete, 15, &steps).unwrap();
+    assert_eq!(decisions, [
+        Decision::Changed, Decision::Same, Decision::Dependent(Cause(2, 2)), Decision::Changed,
+        Decision::Dependent(Cause(2, 5)), Decision::Dependent(Cause(2, 5)), Decision::Dependent(Cause(2, 9)),
+    ]);
+    assert!(!complete.blocked().contains_key(&0));
+    assert_eq!(complete.blocked()[&1], Cause(2, 2));
+    assert_eq!(complete.blocked()[&2], Cause(2, 12));
+    // The ordinary durable owner runs the same transition. It records a
+    // duplicate position as a refusal without changing the context map.
+    let mut bytes = Vec::new();
+    let journal = Journal::create(Memory { bytes: &mut bytes, fail: false }, ID, edit).unwrap();
+    let inputs = steps.iter().cloned().map(|input| Event { run: 0, input }).collect::<Vec<_>>();
+    let (journal, committed) = journal.commit(0, &inputs).unwrap();
+    assert_eq!(committed.receipts.iter().map(|r| r.decision.unwrap()).collect::<Vec<_>>(), decisions);
+    let (_, duplicate) = journal.commit(inputs.len() as u64, &inputs[..1]).unwrap();
+    assert_eq!(duplicate.receipts[0].decision, Err(causal::Invalid::Order));
+    let (restored, _) = recover(bytes.as_slice(), ID, edit, Some(&duplicate.head)).unwrap();
+    assert_eq!(restored.state(0).unwrap().blocked(), complete.blocked());
+    for cut in 0..=steps.len() {
+        let end = if cut == 0 { 0 } else { steps[cut - 1].position };
+        let mut prefix = State::default();
+        assert_eq!(edit.replay(&mut prefix, end, &steps[..cut]).unwrap(), decisions[..cut]);
+        let mut restored = State::restore(end, prefix.blocked().clone()).unwrap();
+        assert_eq!(edit.replay(&mut restored, 15, &steps[cut..]).unwrap(), decisions[cut..]);
+        assert_eq!(restored, complete);
+    }
+}
+
+#[test]
+fn invalid_causal_ranges_leave_the_previous_prefix_intact() {
+    use causal::{Cause, Invalid, State, Step, Test};
+    for cause in [Cause(0, 1), Cause(4, 3), Cause(2, 6)] {
+        assert_eq!(State::restore(5, [(1, cause)]), Err(Invalid::State));
+    }
+    assert_eq!(State::restore(5, [(1, Cause(2, 3)); 2]), Err(Invalid::State));
+    let edit = causal::Review { bound: Some(10) };
+    let mut state = State::restore(5, [(4, Cause(2, 4))]).unwrap();
+    let before = state.clone();
+    let step = |position| Step { position, reads: vec![4], writes: vec![u32::MAX], test: Test::Same };
+    assert_eq!(edit.replay(&mut state, 4, &[]), Err(Invalid::Order));
+    for positions in [[5, 6], [8, 7], [6, 6], [6, 9]] {
+        assert_eq!(edit.replay(&mut state, 8, &positions.map(step)), Err(Invalid::Order));
+        assert_eq!(state, before);
+    }
+}

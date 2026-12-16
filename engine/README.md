@@ -182,6 +182,24 @@ The example checks the fork against both Python and a complete Rust replay.
 | 4, 8 | Keep the recorded replies on an independent chain |
 | 6, 7 | An interrupted turn and its dependent remain unresolved |
 
+### Replay changes across shared contexts
+
+The [causal rule](src/causal.rs) takes ordered positions and opaque context IDs.
+A step reads the current values of every ID it names. Some are read-only and the others are updated together.
+An unsupported decision leaves its first cause and the most recent propagation position on each updated context.
+At a join, the earliest cause wins. For two paths from the same cause the earlier incoming position wins.
+No comparison runs on an input already blocked by an earlier change.
+
+Use `causal::Review` as a journal rule or replay a projected range against `causal::State`.
+The projected positions may skip unrelated records. They must increase strictly and fit inside the requested range.
+The range reader validates every position before updating state.
+A resumed projection needs the previous range boundary and the blocked contexts, with the same mapping of external identities.
+The application must authenticate the earlier prefix and check compatibility of the policy.
+
+The [session adapter](../llm-dlc/tools/loop_review/sessions.md) compares several thresholds in one batch.
+It checks the actual decision rule on supported inputs and replays a branch with the reference if the two disagree.
+Use `--audit` on restart to check the whole original prefix and the final state with the source-only replay.
+
 ## Port one decision
 
 1. Isolate the Python decision and retain it as an oracle. Capture only the inputs it actually read, with their units, presence, order and identities. [Timeout adapter](timeout_oracle.py)

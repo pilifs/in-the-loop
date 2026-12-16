@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 pub mod budget;
+pub mod causal;
 pub mod cover;
 pub mod delivery;
 pub mod dependencies;

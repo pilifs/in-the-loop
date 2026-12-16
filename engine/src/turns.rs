@@ -1,7 +1,7 @@
 //! Decision rule from the factory's turn reader. The importer authenticates
 //! receipts and computes request IDs. All sessions and runs that could share
 //! context must route to one owner slot. IDs are dense in that namespace.
-use crate::{At, Rule};
+use crate::{causal, At, Rule};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -44,25 +44,20 @@ impl Rule for Review {
         effects: &mut Vec<Digest>,
     ) -> Outcome {
         let keys = std::iter::once(turn.session).chain(turn.launch);
-        let prior = keys.clone().filter_map(|k| blocked.get(&k).copied()).min();
-        let outcome = if let Some(cause) = prior {
-            Outcome::Dependent(cause)
-        } else if turn.gap {
-            Outcome::Unknown
-        } else if turn.requested != turn.before {
-            effects.push(turn.requested);
-            Outcome::Fresh
-        } else if let Some(reply) = turn.reply {
-            return Outcome::Recorded(reply);
-        } else {
-            Outcome::Unknown
-        };
-
-        // A blocked session can touch a new run and vice versa. Propagate
-        // the original cause through both keys even on a dependent turn.
-        for key in keys {
-            blocked.insert(key, prior.unwrap_or(at.offset));
-        }
-        outcome
+        causal::propagate(blocked, std::iter::empty(), keys, |prior| {
+            let outcome = if let Some(cause) = prior {
+                Outcome::Dependent(cause)
+            } else if turn.gap {
+                Outcome::Unknown
+            } else if turn.requested != turn.before {
+                effects.push(turn.requested);
+                Outcome::Fresh
+            } else if let Some(reply) = turn.reply {
+                return (Outcome::Recorded(reply), None);
+            } else {
+                Outcome::Unknown
+            };
+            (outcome, Some(prior.unwrap_or(at.offset)))
+        })
     }
 }

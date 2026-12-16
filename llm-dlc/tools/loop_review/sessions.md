@@ -26,7 +26,9 @@ A review reused the original session seven more times across different briefs.
 The last of those reviews fed a final pass on another session.
 The two reviews on an independent session keep their original handover decisions.
 Select **443,240 tokens** and then **443,241 tokens** to see where the first change disappears.
-Each button switches to a separate replay by the same Python rule.
+Each button switches to a separate replay of the same watcher rule.
+With the [local engine](../../../engine/README.md#replay-changes-across-shared-contexts), all proposed thresholds share one checked projection of the starts.
+The standalone reader computes each alternative independently.
 **Reproduce this comparison offline** gives the command and the report digest for that selection.
 
 By default `--threshold` replaces the threshold on explicitly labelled review handovers.
@@ -86,6 +88,8 @@ It checks even the recorded baselines whose branch measurements become inadmissi
 An already compacted session and a missing measurement both lead to no action.
 New receipts record the distinction as `compactedSince`.
 Older ones use the exact basis recorded by the watcher.
+If a record carries both a count and a later compaction, the count stays in the input digest.
+Compaction takes precedence in the decision. The two coverage counts can overlap.
 A start with no handover might have started fresh.
 A fork or proving override might change the ordinary rule.
 The reader leaves such choices unassessed.

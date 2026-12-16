@@ -8,6 +8,25 @@ from . import bundle, digest, encode, files, session_replay as engine
 CASE = "factory-session-case/v1"
 
 
+def validate(history):
+    """Check later watcher records that retain the count preceding compaction.
+
+    The v1 rule ignores a count after compaction. Its original validator
+    expected the field to be empty. Project just that validation view, keeping
+    the original inputs for replay, measurement counts and every commitment.
+    """
+    starts = []
+    for item in history["starts"]:
+        hand = item["handover"]
+        if hand and hand.get("compactedSince") is True and hand.get("contextTokens") is not None:
+            count = hand["contextTokens"]
+            if type(count) is not int or count < 0:
+                raise ValueError(f"invalid handover at event {item['sequence']}")
+            item = dict(item, handover=dict(hand, contextTokens=None))
+        starts.append(item)
+    engine.validate(dict(history, starts=starts))
+
+
 def observations(report):
     # The input pin already commits to each historical decision. Only the exceptions
     # need individual expectations. Rebuild preserved and missing decisions on demand.
@@ -29,7 +48,7 @@ def compare(case, history):
     if (case["schema"] != CASE or type(through) is not int or not 0 < through <= len(history["eventSha256"])
             or case["prefixSha256"] != engine.prefix(history, through)):
         raise ValueError("historical session inputs differ or the journal is too short")
-    engine.validate(history)
+    validate(history)
     if (set(case["policy"]) != set(engine.BASE) or set(case["code"]) != {"engine", "rule"}
             or any(not engine.SHA.fullmatch(sha) for sha in case["code"].values())):
         raise ValueError("unknown session policy or code version")

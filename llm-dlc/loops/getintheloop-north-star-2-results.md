@@ -32,6 +32,22 @@ The [queue journal reader](../tools/viewer_snapshot/watcher_history.py) now bind
 Local Git reproduced the 2,511-event session report and both December inputs, including the shared continuations.
 A missing listed event blocks review, and the viewer identifies the missing file.
 
+## Following an edit through shared sessions
+
+The [session comparison](../tools/loop_review/sessions.md) reproduced the original 179 starts and 74 handovers.
+Changing the threshold to 400,000 tokens first diverged at event 2,099 and left eight later decisions dependent.
+Restarts from that event and from the earlier December 11 snapshot matched full replay.
+The native and standalone readers produced identical HTML, including seven alternative views.
+On the same host and CPU, computing those views together took 5.37 ms with the engine and 9.11 ms with the scalar reader.
+Each result is the median of three 21-trial medians on the decoded history, excluding HTML rendering.
+
+The [causal rule](../../engine/src/causal.rs) shares propagation with prompt forks.
+It can follow a change from one context into another without changing a read-only parent.
+Across 2,000 generated histories with 71,695 starts, every restart matched the scalar reader byte for byte.
+The separate worker comparison could link 127 of 4,031 jobs to unique starts.
+It reproduced the two recorded threshold results with 41 and 25 blocked jobs respectively.
+The remaining jobs have no such attribution.
+
 ## Previous startup measurement
 
 The [benchmark](../../engine/review_benchmark.py) opened the same Tika registration three times on CPU 6 of the shared virtualized AMD Ryzen AI Max+ 395 host.

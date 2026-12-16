@@ -1,7 +1,111 @@
 """Read-only session review, with an optional pinned or fully rechecked restart."""
 import sys
 
-from . import digest, downstream, encode, files, session_case, session_replay as engine
+from . import digest, downstream, encode, files, native, session_case, session_replay as engine
+
+
+def _row(item, policy, decision):
+    hand = item["handover"]
+    row = dict(sequence=item["sequence"], outcome="unknown", proposed=None, blockedBy=None, via=None, reason=None)
+    if isinstance(decision, dict):
+        first, via = decision["Dependent"]
+        row.update(outcome="dependent", blockedBy=first, via=via,
+                   reason="Earlier work on this session or brief needs a fresh observation")
+    elif hand is None:
+        row["reason"] = "No handover recorded"
+    elif item.get("override"):
+        row["reason"] = "The dispatcher may override this handover"
+    elif decision == "Changed":
+        proposed = engine.action(hand, policy["threshold"])
+        if proposed == hand["did"]:
+            return None
+        allowed = policy["allow"]
+        row.update(outcome="intended" if "all" in allowed or item["phase"] in allowed else "unexpected",
+                   proposed=proposed, reason="The proposed handover changes the context of this start")
+    else:
+        if engine.selected(item, policy) and engine.action(hand, policy["threshold"]) != hand["did"]:
+            return None
+        row.update(outcome="preserved", proposed=hand["did"])
+        if hand["compactedSince"]:
+            row["reason"] = "Already compacted after the last model call"
+        elif hand["setting"] == "off":
+            row["reason"] = "Handover disabled"
+        elif hand["contextTokens"] is None:
+            row["reason"] = "No measurement available, so the watcher takes no action"
+        elif item["phase"] is None:
+            row["reason"] = "No phase label, outside the proposed rule"
+    return row
+
+
+def replay(history, policy, through, checkpoint=None):
+    return _replays(history, [policy], through, checkpoint)[0]
+
+
+def _replays(history, policies, through, checkpoint=None):
+    """Verify the baseline once for a comparison and all its alternative thresholds."""
+    if checkpoint is not None and len(policies) != 1:
+        raise ValueError("a restart requires a single policy")
+    if not native.library():
+        return [engine.replay(history, p, through, checkpoint) for p in policies]
+    code = engine.version()
+    if type(through) is not int or not 0 < through <= len(history["eventSha256"]):
+        raise ValueError("choose a position in the journal")
+    for policy in policies:
+        engine.check_policy(policy, history["starts"], through)
+    pos, state = (engine.restore(history, checkpoint, policies[0], through, code) if checkpoint else
+                  (0, dict(blocked={}, decisions=[])))
+    starts = [s for s in history["starts"] if pos < s["sequence"] <= through]
+    if (any((p["threshold"] or 0).bit_length() > 64 for p in policies)
+            or any(((s["handover"] or {}).get("contextTokens") or 0).bit_length() > 64 for s in starts)):
+        return [engine.replay(history, p, through, checkpoint) for p in policies]
+    prefix = engine.prefix(history, through)
+    ids = {}
+
+    def slot(name):
+        return ids.setdefault(name, len(ids))
+
+    saved = [(slot(key), cause) for key, cause in state["blocked"].items()]
+    # Only the threshold varies across a sweep. The original branch has
+    # no bound and never activates an edit, whatever its phase label.
+    active = [p for p in policies if p["threshold"] is not None]
+    if len({(p["phase"], p["at"]) for p in active}) > 1:
+        raise ValueError("compare thresholds over one phase and position")
+    steps = []
+    for item in starts:
+        engine.baseline(item)
+        hand, fork = item["handover"], item.get("forkOf")
+        writes = [slot("brief/" + item["brief"]), slot("session/" + item["session"])]
+        reads = [slot("session/" + fork)] if fork else []
+        if hand and hand["session"] != item["session"]:
+            (reads if fork else writes).append(slot("session/" + hand["session"]))
+        test = "Same"
+        if active and engine.selected(item, active[0]):
+            if item.get("override"):
+                test = "Changed"
+            elif hand and hand["setting"] != "off" and not hand["compactedSince"] and hand["contextTokens"] is not None:
+                test = {"AtLeast": [hand["contextTokens"], hand["did"] != "nothing"]}
+        steps.append([item["sequence"], reads, writes, test])
+    names, snapshots = list(ids), []
+    bounds = [p["threshold"] for p in policies]
+    branches = native.query({"Causal": [pos, through, saved, steps, bounds]})
+    for policy, (decisions, tail) in zip(policies, branches, strict=True):
+        rows = []
+        for item, decision in zip(starts, decisions, strict=True):
+            # Check the live rule at each admissible proposal, in order.
+            # A disagreement invalidates the suffix before we read it.
+            row = _row(item, policy, decision)
+            if row is None:
+                snapshots.append(engine.replay(history, policy, through, checkpoint))
+                break
+            rows.append(row)
+        else:
+            if tail["through"] != through:
+                raise ValueError("incomplete session replay")
+            result = dict(blocked={names[int(key)]: value for key, value in tail["blocked"].items()},
+                          decisions=state["decisions"] + rows)
+            snapshots.append(dict(schema=engine.SNAPSHOT, through=through, prefixSha256=prefix, code=code,
+                                  policy=policy, state=result, stateSha256=digest(encode(result))))
+    return snapshots
 
 
 def describe(report, sha):
@@ -28,7 +132,7 @@ def alternatives(history, sha, report, links=None):
     """Offer thresholds on either side of the recorded action boundary, with a pin per report."""
     current = report["policy"]
     base = current if current["threshold"] else dict(engine.BASE, threshold=400000, allow=["review"])
-    hands = [row["handover"] for row in report["rows"] if row["handover"]
+    hands = [row["handover"] for row in report["rows"] if row["handover"] and not row["handover"]["compactedSince"]
              and not row.get("override") and engine.selected(row, base)]
     if not hands:
         return []
@@ -47,15 +151,14 @@ def alternatives(history, sha, report, links=None):
         for row in report["rows"]:
             linked = links["groups"].get(str(row["sequence"]), ())
             count = (row["handover"] or {}).get("contextTokens")
-            if (count is not None and count >= 1000 and engine.selected(row, base)
+            if (count is not None and count >= 1000 and not row["handover"]["compactedSince"] and engine.selected(row, base)
                     and any(j["outcome"] in ("intended", "unexpected") for j in linked)):
                 values.update((count, count + 1))
                 break
     variants = []
-    for policy in [engine.BASE, *(dict(base, threshold=n) for n in sorted(values))]:
-        if policy == current:
-            continue
-        snapshot = engine.replay(history, policy, report["through"])
+    candidates = [engine.BASE, *(dict(base, threshold=n) for n in sorted(values))]
+    for snapshot in _replays(history, [p for p in candidates if p != current], report["through"]):
+        policy = snapshot["policy"]
         other = engine.report(history, sha, snapshot)
         if links:
             other["jobs"] = downstream.assess(links, other)
@@ -80,7 +183,7 @@ def run(args, offline):
     sys.addaudithook(offline)
     if not revision:
         history, sha = files.read(args.history)
-    engine.validate(history)
+    session_case.validate(history)
     if args.resume and not (args.pin or args.audit):
         raise ValueError("a restart needs a trusted snapshot --pin or --audit from the beginning")
     if not args.resume and (args.pin or args.audit):
@@ -94,7 +197,7 @@ def run(args, offline):
         if saved:
             policy = saved["policy"]
     end = len(history["eventSha256"]) if args.through is None else args.through
-    snapshot = engine.replay(history, policy, end, saved)
+    snapshot = replay(history, policy, end, saved)
     if args.audit:
         if encode(saved) != encode(engine.replay(history, saved["policy"], saved["through"])):
             raise ValueError("snapshot differs from full replay at its recorded position")

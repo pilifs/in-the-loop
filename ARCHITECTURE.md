@@ -581,7 +581,12 @@ Only the [projection](llm-dlc/tools/loop_review/turn_page.py) appears in the bro
 New handover records distinguish an already compacted session from an unavailable count with an explicit flag.
 For older records without the flag the importer recognizes only the watcher's original wording for compaction after the last model call.
 [The importer](llm-dlc/tools/loop_review/session_capture.py) hashes session identifiers and preserves the order of the committed journal without reading conversation files.
-[The replay](llm-dlc/tools/loop_review/session_replay.py) follows changed contexts through shared sessions and briefs, and resumes from a compatible snapshot with a separate pin or full comparison.
+The [session adapter](llm-dlc/tools/loop_review/sessions.py) sends ordered starts and alternative thresholds to the [causal rule](engine/src/causal.rs).
+It shares propagation with prompt forks and distinguishes contexts a decision only reads from those it can change.
+The adapter checks recorded actions first and consults the watcher's rule on each admissible alternative.
+The [v1 replay](llm-dlc/tools/loop_review/session_replay.py) supplies independent audits, portable replay and fallback if the rule changes.
+The [case reader](llm-dlc/tools/loop_review/session_case.py) accepts a retained measurement after compaction and includes it in the input commitment.
+Restart requires a compatible snapshot with a separate pin or full comparison.
 The snapshot belongs to this read-only analysis and grants no permission to restore the live queue.
 [Downstream comparison](llm-dlc/tools/loop_review/downstream.py) checks the journal references in a time review from the same commit.
 A session fork can make a job submission uncertain even when the job’s own timeout is unchanged.

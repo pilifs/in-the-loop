@@ -12,37 +12,42 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T16:37:59.539Z",
-  "duration_seconds": 5952,
+  "ended": "2026-12-16T16:43:10.158Z",
+  "duration_seconds": 6263,
   "stats": {
     "turns": 3,
-    "api_calls": 510,
-    "tool_calls": 874,
+    "api_calls": 534,
+    "tool_calls": 920,
     "tool_errors": 12,
     "compactions": 2,
     "peak_context_tokens": 355288,
     "usage": {
-      "input_tokens": 937993,
-      "output_tokens": 178291,
-      "cache_read_input_tokens": 109997101,
+      "input_tokens": 965410,
+      "output_tokens": 187283,
+      "cache_read_input_tokens": 117042082,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 449,
-    "Bash": 394,
+    "exec": 473,
+    "Bash": 414,
     "followup_task": 9,
     "spawn_agent": 9,
     "send_message": 8,
-    "apply_patch": 4,
+    "apply_patch": 6,
     "list_agents": 1
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "engine/README.md",
     "engine/review_benchmark.py",
+    "llm-dlc/loops/getintheloop-north-star-2-results.md",
     "llm-dlc/tools/loop_review/budget_forks.py",
-    "llm-dlc/tools/loop_review/files.py"
+    "llm-dlc/tools/loop_review/files.py",
+    "llm-dlc/tools/loop_review/session_case.py",
+    "llm-dlc/tools/loop_review/sessions.md",
+    "llm-dlc/tools/loop_review/sessions.py",
+    "llm-dlc/tools/test_loop_causal.py"
   ],
   "context_windows": [
     {
@@ -76,24 +81,24 @@
     {
       "index": 2,
       "started": "2026-12-16T16:19:16.385Z",
-      "ended": "2026-12-16T16:37:59.539Z",
+      "ended": "2026-12-16T16:43:10.158Z",
       "turns": 1,
-      "api_calls": 120,
+      "api_calls": 144,
       "usage": {
-        "input_tokens": 284256,
-        "output_tokens": 34601,
-        "cache_read_input_tokens": 22841337,
+        "input_tokens": 311673,
+        "output_tokens": 43593,
+        "cache_read_input_tokens": 29886318,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 281448
+      "peak_context_tokens": 308564
     }
   ],
   "log": {
-    "sha256": "3bb7bf58b13d73074c1430c1da2d8e1b0cf3c4733f5c7b6915c5c213a0c748b7",
-    "bytes": 7769631,
-    "lines": 4243,
+    "sha256": "f780607ea5ee27cec8974fc3636340700ea982bd1fe1b3a8c47d59e856d1d46f",
+    "bytes": 7999896,
+    "lines": 4443,
     "gzip_bytes": null,
-    "cutId": "771e1ee9bb6e0ffa1e5b237c8af7920c9c6c132a193690dcc0fba0ee68a8658a",
+    "cutId": "d371e98c41732c1ba9f200f96699a9e690deaab2eb08cf25c7b49057309d92fd",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -186,6 +191,14 @@
       "summary": "Replay narrower budget forks from a verified parent in Rust",
       "body": "Compile the original and proposed limits at every eligible occurrence, preserve typed decisions and stream complete fork receipts in order. On the cached 4,031-job review a new process returned the first proposal in 825 ms median. Rebuilding the complete Tika fork receipt took 5.11 ms median. Both the standalone reader and 2,000 generated restrictions matched full replay. The changed suite passed 2,869 tests across 166 targets, including the shared Rust contracts.",
       "log_sha256": "3bb7bf58b13d73074c1430c1da2d8e1b0cf3c4733f5c7b6915c5c213a0c748b7"
+    },
+    {
+      "change_id": "pxxuurzuqqmwxoykknstrypztwzropyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay shared session forks with one causal transition",
+      "body": "Track the first divergence and the latest propagation step across shared contexts. The Rust journal and projected session histories use one transition, and prompt forks share the read and write propagation rule. The adapter checks all baselines and keeps the source-only reader for independent audits. Pinned restarts, both linked job comparisons and 2,000 generated histories matched. The changed suite passed 420 tests across 19 targets.",
+      "log_sha256": "f780607ea5ee27cec8974fc3636340700ea982bd1fe1b3a8c47d59e856d1d46f"
     }
   ],
   "logs": {
@@ -285,6 +298,15 @@
       "lines": 4243,
       "gzip_bytes": null,
       "cutId": "771e1ee9bb6e0ffa1e5b237c8af7920c9c6c132a193690dcc0fba0ee68a8658a",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "f780607ea5ee27cec8974fc3636340700ea982bd1fe1b3a8c47d59e856d1d46f": {
+      "url": null,
+      "bytes": 7999896,
+      "lines": 4443,
+      "gzip_bytes": null,
+      "cutId": "d371e98c41732c1ba9f200f96699a9e690deaab2eb08cf25c7b49057309d92fd",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }
