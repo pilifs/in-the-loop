@@ -35,6 +35,27 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_fit_separates_guarded_estimates_and_verifies_the_range_edges(self):
+        from loop_review import stall_fit
+
+        # Two targets on either side of an estimate needed by a published
+        # question. An unrelated job at that estimate must stay put too.
+        rows = [dict(id=str(i), open=True, evidence=dict(estimate=n, purpose="test"))
+                for i, n in enumerate((100, 150, 200, 200.0, 250, 250, 310))]
+        fit = dict(targets=["1", "4"], required=["2"], exceptions=[], outside=[])
+        options = stall_fit.intervals(rows, fit)
+        self.assertEqual(options, dict(purposes={}, focused={"test": [150, 150]}, wide={"test": [250, 310]}))
+        fit["exceptions"] = ["5"]
+        self.assertEqual(stall_fit.intervals(rows, fit)["wide"], {"test": [100, 150]})
+        rule = stall_fit.Rule(dict(engine.DEFAULT, allow=["test"], multiplier=1), options["wide"])
+        # A one-ULP widening can agree on every historical job.
+        import math
+        checks = {k[2]: v for k, v in rule.controls() if k[0:2] == ("budget", "test") and k[3:] == (None, 86400)}
+        self.assertEqual(checks[250], 300)
+        self.assertGreater(checks[math.nextafter(250, 0)], 900)
+        self.assertEqual(checks[310], 310)
+        self.assertGreater(checks[math.nextafter(310, math.inf)], 1200)
+
     def test_resolution_can_block_a_question_through_two_unchanged_inputs(self):
         from loop_review import path_graph
 

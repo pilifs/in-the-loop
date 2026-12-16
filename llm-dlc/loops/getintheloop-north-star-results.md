@@ -19,6 +19,34 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## An estimate range the runner can use
+
+[Fit a proposed budget change](../tools/loop_review/fit.md) at `73efcaff`.
+A rule applying 1× only to legacy jobs estimated at 600 through 1,200 seconds kept the original requests behind all 1,021 linked questions, with 260 other questions unknown.
+It avoided all 12 new passing crossings and kept a full 600-second stall window possible on the five historical failures.
+It still changed the requests of 144 passing jobs among the 162 changed jobs.
+None of those outcomes transfers to the new request.
+
+| Apply the 1× proposal to | Changed jobs | Additional jobs blocked | Linked questions blocked | Passes newly over a limit | Failed jobs with room for a stall |
+|---|---:|---:|---:|---:|---:|
+| Original scope | 1,949 | 327 | 1,021 | 12 | 5 |
+| Whole purposes meeting the protections | 1 | 0 | 0 | 0 | 0 |
+| [Focused range](../tools/loop_review/examples/focused-stalls.json) | 162 | 0 | 0 | 0 | 5 |
+| Wider range | 466 | 9 | 0 | 0 | 5 |
+
+Protecting the questions alone required 373 changed inputs.
+The narrower goal of retaining the failure windows while changing the fewest jobs selected only the older job format.
+The wider choice includes 96 non-legacy jobs.
+Neither comparison establishes a benefit on new work.
+There were 3,725 comparable budgets out of 4,031. The search holds launch decisions fixed.
+
+Both generated runner edits agreed on every assessed decision and on 81 and 111 generated checks respectively.
+Increasing the upper endpoint of the focused rule to 1200.0000000000002 seconds changed no historical decision.
+One generated control caught that edit.
+An independent enumeration agreed with the range choices across 3,000 generated samples and the purpose groups at the December 5, 11 and 15 revisions.
+The whole-purpose attempt first missed a failed legacy job estimated at 600 seconds.
+Its purpose also includes passing crossings. Reconsider it only if the goal or the rule inputs change.
+
 ## A brief edit without a recorded effort setting
 
 [Change the Jackson Core #1825 brief locally](../tools/loop_review/fork.md#edit-a-brief-when-the-effort-setting-is-missing).

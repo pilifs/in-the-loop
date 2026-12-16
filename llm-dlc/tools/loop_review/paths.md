@@ -36,7 +36,8 @@ Return to the question and change the proposal. Each choice starts from the supp
 
 **Save time receipt** returns an ordinary proposal for [verify](README.md#change-a-rule).
 A worker cannot in general implement exceptions by historical job ID.
-The purpose choice can retain many unrelated jobs. Check it against all results.
+The purpose choice can retain many unrelated jobs.
+[Fit a narrower rule](fit.md) using purpose and estimate together. Check it against all results.
 A preserved worker time rule still leaves any altered model inputs unresolved.
 
 ```sh

@@ -304,6 +304,10 @@ It identifies the job that supplied the actual bundle and can check a collected 
 The [reader](llm-dlc/tools/loop_review/path_graph.py) checks receipt times separately from job completion and traces unsupported inputs through handoffs, phase starts and their jobs.
 The [comparison](llm-dlc/tools/loop_review/paths.py) accepts time proposals, the same implemented answers as a working-tree review and an optional proof fork.
 The [browser](llm-dlc/tools/loop_review/paths_page.py) can return a proposal preserving the named upstream jobs or their entire purposes.
+[Fitting an earlier stall rule](llm-dlc/tools/loop_review/fit.md) protects the inputs to linked questions and passing jobs exposed by the proposed change.
+The [search](llm-dlc/tools/loop_review/stall_fit.py) selects an estimate range per purpose and checks it against a job-by-job projection.
+The browser returns a plan binding the original declaration, evidence, selected ranges, dependent results and proposed source.
+The reader can check a runner edit against those ranges, including probes immediately outside their boundaries.
 These choices affect replay alone.
 [Working-tree review](llm-dlc/tools/loop_review/impact.md) compares two candidate source files against a pinned history and optional declaration of intent.
 The [impact reader](llm-dlc/tools/loop_review/impact.py) asks for budgets, step limits under those budgets and supported warnings in separate local processes.

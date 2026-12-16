@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T06:58:09.024Z",
-  "duration_seconds": 34397,
+  "ended": "2026-12-16T07:16:41.049Z",
+  "duration_seconds": 35509,
   "stats": {
-    "turns": 20,
-    "api_calls": 2669,
-    "tool_calls": 4485,
-    "tool_errors": 58,
-    "compactions": 17,
+    "turns": 21,
+    "api_calls": 2754,
+    "tool_calls": 4615,
+    "tool_errors": 59,
+    "compactions": 18,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 4954183,
-      "output_tokens": 1097414,
-      "cache_read_input_tokens": 507873315,
+      "input_tokens": 5156840,
+      "output_tokens": 1131853,
+      "cache_read_input_tokens": 520648904,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2344,
-    "Bash": 1888,
-    "apply_patch": 103,
-    "spawn_agent": 65,
-    "send_message": 47,
-    "followup_task": 33,
+    "exec": 2406,
+    "Bash": 1936,
+    "apply_patch": 111,
+    "spawn_agent": 68,
+    "send_message": 54,
+    "followup_task": 35,
     "list_agents": 5
   },
   "files_touched": [
@@ -69,6 +69,7 @@
     "llm-dlc/tools/loop_review/impact.py",
     "llm-dlc/tools/loop_review/implementation.py",
     "llm-dlc/tools/loop_review/page.py",
+    "llm-dlc/tools/loop_review/paths.py",
     "llm-dlc/tools/loop_review/portable.py",
     "llm-dlc/tools/loop_review/progress.py",
     "llm-dlc/tools/loop_review/projection.py",
@@ -80,6 +81,7 @@
     "llm-dlc/tools/loop_review/repair.py",
     "llm-dlc/tools/loop_review/review_patch.py",
     "llm-dlc/tools/loop_review/runner_case.py",
+    "llm-dlc/tools/loop_review/stall_fit.py",
     "llm-dlc/tools/loop_review/tour.py",
     "llm-dlc/tools/loop_review/window.py",
     "llm-dlc/tools/loop_review/window_example.py",
@@ -333,24 +335,38 @@
     {
       "index": 17,
       "started": "2026-12-16T06:30:39.055Z",
-      "ended": "2026-12-16T06:58:09.024Z",
+      "ended": "2026-12-16T07:01:39.322Z",
       "turns": 1,
-      "api_calls": 119,
+      "api_calls": 125,
       "usage": {
-        "input_tokens": 263988,
-        "output_tokens": 51536,
-        "cache_read_input_tokens": 21206915,
+        "input_tokens": 266486,
+        "output_tokens": 58824,
+        "cache_read_input_tokens": 22772380,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 259807
+      "peak_context_tokens": 262216
+    },
+    {
+      "index": 18,
+      "started": "2026-12-16T07:01:39.328Z",
+      "ended": "2026-12-16T07:16:41.049Z",
+      "turns": 1,
+      "api_calls": 79,
+      "usage": {
+        "input_tokens": 200159,
+        "output_tokens": 27151,
+        "cache_read_input_tokens": 11210124,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 196910
     }
   ],
   "log": {
-    "sha256": "6481a9160c4b607c4d8af39ac907776642ef80be6eb7c88f6f3d790feba222de",
-    "bytes": 39180582,
-    "lines": 21236,
+    "sha256": "d33982ee7b1ceaee07c2ec408153bdafc6b84fe6b0693cf54097e88358f536c8",
+    "bytes": 40637526,
+    "lines": 21891,
     "gzip_bytes": null,
-    "cutId": "52bba4fd6b7ae380ef428a6a5a84888587cf616103d90a3d7971f9dc1b2e605f",
+    "cutId": "245b2c079a86b8a1725948e4646f4290c1ce5f5fa0e14f5fe5494995409674a1",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -827,6 +843,14 @@
       "summary": "Fork a frozen brief offline even when launch settings are missing",
       "body": "Use the generation freeze and setup start to establish a changed brief independently of the effort setting. Matching bytes leave any other gap intact. The browser can now bind a local replacement to the exact fork and report digests. The standalone reader checks the comparison with or without the separately held brief.\n\nAt Jackson Core #1825 an edit reached eight later assessments, 22 jobs and 41 already incomplete questions. An independent traversal matched all 59 setup edits and all 59 originals. Chromium returned 12 comparable local file forks. A fresh extraction reproduced 12 reports and nine HTML pages. All 292 changed tests passed in 1fecff8ed9fe4c27a856563344f2dec7.",
       "log_sha256": "6481a9160c4b607c4d8af39ac907776642ef80be6eb7c88f6f3d790feba222de"
+    },
+    {
+      "change_id": "pztpotnlvpupmrturpvmurzkpyylsuzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fit earlier stall checks to the worker inputs behind JVM results",
+      "body": "A reviewer can keep the requests behind linked questions and exposed passing jobs while choosing how many other requests to change. The CLI and offline page share a plan with at most one estimate range per purpose. Replay checks its job-level projection and the actual runner functions, including probes next to each endpoint.\n\nAt 73efcaff the focused rule changed 162 older jobs. Five failed jobs had time for a full stall window, zero passes newly crossed a threshold and all 1,021 linked questions kept their inputs. The wider rule changed 466 jobs. Both drafts agreed on all comparable decisions and 81 and 111 controls. Widening one endpoint by one representable value failed a control while agreeing on history.\n\nThe changed tests passed 2,763 checks. An independent enumeration matched the interval choices on three cohorts and 3,000 generated examples. Chromium checked 20 downloads against the CLI at two widths. No live threshold changed.",
+      "log_sha256": "d33982ee7b1ceaee07c2ec408153bdafc6b84fe6b0693cf54097e88358f536c8"
     }
   ],
   "logs": {
@@ -1358,6 +1382,15 @@
       "lines": 21236,
       "gzip_bytes": null,
       "cutId": "52bba4fd6b7ae380ef428a6a5a84888587cf616103d90a3d7971f9dc1b2e605f",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "d33982ee7b1ceaee07c2ec408153bdafc6b84fe6b0693cf54097e88358f536c8": {
+      "url": null,
+      "bytes": 40637526,
+      "lines": 21891,
+      "gzip_bytes": null,
+      "cutId": "245b2c079a86b8a1725948e4646f4290c1ce5f5fa0e14f5fe5494995409674a1",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

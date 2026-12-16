@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 
-from . import PORTABLE, bundle, digest, edits, encode, engine, files, impact, path_graph
+from . import PORTABLE, bundle, digest, edits, encode, engine, files, impact, path_graph, stall_fit
 
 REFERENCE = "bd4a2252311cee8cb3a892b67fffbc8d76bb1ede0c8b83a286aa49a23a4f6c77"
 SCOPES = ("original", "cited", "inputs", "purposes")
@@ -24,6 +24,12 @@ def arguments(p):
     p.add_argument("--intent", type=Path, help="time review to reproduce (default preservation)")
     p.add_argument("--branch", type=Path, help="also apply this recorded proof fork")
     p.add_argument("--protect", choices=SCOPES, default="original", help="which worker requests to retain in a proposal")
+    search = p.add_mutually_exclusive_group()
+    search.add_argument("--fit", choices=stall_fit.STRATEGIES,
+                        help="narrow an earlier budget change to keep question inputs and avoid passing crossings")
+    search.add_argument("--plan", type=Path, help="reproduce a fitted rule, optionally comparing its implementation")
+    p.add_argument("--save-plan", type=Path, help="save the selected rule and the evidence behind it")
+    p.add_argument("--draft-rule", type=Path, help="write a runner_time.py draft for a fitted rule meeting its goals")
     p.add_argument("--save", type=Path, help="write this choice as a time receipt")
     p.add_argument("--check", action="store_true", help="fail on blocked questions, surprises or failed controls")
     p.add_argument("--expect", help="require this exact report digest")
@@ -86,7 +92,37 @@ def _choice(base, ordered, launches, original, time, receipt):
     return result
 
 
-def compare(history, sha, data, pin, branch, intent, selected, *, source=None):
+def _source(report, source):
+    report.update(kind="source", code=source["impact"]["code"], impact=source["impact"],
+                  sourceReportSha256=digest(encode(source)))
+
+
+def _fit(report, ordered, history, original, plan):
+    selected, intent = report["selected"], report["intent"]
+    fit = stall_fit.constraints(original, report, ordered)
+    bands = stall_fit.intervals(original["rows"], fit)
+    report.update(schema="factory-fitted-paths/v1", fit=dict(fit, fromPlan=plan is not None))
+    choices = report["choices"]
+    if plan is None:
+        first = choices["original"]
+        first.update(bands=None, plan=None, goals=stall_fit.goals(fit, first, original))
+    else:
+        if selected not in bands:
+            raise ValueError("unknown fitted rule")
+        choices.clear()
+    for label in (bands if plan is None else [selected]):
+        rule = stall_fit.Rule(dict(original["policy"], keepJobs=[]), bands[label])
+        time = rule.project(history, report["historySha256"], original)
+        choice = _choice(report, ordered, {}, original, time, files.receipt(time))
+        choice.update(bands=rule.bands, goals=stall_fit.goals(fit, choice, time))
+        choice["plan"] = stall_fit.plan(intent, report["evidenceSha256"], label, choice, rule)
+        if plan is not None and encode(plan) != encode(choice["plan"]):
+            raise ValueError("fitted plan differs from replay on the supplied inputs")
+        choices[label] = choice
+    return report
+
+
+def compare(history, sha, data, pin, branch, intent, selected, *, source=None, fit=False, plan=None):
     base, launches = path_graph.graph(history, sha, data, branch)
     original = source or (files.reproduce(intent, history, sha) if intent else files.review(history, sha, engine.DEFAULT))
     if original["summary"]["violations"]:
@@ -102,11 +138,13 @@ def compare(history, sha, data, pin, branch, intent, selected, *, source=None):
     if source:
         if selected != "original":
             raise ValueError("check implemented rules with the original policy selection")
-        report.update(code=source["impact"]["code"], impact=source["impact"], sourceReportSha256=digest(encode(source)))
+        _source(report, source)
         receipt = None
     else:
         receipt = intent or files.receipt(original)
     choices = report["choices"] = {"original": _choice(base, ordered, launches, original, original, receipt)}
+    if fit:
+        return _fit(report, ordered, history, original, plan)
     if source:
         return report
 
@@ -137,6 +175,11 @@ def describe(report, pin):
           f"{supply['early']} uses before resolver finish")
     print(f"Job prerequisites · {gates.get('admission', 0)} at admission · {gates.get('declaration', 0)} declared "
           f"with earlier pass · {gates.get('unknown', 0)} unknown")
+    fit = report.get("fit")
+    if fit:
+        print(f"Keep {len(fit['linked'])} changed inputs behind linked questions · "
+              f"protect {len(fit['passes'])} exposed passes and their inputs · "
+              f"retain room for a full stall window on {len(fit['targets'])} historical failures")
     for label, choice in report["choices"].items():
         s = choice["summary"]
         j, p, q = s["jobs"], s["phases"], s["questions"]
@@ -145,9 +188,20 @@ def describe(report, pin):
               f"{p['dependent']} launches depend on changes · {q['available']:,} questions available · "
               f"{q['blocked']:,} blocked ({q['indirect']:,} indirect, {q['blockedRefutations']} refuted) · "
               f"{q['unknown']} unknown")
+        if fit:
+            goals = choice["goals"]
+            print(f"  {len(goals['retained'])}/{len(fit['targets'])} failed jobs retained · "
+                  f"{len(goals['exposed'])} passes exposed · {goals['missingClocks']} missing clocks or windows")
     choice = report["choices"][report["selected"]]
     s = choice["summary"]
     j, p = s["jobs"], s["phases"]
+    if fit:
+        terms = [k if v is None else f"{k} {v[0]:g}–{v[1]:g}s" for k, v in sorted(choice["bands"].items())]
+        print("Apply proposal only to these estimates (inclusive) ·", ", ".join(terms) or "none")
+        missed = sorted(set(fit["targets"]) - set(choice["goals"]["retained"]))
+        if missed:
+            print("First failure outside selection ·", missed[0])
+        print("Draft SHA-256", choice["plan"]["draftSha256"])
     priced = sum(report["nodes"][k].get("reportedCents") is not None for k in choice["blocked"])
     print(f"{p['changed']} launch changes · US${p['blockedCents']/100:.2f} reported on {priced} affected launches · "
           f"{j['unknown']} jobs and {p['unknown']} launches unknown")
@@ -158,6 +212,10 @@ def describe(report, pin):
     if report["kind"] == "source":
         actual = report["impact"]
         print(f"Source · {actual['drift']} mismatches · {len(actual['controls'])}/{actual['generated']} generated checks differed")
+        if actual["firstDrift"]:
+            print("First mismatch ·", actual["firstDrift"])
+        if actual["controls"]:
+            print("First generated mismatch ·", encode(actual["controls"][0]).decode())
     blocked = [q for q, state in zip(report["questions"], choice["states"], strict=True) if state == "blocked"]
     if blocked:
         q = next((q for q in blocked if q["verdict"] == "refuted"), blocked[0])
@@ -178,21 +236,47 @@ def run(args, offline):
         raise ValueError("use --source for trusted candidate files and --answers separately for offline replay")
     if (live or args.answers) and (args.protect != "original" or args.save):
         raise ValueError("save protected time proposals before checking source")
+    fit = bool(args.fit or args.plan)
+    if (args.fit and not args.intent or args.plan and args.intent or fit and (args.branch or args.protect != "original")
+            or (args.draft_rule or args.save_plan) and (not fit or live or args.answers)
+            or args.fit and (live or args.answers)):
+        raise ValueError("use --fit with --intent or replay --plan alone. Check source separately with --plan")
     history, sha, data, inputs_pin = _inputs(args)
     if not live:
         sys.addaudithook(offline)
-    intent = bundle.read(args.intent) if args.intent else None
+    plan = bundle.read(args.plan) if args.plan else None
+    intent = plan["intent"] if args.plan else bundle.read(args.intent) if args.intent else None
     branch = bundle.read(args.branch) if args.branch else None
-    source = None
-    if live or args.answers:
-        source, packet = impact.evaluate(args, history, sha, intent)
+    selected = plan["strategy"] if args.plan else args.fit or args.protect
+    if fit:
+        report = compare(history, sha, data, inputs_pin, None, intent, selected, fit=True, plan=plan)
+        choice = report["choices"][selected]
+        rule = stall_fit.Rule(dict(intent["policy"], keepJobs=[]), choice["bands"])
+        if live or args.answers:
+            source, packet = impact.evaluate(args, history, sha, plan, fitted=rule)
+            if source["summary"]["violations"]:
+                raise ValueError("time rule violates recorded limits")
+            _source(report, source)
+            actual = _choice(report, path_graph.order(report["nodes"]), {}, intent, source, None)
+            actual.update(plan=plan, bands=rule.bands, goals=stall_fit.goals(report["fit"], actual, source))
+            report["choices"][selected] = actual
+    else:
+        source = None
+        if live or args.answers:
+            source, packet = impact.evaluate(args, history, sha, intent)
+        report = compare(history, sha, data, inputs_pin, branch, intent, selected, source=source)
     if live:
         sys.addaudithook(offline)
-    report = compare(history, sha, data, inputs_pin, branch, intent, args.protect, source=source)
     pin = digest(encode(report))
     if args.expect is not None and args.expect != pin:
         raise ValueError("dependency review differs from the supplied pin")
-    choice = report["choices"][args.protect]
+    choice = report["choices"][selected]
+    if args.draft_rule:
+        if not choice["goals"]["ok"]:
+            raise ValueError("cannot draft a rule that misses the protection or stall goals or changes no requests")
+        files.put(args.draft_rule, rule.source())
+    if args.save_plan:
+        files.put(args.save_plan, encode(choice["plan"]) + b"\n")
     if getattr(args, "save_evidence", None):
         files.save(args.save_evidence, data)
     if getattr(args, "save_history", None):
@@ -209,4 +293,5 @@ def run(args, offline):
     else:
         describe(report, pin)
     s, i = choice["summary"], report.get("impact", {})
-    return int(bool(args.check and (s["questions"]["blocked"] or s["unexpected"] or i.get("drift") or i.get("controls"))))
+    failed = s["questions"]["blocked"] or s["unexpected"] or i.get("drift") or i.get("controls")
+    return int(bool(args.check and (failed or fit and not choice["goals"]["ok"])))

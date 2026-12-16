@@ -282,6 +282,11 @@ def draft(report):
     return edit(raw, policy)
 
 
+def budget_call(policy):
+    return (f"rules.job_limit(estimate, resources, ceiling, multiplier={policy['multiplier']!r}, "
+            f"floor={policy['floor']!r})")
+
+
 def edit(raw, policy, minimums=None):
     """Fill one fixed slot of a trusted template. Guard values are validated numbers and known purposes."""
     engine.check_policy(policy, set())
@@ -290,8 +295,7 @@ def edit(raw, policy, minimums=None):
         new = f"rules.warn(ratio, threshold={policy['warning']!r})"
     else:
         call = "rules.job_limit(estimate, resources, ceiling)"
-        new = (f"rules.job_limit(estimate, resources, ceiling, multiplier={policy['multiplier']!r}, "
-               f"floor={policy['floor']!r})")
+        new = budget_call(policy)
     keep = policy["keep"]
     guards = []
     if keep:

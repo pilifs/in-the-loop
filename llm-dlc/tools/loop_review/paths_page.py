@@ -15,12 +15,18 @@ def render(report, pin):
         return encode(value).decode() + "\n" if value else None
 
     choices = {k: dict(c, receipt=download(c["receipt"])) for k, c in report["choices"].items()}
+    fitted = "fit" in report
+    if fitted:
+        for c in choices.values():
+            c["plan"] = download(c.get("plan"))
     view = dict(report, reportSha256=pin, choices=choices, branch=download(report["branch"]),
                 intent=download(report.get("intent")))
     payload = encode(view).decode().replace("<", r"\u003c")
-    style = STYLE + EXTRA
+    style = STYLE + EXTRA + (FIT_STYLE if fitted else "")
+    script = SCRIPT + (FIT_SCRIPT if fitted else "")
+    title = "Earlier stall checks" if fitted else "Which results still have support?"
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
+              f"style-src {integrity(style)}; script-src {integrity(script)}")
     return f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
@@ -29,10 +35,13 @@ def render(report, pin):
 <body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="revision"></code></div></header>
 <noscript>This local file needs JavaScript to display the review.</noscript>
 <main class="wrap">
-<div class="headline"><h1>Which results still have support?</h1><span id="coverage"></span></div>
+<div class="headline"><h1>{title}</h1><span id="coverage"></span></div>
+{FIT_AIM if fitted else ""}
 <section id="edit" aria-label="Compare time policies">
   <div id="choices" role="group" aria-label="Time policy"></div>
-  <div class="line"><p id="scope"></p><button id="save" hidden>Save time receipt ↓</button></div>
+  {FIT_PANEL if fitted else ""}
+  <div class="line"><p id="scope"></p><button id="plan" hidden>Save plan ↓</button>
+    <button id="save" hidden>Save time receipt ↓</button></div>
   <p id="impact" role="status"></p><p id="limits"></p>
 </section>
 <div id="alert" class="notice unexpected" role="alert" hidden></div>
@@ -43,6 +52,7 @@ def render(report, pin):
 </div>
 <div class="review">
   <section id="catalog" aria-label="Search evidence">
+    <button id="subset" hidden></button>
     <input id="search" type="search" aria-label="Find a question, project, job or run"
       placeholder="Find a question, project, job or run" autocomplete="off" spellcheck="false">
     <div id="filters" role="group" aria-label="Availability"></div>
@@ -61,7 +71,7 @@ def render(report, pin):
     <button id="fork" hidden>Save phase fork ↓</button></div>
   <div id="pins"></div>
 </details>
-</main><script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+</main><script id="report" type="application/json">{payload}</script><script>{script}</script></body></html>"""
 
 
 EXTRA = """
@@ -117,9 +127,10 @@ article summary small {display:block;font-weight:500}
 SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id),num=n=>Number(n).toLocaleString("en-US");
-const report=JSON.parse(el("report").textContent),{nodes,questions,choices}=report;
+const report=JSON.parse(el("report").textContent),{nodes,questions,choices,fit}=report;
 const list=el("list"),box=el("detail"),search=el("search");
-const plans={original:"As proposed",cited:"Keep cited jobs",inputs:"Keep upstream jobs too",purposes:"Keep whole purposes"};
+const plans=fit?{original:"As proposed",purposes:"Whole purposes",focused:"Focused range",wide:"Wider range"}:
+  {original:"As proposed",cited:"Keep cited jobs",inputs:"Keep upstream jobs too",purposes:"Keep whole purposes"};
 const modes={question:"Questions",job:"Jobs",phase:"Phases"};
 const tone={available:"preserved",blocked:"unexpected",unknown:"unknown"};
 const labels={total:"All",available:"Available",blocked:"Blocked",unknown:"Unknown"};
@@ -134,7 +145,7 @@ for(const [id,n] of Object.entries(nodes)){
     users.get(key).push(id);
   }
 }
-let mode="question",filter="total",choice,blocked,unknown,shadowed,pick;
+let mode="question",filter="total",choice,blocked,unknown,shadowed,pick,subset;
 const state=id=>nodes[id].kind==="question"?choice.states[nodes[id].index]:
   blocked.has(id)?"blocked":unknown.has(id)?"unknown":"available";
 const changed=id=>Object.hasOwn(choice.changed,id);
@@ -260,7 +271,10 @@ function inspect(id){
   add(box,"p",effect(id));
   if(n.kind==="phase")add(box,"small",n.reportedCents==null?"No watcher charge linked":
     usd(n.reportedCents)+" reported on this original phase");
-  if(n.kind==="job")add(box,"small","Recorded wall time · "+seconds(n.wall));
+  if(n.kind==="job"){
+    add(box,"small",(fit?"Estimate · "+seconds(n.estimate)+" · ":"")+"Recorded wall time · "+seconds(n.wall));
+    if(fit)fitJob(n);
+  }
   const msg=s==="available"?"Recorded dependencies match. This applies only to the inputs checked.":
     s==="unknown"?"At least one request lacks comparable evidence.":
     shadowed.has(id)?"This request changes and an earlier change also blocks it.":
@@ -273,7 +287,10 @@ function inspect(id){
 }
 function show(wanted){
   const term=search.value.trim().toLowerCase(),size=36;
-  const matches=ids[mode].filter(key=>(filter==="total"||state(key)===filter)&&index.get(key).includes(term));
+  const items=subset?.keys??ids[mode];
+  el("subset").hidden=!subset;
+  if(subset)el("subset").textContent=subset.label+" · Clear ×";
+  const matches=items.filter(key=>(filter==="total"||state(key)===filter)&&index.get(key).includes(term));
   const pos=Math.max(0,matches.indexOf(wanted)),start=pos-pos%size,end=Math.min(start+size,matches.length);
   for(const [id,n] of [["prev",start-size],["next",end]]){
     el(id).disabled=!matches[n];
@@ -283,7 +300,7 @@ function show(wanted){
   for(const b of el("mode").children)b.setAttribute("aria-pressed",b.value===mode);
   for(const b of el("filters").children){
     b.setAttribute("aria-pressed",b.value===filter);
-    const total=b.value==="total"?ids[mode].length:ids[mode].filter(id=>state(id)===b.value).length;
+    const total=b.value==="total"?items.length:items.filter(id=>state(id)===b.value).length;
     b.textContent=labels[b.value]+" "+num(total);
   }
   list.replaceChildren();
@@ -299,6 +316,7 @@ function show(wanted){
 }
 function jump(id,remember=true){
   if(pick&&pick!==id&&remember)trail.push(pick);
+  if(!subset?.keys.includes(id))subset=null;
   mode=nodes[id].kind;search.value="";filter="total";show(id);box.focus();
 }
 function choose(key){
@@ -322,6 +340,7 @@ function choose(key){
   el("alert").textContent=num(s.unexpected)+" unexpected decisions · "+num(s.violations)+" limit violations"+
     (report.impact?" · "+num(report.impact.drift)+" mismatches · "+num(report.impact.controls.length)+" failed generated checks":"");
   download("save","time-"+key+".json",choice.receipt);
+  if(fit)fitView(key);
   const first=ids.question.find(id=>state(id)==="blocked"&&nodes[id].verdict==="refuted");
   const indirect=ids.question.find(id=>state(id)==="blocked"&&!nodes[id].needs.some(changed))??
     ids.job.find(id=>blocked.has(id)&&!changed(id));
@@ -331,7 +350,7 @@ function choose(key){
     el(name).onclick=()=>jump(id);
   }
   if(pick&&filter!=="total"&&state(pick)!==filter)filter="total";
-  const focus=pick??first??indirect??ids.question.find(id=>state(id)==="blocked")??charge;
+  const focus=pick??(fit&&fit.targets.length?"job/"+fit.targets[0]:null)??first??indirect??ids.question.find(id=>state(id)==="blocked")??charge;
   if(focus)mode=nodes[focus].kind;
   show(focus);
 }
@@ -347,22 +366,26 @@ el("boundary").textContent=(report.branch?"The phase comparison includes "+num(r
   "Submissions with no linked launch stay fixed. "+
   "Historical costs apply only to the original work. New costs, outcomes and scheduling remain open.";
 el("command").textContent="python3 -I -S reader.pyz paths factory.loop --evidence inputs.loop "+report.evidenceSha256+
-  (report.intent?" --intent change.json":"")+(report.branch?" --branch fork.json":"")+
-  (report.selected==="original"?"":" --protect "+report.selected)+(report.kind==="source"?" --answers answers.json":"")+
+  (fit?(fit.fromPlan?" --plan plan.json":" --intent change.json --fit "+report.selected):
+    (report.intent?" --intent change.json":"")+(report.branch?" --branch fork.json":"")+
+    (report.selected==="original"?"":" --protect "+report.selected))+(report.kind==="source"?" --answers answers.json":"")+
   " --expect "+report.reportSha256;
 download("intent","change.json",report.intent);
 download("fork","fork.json",report.branch);
 for(const [k,v] of Object.entries({"Git revision":report.revision,"Time history SHA-256":report.historySha256,
   "Inputs SHA-256":report.evidenceSha256,"Report SHA-256":report.reportSha256,
   "runner_time.py SHA-256":report.code?.choices,"timeout_policy.py SHA-256":report.code?.rules}))pin(el("pins"),k,v);
-if(report.kind==="proposal")for(const [key,label] of Object.entries(plans)){
+if(report.kind==="proposal"&&Object.keys(choices).length>1)for(const [key,label] of Object.entries(plans)){
+  if(!choices[key])continue;
   const b=add(el("choices"),"button",label);
   b.value=key;b.onclick=()=>choose(key);
-  add(b,"small",num(choices[key].summary.questions.blocked)+" questions blocked");
+  const c=choices[key];
+  const n=c.summary.jobs.changed;
+  add(b,"small",fit?num(n)+(n===1?" request":" requests")+" changed":num(c.summary.questions.blocked)+" questions blocked");
 }
 for(const [k,label] of Object.entries(modes)){
   const b=add(el("mode"),"button",label+" "+num(ids[k].length));
-  b.value=k;b.onclick=()=>{trail.length=0;mode=k;filter="total";search.value="";show();};
+  b.value=k;b.onclick=()=>{trail.length=0;subset=null;mode=k;filter="total";search.value="";show();};
 }
 for(const k of Object.keys(labels)){
   const b=add(el("filters"),"button");
@@ -370,4 +393,159 @@ for(const k of Object.keys(labels)){
 }
 search.oninput=()=>{trail.length=0;show(pick);};
 choose(report.selected);
+"""
+
+
+FIT_AIM = """<p>Look for earlier checks on failed jobs with time for a full stall window.
+Avoid new crossings on passing jobs and preserve the inputs behind linked questions.</p>"""
+
+FIT_PANEL = """
+  <div id="goals" aria-label="Inspect the review goals" role="group"></div>
+  <details id="estimates">
+    <summary>Compare jobs with the same purpose and estimate</summary>
+    <div class="line">
+      <label>Purpose <select id="purpose"></select></label>
+      <div class="actions"><span class="tag intended">Changed</span><span class="tag preserved">Required input kept</span>
+        <span class="tag unexpected">Required input changed</span><span class="tag unknown">Outside range</span></div>
+    </div>
+    <div id="groups" class="actions"></div>
+    <small>Each button opens jobs affected by the original proposal or protected by a named exception.
+    Keeping an input can exclude other jobs with the same estimate. Ranges include both endpoints.</small>
+    <p>The range choices each use one interval per purpose to cover as many target failures as possible.
+    Focused then changes the fewest requests and Wider changes the most. Whole purposes excludes any purpose with a protected input.</p>
+    <p>A pass counts as exposed if a step newly crosses its threshold, has time to stall after an earlier threshold
+    or lacks timing evidence for the change. A change to an input behind one of those passes also counts.</p>
+  </details>
+  <details id="draft"><summary>Check the plan offline</summary>
+    <p>Use the saved plan with a trusted reader. A time receipt records the limits on this history alone.
+    The plan also records where the rule applies. Only a plan meeting the goals can produce a draft.
+    Nothing installs it.</p>
+    <code class="source" id="draftCommand"></code><div id="draftPin"></div>
+  </details>
+"""
+
+FIT_STYLE = """
+#goals {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+#goals button {border-color:transparent;text-align:left;background:white;font-size:13px;border-left:4px solid var(--tone)}
+#goals button:hover:enabled,#groups button:hover:enabled {border-color:var(--tone)}
+#goals button:disabled {color:var(--muted)}
+#goals strong {display:block;color:var(--tone);font-size:21px;font-weight:650;letter-spacing:-.03em}
+#edit details {margin:9px 0 0;padding:0;border:0}
+#edit summary {font-size:13px;color:var(--teal)}
+#estimates .line {margin:10px 0;font-size:14px}
+#purpose {font:inherit;padding:3px 6px;border:1px solid var(--edge);color:inherit;background:white;border-radius:6px}
+#groups {margin-bottom:8px}
+#groups button {text-align:left;color:var(--tone);background:var(--tint);border:1px solid #97b9b3}
+#groups small {display:block;color:inherit;font-weight:500}
+#plan {margin-top:8px;background:var(--teal);color:white}
+#plan:not([hidden])+#save {background:white;color:var(--teal)}
+#plan:not([hidden]):hover {background:#0f4847}
+#subset {margin-bottom:8px;font-size:12px;color:var(--teal)}
+#detail .clock {margin-top:10px;padding:10px 12px;border-radius:6px;background:#eef4f9;font-size:14px}
+#detail .clock p {margin:3px 0 0}
+@media(max-width:780px){
+  #goals {gap:4px}
+  #goals strong {font-size:17px}
+  #goals button {padding:6px;font-size:12px}
+  #edit .line #scope {flex-basis:100%}
+}
+"""
+
+FIT_SCRIPT = r"""
+function inspectJobs(label,keys){
+  subset={label,keys:keys.map(k=>"job/"+k)};
+  trail.length=0;
+  jump(subset.keys[0],false);
+}
+function fitJob(n){
+  const k=n.id,g=choice.goals;
+  const reasons=[];
+  if(fit.targets.includes(k))reasons.push(g.retained.includes(k)?
+    "Failed job with time for a full stall window":"Failed job outside this selection’s stall windows");
+  if(fit.passes.includes(k)||g.exposed.includes(k))reasons.push(g.exposed.includes(k)?
+    "Passing job exposed by this change":"Passing job protected by this choice");
+  if(fit.linked.includes(k))reasons.push("Input to a linked question");
+  else if(fit.required.includes(k)&&!fit.passes.includes(k))reasons.push("Input to a passing job");
+  if(fit.exceptions.includes(k))reasons.push("Named exception");
+  if(fit.outside.includes(k))reasons.push("Outside declared scope");
+  if(reasons.length)add(box,"p",reasons.join(" · "));
+  for(const t of g.steps[k]??[]){
+    const panel=add(box,"div",null,"clock");
+    add(panel,"strong","Step "+t.index+" · "+(t.room?"Time for a full stall window":
+      t.end==null||t.stall==null?"Incomplete timing evidence":"Too little time for a full stall window"));
+    add(panel,"p","Threshold "+seconds(t.before)+" → "+seconds(t.after)+" · Step ran for "+seconds(t.wall)+
+      (t.crossed?" · Newly over the threshold":""));
+    const end=t.end==null?"unknown":Number(t.end.toFixed(3))+" s";
+    add(panel,"p","Sample time bound (rounded) · "+end+" · Stall window "+seconds(t.stall)).title=seconds(t.end);
+    add(panel,"small","The clock alone cannot tell us whether the worker would have stopped.");
+  }
+}
+function estimateGroups(){
+  const p=el("purpose").value,groups=new Map(),keep=new Set([...fit.required,...fit.exceptions,...fit.outside]);
+  el("groups").replaceChildren();
+  for(const id of [...fit.changed,...fit.exceptions]){
+    const n=nodes["job/"+id];
+    if(n.purpose!==p)continue;
+    if(!groups.has(n.estimate))groups.set(n.estimate,[]);
+    groups.get(n.estimate).push(id);
+  }
+  for(const [estimate,keys] of [...groups].sort(([a],[b])=>a-b)){
+    const count=keys.filter(k=>changed("job/"+k)).length;
+    const protectedJobs=keys.filter(k=>keep.has(k));
+    const conflict=protectedJobs.some(k=>changed("job/"+k));
+    const cls=conflict?"unexpected":protectedJobs.length?"preserved":count?"intended":"unknown";
+    const b=add(el("groups"),"button",seconds(estimate),cls);
+    add(b,"small",num(count)+"/"+num(keys.length)+" changed");
+    if(protectedJobs.length)add(b,"small",num(protectedJobs.length)+" required"+(conflict?" · conflict":""));
+    b.onclick=()=>inspectJobs(p+" · "+seconds(estimate),keys);
+  }
+}
+function fitView(key){
+  const g=choice.goals,{questions:q,jobs:j,phases:p}=choice.summary,origin=JSON.parse(report.intent).policy;
+  const panel=el("goals");
+  panel.replaceChildren();
+  function goal(count,label,ok,keys,select){
+    const b=add(panel,"button",null,ok?"preserved":"unexpected");
+    b.disabled=!keys.length;
+    add(b,"strong",count);
+    add(b,"span",label+(b.disabled?"":" →"));
+    b.onclick=select??(()=>inspectJobs(label,keys));
+  }
+  const missed=fit.targets.filter(k=>!g.retained.includes(k));
+  goal(num(g.retained.length)+" / "+num(fit.targets.length),"Target failures",!missed.length,[...missed,...g.retained]);
+  goal(num(g.exposed.length),"Passes exposed",!g.exposed.length,g.exposed.length?g.exposed:fit.passes);
+  const blockedQuestions=ids.question.filter(k=>state(k)==="blocked");
+  goal(num(q.blocked),"Questions blocked",!q.blocked,questions,()=>{
+    const id=blockedQuestions.find(k=>nodes[k].verdict==="refuted")??blockedQuestions[0]??ids.question[0];
+    jump(id);
+  });
+  const policy=choice.bands?Object.entries(choice.bands).map(([p,range])=>
+    range?p+" "+(range[0]===range[1]?seconds(range[0]):range[0]+"–"+seconds(range[1])):p).join(", ")||"no jobs":
+    (origin.keep.length?"all except "+origin.keep.join(", "):"all purposes")+
+      (origin.keepJobs.length?" · "+num(origin.keepJobs.length)+" named exceptions":"");
+  el("scope").textContent=(report.kind==="source"?"Checked against ":"")+plans[key]+" · "+
+    origin.multiplier+"× estimate · "+seconds(origin.floor)+" floor · "+policy;
+  const ok=g.ok&&!report.impact?.drift&&!report.impact?.controls.length;
+  el("impact").textContent=(ok?"Review goals met. ":"Review goals unmet. ")+
+    num(q.available)+" questions available · "+num(q.unknown)+" unknown · "+num(g.missingClocks)+" missing clocks or windows.";
+  el("limits").textContent=num(j.changed)+" changed requests · "+num(j.dependent)+" more jobs blocked · "+
+    num(j.blockedPasses)+" historical passes affected ("+num(choice.summary.crossingPasses)+" new crossings) · "+
+    num(j.unknown)+" jobs unknown · "+num(p.dependent)+" affected phases";
+  if(report.impact)el("limits").textContent+=" · "+num(report.impact.generated)+" generated checks. Saved answers alone cannot establish execution.";
+  download("plan","plan.json",choice.plan);
+  el("draft").hidden=!choice.plan;
+  el("draftPin").replaceChildren();
+  if(choice.plan)pin(el("draftPin"),"Draft SHA-256",JSON.parse(choice.plan).draftSha256);
+  el("draftCommand").textContent="python3 -I -S reader.pyz paths factory.loop --evidence inputs.loop "+
+    report.evidenceSha256+" --plan plan.json"+(ok?" --check --draft-rule runner_time.py":"");
+  const menu=el("purpose");
+  if(!menu.options.length){
+    const purposes=new Set([...fit.changed,...fit.exceptions].map(k=>nodes["job/"+k].purpose));
+    for(const p of [...purposes].sort())add(menu,"option",p);
+    if(fit.targets.length)menu.value=nodes["job/"+fit.targets[0]].purpose;
+    menu.onchange=estimateGroups;
+    el("subset").onclick=()=>{subset=null;show(pick);};
+  }
+  estimateGroups();
+}
 """

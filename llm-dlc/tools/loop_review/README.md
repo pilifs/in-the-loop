@@ -1,5 +1,10 @@
 # Review a change to the factory
 
+## Find a narrower rule
+
+[Choose a range of estimates](fit.md) that preserves the known inputs behind all linked questions and leaves time to check for a stall on five historical failures.
+Draft the rule and compare its implementation offline.
+
 ## Trace the inputs behind a result
 
 [Check a runner edit across the factory](paths.md) with `python3 llm-dlc/tools/loop.py paths --source --check`.

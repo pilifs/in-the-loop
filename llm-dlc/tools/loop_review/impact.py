@@ -369,7 +369,7 @@ def _describe(report, replay, *, witnessed=False):
     print("Scope · normalized job limits, step limits and warnings. No worker execution or new stop decisions.")
 
 
-def evaluate(args, history, sha, intent, *, evidence=None, extra=None):
+def evaluate(args, history, sha, intent, *, evidence=None, extra=None, fitted=None):
     """Use the same answer packet for the time review and its dependent proof paths."""
     saved = bundle.read(args.answers) if args.answers else None
     if args.answers:
@@ -387,7 +387,12 @@ def evaluate(args, history, sha, intent, *, evidence=None, extra=None):
         answer = _candidate(args)
     if extra is not None and (sha != HISTORY or digest(encode(extra)) != INBOX):
         raise ValueError("unexpected reference inbox")
-    report, rounds = compare(history, sha, intent, extra or history.get("inbox", {}), answer)
+    inbox = extra or history.get("inbox", {})
+    if fitted is None:
+        report, rounds = compare(history, sha, intent, inbox, answer)
+    else:
+        report, rounds = _apply(history, sha, intent, inbox, fitted.policy, baseline(history), answer, joint=fitted)
+        report.update(schema="factory-fitted-impact/v1", bands=fitted.bands)
     pin = digest(encode(report))
     packet = dict(schema=OBSERVATION, historySha256=sha, manifestSha256=evidence["manifestSha256"] if evidence else None,
                   intentSha256=report["impact"]["intentSha256"], referenceInbox=extra, rounds=rounds, reportSha256=pin)
