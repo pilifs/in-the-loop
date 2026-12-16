@@ -197,6 +197,8 @@ def parser():
                 p.add_argument("--restore", type=Path, help="with --against-git, save a package proposal with original job IDs")
         p.add_argument("--save", type=Path, help="write a reproducible review receipt")
         if command in ("diff", "verify"):
+            p.add_argument("--progress", action="store_true", help="compare stall decisions on recorded polls and step clocks")
+            p.add_argument("--draft-preview", type=Path, help="write inactive runner observation settings for an earlier rule")
             p.add_argument("--publisher", help="require this SHA-256 fingerprint of the package signer")
             p.add_argument("--open", action="append", type=Path, help="verify and display a separate job opening (repeatable)")
             p.add_argument("--check", action="store_true", help="also exit 1 for unexpected differences or a failed test branch")
@@ -545,6 +547,13 @@ def main():
     if args.command == "verify" and args.expect_answers is not None and not (args.answers or args.check_runner):
         raise ValueError("--expect-answers needs --answers or --check-runner")
     report, evidence, packet = evaluate(args)
+    observed = None
+    if getattr(args, "progress", False) or getattr(args, "draft_preview", None):
+        from loop_review import progress
+        observed = progress.compare(report)
+        if args.draft_preview:
+            files.put(args.draft_preview, progress.settings(report))
+            print("Observer settings only · no runner settings changed", file=sys.stderr)
     comparison = journal = exchanges = None
     if args.command == "verify":
         print("Review reproduced.", file=sys.stderr)
@@ -613,6 +622,8 @@ def main():
         if journal:
             item = next((r for r in journal["rows"] if r["job"] == args.job), None)
             row = dict(row, shadowDelivery=item, journalSha256=journal["journalSha256"])
+        if observed:
+            row = dict(row, progress=next((r["steps"] for r in observed["rows"] if r["id"] == args.job), []))
         print(json.dumps(row, indent=2, sort_keys=True))
     elif args.json:
         full = dict(report, disclosure=evidence) if evidence else report
@@ -626,9 +637,13 @@ def main():
             full = dict(full, conflicts=conflict)
         if comparison:
             full = dict(full, implementation=comparison)
+        if observed:
+            full = dict(full, progress=observed)
         sys.stdout.buffer.write(encode(full) + b"\n")
     else:
         describe(report, evidence)
+        if observed:
+            progress.describe(observed)
         if exchanges:
             witness.describe(exchanges)
         if journal:
@@ -645,7 +660,7 @@ def main():
     if args.html:
         from loop_review import page
         files.put(args.html, page.render(report, evidence, branch=packet, checked=bool(packet and args.against_git),
-                                         implementation=comparison, journal=journal, witness=exchanges).encode())
+                                         implementation=comparison, journal=journal, witness=exchanges, progress=observed).encode())
     print(f"Read, verify and render · {(time.perf_counter()-started)*1000:.0f} ms", file=sys.stderr)
     s = report["summary"]
     failed_branch = packet and packet["fact"]["status"] != "passed"

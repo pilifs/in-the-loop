@@ -35,10 +35,12 @@ from contextlib import contextmanager
 import datetime as dt
 import difflib
 import fcntl
+from functools import cache
 import gzip
 import hashlib
 import importlib.util
 import json
+import math
 import os
 import platform
 import re
@@ -154,6 +156,7 @@ DEFAULTS = {
         # Past its timeout a step is stopped only once it has stalled: under 1% of a CPU and no new output for this
         # long. A step still working is left to finish, up to max_timeout, and its result says it overran.
         "stall_window": "10m",
+        "stall_preview": False,       # optional earlier sampling, never a reason to stop work
         "build_memory": "3G",         # for building jvmcontract when a job needs it and it is not cached
         # What the machine keeps free. No job starts that would take available memory under it, and when the machine
         # falls under it anyway (an agent's build, a session growing), the runner stops its newest job, so the kernel
@@ -783,6 +786,14 @@ def load_config(args=None):
     runner["log_max_bytes"] = parse_bytes(runner["log_max_bytes"])
     runner["max_timeout"] = parse_seconds(runner["max_timeout"])
     runner["stall_window"] = parse_seconds(runner["stall_window"])
+    preview = runner["stall_preview"]
+    if preview is not False:
+        if (not isinstance(preview, dict) or set(preview) != {"multiplier", "floor", "purposes"}
+                or any(type(preview[k]) not in (float, int) or not math.isfinite(preview[k]) or preview[k] <= 0
+                       for k in ("multiplier", "floor"))
+                or not isinstance(preview["purposes"], list) or not preview["purposes"]
+                or any(p not in ("legacy", *PURPOSES) for p in preview["purposes"])):
+            sys.exit("stall_preview needs a positive multiplier, floor in seconds and list of purposes")
     runner["cpus"] = float(runner["cpus"])
     runner["workers"] = int(runner["workers"])
     runner["machine_name"] = str(runner.get("machine_name") or "").strip() or socket.gethostname()
@@ -1702,6 +1713,40 @@ def session_cpu_seconds(sid):
 StepProgress = timeout_policy.StepProgress
 
 
+def preview_timeout(job, result, timeout):
+    """A lower job threshold can affect a step only when below its existing limit, including any override."""
+    preview = result["runner"].get("stallPreview")
+    if (not preview or (job.get("purpose") or "legacy") not in preview["purposes"]
+            or "timeout" in job.get("resources", {})):
+        return None
+    limit = timeout_policy.job_limit(result["estimate"]["durationSeconds"], {}, result["runner"]["maxTimeoutSeconds"],
+                                     multiplier=preview["multiplier"], floor=preview["floor"])
+    return limit if limit < timeout else None
+
+
+class StallPreview:
+    """Share the worker's polls and any common samples. Only the live rule has authority to stop a step."""
+    def __init__(self, timeout, ceiling, stall_window):
+        self.policy = StepProgress(timeout, ceiling, stall_window)
+        self.decision = None
+
+    def poll(self, live, elapsed, sample):
+        if self.decision or self.policy.truncated:
+            return live.stop(elapsed, sample)
+        once = cache(sample)
+        stop = live.stop(elapsed, once)
+        try:
+            self.decision = self.policy.stop(elapsed, once)
+        except (OSError, ValueError):
+            # Losing an extra measurement invalidates the preview alone.
+            self.policy.truncated = True
+        return stop
+
+    def record(self):
+        return {"schema": "stall-preview/v1", "timeoutSeconds": self.policy.timeout,
+                "journal": self.policy.journal(), "stoppedFor": self.decision, "overranTimeout": self.policy.overran}
+
+
 def step_timeout(limit, spec):
     """Give the rule exactly the arguments available in a time review."""
     if not spec.get("timeout"):
@@ -1725,6 +1770,7 @@ class Step:
         self.stall_window, self.ceiling, self.oom_score_adj = stall_window, ceiling, oom_score_adj
         self.prefix = list(prefix or [])   # what the step's command is run under: a sandbox with no network, say
         self.pid = None
+        self.preview_timeout = None
         self.cancelled = False
         self.urgent = False      # cancelled for the machine's memory: killed at once, with no 15 s to wind down
 
@@ -1771,12 +1817,18 @@ class Step:
         timed_out, terminating, kill_at = False, False, float("inf")
         stopped_for = None
         policy = StepProgress(timeout, self.ceiling, self.stall_window)
+        preview = (StallPreview(self.preview_timeout, self.ceiling, self.stall_window)
+                   if self.preview_timeout is not None else None)
         with open(log_path, "wb") as log:
             proc = subprocess.Popen(self.command(wrapper), stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                     env=env, start_new_session=True)
             self.pid = proc.pid
             cgroup = None
             status, rusage = None, None
+
+            def sample():
+                return self.cpu_seconds(cgroup, proc.pid), log_path.stat().st_size if log_path.exists() else 0
+
             while status is None:
                 pid, status_, rusage_ = os.wait4(proc.pid, os.WNOHANG)
                 if pid:
@@ -1797,8 +1849,7 @@ class Step:
                 if not terminating and self.cancelled:
                     stop = "cancelled"
                 elif not terminating:
-                    stop = policy.stop(elapsed, lambda: (self.cpu_seconds(cgroup, proc.pid),
-                                                         log_path.stat().st_size if log_path.exists() else 0))
+                    stop = preview.poll(policy, elapsed, sample) if preview else policy.stop(elapsed, sample)
                 if stop and self.urgent:
                     timed_out, terminating, stopped_for = False, True, stop
                     self.stop(signal.SIGKILL)
@@ -1830,6 +1881,7 @@ class Step:
             "stoppedFor": stopped_for if stopped_for != "cancelled" else None,
             "overranTimeout": policy.overran,
             "timeoutJournal": policy.journal(),
+            **({"stallPreview": preview.record()} if preview else {}),
             "timeoutSeconds": timeout,
             "cancelled": self.cancelled,
             "wallSeconds": round(wall, 3),
@@ -2303,6 +2355,7 @@ class Runner:
                        "pid": os.getpid(), "workers": self.runner["workers"], "cpus": self.runner["cpus"],
                        "memoryBudgetBytes": self.runner["memory"], "maxTimeoutSeconds": self.runner["max_timeout"],
                        "stallWindowSeconds": self.runner["stall_window"],
+                       **({"stallPreview": setting} if (setting := self.runner.get("stall_preview")) else {}),
                        **({"assignment": entry["assignment"]} if "assignment" in entry else {}),
                        **({"capacity": entry["capacity"]} if "capacity" in entry else {}),
                        **({"code": {k: self.code[k] for k in ("digest", "commit", "formatLevel")}} if getattr(self, "code", None) else {})},
@@ -2700,6 +2753,7 @@ class Runner:
             step = Step(f"vjob-{scope_id(job['id'])}-{i}", self.isolation, result["limits"]["cpus"],
                         result["limits"]["memoryLimitBytes"], self.runner["stall_window"], self.runner["max_timeout"],
                         self.runner["job_oom_score_adj"], prefix=box)
+            step.preview_timeout = preview_timeout(job, result, timeout)
             entry["steps"].append(step)
             if entry.get("memoryStop"):  # stopped between the check above and now
                 step.urgent = step.cancelled = True

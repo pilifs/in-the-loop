@@ -436,6 +436,10 @@ For an explicitly commissioned ordinary multi-PR batch, the brief queue freezes 
 [Timeout policy](jobs/timeout_policy.py) computes the job budget, each step’s stall threshold, the progress check and the duration warning.
 The runner owns the clock, CPU and output measurements, and process signals.
 Each executed step keeps a bounded [observation journal](jobs/README.md#step-timeout-evidence) for replay under the original limits.
+With an operator’s [stall preview](jobs/README.md#observe-an-earlier-threshold), a second instance of the same rule can request observations on the live polls.
+Only the original instance can cause a signal.
+The [progress reader](llm-dlc/tools/loop_review/progress.py) replays both journals on their shared polls and bounds earlier stops on recorded clocks where observations are missing.
+[Review procedure](llm-dlc/tools/loop_review/progress.md)
 
 The runner supplies the executable search path for its jobs. An empty-home worker receives the machine's ripgrep executable through one read-only mount. Submission and the worker check declared tool prerequisites against the same machine environment. [Step tools](jobs/README.md)
 

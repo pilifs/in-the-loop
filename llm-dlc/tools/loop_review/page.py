@@ -32,12 +32,12 @@ def _changes(report, other):
 
 
 def render(report: dict, evidence=None, comparison=None, *, branch=None, checked=False, implementation=None,
-           journal=None, witness=None, proposal=None, views=None, followup=None) -> str:
+           journal=None, witness=None, proposal=None, views=None, followup=None, progress=None) -> str:
     """Allow only the fixed program and stylesheet. Report values enter the DOM as text."""
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
-    fixed = implementation or journal or witness or proposal or report.get("impact")
+    fixed = implementation or journal or witness or proposal or report.get("impact") or progress is not None
     view = dict(report, baseline=DEFAULT, disclosure=evidence, alternate={} if fixed else edits.alternatives(report),
                 parent=edits.identity(report), allPurposes=PURPOSES, comparison=comparison,
                 branch=branch, sourceChecked=checked, implementation=implementation, journal=journal, witness=witness,
@@ -46,7 +46,15 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
         view["attempts"] = {n: _changes(report, other) for n, other in views.items() if other is not report}
     if "repair" in report:
         view["repair"] = _repair(report["repair"])
-    script = SCRIPT
+    style, script = STYLE, SCRIPT
+    if progress is not None:
+        view["progress"] = progress
+        style += PROGRESS_STYLE
+        script += PROGRESS
+    script += JOB
+    if progress is not None:
+        script += "  showProgress(panel, row);\n"
+    script += CONTROLS
     if followup is not None:
         if not view.get("repair") or not proposal or proposal["selected"] != followup["attempt"]:
             raise ValueError("the subsequent collection needs its selected repair attempt")
@@ -63,14 +71,14 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
     if followup and "previous" in followup:
         title = "Eight passing jobs, two wrong limits"
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(STYLE)}; script-src {integrity(script)}")
+              f"style-src {integrity(style)}; script-src {integrity(script)}")
     return f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{policy}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · In the Loop</title>
-<style>{STYLE}</style></head><body>
+<style>{style}</style></head><body>
 <header><div class="wrap bar">
   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
     <path d="M8 9V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v12M24 23v3a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V14"/>
@@ -787,7 +795,10 @@ function fresh(panel, retained) {
   source(details, branch.logPath, worker.logSha256);
   source(details, branch.resultPath, branch.receiptSha256);
 }
-function inspect(row) {
+"""
+
+
+JOB = r"""function inspect(row) {
   const panel = el("job");
   panel.replaceChildren();
   if (!row) {
@@ -857,7 +868,10 @@ function inspect(row) {
   else if (row.reason) add(panel, "div", row.reason, "notice");
   else if (!sourceEdit && (exceptions.includes(row.id) || exceptions.includes(row.purpose)))
     add(panel, "div", "This job retains the original rules.", "notice");
+"""
 
+
+CONTROLS = r"""
   if (row.outcome !== "unknown" && (row.planGap || row.warningGap))
     add(panel, "p", "Partial evidence · " + (row.planGap || row.warningGap));
   if (fork?.coveredCrossings.includes(row.id)) add(panel, "p", "The previous proposal had a crossing here.");
@@ -1157,6 +1171,111 @@ list.onkeydown = event => {
   else select(index, true);
 };
 update();
+"""
+
+
+PROGRESS_STYLE = """
+#progress {margin:12px 0;border:1px solid var(--edge);border-radius:10px;padding:14px;background:white}
+#progress .counts {display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+#progress .counts div {border-radius:6px;background:var(--tint);color:var(--tone);font-size:13px;padding:6px 10px}
+#progress .counts b {display:block;font-size:22px;font-weight:650}
+#progress p,.step-progress p {margin:5px 0}
+.step-progress dl {margin:8px 0;gap:3px 12px}
+.step-progress details {margin-top:8px;padding-top:6px}
+.samples {max-height:16rem;overflow:auto;background:white}
+.samples table {table-layout:fixed;margin:0;color:#152f32}
+.samples td {font:12px/1.45 ui-monospace,monospace;overflow-wrap:anywhere}
+@media(max-width:800px) {#progress .counts {grid-template-columns:repeat(3,1fr)}}
+"""
+
+
+PROGRESS = r"""
+const stepProgress = new Map(viewData.progress.rows.map(r => [r.id, r.steps]));
+const progressStates = {
+  short:["Too little time", "preserved"], same:["Same decision", "preserved"],
+  stop:["Earlier stop", "alert"], later:["Still running", "intended"],
+  open:["Unresolved", "unknown"], blocked:["Blocked", "unknown"]
+};
+{
+  const s = viewData.progress.summary;
+  const panel = document.createElement("section");
+  panel.id = "progress";
+  panel.setAttribute("aria-label","Stall decisions");
+  el("filters").before(panel);
+  const line = add(panel,"div",null,"line");
+  add(line,"strong","Could the runner have stopped a step earlier?");
+  add(line,"small",num(s.changedSteps)+" changed thresholds · "+num(s.matched)+" matching previews");
+  const counts = add(panel,"div",null,"counts");
+  for (const [state,[label,tone]] of Object.entries(progressStates)) {
+    const box = add(counts,"div",null,tone);
+    add(box,"b",num(s[state]));
+    add(box,"span",label);
+  }
+  add(panel,"p","A stall needs a sample past the threshold and a full window without progress. " +
+    "Even a quiet step can run out of time for that check. Matching previews replay the runner’s observations.");
+  add(panel,"p","A preview sends no signals. A changed or unresolved stop can leave later steps blocked. " +
+    "These checks cannot predict cancellation or a job result.");
+  const actions = add(panel,"div",null,"actions");
+  for (const [id,label,target] of [["firstStop","First earlier stop",s.firstStop],["firstOpen","First unresolved step",s.firstOpen]]) {
+    const button = add(actions,"button",label+" →");
+    button.id = id;
+    button.disabled = !target;
+    button.onclick = () => {
+      search.value = "";
+      filter = "total";
+      refresh(target);
+      el("job").focus();
+    };
+  }
+}
+const seconds = n => Number.isFinite(n) ? n+" s" : "Unavailable";
+function showSamples(box, title, trace) {
+  if (!trace) return;
+  if (trace.truncated) {
+    add(box,"p",title+" · Incomplete journal");
+    return;
+  }
+  const samples = trace.samples;
+  const detail = section(box,title+" · "+num(samples.length)+(samples.length === 1 ? " sample" : " samples"));
+  add(detail,"p",trace.lastPoll == null ? "No poll recorded" : "Last poll at "+seconds(trace.lastPoll));
+  if (!samples.length) return;
+  let built = false;
+  detail.ontoggle = () => {
+    if (!detail.open || built) return;
+    built = true;
+    const scroll = add(detail,"div",null,"samples");
+    scroll.tabIndex = 0;
+    const table = add(scroll,"table");
+    table.setAttribute("aria-label",title);
+    const headings = add(add(table,"thead"),"tr");
+    for (const h of ["Elapsed (s)","CPU (s)","Log bytes"]) add(headings,"th",h).scope = "col";
+    const body = add(table,"tbody");
+    for (const sample of samples) {
+      const tr = add(body,"tr");
+      for (const value of sample) add(tr,"td",value ?? "Unknown");
+    }
+  };
+}
+function showProgress(panel, row) {
+  const steps = stepProgress.get(row.id);
+  if (!steps) return;
+  const records = new Map(row.evidence.steps.map(s => [s.index,s]));
+  for (const s of steps) {
+    const record = records.get(s.index);
+    const [label,tone] = progressStates[s.state];
+    const box = add(panel,"div",null,"notice step-progress "+tone);
+    add(box,"strong","Step "+s.index+" · "+label);
+    add(box,"p",s.reason);
+    const live = s.originalStop ? s.originalStop+" at "+seconds(s.lastPoll) :
+      record.journal && !record.journal.truncated ? "No timeout stop" : "Unavailable";
+    fields(box,{"Threshold":seconds(s.before)+" → "+seconds(s.after), "Step elapsed":seconds(s.wall),
+      "Stall window":seconds(s.stall), "Last live poll":seconds(s.lastPoll), "Live stop":live,
+      "Preview stop":s.at != null ? seconds(s.at) : ["same","later"].includes(s.state) ? "None through the last poll" : "—"});
+    showSamples(box,"Live observations",record.journal);
+    if (record.preview)
+      showSamples(box,"Preview at "+seconds(record.preview.timeout),record.preview.journal);
+  }
+}
 """
 
 

@@ -56,6 +56,9 @@ def _steps(fact):
                                samples=samples, **_times(trace, "lastPoll"))
                 rules.replay(out["timeout"], fact["ceiling"], fact["stall"], journal)
                 out.update(journal=journal, stoppedFor=step["stoppedFor"], overranTimeout=step["overranTimeout"])
+        if "preview" in step:
+            from . import progress
+            out["preview"] = progress.project(out, step["preview"], fact["ceiling"], fact["stall"])
         yield out
 
 

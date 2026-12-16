@@ -72,6 +72,21 @@ def _observations(job, receipt):
                              receipt["runner"]["stallWindowSeconds"], row["journal"])
             else:
                 row["journal"] = {"truncated": True}
+        if "stallPreview" in step:
+            from . import progress
+
+            preview = step["stallPreview"]
+            config = receipt["runner"]["stallPreview"]
+            if (preview["schema"] != "stall-preview/v1" or "timeout" in resources
+                    or (job.get("purpose") or "legacy") not in config["purposes"]
+                    or not all(number(config[k]) and config[k] > 0 for k in ("multiplier", "floor"))):
+                raise ValueError("unexpected stall preview")
+            ceiling = receipt["runner"]["maxTimeoutSeconds"]
+            expected = rules.job_limit(estimate, {}, ceiling, multiplier=config["multiplier"], floor=config["floor"])
+            if preview["timeoutSeconds"] != expected:
+                raise ValueError("preview differs from observer settings")
+            row["preview"] = progress.project(row, dict(preview, timeout=preview["timeoutSeconds"]),
+                                               ceiling, receipt["runner"]["stallWindowSeconds"])
         steps.append(row)
     return dict(estimate=estimate, timeout=_time(receipt["limits"]["timeoutSeconds"]),
                 explicit=_seconds(resources["timeout"]) if "timeout" in resources else None,

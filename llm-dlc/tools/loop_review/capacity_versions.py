@@ -42,6 +42,7 @@ _LEGACY_EXPANDED = {
 _RECORDED = {
     "2521b214b990b843972cfadeda49848a40529a079712689b0adfee0ec06f080e",
     "76c03655e13f51d8280d70963aaddd157976437403118f000ec4177d1697b6b1",  # normalized step inputs
+    "82ffbbf06ef7a3d1dae7dec97e28df55620ce39034e8870d58fc42129cf60f9f",  # optional stall preview
 }
 
 

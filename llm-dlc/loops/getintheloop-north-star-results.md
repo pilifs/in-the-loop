@@ -19,6 +19,29 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## Which steps had time to stall?
+
+[Compare the actual stopping rule](../tools/loop_review/progress.md) with the 2× proposal.
+Six of 3,398 changed step thresholds were below a recorded step time.
+One of the six had already run past 4×.
+Only [Spring Framework step 3](../../verification/results/2026/11/26/20261126-032327-setup-build-spring-framework-37159-p15-a/result.json) had room for a 600-second stall window after 2×.
+The step took 3,000.728 seconds and the threshold was 2,400 seconds.
+The next step remains dependent.
+That leaves 3,396 short clocks, one unresolved and one blocked.
+At 2.001× all 3,398 clocks rule out an earlier stall stop.
+No old receipt here contains preview observations. All 1,949 changed requests still lack a worker response.
+
+The optional observer ran in a disposable repository on eight jobs with network isolation, a 0.5-second preview threshold and a 0.6-second stall window.
+The live runner kept its five-second ceiling.
+One quiet step reached a preview stall at 1.327 seconds and passed at 2.185 seconds.
+Replay withheld the next step. Output growth and CPU progress kept two controls running.
+The live and preview rules both requested the hard ceiling on a continuously printing step.
+An explicit timeout and a different purpose stayed outside the preview.
+All nine live step journals matched. Six previews were comparable, with one earlier stop and five agreements.
+The signed, numbered import preserved those decisions.
+Chromium with networking disabled opened both forms of that comparison and the December history at 390 and 1,280 pixels.
+No live machine setting changed.
+
 ## When the earliest choice stops working
 
 [Try the three-decimal multiplier search](../tools/loop_review/window.md).

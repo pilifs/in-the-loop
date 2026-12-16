@@ -87,6 +87,8 @@ It checks the preparation and interpretation records, the embedded specification
 It retains no scripts or diagnostic text.
 The [reader](audit_runner.py) recognizes the caller with normalized step inputs and the direct zero limit for an explicit duration such as `0s`.
 The rule receives no step call in that case.
+The optional [stall preview](progress.md) uses another recognized caller with the same inputs and live stop authority.
+The audit checks the live rule in both cases.
 An unrecognized caller needs a separate assessment of its argument, journal and reporting conventions.
 
 The reader replays the budget, each executed step limit and each complete sampling journal.

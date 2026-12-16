@@ -411,6 +411,19 @@ class PipelineTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected timeout sample"):
             pipeline.timeout_policy.replay(4, 8, 2, policy.journal())
 
+    def test_preview_shares_samples_but_cannot_stop_the_step(self):
+        live = pipeline.StepProgress(3, 12, 2)
+        preview = pipeline.StallPreview(1, 12, 2)
+        sample = mock.Mock(return_value=(0, 10))
+        self.assertIsNone(preview.poll(live, 2, sample))
+        self.assertIsNone(preview.poll(live, 4, sample))
+        self.assertEqual(sample.call_count, 2)  # both requested the second sample
+        self.assertEqual(preview.record()["stoppedFor"], "stalled")
+        sample.return_value = (0, 12)
+        self.assertIsNone(preview.poll(live, 6, sample))
+        self.assertEqual(preview.record()["journal"]["lastPoll"], 4)
+        self.assertEqual(preview.poll(live, 8, sample), "stalled")
+
     def test_a_job_still_working_at_the_ceiling_is_stopped(self):
         (self.repo.dir / "verification/pipeline.local.toml").write_text('[runner]\nstall_window = "2s"\nmax_timeout = "4s"\n')
         job_id = self.repo.submit("Never ends", "--run", "while true; do echo .; sleep 0.5; done", "--timeout", "1s")

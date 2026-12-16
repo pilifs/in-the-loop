@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T04:52:24.885Z",
-  "duration_seconds": 26853,
+  "ended": "2026-12-16T05:09:36.541Z",
+  "duration_seconds": 27884,
   "stats": {
-    "turns": 16,
-    "api_calls": 2087,
-    "tool_calls": 3545,
-    "tool_errors": 49,
-    "compactions": 13,
+    "turns": 17,
+    "api_calls": 2168,
+    "tool_calls": 3677,
+    "tool_errors": 50,
+    "compactions": 14,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 3840724,
-      "output_tokens": 852586,
-      "cache_read_input_tokens": 395172232,
+      "input_tokens": 4054890,
+      "output_tokens": 888861,
+      "cache_read_input_tokens": 407614023,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1841,
-    "Bash": 1496,
-    "apply_patch": 98,
-    "spawn_agent": 50,
-    "send_message": 30,
+    "exec": 1909,
+    "Bash": 1550,
+    "apply_patch": 102,
+    "spawn_agent": 55,
+    "send_message": 31,
     "followup_task": 26,
     "list_agents": 4
   },
@@ -70,6 +70,8 @@
     "llm-dlc/tools/loop_review/implementation.py",
     "llm-dlc/tools/loop_review/page.py",
     "llm-dlc/tools/loop_review/portable.py",
+    "llm-dlc/tools/loop_review/progress.py",
+    "llm-dlc/tools/loop_review/projection.py",
     "llm-dlc/tools/loop_review/proposal.md",
     "llm-dlc/tools/loop_review/proposal.py",
     "llm-dlc/tools/loop_review/proposal_writer.py",
@@ -274,24 +276,38 @@
     {
       "index": 13,
       "started": "2026-12-16T04:22:39.822Z",
-      "ended": "2026-12-16T04:52:24.885Z",
+      "ended": "2026-12-16T04:55:45.684Z",
       "turns": 1,
-      "api_calls": 158,
+      "api_calls": 162,
       "usage": {
-        "input_tokens": 286618,
-        "output_tokens": 55318,
-        "cache_read_input_tokens": 29801400,
+        "input_tokens": 289384,
+        "output_tokens": 62452,
+        "cache_read_input_tokens": 30962049,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 289038
+      "peak_context_tokens": 291750
+    },
+    {
+      "index": 14,
+      "started": "2026-12-16T04:55:45.689Z",
+      "ended": "2026-12-16T05:09:36.541Z",
+      "turns": 1,
+      "api_calls": 77,
+      "usage": {
+        "input_tokens": 211400,
+        "output_tokens": 29141,
+        "cache_read_input_tokens": 11281142,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 215474
     }
   ],
   "log": {
-    "sha256": "1d4437cc7d77d15b1f60e7dc4949202816b0af99f973d053a64c7fa0cdf8d29a",
-    "bytes": 30589845,
-    "lines": 16702,
+    "sha256": "1ceef792f7bcda2ead923789cebf97169d0347eb3baa3f2d6a001cdf733774ce",
+    "bytes": 32218699,
+    "lines": 17329,
     "gzip_bytes": null,
-    "cutId": "a29c8d3338f525888d081aac7ed8269695f724d225ea7e0a28f282959c3b8852",
+    "cutId": "32a616a45b32b835cac3cbd6e6ca812c985c15f54e24d2538dade0567657bd0f",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -680,6 +696,14 @@
       "summary": "Retain the steps that explain an earlier stall threshold",
       "body": "A regression selected by input coverage alone lost all 17 jobs behind the two-estimate choice. Keep the receipts for in-scope crossings at one estimate and recheck the bounds and selected crossing steps alongside the typed rule calls. Reproduce an older parent with its original selector before building a follow-up patch.\n\nThe revised patch kept all 17 jobs and all 716 distinct calls in 456 receipts, up from 447. In a disposable copy both runner tests passed. At 1.501× the regression identified the Pulsar pass, and at 2.205× the first missed failure. Combined patches from the original rule and both generations of the resolution regression produced identical results. The earlier repair patch still matched byte for byte.\n\nAll 290 selected tests passed in b364e4559f9a4ff0bfe6aa0001af9cbf. The signed review, fresh source check and offline download yielded the same draft. The live policy and installed runner case stay unchanged.",
       "log_sha256": "1d4437cc7d77d15b1f60e7dc4949202816b0af99f973d053a64c7fa0cdf8d29a"
+    },
+    {
+      "change_id": "wvukxuumyvlkxwnvwqkzuqpqpmykvoyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Observe earlier stall checks beside the live runner",
+      "body": "An opt-in observer shares the live polls and measurements while the original rule retains sole authority to stop work. The reader can draft inactive settings, replay both journals together, and follow a changed or unresolved stop into later steps. Without samples it can rule out an earlier stop when the recorded clock is too short. At twice the estimate only one of five newly crossing failed jobs had time for a full stall window.\n\nEight jobs in a disposable offline runner included a quiet step that passed after its preview requested a stop. Chromium reproduced the private and signed numbered comparisons at two widths. Across 12,000 generated histories all 133,889 polls preserved the live decisions and 20 invalid journals were refused. Changed tests passed in 166 files with 2,942 tests executed and two skipped. The operator settings and live time rules are unchanged.",
+      "log_sha256": "1ceef792f7bcda2ead923789cebf97169d0347eb3baa3f2d6a001cdf733774ce"
     }
   ],
   "logs": {
@@ -1112,6 +1136,15 @@
       "lines": 16702,
       "gzip_bytes": null,
       "cutId": "a29c8d3338f525888d081aac7ed8269695f724d225ea7e0a28f282959c3b8852",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "1ceef792f7bcda2ead923789cebf97169d0347eb3baa3f2d6a001cdf733774ce": {
+      "url": null,
+      "bytes": 32218699,
+      "lines": 17329,
+      "gzip_bytes": null,
+      "cutId": "32a616a45b32b835cac3cbd6e6ca812c985c15f54e24d2538dade0567657bd0f",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

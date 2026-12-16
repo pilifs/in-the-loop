@@ -8,6 +8,7 @@ from . import PORTABLE, ROOT, digest, encode, engine, files, implementation, pro
 SCHEMA = "factory-runner-collection/v1"
 # Normalized arguments, direct handling of a zero-duration string and Runner.finish.
 CALLER = "e396d03134e209d0ddd68bcaf0cdba09cf445b9dcaf639e03d5de83d3a44aa00"
+PREVIEW_CALLER = "d435b875dcb607e729846640b23d13b2d2613bc14ec0307dffe044e17cc34952"
 
 
 def arguments(parser):
@@ -149,7 +150,7 @@ def _check(fact, version, evidence, code, terms, seen, row):
         return "unknown", "runner source unavailable"
     if version.get("legacy"):
         return "outside", "earlier runner without purpose rules"
-    if version["caller"] != CALLER:
+    if version["caller"] not in (CALLER, PREVIEW_CALLER):
         return "unknown", "unrecognized caller"
     if version["digest"] != fact["runnerDigest"]:
         return "conflict", "runner inventory differs from reported digest"
@@ -183,7 +184,10 @@ def audit(collection, summary, report):
                   reasons=dict(Counter(r["reason"] for r in rows if r["reason"])),
                   firstConflict=next((r["id"] for r in rows if r["state"] == "conflict"), None))
     n = summary["selected"]
+    # Retain the exact evidence of earlier audits, including the pins in saved repairs.
+    callers = [CALLER, PREVIEW_CALLER] if any((r["version"] or {}).get("caller") == PREVIEW_CALLER for r in rows) else None
     return dict(schema="factory-runner-audit/v1", revision=history["revision"], code=code, caller=CALLER,
+                **({"recognizedCallers": callers} if callers else {}),
                 reviewSha256=summary["transcriptSha256"], attempt=n,
                 programSha256=summary["attempts"][n-1]["programSha256"],
                 collectionSha256=digest(encode(collection)), summary=counts, rows=rows)

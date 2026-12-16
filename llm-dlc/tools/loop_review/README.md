@@ -50,6 +50,8 @@ Open `stalls.html`, follow **See the passing crossing** and try **2.000×**.
 [Find the range that avoids new crossings on historical passes](window.md).
 Inspect both limiting steps, see why the first choice missed a later pass, then check the source edit for your alternative.
 On the 4,031-job history, starting at two estimates kept five failed jobs over the new threshold and added no passing crossings.
+Only one of the five had enough recorded time for a stall stop.
+[Check the window on each step and preview an earlier rule on new work](progress.md).
 
 ## Try an offline review
 

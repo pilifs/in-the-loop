@@ -35,6 +35,32 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_earlier_stall_stop_requires_matching_polls_and_blocks_the_next_step(self):
+        from loop_review import progress
+
+        h = history()
+        fact, = h["jobs"]
+        step, = fact["steps"]
+        fact["steps"].append(dict(step, index=2))
+        earlier = rules.StepProgress(300, 900, 30)
+        for t in (315, 345):
+            earlier.stop(t, lambda: (1, 20))
+        step["preview"] = dict(timeout=300, journal=earlier.journal(), overranTimeout=True, stoppedFor="stalled")
+
+        def comparison(multiplier):
+            review = files.review(h, digest(encode(h)), dict(engine.DEFAULT, multiplier=multiplier))
+            return [s["state"] for s in progress.compare(review)["rows"][0]["steps"]]
+
+        self.assertEqual(comparison(3), ["stop", "blocked"])
+        self.assertEqual(comparison(3.1), ["open", "blocked"])
+        self.assertEqual(comparison(3.8), ["short", "short"])
+        # At 405 the original requested a sample. The preview cannot omit
+        # that same poll and claim it kept running through its own last poll.
+        step["preview"] = dict(timeout=300, journal=rules.StepProgress(300, 900, 30).journal(),
+                               overranTimeout=False, stoppedFor=None)
+        with self.assertRaisesRegex(ValueError, "shared polls"):
+            comparison(3)
+
     def test_portable_stall_choice_carries_over_to_the_full_review(self):
         from loop_review import window, window_example
         import json
