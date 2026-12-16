@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from loop_review import implementation, session_worker
+from loop_review import implementation, page, session_worker
 from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, phases, recheck, rules
 from loop_review import admission, admissions, downstream, session_capture, session_case, session_replay as sessions, workers
 from test_viewer_snapshot_jobs import fixture
@@ -338,7 +338,9 @@ class Review(unittest.TestCase):
             child = engine.fork(engine.review(h, sha, dict(parent["policy"], keepJobs=["one"])), parent)
             self.assertEqual(child["fork"]["coveredPasses"], 1)
             files.put(saved, encode(files.receipt(child)))
-            self.assertEqual(files.verify(saved, *files.load(source, sha)), child)
+            imported = files.verify(saved, *files.load(source, sha))
+            self.assertEqual(imported, child)
+            self.assertEqual(page.render(imported), page.render(child))
             saved.write_bytes(saved.read_bytes().replace(b'"coveredPasses":1', b'"coveredPasses":0'))
             with self.assertRaisesRegex(ValueError, "differs from replay"):
                 files.verify(saved, *files.load(source))

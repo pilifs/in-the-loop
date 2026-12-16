@@ -17,7 +17,7 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
                 branch=branch, sourceChecked=checked, implementation=implementation)
     if not implementation and report["policy"]["keepJobs"]:
         view["purposeOffer"] = edits.offer(report, view["alternate"], view["parent"])
-    payload = json.dumps(view, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
+    payload = json.dumps(view, sort_keys=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(STYLE)}; script-src {integrity(SCRIPT)}")
     return f"""<!doctype html>
