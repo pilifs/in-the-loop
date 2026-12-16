@@ -601,13 +601,14 @@ The team should report review latency alongside the share of histories assessed,
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `249ec4ec21b3d0c86fdf8f50477e0caecc2c85a1`
 
-Not yet executed.
+Domain run getintheloop-north-star landed at 249ec4ec21b3d0c86fdf8f50477e0caecc2c85a1.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `ecdb98b3-4a5` | unknown | `rrzytxvrsykx` |
+| domain | 3 | original | established | ? / ? (?) | `—` | $569.88 | `249ec4ec21b3` |
 
 ### Runtime Bindings
 
@@ -616,6 +617,7 @@ Not yet executed.
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
 | domain | running | new | phase-start | `ecdb98b3-4a55-45b1-8564-fb7aa006c00b` | — |
+| domain | completed | — | — | `—` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -624,6 +626,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-15T21:17:36Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Product north star for getintheloop.org on the shared Codex product session; the user reviews the result on develop (no review phase); the u… |
 | 2026-12-15T21:22:57Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, runtimeRules.phases.domain.session.bindingPoint, runtimeRules.phases.domain.session.rule, runtimeRules.phases.domain.… | The user chose a new Codex Astra session for this brief instead of the shared product session. |
+| 2026-12-16T13:59:57Z | 2 → 2 | result-recorded | brief_queue.py | result-recorded | Landed getintheloop-north-star at 249ec4ec21b3d0c86fdf8f50477e0caecc2c85a1 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -639,6 +642,32 @@ Not yet executed.
     "ev-9046c52e3a1eacfe": {
       "at": "2026-12-15T21:22:57Z",
       "kind": "settings-change"
+    },
+    "land-bind-01b597e363b6a1": {
+      "at": "2026-12-16T13:59:57Z",
+      "causalOrder": [
+        "2026-12-16T13:59:57Z",
+        "1-land",
+        "01b597e363b6a1"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-01b597e363b6a1": {
+      "at": "2026-12-16T13:59:57Z",
+      "causalOrder": [
+        "2026-12-16T13:59:57Z",
+        "land-res-01b597e363b6a1"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-01b597e363b6a1": {
+      "at": "2026-12-16T13:59:57Z",
+      "causalOrder": [
+        "2026-12-16T13:59:57Z",
+        "1-land",
+        "01b597e363b6a1"
+      ],
+      "kind": "run-recorded"
     },
     "launch-bind-a5b07c36976697": {
       "at": "2026-12-15T21:24:49Z",
@@ -729,21 +758,67 @@ Not yet executed.
       "priorDefinitionSha256": "43d4e9ec948ff811e9bc08b2bc99495d83054ee1f1c88188fa315c785274bde5",
       "priorRevision": 1,
       "reason": "The user chose a new Codex Astra session for this brief instead of the shared product session."
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-16T13:59:57Z",
+      "causalOrder": [
+        "2026-12-16T13:59:57Z",
+        "land-res-01b597e363b6a1"
+      ],
+      "changes": [],
+      "eventId": "land-res-01b597e363b6a1",
+      "eventRef": "land-res-01b597e363b6a1",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "f270adadea396c0cb847d281b2ee252485acc135103c42d40705d1ee7e6ca799",
+      "newRevision": 2,
+      "priorDefinitionSha256": "f270adadea396c0cb847d281b2ee252485acc135103c42d40705d1ee7e6ca799",
+      "priorRevision": 2,
+      "reason": "Landed getintheloop-north-star at 249ec4ec21b3d0c86fdf8f50477e0caecc2c85a1"
     }
   ],
   "definitionSha256": "f270adadea396c0cb847d281b2ee252485acc135103c42d40705d1ee7e6ca799",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-16T13:59:57Z",
+        "land-res-01b597e363b6a1"
+      ],
+      "consumedRevision": [
+        "2026-12-16T13:59:57Z",
+        "land-res-01b597e363b6a1"
+      ],
+      "publicationState": [
+        "2026-12-16T13:59:57Z",
+        "land-res-01b597e363b6a1"
+      ],
+      "resultRevision": [
+        "2026-12-16T13:59:57Z",
+        "land-res-01b597e363b6a1"
+      ],
+      "status": [
+        "2026-12-16T13:59:57Z",
+        "land-res-01b597e363b6a1"
+      ],
+      "summary": [
+        "2026-12-16T13:59:57Z",
+        "land-res-01b597e363b6a1"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "f270adadea396c0cb847d281b2ee252485acc135103c42d40705d1ee7e6ca799",
+    "consumedRevision": 2,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "249ec4ec21b3d0c86fdf8f50477e0caecc2c85a1",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run getintheloop-north-star landed at 249ec4ec21b3d0c86fdf8f50477e0caecc2c85a1."
   },
   "runs": [
     {
@@ -768,6 +843,28 @@ Not yet executed.
       "startedAt": "2026-12-15T21:24:49Z",
       "status": "running",
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-16T13:59:57Z",
+      "attempt": 3,
+      "briefRevision": 2,
+      "causalOrder": [
+        "2026-12-16T13:59:57Z",
+        "1-land",
+        "01b597e363b6a1"
+      ],
+      "definitionSha256": "f270adadea396c0cb847d281b2ee252485acc135103c42d40705d1ee7e6ca799",
+      "endedAt": "2026-12-16T13:53:18Z",
+      "eventId": "land-run-01b597e363b6a1",
+      "landedRevision": "249ec4ec21b3d0c86fdf8f50477e0caecc2c85a1",
+      "phase": "domain",
+      "runId": "getintheloop-north-star",
+      "status": "established",
+      "usage": {
+        "source": "single-getintheloop-north-star/turns.jsonl",
+        "unknownTurns": 1,
+        "usd": 569.8759
+      }
     }
   ],
   "runtimeBindings": [
@@ -821,6 +918,22 @@ Not yet executed.
       "selectionRule": "new",
       "state": "running",
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-16T13:59:57Z",
+      "attempt": 3,
+      "causalOrder": [
+        "2026-12-16T13:59:57Z",
+        "1-land",
+        "01b597e363b6a1"
+      ],
+      "definitionSha256": "f270adadea396c0cb847d281b2ee252485acc135103c42d40705d1ee7e6ca799",
+      "eventId": "land-bind-01b597e363b6a1",
+      "landedRevision": "249ec4ec21b3d0c86fdf8f50477e0caecc2c85a1",
+      "phase": "domain",
+      "revision": 2,
+      "run": "getintheloop-north-star",
+      "state": "completed"
     },
     {
       "bindingPoint": "admission",
