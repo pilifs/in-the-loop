@@ -1025,6 +1025,23 @@ class Review(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differ"):
             jvm_comparison.readings(run, obs, runtime, pin, "fresh")
 
+    def test_stricter_controls_trace_the_first_loss_through_mutual_checks_in_one_assessment(self):
+        from loop_review import controls
+
+        def row(key, control, failures, case="one"):
+            return dict(case=case, id=key, control=control, failures=failures, gap=None,
+                        role="Intent" if key == "target" else "Control", verdict="established")
+
+        rows = [row("target", "a", []), row("a", "b", []), row("b", "a", ["stable"]),
+                row("a", "a", [], case="another"), dict(gap="Already open")]
+        users = controls._dependents(rows)
+        direct = controls._choice(rows, users, {"stable"}, {"Control"})
+        self.assertEqual((direct["reopened"], direct["intended"], direct["unexpected"]), ({"2": [2]}, 1, 0))
+        full = controls._choice(rows, users, {"stable", "cascade"}, {"Control"})
+        self.assertEqual(full["reopened"], {"0": [0, 1, 2], "1": [1, 2], "2": [2]})
+        self.assertEqual((full["firstUnexpected"], full["indirect"], full["preserved"], full["unknown"]), (0, 2, 1, 1))
+        self.assertFalse(controls._choice(rows, users, {"cascade"}, set())["changed"])
+
     def test_finite_replay_regrades_controls_before_accepting_a_fresh_answer(self):
         import json
         from loop_review import jvm_comparison, jvm_replay, review_reference

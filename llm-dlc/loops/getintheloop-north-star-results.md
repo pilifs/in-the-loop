@@ -19,6 +19,39 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## Stricter control rules across the factory
+
+[Open the comparison](../tools/loop_review/controls.md).
+A rule requiring identical control predictions would reopen **25 established decisions across eight assessments**.
+Requiring the control itself to keep its decision as well would reopen 50 more.
+The first difference, Apache Tika #3473, has an unchanged shell type and a different registry digest inside the prediction.
+A blanket equality requirement would discard both kinds of evidence together.
+
+| Proposed requirement | Reopened | Through another control | Assessments affected |
+|---|---:|---:|---:|
+| Same prediction | 25 | 0 | 8 |
+| Same subject | 4 | 0 | 4 |
+| Same deployment | 8 | 0 | 7 |
+| Same prediction, subject and deployment | 33 | 0 | 15 |
+| Those three checks plus propagation | 86 | 53 | 15 |
+| The control names itself | 524 | 0 | 25 |
+
+All six assessed refutations keep their verdicts under all 32 combinations.
+The replay checked 943 finite verdicts from 117 assessments on 116 jobs. Thirteen rows cite a retained attempt.
+The remaining 338 questions include 149 already open, 121 using formal or paired evidence and 68 outside the two finite grades.
+This comparison concerns the grades on the published readings. The [worker dependency review](../tools/loop_review/claims.md) separately checks which historical jobs still supply evidence.
+
+The importer read 325 reviews at `73efcaff`, including 182 with qualified questions.
+It retained 117 observation files. The earlier factory code at `74782a00` agreed on all 943 decisions and 1,886 side grades.
+An independent check with repeated passes over the control links matched all 32 choices.
+Chromium checked every selection, its filters and the paths to direct changes at 390 and 1,280 pixels.
+
+Seven fresh Python 3.14.4 processes on the Ryzen AI Max+ 395 with warm files, an empty executable search path and no network or Git took a median **387 ms** for the comparison and **394 ms** including HTML.
+This includes startup, hashing the 13,608,049-byte envelope payload, reading the original records, checking the baseline and computing all choices.
+Each generated page matched the checkout build exactly.
+The separate signed branch reviews with their larger dependency graphs and HTML took 1,296 ms for Hop and 1,698 ms for Tika over three fresh processes each.
+No control policy was installed.
+
 ## What did the two new workers establish?
 
 [Reproduce the independent decisions](../tools/loop_review/branch.md#check-the-decision-on-the-new-branch).

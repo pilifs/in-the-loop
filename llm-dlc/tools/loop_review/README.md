@@ -1,5 +1,15 @@
 # Review a change to the factory
 
+## Try a stricter rule for project verdicts
+
+```sh
+python3 llm-dlc/tools/loop.py controls --html controls.html
+```
+
+[Compare control rules](controls.md) on the original observations.
+See why a control that still passed would reopen 25 decisions under a stricter policy.
+Trace an indirect change to its first failed check and copy a pinned command for the chosen alternative.
+
 ## Reproduce a change and its worker test
 
 ```sh

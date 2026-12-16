@@ -12,7 +12,7 @@ from loop_review import PORTABLE, bundle, digest, edits, encode, engine, files
 
 
 def parser():
-    from loop_review import audit_runner, capacity_cli, claims, impact, meter, paths, proof_fork, proposal as source_review, tour, turns, window
+    from loop_review import audit_runner, capacity_cli, claims, controls, impact, meter, paths, proof_fork, proposal as source_review, tour, turns, window
 
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = cli.add_subparsers(dest="command", required=True)
@@ -23,6 +23,7 @@ def parser():
     meter.arguments(commands.add_parser("model-budget", help=meter.__doc__, allow_abbrev=False))
     paths.arguments(commands.add_parser("paths", help=paths.__doc__, allow_abbrev=False))
     proof_fork.arguments(commands.add_parser("fork", help=proof_fork.__doc__, allow_abbrev=False))
+    controls.arguments(commands.add_parser("controls", help=controls.__doc__, allow_abbrev=False))
     claims.arguments(commands.add_parser("claims", help=claims.__doc__, allow_abbrev=False))
     turns.arguments(commands.add_parser("turns", help=turns.__doc__, allow_abbrev=False))
     impact.arguments(commands.add_parser("impact", help=impact.__doc__, allow_abbrev=False))
@@ -459,6 +460,9 @@ def main():
     if args.command == "fork":
         from loop_review import proof_fork
         return proof_fork.run(args, offline)
+    if args.command == "controls":
+        from loop_review import controls
+        return controls.run(args, offline)
     if args.command == "claims":
         from loop_review import claims
         return claims.run(args, offline)

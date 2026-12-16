@@ -410,6 +410,10 @@ For a [finite JVM comparison](llm-dlc/tools/loop_review/branch.md#repeat-a-publi
 The new job keeps the registered command and requires its own execution, observations and runtime files without replacing a project attempt.
 The [offline JVM comparison](llm-dlc/tools/loop_review/jvm_comparison.py) checks the original project review against the registered digest and reads the observations from both executions.
 A different caller or runtime blocks equivalence even if the worker passed. Fresh outcomes stay separate from published verdicts.
+[Reviewing control rules](llm-dlc/tools/loop_review/controls.md) applies stricter evidence requirements to published project questions.
+The [reader](llm-dlc/tools/loop_review/controls.py) checks the reported grades against observation files and replays the publisher’s finite rule.
+The [offline page](llm-dlc/tools/loop_review/controls_page.py) shows each proposed reopening and can follow it from a dependent question back to the control that failed a check.
+Only the project publisher changes published verdicts.
 [Finite branch replay](llm-dlc/tools/loop_review/branch.md#check-the-decision-on-the-new-branch) checks setup, environment admission, predictions and direct dependencies before computing separate answers from a new worker response.
 The [reader](llm-dlc/tools/loop_review/jvm_replay.py) reproduces the original grades and verdicts and simulates losing each fresh reading.
 It shares the [finite decision rule](llm-dlc/tools/finite_review.py) with the [project assessment](llm-dlc/tools/project_assessment.py).
