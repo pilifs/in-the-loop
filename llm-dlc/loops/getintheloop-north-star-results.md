@@ -12,6 +12,49 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## Does the runner edit implement the review?
+
+[Try the source comparison](../tools/loop_review/implementation.md).
+The rounded duration ratio of the [Pulsar test](../../verification/results/2026/12/08/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/result.json) was exactly 1.50.
+The reviewed rule warned strictly above 1.50.
+An implementation that included equality added a warning for this job and changed its watcher flag.
+The reviewer could see this difference on numbered job 003296, with the job name withheld.
+Changing the source back to the strict comparison resolved it.
+
+| Proposed edit tested on December 16 | Matched jobs | Differed | Unassessed | Generated differences out of 66 |
+|---|---:|---:|---:|---:|
+| Warn above 1.50, implemented with equality included | 3,851 | 1 | 179 | 6 |
+| Warn above 1.50, strict | 3,852 | 0 | 179 | 0 |
+| Test jobs above 1.25, implemented with equality included | 3,852 | 0 | 179 | 1 |
+| Test jobs above 1.25, strict | 3,852 | 0 | 179 | 0 |
+| Test rule with accidental change to the budget multiplier | 1,912 | 1,940 | 179 | 6 |
+| Start stall checks at one estimate except for resolution | 3,725 | 0 | 306 | 0 |
+
+The equality error at 1.25 escaped the entire historical comparison.
+The generated test at exactly that ratio exposed it.
+The accidental change to worker budgets withheld 3,398 step checks, 1,940 warnings and 187 of 213 inbox comparisons.
+Of the 3,852 jobs with warning evidence, 3,704 had comparable budgets.
+The resolution exception matched 5,793 step limits and 2,481 supported warnings.
+Its 1,229 changed requests still have no supported outcome.
+A separate control setting the budget to one million seconds for non-resolution jobs produced 2,988 runner ceiling violations.
+
+The [runner](../../jobs/runner_time.py) takes the same arguments as the tested drafts.
+Its defaults remain unchanged.
+In a disposable repository the real runner ran the same small test command as a test job and a build, both at 1.40× the estimate.
+Only the test job received the earlier warning.
+With the resolution exception draft, a build received a 600-second limit and an explicit 12-second limit remained 12 seconds.
+All four fixture jobs passed.
+
+Using the signed 4,031-job import at `73efcaff`, the test-only fork needed 850 distinct rule inputs and 71 step inputs.
+A separate reader with only the projected inputs and code produced 6,110 bytes of answers.
+The median time to compute the answers and verify them against the signed import was 461 ms.
+The single-process comparison took 408 ms.
+On the original private history, the budget fork took 388 ms and 318 ms respectively.
+Each median covers seven runs on this host with warm files, including fresh process startup, network isolation, verification, comparison and terminal output, excluding preparation, capture and HTML.
+Chromium checked the reports at widths of 390 and 1,280 pixels.
+The reported source digests and answers are unsigned.
+A local build reproduced both answer files exactly.
+
 ## Eight workers on the recorded schedule
 
 [Reproduce the worker comparison](../tools/loop_review/admissions.md#change-the-worker-ceiling).

@@ -117,6 +117,11 @@ At a poll strictly past that timeout the runner starts sampling for a stall. Out
 regardless of progress. The duration warning uses the ratio of total requested step time to the estimate,
 rounded to two decimals, strictly above two.
 
+The [runner decisions](runner_time.py) receive the job purpose, or `legacy` when absent.
+The current functions use the same defaults for every purpose.
+[Check a proposed edit against recorded work](../llm-dlc/tools/loop_review/implementation.md) with the offline reader.
+A review or draft has no effect on running jobs.
+
 Each new executed step carries a `step-timeout/v1` object in `timeoutJournal`.
 It records the ordered samples requested by the rule, the final poll in seconds since step start
 (null if there was no poll), and a truncation flag. Each sample holds elapsed seconds, CPU seconds

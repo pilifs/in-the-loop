@@ -4,7 +4,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from loop_review import session_worker, branch, bundle, capture, digest, edits, encode, engine, files, observation, phases, recheck, rules
+from loop_review import implementation, session_worker
+from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, phases, recheck, rules
 from loop_review import admission, admissions, downstream, session_capture, session_case, session_replay as sessions, workers
 from test_viewer_snapshot_jobs import fixture
 
@@ -29,6 +30,35 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_an_implementation_cannot_hide_a_changed_budget_behind_the_right_warning(self):
+        import runner_time
+
+        h = history()
+        h["inbox"] = {"one": dict(otherAttention=0, conflicts=0)}
+        report = files.review(h, digest(encode(h)), dict(engine.DEFAULT, warning=5, allow=["all"]))
+        probes = implementation.questions(report)
+        self.assertNotIn(b"single-experiment", encode(probes))
+        self.assertNotIn(b'"one"', encode(probes))
+        baseline = implementation.compare(report, implementation.answer(probes))
+        self.assertEqual(baseline["differences"][0]["flag"], dict(reviewed=False, implemented=True))
+        # This history contains no ratio at equality. Generated checks still catch the bug.
+        def warning(_, purpose, ratio):
+            return ratio is not None and ratio >= 5
+
+        with mock.patch.object(runner_time, "warning", warning):
+            wrong = implementation.compare(report, implementation.answer(probes))
+            self.assertFalse(wrong["differences"])
+            self.assertEqual(len(wrong["controls"]), len(engine.PURPOSES))
+            with mock.patch.object(runner_time, "budget", return_value=1000):
+                answers = implementation.answer(probes)
+                result = implementation.compare(report, answers)
+                self.assertEqual(result["differences"][0]["rule"], "budget")
+                self.assertEqual(result["summary"]["violations"], 1)
+                self.assertEqual(result["summary"]["withheldWarnings"], 1)
+                self.assertEqual(result["summary"]["linked"], 0)
+                with self.assertRaisesRegex(ValueError, "missing or extra"):
+                    implementation.compare(report, dict(answers, calls=[]))
+
     def test_same_second_conflicts_are_anonymous_until_we_have_claim_order(self):
         start, end = "2026-12-15T00:00:00Z", "2026-12-15T00:00:01Z"
         jobs = [dict(id=key, purpose="test", status="passed", admittedAt=start, startedAt=start, finishedAt=end,

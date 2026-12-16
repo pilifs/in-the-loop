@@ -279,6 +279,10 @@ The run controller, worker view and admission workflow read the same [run record
 [Factory policy review](llm-dlc/tools/loop_review/README.md) applies the runner’s time rules to committed inputs.
 [Capture](llm-dlc/tools/loop_review/capture.py) consumes the viewer’s reconciled jobs before rendering and joins explicit run identities to the queue journal.
 [The engine](llm-dlc/tools/loop_review/engine.py) checks the baseline, compares a proposed budget or duration warning and leaves changed worker requests unanswered.
+The [runner](jobs/pipeline.py) supplies the job purpose to its [budget and warning functions](jobs/runner_time.py).
+A [source comparison](llm-dlc/tools/loop_review/implementation.md) can draft those functions from a review and challenge a separate implementation on the same inputs.
+The [reader](llm-dlc/tools/loop_review/implementation.py) compares the reported decisions with the reproduced proposal and checks generated boundaries separately.
+An implementation mismatch can withhold downstream comparisons even when the proposal kept the original worker request.
 [Admission review](llm-dlc/tools/loop_review/admissions.md) checks the explicit job prerequisite gate at recorded admissions.
 The [importer](llm-dlc/tools/loop_review/admission_capture.py) retains the worker assignment and [rebuilds the runner digest](llm-dlc/tools/loop_review/worker_version.py) from the reported revision.
 The [reader](llm-dlc/tools/loop_review/admission.py) applies the [runner’s prerequisite rule](jobs/scheduling.py) to earlier passes, follows replacements and tests a proposal to wait for collection.

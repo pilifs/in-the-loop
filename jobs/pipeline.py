@@ -101,6 +101,7 @@ sandbox = records.load("jobs_sandbox", Path(__file__).resolve().parent / "sandbo
 # What became of a job, each question apart: what its processes did, what it delivered, what it cost.
 lifecycle = records.load("jobs_lifecycle", Path(__file__).resolve().parent / "lifecycle.py")
 job_attention = records.load("jobs_attention", Path(__file__).resolve().parent / "job_attention.py")
+runner_time = records.load("jobs_runner_time", Path(__file__).resolve().parent / "runner_time.py")
 timeout_policy = records.load("jobs_timeout_policy", Path(__file__).resolve().parent / "timeout_policy.py")
 # Whether a committed job may start, and why not: one decision, for the runner and for every view.
 scheduling = records.load("jobs_scheduling", Path(__file__).resolve().parent / "scheduling.py")
@@ -1399,7 +1400,8 @@ def plan(job, config):
     limit = parse_bytes(resources["memoryLimit"]) if "memoryLimit" in resources else \
         min(max(int(estimate * 1.5), estimate), runner["job_memory_max"])
     duration = parse_seconds(resources.get("duration", defaults["duration"]))
-    timeout = timeout_policy.job_limit(duration, resources, runner["max_timeout"])
+    explicit = parse_seconds(resources["timeout"]) if "timeout" in resources else None
+    timeout = runner_time.budget(timeout_policy, job.get("purpose") or "legacy", duration, explicit, runner["max_timeout"])
     # What the job is taken to write at its peak (its work directory, its logs, what a resolution stages): its own
     # word, else the default. It is a reservation for the free-disk floor, not a cap: nothing stops a job at it.
     reserved = parse_bytes(resources.get("disk", defaults.get("disk", DEFAULTS["defaults"]["disk"])))
@@ -2862,7 +2864,7 @@ class Runner:
         usage = result["usage"]
         if usage["memoryOfEstimate"] and usage["memoryOfEstimate"] > 1.5:
             attention.append(f"peak memory {fmt_bytes(peak)} is {usage['memoryOfEstimate']}× the estimate")
-        if timeout_policy.warn(usage["durationOfEstimate"]):
+        if runner_time.warning(timeout_policy, job.get("purpose") or "legacy", usage["durationOfEstimate"]):
             attention.append(f"took {fmt_seconds(wall)}, {usage['durationOfEstimate']}× the estimate")
         for unmet in delivered["unmet"]:
             if unmet["kind"] == "output":

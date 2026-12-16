@@ -7,14 +7,14 @@ from . import edits
 from .engine import DEFAULT, PURPOSES
 
 
-def render(report: dict, evidence=None, comparison=None, *, branch=None, checked=False) -> str:
+def render(report: dict, evidence=None, comparison=None, *, branch=None, checked=False, implementation=None) -> str:
     """Allow only the fixed program and stylesheet. Report values enter the DOM as text."""
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
-    view = dict(report, baseline=DEFAULT, disclosure=evidence, alternate=edits.alternatives(report),
+    view = dict(report, baseline=DEFAULT, disclosure=evidence, alternate={} if implementation else edits.alternatives(report),
                 parent=edits.identity(report), allPurposes=PURPOSES, comparison=comparison,
-                branch=branch, sourceChecked=checked)
+                branch=branch, sourceChecked=checked, implementation=implementation)
     payload = json.dumps(view, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(STYLE)}; script-src {integrity(SCRIPT)}")
@@ -38,6 +38,7 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
   <div id="rules"></div><p id="intent"></p>
   <div id="trust" hidden></div>
   <div id="delta" class="notice" role="status" hidden></div>
+  <section id="implementation" aria-label="Implementation check" hidden></section>
   <section id="edit" aria-label="Draft exceptions" hidden>
     <div class="line">
       <strong id="draft">Fork this review</strong>
@@ -97,6 +98,10 @@ h1 {margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.04em}
 p {margin:6px 0 14px;font-size:14px;overflow-wrap:anywhere}
 #trust {margin-bottom:14px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 #trust button {font-size:13px;padding:4px 8px;margin-right:8px}
+#implementation {background:white;border:1px solid var(--edge);border-left:4px solid var(--tone);border-radius:10px;padding:12px 16px;margin:12px 0}
+#implementation strong {color:var(--tone)}
+#implementation p {margin:4px 0;overflow-wrap:anywhere}
+#implementation .notice {margin:8px 0}
 #edit {background:#e6f2ef;border:1px solid #c7e3da;padding:12px 16px;margin:12px 0;border-radius:10px}
 #edit p {margin:6px 0 0}
 #edit button,.actions button {padding:6px 10px}
@@ -169,7 +174,7 @@ main {padding-bottom:36px}
 SCRIPT = r"""
 "use strict";
 const el = id => document.getElementById(id);
-const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,comparison,branch,sourceChecked}
+const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,comparison,branch,sourceChecked,implementation}
   = JSON.parse(el("report").textContent);
 let rows = original;
 const jobs = new Set(), purposes = new Set();
@@ -180,6 +185,12 @@ const promoted = new Set(promotion?.matches ?? []), complete = new Set(promotion
 const additions = new Set(Object.keys(comparison?.inputs ?? {}).filter(k => comparison.inputs[k] === "added"));
 const coveredAdditions = new Set(comparison?.additions.coveredPasses ?? []);
 const newRisk = new Set(comparison?.newPassingCrossings ?? []);
+const mismatches = new Map(implementation?.differences.map(d => [d.id, d]));
+const breaches = new Map();
+for (const v of implementation?.violations ?? []) {
+  if (!breaches.has(v.id)) breaches.set(v.id, []);
+  breaches.get(v.id).push(v);
+}
 const byId = new Map(original.map(r => [r.id,r]));
 const canEdit = row => Object.hasOwn(alternate,row.id);
 const num = n => n.toLocaleString("en-US");
@@ -260,9 +271,71 @@ if (fork) {
   fields(el("identity"), {"Previous decisions SHA-256":fork.decisionsSha256,
     "Previous proposal":JSON.stringify(fork.policy), "New crossings on this fork":num(fork.introducedCrossings.length)});
 }
+const flag = value => value == null ? "Open" : value ? "Flagged" : "Unflagged";
+if (implementation) {
+  const {summary:s,kind,code,controls=[]} = implementation;
+  const panel = el("implementation");
+  panel.hidden = false;
+  panel.className = s.differences || s.violations || controls.length ? "alert" : "preserved";
+  const heading = add(panel,"div",null,"line");
+  add(heading,"strong",kind === "warning" ? "Implementation check · Duration warnings" : "Implementation check · Stall thresholds");
+  add(heading,"small",implementation.locallyComputed ? "Computed by this reader" : "Unsigned answers · Execution unverified");
+  add(panel,"p",num(s.matched)+" matched · "+num(s.differences)+" differed · "+num(s.unknown)+" unassessed · "+
+    "Limit violations · "+num(s.violations));
+  add(panel,"p",num(s.budgets)+" job budgets and "+num(s.warnings)+" warnings checked on available evidence.");
+  if (s.withheldWarnings) add(panel,"p","Warning comparisons withheld for differing limits · "+num(s.withheldWarnings));
+  if (inbox && s.flags != null) add(panel,"p","Inbox differences from the proposal · "+num(s.flags)+" across "+
+    num(s.linked)+" comparisons · "+num(inbox.linked-s.linked)+" linked jobs unresolved.");
+  if (s.uncheckedSteps) add(panel,"p","Step comparisons withheld for differing job limits · "+num(s.uncheckedSteps));
+  if (s.generated != null) {
+    add(panel,"p","Generated checks · "+num(controls.length)+" of "+num(s.generated)+" differed, counted separately.");
+    const c = controls[0];
+    if (c) add(panel,"div","First generated difference · "+c.purpose+" · "+c.rule+" · input "+JSON.stringify(c.input)+
+      " · reviewed "+JSON.stringify(c.reviewed)+" · reported "+JSON.stringify(c.implemented),"notice alert");
+  }
+  fields(el("identity"), {"Reviewed report":implementation.reviewSha256,"Rule inputs":implementation.questionsSha256,
+    "Reported answers":implementation.answersSha256,"Reported decision code":code.choices,"Reported time rules":code.rules});
+  add(el("identity"),"p","The answer file supplies these code digests. A signature on a history does not cover these answers.");
+  add(panel,"small","The totals below compare the reviewed proposal with the historical decisions.");
+  el("change").textContent = "First proposal change →";
+}
+function checkAnswer(panel, row) {
+  const d = mismatches.get(row.id);
+  for (const v of breaches.get(row.id) ?? []) {
+    const where = v.index == null ? "Job" : "Step "+v.index;
+    add(panel,"div","Limit violation · "+where+" reports "+v.actual+"s above the "+v.maximum+"s "+v.rule,"notice alert");
+  }
+  if (!d) {
+    const checked = [];
+    if (row.after.timeout != null) checked.push("limits");
+    if (row.after.warning != null) checked.push("warning");
+    add(panel,"div",row.outcome === "unknown" ? "Implementation unassessed for this job." :
+      "Reported answers match the proposal for " + checked.join(" and ") + ".","notice");
+    return;
+  }
+  const block = add(panel,"div",null,"notice alert");
+  add(block,"strong","Implementation differs from the proposal");
+  const values = {};
+  if (d.rule === "warning") {
+    values["Ratio"] = ratio(d.ratio);
+    values["Reviewed"] = warn(d.reviewed);
+    values["Reported"] = warn(d.implemented);
+    if (d.flag) {
+      values["Reviewed inbox"] = flag(d.flag.reviewed);
+      values["Inbox under reported rule"] = flag(d.flag.implemented);
+    }
+  } else if (d.rule === "budget") {
+    values["Reviewed job limit"] = d.reviewed+"s";
+    values["Reported job limit"] = d.implemented+"s";
+    if (d.uncheckedSteps != null) values["Steps unassessed"] = num(d.uncheckedSteps);
+  } else {
+    for (const step of d.steps) values["Step "+step.index] = "Reviewed "+step.reviewed+"s · reported "+step.implemented+"s";
+  }
+  fields(block,values);
+}
 const outcomes = {preserved:"Preserved", intended:"Intended", unexpected:"Unexpected", unknown:"Unknown"};
 function badge(parent, row) {
-  add(parent, "span", outcomes[row.outcome], "tag " + row.outcome);
+  add(parent, "span", (implementation ? "Proposal · " : "") + outcomes[row.outcome], "tag " + row.outcome);
 }
 function fresh(panel, retained) {
   const {fact, worker, test} = branch;
@@ -316,6 +389,7 @@ function inspect(row) {
   }
   for (const message of row.violations) add(panel, "div", "Invariant violation · " + message, "notice alert");
   if (retained && changed) add(panel,"div","Draft exception · This job uses its original policy.","notice");
+  if (implementation) checkAnswer(panel, row);
   if (row.id === branched) fresh(panel, retained);
   if (row.open) add(panel, "div", "The timeout changes the worker request. The outcome and duration warning remain open.", "notice");
   else if (row.reason && row.before.warning !== row.after.warning)
@@ -329,7 +403,6 @@ function inspect(row) {
     add(panel, "p", "Partial evidence · " + (row.planGap || row.warningGap));
   if (fork?.coveredCrossings.includes(row.id)) add(panel, "p", "The previous proposal had a crossing here.");
   if (row.delivery) {
-    const flag = value => value == null ? "Open" : value ? "Flagged" : "Unflagged";
     const d = row.delivery;
     add(panel,"div","Watcher inbox · " + flag(d.before) + " → " + flag(d.after),
       "notice" + (d.changed ? " flag" : ""));
@@ -392,10 +465,15 @@ function inspect(row) {
 }
 
 const labels = {total:"All jobs", ...outcomes, crossings:"New crossings", open:"Open outcomes", violations:"Violations"};
+if (implementation) {
+  labels.mismatches = "Implementation differences";
+  labels.violations = "Baseline violations";
+  if (breaches.size) labels.breaches = "Jobs over limits";
+}
 if (additions.size) labels.added = "Added jobs";
 if (newRisk.size) labels.risks = "New passing crossings";
 if (coveredAdditions.size) labels.covered = "New passes covered";
-if (inbox?.linked) labels.inboxChanges = "Inbox changes";
+if (inbox?.linked) labels.inboxChanges = implementation ? "Proposed inbox changes" : "Inbox changes";
 if (branch) labels.fresh = "Fresh branch";
 if (opened.size) labels.opened = "Opened";
 if (complete.size) labels.complete = "Queue to promotion";
@@ -416,6 +494,7 @@ function page(index, focus = false) {
     const title = add(b, "span", null, "line");
     badge(title, row);
     add(title, "small", row.purpose);
+    if (mismatches.has(row.id)) add(b, "small", "Implementation differs", "tag alert");
     add(b, "code", row.id);
     b.onclick = () => select(i, true);
   }
@@ -440,6 +519,7 @@ function refresh(target) {
   for (const [key,button] of buttons) button.setAttribute("aria-pressed", filter === key);
   matches = rows.filter(r => {
     const hit = filter === "total" || filter === r.outcome || (filter === "open" && r.open)
+      || (filter === "mismatches" && mismatches.has(r.id)) || (filter === "breaches" && breaches.has(r.id))
       || (filter === "fresh" && r.id === branched)
       || (filter === "added" && additions.has(r.id))
       || (filter === "risks" && newRisk.has(r.id) && crossing(r))
@@ -470,7 +550,8 @@ const crossing = row => row.steps.some(s => s.crossed);
 const differs = row => row.outcome === "unexpected" || row.outcome === "intended";
 const outside = allPurposes.filter(k => !policy.allow.includes(k) && !policy.keep.includes(k));
 function update() {
-  const target = selected?.id ?? byId.get(location.hash.slice(1))?.id ?? branched ?? inbox?.first ??
+  const target = selected?.id ?? byId.get(location.hash.slice(1))?.id ?? implementation?.differences[0]?.id ??
+    implementation?.violations[0]?.id ?? branched ?? inbox?.first ??
     comparison?.newPassingCrossings[0] ?? comparison?.additions.coveredPasses[0] ??
     comparison?.lostCoverage[0] ?? summary.first;
   const editing = !!(purposes.size || jobs.size);
@@ -488,6 +569,10 @@ function update() {
     }
   }
   const counts = {...preview, total:rows.length, fresh:branch ? 1 : 0, opened:opened.size, complete:complete.size};
+  if (implementation) {
+    counts.mismatches = mismatches.size;
+    counts.breaches = breaches.size;
+  }
   if (comparison) {
     const added = rows.filter(r => additions.has(r.id));
     counts.added = added.length;

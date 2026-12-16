@@ -17,6 +17,7 @@ def parser():
     if not PORTABLE:
         reader = commands.add_parser("reader", help="build the offline Python reader from the local checkout")
         reader.add_argument("out", type=Path)
+        reader.add_argument("--runner-time", type=Path, help="include a trusted replacement jobs/runner_time.py as executable code")
         capture = commands.add_parser("capture", help="import committed specifications and collector receipts")
         capture.add_argument("history", type=Path)
         capture.add_argument("--rev", help="commit or branch (defaults to the committed workspace parent)")
@@ -43,6 +44,9 @@ def parser():
         pack.add_argument("package", type=Path)
         pack.add_argument("--private", type=Path, required=True, help="separate, private file for later openings")
         pack.add_argument("--promotion", help="compare against the local promotion tag at this exact commit")
+    answer = commands.add_parser("answer", help="apply this runner's time rules to projected inputs", allow_abbrev=False)
+    answer.add_argument("questions", type=Path)
+    answer.add_argument("--out", type=Path, required=True, help="write the answers for a separate baseline reader")
     sim = commands.add_parser("simulate", help="check worker decisions with missing and delayed receipts", allow_abbrev=False)
     sim.add_argument("--seed", type=int, default=42)
     sim.add_argument("--runs", type=int, default=500, help="number of generated schedules of 80 starts")
@@ -140,6 +144,11 @@ def parser():
         p.add_argument("--html", type=Path, help="write a standalone interactive review")
         if command == "verify":
             p.add_argument("receipt", type=Path, help="receipt or standalone signed package")
+            p.add_argument("--questions", type=Path, help="export distinct time rule inputs for a candidate runner")
+            p.add_argument("--draft-rule", type=Path, help="write a proposed runner_time.py from a clean purpose rule")
+            p.add_argument("--answers", type=Path, help="compare a separate runner's answers with this review")
+            p.add_argument("--check-runner", action="store_true", help="compute answers with this reader’s own runner code")
+            p.add_argument("--expect-answers", metavar="SHA256", help="require this digest of the answer file")
             p.add_argument("--branch", type=Path, help="attach a separately executed test observation")
             p.add_argument("--expect-branch", help="require this SHA-256 for the attached observation")
             p.set_defaults(against_git=False, restore=None)
@@ -379,9 +388,18 @@ def main():
     args = parser().parse_args()
     if args.command == "reader":
         from loop_review.portable import reader
-        raw = reader()
+        raw = reader(args.runner_time)
         files.put(args.out, raw)
+        if args.runner_time:
+            print("This executable includes the supplied runner code. Use a separate trusted reader to judge its answers.")
         print(f"Wrote the offline Python reader · SHA-256 {digest(raw)}")
+        return 0
+    if args.command == "answer":
+        from loop_review import implementation
+        sys.addaudithook(offline)
+        answers = implementation.answer(bundle.read(args.questions))
+        files.put(args.out, encode(answers) + b"\n")
+        print(f"Answered {len(answers['calls'])} rule and {len(answers['steps'])} step inputs · SHA-256 {digest(encode(answers))}")
         return 0
     if args.command == "recheck":
         from loop_review import recheck
@@ -425,9 +443,34 @@ def main():
         files.put(args.out, encode(opened) + b"\n")
         print("Wrote one private opening. It includes the original job identity, sources and available lineage.")
         return 0
+    if args.command == "verify" and args.expect_answers is not None and not (args.answers or args.check_runner):
+        raise ValueError("--expect-answers needs --answers or --check-runner")
     report, evidence, packet = evaluate(args)
+    comparison = None
     if args.command == "verify":
         print("Review reproduced.", file=sys.stderr)
+        if args.questions or args.draft_rule or args.answers or args.check_runner:
+            from loop_review import implementation
+            if packet or args.job:
+                raise ValueError("check the implementation on the whole review without branch or job selection")
+            if args.answers or args.check_runner:
+                if args.check_runner:
+                    answers = implementation.answer(implementation.questions(report))
+                    if args.answers and encode(answers) != encode(bundle.read(args.answers)):
+                        raise ValueError("supplied answers differ from the local runner rules or their code digests")
+                else:
+                    answers = bundle.read(args.answers)
+                if args.expect_answers is not None and args.expect_answers != digest(encode(answers)):
+                    raise ValueError("implementation answers differ from the supplied pin")
+                comparison = implementation.compare(report, answers)
+                comparison["locallyComputed"] = args.check_runner
+            if args.draft_rule:
+                files.put(args.draft_rule, implementation.draft(report))
+                print("Draft only · review before using as jobs/runner_time.py", file=sys.stderr)
+            if args.questions:
+                questions = implementation.questions(report)
+                files.put(args.questions, encode(questions) + b"\n")
+                print("Rule inputs · SHA-256", digest(encode(questions)), file=sys.stderr)
     if evidence and (args.job or args.json or args.html):
         print("Import key", evidence["publisher"], "·", "pinned" if evidence["pinned"] else "not pinned", file=sys.stderr)
     if args.job:
@@ -449,9 +492,13 @@ def main():
         full = dict(report, disclosure=evidence) if evidence else report
         if packet:
             full = dict(report, freshBranch=packet, sourceChecked=args.against_git)
+        if comparison:
+            full = dict(full, implementation=comparison)
         sys.stdout.buffer.write(encode(full) + b"\n")
     else:
         describe(report, evidence)
+        if comparison:
+            implementation.describe(comparison)
         if packet:
             from loop_review import observation
             observation.describe(packet, source=args.against_git)
@@ -459,10 +506,13 @@ def main():
         files.put(args.save, encode(files.receipt(report)) + b"\n")
     if args.html:
         from loop_review import page
-        files.put(args.html, page.render(report, evidence, branch=packet, checked=bool(packet and args.against_git)).encode())
+        files.put(args.html, page.render(report, evidence, branch=packet, checked=bool(packet and args.against_git),
+                                         implementation=comparison).encode())
     print(f"Read, verify and render · {(time.perf_counter()-started)*1000:.0f} ms", file=sys.stderr)
     s = report["summary"]
     failed_branch = packet and packet["fact"]["status"] != "passed"
+    if comparison and (comparison["violations"] or comparison["differences"] or comparison["controls"]):
+        return 1
     return int(bool(s["violations"] or (getattr(args, "check", False) and (s["unexpected"] or failed_branch))))
 
 

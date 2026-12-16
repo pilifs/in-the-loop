@@ -1,0 +1,237 @@
+"""Check answers from a separately built runner against a review. Do not load a candidate here."""
+from collections import Counter
+import re
+
+from . import digest, encode, engine, files, rules
+
+QUESTIONS = "factory-time-questions/v1"
+ANSWERS = "factory-time-answers/v1"
+HEX = re.compile("[0-9a-f]{64}")
+
+
+def _budget(fact):
+    return ("budget", fact["purpose"], fact["estimate"], fact["explicit"], fact["ceiling"])
+
+
+def _warning(fact):
+    return ("warning", fact["purpose"], fact["ratio"])
+
+
+def _step(row, step):
+    return (row["after"]["timeout"], step["explicit"])
+
+
+def scope(policy):
+    plan = any(policy[k] != engine.DEFAULT[k] for k in ("multiplier", "floor"))
+    warning = policy["warning"] != engine.DEFAULT["warning"]
+    if plan == warning:
+        raise ValueError("check one change at a time, either budgets or duration warnings")
+    return "budget" if plan else "warning"
+
+
+def controls(policy):
+    """Separate examples of equality, missing ratios and precedence. A named exception never generalizes."""
+    for purpose in engine.PURPOSES:
+        terms = engine.DEFAULT if purpose in policy["keep"] else policy
+        for ratio in (None, 0, 1.25, 1.5, 2, terms["warning"], round(terms["warning"] + .01, 2)):
+            yield ("warning", purpose, ratio), rules.warn(ratio, terms["warning"])
+        for estimate, explicit, maximum in ((2, None, 1200), (600, None, 7200), (120, 45, 600),
+                                            (12, 900, 600), (300, None, 180)):
+            value = rules.job_limit(estimate, {} if explicit is None else {"timeout": explicit}, maximum,
+                                    multiplier=terms["multiplier"], floor=terms["floor"])
+            yield ("budget", purpose, estimate, explicit, maximum), value
+
+
+def questions(report):
+    """Only numeric rule arguments and purpose cross the boundary, no job names or expected answers."""
+    kind = scope(report["policy"])
+    if report["summary"]["violations"]:
+        raise ValueError("resolve the baseline violations before checking an implementation")
+    if not report["summary"]["assessed"]:
+        raise ValueError("no assessed decisions in this review")
+    probes = set(dict(controls(report["policy"])))
+    steps = set()
+    for row in report["rows"]:
+        if row["outcome"] == "unknown":
+            continue
+        # Ask about the unchanged rule too. A proposed warning can match perfectly
+        # while an implementation accidentally changes the request that led to it.
+        if "timeout" in row["after"]:
+            probes.add(_budget(row["evidence"]))
+            steps.update(_step(row, s) for s in row["evidence"]["steps"])
+        if type(row["after"].get("warning")) is bool:
+            probes.add(_warning(row["evidence"]))
+    return dict(schema=QUESTIONS, kind=kind, calls=sorted(probes, key=encode), steps=sorted(steps, key=encode))
+
+
+def _valid(limit):
+    return limit is None or engine.number(limit)
+
+
+def _call(implementation, args):
+    kind, purpose, *args = args
+    if purpose not in engine.PURPOSES:
+        raise ValueError("unknown job purpose")
+    if kind == "warning":
+        ratio, = args
+        if _valid(ratio):
+            return implementation.warning(rules, purpose, ratio)
+    elif kind == "budget":
+        estimate, explicit, ceiling = args
+        if engine.number(estimate) and _valid(explicit) and engine.number(ceiling):
+            return implementation.budget(rules, purpose, estimate, explicit, ceiling)
+    raise ValueError("invalid time rule inputs")
+
+
+def answer(q):
+    """Run the candidate checkout's own functions. The input never names a module or command."""
+    import runner_time
+
+    if (set(q) != {"schema", "kind", "calls", "steps"} or q["schema"] != QUESTIONS
+            or q["kind"] not in ("budget", "warning")):
+        raise ValueError("expected time rule questions")
+    steps = []
+    for limit, explicit in q["steps"]:
+        if not engine.number(limit) or not _valid(explicit):
+            raise ValueError("invalid step limit")
+        steps.append(rules.step_limit(limit, {} if explicit is None else {"timeout": explicit}))
+    calls = [_call(runner_time, args) for args in q["calls"]]
+    return dict(schema=ANSWERS, questionsSha256=digest(encode(q)), calls=calls, steps=steps,
+                code=dict(choices=files.source_digest(runner_time), rules=files.source_digest(rules)))
+
+
+def _answers(keys, values):
+    if not isinstance(values, list) or len(keys) != len(values):
+        raise ValueError("missing or extra time decisions")
+    result = {}
+    for key, value in zip(keys, values, strict=True):
+        if not (type(value) is bool if key[0] == "warning" else engine.number(value)):
+            raise ValueError("invalid time decision")
+        result[key] = value
+    return result
+
+
+def _limits(row, calls, steps, violations):
+    fact = row["evidence"]
+    actual = calls[_budget(fact)]
+    expected = row["after"]["timeout"]
+    if actual > fact["ceiling"]:
+        violations.append(dict(id=row["id"], rule="runner ceiling", maximum=fact["ceiling"], actual=actual))
+    if expected != actual:
+        return dict(rule="budget", recorded=fact["timeout"], reviewed=expected, implemented=actual,
+                    uncheckedSteps=len(row["steps"]))
+    differing = []
+    for step, result in zip(fact["steps"], row["steps"], strict=True):
+        limit = steps[_step(row, step)]
+        if limit > actual:
+            violations.append(dict(id=row["id"], rule="job budget", index=step["index"], maximum=actual, actual=limit))
+        if result["after"] != limit:
+            differing.append(dict(index=step["index"], recorded=step["timeout"], reviewed=result["after"], implemented=limit))
+    return dict(rule="step", steps=differing) if differing else None
+
+
+def _flag(row, calls):
+    fact = row["evidence"]
+    actual = calls[_warning(fact)]
+    expected = row["after"]["warning"]
+    if actual == expected:
+        return None
+    change = dict(rule="warning", ratio=fact["ratio"], recorded=fact["warning"],
+                  reviewed=expected, implemented=actual)
+    if notice := row.get("delivery"):
+        from . import delivery
+        candidate = dict(row, after=dict(row["after"], warning=actual))
+        change["flag"] = dict(reviewed=notice["after"], implemented=delivery.compare(candidate, notice)["after"])
+    return change
+
+
+def compare(report, answers):
+    """Compare every assessed job. Never reclassify a gap as agreement."""
+    q = questions(report)
+    if (set(answers) != {"schema", "questionsSha256", "calls", "steps", "code"}
+            or answers["schema"] != ANSWERS or answers["questionsSha256"] != digest(encode(q))
+            or set(answers["code"]) != {"choices", "rules"} or not all(HEX.fullmatch(v) for v in answers["code"].values())):
+        raise ValueError("answers belong to another set of time rule inputs or code is missing")
+    calls = _answers(q["calls"], answers["calls"])
+    steps = _answers(q["steps"], answers["steps"])
+    changes, violations = [], []
+    agreements = budgets = warnings = withheld = notifications = 0
+    for row in report["rows"]:
+        if row["outcome"] == "unknown":
+            continue
+        change = None
+        if "timeout" in row["after"]:
+            budgets += 1
+            change = _limits(row, calls, steps, violations)
+        if type(row["after"].get("warning")) is bool:
+            if change:
+                withheld += 1
+            else:
+                warnings += 1
+                notifications += "delivery" in row and not row["delivery"]["open"]
+                change = _flag(row, calls)
+        if change:
+            changes.append(dict(id=row["id"], purpose=row["purpose"], **change))
+        else:
+            agreements += 1
+
+    samples = dict(controls(report["policy"]))
+    missed = [dict(purpose=k[1], rule=k[0], input=k[2:], reviewed=value, implemented=calls[k])
+              for k, value in samples.items() if calls[k] != value]
+    counts = Counter(c["rule"] for c in changes)
+    summary = dict(generated=len(samples), matched=agreements, differences=len(changes), byRule=dict(counts),
+                   unknown=report["summary"]["unknown"], violations=len(violations),
+                   budgets=budgets, warnings=warnings, withheldWarnings=withheld,
+                   linked=notifications, flags=sum(c["flag"]["reviewed"] != c["flag"]["implemented"] for c in changes if "flag" in c),
+                   uncheckedSteps=sum(c.get("uncheckedSteps", 0) for c in changes))
+    return dict(schema="factory-time-implementation/v1", reviewSha256=digest(encode(report)),
+                questionsSha256=answers["questionsSha256"], answersSha256=digest(encode(answers)),
+                kind=q["kind"], code=answers["code"], controls=missed, summary=summary, differences=changes, violations=violations)
+
+
+def draft(report):
+    """Generate a proposed source edit from fixed templates and validated policy data only."""
+    import runner_time
+
+    policy, summary = report["policy"], report["summary"]
+    if policy["keepJobs"]:
+        raise ValueError("the runner rule has no job identity, use a purpose exception")
+    if summary["unexpected"] or summary["violations"] or not summary["intended"]:
+        raise ValueError("draft a change only after reviewing at least one intended change and resolving surprises")
+    if scope(policy) == "warning":
+        call = "rules.warn(ratio)"
+        new = f"rules.warn(ratio, threshold={policy['warning']!r})"
+    else:
+        call = "rules.job_limit(estimate, resources, ceiling)"
+        new = (f"rules.job_limit(estimate, resources, ceiling, multiplier={policy['multiplier']!r}, "
+               f"floor={policy['floor']!r})")
+    keep = policy["keep"]
+    prefix = ""
+    if keep:
+        guard = f"purpose == {keep[0]!r}" if len(keep) == 1 else f"purpose in {tuple(keep)!r}"
+        prefix = f"if {guard}:\n        return {call}\n    "
+    raw = runner_time.__loader__.get_data(runner_time.__file__)
+    if digest(raw) != "84901d6e725bc3d620c2f3b41c333072965251ae0d339c5ac07e09bdc4563aa9":
+        raise ValueError("draft from the original reader before editing the runner rule")
+    return raw.replace(f"return {call}".encode(), f"{prefix}return {new}".encode())
+
+
+def describe(result):
+    s = result["summary"]
+    print(f"Implementation · {result['kind']} · {s['matched']:,} matched · {s['differences']:,} differed · "
+          f"{s['unknown']:,} unassessed · {s['violations']} limit violations")
+    print(f"Compared {s['budgets']:,} job budgets and {s['warnings']:,} warnings on the available evidence.")
+    if s["withheldWarnings"]:
+        print(f"Withheld {s['withheldWarnings']:,} warning comparisons behind different limits.")
+    if s["uncheckedSteps"]:
+        print(f"Withheld {s['uncheckedSteps']:,} step comparisons behind different job limits.")
+    if s["linked"]:
+        print(f"Inbox flags differing from the proposal · {s['flags']:,} of {s['linked']:,} compared")
+    if result["differences"]:
+        print("First implementation difference ·", encode(result["differences"][0]).decode())
+    print(f"Generated checks · {len(result['controls'])} of {s['generated']} differed")
+    if result["controls"]:
+        print("First generated difference ·", encode(result["controls"][0]).decode())
+    print("Locally computed answers ·" if result["locallyComputed"] else "Unsigned answers ·", result["answersSha256"])
+    print("Reported runner rule ·", result["code"]["choices"])
+    print("Reported time functions ·", result["code"]["rules"])

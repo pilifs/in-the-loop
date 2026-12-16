@@ -1,5 +1,7 @@
 # Review a change to the factory
 
+[Turn a proposal into a runner edit](implementation.md) and check the actual code against the review, including an equality case that history alone misses.
+
 [Fork a review with a teammate](sharing.md) to inspect a watcher decision without exposing every job name, return a proposal from the browser and check it against the source tree.
 
 [Fork a session handover](sessions.md) to trace a compaction change across briefs, save the branch and restart from a checked snapshot.
