@@ -243,14 +243,19 @@ _JVM = r"""  const {packet,sha256,comparison}=report.exchange.branch;
     el("command").textContent+=" --branch branch.loop "+sha256;
     el("replay").textContent=el("command").textContent;
     el("verdict").lastChild.textContent=checked+" · Source check "+(ok?"passed":"did not pass")+
-      " · JVM comparison "+(comparison.matched?"matched":"needs review");
+      " · JVM comparison "+(comparison.matched?"matched":"needs review")+
+      " · Finite replay "+comparison.replay.status;
 """
 
 _JVM_RESULT = r"""    const {fact,original,input}=packet,{before,after}=comparison,key="job/"+original;
-    const {rows,context}=comparison,comparable=!context.length;
+    el("command").textContent+=" --expect-replay "+comparison.replaySha256;
+    if(packet.number)el("replay").textContent=el("command").textContent;
+    const {rows,context,replay}=comparison,comparable=!context.length;
     const differences=rows.filter(r=>!r.same);
+    const decisions=new Map(replay.questions.map(q=>[q.id,q]));
+    const preserved=replay.status==="checked"&&replay.questions.every(q=>q.verdict===q.before);
     const panel=add(status,"div",null,"notice "+
-      (comparable&&!differences.length&&fact.status==="passed"?"preserved":"unexpected"));
+      (preserved&&comparable&&!differences.length&&fact.status==="passed"?"preserved":"unexpected"));
     panel.id="fresh";
     add(panel,"strong","Fresh JVM comparison · Worker reported "+fact.status+" · "+seconds(fact.wall)+" overall");
     const step=fact.steps[0];
@@ -268,6 +273,26 @@ _JVM_RESULT = r"""    const {fact,original,input}=packet,{before,after}=comparis
     const actions=add(panel,"div",null,"actions");
     add(actions,"button","Original job →").onclick=()=>jump(key);
     if(nodes["job/"+input.resolver])add(actions,"button","Prepared inputs →").onclick=()=>jump("job/"+input.resolver);
+    const total=choices[report.selected].summary.questions.blocked;
+    if(replay.status==="checked"){
+      add(panel,"h2","Finite branch review · Blocked questions answered · "+num(replay.linked.length)+" of "+num(total));
+    }else{
+      add(panel,"h2","Finite branch review withheld");
+      add(panel,"p",replay.reason);
+    }
+    add(panel,"p","The original graph still shows "+num(total)+" blocked and "+num(replay.unknown)+" unknown. "+
+      "Blocked questions without a branch answer · "+num(replay.remainingBlocked)+
+      " · Other changed jobs untested here · "+num(replay.otherChangedJobs));
+    if(replay.omissions.length){
+      const checks=add(panel,"details");
+      add(checks,"summary","What if one reading were missing?");
+      add(checks,"p","Each simulation removes one fresh reading and lists the questions that would reopen.");
+      const effects=add(checks,"dl");
+      for(const test of replay.omissions){
+        add(effects,"dt",test.id+" · "+test.side);
+        add(effects,"dd",test.opened.join(", ")||"None");
+      }
+    }
     const groups=new Map();
     for(const row of rows){
       if(!groups.has(row.id))groups.set(row.id,[]);
@@ -277,14 +302,29 @@ _JVM_RESULT = r"""    const {fact,original,input}=packet,{before,after}=comparis
     add(results,"summary",project(questions[rows[0].index])+" · Observations on parent and fix");
     results.open=groups.size<=4||!comparable||!!differences.length;
     for(const [id,pair] of groups){
-      const i=pair[0].index;
+      const i=pair[0].index,q=decisions.get(id);
       const head=add(results,"div",null,"line");
       if(i===null)add(head,"strong",id+" · additional "+pair[0].evidenceClass);
       else add(head,"button",id+" →").onclick=()=>jump(ids.question[i]);
       add(head,"small",pair[0].role);
+      if(q){
+        add(head,"span","Original "+q.before+" → Branch "+q.verdict,
+          "tag "+(q.verdict===q.before?"preserved":"unexpected"));
+        add(results,"p",q.domain+(q.id===q.control?"":" · Depends on “"+q.control+"”"));
+        if(q.reason)add(results,"p",q.reason,"notice unexpected");
+      }
       const values=add(results,"dl");
       for(const r of pair){
         const side=add(values,"dt",r.side==="parent"?"Parent":"Fix"),cell=add(values,"dd");
+        if(q){
+          const {grade,expectedText}=q.sides[r.side];
+          add(side,"div",grade==="matched"?"Matched prediction":"Unexpected difference",
+            "tag "+(grade==="matched"?"preserved":"unexpected"));
+          if(expectedText!==r.afterText){
+            add(cell,"small","Registered prediction");
+            add(cell,"code",expectedText);
+          }
+        }
         if(comparable&&r.same){
           add(cell,"small","Both runs");
           add(cell,"code",r.afterText);
@@ -298,11 +338,25 @@ _JVM_RESULT = r"""    const {fact,original,input}=packet,{before,after}=comparis
       }
     }
     add(panel,"p","The witness signed the parent comparison. The separate worker report is unsigned. "+
-      "These observations cover only the calls shown.");
+      "Replay covers only these calls. It neither resumes the agent nor changes the published review.");
     const detail=add(panel,"details");
     add(detail,"summary","Caller classes, runtime and worker receipts");
+    const copy=add(detail,"button","Copy finite replay SHA-256");
+    const replayPin=add(detail,"code",comparison.replaySha256,"source");
+    copy.onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(comparison.replaySha256);
+        copy.textContent="Finite replay SHA-256 copied";
+      }catch{
+        window.getSelection().selectAllChildren(replayPin);
+        copy.textContent="Finite replay SHA-256 selected · Copy manually";
+      }
+    };
+    pin(detail,"Decision rule SHA-256",replay.ruleSha256);
+    pin(detail,"Proposed request",replay.candidateRequest);
+    pin(detail,"Separate worker request",replay.freshRequest);
+    pin(detail,"Worker measurement packet SHA-256",sha256);
     pin(detail,"Fresh job · Attempt "+fact.attempt,fact.id);
-    pin(detail,"Branch SHA-256",sha256);
     pin(detail,"Collector commit",packet.revision);
     pin(detail,"Fresh collector receipt SHA-256",packet.receiptSha256);
     pin(detail,"Original review SHA-256",questions[rows[0].index].reviewSha256);

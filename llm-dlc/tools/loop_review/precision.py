@@ -206,7 +206,7 @@ def run(args, review):
         if digest(encode(packet)) != sha:
             raise ValueError("noncanonical worker observation")
         target = prepared_test.Target(review, selection)
-        comparison = prepared_test.verify(packet, target)
+        comparison = prepared_test.verify(packet, target, expected_replay=args.expect_replay)
         observation = dict(packet=packet, sha256=sha, comparison=comparison,
                            questions=target.users["job/" + packet["original"]])
     if args.html:
@@ -222,5 +222,4 @@ def run(args, review):
         paths.describe(report, selection.sha)
         if observation:
             prepared_test.describe(packet, source=False, comparison=comparison)
-    return bool(observation and (packet["fact"]["status"] != "passed"
-                                 or comparison is not None and not comparison["matched"]))
+    return bool(observation and prepared_test.failed(packet, comparison))

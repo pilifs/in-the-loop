@@ -8,7 +8,7 @@ MODULES = ("__init__", "admission", "admission_page", "admissions", "answer_v1",
            "call_case", "capacity", "capacity_cli",
            "capacity_calibration", "capacity_fork", "capacity_page", "capacity_simulation", "claims", "claims_page",
            "combination", "delivery", "downstream",
-           "demo", "edits", "engine", "files", "fork_page", "impact", "implementation", "jvm_comparison", "meter", "meter_page", "observation", "outbox", "page",
+           "demo", "edits", "engine", "files", "fork_page", "impact", "implementation", "jvm_comparison", "jvm_replay", "meter", "meter_page", "observation", "outbox", "page",
            "path_graph", "paths", "paths_page", "phase_replay", "prepared_test", "proof_fork", "question_scope", "review_reference", "scope_exchange", "scope_forks", "scope_minimum", "scope_page",
            "precision", "precision_page", "scope_review", "scope_review_page",
            "progress", "projection", "stall_fit", "stall_transfer", "proposal", "recheck", "repair", "session_case", "session_page", "session_replay", "session_worker", "sessions",
@@ -24,6 +24,7 @@ def reader(runner_time=None, timeout_policy=None):
               "runner_capacity.py": ROOT / "jobs/runner_capacity.py",
               "worker_slots.py": ROOT / "jobs/worker_slots.py",
               "handover_policy.py": tools / "handover_policy.py",
+              "finite_review.py": tools / "finite_review.py",
               "timeout_policy.py": timeout_policy or ROOT / "jobs/timeout_policy.py", "LICENSE": ROOT / "LICENSE",
               "LICENSE-CC-BY-4.0": ROOT / "LICENSE-CC-BY-4.0"}
     for name in MODULES:

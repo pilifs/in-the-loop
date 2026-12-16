@@ -18,7 +18,8 @@ Choose a budget by estimate, by preparation or by job. Reopen just the detector 
 Find the smallest compatible set of questions, check it against full replay and use the original page to review a new edit for Apache Hop.
 
 [Compare the fresh JVM observations](branch.md#check-the-four-observations-offline) with `review --example hop --html hop.html`.
-Inspect the same external caller on the parent and fix, then follow the control to its published question.
+[Check the resulting decisions](branch.md#check-the-decision-on-the-new-branch) with the same rule used in project reviews.
+Inspect the external caller on the parent and fix, then remove either control reading in a simulation to see which questions reopen.
 
 ## Choose which questions to reopen
 

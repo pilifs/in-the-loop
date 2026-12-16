@@ -1,11 +1,11 @@
 """Compare fresh JVM readings with the values committed by the original project review."""
 import json
 
-from . import bundle, digest, encode, engine
+from . import bundle, digest, encode, engine, jvm_replay
 
 SCHEMA = "factory-jvm-comparison/v1"
 OUTPUTS = ("execution.json", "observations.json", "runtime.json")
-SIDES = ("parent", "fix")
+SIDES = jvm_replay.SIDES
 
 
 def _pairs(rows, field, claims):
@@ -63,13 +63,14 @@ def _execution(evidence, fact, publication):
             or step.get("stoppedFor")):
         raise ValueError("different registration or incomplete JVM comparison")
     name, = observations["deployments"]
-    return values, dict(executionSha256=pins["execution.json"], observationsSha256=pins["observations.json"],
-                        runtimeSha256=pins["runtime.json"], handoffSha256=execution["handoffSha256"],
-                        jdk=execution["jdk"], jdkTreeSha256=evidence["jdkTreeSha256"], logSha256=log["logSha256"],
-                        classpath={s: len(paths) for s, paths in execution["classpath"][name].items()},
-                        deployment=name, callerClasses=observations["deployments"][name]["callerClasses"],
-                        launcherSha256=observations["launcherSha256"], comparisonSha256=observations["comparisonSha256"],
-                        inputs=observations["inputs"])
+    meta = dict(executionSha256=pins["execution.json"], observationsSha256=pins["observations.json"],
+                runtimeSha256=pins["runtime.json"], handoffSha256=execution["handoffSha256"],
+                jdk=execution["jdk"], jdkTreeSha256=evidence["jdkTreeSha256"], logSha256=log["logSha256"],
+                classpath={s: len(paths) for s, paths in execution["classpath"][name].items()},
+                deployment=name, callerClasses=observations["deployments"][name]["callerClasses"],
+                launcherSha256=observations["launcherSha256"], comparisonSha256=observations["comparisonSha256"],
+                inputs=observations["inputs"])
+    return jvm_replay.Execution(values, meta, execution, observations)
 
 
 def claims(text, graph, directory, job):
@@ -128,12 +129,13 @@ def compare(packet, graph, row):
             or attempt.get("reusedObservations") or attempt.get("retainedFrom")):
         raise ValueError("original measurement differs from the signed project reference")
 
-    original, before = _execution(packet["before"], prior, published)
-    fresh, after = _execution(packet["after"], packet["fact"], published)
+    original = _execution(packet["before"], prior, published)
+    fresh = _execution(packet["after"], packet["fact"], published)
+    before, after = original.meta, fresh.meta
     if before["jdkTreeSha256"] != published["setup"]["jdk"]["treeSha256"]:
         raise ValueError("original JDK differs from the registered setup")
     expected = {(q["id"], s) for _, q in questions for s in SIDES}
-    if original.keys() != expected or fresh.keys() != expected:
+    if original.values.keys() != expected or fresh.values.keys() != expected:
         raise ValueError("incomplete or unrelated set of measurements")
     context = [k for k in ("handoffSha256", "comparisonSha256", "launcherSha256", "inputs", "deployment",
                            "jdk", "jdkTreeSha256", "runtimeSha256", "callerClasses")
@@ -142,7 +144,7 @@ def compare(packet, graph, row):
     for index, claim in questions:
         for side in SIDES:
             key = claim["id"], side
-            old, new = original[key]["outcome"], fresh[key]["outcome"]
+            old, new = original.values[key]["outcome"], fresh.values[key]["outcome"]
             report = claim["sides"][side]
             if (report["receipt"] != f"runs/{job}/observations.json"
                     or encode(report["observed"]) != encode(old)):
@@ -152,8 +154,10 @@ def compare(packet, graph, row):
                              same=None if context else encode(old) == encode(new)))
             if index is None:
                 rows[-1]["evidenceClass"] = claim["evidenceClass"]
+    replay = jvm_replay.replay(packet, graph, row, published, questions, original, fresh, context)
     return dict(before=before, after=after, context=context, rows=rows,
-                matched=not context and all(r["same"] for r in rows))
+                matched=not context and all(r["same"] for r in rows),
+                replay=replay, replaySha256=digest(encode(replay)))
 
 
 def describe(result):
@@ -164,4 +168,15 @@ def describe(result):
     for row in result["rows"]:
         extra = " · additional packaged resource check" if row["index"] is None else ""
         print(f"  {row['role']} · {row['id']}{extra} · {row['side']} · {row['beforeText']} → {row['afterText']}")
-    print("  The worker reports finite observations. The original verdicts remain separate.")
+    replay = result["replay"]
+    print("  Finite replay ·", replay["status"], "· SHA-256", result["replaySha256"])
+    if replay["reason"]:
+        print("  Stopped ·", replay["reason"])
+    for q in replay["questions"]:
+        reason = " · " + q["reason"] if q["reason"] else ""
+        control = f" · depends on {q['control']}" if q["id"] != q["control"] else ""
+        print(f"  {q['id']}{control} · {q['before']} → {q['verdict']}{reason}")
+    print(f"  Blocked questions answered separately · {len(replay['linked'])} · "
+          f"{replay['remainingBlocked']} still unanswered · {replay['unknown']} unknown · "
+          f"other changed jobs {replay['otherChangedJobs']}")
+    print("  Finite calls only. The historical requests and published verdicts remain separate.")

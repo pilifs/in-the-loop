@@ -19,6 +19,28 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## What did the two new workers establish?
+
+[Reproduce the independent decisions](../tools/loop_review/branch.md#check-the-decision-on-the-new-branch).
+The original reviews and the two new workers agree on all ten measured calls.
+The reader first reproduced all five published finite verdicts and then computed five separate established results.
+Three have links in the policy graph. The other two are resource checks from the same Tika caller.
+
+| Branch | Original graph blocked | Answered separately | Reading removed in simulation | Questions that reopen |
+|---|---:|---:|---|---|
+| Apache Hop #9538 | 2 | 2 | Factory on either revision | Factory and legacy caller |
+| Apache Tika #3543 | 1 | 1 | ZIP and fixture control on either revision | Control, registry and detector |
+
+Removing an intent reading alone reopened just its own question.
+An independent comparison against the publisher at `74782a00` substituted a different string return on every subset of readings in each experiment.
+All 64 Tika and 16 Hop combinations matched on both side grades and finite verdicts.
+Contradictory predictions, changed bindings, role admission, exception context, caller classes and wrong measurement identities were refused or left without a decision.
+Both observations reproduced from the original collector commits. Chromium checked matching, failed-control and changed-caller pages at 390 and 1,280 pixels.
+
+These are decisions about the measured calls on separate workers with explicit thresholds.
+The report leaves 260 questions outside the linked inventory and the other changed Tika request untested.
+The workers did not reach either stall threshold. Their reports remain unsigned and the earlier publication stays in force.
+
 ## Testing the detector in isolation
 
 [Check the six readings offline](../tools/loop_review/precision.md#reproduce-the-six-detector-and-resource-readings).

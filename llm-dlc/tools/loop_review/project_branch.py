@@ -111,16 +111,15 @@ def original(tree, source, job, result, refs, operation, graph):
     doc, questions = jvm_comparison.claims(published, graph, directory, job["id"])
     collectors = {job["id"]: dict(fulfilled=True, source=source.sha,
                                   outputs={o["path"]: o["sha256"] for o in result["outputs"]})}
+    registration_rows = [{k: v for k, v in r.items() if k != "sides"} for r in doc["claims"]]
+    if encode(registration_rows) != encode(plan["claims"]):
+        raise ValueError("published claims differ from the registered plan")
     ids = [q["id"] for _, q in questions]
     if sorted(ids) != sorted(c["id"] for c in plan["claims"]) or set(ids) != {r["claim"] for r in run["rows"]}:
         raise ValueError("the publication must cover every registered and measured question and control")
     for index, q in questions:
         try:
             if index is None:
-                registered = claim_capture._single(doc["claims"], id=q["id"])
-                original = claim_capture._single(plan["claims"], id=q["id"])
-                if encode(original) != encode({k: v for k, v in registered.items() if k != "sides"}):
-                    raise ValueError("resource check differs from the registered plan")
                 claim_capture._observations(directory, plan, run, obs, q)
                 continue
             link = claim_capture._link(directory, doc, q, records, collectors)

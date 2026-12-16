@@ -142,7 +142,7 @@ def run(args):
         packet, comparison = collect(rev, args.result, target, job, row, link, links, before)
         print("Private worker observation · SHA-256", files.save(args.out, packet))
         prepared_test.describe(packet, source=True, comparison=comparison)
-        return int(packet["fact"]["status"] != "passed" or comparison is not None and not comparison["matched"])
+        return int(prepared_test.failed(packet, comparison))
     fresh = draft(job, row, link, links, datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"))
     available(link, operation)
     files.put(args.out, json.dumps(fresh, indent=2).encode() + b"\n")

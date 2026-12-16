@@ -96,7 +96,7 @@ def _test(step, clock, job, index):
         raise ValueError("step status disagrees with test counts")
 
 
-def verify(packet, target):
+def verify(packet, target, *, expected_replay=None):
     """Check the separate claim about execution. Never feed it back into the original replay."""
     origin = {k: packet[k] for k in ("number", "pickSha256") if k in packet}
     if packet["schema"] != target.schema(packet["original"]) or encode(origin) != encode(target.origin):
@@ -120,7 +120,12 @@ def verify(packet, target):
     if gap or violations:
         raise ValueError("worker clocks do not reproduce the explicit budget")
     if packet["schema"] == target.jvm:
-        return jvm_comparison.compare(packet, target.graph, row)
+        comparison = jvm_comparison.compare(packet, target.graph, row)
+        if expected_replay is not None and comparison["replaySha256"] != expected_replay:
+            raise ValueError("finite replay differs from the supplied digest")
+        return comparison
+    if expected_replay is not None:
+        raise ValueError("JUnit counts cannot supply a finite replay")
     tests = zip(packet["before"], packet["after"], row["steps"], old["steps"], fact["steps"], strict=True)
     for i, (before, after, decision, prior, fresh) in enumerate(tests, 1):
         if (any(before[k] != after[k] for k in ("case", "revision", "name", "minimum"))
@@ -135,6 +140,11 @@ def verify(packet, target):
             raise ValueError("worker status disagrees with its steps")
     if packet["fulfillment"] != ("fulfilled" if fact["status"] == "passed" else "unfulfilled"):
         raise ValueError("worker fulfillment differs from its outcome")
+
+
+def failed(packet, comparison):
+    return (packet["fact"]["status"] != "passed"
+            or comparison is not None and (not comparison["matched"] or comparison["replay"]["status"] != "checked"))
 
 
 def describe(packet, *, source, comparison=None):

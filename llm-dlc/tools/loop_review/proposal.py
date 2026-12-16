@@ -267,6 +267,7 @@ def arguments(parser):
     parser.add_argument("--scope", type=Path, help="require this exact returned question selection")
     parser.add_argument("--branch", nargs=2, metavar=("FILE", "SHA256"),
                         help="attach a separately checked prepared test to this question review")
+    parser.add_argument("--expect-replay", help="require this SHA-256 of the separate finite JVM decision")
     parser.add_argument("--publisher", help="require this import publisher (warning import for a combined review)")
     parser.add_argument("--attempt", type=int, help="check one registered edit (default: require all to match)")
     parser.add_argument("--open", type=Path, action="append", help="verify an opening (warning import for combined reviews)")
@@ -305,6 +306,8 @@ def run(args, offline):
     if ((args.expect_pick is not None and not args.pick) or args.forks and (args.map or args.pick)
             or args.map and args.html):
         raise ValueError("choose --forks, --map, or --pick [--expect-pick SHA256] [--html FILE]")
+    if args.expect_replay is not None and (args.map or not (args.branch or args.example and not args.pick)):
+        raise ValueError("--expect-replay requires an attached JVM comparison")
     importing = not args.basis and (args.example or getattr(args, "from_git", False))
     if not importing:
         sys.addaudithook(offline)
@@ -326,14 +329,14 @@ def run(args, offline):
         packet, pin = review_reference.branch(args)
         if digest(encode(packet)) != pin:
             raise ValueError("noncanonical worker observation")
-        comparison = prepared_test.verify(packet, prepared_test.Target(review))
+        comparison = prepared_test.verify(packet, prepared_test.Target(review),
+                                          expected_replay=None if args.pick else args.expect_replay)
         branch = dict(packet=packet, sha256=pin)
         if comparison is not None:
             branch["comparison"] = comparison
     if args.forks and not review.summary.get("scoped"):
         raise ValueError("forking question targets requires a signed question review")
-    failed = (not summary["ok"] or bool(branch and packet["fact"]["status"] != "passed")
-              or (comparison is not None and not comparison["matched"]))
+    failed = not summary["ok"] or bool(branch and prepared_test.failed(packet, comparison))
     if args.map or args.pick:
         from . import precision
         mismatch = precision.run(args, review)

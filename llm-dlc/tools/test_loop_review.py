@@ -1025,6 +1025,35 @@ class Review(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differ"):
             jvm_comparison.readings(run, obs, runtime, pin, "fresh")
 
+    def test_finite_replay_regrades_controls_before_accepting_a_fresh_answer(self):
+        import json
+        from loop_review import jvm_comparison, jvm_replay, review_reference
+
+        packet, _ = files.unpack(review_reference._example("hop-test.loop"), review_reference.EXAMPLES["hop"][2])
+        publication = json.loads(packet["published"])
+        questions = list(enumerate(publication["qualifiedQuestions"]))
+        claims = jvm_replay._registration(publication, questions, "pins")
+        gate = publication["environmentAdmission"]
+        fresh = jvm_comparison._execution(packet["after"], packet["fact"], publication)
+
+        def assess():
+            return jvm_replay._assess(questions, jvm_replay._grade(claims, fresh, gate, baseline=False))
+
+        results, omitted = assess()
+        self.assertEqual([q["verdict"] for q in results], ["established"] * 2)
+        self.assertEqual([o["opened"] for o in omitted if o["id"] == "factory"], [["factory", "legacy"]] * 2)
+        control = fresh.values["factory", "fix"]
+        control["outcome"] = {"return": "different"}
+        with self.assertRaisesRegex(ValueError, "worker prediction"):
+            assess()
+        control["prediction"] = "refuted"
+        changed, _ = assess()
+        self.assertEqual([q["verdict"] for q in changed], ["open"] * 2)
+        self.assertEqual([s["grade"] for s in changed[0]["sides"].values()], ["matched"] * 2)
+        control["bindingBlocker"] = "unexpected caller"
+        with self.assertRaises(jvm_replay.Unsupported):
+            assess()
+
     def test_prepared_test_requires_matching_junit_and_task_counts_at_the_requested_revision(self):
         from loop_review import prepared_logs
 

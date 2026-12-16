@@ -243,3 +243,41 @@ The source witness covers the policy comparison only.
 The separate packet is an unsigned worker import and requires a digest from a trusted source.
 Passing checks establish what the two records say on the measured calls.
 The reader leaves the changed historical request open and never updates project verdicts or predicts when a worker would have stalled.
+
+### Check the decision on the new branch
+
+A JVM branch can now answer a finite question on its own evidence.
+For Hop, run the following command in the checkout or add the same private basis to the standalone reader.
+
+```sh
+python3 llm-dlc/tools/loop.py review --example hop --html hop.html \
+  --expect-replay 4fe75a713a387e8e85dea2047db732d25da5abddaaf0e7e2f6454dc550d1f673
+```
+
+The [detector example](precision.md#reproduce-the-six-detector-and-resource-readings) accepts the same option with
+`e23ea48148ebe4848b7547eea2b019c179d027c7dbbdde156327a6c5c36b8376`.
+The **Finite branch review** shows the registered predictions, both grades, the control and the separate decision for each question.
+Open **What if one reading were missing?** to see which decisions actually depend on that reading.
+The reader reruns the rule once per omission. These are simulations. No historical value fills the hole.
+
+The [reader](jvm_replay.py) checks admission, task, JDK, revisions, prepared input and setup receipt.
+Each linked question must depend directly on that unaffected setup and the selected measurement alone.
+It rebuilds the original grades and reproduces every published finite verdict before grading the new calls.
+It accepts string returns, exceptions and registered substring checks.
+The prediction recorded by the worker has to agree with the reader.
+A changed caller, an unsupported binding, a changed exception context or another dependency can withhold this assessment.
+A contradictory registration or baseline fails verification.
+
+The [same rule as the project publisher](../finite_review.py) requires matching observations on both revisions of the named control.
+A contradiction can refute a return prediction only with an independent control whose prediction stays unchanged.
+Other mismatches can leave a question open. Matching a finite prediction says nothing about other inputs.
+The [Tika example](precision.md#test-one-request-in-a-pick) also checks the unlinked packaged resource control.
+Its failure reopens the detector even if both detector readings still match.
+
+Use `--json` for the full record under `branch.comparison.replay` or `observation.comparison.replay` for a pick.
+The SHA-256 covers the canonical `factory-finite-replay/v1` object including worker packet digest, separate request identities,
+decision rule and reader digests, setup job, question indices, grades, verdicts and omission simulations.
+Obtain it independently. A different digest fails before the reader writes the page.
+A withheld assessment or different comparable observation also returns nonzero and leaves its explanation available.
+The counts of answered questions refer to this new worker experiment alone.
+No model continuation, scheduling effect, production deployment or project publication follows.
