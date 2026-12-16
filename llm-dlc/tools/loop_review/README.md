@@ -59,7 +59,7 @@ Carry the missed input into the checkout regression alongside the corrected sour
 
 [Fork a session handover](sessions.md) to trace a compaction change across briefs, save the branch and restart from a checked snapshot.
 
-[Change the exact prompt of a signed client turn](turns.md) and see which later replies lose their context. Try it locally with the stand-in client.
+[Check a prompt change with the text withheld](turns.md) using `python3 llm-dlc/tools/loop.py turns --example --html turns.html`. Trace two lost replies to a changed prompt and a third to an interrupted stream.
 
 [Change an instruction or model effort](phases.md) to see which recorded phase would need new work and which later decisions depend on it.
 

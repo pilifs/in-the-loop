@@ -25,6 +25,7 @@ def render(report, sha):
 <div class="headline"><h1 id="title">Client turns</h1><span id="coverage"></span></div>
 <p>The local adapter signed these observations. The provider and the full conversation remain unverified.
 Prompt and reply text stay out of this page.</p>
+<p id="scope"></p>
 <div id="totals" role="group" aria-label="Filter turns"></div>
 <div class="toolbar"><small id="count" role="status"></small><button id="first"></button></div>
 <div class="review">
@@ -93,7 +94,14 @@ function add(root,tag,text,cls){
 el("rev").textContent=short(reportSha256);
 el("report-pin").textContent=reportSha256;
 el("coverage").textContent=summary.complete+" of "+summary.total+" original turns complete";
-if(proposal)el("title").textContent="Prompt comparison at turn "+proposal.at;
+const standIn="a575ccf0181c7bb0b57d174362885680485a871234cdc719ca26ebefe6ed8f37";
+if(rows.every(r=>r.request.executable===standIn)){
+  add(el("scope"),"strong","These receipts identify the repository’s stand-in client. ");
+}
+if(proposal){
+  el("title").textContent="Prompt comparison at turn "+proposal.at;
+  el("scope").append("The reviewer supplied the proposed commitment. The adapter signed only the original turns.");
+}
 function inspect(row){
   box.replaceChildren();
   if(!row){add(box,"p","No matching turns. Try another filter.");return;}
@@ -133,6 +141,8 @@ function inspect(row){
   function field(label,value){add(dl,"dt",label);add(dl,"dd",value);}
   const checked=role=>openings.some(o=>o.number===number && o.role===role) ? "checked locally" : "withheld";
   field("Original text","Prompt "+checked("prompt")+(row.reply ? " · Reply "+checked("reply") : ""));
+  if(proposal?.at===number)field("Proposed text",checked("proposal"));
+  if(q.executable===standIn)field("Client","Test stand-in");
   field("Session",short(q.session)+(q.resume ? " · resumed" : " · new"));
   if(q.launch)field("Launch",q.launch.kind+" · leg "+q.launch.leg+" · cycle "+q.launch.cycle);
   field("Client stream",row.events+" events · "+row.tools+" tool calls"+

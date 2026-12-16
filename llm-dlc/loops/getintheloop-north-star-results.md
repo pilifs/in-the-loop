@@ -60,6 +60,11 @@ The standalone reader checked separate prompt and reply openings at turn 1 and r
 Chromium followed both dependencies at widths of 390 and 1,280 pixels.
 These local signatures cover stand-in exchanges. No provider call or new model spend was needed.
 
+The [20,275-byte fork](../tools/loop_review/examples/turns.loop) from those eight calls now travels with the reader.
+It omits the private opening values and all original and proposed text.
+The checkout, the standalone reader with the fork file and the standalone reader with its own copy produced identical HTML.
+The [walkthrough](../tools/loop_review/turns.md#open-a-fork-from-a-teammate) explains which parts came from the adapter and which came from the reviewer.
+
 ## An example that travels with the reader
 
 Run `python3 llm-dlc/tools/loop.py demo --html review.html` and [follow the missing step](../tools/loop_review/repair.md#the-eight-job-example).

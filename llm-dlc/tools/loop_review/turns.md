@@ -5,6 +5,23 @@ Even if the third turn gets exactly the same instruction, its context may have c
 [Review the signed observations](turns.py) in order and trace each lost reply back to the first unsupported turn.
 A separate session on another run can still carry its observations.
 
+## Open a fork from a teammate
+
+Use Python 3.11 or later with cryptography 40 or later.
+This example contains eight [stand-in](../codex_standin.py) observations.
+It needs no checkout history, private text, model or network.
+
+```sh
+python3 llm-dlc/tools/loop.py turns --example --html turns.html \
+  --expect 75d8595de052c5e16864a7de513c3386d0589fda0462da1c571b663f37ce809e
+```
+
+Open **Blocked** and inspect turns 3, 5 and 7.
+The first two lead to the proposed prompt change at turn 2.
+Turn 7 leads to the broken stream at turn 6.
+Its reply has a valid local completion on the original session but the reader cannot establish the prior context.
+Select **Retained** for the three observations that remain available.
+
 ## Try it without a model
 
 From the repository root, these commands run the real adapter with the [test client](../codex_standin.py) in a new private directory.
@@ -39,6 +56,45 @@ The baseline retains two replies and leaves the third unknown.
 Open **Blocked** in the edited comparison and follow the second turn back to the first.
 Try `original.txt` in place of `edit.txt` to recover the baseline decisions.
 The browser contains only projections. It never asks a client to try the new prompt.
+
+## Send a fork without disclosing the prompts
+
+In the example directory created above, export an edit with the original signed frames.
+The file contains the selected position and proposed commitment.
+Neither the text, private openings, original files from the attempt directory nor the sender's local verdicts go into the fork.
+The session and run references, tool event counts and timing still make it private.
+
+```sh
+python3 -I reader.pyz turns *.turn.loop --at 1 --prompt edit.txt 001-*.prompt.open --share candidate.loop
+```
+
+Keep the printed fork SHA-256 and report SHA-256.
+A teammate with a trusted reader can use the fork and those two pins.
+The fork digest covers every byte including the final newline.
+The report digest covers the recomputed comparison including any openings checked in this invocation.
+Exchange pins independently. Sharing requires no service and this command sends nothing.
+
+```sh
+python3 -I reader.pyz turns --fork candidate.loop FORK_SHA256 --expect REPORT_SHA256 --html received.html
+```
+
+The [reader](turns.py) requires canonical frames, verifies each original signature and replays the completion and dependency rules.
+The adapter signed the original observations. The proposal is the reviewer's assertion.
+An opaque proposed commitment permits checking the consequences of a different request.
+It cannot establish what the proposed text says or even that its author knows a matching opening.
+
+To confirm the proposed text locally, the original reviewer can run the following command.
+
+```sh
+python3 -I reader.pyz turns --fork candidate.loop FORK_SHA256 --open 1 proposal edit.txt 001-*.prompt.open
+```
+
+This changes the report digest because it adds a local check.
+The edit and original prompt share the same nonce so their commitments can be compared for equality.
+Keep the prompt opening private unless **both** texts are eligible for disclosure.
+A reply has a separate opening.
+The [eight-turn example](examples/turns.loop) is a fork in this same format.
+Its SHA-256 is `a15164db4fa5899fb8327197858a8afe6607e4f4a05d5e855cafe3b81253af85`.
 
 ## Verify a selection
 
