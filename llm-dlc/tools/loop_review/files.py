@@ -45,20 +45,38 @@ def read(path, expected=None):
     return unpack(content(path), expected)
 
 
-def unpack(raw, expected=None):
+def payload(raw, expected=None):
+    """Check framing and both pins before consuming or embedding the payload."""
     sha, separator, data = raw.partition(b"\n")
     if not separator or not data.endswith(b"\n") or digest(data[:-1]).encode() != sha:
         raise ValueError("history digest mismatch or truncated history")
     if expected and sha.decode() != expected:
         raise ValueError("history differs from supplied pin")
-    return json.loads(data), sha.decode()
+    return data[:-1], sha.decode()
+
+
+def unpack(raw, expected=None):
+    data, sha = payload(raw, expected)
+    return json.loads(data), sha
+
+
+def object_bytes(fields, **encoded):
+    """Join canonical JSON fragments by field, never by replacing marker text in a document."""
+    values = {key: encode(value) for key, value in fields.items() if key not in encoded}
+    values.update(encoded)
+    return b"{" + b",".join(encode(key) + b":" + values[key] for key in sorted(values)) + b"}"
 
 
 def load(path, expected=None):
     doc, sha = read(path, expected)
-    if doc["schema"] != HISTORY or not re.fullmatch("[0-9a-f]{40}", doc["revision"]):
-        raise ValueError("unsupported history or invalid revision")
+    check_history(doc)
     return doc, sha
+
+
+def check_history(doc):
+    if (not isinstance(doc, dict) or doc.get("schema") != HISTORY
+            or not isinstance(doc.get("revision"), str) or not re.fullmatch("[0-9a-f]{40}", doc["revision"])):
+        raise ValueError("unsupported history or invalid revision")
 
 
 def source_digest(module):

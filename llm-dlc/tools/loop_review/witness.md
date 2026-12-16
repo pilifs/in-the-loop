@@ -46,6 +46,9 @@ The first command checks **every** registered attempt and returns 1 for the incl
 Open the page and switch between the two attempts.
 The second command checks the strict proposal alone and still displays both results.
 A missing completion invalidates either success claim.
+In a JSON summary, `matched` reports whether the selected comparisons passed.
+Acceptance (`ok`) also requires the registration to be complete.
+The witness distinguishes an absent answer file from an invalid one, including a file over 1 MiB.
 
 ```sh
 python3 -I "$out/baseline.pyz" verify "$package" "$out/warn.json" --publisher "$pin" \

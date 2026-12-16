@@ -68,10 +68,19 @@ def restore(raw, basis, expected):
     registration, tail = _header(raw)
     page = registration["body"]["event"]["page"]
     scope = page["scope"]
-    history, _ = files.load(basis[0], scope["historySha256"])
-    data, _ = files.read(basis[1], scope["evidenceSha256"])
-    page.update(history=history, inputs=data)
-    journal = encode(registration) + b"\n" + tail
+    # Embed exactly the bytes committed by the reference. Decode each fragment
+    # independently to forbid breaking out of its field. Full canonicality, the
+    # two inner digests and the signature are checked again by the reader.
+    history, _ = files.payload(files.content(basis[0]), scope["historySha256"])
+    inputs, _ = files.payload(files.content(basis[1]), scope["evidenceSha256"])
+    files.check_history(json.loads(history))
+    if not isinstance(json.loads(inputs), dict):
+        raise ValueError("unsupported question review basis")
+    body = registration["body"]
+    page_bytes = files.object_bytes(page, history=history, inputs=inputs)
+    event = files.object_bytes(body["event"], page=page_bytes)
+    record = files.object_bytes(registration, body=files.object_bytes(body, event=event))
+    journal = record + b"\n" + tail
     if digest(journal) != expected:
         raise ValueError("restored review differs from the supplied journal digest")
     return journal

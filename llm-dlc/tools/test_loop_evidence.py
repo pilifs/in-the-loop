@@ -70,3 +70,40 @@ class ClaimBinding(unittest.TestCase):
         self.assertEqual(recheck._change(old, dict(new, run="other")), "revised")
         self.assertEqual(recheck._change(old, dict(new, contextSha256="b" * 64)), "replaced")
         self.assertEqual(recheck._change({}, dict(lineage={"brief": "later"})), "revised")
+
+
+class SignedRecords(unittest.TestCase):
+    def test_one_encoding_covers_the_signature_and_the_whole_canonical_line(self):
+        from loop_review import turns, witness
+        raw = turns.example()[0][0]
+        kind, pin, events = witness.open_frames(raw)
+        expected = list(events)
+        self.assertEqual(len(expected), 2)
+        self.assertEqual(list(witness.open_frames(raw, pin, kind)[2]), expected)
+        for bad in (raw[:-1], raw + b"\n", raw.replace(b'{"body":', b'{ "body":', 1),
+                    raw.replace(b'"sequence":0', b'"sequence":0,"sequence":0', 1),
+                    raw.replace(b'"sequence":0', b'"sequence":false', 1),
+                    raw.replace(b'\n', b'\r\n'), raw + raw, raw.replace(b'"signature":', b'"other":', 1)):
+            with self.assertRaises(ValueError):
+                list(witness.open_frames(bad, pin, kind)[2])
+        with self.assertRaisesRegex(ValueError, "fingerprint"):
+            witness.open_frames(raw, digest(b"different"))
+        with self.assertRaises(ValueError):
+            witness.open_frames(raw, pin, "another stream")
+
+    def test_missing_and_oversized_completions_are_distinct(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from loop_review import exchange
+
+        with TemporaryDirectory() as root, patch.object(exchange, "MAX_ANSWER", 4):
+            path = Path(root) / "answer"
+            self.assertEqual(exchange._answer(path), ("missing", 0, None))
+            path.write_bytes(b"1234")
+            self.assertEqual(exchange._answer(path), ("returned", 0, b"1234"))
+            path.write_bytes(b"12345")
+            self.assertEqual(exchange._answer(path), ("invalid", 0, None))
+            link = path.with_name("link")
+            link.symlink_to(path)
+            self.assertEqual(exchange._answer(link), ("invalid", 0, None))

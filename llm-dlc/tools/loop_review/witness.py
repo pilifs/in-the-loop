@@ -1,4 +1,5 @@
 """Read a signed, bounded series of local runner exchanges without loading candidate code."""
+from itertools import chain
 import json
 
 from . import bundle, digest, encode, implementation
@@ -21,31 +22,70 @@ def check_candidate(candidate):
         bundle._hex(sha)
 
 
-def _verify(raw, fingerprint, schema=FRAME):
+def _records(raw, fingerprint, schema):
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
     prior = None
-    for index, line in enumerate(raw.splitlines(keepends=True)):
+    offset = index = 0
+    public = None
+    while offset < len(raw):
+        end = raw.find(b"\n", offset)
+        if end < 0:
+            raise ValueError("incomplete or noncanonical witness record")
+        line = raw[offset:end]
         record = json.loads(line)
-        if set(record) != {"body", "signature"} or encode(record) + b"\n" != line:
+        if not isinstance(record, dict) or set(record) != {"body", "signature"}:
             raise ValueError("incomplete or noncanonical witness record")
         body = record["body"]
-        key = bundle._hex(body["witness"])
-        if digest(key) != fingerprint:
-            raise ValueError("witness fingerprint differs from the supplied pin")
-        try:
-            Ed25519PublicKey.from_public_bytes(key).verify(bundle._hex(record["signature"], 128), encode(body))
-        except InvalidSignature:
-            raise ValueError("invalid witness signature") from None
-        if (set(body) != {"schema", "witness", "previous", "sequence", "unixNs", "event"}
-                or body["schema"] != schema or body["previous"] != prior
-                or type(body["sequence"]) is not int or body["sequence"] != index
+        signature = bundle._hex(record["signature"], 128)
+        if (not isinstance(body, dict)
+                or set(body) != {"schema", "witness", "previous", "sequence", "unixNs", "event"}
+                or not isinstance(body["schema"], str) or schema is not None and body["schema"] != schema
+                or body["previous"] != prior or type(body["sequence"]) is not int or body["sequence"] != index
                 or type(body["unixNs"]) is not int or body["unixNs"] < 0):
             raise ValueError("broken witness sequence or previous digest")
-        # Canonical equality above already checked these exact bytes, including the LF.
-        prior = digest(line[:-1])
-        yield body["unixNs"], body["event"]
+        key = bundle._hex(body["witness"])
+        if public is None:
+            schema = body["schema"]
+            fingerprint = digest(key) if fingerprint is None else fingerprint
+            public = Ed25519PublicKey.from_public_bytes(key)
+        if digest(key) != fingerprint:
+            raise ValueError("witness fingerprint differs from the supplied pin")
+
+        # The exact bytes consumed by Ed25519 must also be the body of the
+        # canonical record. This covers duplicate keys and alternative numbers.
+        signed = encode(body)
+        suffix = b',"signature":"' + record["signature"].encode("ascii") + b'"}'
+        prefix = b'{"body":'
+        if (len(line) != len(prefix) + len(signed) + len(suffix) or not line.startswith(prefix)
+                or not line.startswith(signed, len(prefix)) or not line.endswith(suffix)):
+            raise ValueError("incomplete or noncanonical witness record")
+        try:
+            public.verify(signature, signed)
+        except InvalidSignature:
+            raise ValueError("invalid witness signature") from None
+        prior, offset, index = digest(line), end + 1, index + 1
+        event = body["unixNs"], body["event"]
+        del line, record, signed, body
+        yield schema, fingerprint, event
+
+
+def open_frames(raw, fingerprint=None, schema=None):
+    """Read the signed registration once. With no pin this identifies only the file's own signer."""
+    records = _records(raw, fingerprint, schema)
+    try:
+        kind, signer, first = next(records)
+    except StopIteration:
+        raise ValueError("missing witness registration") from None
+    return kind, signer, chain((first,), (event for _, _, event in records))
+
+
+def _verify(raw, fingerprint, schema=FRAME):
+    """Compatibility entry point for readers pinned by source digest."""
+    if not fingerprint:
+        raise ValueError("missing witness fingerprint")
+    return open_frames(raw, fingerprint, schema)[2]
 
 
 def _close(event, candidate, questions):
@@ -136,8 +176,9 @@ def check(report, evidence, args):
         displayed["locallyComputed"] = True
     checked = [a for a in choices if args.attempt is None or args.attempt == a["number"]]
     summary["missingInputs"] = any(a.get("unasked") or a.get("unaskedControls") for a in checked)
-    summary["ok"] = summary["complete"] and not (args.check and summary["missingInputs"]) and all(
+    summary["matched"] = not (args.check and summary["missingInputs"]) and all(
         a["status"] == "returned" and not (a["differences"] or a["controls"] or a["violations"]) for a in checked)
+    summary["ok"] = summary["complete"] and summary["matched"]
     summary["scope"] = "selected" if args.attempt else "all"
     return summary, displayed
 
@@ -146,6 +187,8 @@ def describe(summary):
     print("Local execution witness ·", summary["fingerprint"])
     print("Registered attempts ·", len(summary["attempts"]), "·",
           "complete" if summary["complete"] else "incomplete", "· checking", summary["scope"])
+    if summary.get("matched") and not summary["complete"]:
+        print("Selected calls matched. The incomplete registration prevents acceptance.")
     for a in summary["attempts"]:
         shown = " · selected" if a["number"] == summary["selected"] else ""
         detail = (f" · {a['differences']} historical and {a['controls']} generated differences"

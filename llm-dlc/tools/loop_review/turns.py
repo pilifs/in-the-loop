@@ -32,8 +32,7 @@ def arguments(p):
 
 def inspect(raw):
     """A valid start on its own says nothing about dispatch or completion."""
-    signer = digest(bundle._hex(json.loads(raw.partition(b"\n")[0])["body"]["witness"]))
-    frames = witness._verify(raw, signer, protocol.FRAME)
+    _, signer, frames = witness.open_frames(raw, schema=protocol.FRAME)
     started, start = next(frames)
     q = start["request"]
     protocol.validate(q)

@@ -384,6 +384,9 @@ The comparison uses the canonical argument bytes to distinguish integer and floa
 When [an earlier exchange](llm-dlc/tools/loop_review/witness.md#older-exchanges) omitted the required argument type, the reader withholds the comparison and any dependent warning or inbox decision.
 The checkout’s [local witness](llm-dlc/tools/loop_review/exchange.py) signs the requested candidate order, starts and responses under a separate ephemeral key.
 The [offline verifier](llm-dlc/tools/loop_review/witness.py) checks the [exchange journal](llm-dlc/tools/loop_review/witness.md) against the exact review and leaves interrupted attempts unresolved.
+The reader verifies each record against the same canonical body bytes used for its signature.
+It reports the selected match separately from acceptance, which requires a complete registration.
+An absent answer and an oversized or malformed one have distinct outcomes.
 This is a local observation without independent host or provider attribution.
 [One-file source review](llm-dlc/tools/loop_review/proposal.md) registers a sequence of edits before asking each implementation its own follow-up questions.
 The [writer](llm-dlc/tools/loop_review/proposal_writer.py) records the numbered import, declaration, source bytes, program identities and signed exchanges with the [answer adapter](llm-dlc/tools/loop_review/answer_v1.py).

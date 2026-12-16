@@ -753,6 +753,16 @@ class Review(unittest.TestCase):
                   mock.patch.object(exchange, "observe", side_effect=[("returned", 0, raw), ("timeout", None, None)])):
                 self.assertEqual(exchange.run(args), 1)
             data = args.out.read_bytes()
+            args.out.write_bytes(b"".join(data.splitlines(keepends=True)[:-1]))
+            options = SimpleNamespace(witness=args.out, attempt=1, expect_program=None,
+                                      expect_witness=digest(bytes.fromhex(json.loads(data.splitlines()[0])["body"]["witness"])),
+                                      check=False, check_runner=False)
+            with mock.patch.object(implementation, "compare", return_value=dict(
+                    summary=dict(differences=0, unasked=0, unaskedControls=0, violations=0, matched=1, unknown=0),
+                    controls=[])):
+                selected, _ = witness.check(report, None, options)
+            self.assertTrue(selected["matched"])
+            self.assertFalse(selected["ok"])
         frames = data.splitlines(keepends=True)
         pin = digest(bytes.fromhex(json.loads(frames[0])["body"]["witness"]))
         complete, replies = witness.inspect(data, request, pin)

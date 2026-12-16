@@ -2,7 +2,6 @@
 from dataclasses import dataclass
 import difflib
 import io
-import json
 from pathlib import Path
 import sys
 from zipfile import ZipFile, ZipInfo
@@ -177,7 +176,7 @@ def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None
                                                    or a.get("missedQuestions") or a.get("protectedPassesLost")
                                                    or a.get("missedWindows"))
                  for a in checked)
-    summary = dict(attempts=attempts, complete=complete, ok=complete and passed, scope=selected or "all",
+    summary = dict(attempts=attempts, complete=complete, matched=passed, ok=complete and passed, scope=selected or "all",
                    selected=viewing, reproduced=bool(reproduce and displayed))
     return summary, displayed
 
@@ -206,17 +205,13 @@ def verify(raw, *, expected=None, fingerprint=None, publisher=None, openings=(),
         raise ValueError("supply the review file SHA-256 or the witness fingerprint")
     if fingerprint is not None:
         bundle._hex(fingerprint)
-    header = json.loads(raw.partition(b"\n")[0])["body"]
-    key = fingerprint or digest(bundle._hex(header["witness"]))
-    schema = header["schema"]
-    del header
+    schema, key, frames = witness.open_frames(raw, fingerprint)
     from . import combination, repair, scope_review
     kinds = {repair.FRAME: "repair", combination.FRAME: "combined", scope_review.FRAME: "scoped"}
     if schema != FRAME and (single or schema not in kinds):
         raise ValueError("expected a single source review")
     if (page_sha is not None or scope is not None) and schema != scope_review.FRAME:
         raise ValueError("page and scope pins require a question review")
-    frames = witness._verify(raw, key, schema=schema)
 
     def take():
         try:
@@ -375,6 +370,8 @@ def run(args, offline):
         print("Checking", scope, "· local process observations only · other registrations may exist")
         for a in summary["attempts"]:
             print(f"  {a['number']} · {a['programSha256'][:12]} · {describe_attempt(a)}")
+        if summary["matched"] and not summary["complete"]:
+            print("Selected calls matched. The incomplete registration prevents acceptance.")
         if report:
             selected = summary["selected"]
             print(f"Viewing attempt {selected} · report SHA-256", summary["attempts"][selected-1]["reportSha256"])

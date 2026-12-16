@@ -14,7 +14,11 @@ LIMIT = 64 * 1024 * 1024
 def render(history, inputs, report, pin, answers):
     """Keep the data section inert and independent of the browser's numeric representation."""
     data = dict(schema=SCHEMA, history=history, inputs=inputs, scope=report["scope"]["proposal"], answers=answers)
-    body = encode(data).replace(b"<", b"\\u003c")
+    return render_bytes(encode(data), report, pin)
+
+
+def render_bytes(payload, report, pin):
+    body = payload.replace(b"<", b"\\u003c")
     page = paths_page.render(report, pin, shared=True).encode()
     prefix, mark, tail = page.partition(b"</body>")
     if not mark:
@@ -40,12 +44,24 @@ def read(path, expected):
 
 
 def validate(data):
+    sha, pin, _, _ = _checked(data)
+    return sha, pin
+
+
+def checked_page(data):
+    """Use the same canonical evidence bytes to verify the digests and regenerate the page."""
+    sha, pin, history, inputs = _checked(data)
+    return sha, pin, files.object_bytes(data, history=history, inputs=inputs)
+
+
+def _checked(data):
     history, inputs = data["history"], data["inputs"]
     if (set(data) != {"schema", "history", "inputs", "scope", "answers"}
             or data["schema"] != SCHEMA or history["schema"] != files.HISTORY):
         raise ValueError("unsupported review data")
     bundle._hex(history["revision"], 40)
-    sha, pin = digest(encode(history)), digest(encode(inputs))
+    h, i = encode(history), encode(inputs)
+    sha, pin = digest(h), digest(i)
     if sha != inputs["proof"]["historySha256"] or pin != data["scope"]["evidenceSha256"]:
         raise ValueError("embedded evidence differs from the selected history")
-    return sha, pin
+    return sha, pin, h, i

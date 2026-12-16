@@ -35,20 +35,25 @@ def observe(program: bytes, inputs: bytes) -> tuple[str, int | None, bytes | Non
             return "failed", None, None
         if code:
             return "failed", code, None
-        # The process namespace has exited. Never follow a link or wait for a FIFO.
-        try:
-            fd = os.open(out / "answers.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-            try:
-                info = os.fstat(fd)
-                if stat.S_ISREG(info.st_mode) and info.st_size <= MAX_ANSWER:
-                    raw = os.read(fd, info.st_size)
-                    if len(raw) == info.st_size:
-                        return "returned", 0, raw
-            finally:
-                os.close(fd)
-        except OSError:
-            pass
+        return _answer(out / "answers.json")
+
+
+def _answer(path):
+    """The process namespace has exited. Never follow a link or wait for a FIFO."""
+    try:
+        with open(path, "rb", opener=lambda p, flags: os.open(p, flags | os.O_NOFOLLOW | os.O_NONBLOCK)) as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_ANSWER:
+                return "invalid", 0, None
+            # Buffered reads consume short reads. Check for growth and early EOF.
+            raw = stream.read(MAX_ANSWER + 1)
+            if len(raw) != info.st_size:
+                return "invalid", 0, None
+            return "returned", 0, raw
+    except FileNotFoundError:
         return "missing", 0, None
+    except OSError:
+        return "invalid", 0, None
 
 
 def _candidate(path, expected):

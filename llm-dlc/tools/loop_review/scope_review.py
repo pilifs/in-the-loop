@@ -19,9 +19,11 @@ class Comparison:
         return dict(source, paths=result), rounds
 
 
-def original(study, page, page_sha):
+def original(study, page, page_sha, *, payload=None):
     initial, rule = study.select(page["scope"])
-    regenerated = scope_exchange.render(page["history"], page["inputs"], initial, digest(encode(initial)), None)
+    # The page must carry the newly derived selection, including every
+    # coverage field. select() checks it byte for byte before we reuse it.
+    regenerated = scope_exchange.render_bytes(payload or encode(page), initial, digest(encode(initial)))
     if digest(regenerated) != page_sha:
         raise ValueError("original question page differs from the regenerated review")
     return initial, rule, regenerated
@@ -31,10 +33,10 @@ def bind(page, page_sha, scope):
     """Reproduce the actual starting page, then the possibly different selection returned by its reader."""
     if page["answers"] is not None:
         raise ValueError("start from a proposal page without implementation answers")
-    sha, pin = scope_exchange.validate(page)
+    sha, pin, payload = scope_exchange.checked_page(page)
     parent, history, inputs = page["scope"], page["history"], page["inputs"]
     study = paths.Scope(history, sha, inputs, pin, parent["intent"], parent["branch"])
-    initial, rule, _ = original(study, page, page_sha)
+    initial, rule, _ = original(study, page, page_sha, payload=payload)
     if scope["selected"] != "rule":
         raise ValueError("select the estimate rule before reviewing its implementation")
     target = initial
