@@ -2832,3 +2832,52 @@ mod stall_comparison {
         assert_eq!(e.prepare(3., 12., None, 0.).unwrap_err(), Invalid::ConflictingSample);
     }
 }
+
+#[test]
+fn first_difference_proofs_cover_the_prefix_on_both_sides_of_every_cut() {
+    use evidence::{Boundary, Error, Index, Record};
+
+    let records: Vec<_> = (0..35).map(|n| Record { digest: [n; 32], labels: n as u64 % 3 }).collect();
+    let left: Index = records.iter().copied().collect();
+    let a = left.root().unwrap();
+    assert_eq!(left.common_prefix(&Index::default()), 0);
+    for len in 1..=records.len() {
+        for first in 0..=len {
+            let mut changes = records[..len].to_vec();
+            if first < len {
+                changes[first].labels ^= 1;
+            }
+            if first + 1 < len {
+                changes[len - 1].digest[0] ^= 1;
+            }
+            let right: Index = changes.iter().copied().collect();
+            let b = right.root().unwrap();
+            let pos = first as u64;
+            assert_eq!(left.common_prefix(&right), pos);
+            assert_eq!(right.common_prefix(&left), pos);
+            let path = |index: &Index, k| {
+                if k == index.count() { vec![] } else { index.select(0, &[k]).unwrap().hidden }
+            };
+            let mut x = path(&left, pos);
+            let y = path(&right, pos);
+            let old = Boundary { record: records.get(first).copied(), hidden: &x };
+            let new = Boundary { record: changes.get(first).copied(), hidden: &y };
+            assert_eq!(a.verify_boundary(b, pos, old, new), Ok(()));
+            assert_eq!(b.verify_boundary(a, pos, new, old), Ok(()));
+            if first < len {
+                assert_eq!(a.verify_boundary(a, pos, old, old), Err(Error::Mismatch));
+                assert!(a.verify_boundary(b, pos, old, Boundary::default()).is_err());
+                // Matching suffixes and even an actual second difference
+                // cannot establish that the prefix before them matched.
+                let later = len as u64;
+                assert!(a.verify_boundary(b, later, Boundary {
+                    record: records.get(len).copied(), hidden: &path(&left, later),
+                }, Boundary::default()).is_err());
+            }
+            x.push(a.node);
+            assert!(a.verify_boundary(b, pos, Boundary {
+                record: records.get(first).copied(), hidden: &x,
+            }, new).is_err());
+        }
+    }
+}

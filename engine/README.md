@@ -739,6 +739,34 @@ Run it with `cargo run --release --offline --locked --manifest-path engine/Cargo
 It alternates which reader goes first and includes verification, decoding and retention in the timers.
 Writing, comparing and dropping the histories are outside the timers.
 
+### Verify the first difference
+
+Given two prepared [evidence indexes](src/evidence.rs), `Index::common_prefix` finds the first unequal position in logarithmic time.
+It tests whole aligned blocks from largest to smallest, skipping each equal block in one comparison.
+The first unequal position can be the end of the shorter history. Equal histories share their entire length.
+
+Use `select(0, &[position])` on each side that has a record there.
+Pass that record and its hidden siblings as a `Boundary` to `Root::verify_boundary`.
+At the end of a history use an empty boundary.
+The verifier checks both paths and folds the left siblings into the two roots of the preceding prefix.
+Those roots must agree. Two different authentic observations alone would allow a later difference to masquerade as the first one.
+
+The [script adapter](../llm-dlc/tools/loop_review/corpus.py) commits to the experiment at position zero.
+Its `common` count excludes that header.
+For each subsequent entry it hashes the public checkpoint name and a digest of the canonical JSON observation with the schema and experiment digest.
+Use JSON values with string object keys. A change from zero to false or a missing field changes the commitment.
+Authenticate both full roots with their experiment independently before relying on a comparison.
+An unsigned receipt cannot establish provenance. Checkpoint names and hashes can reveal sensitive or guessable inputs.
+
+```sh
+ITL_ENGINE=rust taskset -c 6 python3 engine/review_benchmark.py --prefix
+ITL_ENGINE=python taskset -c 6 python3 engine/review_benchmark.py --prefix
+```
+
+Both readers index 100,000 generated observations twice, once with a change after 99,988 unchanged records.
+Preparation includes encoding and indexing both arrays once. The warm measurements time 101 position queries, 31 checked comparisons and 31 separate decodes and verifications, reporting medians.
+The source reader finds the position by scanning leaves.
+
 ### Check a selection against a growing journal
 
 The [evidence index](src/evidence.rs) takes ordered records, each with a 32-byte application commitment and up to 64 overlapping labels.

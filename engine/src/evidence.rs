@@ -249,3 +249,65 @@ fn fold_cut(len: u64, count: u64, read: &mut impl FnMut(u64, u64) -> Result<Node
     }
     visit(0, len, count, read)
 }
+
+impl Index {
+    /// Length of the longest common ordered prefix. Check only complete
+    /// aligned subtrees. A failed probe halves the next stride, a successful
+    /// one skips that entire block. No records are decoded or hashed here.
+    pub fn common_prefix(&self, other: &Self) -> u64 {
+        let length = self.count().min(other.count());
+        let mut start = 0;
+        if length != 0 {
+            for bit in (0..=length.ilog2()).rev() {
+                let size = 1u64 << bit;
+                if size <= length - start && self.subtree(start, size) == other.subtree(start, size) {
+                    start += size;
+                }
+            }
+        }
+        start
+    }
+}
+
+/// One position opened by selecting that position alone with a zero mask.
+/// For a history ending exactly there, supply no record and no hidden nodes.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Boundary<'a> {
+    pub record: Option<Record>,
+    pub hidden: &'a [Node],
+}
+
+impl Root {
+    fn before(&self, position: u64, proof: Boundary<'_>) -> Result<Option<Node>, Error> {
+        if self.count == 0 || position > self.count {
+            return Err(Error::Position);
+        }
+        if position == self.count {
+            if proof.record.is_some() || !proof.hidden.is_empty() {
+                return Err(Error::Shape);
+            }
+            return Ok(Some(self.node));
+        }
+        let record = proof.record.ok_or(Error::Shape)?;
+        self.verify(&[(position, record)], proof.hidden)?;
+        // Left siblings occur first, in descending order of span length,
+        // one for each set bit in the position. Fold from the right to
+        // recover the exact (possibly ragged) root of the preceding cut.
+        Ok(proof.hidden[..position.count_ones() as usize].iter().rev().copied()
+            .reduce(|right, left| join(left, right)))
+    }
+
+    /// Check both membership paths, equality of *all* preceding records,
+    /// and that this is a difference or the shared end of both histories.
+    /// The two complete roots must be pinned independently by the caller.
+    pub fn verify_boundary(
+        &self, peer: Root, position: u64, left: Boundary<'_>, right: Boundary<'_>,
+    ) -> Result<(), Error> {
+        let a = self.before(position, left)?;
+        let b = peer.before(position, right)?;
+        if a != b || (left.record.is_some() && left.record == right.record) {
+            return Err(Error::Mismatch);
+        }
+        Ok(())
+    }
+}

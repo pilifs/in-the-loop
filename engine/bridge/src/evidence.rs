@@ -36,3 +36,22 @@ pub fn verify(((count, head), records, proof): Proof) -> Option<u64> {
     let hidden = proof.into_iter().map(decode).collect::<Option<Vec<_>>>()?;
     root.verify(&shown, &hidden).ok()
 }
+
+pub type Side = ((u64, Pair), Option<Pair>, Vec<Pair>);
+
+pub fn boundary(position: u64, left: Side, right: Side) -> Option<bool> {
+    fn side(((count, node), entry, path): Side) -> Option<(Root, Option<Record>, Vec<Node>)> {
+        let root = Root { count, node: decode(node)? };
+        let record = match entry {
+            None => None,
+            Some((labels, hash)) => Some(Record { labels, digest: digest(&hash)? }),
+        };
+        Some((root, record, path.into_iter().map(decode).collect::<Option<_>>()?))
+    }
+    use itl_engine::evidence::Boundary;
+    let (a, x, before) = side(left)?;
+    let (b, y, after) = side(right)?;
+    Some(a.verify_boundary(
+        b, position, Boundary { record: x, hidden: &before }, Boundary { record: y, hidden: &after },
+    ).is_ok())
+}

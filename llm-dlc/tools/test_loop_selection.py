@@ -137,3 +137,52 @@ class Selection(unittest.TestCase):
                 self.assertFalse(omitted & mask)
                 with patch.object(native, "library", return_value=None):
                     self.assertEqual(omitted, merkle.verify(root, shown, hidden))
+
+
+class OrderedComparisons(unittest.TestCase):
+    def test_separate_readers_find_the_same_first_difference_and_reject_later_openings(self):
+        from loop_review import corpus
+        basis = digest(b"recovery")
+        initial = [(str(i), {"status": 0, "confirmed": True}) for i in range(18)]
+        changed = initial.copy()
+        changed[7] = ("7", {"status": False, "confirmed": 1})
+        changed[14] = ("14", {"status": 0., "confirmed": True})
+
+        def check():
+            a = corpus.Tape(basis, initial)
+            b = corpus.Tape(basis, changed)
+            self.assertEqual(a.compare(a)["common"], 18)
+            receipt = a.compare(b)
+            self.assertEqual(receipt["common"], 7)
+            self.assertFalse(corpus.verify(receipt, basis, a.root, b.root))
+            self.assertNotIn(b"confirmed", encode(receipt))
+            for rows in ([], initial[:1], initial[:7], initial[:-1]):
+                short = corpus.Tape(basis, rows)
+                self.assertEqual(short.compare(a)["common"], len(rows))
+                self.assertEqual(a.compare(short)["after"], [None, []])
+            for edit in (
+                dict(before=receipt["after"]), dict(common=False), dict(observed=a.root),
+                dict(common=14, before=a.opening(14), after=b.opening(14)),
+                dict(common=17, before=a.opening(17), after=b.opening(17)),
+                dict(after=[None, []]), dict(basisSha256=digest(b"other")),
+            ):
+                with self.assertRaises(ValueError):
+                    corpus.verify(receipt | edit, basis, a.root, b.root)
+            return receipt
+        result = check()
+        with patch.object(native, "library", return_value=None):
+            self.assertEqual(encode(check()), encode(result))
+
+    def test_eof_and_single_record_openings_reject_ambiguous_values(self):
+        def check():
+            row = [0, digest(b"one")]
+            root = merkle.Index([row]).select(0, [])[0]
+            with self.assertRaises(ValueError):
+                merkle.verify_boundary(0, (root, row, []), (root, tuple(row), []))
+            for other in ((root, None, None), (root + [0], None, []), (root, None, [row]),
+                          ([True, root[1]], None, []), (root, None, [], [])):
+                with self.assertRaises(ValueError):
+                    merkle.verify_boundary(1, (root, None, []), other)
+        check()
+        with patch.object(native, "library", return_value=None):
+            check()

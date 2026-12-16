@@ -129,6 +129,8 @@ enum Operation<'a> {
     Revisions(#[serde(borrow)] transfer::Pair<'a>),
     Evidence(u64, Vec<u64>),
     VerifyEvidence(evidence::Proof),
+    CommonPrefix(u64),
+    VerifyBoundary(u64, evidence::Side, evidence::Side),
     Exchange(exchange::Plan, exchange::State, exchange::Input),
     Bindings(Vec<bindings::Record>, Vec<bindings::Record>),
     Propose(usize, Option<delivery::Inventory>),
@@ -177,6 +179,12 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
         .tables.get(&handle).cloned().ok_or(Error::Unknown(0))?;
     let (graph, op) = match (table.as_ref(), op) {
         (Prepared::Capture(stream), Operation::Capture(op)) => return stream.apply(op).ok_or(Error::Unknown(0)),
+        (Prepared::Evidence(index), Operation::CommonPrefix(peer)) => {
+            let other = REGISTRY.lock().map_err(|_| Error::TooLarge)?
+                .tables.get(&peer).cloned().ok_or(Error::Unknown(0))?;
+            let Prepared::Evidence(other) = other.as_ref() else { return Err(Error::Unknown(0)) };
+            return serde_json::to_vec(&index.common_prefix(other)).map_err(|_| Error::TooLarge);
+        }
         (Prepared::Evidence(index), Operation::Evidence(mask, positions)) => {
             return evidence::select(index, mask, &positions).ok_or(Error::Unknown(0));
         }
@@ -280,6 +288,9 @@ pub unsafe extern "C" fn itl_query_v1(
                 serde_json::to_vec(&result).ok().filter(|bytes| bytes.len() <= 32 << 20)
             }
             Operation::Revisions(pair) => transfer::compare(pair),
+            Operation::VerifyBoundary(pos, left, right) => {
+                serde_json::to_vec(&evidence::boundary(pos, left, right)?).ok()
+            }
             Operation::VerifyEvidence(proof) => serde_json::to_vec(&evidence::verify(proof)?).ok(),
             Operation::Exchange(plan, state, input) => serde_json::to_vec(&plan.advance(state, input)).ok(),
             Operation::Bindings(expected, observed) => serde_json::to_vec(&bindings::check(&expected, &observed)).ok(),

@@ -328,6 +328,28 @@ def journal():
               "bytes", len(raw), "rebuild_and_fork_ms", elapsed, "journal_sha256", trace["sha256"])
 
 
+def prefix():
+    """Two complete indexed histories with a single late difference."""
+    from loop_review import corpus
+
+    sys.addaudithook(offline)
+    size, edit = 100_000, 99_988
+    basis = digest(b"basis")
+    rows = [(f"a{i}", i) for i in range(size)]
+    changed = rows.copy()
+    changed[edit] = (rows[edit][0], None)
+    (a, b), cold = timed(lambda: (corpus.Tape(basis, rows), corpus.Tape(basis, changed)), 1)
+    pos, query = timed(lambda: a.index.common_prefix(b.index), 101)
+    packet, opening = timed(lambda: a.compare(b), 31)
+    raw = encode(packet)
+    matched, verify = timed(lambda: corpus.verify(json.loads(raw), basis, a.root, b.root), 31)
+    if matched or packet["common"] != edit or pos != edit + 1:
+        raise ValueError("incorrect replay boundary")
+    print("engine", "rust" if native.library() else "python", "rows", size, "common", edit,
+          "prepare_both_ms", cold, "query_ms", query, "comparison_ms", opening, "verify_ms", verify,
+          "bytes", len(raw), "sha256", digest(raw))
+
+
 def budgets(path):
     """Price the entire detailed projection, including every unchanged row."""
     from loop_review import engine, files, timing
@@ -458,6 +480,8 @@ if __name__ == "__main__":
         follow()
     elif sys.argv[1:] == ["--launches"]:
         launches()
+    elif sys.argv[1:] == ["--prefix"]:
+        prefix()
     elif sys.argv[1:] == ["--journal"]:
         journal()
     elif sys.argv[1:] == ["--prompts"]:
@@ -479,4 +503,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
