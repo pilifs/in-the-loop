@@ -1,0 +1,277 @@
+//! Shared by cargo test in engine/ and the repository test inventory.
+//! Keep the JVM verifier independent of the event engine in production.
+#[path = "../../engine/src/lib.rs"]
+pub mod engine;
+pub use engine::*;
+// The shared benchmark workload imports this API by its crate name.
+extern crate self as itl_engine;
+
+use timeout::{Input, Invalid, StepProgress, Stop};
+
+fn poll(run: u32, elapsed: f64) -> Event<Input> {
+    Event { run, input: Input::Poll(elapsed) }
+}
+
+fn sample(run: u32, requested_at: u64, cpu: Option<f64>) -> Event<Input> {
+    Event { run, input: Input::Sample { requested_at, cpu, bytes: 0 } }
+}
+
+fn runner() -> Owner<StepProgress> {
+    Owner::new(StepProgress::new(1.0, 12.0, 2.0).unwrap(), 2)
+}
+
+#[test]
+fn reject_gaps_repeats_and_unknown_slots_before_mutating_a_batch() {
+    let mut owner = runner();
+    let batch = [poll(0, 2.0), poll(2, 2.0)];
+    assert_eq!(
+        owner.replay(0, &batch, |_, _, _| panic!()),
+        Err(ReplayError::UnknownRun(At { offset: 1, run: 2 }))
+    );
+    assert_eq!(owner.state(0), Some(&timeout::State::default()));
+    owner.replay(0, &batch[..1], |_, _, _| {}).unwrap();
+    for found in [0, 2] {
+        assert_eq!(
+            owner.replay(found, &batch[..1], |_, _, _| panic!()),
+            Err(ReplayError::Discontinuity { expected: 1, found })
+        );
+    }
+    assert_eq!(owner.next_offset(), 1);
+}
+
+#[test]
+fn a_fork_owns_its_pending_requests_and_replay_is_independent_of_batching() {
+    let prefix = [poll(0, 2.0), poll(1, 2.0)];
+    let suffix = [sample(0, 0, Some(0.0)), sample(1, 1, None), poll(0, 4.0), sample(0, 4, Some(0.02))];
+    let mut owner = runner();
+    let mut trace = Vec::new();
+    owner.replay(0, &prefix, |at, d, e| trace.push((at, d, e.to_vec()))).unwrap();
+    let mut branch = owner.fork();
+    for event in suffix {
+        owner.replay(owner.next_offset(), &[event], |at, d, e| trace.push((at, d, e.to_vec()))).unwrap();
+    }
+    let mut full = runner();
+    let mut expected = Vec::new();
+    full.replay(0, &[&prefix[..], &suffix].concat(), |at, d, e| expected.push((at, d, e.to_vec()))).unwrap();
+    assert_eq!(trace, expected);
+    for run in 0..2 {
+        assert_eq!(owner.state(run), full.state(run));
+    }
+    assert_eq!(owner.state(0).unwrap().stopped, Some(Stop::Stalled));
+    assert_eq!(branch.state(0).unwrap().finish(), Err(Invalid::MissingSample));
+    let mut edit = suffix;
+    edit[3] = sample(0, 4, Some(0.021));
+    branch.replay(2, &edit, |_, d, _| assert_eq!(d, Ok(None))).unwrap();
+    assert_eq!(branch.state(0).unwrap().stopped, None);
+    assert_eq!(branch.state(1), owner.state(1));
+    assert_eq!(owner.state(0).unwrap().stopped, Some(Stop::Stalled));
+}
+
+#[test]
+fn polls_never_fabricate_readings_or_consume_another_requests_sample() {
+    let mut owner = runner();
+    let events = [
+        poll(0, 1.0), poll(0, 2.0), poll(0, 3.0), sample(0, 0, None),
+        sample(0, 1, Some(f64::NAN)), sample(0, 1, None), poll(0, 1.0), poll(0, 13.0), poll(0, 14.0),
+    ];
+    let mut decisions = Vec::new();
+    let mut requests = Vec::new();
+    owner.replay(0, &events, |at, d, effects| {
+        decisions.push(d);
+        if !effects.is_empty() {
+            requests.push((at.offset, effects.to_vec()));
+        }
+    }).unwrap();
+    assert_eq!(requests, [(1, vec![timeout::SampleRequest { requested_at: 1, elapsed: 2.0 }])]);
+    assert_eq!(decisions, [
+        Ok(None), Ok(None), Err(Invalid::MissingSample), Err(Invalid::UnexpectedSample),
+        Err(Invalid::BadCpu), Ok(None), Err(Invalid::BadTime), Ok(Some(Stop::Ceiling)), Err(Invalid::AfterStop),
+    ]);
+}
+
+use journal::{history, recover, Identity, Journal, Local, Store};
+use std::io;
+use turns::{Outcome, Review, Turn};
+
+fn turn(session: u32, launch: u32, requested: u8) -> Event<Turn> {
+    Event {
+        run: 0,
+        input: Turn {
+            session,
+            launch: Some(launch),
+            gap: false,
+            before: [1; 32],
+            requested: [requested; 32],
+            reply: Some([7; 32]),
+        },
+    }
+}
+
+#[test]
+fn an_unmatched_request_blocks_only_its_transitive_dependents() {
+    let mut gap = turn(4, 5, 3);
+    gap.input.gap = true;
+    let events = [
+        turn(0, 1, 2), turn(2, 1, 1), turn(2, 3, 1), gap, turn(4, 3, 1), turn(6, 7, 1),
+    ];
+    let mut review = Owner::new(Review, 1);
+    let mut decisions = Vec::new();
+    let mut requests = Vec::new();
+    review.replay(0, &events, |_, d, e| {
+        decisions.push(d);
+        requests.extend_from_slice(e);
+    }).unwrap();
+    assert_eq!(requests, [[2; 32]]);
+    assert_eq!(decisions, [
+        Outcome::Fresh, Outcome::Dependent(0), Outcome::Dependent(0),
+        Outcome::Unknown, Outcome::Dependent(0), Outcome::Recorded([7; 32]),
+    ]);
+}
+
+const ID: Identity = Identity { stream: "fixture", revision: "review/v1", slots: 1 };
+
+#[test]
+fn resume_checks_the_head_and_restores_the_same_requests_and_fork_point() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
+    std::fs::create_dir_all(dir).unwrap();
+    let path = dir.join(format!("turns-{}.itl", std::process::id()));
+    let writer = Journal::create(Local::create(&path).unwrap(), ID, Review).unwrap();
+    let (writer, first) = writer.commit(0, &[turn(0, 1, 1), turn(0, 1, 2)]).unwrap();
+    assert_eq!(writer.head().next, 2);
+    assert!(Journal::resume(&path, ID, Review, &first.head).is_err());
+    drop(writer);
+    let writer = Journal::resume(&path, ID, Review, &first.head).unwrap();
+    let (writer, second) = writer.commit(2, &[turn(0, 1, 1)]).unwrap();
+    assert_eq!(second.receipts[0].decision, Outcome::Dependent(1));
+    drop(writer);
+    let bytes = std::fs::read(&path).unwrap();
+    std::fs::remove_file(path).unwrap();
+
+    let saved = history(bytes.as_slice(), ID, Review, &second.head).unwrap();
+    assert_eq!(saved.groups().count(), 2);
+    assert!(saved.groups().next().unwrap().1.requests().eq(first.requests()));
+    let (key, req) = first.requests().next().unwrap();
+    assert_eq!((key.batch, key.offset, key.ordinal, *req), (first.head.sha256.as_str(), 1, 0, [2; 32]));
+    assert!(saved.prefix(4).is_err());
+    let mut branch = saved.prefix(1).unwrap();
+    branch.replay(1, &[turn(0, 1, 1)], |_, d, e| {
+        assert_eq!(d, Outcome::Recorded([7; 32]));
+        assert!(e.is_empty());
+    }).unwrap();
+    assert!(branch.state(0).unwrap().is_empty());
+    assert_eq!(saved.owner().state(0).unwrap()[&0], 1);
+    assert!(history(bytes.as_slice(), ID, Review, &first.head).is_err());
+    let wrong_rules = Identity { revision: "review/v2", ..ID };
+    assert!(recover(bytes.as_slice(), wrong_rules, Review, None).is_err());
+}
+
+struct Memory<'a> {
+    bytes: &'a mut Vec<u8>,
+    fail: bool,
+}
+
+impl Store for Memory<'_> {
+    fn persist(&mut self, frame: &[u8]) -> io::Result<()> {
+        if self.fail && !self.bytes.is_empty() {
+            self.bytes.extend_from_slice(&frame[..frame.len() / 2]);
+            return Err(io::Error::other("injected short write"));
+        }
+        self.bytes.extend_from_slice(frame);
+        Ok(())
+    }
+}
+
+#[test]
+fn failed_commit_returns_no_receipt_and_a_torn_tail_never_replays() {
+    let mut bytes = Vec::new();
+    let writer = Journal::create(Memory { bytes: &mut bytes, fail: true }, ID, Review).unwrap();
+    let initial = writer.head().clone();
+    assert!(writer.commit(0, &[turn(0, 1, 2)]).is_err());
+    assert!(recover(bytes.as_slice(), ID, Review, Some(&initial)).is_err());
+}
+
+#[test]
+fn a_pin_rejects_rollback_and_replay_rejects_edits_and_spliced_groups() {
+    let mut bytes = Vec::new();
+    let writer = Journal::create(Memory { bytes: &mut bytes, fail: false }, ID, Review).unwrap();
+    let (writer, first) = writer.commit(0, &[turn(0, 1, 1)]).unwrap();
+    let (writer, second) = writer.commit(1, &[turn(0, 1, 2)]).unwrap();
+    drop(writer);
+    let size = |data: &[u8]| 4 + u32::from_le_bytes(data[..4].try_into().unwrap()) as usize + 64;
+    let header = size(&bytes);
+    let cut = header + size(&bytes[header..]);
+    assert!(recover(&bytes[..cut], ID, Review, Some(&first.head)).is_ok());
+    assert!(recover(&bytes[..cut], ID, Review, Some(&second.head)).is_err());
+    for end in [cut + 1, cut + 4, bytes.len() - 1] {
+        assert!(recover(&bytes[..end], ID, Review, None).is_err());
+    }
+    let spliced = [&bytes[..header], &bytes[cut..]].concat();
+    assert!(recover(spliced.as_slice(), ID, Review, None).is_err());
+    bytes[cut + 10] ^= 1;
+    assert!(recover(bytes.as_slice(), ID, Review, None).is_err());
+}
+
+// Simulate code drift even when the reader supplies the same version and
+// serialized configuration. A checksum of the original bytes still passes.
+#[derive(serde::Serialize)]
+struct Drift;
+
+impl Rule for Drift {
+    type State = <Review as Rule>::State;
+    type Input = Turn;
+    type Decision = Outcome;
+    type Effect = turns::Digest;
+
+    fn transition(&self, state: &mut Self::State, at: At, turn: &Turn, effects: &mut Vec<Self::Effect>) -> Outcome {
+        let decision = Review.transition(state, at, turn, effects);
+        if at.offset == 1 {
+            effects.clear();
+        }
+        decision
+    }
+}
+
+#[test]
+fn replay_detects_changed_effects_even_when_the_state_and_decisions_match() {
+    let mut bytes = Vec::new();
+    let writer = Journal::create(Memory { bytes: &mut bytes, fail: false }, ID, Review).unwrap();
+    let (_, batch) = writer.commit(0, &[turn(0, 1, 1), turn(0, 1, 2)]).unwrap();
+    let error = history(bytes.as_slice(), ID, Drift, &batch.head).err().unwrap();
+    assert_eq!(error.to_string(), "outcome differs at offset 1");
+}
+
+#[path = "../../engine/examples/workload/mod.rs"]
+mod workload;
+
+#[test]
+fn partitioning_the_skewed_workload_preserves_order_intents_and_golden_state() {
+    use workload::{generate, Decision, Run, Scheduler};
+    let mut serial = vec![Run::default(); 256];
+    let mut streams: [Vec<_>; 7] = std::array::from_fn(|_| Vec::new());
+    let mut expected: [Vec<_>; 7] = std::array::from_fn(|_| Vec::new());
+    for seq in 1..=10_000 {
+        let input = generate(seq, serial.len(), 50);
+        let id = input.run as usize;
+        let decision = serial[id].step(&input);
+        let effect = (decision != Decision::Idle).then_some(serial[id].intent);
+        expected[id % 7].push((decision, effect));
+        streams[id % 7].push(Event { run: (id / 7) as u32, input });
+    }
+    let mut digest = 0u64;
+    for (i, events) in streams.iter().enumerate() {
+        let mut owner = Owner::new(Scheduler, serial.len().div_ceil(7));
+        for batch in events.chunks(31) {
+            owner.replay(owner.next_offset(), batch, |at, decision, effects| {
+                let (want, intent) = expected[i][at.offset as usize];
+                assert!(decision == want);
+                assert_eq!(effects, intent.as_slice());
+            }).unwrap();
+        }
+        for id in (i..serial.len()).step_by(7) {
+            let result = owner.state((id / 7) as u32).unwrap();
+            assert_eq!(result, &serial[id]);
+            digest = digest.wrapping_add(result.digest(id));
+        }
+    }
+    assert_eq!(digest, 0xefae_0e38_f5b5_cad6);
+}

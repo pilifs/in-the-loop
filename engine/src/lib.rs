@@ -1,0 +1,131 @@
+//! One owner per ordered partition. Live inputs, recorded observations and
+//! candidate histories all use the same transition. No dispatcher lives here.
+#![forbid(unsafe_code)]
+
+pub mod journal;
+pub mod timeout;
+pub mod turns;
+
+use serde::{Deserialize, Serialize};
+
+/// A slot is a dense, partition-local index. Resolve external names once,
+/// before replay, and preserve that mapping with the inputs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Event<I> {
+    pub run: u32,
+    pub input: I,
+}
+
+/// Zero-based offset in the partition, including decisions to do nothing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct At {
+    pub offset: u64,
+    pub run: u32,
+}
+
+/// A rule owns immutable configuration. All mutable business data belongs
+/// in State. Time, randomness, configuration edits and results are inputs.
+/// Append requests for outside work to the empty scratch buffer. Never
+/// perform them here. The ordinal in the buffer identifies the request
+/// within this decision.
+pub trait Rule {
+    type State: Default;
+    type Input;
+    type Decision;
+    type Effect;
+
+    fn transition(
+        &self,
+        state: &mut Self::State,
+        at: At,
+        input: &Self::Input,
+        effects: &mut Vec<Self::Effect>,
+    ) -> Self::Decision;
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ReplayError {
+    Discontinuity { expected: u64, found: u64 },
+    OffsetOverflow,
+    UnknownRun(At),
+}
+
+impl std::fmt::Display for ReplayError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "invalid event batch: {self:?}")
+    }
+}
+
+impl std::error::Error for ReplayError {}
+
+/// One sequential writer. There are no queues, locks, allocations per event
+/// or dynamic dispatch in the loop itself. State and effect size are up to R.
+pub struct Owner<R: Rule> {
+    rule: R,
+    states: Box<[R::State]>,
+    next: u64,
+    scratch: Vec<R::Effect>,
+}
+
+impl<R: Rule> Owner<R> {
+    pub fn new(rule: R, runs: usize) -> Self {
+        Self {
+            rule,
+            states: std::iter::repeat_with(R::State::default).take(runs).collect(),
+            next: 0,
+            scratch: Vec::with_capacity(1),
+        }
+    }
+
+    pub fn next_offset(&self) -> u64 {
+        self.next
+    }
+
+    pub fn state(&self, run: u32) -> Option<&R::State> {
+        self.states.get(run as usize)
+    }
+
+    /// An in-memory snapshot at a batch boundary. Copy the dense table
+    /// once per fork. State clones must be independent. Rules stay pinned.
+    /// Model a policy edit at the branch point with an explicit input.
+    pub fn fork(&self) -> Self
+    where
+        R: Clone,
+        R::State: Clone,
+    {
+        Self {
+            rule: self.rule.clone(),
+            states: self.states.clone(),
+            next: self.next,
+            scratch: Vec::with_capacity(self.scratch.capacity()),
+        }
+    }
+
+    /// Apply a contiguous slice. Structural errors leave the owner and
+    /// observer untouched. Domain refusals are ordinary decisions.
+    /// The observer sees proposed effects for comparison only.
+    pub fn replay(
+        &mut self,
+        first: u64,
+        events: &[Event<R::Input>],
+        mut observe: impl FnMut(At, R::Decision, &[R::Effect]),
+    ) -> Result<(), ReplayError> {
+        if first != self.next {
+            return Err(ReplayError::Discontinuity { expected: self.next, found: first });
+        }
+        first.checked_add(events.len() as u64).ok_or(ReplayError::OffsetOverflow)?;
+        if let Some(i) = events.iter().position(|e| e.run as usize >= self.states.len()) {
+            return Err(ReplayError::UnknownRun(At { offset: first + i as u64, run: events[i].run }));
+        }
+
+        for event in events {
+            let at = At { run: event.run, offset: self.next };
+            let state = &mut self.states[event.run as usize];
+            self.scratch.clear();
+            let decision = self.rule.transition(state, at, &event.input, &mut self.scratch);
+            self.next += 1;
+            observe(at, decision, &self.scratch);
+        }
+        Ok(())
+    }
+}

@@ -1,0 +1,158 @@
+# The inference event engine
+
+How quickly can we tell an agent which decisions its change would affect?
+This Rust crate starts at the unit of work in the [north star](../briefs/accepted/getintheloop-north-star.md#one-engine-for-live-work-and-replay).
+One writer owns an ordered partition of histories.
+A rule turns an explicit input and one history's state into a decision and zero or more requests.
+The same rule runs when the history is replayed or forked.
+The Python factory remains authoritative.
+
+## Try it
+
+From the repository root with Rust 1.89+ and Python 3.11+, run
+
+```sh
+cargo test --manifest-path engine/Cargo.toml --locked
+python3 engine/timeout_oracle.py | cargo run --manifest-path engine/Cargo.toml --locked --example timeout
+cargo run --release --manifest-path engine/Cargo.toml --locked --example throughput -- 10000000 262144 0 1 5
+```
+
+The second command gives the [Python runner policy](../jobs/timeout_policy.py) synthetic clocks and readings.
+It captures the state at the instant Python asks for a sample, then after it consumes the answer.
+The [Rust check](examples/timeout.rs) verifies every decision, sample request and policy field on both sides of that boundary.
+A missing CPU value differs from a missing sample.
+An overdue process can keep running while making progress.
+
+## Fork a prompt
+
+Run the [eight-turn example](examples/turns.rs) with the Python reader's cryptography dependency installed.
+Use a new file on local storage. The commands below keep it under the repository's usual scratch location.
+
+```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+scratch=$(mktemp -d "$HOME/.cache/in-the-loop/engine.XXXXXXXX")
+python3 engine/turn_oracle.py | cargo run --manifest-path engine/Cargo.toml --locked --example turns -- "$scratch/turns.itl"
+```
+
+The [bridge](turn_oracle.py) calls the existing [offline reader](../llm-dlc/tools/loop_review/turns.py) on its pinned stand-in receipts.
+Python verifies signatures, thread and parent links, and computes the [full request commitments](../llm-dlc/tools/loop_review/turn_protocol.py).
+They bind the signer, attempt, prompt, session, model, configuration and other recorded context.
+Rust takes this verified projection as input. The local journal alone cannot establish attribution.
+
+The example commits and checks the baseline, reopens the journal at its exact head, then forks immediately before the edited prompt.
+The [turn rule](src/turns.rs) decides which historical replies apply. It propagates uncertainty through both session and launch identities.
+A request for a new answer is returned as data. No model is called.
+The example checks the fork against both Python and a complete Rust replay.
+
+| Turn | After the edit |
+|---|---|
+| 1 | Reuse the unchanged prefix |
+| 2 | The prompt changed. A fresh answer is needed |
+| 3, 5 | Depend on 2 |
+| 4, 8 | Keep the recorded replies on an independent chain |
+| 6, 7 | An interrupted turn and its dependent remain unresolved |
+
+## Port one decision
+
+1. Isolate the Python decision and retain it as an oracle. Capture only the inputs it actually read, with their units, presence, order and identities. [Timeout adapter](timeout_oracle.py)
+2. Implement [Rule](src/lib.rs) over typed inputs, immutable configuration and a small default state. Keep wall time, external calls, randomness and mutable globals outside. Return a refusal as a decision. Record a result as another input. [StepProgress](src/timeout.rs)
+3. Give each atomic set of facts one slot. Intern external identities to dense u32 slots before replay. Keep the mapping stable with the input tape. Histories sharing a budget belong together, or need explicit reservation requests to a separate owner.
+4. Feed contiguous slices to `Owner::replay`. The caller supplies the first zero-based partition offset. A gap, repeated batch or invalid slot rejects the whole slice before transition. Offsets catch delivery mistakes at batch boundaries. Domain duplicates at new offsets are the rule's responsibility.
+5. Check decisions, ordered effects and state against the oracle before changing the rule. Fork at a known prefix with `Owner::fork`. It clones the table and the pinned rule, so clone cost scales with state size. Apply a changed input only to the branch. Rebuild from the start for a different implementation.
+
+The hot path uses a flat state array, monomorphized calls and a reused effect buffer.
+The observer borrows requests only until the next event.
+There is no dispatch service in the replay API.
+Rust cannot prevent user-supplied code from performing I/O. Only run trusted rules and observers.
+The [contract tests](../lib/tests/event_engine.rs) also run through the repository's tiered suite.
+Keep the crate in this checkout so Cargo can find those tests and the shared SHA-256 implementation.
+
+## Commit and recover
+
+[Journal](src/journal.rs) is a reference implementation of the durability boundary.
+It keeps a private owner. One call to `commit` computes a group, checks input serialization, writes one frame and waits for `Store::persist`.
+The caller supplies a complete batch and owns the size and latency policy.
+A failure consumes the writer without returning any speculative state or receipt.
+Treat a lost acknowledgement as uncertain. Inspect the original storage before attempting more work.
+
+* `Local` creates a new private file on Unix, takes an exclusive advisory lock, syncs the directory and calls `sync_data` for each frame. Cooperating writers must use the same file.
+* `Committed::requests` identifies each request by the batch digest, offset and ordinal. Preserve those keys across delivery attempts. A receipt establishes a committed request only. Consumers must track external acknowledgements and reconcile ambiguous attempts separately.
+* `recover` streams the log and checks every decision, request and touched slot at each batch boundary. An external `Head` detects rollback to an earlier intact frame. Without that pin it can only check internal consistency. Partial frames fail closed and remain on disk.
+* `history` requires a pin and retains decoded groups for offline review, including original effect IDs. `History::prefix(n)` builds a warm owner after n inputs. Reuse it across candidate suffixes. `Journal::resume` reopens a file for writing only at a verified head.
+
+The v1 frame is a little-endian u32 payload length, up to 16 MiB of payload, then 64 lowercase ASCII hex digits of its [SHA-256](../lib/src/digest.rs).
+The first payload is compact JSON `["itl-journal/v1", identity, rule]`.
+Each subsequent payload begins with `[parentSha256, firstOffset, events]`, followed by one `[decision, effects]` per event and one `[slot, state]` per touched slot in ascending order.
+LF separates rows with no trailing LF.
+The parent digest commits to the exact preceding bytes, including batch boundaries.
+Keep the rule, configuration, slot mapping and encoding stable for the revision. Use lossless deterministic serializers and sorted maps.
+Keep large artifacts outside the log and bind their digests. Store pins independently.
+The format is for local experiments with trusted inputs. It provides neither access control nor proof of origin.
+
+## Measure replay
+
+The [benchmark](examples/throughput.rs) runs the [lease workload](examples/workload/mod.rs) from `durable-workflow-throughput.md`.
+Each tick can start a lease, wait through backoff, account for work, retry or complete a job.
+The optional arguments are event count, number of runs, percentage forced to run zero, number of owners and measured trials.
+With no arguments they are `1000000 262144 0 1 5`.
+
+```sh
+cargo build --manifest-path engine/Cargo.toml --release --locked --example throughput
+bench=engine/target/release/examples/throughput
+taskset -c 6 "$bench" 10000000 262144 0 1 5
+taskset -c 6 "$bench" 10000000 262144 50 1 5
+taskset -c 6-9 "$bench" 10000000 262144 0 4 5
+```
+
+Adjust CPU IDs for the machine. One owner executes inline.
+Independent owners use disjoint tables and preserve order within each run.
+A global sequence carried in the input keeps logical time and intent IDs independent of routing.
+The example routes by run number modulo owner count. Changing that count requires repartitioning before replay.
+Do not compare runs by event rate alone. A hot run can spend most ticks waiting for backoff.
+Compare the number of intents, longest chain and busiest partition too.
+
+One untimed scalar pass applies the same business rule in global order without the engine.
+After warm-up, every trial starts with fresh state and checks **every decision, emitted intent and final run state** against that pass.
+Small golden vectors also check the workload translation.
+The clock includes batch validation, transitions, output capture and parallel thread startup and join.
+It excludes input generation, routing, state allocation, verification, parsing, disk and external work.
+Checksums here are regression aids.
+
+On 16 December 2026 with rustc 1.99.1, release defaults and an AMD Ryzen AI Max+ 395 virtualized host, the uniform 10M workload emitted 9,707,653 intents.
+32-byte events and 64-byte run states used about 523 MiB peak RSS including the reference and output buffers.
+The longest run was 70 events.
+Across three invocations on the shared host the medians of five trials varied with load.
+
+| CPU affinity | Median time per 10M | Million events/s |
+|---|---:|---:|
+| 6 | 256–506 ms | 19.8–39.1 |
+| 6–9 | 69–107 ms | 93.9–144.6 |
+
+Both layouts gave state `2a21ffed67384135` and outputs `37751a2ae03c6718`.
+Report the workload, CPU affinity, compiler and host contention with comparisons.
+A timing fluctuation never changes a correctness verdict.
+
+Use the uniform single-owner case to compare per-event cost and the skewed case to measure the longest serial dependency.
+For a new layout, check every output against the same scalar execution before comparing timings.
+For a new rule, measure how many histories reached a supported conclusion and the time to first difference.
+A comparison that skips uncertain turns can look deceptively fast.
+
+## Measure local persistence
+
+Use a fresh path in the scratch directory created above.
+The [storage benchmark](examples/storage.rs) runs the same workload on 4,096 slots.
+
+```sh
+cargo build --release --locked --manifest-path engine/Cargo.toml --example storage
+taskset -c 6 engine/target/release/examples/storage "$scratch/batched.itl" 100000 1024
+taskset -c 6 engine/target/release/examples/throughput 100000 4096 0 1 5
+```
+
+The first command after the build measures generation, transitions, JSON encoding, input round trips, hashing, writes and synchronization.
+It excludes file creation and the initial header. The p99 covers group processing with inputs available.
+Readback, full replay verification and a warm fork are timed separately.
+Each run checks the fork against the scalar reference.
+On the same host, two 100,000-event runs produced a 21,162,444-byte log in 98 groups at 231–244k events/s.
+Verified readback took 129–136 ms with a warm filesystem cache.
+Both timing paths produced state `112d14d69f31eea0`.
+These measurements characterize this host and reference codec. They establish no physical power-loss or failover guarantee.

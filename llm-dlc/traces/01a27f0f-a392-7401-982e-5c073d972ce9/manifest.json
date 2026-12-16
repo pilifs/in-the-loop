@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T13:50:37.001Z",
-  "ended": "2026-12-16T14:08:43.387Z",
-  "duration_seconds": 1086,
+  "ended": "2026-12-16T14:20:39.826Z",
+  "duration_seconds": 1803,
   "stats": {
     "turns": 1,
-    "api_calls": 91,
-    "tool_calls": 152,
-    "tool_errors": 6,
+    "api_calls": 120,
+    "tool_calls": 211,
+    "tool_errors": 8,
     "compactions": 0,
-    "peak_context_tokens": 194528,
+    "peak_context_tokens": 231630,
     "usage": {
-      "input_tokens": 198721,
-      "output_tokens": 34484,
-      "cache_read_input_tokens": 10978583,
+      "input_tokens": 236188,
+      "output_tokens": 46763,
+      "cache_read_input_tokens": 17152109,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 73,
-    "Bash": 71,
+    "exec": 102,
+    "Bash": 101,
     "followup_task": 5,
     "spawn_agent": 3
   },
@@ -39,24 +39,24 @@
     {
       "index": 0,
       "started": "2026-12-16T13:50:37.001Z",
-      "ended": "2026-12-16T14:08:43.387Z",
+      "ended": "2026-12-16T14:20:39.826Z",
       "turns": 1,
-      "api_calls": 91,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 198721,
-        "output_tokens": 34484,
-        "cache_read_input_tokens": 10978583,
+        "input_tokens": 236188,
+        "output_tokens": 46763,
+        "cache_read_input_tokens": 17152109,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 194528
+      "peak_context_tokens": 231630
     }
   ],
   "log": {
-    "sha256": "b9663be53d16e4a8ba69f7284f89a401aa5a92eab8b38c4869fc4a4cb1134a0a",
-    "bytes": 1458290,
-    "lines": 786,
+    "sha256": "f032ed246b059e0579e0fb8b27366deef2d89237e3c8ae96ed9fee5ca1e81f33",
+    "bytes": 1767359,
+    "lines": 1062,
     "gzip_bytes": null,
-    "cutId": "ec3872d4e70926ba4901fbaf5420ee52eb2fc80ed68a1c1591d975d4f68a7721",
+    "cutId": "b9cae6ba3ec407bb3161d82084d0479695a038398c6344ba7512109df02029d4",
     "generation": 1,
     "stream": "01a27f0f-a392-7401-982e-5c073d972ce9"
   },
@@ -69,6 +69,14 @@
       "summary": "Isolate the historical brief test from live watcher runs",
       "body": "The committed handoff fixture was picking up a later generated child from this machine's queue and failing predecessor validation. Read the same Git history and journal with an empty queue root. The failure reproduced before the change and all 24 durable brief tests passed afterwards.",
       "log_sha256": "b9663be53d16e4a8ba69f7284f89a401aa5a92eab8b38c4869fc4a4cb1134a0a"
+    },
+    {
+      "change_id": "rpsqxqrklzukzmpkvuzpypunrpluwoqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build a single-writer Rust engine for replay and inference forks",
+      "body": "Apply typed inputs in dense, partition-local state and return ordered effects. Commit groups to a local hash-linked journal, verify decisions and state on recovery, and branch from a checked prefix. The Python factory remains authoritative. Shadow its timeout decisions and its rules for reusing signed turn observations.\n\nOn a shared host, one pinned CPU replayed 10 million decoded lease events in 256 to 506 ms across five-trial medians. Independent partitions matched every scalar decision and final state. The separate local storage measurement reached 231 to 244 thousand events per second with 1,024 inputs per full group.\n\nAll 2,548 selected tests passed. Debug and release engine tests covered rollback, failed writes, replay drift, restart and skewed ownership. Rust matched Python across 2,873 timeout events and the eight-turn prompt fork. An independent Python read checked the frame hashes.",
+      "log_sha256": "f032ed246b059e0579e0fb8b27366deef2d89237e3c8ae96ed9fee5ca1e81f33"
     }
   ],
   "logs": {
@@ -78,6 +86,15 @@
       "lines": 786,
       "gzip_bytes": null,
       "cutId": "ec3872d4e70926ba4901fbaf5420ee52eb2fc80ed68a1c1591d975d4f68a7721",
+      "stream": "01a27f0f-a392-7401-982e-5c073d972ce9",
+      "generation": 1
+    },
+    "f032ed246b059e0579e0fb8b27366deef2d89237e3c8ae96ed9fee5ca1e81f33": {
+      "url": null,
+      "bytes": 1767359,
+      "lines": 1062,
+      "gzip_bytes": null,
+      "cutId": "b9cae6ba3ec407bb3161d82084d0479695a038398c6344ba7512109df02029d4",
       "stream": "01a27f0f-a392-7401-982e-5c073d972ce9",
       "generation": 1
     }

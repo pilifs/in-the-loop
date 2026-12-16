@@ -1071,6 +1071,9 @@ def changed_selection(root, doc, changed):
     root = Path(root)
     changed = [c for c in changed if c != INVENTORY_PATH]
     rust_changed = [c for c in changed if RUST_INPUTS.search(c)]
+    # The event engine shares this integration target with lib's tiered suite.
+    if any(c.startswith("engine/") and not c.endswith(".md") for c in changed):
+        rust_changed.append("lib/tests/event_engine.rs")
     rust = None
     if rust_changed:
         # The two Python tools are Rust's input for one binary alone: tests/tiers.rs reads them for its lint.

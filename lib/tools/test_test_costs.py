@@ -491,6 +491,7 @@ class Changed(unittest.TestCase):
             }
             (root/"lib/tests").mkdir(parents=True,exist_ok=True)
             (root/"lib/tests/pairing.rs").touch()
+            (root/"lib/tests/event_engine.rs").touch()
             for rel, text in files.items():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(text)
@@ -501,6 +502,7 @@ class Changed(unittest.TestCase):
                                       "tools/test_reads.py": "it names data/thing.json"})
             self.assertIsNone(rust, "the inventory chooses nothing: a new row is no reason to run cargo test")
             self.assertEqual(tc.changed_selection(root, doc, ["lib/tests/costs.json"]), (None, {}))
+            self.assertEqual(tc.changed_selection(root, doc, ["engine/src/lib.rs"])[0], ["event_engine"])
             self.assertEqual(tc.changed_selection(root, doc, ["lib/src/thing.rs", "lib/tests/costs.json"])[0], [])
             self.assertEqual(tc.changed_selection(root, doc, ["lib/tests/pairing.rs"])[0], ["pairing"])
             self.assertEqual(tc.changed_selection(root, doc, ["lib/tools/test_costs.py", "lib/tests/pairing.rs"])[0], ["pairing", "tiers"])

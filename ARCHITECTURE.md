@@ -276,6 +276,15 @@ The [architecture test](llm-dlc/tools/test_architecture.py) checks two boundarie
 
 The run controller, worker view and admission workflow read the same [run record](llm-dlc/tools/run_record.py). Its helpers also read command text and write run messages atomically. The [queue settings](llm-dlc/tools/queue_settings.py) supply entry names and insertion order. The queue controller records a stopped phase’s landing, and the [queue keeper](llm-dlc/tools/queue_keeping.py) reports a settled setup batch once.
 
+The [Rust event engine](engine/README.md) owns local execution of typed event batches and in-memory forks.
+Its [journal](engine/src/journal.rs) releases receipts after group commit, verifies outcomes during recovery and can restore a pinned history for review.
+The [turn rule](engine/src/turns.rs) checks historical reply reuse on request commitments from the [Python verifier](llm-dlc/tools/loop_review/turns.py).
+[One writer](engine/src/lib.rs) applies the same rule at each partition offset and exposes proposed effects for comparison.
+The [timeout port](engine/src/timeout.rs) shadows [the runner policy](jobs/timeout_policy.py).
+Python still owns live decisions and all external actions.
+[Contract tests](lib/tests/event_engine.rs) run in both the engine crate and the tiered suite.
+The [replay benchmark](engine/examples/throughput.rs) measures predecoded histories on one or more independent owners.
+
 [Factory policy review](llm-dlc/tools/loop_review/README.md) applies the runner’s time rules to committed inputs.
 The [offline tour](llm-dlc/tools/loop_review/tour.py) regenerates four examples from this reader’s pinned inputs.
 Its [stall comparison](llm-dlc/tools/loop_review/progress.md#follow-the-whole-comparison-offline) pairs the historical search with a signed import from a separate runner experiment and a fork of that import.
@@ -1013,6 +1022,7 @@ Publishing guarded evidence to production still needs separate long-lived key cu
 
 | Open question | Where to check progress |
 |---|---|
+| When can agents rely on a shared event service? | The [engine](engine/README.md) runs in process. A local cluster needs a replicated commit boundary, leader fencing and recovery tests before it can own live work. Cloud deployment must preserve that same partition order and effect identity. |
 | When does whole-brief execution become the ordinary multi-PR default? | The live gate needs a due ordinary commission, one internal generator and at least two runnable PRs with job-backed reviews from the same domain session. The rollout command verifies provider turns, landed receipts, interleaving and two independently collected case reviews before committing the default for new commissions. [Acceptance contract](llm-dlc/loops/17-one-session-per-brief-phase.md) |
 | What storage policy remains for the operator? | Spring Boot uses the mounted data drive after a verified rollback and cold recovery. The report-only user timers remain active until the operator accepts the system services under their dedicated identity. Fleet migration, enforced floors, production purge and hard write quotas are operator decisions. Quotas need a separate ceiling test, and durable recycle sizing needs more release days. [Two-drive evaluation](llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief-results.md) |
 | Which new PRs reach a formal result from the URL alone? | The repository-operated Proof Workflow takes the URL and returns a revision-bound report. Its calibration produced fresh strict proofs and a replayed counterexample. A previously unworked CLI change produced finite evidence and an explicit checker stop. Generalization of automatic intent and caller selection remains open. [Project workflow results](llm-dlc/loops/in-the-loop-project-pr-proof-workflow-brief-results.md) · [Blind caller results](llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief-results.md#recovery-of-customer-intent) |
