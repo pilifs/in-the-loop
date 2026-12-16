@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 use std::panic::catch_unwind;
 use std::sync::{Arc, Mutex};
 
+mod budgets;
 mod evidence;
 mod inbox;
 mod limits;
@@ -120,6 +121,7 @@ pub extern "C" fn itl_drop_v1(handle: u64) {
 #[derive(Deserialize)]
 enum Operation<'a> {
     Capture(observations::CaptureOp),
+    Budgets(budget::sweep::Terms, Vec<budget::sweep::Row>, Option<budget::sweep::Proposal>),
     Occupancy(Vec<resources::occupancy::Record>),
     Revisions(#[serde(borrow)] transfer::Pair<'a>),
     Evidence(u64, Vec<u64>),
@@ -259,6 +261,7 @@ pub unsafe extern "C" fn itl_query_v1(
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let result = serde_json::from_slice(bytes).ok().and_then(|op| match op {
+            Operation::Budgets(base, rows, edit) => budgets::inspect(base, rows, edit),
             Operation::Occupancy(records) => {
                 let result = resources::occupancy::project(&records, 2_000_000);
                 serde_json::to_vec(&result).ok().filter(|bytes| bytes.len() <= 32 << 20)

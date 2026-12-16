@@ -7,6 +7,16 @@ pub mod sweep;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
+/// Which operand won, including ties. A receipt may distinguish the
+/// original representation of a limit from an equal computed value.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+pub enum Source {
+    Explicit,
+    Product,
+    Floor,
+    Ceiling,
+}
+
 #[derive(Clone, Copy, Debug, Deserialize)]
 pub struct Policy {
     pub multiplier: f64,
@@ -40,7 +50,17 @@ impl Policy {
     }
 
     fn evaluate(&self, estimate: f64, explicit: Option<f64>, ceiling: f64) -> f64 {
-        explicit.unwrap_or_else(|| (self.multiplier * estimate).max(self.floor)).min(ceiling)
+        self.select(estimate, explicit, ceiling).0
+    }
+
+    fn select(self, estimate: f64, explicit: Option<f64>, ceiling: f64) -> (f64, Source) {
+        let requested = if let Some(value) = explicit {
+            (value, Source::Explicit)
+        } else {
+            let product = self.multiplier * estimate;
+            if product < self.floor { (self.floor, Source::Floor) } else { (product, Source::Product) }
+        };
+        if requested.0 > ceiling { (ceiling, Source::Ceiling) } else { requested }
     }
 
     fn valid(&self) -> bool {

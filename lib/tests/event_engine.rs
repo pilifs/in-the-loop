@@ -2624,3 +2624,45 @@ fn simultaneous_evidence_losses_match_one_branch_per_scenario() {
     assert!(losses(&steps, &labels, &cycle, &bases, &cases).is_none());
     assert!(losses(&steps, &labels, &parents, &bases[..2], &cases).is_none());
 }
+
+#[test]
+fn detailed_budget_decisions_preserve_operand_identity_and_quarantine_contradictions() {
+    use budget::sweep::{Error, Index, Outcome, Proposal, Request, Row, Stage, Terms};
+    use budget::{Policy, Source};
+
+    let terms = |multiplier| Terms { budget: Policy { multiplier, floor: 4.0 }, threshold: 2.0 };
+    let request = || Request {
+        estimate: 2., explicit: None, ceiling: 8., before: 8.,
+        stages: vec![
+            Stage { explicit: Some(4.), before: 4., elapsed: Some(5.) },
+            Stage { explicit: None, before: 8., elapsed: Some(8.) },
+        ],
+    };
+    let row = |request, signal| Row { group: 3, passed: true, linked: Some(true), request, signal };
+    let data = vec![
+        row(Some(request()), Some((2., false))),
+        row(Some(request()), None),
+        row(None, Some((2., true))),
+        row(Some(Request { before: 5., ..request() }), Some((2., false))),
+    ];
+    let (index, bad) = Index::audit(terms(4.), data).unwrap();
+    assert_eq!(bad, [2, 3]);
+    let mut p = Proposal { terms: Terms { threshold: 1., ..terms(2.) }, protect: 0, allow: 8, keep: vec![1] };
+    let mut observed = Vec::new();
+    let got = index.review(&p, |d| {
+        observed.push((d.outcome, d.limit, d.signal, d.open, d.stages().collect::<Vec<_>>()));
+    }).unwrap();
+    assert_eq!(observed, [
+        (Outcome::Intended, Some((4., Source::Product)), None, true, vec![(4., true, false), (4., false, true)]),
+        (Outcome::Unknown, Some((8., Source::Product)), None, false, vec![(4., true, false), (8., false, false)]),
+        (Outcome::Unknown, None, None, false, vec![]),
+        (Outcome::Unknown, None, None, false, vec![]),
+    ]);
+    assert_eq!(index.sweep(std::slice::from_ref(&p)).unwrap(), [got]);
+    p.terms.budget.multiplier = 4.;
+    let mut results = Vec::new();
+    index.review(&p, |d| results.push((d.limit.is_some(), d.signal))).unwrap();
+    assert_eq!(results, [(true, Some(true)), (false, None), (false, None), (false, None)]);
+    p.keep.push(4);
+    assert_eq!(index.review(&p, |_| panic!()), Err(Error::Position(4)));
+}

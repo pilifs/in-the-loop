@@ -618,8 +618,17 @@ The [turn example](examples/turns.rs) exercises the second case with a discarded
 
 Use [budget::sweep::Index](src/budget/sweep.rs) to ask about multiple alternatives to the same baseline.
 A row can support a budget, a threshold comparison, both or neither. Keep the original positions even for unsupported rows.
-The constructor checks each original limit and signal against the declared terms.
-The adapter represents an invalid baseline by withholding both arms and counts violations separately.
+Use `Index::new` to require every supported baseline arm to match.
+Use `Index::audit` to retain the other observations when an original limit, stage or signal is inconsistent.
+It returns the positions of every violation and withholds both arms at each of those positions.
+Always report those violations alongside the counts.
+
+`Index::review` visits each decision in order and returns the same counts as one entry in `Index::sweep`.
+The visitor can read the effective limit, the operand that supplied it, the usable signal and the stages of the request.
+A product wins a tie with the floor, a request wins a tie with its ceiling and an explicit stage limit wins a tie with the request.
+This lets a reader reconstruct a typed receipt when two equal numeric operands have different representations.
+A combined edit may leave a supported request unchanged while lacking the signal needed for a verdict.
+A pure threshold edit with that same missing signal has no comparison to display.
 
 Each proposal carries two masks for up to 64 groups, one protecting their limits and signals and the other declaring intended differences.
 Individual protected positions take precedence. One marker array serves the entire batch.

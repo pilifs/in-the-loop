@@ -90,7 +90,7 @@ impl Request {
             && self.limit(policy) == self.before
             && self.stages.iter().all(|s| {
                 valid(s.before) && s.explicit.is_none_or(valid) && s.elapsed.is_none_or(valid)
-                    && s.limit(self.before) == s.before
+                    && s.compare(self.before).0 == s.before
             })
     }
 }
@@ -100,8 +100,10 @@ fn valid(n: f64) -> bool {
 }
 
 impl Stage {
-    fn limit(&self, budget: f64) -> f64 {
-        self.explicit.map_or(budget, |n| n.min(budget))
+    fn compare(&self, budget: f64) -> (f64, bool, bool) {
+        let explicit = self.explicit.is_some_and(|n| n <= budget);
+        let limit = self.explicit.map_or(budget, |n| n.min(budget));
+        (limit, explicit, self.elapsed.is_some_and(|t| limit < t && t <= self.before))
     }
 }
 
@@ -110,100 +112,173 @@ pub struct Index {
     rows: Vec<Row>,
 }
 
+/// A difference in the decision and a difference in the evidence needed
+/// to support that decision are independent.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Outcome {
+    Unknown,
+    Preserved,
+    Intended,
+    Unexpected,
+}
+
+#[derive(Debug)]
+pub struct Decision<'a> {
+    pub outcome: Outcome,
+    pub protected: bool,
+    pub open: bool,
+    pub signal: Option<bool>,
+    pub limit: Option<(f64, super::Source)>,
+    parts: &'a [Stage],
+}
+
+impl Decision<'_> {
+    /// (effective limit, explicit operand won, historical crossing).
+    /// Stages are visible only when the request could be compared.
+    pub fn stages(&self) -> impl ExactSizeIterator<Item = (f64, bool, bool)> + '_ {
+        let budget = self.limit.map_or(0.0, |(value, _)| value);
+        self.parts.iter().map(move |s| s.compare(budget))
+    }
+}
+
 impl Index {
-    /// The adapter supplies absent arms for baseline violations. Both
-    /// arms may be absent. Never remove a position from the cohort.
+    /// Strict import for a projection the adapter has already checked.
     pub fn new(original: Terms, rows: Vec<Row>) -> Result<Self, Error> {
+        let (index, violations) = Self::audit(original, rows)?;
+        if let Some(&i) = violations.first() {
+            return Err(Error::Baseline(i as usize));
+        }
+        Ok(index)
+    }
+
+    /// Check both arms before any proposal. Keep contradictory readings
+    /// in position but withhold both arms from every subsequent comparison.
+    /// The caller must report those violations alongside the gap counts.
+    pub fn audit(original: Terms, mut rows: Vec<Row>) -> Result<(Self, Vec<u32>), Error> {
         if !original.valid() {
             return Err(Error::Terms);
         }
         if rows.len() > u32::MAX as usize {
             return Err(Error::TooLarge);
         }
-        for (i, row) in rows.iter().enumerate() {
-            if row.group >= 64 || row.request.as_ref().is_some_and(|r| !r.valid(original.budget))
-                || row.signal.is_some_and(|(value, before)| !valid(value) || (value > original.threshold) != before)
-            {
+        let mut violations = Vec::new();
+        for (i, row) in rows.iter_mut().enumerate() {
+            if row.group >= 64 {
                 return Err(Error::Baseline(i));
             }
+            if row.request.as_ref().is_some_and(|r| !r.valid(original.budget))
+                || row.signal.is_some_and(|(value, before)| !valid(value) || (value > original.threshold) != before)
+            {
+                violations.push(i as u32);
+                row.request = None;
+                row.signal = None;
+            }
         }
-        Ok(Self { original, rows })
+        Ok((Self { original, rows }, violations))
+    }
+
+    /// Emit one decision per position, in the original order. Invalid
+    /// proposals are rejected before the first callback.
+    pub fn review(
+        &self, proposal: &Proposal, emit: impl FnMut(Decision<'_>),
+    ) -> Result<Counts, Error> {
+        self.compare::<true>(proposal, &mut vec![0; self.rows.len()], 1, emit)
     }
 
     /// One marker per observation shared by all trials. The hot loop
     /// allocates nothing and skips unchanged stage inventories.
     pub fn sweep(&self, proposals: &[Proposal]) -> Result<Vec<Counts>, Error> {
         let mut kept = vec![0; self.rows.len()];
-        let mut results = Vec::with_capacity(proposals.len());
-        for (i, proposal) in proposals.iter().enumerate() {
-            let terms = proposal.terms;
-            if !terms.valid() {
-                return Err(Error::Terms);
+        proposals.iter().enumerate()
+            .map(|(i, p)| self.compare::<false>(p, &mut kept, i + 1, |_| {}))
+            .collect()
+    }
+
+    fn compare<const DETAIL: bool>(
+        &self, proposal: &Proposal, kept: &mut [usize], mark: usize, mut emit: impl FnMut(Decision<'_>),
+    ) -> Result<Counts, Error> {
+        let terms = proposal.terms;
+        if !terms.valid() {
+            return Err(Error::Terms);
+        }
+        for &id in &proposal.keep {
+            *kept.get_mut(id as usize).ok_or(Error::Position(id))? = mark;
+        }
+        let budget = terms.budget.multiplier != self.original.budget.multiplier
+            || terms.budget.floor != self.original.budget.floor;
+        let threshold = terms.threshold != self.original.threshold;
+        let mut counts = Counts::default();
+        for (j, row) in self.rows.iter().enumerate() {
+            let pos = j as u32;
+            let group = 1u64 << row.group;
+            let protected = kept[j] == mark || proposal.protect & group != 0;
+            let candidate = if protected { self.original } else { terms };
+            let mut d = Decision {
+                outcome: Outcome::Unknown, protected, open: false, signal: None, limit: None, parts: &[],
+            };
+            // A pure threshold edit needs only the signal. A combined
+            // edit must check the request first, even if the signal is
+            // absent. In that case a changed request is still observable.
+            let missing = if !budget && threshold { row.signal.is_none() } else { row.request.is_none() };
+            if missing {
+                counts.unknown += 1;
+                counts.linked_open += usize::from(row.linked.is_some());
+                emit(d);
+                continue;
             }
-            for &id in &proposal.keep {
-                *kept.get_mut(id as usize).ok_or(Error::Position(id))? = i + 1;
-            }
-            let budget = terms.budget.multiplier != self.original.budget.multiplier
-                || terms.budget.floor != self.original.budget.floor;
-            let threshold = terms.threshold != self.original.threshold;
-            let mut counts = Counts::default();
-            for (j, row) in self.rows.iter().enumerate() {
-                let pos = j as u32;
-                let group = 1u64 << row.group;
-                let protected = kept[j] == i + 1 || proposal.protect & group != 0;
-                let mut open = false;
-                // A pure threshold edit can use the observed signal even
-                // where the original request cannot be reconstructed.
-                if row.request.is_none() && (budget || !threshold) {
-                    counts.unknown += 1;
-                    counts.linked_open += usize::from(row.linked.is_some());
-                    continue;
-                }
-                if !protected && budget {
-                    if let Some(req) = &row.request {
-                        let limit = req.limit(terms.budget);
-                        open = limit != req.before;
-                        if open {
-                            counts.open += 1;
-                            let mut crossing = false;
-                            for stage in &req.stages {
-                                let after = stage.limit(limit);
-                                counts.changed_steps += usize::from(after != stage.before);
-                                crossing |= stage.elapsed.is_some_and(|t| after < t && t <= stage.before);
-                            }
-                            if crossing {
-                                counts.crossings += 1;
-                                counts.crossing_passes += usize::from(row.passed);
-                                counts.first_crossing.get_or_insert(pos);
-                            }
+            if DETAIL || (budget && !protected) {
+                if let Some(req) = &row.request {
+                    let limit = candidate.budget.select(req.estimate, req.explicit, req.ceiling);
+                    d.limit = Some(limit);
+                    d.parts = &req.stages;
+                    d.open = limit.0 != req.before;
+                    if d.open {
+                        counts.open += 1;
+                        let mut crossing = false;
+                        for stage in &req.stages {
+                            let (after, _, crossed) = stage.compare(limit.0);
+                            counts.changed_steps += usize::from(after != stage.before);
+                            crossing |= crossed;
+                        }
+                        if crossing {
+                            counts.crossings += 1;
+                            counts.crossing_passes += usize::from(row.passed);
+                            counts.first_crossing.get_or_insert(pos);
                         }
                     }
                 }
-                let mut changed = open;
-                if open || row.signal.is_none() {
-                    counts.linked_open += usize::from(row.linked.is_some());
-                    if threshold && !open {
-                        counts.unknown += 1;
-                        continue;
-                    }
-                } else if let Some((value, before)) = row.signal.filter(|_| threshold && !protected) {
-                    changed = (value > terms.threshold) != before;
-                    counts.linked_changes += usize::from(changed && row.linked == Some(true));
-                }
-                if changed {
-                    counts.first.get_or_insert(pos);
-                    if proposal.allow & group != 0 {
-                        counts.intended += 1;
-                    } else {
-                        counts.unexpected += 1;
-                        counts.first_unexpected.get_or_insert(pos);
-                    }
-                } else {
-                    counts.preserved += 1;
-                }
             }
-            results.push(counts);
+            let mut changed = d.open;
+            if d.open || row.signal.is_none() {
+                counts.linked_open += usize::from(row.linked.is_some());
+                if threshold && !d.open {
+                    counts.unknown += 1;
+                    emit(d);
+                    continue;
+                }
+            } else if let Some((value, before)) = row.signal {
+                let after = value > candidate.threshold;
+                d.signal = Some(after);
+                changed = after != before;
+                counts.linked_changes += usize::from(changed && row.linked == Some(true));
+            }
+            if changed {
+                counts.first.get_or_insert(pos);
+                if proposal.allow & group != 0 {
+                    counts.intended += 1;
+                    d.outcome = Outcome::Intended;
+                } else {
+                    counts.unexpected += 1;
+                    counts.first_unexpected.get_or_insert(pos);
+                    d.outcome = Outcome::Unexpected;
+                }
+            } else {
+                counts.preserved += 1;
+                d.outcome = Outcome::Preserved;
+            }
+            emit(d);
         }
-        Ok(results)
+        Ok(counts)
     }
 }
