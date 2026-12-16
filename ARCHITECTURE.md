@@ -282,6 +282,9 @@ The run controller, worker view and admission workflow read the same [run record
 The [runner](jobs/pipeline.py) supplies the job purpose to its [budget and warning functions](jobs/runner_time.py).
 Its `step_timeout` projects the step specification to the same duration inputs as the review and handles an explicit zero ceiling directly.
 The reader preserves the [version 1 time rules](llm-dlc/tools/loop_review/time_v1.py) by their original source bytes so the baseline stays fixed across runner edits.
+[Stall threshold search](llm-dlc/tools/loop_review/window.md) finds a range of multipliers from the recorded step times.
+The [reader](llm-dlc/tools/loop_review/window.py) uses the original rules to locate each crossing boundary and checks the selected policy by full replay.
+The [browser](llm-dlc/tools/loop_review/window_page.py) returns a choice bound to the first history so later jobs can challenge it without changing it.
 [Working-tree review](llm-dlc/tools/loop_review/impact.md) compares two candidate source files against a pinned history and optional declaration of intent.
 The [impact reader](llm-dlc/tools/loop_review/impact.py) asks for budgets, step limits under those budgets and supported warnings in separate local processes.
 It reconstructs those questions and their effects from saved answers offline.

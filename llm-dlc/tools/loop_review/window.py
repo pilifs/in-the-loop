@@ -1,0 +1,233 @@
+"""Find earlier stall thresholds that separate recorded passes from failed jobs."""
+from bisect import bisect_left
+from collections import Counter
+from functools import cache
+from pathlib import Path
+
+from . import digest, encode, engine, files, recheck, rules
+
+START, END = 1000, 4000
+SCHEMA = "factory-stall-window/v1"
+
+
+def policy(tick, allowed):
+    if type(tick) is not int or not START <= tick <= END:
+        raise ValueError("select a multiplier in thousandths from 1000 through 4000")
+    keep = [] if "all" in allowed else sorted(set(engine.PURPOSES) - set(allowed))
+    return dict(engine.DEFAULT, multiplier=tick / 1000, allow=allowed, keep=keep)
+
+
+def cohort(start):
+    """Index only transitions away from the 1× review. All test inputs stay fixed."""
+    summary = start["summary"]
+    lower, upper = START, END
+    jobs = []
+    closed, restored = Counter(), Counter()
+
+    @cache
+    def first_at_least(estimate, ceiling, override, seconds):
+        # Only a step that changes can constrain a boundary. Ask the frozen
+        # rules at actual grid points to preserve equality and float rounding.
+        def threshold(tick):
+            limit = rules.job_limit(estimate, {}, ceiling, multiplier=tick / 1000)
+            return limit if override is None else rules.step_limit(limit, {"timeout": override})
+
+        tick = START + bisect_left(range(START, END + 1), seconds, key=threshold)
+        if not START < tick <= END:
+            raise ValueError("expected a strict change at 1× and recovery by 4×")
+        return tick, threshold(tick - 1), threshold(tick)
+
+    for row in start["rows"]:
+        if not row["open"]:
+            continue
+        fact = row["evidence"]
+        if fact["explicit"] is not None or row["after"]["timeout"] >= fact["timeout"]:
+            raise ValueError("expected an earlier threshold without a job override")
+        args = fact["estimate"], fact["ceiling"]
+        closed[first_at_least(*args, None, fact["timeout"])[0]] += 1
+        steps = []
+        for step, recorded in zip(row["steps"], fact["steps"], strict=True):
+            if step["after"] == step["before"]:
+                continue
+            cap = recorded["explicit"]
+            restored[first_at_least(*args, cap, step["before"])[0]] += 1
+            if step["crossed"]:
+                end, last, following = first_at_least(*args, cap, step["wall"])
+                steps.append(dict(index=step["index"], before=step["before"], wall=step["wall"],
+                                  until=end - 1, atStart=step["after"], atLast=last, atNext=following))
+        if steps:
+            until = max(s["until"] for s in steps)
+            status = fact["status"]
+            if status == "passed":
+                lower = max(lower, until + 1)
+            if status == "failed":
+                upper = min(upper, until)
+            jobs.append(dict(id=row["id"], purpose=row["purpose"], status=status, until=until, steps=steps))
+
+    pending, changed = summary["open"], summary["changedSteps"]
+    events = []
+    for tick in sorted({START, *closed, *restored}):
+        pending -= closed[tick]
+        changed -= restored[tick]
+        events.append(dict(tick=tick, open=pending, changedSteps=changed))
+    if pending or changed:
+        raise ValueError("incomplete return to the recorded thresholds")
+    coverage = {k: summary[k] for k in ("total", "assessed", "unknown", "gaps", "violations",
+                                        "sourceGaps", "missingStepTimes")}
+    return dict(revision=start["revision"], historySha256=start["historySha256"], **coverage,
+                lower=lower, upper=upper, targets=sum(j["status"] == "failed" for j in jobs),
+                jobs=jobs, events=events)
+
+
+def binding(first, allowed):
+    shape = dict(schema=SCHEMA, allowed=allowed, first=first,
+                 engineSha256=files.source_digest(engine), rulesSha256=files.source_digest(rules))
+    return dict(schema="factory-stall-choice/v1", windowSha256=digest(encode(shape)))
+
+
+def preview(group, tick):
+    event = next(item for item in reversed(group["events"]) if item["tick"] <= tick)
+    counts = Counter(j["status"] for j in group["jobs"] if tick <= j["until"])
+    return dict(open=event["open"], changedSteps=event["changedSteps"],
+                passes=counts["passed"], failures=counts["failed"])
+
+
+def validate(group, report, tick):
+    """Check the compact index against a complete comparison on the chosen rule."""
+    summary = report["summary"]
+    crossings = [(row["id"], step["index"]) for row in report["rows"] for step in row["steps"] if step["crossed"]]
+    projected = [(job["id"], step["index"]) for job in group["jobs"] for step in job["steps"] if tick <= step["until"]]
+    counts = preview(group, tick)
+    failures = sum(row["evidence"].get("status") == "failed" and any(step["crossed"] for step in row["steps"])
+                   for row in report["rows"])
+    if (crossings != projected or any(counts[k] != summary[k] for k in ("open", "changedSteps"))
+            or summary["crossingPasses"] != counts["passes"] or failures != counts["failures"]
+            or summary["assessed"] != group["assessed"] or summary["unexpected"]):
+        raise ValueError("window projection differs from full replay")
+
+
+def continuity(start, current):
+    """Do not silently lose a constraint if an old receipt goes missing or changes."""
+    before = {row["id"]: row for row in start["rows"]}
+    after = {row["id"]: row for row in current["rows"]}
+    added = after.keys() - before.keys()
+    disrupted = []
+    for key, row in before.items():
+        if key not in after or (row["outcome"] != "unknown" and recheck._change(
+                row["evidence"], after[key]["evidence"]) not in ("identical", "references")):
+            disrupted.append(key)
+    return dict(added=len(added), addedAssessed=sum(after[k]["outcome"] != "unknown" for k in added),
+                disrupted=disrupted)
+
+
+def arguments(parser):
+    parser.add_argument("history", type=Path, help="original capture of time decisions")
+    parser.add_argument("--later", type=Path, help="check the same choice on a second capture")
+    parser.add_argument("--allow", choices=(*engine.PURPOSES, "all"), action="append",
+                        help="restrict the change to this purpose (repeatable, default all)")
+    pick = parser.add_mutually_exclusive_group()
+    pick.add_argument("--multiplier", help="select 1 through 4 in increments of .001 (default first lower bound)")
+    pick.add_argument("--choice", type=Path, help="reproduce a choice from the browser")
+    parser.add_argument("--save", type=Path, help="save the selected review on the first history")
+    parser.add_argument("--save-later", type=Path, help="save the same policy on the second history")
+    parser.add_argument("--html", type=Path, help="compare all choices interactively offline")
+    parser.add_argument("--expect", help="require this SHA-256 of the comparison including any later history")
+    parser.add_argument("--json", action="store_true", help="show the constraints, selected rule and evidence")
+    parser.add_argument("--check", action="store_true", help="require the choice to fit each observed window")
+
+
+def select(first, token, args):
+    import json
+    import re
+
+    if args.choice:
+        choice = json.loads(args.choice.read_bytes())
+        tick = choice["tick"]
+        if (type(tick) is not int or not START <= tick <= END
+                or encode(choice) != encode(dict(token, tick=tick, preview=preview(first, tick)))):
+            raise ValueError("choice differs from the first window or its preview")
+        return tick
+    if args.multiplier is not None:
+        if not re.fullmatch(r"[1-4](?:\.[0-9]{1,3})?", args.multiplier):
+            raise ValueError("choose a multiplier from 1 to 4 with up to three decimal places")
+        return round(float(args.multiplier) * 1000)
+    return first["lower"]
+
+
+def describe(group, tick, label):
+    low, high = group["lower"], group["upper"]
+    span = f"{low/1000:.3f}× through {high/1000:.3f}×" if low <= high else "no compatible multiplier"
+    print(f"{label} · {group['revision']} · {span}")
+    print(f"  {group['assessed']:,}/{group['total']:,} assessed · {group['unknown']:,} unknown · "
+          f"{group['missingStepTimes']} missing step times · {group['sourceGaps']} source gaps · "
+          f"{group['violations']} baseline violations")
+    for status, edge in (("passed", low - 1), ("failed", high)):
+        for job in group["jobs"]:
+            if job["status"] == status and job["until"] == edge:
+                step = next(s for s in job["steps"] if s["until"] == edge)
+                print(f"  {status} · {job['id']} step {step['index']} · {step['wall']}s elapsed · "
+                      f"threshold {step['atLast']:.12g}s at {edge/1000:.3f}× → "
+                      f"{step['atNext']:.12g}s at {(edge+1)/1000:.3f}×")
+                break
+    p = preview(group, tick)
+    print(f"  At {tick/1000:.3f}× · {p['passes']} passing jobs newly over a threshold · "
+          f"{p['failures']}/{group['targets']} failed crossings retained · "
+          f"{p['changedSteps']:,} changed steps · {p['open']:,} worker outcomes open")
+
+
+def run(args, offline):
+    import sys
+
+    sys.addaudithook(offline)
+    if args.save_later and not args.later:
+        raise ValueError("--save-later requires --later")
+    allowed = sorted(set(args.allow or ["all"]))
+    if "all" in allowed and len(allowed) > 1:
+        raise ValueError("specify all or individual purposes")
+    original = files.load(args.history)
+    start = files.review(*original, policy(START, allowed))
+    first = cohort(start)
+    token = binding(first, allowed)
+    tick = select(first, token, args)
+    chosen = policy(tick, allowed)
+    report = files.review(*original, chosen) if tick != START else start
+    validate(first, report, tick)
+    data = dict(schema=SCHEMA, first=first, later=None, selection=token, tick=tick,
+                allowed=allowed, review=files.receipt(report))
+    groups = [first]
+    if args.later:
+        later = files.load(args.later)
+        current = files.review(*later, policy(START, allowed))
+        second = cohort(current)
+        followup = files.review(*later, chosen) if tick != START else current
+        validate(second, followup, tick)
+        data.update(later=second, followup=files.receipt(followup), transfer=continuity(start, current))
+        groups.append(second)
+
+    sha = digest(encode(data))
+    if args.expect is not None and sha != args.expect:
+        raise ValueError("comparison differs from the supplied pin")
+    if args.json:
+        print(encode(data).decode())
+    else:
+        print("Stall checks · 1–4× by 0.001 · 300s floor · change " + ", ".join(allowed))
+        for group, label in zip(groups, ("First", "Later")):
+            describe(group, tick, label)
+        if transfer := data.get("transfer"):
+            disrupted = transfer["disrupted"]
+            print(f"  Additions · {transfer['addedAssessed']:,}/{transfer['added']:,} assessed · "
+                  f"{len(disrupted):,} missing jobs or altered observations")
+            if disrupted:
+                print("First missing or altered job ·", disrupted[0])
+        print("Only recorded step crossings count. Stopping, future outcomes and cost remain unknown.")
+        print("Comparison SHA-256", sha)
+    if args.html:
+        from . import window_page
+        files.put(args.html, window_page.render(data).encode())
+    if args.save:
+        files.put(args.save, encode(data["review"]) + b"\n")
+    if args.save_later:
+        files.put(args.save_later, encode(data["followup"]) + b"\n")
+    outside = any(not g["assessed"] or not g["lower"] <= tick <= g["upper"] for g in groups)
+    disrupted = data.get("transfer", {}).get("disrupted")
+    return int(any(g["violations"] for g in groups) or (args.check and (outside or bool(disrupted))))

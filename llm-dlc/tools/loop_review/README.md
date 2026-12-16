@@ -1,5 +1,11 @@
 # Review a change to the factory
 
+## Choose an earlier stall threshold
+
+[Find the range that avoids new crossings on historical passes](window.md).
+Inspect both limiting steps, see why the first choice missed a later pass, then check the source edit for your alternative.
+On the 4,031-job history, starting at two estimates kept five failed jobs over the new threshold and added no passing crossings.
+
 ## Try an offline review
 
 Eight jobs passed. Two limits were wrong.

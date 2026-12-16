@@ -1,0 +1,82 @@
+# How early can stall checks start?
+
+A reviewer wants to start checking for stalls earlier.
+At one estimate, 17 jobs newly crossed a step threshold, including 12 passes.
+Which multipliers keep all five failed jobs in view without adding a crossing for any recorded pass?
+
+[The observations](../../loops/getintheloop-north-star-results.md#when-the-earliest-choice-stops-working) give an interval, with the step that constrains each end.
+A reviewer can inspect all 3,001 choices, return a small proposal, and test the corresponding Python edit.
+This question concerns historical exposure. The cause of a failure and the effect of acting earlier remain unknown.
+
+## Test an earlier choice on later work
+
+Start in a full clone with both commits available.
+Capture reads the local Git trees. Keep the captures and HTML private.
+For the other commands a [standalone reader](README.md#share-and-verify) with those two files also works.
+
+```sh
+tool=llm-dlc/tools/loop.py
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/window.XXXXXXXX")
+python3 "$tool" capture "$out/first.loop" --rev 0d3841859eb3006ba5cfcc419cef72cd103da09f
+python3 "$tool" capture "$out/later.loop" --rev 73efcaffb19e9e7c4bdada73914ec6077f4510e9
+python3 "$tool" window "$out/first.loop" --later "$out/later.loop" --html "$out/review.html" \
+  --expect a2c7ff3c733712301c71094e05b5d2f7f289b96bec4bd3b1822647e925f2c1c6
+```
+
+Open the page and follow **See the passing crossing**.
+One Pulsar test crosses at 1.501× and stays within the threshold at 1.502×.
+Select **Limiting failure** to inspect the other end.
+At 2.205× one of the five failures no longer crosses.
+Try 2 in the multiplier box and **Save proposal**.
+
+The default selection uses the first history's lower bound.
+Adding `--check` to the initial comparison returns 1 because that choice of 1.360× no longer fits.
+The next command checks the [2× download](examples/two-estimates.json).
+Use the path of your own download to try a different selection, or replace `--choice FILE` with `--multiplier 2`.
+
+```sh
+choice=llm-dlc/tools/loop_review/examples/two-estimates.json
+python3 "$tool" window "$out/first.loop" --later "$out/later.loop" --choice "$choice" \
+  --save "$out/first.json" --save-later "$out/later.json" --check
+python3 "$tool" verify "$out/later.loop" "$out/later.json" --draft-rule "$out/runner_time.py" \
+  --html "$out/jobs.html"
+```
+
+The ordinary review shows the first changed request, source references and every gap.
+Read the proposed source. On a trusted Linux checkout with Bubblewrap, check the draft against the expectation.
+The [implementation comparison](impact.md) includes generated controls.
+
+```sh
+python3 "$tool" impact --runner-time "$out/runner_time.py" --intent "$out/later.json" --check
+```
+
+No command installs the draft.
+For another pair of histories give `impact` the matching capture as a positional argument.
+Use `--allow test` on the window command to change only test jobs.
+Repeat the flag for additional purposes.
+The scope sets both the declaration of intent and the purposes where the rule applies.
+
+## What is checked
+
+* The [reader](window.py) first replays the 1× proposal with the [original rules](time_v1.py).
+  The reference is 4×. Explicit overrides, the 300-second floor, step limits and runner ceilings stay in effect.
+  A crossing requires the proposed step limit to be strictly below the measured time and the time to be at most the original limit.
+  A job counts once if any step qualifies.
+* From 1.000× through 4.000×, increasing the multiplier can only restore limits and remove crossings.
+  A binary search with those same rules finds the first thousandth where each limit is restored and each crossing ends.
+  This avoids inferring the boundary from a rounded duration ratio.
+  The last crossing step determines the bound for each job.
+  A pass requires the next tick or higher. A failure that crosses at 1× requires its last crossing tick or lower.
+  Other statuses appear in the list but impose no constraint.
+  With no such passes the lower bound is 1×. With no such failures the upper bound is 4×.
+  Inconsistent bounds give an empty interval.
+* The browser selects from those transitions. Its unsigned download binds the first history, scope, projected range and rule digests plus a tick and four preview counts.
+  It can be tested on a new second history. The reader checks the binding and preview, then compares the projection with a full replay at that tick in each history.
+  `--expect` pins the complete JSON comparison including both selected receipts when present.
+  Obtain the digest separately to detect substitution. No signature authenticates this comparison.
+* The second capture tests the same multiplier against its own observations, including every additional job.
+  `--check` requires at least one assessed budget per history, a choice within both ranges, every earlier ID and all earlier assessed records unchanged apart from their source references.
+  Missing durations, unknown budgets and source gaps stay visible and impose no constraints.
+  Any baseline violation fails even without `--check`.
+  The comparison is retrospective. It establishes neither Git ancestry nor that a proposal predated the later jobs.

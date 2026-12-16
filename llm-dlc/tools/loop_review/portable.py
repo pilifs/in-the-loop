@@ -9,7 +9,7 @@ MODULES = ("__init__", "admission", "admission_page", "admissions", "answer_v1",
            "capacity_calibration", "capacity_fork", "capacity_page", "capacity_simulation", "combination", "delivery", "downstream",
            "demo", "edits", "engine", "files", "impact", "implementation", "meter", "meter_page", "observation", "outbox", "page",
            "projection", "proposal", "recheck", "repair", "session_case", "session_page", "session_replay", "session_worker", "sessions",
-           "time_v1", "turn_page", "turn_protocol", "turns", "witness", "worker_cli", "worker_page", "worker_simulation", "workers")
+           "time_v1", "turn_page", "turn_protocol", "turns", "window", "window_page", "witness", "worker_cli", "worker_page", "worker_simulation", "workers")
 
 
 def reader(runner_time=None, timeout_policy=None):

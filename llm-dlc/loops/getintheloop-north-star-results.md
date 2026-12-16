@@ -12,6 +12,38 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## When the earliest choice stops working
+
+[Try the three-decimal multiplier search](../tools/loop_review/window.md).
+At 1× the original estimate, five historical failures newly crossed a step threshold in all three captures.
+Increasing the multiplier to **2×** kept all five in view without a new crossing on any observed pass.
+The factory still uses 4×. None of these crossings establishes a stall or predicts a cancellation.
+
+| Capture | Assessed jobs | Passing crossings at 1× | Range keeping those five failures and no passes newly over | Passing crossings at previous lower bound |
+|---|---:|---:|---:|---:|
+| Nov 27 · `fca9bdeadc499a76f29a542aea2c79bc64205b38` | 1,586 / 1,734 | 0 | 1.000–2.204× | — |
+| Dec 5 · `0d3841859eb3006ba5cfcc419cef72cd103da09f` | 2,921 / 3,197 | 9 | 1.360–2.204× | 9 |
+| Dec 15 · `73efcaffb19e9e7c4bdada73914ec6077f4510e9` | 3,725 / 4,031 | 12 | 1.502–2.204× | 1 |
+
+The December 5 choice of 1.360× covered a POI step that took 407.827 seconds against a 300-second estimate.
+Of the next 834 jobs, 804 had comparable budgets.
+The [Pulsar test](../../verification/results/2026/12/08/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/result.json) took 5,405.985 seconds.
+It crossed at 1.501× (5,403.6 seconds) despite a rounded duration ratio of 1.50.
+At 1.502× the threshold rose to 5,407.2 seconds.
+At the other end, a 1,322.995-second failed step stopped crossing at 2.205×.
+Both transfers retained every earlier ID and assessed observation apart from source locators.
+No baseline violation or missing measured step time appeared. The latest capture still had 158 missing receipts and 148 missing ceilings.
+
+The [199-byte choice](../tools/loop_review/examples/two-estimates.json) selects 2× inside the observed ranges.
+The draft changed 3,398 of 5,793 step thresholds and left 1,949 worker responses open on December 15.
+The isolated comparison matched the expected decisions with zero differences on 71 generated controls.
+The changed requests withheld 1,940 warning comparisons and left 187 of 213 inbox decisions open.
+
+On the Ryzen host, seven fresh processes with warm files and a separate network namespace took a median 422 ms to check both December histories, reproduce the selected reviews and write the interactive page.
+The median to check the download and write the later receipt was 418 ms.
+The offline reader reproduced the page, all six sample choices from desktop and mobile Chromium, and the draft comparison.
+A separate check compared the search with 18,006 full replays across six generated histories, 7,519 boundary checks on another 800 generated inputs and 136 on the three real histories.
+
 ## A model request that missed its ceiling by 2,237 tokens
 
 [Open the comparison](../tools/loop_review/model-budget.md) with the standalone reader or checkout.

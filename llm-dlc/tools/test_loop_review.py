@@ -35,6 +35,30 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_stall_window_checks_the_last_crossing_and_the_next_thousandth(self):
+        from loop_review import window
+
+        def job(name, status, *walls):
+            return dict(id=name, status=status, purpose="test", estimate=300, explicit=None, ceiling=1200,
+                        timeout=1200, contextSha256="a" * 64, wall=None,
+                        steps=[dict(index=i, wall=w, explicit=None, timeout=1200) for i, w in enumerate(walls, 1)])
+
+        h = dict(revision="b" * 40, sourceGaps=0, jobs=[
+            job("a", "passed", 300, 600), job("b", "failed", 450, 600.01, 1201), dict(id="c", gap="no receipt")])
+
+        def review(tick):
+            return files.review(h, digest(encode(h)), window.policy(tick, ["all"]))
+
+        start = review(1000)
+        group = window.cohort(start)
+        self.assertEqual((group["lower"], group["upper"], group["unknown"]), (2000, 2000, 1))
+        for tick in (1000, 1999, 2000, 2001, 4000):
+            window.validate(group, review(tick), tick)
+        h["jobs"].append(job("d", "passed", 601))
+        later = review(1000)
+        self.assertGreater(window.cohort(later)["lower"], group["upper"])
+        self.assertEqual(window.continuity(later, start)["disrupted"], ["d"])
+
     def test_planner_refusal_and_lost_prompt_measurement(self):
         from loop_review import meter
 
