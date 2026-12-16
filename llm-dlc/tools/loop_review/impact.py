@@ -104,26 +104,54 @@ def _inputs(args):
 
 
 def check_scope(candidate):
-    """Detect edits outside the normalized calls, such as a different poll or parser."""
+    """Check the shape of trusted source without executing or rewriting the candidate."""
     import ast
 
-    def outside(raw):
-        try:
-            tree = ast.parse(raw)
-        except SyntaxError as exc:
-            raise ValueError(f"invalid time rule source at line {exc.lineno}") from None
-        fixed = []
+    calls = {"job_limit", "step_limit", "warn"}
+    defaults = {"DEFAULT_MULTIPLIER", "DEFAULT_FLOOR", "DEFAULT_WARNING"}
+    original = ast.parse(rules.time_v1.__loader__.get_data(rules.time_v1.__file__))
+    protected = {n.id for n in ast.walk(original) if isinstance(n, ast.Name)}
+    protected.update(n.name for n in original.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)))
+
+    def helper(node):
+        # A fresh private binding cannot shadow a reference in the fixed
+        # policy. Its definition must not run expressions during import.
+        if (not node.name.startswith("_") or node.name.startswith("__") or node.name in protected
+                or node.decorator_list or getattr(node, "type_params", ()) or node.returns):
+            return False
+        args = node.args
+        return (not any(a.annotation for a in ast.walk(args) if isinstance(a, ast.arg))
+                and all(d is None or isinstance(d, ast.Constant) for d in (*args.defaults, *args.kw_defaults)))
+
+    def outside(tree):
+        # Only leading literal strings are documentation. Retain strings
+        # used as values, journal keys, stop reasons and parsing patterns.
+        for node in ast.walk(tree):
+            if (isinstance(node, (ast.Module, ast.FunctionDef, ast.ClassDef))
+                    and ast.get_docstring(node, clean=False) is not None):
+                del node.body[0]
+        fixed, added = [], set()
         for node in tree.body:
-            if isinstance(node, ast.FunctionDef) and node.name in {"job_limit", "step_limit", "warn"}:
-                continue
+            if isinstance(node, ast.FunctionDef):
+                if node.name in calls:
+                    # Keep cardinality, order, decorators, parameters and defaults.
+                    node.body = []
+                elif node.name not in added and helper(node):
+                    added.add(node.name)
+                    continue
             if (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
-                    and node.targets[0].id in {"DEFAULT_MULTIPLIER", "DEFAULT_FLOOR", "DEFAULT_WARNING"}
-                    and isinstance(node.value, ast.Constant) and engine.number(node.value.value)):
-                continue
-            fixed.append(ast.dump(node))
+                    and node.targets[0].id in defaults and isinstance(node.value, ast.Constant)):
+                conditional.effective(node.value.value)
+                fixed.append(("numeric", node.targets[0].id))
+            else:
+                fixed.append(ast.dump(node))
         return fixed
 
-    if outside(candidate) != outside(rules.time_v1.__loader__.get_data(rules.time_v1.__file__)):
+    try:
+        proposed = ast.parse(candidate)
+    except SyntaxError as exc:
+        raise ValueError(f"invalid time rule source at line {exc.lineno}") from None
+    if outside(proposed) != outside(original):
         raise ValueError("unsupported timeout_policy.py change outside job_limit, step_limit, warn or their numeric defaults")
 
 

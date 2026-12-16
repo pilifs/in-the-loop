@@ -85,6 +85,18 @@ All 51 handoffs and 120 plan bindings in the original cohort retained their dige
 The two [effort comparisons](../tools/loop_review/phases.md#compare-effort-settings) and both jsoup forks reproduced their pinned reports.
 A fresh local reconstruction with the recorded December source bindings reproduced the exact 4,031-job history, 178 launches and dependency projection.
 
+## Reviewing an edit that extracts a private helper
+
+The [scope check](../tools/loop_review/impact.md#what-the-reader-checks) used to reject a docstring edit yet admit a missing or duplicate warning rule.
+The [regressions](../tools/test_loop_conditional.py) check 20 unsupported edits, including altered polling, sampling and replay, and five distinct supported source packages.
+The check assumes trusted, pure Python source.
+
+A local candidate changed two docstrings and moved the warning predicate into a private helper.
+Its original and revised programs had different digests. Isolated execution produced identical decisions and summaries on all 4,031 job rows, with 169 partial observations.
+The source and answer identities changed as expected. The detached reader reproduced the revised report byte for byte.
+The reference regression file, the one-second step edit and both signed consequence comparisons retained their pins.
+The live runner and frozen v1 source files remain unchanged.
+
 ## Replaying a candidate's own follow-up questions
 
 The [conditional planner](../../engine/README.md#replay-conditional-calls) now drives the three rounds of questions in a [runner source review](../tools/loop_review/impact.md).

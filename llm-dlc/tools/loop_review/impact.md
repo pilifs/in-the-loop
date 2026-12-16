@@ -69,7 +69,12 @@ Treat all outputs including the HTML and answers as private.
 The [reference](time_v1.py) preserves the exact original runner bytes named by version 1 receipts.
 Historical replay uses this revision even in an edited checkout.
 The [comparison](impact.py) accepts trusted Python source, including a separate `--timeout-policy FILE`.
-It checks for changes outside the three normalized functions and their numeric defaults in that file.
+A candidate may change the bodies of `job_limit`, `step_limit` and `warn`, plus the three module defaults.
+Each default must remain a nonnegative literal exactly representable as a finite binary64 value.
+The scope check preserves the order, number, decorators and signatures of the rule definitions.
+It ignores docstrings and permits new private helper functions beginning with a single underscore.
+Use new names, no decorators, annotations or type parameters, and only literal constants as argument defaults.
+The comparison uses the parsed structure for scope alone. Even a documentation edit changes the bytes committed by the program and answer digests.
 Parsing, poll decisions, sampling and arbitrary pipeline changes need their own review.
 This check assumes pure, deterministic functions and normalized inputs.
 The [live step adapter](../../../jobs/pipeline.py) passes only the job limit and parsed override.

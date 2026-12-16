@@ -116,3 +116,58 @@ class ConditionalCalls(unittest.TestCase):
         for index in (True, 3, 2, 4.0):
             with self.assertRaisesRegex(ValueError, "step indices"):
                 impact.baseline(history(dict(job, steps=[step, dict(step, index=index)])))
+
+
+class CandidateScope(unittest.TestCase):
+    def setUp(self):
+        from loop_review import rules
+
+        self.source = rules.time_v1.__loader__.get_data(rules.time_v1.__file__).decode()
+
+    def test_docstrings_and_private_helpers_change_only_the_identity_of_a_candidate(self):
+        from loop_review import proposal
+
+        original, base = proposal.build(dict(rules=self.source, choices=proposal.BASE))
+        self.assertEqual(original["programSha256"], digest(base))
+        annotated = self.source.replace("Runner time decisions.", "Decision helpers.").replace(
+            "A monotone clock", "A recorded clock").replace("def journal(self):", 'def journal(self):\n        """Export."""')
+        helper = "\n\ndef _warn(ratio, limit=2):\n    return ratio is not None and ratio > limit\n"
+        factored = annotated.replace("ratio is not None and ratio > threshold", "_warn(ratio, threshold)") + helper
+        variants = [self.source, annotated, annotated + helper, factored, self.source.replace("DEFAULT_FLOOR = 300", "DEFAULT_FLOOR = 0")]
+        pins = set()
+        for source in variants:
+            candidate, program = proposal.build(dict(rules=source, choices=proposal.BASE))
+            self.assertEqual(candidate["programSha256"], digest(program))
+            self.assertEqual(candidate["sources"]["rules"], source)
+            self.assertIn(source.encode(), program)
+            pins.add(digest(program))
+        self.assertEqual(len(pins), len(variants))
+
+    def test_a_rule_still_needs_the_same_entry_points_and_observation_logic(self):
+        edits = {
+            "removed rule": self.source[:self.source.index("def warn(")] + self.source[self.source.index("class StepProgress:"):],
+            "duplicate rule": self.source + "\ndef warn(*args): return True\n",
+            "existing helper": self.source + "\ndef _seconds(value): return True\n",
+            "duplicate helper": self.source + "\ndef _new(x): return x\ndef _new(y): return y\n",
+            "existing name": self.source + "\ndef min(*a): return 0\n",
+            "helper default": self.source + "\ndef _helper(x=f()): return x\n",
+            "helper annotation": self.source + "\ndef _helper(x: f()): return x\n",
+            "helper decorator": self.source + "\n@wrapper\ndef _helper(x): return x\n",
+            "rule decorator": self.source.replace("def warn(", "@wrapper\ndef warn("),
+            "rule default": self.source.replace("threshold=DEFAULT_WARNING", "threshold=f()"),
+            "rule signature": self.source.replace("step_limit(limit, spec)", "step_limit(limit, spec, new=0)"),
+            "boolean default": self.source.replace("DEFAULT_WARNING = 2", "DEFAULT_WARNING = True"),
+            "duplicate default": self.source.replace("DEFAULT_WARNING = 2", "DEFAULT_WARNING = 2\nDEFAULT_WARNING = 3"),
+            "parser": self.source.replace("return float(value)", "return 1"),
+            "poll": self.source.replace("elapsed > self.ceiling", "elapsed >= self.ceiling"),
+            "observation": self.source.replace("0.01 *", "0.02 *"),
+            "schema": self.source.replace("step-timeout/v1", "step-timeout/v2"),
+            "journal": self.source.replace('"samples": self.samples', '"samples": []'),
+            "replay": self.source.replace("step.poll(last)", "None"),
+            "import": self.source + "\nimport os\n",
+        }
+        for label, edit in edits.items():
+            with self.subTest(label=label):
+                self.assertNotEqual(self.source, edit)
+                with self.assertRaises(ValueError):
+                    impact.check_scope(edit)
