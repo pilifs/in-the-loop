@@ -19,11 +19,11 @@ def _single(values, **fields):
     return found[0]
 
 
-def _inputs(case, question):
+def _inputs(case, question, *, evidence_class="finite original JVM"):
     if question["verdict"] == "open":
         raise Gap("Original question still open")
-    if question.get("evidenceClass") != "finite original JVM":
-        raise Gap("Outside finite original JVM observations")
+    if question.get("evidenceClass") != evidence_class:
+        raise Gap(f"Outside {evidence_class} observations")
     sides = question["sides"]
     if set(sides) != {"parent", "fix"}:
         raise Gap("Missing one revision")
@@ -35,8 +35,8 @@ def _inputs(case, question):
         "plan.json", "handoff.json", f"runs/{match[1]}/execution.json", path)]
 
 
-def _link(case, review, q, records, collectors, *, follow=False):
-    job, paths = _inputs(case, q)
+def _link(case, review, q, records, collectors, *, follow=False, evidence_class="finite original JVM"):
+    job, paths = _inputs(case, q, evidence_class=evidence_class)
     attempt = _single(review["attempts"], job=job)
     if not follow and attempt.get("retainedFrom"):
         raise Gap("Evidence retained from another assessment")

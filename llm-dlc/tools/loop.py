@@ -12,7 +12,7 @@ from loop_review import PORTABLE, bundle, digest, edits, encode, engine, files
 
 
 def parser():
-    from loop_review import audit_runner, capacity_cli, claims, control_cases, controls, impact, meter, paths, proof_fork, proposal as source_review, tour, turns, window
+    from loop_review import audit_runner, capacity_cli, claims, consequences, control_cases, controls, impact, meter, paths, proof_fork, proposal as source_review, tour, turns, window
 
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = cli.add_subparsers(dest="command", required=True)
@@ -23,6 +23,7 @@ def parser():
     meter.arguments(commands.add_parser("model-budget", help=meter.__doc__, allow_abbrev=False))
     paths.arguments(commands.add_parser("paths", help=paths.__doc__, allow_abbrev=False))
     proof_fork.arguments(commands.add_parser("fork", help=proof_fork.__doc__, allow_abbrev=False))
+    consequences.arguments(commands.add_parser("consequences", help=consequences.__doc__, allow_abbrev=False))
     control = commands.add_parser("controls", help=controls.__doc__, allow_abbrev=False)
     controls.arguments(control)
     control.add_argument("--focus", type=Path, help="review a one-question fork. With --record alone, run the locally generated rule")
@@ -465,6 +466,9 @@ def main():
     if args.command == "fork":
         from loop_review import proof_fork
         return proof_fork.run(args, offline)
+    if args.command == "consequences":
+        from loop_review import consequences
+        return consequences.run(args, offline)
     if args.command == "controls":
         if args.focus:
             from loop_review import control_focus

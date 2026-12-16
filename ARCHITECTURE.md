@@ -437,6 +437,11 @@ They are checked against the original publication and the two executions and sta
 The checkout's [result lookup](llm-dlc/tools/loop_review/branch_result.py) can locate the receipt on the writer line or the checkout parent and bind it to the commit that wrote it.
 An explicit wait for a committed branch can send the keeper one collection timestamp when that job has finished in another workspace.
 The importer still verifies the immutable receipt, including the evidence class required by the original question. The keeper owns collection.
+[Reviewing both edits together](llm-dlc/tools/loop_review/consequences.md) connects a budget choice with a witnessed publisher rule on the same assessments.
+The [supplemental importer](llm-dlc/tools/loop_review/finite_capture.py) checks collector outputs and setup receipts for finite decisions outside the original JVM paths.
+The [path reader](llm-dlc/tools/loop_review/finite_paths.py) checks those links alongside the signed worker graph without changing its indices.
+A scope returned from the [page](llm-dlc/tools/loop_review/consequences_page.py) can declare additional affected questions.
+The [comparison](llm-dlc/tools/loop_review/consequences.py) withholds verdicts and dependent primary outcomes until their inputs are supported, then checks the separate worker and publisher answers on the same packet.
 Only the runner acts on live jobs.
 [Worker claims](jobs/assembly_capacity.py) stage outside the active ledger before an exclusive link or a download charge update.
 Under the same budget lock the [runner](jobs/pipeline.py) releases claims and on restart clears interrupted writes and dead local owners.

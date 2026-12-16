@@ -1,5 +1,15 @@
 # Review a change to the factory
 
+## Review a worker and publisher change together
+
+```sh
+python3 llm-dlc/tools/loop.py consequences --html review.html
+```
+
+[See what a fresh run settles](consequences.md) in Tika #3543.
+Follow a changed request to three questions, see why the PR would remain partial under a stricter control rule and return an exact declaration of the additional impact.
+Keep the page private.
+
 ## Try a stricter rule for project verdicts
 
 ```sh

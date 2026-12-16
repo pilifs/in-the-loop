@@ -1,5 +1,8 @@
 # Which results can reopen alone?
 
+This planner counts linked JVM questions.
+[Check the additional worker paths](consequences.md) before treating a budget choice as isolated across all evidence classes.
+
 Open the signed Tika review in a trusted checkout with [the December history](reference.md).
 Keep the generated files private. The planner includes jobs and questions outside the selected PR.
 

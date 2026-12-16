@@ -35,6 +35,37 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_budget_blocks_the_entire_measurement_before_a_fresh_publisher_decision(self):
+        from loop_review import consequences, finite_paths
+
+        nodes = {"job/base": dict(kind="job", gap=None, needs=[], status="passed", wall=3),
+                 "job/read": dict(kind="job", gap=None, needs=["job/base"], status="passed", wall=4)}
+        choice = dict(changed={"job/base": {}}, states=["blocked"])
+        graph = dict(nodes=nodes, selected="pick", choices=dict(pick=choice), questionsTotal=2)
+        reading = dict(case="pr", gap=None, needs=["job/read"], verdict="established", reviewSha256="a"*64)
+        joined = [dict(reading, id="registry", linked=None, proposed="established"),
+                  dict(reading, id="detector", linked=0, proposed="open")]
+        job = dict(id="base", before=dict(timeout=40), after=dict(timeout=20),
+                   recordedRequest="old", candidateRequest="new")
+        rows, requests, extra = finite_paths.trace(graph, joined, list(nodes), [job])
+        self.assertEqual((requests[0]["users"], extra), ([0, 1], [0]))
+        worker = dict(pathsSha256="b"*64, additional=extra)
+        rule = dict(comparisonSha256="c"*64)
+        scope = finite_paths.expansion(worker, rule, rows, None)
+        with self.assertRaisesRegex(ValueError, "expanded worker scope"):
+            finite_paths.expansion(worker, rule, rows, dict(scope, additional=[]))
+        finite_paths.expansion(worker, rule, rows, scope)
+        self.assertFalse(worker["additional"])
+
+        def view(fresh):
+            return consequences._view(rows, [dict(indices=[0, 1])], 1, budget=True, publisher=True, fresh=fresh)
+
+        self.assertEqual(view(None)["verdicts"], [None, None])
+        self.assertEqual(view({1: dict(verdict="open")})["outcomes"], [None])
+        checked = view({1: dict(verdict="open"), 0: dict(verdict="established")})
+        self.assertEqual(checked["outcomes"], ["partial"])
+        self.assertEqual(checked["states"], ["preserved", "intended"])
+
     def test_budget_pick_keeps_unlinked_peers_and_separates_replacements(self):
         from types import SimpleNamespace
         from loop_review import paths, precision

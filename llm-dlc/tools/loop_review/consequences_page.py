@@ -1,0 +1,342 @@
+"""A private comparison of the worker proposal, evidence and finite control rule."""
+from base64 import b64encode
+from hashlib import sha256
+
+from . import encode
+from .page import STYLE
+
+
+def render(report, pin):
+    def integrity(text):
+        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
+
+    style = STYLE + EXTRA
+    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
+              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
+    files = {"pick.json": report["worker"]["pick"], "focus.json": report["publisher"]["focus"],
+             "scope.json": report.get("expansion") or report["worker"].get("scope")}
+    downloads = {k: encode(v).decode() + "\n" for k, v in files.items() if v is not None}
+    payload = encode(dict(report, reportSha256=pin, files=downloads)).decode().replace("<", r"\u003c")
+    return f"""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Worker and publisher · In the Loop</title><style>{style}</style></head>
+<body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="revision"></code></div></header>
+<noscript>Enable JavaScript to explore this offline review.</noscript>
+<main class="wrap">
+<div class="headline"><h1 id="title"></h1><span id="coverage"></span></div>
+<div id="changes"></div>
+<div id="impact" hidden></div>
+<div id="totals" role="group" aria-label="Filter questions for this combination"></div>
+<div class="line" id="selection"><b id="summary" role="status"></b><div id="shortcuts" class="actions"></div></div>
+<div class="review">
+<details id="catalog"><summary>Find a question</summary>
+  <input type="search" id="search" placeholder="PR, question or control" autocomplete="off" spellcheck="false"
+     aria-label="Search for a PR, question or control">
+  <div class="line pager"><button id="prev" aria-label="Previous page">←</button>
+    <span id="count" role="status"></span><button id="next" aria-label="Next page">→</button></div>
+  <div id="list" role="group" aria-label="Matching questions"></div>
+</details>
+<article id="detail" tabindex="-1" aria-label="Question and outcomes"></article>
+</div>
+<details id="requests"><summary>Changed requests and their evidence</summary></details>
+<details id="verify"><summary>Reproduce the comparison offline</summary>
+<p>Verify the reader and evidence pins independently. The local witnesses signed process exchanges.
+Worker reports and project reviews are imports. No job starts and no verdict is published here.</p>
+<div id="save" class="actions"></div><code id="command" class="source"></code>
+<div id="pins"></div>
+</details>
+</main><script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+
+
+EXTRA = """
+body {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#changes,#totals,.readings {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+#changes {margin:12px 0}
+#changes button {text-align:left;border-color:#c4dcd6;background:#e8f4ef;color:#0f4847}
+#changes button:hover {background:#dcedea}
+#changes small,#list small,.readings small,.readings code {display:block;font-size:12px;font-weight:450;margin-top:3px}
+.blocked {--tint:#fff2d7;--tone:#824a0d}
+.outside {--tint:#eceaf4;--tone:#645882}
+#impact {margin:10px 0}
+#impact .actions {margin-top:6px}
+#selection {margin:12px 0;font-size:14px}
+.actions button {color:var(--teal)}
+.review {grid-template-columns:minmax(0,30%) minmax(0,1fr)}
+#catalog {margin:0}
+#search {margin:9px 0 0;font-size:14px}
+#list button {padding:10px}
+#list .tag {float:right;margin-left:5px}
+h2 {font:650 22px/1.2 system-ui;letter-spacing:-.02em;margin:7px 0}
+h3 {font-size:15px;margin:14px 0 4px}
+#detail .line {justify-content:flex-start}
+#detail p {margin:5px 0}
+#detail .notice {border-left:3px solid var(--tone)}
+#matrix {margin:10px 0;font-size:13px;table-layout:fixed}
+#matrix td,#matrix th {border:0;text-align:center;padding:3px}
+#matrix th {color:var(--muted);font-weight:550}
+#matrix th:first-child {text-align:left;width:19%}
+#matrix button {width:100%;display:block;height:100%;padding:8px 4px;font-size:14px}
+#matrix button small {display:block;color:inherit;font-weight:450;font-size:12px}
+#matrix button[aria-pressed=true] {background:#0f4847;color:white;border-color:#0f4847}
+#matrix td {height:4rem;color:inherit}
+#matrix caption {text-align:left;padding:6px 0;color:var(--muted)}
+.readings>div {padding:9px 12px;border-radius:6px;background:#f4f7f6}
+.readings b {font-size:13px}
+.readings code {max-height:12rem;overflow:auto;white-space:pre-wrap}
+#verify button {color:var(--teal)}
+#requests section {margin:10px 0;background:white;padding:12px;border:1px solid var(--edge);border-radius:8px}
+.source {user-select:all;font-size:12px;margin:4px 0 7px}
+@media(max-width:780px){
+  h1 {font-size:clamp(19px,5.6vw,24px)}
+  #changes {grid-auto-flow:row;margin:8px 0;gap:4px}
+  #changes button {padding:6px 9px}
+  #changes small {display:inline;margin-left:6px}
+  #totals {grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  #totals button {padding:6px 9px}
+  #totals span:before {display:none}
+  #coverage,#selection {font-size:13px}
+  #selection {margin:10px 0;gap:5px}
+  .review,.readings {grid-auto-flow:row;grid-template-columns:1fr;gap:7px}
+  #matrix td,#matrix th {padding:2px}
+  #matrix button {padding:5px 1px}
+  #matrix button,#matrix button small,#matrix th {font-size:clamp(10px,2.95vw,12px)}
+  .bar {min-height:42px}
+}
+"""
+
+
+SCRIPT = r"""
+"use strict";
+const el=id=>document.getElementById(id),num=n=>n.toLocaleString("en-US"),report=JSON.parse(el("report").textContent);
+const {rows,primary,worker,publisher,observation:obs,views}=report,{focus}=publisher;
+const mobile=matchMedia("(max-width:780px)");
+const labels={preserved:"Preserved",intended:"Intended",unexpected:"Unexpected",blocked:"Needs evidence",
+  unknown:"Unknown",outside:"Outside scope"};
+const guards={stable:"same prediction",subject:"same subject",deployment:"same deployment",anchor:"self-contained control"};
+const project=q=>{
+  const [,,owner,repo,pr,,,assessment]=q.case.split("/");
+  return owner+"/"+repo+" #"+pr+(assessment?" · "+assessment:"");
+};
+const count=(n,word)=>num(n)+" "+word+(n===1?"":"s");
+const assessment=new Map(primary.map((p,i)=>[p.case,i]));
+const search=rows.map(q=>[project(q),q.id,q.case,q.role,q.statement,q.control,q.evidenceClass,q.gap].join(" ").toLowerCase());
+const changed=worker.requests.flatMap(r=>r.users);
+const first=obs?.indices[0]??changed.find(i=>rows[i].linked!=null)??changed[0]??focus.target;
+const order=Array.from(new Set([first,focus.target,...changed,...focus.additional,...rows.keys()]));
+const names={original:"Original",publisher:"Publisher only",budget:"Budget only",both:"Both edits",
+  measured:"Separate run · original rule",combined:"Separate run · stricter rule"};
+let view=obs?"combined":"both",selected=first,filter="all",hits=[],offset=0;
+const size=30;
+function add(box,tag,text,cls=""){
+  const n=document.createElement(tag);
+  if(text!=null)n.textContent=text;
+  n.className=cls;
+  box.append(n);
+  return n;
+}
+function pin(box,label,sha){add(box,"small",label);add(box,"code",sha,"source")}
+function button(box,text,click){const b=add(box,"button",text);b.onclick=click;return b}
+function jump(i){
+  filter="all";el("search").value="";selected=i;refresh();
+  if(mobile.matches)el("catalog").open=false;
+  el("detail").focus();
+}
+function link(box,i,label){return button(box,label??rows[i].id,()=>jump(i))}
+function page(){
+  const list=el("list");list.replaceChildren();
+  el("prev").disabled=!offset;
+  el("next").disabled=offset+size>=hits.length;
+  el("count").textContent=hits.length?num(offset+1)+"–"+num(Math.min(offset+size,hits.length))+" of "+num(hits.length):"No matches";
+  for(const i of hits.slice(offset,offset+size)){
+    const q=rows[i],state=views[view].states[i];
+    const b=button(list,null,()=>{
+      selected=i;page();inspect();
+      if(mobile.matches)el("catalog").open=false;
+      el("detail").focus();
+    });
+    b.setAttribute("aria-pressed",i===selected);b.value=i;
+    add(b,"span",labels[state],"tag "+state);add(b,"span",project(q));add(b,"small",q.id+" · "+q.role);
+  }
+  const active=list.querySelector('[aria-pressed="true"]');
+  list.scrollTop=active?active.offsetTop-list.clientHeight/3:0;
+}
+function refresh(restore=false){
+  const v=views[view],term=el("search").value.trim().toLowerCase();
+  hits=order.filter(i=>(filter==="all"||v.states[i]===filter)&&search[i].includes(term));
+  if(!hits.includes(selected))selected=hits[0];
+  offset=Math.max(0,Math.floor(hits.indexOf(selected)/size))*size;
+  for(const b of el("totals").children){
+    b.setAttribute("aria-pressed",filter===b.value);
+    b.firstChild.textContent=num(v.counts[b.value]);
+  }
+  el("summary").textContent=names[view]+" · "+count(v.assessed,"PR outcome")+" supported";
+  page();inspect();
+  if(restore)el(view).focus({preventScroll:true});
+}
+function matrix(box,primaryIndex){
+  const table=add(box,"table");table.id="matrix";
+  add(table,"caption","Select a combination to compare the verdict and primary PR outcome.");
+  const head=add(add(table,"thead"),"tr"),body=add(table,"tbody");
+  for(const h of ["Publisher","Original budget","New budget",...obs?["Separate run"]:[]])add(head,"th",h).scope="col";
+  for(const [name,...options] of [["Original","original","budget","measured"],["Stricter","publisher","both","combined"]]){
+    const line=add(body,"tr");add(line,"th",name).scope="row";
+    for(const key of options){
+      const v=views[key];
+      if(!v)continue;
+      const value=v.verdicts[selected],outcome=v.outcomes[primaryIndex];
+      const b=button(add(line,"td"),value??labels[v.states[selected]],()=>{
+        view=key;filter="all";refresh(true);
+      });
+      b.id=key;b.setAttribute("aria-pressed",view===key);
+      add(b,"small",primaryIndex==null?"PR outside scope":"PR "+(outcome??"unsupported"));
+    }
+  }
+}
+function readings(box,i,attached){
+  const q=rows[i],grid=add(box,"div",null,"readings");
+  for(const side of ["parent","fix"]){
+    const panel=add(grid,"div"),fresh=attached&&obs.indices.includes(i)&&obs.rows.find(r=>r.id===q.id&&r.side===side);
+    add(panel,"b",side==="parent"?"Parent":"Fix");
+    add(panel,"small","Registered prediction");add(panel,"code",JSON.stringify(q.expected[side]));
+    add(panel,"small","Original reading · "+q.sides[side].outcome);
+    add(panel,"code",JSON.stringify(q.sides[side].observed));
+    if(fresh){add(panel,"small","Separate run · "+(fresh.same?"same reading":"different reading"));add(panel,"code",fresh.afterText)}
+  }
+}
+function inspect(){
+  const box=el("detail");box.replaceChildren();
+  if(selected==null){add(box,"h2","No matching questions");add(box,"p","Try another search or choose All.");return}
+  const q=rows[selected],v=views[view],state=v.states[selected],pr=assessment.get(q.case);
+  const strict=["publisher","both","combined"].includes(view);
+  const attached=["measured","combined"].includes(view)&&obs.indices.includes(selected);
+  const header=add(box,"div",null,"line");
+  add(header,"span",labels[state],"tag "+state);add(header,"small",project(q)+" · "+q.role);
+  add(box,"h2",q.id);add(box,"p",q.statement);
+  matrix(box,pr);
+  const notice=add(box,"div",null,"notice "+state);
+  add(notice,"b","Published "+q.verdict+" → "+(v.verdicts[selected]??"no supported answer"));
+  if(q.gap)add(notice,"div",q.gap);
+  else if(state==="blocked")add(notice,"div","The budget edit changes a required request. Its original result cannot answer the new request.");
+  else if(state==="unknown")add(notice,"div","The evidence does not establish all required inputs.");
+  else {
+    add(notice,"div",attached?"The separate worker supplied fresh readings under the changed budget.":"The original readings still apply here.");
+    const reason=attached?q.freshReason:q.reason;
+    if(strict&&reason)add(notice,"div",reason);
+  }
+  if(pr!=null){
+    const links=add(box,"div",null,"actions");add(links,"small","PR intent");
+    for(const i of primary[pr].indices)link(links,i,rows[i].id+" · "+(v.verdicts[i]??"unsupported")).disabled=i===selected;
+  }
+  if(!q.gap){
+    const line=add(box,"div",null,"line");
+    add(line,"h3","Control · "+q.control);
+    if(q.controlIndex!=null&&q.controlIndex!==selected)link(line,q.controlIndex,"Inspect control →");
+    const checks=focus.acceptAny.map(k=>guards[k]+" "+(q.failures.includes(k)?"✗":"✓"));
+    add(box,"p","Stricter rule · "+checks.join(" or ")+". One passing check suffices for this additional requirement.");
+    add(box,"p",q.subjectId+" → "+q.controlSubjectId+" · "+q.controlStatement);
+    const evidence=add(box,"details");
+    add(evidence,"summary","Predictions and readings"+(attached?" · including the separate run":""));
+    add(evidence,"p","Original values are shown for comparison. A changed request needs its own evidence.");
+    add(evidence,"h3",q.id+" · "+q.evidenceClass);
+    add(evidence,"p",q.domain);readings(evidence,selected,attached);
+    if(q.controlIndex!=null&&q.controlIndex!==selected){
+      add(evidence,"h3",q.control+" · named control");readings(evidence,q.controlIndex,attached);
+    }
+  }
+  const evidence=add(box,"details");
+  add(evidence,"summary","Worker inputs and publication");
+  pin(evidence,"Original review",q.case+"/review.json");
+  pin(evidence,"Review SHA-256",q.reviewSha256);
+  add(evidence,"p","Publisher index "+selected+" · "+(q.linked!=null?"Original worker index "+q.linked:
+    q.state==="unlinked"?"No worker path":"Additional worker path"));
+  if(q.job){
+    pin(evidence,"Original measurement job",q.job);
+    pin(evidence,"Receipt SHA-256",q.receiptSha256);
+    pin(evidence,"Observation SHA-256",q.observationsSha256);
+  }
+  for(const need of q.needs)pin(evidence,"Dependency",need);
+  for(const id of q.causes)pin(evidence,"Changed request upstream",id);
+  if(attached)pin(evidence,"Separate receipt SHA-256",obs.receiptSha256);
+}
+function save(box,label,file){
+  return button(box,label,()=>{
+    const link=document.createElement("a");link.download=file;
+    link.href=URL.createObjectURL(new Blob([report.files[file]],{type:"application/json"}));
+    link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  });
+}
+el("revision").textContent=report.revision.slice(0,12);
+el("title").textContent=obs?"What does a fresh run settle?":"What changes with a new budget?";
+el("coverage").textContent=count(rows.length,"question")+" · "+count(primary.length,"complete intent set");
+const changes=el("changes");
+const budget=button(changes,count(worker.requests.length,"changed request"),()=>{
+  el("requests").open=true;el("requests").querySelector("summary").focus();
+});
+const r=worker.requests[0];
+add(budget,"small","First budget · "+num(r.before)+"s → "+num(r.after)+"s");
+const target=link(changes,focus.target,"Stricter rule · "+focus.id);
+add(target,"small",focus.acceptAny.map(k=>guards[k]).join(" or "));
+if(obs){
+  const b=link(changes,first,"Separate run · "+num(obs.wallSeconds)+"s");
+  add(b,"small",count(obs.rows.length,"reading")+" · "+count(obs.indices.length,"question"));
+}
+if(worker.additional.length||worker.expanded){
+  const note=el("impact"),n=worker.additional.length;
+  note.hidden=false;note.className="notice "+(n?"unexpected":"preserved");
+  add(note,"b",n?"This budget also affects "+count(n,"question")+" outside the declared scope.":
+    "The expanded scope includes the additional questions affected by this budget.");
+  if(n)add(note,"div","Use the saved file with --scope scope.json to declare the expected impact. It starts no jobs.");
+  const actions=add(note,"div",null,"actions");
+  for(const i of n?worker.additional:worker.scope.additional.map(r=>r.index))link(actions,i,rows[i].id+" →");
+  if(n)save(actions,"Include "+count(n,"more question")+" in scope ↓","scope.json").id="expand";
+}
+for(const [key,label] of Object.entries(labels)){
+  const b=button(el("totals"),null,()=>{
+    filter=filter===key?"all":key;el("catalog").open=true;refresh();
+  });
+  b.className=key;b.value=key;add(b,"strong");add(b,"span",label);
+}
+button(el("shortcuts"),"All",()=>{filter="all";el("search").value="";el("catalog").open=true;refresh()});
+if(changed.length)link(el("shortcuts"),changed[0],"Budget impact →");
+link(el("shortcuts"),focus.target,"Publisher target →");
+if(focus.additional.length)link(el("shortcuts"),focus.additional[0],"First unexpected →");
+for(const request of worker.requests){
+  const box=add(el("requests"),"section");
+  add(box,"b",num(request.before)+"s → "+num(request.after)+"s · "+count(request.users.length,"question"));
+  pin(box,"Original job",request.id);
+  pin(box,"Original request",request.recordedRequest);pin(box,"Proposed request",request.candidateRequest);
+  const links=add(box,"div",null,"actions");
+  for(const i of request.users)link(links,i,project(rows[i])+" · "+rows[i].id);
+  if(obs&&obs.originalJob===request.id){
+    add(box,"h3","Separate job · "+num(obs.stepSeconds)+"s on the step");
+    for(const [k,label] of Object.entries({freshJob:"Job",freshRequest:"Request",revision:"Collector revision",
+      packetSha256:"Import",receiptSha256:"Receipt",replaySha256:"Finite replay"}))pin(box,label,obs[k]);
+  }
+}
+let cmd="python3 -I reader.pyz consequences --example "+report.example+" --basis .";
+if(worker.pick){save(el("save"),"Save pick.json ↓","pick.json");cmd+=" --pick pick.json"}
+if(publisher.custom){
+  save(el("save"),"Save focus.json ↓","focus.json");
+  cmd+=" --focus focus.json --witness candidate.loop "+publisher.witness;
+}
+if(worker.expanded){
+  save(el("save"),"Save scope.json ↓","scope.json");
+  cmd+=" --scope scope.json";
+}
+el("command").textContent=cmd+" --expect "+report.reportSha256+" --html received.html --check";
+add(el("pins"),"p","To verify this page, replace --html received.html with --verify and the file name.");
+add(el("pins"),"p","Only the question targeted by the stricter rule may reopen. The scope check also reports extra questions affected by changed worker requests.");
+add(el("pins"),"p","The publisher passed "+count(publisher.invariants,"missing evidence check")+" in the local exchange."+
+  (worker.pick?" The budget pick is an unsigned fork of the witnessed review.":" The worker comparison uses witnessed attempt "+worker.attempt+"."));
+for(const [label,record] of [["",report],["Worker · ",worker],["Publisher · ",publisher]]){
+  for(const [key,value] of Object.entries(record))if(key.endsWith("Sha256")||key==="witness")pin(el("pins"),label+key,value);
+}
+el("prev").onclick=()=>{offset-=size;page()};
+el("next").onclick=()=>{offset+=size;page()};
+el("search").oninput=()=>{selected=null;refresh()};
+el("catalog").open=!mobile.matches;
+mobile.onchange=()=>el("catalog").open=!mobile.matches;
+refresh();
+"""

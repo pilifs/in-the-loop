@@ -19,6 +19,44 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## What does a fresh run settle?
+
+[Review the budget and publisher together](../tools/loop_review/consequences.md).
+In Tika #3543, the smallest prepared budget pick reaches **three** finite decisions.
+The original graph counted only the detector, the one JVM question.
+The same worker supplies a packaged registry reading and the named control.
+The new scope check identifies both extra questions, even after seeing the separate result.
+
+| Evidence for the detector | Original publisher | Stricter publisher |
+|---|---|---|
+| Recorded worker at 2,400 seconds | Established · PR covered | Open · PR partial |
+| Proposed request at 1,200 seconds | Needs evidence | Needs evidence |
+| Separate worker at 1,200 seconds | Established · PR covered | Open · PR partial |
+
+The six new readings matched. Under the proposed publisher rule the detector still lacks a qualifying control.
+The control’s prediction changes with the registry digest and it names a different subject.
+The registry intent shares the control’s subject and remains established.
+The new worker took 177 seconds overall. Running it again under the same registration would leave both failed checks in place.
+The superseded request also changes and still lacks a separate answer.
+Choosing just the individual job avoids changing that request but cannot separate the three questions or inherit the measured packet.
+
+The reader matched all 1,021 original worker paths to the publisher inventory and recovered 38 more from 13 measurement jobs and 18 setup jobs.
+Of 1,281 questions, 943 now have both worker paths and replayable finite verdicts.
+The other 338 remain outside the finite comparison.
+With the Tika pick alone, 940 verdicts and 113 primary outcomes retain their inputs.
+Adding the separate worker supports all 943 decisions and 114 complete primary outcomes.
+Changing the publisher on that branch preserves 942 verdicts and reopens just the detector.
+With the Hop budget instead, the Tika change remains visible while the two Hop questions wait for evidence.
+The separate Hop measurement establishes both.
+
+The Tika comparison SHA-256 is `ba88a9dd972be83e841fed7d9639ea52a6bfe88d8c1b1bc59e43a3f5e614df7e`.
+The expanded declaration gives `a96c44d6199b3ccbb080b69fedb2a77a9ca07e3dcb15661b0d6a1696363f2615` with identical decisions.
+The Hop comparison is `8f8ef859e19cf00fef426c89966a617bd3b6b5f8b82345f23b07aa49c341463d`.
+Seven fresh Python 3.14.4 processes per example on the Ryzen AI Max+ 395 with warm files took a median 2,014 ms for Tika and 1,696 ms for Hop.
+These times include standalone startup, four private inputs, both witness checks, complete replay, digest comparison and HTML generation without Git or network access.
+The local process exchanges are signed. The underlying worker receipts are pinned imports.
+No new worker or publication was requested.
+
 ## Can the publisher reopen just one question?
 
 [Try the Tika detector fork](../tools/loop_review/controls.md#reopen-one-question).
