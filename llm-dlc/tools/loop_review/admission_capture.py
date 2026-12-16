@@ -1,7 +1,7 @@
 """Import prerequisite declarations alongside the exact cohort used for time reviews."""
 import re
 
-from . import ROOT, capture, digest, encode, published, runner_inventory, worker_version
+from . import ROOT, capture, digest, encode, published, worker_version
 from .admission import HISTORY
 import worker_slots
 import runner_capacity
@@ -52,9 +52,10 @@ def at(revision, promotion=None, *, include_capacity=False):
         # One pass through runner revisions supplies both projections. Keep
         # the narrower original set of admission keys in the signed input.
         commits = sorted({f["runnerCommit"] for f in history["jobs"] if f.get("runnerCommit")})
-        inventories = runner_inventory.read(tree, commits, sources=(worker_version.SCHEDULER,))
-        data["capacityVersions"] = {k: capacity_versions.project(inventories.get(k)) for k in commits}
-        data["versions"] = {k: worker_version.project(inventories.get(k)) for k in _consumers(history, inputs)}
+        index = capacity_versions.inventories(tree, commits, sources=(worker_version.SCHEDULER,))
+        data["capacityVersions"] = {k: index[k][1] if k in index else capacity_versions.project(None) for k in commits}
+        data["versions"] = {k: worker_version.project(index[k][0] if k in index else None)
+                            for k in _consumers(history, inputs)}
     else:
         data["versions"] = runner_versions(tree, history, inputs)
     return data

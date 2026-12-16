@@ -77,6 +77,65 @@ class RunnerInventory(unittest.TestCase):
             with mock.patch.object(capacity_versions, name, {pin}):
                 self.assertEqual(capacity_versions.project(index[FIRST]), dict(gate=kind, digests=[code]))
 
+    def test_a_new_collector_can_share_a_capacity_contract_but_never_a_runner_digest(self):
+        from loop_review import capacity
+
+        caller = b"""def cmd_collect(args):
+    pass
+
+def write_index():
+    pass
+
+def cmd_resolve(args):
+    pass
+
+def collect_locked(args, config):
+    pass
+
+def plan(request):
+    return request
+
+class Runner:
+    def fits(self, cost):
+        return cost < 2
+
+def main():
+    p = sub.add_parser("collect")
+    p = sub.add_parser("run")
+"""
+        option = b'    p.add_argument("--keeper", action="store_true")\n'
+        new = caller.replace(b"    pass", b"    return None", 1).replace(
+            b'    p = sub.add_parser("run")', option + b'    p = sub.add_parser("run")')
+        old = {**RUNNER, "jobs/pipeline.py": caller}
+        later = {**old, "jobs/pipeline.py": new}
+        pin = capacity_versions._contract(old)
+        self.assertTrue(pin)
+        with mock.patch.object(capacity_versions, "_CONTRACTS", {pin: "recorded"}):
+            tree = Tree({FIRST: old, SECOND: later})
+            index = capacity_versions.read(tree, [FIRST, SECOND])
+        self.assertEqual(len(tree.fetches), 2)
+        self.assertEqual(len(tree.fetches[1]), 1)
+        for key, sources in ((FIRST, old), (SECOND, later)):
+            self.assertEqual(index[key], dict(contract="itl-local-admission/v1", contractSha256=pin,
+                                              gate="recorded", digests=[_code(sources)]))
+        actual = dict(runnerCommit=SECOND, runnerDigest=_code(later))
+        self.assertEqual(capacity._source(actual, {"capacity": {}}, index), "matched")
+        self.assertEqual(capacity._source(dict(actual, runnerDigest=_code(old)), {"capacity": {}}, index), "mismatch")
+        self.assertEqual(capacity._source(actual, {}, index), "unrecognized")
+        for altered in (new.replace(b"cost < 2", b"cost <= 2"),
+                        new.replace(b"return request", b"return request + 1"),
+                        new.replace(b"def cmd_collect", b"@register\ndef cmd_collect"),
+                        new.replace(b"cmd_collect(args)", b"cmd_collect(args=register())"),
+                        new.replace(b"def write_index", b"register()\ndef write_index"),
+                        new.replace(b"def write_index", b"def cmd_collect(x): pass\ndef write_index"),
+                        new + b'bad syntax!',
+                        new.replace(b'action="store_true"', b'action=register()'),
+                        new.replace(option, b"") + option):
+            with self.subTest(sha=digest(altered)):
+                self.assertNotEqual(capacity_versions._contract({**old, "jobs/pipeline.py": altered}), pin)
+        for path in ("jobs/worker_slots.py", "jobs/runner_capacity.py", "jobs/workloads/verify.py"):
+            self.assertNotEqual(capacity_versions._contract({**old, path: b"changed"}), pin)
+
     def test_time_audit_never_reads_collector_or_legacy_blobs(self):
         tree = Tree({FIRST: RUNNER, SECOND: {"jobs/pipeline.py": b"legacy"}})
         versions = audit_capture.runner_versions(tree, [FIRST, SECOND, THIRD])

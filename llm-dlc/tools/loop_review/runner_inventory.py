@@ -87,11 +87,13 @@ def _inventory(layout, blobs, sources):
     return Inventory(core.hexdigest(), (expanded or core).hexdigest(), gate.hexdigest(), recorded.hexdigest(), files)
 
 
-def read(tree, commits, *, sources=(), marker=None):
+def read(tree, commits, *, sources=(), marker=None, project=None):
     """Use a local-only tree. Omit unavailable commits, even if others succeed.
 
     If marker is requested, a tree without that file gets NO_MARKER. This lets
     the time audit recognize older layouts before asking Git for their blobs.
+    An optional projection sees the checked inventory and source bytes once
+    per layout, before the bounded blob cache can release them.
     """
     sources = frozenset(sources)
     candidates = list(dict.fromkeys(c for c in commits if isinstance(c, str) and re.fullmatch("[0-9a-f]{40}", c)))
@@ -127,7 +129,10 @@ def read(tree, commits, *, sources=(), marker=None):
                         cached += sum(map(len, batch.values()))
                     if len(inventories) >= 128:
                         inventories.clear()
-                    inventories[layout] = _inventory(layout, blobs, sources)
+                    inventory = _inventory(layout, blobs, sources)
+                    if project is not None:
+                        inventory = project(inventory, {path: blobs[oid] for path, (oid, _) in layout})
+                    inventories[layout] = inventory
                 results[commit] = inventories[layout]
             except (ValueError, OSError, subprocess.CalledProcessError):
                 continue

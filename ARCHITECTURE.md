@@ -564,6 +564,8 @@ The [worker CLI](llm-dlc/tools/loop_review/worker_cli.py) exports the reader, hi
 `loop.py simulate` [generates schedules](llm-dlc/tools/loop_review/worker_simulation.py) to check the reader with delayed releases and missing evidence against known occupancy.
 [Capacity review](llm-dlc/tools/loop_review/capacity.md) combines all three local limits and the runner’s original physical memory checks.
 The [capacity version reader](llm-dlc/tools/loop_review/capacity_versions.py) identifies recognized gate implementations from the same source inventory used for admissions, without loading old code.
+The [scoped contract](llm-dlc/tools/loop_review/capacity.md#recognize-a-runner-after-a-collector-change) can recognize the admission path across separate collector and resolver edits.
+The inventory reader supplies verified source bytes to that check before releasing its cache. A source match still requires the complete runner digest for the receipt’s own revision.
 The [reservation reader](llm-dlc/tools/loop_review/capacity.py) checks recorded charges and constructs the lower bounds from older receipts.
 The [Rust occupancy ledger](engine/src/resources/occupancy.rs) follows one stream per slot, retaining active charges and the earliest possible next admission after known releases.
 Its batch projection uses the same transition on ordered claims and a separate strict interval index for observations without sequence numbers.

@@ -190,12 +190,37 @@ Finally it applies the clock-based alternative to the retained reservation obser
 A preservation check that passed despite a hidden out-of-scope conflict would stop the experiment on that schedule.
 [Results and first unconfirmed admission](../../loops/getintheloop-north-star-results.md#what-the-counterproposal-cannot-establish)
 
+## Recognize a runner after a collector change
+
+The original recognized inventories keep their exact v1 encoding.
+For another source tree the [version reader](capacity_versions.py) can also check `itl-local-admission/v1`.
+It binds the admission program, all workload modules and both shared gates when present.
+It uses Python syntax boundaries to exclude ordinary top-level definitions for collection, writing the index and submitting resolutions.
+It also excludes a literal `--keeper` declaration directly after creating the collection or resolution parser.
+Decorators, executable defaults, annotations, duplicate definitions and changes to the runner path stay outside that exception.
+The importer never executes the program it reads.
+
+The contract pins derive from the legacy admission code at `c5298419bd6a` and the recording code at `0f2fbeba6f18`.
+A match by this route adds `contract` and `contractSha256` to the version entry.
+The worker must still report the exact expanded digest of its own revision.
+An unsupported combination remains unverified. A detached reader can repeat the decisions but cannot check the source tree.
+
+To check the seven later observations on the landed history, run
+
+```sh
+python3 "$tool" capacity --rev 0f2fbeba6f1805649048ad736df0a88d78c3f20c \
+  --workers 8 --cpus 12 --memory-gib 48 --require-source --allow test \
+  --expect 4cfd713d9a5898c53008a264df999a34b45e7374f0653b8b2cfa79c6b376c2b1
+```
+
+All seven have a matching source and only clock evidence. The tighter ceilings leave all seven decisions open.
+
 ## Evidence for an admission
 
 * The [version importer](capacity_versions.py) checks the recorded gate signatures against the [source inventory](runner_inventory.py) at the commit each worker named.
   It reuses Git blobs and identical inventories and never executes historical code.
   It recognizes the runner and workload files examined for the example, and the first runner with capacity observations.
-  A new combination needs a review of its planner, reservation and admission rules before adding its digest.
+  A new admission contract needs a review of its planner, reservation and admission rules.
   With `--require-source`, unrecognized rules, missing versions and mismatched digests leave the decision open.
   An [admissions history](admissions.md) without the additional version inventory can still be used without this option.
   Such comparisons assume the reported limits and charging rule.

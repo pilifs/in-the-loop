@@ -1,4 +1,7 @@
 """Rebuild the versions behind local resource admissions without running historical code."""
+import ast
+import hashlib
+
 from . import runner_inventory
 
 
@@ -54,8 +57,119 @@ def project(inventory):
     return dict(digests=inventory.digests, gate=None)
 
 
+# The scoped contract retains the entire admission program and every
+# workload byte. These separate commands do not run during local admission.
+# Check ordinary, inert definitions before excluding them. No decorators,
+# default expressions, annotations or new top-level statements can hide here.
+_SEPARATE = {"cmd_collect", "collect_locked", "write_index", "cmd_resolve",
+             "keeper_scope", "keeper_inventory", "result_indexes"}
+
+
+def _option(prior, statement):
+    """Only plain CLI declarations with literal arguments in another command."""
+    match prior:
+        case ast.Assign(targets=[ast.Name(id="p")], value=ast.Call(
+                func=ast.Attribute(value=ast.Name(id="sub"), attr="add_parser"),
+                args=[ast.Constant(value="resolve" | "collect")])):
+            pass
+        case _:
+            return False
+    if not isinstance(statement, ast.Expr) or not isinstance(statement.value, ast.Call):
+        return False
+    call = statement.value
+    return (isinstance(call.func, ast.Attribute) and call.func.attr == "add_argument"
+            and isinstance(call.func.value, ast.Name) and call.func.value.id == "p"
+            and len(call.args) == 1 and isinstance(call.args[0], ast.Constant)
+            and call.args[0].value == "--keeper"
+            and all(k.arg in {"help", "action", "metavar"} and isinstance(k.value, ast.Constant)
+                    and isinstance(k.value.value, str) for k in call.keywords))
+
+
+def _program(raw):
+    """Mask unrelated statements using syntax boundaries, preserving all other bytes."""
+    if len(raw) > 1 << 20 or b"\r" in raw:
+        return None
+    try:
+        program = ast.parse(raw.decode("utf-8"))
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+    lines = raw.split(b"\n")
+    omit, seen = set(), set()
+    for node in program.body:
+        if not isinstance(node, ast.FunctionDef):
+            continue
+        if node.name in _SEPARATE:
+            arguments = node.args
+            if (node.name in seen or node.decorator_list or node.returns or getattr(node, "type_params", ())
+                    or arguments.defaults or arguments.kwonlyargs or arguments.posonlyargs or arguments.vararg
+                    or arguments.kwarg or any(a.annotation for a in arguments.args)):
+                return None
+            seen.add(node.name)
+            end = node.end_lineno
+            while end < len(lines) and lines[end] == b"":
+                end += 1
+            omit.update(range(node.lineno - 1, end))
+        elif node.name == "main":
+            for prior, statement in zip(node.body, node.body[1:]):
+                if not _option(prior, statement):
+                    continue
+                # The declaration occupies a whole line immediately after
+                # selecting a parser. Preserve that selection in the digest.
+                line = lines[statement.lineno - 1]
+                if (statement.lineno == statement.end_lineno == prior.end_lineno + 1
+                        and statement.col_offset == 4 and statement.end_col_offset == len(line)):
+                    omit.add(statement.lineno - 1)
+    if not {"cmd_collect", "collect_locked", "cmd_resolve", "write_index"} <= seen:
+        return None
+    return b"\n".join(line for i, line in enumerate(lines) if i not in omit)
+
+
+def _contract(files):
+    program = _program(files["jobs/pipeline.py"])
+    if program is None:
+        return None
+    h = hashlib.sha256(b"itl-local-admission/v1\0")
+    for path in sorted(files):
+        if path == "jobs/pipeline.py":
+            source = program
+        elif path.startswith("jobs/workloads/") or path in ("jobs/worker_slots.py", "jobs/runner_capacity.py"):
+            source = files[path]
+        else:
+            continue
+        h.update(f"{path}\0{len(source)}\0".encode())
+        h.update(source)
+    return h.hexdigest()
+
+
+# The reviewed programs at c5298419bd6a and 0f2fbeba6f18 respectively.
+# Exact historical inventories keep their original wire representation.
+_CONTRACTS = {
+    "ea8c63af48c4c93859f467c8f52a819f74a238e83196db6c19971ce08dbc5890": "legacy",
+    "8d2eb88da701bc1bae894d61163886c888b236d08e54d7ed121e25c6a89ec10b": "recorded",
+}
+
+
+def inventories(tree, commits, *, sources=()):
+    """Keep the exact code digest independent of local rule recognition."""
+    checked = {}
+
+    def identify(inventory, files):
+        version = project(inventory)
+        if version["gate"] is None:
+            key = inventory.recorded
+            if key not in checked:
+                checked[key] = _contract(files)
+            pin = checked[key]
+            if pin in _CONTRACTS:
+                version = dict(gate=_CONTRACTS[pin], digests=[inventory.expanded],
+                               contract="itl-local-admission/v1", contractSha256=pin)
+        return inventory, version
+
+    return runner_inventory.read(tree, commits, sources=sources, project=identify)
+
+
 def read(tree, commits):
     """A missing tree leaves just its own gap."""
     keys = dict.fromkeys(c for c in commits if isinstance(c, str))
-    inventories = runner_inventory.read(tree, keys)
-    return {key: project(inventories.get(key)) for key in keys}
+    index = inventories(tree, keys)
+    return {key: index[key][1] if key in index else project(None) for key in keys}
