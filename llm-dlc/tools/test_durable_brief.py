@@ -1125,7 +1125,11 @@ class RealWorkAcceptanceCases(unittest.TestCase):
         self.assertEqual(admit_ev["settings"]["session"], "abaf5e8b-2258-41fb-b177-52fb6a14dcb7")
         self.assertEqual(gen_ev["action"], "brief")
 
-        doc12 = brief_records.reconstruct(REPO, "llm-dlc/loops/proof-follow-ups-brief.md", queue_root=REPO, include_git_history=True)
+        # Read the committed journal and Git history independently of later runs in the live watcher queue.
+        with tempfile.TemporaryDirectory() as queue:
+            doc12 = brief_records.reconstruct(
+                REPO, "llm-dlc/loops/proof-follow-ups-brief.md", queue_root=Path(queue), include_git_history=True
+            )
         # Reconstructed from committed repo (no unverified launch fabricated)
         self.assertTrue(any(c.get("kind") == "generated-handoff" for c in doc12["delivery"]["changelog"]))
         self.assertEqual(doc12["delivery"]["runs"], [])

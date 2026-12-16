@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-16T14:06:36.211Z",
-  "duration_seconds": 2666349,
+  "ended": "2026-12-16T14:07:04.927Z",
+  "duration_seconds": 2666378,
   "stats": {
     "turns": 4311,
-    "api_calls": 19638,
+    "api_calls": 19639,
     "tool_calls": 17185,
     "tool_errors": 173,
     "compactions": 47,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 48426,
-      "output_tokens": 8200156,
-      "cache_read_input_tokens": 6188930256,
-      "cache_creation_input_tokens": 29079063
+      "input_tokens": 48428,
+      "output_tokens": 8200647,
+      "cache_read_input_tokens": 6189327954,
+      "cache_creation_input_tokens": 29081500
     }
   },
   "tools": {
@@ -777,24 +777,24 @@
     {
       "index": 47,
       "started": "2026-12-15T18:48:15.213Z",
-      "ended": "2026-12-16T14:06:36.211Z",
+      "ended": "2026-12-16T14:07:04.927Z",
       "turns": 45,
-      "api_calls": 224,
+      "api_calls": 225,
       "usage": {
-        "input_tokens": 540,
-        "output_tokens": 142693,
-        "cache_read_input_tokens": 59284788,
-        "cache_creation_input_tokens": 513410
+        "input_tokens": 542,
+        "output_tokens": 143184,
+        "cache_read_input_tokens": 59682486,
+        "cache_creation_input_tokens": 515847
       },
-      "peak_context_tokens": 397700
+      "peak_context_tokens": 400137
     }
   ],
   "log": {
-    "sha256": "0bf05ca2675bde94feadbf72df6e8adb2abb407c873cdd609514dbeafc2f9371",
-    "bytes": 74680143,
-    "lines": 97055,
+    "sha256": "cf635c8cb1fc35a294103fc7c1a06a44569982d9aadb4a8d3c7c8ba12fb22792",
+    "bytes": 74684054,
+    "lines": 97061,
     "gzip_bytes": null,
-    "cutId": "7c8e11c75b178a8e6581017b0b1fc3b0e1a05643b7419d578ea0eb935547468d",
+    "cutId": "55930f78f90cd0b31fed7f4ef04de3b0c35e50566695c4cb4013684371d9be10",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -54685,6 +54685,14 @@
       "summary": "Ask for the next turn for the family getintheloop-north-star-2",
       "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
       "log_sha256": "0bf05ca2675bde94feadbf72df6e8adb2abb407c873cdd609514dbeafc2f9371"
+    },
+    {
+      "change_id": "nooymsxktmspuylllxnmoolynvrwsyzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate the historical brief test from live watcher runs",
+      "body": "The committed handoff fixture was picking up a later generated child from this machine's queue and failing predecessor validation. Read the same Git history and journal with an empty queue root. The failure reproduced before the change and all 24 durable brief tests passed afterwards.",
+      "log_sha256": "cf635c8cb1fc35a294103fc7c1a06a44569982d9aadb4a8d3c7c8ba12fb22792"
     }
   ],
   "logs": {
@@ -76693,6 +76701,15 @@
       "lines": 97055,
       "gzip_bytes": null,
       "cutId": "7c8e11c75b178a8e6581017b0b1fc3b0e1a05643b7419d578ea0eb935547468d",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "cf635c8cb1fc35a294103fc7c1a06a44569982d9aadb4a8d3c7c8ba12fb22792": {
+      "url": null,
+      "bytes": 74684054,
+      "lines": 97061,
+      "gzip_bytes": null,
+      "cutId": "55930f78f90cd0b31fed7f4ef04de3b0c35e50566695c4cb4013684371d9be10",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

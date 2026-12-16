@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a27f0f-a392-7401-982e-5c073d972ce9",
+  "status": "open",
+  "title": null,
+  "first_prompt": "We have made significant progress in a short time towards achieving our transformational goals with the current set of runs. Analyze the north star brief and recent changes for details.\n\nRecent direct",
+  "client": {
+    "tool": "codex",
+    "version": "0.178.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-16T13:50:37.001Z",
+  "ended": "2026-12-16T14:08:43.387Z",
+  "duration_seconds": 1086,
+  "stats": {
+    "turns": 1,
+    "api_calls": 91,
+    "tool_calls": 152,
+    "tool_errors": 6,
+    "compactions": 0,
+    "peak_context_tokens": 194528,
+    "usage": {
+      "input_tokens": 198721,
+      "output_tokens": 34484,
+      "cache_read_input_tokens": 10978583,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 73,
+    "Bash": 71,
+    "followup_task": 5,
+    "spawn_agent": 3
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-16T13:50:37.001Z",
+      "ended": "2026-12-16T14:08:43.387Z",
+      "turns": 1,
+      "api_calls": 91,
+      "usage": {
+        "input_tokens": 198721,
+        "output_tokens": 34484,
+        "cache_read_input_tokens": 10978583,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 194528
+    }
+  ],
+  "log": {
+    "sha256": "b9663be53d16e4a8ba69f7284f89a401aa5a92eab8b38c4869fc4a4cb1134a0a",
+    "bytes": 1458290,
+    "lines": 786,
+    "gzip_bytes": null,
+    "cutId": "ec3872d4e70926ba4901fbaf5420ee52eb2fc80ed68a1c1591d975d4f68a7721",
+    "generation": 1,
+    "stream": "01a27f0f-a392-7401-982e-5c073d972ce9"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "nooymsxktmspuylllxnmoolynvrwsyzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate the historical brief test from live watcher runs",
+      "body": "The committed handoff fixture was picking up a later generated child from this machine's queue and failing predecessor validation. Read the same Git history and journal with an empty queue root. The failure reproduced before the change and all 24 durable brief tests passed afterwards.",
+      "log_sha256": "b9663be53d16e4a8ba69f7284f89a401aa5a92eab8b38c4869fc4a4cb1134a0a"
+    }
+  ],
+  "logs": {
+    "b9663be53d16e4a8ba69f7284f89a401aa5a92eab8b38c4869fc4a4cb1134a0a": {
+      "url": null,
+      "bytes": 1458290,
+      "lines": 786,
+      "gzip_bytes": null,
+      "cutId": "ec3872d4e70926ba4901fbaf5420ee52eb2fc80ed68a1c1591d975d4f68a7721",
+      "stream": "01a27f0f-a392-7401-982e-5c073d972ce9",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}
