@@ -19,6 +19,22 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## The job that actually measured the result
+
+[Challenge the earlier exceptions](../tools/loop_review/claims.md#challenge-the-exceptions-with-earlier-evidence).
+The broader import resolves all 31 finite JVM questions left out by the direct comparison.
+It follows the 26 copied questions in two JUnit #6261 assessments back to the same worker receipt and 13 questions under revision 1 of the original plan.
+Another five in Commons Collections #701 cite a later job that used a previous attempt’s measurements.
+There are now **1,021 linked questions in 129 reviews**, covering 1,008 distinct pairs of observation job and question ID.
+The original 149 open questions and 111 other evidence classes remain outside this check.
+
+The earlier 230 exceptions left all 31 additional questions blocked.
+Keeping the [JUnit job](../../verification/results/2026/12/08/20261208-181053-pr-junit-framework-6-review-e8fa692f/result.json), the [Collections handoff job](../../verification/results/2026/12/10/20261210-034000-first-attempt-eviden-collections-701-land-3da4d0d6/result.json) and the [later Collections job](../../verification/results/2026/12/10/20261210-043223-pr-commons-collect-7-review-98dc3401/result.json) restored 26.
+The [earlier measuring job](../../verification/results/2026/12/10/20261210-043223-pr-commons-collect-7-review-a8c4c210/result.json) still changed from 2,400 to 600 seconds.
+It passed in 184 seconds on the original request.
+The last five questions became available only after protecting that request too.
+The [purpose rule at 2×](../tools/loop_review/examples/protect-jvm.json) already retained all four and reproduced byte for byte.
+
 ## When a setup change reaches a refutation
 
 [Trace the six refutations](../tools/loop_review/claims.md) at `73efcaffb19e9e7c4bdada73914ec6077f4510e9`.
@@ -45,7 +61,7 @@ The sets include no job with a new threshold crossing.
 291 questions remain unknown under every choice.
 149 were already open and 111 use other evidence classes, including seven more refutations.
 Another 26 refer to outputs from a different assessment and five cite reused measurements.
-Checking these last 31 needs an exact link to the earlier attempt and its registration.
+The [broader import](#the-job-that-actually-measured-the-result) checks the earlier attempts and registrations for those 31.
 The strict check therefore fails. Availability covers only the cited worker requests with other inputs fixed.
 
 A [2× alternative](../tools/loop_review/examples/protect-jvm.json) also keeps resolution unchanged.

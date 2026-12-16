@@ -6,6 +6,7 @@ import sys
 from . import PORTABLE, bundle, digest, encode, files
 
 EVIDENCE = "factory-question-links/v1"
+REUSE = "factory-question-origins/v1"
 SCOPES = ("original", "refuted", "all", "purposes")
 
 
@@ -16,6 +17,7 @@ def arguments(p):
                    help="read the question links against an independent pin")
     if not PORTABLE:
         p.add_argument("--against-git", action="store_true", help="rebuild job and question evidence locally")
+        p.add_argument("--follow-reuse", action="store_true", help="import earlier registrations and measuring jobs")
         p.add_argument("--save-evidence", type=Path, help="save the private projection from Git")
     p.add_argument("--protect", choices=SCOPES, default="original", help="keep the cited worker requests for this scope")
     p.add_argument("--save", type=Path, help="write the selected time receipt for verify or recheck")
@@ -26,12 +28,35 @@ def arguments(p):
     p.add_argument("--require-all", action="store_true", help="also fail on any unassessed question")
 
 
+def _links(row):
+    yield row
+    yield from row["tasks"]
+    if "measured" in row:
+        yield row["measured"]
+
+
 def _dependencies(row):
-    return {row["job"], *(t["job"] for t in row["tasks"])}
+    return {link["job"] for link in _links(row)}
+
+
+def _check_origin(row, schema):
+    if "registration" in row or "measured" in row:
+        if schema != REUSE or ("registration" in row and "measured" in row):
+            raise ValueError("unexpected earlier observation")
+        if "measured" in row:
+            if row["measured"]["job"] == row["job"]:
+                raise ValueError("a job cannot reuse itself")
+            for k in ("key", "runtimeSha256", "executionSha256"):
+                bundle._hex(row["measured"][k])
+        else:
+            origin = row["registration"]
+            bundle._hex(origin["planSha256"])
+            if origin["path"] != f"{origin['case']}/plan-revisions/{origin['revision']}.plan.json":
+                raise ValueError("inconsistent original registration")
 
 
 def _bind(evidence, original):
-    if (evidence["schema"] != EVIDENCE or evidence["revision"] != original["revision"]
+    if (evidence["schema"] not in (EVIDENCE, REUSE) or evidence["revision"] != original["revision"]
             or evidence["historySha256"] != original["historySha256"]):
         raise ValueError("question evidence belongs to another job history")
     inventory = evidence["inventory"]
@@ -60,7 +85,8 @@ def _bind(evidence, original):
             if (not outcomes <= {"matched", "unexpected difference"}
                     or row["verdict"] != ("refuted" if "unexpected difference" in outcomes else "established")):
                 raise ValueError("question verdict differs from cited outcomes")
-            for link in (row, *row["tasks"]):
+            _check_origin(row, evidence["schema"])
+            for link in _links(row):
                 job = link["job"]
                 decision = time[job]
                 fact = decision["evidence"]
@@ -82,7 +108,7 @@ def _bind(evidence, original):
 def _choice(rows, report, changed):
     decisions = {r["id"]: r for r in report["rows"]}
     states = []
-    refuted = indirect = 0
+    refuted = indirect = earlier = 0
     for row in rows:
         state = "unknown"
         if not row["gap"]:
@@ -90,7 +116,12 @@ def _choice(rows, report, changed):
             if any(d["open"] for d in cited):
                 state = "blocked"
                 refuted += row["verdict"] == "refuted"
-                indirect += not decisions[row["job"]]["open"]
+                donor = row.get("measured")
+                new_measurement = donor and decisions[donor["job"]]["open"]
+                if new_measurement:
+                    earlier += 1
+                elif not decisions[row["job"]]["open"]:
+                    indirect += 1
             elif all(d.get("recordedRequest") and d["recordedRequest"] == d["candidateRequest"] for d in cited):
                 state = "available"
         states.append(state)
@@ -100,6 +131,8 @@ def _choice(rows, report, changed):
     summary = dict(available=counts["available"], blocked=counts["blocked"], unknown=counts["unknown"],
                    blockedRefutations=refuted, setupOnly=indirect, openJobs=report["summary"]["open"],
                    unexpected=report["summary"]["unexpected"], restoredJobs=len(restored))
+    if any("measured" in row for row in rows):
+        summary["changedMeasurements"] = earlier
     return dict(states=states, restored=restored, summary=summary, receipt=files.receipt(report))
 
 
@@ -137,6 +170,10 @@ def compare(history, original, evidence, selected):
 
 
 def describe(report, sha):
+    copied = sum("registration" in q for q in report["rows"])
+    reused = sum("measured" in q for q in report["rows"])
+    if copied or reused:
+        print(f"Earlier work · {copied} questions under retained registrations · {reused} on reused measurements")
     print(f"{len(report['rows']):,} qualified questions in {report['withQuestions']}/{report['reviews']} reviews")
     for name in SCOPES:
         s = report["choices"][name]["summary"]
@@ -149,6 +186,10 @@ def describe(report, sha):
     if affected:
         first = next((r for r in affected if r["verdict"] == "refuted"), affected[0])
         print(f"Inspect {first['verdict']} · {first['case']} · {first['id']}")
+        if "measured" in first:
+            print("  Measurements from", first["measured"]["job"])
+        if "registration" in first:
+            print("  Original registration", first["registration"]["path"])
         for job in sorted(_dependencies(first)):
             d = report["jobs"][job]
             if d["changed"] and job not in choice["restored"]:
@@ -164,9 +205,12 @@ def run(args, offline):
     history, sha = files.load(args.history)
     if args.evidence:
         bundle._hex(args.evidence[1])
+    follow = getattr(args, "follow_reuse", False)
+    if follow and not args.against_git:
+        raise ValueError("--follow-reuse requires --against-git at import")
     if getattr(args, "against_git", False):
         from . import claim_capture
-        evidence = claim_capture.at(history["revision"], sha)
+        evidence = claim_capture.at(history["revision"], sha, follow=follow)
         if args.evidence and encode(files.read(*args.evidence)[0]) != encode(evidence):
             raise ValueError("question links differ from pinned Git evidence")
     elif not args.evidence or getattr(args, "save_evidence", None):

@@ -296,6 +296,7 @@ It can return the same proposal and draft from those inputs. Only the original h
 [Project evidence review](llm-dlc/tools/loop_review/claims.md) follows a time proposal through the observation and setup jobs cited by published JVM comparisons.
 The [importer](llm-dlc/tools/loop_review/claim_capture.py) checks the plan, handoff, worker inventories and both measured values against the same Git revision as the time history.
 The [reader](llm-dlc/tools/loop_review/claims.py) checks each cited receipt, withholds the link after any changed request and derives named or purpose exceptions.
+With [earlier evidence](llm-dlc/tools/loop_review/claims.md#challenge-the-exceptions-with-earlier-evidence), the [origin checks](llm-dlc/tools/loop_review/claim_origins.py) bind copied results to the original assessment and reused measurements to both worker receipts.
 The [browser](llm-dlc/tools/loop_review/claims_page.py) returns an ordinary time receipt for the selected alternative.
 [Working-tree review](llm-dlc/tools/loop_review/impact.md) compares two candidate source files against a pinned history and optional declaration of intent.
 The [impact reader](llm-dlc/tools/loop_review/impact.py) asks for budgets, step limits under those budgets and supported warnings in separate local processes.

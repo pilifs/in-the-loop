@@ -44,7 +44,8 @@ Other inputs stay fixed. Verdicts describe the original runs only.</p>
 <div id="totals" role="group" aria-label="Filter questions"></div>
 <div class="toolbar">
   <small>Availability requires matching JVM and setup requests.</small>
-  <div><button id="first">First blocked refutation →</button><button id="setup">Setup change only →</button></div>
+  <div><button id="reuse" hidden>Reused measurement →</button><button id="copy" hidden>Earlier plan →</button>
+    <button id="first">First blocked refutation →</button><button id="setup">Setup change only →</button></div>
 </div>
 <div class="review">
   <section id="catalog" aria-label="Questions">
@@ -59,13 +60,14 @@ Other inputs stay fixed. Verdicts describe the original runs only.</p>
 <p>Use a trusted reader and the same private history. This verifies the worker time receipt.
 Use the report digest separately to check the links to published questions.</p>
 <code id="verify" class="source"></code><div id="pins"></div>
-<p>The comparison traces direct finite JVM observations. It neither rechecks a claim nor predicts a cancellation.
+<p>The comparison follows the cited finite JVM observations and their handoffs. It neither rechecks a claim nor predicts a cancellation.
 Other evidence and missing links stay unknown.</p><div id="gaps"></div></details>
 </main><script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
 
 
 EXTRA = """
 body {font-variant-numeric:tabular-nums}
+.toolbar>div {display:flex;flex-wrap:wrap;gap:4px}
 #choices [aria-pressed=true] {background:#0f4847;color:white}
 #impact {font-weight:600;color:#17483f}
 #edit #limits {font-size:13px}
@@ -104,7 +106,7 @@ const box=el("question"),list=el("list"),search=el("search"),pageSize=40;
 const plans={original:"As proposed",refuted:"Protect refutations",all:"Protect all linked",purposes:"Keep whole purposes"};
 const labels={total:"All questions",blocked:"Blocked",available:"Available",unknown:"Unknown",refuted:"Refutations"};
 const tone={available:"preserved",blocked:"unexpected",unknown:"unknown",refuted:"intended"};
-const links=rows.map(r=>new Set(r.gap?[]:[r.job,...r.tasks.map(t=>t.job)]));
+const links=rows.map(r=>new Set(r.gap?[]:[r.job,...r.tasks.map(t=>t.job),...(r.measured?[r.measured.job]:[])]));
 let current,restored,pick,filter="total",matches=[];
 function add(parent,tag,text,cls){
   const item=document.createElement(tag);
@@ -154,6 +156,7 @@ function inspect(i){
   add(box,"p",row.statement);
   add(box,"div",row.gap ?? (state==="unknown"?"Missing evidence for at least one worker request.":
     state==="available"?"The cited requests match. Both recorded observations remain available.":
+    row.measured && changed(row.measured.job)?"The earlier measuring job changed. Its observations cannot carry into the later job.":
     changed(row.job)?"The JVM request changed. Its old result cannot answer this branch.":
     "A setup request changed. Its result remains open even if the JVM job keeps its limit."),"notice "+tone[state]);
   if(!row.gap){
@@ -166,7 +169,15 @@ function inspect(i){
       add(panel,"small","Observed");add(panel,"code",side.observed);
     }
     add(box,"h3","Worker requests");
-    worker(row.job,"JVM observations");
+    if(row.measured){
+      add(box,"p","The later attempt reused both observations. Both jobs must keep their original requests.");
+      worker(row.measured.job,"Original JVM measurement");
+      worker(row.job,"Reused for qualification");
+    }else{
+      if(row.registration)add(box,"p","This review cites an earlier registration in "+row.registration.assessment+
+        ", revision "+row.registration.revision+". Its copied results refer to the same execution.");
+      worker(row.job,"JVM observations");
+    }
     for(const t of row.tasks)worker(t.job,t.task);
   }
   const d=add(box,"details");
@@ -174,6 +185,15 @@ function inspect(i){
   pin(d,"Review",row.case+"/review.json");
   pin(d,"Review SHA-256",row.reviewSha256);
   if(row.gap)return;
+  if(row.measured){
+    pin(d,"Measurement key",row.measured.key);
+    pin(d,"Original execution SHA-256",row.measured.executionSha256);
+    pin(d,"Shared runtime SHA-256",row.measured.runtimeSha256);
+  }
+  if(row.registration){
+    pin(d,"Original registration",row.registration.path);
+    pin(d,"Original plan SHA-256",row.registration.planSha256);
+  }
   for(const side of ["parent","fix"])pin(d,side+" commit",row.revisions[side]);
   for(const k of ["plan","handoff","execution","observations"])pin(d,k+".json SHA-256",row[k+"Sha256"]);
 }
@@ -217,7 +237,12 @@ function choose(key){
   el("limits").textContent=num(s.openJobs)+" of "+num(time.total)+" worker requests changed · "+
     num(s.unexpected)+" unexpected decisions · "+num(time.unknown)+" jobs unassessed";
   const first=rows.findIndex((r,i)=>states[i]==="blocked" && r.verdict==="refuted");
-  const setup=rows.findIndex((r,i)=>states[i]==="blocked" && !changed(r.job));
+  const setup=rows.findIndex((r,i)=>states[i]==="blocked" && !changed(r.job) && !(r.measured && changed(r.measured.job)));
+  for(const [id,field] of [["reuse","measured"],["copy","registration"]]){
+    const n=rows.findIndex(r=>r[field]);
+    el(id).hidden=n<0;
+    el(id).onclick=()=>{filter="total";search.value="";show(n);box.focus();};
+  }
   el("setup").textContent="Setup change only · "+num(s.setupOnly)+" →";
   for(const [id,n] of [["first",first],["setup",setup]]){
     el(id).disabled=n<0;

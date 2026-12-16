@@ -107,3 +107,50 @@ For a direct finite original JVM observation, the importer checks the following 
 Availability means that the historical requests on this path match under the proposed time rule.
 Other inputs, including the readiness bundles and the order in which the jobs started, are held fixed.
 No comparison here requalifies a verdict, proves a theorem, models retries or executes the original job.
+
+## Challenge the exceptions with earlier evidence
+
+Run these commands after the direct import above.
+The original 230 named exceptions covered every direct link.
+Leave those choices intact and ask whether they still cover the cases that took evidence from an earlier run.
+
+```sh
+python3 "$tool" claims "$work/factory.loop" "$ex/earlier-stall-checks.json" \
+  --evidence "$work/questions.loop" "$pin" --protect all --check --save "$work/prior.json"
+python3 "$tool" claims "$work/factory.loop" "$work/prior.json" --against-git --follow-reuse \
+  --save-evidence "$work/earlier.loop" --html "$work/challenge.html" \
+  --expect 4dd84f274cdae16478ed67eda37e40bf0970f3d5beff6c3b554cd9996985de38
+```
+
+Select **Earlier plan**.
+The worker measured the original registration.
+Two later JUnit assessments copied its results, so one request supports both.
+Select **Reused measurement**.
+The qualification job evaluated an observation from an earlier attempt.
+Retain the qualification, the setup and the JUnit job, then see which links still need a change.
+
+```sh
+earlier=0dd8a808adae9ca66331f058c59c4b126037e7e0fdf15d5814c53e2f79a453e0
+python3 "$tool" diff "$work/factory.loop" --from-review "$work/prior.json" \
+  --keep-job 20261208-181053-pr-junit-framework-6-review-e8fa692f \
+  --keep-job 20261210-034000-first-attempt-eviden-collections-701-land-3da4d0d6 \
+  --keep-job 20261210-043223-pr-commons-collect-7-review-98dc3401 --save "$work/later.json"
+python3 -I -S "$work/reader.pyz" claims "$work/factory.loop" "$work/later.json" \
+  --evidence "$work/earlier.loop" "$earlier" --html "$work/measurement.html" \
+  --expect cecfe34cacaa015ee6934cb41ebfb72bf0ca17388c39a4bf73f291c56c6ce4d1
+```
+
+Only the measuring job still changes on these five paths.
+**Protect all linked** adds it and leaves the other 1,715 changed requests open.
+The whole-purpose alternative preserves all 1,021 links.
+[Results and original receipts](../../loops/getintheloop-north-star-results.md#the-job-that-actually-measured-the-result)
+
+The [origin checks](claim_origins.py) accept two forms of evidence.
+
+* A retained attempt or first-receipt publication names a frozen registration in a sibling assessment on the same revision pair. The importer requires the same claims, the original registration digest and identical handoff, execution and observation bytes. It checks the collector’s output inventory at the original paths.
+* A single measuring job precedes the job that took its results. Both inventories must match the execution, observations and runtime at their own paths. The measurement key must reproduce from the recorded field digests and agree across attempts. This checks the recorded key and outputs. Rebuilding the original class paths or measuring again needs the original runtime inputs.
+
+The broader projection uses a distinct schema.
+Pass `--follow-reuse` only when importing or checking it against Git.
+The portable reader uses the supplied projection’s own scope.
+No copied result counts as a new execution.

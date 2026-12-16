@@ -2,8 +2,8 @@
 import json
 import re
 
-from . import ROOT, capture, digest, encode
-from .claims import EVIDENCE
+from . import ROOT, capture, claim_origins, digest, encode
+from .claims import EVIDENCE, REUSE
 
 OBSERVATIONS = re.compile(r"runs/([A-Za-z0-9][A-Za-z0-9_.+-]{0,159})/observations\.json")
 
@@ -35,12 +35,12 @@ def _inputs(case, question):
         "plan.json", "handoff.json", f"runs/{match[1]}/execution.json", path)]
 
 
-def _link(case, review, q, records, collectors):
+def _link(case, review, q, records, collectors, *, follow=False):
     job, paths = _inputs(case, q)
     attempt = _single(review["attempts"], job=job)
-    if attempt.get("retainedFrom"):
+    if not follow and attempt.get("retainedFrom"):
         raise Gap("Evidence retained from another assessment")
-    if attempt.get("reusedObservations"):
+    if not follow and attempt.get("reusedObservations"):
         raise Gap("Measurements reused from another job")
     if job not in collectors or not all(p in records for p in paths):
         raise Gap("Missing worker output or source record")
@@ -49,26 +49,56 @@ def _link(case, review, q, records, collectors):
         raise Gap("Missing fulfilled collector receipt")
     if attempt["sourceCommit"] != collectors[job]["source"]:
         raise ValueError(f"conflicting attempt source for {job}")
-    for path in paths[2:]:
+    (plan_sha, plan), (hand_sha, hand), (exec_sha, run), (obs_sha, obs) = [records[p] for p in paths]
+    origin = measured = None
+    if follow:
+        origin = claim_origins.registration(case, review, plan, job, attempt)
+        if claim_origins.paths(origin, case, job, attempt) - records.keys():
+            raise Gap("Original measurement or registration unavailable")
+        if origin:
+            claim_origins.verify_registration(origin, records, job, plan, hand_sha, exec_sha, obs_sha)
+        elif attempt.get("retainedFrom"):
+            raise Gap("Original registration unavailable")
+    for name in paths[2:]:
+        path = origin["case"] + name[len(case):] if origin else name
         outputs = collectors[job]["outputs"]
         if path not in outputs:
             raise Gap("Collector did not inventory both outputs for this assessment")
         if records[path][0] != outputs[path]:
             raise ValueError(f"collected output digest mismatch at {path}")
-    (plan_sha, plan), (hand_sha, hand), (exec_sha, run), (obs_sha, obs) = [records[p] for p in paths]
     if (review["schema"], plan["schema"], hand["schema"], run["schema"], obs["schema"]) != (
             "project-pr-review/v1", "project-review-plan/v1", "project-setup-handoff/v1",
             "project-execution/v1", "public-observations/v1"):
         raise Gap("Unsupported project record format")
-    if run.get("measurement", {}).get("reused"):
-        raise Gap("Measurements reused from another job")
+    if run.get("measurement", {}).get("reused") or attempt.get("reusedObservations"):
+        if not follow or origin or not attempt.get("reusedObservations"):
+            raise Gap("Measurements reused from another job")
+        link = attempt["reusedObservations"]
+        if link["from"] != link["measuredBy"]:
+            raise Gap("Multiple earlier measurements in a chain")
+        earlier = _single(review["attempts"][:review["attempts"].index(attempt)], job=link["from"])
+        if earlier["job"] not in collectors:
+            raise Gap("Original measurement job unavailable")
+        measured = claim_origins.measurement(case, job, earlier, records, collectors)
+        if (link["key"] != measured["key"] or link["records"] != run["measurement"]["records"]):
+            raise ValueError(f"reused measurement differs from review at {case}")
     if (run["job"] != job or run["observations"] != "observations.json"
             or any(doc[k] != review[k] for k in ("url", "revisions") for doc in (plan, hand, run))
-            or not plan_sha == review["planSha256"] == run["planSha256"] or hand_sha != run["handoffSha256"]):
+            or plan_sha != review["planSha256"] or hand_sha != run["handoffSha256"]
+            or run["planSha256"] != (origin["planSha256"] if origin else plan_sha)):
         raise ValueError(f"execution differs from registered inputs at {case}")
     tasks = hand["tasks"]
     if not tasks or any(t["jobStatus"] != "passed" for t in tasks):
         raise Gap("No complete setup handoff")
+    deployment, sides = _observations(case, plan, run, obs, q)
+    return dict(job=job, receiptSha256=attempt["receiptSha256"], revisions=review["revisions"],
+                planSha256=plan_sha, handoffSha256=hand_sha, observationsSha256=obs_sha, executionSha256=exec_sha,
+                **({"registration": origin} if origin else {}), **({"measured": measured} if measured else {}),
+                deployment=deployment, expected=q["expected"], sides=sides,
+                tasks=[dict(job=t["job"], task=t["task"], receiptSha256=t["jobReceiptSha256"]) for t in tasks])
+
+
+def _observations(case, plan, run, obs, q):
     claim = _single(plan["claims"], id=q["id"])
     if any(encode(claim.get(k)) != encode(q.get(k)) for k in ("statement", "expected", "control")):
         raise ValueError(f"question differs from plan at {case}")
@@ -82,16 +112,13 @@ def _link(case, review, q, records, collectors):
     for side in ("parent", "fix"):
         reported = q["sides"][side]
         executed = _single(run["rows"], claim=q["id"], side=side)
-        measured = _single(deployments[deployment]["observations"], id=q["id"], side=side)
-        if not encode(executed["outcome"]) == encode(reported["observed"]) == encode(measured["outcome"]):
+        observation = _single(deployments[deployment]["observations"], id=q["id"], side=side)
+        if not encode(executed["outcome"]) == encode(reported["observed"]) == encode(observation["outcome"]):
             raise ValueError(f"observation differs for {q['id']} on {side} at {case}")
-        if {"matched": "matched", "refuted": "unexpected difference"}.get(measured["prediction"]) != reported["outcome"]:
+        if {"matched": "matched", "refuted": "unexpected difference"}.get(observation["prediction"]) != reported["outcome"]:
             raise ValueError(f"reported outcome differs from measured prediction for {q['id']} at {case}")
         sides[side] = dict(outcome=reported["outcome"], observed=reported["observed"])
-    return dict(job=job, receiptSha256=attempt["receiptSha256"], revisions=review["revisions"],
-                planSha256=plan_sha, handoffSha256=hand_sha, observationsSha256=obs_sha, executionSha256=exec_sha,
-                deployment=deployment, expected=claim["expected"], sides=sides,
-                tasks=[dict(job=t["job"], task=t["task"], receiptSha256=t["jobReceiptSha256"]) for t in tasks])
+    return deployment, sides
 
 
 def _read(tree, paths):
@@ -101,7 +128,7 @@ def _read(tree, paths):
     return {p: (digest(raw), json.loads(raw)) for p, raw in blobs.items()}
 
 
-def collect(tree, collectors):
+def collect(tree, collectors, *, follow=False):
     paths = set(tree.list_paths("verification/projects"))
     cases = sorted(p.removesuffix("/review.json") for p in paths if p.endswith("/review.json"))
     if not cases:
@@ -121,22 +148,37 @@ def collect(tree, collectors):
                 except Gap:
                     pass
         records = _read(tree, wanted & paths)
+        if follow:
+            extra = set()
+            for case in batch:
+                plan_path = f"{case}/plan.json"
+                if plan_path not in records:
+                    continue
+                _, review = reviews[f"{case}/review.json"]
+                for attempt in review["attempts"]:
+                    job = attempt["job"]
+                    if f"{case}/runs/{job}/execution.json" in records:
+                        origin = claim_origins.registration(case, review, records[plan_path][1], job, attempt)
+                        extra.update(claim_origins.paths(origin, case, job, attempt))
+            records.update(_read(tree, extra & paths))
         for case in batch:
             sha, review = reviews[f"{case}/review.json"]
             for q in review.get("qualifiedQuestions", []):
                 row = dict(case=case, reviewSha256=sha, id=q["id"], verdict=q["verdict"], statement=q["statement"],
                            evidenceClass=q.get("evidenceClass"), gap=None)
                 try:
-                    row.update(_link(case, review, q, records, collectors))
+                    row.update(_link(case, review, q, records, collectors, follow=follow))
                 except Gap as exc:
                     row["gap"] = str(exc)
                 rows.append(row)
     return dict(inventory=inventory, rows=rows)
 
 
-def at(revision, history_sha):
+def at(revision, history_sha, *, follow=False):
     tree = capture.LocalTree(ROOT, revision)
     collectors = {}
+
+    names = ("/execution.json", "/observations.json") + (("/runtime.json",) if follow else ())
 
     def observe(job, result):
         if not result:
@@ -144,7 +186,7 @@ def at(revision, history_sha):
         outputs = {}
         for item in result.get("outputs") or ():
             path = item["path"]
-            if path.startswith("verification/projects/") and path.endswith(("/execution.json", "/observations.json")):
+            if path.startswith("verification/projects/") and path.endswith(names):
                 if path in outputs:
                     raise ValueError(f"ambiguous output at {path}")
                 outputs[path] = item["sha256"]
@@ -154,4 +196,5 @@ def at(revision, history_sha):
 
     if digest(encode(capture.capture(tree, observe=observe))) != history_sha:
         raise ValueError("time history differs from the project evidence revision")
-    return dict(schema=EVIDENCE, revision=revision, historySha256=history_sha, **collect(tree, collectors))
+    return dict(schema=REUSE if follow else EVIDENCE, revision=revision, historySha256=history_sha,
+                **collect(tree, collectors, follow=follow))

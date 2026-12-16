@@ -60,6 +60,19 @@ class Review(unittest.TestCase):
         self.assertEqual(kept["states"], ["available"])
         self.assertEqual(kept["restored"], [setup["id"]])
         self.assertFalse(files.reproduce(kept["receipt"], h, sha)["summary"]["open"])
+        # If the unchanged job took measurements from an earlier job, the
+        # measuring request matters even when setup itself is unchanged.
+        measuring = dict(setup, id="three")
+        measuring["sources"] = [dict(path="three/result.json", sha256="c"*64), dict(path="three/index.json")]
+        h["jobs"].insert(1, measuring)
+        sha = digest(encode(h))
+        links.update(schema=claims.REUSE, historySha256=sha)
+        row["measured"] = dict(job="three", receiptSha256="c"*64, key=sha, runtimeSha256=sha, executionSha256=sha)
+        report = files.review(h, sha, kept["receipt"]["policy"])
+        choices = claims.compare(h, report, links, "original")["choices"]
+        self.assertEqual(choices["original"]["summary"]["setupOnly"], 0)
+        self.assertEqual(choices["original"]["states"], ["blocked"])
+        self.assertEqual(choices["all"]["restored"], ["three"])
         row["tasks"][0]["receiptSha256"] = "b"*64
         with self.assertRaisesRegex(ValueError, "matching collected pass"):
             claims.compare(h, report, links, "all")
