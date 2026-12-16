@@ -903,7 +903,9 @@
     "jobs/script_inventory.py",
     "lib/benchmark/trusted-kernel/verdict_qualification.py",
     "llm-dlc/tools/brief_queue.py",
+    "llm-dlc/tools/loop_review/worker_version.py",
     "llm-dlc/tools/vm_inventory.py",
+    "llm-dlc/tools/writer_service.py",
     "verification/experiments/pr-first-attempt-evidence/writer_replay.py",
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py",
     "verification/replay/replay_workflows.py",
@@ -6070,6 +6072,11 @@
     "lib/tools/cost_inventory.py",
     "llm-dlc/tools/backlog_projects.py",
     "llm-dlc/tools/brief_queue.py",
+    "llm-dlc/tools/loop_review/branch.py",
+    "llm-dlc/tools/loop_review/prepared_logs.py",
+    "llm-dlc/tools/loop_review/published.py",
+    "llm-dlc/tools/loop_review/runner_case.py",
+    "llm-dlc/tools/loop_review/worker_version.py",
     "llm-dlc/tools/promotion_records.py",
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/sync.py",
@@ -6078,6 +6085,7 @@
     "llm-dlc/tools/viewer_snapshot/snapshot_inventory.py",
     "llm-dlc/tools/vm_inventory.py",
     "llm-dlc/tools/writer_projections.py",
+    "llm-dlc/tools/writer_service.py",
     "verification/capture.py",
     "verification/experiments/pr-first-attempt-evidence/writer_replay.py",
     "verification/experiments/proof-backlog-stages-2-3/intake.py",
@@ -7109,12 +7117,14 @@
     "llm-dlc/tools/test_brief_batch.py",
     "llm-dlc/tools/test_commit_only.py",
     "llm-dlc/tools/test_early_setup.py",
+    "llm-dlc/tools/test_loop_review.py",
     "llm-dlc/tools/test_performance.py",
     "llm-dlc/tools/test_queue_keeping.py",
     "llm-dlc/tools/test_retired.py",
     "llm-dlc/tools/test_shared_working_copy.py",
     "llm-dlc/tools/test_single_run.py",
     "llm-dlc/tools/test_turn_split.py",
+    "llm-dlc/tools/test_writer_maintenance.py",
     "llm-dlc/tools/test_writer_private.py",
     "llm-dlc/tools/test_writer_staging.py",
     "verification/test_capture.py",
@@ -7139,15 +7149,24 @@
     "lib/benchmark/external-upgrades/pin.py",
     "lib/benchmark/run.py",
     "llm-dlc/tools/batch_commands.py",
+    "llm-dlc/tools/benchmark_upcoming.py",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/feature-loop.sh",
+    "llm-dlc/tools/loop_review/capacity_versions.py",
+    "llm-dlc/tools/loop_review/project_branch.py",
+    "llm-dlc/tools/loop_review/scope_branch.py",
+    "llm-dlc/tools/loop_review/worker_version.py",
     "llm-dlc/tools/proof_line.py",
     "llm-dlc/tools/queue_keeping.py",
+    "llm-dlc/tools/rehearse_keeper.py",
     "llm-dlc/tools/run_common.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/sync_commands/check.py",
+    "llm-dlc/tools/upcoming_work.py",
     "llm-dlc/tools/worker_view.py",
+    "llm-dlc/tools/writer_service.py",
+    "llm-dlc/tools/writer_upcoming.py",
     "verification/blind-caller/collector.py",
     "verification/capture.py",
     "verification/experiments/event-driven-commits-hardening/settlement.py",
@@ -7173,7 +7192,7 @@
     "examples/349-commons-text-csv-upgrade/target.json",
     "examples/README.md"
    ],
-   "pagesCount": 47,
+   "pagesCount": 49,
    "records": [
     "llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md",
     "llm-dlc/loops/05-first-attempt-evidence-hardening.md",
@@ -7182,7 +7201,7 @@
     "llm-dlc/loops/19-setup-hardening.md",
     "llm-dlc/loops/application-core.md"
    ],
-   "recordsCount": 51
+   "recordsCount": 53
   },
   {
    "script": "verification/preservation/campaign.py",
@@ -7903,6 +7922,7 @@
     "lib/tools/test_changed_selection.py"
    ],
    "code": [
+    "llm-dlc/tools/loop.py",
     "llm-dlc/tools/writer_reviews.py"
    ],
    "pages": [
@@ -7962,6 +7982,7 @@
     "lib/tools/test_changed_selection.py"
    ],
    "code": [
+    "llm-dlc/tools/loop.py",
     "llm-dlc/tools/writer_reviews.py"
    ],
    "pages": [
@@ -9830,9 +9851,10 @@
    "tests": [],
    "code": [],
    "pages": [
-    "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/observations.json"
+    "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/observations.json",
+    "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs/20261216-132810-loop-test-3f658875dd040aa2164d/observations.json"
    ],
-   "pagesCount": 1,
+   "pagesCount": 2,
    "records": [],
    "recordsCount": 0
   },
@@ -9853,8 +9875,10 @@
    "code": [
     "verification/replay/replay_workflows.py"
    ],
-   "pages": [],
-   "pagesCount": 0,
+   "pages": [
+    "itl/changes/2026/12/recover-queue-start-b9968bd0e44fa162.md"
+   ],
+   "pagesCount": 1,
    "records": [],
    "recordsCount": 0
   },
@@ -10130,13 +10154,13 @@
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "setups",
-   "jobs": 1,
-   "lastJob": "20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38",
+   "jobs": 2,
+   "lastJob": "20261216-091031-loop-test-639840d9f8cf3204a5ba",
    "lastJobStatus": "passed",
    "lastWorkedAt": "2556e9c8ff22a8917af625f9f228d79857292c58",
    "replayCheck": {
     "kind": "job",
-    "by": "20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38",
+    "by": "20261216-091031-loop-test-639840d9f8cf3204a5ba",
     "at": "2556e9c8ff22a8917af625f9f228d79857292c58"
    },
    "tests": [],
@@ -11277,23 +11301,23 @@
     "verification/storage/current-drive/exercise.py"
    ],
    "pages": [
+    "itl/changes/2026/12/runner-admission-probes-be885cd5248ab838.md",
+    "itl/changes/2026/12/step-timeout-journal-896a1d6d43e2909f.md",
+    "itl/changes/2026/12/worker-slot-replay-66e00ced3ea48000.md",
     "lib/README.md",
     "lib/tests/costs.json",
-    "verification/README.md",
-    "verification/experiments/event-driven-commits-hardening/case-receipts.json",
-    "verification/experiments/java-pr-intake-2026-11-30/validation.json",
-    "verification/experiments/java-pr-project-depth/validation.json"
+    "verification/README.md"
    ],
-   "pagesCount": 6,
+   "pagesCount": 9,
    "records": [
     "llm-dlc/loops/build-orchestration.md",
     "llm-dlc/loops/example-targets.md",
     "llm-dlc/loops/foundations-observations.md",
+    "llm-dlc/loops/getintheloop-north-star-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
-    "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
-    "llm-dlc/loops/in-the-loop-setup-as-a-tool-brief-results.md"
+    "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md"
    ],
-   "recordsCount": 10
+   "recordsCount": 11
   },
   {
    "script": "verification/test_workflow_replay.py",
