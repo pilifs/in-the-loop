@@ -1,0 +1,58 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "c0a4f75d4e4cf602b513f02a4eeac83f0309dd1634fb9fb3067cb3951299e43a",
+  "runtimeSha256": "9c5dca47004edc01cb63e1cb4d0fc7ed1d229b977938f1604061c87fe1ca3b63",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "7d5ce7716b5de9e359debbd9ad5145d3d97b80340ff0f106a6a521aa7f37488a",
+    "caller/calibration/client/LegacyField.java": "792bee75f6d19bfb32068119c9d565c51fc28ca33e36b6daa2d5255d220ad984"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "a51f79151fc622c75c01d4bfbb2e8d894f6b7cd6254437f8163642c9ac2266ca",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+        "calibration/client/LegacyField.class": "f368eb649ebd633d331bc0d434860babe733a541d44a079ebe5feae2ff6d0107"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "legacy",
+          "outcome": {
+            "throws": "java.lang.IllegalAccessError"
+          },
+          "exceptionContext": {
+            "types": [
+              "java.lang.IllegalAccessError"
+            ]
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "factory",
+          "outcome": {
+            "return": "factory|2"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "legacy",
+          "outcome": {
+            "return": "legacy|2"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "factory",
+          "outcome": {
+            "return": "factory|2"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
