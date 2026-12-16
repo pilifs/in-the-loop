@@ -104,11 +104,21 @@ Suppose the operator expects only test jobs to be affected by reducing that numb
 
 ```sh
 python3 "$tool" workers "$out/jobs.loop" --limit 8 --allow test \
-  --expect 5953b32fae51570417a4a1786798420a624338dacf3de8ad54afa53bdf03d763
+  --html "$out/workers.html" --package "$out/private-workers.zip" \
+  --expect 75cf700383ec3fbe90fd89982bb15b8a0e4b50c4a5de954c7dcbd3c8e9607b74
 python3 "$tool" workers "$out/jobs.loop" --limit 8 --allow test \
   --job 20261205-065203-formal-stream-baseli-monolith-units-separ-d830088a
 python3 "$tool" workers "$out/jobs.loop" --limit 10 --allow test --check
 ```
+
+Select **First conflict** in `workers.html`.
+Within the job, choose **10** and **13** to keep that job in view as the comparison changes.
+Its eight known peers establish a conflict at eight.
+At ten, other workers may have held slots.
+At thirteen, the limit is unchanged.
+**First tie** opens an earlier group whose members cannot be individually identified as conflicting.
+The private ZIP includes the full input, the report, the reader and one command per ceiling in the chart.
+Compare the pins independently before depending on the result.
 
 Each comparison changes only the worker-count ceiling at that admission.
 The other jobs keep their recorded assignments.
@@ -120,7 +130,7 @@ Use `--json` to inspect every job and the groups.
 
 New receipts give the active sequence numbers in the [runner’s own order](../../../jobs/worker_slots.py).
 A missing peer receipt still occupies a slot if listed.
-The reader rejects duplicate assignments and checks that released claims cannot reappear.
+The reader rejects duplicate assignments and checks for backward clocks, vanished claims with later finishes and released claims that reappear.
 For older receipts the [reader](workers.py) groups first attempts by machine label, PID, worker revision, code digest, isolation and budgets.
 It assumes stable clocks and a unique runner within overlapping intervals of that group.
 A peer must have started strictly before admission and finished strictly after the selected job started.
@@ -132,3 +142,23 @@ If three peers overlap and seven jobs start together, at least two of those seve
 A group contributes only the excess beyond the ceiling and only when the peers alone do not already settle each member.
 The minimum number of affected passes assumes every other result in the group took an excess slot first.
 Individual outcomes for the unresolved group remain unknown.
+
+## Check the bounds against generated schedules
+
+The same reader includes a [seeded experiment](worker_simulation.py).
+Run it in the checkout, or substitute `reader.pyz` for the tool after extracting the worker package.
+
+```sh
+python3 "$tool" simulate --seed 42 --runs 500 \
+  --expect 4fb748297f2adf7aafd240a123545dbbe61ffb23887562ef18360d63837434c4
+```
+
+Each schedule admits 80 jobs to a pool of 3 to 16 workers.
+About 18% request an extra free slot for foreground work.
+The generator tracks starts and releases at subsecond precision and independently computes which claims would conflict with a tighter or equal limit.
+It drops about 12% of receipts while leaving their slot usage intact.
+The comparison with claim records must identify every retained conflict.
+The comparison using only whole-second clocks must stay within the known conflicts, passes, changes outside scope and members of each tied group.
+The command reports the first failing schedule and how to reproduce it.
+The sample exercises the reader under missing evidence.
+It supplies neither a theorem nor a measurement of real queue throughput.

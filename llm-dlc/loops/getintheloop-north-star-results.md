@@ -42,6 +42,20 @@ Replaying the collected receipts with one worker identified both conflicting job
 This exercise used the ordinary runner with fixture commands.
 The historical comparison had no such snapshots.
 
+The [chart](../tools/loop_review/admissions.md#change-the-worker-ceiling) shows all thirteen ceilings.
+The desktop and mobile views both followed the first identifiable conflict at eight workers to an unknown outcome at ten and an unchanged gate at thirteen.
+All thirteen report digests matched the commands in the private export.
+The reader ran offline with no checkout, network, executable search path or site packages.
+On the same host, with warm files, seven new processes at each endpoint took a median 155 ms per comparison including input verification and terminal output.
+This excludes the chart and the Git import.
+
+The [simulation](../tools/loop_review/admissions.md#check-the-bounds-against-generated-schedules) used seed 42 with Python 3.14.
+Across 500 generated schedules it retained 35,157 of 40,000 starts.
+The claim records identified all 25,550 conflicts among the retained starts.
+Whole-second clocks alone identified 10,860 conflicts and established a lower bound of 11,736 with the 656 tied groups.
+Every bound held in this sample.
+An edited assignment that omitted an earlier job before its recorded finish produced a baseline violation.
+
 ## Which jobs need a pass before collection?
 
 [Open or reproduce the admissions review](../tools/loop_review/admissions.md).

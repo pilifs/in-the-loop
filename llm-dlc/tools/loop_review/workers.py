@@ -1,6 +1,5 @@
 """Fork just the worker-count gate at each admission, leaving peers on their original schedule."""
 from collections import Counter, defaultdict
-import json
 import re
 import sys
 
@@ -42,7 +41,7 @@ def _prepare(facts, inputs):
         elif group and inputs[key].get("attemptNumber") == 1 and (interval := _interval(fact)):
             spans[group].append((key, *interval))
     for instance in assignments.values():
-        previous, prior, identity = 0, set(), None
+        previous, prior, identity, latest = 0, set(), None, None
         for n, (key, group, record) in sorted(instance.items()):
             # Missing receipts are allowed. A previous observation can still
             # show that a running assignment had already returned its slot.
@@ -50,7 +49,25 @@ def _prepare(facts, inputs):
                 issues[key].append("runner identity changed in one instance")
             if any(k < previous and k not in prior for k in record["active"]):
                 issues[key].append("released assignment reappeared")
-            previous, prior, identity = n, set(record["active"]), group
+            # A released slot cannot outlive its replacement's admission.
+            # Check only disappearing peers. Later reappearances are covered
+            # above. A missing receipt supplies no clock constraint.
+            fact = facts[key]
+            at = admission.clock(fact.get("admittedAt"))
+            start = admission.clock(fact.get("startedAt"))
+            end = admission.clock(fact.get("finishedAt"))
+            if (at and latest and at < latest) or (at and start and at > start) or (start and end and start > end):
+                issues[key].append("worker clocks disagree with claim order")
+            latest = at or latest
+            occupied = set(record["active"])
+            boundary = at or start
+            if previous and boundary:
+                for old in (prior | {previous}) - occupied:
+                    if old in instance:
+                        finish = admission.clock(facts[instance[old][0]].get("finishedAt"))
+                        if finish and finish > boundary:
+                            issues[key].append(f"claim {old} missing before its recorded finish")
+            previous, prior, identity = n, occupied, group
     overlaps = {}
     for intervals in spans.values():
         # Process starts in clock order, holding only the intervals which
@@ -155,46 +172,3 @@ def review(data, sha, limit, allow):
     return dict(schema="factory-worker-review/v1", ties=ties, revision=history["revision"], historySha256=sha,
                 rulesSha256=files.source_digest(slots), readerSha256=files.source_digest(sys.modules[__name__]),
                 limit=limit, allow=allow, summary=summary, rows=rows)
-
-
-def run(args, offline):
-    sys.addaudithook(offline)
-    data, sha = files.read(args.history)
-    report = review(data, sha, args.limit, sorted(set(args.allow or [])))
-    result = digest(encode(report))
-    if args.expect and args.expect != result:
-        raise ValueError("worker review differs from the supplied pin")
-    s = report["summary"]
-    if args.job:
-        key = args.job
-        rows = {r["id"]: r for r in report["rows"]}
-        if key not in rows:
-            raise ValueError("job outside this history")
-        row = rows[key]
-        keys = {key, *row["peers"]}
-        tie = next((g for g in report["ties"] if key in g["members"]), None)
-        if tie:
-            keys.update(tie["members"])
-        facts = {r["id"]: r for r in data["history"]["jobs"] if r["id"] in keys}
-        evidence = {k: dict(facts[k], worker=data["inputs"][k].get("worker")) for k in keys}
-        print(json.dumps(dict(row=row, tie=tie, evidence=evidence, reportSha256=result), indent=2, sort_keys=True))
-    elif args.json:
-        sys.stdout.buffer.write(encode(report) + b"\n")
-    else:
-        print(f"{s['total']:,} jobs · {s['exact']} claim snapshots · {s['bounded']:,} clock bounds · "
-              f"{s['violations']} violations")
-        print(" · ".join(f"{s[k]} {k}" for k in ("preserved", "intended", "unexpected", "unknown")))
-        print(f"Worker ceiling {args.limit} · {s['changed']} identified conflicts ({s['passes']} historical passes)")
-        print(f"At least {s['minimum']} conflicts including tied starts · at least {s['minimumPasses']} historical passes")
-        if s["extraUnexpected"]:
-            print(f"Additional out-of-scope changes within ties · at least {s['extraUnexpected']}")
-        for reason, count in sorted(s["gaps"].items()):
-            print(f"{count} · {reason}")
-        if s["first"]:
-            print("First identified conflict ·", s["first"])
-        if report["ties"]:
-            first = report["ties"][0]
-            print(f"First unresolved group · {first['at']} · at least {first['extra']} of {len(first['members'])} starts")
-        print("Independent decisions at recorded occupancy. Later execution remains open.")
-        print("Report SHA-256", result)
-    return int(bool(s["violations"] or args.check and (s["unexpected"] or s["extraUnexpected"])))

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-15T23:56:15.619Z",
-  "duration_seconds": 9083,
+  "ended": "2026-12-16T00:00:34.642Z",
+  "duration_seconds": 9342,
   "stats": {
     "turns": 7,
-    "api_calls": 755,
-    "tool_calls": 1298,
+    "api_calls": 775,
+    "tool_calls": 1337,
     "tool_errors": 19,
     "compactions": 4,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 1468739,
-      "output_tokens": 292933,
-      "cache_read_input_tokens": 148503917,
+      "input_tokens": 1484194,
+      "output_tokens": 298420,
+      "cache_read_input_tokens": 154131699,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 652,
-    "Bash": 578,
-    "apply_patch": 18,
+    "exec": 672,
+    "Bash": 595,
+    "apply_patch": 20,
     "spawn_agent": 18,
     "followup_task": 16,
     "send_message": 13,
@@ -50,6 +50,7 @@
     "llm-dlc/tools/loop_review/admission.py",
     "llm-dlc/tools/loop_review/admission_capture.py",
     "llm-dlc/tools/loop_review/admission_page.py",
+    "llm-dlc/tools/loop_review/admissions.md",
     "llm-dlc/tools/loop_review/admissions.py",
     "llm-dlc/tools/loop_review/capture.py",
     "llm-dlc/tools/loop_review/files.py",
@@ -119,24 +120,24 @@
     {
       "index": 4,
       "started": "2026-12-15T23:30:48.956Z",
-      "ended": "2026-12-15T23:56:15.619Z",
+      "ended": "2026-12-16T00:00:34.642Z",
       "turns": 1,
-      "api_calls": 146,
+      "api_calls": 166,
       "usage": {
-        "input_tokens": 275018,
-        "output_tokens": 54839,
-        "cache_read_input_tokens": 26097685,
+        "input_tokens": 290473,
+        "output_tokens": 60326,
+        "cache_read_input_tokens": 31725467,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 272738
+      "peak_context_tokens": 287968
     }
   ],
   "log": {
-    "sha256": "460282c1e706025bc861cf583e2c86d11cf10985cd65e88c86286ce5559a5085",
-    "bytes": 11824269,
-    "lines": 6005,
+    "sha256": "023b83a25c265c370e52f26a73985a186ef5f54272cb34b9a71a1bf7b958cb40",
+    "bytes": 11953126,
+    "lines": 6176,
     "gzip_bytes": null,
-    "cutId": "f1b17525da33dab09bbb32304bab36edf2f822bd0e11807d167dbdae4c410251",
+    "cutId": "5eb575d7e2095c82feee6d558020d91338c7a4194fde8a81430f610e28f7e86d",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -261,6 +262,14 @@
       "summary": "Record active worker assignments and review lower slot limits",
       "body": "Record a local sequence and active claims under the runner lock before dispatch. Use the same worker-count rule for early setup and ordinary work in replay. For older receipts separate strict overlaps from unavoidable conflicts in groups starting in the same second.\n\nAt 73efcaff a ceiling of eight conflicts with at least 44 admissions at recorded occupancy, including at least 37 passes. A local two-worker trial with three jobs reproduced all three assignments, including the order of two starts in one second. Selected checks passed 164 suites with 2,916 tests executed and two skips. Cost lint passed.",
       "log_sha256": "460282c1e706025bc861cf583e2c86d11cf10985cd65e88c86286ce5559a5085"
+    },
+    {
+      "change_id": "nrywvuuvurnxuurttmmknuyqwyvtmtvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare worker ceilings offline and simulate incomplete histories",
+      "body": "Track a job across a chart of worker ceilings. Export the chart with peer evidence, a reader and a digest for each decision report. Flag an assignment that drops a peer before its recorded finish. Add a seeded simulation with early setup, delayed starts and releases, missing receipts and whole-second clocks.\n\nChromium at 390 and 1,280 pixels and the isolated reader agreed on all thirteen ceilings. Seed 42 generated 500 schedules and 40,000 starts. The 35,157 retained assignments reproduced all 25,550 conflicts and every bound held when reduced to clocks. All 275 selected tests in nine suites and cost lint passed.",
+      "log_sha256": "023b83a25c265c370e52f26a73985a186ef5f54272cb34b9a71a1bf7b958cb40"
     }
   ],
   "logs": {
@@ -396,6 +405,15 @@
       "lines": 6005,
       "gzip_bytes": null,
       "cutId": "f1b17525da33dab09bbb32304bab36edf2f822bd0e11807d167dbdae4c410251",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "023b83a25c265c370e52f26a73985a186ef5f54272cb34b9a71a1bf7b958cb40": {
+      "url": null,
+      "bytes": 11953126,
+      "lines": 6176,
+      "gzip_bytes": null,
+      "cutId": "5eb575d7e2095c82feee6d558020d91338c7a4194fde8a81430f610e28f7e86d",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

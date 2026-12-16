@@ -48,7 +48,10 @@ class Review(unittest.TestCase):
         data["inputs"]["b"]["worker"]["assignment"]["early"] = True
         self.assertEqual(workers.review(data, "pin", 2, ["test"])["summary"]["changed"], 2)
         data["inputs"]["b"]["worker"]["assignment"]["active"] = []
-        self.assertEqual(workers.review(data, "pin", 2, ["test"])["summary"]["violations"], 1)
+        invalid = workers.review(data, "pin", 2, ["test"])
+        self.assertEqual(invalid["summary"]["violations"], 2)
+        self.assertIn("missing before its recorded finish", invalid["rows"][1]["violations"][0])
+        self.assertIn("reappeared", invalid["rows"][2]["violations"][0])
 
     def test_gate_exceptions_must_cover_the_earlier_and_the_hidden_change(self):
         def moment(n):

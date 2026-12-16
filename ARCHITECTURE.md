@@ -296,6 +296,9 @@ Under the same budget lock the [runner](jobs/pipeline.py) releases claims and on
 The runner uses the [worker-count rule](jobs/worker_slots.py) and includes its assignment sequence and active peers in the claim and result.
 [Worker review](llm-dlc/tools/loop_review/workers.py) applies the same rule to those inputs or bounds earlier occupancy from strict clock overlaps.
 It distinguishes individual conflicts from unavoidable excess among jobs admitted in the same second.
+The [offline chart](llm-dlc/tools/loop_review/worker_page.py) presents separate, reproducible comparisons across limits.
+The [worker CLI](llm-dlc/tools/loop_review/worker_cli.py) exports the reader, history and comparison commands together.
+`loop.py simulate` [generates schedules](llm-dlc/tools/loop_review/worker_simulation.py) to check the reader with delayed releases and missing evidence against known occupancy.
 [Worker review procedure](llm-dlc/tools/loop_review/admissions.md#change-the-worker-ceiling)
 The [assembly inbox rule](llm-dlc/tools/inbox_policy.py) decides which deliveries the watcher flags and also applies to [reconciled notifications](llm-dlc/tools/loop_review/delivery.py) in a policy review.
 The [package writer](llm-dlc/tools/loop_review/bundle.py) signs a numbered import with individual commitments to the original evidence.
