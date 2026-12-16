@@ -14,9 +14,13 @@ STATES = ("preserved", "intended", "unexpected", "blocked", "unknown", "outside"
 
 
 def arguments(p):
-    p.add_argument("--example", choices=tuple(review_reference.EXAMPLES), default="tika",
+    p.add_argument("--example", choices=tuple(review_reference.EXAMPLES),
                    help="parent worker review (default Tika detector, or Hop)")
-    p.add_argument("--basis", type=Path, required=PORTABLE, help="directory containing the four pinned private inputs")
+    source = p.add_mutually_exclusive_group(required=PORTABLE)
+    source.add_argument("--basis", type=Path, help="directory containing the four pinned private inputs")
+    source.add_argument("--page", nargs=2, metavar=("FILE", "SHA256"), help="verify a complete private page before forking")
+    p.add_argument("--share", type=Path, help="write a private HTML page with all replay inputs")
+    p.add_argument("--carry", action="store_true", help="check the shared page’s signed branch as a prior experiment on a fork")
     if not PORTABLE:
         p.add_argument("--save-basis", type=Path, help="new private directory for the four replay inputs")
     choice = p.add_mutually_exclusive_group()
@@ -50,7 +54,7 @@ def _publisher(data, focus, witness):
     """Check the entire registered program exchange, including probes and both worker examples."""
     if focus:
         plan = bundle.read(focus)
-        raw, key = Path(witness[0]).read_bytes(), witness[1]
+        raw, key = files.content(witness[0]), witness[1]
     else:
         plan = json.loads(review_reference._example("tika-control.json"))
         raw, key = review_reference._example("tika-control.loop"), WITNESS
@@ -143,12 +147,16 @@ class Review:
     def __init__(self, args, offline):
         if bool(args.focus) != bool(args.witness):
             raise ValueError("supply --focus and --witness together")
-        self.example = args.example
+        self.example = args.example or "tika"
+        self.witness = args.witness
+        self.references = getattr(args, "experiment", None) or ()
         if args.basis:
             if not getattr(args, "record_answer", None):
                 sys.addaudithook(offline)
-            basis = [args.basis / name for name in ("history.loop", "inputs.loop")]
-            data, _ = files.read(args.basis / "reviews.loop", control_focus.INVENTORY)
+            def source(name):
+                return args.basis[name] if isinstance(args.basis, dict) else args.basis / name
+            basis = [source(name) for name in ("history.loop", "inputs.loop")]
+            data, _ = files.read(source("reviews.loop"), control_focus.INVENTORY)
         else:
             basis = review_reference._december(review_reference._example(self.example + "-review.ref"))
             data = controls._capture(impact.REVISION)
@@ -158,25 +166,36 @@ class Review:
         self.experiments = finite_match.Experiments(basis, self.example, self.review, self.meta)
         study = self.planner.study
         if args.basis:
-            links, _ = files.read(args.basis / "links.loop", finite_paths.LINKS)
+            links, _ = files.read(source("links.loop"), finite_paths.LINKS)
         else:
             from . import finite_capture
             links = finite_capture.collect(study.history, rows)
             if not getattr(args, "record_answer", None):
                 sys.addaudithook(offline)
+        self.inputs = study.history, self.review.plan["page"]["inputs"], data, links
         self.joined = finite_paths.bind(data, study.start, rows, links)
         self._assume = None
         self.menu = finite_forks.Menu(self.planner, self.joined, self.primary)
-        for reference in getattr(args, "experiment", None) or ():
+        for reference in self.references:
             self.experiments.add(reference, self.publisher, self.menu)
         for i, row in enumerate(self.joined):
             decision = self.meta["decisions"].get(str(i))
             row.update(proposed=decision and decision["verdict"], reason=decision and decision["reason"])
-        if folder := getattr(args, "save_basis", None):
-            folder.mkdir(mode=0o700)
-            for name, doc in (("history", study.history), ("inputs", self.review.plan["page"]["inputs"]),
-                              ("reviews", data), ("links", links)):
-                files.save(folder / (name + ".loop"), doc)
+
+    def save_basis(self, folder):
+        from . import finite_exchange
+        folder.mkdir(mode=0o700)
+        for name, doc in zip(finite_exchange.BASIS, self.inputs, strict=True):
+            files.save(folder / name, doc)
+
+    def carry(self, report, branch, answer):
+        if not answer:
+            raise ValueError("--carry needs a verified branch with separate publisher answers")
+        experiment = finite_match.export(report, branch, answer)
+        reference = files.Embedded(files.frame(experiment)), digest(encode(experiment))
+        self.experiments.add(reference, self.publisher, self.menu)
+        self.references = [*self.references, reference]
+        self._assume = None
 
     def _match(self, worker, rows, requests):
         def observe(origin, name):
@@ -261,7 +280,7 @@ class Review:
             measured = {**(fresh or {}), **answers}
             if answer or record:
                 from . import finite_answer
-                signed = (Path(answer[0]).read_bytes(), answer[1]) if answer else None
+                signed = (files.content(answer[0]), answer[1]) if answer else None
                 checked = finite_answer.review(self.publisher, rows, extra["branch"], imported, signed, record)
                 extra["answer"] = checked
                 fresh = {**(fresh or {}), **{a["index"]: a for a in checked["decisions"]}}
@@ -364,20 +383,39 @@ def run(args, offline):
     record = getattr(args, "record_answer", None)
     if args.experiment and not (args.match or args.forks):
         raise ValueError("use --experiment with --match or --forks")
-    if args.save_experiment and not args.answer:
-        raise ValueError("use --save-experiment with a checked --branch and --answer")
     if (record or args.answer) and not args.branch:
         raise ValueError("publisher answers require a separate --branch FILE SHA256")
-    if record and (args.answer or args.verify or args.expect is not None):
+    if record and (args.answer or args.verify or args.share or args.expect is not None):
         raise ValueError("record the new answers first, then verify separately with --answer")
     if args.prefer == "evidence" and not args.match:
         raise ValueError("use --prefer evidence with --match")
     if not args.questions and any((args.by, args.keep, args.prefer)):
         raise ValueError("use --by, --keep or --prefer with --questions")
     if args.forks and any((args.branch, args.questions, args.save_pick, args.match, args.pick, args.scope, args.save_scope,
-                           args.html, args.verify, args.check, args.json, args.expect is not None)):
+                           args.html, args.verify, args.share, args.check, args.json, args.expect is not None)):
         raise ValueError("use --forks separately from checking or displaying an individual pick")
-    review = Review(args, offline)
+    fork = bool(args.questions or args.pick or args.forks)
+    if args.carry and not (args.page and fork and (args.forks or args.match)):
+        raise ValueError("use --carry with --page and a new --match proposal or --forks")
+    report = None
+    branch, answer = args.branch, args.answer
+    if args.page:
+        from . import finite_exchange
+        if (args.example or args.focus or args.witness or args.experiment or branch
+                or (not fork and (args.match or scope is not None))):
+            raise ValueError("--page supplies the original inputs, use --pick, --questions or --forks for a new choice")
+        review, report, branch, answer = finite_exchange.open_page(args.page, Review, offline)
+        print("Verified private comparison · SHA-256", args.page[1], file=sys.stderr)
+        if args.carry:
+            review.carry(report, branch, answer)
+        if fork:
+            report = branch = answer = None
+    else:
+        review = Review(args, offline)
+    if args.save_experiment and not answer:
+        raise ValueError("use --save-experiment with a checked branch and signed answer")
+    if folder := getattr(args, "save_basis", None):
+        review.save_basis(folder)
     if args.forks:
         finite_forks.serve(review, sys.stdin.buffer, sys.stdout.buffer)
         return 0
@@ -387,7 +425,8 @@ def run(args, offline):
         if missing := plans.get("unreachable"):
             raise ValueError(f"no eligible change under these constraints for publisher indices {missing}")
         pick = plans[args.prefer or "questions"]
-    report = review.compare(pick, scope, match=args.match, branch=args.branch, answer=args.answer, record=record)
+    if report is None:
+        report = review.compare(pick, scope, match=args.match, branch=branch, answer=answer, record=record)
     if record:
         sys.addaudithook(offline)
     raw = encode(report)
@@ -396,9 +435,6 @@ def run(args, offline):
         raise ValueError("joint comparison differs from supplied pin")
     if args.save_pick and not report["worker"]["pick"]:
         raise ValueError("this review has no budget pick to save")
-    if args.save_experiment:
-        sha = finite_match.save(args.save_experiment, report, args.branch, args.answer)
-        print("Private experiment · SHA-256", sha, file=sys.stderr)
     if args.verify or args.html:
         from . import consequences_page
         page = consequences_page.render(report, pin, review.menu.data).encode()
@@ -406,6 +442,13 @@ def run(args, offline):
             raise ValueError("received page differs from replay")
         if args.html:
             files.put(args.html, page)
+    if args.share:
+        from . import finite_exchange
+        sha = finite_exchange.write(args.share, review, report, branch, answer)
+        print("Complete private page · SHA-256", sha, file=sys.stderr)
+    if args.save_experiment:
+        sha = files.save(args.save_experiment, finite_match.export(report, branch, answer))
+        print("Private experiment · SHA-256", sha, file=sys.stderr)
     if args.save_scope:
         if not report["expansion"]:
             raise ValueError("no further worker scope to declare")

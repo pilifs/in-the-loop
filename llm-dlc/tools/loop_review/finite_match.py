@@ -1,6 +1,5 @@
 """Compare a budget fork to earlier experiments, keeping each receipt on its own branch."""
 import json
-from pathlib import Path
 
 from . import bundle, control_source, digest, encode, engine, files, impact, precision, prepared_test, proposal, review_reference, rules
 from . import finite_answer, finite_forks, finite_paths, finite_worker
@@ -11,18 +10,18 @@ ORIGINS = {"hop-test.loop": ("hop", None), "tika-detector-test.loop": ("tika", "
 EXPERIMENT = "factory-finite-experiment/v1"
 
 
-def save(path, report, branch, answer):
+def export(report, branch, answer):
     """Export the original inputs, never a trusted cache of comparison results."""
     measurement = report["branch"]
     if not measurement["matched"] or measurement["replay"]["status"] != "checked":
         raise ValueError("reusable evidence requires a checked worker with matching readings")
     packet, _ = files.read(*branch)
-    journal = Path(answer[0]).read_bytes()
+    journal = files.content(answer[0])
     if (digest(encode(packet)) != measurement["packetSha256"]
             or digest(journal) != report["answer"]["journalSha256"]):
         raise ValueError("experiment inputs changed during export")
-    return files.save(path, dict(schema=EXPERIMENT, pick=report["worker"]["pick"], packet=packet,
-                                 journal=journal.decode("ascii"), witness=report["answer"]["witness"]))
+    return dict(schema=EXPERIMENT, pick=report["worker"]["pick"], packet=packet,
+                journal=journal.decode("ascii"), witness=report["answer"]["witness"])
 
 
 def parent(example, basis):

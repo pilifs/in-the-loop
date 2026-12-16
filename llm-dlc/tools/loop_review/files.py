@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import re
+from typing import NamedTuple
 
 from . import digest, encode, rules
 from . import engine
@@ -17,15 +18,31 @@ def put(path, raw):
         stream.write(raw)
 
 
-def save(path, document):
+def frame(document):
     payload = encode(document)
-    sha = digest(payload)
-    put(path, sha.encode() + b"\n" + payload + b"\n")
-    return sha
+    return digest(payload).encode() + b"\n" + payload + b"\n"
+
+
+def save(path, document):
+    raw = frame(document)
+    put(path, raw)
+    return raw[:64].decode()
+
+
+class Embedded(NamedTuple):
+    """Evidence supplied in memory. Never interpret its contents as a path."""
+    raw: bytes
+
+    def read_bytes(self):
+        return self.raw
+
+
+def content(path):
+    return path.read_bytes() if isinstance(path, Embedded) else Path(path).read_bytes()
 
 
 def read(path, expected=None):
-    return unpack(Path(path).read_bytes(), expected)
+    return unpack(content(path), expected)
 
 
 def unpack(raw, expected=None):

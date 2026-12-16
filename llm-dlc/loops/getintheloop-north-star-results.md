@@ -19,6 +19,46 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## One private page for four projects
+
+[Recreate the handoff](../tools/loop_review/consequences.md#recreate-the-four-project-handoff).
+The [SQLite JDBC test](../../verification/jobs/2026/12/16/20261216-132810-loop-test-3f658875dd040aa2164d.json) passed.
+The step took 40.597 seconds and the job took 53 seconds.
+It finished before both thresholds and supplies no evidence of a stall.
+Reimport from collector `112696fd90bf86bb1471fe8fb41be97ad7185bce` reproduced the worker packet byte for byte.
+All four readings matched. The runtime and observations files were identical. Only the job ID changed in the execution record.
+
+The registered caller binds a null stream at lengths zero and one.
+On the parent it committed an empty BLOB at zero and threw at one.
+Both bindings persisted SQL NULL on the landed revision.
+The non-null control read back an empty BLOB and the same two bytes on both revisions.
+The [separate local witness](../tools/loop_review/examples/sqlite-jdbc-answer.loop) covered two publisher decisions and 18 omissions.
+The worker report remains an import.
+
+A prepared proposal changed five requests and affected eleven questions across Hop, Lucene, Tika and SQLite JDBC.
+The three earlier experiments returned nine decisions. The new branch and signed answer restored the remaining two.
+A reviewer then changed the grouping to individual jobs and carried the SQLite experiment into that fork.
+Every choice below changes four requests, reaching the same eleven questions.
+
+| Individual job plan | Earlier verdicts supported | Unanswered finite questions | Primary outcomes assessed |
+|---|---:|---:|---:|
+| Fewest questions, protect outcomes or separate choices | 3 | 8 | 111/114 |
+| Reuse evidence | 11 | 0 | 114/114 |
+
+The latter comparison preserved 942 decisions under the stricter rule and reopened only Tika's detector as intended.
+It left 338 outside the finite review. No live policy changed, no historical request was completed and no new worker ran for the fork.
+The prepared comparison digest was `e9db3088a9732ea6b02a295ad4b8e145c9937d7e5744b4fcc43759fa71bfefa2`.
+The new comparison digest was `83bb1c41d40d0e19a37bf58e01640e16decd4b62595126c258b6facab36cf5d4`.
+
+On this Ryzen AI Max+ 395 with Python 3.14.4, five fresh processes with warm files took a median 4.01 seconds to verify the 8,430,867-byte prepared page.
+The standalone reader ran in an isolated directory without Git, a JVM or network access.
+Timing included startup, checking all four private inputs, witnesses, worker evidence, paths, publisher outcomes and regenerated HTML.
+After verifying the page and carrying the branch, the first plan took 156 ms to check eligible experiments.
+Across 22 alternating requests for the four-job plan and the Lucene, JUnit and Spring Boot estimate plan, the median preview took 0.98 ms.
+The median complete check took 179 ms including JSON pipe traffic and digest generation, excluding HTML.
+Eleven edited or malformed pages failed verification. The two pages passed offline Chromium checks at 320, 390 and 1,280 pixels.
+This used one host. Independent host verification remains open.
+
 ## Choose a budget with evidence in hand
 
 [Compare the four proposals](../tools/loop_review/consequences.md#plan-around-verified-evidence).

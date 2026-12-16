@@ -440,6 +440,77 @@ To reproduce a checked reply in a new process, save the pick as sorted compact J
 
 [Reach and latency on the full inventory](../../loops/getintheloop-north-star-results.md#which-other-questions-must-change)
 
+## Share one private page and fork it
+
+A complete HTML page carries all four private inputs, the proposal, scope and any additional experiments, custom publisher exchange, worker branch and answer used by this comparison.
+It discloses **the full history and original worker evidence** to the recipient.
+Share only with authorized readers. Authenticate the page SHA-256 and the matching standalone reader independently.
+Verify a received page before opening it in a browser.
+
+For a first example, use the [prepared inputs](#what-does-a-fresh-run-settle) and [exported experiment](#reuse-a-branch-on-another-proposal) above.
+
+```sh
+python3 "$tool" consequences --basis "$out/inputs" --pick "$examples/direct-evidence.json" \
+  --match --experiment "$out/experiment-1.loop" "$experiment" --share "$out/review.html" --check
+python3 "$tool" reader "$out/reader.pyz"
+```
+
+With just `reader.pyz` and `review.html` in the receiving directory, set `page_sha` to the trusted file digest and run the following commands.
+
+```sh
+python3 -I reader.pyz consequences --page review.html "$page_sha" --check
+python3 -I reader.pyz consequences --page review.html "$page_sha" \
+  --questions 504 516 --by job --prefer evidence --match --share smaller.html --check
+```
+
+The first command compares every byte with the replay.
+The second checks the same page first and writes a new self-contained page on a different choice.
+A page can also start the [interactive reader](#try-several-choices-in-one-reader) with `--forks`.
+The original worker and publisher history stay fixed.
+An attached worker branch stays on its original pick. Use `--carry` on a new matched proposal or pipe to check it as another experiment.
+This requires matching original and fresh readings, a checked replay and a signed publisher answer.
+
+### Recreate the four-project handoff
+
+Restore the signed worker journal as in [the Lucene example](#measure-one-remaining-question).
+The following checkout command needs the [SQLite test](../../../verification/jobs/2026/12/16/20261216-132810-loop-test-3f658875dd040aa2164d.json) and its collector commit locally.
+It starts no worker.
+
+```sh
+selection=$examples/hop-lucene-tika-sqlite.json
+python3 "$tool" branch "$out/signed.loop" --expect "$sha" --attempt 2 --pick "$selection" \
+  --question 'xerial/sqlite-jdbc#1486@-:nulls' --result 20261216-132810-loop-test-3f658875dd040aa2164d \
+  --rev 112696fd90bf86bb1471fe8fb41be97ad7185bce --out "$out/sqlite.loop"
+python3 "$tool" consequences --basis "$out/inputs" --pick "$selection" --match \
+  --experiment "$out/experiment-1.loop" "$experiment" \
+  --branch "$out/sqlite.loop" aa4ef345d92df380995b1c971a57e9198d7cf01081c5de5f3d45d4eea601d9de \
+  --answer "$examples/sqlite-jdbc-answer.loop" 22123cece3db75c233d3aab0866b52cb0935206350ff05cfcb6e41336f3d2848 \
+  --check --expect e9db3088a9732ea6b02a295ad4b8e145c9937d7e5744b4fcc43759fa71bfefa2 --share "$out/four.html"
+```
+
+In the receiving directory use the new page SHA-256 with `four.html`.
+The four earlier experiments now give the next reviewer a choice between changing preparation and changing individual measurements.
+
+```sh
+python3 -I reader.pyz consequences --page four.html "$page_sha" --carry \
+  --questions 504 516 574 1279 --by job --prefer evidence --match --share fork.html --check \
+  --expect 83bb1c41d40d0e19a37bf58e01640e16decd4b62595126c258b6facab36cf5d4
+```
+
+In **fork.html**, open **Compare priorities**.
+The same four-request allowance supports three or eleven affected decisions, depending on which requests change.
+Choose **Publisher target** to check the Tika reopening.
+The **Reproduce** panel gives the verification command for the current page.
+Replace `review.html` with its actual file name.
+[Results and timings](../../loops/getintheloop-north-star-results.md#one-private-page-for-four-projects)
+
+The [format](finite_exchange.py) stores canonical JSON compressed with zlib as an inert base64 block.
+Both page and decompressed evidence are limited to 64 MiB each.
+The reader checks the outer digest before decoding, rejects incomplete or trailing data and reconstructs the exact input bytes and HTML.
+The page digest pins one transport. The comparison digest remains independent of compression.
+A checkout can recover the four original inputs with `--save-basis DIR`.
+To export an attached signed branch separately, use `--save-experiment FILE` on the verified original page.
+
 ## Share and verify
 
 The four private inputs are `history.loop`, `inputs.loop`, `reviews.loop` and `links.loop`.

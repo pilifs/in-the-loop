@@ -6,7 +6,7 @@ from . import encode
 from .page import STYLE
 
 
-def render(report, pin, menu):
+def render(report, pin, menu, *, shared=False):
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
@@ -18,7 +18,10 @@ def render(report, pin, menu):
     for priority, pick in report.get("plans", {}).items():
         files[priority + ".json"] = pick
     downloads = {k: encode(v).decode() + "\n" for k, v in files.items() if v is not None}
-    payload = encode(dict(report, reportSha256=pin, files=downloads, menu=menu)).decode().replace("<", r"\u003c")
+    data = dict(report, reportSha256=pin, files=downloads, menu=menu)
+    if shared:
+        data["shared"] = True
+    payload = encode(data).decode().replace("<", r"\u003c")
     return f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
@@ -229,7 +232,7 @@ function matrix(box,primaryIndex){
       branch?"Only the original rule can use the branch."+(runs.length?" Earlier matches apply to both rules.":""):
       "Select a combination to compare the verdict and primary PR outcome.");
   const head=add(add(table,"thead"),"tr"),body=add(table,"tbody");
-  for(const h of ["Publisher","Original budget","New budget",...views.measured?[evidenceLabel]:[]])add(head,"th",h).scope="col";
+  for(const h of ["Rule","Original budget","New budget",...views.measured?[evidenceLabel]:[]])add(head,"th",h).scope="col";
   for(const [name,...options] of [["Original","original","budget","measured"],["Stricter","publisher","both","combined"]]){
     const line=add(body,"tr");add(line,"th",name).scope="row";
     for(const key of options){
@@ -244,6 +247,13 @@ function matrix(box,primaryIndex){
     }
   }
 }
+function valueText(panel,text){
+  if(text.length<800){add(panel,"code",text);return}
+  add(panel,"code",text.slice(0,320)+"…");
+  const full=add(panel,"details");
+  add(full,"summary","Show complete value");
+  add(full,"code",text);
+}
 function readings(box,i,attached){
   const q=rows[i],grid=add(box,"div",null,"readings");
   for(const side of ["parent","fix"]){
@@ -251,10 +261,10 @@ function readings(box,i,attached){
     add(panel,"b",side==="parent"?"Parent":"Fix");
     add(panel,"small","Registered prediction");add(panel,"code",JSON.stringify(q.expected[side]));
     add(panel,"small","Original reading · "+q.sides[side].outcome);
-    add(panel,"code",JSON.stringify(q.sides[side].observed));
+    valueText(panel,JSON.stringify(q.sides[side].observed));
     if(fresh){
       const result=fresh.same==null?"different inputs":fresh.same?"same reading":"different reading";
-      add(panel,"small",(attached===branch?"Branch":runLabel)+" · "+result);add(panel,"code",fresh.afterText);
+      add(panel,"small",(attached===branch?"Branch":runLabel)+" · "+result);valueText(panel,fresh.afterText);
       if(attached===branch&&branchChecked){
         const trial=branch.replay.questions.find(r=>r.id===q.id);
         if(trial)add(panel,"small","Prediction · "+trial.sides[side].grade);
@@ -315,7 +325,7 @@ function fork(box,q){
     save(actions,"Include "+count(option.reached.length,"question")+" · Save budget.json ↓","budget.json").id="budget-save";
     if(other.length)link(actions,other[0],"First other question →");
     add(body,"small","This download declares every affected question. Use --match to check earlier runs with a trusted reader. No job starts and changed requests stay open.");
-    add(body,"code",command()+" --pick budget.json --match --html fork.html --check","source");
+    add(body,"code",command()+" --pick budget.json"+forkOptions(),"source");
   }
   const current=worker.pick?.question===selected?worker.pick:null;
   const initial=current?.by??(ids.includes("prepared")?"prepared":ids[0]);
@@ -369,10 +379,12 @@ function plan(box,q){
       select.value=draft[key];
       select.onchange=()=>{draft[key]=select.value;showCommand()};
     }
+    const carry=report.shared&&answer&&branch.matched;
+    if(carry)add(edit,"p","The new plan also checks this branch as earlier evidence. Remove --carry to keep the previous evidence set.");
     const cmd=add(edit,"code",null,"source");cmd.id="plan-command";
     function showCommand(){
-      cmd.textContent=n?command()+" --questions "+sorted(draft.targets).join(" ")+" --by "+draft.by+
-        (m?" --keep "+sorted(draft.keep).join(" "):"")+" --prefer "+draft.priority+" --match --html fork.html --check":
+      cmd.textContent=n?command()+(carry?" --carry":"")+" --questions "+sorted(draft.targets).join(" ")+" --by "+draft.by+
+        (m?" --keep "+sorted(draft.keep).join(" "):"")+" --prefer "+draft.priority+forkOptions():
         "Choose at least one target question.";
     }
     showCommand();
@@ -581,7 +593,7 @@ function showPlans(note){
         (score?(missing.has(i)?" · Needs evidence":" · Supported with earlier evidence"):""));
     }
     save(add(preview,"div",null,"actions"),"Save "+file+" ↓",file);
-    add(preview,"code",command()+" --pick "+file+" --match --html fork.html --check","source");
+    add(preview,"code",command()+" --pick "+file+forkOptions(),"source");
   }
   for(const [k,title] of Object.entries(priorities)){
     const p=report.plans[k],score=support?.[k];
@@ -701,7 +713,11 @@ for(const request of worker.requests){
   const run=branch?.originalJob===request.id?branch:runs.find(item=>item.originalJob===request.id);
   if(run)runPins(box,run);
 }
+function forkOptions(){
+  return " --match "+(report.shared?"--share":"--html")+" fork.html --check";
+}
 function command(){
+  if(report.shared)return 'python3 -I reader.pyz consequences --page review.html "$page_sha"';
   return "python3 -I reader.pyz consequences --example "+report.example+" --basis ."+
     (publisher.custom?" --focus focus.json --witness candidate.loop "+publisher.witness:"")+
     Array.from(experiments,([m,file])=>" --experiment "+file+" "+m.experimentSha256).join("");
@@ -709,15 +725,15 @@ function command(){
 let cmd=command();
 if(worker.pick){save(el("save"),"Save pick.json ↓","pick.json");cmd+=" --pick pick.json"}
 if(matches)cmd+=" --match";
-if(experiments.size){
+if(!report.shared&&experiments.size){
   add(el("pins"),"p","Keep the private experiment files alongside the reader. Verify their digests and witness fingerprints independently.");
   for(const [m,file] of experiments)pin(el("pins"),file+" · "+project(rows[m.indices[0]])+" · Witness fingerprint",m.answer.witness);
 }
-if(branch){
+if(!report.shared&&branch){
   cmd+=" --branch branch.loop "+branch.packetSha256;
   add(el("pins"),"p","Use the private branch.loop packet and check its digest independently. The worker report is an import. Every changed historical request remains open.");
 }
-if(answer){
+if(!report.shared&&answer){
   cmd+=" --answer answer.loop "+answer.witness;
   add(el("pins"),"p","Keep the separate answer.loop journal with the branch and check its witness fingerprint independently.");
 }
@@ -728,8 +744,17 @@ if(worker.expanded){
   save(el("save"),"Save scope.json ↓","scope.json");
   cmd+=" --scope scope.json";
 }
-el("command").textContent=cmd+" --expect "+report.reportSha256+" --html received.html --check";
-add(el("pins"),"p","To verify this page, replace --html received.html with --verify and the file name.");
+if(report.shared){
+  el("command").textContent=command()+" --expect "+report.reportSha256+" --check";
+  add(el("pins"),"p","This private page includes the full replay inputs. Use its file name in place of review.html and set page_sha to its independently trusted SHA-256. The reader verifies the original page before trying another choice.");
+  if(branch&&answer&&branch.matched){
+    add(el("pins"),"p","To include this branch in later comparisons, add --carry when starting a new plan or interactive reader.");
+    add(el("pins"),"code",command()+" --carry --forks","source");
+  }
+}else{
+  el("command").textContent=cmd+" --expect "+report.reportSha256+" --html received.html --check";
+  add(el("pins"),"p","To verify this page, replace --html received.html with --verify and the file name.");
+}
 add(el("pins"),"p","Only the question targeted by the stricter rule may reopen. The scope check also reports extra questions affected by changed worker requests.");
 add(el("pins"),"p","The publisher passed "+count(publisher.invariants,"missing evidence check")+" in the local exchange."+
   (worker.pick?" The budget pick is an unsigned fork of the witnessed review.":" The worker comparison uses witnessed attempt "+worker.attempt+"."));

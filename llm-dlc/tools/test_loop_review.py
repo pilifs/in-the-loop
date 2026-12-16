@@ -235,6 +235,8 @@ class Review(unittest.TestCase):
             self.assertNotIn(encode(data), ref)
             rebuilt = review_reference.restore(ref, basis, digest(raw))
             self.assertEqual(rebuilt, raw)
+            embedded = [files.Embedded(files.frame(doc)) for doc in (h, data)]
+            self.assertEqual(review_reference.restore(ref, embedded, digest(raw)), raw)
             with self.assertRaisesRegex(ValueError, "journal digest"):
                 review_reference.restore(ref.splitlines(keepends=True)[0], basis, digest(raw))
             with self.assertRaisesRegex(ValueError, "supplied pin"):

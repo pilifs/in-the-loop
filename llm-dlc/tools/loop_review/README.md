@@ -15,6 +15,7 @@ Follow a changed request to three questions, see why the PR would remain partial
 [Check the publisher on that branch](consequences.md#check-the-stricter-publisher-on-a-new-branch) with its own signed answer.
 [Reuse that experiment](consequences.md#reuse-a-branch-on-another-proposal) on later proposals with equivalent requests.
 [Choose which budgets to change](consequences.md#plan-around-verified-evidence) to leave the fewest PR outcomes unsupported.
+[Share one private page](consequences.md#share-one-private-page-and-fork-it) with the evidence to verify and fork it offline.
 Use `consequences --forks` to check several alternatives on the same history.
 Keep the page private.
 

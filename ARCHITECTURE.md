@@ -462,6 +462,9 @@ With [evidence as the priority](llm-dlc/tools/loop_review/consequences.md#plan-a
 It minimizes missing primary outcomes and unanswered finite questions before counting all affected paths and requests.
 A version 3 selection records the assumed indices. The comparison checks them against the experiments and checks the forecast against the selected replay.
 The branch reader checks the conditional selection and request only. No assumption can authorize reuse or supply an answer.
+The [private comparison page](llm-dlc/tools/loop_review/finite_exchange.py) carries the replay inputs, including supplemental experiments and separate signed replies.
+The trusted reader verifies the supplied page pin and regenerates the evidence and HTML before accepting a new pick.
+With [explicit carry](llm-dlc/tools/loop_review/consequences.md#share-one-private-page-and-fork-it), the original branch enters the same experiment checks as a separate export.
 Only the runner acts on live jobs.
 [Worker claims](jobs/assembly_capacity.py) stage outside the active ledger before an exclusive link or a download charge update.
 Under the same budget lock the [runner](jobs/pipeline.py) releases claims and on restart clears interrupted writes and dead local owners.
