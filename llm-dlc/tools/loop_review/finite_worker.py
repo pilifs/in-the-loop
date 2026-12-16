@@ -69,4 +69,4 @@ def attach(reference, review, selection, rows, requests):
                   replaySha256=comparison["replaySha256"], matched=comparison["matched"],
                   **{k: replay[k] for k in ("originalJob", "freshJob", "candidateRequest", "freshRequest",
                                             "packetSha256", "receiptSha256")})
-    return result, answers
+    return result, answers, packet

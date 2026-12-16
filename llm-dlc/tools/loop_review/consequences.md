@@ -274,6 +274,45 @@ It reads no file named by an observation.
 An outcome is limited to the registered audit.
 This command never updates a project review.
 
+## Check the stricter publisher on a new branch
+
+Use the [three-project pick](examples/hop-lucene-tika.json), the [collected Lucene measurement](examples/lucene-cursor-test.loop) and the [separate publisher exchange](examples/lucene-cursor-answer.loop).
+
+```sh
+examples=llm-dlc/tools/loop_review/examples
+packet=7ca319b6f79976bd1304552b81eace6a1cc02f79aa9e1574669ecac4f664e42c
+signer=ba9e60fd3b6875d5109e6d0b471ed52537fb8735bd6042c48357d02627a2ee20
+python3 "$tool" consequences --basis "$out/inputs" --pick "$examples/hop-lucene-tika.json" --match \
+  --branch "$examples/lucene-cursor-test.loop" "$packet" \
+  --answer "$examples/lucene-cursor-answer.loop" "$signer" \
+  --expect a18b020c4c7aeae9577656f88b9275d9aeddc2562cc6ed683feb6e8ad0bb1935 \
+  --html "$out/complete.html" --check
+```
+
+Open **Stricter rule · Signed branch answers**.
+All four Lucene decisions are established on the new worker’s readings.
+Under **Inspect the branch**, remove a reading in the simulation.
+Losing a control reopens all four questions.
+Choose **Publisher target** to see the Tika decision that still changes.
+
+The first signed exchange covered the two earlier experiments.
+The [branch verifier](finite_answer.py) checks a second registration against the exact original publisher comparison and journal, the new finite replay and the ordered input bytes.
+It reconstructs the fresh grades, calls and challenges.
+It requires the same publisher source, a complete signed response and agreement on all decisions.
+A missing receipt or reading must leave its question open.
+A changed control rule, worker packet, witness identity or interrupted exchange fails verification.
+An omitted `--answer` keeps the stricter verdicts for that worker unavailable.
+A local witness covers what the process received and returned.
+The worker’s report remains an import.
+
+To measure the publisher on another checked branch, use the checkout command above with that pick and worker packet.
+Replace `--answer FILE FINGERPRINT` and `--expect DIGEST` with `--record-answer "$out/answer.loop"` and choose a new HTML file.
+This explicit operation executes only the locally generated draft in an isolated process after matching its source digest against the original publisher.
+It creates a new key and a new journal, keeping the previous registration intact.
+Send the receipt and fingerprint separately.
+Verification needs no process or network access beyond the reader itself.
+[Measured results](../../loops/getintheloop-north-star-results.md#a-checked-answer-on-the-new-branch)
+
 ## Try several choices in one reader
 
 Start the [offline reader](README.md#share-and-verify) with `python3 -I reader.pyz consequences --basis inputs --forks`.

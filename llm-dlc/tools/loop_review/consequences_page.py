@@ -63,9 +63,9 @@ body {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .outside {--tint:#eceaf4;--tone:#645882}
 #impact {margin:10px 0}
 #impact .actions {margin-top:6px}
-#matches,#plans,#branch {margin-top:7px;padding-top:6px}
-#branch p {margin:6px 0}
-#branch .source {background:white;color:#152f32}
+#matches,#plans,#branch,#answer {margin-top:7px;padding-top:6px}
+#branch p,#answer p {margin:6px 0}
+#branch .source,#answer .source {background:white;color:#152f32}
 #plans nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #plans nav button {text-align:left;color:#152f32}
 #plans nav small {display:block;color:inherit;font-weight:450}
@@ -146,7 +146,7 @@ h3 {font-size:15px;margin:14px 0 4px}
 SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id),num=n=>n.toLocaleString("en-US"),report=JSON.parse(el("report").textContent);
-const {rows,primary,worker,publisher,observation:obs,views,matches,branch}=report,{focus}=publisher;
+const {rows,primary,worker,publisher,observation:obs,views,matches,branch,answer}=report,{focus}=publisher;
 const runs=matches?matches.filter(m=>m.status==="matched").map(m=>m.observation):obs?[obs]:[];
 const runLabel=matches?"Earlier evidence":"Separate run";
 const evidenceLabel=branch?"With evidence":runLabel;
@@ -172,7 +172,7 @@ const draft={targets:new Set(targets),keep:new Set(targets.length?worker.pick.ke
              by:worker.pick?.by??"prepared",priority:worker.pick?.priority??"questions",open:false};
 const names={original:"Original",publisher:"Publisher only",budget:"Budget only",both:"Both edits",
   measured:evidenceLabel+" · original rule",combined:evidenceLabel+" · stricter rule"};
-let view=branch?"measured":runs.length?"combined":"both",selected=first,filter="all",hits=[],offset=0;
+let view=answer?"combined":branch?"measured":runs.length?"combined":"both",selected=first,filter="all",hits=[],offset=0;
 const size=30;
 function add(box,tag,text,cls=""){
   const n=document.createElement(tag);
@@ -222,7 +222,8 @@ function refresh(restore=false){
 }
 function matrix(box,primaryIndex){
   const table=add(box,"table");table.id="matrix";
-  add(table,"caption",branch?"Only the original rule can use the branch."+(runs.length?" Earlier matches apply to both rules.":""):
+  add(table,"caption",answer?"Both rules use the branch. The stricter answers come from a separate signed exchange.":
+      branch?"Only the original rule can use the branch."+(runs.length?" Earlier matches apply to both rules.":""):
       "Select a combination to compare the verdict and primary PR outcome.");
   const head=add(add(table,"thead"),"tr"),body=add(table,"tbody");
   for(const h of ["Publisher","Original budget","New budget",...views.measured?[evidenceLabel]:[]])add(head,"th",h).scope="col";
@@ -383,7 +384,8 @@ function inspect(){
   const q=rows[selected],v=views[view],state=v.states[selected],pr=assessment.get(q.case);
   const strict=["publisher","both","combined"].includes(view);
   const onBranch=branch?.indices.includes(selected);
-  const attached=onBranch&&view==="measured"?branch:
+  const signed=onBranch&&view==="combined"&&answer?.decisions.find(d=>d.index===selected);
+  const attached=(signed||onBranch&&view==="measured")?branch:
     ["measured","combined"].includes(view)&&runs.find(run=>run.indices.includes(selected));
   const header=add(box,"div",null,"line");
   add(header,"span",labels[state],"tag "+state);add(header,"small",project(q)+" · "+q.role);
@@ -392,7 +394,10 @@ function inspect(){
   const notice=add(box,"div",null,"notice "+state);
   add(notice,"b","Published "+q.verdict+" → "+(v.verdicts[selected]??"no supported answer"));
   if(q.gap)add(notice,"div",q.gap);
-  else if(onBranch&&view==="combined"){
+  else if(signed){
+    add(notice,"div","The local witness recorded the stricter publisher’s answer in a separate exchange on these branch readings.");
+    if(signed.reason)add(notice,"div",signed.reason);
+  }else if(onBranch&&view==="combined"){
     add(notice,"div","The signed publisher comparison has no answer for this branch. The stricter verdict needs evidence.");
   }else if(onBranch&&view==="measured"){
     const decision=branch.replay.questions.find(r=>r.id===q.id);
@@ -456,6 +461,7 @@ function inspect(){
   for(const need of q.needs)pin(evidence,"Dependency",need);
   for(const id of q.causes)pin(evidence,"Changed request upstream",id);
   if(attached)pin(evidence,(onBranch?"Branch":runLabel)+" · receipt SHA-256",attached.receiptSha256);
+  if(signed)pin(evidence,"Signed publisher answer · journal SHA-256",answer.journalSha256);
 }
 function save(box,label,file){
   return button(box,label,()=>{
@@ -480,9 +486,11 @@ function showBranch(note){
   const banner=add(note,"div",null,"notice "+(branchChecked&&branch.matched?"preserved":"unexpected"));
   add(banner,"b",message+" · "+(branchChecked?"Original rule checked":"Branch verdicts withheld"));
   if(replay.reason&&!context.length)add(banner,"div",replay.reason);
-  add(banner,"div","The signed exchange for the stricter rule has no answers for this branch.");
+  add(banner,"div",answer?"A separate signed exchange covers "+count(answer.decisions.length,"branch question")+
+      " under the stricter rule.":"The signed exchange for the stricter rule has no answers for this branch.");
   const panel=add(note,"details");panel.id="branch";
   add(panel,"summary","Inspect the branch · "+project(rows[indices[0]]));
+  if(answer)add(panel,"p","Original publisher");
   const links=add(panel,"div",null,"actions");
   for(const i of indices){
     const text=views.measured.verdicts[i]??labels[views.measured.states[i]];
@@ -502,6 +510,19 @@ function showBranch(note){
   pin(panel,"Original rule",replay.ruleSha256);
   pin(panel,"Replay adapter",replay.adapterSha256);
   runPins(panel,branch);
+}
+function showAnswer(note){
+  const panel=add(note,"details");panel.id="answer";
+  add(panel,"summary","Stricter rule · Signed branch answers");
+  add(panel,"p","The local witness signed the exchange with the publisher program. The worker receipt remains a separate import.");
+  const links=add(panel,"div",null,"actions");
+  for(const d of answer.decisions){
+    button(links,rows[d.index].id+" · "+d.verdict+" →",()=>{view="combined";jump(d.index)});
+  }
+  add(panel,"p","The exchange included "+count(answer.invariants,"missing evidence check")+".");
+  for(const [k,label] of Object.entries({witness:"Witness fingerprint",journalSha256:"Signed journal",
+    sourceSha256:"Publisher source",registrationSha256:"Registration",inputsSha256:"Inputs",
+    answersSha256:"Answers"}))pin(panel,label,answer[k]);
 }
 function showPlans(note){
   const panel=add(note,"details");panel.id="plans";
@@ -536,7 +557,7 @@ function showPlans(note){
 }
 function showMatches(note){
   const final=views.combined??views.both,remaining=final.counts.blocked;
-  const restored=views.both.counts.blocked-remaining;
+  const restored=runs.flatMap(r=>r.indices).filter(i=>views.both.states[i]==="blocked"&&final.verdicts[i]!=null).length;
   const panel=add(note,"details");panel.id="matches";
   const heading=add(panel,"summary","Inspect the earlier experiments");
   const b=button(changes,num(runs.length)+" of "+num(matches.length)+" earlier runs matched",()=>{
@@ -598,6 +619,7 @@ if(worker.pick?.reached){
     "The fork declares all "+count(worker.pick.reached.length,"affected question")+".");
   if(worker.pick.keep.length)add(note,"div","Original worker inputs retained for "+count(worker.pick.keep.length,"protected question")+".");
   if(branch)showBranch(note);
+  if(answer)showAnswer(note);
   if(report.plans)showPlans(note);
   if(matches){
     if(!branch)add(note,"div","No new jobs ran. Earlier readings support only the matching questions. All changed requests stay open.");
@@ -644,6 +666,10 @@ if(matches)cmd+=" --match";
 if(branch){
   cmd+=" --branch branch.loop "+branch.packetSha256;
   add(el("pins"),"p","Use the private branch.loop packet and check its digest independently. The worker report is an import. Every changed historical request remains open.");
+}
+if(answer){
+  cmd+=" --answer answer.loop "+answer.witness;
+  add(el("pins"),"p","Keep the separate answer.loop journal with the branch and check its witness fingerprint independently.");
 }
 if(publisher.custom){
   save(el("save"),"Save focus.json ↓","focus.json");

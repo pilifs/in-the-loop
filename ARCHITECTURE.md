@@ -453,6 +453,8 @@ A full pick can [request a separate worker comparison](llm-dlc/tools/loop_review
 The [checkout](llm-dlc/tools/loop_review/scope_branch.py) reconstructs the registration and setup links before drafting a test.
 The [offline reader](llm-dlc/tools/loop_review/finite_worker.py) binds the new packet to that choice and keeps its results separate from the earlier signed publisher exchange.
 The [contract adapter](llm-dlc/tools/loop_review/optional_audit.py) grades registered string returns and file digests under the original finite rule.
+A [new publisher exchange](llm-dlc/tools/loop_review/finite_answer.py) registers the earlier policy and the new branch together before calling the same generated draft.
+Only a separate signed reply covering the complete new input and omission tests can provide the edited publisher’s verdicts on these readings.
 Only the runner acts on live jobs.
 [Worker claims](jobs/assembly_capacity.py) stage outside the active ledger before an exclusive link or a download charge update.
 Under the same budget lock the [runner](jobs/pipeline.py) releases claims and on restart clears interrupted writes and dead local owners.

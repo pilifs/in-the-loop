@@ -28,6 +28,9 @@ def arguments(p):
     p.add_argument("--save-pick", type=Path, help="write the checked budget choice to a new file")
     p.add_argument("--match", action="store_true", help="compare a full budget pick with prior worker experiments")
     p.add_argument("--branch", nargs=2, metavar=("FILE", "SHA256"), help="check a new measurement for the full pick")
+    if not PORTABLE:
+        p.add_argument("--record-answer", type=Path, help="witness the generated publisher draft on this new branch")
+    p.add_argument("--answer", nargs=2, metavar=("FILE", "FINGERPRINT"), help="verify a separate publisher answer on the branch")
     p.add_argument("--focus", type=Path, help="replace the publisher proposal with a signed one-question fork")
     p.add_argument("--witness", nargs=2, metavar=("FILE", "FINGERPRINT"), help="signed answers for --focus")
     p.add_argument("--scope", type=Path, help="declare the additional worker effects in an exported scope")
@@ -139,7 +142,8 @@ class Review:
             raise ValueError("supply --focus and --witness together")
         self.example = args.example
         if args.basis:
-            sys.addaudithook(offline)
+            if not getattr(args, "record_answer", None):
+                sys.addaudithook(offline)
             basis = [args.basis / name for name in ("history.loop", "inputs.loop")]
             data, _ = files.read(args.basis / "reviews.loop", control_focus.INVENTORY)
         else:
@@ -155,7 +159,8 @@ class Review:
         else:
             from . import finite_capture
             links = finite_capture.collect(study.history, rows)
-            sys.addaudithook(offline)
+            if not getattr(args, "record_answer", None):
+                sys.addaudithook(offline)
         self.joined = finite_paths.bind(data, study.start, rows, links)
         self.menu = finite_forks.Menu(self.planner, self.joined, self.primary)
         for i, row in enumerate(self.joined):
@@ -167,7 +172,7 @@ class Review:
                               ("reviews", data), ("links", links)):
                 files.save(folder / (name + ".loop"), doc)
 
-    def compare(self, pick=None, scope=None, *, match=False, branch=None):
+    def compare(self, pick=None, scope=None, *, match=False, branch=None, answer=None, record=None):
         packet = None
         if self.example == "tika":
             detector = json.loads(review_reference._example("tika-prepared.json"))
@@ -210,10 +215,15 @@ class Review:
         measured = fresh
         if branch:
             from . import finite_worker
-            extra["branch"], answers = finite_worker.attach(branch, self.review, selection, rows, requests)
+            extra["branch"], answers, imported = finite_worker.attach(branch, self.review, selection, rows, requests)
             if fresh and not fresh.keys().isdisjoint(extra["branch"]["indices"]):
                 raise ValueError("choose one experiment per measurement, omit --match to review the new worker")
             measured = {**(fresh or {}), **answers}
+            if answer or record:
+                from . import finite_answer
+                checked = finite_answer.review(self.publisher, rows, extra["branch"], imported, answer, record)
+                extra["answer"] = checked
+                fresh = {**(fresh or {}), **{a["index"]: a for a in checked["decisions"]}}
         views = {}
         pairs = [("original", "publisher", False, None, None), ("budget", "both", True, None, None)]
         if fresh or branch:
@@ -275,7 +285,11 @@ def _describe(report, pin):
         from . import jvm_comparison
         print(f"New measurement · {branch['freshJob']} · pinned worker import")
         jvm_comparison.describe(branch)
-        print("The signed publisher edit has no answers on the new measurement.")
+        if answer := report.get("answer"):
+            print("Separate publisher exchange ·", answer["witness"])
+            print(f"  {len(answer['decisions'])} new decisions · {answer['invariants']} missing evidence checks")
+        else:
+            print("The signed publisher edit has no answers on the new measurement.")
     print("Publisher target ·", focus["case"], "·", focus["id"], "· accept", " or ".join(focus["acceptAny"]))
     for name, view in views.items():
         counts = view["counts"]
@@ -299,6 +313,11 @@ def _read(path):
 def run(args, offline):
     pick = _read(args.pick) if args.pick else None
     scope = _read(args.scope) if args.scope else None
+    record = getattr(args, "record_answer", None)
+    if (record or args.answer) and not args.branch:
+        raise ValueError("publisher answers require a separate --branch FILE SHA256")
+    if record and (args.answer or args.verify or args.expect is not None):
+        raise ValueError("record the new answers first, then verify separately with --answer")
     if not args.questions and any((args.by, args.keep, args.prefer)):
         raise ValueError("use --by, --keep or --prefer with --questions")
     if args.forks and any((args.branch, args.questions, args.save_pick, args.match, args.pick, args.scope, args.save_scope,
@@ -313,7 +332,9 @@ def run(args, offline):
         if missing := plans.get("unreachable"):
             raise ValueError(f"no eligible change under these constraints for publisher indices {missing}")
         pick = plans[args.prefer or "questions"]
-    report = review.compare(pick, scope, match=args.match, branch=args.branch)
+    report = review.compare(pick, scope, match=args.match, branch=args.branch, answer=args.answer, record=record)
+    if record:
+        sys.addaudithook(offline)
     raw = encode(report)
     pin = digest(raw)
     if args.expect is not None and pin != args.expect:

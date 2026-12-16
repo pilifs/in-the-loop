@@ -19,6 +19,38 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## A checked answer on the new branch
+
+[Reproduce the complete comparison](../tools/loop_review/consequences.md#check-the-stricter-publisher-on-a-new-branch).
+The [Lucene job](../../verification/jobs/2026/12/16/20261216-125657-loop-test-8774eca2e782aca6895e.json) passed on the 1,200-second threshold.
+The step took 110.378 seconds, 123 seconds overall.
+It finished before either threshold, so it supplies no observation of a stall.
+The collector recorded the result in `bdb6392a4701f55ffd58cd0e7e4f2f2b3022a2aa`.
+The [worker packet](../tools/loop_review/examples/lucene-cursor-test.loop) rebuilt from that commit matched the automatic import byte for byte.
+
+All eight readings matched, including the file digests for 2,560 adjacent and 1,280 disjoint window histories per revision.
+Both observation and runtime files were byte-identical to their originals.
+Only the job ID differed in the execution record.
+This is a finite contract audit on the registered caller and inputs.
+
+| Evidence on the three-project pick | Original rule | Stricter rule |
+|---|---:|---:|
+| Changed requests only | 111 | 111 |
+| Plus the earlier Hop and Tika experiments | 113 | 113 |
+| Plus the new Lucene worker | 114 | 113 |
+| Plus the separate signed Lucene answers | 114 | 114 |
+
+These are supported primary outcomes out of 114, including partial assessments.
+The [new local exchange](../tools/loop_review/examples/lucene-cursor-answer.loop) checked four decisions and 40 omissions.
+The stricter publisher preserves 942 verdicts and reopens only the Tika detector as intended.
+All 338 questions outside the finite comparison remain visible.
+All four historical requests remain open.
+The policy and published assessments are unchanged.
+
+The comparison digest with the worker alone is `d2bc1f64cea49948953c3281814232351904e3a83bc407b74d36c265a8434fc4`.
+With the publisher answer it is `a18b020c4c7aeae9577656f88b9275d9aeddc2562cc6ed683feb6e8ad0bb1935`.
+A different packet, a wrong witness fingerprint and a truncated journal all failed the offline check.
+
 ## A branch for the remaining four questions
 
 [Reproduce the three-project decision](../tools/loop_review/consequences.md#measure-one-remaining-question).
