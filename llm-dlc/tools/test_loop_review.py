@@ -35,6 +35,37 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_collected_rule_uses_the_runner_revision_and_stops_at_a_bad_budget(self):
+        from loop_review import audit_capture, audit_runner, call_case
+
+        # The collector and the original runner can have different source bytes.
+        runner = mock.Mock(sha="1" * 40)
+        blobs = {"jobs/pipeline.py": b"caller", "jobs/timeout_policy.py": b"rules", "jobs/runner_time.py": b"edit"}
+        runner.read_many.return_value = blobs
+        layout = [(path, (None, len(raw))) for path, raw in sorted(blobs.items())]
+        collector = mock.Mock(sha="2" * 40)
+        with (mock.patch.object(capture, "LocalTree", return_value=runner) as open_tree,
+              mock.patch.object(audit_capture.capacity_versions, "_layout", return_value=layout)):
+            version = audit_capture._version(collector, runner.sha)
+            open_tree.assert_called_once_with(collector.repo_root, runner.sha)
+            self.assertEqual(version["code"]["choices"], digest(b"edit"))
+            collector.read_many.assert_not_called()
+
+        example = Path(__file__).parent / "loop_review/examples/unseen-budget.call"
+        case, _ = files.read(example, "474485ccff4cff229592fe2de0c4e4fd9f1d89c09c8578738811afcbb625492d")
+        check = case["check"]
+        _, purpose, estimate, explicit, ceiling = check["call"]
+        fact = dict(purpose=purpose, estimate=estimate, explicit=explicit, ceiling=ceiling, timeout=check["observed"])
+        evidence = dict(completed=True, spec=True, roles=True, skippedClean=True)
+        row = dict(checks=[])
+        result = audit_runner._decisions(fact, evidence, audit_runner._terms(dict(policy=engine.DEFAULT)), {}, row)
+        self.assertEqual(result, ("conflict", "budget differs"))
+        self.assertEqual(encode(row["checks"]), encode([check]))
+        with mock.patch("runner_time.budget", return_value=60):
+            self.assertFalse(call_case.replay(case)["matched"])
+        with mock.patch("runner_time.budget", original_budget):
+            self.assertTrue(call_case.replay(case)["matched"])
+
     def test_combined_budget_keeps_a_warning_only_with_its_original_request(self):
         from loop_review import combination, impact
 

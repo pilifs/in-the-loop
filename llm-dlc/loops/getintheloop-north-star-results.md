@@ -12,6 +12,42 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## When the next job was missing from the review
+
+A deliberately incorrect version of the warning change returned a 60-second budget for tests estimated at 3,599 seconds.
+It passed the comparison on 3,873 assessed jobs and all 71 generated controls.
+The [runner audit](../tools/loop_review/audit.md) then caught the wrong budget on a new passing job.
+It stopped before giving credit for the step or warning.
+The warning change alone should have kept a 14,396-second budget.
+The [817-byte regression](../tools/loop_review/examples/unseen-budget.call) failed on the incorrect rule and passed on the reviewed warning correction.
+The corrected worker then reported 14,396 seconds on a separate job with that input.
+
+On 16 December 2026 one disposable pipeline repository ran four runner versions in sequence.
+Each row checks the accumulated collection against the selected review.
+The first job used the original version.
+
+| Reviewed source | Jobs visible | Matched | Different version | Conflicts |
+|---|---:|---:|---:|---:|
+| Combined correction with the one-hour exception | 7 | 6 | 1 | 0 |
+| Deliberate error in the warning-only edit | 8 | 0 | 7 | 1 |
+| Reviewed warning correction | 9 | 1 | 8 | 0 |
+
+The combined runner gave test estimates of 3,599 and 3,600 seconds budgets of 3,599 and 14,400 seconds respectively.
+A test lasting 1.602 seconds on a one-second estimate triggered the earlier warning.
+A 90-second override and an explicit zero were honored.
+The zero bypassed the step rule and the journal recorded a sample.
+All six journals replayed.
+Of 17 calls on those jobs, eight had identical typed inputs in the historical comparison.
+The other nine had only the declarations to compare against.
+The older job stayed separate even when the collection commit contained the edited source.
+All four versions ran on disposable inputs, with no change to host policy.
+
+The standalone reader regenerated the conflicting call byte for byte.
+Repeating that call from a new Python process in a separate network namespace with an empty executable path took a median 143 ms over eleven trials with warm files.
+The original 4,031-job history gave zero matches for the combined source, as expected.
+There were 1,142 earlier runners without the purpose rules, 2,731 jobs without sufficient runner source evidence and 158 missing receipts.
+Evidence of deployment would require collected jobs reporting the selected runner's source and a supported caller.
+
 ## Two edits that pass separately
 
 The [review of both changes](../tools/loop_review/combine.md) starts with the warning correction in attempt 3 below and the separate budget change that keeps resolution jobs at their original limits.

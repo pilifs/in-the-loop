@@ -309,6 +309,10 @@ It writes a [patch for inspection](llm-dlc/tools/loop_review/proposal.md#return-
 For a [combined edit](llm-dlc/tools/loop_review/combine.md#apply-the-second-change) it reconciles both imports and can start from either exact generated parent and its case.
 The combined regression retains the receipts for the protected warning changes even when other jobs exercise the same calls.
 No incoming code runs and the checkout remains unchanged.
+The [runner audit](llm-dlc/tools/loop_review/audit.md) checks collected time decisions against a selected signed review.
+The [importer](llm-dlc/tools/loop_review/audit_capture.py) reconstructs each reported runner inventory at the runner's own commit.
+The [reader](llm-dlc/tools/loop_review/audit_runner.py) checks the caller and both rule digests, verifies the decisions and distinguishes calls seen on reviewed jobs from new inputs.
+A [single-call regression](llm-dlc/tools/loop_review/call_case.py) can retain a conflicting input for a trusted local runner to repeat.
 The reader [groups conflicting calls](llm-dlc/tools/loop_review/implementation.md#when-identical-inputs-need-different-answers) and bounds unavoidable differences for a deterministic rule.
 The [proposal reader](llm-dlc/tools/loop_review/edits.py) can replace named exceptions with their purposes after comparing the broader rule on the same jobs.
 [Admission review](llm-dlc/tools/loop_review/admissions.md) checks the explicit job prerequisite gate at recorded admissions.

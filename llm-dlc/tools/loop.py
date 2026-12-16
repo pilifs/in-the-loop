@@ -12,12 +12,16 @@ from loop_review import PORTABLE, bundle, digest, edits, encode, engine, files
 
 
 def parser():
-    from loop_review import capacity_cli, impact, proposal as source_review
+    from loop_review import audit_runner, capacity_cli, impact, proposal as source_review
 
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = cli.add_subparsers(dest="command", required=True)
     impact.arguments(commands.add_parser("impact", help=impact.__doc__, allow_abbrev=False))
     source_review.arguments(commands.add_parser("review", help=source_review.__doc__, allow_abbrev=False))
+    audit_runner.arguments(commands.add_parser("audit-runner", help=audit_runner.__doc__, allow_abbrev=False))
+    call = commands.add_parser("check-call", help="repeat a conflicting call with this trusted runner", allow_abbrev=False)
+    call.add_argument("case", type=Path, help="regression from audit-runner --save-call")
+    call.add_argument("--expect", required=True, help="trusted digest of the saved call")
     if not PORTABLE:
         from loop_review import proposal_writer, review_patch
         proposal_writer.arguments(commands.add_parser("propose", help=proposal_writer.__doc__, allow_abbrev=False))
@@ -422,6 +426,12 @@ def main():
     if args.command == "review":
         from loop_review import proposal as source_review
         return source_review.run(args, offline)
+    if args.command == "audit-runner":
+        from loop_review import audit_runner
+        return audit_runner.run(args, offline)
+    if args.command == "check-call":
+        from loop_review import call_case
+        return call_case.run(args, offline)
     if args.command == "propose":
         from loop_review import proposal_writer
         return proposal_writer.run(args)
