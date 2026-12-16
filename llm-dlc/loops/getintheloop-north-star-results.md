@@ -77,6 +77,16 @@ On the Ryzen AI Max+ 395, five fresh Python 3.14.4 processes per case with warm 
 Including HTML output the respective medians were 547, 751 and 852 ms.
 These include reading and hashing the private projections. They exclude the initial Git import, browser rendering and new work.
 
+### Does the earlier repair survive the added evidence?
+
+[Rechecking the previous 463-request rule](../tools/loop_review/fit.md#check-a-saved-plan-with-richer-evidence) exposed a coverage accounting error.
+The initial transfer check reported three missing inputs when the same job owners became visible by leg and 453 revised questions when the importer annotated their evidence.
+Projecting just those additions back to the earlier comparison retained all 1,021 linked questions.
+Replaying the full graph kept all 463 changes and the nine dependent jobs, with no blocked question.
+The fresh source comparison matched every recorded answer and all 106 generated controls.
+The answers were byte-identical to the earlier implementation check.
+Removing round evidence in the opposite direction failed the check, as did substituting a different phase owner.
+
 ## When new questions depend on old changes
 
 [Reproduce the comparison](../tools/loop_review/fit.md#does-a-rule-still-work-on-later-jobs).

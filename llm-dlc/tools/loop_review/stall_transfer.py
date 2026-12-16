@@ -38,6 +38,32 @@ def _questions(report):
     return rows
 
 
+def _kept(nodes, key, old, expanded):
+    """A new continuation can locate the same submitting phase more precisely."""
+    current = nodes.get(key)
+    if not current or not old["gap"] and current["gap"]:
+        return False
+    missing = set(old["needs"]).difference(current["needs"])
+    if not missing or not expanded or current["kind"] != "job":
+        return not missing
+    # Keep all non-phase inputs exact. An incidental route to a different
+    # phase through shared context cannot replace the original owner.
+    for parent in current["needs"]:
+        if (leg := nodes[parent])["kind"] == "leg":
+            missing.discard("phase/" + leg["run"])
+    return not missing
+
+
+def _earlier_question(q, nodes):
+    """Project the checked round annotations onto the older question contract for the coverage test alone."""
+    earlier = dict(q)
+    if info := earlier.pop("publication", None):
+        final = nodes["phase/" + info["run"]]["last"]
+        earlier["needs"] = [k for k in q["needs"] if k != final]
+    earlier["workers"] = [{k: v for k, v in w.items() if k != "prior"} for w in q["workers"]]
+    return earlier
+
+
 def compare(plan, first, prior, history, report):
     """Keep both input inventories visible. Losing or rewriting evidence fails the check."""
     before = {f["id"]: f for f in first["jobs"]}
@@ -48,11 +74,11 @@ def compare(plan, first, prior, history, report):
     # Even a byte-identical collector record can lose a previously known
     # input when a readiness receipt or handoff disappears from the import.
     nodes = report["nodes"]
-    lost_inputs = sorted(k for k, node in prior["nodes"].items() if
-                         k not in nodes or (not node["gap"] and nodes[k]["gap"])
-                         or set(node["needs"]).difference(nodes[k]["needs"]))
+    expanded = "reconstructed" in report and "reconstructed" not in prior
+    lost_inputs = sorted(k for k, node in prior["nodes"].items() if not _kept(nodes, k, node, expanded))
     old, new = _questions(prior), _questions(report)
-    absent = [dict(case=k[0], id=k[1]) for k in sorted(old) if encode(old[k]) != encode(new.get(k))]
+    comparable = {k: _earlier_question(q, nodes) for k, q in new.items()} if expanded else new
+    absent = [dict(case=k[0], id=k[1]) for k in sorted(old) if encode(old[k]) != encode(comparable.get(k))]
     added_questions = [index for index, key in enumerate(new) if key not in old]
 
     initial = prior["choices"][plan["strategy"]]

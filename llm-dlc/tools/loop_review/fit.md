@@ -154,3 +154,27 @@ It rejects missing or revised job observations, a lost dependency or new gap on 
 A reference-only update, such as a changed index, is allowed.
 A newly linked question always participates in the full review.
 [Results across three revisions](../../loops/getintheloop-north-star-results.md#when-new-questions-depend-on-old-changes)
+
+## Check a saved plan with richer evidence
+
+A proposal made before [shared-session review](rounds.md) can be checked against the same jobs with more of their dependencies visible.
+For example, recreate the earlier repair and apply it unchanged.
+
+```sh
+tool=llm-dlc/tools/loop.py
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/revisit.XXXXXXXX")
+python3 "$tool" paths --plan llm-dlc/tools/loop_review/examples/december-5-stalls.json \
+  --from-plan-rev --narrow wide --check --save-plan "$out/repair.json"
+python3 "$tool" paths --plan "$out/repair.json" --draft-rule "$out/runner_time.py" --check
+python3 "$tool" paths --rounds --plan "$out/repair.json" --from-plan-rev --check \
+  --source --runner-time "$out/runner_time.py" --save-answers "$out/answers.json" --html "$out/revisit.html" \
+  --expect df31001d695312d46512ef13617558c603f38df02766dc6bad4b874eb00405e5
+```
+
+The first check reproduces the old plan with the exact inputs it named.
+The coverage check recognizes a more precise submitting leg only within the same run.
+When checking the old question bytes, it sets aside the added prior setup and publication annotations.
+Every earlier worker, role, digest and question still has to match.
+The consequence calculation then uses the entire new graph, including the extra requirements.
+Dropping the round evidence in a later comparison fails the coverage check.

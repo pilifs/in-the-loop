@@ -46,6 +46,14 @@ class Review(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "widen"):
             stall_transfer.contained({"test": [100, 200]}, {"test": [100, 201]})
 
+        # The more precise edge must still lead to the same submitting phase.
+        graph = {"job": dict(kind="job", needs=["leg", "input"], gap=None),
+                 "leg": dict(kind="leg", run="a"), "input": dict(kind="job")}
+        old = dict(needs=["phase/a", "input"], gap=None)
+        self.assertTrue(stall_transfer._kept(graph, "job", old, True))
+        graph["leg"]["run"] = "b"
+        self.assertFalse(stall_transfer._kept(graph, "job", old, True))
+
     def test_fit_separates_guarded_estimates_and_verifies_the_range_edges(self):
         from loop_review import stall_fit
 
