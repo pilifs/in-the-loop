@@ -8,6 +8,7 @@ import layout  # verification/layout.py, via the capture reader
 
 SCHEMA = "factory-runner-case/v1"
 COMBINED = "factory-combined-case/v1"
+REPAIR = "factory-runner-repair-case/v1"
 
 
 def _inputs(row):
@@ -73,6 +74,10 @@ def freeze(report, rounds):
             raise ValueError("a combined case needs both reviewed effects")
         case.update(schema=COMBINED, warningPolicy=report["warningPolicy"],
                     minimumEstimates=report["minimumEstimates"], protectedWarnings=protected)
+    if "repair" in report:
+        from . import repair
+        extra = repair.regression(report["repair"])
+        case.update(schema=REPAIR, repair=extra, repairSha256=digest(encode(extra)))
     # Reopen the selected bytes. Every round must accept the original answers,
     # even if a generated probe also supplied one of the historical arguments.
     replies = iter(rounds)
@@ -86,7 +91,7 @@ def freeze(report, rounds):
 def replay(case, answer=implementation.answer):
     """Check immutable local receipts before recomputing the reduced comparison. No Git or job dispatch."""
     jobs = case["jobs"]
-    if case["schema"] not in (SCHEMA, COMBINED) or not jobs or jobs != sorted(set(jobs)):
+    if case["schema"] not in (SCHEMA, COMBINED, REPAIR) or not jobs or jobs != sorted(set(jobs)):
         raise ValueError("expected a nonempty runner case in job order")
     engine.check_policy(case["policy"], set())
     if case["intentSha256"] is None and case["policy"] != engine.DEFAULT:
@@ -124,5 +129,15 @@ def replay(case, answer=implementation.answer):
         return report, specs
     # The declaration supplies a policy. The case covers a subset with its own digest.
     intent = files.receipt(files.review(history, sha, case["policy"])) if case["intentSha256"] else None
-    report, _ = impact.compare(history, sha, intent, {}, answer)
+    extra = None
+    if case["schema"] == REPAIR:
+        from . import repair
+        if digest(encode(case["repair"])) != case["repairSha256"]:
+            raise ValueError("worker regression inputs changed")
+        extra = repair.Replay(case["repair"])
+    report, _ = impact.prepare(history, sha, intent, {})(answer, repair=extra)
+    if extra and report["repair"]["failed"]:
+        row = next(r for r in report["repair"]["rows"] if r["state"] in ("failed", "open"))
+        check = next(c for c in row["checks"] if not c["matched"])
+        raise ValueError(f"{row['job']} · {check['typedInput']} expected {check['expected']!r}, got {check['actual']!r}")
     return report, specs

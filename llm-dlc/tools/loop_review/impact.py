@@ -229,13 +229,19 @@ def baseline(history):
     return rows
 
 
-def _apply(history, sha, intent, inbox, policy, baseline, answer, *, joint=None):
+def _apply(history, sha, intent, inbox, policy, baseline, answer, *, joint=None, repair=None):
     rows = [dict(row, outcome="unknown", reason=None, open=False, before={}, after={}, steps=[],
                  violations=[], drift=[]) for row in baseline]
     responses = []
 
     def ask(kind, calls=(), steps=()):
-        q = dict(schema=implementation.QUESTIONS, kind=kind,
+        if repair:
+            extra = repair.questions(kind)
+            if kind == "step":
+                steps = [*steps, *extra]
+            else:
+                calls = [*calls, *extra]
+        q = dict(schema=implementation.QUESTIONS, kind="budget" if kind == "step" else kind,
                  calls=implementation.unique(calls), steps=implementation.unique(steps))
         implementation.validate_questions(q)
         reply = answer(q)
@@ -243,6 +249,8 @@ def _apply(history, sha, intent, inbox, policy, baseline, answer, *, joint=None)
         if responses and reply["code"] != responses[0]["code"]:
             raise ValueError("candidate changed between rounds")
         responses.append(reply)
+        if repair:
+            repair.record(kind, result[1 if kind == "step" else 0])
         return result
 
     controls = joint.controls() if joint else implementation.controls(policy)
@@ -255,7 +263,7 @@ def _apply(history, sha, intent, inbox, policy, baseline, answer, *, joint=None)
     for row in plans:
         limit = budgets[encode(implementation.budget_input(row["evidence"]))]
         limits.extend((limit, s["explicit"]) for s in row["evidence"]["steps"])
-    _, steps = ask("budget", steps=boundaries + limits)
+    _, steps = ask("step", steps=boundaries + limits)
 
     def terms(r, *, warning=False):
         if joint:
@@ -287,6 +295,8 @@ def _apply(history, sha, intent, inbox, policy, baseline, answer, *, joint=None)
                   drift=sum(bool(r["drift"]) for r in rows), firstDrift=next((r["id"] for r in rows if r["drift"]), None))
     report = dict(schema=SCHEMA, historySha256=sha, revision=history["revision"], impact=impact,
                   policy=policy, rows=rows, summary=_summary(rows, history))
+    if repair:
+        report["repair"] = repair.result()
     if inbox:
         notices = [r for r in rows if "delivery" in r]
         flips = [r["id"] for r in notices if r["delivery"]["changed"]]

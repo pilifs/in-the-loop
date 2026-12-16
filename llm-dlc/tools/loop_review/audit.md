@@ -75,6 +75,7 @@ The audit still fails.
 If an earlier problem is outside those three rules, select an eligible conflict with `--job ID`.
 Keep the reported call digest separately and pass it to `check-call` as above.
 An incomplete receipt, changed runner digest or missing clock cannot be made into a rule example.
+For a discrepancy in a single source review, [carry the collected inputs into the next review](repair.md).
 
 ## Limits of attribution
 

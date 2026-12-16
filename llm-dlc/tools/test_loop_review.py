@@ -35,6 +35,45 @@ def history():
 
 
 class Review(unittest.TestCase):
+    @mock.patch("runner_time.warning", lambda _, purpose, ratio: rules.warn(ratio))
+    def test_worker_repair_blocks_a_warning_behind_a_changed_typed_limit(self):
+        from loop_review import impact, repair
+
+        parent = history()
+        compare = impact.prepare(parent, digest(encode(parent)), None, {})
+        receipt, _ = files.read(Path(__file__).parent / "loop_review/examples/unseen-budget.call")
+        budget = receipt["check"]
+        limit = budget["expected"]
+        case = dict(rows=[dict(conflict=True, checks=[budget]), dict(conflict=True, checks=[
+            dict(budget, observed=limit), dict(call=["step", limit, 91.0], observed=91.0, expected=91.0),
+            dict(call=["warning", "test", 2.41], observed=False, expected=True)])])
+
+        def run(cast):
+            seen = []
+
+            def ask(q):
+                seen.extend(q["calls"])
+                return implementation.answer(q)
+
+            def edited(*args):
+                value = original_budget(*args)
+                return cast(value) if args[2] == 3599 else value
+
+            with mock.patch("runner_time.budget", edited):
+                report, _ = compare(ask, repair=repair.Replay(case))
+            self.assertEqual(report["impact"]["drift"], 0)
+            return report["repair"], seen
+
+        bad, _ = run(lambda _: 60)
+        self.assertEqual(bad["failed"], 2)
+        typed, seen = run(int)
+        self.assertEqual(typed["rows"][1]["state"], "open")
+        self.assertNotIn(["warning", "test", 2.41], seen)
+        corrected, seen = run(float)
+        self.assertIn(["warning", "test", 2.41], seen)
+        self.assertEqual(corrected["fixed"], 2)
+        self.assertEqual(repair.regression(corrected), case)
+
     def test_collected_rule_uses_the_runner_revision_and_stops_at_a_bad_budget(self):
         from loop_review import audit_capture, audit_runner, call_case
 

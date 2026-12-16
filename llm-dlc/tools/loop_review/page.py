@@ -7,6 +7,15 @@ from . import edits, encode
 from .engine import DEFAULT, PURPOSES
 
 
+def _repair(receipts):
+    """Keep the exact JSON spelling of numeric answers after the browser parses the report."""
+    def display(check):
+        values = {k: encode(check[k]).decode() for k in ("observed", "expected", "actual", "reviewAnswer") if k in check}
+        return dict(check, literals=values)
+
+    return dict(receipts, rows=[dict(row, checks=[display(c) for c in row["checks"]]) for row in receipts["rows"]])
+
+
 def _changes(report, other):
     """Store shared job evidence once. The browser only selects precomputed answers."""
     changed = {}
@@ -17,6 +26,8 @@ def _changes(report, other):
     result = dict(impact=other["impact"], summary=other["summary"], inbox=other.get("inbox"), changes=changed)
     if "combination" in other:
         result.update(policy=other["policy"], combination=other["combination"])
+    if "repair" in other:
+        result["repair"] = _repair(other["repair"])
     return result
 
 
@@ -33,12 +44,16 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
                 proposal=proposal)
     if views:
         view["attempts"] = {n: _changes(report, other) for n, other in views.items() if other is not report}
+    if "repair" in report:
+        view["repair"] = _repair(report["repair"])
     if not fixed and report["policy"]["keepJobs"]:
         view["purposeOffer"] = edits.offer(report, view["alternate"], view["parent"])
     payload = json.dumps(view, sort_keys=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     title = "Runner source review" if report.get("impact") else "Runner policy review"
     if "combination" in report:
         title = "Budget and warning review"
+    if "repair" in report:
+        title = "Runner repair review"
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(STYLE)}; script-src {integrity(SCRIPT)}")
     return f"""<!doctype html>
@@ -62,6 +77,7 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
   <div id="trust" hidden></div>
   <div id="delta" class="notice" role="status" hidden></div>
   <section id="combination" aria-label="Combined effects" hidden></section>
+  <section id="repair" aria-label="Later worker receipts" hidden></section>
   <section id="witness" aria-label="Witnessed exchanges" hidden></section>
   <section id="journal" aria-label="Shadow inbox recovery" hidden></section>
   <section id="implementation" aria-label="Implementation check" hidden></section>
@@ -126,9 +142,15 @@ h1 {margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.04em}
 p {margin:6px 0 14px;font-size:14px;overflow-wrap:anywhere}
 #trust {margin-bottom:14px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 #trust button {font-size:13px;padding:4px 8px;margin-right:8px}
-#witness,#journal,#combination,#implementation {background:white;border:1px solid var(--edge);border-left:4px solid var(--tone);border-radius:10px;padding:12px 16px;margin:12px 0}
-#witness strong,#journal strong,#combination strong,#implementation strong {color:var(--tone)}
-#witness p,#journal p,#combination p,#implementation p {margin:4px 0;overflow-wrap:anywhere}
+#witness,#journal,#combination,#repair,#implementation {background:white;border:1px solid var(--edge);border-left:4px solid var(--tone);border-radius:10px;padding:12px 16px;margin:12px 0}
+#witness strong,#journal strong,#combination strong,#repair strong,#implementation strong {color:var(--tone)}
+#witness p,#journal p,#combination p,#repair p,#implementation p {margin:4px 0;overflow-wrap:anywhere}
+#repair select {max-width:100%;color:inherit;background:white;font:13px system-ui,sans-serif;padding:6px;border:1px solid var(--edge);border-radius:6px}
+#repair .decision {background:var(--tint);border-radius:7px;padding:10px 14px;margin:8px 0}
+#repair .answers {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
+#repair .answers b {display:block;font-size:clamp(16px,2vw,22px);font-weight:600;overflow-wrap:anywhere}
+#repair .answers div:last-child b {color:var(--tone)}
+#repair details {padding-top:8px;margin-top:10px}
 #combination {background:var(--tint)}
 #combination button {color:var(--tone)}
 #combination details {margin-top:10px;padding-top:8px}
@@ -230,7 +252,7 @@ if (switched) {
   viewData.proposal.selected = switched.number;
 }
 const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,
-  comparison,branch,sourceChecked,implementation:checked,purposeOffer,journal,witness,proposal:observation,impact:sourceEdit,combination}
+  comparison,branch,sourceChecked,implementation:checked,purposeOffer,journal,witness,proposal:observation,impact:sourceEdit,combination,repair}
   = viewData;
 const choice = witness?.attempts.find(a => a.comparison && location.hash === "#attempt-"+a.number);
 const implementation = choice?.comparison ?? checked;
@@ -411,12 +433,15 @@ if (observation) {
     add(line,"code",a.programSha256.slice(0,12));
     if (a.number === selected) add(line,"span","Viewing","tag intended");
     if (a.status === "returned") {
-      add(line,"span",num(a.changed)+" changed · "+num(a.open)+" open");
+      add(line,"span",(repair ? "History · " : "")+num(a.changed)+" changed · "+num(a.open)+" open");
       if (combination) add(line,"span","Unsupported warning changes · "+num(a.lostWarnings)+" · Budgets restored · "+
         num(a.restored)+(a.remaining ? "" : " · No budget changes left"),"tag "+(a.lostWarnings || !a.remaining ? "alert" : "preserved"));
       const issues = a.drift || a.controls || a.unexpected || a.violations;
-      if (!combination || issues) add(line,"span",num(a.drift)+" mismatches · "+num(a.controls)+" controls failed · "+
+      if (repair) add(line,"span","Receipts · "+num(a.fixed)+" fixed · "+num(a.preserved)+" preserved · "+
+        num(a.failed)+" unresolved","tag "+(a.failed ? "alert" : "preserved"));
+      if ((!combination && !repair) || issues) add(line,"span",num(a.drift)+" mismatches · "+num(a.controls)+" controls failed · "+
         num(a.unexpected)+" unexpected · "+num(a.violations)+" violations","tag "+(issues ? "alert" : "preserved"));
+      else if (repair) add(line,"span","History and controls matched","tag preserved");
     } else add(line,"span",a.status,"tag alert");
     const item = section(receipt,"Attempt "+a.number+" · "+a.status);
     fields(item,{"Program SHA-256":a.programSha256,"runner_time.py":a.code.choices,
@@ -431,11 +456,10 @@ if (observation) {
   add(box,"small","The witness reports local process exchanges. Other registrations may exist. Deployment and independent execution remain unverified.");
   box.append(receipt);
 }
-function sourceDiff(panel, attempt) {
-  const label = "Attempt "+attempt.number+" · Source changes from version 1";
+function sourceDiff(panel, attempt, label = "Attempt "+attempt.number+" · Source changes from version 1", expanded = true) {
   if (!attempt.diff) return add(panel,"p",label+" · None");
   const view = section(panel,label);
-  view.open = true;
+  view.open = expanded;
   const patch = add(view,"div",null,"patch");
   patch.tabIndex = 0;
   for (const line of attempt.diff.split("\n")) {
@@ -443,6 +467,77 @@ function sourceDiff(panel, attempt) {
       line.startsWith("+") ? "added" : line.startsWith("-") ? "removed" : "";
     add(patch,"code",line,kind);
   }
+}
+if (repair) {
+  const box = el("repair"), {summary:s,rows,fixed,preserved,failed} = repair;
+  box.hidden = false;
+  box.className = failed ? "alert" : "preserved";
+  const heading = add(box,"div",null,"line");
+  const progress = s.conflict === 1 ? (fixed ? "Conflict fixed" : "Conflict unresolved") :
+    num(fixed)+" of "+num(s.conflict)+" conflicts fixed";
+  add(heading,"strong","Attempt "+observation.selected+" · "+progress);
+  if (s.matched) add(heading,"span",num(preserved)+" of "+num(s.matched)+" prior matches preserved · "+num(failed)+" unresolved");
+  const first = rows.find(r => r.conflict) ?? rows[0];
+  const picker = add(box,"div",null,"line");
+  const panel = add(box,"div");
+  panel.setAttribute("aria-live","polite");
+  const states = {fixed:"Fixed", preserved:"Preserved", failed:"Mismatch", open:"Open"};
+  function decision(parent, c) {
+    const item = add(parent,"div",null,"decision "+(c.matched ? "preserved" : c.actual == null ? "unknown" : "alert"));
+    const title = add(item,"div",null,"line");
+    const [kind,context,value] = c.call;
+    const label = kind === "budget" ? "Budget · "+context+" · Estimate "+num(value)+" s" :
+      kind === "warning" ? "Warning · "+context+" · Ratio "+ratio(value) : "Budget "+num(context)+" s · "+c.decision;
+    add(title,"strong",label);
+    add(title,"code",c.typedInput);
+    const answers = add(item,"div",null,"answers");
+    const describe = k => c[k] == null ? "Withheld" : typeof c[k] === "boolean" ? warn(c[k]) : c.literals[k]+" s";
+    for (const [label,key] of [["Worker","observed"],["Expected","expected"],["Attempt "+observation.selected,"actual"]]) {
+      const answer = add(answers,"div");
+      add(answer,"small",label);
+      add(answer,"b",describe(key));
+    }
+    if (c.actual == null) add(item,"p","An earlier decision changed. This call has no supported answer on that path.");
+    else if (c.matched) add(item,"p","Matches the declaration.");
+    else add(item,"p",c.observed === c.expected ? "Mismatch. Preserving the reported answer requires the same numeric type." :
+      "This answer still differs from the declaration.");
+    if (Object.hasOwn(c,"reviewAnswer")) add(item,"p","The original review also requires the exact answer "+describe("reviewAnswer")+".");
+    if (c.reviewJob) {
+      const link = add(item,"button","Inspect matching input on "+c.reviewJob+" →");
+      link.onclick = () => { search.value = ""; filter = "total"; refresh(c.reviewJob); el("job").focus(); };
+    } else add(item,"p","No job in the original review used this exact input.");
+  }
+  function show(row) {
+    panel.replaceChildren();
+    const title = add(panel,"div",null,"line");
+    add(title,"code",row.job);
+    add(title,"span",(row.conflict ? "Original conflict" : "Original match")+" · "+states[row.state],"tag "+
+      (row.state === "fixed" || row.state === "preserved" ? "preserved" : "alert"));
+    const check = row.conflict ? row.checks.at(-1) : row.checks.find(c => !c.matched) ?? row.checks[0];
+    if (check.actual == null) decision(panel,row.checks.find(c => !c.matched));
+    decision(panel,check);
+    if (row.checks.length > 1) {
+      const calls = section(panel,"All "+num(row.checks.length)+" calls in order");
+      for (const c of row.checks) decision(calls,c);
+    }
+    const info = section(panel,"Worker receipt, collection and original review");
+    fields(info,{"Original audit":row.reason ?? "Matched", "Receipt SHA-256":row.receiptSha256, "Runner commit":row.runnerCommit, "Runner digest":row.runnerDigest,
+      "Collection commit":repair.revision, "Collection SHA-256":repair.collectionSha256, "Audit SHA-256":repair.auditSha256,
+      "Original review SHA-256":repair.reviewSha256,"Original attempt":repair.attempt, "Original program SHA-256":repair.programSha256});
+    add(info,"p","The worker reported these observations. The local witness covers the rule checks. Independent worker verification remains open.");
+  }
+  if (rows.length > 1) {
+    const select = add(picker,"select");
+    select.setAttribute("aria-label","Inspect a later worker receipt");
+    for (const r of rows) add(select,"option",states[r.state]+" · "+r.job);
+    select.selectedIndex = rows.indexOf(first);
+    select.onchange = () => show(rows[select.selectedIndex]);
+  }
+  add(picker,"p",num(rows.length)+" of "+num(s.total)+" later jobs checked · "+num(s.outside)+
+    " other versions · "+num(s.unknown)+" unknown · "+num(s.sourceGaps)+" source gaps");
+  show(first);
+  sourceDiff(box,repair,"Source changes from the original reviewed attempt",false);
+  add(box,"p","This comparison repeats only the recorded rule calls. Worker outcomes remain open. The historical counts below are separate.");
 }
 const deliveries = new Map(journal?.rows.map(r => [r.job,r]));
 const atCut = r => r.earlier ?? r.status;
@@ -543,7 +638,7 @@ if (sourceEdit) {
   add(panel,"p","Candidate vs. "+(intentSha256 ? "declared intent" : "expected preservation")+" · "+
     num(drift.length)+" jobs with mismatches"+(missed ? " · "+num(missed)+" kept their old decision despite an expected change" : ""));
   generated(panel,sourceEdit.generated,controls);
-  if (observation) sourceDiff(panel,observation.attempts.find(a => a.number === observation.selected));
+  if (observation) sourceDiff(panel,observation.attempts.find(a => a.number === observation.selected),undefined,!repair);
   add(panel,"small",combination ?
     "The reader regenerated the rule from both declarations and checked every signed exchange. Changed worker requests remain open." : observation ?
     "Replay checked the program digest against the supplied source and used earlier answers to reconstruct later questions. Worker outcomes after changed requests remain open." :

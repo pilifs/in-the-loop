@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from . import ROOT, bundle, digest, exchange, files, impact, implementation, proposal, rules
+from . import ROOT, bundle, digest, engine, exchange, files, impact, implementation, proposal, rules
 
 CASE = "llm-dlc/tools/loop_review/examples/runner-case.json"
 # Version 1 source goes with this complete 535-receipt case.
@@ -15,6 +15,7 @@ def arguments(parser):
     parser.add_argument("--attempt", type=int, help="select an edit (required for multiple attempts)")
     parser.add_argument("--runner-time", type=Path, help="trusted local runner_time.py instead of generating it from the policy")
     parser.add_argument("--timeout-policy", type=Path, help="trusted local timeout_policy.py instead of the original")
+    parser.add_argument("--repo", type=Path, help="local Git repository holding a repair's worker receipts (default: this checkout)")
     parser.add_argument("--out", type=Path, required=True, help="write a new patch for inspection, without changing the checkout")
 
 
@@ -126,16 +127,55 @@ def _combined(plan, shared, item, before, baseline):
     return sources, report, rounds, provenance
 
 
+def _repair(plan, evidence, shared, item, before, baseline, args):
+    """Check the later collection in Git and the earlier checkout case before replacing either rule."""
+    from . import audit_capture, repair, runner_case
+
+    result = shared["repair"]
+    collection = audit_capture.at(args.repo or ROOT, result["revision"])
+    bundle._check(collection, plan["collection"], "local Git collection")
+    parent = repair.original(plan)
+    inputs = _restore(parent, evidence, impact._example())
+    number = result["attempt"]
+    candidate = parent["candidates"][number - 1]
+    base = "original"
+    if not baseline:
+        current = {k: before["jobs/" + name] for k, name in proposal.NAMES.items()}
+        original = proposal._attempt(number, candidate)
+        report, replies = impact.compare(*inputs, _reproduce(current, original))
+        if before[CASE] != _case_bytes(runner_case.freeze(report, replies)):
+            raise ValueError("the checkout regression differs from the audited parent")
+        base = "audited parent"
+    # Build from version 1 even when the current checkout contains the erroneous rule.
+    generated = proposal.BASE.encode()
+    if not args.runner_time and parent["intent"] and shared["policy"] != engine.DEFAULT:
+        generated = implementation.edit(generated, shared["policy"])
+    sources = dict(choices=args.runner_time.read_bytes() if args.runner_time else generated,
+                   rules=args.timeout_policy.read_bytes() if args.timeout_policy else proposal._source(rules))
+    after = {k: v.decode() for k, v in sources.items()}
+    report, rounds = repair.compare_edit(impact.prepare(*inputs), repair.regression(result),
+                                         candidate["sources"], after, _reproduce(sources, item))
+    bundle._check(report["repair"], result, "reproduced repair")
+    provenance = (f"Checkout base {base}\nParent review SHA-256 {result['reviewSha256']} attempt {number}\n"
+                  f"Worker collection SHA-256 {result['collectionSha256']} at {result['revision']}\n")
+    return sources, report, rounds, provenance
+
+
 def run(args):
     from . import runner_case
 
     plan, evidence, item, shared, count = _inputs(args.file.read_bytes(), args)
     before = {"jobs/" + name: (ROOT / "jobs" / name).read_bytes() for name in proposal.NAMES.values()}
     before[CASE] = (ROOT / CASE).read_bytes()
-    if before["jobs/timeout_policy.py"] != proposal._source(rules):
+    if args.repo and "repair" not in shared:
+        raise ValueError("--repo is only for checking a repair's worker collection")
+    original_rules = before["jobs/timeout_policy.py"] == proposal._source(rules)
+    if not original_rules and "repair" not in shared:
         raise ValueError("start from the original timeout_policy.py")
-    baseline = before["jobs/runner_time.py"] == proposal.BASE.encode() and digest(before[CASE]) == BASE_CASE
-    if "combination" in shared:
+    baseline = original_rules and before["jobs/runner_time.py"] == proposal.BASE.encode() and digest(before[CASE]) == BASE_CASE
+    if "repair" in shared:
+        sources, report, rounds, provenance = _repair(plan, evidence, shared, item, before, baseline, args)
+    elif "combination" in shared:
         if args.runner_time or args.timeout_policy:
             raise ValueError("combined patches use both generated rules and take no source overrides")
         sources, report, rounds, provenance = _combined(plan, shared, item, before, baseline)
@@ -159,7 +199,8 @@ def run(args):
     patch = preamble.encode() + _changes(before, after)
     files.put(args.out, patch)
     print(f"Reproduced attempt {item['number']} · numbered report {item['reportSha256']}")
-    print(f"Original identities · {case['reportSha256']} · {len(case['jobs']):,} receipts cover all three rounds")
+    extra = f" and {len(case['repair']['rows']):,} later receipts" if "repair" in case else ""
+    print(f"Original identities · {case['reportSha256']} · {len(case['jobs']):,} historical receipts{extra} cover all three rounds")
     impact._describe(report, replay=False)
     print("Private patch for inspection · SHA-256", digest(patch))
     return 0

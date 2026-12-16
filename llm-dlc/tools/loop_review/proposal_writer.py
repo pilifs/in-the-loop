@@ -9,6 +9,10 @@ def arguments(parser):
     parser.add_argument("--publisher", help="fingerprint of the supplied import's publisher")
     parser.add_argument("--private", type=Path, help="new private folder for the reference import and its openings")
     parser.add_argument("--intent", type=Path, help="review receipt for this history (default: preserve all decisions)")
+    _edits(parser)
+
+
+def _edits(parser):
     parser.add_argument("--candidate", type=Path, nargs=2, metavar=("RUNNER_TIME", "TIMEOUT_POLICY"), action="append",
                         help="include both trusted Python sources verbatim and run them (repeatable, default: checkout)")
     parser.add_argument("--out", type=Path, required=True, help="new private file containing history, sources and signed replies")
@@ -59,7 +63,7 @@ def combine(args):
                    lambda publish, respond: proposal.attempts(cases, publish, respond), False)
 
 
-def run(args):
+def _candidates(args):
     paths = args.candidate or [[ROOT / "jobs" / name for name in proposal.NAMES.values()]]
     if len(paths) > witness.MAX_ATTEMPTS:
         raise ValueError(f"register at most {witness.MAX_ATTEMPTS} candidates")
@@ -68,11 +72,37 @@ def run(args):
         sources = {k: p.read_bytes().decode("utf-8") for k, p in zip(proposal.NAMES, pair, strict=True)}
         candidate, _ = proposal.build(sources)
         candidates.append(candidate)
+    return candidates
+
+
+def repair_arguments(parser):
+    parser.add_argument("review", type=Path, help="original single signed source review")
+    parser.add_argument("--expect", required=True, help="trusted parent review file SHA-256")
+    parser.add_argument("--attempt", type=int, required=True, help="original attempt checked by the audit")
+    parser.add_argument("--collection", type=Path, required=True, help="private import from audit-runner --save")
+    parser.add_argument("--pin", required=True, help="trusted digest of the collection")
+    _edits(parser)
+
+
+def repair_run(args):
+    from . import repair
+
+    parent = dict(review=args.review.read_bytes().decode("ascii"), sha256=args.expect, attempt=args.attempt)
+    collection, _ = files.read(args.collection, args.pin)
+    plan = dict(parent=parent, collection=collection, pin=args.pin, candidates=_candidates(args))
+    cases, _ = repair.prepare(plan)
+    print("Private review includes the original journal, new job identities, receipt details and both local sources.")
+    return _record(args.out, repair.FRAME, plan, len(cases),
+                   lambda publish, respond: proposal.attempts(cases, publish, respond), args.check)
+
+
+def run(args):
+    candidates = _candidates(args)
     package, intent = _inputs(args)
     plan = dict(package=package, intent=intent, candidates=candidates)
     print("Private review includes both source files per candidate. Job order and timings can identify work.")
     print("Import publisher", digest(bytes.fromhex(package["body"]["publisher"])))
-    return _record(args.out, proposal.FRAME, plan, len(paths),
+    return _record(args.out, proposal.FRAME, plan, len(candidates),
                    lambda publish, respond: proposal.evaluate(plan, publish, respond), args.check)
 
 
@@ -96,6 +126,9 @@ def _record(path, schema, plan, count, evaluate, check):
         if "combination" in report:
             from . import combination
             combination.describe(report)
+        if "repair" in report:
+            from . import repair
+            repair.describe(report["repair"])
     print("Review file SHA-256", digest(path.read_bytes()))
     return int(any(a["status"] != "returned" or a["violations"] for a in summary["attempts"])
                or check and not summary["ok"])

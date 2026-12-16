@@ -25,6 +25,8 @@ def parser():
     if not PORTABLE:
         from loop_review import proposal_writer, review_patch
         proposal_writer.arguments(commands.add_parser("propose", help=proposal_writer.__doc__, allow_abbrev=False))
+        proposal_writer.repair_arguments(commands.add_parser(
+            "repair", help="test corrections against a signed review and later worker discrepancies", allow_abbrev=False))
         proposal_writer.combine_arguments(commands.add_parser(
             "combine", help="check two witnessed rules together and recover unsupported warnings", allow_abbrev=False))
         review_patch.arguments(commands.add_parser("draft-patch", help=review_patch.__doc__, allow_abbrev=False))
@@ -435,6 +437,9 @@ def main():
     if args.command == "propose":
         from loop_review import proposal_writer
         return proposal_writer.run(args)
+    if args.command == "repair":
+        from loop_review import proposal_writer
+        return proposal_writer.repair_run(args)
     if args.command == "combine":
         from loop_review import proposal_writer
         return proposal_writer.combine(args)

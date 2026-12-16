@@ -12,6 +12,33 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## The missed input in the next review
+
+The [repair review](../tools/loop_review/repair.md) returned the conflicting worker receipt below to the original signed comparison.
+Both the erroneous test rule and its correction matched 3,873 of the 4,031 historical jobs assessed in whole or in part and all 71 generated controls.
+Both kept the intended Pulsar warning and inbox flag.
+The additional budget question separated them.
+The first attempt repeated the 60-second error on an estimate of 3,599 seconds.
+The second returned 14,396 seconds.
+Seven other jobs reported different runner versions.
+No later step or warning from the erroneous request counted toward the repair.
+
+The private journal has 2,121,173 bytes and SHA-256 `1385a8ce97a15f65f8dc32b4e1c54aeac809f7892105d379dd914bb7eedf6d9c`.
+The local witness fingerprint is `bb147e88406d674ddaf91ab7bc65504594af4f0fc977429bde790c5b035e31ab`.
+On the same Ryzen host, five fresh processes with warm files took a median 1,298 ms to register and compare both attempts in six isolated processes.
+The offline reader took 1,019 ms to check both attempts and 1,191 ms including HTML generation.
+Each offline trial used a separate network namespace, an empty executable path and no Git repository.
+All 14 interrupted prefixes stayed incomplete and 13 altered inputs or invalid checks were rejected.
+
+Two disposable checkouts started at the original rules and the audited erroneous rule respectively.
+Both patches checked the collection against the disposable Git repository and produced the same correction and regression over 535 original receipts and the new input.
+Reverting the rule alone failed the checkout test at that job with the expected and actual values.
+No factory policy changed.
+Separate simulated receipts exposed a wrong step limit and a missed warning.
+Of six drafts that passed the old review only one corrected both and kept the matching receipt.
+Changing a prerequisite budget from floating point to integer blocked the dependent checks.
+Chromium switched attempts and displayed the typed inputs at 390 and 1,280 pixels.
+
 ## When the next job was missing from the review
 
 A deliberately incorrect version of the warning change returned a 60-second budget for tests estimated at 3,599 seconds.

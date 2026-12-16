@@ -113,6 +113,8 @@ def _compare(compare, attempt, program, confirm, respond, reproduce):
     if pair := report.get("combination"):
         attempt.update(lostWarnings=sum(r["state"] != "preserved" for r in pair["interactions"]),
                        restored=len(pair["restored"]), remaining=pair["budgetChanges"] - len(pair["restored"]))
+    if extra := report.get("repair"):
+        attempt.update({key: extra[key] for key in ("fixed", "preserved", "failed")})
     return report
 
 
@@ -156,7 +158,8 @@ def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None
                 viewing = number
     checked = [attempts[selected - 1]] if selected else attempts
     passed = all(a["status"] == "returned" and not (a["drift"] or a["controls"] or a["violations"]
-                                                   or a["unexpected"] or a.get("lostWarnings") or a.get("remaining") == 0)
+                                                   or a["unexpected"] or a.get("failed") or a.get("lostWarnings")
+                                                   or a.get("remaining") == 0)
                  for a in checked)
     summary = dict(attempts=attempts, complete=complete, ok=complete and passed, scope=selected or "all",
                    selected=viewing, reproduced=bool(reproduce and displayed))
@@ -176,8 +179,8 @@ def inspect(raw, *, expected=None, fingerprint=None, publisher=None, openings=()
     key = fingerprint or digest(bundle._hex(header["witness"]))
     schema = header["schema"]
     if schema != FRAME:
-        from . import combination
-        if single or schema != combination.FRAME:
+        from . import combination, repair
+        if single or schema not in (combination.FRAME, repair.FRAME):
             raise ValueError("expected a single source review")
     frames = witness._verify(raw, key, schema=schema)
 
@@ -198,6 +201,10 @@ def inspect(raw, *, expected=None, fingerprint=None, publisher=None, openings=()
     if schema == FRAME:
         _, evidence = bundle.inspect(plan["package"], openings, publisher)
         summary, displayed = evaluate(plan, confirm, lambda *_: take(), selected, reproduce, views)
+    elif schema == repair.FRAME:
+        cases, evidence = repair.prepare(plan, publisher=publisher, openings=openings)
+        summary, displayed = attempts(cases, confirm, lambda *_: take(), selected, reproduce, views)
+        summary["repair"] = True
     else:
         cases, evidence = combination.prepare(plan["parents"], publisher=publisher, openings=openings)
         if encode(plan) != encode(combination.registration(plan["parents"], cases)):
@@ -229,6 +236,9 @@ def describe_attempt(a):
                    if "lostWarnings" in a else "")
     if a.get("remaining") == 0:
         interaction += " · NO budget changes retained"
+    if "fixed" in a:
+        interaction += (f" · later receipts {a['fixed']} fixed · {a['preserved']} preserved · "
+                        f"{a['failed']} failed or open")
     return (f"{a['changed']:,} changed · {a['open']:,} open · {a['drift']:,} mismatches · "
             f"{a['controls']} failed controls · {a['unexpected']:,} unexpected · {a['violations']:,} violations{interaction}")
 
@@ -263,6 +273,9 @@ def run(args, offline):
             if "combination" in report:
                 from . import combination
                 combination.describe(report)
+            if "repair" in report:
+                from . import repair
+                repair.describe(report["repair"])
             if summary["reproduced"]:
                 print("All three answers reproduced by the local runner functions.")
     return int(not summary["ok"])
