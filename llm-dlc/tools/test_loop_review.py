@@ -138,6 +138,43 @@ class Review(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "missing or extra"):
                     implementation.compare(report, dict(answers, calls=[]))
 
+    def test_joint_capacity_conflicts_survive_ties_and_missing_claims(self):
+        from loop_review import capacity, admission_capture
+
+        start, end = "2026-12-15T00:00:00Z", "2026-12-15T00:00:01Z"
+        facts, inputs = [], {}
+        for name, cpu, mem in [("a", 1, 5), ("b", 1, 5), ("c", 5, 1), ("d", 5, 1)]:
+            facts.append(dict(id=name, purpose="test", status="passed", admittedAt=start, startedAt=start,
+                              finishedAt=end, runnerCommit="a" * 40, runnerDigest="b" * 64))
+            runner = dict(backend="local", host="fixture", pid=10, workers=5, cpus=16, memoryBudgetBytes=16 << 30)
+            inputs[name] = admission_capture.project({}, dict(runner=runner, attempt=dict(number=1),
+                                                     limits=dict(cpus=cpu, memoryLimitBytes=mem << 30)))
+        data = dict(schema=admission.HISTORY, inputs=inputs,
+                    history=dict(schema=files.HISTORY, jobs=facts, sourceGaps=0, revision="a" * 40))
+        context = capacity.prepare(data, "pin")
+        plan = dict(workers=None, cpus=7, memoryGiB=7, allow=[])
+        # Three can fit either limit separately, only two fit both.
+        for policy in [dict(plan, cpus=None), dict(plan, memoryGiB=None)]:
+            self.assertEqual(capacity.compare(context, policy)["summary"]["minimum"], 1)
+        result = capacity.compare(context, plan)
+        self.assertEqual(result["summary"]["changed"], 0)
+        self.assertEqual(result["summary"]["minimumPasses"], 2)
+        self.assertEqual(result["summary"]["extraUnexpected"], 2)
+        w = inputs["d"]["worker"]
+        w["assignment"] = workers.slots.assignment("1" * 32, 7, [6], True)
+        w["capacity"] = dict(schema=capacity.gate.SCHEMA, floorBytes=1 << 30,
+                             active=[dict(sequence=6, cpus=2, memoryBytes=5 << 30)],
+                             probes=[dict(cpus=5, memoryBytes=1 << 30, availableBytes=None),
+                                     dict(cpus=6, memoryBytes=3 << 30, availableBytes=4 << 30)])
+
+        def observed():
+            return next(r for r in capacity.compare(capacity.prepare(data, "pin"), plan)["rows"] if r["id"] == "d")
+
+        self.assertEqual(observed()["exceeded"], ["cpus", "memoryBytes"])
+        w["capacity"]["probes"][-1]["availableBytes"] -= 1
+        self.assertTrue(observed()["violations"])
+        self.assertEqual(observed()["outcome"], "unknown")
+
     def test_same_second_conflicts_are_anonymous_until_we_have_claim_order(self):
         start, end = "2026-12-15T00:00:00Z", "2026-12-15T00:00:01Z"
         jobs = [dict(id=key, purpose="test", status="passed", admittedAt=start, startedAt=start, finishedAt=end,

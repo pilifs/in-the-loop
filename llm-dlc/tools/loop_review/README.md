@@ -21,6 +21,8 @@ Add `--intent RECEIPT` for an intentional change.
 
 [Review when a job may use an earlier pass](admissions.md) to inspect its worker, trace the queue through collection and promotion, and find the exceptions needed to preserve a warning.
 
+[Compare CPU, memory and worker ceilings together](capacity.md) to see which constraints overlap and what restoring one limit changes.
+
 [Change the worker ceiling](admissions.md#change-the-worker-ceiling) to see how much concurrent work could still fit on the recorded schedule.
 
 The runner starts sampling for a stall after four times a job’s duration estimate, with a five-minute floor.

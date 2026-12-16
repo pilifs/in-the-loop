@@ -320,6 +320,11 @@ It distinguishes individual conflicts from unavoidable excess among jobs admitte
 The [offline chart](llm-dlc/tools/loop_review/worker_page.py) presents separate, reproducible comparisons across limits.
 The [worker CLI](llm-dlc/tools/loop_review/worker_cli.py) exports the reader, history and comparison commands together.
 `loop.py simulate` [generates schedules](llm-dlc/tools/loop_review/worker_simulation.py) to check the reader with delayed releases and missing evidence against known occupancy.
+[Capacity review](llm-dlc/tools/loop_review/capacity.md) combines all three local limits and the runner’s original physical memory checks.
+The [version importer](llm-dlc/tools/loop_review/capacity_versions.py) rebuilds runner digests from local Git without loading old code.
+The [reader](llm-dlc/tools/loop_review/capacity.py) checks each recorded reservation and bounds earlier simultaneous starts by the largest subset that fits all three limits.
+The [command](llm-dlc/tools/loop_review/capacity_cli.py) exports the [offline comparisons](llm-dlc/tools/loop_review/capacity_page.py), each with its own report digest.
+[Generated schedules](llm-dlc/tools/loop_review/capacity_simulation.py) compare both forms of evidence against known charges and releases.
 [Worker review procedure](llm-dlc/tools/loop_review/admissions.md#change-the-worker-ceiling)
 The [assembly inbox rule](llm-dlc/tools/inbox_policy.py) decides which deliveries the watcher flags and also applies to [reconciled notifications](llm-dlc/tools/loop_review/delivery.py) in a policy review.
 The [run controller](llm-dlc/tools/single_run.py) holds assembly attempts pending across polls of `wait`, `jobs` and `collect`.
@@ -809,7 +814,7 @@ The system timer uses the existing ordinary archive reader to supply a release p
 
 ## What is not built yet
 
-[Factory policy review](llm-dlc/loops/getintheloop-north-star-results.md) covers time decisions, job prerequisites and the worker-count gate at recorded admissions.
+[Factory policy review](llm-dlc/loops/getintheloop-north-star-results.md) covers time decisions, job prerequisites and local worker, CPU and memory limits at recorded admissions.
 Replaying complete scheduling decisions, including resource contention and later queue order, needs an ordered record of the scheduler’s other inputs.
 General branch execution beyond independent tests, independent witness receipts and replicated recovery of the live factory across hosts remain open.
 

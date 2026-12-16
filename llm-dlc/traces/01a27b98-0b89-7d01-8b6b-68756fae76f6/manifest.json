@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T01:57:23.552Z",
-  "duration_seconds": 16351,
+  "ended": "2026-12-16T02:03:19.984Z",
+  "duration_seconds": 16708,
   "stats": {
     "turns": 11,
-    "api_calls": 1322,
-    "tool_calls": 2222,
+    "api_calls": 1348,
+    "tool_calls": 2268,
     "tool_errors": 35,
     "compactions": 8,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 2505206,
-      "output_tokens": 521128,
-      "cache_read_input_tokens": 256103158,
+      "input_tokens": 2532342,
+      "output_tokens": 532950,
+      "cache_read_input_tokens": 261304102,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1156,
-    "Bash": 958,
+    "exec": 1182,
+    "Bash": 978,
     "apply_patch": 32,
     "spawn_agent": 31,
     "followup_task": 24,
@@ -186,24 +186,24 @@
     {
       "index": 8,
       "started": "2026-12-16T01:42:20.615Z",
-      "ended": "2026-12-16T01:57:23.552Z",
+      "ended": "2026-12-16T02:03:19.984Z",
       "turns": 1,
-      "api_calls": 83,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 185999,
-        "output_tokens": 27893,
-        "cache_read_input_tokens": 11321184,
+        "input_tokens": 213135,
+        "output_tokens": 39715,
+        "cache_read_input_tokens": 16522128,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 188376
+      "peak_context_tokens": 215274
     }
   ],
   "log": {
-    "sha256": "52537774b01eb7b95aac47536d9463b7b4c57b5e243759b9f98d72b936e52404",
-    "bytes": 20098702,
-    "lines": 10463,
+    "sha256": "9d1ca688a828acd2fe854631cd031ed889f93ab95973204e237d108b5b4e738f",
+    "bytes": 20330939,
+    "lines": 10668,
     "gzip_bytes": null,
-    "cutId": "996f298957fb6832a30b62027b2e700f57e09a20bc8a5ee5746c1c379ccd1310",
+    "cutId": "1ad4adf79eeb0cf41ed445f9d4fedc8bdadd77926ccba1391357b4c6c15e3de1",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -424,6 +424,14 @@
       "summary": "Keep the runner’s local reservations at each admission",
       "body": "The runner and offline review share the CPU, reserved memory and physical floor checks. A successful claim’s result records actual charges by active sequence number and each memory observation, including early setup’s second probe with foreground headroom. A receipt can now explain a decision even if a peer receipt is missing. No capacity setting changed.\n\nThe decisions and memory read counts matched the earlier runner on 10,000 generated inputs. Four overlapping fixture jobs exercised the runner, collector and import. The third carried the two active reservations. An early check retained both a missing sample and a later measured value. All 165 changed suites passed with 2,921 tests executed and two skipped. Cost lint passed.",
       "log_sha256": "52537774b01eb7b95aac47536d9463b7b4c57b5e243759b9f98d72b936e52404"
+    },
+    {
+      "change_id": "ppmluqkqvzxyutvswrpsokvvmrvstvxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Review CPU, memory and worker limits together on recorded jobs",
+      "body": "The private capacity review reconstructs runner versions, compares local reservations and bounds simultaneous starts without choosing an order. At eight workers, twelve CPUs and 48 GiB, 83 admissions conflict individually and at least 44 more within tied groups. At least 107 were historical passes. The original order and outcomes after a deferral remain open.\n\nNine plans reproduced offline and regenerated identical HTML. The checked comparison took a median 207 ms. Chromium exercised desktop and mobile layouts. An independent enumeration matched group bounds over 100,874 subsets. The simulator recovered every conflicting gate across 35,084 retained starts and all weaker bounds held. Four fixture jobs reproduced the recorded gate. All 603 selected tests passed and cost lint passed.",
+      "log_sha256": "9d1ca688a828acd2fe854631cd031ed889f93ab95973204e237d108b5b4e738f"
     }
   ],
   "logs": {
@@ -667,6 +675,15 @@
       "lines": 10463,
       "gzip_bytes": null,
       "cutId": "996f298957fb6832a30b62027b2e700f57e09a20bc8a5ee5746c1c379ccd1310",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "9d1ca688a828acd2fe854631cd031ed889f93ab95973204e237d108b5b4e738f": {
+      "url": null,
+      "bytes": 20330939,
+      "lines": 10668,
+      "gzip_bytes": null,
+      "cutId": "1ad4adf79eeb0cf41ed445f9d4fedc8bdadd77926ccba1391357b4c6c15e3de1",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

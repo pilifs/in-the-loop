@@ -12,7 +12,7 @@ from loop_review import PORTABLE, bundle, digest, edits, encode, engine, files
 
 
 def parser():
-    from loop_review import impact
+    from loop_review import capacity_cli, impact
 
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = cli.add_subparsers(dest="command", required=True)
@@ -58,10 +58,12 @@ def parser():
     answer.add_argument("questions", type=Path)
     answer.add_argument("--out", type=Path, required=True, help="write the answers for a separate baseline reader")
     sim = commands.add_parser("simulate", help="check worker decisions with missing and delayed receipts", allow_abbrev=False)
+    sim.add_argument("--capacity", action="store_true", help="include CPU, memory and early reservations")
     sim.add_argument("--seed", type=int, default=42)
     sim.add_argument("--runs", type=int, default=500, help="number of generated schedules of 80 starts")
     sim.add_argument("--expect", metavar="SHA256", help="require this simulation report digest")
     sim.add_argument("--json", action="store_true", help="print simulation counts and source digests")
+    capacity_cli.arguments(commands.add_parser("capacity", help=capacity_cli.__doc__, allow_abbrev=False))
     workers = commands.add_parser("workers", help="check a worker ceiling at recorded admissions", allow_abbrev=False)
     workers.add_argument("history", type=Path, help="private history from admissions --save")
     workers.add_argument("--limit", required=True, type=int, help="proposed maximum concurrent workers")
@@ -444,8 +446,14 @@ def main():
         print(f"Captured {len(history['jobs']):,} jobs at {history['revision']} · SHA-256 {sha}")
         return 0
     if args.command == "simulate":
+        if args.capacity:
+            from loop_review import capacity_simulation
+            return capacity_simulation.run(args, offline)
         from loop_review import worker_simulation
         return worker_simulation.run(args, offline)
+    if args.command == "capacity":
+        from loop_review import capacity_cli
+        return capacity_cli.run(args, offline)
     if args.command == "workers":
         from loop_review import worker_cli
         return worker_cli.run(args, offline)

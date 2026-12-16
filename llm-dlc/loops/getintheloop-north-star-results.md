@@ -249,6 +249,63 @@ Chromium checked the reports at widths of 390 and 1,280 pixels.
 The reported source digests and answers are unsigned.
 A local build reproduced both answer files exactly.
 
+## Which resource runs out first?
+
+[Change worker, CPU and memory limits together](../tools/loop_review/capacity.md).
+At eight workers, twelve CPUs and 48 GiB, **at least 127 starts conflict with the proposal**, including at least 107 historical passes.
+Restoring just CPU capacity reduces the conflict minimum to 57.
+Restoring just memory leaves it at 127.
+The limits all refer to the local runner at each recorded decision.
+No live setting changed.
+
+| Ceilings applied | Minimum conflicts | Minimum historical passes | Minimum outside test jobs |
+|---|---:|---:|---:|
+| 8 workers | 44 | 37 | 4 |
+| 12 CPUs | 94 | 78 | 26 |
+| 48 GiB | 23 | 18 | 13 |
+| 8 workers and 48 GiB | 57 | 48 | 15 |
+| 8 workers, 12 CPUs and 48 GiB | 127 | 107 | 27 |
+
+At 23:39:35 UTC on 4 December the [Reactor dependency job](../../verification/results/2026/12/04/20261204-232122-resolve-ff9c63192d48-p18-reactor-4440-bu/result.json) needed four CPUs with three earlier jobs using ten.
+That was the first identifiable conflict under the combined proposal.
+At 02:17:57 on 5 December ten starts with no known older peers needed 20 CPUs and 60 GiB.
+At least four could not have fitted, including at least three passes.
+The observed order cannot identify which four.
+Across 23 groups there were at least 44 more conflicts beyond the 83 identifiable ones.
+Twelve individual jobs exceeded multiple limits.
+Of the 83, 68 were tests, eight resolutions and seven verification jobs.
+The other 3,948 jobs remain individually unknown, including members of the groups.
+The observed peaks of 13 workers, 24 CPUs and 60 GiB leave no demonstrated conflicts and no individually established preservation under that proposal.
+
+At `73efcaffb19e` the importer examined 292 named runner revisions.
+In 1,114 receipts the digest matched the reconstructed runner with a known charging rule.
+These yielded 974 clock bounds and 140 bounds from the job alone.
+Twenty-eight timed receipts had four digests that failed to match six reported revisions.
+None of those digests matched another candidate in the import.
+Reconsider them with a preserved copy of the code the runner loaded or a reproducible inventory that explains the difference.
+Another 2,731 had no usable runner version and 158 had no receipt.
+Including unverified versions conditionally raises the minimum to 136 under the same assumptions.
+The table uses only matching versions.
+
+In a disposable checkout the runner and collector produced four successful fixture jobs with matching source and reservation snapshots.
+Claim 3 had two active peers.
+Tightening the limits to two workers, three CPUs and 1.5 GiB identified that one claim under all three limits and preserved the others.
+The original gate and its extraction agreed on 10,000 generated inputs, including memory samplings and refusals.
+No historical production receipt in this comparison contained a reservation snapshot.
+
+With seed 42 the simulation kept 35,084 of 40,000 generated assignments.
+The exact checks recovered every conflicting gate on all 25,747 conflicts.
+The older clock comparisons identified 13,647 and established a minimum of 14,469, including at least 9,505 simulated passes.
+None of the 709 tied groups exceeded the known outcomes.
+An independent enumeration checked 100,874 subsets across nine historical comparisons, matching all group bounds.
+
+The import and private ZIP took 7.94 seconds together on the same Ryzen host with Python 3.14.4.
+Seven fresh reader processes with warm files took a median 207 ms under network isolation with an empty executable path.
+That includes startup, checking the history, reproducing one comparison, checking the report digest and printing the result.
+All nine commands matched the chart in Chromium at 390 and 1,280 pixels.
+The portable reader regenerated the same HTML bytes and rejected a substituted pin or proposal.
+The original worker-only report and simulation digests still reproduce.
+
 ## Eight workers on the recorded schedule
 
 [Reproduce the worker comparison](../tools/loop_review/admissions.md#change-the-worker-ceiling).

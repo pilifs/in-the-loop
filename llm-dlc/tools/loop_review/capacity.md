@@ -1,0 +1,114 @@
+# Which runner limit changes a start?
+
+Suppose the factory had eight workers, twelve CPUs and 48 GiB of memory available to the local runner.
+A reviewer expects only tests to be affected.
+[The first identifiable conflict](../../../verification/results/2026/12/04/20261204-232122-resolve-ff9c63192d48-p18-reactor-4440-bu/result.json) is a resolution job.
+Four workers and 33 GiB suffice for the visible reservations.
+They need **14 CPUs**.
+
+## Reproduce the comparison
+
+Use a full local checkout with Python 3.11 or later.
+Keep the outputs private.
+The import reads local Git and checks the versions behind the receipts.
+No command here changes the runner, starts a job or publishes evidence.
+
+```sh
+tool=llm-dlc/tools/loop.py
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/capacity.XXXXXXXX")
+python3 "$tool" capacity --rev 73efcaffb19e9e7c4bdada73914ec6077f4510e9 \
+  --require-source --workers 8 --cpus 12 --memory-gib 48 --allow test \
+  --save "$out/jobs.loop" --html "$out/review.html" --package "$out/private-capacity.zip" \
+  --expect 1152c6687009e8497cd53b963b238226d4327a25ad63a6c39456d13e95386a7c
+```
+
+In `review.html`, select **First conflict**.
+Expand any of the three overlapping jobs to see the clocks and charges behind the CPU total.
+Select **Restore CPU** and keep that job in view.
+The individual result becomes unknown.
+The missing reservations could still have consumed the remaining room.
+Select **Original** to see the unchanged limits.
+A job ID after `#` opens its evidence directly.
+
+**First tie** shows ten jobs that entered in one second.
+Their original order is unknown.
+The worker limit by itself excludes at least two.
+With twelve CPUs at least four cannot fit, including at least three historical passes.
+**Multiple** filters the individual conflicts that exceed more than one resource.
+**Observed peaks** takes the largest visible demand in each dimension, including groups.
+These numbers can underestimate the actual need.
+Zero established conflicts at those limits leaves every tighter, incompletely observed decision open.
+
+```sh
+python3 "$tool" capacity "$out/jobs.loop" --require-source --cpus 12 --memory-gib 48 --workers 8 \
+  --allow test --job 20261204-232122-resolve-ff9c63192d48-p18-reactor-4440-bu
+python3 "$tool" capacity "$out/jobs.loop" --require-source --workers 8 --memory-gib 48 --allow test --check
+```
+
+The second command exits 1.
+Restoring the CPU limit still leaves changes outside test jobs.
+Each supplied ceiling only tightens the corresponding original limit.
+Omit all three to check the original observations.
+`--allow` declares the expected changed purposes.
+`--check` fails on established out-of-scope changes including those in simultaneous groups.
+A baseline contradiction always fails.
+Use `--json` to see every row, the group bounds and the evidence counts.
+
+The ZIP contains names, timings, reader code, the entire private history and a command per comparison.
+Run commands with a trusted reader and an independent report pin after extracting the folder.
+The portable reader needs only Python’s standard library.
+It checks the history digest and repeats the calculations from the recorded import.
+Only the checkout can compare the source trees again with `--rev`.
+The package is unsigned.
+An edited package with replacement pins cannot establish its own authenticity.
+
+## Evidence for an admission
+
+* The [version importer](capacity_versions.py) reconstructs the code inventory at the commit each worker named.
+  It reuses Git blobs and identical inventories and never executes historical code.
+  It recognizes the runner and workload files examined for the example, and the first runner with capacity observations.
+  A new combination needs a review of its planner, reservation and admission rules before adding its digest.
+  With `--require-source`, unrecognized rules, missing versions and mismatched digests leave the decision open.
+  An [admissions history](admissions.md) without the additional version inventory can still be used without this option.
+  Such comparisons assume the reported limits and charging rule.
+* For a new [reservation snapshot](../../../jobs/README.md#local-capacity-at-admission), the reader checks claim order,
+  the charges of active peers when their own receipts survive, the job’s planned limits and both memory samples for early setup.
+  A missing receipt cannot free a recorded reservation.
+  Admission checks the job’s own CPU request strictly, then uses the [runner’s tolerance](../../../jobs/runner_capacity.py) for the sum.
+  The memory floor stays fixed.
+* For earlier jobs the [reader](capacity.py) uses the job’s own limits and adds [strictly overlapping first attempts](admissions.md#change-the-worker-ceiling).
+  The job memory limit is a lower bound on the reservation.
+  A cold build can require more.
+  Missing release times, unobserved peers and early setup headroom can all hide conflicts.
+  Whole CPU requests in the example add exactly.
+  Where the summation order is unknown the reader rounds peer CPU charges down to whole units for a conservative bound.
+* For same-second admissions that started that second and finished later, the whole group held resources together.
+  Each job already ruled out on its own counts once.
+  Give the remaining jobs first choice of the room left after the older peers.
+  For each number of jobs and whole CPU sum, retain the least memory required by any such subset.
+  The largest subset that fits bounds how many original starts can still fit.
+  Repeat with just passes and just out-of-scope jobs.
+  The three minima can come from different orders.
+  A group contributes only the additional unavoidable conflicts.
+  Its individual members can still be unknown.
+
+This is a comparison at each recorded admission with other reservations held fixed.
+A conflict leaves the subsequent execution open.
+It cannot tell how soon another worker would become free, whether a job would pass later, or which earlier poll admitted nothing.
+The shared assembly budget, disk checks and host policy remain separate.
+
+## Check with known release times
+
+```sh
+python3 "$tool" simulate --capacity --seed 42 --runs 500 \
+  --expect 6cb3f216d2cb0bb290c466449925e3fff655e2eac03e62fd834060b654a6d140
+```
+
+The [generator](capacity_simulation.py) tracks CPU quarters, half GiB reservations and hundredths of a second.
+It admits 80 jobs per schedule with early headroom, cold builds, delayed starts, delayed releases and missing receipts.
+The reader sees both the retained claim observations and a version with only whole-second clocks and job limits.
+The exact checks must recover every conflicting resource.
+Every lower bound must hold against known assignments.
+A failure identifies the first schedule and the command to regenerate it.
+[Measured coverage and limits](../../loops/getintheloop-north-star-results.md#which-resource-runs-out-first)

@@ -4,7 +4,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from . import ROOT
 
-MODULES = ("__init__", "admission", "admission_page", "admissions", "bundle", "delivery", "downstream",
+MODULES = ("__init__", "admission", "admission_page", "admissions", "bundle", "capacity", "capacity_cli",
+           "capacity_page", "capacity_simulation", "delivery", "downstream",
            "edits", "engine", "files", "impact", "implementation", "observation", "outbox", "page",
            "projection", "recheck", "session_case", "session_page", "session_replay", "session_worker", "sessions",
            "time_v1", "witness", "worker_cli", "worker_page", "worker_simulation", "workers")
@@ -15,6 +16,7 @@ def reader(runner_time=None, timeout_policy=None):
     inputs = {"__main__.py": tools / "loop.py", "inbox_policy.py": tools / "inbox_policy.py",
               "scheduling.py": ROOT / "jobs/scheduling.py",
               "runner_time.py": runner_time or ROOT / "jobs/runner_time.py",
+              "runner_capacity.py": ROOT / "jobs/runner_capacity.py",
               "worker_slots.py": ROOT / "jobs/worker_slots.py",
               "handover_policy.py": tools / "handover_policy.py",
               "timeout_policy.py": timeout_policy or ROOT / "jobs/timeout_policy.py", "LICENSE": ROOT / "LICENSE",
