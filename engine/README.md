@@ -407,8 +407,11 @@ The search stops above 50,000 distinct states and returns no partial result.
 A sweep reuses the decision buffer across proposals and returns only summaries.
 
 The [adapter](../llm-dlc/tools/loop_review/reservations.py) maps these populations to historical passes and jobs outside the declared scope.
-The original readers supply occupancy evidence, reservation charges, source checks and an independent scalar comparison.
+The [occupancy adapter](../llm-dlc/tools/loop_review/occupancy.py) interns groups, streams and charge pairs before calling the ledger.
+The original readers supply the charging rules, source checks and an independent scalar comparison.
 One projection covers both the worker chart and joint resource edits.
+Use `python3 engine/review_benchmark.py --occupancy jobs.loop` on a capacity import to time both reports after decoding.
+The benchmark checks both results against scalar replay. It measures rebuilding the projection and first report separately from querying the prepared index.
 With `PYTHONPATH=llm-dlc/tools`, use the [private history](../llm-dlc/tools/loop_review/capacity.md#compare-hundreds-of-proposals) as follows.
 
 ```python

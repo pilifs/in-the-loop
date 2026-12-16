@@ -247,6 +247,32 @@ def inbox(path, pin):
               "result_sha256", digest(encode(first)))
 
 
+def occupancy(path):
+    """Check a prepared comparison and its source-only reproduction on one capture."""
+    from loop_review import files, reservations
+
+    sys.addaudithook(offline)
+    data, sha = files.read(path)
+    if digest(encode(data)) != sha:
+        raise ValueError("expected a canonical capacity import")
+    for slots in (True, False):
+        def prepare():
+            return reservations.Review(data, sha, ["test"], slots_only=slots, require_source=not slots)
+
+        policy = dict(workers=8) if slots else dict(workers=8, cpus=12.0, memoryGiB=48.0)
+        reference = prepare().view(**policy, audit=True)
+        expected = encode(reference)
+        fresh, cold = timed(lambda: prepare().view(**policy), 11)
+        table = prepare()
+        warm, elapsed = timed(lambda: table.view(**policy), 31)
+        if not encode(fresh) == encode(warm) == expected:
+            raise ValueError("resource report differs from audited result")
+        print("engine", "rust" if native.library() else "python", "slots_only", slots,
+              "rows", len(table.rows), "links", sum(len(r["peers"]) for r in table.rows),
+              "groups", len(table.ties), "prepare_review_ms", cold, "warm_ms", elapsed,
+              "report_sha256", digest(expected))
+
+
 def selections(path, index_path, pin):
     """Time disclosure after the complete package check. Audit each query by full scan."""
     from loop_review import bundle, edits, files, selection
@@ -288,6 +314,8 @@ if __name__ == "__main__":
         launches()
     elif sys.argv[1:] == ["--prompts"]:
         prompts()
+    elif len(sys.argv) == 3 and sys.argv[1] == "--occupancy":
+        occupancy(sys.argv[2])
     elif len(sys.argv) == 4 and sys.argv[1] == "--inbox":
         inbox(*sys.argv[2:])
     elif len(sys.argv) == 5 and sys.argv[1] == "--selection":
@@ -295,4 +323,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --occupancy CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")

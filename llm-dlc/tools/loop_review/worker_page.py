@@ -180,7 +180,8 @@ function choose(v,tracked=null){
   el("scope").textContent=num(s.changed)+" identified ("+num(s.intended)+" intended, "+num(s.unexpected)+" outside scope) · "+
     num(v.ties.length)+" unresolved groups · "+num(s.preserved)+" preserved. Allowed purposes · "+(v.allow.join(", ") || "none")+". "+
     "Each comparison holds other jobs on their recorded schedule. Later outcomes remain open.";
-  el("risk").textContent=[s.violations?num(s.violations)+" baseline violations":"",s.extraUnexpected?
+  el("risk").textContent=[s.sourceGaps?"Partial import · "+num(s.sourceGaps)+" source gaps · only the retained jobs were compared":"",
+    s.violations?num(s.violations)+" baseline violations":"",s.extraUnexpected?
     "At least "+num(s.extraUnexpected)+" additional conflicts outside scope in tied groups":""].filter(Boolean).join(" · ");
   el("unknown").textContent=num(s.unknown)+" individually unknown · What limits this comparison?";
   el("gaps").replaceChildren();
@@ -253,7 +254,7 @@ def chart(comparison, report):
         views.append(dict(alt, command=" ".join(command), reportSha256=pin, rows=rows))
     for fact in data["history"]["jobs"]:
         key = fact["id"]
-        worker = data["inputs"][key].get("worker")
+        worker = data["inputs"].get(key, {}).get("worker")
         if worker and (key in observations or worker.get("assignment") or fact.get("admittedAt")):
             evidence[key] = dict(group=worker["group"], assignment=worker.get("assignment"),
                                  **observations.get(key, {}),

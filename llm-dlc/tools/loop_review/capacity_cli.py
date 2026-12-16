@@ -80,7 +80,7 @@ def _views(comparison, report, fork=None):
             views.append(dict(child, label="Cover others", command=command, reportSha256=child_pin,
                               reasons=fork["reasons"], proposal=(encode(fork["receipt"]) + b"\n").decode()))
     for view in views:
-        view["coverage"] = capacity_fork.coverage(view)
+        view["coverage"] = comparison.coverage(view)
     return views
 
 
@@ -93,7 +93,7 @@ def _page(data, comparison, report, export, html, fork, selected):
     evidence = {}
     for row in report["rows"]:
         k = row["id"]
-        fact, worker = facts[k], data["inputs"][k].get("worker", {})
+        fact, worker = facts[k], data["inputs"].get(k, {}).get("worker") or {}
         evidence[k] = dict(source=row["source"],
                            **{field: fact.get(field) for field in ("id", "admittedAt", "startedAt", "finishedAt",
                                                                    "runnerCommit", "runnerDigest", "status", "purpose")},
@@ -174,7 +174,12 @@ def _sweep(args, comparison):
     if args.expect is not None and args.expect != pin:
         raise ValueError("capacity sweep differs from supplied pin")
     sys.stdout.buffer.write(encode(dict(result, sweepSha256=pin)) + b"\n")
-    return int(any(s["violations"] or args.check and (s["unexpected"] or s["extraUnexpected"]) for s in summaries))
+    return int(any(_failure(s, args.check) for s in summaries))
+
+
+def _failure(summary, check):
+    return bool(summary["violations"] or check and (
+        summary.get("sourceGaps") or summary["unexpected"] or summary["extraUnexpected"]))
 
 
 def run(args, offline):
@@ -191,6 +196,10 @@ def run(args, offline):
         if digest(encode(data)) != sha:
             raise ValueError("expected a canonical capacity history")
     comparison = reservations.Review(data, sha, args.allow or [], require_source=args.require_source)
+    if comparison.source_gaps:
+        print(f"Partial import · {comparison.source_gaps:,} source gaps · comparing only retained jobs", file=sys.stderr)
+        if args.protect_others or args.fork:
+            raise ValueError("need a complete import for a capacity counterproposal")
     if args.sweep:
         return _sweep(args, comparison)
     if args.save_fork and not args.protect_others:
@@ -210,16 +219,17 @@ def run(args, offline):
     if args.expect is not None and pin != args.expect:
         raise ValueError("capacity review differs from supplied pin")
     s = report["summary"]
-    coverage = capacity_fork.coverage(report)
+    coverage = comparison.coverage(report)
     if args.job:
         row = next((r for r in report["rows"] if r["id"] == args.job), None)
         if not row:
             raise ValueError("job outside this history")
         tie = next((t for t in report["ties"] if args.job in t["members"]), None)
         keys = {args.job, *row["peers"], *((tie or {}).get("members", []))}
-        evidence = {f["id"]: dict(f, worker=data["inputs"][f["id"]].get("worker"))
+        evidence = {f["id"]: dict(f, worker=data["inputs"].get(f["id"], {}).get("worker"))
                     for f in data["history"]["jobs"] if f["id"] in keys}
-        print(json.dumps(dict(row=row, tie=tie, evidence=evidence, reportSha256=pin), indent=2, sort_keys=True))
+        print(json.dumps(dict(row=row, tie=tie, evidence=evidence, reportSha256=pin,
+                              **({"sourceGaps": comparison.source_gaps} if comparison.source_gaps else {})), indent=2, sort_keys=True))
     elif args.json:
         sys.stdout.buffer.write(encode(report) + b"\n")
     else:
@@ -251,4 +261,4 @@ def run(args, offline):
         if coverage["firstUnknown"]:
             print("First unconfirmed job ·", coverage["firstUnknown"], file=sys.stderr)
         return 1
-    return int(bool(s["violations"] or args.check and (s["unexpected"] or s["extraUnexpected"])))
+    return int(_failure(s, args.check))

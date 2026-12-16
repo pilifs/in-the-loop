@@ -165,12 +165,14 @@ The other jobs keep their recorded assignments.
 `--limit` can tighten a runner's own limit and never increases it.
 An early setup still has to leave the last worker for foreground work.
 `--check` rejects an established conflict outside the declared purposes, including unavoidable changes within a tied group.
+The worker report [keeps source gaps visible](capacity.md#read-an-incomplete-import) and `--check` fails on any such gap.
 A baseline violation always fails the comparison.
 Use `--json` to inspect every job and the groups.
 
 New receipts give the active sequence numbers in the [runner’s own order](../../../jobs/worker_slots.py).
 A missing peer receipt still occupies a slot if listed.
 The reader rejects duplicate assignments and checks for backward clocks, vanished claims with later finishes and released claims that reappear.
+The [occupancy ledger](../../../engine/README.md#establish-which-reservations-overlapped) carries the release bound through later claims even if an admission clock is missing.
 For older receipts the [reader](workers.py) groups first attempts by machine label, PID, worker revision, code digest, isolation and budgets.
 It assumes stable clocks and a unique runner within overlapping intervals of that group.
 A peer must have started strictly before admission and finished strictly after the selected job started.

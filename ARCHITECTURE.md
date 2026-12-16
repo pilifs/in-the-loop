@@ -567,7 +567,10 @@ The [capacity version reader](llm-dlc/tools/loop_review/capacity_versions.py) id
 The [reservation reader](llm-dlc/tools/loop_review/capacity.py) checks recorded charges and constructs the lower bounds from older receipts.
 The [Rust occupancy ledger](engine/src/resources/occupancy.rs) follows one stream per slot, retaining active charges and the earliest possible next admission after known releases.
 Its batch projection uses the same transition on ordered claims and a separate strict interval index for observations without sequence numbers.
-The [resource adapter](llm-dlc/tools/loop_review/reservations.py) checks incomplete claim clocks and maps both worker and capacity observations to the [Rust gate](engine/src/resources.rs).
+The [occupancy adapter](llm-dlc/tools/loop_review/occupancy.py) gives both worker and capacity reports the ledger's peer links, clock checks, tie groups and order.
+It retains the original charging order and source checks. The standalone reader reconstructs overlaps independently.
+Incomplete imports retain source gaps and any quarantined identities. They support inspection of recorded jobs. They cannot pass a scope or preservation check or issue a counterproposal.
+The [resource adapter](llm-dlc/tools/loop_review/reservations.py) maps these observations to the [Rust gate](engine/src/resources.rs).
 The same test runs on individual journal events and a prepared history. The batch index also computes the largest subset of simultaneous starts that can fit each proposal.
 [Capacity sweeps](llm-dlc/tools/loop_review/capacity.md#compare-hundreds-of-proposals) pin ordered summaries against a fixed history, scope and source requirement.
 The adapter checks the first proposal in each group of 32 against scalar replay. The portable reader uses scalar replay for all proposals.

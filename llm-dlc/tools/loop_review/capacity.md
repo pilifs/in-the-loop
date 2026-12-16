@@ -96,11 +96,30 @@ That leaves many decisions open. Use the ordinary single-policy command above fo
 Use the same input with the standalone reader to check the results independently.
 
 The [script adapter](reservations.py) retains the v1 reference readers for the original receipts.
-It also checks partial claim clocks against earlier admissions.
+Both resource commands use the same [occupancy ledger](../../../engine/README.md#establish-which-reservations-overlapped).
+It follows the runner's claim sequence even across missing clocks.
+If a claim disappears, its known finish bounds every later admission, including those after a gap.
+An impossible claim order stops the comparison.
+Python still adds the recorded charges in the runner's order, preserving its rounding.
 Where subtracting the peer CPU charge first could change a whole-number packing decision, it applies the tolerance to the total and commits to that extension in the reader digest.
 For instance, with one CPU occupied and a ceiling of 1.999999999, one of two simultaneous one-CPU starts can still fit.
 Only one is certainly excluded.
 The job's own CPU request must still fit the ceiling strictly.
+
+### Read an incomplete import
+
+The comparison keeps each position, including any explicit quarantine row from the importer.
+A quarantined job has no worker evidence and remains unknown.
+An unexplained missing job, duplicate or contradictory binding still stops the comparison.
+The source gap count refers to missing or disputed inputs. Several can concern one job.
+It appears beside the retained cohort and in each summary as `sourceGaps` when positive.
+The report then includes `subsetSha256`, the digest of the projection code.
+The history digest covers the entire original import.
+
+Use `--json`, `--job`, `--html` or `--sweep` to inspect the supported comparisons.
+On an incomplete import, `--check` and `--require-preserved` return failure even if all visible decisions still fit.
+Only a complete import can produce or verify a counterproposal.
+These resource checks apply to observed occupancy. A missing prerequisite specification can change which replacements exist, so the separate admissions command still requires its complete cohort.
 
 ## Return a counterproposal
 

@@ -4,56 +4,16 @@ The v1 readers define import, source checks and historical report formats.
 Keep unsupported decisions in position, including source mismatches. The
 engine sees numeric observations and two independent labels per decision.
 """
-from collections import defaultdict
 from copy import deepcopy
 import math
 import sys
 
-from . import admission, capacity, capacity_fork, digest, encode, files, native, workers
+from . import capacity, capacity_fork, digest, encode, files, native, occupancy, workers
 
 MAX = (1 << 64) - 1
 TOLERANCE = 1e-9
 UNKNOWN_SLOT = "overlap alone cannot establish an available slot"
 UNKNOWN_CAPACITY = "reservations incomplete under a tighter limit"
-
-
-def _check_assignments(data):
-    """Later claims cannot precede an earlier known admission, even with a missing clock."""
-    instances = defaultdict(list)
-    for fact in data["history"]["jobs"]:
-        worker = data["inputs"][fact["id"]].get("worker") or {}
-        if "assignment" in worker:
-            record = worker["assignment"]
-            instances[record["instance"]].append((record["sequence"], fact))
-        elif "capacity" in worker:
-            raise ValueError("runner capacity has no corresponding worker assignment")
-    for entries in instances.values():
-        latest = None
-        for _, fact in sorted(entries, key=lambda pair: pair[0]):
-            at, start, end = (admission.clock(fact.get(k)) for k in ("admittedAt", "startedAt", "finishedAt"))
-            # The v1 reader already marks contradictions between adjacent
-            # recorded clocks. Reject a contradiction across a missing one.
-            if (not at and latest and (start or end) and (start or end) < latest
-                    or at and not start and end and end < at):
-                raise ValueError(f"missing clock cannot reconcile claim order at {fact['id']}")
-            if at and (not latest or at > latest):
-                latest = at
-
-
-def _worker_ties(data, rows):
-    """Keep v1 input order within equal seconds and between equal-time groups."""
-    groups = defaultdict(list)
-    by_id = {row["id"]: row for row in rows}
-    for fact in data["history"]["jobs"]:
-        key = fact["id"]
-        row = by_id[key]
-        if row["basis"] == "overlap" and not row["violations"]:
-            at, start, end = workers._interval(fact)
-            if at == start < end:
-                group = workers._group(fact, data["inputs"][key]["worker"])
-                groups[at, group].append(key)
-    return [dict(at=at.isoformat(), members=keys, peers=by_id[keys[0]]["peers"])
-            for (at, _), keys in sorted(groups.items(), key=lambda item: item[0][0]) if len(keys) > 1]
 
 
 def _limits(workers=None, cpus=None, memoryGiB=None):
@@ -88,19 +48,30 @@ class Review:
     """
 
     def __init__(self, data, sha, allow, *, require_source=False, slots_only=False):
-        _check_assignments(data)
+        if slots_only and require_source:
+            raise ValueError("worker-only reports carry no version check")
         self.data, self.sha, self.allow = data, sha, tuple(sorted(set(allow)))
+        data = occupancy.reconcile(data, require_source)
+        self._inputs = data
         self.slots_only = slots_only
-        if slots_only:
-            if require_source:
-                raise ValueError("worker-only reports carry no version check")
-            maximum = max(((item.get("worker") or {}).get("workers", 1) for item in data["inputs"].values()), default=1)
-            self.base = workers.review(data, sha, maximum, list(self.allow))
-            self.ties = _worker_ties(data, self.base["rows"])
-        else:
+        self.source_gaps = data["history"]["sourceGaps"]
+        compiled = native.library()
+        if not compiled and not self.source_gaps and not slots_only:
+            occupancy.check_claims(data)
             self.context = capacity.prepare(data, sha, require_source)
+        else:
+            self.context = occupancy.prepare(data, sha, require_source, slots_only)
+        self._scalar = None if compiled else self.context
+        self.ties = self.context["ties"]
+        if slots_only:
+            maximum = max(r.get("original", 1) for r in self.context["rows"])
+            self.base = occupancy.slots(self.context, maximum, list(self.allow))
+            bad = {r["id"] for r in self.base["rows"] if r["violations"]}
+            if bad:
+                self.ties = [g for g in self.ties if bad.isdisjoint(g["members"])]
+        else:
             self.base = capacity.compare(self.context, self.policy())
-            self.ties = self.context["ties"]
+        self._coverage(self.base)
         self.rows = self.base["rows"]
         self.positions = {r["id"]: i for i, r in enumerate(self.rows)}
         self.peer_costs = []
@@ -109,7 +80,13 @@ class Review:
                 charges = capacity._peers(self.context["inputs"], group["peers"])
                 self.peer_costs.append((len(charges), sum(r["cpus"] for r in charges),
                                         sum(r["memoryBytes"] for r in charges)))
-        self.table = self._compile() if native.library() else None
+        self.table = self._compile() if compiled else None
+
+    def _coverage(self, report):
+        if self.source_gaps:
+            report["summary"]["sourceGaps"] = self.source_gaps
+            report["subsetSha256"] = files.source_digest(occupancy)
+        return report
 
     def policy(self, workers=None, cpus=None, memoryGiB=None):
         if self.slots_only and (workers is None or cpus is not None or memoryGiB is not None):
@@ -168,10 +145,12 @@ class Review:
         summary = self._summary(result["summary"])
         rows = []
         for row, mask in zip(self.rows, result["decisions"], strict=True):
+            if not row.get("original"):
+                rows.append(row)
+                continue
             r = row.copy()
             rows.append(r)
-            if row.get("original"):
-                r["proposed"] = min(row["original"], caps[0]) if self.slots_only else _bounded(row["original"], caps)
+            r["proposed"] = min(row["original"], caps[0]) if self.slots_only else _bounded(row["original"], caps)
             if not row["basis"] or row["violations"]:
                 continue
             if mask == 8:
@@ -211,26 +190,41 @@ class Review:
         return adjustments
 
     def _reference(self, policy):
-        if self.slots_only:
+        return self._coverage(self._compare(policy))
+
+    def _compare(self, policy):
+        # Keep the original v1 readers independent of the native projection.
+        # A partial import has no complete v1 equivalent. Rebuild its peer
+        # links with the scalar interval sweep while retaining the gap count.
+        if self.slots_only and not self.source_gaps:
             return workers.review(self.data, self.sha, policy["workers"], list(self.allow))
+        if self._scalar is None:
+            require = self.context["requireSource"]
+            if self.source_gaps:
+                self._scalar = occupancy.prepare(self._inputs, self.sha, require, self.slots_only, scalar=True)
+            else:
+                self._scalar = capacity.prepare(self.data, self.sha, require)
+        context = self._scalar
+        if self.slots_only:
+            return occupancy.slots(context, policy["workers"], list(self.allow))
         adjustments = self._adjustments(policy)
         if not adjustments:
-            return capacity.compare(self.context, policy)
+            return capacity.compare(context, policy)
         # Keep individual comparisons at full precision. For tied starts
         # the scalar packing rule takes only whole peer and member rates.
-        report = capacity.compare(dict(self.context, ties=[]), policy)
+        report = capacity.compare(dict(context, ties=[]), policy)
         rows = {r["id"]: r for r in report["rows"]}
 
         def allowed(row):
             return "all" in self.allow or row["purpose"] in self.allow
 
-        for group in self.ties:
+        for group in context["ties"]:
             key = group["members"][0]
             limit = rows[key]["proposed"]
             members = {k: rows[k] for k in group["members"]}
             if key in adjustments:
                 members[key] = dict(rows[key], proposed=dict(limit, cpus=adjustments[key]))
-            if tie := capacity._tie(self.context, members, group, allowed):
+            if tie := capacity._tie(context, members, group, allowed):
                 report["ties"].append(dict(tie, proposed=limit))
         ties = report["ties"]
         s = report["summary"]
@@ -257,8 +251,16 @@ class Review:
                                                     files.source_digest(sys.modules[__name__])]))
         return result
 
+    def coverage(self, report):
+        result = capacity_fork.coverage(report)
+        if self.source_gaps:
+            result.update(ok=False, sourceGaps=self.source_gaps)
+        return result
+
     def offer(self, parent):
         """Use the same ceilings and evidence for the scalar and indexed counterproposal."""
+        if self.source_gaps:
+            return None
         fork = capacity_fork.offer(self.context, parent)
         if not fork:
             return None

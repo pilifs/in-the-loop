@@ -11,6 +11,8 @@ def run(args, offline):
     if digest(encode(data)) != sha:
         raise ValueError("expected a canonical history")
     comparison = reservations.Review(data, sha, args.allow or [], slots_only=True)
+    if comparison.source_gaps:
+        print(f"Partial import · {comparison.source_gaps:,} source gaps · comparing only retained jobs", file=sys.stderr)
     report = comparison.view(workers=args.limit)
     result = digest(encode(report))
     if args.expect and args.expect != result:
@@ -44,8 +46,9 @@ def run(args, offline):
         if tie:
             keys.update(tie["members"])
         facts = {r["id"]: r for r in data["history"]["jobs"] if r["id"] in keys}
-        evidence = {k: dict(facts[k], worker=data["inputs"][k].get("worker")) for k in keys}
-        print(json.dumps(dict(row=row, tie=tie, evidence=evidence, reportSha256=result), indent=2, sort_keys=True))
+        evidence = {k: dict(facts[k], worker=data["inputs"].get(k, {}).get("worker")) for k in keys}
+        print(json.dumps(dict(row=row, tie=tie, evidence=evidence, reportSha256=result,
+                              **({"sourceGaps": comparison.source_gaps} if comparison.source_gaps else {})), indent=2, sort_keys=True))
     elif args.json:
         sys.stdout.buffer.write(encode(report) + b"\n")
     else:
@@ -65,4 +68,4 @@ def run(args, offline):
             print(f"First unresolved group · {first['at']} · at least {first['extra']} of {len(first['members'])} starts")
         print("Independent decisions at recorded occupancy. Later execution remains open.")
         print("Report SHA-256", result)
-    return int(bool(s["violations"] or args.check and (s["unexpected"] or s["extraUnexpected"])))
+    return int(bool(s["violations"] or args.check and (comparison.source_gaps or s["unexpected"] or s["extraUnexpected"])))

@@ -291,11 +291,12 @@ function choose(v,tracked){
      "Where source is unconfirmed, conflicts assume the reported limits and charging rule.")+
     (v.label==="Observed peaks"?" These are lower bounds. Unrecorded work can require more capacity.":"")+
     " No later execution is predicted.";
-  el("risk").textContent=[s.violations?plural(s.violations,"baseline violation"):"",s.extraUnexpected?
+  el("risk").textContent=[s.sourceGaps?"Partial import · "+num(s.sourceGaps)+" source gaps · only the retained jobs were compared":"",
+    s.violations?plural(s.violations,"baseline violation"):"",s.extraUnexpected?
     "At least "+plural(s.extraUnexpected,"additional conflict")+" outside scope in tied groups":""].filter(Boolean).join(" · ");
   const keep=v.coverage;
   el("preservation").hidden=!keep.total;
-  el("protected").textContent="Outside scope · "+num(keep.preserved)+" of "+num(keep.total)+
+  el("protected").textContent=(s.sourceGaps?"Retained jobs outside scope · ":"Outside scope · ")+num(keep.preserved)+" of "+num(keep.total)+
     " preserved · "+num(keep.unknown)+" individually unknown";
   el("unconfirmed").hidden=!keep.firstUnknown;
   el("unconfirmed").onclick=()=>jump(v.jobs.get(keep.firstUnknown));

@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T21:48:37.411Z",
-  "duration_seconds": 24590,
+  "ended": "2026-12-16T21:57:54.132Z",
+  "duration_seconds": 25147,
   "stats": {
     "turns": 13,
-    "api_calls": 2026,
-    "tool_calls": 3577,
-    "tool_errors": 46,
+    "api_calls": 2071,
+    "tool_calls": 3656,
+    "tool_errors": 47,
     "compactions": 12,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 3834768,
-      "output_tokens": 763814,
-      "cache_read_input_tokens": 421090628,
+      "input_tokens": 3903613,
+      "output_tokens": 784082,
+      "cache_read_input_tokens": 430599921,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1807,
-    "Bash": 1649,
+    "exec": 1850,
+    "Bash": 1683,
     "spawn_agent": 41,
-    "apply_patch": 35,
-    "followup_task": 32,
+    "apply_patch": 36,
+    "followup_task": 33,
     "send_message": 12,
     "list_agents": 1
   },
@@ -52,8 +52,10 @@
     "llm-dlc/loops/getintheloop-north-star-2-results.md",
     "llm-dlc/tools/loop.py",
     "llm-dlc/tools/loop_review/README.md",
+    "llm-dlc/tools/loop_review/admissions.md",
     "llm-dlc/tools/loop_review/admissions.py",
     "llm-dlc/tools/loop_review/budget_forks.py",
+    "llm-dlc/tools/loop_review/capacity.md",
     "llm-dlc/tools/loop_review/conditional.py",
     "llm-dlc/tools/loop_review/edits.py",
     "llm-dlc/tools/loop_review/files.py",
@@ -252,24 +254,24 @@
     {
       "index": 12,
       "started": "2026-12-16T21:40:04.108Z",
-      "ended": "2026-12-16T21:48:37.411Z",
+      "ended": "2026-12-16T21:57:54.132Z",
       "turns": 1,
-      "api_calls": 51,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 173843,
-        "output_tokens": 18368,
-        "cache_read_input_tokens": 6261812,
+        "input_tokens": 242688,
+        "output_tokens": 38636,
+        "cache_read_input_tokens": 15771105,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 178268
+      "peak_context_tokens": 245864
     }
   ],
   "log": {
-    "sha256": "bce136340eb1fabde5c9d6d4f854ae1a6a143c0e358e177bf2e5f6fd6cf2ff3b",
-    "bytes": 30644922,
-    "lines": 16533,
+    "sha256": "ebe043fa7a16d520b961407e6ea78ca82e27e58ba86e41e430aaac47ecc03d0e",
+    "bytes": 31240204,
+    "lines": 16908,
     "gzip_bytes": null,
-    "cutId": "80b0f3e79009f158f0d481a4a893237dae334328974faaf7f7afa5e20b4a3e25",
+    "cutId": "08fe622072ecedc13a86bdbf2a377b743536b188c84c8cd6341e034ee1c2b45c",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -698,6 +700,14 @@
       "summary": "Recover resource occupancy from ordered claims and partial clocks",
       "body": "The Rust ledger tracks irreversible releases, charge identity and lower bounds across gaps and restarts. Its batch view joins only forced overlaps, retaining simultaneous groups without inferring order. Both Rust profiles passed 69 engine contracts, and the changed suite passed 485 tests. A separate finite-clock and membership checker matched 11,371 generated cohorts. The one-thread example checked 699,972 peer links across 100,000 claims.",
       "log_sha256": "bce136340eb1fabde5c9d6d4f854ae1a6a143c0e358e177bf2e5f6fd6cf2ff3b"
+    },
+    {
+      "change_id": "ylynnoktmwoomqwsnzysqzypuqqmmlpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Use the occupancy ledger for worker and capacity reviews",
+      "body": "Reconstruct observed peers and simultaneous starts once for both commands. Missing admission clocks can no longer hide a release that is too late. An incomplete import carries its gap count and any quarantined jobs through inspection, and cannot certify preservation. The changed suite passed 432 tests. Both engines and an isolated Python reader matched the December worker, capacity, counterproposal and 300-policy pins. Two thousand generated reports agreed with scalar replay.",
+      "log_sha256": "ebe043fa7a16d520b961407e6ea78ca82e27e58ba86e41e430aaac47ecc03d0e"
     }
   ],
   "logs": {
@@ -1175,6 +1185,15 @@
       "lines": 16533,
       "gzip_bytes": null,
       "cutId": "80b0f3e79009f158f0d481a4a893237dae334328974faaf7f7afa5e20b4a3e25",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "ebe043fa7a16d520b961407e6ea78ca82e27e58ba86e41e430aaac47ecc03d0e": {
+      "url": null,
+      "bytes": 31240204,
+      "lines": 16908,
+      "gzip_bytes": null,
+      "cutId": "08fe622072ecedc13a86bdbf2a377b743536b188c84c8cd6341e034ee1c2b45c",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

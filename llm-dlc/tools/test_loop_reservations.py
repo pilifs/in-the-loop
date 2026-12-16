@@ -137,3 +137,71 @@ class ReservationTests(TestCase):
                 with self.assertRaises(ValueError):
                     capacity_cli._sweep(args, review)
                 self.assertFalse(stream.buffer.getvalue())
+
+    def test_a_release_before_an_undated_claim_still_binds_the_next_admission(self):
+        data = cohort()
+        for n, f in enumerate(data["history"]["jobs"], 1):
+            data["inputs"][f["id"]]["worker"]["assignment"] = workers.slots.assignment(
+                "a" * 32, n, [2] if n == 3 else [], False)
+        a, b, c = data["history"]["jobs"]
+        a["finishedAt"] = "2026-12-15T00:00:10Z"
+        b.update(admittedAt=None, startedAt="2026-12-15T00:00:12Z", finishedAt="2026-12-15T00:00:14Z")
+        c.update(admittedAt="2026-12-15T00:00:05Z", startedAt="2026-12-15T00:00:05Z", finishedAt="2026-12-15T00:00:17Z")
+        for slots in (True, False):
+            for start in (None, "2026-12-15T00:00:12Z"):
+                b["startedAt"] = start
+                with self.assertRaisesRegex(ValueError, "claim order at c"):
+                    reservations.Review(data, "pin", [], slots_only=slots)
+                with mock.patch.object(native, "library", return_value=None):
+                    with self.assertRaisesRegex(ValueError, "claim order at c"):
+                        reservations.Review(data, "pin", [], slots_only=slots)
+        a["finishedAt"] = c["admittedAt"]
+        for slots in (True, False):
+            result = reservations.Review(data, "pin", [], slots_only=slots).view(workers=2, audit=True)
+            self.assertEqual(result["summary"]["preserved"], 3)
+            self.assertEqual(result["rows"][1]["peers"], ["b"])
+
+    def test_intact_observations_remain_reviewable_with_unresolved_sources(self):
+        data = cohort()
+        data["history"].update(sourceGaps=2)
+        data["history"]["jobs"].append(dict(id="d", invalid=True, gap="divergent copies", sources=[]))
+        raw = encode(data)
+        for slots in (True, False):
+            review = reservations.Review(data, "pin", ["test"], slots_only=slots)
+            report = review.report(workers=2, audit=True)
+            counts = report["summary"]
+            self.assertEqual((counts["minimum"], counts["total"], counts["sourceGaps"]), (1, 4, 2))
+            self.assertEqual((report["rows"][-1]["id"], report["rows"][-1]["reason"]),
+                             ("d", "unreconciled job evidence"))
+            self.assertEqual(review.sweep([dict(workers=2)]), [counts])
+            self.assertIn("subsetSha256", report)
+            self.assertEqual(encode(data), raw)
+        data["history"]["jobs"].pop()
+        review = reservations.Review(data, "pin", ["resolve"])
+        self.assertIsNone(review.offer(review.view(workers=2)))
+        baseline = review.view(audit=True)
+        self.assertEqual(baseline["summary"]["preserved"], 3)
+        self.assertFalse(review.coverage(baseline)["ok"])
+        data["inputs"].pop("b")
+        with self.assertRaisesRegex(ValueError, "reconciled"):
+            reservations.Review(data, "pin", [])
+        for gaps in (False, 1.0, -1):
+            data = cohort()
+            data["history"]["sourceGaps"] = gaps
+            with self.assertRaisesRegex(ValueError, "reconciled"):
+                reservations.Review(data, "pin", [], slots_only=True)
+
+    def test_native_projection_and_independent_scalar_audit_use_different_paths(self):
+        data = cohort()
+        if native.library():
+            with mock.patch.object(workers, "_prepare", side_effect=AssertionError("unexpected scalar projection")):
+                for slots in (True, False):
+                    review = reservations.Review(data, "pin", [], slots_only=slots)
+                    self.assertEqual(review.view(workers=2)["summary"]["minimum"], 1)
+            with mock.patch.object(workers, "_prepare", wraps=workers._prepare) as prepare:
+                review.view(workers=2, audit=True)
+                prepare.assert_called_once()
+        for slots in (True, False):
+            with mock.patch.object(native, "library", return_value=None):
+                review = reservations.Review(data, "pin", [], slots_only=slots)
+                self.assertEqual(review.view(workers=2)["summary"]["minimum"], 1)
