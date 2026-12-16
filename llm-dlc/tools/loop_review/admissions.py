@@ -2,7 +2,7 @@
 import json
 import sys
 
-from . import admission, digest, encode, files
+from . import admission, digest, encode, files, gates
 
 BASE = dict(collectBefore=None, at=None, keep=[], allow=[])
 
@@ -44,15 +44,15 @@ def alternatives(report, context, baselines):
             scope = active["allow"][0]
             targets.append((scope.capitalize() + " only + protect", dict(active, collectBefore=scope)))
         for label, target in targets:
-            protected = admission.protect(admission.compare(context, baselines, target))
-            if not admission.compare(context, baselines, protected)["summary"]["lost"]:
+            protected = gates.protect(gates.compare(context, baselines, target))
+            if not gates.compare(context, baselines, protected)["summary"]["lost"]:
                 options.append((label, protected))
     seen = set()
     for label, candidate in options:
         if encode(candidate) in seen:
             continue
         seen.add(encode(candidate))
-        item = report if candidate == policy else admission.compare(context, baselines, candidate)
+        item = report if candidate == policy else gates.compare(context, baselines, candidate)
         yield dict(label=label, command=command(item), policy=candidate, reportSha256=digest(encode(item)),
                    summary=item["summary"], rows=item["rows"])
 
@@ -78,11 +78,39 @@ def package(data, review, page, variants):
     return portable.archive(inputs)
 
 
+def _cutovers(args, context, baselines, report):
+    rows = gates.cutovers(context, baselines, report["policy"])
+    summary = report["summary"]
+    comparison = dict(schema="factory-admission-cutovers/v1", parentSha256=digest(encode(report)),
+                      historySha256=context["historySha256"], revision=context["revision"], policy=report["policy"],
+                      timeReportSha256=context["timeReportSha256"], timeUnexpected=context["timeUnexpected"],
+                      total=context["total"], consumers=summary["total"], matched=summary["matched"],
+                      violations=summary["violations"], rows=rows)
+    pin = digest(encode(comparison))
+    if args.expect and args.expect != pin:
+        raise ValueError("admission cutovers differ from the supplied pin")
+    if args.json:
+        sys.stdout.buffer.write(encode(dict(comparison, cutoversSha256=pin)) + b"\n")
+    else:
+        print(f"{len(rows)} distinct start times · {summary['matched']}/{summary['total']} recorded gates reproduced"
+              f" · {summary['violations']} violations · {context['timeUnexpected']} unexpected time changes")
+        print("Admission · preserved · intended · unexpected · dependent · unknown · lost time changes · --at")
+        for row in rows:
+            print(" · ".join(str(row[k]) for k in ("admittedAt", *admission.OUTCOMES, "lost", "at")))
+        print("Only the start changes. Readiness and capacity are held fixed.")
+        print("Cutovers SHA-256", pin)
+    return int(bool(summary["violations"] or args.check and (
+        context["timeUnexpected"] or any(r["unexpected"] or r["lost"] for r in rows))))
+
+
 def run(args, offline):
     revision, promotion = getattr(args, "rev", None), getattr(args, "promotion", None)
     save, export = getattr(args, "save", None), getattr(args, "package", None)
     if bool(revision) == bool(args.history) or (save or promotion) and not revision:
         raise ValueError("supply a history or --rev with optional --save and --promotion")
+    if args.cutovers and (args.at or args.protect_time or args.focus or args.html or export or save
+                          or not args.collect_before):
+        raise ValueError("use --cutovers with --collect-before and no fixed start, protection, focus or export")
     if revision:
         from . import admission_capture
         data = admission_capture.at(revision, promotion)
@@ -93,14 +121,16 @@ def run(args, offline):
         if sha != digest(encode(data)):
             raise ValueError("expected a canonical history")
     review = json.loads(args.time_review.read_bytes()) if args.time_review else None
-    context, baselines = admission.context(data, sha, review)
+    context, baselines = gates.context(data, sha, review)
     policy = dict(collectBefore=args.collect_before, at=args.at, keep=sorted(set(args.keep_job or [])),
                   allow=sorted(set(args.allow or [])))
-    report = admission.compare(context, baselines, policy)
+    report = gates.compare(context, baselines, policy)
+    if args.cutovers:
+        return _cutovers(args, context, baselines, report)
     if args.protect_time:
         if not review or not args.collect_before:
             raise ValueError("--protect-time needs --time-review and --collect-before")
-        report = admission.compare(context, baselines, admission.protect(report))
+        report = gates.compare(context, baselines, gates.protect(report))
         if report["summary"]["lost"]:
             raise ValueError("gate exceptions cannot restore every time change with the available evidence")
     summary = report["summary"]

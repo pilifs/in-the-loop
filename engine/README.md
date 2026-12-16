@@ -82,6 +82,34 @@ It retains the reference path for values outside the supported numeric represent
 The [stream rule](src/stream.rs) checks thread identity, call pairing, final message and completion in the optional observer and offline replay.
 The script keeps signatures, source bindings, historical report formats and all outside actions.
 
+### Replay prerequisites at a recorded instant
+
+The [precedence index](src/precedence.rs) accepts one optional predecessor and one result per occurrence.
+For each requirement it finds a unique strictly earlier completion among the named occurrence and all its replacements.
+An unresolved result anywhere on that line can make the answer uncertain.
+The consumer itself is excluded, even if it replaced the required occurrence.
+A second completion exactly at the boundary also defeats uniqueness.
+
+The index validates the forest with the dependency graph and merges its nodes in reverse order.
+At most three candidates per node suffice. After removing the consumer, the first two decide whether the result is unambiguous.
+Unknown clocks come first. Construction and lookup together take linear work in occurrences and declared requirements.
+The separate scheduler check in the [factory adapter](../llm-dlc/tools/loop_review/gates.py) still traverses the original replacement lines.
+
+`precedence::Gate` is a journal rule over ordered decisions.
+A step refers to earlier decisions by zero-based occurrence number within its slot.
+An external result can be changed or unresolved independently of those decisions.
+A gap in the baseline takes priority. Otherwise an established blocker takes priority over uncertainty.
+A missing decision stays missing at that instant, even if it arrives later.
+The step records whether a proposed visibility requirement applies and whether all the inputs were already visible.
+A later input changes the decision. Ties and missing visibility leave it open.
+
+`precedence::sweep` evaluates up to 64 activation patterns at a time using the same transition.
+The [cutover comparison](src/precedence/rollout.rs) counts the results with one bit per alternative in each binary digit of each counter.
+Its three labels indicate an allowed change, an observation to protect and a recorded success.
+The caller supplies the first position of each tied group and the length of the dated prefix.
+The adapter checks every 32nd summary starting with the first against scalar replay.
+[Compare a change at every recorded start](../llm-dlc/tools/loop_review/admissions.md#compare-all-start-times)
+
 ### Reproduce a complete fork receipt
 
 The [fork index](src/budget/forks.rs) applies to independent decisions with nested limits.

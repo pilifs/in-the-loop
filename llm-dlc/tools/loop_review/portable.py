@@ -4,7 +4,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from . import ROOT, meter, window_example
 
-MODULES = ("__init__", "admission", "admission_page", "admissions", "answer_v1", "audit_runner", "budget_forks", "bundle",
+MODULES = ("__init__", "admission", "gates", "admission_page", "admissions", "answer_v1", "audit_runner", "budget_forks", "bundle",
            "call_case", "capacity", "capacity_cli",
            "capacity_calibration", "capacity_fork", "capacity_page", "capacity_simulation", "claims", "claims_page",
            "combination", "consequences", "consequences_page", "finite_exchange", "finite_forks", "finite_match",

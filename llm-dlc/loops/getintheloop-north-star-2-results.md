@@ -4,6 +4,31 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Choosing when a collection rule would take effect
+
+The [December comparison](../tools/loop_review/admissions.md#compare-all-start-times) has 4,031 jobs and 281 consumer admissions.
+Of those, 85 had enough evidence to reproduce the original prerequisite gate.
+They give 55 distinct start times. The remaining 196 have no admission clock.
+
+With only verification changes in scope, **none of the 55 starts** for the all-jobs rule both changed a gate and avoided surprises and lost time changes.
+Restricting the rule to verification jobs produced **12 starts** meeting those conditions.
+The earliest was 9 December at 09:58:01 UTC. That alternative preserved 83 decisions, changed two within scope and left 196 unknown.
+Both changed jobs had passed historically. The comparison cannot predict the outcome of waiting for collection.
+
+The native and standalone readers returned identical JSON for both sets of 55 alternatives.
+They reproduced the original baseline, proposal, two-exception repair and HTML page.
+An additional 13,200 report comparisons on 1,200 generated histories included 968 ties at collection, 564 replacement links and 905 recorded contradictions.
+Every report matched the [v1 reader](../tools/loop_review/admission.py).
+The [gate tests](../tools/test_loop_gates.py) check equal instants across zones, microsecond separation, missing clocks, hidden changes and invalid evidence.
+
+On the same shared host and CPU as the budget measurement, a new process took a median **334.30 ms** with Rust and **358.43 ms** with Python over five alternating pairs.
+This times the second command in the comparison through receipt of all 18,824 bytes via a pipe, including the parent time check on cached inputs.
+The 55 comparisons on a prepared history took 1.005 ms with Rust and 12.814 ms with Python, including two scalar checks on the native path.
+One detailed comparison on that warm input took 0.500 ms with Rust and 0.236 ms with Python.
+Here conversion and reassembling individual explanations cost more than a scalar walk.
+Warm numbers are medians of three runs of eleven calls after one warmup, excluding the terminal and output encoding.
+The [Rust rule](../../engine/src/precedence.rs) also recovered its ordered state from a snapshot plus later decisions.
+
 ## Recovering a lost append acknowledgement
 
 The [turn example](../../engine/README.md#fork-a-prompt) discarded the reply to a successful local write.

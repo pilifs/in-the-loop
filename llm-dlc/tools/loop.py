@@ -123,6 +123,7 @@ def parser():
     gate.add_argument("--collect-before", choices=("all", *engine.PURPOSES), help="require collected passes for these consumers")
     gate.add_argument("--allow", action="append", choices=("all", *engine.PURPOSES), help="intended changed consumer purposes")
     gate.add_argument("--at", metavar="JOB", help="apply the gate from this job's admission second")
+    gate.add_argument("--cutovers", action="store_true", help="compare every distinct recorded admission as a start time")
     gate.add_argument("--keep-job", action="append", metavar="JOB", help="keep the original gate for this consumer")
     gate.add_argument("--time-review", type=Path, help="also evaluate the effects of this time review on the same jobs")
     gate.add_argument("--protect-time", action="store_true", help="derive gate exceptions needed to retain time changes")

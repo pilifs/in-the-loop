@@ -1,7 +1,7 @@
 """Bind worker and launch inputs, then stop each path at its own first unsupported request."""
 from collections import Counter
 
-from . import admission, bundle, encode, proof_fork
+from . import admission, bundle, encode, gates, proof_fork
 from .dependencies import Index
 
 
@@ -18,10 +18,10 @@ def _receipt(fact):
 
 def _gates(nodes, history, data, facts):
     """A missing admission clock can still leave an unambiguous, explicitly named input."""
-    gates = data["gates"]
-    _, rows = admission.context(dict(schema=admission.HISTORY, inputs=gates, versions=data["versions"],
+    declarations = data["gates"]
+    _, rows = gates.context(dict(schema=admission.HISTORY, inputs=declarations, versions=data["versions"],
                                      history=history, promotion=None), None)
-    superseded = {r["supersedes"] for r in gates.values()}
+    superseded = {r["supersedes"] for r in declarations.values()}
     counts = Counter()
     for row in rows:
         if row["violations"]:

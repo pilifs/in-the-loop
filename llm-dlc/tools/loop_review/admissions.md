@@ -73,6 +73,42 @@ The ZIP includes the reader, all job IDs, queue links, observations and any sele
 It is unsigned.
 A reviewer who cannot access these records should use a [numbered time review](sharing.md) instead.
 
+## Compare all start times
+
+When would a collection requirement first preserve the proposed warning while still changing a recorded admission?
+Use the same saved input and time receipt as above. The following commands also work with the standalone reader.
+
+```sh
+python3 "$tool" admissions "$out/jobs.loop" --collect-before all --allow verify \
+  --time-review "$review" --cutovers \
+  --expect fce4e077fc04a02c3206d5196502eb0a974fcf0ac689f1b2f98ae66f12512b46
+python3 "$tool" admissions "$out/jobs.loop" --collect-before verify --allow verify \
+  --time-review "$review" --cutovers --json \
+  --expect 71f45d5949e1b059995f2b0cd23ecd6373712edfa2941aa65928cdf17fdf77fd
+python3 "$tool" admissions "$out/jobs.loop" --collect-before verify --allow verify \
+  --time-review "$review" --at 20261209-095619-verify-acls-and-hard-links-across-a-phys-05cceb202759 \
+  --check --expect d42a41c2d91ced42ac6b0bd4a1ac9bba897c8e998295e75dc3b868bd8019b6ee
+```
+
+Each alternative starts at a different recorded instant. Tied jobs switch together.
+The last column gives a job ID to pass to `--at` to inspect that alternative, as in the third command.
+The first change in that comparison can occur much later than the switch.
+An undated admission remains unknown and cannot supply a switch point.
+An alternative can lose a time change even when it has no unexpected gate change.
+
+The second command emits `factory-admission-cutovers/v1`.
+Remove `cutoversSha256` and hash the [canonical encoding](sharing.md#what-is-bound) of the remaining object to check the pin.
+It binds the parent report, cohort, policy, time receipt, coverage, violations and ordered summaries.
+The 'passes' count includes dependent decisions. 'lost' counts reviewed time changes that no longer have supported admissions.
+`--check` checks every alternative. Any violation always fails.
+Use `--keep-job` to hold exceptions fixed across all alternatives.
+Use a single comparison for automatic protection, a fixed start, a focused page or an export.
+
+The [adapter](gates.py) uses the [compiled precedence rule](../../../engine/src/precedence.rs) when available.
+The [v1 reader](admission.py) supplies the scheduler and reference identity bound in older reports and independently checks selected alternatives.
+Both entry points refuse a replacement cycle, a non-integer attempt number or an invalid clock.
+An unattributed gap in the v1 inventory can conceal a replacement and still prevents a complete review.
+
 ## Evidence boundary
 
 [Capture](admission_capture.py) reads explicit job prerequisites, replacement links and worker resources from the same reconciled records as the time review.

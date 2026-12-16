@@ -1128,3 +1128,117 @@ mod resource_reviews {
         }
     }
 }
+
+#[test]
+fn replacement_lines_exclude_the_consumer_and_require_one_strictly_earlier_witness() {
+    use precedence::{resolve, Outcome::*, Record, Request};
+    let mut facts = [
+        Record(None, Excluded), Record(Some(0), Completed(10)), Record(Some(0), Completed(2)),
+        Record(Some(2), Completed(7)), Record(None, Uncertain), Record(Some(4), Completed(5)),
+        Record(None, Completed(1)), Record(Some(6), Completed(1)),
+    ];
+    let requests = [
+        Request(6, Some(7), vec![0, 1, 2, 4, 5]),
+        Request(3, Some(7), vec![0, 2, 0]),
+        Request(2, Some(10), vec![0, 2]),
+        Request(4, Some(6), vec![4]),
+        Request(6, None, vec![0]),
+    ];
+    let found = resolve(&facts, &requests).unwrap();
+    assert_eq!(found.relevant, (0..=6).collect::<Vec<_>>());
+    assert_eq!(found.providers, [
+        vec![None, None, None, None, Some(5)],
+        vec![Some(2), Some(2), Some(2)],
+        vec![None, Some(3)],
+        vec![Some(5)],
+        vec![None],
+    ]);
+    assert!(resolve(&facts, &[Request(8, None, vec![])]).is_err());
+    assert!(resolve(&facts, &[Request(0, None, vec![8])]).is_err());
+    facts[0].0 = Some(3);
+    assert_eq!(resolve(&facts, &requests), Err(dependencies::Error::Cycle));
+}
+
+#[test]
+fn gate_recovery_preserves_missing_inputs_and_all_known_blockers() {
+    use precedence::{Decision, Finding::*, Gate, Source, Step, Visibility::*};
+    let step = |supported, visibility, sources| Event {
+        run: 0, input: Step { supported, selected: true, visibility, sources },
+    };
+    let parent = |i| Source(Some(i), false, false);
+    let lost = Source(None, false, true);
+    let open = Source(None, true, false);
+    let mut bytes = Vec::new();
+    let log = Journal::create(Memory { bytes: &mut bytes, fail: false }, ID, Gate).unwrap();
+    let (log, _) = log.commit(0, &[
+        step(true, Earlier, vec![]), step(true, Later, vec![parent(0)]),
+        step(true, Unknown, vec![]), step(true, Earlier, vec![parent(8)]),
+    ]).unwrap();
+    let mut snapshot = Vec::new();
+    let pin = log.snapshot(&mut snapshot).unwrap();
+    let (log, batch) = log.commit(4, &[
+        step(true, Later, vec![lost, parent(2)]), step(true, Earlier, vec![parent(2), lost]),
+        step(true, Unknown, vec![parent(1), parent(4), open]),
+        step(false, Later, vec![parent(6)]), step(true, Earlier, vec![parent(7)]),
+    ]).unwrap();
+    assert!(batch.receipts.iter().map(|r| &r.decision).eq([
+        Decision(MissingResult, vec![]), Decision(MissingDecision, vec![]),
+        Decision(Dependent, vec![0, 2]), Decision(MissingBaseline, vec![0]),
+        Decision(MissingDecision, vec![]),
+    ].iter()));
+    assert_eq!(batch.requests().count(), 0);
+    let state = log.owner().state(0).unwrap().clone();
+    drop(log);
+    let (restored, _) = journal::recover_from_snapshot(
+        io::Cursor::new(bytes), ID, Gate, io::Cursor::new(snapshot), &pin, &batch.head,
+    ).unwrap();
+    assert_eq!(restored.state(0), Some(&state));
+}
+
+#[test]
+fn parallel_cutovers_match_independent_replay_across_uneven_groups() {
+    use precedence::{rollout::cutovers, Finding::*, Gate, Source, State, Step, Visibility::*};
+    let steps: Vec<_> = (0..158).map(|i: u32| Step {
+        supported: i % 23 != 0,
+        selected: i % 5 != 0,
+        visibility: if i % 3 == 0 { Later } else if i % 7 == 0 { Unknown } else { Earlier },
+        sources: vec![Source(i.checked_sub(1).filter(|_| i % 4 != 0), i % 17 == 0, i % 19 == 0),
+                      Source(i.checked_sub(13).filter(|_| i % 6 == 0), false, false)],
+    }).collect();
+    let labels: Vec<_> = (0..steps.len()).map(|i| [i % 3 == 1, i % 7 == 2, i % 4 != 1]).collect();
+    let cuts: Vec<_> = (0..151).filter(|i| i % 11 != 3).collect();
+    let summaries = cutovers(&steps, &labels, 151, &cuts).unwrap();
+    assert_eq!(summaries.len(), cuts.len());
+    for (&start, s) in cuts.iter().zip(summaries) {
+        let mut state = State::default();
+        let mut counts = [0; 6];
+        let (mut first, mut lost) = (None, None);
+        for (i, row) in steps.iter().enumerate() {
+            let single = Step {
+                selected: row.selected && (start..151).contains(&i),
+                sources: row.sources.clone(), ..*row
+            };
+            let at = At { run: 0, offset: i as u64 };
+            let d = Gate.transition(&mut state, at, &single, &mut Vec::new()).0;
+            let [allowed, protected, passed] = labels[i];
+            if d == Changed {
+                first.get_or_insert(i);
+                counts[0] += 1;
+                counts[1] += usize::from(!allowed);
+            }
+            counts[2] += usize::from(d == Dependent);
+            counts[3] += usize::from(!matches!(d, Same | Changed | Dependent));
+            if d != Same && protected {
+                lost.get_or_insert(i);
+                counts[4] += 1;
+            }
+            counts[5] += usize::from(passed && matches!(d, Changed | Dependent));
+        }
+        assert_eq!(counts, [s.direct, s.unexpected, s.dependent, s.unknown, s.lost, s.passes]);
+        assert_eq!((first, lost), (s.first, s.first_lost));
+    }
+    for cuts in [&[0, 0][..], &[2, 1], &[151]] {
+        assert!(cutovers(&steps, &labels, 151, cuts).is_none());
+    }
+    assert!(cutovers(&steps, &labels[1..], 151, &[]).is_none());
+}

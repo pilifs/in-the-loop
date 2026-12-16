@@ -1,7 +1,7 @@
 //! Narrow synchronous ABI for trusted local adapters. Only immutable
 //! indexes live across calls. A stale handle fails as a regular query.
 #![deny(unsafe_op_in_unsafe_fn)]
-use itl_engine::{budget, causal, cover, delivery, resources, timeout};
+use itl_engine::{budget, causal, cover, delivery, precedence, resources, timeout};
 use itl_engine::dependencies::{Error, Graph};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -74,6 +74,9 @@ pub extern "C" fn itl_drop_v1(handle: u64) {
 
 #[derive(Deserialize)]
 enum Operation {
+    Resolve(Vec<precedence::Record>, Vec<precedence::Request>),
+    Gates(Vec<precedence::Step>),
+    Cutovers(Vec<precedence::Step>, Vec<[bool; 3]>, usize, Vec<usize>),
     Causal(u64, u64, Vec<(u32, causal::Cause)>, Vec<causal::Step>, Vec<Option<u64>>),
     Timeout(Vec<(f64, f64, Vec<timeout::Trace>)>),
     Cover(Vec<cover::Group>),
@@ -167,6 +170,23 @@ pub unsafe extern "C" fn itl_query_v1(
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let result = serde_json::from_slice(bytes).ok().and_then(|op| match op {
+            Operation::Resolve(records, requests) => {
+                serde_json::to_vec(&precedence::resolve(&records, &requests).ok()?).ok()
+            }
+            Operation::Gates(steps) => {
+                use itl_engine::{At, Rule};
+                let mut state = precedence::State::default();
+                let mut results = Vec::with_capacity(steps.len());
+                for (offset, step) in steps.iter().enumerate() {
+                    let at = At { run: 0, offset: offset as u64 };
+                    results.push(precedence::Gate.transition(&mut state, at, step, &mut Vec::new()));
+                }
+                serde_json::to_vec(&results).ok()
+            }
+            Operation::Cutovers(steps, labels, dated, cuts) => {
+                let summaries = precedence::rollout::cutovers(&steps, &labels, dated, &cuts)?;
+                serde_json::to_vec(&summaries).ok()
+            }
             Operation::Causal(start, end, saved, steps, bounds) => {
                 let prefix = causal::State::restore(start, saved).ok()?;
                 if bounds.len() > 64 {

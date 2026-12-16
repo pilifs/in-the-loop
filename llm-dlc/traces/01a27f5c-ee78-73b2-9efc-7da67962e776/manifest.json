@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T17:37:51.604Z",
-  "duration_seconds": 9545,
+  "ended": "2026-12-16T17:50:09.172Z",
+  "duration_seconds": 10282,
   "stats": {
     "turns": 5,
-    "api_calls": 800,
-    "tool_calls": 1368,
-    "tool_errors": 16,
+    "api_calls": 866,
+    "tool_calls": 1481,
+    "tool_errors": 17,
     "compactions": 4,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 1489084,
-      "output_tokens": 277605,
-      "cache_read_input_tokens": 175567558,
+      "input_tokens": 1569697,
+      "output_tokens": 303977,
+      "cache_read_input_tokens": 189554458,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 700,
-    "Bash": 616,
-    "followup_task": 16,
+    "exec": 761,
+    "Bash": 663,
+    "followup_task": 19,
     "spawn_agent": 15,
-    "apply_patch": 11,
+    "apply_patch": 13,
     "send_message": 9,
     "list_agents": 1
   },
@@ -45,8 +45,11 @@
     "engine/src/causal.rs",
     "lib/tests/event_engine.rs",
     "llm-dlc/loops/getintheloop-north-star-2-results.md",
+    "llm-dlc/tools/loop.py",
+    "llm-dlc/tools/loop_review/admissions.py",
     "llm-dlc/tools/loop_review/budget_forks.py",
     "llm-dlc/tools/loop_review/files.py",
+    "llm-dlc/tools/loop_review/gates.py",
     "llm-dlc/tools/loop_review/session_case.py",
     "llm-dlc/tools/loop_review/session_worker.py",
     "llm-dlc/tools/loop_review/sessions.md",
@@ -115,24 +118,24 @@
     {
       "index": 4,
       "started": "2026-12-16T17:29:29.528Z",
-      "ended": "2026-12-16T17:37:51.604Z",
+      "ended": "2026-12-16T17:50:09.172Z",
       "turns": 1,
-      "api_calls": 51,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 171030,
-        "output_tokens": 16961,
-        "cache_read_input_tokens": 6251690,
+        "input_tokens": 251643,
+        "output_tokens": 43333,
+        "cache_read_input_tokens": 20238590,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 173695
+      "peak_context_tokens": 250645
     }
   ],
   "log": {
-    "sha256": "3e4c8d3a544e1f71b69aa7aa7135a616fbcd0c6ab597eefc512a3137e8edb2f7",
-    "bytes": 12151788,
-    "lines": 6570,
+    "sha256": "4fb9de55370387953d38c03d932ebc926f0c93bce8588016de8e91888d4fcabc",
+    "bytes": 12798652,
+    "lines": 7135,
     "gzip_bytes": null,
-    "cutId": "7e018115f4ef412f9e2f41e56f4be6833ec299a6b7868fdf861a0d762b3b34f5",
+    "cutId": "2753a27c7aa82dcc3af8990e450b762e2e851f85afba2da69cd252506dd24768",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -305,6 +308,14 @@
       "summary": "Resolve a lost journal acknowledgement at the previous head",
       "body": "Check one uncertain local append under the writer lock. Return a synced writer only for the exact prior file or its single verified successor. Recover original request identities without resubmitting any effect. The stand-in turn example dropped the response and reproduced all eight decisions and the earlier file byte for byte. The release engine suite passed, including lost, competing and torn writes. All 380 tests selected across 16 targets passed.",
       "log_sha256": "3e4c8d3a544e1f71b69aa7aa7135a616fbcd0c6ab597eefc512a3137e8edb2f7"
+    },
+    {
+      "change_id": "uvurwtxkwnumwqvprpppwsktmpokqxxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve prerequisites once and replay alternative gate start times",
+      "body": "Use the Rust graph to resolve unique earlier providers, then check the observed gate with the scheduler. The ordered event rule and its parallel sweep retain missing evidence and identify blocked changes. The admissions command now compares every distinct start time against a pinned time review. On 55 starts, limiting the rule to verification jobs left 12 alternatives with intended changes, no surprises and no lost time changes. The 196 undated consumers remain unknown. Native and portable reports and pages matched, as did 13,200 generated comparisons. All 2,914 tests across 170 selected targets passed.",
+      "log_sha256": "4fb9de55370387953d38c03d932ebc926f0c93bce8588016de8e91888d4fcabc"
     }
   ],
   "logs": {
@@ -494,6 +505,15 @@
       "lines": 6570,
       "gzip_bytes": null,
       "cutId": "7e018115f4ef412f9e2f41e56f4be6833ec299a6b7868fdf861a0d762b3b34f5",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "4fb9de55370387953d38c03d932ebc926f0c93bce8588016de8e91888d4fcabc": {
+      "url": null,
+      "bytes": 12798652,
+      "lines": 7135,
+      "gzip_bytes": null,
+      "cutId": "2753a27c7aa82dcc3af8990e450b762e2e851f85afba2da69cd252506dd24768",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

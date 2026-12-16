@@ -440,7 +440,11 @@ The reader [groups conflicting calls](llm-dlc/tools/loop_review/implementation.m
 The [proposal reader](llm-dlc/tools/loop_review/edits.py) can replace named exceptions with their purposes after comparing the broader rule on the same jobs.
 [Admission review](llm-dlc/tools/loop_review/admissions.md) checks the explicit job prerequisite gate at recorded admissions.
 The [importer](llm-dlc/tools/loop_review/admission_capture.py) retains the worker assignment and [rebuilds the runner digest](llm-dlc/tools/loop_review/worker_version.py) from the reported revision.
-The [reader](llm-dlc/tools/loop_review/admission.py) applies the [runner’s prerequisite rule](jobs/scheduling.py) to earlier passes, follows replacements and tests a proposal to wait for collection.
+The [admission adapter](llm-dlc/tools/loop_review/gates.py) supplies the same resolved providers to the admission and worker dependency reviews.
+The [Rust precedence rule](engine/src/precedence.rs) resolves replacement lines, excludes the consumer itself and propagates blocked or uncertain inputs in recorded order.
+The adapter independently checks the observed gate with the runner scheduler and uses the dependency graph to find required exceptions.
+`admissions --cutovers` [compares all recorded start times](llm-dlc/tools/loop_review/admissions.md#compare-all-start-times) in [batches of 64](engine/src/precedence/rollout.rs) with periodic reference comparisons.
+The [source-only reference](llm-dlc/tools/loop_review/admission.py) applies the [runner’s prerequisite rule](jobs/scheduling.py) to earlier passes, follows replacements and tests a proposal to wait for collection.
 It can derive per-job exceptions needed to preserve a reviewed time change and checks them together.
 The [private export](llm-dlc/tools/loop_review/admissions.py) includes the same inputs and reader as the [browser comparison](llm-dlc/tools/loop_review/admission_page.py).
 [The local CLI](llm-dlc/tools/loop.py) can capture, replay, diff and verify a review, including its preceding proposal.
