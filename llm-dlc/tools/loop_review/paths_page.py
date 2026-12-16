@@ -60,6 +60,7 @@ def render(report, pin, *, shared=False, exchange=None, parent_check=None, obser
         if observation:
             from . import scope_review_page
             view["observation"] = observation
+            style += scope_review_page.PICK_STYLE
             script += scope_review_page.picked(observation)
         guidance = ("Use the original signed journal and the returned pick. The witness covered the parent "
                     "comparison only. A time receipt covers the worker decisions on this history.")

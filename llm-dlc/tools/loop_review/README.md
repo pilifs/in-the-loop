@@ -12,6 +12,7 @@ Keep the page private.
 
 [Compare the smallest forks](precision.md) with `review --example --map map.html`.
 Choose a budget by estimate, by preparation or by job. Reopen just the detector and check the result with `review --example --pick pick.json`.
+[Check the new detector job](precision.md#reproduce-the-six-detector-and-resource-readings) against the original detector, registry and control observations.
 
 [Try another question in milliseconds](forks.md) with `review --example --forks`.
 Find the smallest compatible set of questions, check it against full replay and use the original page to review a new edit for Apache Hop.

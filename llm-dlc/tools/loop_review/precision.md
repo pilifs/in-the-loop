@@ -106,3 +106,35 @@ The selection and the original worker data must both match. A different pick tha
 The [JVM check](branch.md#check-the-four-observations-offline) includes any packaged resource checks and controls from the same registered caller.
 It requires one linked finite observation, an exact match to the original published review and both sides of each registered claim.
 The additional checks have no index in the dependency graph. They can reveal a discrepancy without changing the graph's coverage.
+
+## Reproduce the six detector and resource readings
+
+The [worker observation](examples/tika-detector-test.loop) is a separate unsigned import.
+Run this in a checkout with the December history or add `--basis history.loop inputs.loop` with the standalone reader.
+The reader needs both example files beside the command when using the standalone version.
+
+```sh
+tool=llm-dlc/tools/loop.py
+ex=llm-dlc/tools/loop_review/examples
+report=ad5c8b905d5de7eb8ba878ebae75567bb2d479a1f581409eea6ba633a1836e28
+pin=99f59037470886618c2dd95b51ae7a919f78cc075617d09085f12e8a385b8eec
+python3 "$tool" review --example --pick "$ex/tika-prepared.json" --expect-pick "$report" \
+  --branch "$ex/tika-detector-test.loop" "$pin" --html detector-test.html
+```
+
+Open **detector** to follow the original result into its setup and measurement jobs.
+Compare the detector, registry and control values under **Observations on parent and fix**.
+The display retains the digest of the packaged MIME registry after the returned value.
+The caller and runtime panel includes the worker and collector references.
+
+With the [parent journal and job variables](#test-one-request-in-a-pick) above, rebuild the observation from the local Git objects.
+
+```sh
+python3 "$tool" branch "$out/signed.loop" --expect "$sha" --attempt 2 --pick "$pick" \
+  --question "$question" --result "$job" --rev 3e4b9e74ef088a9a0abe2843142548f9340f910a \
+  --out "$out/observed.loop"
+cmp "$out/observed.loop" "$ex/tika-detector-test.loop"
+```
+
+[Automatic lookup](branch.md#find-the-collector-automatically) found the same receipt on the writer line.
+[Results and limits](../../loops/getintheloop-north-star-results.md#testing-the-detector-in-isolation)

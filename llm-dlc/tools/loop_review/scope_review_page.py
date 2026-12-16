@@ -334,11 +334,23 @@ displayAttempt();
 """
 
 
+PICK_STYLE = """
+#fresh code {display:block;overflow-wrap:anywhere}
+#fresh dd code {margin:3px 0 7px}
+#fresh dt {font-weight:600}
+#fresh .actions {margin-top:8px}
+@media(max-width:600px) {
+  #fresh dl {display:block}
+  #fresh dd {margin:0 0 10px}
+}
+"""
+
+
 def picked(observation):
     return r'''{
     const {packet,sha256,comparison}=report.observation;
     const status=el("picked");
     el("command").textContent+=" --branch branch.loop "+sha256;
-    add(status,"p","This worker tested one request from the selection. Other changes remain open. "+
-      "The witness covered the parent comparison only.");
+    add(status,"p","This worker tested one request from the selection."+
+      (selection.jobs.length>1?" Other changes remain open.":""));
 ''' + (_JVM_RESULT if observation["comparison"] else _BRANCH_RESULT) + "}\n"

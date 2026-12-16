@@ -19,6 +19,34 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## Testing the detector in isolation
+
+[Check the six readings offline](../tools/loop_review/precision.md#reproduce-the-six-detector-and-resource-readings).
+The [new Tika worker](../../verification/jobs/2026/12/16/20261216-103214-loop-test-cfde4d6b663f8d7982bf.json) tested the request supplying the detector on the [two-job choice](../tools/loop_review/examples/tika-prepared.json).
+It used source `30b53736`, the original preparation, a closed repository door and an explicit 1,200-second threshold.
+The other changed request has no linked questions and remains untested.
+The graph still blocks one linked question, keeps 1,020 available and leaves 260 outside its coverage.
+
+| Original and fresh readings | Parent | Fix |
+|---|---|---|
+| Detector on the 3MF fixture | `application/vnd.ms-package.3dmanufacturing-3dmodel+xml` | `model/3mf` |
+| Registry lookup using the old name | Old type with ZIP parent | New type with ZIP parent |
+| ZIP registration and fixture contains a model part | `application/zip` and true | `application/zip` and true |
+
+The two caller class hashes, fixture, JDK tree, registry digests and all 41 ordered classpath entries per revision matched their earlier counterparts.
+The observations and runtime files matched byte for byte. Only the job ID changed in the execution record.
+The registry and control are additional resource checks in the original signed reference to the publication.
+They supply no extra linked JVM questions.
+An altered control in a synthetic copy gave five matches. Changing a caller digest withheld the comparison.
+The reader rejects test counts in place of measurement evidence.
+
+The job passed in 177 seconds overall with 3.37 GiB peak memory. The runner flagged CPU throttling under its three-CPU quota.
+The comparison took 165.173 seconds and never reached either threshold.
+The live policy remains unchanged. Stall behavior is still unknown, and the measurements cover only the registered calls.
+The waiter followed the job through staging and collection on a different line.
+An explicit import at `3e4b9e74` reproduced the same [100,714-byte observation](../tools/loop_review/examples/tika-detector-test.loop).
+The standalone reader regenerated both planners, both dependency pages and all five interactive replies in a network-isolated directory without Git.
+
 ## How preparation changes the smallest fork
 
 [Compare all three choices](../tools/loop_review/precision.md) with `python3 llm-dlc/tools/loop.py review --example --map map.html`.
@@ -51,6 +79,17 @@ Requesting the detector choices and checking one by full replay took a median 13
 The reader refused 13 malformed or altered choices and accepted the next valid one.
 Chromium reproduced all three downloads and required explicit confirmation of additional questions.
 The standalone reader regenerated the map and checked page byte for byte.
+
+### Where preparation still groups too much
+
+The original 1× proposal across all purposes changes 1,949 jobs and protects 12 exposed passes in the new search.
+Of 129 assessments, eight can reopen alone by estimate, 105 by preparation and 109 by job.
+These are choices for reopening questions. The earlier objective of keeping five stall windows on failed jobs is separate.
+Both preparation and individual edits leave two assessments unreachable.
+The four differences are two assessments of Commons Text #770, the commissioned parser assessment of jsoup #2615 and the base assessment of JSON-java #1083.
+These need six, six, twelve and seven additional questions respectively when grouped by preparation.
+Full replay checked all 207 distinct job sets without exposing a protected pass.
+The result on the 2× test-only proposal therefore does not generalize to the 1× proposal.
 
 ## A fresh JVM comparison after the budget edit
 
