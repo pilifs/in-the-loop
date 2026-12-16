@@ -57,7 +57,7 @@ def _counts(job, spec, step, raw):
     return dict(counts, case=case, revision=revision, minimum=minimum)
 
 
-def collect(git, job, result, refs):
+def collect(git, job, result, refs, *, comparison=False):
     """Use branch.recorded's reconciled result and index. Read only blobs in its own result folder."""
     import layout
 
@@ -73,7 +73,7 @@ def collect(git, job, result, refs):
     steps = []
     for i, (spec, step) in enumerate(zip(job["steps"], result["steps"], strict=True), 1):
         if (step["index"] != i or step["name"] != spec["name"] or step["run"] != spec["run"]
-                or step["cwd"] != spec.get("cwd", ".") or step.get("phase") != "test"
+                or step["cwd"] != spec.get("cwd", ".") or step.get("phase") != ("other" if comparison else "test")
                 or step["status"] not in ("passed", "failed") or step["stoppedFor"] is not None
                 or type(step["overranTimeout"]) is not bool or step["cancelled"] or step["timedOut"]):
             raise ValueError("branch test step missing, stopped or different")
@@ -90,7 +90,10 @@ def collect(git, job, result, refs):
         raw = git.read_many([path]).get(path)
         if raw is None or len(raw) != log["bytes"] or digest(raw) != log["sha256"]:
             raise ValueError("branch step log digest mismatch")
-        steps.append(dict(_counts(job, spec, step, raw), name=step["name"], status=step["status"],
+        if comparison and (step["exitCode"] != 0 or step["status"] != "passed"):
+            raise ValueError("the public JVM comparison did not finish successfully")
+        counts = {} if comparison else _counts(job, spec, step, raw)
+        steps.append(dict(counts, name=step["name"], status=step["status"],
                           exit=step["exitCode"], network="none", door="closed", logPath=path,
                           logSha256=log["sha256"], overran=step["overranTimeout"], stoppedFor=step["stoppedFor"]))
     if (result["status"] == "passed") != all(s["status"] == "passed" for s in steps):

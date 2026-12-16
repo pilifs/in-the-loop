@@ -148,3 +148,34 @@ Recreate it from Git to check the underlying files.
 The local witness covers only the source review.
 The test reports a separate execution with an explicit threshold.
 It cannot establish deployment, replace earlier worker responses or requalify any published question.
+
+## Repeat a public JVM comparison
+
+From a trusted checkout with the original worker sources and the December history,
+[restore the Hop edit](forks.md#carry-a-proposal-into-the-next-review) or use the commands below.
+Keep the files private. Verify the committed request without submitting it again.
+
+```sh
+tool=llm-dlc/tools/loop.py
+ex=llm-dlc/tools/loop_review/examples
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/hop.XXXXXXXX")
+sha=45fd5604a1f4fea7d8d1c87871bbe0e5f4ecd01905aea0c44f8ddc8fceab7ef4
+python3 "$tool" review "$ex/hop-review.ref" --from-git --expect "$sha" \
+  --expect-witness 4e2dc47f1b282744bfe9e35a2d9e62fab60aaab23328e3cf04aee2261a404ac9 \
+  --save-journal "$out/hop.loop"
+job=20261216-095836-loop-test-1d072be4ffd25eb87dfb
+python3 "$tool" branch "$out/hop.loop" --expect "$sha" --question 'apache/hop#9538@-:legacy' \
+  --check-job "verification/jobs/2026/12/16/$job.json"
+```
+
+The [project reader](project_branch.py) checks the published observations and controls against the plan, handoff, caller, launcher and ordered runtime.
+It expands module declarations from the original readiness receipt where needed.
+This path handles a single finite public comparison with one prepared input, unchanged artifacts, all claims linked and no reused measurements.
+The original worker must have run with network isolation and a closed repository door.
+
+For a different signed proposal replace `--check-job FILE` with `--out "$out/job.json"` to draft a separate test after checking local availability.
+Review the original source before any submission.
+The job keeps the original command, work key, any declared project inputs and the proposed threshold.
+It requires three new files in its own run directory, with no registered case, batch or replacement.
+The historical project review stays unchanged. An explicit threshold on one job does not deploy a policy.

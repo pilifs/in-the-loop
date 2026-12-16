@@ -7,7 +7,7 @@ from . import ROOT, branch, capture, digest, encode, files, impact, observation
 from . import prepared_logs, prepared_test, proposal, scope_case
 
 
-def original(row, link):
+def original(row, link, review):
     """Take the command only from local Git. Check both the reviewed result and the worker source."""
     import readiness
 
@@ -24,9 +24,13 @@ def original(row, link):
     path = f"{readiness.FOLDER}/{link['key']}.json"
     operation = json.loads(source.read_many([path])[path])
     if (source.sha != fact["sourceCommit"] or readiness.key(operation) != link["key"]
-            or operation["level"] != "tests-run" or not operation.get("door")
-            or operation["describes"]["case"] != job["case"]):
+            or operation["level"] != "tests-run" or not operation.get("door")):
         raise ValueError("expected an original tests-run operation with an isolated repository door")
+    if job.get("labels") == {"capability": ["public:jvm"]}:
+        from . import project_branch
+        return job, operation, project_branch.original(git, source, job, result, refs, operation, review)
+    if operation["describes"]["case"] != job["case"]:
+        raise ValueError("the prepared operation belongs to a different case")
     original_steps = prepared_logs.collect(git, job, result, refs)
     revisions = operation["describes"]["revisions"]
     if any(step["revision"] != revisions[step["name"]] for step in original_steps):
@@ -55,21 +59,27 @@ def available(link, operation):
 
 
 def draft(job, row, link, links, stamp):
+    project = job.get("labels") == {"capability": ["public:jvm"]}
+    extra = {"projectWork", "format", "supersedes"} if project else set()
     if (job["schema"] != "itl-job/v2" or job["purpose"] != "test" or job.get("workload", "generic") != "generic"
-            or set(job) - {"$schema", "schema", "id", "title", "description", "purpose", "labels", "expected",
+            or set(job) - extra - {"$schema", "schema", "id", "title", "description", "purpose", "labels", "expected",
                            "case", "batch", "submitted", "resources", "needs", "requires", "steps", "outputs",
                            "environment", "source", "workload", "stopOnFailure"}
-            or set(job.get("labels", {})) - {"setup"}
+            or (not project and set(job.get("labels", {})) - {"setup"})
             or job["environment"] != {"network": "none"} or job["needs"] != [{"readiness": link["key"]}]
             or not {"cpus", "memory", "duration"} <= job["resources"].keys()
             or len(job["steps"]) != len(row["steps"]) or not row["steps"] or row["evidence"]["explicit"] is not None):
         raise ValueError("expected a generic prepared test with a single readiness dependency")
     for i, (step, decision) in enumerate(zip(job["steps"], row["steps"], strict=True), 1):
+        if (decision["index"] != i or decision["after"] != row["after"]["timeout"]
+                or decision["before"] == decision["after"]):
+            raise ValueError("each step must use the reviewed threshold")
+        if project:
+            continue
         tests = step["promises"]["tests"]
         if (set(step) != {"run", "name", "phase", "promises"} or step["phase"] != "test"
                 or set(step["promises"]) != {"tests"} or set(tests) != {"min", "reports"}
-                or not tests["reports"] or tests["min"] < 1 or decision["index"] != i
-                or decision["after"] != row["after"]["timeout"] or decision["before"] == decision["after"]):
+                or not tests["reports"] or tests["min"] < 1):
             raise ValueError("each step must be a changed test with report-backed evidence")
     duration = f"{float(row['after']['timeout'])}s"
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?s", duration):
@@ -80,6 +90,9 @@ def draft(job, row, link, links, stamp):
                   labels=dict(capability=["factory-policy-review"]), steps=job["steps"],
                   stopOnFailure=job.get("stopOnFailure", True))
     intent["requires"] = sorted(set(job.get("requires", ())) | {"bash", "git", "python3"})
+    if project:
+        from . import project_branch
+        return project_branch.draft(job, intent, stamp, row)
     effect = digest(encode(["prepared-test-branch/v1", intent]))
     return dict(intent, id=f"{stamp}-loop-test-{effect[:20]}",
                 title=("Test the reviewed budget on " + job["title"])[:200],
@@ -105,9 +118,12 @@ def run(args):
     row, link = prepared_test.select(review, args.job, args.question)
     scope_case.reference(review.report["paths"]["scope"]["proposal"])
     links = prepared_test.binding(review, row, link)
-    job, operation, before = original(row, link)
+    job, operation, before = original(row, link, review)
     print("Changed request ·", row["id"], "·", row["candidateRequest"])
     print("Prepared inputs ·", link["bundleSha256"])
+    if isinstance(before, dict):
+        print("Original JVM comparison ·", before["directory"], "·", len(before["ids"]), "questions")
+        print("Observations SHA-256", before["observationsSha256"])
     if args.check_job:
         fresh = json.loads(args.check_job.read_bytes())
         check(fresh, job, row, link, links)
@@ -115,6 +131,8 @@ def run(args):
         return 0
     if args.out.resolve().is_relative_to(ROOT):
         raise ValueError("write outside the checkout, separate from the queue")
+    if args.result and isinstance(before, dict):
+        raise ValueError("JVM comparisons need project evidence import, not JUnit counts")
     if args.result:
         packet = collect(args.rev, args.result, review, job, row, link, links, before)
         print("Private worker observation · SHA-256", files.save(args.out, packet))
@@ -124,7 +142,8 @@ def run(args):
     available(link, operation)
     files.put(args.out, json.dumps(fresh, indent=2).encode() + b"\n")
     r = fresh["resources"]
-    print(f"Draft only · {fresh['id']} · {len(fresh['steps'])} steps at {fresh['source']['revision']}")
+    count = len(fresh["steps"])
+    print(f"Draft only · {fresh['id']} · {count} {'step' if count == 1 else 'steps'} at {fresh['source']['revision']}")
     print(f"{r['cpus']:g} CPU · {r['memory']} estimated peak · {r['duration']} estimate · {r['timeout']} threshold")
     print("Review the original commands before submission. No worker started.")
     return 0

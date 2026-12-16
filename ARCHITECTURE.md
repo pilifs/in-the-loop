@@ -402,6 +402,8 @@ For a [signed question selection](llm-dlc/tools/loop_review/branch.md#return-a-p
 It pins the requested budget on a separate job and checks the collector's preparation, source and runner identities.
 The [log reader](llm-dlc/tools/loop_review/prepared_logs.py) compares each task's own counts with the reported JUnit evidence.
 The [portable reader](llm-dlc/tools/loop_review/prepared_test.py) checks the separate observation against the matching witnessed attempt without changing any historical answers.
+For a [finite JVM comparison](llm-dlc/tools/loop_review/branch.md#repeat-a-public-jvm-comparison), the [project reader](llm-dlc/tools/loop_review/project_branch.py) checks the original caller, published measurements and executed classpath against the source and prepared inputs.
+The new job keeps the registered command and requires its own execution, observations and runtime files without replacing a project attempt.
 Only the runner acts on live jobs.
 [Worker claims](jobs/assembly_capacity.py) stage outside the active ledger before an exclusive link or a download charge update.
 Under the same budget lock the [runner](jobs/pipeline.py) releases claims and on restart clears interrupted writes and dead local owners.
@@ -944,7 +946,7 @@ The system timer uses the existing ordinary archive reader to supply a release p
 
 [Factory policy review](llm-dlc/loops/getintheloop-north-star-results.md) covers time decisions, job prerequisites and local worker, CPU and memory limits at recorded admissions.
 Replaying complete scheduling decisions, including resource contention and later queue order, needs an ordered record of the scheduler’s other inputs.
-General branch execution beyond independent tests and prepared tests with matching report evidence, independent witness receipts and replicated recovery of the live factory across hosts remain open.
+General branch execution beyond independent tests, prepared tests with matching report evidence and finite public JVM comparisons, independent witness receipts and replicated recovery of the live factory across hosts remain open.
 
 Publishing guarded evidence to production still needs separate long-lived key custody, an isolated release service and protected collector destinations. The local rehearsal uses ephemeral keys. Unsupported private material stays in the writer's outstanding coverage until it has its own producer binding. [Activation and rollback](llm-dlc/publication-guard.md#activation-and-rollback)
 
