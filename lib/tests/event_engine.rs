@@ -705,6 +705,41 @@ mod snapshot {
     }
 
     #[test]
+    fn an_index_rebuilds_only_the_edited_slot_from_the_verified_cut() {
+        use itl_engine::journal::{history, history_from_snapshot};
+
+        let calls = Cell::new(0);
+        let rule = Sum { scale: 2, calls: &calls, drift: false };
+        let (mut log, mut saved) = (Vec::new(), Vec::new());
+        let events: Vec<_> = (0..18).map(|i| Event { run: i % 3, input: u64::from(i) }).collect();
+        let writer = Journal::create(Capture(&mut log), ID, rule).unwrap();
+        let writer = writer.commit(0, &events[..5]).unwrap().0;
+        let pin = writer.snapshot(&mut saved).unwrap();
+        let writer = writer.commit(5, &events[5..10]).unwrap().0;
+        let (_, tip) = writer.commit(10, &events[10..]).unwrap();
+        let full = history(&log[..], ID, rule, tip.head()).unwrap();
+        let tail = history_from_snapshot(
+            Cursor::new(&log), ID, rule, Cursor::new(&saved), &pin, tip.head(),
+        ).unwrap();
+        calls.set(0);
+        for (index, count) in [(full.index(), 6), (tail.index(), 4)] {
+            let mut outcomes = Vec::new();
+            let before = calls.get();
+            let result = index.edit(7, &30, |at, d, effects| {
+                outcomes.push((at.offset, d, effects[0]));
+            }).unwrap();
+            assert_eq!(calls.get() - before, count);
+            assert_eq!(result.replayed, count);
+            assert_eq!(outcomes, [(7, 70, 7), (10, 90, 10), (13, 116, 13), (16, 148, 16)]);
+            assert_eq!(result.state, 148);
+        }
+        assert_eq!(calls.get(), 10);
+        assert!(tail.index().edit(4, &0, |_, _, _| panic!()).is_none());
+        assert_eq!(tail.owner().state(1), Some(&102));
+        assert_eq!(full.owner().state(1), Some(&102));
+    }
+
+    #[test]
     fn snapshot_pages_index_boundary_and_final_head_are_independently_checked() {
         let calls = Cell::new(0);
         let rule = Sum { scale: 2, calls: &calls, drift: false };
@@ -1737,4 +1772,50 @@ fn handoffs_bind_one_result_per_source_before_using_partial_clocks() {
         Early, Matched, Gap, Conflict, Conflict, Impossible, Impossible, Impossible,
     ]);
     assert_eq!(check(&sources[..3], &uses), Err(dependencies::Error::Unknown(3)));
+}
+
+#[test]
+fn indexed_edits_match_every_decision_request_and_state_on_interleaved_slots() {
+    // Sample replies are bound to partition offsets. Renumbering one slot
+    // or applying a replacement to the wrong poll would change these.
+    let tape = [
+        poll(0, 2.0), poll(1, 3.0), sample(1, 1, None), sample(0, 0, Some(0.0)),
+        poll(0, 4.0), poll(1, 6.0), sample(0, 4, Some(0.5)), sample(1, 5, None),
+    ];
+    for cut in 0..=tape.len() {
+        let mut owner = runner();
+        owner.replay(0, &tape[..cut], |_, _, _| {}).unwrap();
+        let first = cut as u64;
+        let index = owner.index(first, &tape[cut..]).unwrap();
+        assert!(owner.index(first + 1, &[]).is_err());
+        assert!(owner.index(first, &[poll(0, 1.0), poll(2, 1.0)]).is_err());
+        for offset in 0..=tape.len() {
+            let mut output = Vec::new();
+            let replacement = Input::Poll(13.0);
+            let changed = index.edit(offset as u64, &replacement, |at, decision, effects| {
+                output.push((at, decision, effects.to_vec()));
+            });
+            if !(cut..tape.len()).contains(&offset) {
+                assert!(changed.is_none() && output.is_empty());
+                assert_eq!(index.work(offset as u64), None);
+                continue;
+            }
+            let changed = changed.unwrap();
+            let mut full = owner.fork();
+            let mut events = tape;
+            events[offset].input = replacement;
+            let mut wanted = Vec::new();
+            full.replay(first, &events[cut..], |at, decision, effects| {
+                if at.offset >= offset as u64 && at.run == events[offset].run {
+                    wanted.push((at, decision, effects.to_vec()));
+                }
+            }).unwrap();
+            assert_eq!(output, wanted);
+            assert_eq!(changed.run, events[offset].run);
+            assert_eq!(Some(&changed.state), full.state(changed.run));
+            assert_eq!(changed.replayed, events[cut..].iter().filter(|e| e.run == changed.run).count());
+            assert_eq!(index.work(offset as u64), Some(changed.replayed));
+        }
+        assert_eq!(owner.next_offset(), first);
+    }
 }

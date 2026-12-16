@@ -3,6 +3,8 @@
 #![forbid(unsafe_code)]
 
 mod branch;
+mod indexed;
+pub use indexed::{Edited, ReplayIndex};
 pub use branch::{Branch, ComparisonError};
 
 pub mod budget;
@@ -158,14 +160,7 @@ fn replay<R: Rule>(
     events: &[Event<R::Input>],
     mut observe: impl FnMut(At, R::Decision, &mut Vec<R::Effect>),
 ) -> Result<(), ReplayError> {
-    if first != *next {
-        return Err(ReplayError::Discontinuity { expected: *next, found: first });
-    }
-    first.checked_add(events.len() as u64).ok_or(ReplayError::OffsetOverflow)?;
-    if let Some(i) = events.iter().position(|e| e.run as usize >= states.len()) {
-        return Err(ReplayError::UnknownRun(At { offset: first + i as u64, run: events[i].run }));
-    }
-
+    validate(*next, states.len(), first, events)?;
     for event in events {
         let at = At { run: event.run, offset: *next };
         let state = states.slot(event.run);
@@ -173,6 +168,18 @@ fn replay<R: Rule>(
         let decision = rule.transition(state, at, &event.input, scratch);
         *next += 1;
         observe(at, decision, scratch);
+    }
+    Ok(())
+}
+
+#[inline]
+fn validate<I>(next: u64, slots: usize, first: u64, events: &[Event<I>]) -> Result<(), ReplayError> {
+    if first != next {
+        return Err(ReplayError::Discontinuity { expected: next, found: first });
+    }
+    first.checked_add(events.len() as u64).ok_or(ReplayError::OffsetOverflow)?;
+    if let Some(i) = events.iter().position(|e| e.run as usize >= slots) {
+        return Err(ReplayError::UnknownRun(At { offset: first + i as u64, run: events[i].run }));
     }
     Ok(())
 }

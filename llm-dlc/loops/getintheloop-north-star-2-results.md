@@ -4,6 +4,19 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How much of a history does one edit need?
+
+On a verified 100,000-event journal with 4,096 independent slots, 128 clock edits needed **3,204 transitions** with the [index](../../engine/README.md#recheck-only-the-slot-an-edit-can-reach).
+Full replay needed 12,800,000.
+Every decision and proposed request on the edited slot from its change onward matched, as did every final slot state.
+This uses the synthetic lease workload and assumes unchanged routing. A shared budget or conversation has to stay together.
+
+Across five release runs of the [storage example](../../engine/README.md#measure-local-persistence) with `100000 1024 --review` on CPU 6, median index construction took 0.684 ms.
+The median total for all 128 edits was 0.457 ms indexed and 97.615 ms with full replay.
+These times start on decoded, verified inputs and exclude the final comparisons.
+Opening the warm file and verifying through the first late edit took 111.27 ms from the beginning and 4.19 ms from the pinned in-memory snapshot.
+All five 21,162,444-byte journals kept SHA-256 `b5175ba7647f9eed1ef3d12d08ada2cec6c2a128c7d7d249d07eb719c911e9a3`.
+
 ## Could the worker have seen its input yet?
 
 Four consumers began before their resolver finished. They started 0, 2, 6 and 0 seconds after the recorded bundle receipt, while the resolver still had 196, 52, 168 and 34 seconds left respectively.

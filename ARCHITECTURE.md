@@ -285,6 +285,8 @@ A [snapshot](engine/src/journal/snapshot.rs) pins the rule, stream, ordered slot
 An independent snapshot pin authorizes skipping the earlier journal bytes.
 The reader checks the boundary and every later frame against the requested head.
 [Snapshot-backed history](engine/README.md#fork-inside-the-verified-tail) retains that tail for offline edits, with the original batch heads and request offsets.
+For an edit at a fixed position, the [replay index](engine/src/indexed.rs) rebuilds the affected slot from its initial or snapshot state with original partition offsets.
+The adapter must group all shared context in one slot and keep routing fixed. The [storage comparison](engine/examples/storage.rs) checks these edits against full replay.
 Writable resume, a complete audit and recovery of earlier effects still read the complete journal.
 After a lost append acknowledgement, the writer can [resolve a single batch](engine/README.md#resolve-an-uncertain-append) under its file lock.
 It checks the prior head, accepts either that exact prefix or its one matching successor and syncs before releasing receipts.

@@ -1,6 +1,6 @@
 //! Reference group commit. A frame contains the ordered inputs, decisions,
 //! requests and observed state. Cold storage is separate from decoded replay.
-use super::{At, Event, Owner, Rule};
+use super::{At, Event, Owner, ReplayIndex, Rule};
 use serde::{de::DeserializeOwned, Serialize};
 use std::fs::File;
 use std::io::{self, ErrorKind, Read, Seek, Write};
@@ -215,6 +215,21 @@ impl<R: Rule, Start> History<R, Start> {
             owner.replay(first, &inputs[..n], |_, _, _| {}).map_err(|e| invalid(e.to_string()))?;
         }
         Ok(owner)
+    }
+}
+
+impl<R: Rule> History<R> {
+    /// Index verified inputs without copying the rule, receipts or events.
+    pub fn index(&self) -> ReplayIndex<'_, R> {
+        ReplayIndex::build(&self.owner, None, 0, self.groups().flat_map(|(events, _)| events))
+    }
+}
+
+impl<R: Rule> History<R, Owner<R>> {
+    /// Preserve the snapshot state and the original offsets of the tail.
+    pub fn index(&self) -> ReplayIndex<'_, R> {
+        ReplayIndex::build(&self.owner, Some(&self.start.states), self.first_offset(),
+                           self.groups().flat_map(|(events, _)| events))
     }
 }
 

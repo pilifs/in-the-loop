@@ -551,6 +551,25 @@ It returns an owner for offline queries or forks.
 The pin vouches for the prefix state. Damage inside skipped frames requires a full audit to detect.
 Use full recovery for an audit, `history` for earlier request identities and `resume` to keep writing.
 
+### Recheck only the slot an edit can reach
+
+After verifying a baseline, call `history.index()` on either a whole journal or a snapshot-backed tail.
+For a caller-supplied tape use `owner.index(first, &events)` on the fixed prefix before those events.
+It validates offsets and slot numbers. The caller still has to establish the original decisions.
+
+The [index](src/indexed.rs) links each occurrence to the next one on its slot.
+It borrows the rule, inputs and any starting state. Construction takes linear time and two machine words per event plus two per slot, excluding spare capacity.
+`work(offset)` returns the exact number of transitions for one proposed edit.
+`edit(offset, &replacement, observe)` rebuilds that slot from its starting state and calls the observer from the edit onward.
+It preserves partition offsets even for interleaved events and returns the slot's final state.
+Other slots inherit their verified decisions, proposed effect values and states.
+A candidate has no committed batch digest or dispatch authority.
+
+This requires a deterministic rule whose only mutable context is the given slot.
+Put histories sharing data in the same slot, including any possible future link.
+Rebuild for a change to routing, order, length or the rule itself.
+A single long chain can still require full replay. Compare against full execution regularly.
+
 ### Fork inside the verified tail
 
 Use [`history_from_snapshot`](src/journal/snapshot.rs) with the same arguments as `recover_from_snapshot` to review a late edit.
@@ -651,6 +670,11 @@ The review timers include opening the warm file, verifying the history through E
 The full comparison runs first. The second starts from the in-memory snapshot and retains only the later groups.
 After timing, the example compares every tail request and identity, the remaining decisions on the edited branches and all final states.
 The full path retains all events and receipts in memory, so choose a bounded event count.
+
+The last line times up to 128 evenly spaced, independent clock edits on the verified full history.
+It reports index construction separately, then sums the times for each edit and each full replay.
+Both collect decisions and proposed requests for the edited slot from the change onward.
+Outside the timers it checks those results and all 4,096 final states after each edit.
 
 The same benchmark takes an in-memory snapshot before the last group and verifies every restored slot against scalar execution.
 Across three runs on CPU 6 on the same host, with 100,000 events in groups of 1,024, median full recovery was 134.47 ms.

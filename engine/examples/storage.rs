@@ -161,5 +161,54 @@ fn compare(
         head.next - tail.first_offset(), original.len(),
         cold_time.as_secs_f64() * 1e3, warm_time.as_secs_f64() * 1e3,
     );
+    let start = Instant::now();
+    let index = full.index();
+    let built = start.elapsed();
+    let attempts = head.next.min(128);
+    let mut replayed = 0;
+    let mut indexed_time = std::time::Duration::ZERO;
+    let mut replay_time = std::time::Duration::ZERO;
+    for n in 0..attempts {
+        let offset = n * head.next / attempts;
+        let mut input = generate(offset + 1, id.slots as usize, 0);
+        input.seq += 1_000_000;
+        let mut proposed = Vec::new();
+        let start = Instant::now();
+        let edited = index.edit(offset, &input, |at, d, e| proposed.push((at, d, e.to_vec()))).unwrap();
+        indexed_time += start.elapsed();
+        replayed += edited.replayed;
+
+        // Replay every input, including all other slots. Collect the same
+        // observations and compare the entire final state outside the timer.
+        let mut expected = Vec::new();
+        let start = Instant::now();
+        let mut replay = full.prefix(offset)?;
+        let change = Event { run: input.run, input };
+        let mut observe = |at: itl_engine::At, decision, effects: &[u64]| {
+            if at.run == change.run {
+                expected.push((at, decision, effects.to_vec()));
+            }
+        };
+        replay.replay(offset, std::slice::from_ref(&change), &mut observe)?;
+        for (events, group) in full.groups() {
+            let first = group.head().next - events.len() as u64;
+            let skip = replay.next_offset().saturating_sub(first);
+            if skip < events.len() as u64 {
+                replay.replay(replay.next_offset(), &events[skip as usize..], &mut observe)?;
+            }
+        }
+        replay_time += start.elapsed();
+        assert!(proposed == expected);
+        assert_eq!(edited.run, change.run);
+        for run in 0..id.slots {
+            let state = if run == edited.run { &edited.state } else { full.owner().state(run).unwrap() };
+            assert_eq!(Some(state), replay.state(run));
+        }
+    }
+    println!(
+        "edits={attempts} build_ms={:.3} indexed_events={replayed} indexed_ms={:.3} full_events={} full_ms={:.3}",
+        built.as_secs_f64() * 1e3, indexed_time.as_secs_f64() * 1e3,
+        attempts * head.next, replay_time.as_secs_f64() * 1e3,
+    );
     Ok(())
 }
