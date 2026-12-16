@@ -5,7 +5,7 @@ import unittest
 from unittest import mock
 
 from loop_review import implementation, outbox, page, path_graph, session_worker
-from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, phases, recheck, rules
+from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, recheck, rules
 from loop_review import admission, admissions, downstream, session_capture, session_case, session_replay as sessions, workers
 from test_viewer_snapshot_jobs import fixture
 
@@ -996,83 +996,6 @@ class Review(unittest.TestCase):
         starts[2]["handover"]["did"] = "compact-first"
         with self.assertRaisesRegex(ValueError, "differs at event 4"):
             sessions.replay(history, policy, 5)
-
-    def test_changed_phase_never_inherits_the_finish_or_later_launch(self):
-        request = dict(client="codex", model="gpt-example", effort="high")
-        inputs = [dict(generation=g, stage=s, run=g + s, finish="done", invocation=request,
-                       requested=request, briefSha256="old", contextSha256=g + s)
-                  for g in ("one", "two") for s in phases.STAGES]
-        for effort, brief in ((None, "edited"), ("medium", None)):
-            rows, summary = phases.compare(inputs, "setup", effort, "one", brief)
-            self.assertEqual(summary["counts"], dict(preserved=4, fresh=1, dependent=1))
-            self.assertEqual([r["historicalFinish"] for r in rows], ["done", None, None, "done", "done", "done"])
-            self.assertEqual(rows[2]["blockedBy"], "onesetup")
-            self.assertNotIn("after", rows[2])
-        _, same = phases.compare(inputs, "setup", None, "one", "old")
-        self.assertEqual(same["finishes"], 6)
-
-        # Losing the settings doesn't erase the bytes frozen for setup.
-        missing = [dict(generation=r["generation"], stage=r["stage"], run=r["run"],
-                        briefSha256="old", gap="no recorded invocation") for r in inputs[:3]]
-        for replacement, expected in (("old", ["unknown"] * 3), ("edited", ["unknown", "fresh", "dependent"])):
-            rows, counts = phases.compare(missing, "setup", None, "one", replacement)
-            self.assertEqual([r["outcome"] for r in rows], expected)
-            self.assertEqual((counts["finishes"], counts["invocations"]), (0, 0))
-            self.assertNotIn("after", rows[1])
-        self.assertEqual(rows[2]["blockedBy"], "onesetup")
-
-    def test_shared_session_can_lose_a_publication_but_keep_its_worker(self):
-        from loop_review import path_graph, proof_fork
-
-        # A submits an observation, B starts, A returns to cite it. The two
-        # reviews share context even though their generation digests differ.
-        session = [dict(run=k, leg=i, commit="c", path="event") for k, i in (("a", 1), ("b", 1), ("a", 2))]
-        rows = [dict(run="a", outcome="preserved", historicalFinish="done", after="same"),
-                dict(run="b", outcome="fresh")]
-        proof_fork._session(rows, session)
-        self.assertEqual((rows[0]["sessionBlock"]["leg"], rows[0]["blockedBy"]), (2, "b"))
-        self.assertIsNone(rows[0]["historicalFinish"])
-        self.assertNotIn("after", rows[0])
-
-        nodes = {"phase/"+k: dict(kind="phase", case=k, generation=k, stage="domain", needs=[], gap=None)
-                 for k in ("a", "b")}
-        path_graph._context(nodes, session)
-        nodes["job/test"] = dict(kind="job", needs=["phase/a"], gap=None, wall=3, status="passed")
-        nodes["leg/a/2"]["needs"].append("job/test")
-        q = dict(needs=["job/test", "leg/a/2"], verdict="established")
-        base = dict(nodes=nodes, questions=[q], questionsTotal=1, reconstructed=2)
-        order = path_graph.order(nodes)
-        changed = path_graph.consequences(base, order, {"phase/b": {}})
-        self.assertEqual(changed["blocked"], ["leg/a/2", "phase/b"])
-        self.assertEqual(changed["summary"]["questions"]["publicationOnly"], 1)
-        worker = path_graph.consequences(base, order, {"job/test": {}})
-        self.assertEqual(worker["blocked"], ["job/test", "leg/a/2"])
-        self.assertEqual(worker["summary"]["questions"]["publicationOnly"], 0)
-
-    def test_shared_setup_blocks_another_generation_even_without_its_invocation(self):
-        from loop_review import proof_fork
-
-        sha = "a"*64
-        workers, jobs, rows = [], [], []
-        # The consumer sorts first and has no recorded effort, but cites an exact setup receipt.
-        for key, stage, role in (("a", "domain", "measurement"), ("z", "setup", "setup · test")):
-            scope = dict(producer=key, generation=key, case=key)
-            jobs.append(dict(id=key, scope=scope, gap=None, status="passed", wall=3, specSha256=sha,
-                             manifestSha256=sha, receiptSha256=sha, sourceCommit="b"*40))
-            workers.append(dict(job=key, role=role, receiptSha256=sha))
-            rows.append(dict(run=key, stage=stage, generation=key, case=key, historicalFinish=None))
-        rows[0].update(outcome="unknown", gap="missing", tasks=[dict(job="z", sha256=sha)])
-        rows[1].update(outcome="fresh")
-        q = dict(case="a", id="same", reviewSha256=sha, workers=workers, verdict="refuted")
-        evidence = dict(jobs=jobs, jobsTotal=2, questions=[q], questionsTotal=1)
-        summary = {}
-        path, = proof_fork._work(evidence, rows, summary)
-        self.assertEqual((rows[0]["blockedBy"], rows[0]["gap"]), ("z", "missing"))
-        self.assertEqual((path["state"], summary["questions"]["alreadyUnknown"]), ("blocked", 1))
-        self.assertEqual(summary["jobs"]["blockedPasses"], 2)
-        rows[0]["tasks"][0]["sha256"] = "c"*64
-        with self.assertRaisesRegex(ValueError, "unmatched collected pass"):
-            proof_fork._work(evidence, rows, {})
 
     def test_fresh_branch_keeps_the_command_and_has_no_output_patch(self):
         h = history()

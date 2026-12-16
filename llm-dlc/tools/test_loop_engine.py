@@ -49,6 +49,14 @@ class ReviewEngine(unittest.TestCase):
             self.assertEqual(hits, sorted({i for k in changed for i in users[k]}))
             marks = dict(graph.propagate(changed, [13, 31]))
             self.assertEqual(marks, dict(reference.propagate(changed, [13, 31])))
+            causes = graph.explain(changed, [13, 31])
+            self.assertEqual(causes, reference.explain(changed, [13, 31]))
+            self.assertEqual(set(causes), {k for k, mask in marks.items() if mask & 1})
+            for k, cause in causes.items():
+                self.assertIn(cause.source, changed)
+                self.assertEqual(cause.via != k, bool(marks[k] & 256))
+                if cause.via != k:
+                    self.assertIn(cause.via, nodes[k]["needs"])
             self.assertEqual(hits, [i for i, q in enumerate(questions) if any(marks[k] & 1 for k in q["needs"])])
         self.assertEqual(graph.routes([2, 7], questions), reference.routes([2, 7], questions))
 

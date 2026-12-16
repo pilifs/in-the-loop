@@ -1,8 +1,8 @@
 """One private phase report. The browser groups decisions and displays their evidence."""
 from base64 import b64encode
 from hashlib import sha256
-import json
 
+from . import encode
 from .page import STYLE
 
 
@@ -12,7 +12,7 @@ def render(report, sha):
     style = STYLE + EXTRA
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
-    payload = json.dumps(report, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
+    payload = encode(report).decode().replace("<", r"\u003c")
     return f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">

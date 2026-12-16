@@ -331,7 +331,7 @@ The [browser](llm-dlc/tools/loop_review/claims_page.py) returns an ordinary time
 [Dependency review](llm-dlc/tools/loop_review/paths.md) follows changes upstream of these citations.
 The [importer](llm-dlc/tools/loop_review/path_capture.py) takes worker prerequisites, proof launch links and [readiness inputs](llm-dlc/tools/loop_review/supply_capture.py) from one job reconciliation.
 It identifies the job that supplied the actual bundle and can check a collected output when the runner recorded no readiness verdict.
-The [reader](llm-dlc/tools/loop_review/path_graph.py) checks receipt times separately from job completion and binds explicit inputs through handoffs, phase starts and their jobs.
+The [reader](llm-dlc/tools/loop_review/path_graph.py) checks receipt times separately from job completion and extends the proof fork’s checked launch graph with worker prerequisites and readiness links.
 The [dependency index](llm-dlc/tools/loop_review/dependencies.py) maps these occurrences to dense vertices.
 The [Rust graph](engine/src/dependencies.rs) propagates changes and gaps, finds required inputs and shortest explanations, and checks many proposed changes against the same graph.
 Every query supplies its own output inventory, including additional publisher measurements.
@@ -576,7 +576,10 @@ The [local Git reader](llm-dlc/tools/loop_review/pinned.py) resolves earlier ver
 On a new start without an intake decision, the [dispatcher](llm-dlc/tools/proof_line.py) can record the queue's acknowledged choice of client, model and effort and the plan digest observed before setup or domain work.
 The observation is part of the immutable start. Recovery keeps the first record and never infers a missing choice from newer defaults.
 A domain that skips a setup session records reuse. The reader checks the comparison and handoff without adding a launch to the count.
-The [shared comparison](llm-dlc/tools/loop_review/phase_replay.py) stops reuse of phase finishes within a generation after a changed frozen brief or effort setting.
+The [phase adapter](llm-dlc/tools/loop_review/phase_replay.py) binds launches to their predecessors, task receipts, session legs and worker returns.
+The [Rust graph](engine/src/dependencies.rs) traces the first missing or changed input within a generation and the first affected leg on each shared session path.
+The [fork reader](llm-dlc/tools/loop_review/proof_fork.py) preserves worker evidence from earlier legs and withholds any finish that needs new work.
+The phase view and proof fork report gaps separately from the positive evidence of a changed brief.
 [A proof fork](llm-dlc/tools/loop_review/fork.md) follows the same change into other generations that cite the original setup.
 The [importer](llm-dlc/tools/loop_review/fork_capture.py) records the client planner's choices, reconciles labelled jobs with their sealed attempts and checks published question paths against the worker history.
 The optional [round importer](llm-dlc/tools/loop_review/round_capture.py) checks the historical launch guards, replays queue acknowledgements and distinguishes inferred settings from recorded choices.

@@ -113,6 +113,13 @@ class Graph(Prepared):
         raw = self._query({"Propagate": [first, second]}, binary=True)
         return struct.unpack(f"<{len(self.order)}H", raw)
 
+    def explain(self, changes, marked):
+        raw = self._query({"Explain": [changes, marked]}, binary=True)
+        absent = (1 << 32) - 1
+        for i, (source, via, first) in enumerate(struct.iter_unpack("<III", raw)):
+            if source != absent:
+                yield i, source, via, None if first == absent else first
+
     def required(self, roots):
         return self._query({"Required": roots})
 

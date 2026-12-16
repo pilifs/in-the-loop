@@ -4,6 +4,25 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## The same launch edges behind two reviews
+
+The [Rust graph](../../engine/src/dependencies.rs) now explains changes by their original source, the input that carried them and the first marked decision along that path.
+The [phase comparison](../tools/loop_review/phase_replay.py) uses that operation for missing and changed requests.
+The [combined worker review](../tools/loop_review/path_graph.py) extends the exact graph the fork checked.
+A launch import that tries to supply its own proposed answer or brief comparison is now rejected. The [phase page](../tools/loop_review/phase_page.py) uses canonical object order.
+
+Both Rust and source-only readers reproduced **1,679 complete report digests** from `4feb22bd`.
+The ordinary projection had 667 comparisons and the round projection had 1,012.
+They covered the baseline, each generation, each distinct admissible effort choice, stage-wide efforts and identical and changed frozen briefs.
+The two jsoup pins, earlier Commons Collections edit and both phase effort comparisons also reproduced.
+
+The [shared-session example](../tools/loop_review/rounds.md) retained the two earlier Pulsar jobs.
+Changing the Resilience4j launch blocked 12 linked questions, nine at publication alone.
+In a separate worker budget comparison, keeping only cited jobs left 168 blocked questions.
+Keeping the upstream requests as well cleared all 168.
+Both publisher comparisons retained their digests, including the 38 supplemental links.
+The isolated reader reproduced the complete signed question map and fork responses byte for byte.
+
 ## A first decision inside the last committed batch
 
 A reviewer can now [fork inside the tail](../../engine/README.md#fork-inside-the-verified-tail) of a trusted snapshot.
@@ -361,7 +380,7 @@ The commands read local evidence and generate no new verification work.
 ```sh
 cargo build --release --locked --offline --manifest-path engine/Cargo.toml
 cargo test --locked --offline --manifest-path engine/Cargo.toml
-ITL_ENGINE=rust PYTHONPATH=llm-dlc/tools python3 -m unittest test_loop_engine test_loop_evidence
+ITL_ENGINE=rust PYTHONPATH=llm-dlc/tools python3 -m unittest test_loop_engine test_loop_evidence test_loop_phases
 ITL_ENGINE=rust python3 engine/review_benchmark.py --startup
 ITL_ENGINE=rust python3 engine/review_benchmark.py --calls
 ITL_ENGINE=python python3 engine/review_benchmark.py --calls
@@ -374,7 +393,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for projected stream handling, prompt forks, prerequisite decisions, dependency queries, conditional requests, indexed budget selection and receipt replay, minimum planning, compressed time observations, resource comparisons and delivery verification.
+The checkout uses the compiled core for projected stream handling, prompt and launch forks, prerequisite decisions, dependency queries, conditional requests, indexed budget selection and receipt replay, minimum planning, compressed time observations, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.

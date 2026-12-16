@@ -785,6 +785,40 @@ mod snapshot {
 }
 
 #[test]
+fn explanations_follow_the_declared_input_order_and_keep_the_first_marked_vertex() {
+    use dependencies::{Cause, Error, Graph};
+    // Consumer 0 names two affected inputs. Input 1 was visited first
+    // but 3 takes priority. The local edit to 4 is hidden by 2.
+    let graph = Graph::new(&[vec![3, 1], vec![], vec![], vec![4], vec![2], vec![]]).unwrap();
+    let changes = [1, 2, 4];
+    let trace = graph.explain(&changes, &[1, 3, 0]).unwrap();
+    assert_eq!(trace, [
+        Some(Cause { source: 2, via: 3, first: Some(3) }),
+        Some(Cause { source: 1, via: 1, first: Some(1) }),
+        Some(Cause { source: 2, via: 2, first: None }),
+        Some(Cause { source: 2, via: 4, first: Some(3) }),
+        Some(Cause { source: 2, via: 2, first: None }),
+        None,
+    ]);
+    assert_eq!(graph.explain(&[6], &[]), Err(Error::Unknown(6)));
+    assert_eq!(graph.explain(&[], &[6]), Err(Error::Unknown(6)));
+    for bits in 0..64 {
+        let seeds: Vec<_> = (0..6).filter(|n| bits & (1 << n) != 0).collect();
+        let masks: Vec<_> = seeds.iter().map(|&k| (k, 1)).collect();
+        let marks = graph.propagate(&masks).unwrap();
+        let reasons = graph.explain(&seeds, &[3, 4]).unwrap();
+        for (id, reason) in reasons.iter().enumerate() {
+            assert_eq!(marks[id] != 0, reason.is_some());
+            if let Some(c) = reason {
+                assert!(seeds.contains(&c.source));
+                assert_eq!(marks[id] & 256 != 0, id != c.via as usize);
+                assert_eq!(reasons[c.via as usize].unwrap().source, c.source);
+            }
+        }
+    }
+}
+
+#[test]
 fn a_reused_graph_preserves_merges_gaps_and_independent_output_inventories() {
     use dependencies::{Error, Graph};
     let graph = Graph::new(&[vec![3, 2], vec![], vec![], vec![], vec![0], vec![4]]).unwrap();

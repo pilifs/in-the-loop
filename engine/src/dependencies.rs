@@ -9,6 +9,15 @@ pub enum Error {
     TooLarge,
 }
 
+/// A primary witness. A source points to itself. Other vertices point
+/// to a direct input and carry the source and first marker on its path.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Cause {
+    pub source: u32,
+    pub via: u32,
+    pub first: Option<u32>,
+}
+
 /// Parents are contiguous in topological order. Only construction needs
 /// successors. Preserve declaration order for deterministic shortest paths.
 #[derive(Debug)]
@@ -95,6 +104,36 @@ impl Graph {
             marks[id] |= inherited | (inherited << 8);
         }
         Ok(marks)
+    }
+
+    /// One deterministic explanation per affected vertex. Inherited
+    /// changes take priority over local edits. At a join the first affected
+    /// parent in declaration order wins, independently of visit order.
+    /// Marking vertices records the first such vertex on that chosen path.
+    /// No path vectors or per-edge allocations are needed.
+    pub fn explain(&self, changes: &[u32], marked: &[u32]) -> Result<Vec<Option<Cause>>, Error> {
+        let mut result = vec![None; self.order.len()];
+        let mut markers = vec![false; self.order.len()];
+        for &id in changes {
+            result[self.index(id)?] = Some(Cause { source: id, via: id, first: None });
+        }
+        for &id in marked {
+            markers[self.index(id)?] = true;
+        }
+        for (id, parents) in self.rows() {
+            for &via in parents {
+                if let Some(parent) = result[via as usize] {
+                    result[id] = Some(Cause { via, ..parent });
+                    break;
+                }
+            }
+            if markers[id] {
+                if let Some(cause) = &mut result[id] {
+                    cause.first.get_or_insert(id as u32);
+                }
+            }
+        }
+        Ok(result)
     }
 
     fn upstream(&self, masks: &mut [u64]) {

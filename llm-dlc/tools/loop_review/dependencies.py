@@ -1,7 +1,11 @@
 """Bind external identities once. Output inventories are per query, never cached on the worker graph."""
+from collections import namedtuple
 from graphlib import TopologicalSorter
 
 from . import native
+
+
+Cause = namedtuple("Cause", "source via first")
 
 
 class PortableGraph:
@@ -22,6 +26,22 @@ class PortableGraph:
                 inherited = marks[parent] & 255
                 marks[i] |= inherited | (inherited << 8)
         return marks
+
+    def explain(self, changes, marked):
+        changes, marked = set(changes), set(marked)
+        causes = {}
+        for i in self.order:
+            parent = next((p for p in self.rows[i] if p in causes), None)
+            if parent is not None:
+                source, first = causes[parent]
+            elif i in changes:
+                source, parent, first = i, i, None
+            else:
+                continue
+            if first is None and i in marked:
+                first = i
+            causes[i] = source, first
+            yield i, source, parent, first
 
     def required(self, roots):
         needed = set(roots)
@@ -95,6 +115,12 @@ class Index:
             return list(map(self.ids.__getitem__, keys))
         except KeyError as exc:
             raise ValueError(f"unknown dependency {exc.args[0]}") from exc
+
+    def explain(self, changes, marked=()):
+        """First affected parent wins. Include the first marked key on its path."""
+        keys = self.keys
+        return {keys[i]: Cause(keys[source], keys[via], None if first is None else keys[first])
+                for i, source, via, first in self.graph.explain(self.indices(changes), self.indices(marked))}
 
     def required(self, roots):
         return {self.keys[i] for i in self.graph.required(self.indices(roots))}

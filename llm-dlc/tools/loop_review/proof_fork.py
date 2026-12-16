@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 
 from . import PORTABLE, bundle, digest, encode, files, phase_replay
+from .dependencies import Index
 
 REFERENCE = "b5689bec87d1f5b3fe8c00278c917a775873a466012b279edd5532602ab73b1d"
 ROUND_SCHEMA = "factory-round-inputs/v1"
@@ -80,6 +81,9 @@ def _check_launches(launches):
     ordered = []
     menus, generations, briefs, seen = {}, {}, {}, set()
     for r in launches:
+        if {"after", "before", "briefChanged", "outcome", "blockedBy", "historicalFinish",
+                "jobs", "proposed", "sessionBlock"}.intersection(r):
+            raise ValueError("derived review fields on a launch input")
         case, gen, stage, run = r["case"], r["generation"], r["stage"], r["run"]
         bundle._hex(gen)
         if generations.setdefault(gen, case) != case or run in seen:
@@ -177,22 +181,9 @@ def _pass(jobs, key, receipt):
         raise ValueError(f"unmatched collected pass for {key}")
 
 
-def _dependencies(rows):
-    """A historical gap is never a change. A known change can reach an otherwise unknown launch."""
-    changed = {}
-    for row in rows:
-        gen = row["generation"]
-        if row["outcome"] == "fresh":
-            changed[gen] = row["run"]
-        elif gen in changed:
-            row.update(outcome="dependent", blockedBy=changed[gen])
-        elif row["outcome"] == "dependent":
-            row.update(outcome="unknown", gap="preceding invocation unavailable")
-
-
-def _handoffs(jobs, owners, rows, summary):
-    """A domain can reuse another generation's setup. Resolve after all setups, never in case sort order."""
-    shared = dropped = 0
+def _shared(jobs, owners, rows):
+    """Bind handoffs by receipt, even when the consumer sorts before its provider."""
+    shared = []
     for r in rows:
         if not r.get("tasks"):
             continue
@@ -206,33 +197,39 @@ def _handoffs(jobs, owners, rows, summary):
                 if owner["stage"] != "setup":
                     raise ValueError("domain handoff cites a non-setup phase")
                 if owner["generation"] != r["generation"]:
-                    prior.append(owner)
+                    prior.append("job/" + key)
         if prior:
-            shared += 1
-        blocker = next((p for p in prior if p["outcome"] in BLOCKED), None)
-        if blocker:
-            dropped += 1
-            if r["outcome"] != "dependent":
-                r.update(outcome="dependent", blockedBy=blocker["run"], historicalFinish=None)
-                r.pop("after", None)
-                r.pop("proposed", None)
-    summary.update(sharedHandoffs=shared, blockedHandoffs=dropped)
+            shared.append(prior)
+    return shared
 
 
-def _session(rows, session):
-    """Once a shared input changes, leave every later leg open, even on a run already in progress."""
-    by_run = {row["run"]: row for row in rows}
-    cut = None
-    for leg in session:
-        row = by_run[leg["run"]]
-        if cut is None:
-            if row["outcome"] in BLOCKED:
-                cut = row["run"]
-        elif row["run"] != cut and "sessionBlock" not in row:
-            row.update(outcome="dependent", historicalFinish=None, blockedBy=cut,
-                       sessionBlock=dict(leg=leg["leg"], commit=leg["commit"]))
+def _project(nodes, rows, markers):
+    """Render one primary blocker for each launch. Retain earlier legs as separate observations."""
+    edits = ["phase/" + r["run"] for r in rows if r["outcome"] == "fresh"]
+    affected = Index(nodes).explain(edits, markers)
+    by_run = {r["run"]: r for r in rows}
+    for key, cause in affected.items():
+        node = nodes[key]
+        if node["kind"] != "phase" or not cause.via.startswith("job/"):
+            continue
+        # Name the setup that supplied the task, even if its own input changed first.
+        row = by_run[node["run"]]
+        setup = affected[cause.via].via
+        row.update(outcome="dependent", blockedBy=nodes[setup]["run"], historicalFinish=None)
+    for key in markers:
+        if key not in affected:
+            continue
+        node = nodes[key]
+        row = by_run[node["run"]]
+        first = nodes[affected[key].first]
+        if node["run"] != first["run"] and "sessionBlock" not in row:
+            row.update(outcome="dependent", historicalFinish=None, blockedBy=first["run"],
+                       sessionBlock=dict(leg=node["leg"], commit=node["commit"]))
+    for row in rows:
+        if row["outcome"] == "dependent":
             row.pop("after", None)
             row.pop("proposed", None)
+    return affected
 
 
 def _round_summary(rows, questions, summary):
@@ -255,20 +252,21 @@ def _work(evidence, rows, summary):
         raise ValueError("empty, repeated or unordered jobs")
     jobs = {j["id"]: dict(j, questions=[], state="unknown") for j in evidence["jobs"]}
     owners = _match(jobs, rows)
-    _handoffs(jobs, owners, rows, summary)
-    if "session" in evidence:
-        _session(rows, evidence["session"])
-        summary["first"] = next((r["run"] for r in rows if r["outcome"] == "fresh"), None)
-    summary.update(counts=dict(Counter(r["outcome"] for r in rows)),
+    shared = _shared(jobs, owners, rows)
+    nodes = {"job/" + key: dict(kind="job", needs=[]) for key in jobs}
+    markers = phase_replay.link(nodes, rows, evidence.get("session", ()))
+    affected = _project(nodes, rows, markers)
+    summary.update(sharedHandoffs=len(shared), blockedHandoffs=sum(any(k in affected for k in keys) for keys in shared),
+                   first=next((r["run"] for r in rows if r["outcome"] == "fresh"), None),
+                   counts=dict(Counter(r["outcome"] for r in rows)),
                    finishes=sum(bool(r["historicalFinish"]) for r in rows))
-    by_run = {r["run"]: r for r in rows}
     linked = [jobs[key] for key in owners]
     for j in linked:
         owner = owners[j["id"]]
-        if "sessionBlock" in owner and j["boundary"]["leg"] < owner["sessionBlock"]["leg"]:
-            j.update(state="available", retained=True)
-        elif owner["outcome"] in BLOCKED:
+        if "job/" + j["id"] in affected:
             j["state"] = "blocked"
+        elif "sessionBlock" in owner and not j["gap"]:
+            j.update(state="available", retained=True)
         elif owner["outcome"] == "preserved" and not j["gap"]:
             j["state"] = "available"
     blocked = [j for j in linked if j["state"] == "blocked"]
@@ -307,8 +305,7 @@ def _work(evidence, rows, summary):
         states = {w["state"] for w in workers}
         state = "blocked" if "blocked" in states else "unknown" if "unknown" in states else "available"
         if publication := q.get("publication"):
-            origin = by_run[publication["run"]]
-            if origin["outcome"] in BLOCKED:
+            if nodes["phase/" + publication["run"]]["last"] in affected:
                 q = dict(q, publicationOnly=state == "available")
                 state = "blocked"
         if state == "blocked" and any(w["job"] in missing and "prior" not in w for w in workers):
@@ -320,7 +317,7 @@ def _work(evidence, rows, summary):
                                 blockedRefutations=sum(q["verdict"] == "refuted" and q["state"] == "blocked" for q in questions))
     if "session" in evidence:
         summary["rounds"] = _round_summary(rows, questions, summary)
-    return questions
+    return questions, nodes
 
 
 def _counts(rows):
@@ -328,7 +325,12 @@ def _counts(rows):
     return dict(linked=len(rows), **{k: counts[k] for k in ("available", "blocked", "unknown")})
 
 
-def review(evidence, *, stage=None, effort=None, generation=None, replacementBriefSha256=None):
+def review(evidence, **proposal):
+    return replay(evidence, **proposal)[0]
+
+
+def replay(evidence, *, stage=None, effort=None, generation=None, replacementBriefSha256=None):
+    """Return the portable report and the exact dependency projection used to check it."""
     pin = digest(encode(evidence))
     if evidence["schema"] == ROUND_SCHEMA:
         # One reviewed, closed cohort. An edited projection cannot grant itself inferred settings or fixed inputs.
@@ -356,13 +358,12 @@ def review(evidence, *, stage=None, effort=None, generation=None, replacementBri
     if gap and any("cost" in row for row in launches):
         raise ValueError("phase charge without the matching transfer study")
     invoke = _check_launches(launches)
-    rows, summary = phase_replay.compare(launches, stage, effort, generation, replacementBriefSha256, invoke)
+    rows, summary = phase_replay.compare(launches, stage, effort, generation, replacementBriefSha256, invoke, proof=True)
     if not any(phase_replay.eligible(r, stage) for r in rows if not generation or r["generation"] == generation):
         raise ValueError("choose a generation with a comparable launch at this stage")
-    _dependencies(rows)
     for r in rows:
         r.pop("choices", None)
-    questions = _work(evidence, rows, summary)
+    questions, nodes = _work(evidence, rows, summary)
     if gap:
         summary["costs"] = dict(gap=gap, phases=0)
     proposal = dict(generation=generation, stage=stage, effort=effort, replacementBriefSha256=replacementBriefSha256)
@@ -372,7 +373,7 @@ def review(evidence, *, stage=None, effort=None, generation=None, replacementBri
         report.update(schema="factory-round-fork/v1", session=evidence["session"], controls=evidence["controls"])
     report["branch"] = dict(schema="factory-proof-branch/v1", evidenceSha256=pin, proposal=proposal,
                             reviewSha256=digest(encode(report)))
-    return report
+    return report, nodes
 
 
 def alternatives(evidence, report):

@@ -98,69 +98,33 @@ def _supply(nodes, data, facts):
                 matched=matched, early=early)
 
 
-def _context(nodes, session):
-    """Order starts and continuations, never entire runs. A waits, B starts, A resumes is acyclic."""
-    previous = None
-    for position, leg in enumerate(session, 1):
-        run, index = leg["run"], leg["leg"]
-        start = "phase/" + run
-        phase = nodes[start]
-        key = start
-        if index > 1:
-            key = f"leg/{run}/{index}"
-            nodes[key] = dict(kind="leg", run=run, case=phase["case"], generation=phase["generation"],
-                              stage=phase["stage"], start=leg["path"], gap=None, needs=[])
-        node = nodes[key]
-        node.update(position=position, leg=index, commit=leg["commit"])
-        if previous:
-            node["needs"].append(previous)
-        previous = key
-        phase["last"] = key
-
-
 def _launches(nodes, proof, branch):
-    report = proof_fork.review(proof, **(branch["proposal"] if branch is not None else {}))
+    report, checked = proof_fork.replay(proof, **(branch["proposal"] if branch is not None else {}))
     if branch is not None and encode(report["branch"]) != encode(branch):
         raise ValueError("proof fork differs from replay on this cohort")
-    previous, changes = {}, {}
+    # Keep exactly the edges that established the fork, then extend each
+    # worker's existing prerequisite and readiness inputs with its producer.
+    for key, node in checked.items():
+        if node["kind"] == "job":
+            nodes[key]["needs"].extend(node["needs"])
+            if "boundary" in node:
+                nodes[key]["boundary"] = node["boundary"]
+        else:
+            nodes[key] = node
+    changes = {}
     for row in report["rows"]:
         key = "phase/" + row["run"]
-        stage, gen = row["stage"], row["generation"]
-        needs = [] if stage == "generate" else [previous[gen]]
-        needs.extend("job/" + t["job"] for t in row.get("tasks", []))
-        previous[gen] = key
         if row["outcome"] == "fresh":
             changes[key] = dict(after=None, steps=[])
         # Without a launch edit the choice is held fixed. Even an unobserved
         # choice cannot supply its old answer after one of its inputs changes.
-        nodes[key] = dict(kind="phase", needs=needs, gap=row.get("gap") if branch is not None else None,
-                          invocationGap=row.get("gap"), run=row["run"], stage=stage, case=row["case"],
-                          generation=gen, start=row["start"], handoffSha256=row.get("handoffSha256"),
+        nodes[key].update(gap=row.get("gap") if branch is not None else None, invocationGap=row.get("gap"),
+                          start=row["start"], handoffSha256=row.get("handoffSha256"),
                           effort=row.get("invocation", {}).get("effort"),
                           proposedEffort=row.get("proposed", {}).get("effort"),
                           reportedCents=row.get("cost", {}).get("reportedCents"))
         if info := row.get("round"):
             nodes[key]["round"] = info
-    _context(nodes, report.get("session", ()))
-    for row in report["rows"]:
-        for job in row["jobs"]:
-            node = nodes["job/" + job["id"]]
-            owner = "phase/" + row["run"]
-            if boundary := job.get("boundary"):
-                node["boundary"] = boundary
-                if boundary["leg"] > 1:
-                    owner = f"leg/{row['run']}/{boundary['leg']}"
-                # jobs-N resumes the same run on its returned work. In this cohort
-                # exactly one new sealed attempt is in the tree at each return.
-                resume = nodes.get(f"leg/{row['run']}/{boundary['leg'] + 1}")
-                if resume is not None:
-                    if "returned" in resume or boundary["receiptPosition"] > resume["position"]:
-                        raise ValueError("ambiguous or late worker result at session return")
-                    resume["returned"] = job["id"]
-                    resume["needs"].append("job/" + job["id"])
-            node["needs"].append(owner)
-    if any(n["kind"] == "leg" and not n.get("returned") for n in nodes.values()):
-        raise ValueError("shared continuation lacks a matching worker result")
     return changes
 
 

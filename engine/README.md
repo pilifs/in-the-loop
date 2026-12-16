@@ -75,6 +75,13 @@ A gap can coexist with a change, and a second changed request hidden behind a fi
 Shortest routes preserve declared parent order on ties.
 Unknown keys and cycles invalidate the projection.
 
+`explain` returns one witness per affected vertex in a single forward pass.
+Each witness names the original source, the immediate input and the first marked vertex on that path, including either endpoint.
+A source points to itself. A changed ancestor takes precedence over an edit further down the same path.
+The first affected input in declaration order wins at a join.
+This priority can select a longer path than `routes`. Use `propagate` to retain all applicable cause flags.
+The [launch reader](../llm-dlc/tools/loop_review/phase_replay.py) marks session legs so a later return can identify the first affected launch without losing the earlier setup that caused it.
+
 The [budget index](src/budget.rs) checks the default and proposed limits for the same worker inputs and binds an edit to every occurrence of an exact purpose and estimate.
 A single unreviewed change invalidates a selected group.
 The [interactive reader](../llm-dlc/tools/loop_review/scope_forks.py) reruns the retained jobs’ decisions with the frozen rule and checks a full replay on the initial selection, on request and every 32 proposals.

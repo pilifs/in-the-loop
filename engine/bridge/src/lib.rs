@@ -103,6 +103,7 @@ enum Operation {
 #[derive(Deserialize)]
 enum Query {
     Order,
+    Explain(Vec<u32>, Vec<u32>),
     Propagate(Vec<u32>, Vec<u32>),
     Required(Vec<u32>),
     Consumers(Vec<u32>, Vec<Vec<u32>>),
@@ -154,6 +155,17 @@ fn query(handle: u64, op: Operation) -> Result<Vec<u8>, Error> {
             let seeds = first.into_iter().map(|id| (id, 1))
                 .chain(second.into_iter().map(|id| (id, 2))).collect::<Vec<_>>();
             return Ok(graph.propagate(&seeds)?.into_iter().flat_map(u16::to_le_bytes).collect());
+        }
+        Query::Explain(changes, marked) => {
+            // Three little-endian IDs. u32::MAX is outside every graph.
+            for cause in graph.explain(&changes, &marked)? {
+                let row = match cause {
+                    Some(c) => [c.source, c.via, c.first.unwrap_or(u32::MAX)],
+                    None => [u32::MAX; 3],
+                };
+                bytes.extend(row.into_iter().flat_map(u32::to_le_bytes));
+            }
+            return Ok(bytes);
         }
         Query::Required(roots) => serde_json::to_vec(&graph.required(&roots)?),
         Query::Consumers(selected, outputs) => {
