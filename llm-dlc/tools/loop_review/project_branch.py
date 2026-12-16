@@ -82,7 +82,7 @@ def sources(source, route, obs, handoff, task, executed):
         raise ValueError("the worker used different runtime inputs from the source registration")
 
 
-def original(tree, source, job, result, refs, operation, review):
+def original(tree, source, job, result, refs, operation, graph):
     """Connect the historical worker's exact registration to the published measurements, including controls."""
     import pipeline
     import project_pr
@@ -108,34 +108,35 @@ def original(tree, source, job, result, refs, operation, review):
     records.update(artifacts)
     sources(source, route, obs, handoff, task, records[f"{directory}/runs/{job['id']}/runtime.json"][1])
     published = tree.read_text(directory + "/review.json")
-    doc = json.loads(published)
-    graph = review.report["paths"]
-    questions = [q for q in graph["questions"] if q["case"] == directory and any(
-        w["job"] == job["id"] and w["role"] == "measurement" for w in q["workers"])]
+    doc, questions = jvm_comparison.claims(published, graph, directory, job["id"])
     collectors = {job["id"]: dict(fulfilled=True, source=source.sha,
                                   outputs={o["path"]: o["sha256"] for o in result["outputs"]})}
-    if not questions or sorted(q["id"] for q in questions) != sorted(c["id"] for c in plan["claims"]):
-        raise ValueError("the signed review must cover every measured question and control")
-    if sorted({r["claim"] for r in run["rows"]}) != sorted(q["id"] for q in questions):
-        raise ValueError("expected all linked claims at both revisions")
-    for question in questions:
-        q = claim_capture._single(doc["qualifiedQuestions"], id=question["id"])
+    ids = [q["id"] for _, q in questions]
+    if sorted(ids) != sorted(c["id"] for c in plan["claims"]) or set(ids) != {r["claim"] for r in run["rows"]}:
+        raise ValueError("the publication must cover every registered and measured question and control")
+    for index, q in questions:
         try:
+            if index is None:
+                registered = claim_capture._single(doc["claims"], id=q["id"])
+                original = claim_capture._single(plan["claims"], id=q["id"])
+                if encode(original) != encode({k: v for k, v in registered.items() if k != "sides"}):
+                    raise ValueError("resource check differs from the registered plan")
+                claim_capture._observations(directory, plan, run, obs, q)
+                continue
             link = claim_capture._link(directory, doc, q, records, collectors)
         except claim_capture.Gap as exc:
             raise ValueError(str(exc)) from exc
-        if (question["reviewSha256"] != digest(published.encode()) or question["statement"] != q["statement"]
-                or link["job"] != job["id"] or question["verdict"] != q["verdict"]
+        if (link["job"] != job["id"]
                 or link["receiptSha256"] != graph["nodes"]["job/" + job["id"]]["receiptSha256"]):
             raise ValueError("the measured project question differs from the signed history")
-    return dict(directory=directory, ids=[q["id"] for q in questions], published=published,
-                observationsSha256=link["observationsSha256"], measurement=before)
+    return dict(directory=directory, ids=ids, published=published,
+                observationsSha256=digest(before["files"]["observations.json"].encode()), measurement=before)
 
 
 def collect(tree, fresh, result, refs, original):
     directory = original["directory"]
     _, _, _, after = measurement(tree, directory, fresh, result, refs, original["measurement"]["jdkTreeSha256"])
-    return dict(schema=jvm_comparison.SCHEMA, directory=directory, published=original["published"],
+    return dict(directory=directory, published=original["published"],
                 before=original["measurement"], after=after)
 
 

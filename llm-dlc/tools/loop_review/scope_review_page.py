@@ -184,7 +184,9 @@ _BRANCH = r"""  const {packet,sha256}=report.exchange.branch;
   if(packet.number===a.number){
     el("command").textContent+=" --branch branch.loop "+sha256;
     el("replay").textContent=el("command").textContent;
-    const {fact,original,input,before,after}=packet,key="job/"+original;
+"""
+
+_BRANCH_RESULT = r"""    const {fact,original,input,before,after}=packet,key="job/"+original;
     const complete=after.length===before.length&&after.length===fact.steps.length&&after.length>0;
     const outcome=complete?fact.status:"incomplete";
     const panel=add(status,"div",null,"notice "+(outcome==="passed"?"preserved":"unexpected"));
@@ -194,12 +196,19 @@ _BRANCH = r"""  const {packet,sha256}=report.exchange.branch;
       " for this job only. Deployment remains unverified. The original verdicts stay on their own branch.");
     const actions=add(panel,"div",null,"actions");
     add(actions,"button","Original job →").onclick=()=>jump(key);
-    const affected=scope.users[key];
-    linked(actions,"Questions using this job · "+num(affected.length),affected);
+    if(report.pick){
+      const qs=report.observation.questions;
+      add(actions,"button","Questions using this job · "+num(qs.length)).onclick=()=>{
+        trail.length=0;subset={label:"Test inputs",keys:qs.map(i=>ids.question[i])};jump(subset.keys[0],false);
+      };
+    }else{
+      const affected=scope.users[key];
+      linked(actions,"Questions using this job · "+num(affected.length),affected);
+    }
     if(nodes["job/"+input.resolver])add(actions,"button","Prepared inputs →").onclick=()=>jump("job/"+input.resolver);
     const detail=add(panel,"details");
     add(detail,"summary","Worker evidence and log digests");
-    add(detail,"p","The local witness covers only the rule comparison. The imported worker logs lack independent authentication.");
+    add(detail,"p","The local witness covers only the parent comparison. The imported worker logs lack independent authentication.");
     pin(detail,"Fresh job · Attempt "+fact.attempt,fact.id);
     pin(detail,"Branch SHA-256",sha256);
     pin(detail,"Collector commit",packet.revision);
@@ -223,7 +232,9 @@ _BRANCH = r"""  const {packet,sha256}=report.exchange.branch;
         pin(d,"Log SHA-256",row.logSha256);
       }
     }
-  }
+"""
+
+_BRANCH += _BRANCH_RESULT + """  }
 """
 
 
@@ -233,7 +244,9 @@ _JVM = r"""  const {packet,sha256,comparison}=report.exchange.branch;
     el("replay").textContent=el("command").textContent;
     el("verdict").lastChild.textContent=checked+" · Source check "+(ok?"passed":"did not pass")+
       " · JVM comparison "+(comparison.matched?"matched":"needs review");
-    const {fact,original,input}=packet,{before,after}=comparison,key="job/"+original;
+"""
+
+_JVM_RESULT = r"""    const {fact,original,input}=packet,{before,after}=comparison,key="job/"+original;
     const {rows,context}=comparison,comparable=!context.length;
     const differences=rows.filter(r=>!r.same);
     const panel=add(status,"div",null,"notice "+
@@ -257,15 +270,17 @@ _JVM = r"""  const {packet,sha256,comparison}=report.exchange.branch;
     if(nodes["job/"+input.resolver])add(actions,"button","Prepared inputs →").onclick=()=>jump("job/"+input.resolver);
     const groups=new Map();
     for(const row of rows){
-      if(!groups.has(row.index))groups.set(row.index,[]);
-      groups.get(row.index).push(row);
+      if(!groups.has(row.id))groups.set(row.id,[]);
+      groups.get(row.id).push(row);
     }
     const results=add(panel,"details");
     add(results,"summary",project(questions[rows[0].index])+" · Observations on parent and fix");
     results.open=groups.size<=4||!comparable||!!differences.length;
-    for(const [i,pair] of groups){
+    for(const [id,pair] of groups){
+      const i=pair[0].index;
       const head=add(results,"div",null,"line");
-      add(head,"button",pair[0].id+" →").onclick=()=>jump(ids.question[i]);
+      if(i===null)add(head,"strong",id+" · additional "+pair[0].evidenceClass);
+      else add(head,"button",id+" →").onclick=()=>jump(ids.question[i]);
       add(head,"small",pair[0].role);
       const values=add(results,"dl");
       for(const r of pair){
@@ -282,7 +297,7 @@ _JVM = r"""  const {packet,sha256,comparison}=report.exchange.branch;
         }
       }
     }
-    add(panel,"p","The witness signed the rule comparison. The separate worker report is unsigned. "+
+    add(panel,"p","The witness signed the parent comparison. The separate worker report is unsigned. "+
       "These observations cover only the calls shown.");
     const detail=add(panel,"details");
     add(detail,"summary","Caller classes, runtime and worker receipts");
@@ -307,7 +322,9 @@ _JVM = r"""  const {packet,sha256,comparison}=report.exchange.branch;
       pin(d,"Observations SHA-256",run.observationsSha256);
       pin(d,"Step log SHA-256",run.logSha256);
     }
-  }
+"""
+
+_JVM += _JVM_RESULT + """  }
 """
 
 
@@ -315,3 +332,13 @@ _END = r"""}
 window.addEventListener("hashchange",displayAttempt);
 displayAttempt();
 """
+
+
+def picked(observation):
+    return r'''{
+    const {packet,sha256,comparison}=report.observation;
+    const status=el("picked");
+    el("command").textContent+=" --branch branch.loop "+sha256;
+    add(status,"p","This worker tested one request from the selection. Other changes remain open. "+
+      "The witness covered the parent comparison only.");
+''' + (_JVM_RESULT if observation["comparison"] else _BRANCH_RESULT) + "}\n"

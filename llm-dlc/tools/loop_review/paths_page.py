@@ -6,7 +6,7 @@ from . import encode
 from .page import STYLE
 
 
-def render(report, pin, *, shared=False, exchange=None, parent_check=None):
+def render(report, pin, *, shared=False, exchange=None, parent_check=None, observation=None):
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
@@ -57,6 +57,10 @@ def render(report, pin, *, shared=False, exchange=None, parent_check=None):
         view["parentCheck"] = parent_check
         intro = '<section id="picked" aria-label="Selected scope"></section>'
         script = INSPECT + BROWSER + CHOOSE + NAVIGATE + PICK + START + PICK_FOCUS
+        if observation:
+            from . import scope_review_page
+            view["observation"] = observation
+            script += scope_review_page.picked(observation)
         guidance = ("Use the original signed journal and the returned pick. The witness covered the parent "
                     "comparison only. A time receipt covers the worker decisions on this history.")
     if exchange:

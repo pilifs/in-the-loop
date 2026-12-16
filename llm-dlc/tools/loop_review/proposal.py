@@ -321,12 +321,12 @@ def run(args, offline):
                     openings=[bundle.read(p) for p in args.open or []], views=views)
     summary, report, evidence = review.summary, review.report, review.evidence
     branch = comparison = None
-    if args.example or args.branch:
+    if args.example or (args.branch and not args.pick):
         from . import prepared_test
         packet, pin = review_reference.branch(args)
         if digest(encode(packet)) != pin:
             raise ValueError("noncanonical worker observation")
-        comparison = prepared_test.verify(packet, review)
+        comparison = prepared_test.verify(packet, prepared_test.Target(review))
         branch = dict(packet=packet, sha256=pin)
         if comparison is not None:
             branch["comparison"] = comparison
@@ -336,9 +336,9 @@ def run(args, offline):
               or (comparison is not None and not comparison["matched"]))
     if args.map or args.pick:
         from . import precision
-        precision.run(args, review)
+        mismatch = precision.run(args, review)
         review_reference.save(args, raw, review)
-        return int(failed)
+        return int(failed or mismatch)
     review_reference.save(args, raw, review)
     if args.html and report:
         if summary.get("scoped"):

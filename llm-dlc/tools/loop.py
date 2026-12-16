@@ -65,6 +65,7 @@ def parser():
         branch.add_argument("receipt", type=Path, help="time receipt or signed question review to verify against Git")
         branch.add_argument("--expect", help="use a signed question review with this exact SHA-256")
         branch.add_argument("--attempt", type=int, help="implementation in the signed review")
+        branch.add_argument("--pick", type=Path, help="test a request from this budget choice on the signed parent")
         pick = branch.add_mutually_exclusive_group(required=True)
         pick.add_argument("--job", help="historical job ID")
         pick.add_argument("--question", help="one OWNER/REPO#PR@ASSESSMENT:ID with a single changed input")

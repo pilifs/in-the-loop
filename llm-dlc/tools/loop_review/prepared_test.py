@@ -1,46 +1,71 @@
-"""Bind a separate, prepared test to one attempt of a witnessed question review."""
+"""Bind a separate, prepared test to a witnessed attempt or a fully replayed budget choice."""
 import re
 
-from . import bundle, encode, engine, jvm_comparison, observation, question_scope
+from . import bundle, digest, encode, engine, jvm_comparison, observation, question_scope
 
 SCHEMA = "factory-prepared-test/v1"
+PICK_TEST = "factory-prepared-test/v2"
+PICK_JVM = "factory-jvm-comparison/v2"
 
 
-def select(review, key, question):
-    """A question identifies an occurrence only when there is exactly one changed input."""
-    if not review.summary["ok"] or not review.summary.get("scoped"):
-        raise ValueError("select a matching implementation from a complete question review")
-    report = review.report
-    graph = report["paths"]
-    if graph["branch"] is not None:
-        raise ValueError("a worker test alone cannot implement a phase fork")
-    choice = graph["choices"]["rule"]
-    if question:
-        indices = set(question_scope.select(graph["questions"], [question]))
-        users = graph["scope"]["users"]
-        causes = [k for k in choice["changed"] if not indices.isdisjoint(users[k])]
-        if len(indices) != 1 or len(causes) != 1:
-            raise ValueError("choose one question with a single changed input, or specify --job")
-        key = causes[0].removeprefix("job/")
-    node = "job/" + key
-    if node not in choice["changed"] or node in choice["shadowed"]:
-        raise ValueError("choose a changed worker request without another change upstream")
-    fact = graph["nodes"][node]
-    row = next(r for r in report["rows"] if r["id"] == key)
-    if (not row["open"] or row["outcome"] != "intended" or fact["purpose"] != "test"
-            or not graph["scope"]["users"][node] or fact["gap"] or len(fact["inputs"]) != 1):
-        raise ValueError("choose a changed test with a linked question and one known readiness input")
-    link, = fact["inputs"]
-    if link["gap"] or fact["needs"] != ["job/" + link["resolver"]] or fact["needs"][0] in choice["unknown"]:
-        raise ValueError("the original test needs a supported readiness producer and no other dependencies")
-    return row, link
+class Target:
+    """Keep a witnessed implementation and an unsigned choice as distinct sources of requests."""
 
+    def __init__(self, review, selection=None):
+        s = review.summary
+        if not s["ok"] or not s.get("scoped"):
+            raise ValueError("select a matching implementation from a complete question review")
+        if s["scope"] == "all" and len(s["attempts"]) > 1:
+            raise ValueError("select one registered implementation with --attempt")
+        self.parent = s["transcriptSha256"]
+        if selection is None:
+            self.junit, self.jvm = SCHEMA, jvm_comparison.SCHEMA
+            self.origin = dict(number=s["selected"])
+            self.pins = dict(loopReviews=[s["attempts"][s["selected"] - 1]["reportSha256"]],
+                             loopScopes=[review.evidence["scopeSha256"]])
+            self.graph = review.report["paths"]
+            self.rows = review.report["rows"]
+            self.users = self.graph["scope"]["users"]
+        else:
+            self.junit, self.jvm = PICK_TEST, PICK_JVM
+            pick = selection.paths["pick"]
+            if pick["parentSha256"] != self.parent:
+                raise ValueError("budget selection belongs to a different parent")
+            sha = digest(encode(pick))
+            self.origin = dict(pickSha256=sha)
+            self.pins = dict(loopReviews=[selection.sha], loopPicks=[sha])
+            self.graph = selection.paths
+            self.rows = selection.time["rows"]
+            self.users = selection.users
+        if self.graph["branch"] is not None:
+            raise ValueError("a worker test alone cannot implement a phase fork")
 
-def binding(review, row, link):
-    item = review.summary["attempts"][review.summary["selected"] - 1]
-    return dict(jobs=[row["id"]], loopJournals=[review.summary["transcriptSha256"]],
-                loopReviews=[item["reportSha256"]], loopScopes=[review.evidence["scopeSha256"]],
-                loopRequests=[row["candidateRequest"]], preparedBundles=[link["bundleSha256"]])
+    def select(self, key, question):
+        """A question identifies an occurrence only when there is exactly one changed input."""
+        graph = self.graph
+        choice = graph["choices"][graph["selected"]]
+        if question:
+            indices = set(question_scope.select(graph["questions"], [question]))
+            causes = [k for k in choice["changed"] if not indices.isdisjoint(self.users[k])]
+            if len(indices) != 1 or len(causes) != 1:
+                raise ValueError("choose one question with a single changed input, or specify --job")
+            key = causes[0].removeprefix("job/")
+        node = "job/" + key
+        if node not in choice["changed"] or node in choice["shadowed"]:
+            raise ValueError("choose a changed worker request without another change upstream")
+        fact = graph["nodes"][node]
+        row = next(r for r in self.rows if r["id"] == key)
+        if (not row["open"] or row["outcome"] != "intended" or fact["purpose"] != "test"
+                or not self.users[node] or fact["gap"] or len(fact["inputs"]) != 1):
+            raise ValueError("choose a changed test with a linked question and one known readiness input")
+        link, = fact["inputs"]
+        if link["gap"] or fact["needs"] != ["job/" + link["resolver"]] or fact["needs"][0] in choice["unknown"]:
+            raise ValueError("the original test needs a supported readiness producer and no other dependencies")
+        return row, link
+
+    def binding(self, row, link):
+        return dict(jobs=[row["id"]], loopJournals=[self.parent], **self.pins,
+                    loopRequests=[row["candidateRequest"]], preparedBundles=[link["bundleSha256"]])
 
 
 def _test(step, clock, job, index):
@@ -65,16 +90,15 @@ def _test(step, clock, job, index):
         raise ValueError("step status disagrees with test counts")
 
 
-def verify(packet, review):
+def verify(packet, target):
     """Check the separate claim about execution. Never feed it back into the original replay."""
-    number = review.summary["selected"]
-    if (packet["schema"] not in (SCHEMA, jvm_comparison.SCHEMA) or type(packet["number"]) is not int or packet["number"] != number
-            or len(review.summary["attempts"]) > 1 and review.summary["scope"] == "all"):
-        raise ValueError("select the attempt that requested this prepared test")
-    row, link = select(review, packet["original"], None)
+    origin = {k: packet[k] for k in ("number", "pickSha256") if k in packet}
+    if packet["schema"] not in (target.junit, target.jvm) or encode(origin) != encode(target.origin):
+        raise ValueError("prepared test belongs to another attempt or budget choice")
+    row, link = target.select(packet["original"], None)
     old, fact = row["evidence"], packet["fact"]
     key = fact["id"]
-    if (encode(link) != encode(packet["input"]) or binding(review, row, link) != packet["links"]
+    if (encode(link) != encode(packet["input"]) or target.binding(row, link) != packet["links"]
             or fact["purpose"] != "test" or not observation.ID.fullmatch(key) or key == old["id"]
             or not fact["collectedAt"] or not re.fullmatch(re.escape(key) + r"\.[0-9]+\.[a-f0-9]+", fact["attempt"])
             or fact["sourceCommit"] != old["sourceCommit"] or fact["estimate"] != old["estimate"]
@@ -89,8 +113,8 @@ def verify(packet, review):
     gap, _, violations, _ = engine.baseline(fact)
     if gap or violations:
         raise ValueError("worker clocks do not reproduce the explicit budget")
-    if packet["schema"] == jvm_comparison.SCHEMA:
-        return jvm_comparison.compare(packet, review, row)
+    if packet["schema"] == target.jvm:
+        return jvm_comparison.compare(packet, target.graph, row)
     tests = zip(packet["before"], packet["after"], row["steps"], old["steps"], fact["steps"], strict=True)
     for i, (before, after, decision, prior, fresh) in enumerate(tests, 1):
         if (any(before[k] != after[k] for k in ("case", "revision", "name", "minimum"))
@@ -110,7 +134,8 @@ def verify(packet, review):
 def describe(packet, *, source, comparison=None):
     fact = packet["fact"]
     origin = "checked against Git" if source else "pinned import, logs and source unchecked"
-    print(f"Separate test · attempt {packet['number']} · {origin}")
+    label = "budget pick " + packet["pickSha256"] if "pickSha256" in packet else f"attempt {packet['number']}"
+    print(f"Separate test · {label} · {origin}")
     print(f"  {fact['id']} · worker reported {fact['status']} · explicit threshold {fact['timeout']:g}s")
     if comparison is not None:
         step, = fact["steps"]

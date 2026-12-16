@@ -72,8 +72,48 @@ def _execution(evidence, fact, publication):
                         inputs=observations["inputs"])
 
 
-def compare(packet, review, row):
-    graph = review.report["paths"]
+def claims(text, graph, directory, job):
+    """Anchor the entire publication to a linked observation. Keep unlinked resource checks distinct."""
+    published = json.loads(text)
+    pin = digest(text.encode())
+    linked = [(i, q) for i, q in enumerate(graph["questions"])
+              if any(w["job"] == job and w["role"] == "measurement" for w in q["workers"])]
+    if (not linked or published["schema"] != "project-pr-review/v1"
+            or any(q["reviewSha256"] != pin or q["case"] != directory for _, q in linked)):
+        raise ValueError("original measurement differs from the signed project reference")
+    qualified = {q["id"]: q for q in published["qualifiedQuestions"]}
+    registered = {q["id"]: q for q in published["claims"]}
+    if (len(qualified) != len(published["qualifiedQuestions"]) or len(registered) != len(published["claims"])
+            or registered.keys() != qualified.keys() or len({q["id"] for _, q in linked}) != len(linked)):
+        raise ValueError("missing or repeated question in the original publication")
+
+    questions = []
+    for index, question in linked:
+        claim = qualified.pop(question["id"], None)
+        if (not claim or claim["statement"] != question["statement"] or claim["verdict"] != question["verdict"]
+                or claim["evidenceClass"] != "finite original JVM"):
+            raise ValueError("different published question")
+        questions.append((index, claim))
+
+    # Packaged resource checks run on the same caller but have no question index in the finite JVM graph.
+    for claim in qualified.values():
+        record = registered[claim["id"]]
+        if (claim["evidenceClass"] != "packaged resource check" or claim["subject"] != "shipped-resource"
+                or claim["verdict"] not in ("established", "refuted") or record["method"] != "original resource"
+                or any(encode(record.get(k)) != encode(claim.get(k)) for k in ("role", "statement", "control", "expected"))
+                or set(claim["sides"]) != set(SIDES) or set(record["sides"]) != set(SIDES)):
+            raise ValueError("expected a registered packaged resource check alongside the linked questions")
+        for side in SIDES:
+            reported, measured = claim["sides"][side], record["sides"][side]
+            if (reported["receipt"] != f"runs/{job}/observations.json" or measured["receipt"] != reported["receipt"]
+                    or measured["claim"] != claim["id"] or measured["side"] != side
+                    or encode(measured["observation"]) != encode(reported["observed"])):
+                raise ValueError("resource check differs from the original measurement")
+        questions.append((None, claim))
+    return published, questions
+
+
+def compare(packet, graph, row):
     job = row["id"]
     prior = row["evidence"]
     change, = row["steps"]
@@ -81,14 +121,9 @@ def compare(packet, review, row):
     if (not engine.number(current["timeout"]) or change["after"] != current["timeout"] or change["before"] == change["after"]
             or packet["fulfillment"] != "fulfilled"):
         raise ValueError("JVM comparison did not run with the proposed step budget")
-    published = json.loads(packet["published"])
-    pin = digest(packet["published"].encode())
-    questions = [(i, q) for i, q in enumerate(graph["questions"])
-                 if any(w["job"] == job and w["role"] == "measurement" for w in q["workers"])]
+    published, questions = claims(packet["published"], graph, packet["directory"], job)
     attempt, = [a for a in published["attempts"] if a["job"] == job]
-    if (not questions or published["schema"] != "project-pr-review/v1"
-            or any(q["reviewSha256"] != pin or q["case"] != packet["directory"] for _, q in questions)
-            or attempt["sourceCommit"] != prior["sourceCommit"] or attempt["status"] != "passed"
+    if (attempt["sourceCommit"] != prior["sourceCommit"] or attempt["status"] != "passed"
             or attempt["receiptSha256"] != graph["nodes"]["job/" + job]["receiptSha256"]
             or attempt.get("reusedObservations") or attempt.get("retainedFrom")):
         raise ValueError("original measurement differs from the signed project reference")
@@ -104,11 +139,7 @@ def compare(packet, review, row):
                            "jdk", "jdkTreeSha256", "runtimeSha256", "callerClasses")
                if encode(before[k]) != encode(after[k])]
     rows = []
-    for index, question in questions:
-        claim, = [q for q in published["qualifiedQuestions"] if q["id"] == question["id"]]
-        if (claim["statement"] != question["statement"] or claim["verdict"] != question["verdict"]
-                or claim["evidenceClass"] != "finite original JVM"):
-            raise ValueError("different published question")
+    for index, claim in questions:
         for side in SIDES:
             key = claim["id"], side
             old, new = original[key]["outcome"], fresh[key]["outcome"]
@@ -119,6 +150,8 @@ def compare(packet, review, row):
             rows.append(dict(index=index, id=claim["id"], role=claim["role"], side=side,
                              beforeText=encode(old).decode(), afterText=encode(new).decode(),
                              same=None if context else encode(old) == encode(new)))
+            if index is None:
+                rows[-1]["evidenceClass"] = claim["evidenceClass"]
     return dict(before=before, after=after, context=context, rows=rows,
                 matched=not context and all(r["same"] for r in rows))
 
@@ -129,5 +162,6 @@ def describe(result):
     else:
         print("  JVM outcomes matching the original ·", sum(r["same"] for r in result["rows"]), "of", len(result["rows"]))
     for row in result["rows"]:
-        print(f"  {row['role']} · {row['id']} · {row['side']} · {row['beforeText']} → {row['afterText']}")
+        extra = " · additional packaged resource check" if row["index"] is None else ""
+        print(f"  {row['role']} · {row['id']}{extra} · {row['side']} · {row['beforeText']} → {row['afterText']}")
     print("  The worker reports finite observations. The original verdicts remain separate.")

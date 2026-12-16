@@ -7,7 +7,7 @@ from . import ROOT, branch, capture, digest, encode, files, impact, observation
 from . import prepared_logs, prepared_test, proposal, scope_case
 
 
-def original(row, link, review):
+def original(row, link, graph):
     """Take the command only from local Git. Check both the reviewed result and the worker source."""
     import readiness
 
@@ -28,7 +28,7 @@ def original(row, link, review):
         raise ValueError("expected an original tests-run operation with an isolated repository door")
     if job.get("labels") == {"capability": ["public:jvm"]}:
         from . import project_branch
-        return job, operation, project_branch.original(git, source, job, result, refs, operation, review)
+        return job, operation, project_branch.original(git, source, job, result, refs, operation, graph)
     if operation["describes"]["case"] != job["case"]:
         raise ValueError("the prepared operation belongs to a different case")
     original_steps = prepared_logs.collect(git, job, result, refs)
@@ -113,12 +113,16 @@ def check(fresh, job, row, link, links):
 
 def run(args):
     review = proposal.verify(args.receipt.read_bytes(), expected=args.expect, selected=args.attempt)
-    if args.attempt is None and len(review.summary["attempts"]) != 1:
-        raise ValueError("select one registered implementation with --attempt")
-    row, link = prepared_test.select(review, args.job, args.question)
-    scope_case.reference(review.report["paths"]["scope"]["proposal"])
-    links = prepared_test.binding(review, row, link)
-    job, operation, before = original(row, link, review)
+    selection = None
+    if args.pick:
+        from . import precision
+        selection = precision.Planner(review).replay(json.loads(args.pick.read_bytes()))
+        print("Budget choice · unsigned · report SHA-256", selection.sha)
+    target = prepared_test.Target(review, selection)
+    scope_case.reference(review.plan["scope"])
+    row, link = target.select(args.job, args.question)
+    links = target.binding(row, link)
+    job, operation, before = original(row, link, target.graph)
     print("Changed request ·", row["id"], "·", row["candidateRequest"])
     print("Prepared inputs ·", link["bundleSha256"])
     if isinstance(before, dict):
@@ -132,7 +136,7 @@ def run(args):
     if args.out.resolve().is_relative_to(ROOT):
         raise ValueError("write outside the checkout, separate from the queue")
     if args.result:
-        packet, comparison = collect(args.rev, args.result, review, job, row, link, links, before)
+        packet, comparison = collect(args.rev, args.result, target, job, row, link, links, before)
         print("Private worker observation · SHA-256", files.save(args.out, packet))
         prepared_test.describe(packet, source=True, comparison=comparison)
         return int(comparison is not None and not comparison["matched"])
@@ -147,7 +151,7 @@ def run(args):
     return 0
 
 
-def collect(revision, key, review, job, row, link, links, before):
+def collect(revision, key, target, job, row, link, links, before):
     """Reconcile the collector's declaration, preparation and tests at one immutable commit."""
     from . import worker_version
 
@@ -177,11 +181,11 @@ def collect(revision, key, review, job, row, link, links, before):
     sources = {r["format"]: r["sha256"] for r in refs if r["disposition"] == "imported"}
     if isinstance(before, dict):
         from . import project_branch
-        evidence = project_branch.collect(git, fresh, result, refs, before)
+        evidence = dict(project_branch.collect(git, fresh, result, refs, before), schema=target.jvm)
     else:
-        evidence = dict(schema=prepared_test.SCHEMA, before=before, after=prepared_logs.collect(git, fresh, result, refs))
-    packet = dict(evidence, number=review.summary["selected"], original=row["id"],
+        evidence = dict(schema=target.junit, before=before, after=prepared_logs.collect(git, fresh, result, refs))
+    packet = dict(evidence, **target.origin, original=row["id"],
                   links=fresh["links"], revision=revision, fact=fact, input=link,
                   receiptSha256=sources["itl-job-result/v2"], indexSha256=sources["verification-results-index/v1"],
                   fulfillment=result["fulfillment"]["state"])
-    return packet, prepared_test.verify(packet, review)
+    return packet, prepared_test.verify(packet, target)

@@ -109,7 +109,7 @@ def read(args):
     """Resolve any explicitly requested Git inputs before installing the offline replay guard."""
     if args.example:
         journal, witness, _, number = EXAMPLES[args.example]
-        if (args.attempt not in (None, number) or args.branch or args.expect not in (None, journal)
+        if (args.attempt not in (None, number) or (args.branch and not args.pick) or args.expect not in (None, journal)
                 or args.expect_witness not in (None, witness)):
             raise ValueError(f"the {args.example} example fixes its journal, witness and separate test at attempt {number}")
         args.expect, args.expect_witness, args.attempt = journal, witness, number

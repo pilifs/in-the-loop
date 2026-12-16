@@ -75,3 +75,34 @@ The map and comparison replies are suggestions. The checked choice recomputes th
 
 The returned policy applies to this history alone. It installs no runner changes.
 [Measurements and limits](../../loops/getintheloop-north-star-results.md#how-preparation-changes-the-smallest-fork)
+
+## Test one request in a pick
+
+Use a trusted checkout with the [signed parent](#which-results-can-reopen-alone) restored.
+This command checks the [new detector job](../../../verification/jobs/2026/12/16/20261216-103214-loop-test-cfde4d6b663f8d7982bf.json).
+The signed attempt changed the setup threshold. The new pick changes the detector worker itself.
+
+```sh
+sha=b8048171b0a902c162ee3d07ad2eada91fd11adef9c24b5ab8c44f6badf27f94
+job=20261216-103214-loop-test-cfde4d6b663f8d7982bf
+question='apache/tika#3543@-:detector'
+python3 "$tool" branch "$out/signed.loop" --expect "$sha" --attempt 2 --pick "$pick" \
+  --question "$question" --check-job "verification/jobs/2026/12/16/$job.json"
+```
+
+For a different request, replace `--check-job FILE` with `--out FILE` to draft a separate test.
+The [ordinary preparation and submission procedure](branch.md#return-a-prepared-test-to-a-signed-review) applies.
+The parent attempt must match its own goals.
+The reader independently replays the pick and binds its digest, full dependency report, parent journal, changed request and bundle to the new job.
+Neither the job nor the unsigned pick inherits a witness signature.
+The experiment exercises only the specified request at an explicit threshold. The other replacement job reaches no linked questions.
+
+Import a collected result with the same branch command, replacing `--check-job FILE` with `--result "$job" --rev COMMIT --out branch.loop`.
+The reader prints the observation digest. Give it to the recipient independently.
+With `review --pick`, `--branch FILE SHA256` checks a separate observation for this pick.
+The `factory-prepared-test/v2` and `factory-jvm-comparison/v2` formats bind `pickSha256` in place of the signed attempt number.
+The selection and the original worker data must both match. A different pick that changes the same job to the same limit still needs its own evidence.
+
+The [JVM check](branch.md#check-the-four-observations-offline) includes any packaged resource checks and controls from the same registered caller.
+It requires one linked finite observation, an exact match to the original published review and both sides of each registered claim.
+The additional checks have no index in the dependency graph. They can reveal a discrepancy without changing the graph's coverage.

@@ -171,7 +171,7 @@ def run(args):
     if args.expect is not None:
         from . import scope_branch
         return scope_branch.run(args)
-    if args.attempt is not None or args.question is not None:
+    if args.attempt is not None or args.question is not None or args.pick:
         raise ValueError("use --expect SHA256 with a signed question review")
     saved, row, original = selected(args.receipt, args.job)
     if args.check_job:

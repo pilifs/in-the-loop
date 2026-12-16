@@ -176,7 +176,7 @@ def run(args, review):
     summary = review.summary
     if not args.json:
         print("Parent journal ·", planner.parent, "·", "matched" if summary["ok"] else "implementation mismatch")
-        print("Unsigned budget choices on the original proposal · No new implementation or worker answers")
+        print("Unsigned budget choices on the original proposal · New worker outcomes stay separate")
     if args.map:
         from . import precision_page
         survey = planner.survey()
@@ -192,19 +192,35 @@ def run(args, review):
                     print(f"{kind} · {by} · {counts['exact']} alone · {counts['expand']} need more · "
                           f"{counts['unreachable']} unreachable")
             print("Private planner · SHA-256", digest(page))
-        return
+        return False
 
     selection = planner.replay(json.loads(args.pick.read_bytes()))
     if args.expect_pick is not None and selection.sha != args.expect_pick:
         raise ValueError("budget report differs from the supplied digest")
     report = selection.paths
+    observation = None
+    if args.branch:
+        from . import bundle, prepared_test
+        bundle._hex(args.branch[1])
+        packet, sha = files.read(*args.branch)
+        if digest(encode(packet)) != sha:
+            raise ValueError("noncanonical worker observation")
+        target = prepared_test.Target(review, selection)
+        comparison = prepared_test.verify(packet, target)
+        observation = dict(packet=packet, sha256=sha, comparison=comparison,
+                           questions=target.users["job/" + packet["original"]])
     if args.html:
         from . import paths_page
-        files.put(args.html, paths_page.render(report, selection.sha, parent_check=planner.check).encode())
+        html = paths_page.render(report, selection.sha, parent_check=planner.check, observation=observation)
+        files.put(args.html, html.encode())
     if args.json:
-        sys.stdout.buffer.write(encode(dict(report=report, reportSha256=selection.sha)) + b"\n")
+        sys.stdout.buffer.write(encode(dict(report=report, reportSha256=selection.sha, observation=observation)) + b"\n")
     else:
         pick = report["pick"]
         print(f"{pick['by']} · {len(pick['target'])} requested · {len(pick['added'])} additional linked questions")
         print("First changed request ·", pick["jobs"][0])
         paths.describe(report, selection.sha)
+        if observation:
+            prepared_test.describe(packet, source=False, comparison=comparison)
+    return bool(observation and (packet["fact"]["status"] != "passed"
+                                 or comparison is not None and not comparison["matched"]))
