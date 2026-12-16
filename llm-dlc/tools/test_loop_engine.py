@@ -568,3 +568,56 @@ class ReviewEngine(unittest.TestCase):
         if native.library():
             with self.assertRaises(ValueError):
                 native.query({"Stream": dict(close(full + [["item"]]), resume=a)})
+
+    def test_prompt_journal_rebuilds_the_same_bytes_across_edits_and_readers(self):
+        from io import BytesIO
+        from loop_review import turn_journal
+
+        raw, edit = turns.example()
+        rows, sha = turns._history(raw)
+
+        def replay(proposal):
+            report = turns.compare(rows, sha, proposal)
+            trace, journal = turns.journal(report)
+            report["journal"] = trace
+            return digest(encode(report)), trace, bytes(journal)
+
+        _, base, original = replay(None)
+        saved = replay(edit)
+        pin, fork, journal = saved
+        self.assertEqual(pin, "db5adc3190d110a19a261789937cd4cd1ec252ce4fb7a794bce77916f4d507ed")
+        self.assertEqual(fork["sha256"], "10583132e537cb0b88dcc3eb0da6c83dfc2851883563b5cbd2118d50725968a4")
+        self.assertEqual((journal, base["head"], base["beforeState"]), (original, fork["head"], fork["beforeState"]))
+        self.assertNotEqual(fork["beforeState"], fork["afterState"])
+        self.assertEqual([i for i, (a, b) in enumerate(fork["receipts"], 1) if a != b], [2, 3, 5])
+        self.assertEqual(fork["requests"], [[1, turns.compare(rows, sha, edit)["rows"][1]["after"]]])
+        self.assertNotIn(edit["prompt"].encode(), journal)
+        with mock.patch.object(native, "library", return_value=None):
+            self.assertEqual(saved, replay(edit))
+        for altered in [journal[:-1], journal+b"X", journal[:400]+bytes([journal[400] ^ 1])+journal[401:]]:
+            source = mock.Mock()
+            source.open.return_value = BytesIO(altered)
+            with self.assertRaisesRegex(ValueError, "journal"):
+                turn_journal.verify(source, journal)
+
+    def test_late_prompt_restarts_with_the_actual_blocked_context_and_checks_the_cold_decision(self):
+        from loop_review import turn_journal
+
+        key, edit, reply = digest(b"original"), digest(b"edited"), digest(b"reply")
+        tape = [(i, None, i % 13 == 0, key, key, reply) for i in range(520)]
+        tape[257] = (257, 700, False, key, edit, reply)
+        tape[510] = (0, 700, False, key, key, reply)
+        tape[519] = (519, 700, False, key, key, reply)
+        rows = [dict(outcome=d, blockedBy=k, historicalReply=reply if d == "recorded" else None)
+                for d, k in turns.portable_decisions(tape)]
+        report = dict(rows=rows, historySha256=digest(b"selection"), proposal=dict(at=258))
+        checked = turn_journal.rebuild(report, tape, turns.portable_decisions)
+        with mock.patch.object(native, "library", return_value=None):
+            self.assertEqual(checked, turn_journal.rebuild(report, tape, turns.portable_decisions))
+        self.assertEqual(checked[0]["requests"], [[257, edit]])
+        self.assertEqual(rows[-1]["blockedBy"], 1)
+        rows[-1]["blockedBy"] = 258
+        with self.assertRaisesRegex(ValueError, "turn 520"):
+            turn_journal.rebuild(report, tape, turns.portable_decisions)
+        with self.assertRaisesRegex(ValueError, "16384"):
+            turn_journal.rebuild(report, [None] * 16_385, turns.portable_decisions)

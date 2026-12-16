@@ -199,3 +199,12 @@ pub fn turns(rows: Vec<Row>) -> Option<Vec<u8>> {
     }).ok()?;
     serde_json::to_vec(&result).ok()
 }
+
+pub fn trace(pin: String, rows: Vec<Row>, edit: Option<usize>) -> Option<Vec<u8>> {
+    let turns = rows.into_iter().map(decode).collect::<Option<Vec<_>>>()?;
+    let trace = itl_engine::turns::trace(digest(&pin)?, &turns, edit).ok()?;
+    let mut bytes = serde_json::to_vec(&trace).ok()?;
+    bytes.push(b'\n');
+    bytes.extend(trace.journal);
+    Some(bytes)
+}

@@ -80,8 +80,16 @@ article details small {display:block;margin-top:10px}
 SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id);
-const {rows,summary,proposal,openings,reportSha256,survey}=JSON.parse(el("report").textContent);
+const {rows,summary,proposal,openings,reportSha256,survey,journal}=JSON.parse(el("report").textContent);
 const labels={total:"All turns",recorded:"Retained",fresh:"New work",dependent:"Blocked",unknown:"Unknown"};
+function differs(n){
+  const [before,after]=journal.receipts[n-1];
+  return before!==after;
+}
+if(journal){
+  labels.different="Changed receipts";
+  summary.different=rows.filter(row=>differs(row.number)).length;
+}
 const short=sha=>sha.slice(0,12);
 const first=rows.find(r=>r.outcome==="fresh") ?? rows.find(r=>r.status!=="complete") ??
   rows.find(r=>r.number===proposal?.at) ?? rows[0];
@@ -108,6 +116,10 @@ if(proposal){
 if(survey){
   el("scope").append(" Each survey edit starts from the original receipts, with "+
     survey.supported+" of "+rows.length+" replies supported for replay.");
+}
+if(journal){
+  el("scope").append(" Recovered "+journal.head.next+" turns from journal "+short(journal.head.sha256)+
+    ". "+journal.requests.length+" proposed requests. No dispatch.");
 }
 function inspect(row){
   box.replaceChildren();
@@ -175,9 +187,22 @@ function inspect(row){
   field("Client stream",row.events+" events · "+row.tools+" tool calls"+
     (row.elapsedNs==null ? "" : " · "+(row.elapsedNs/1e9).toFixed(2)+" s"));
   field("Local signer",short(row.signer));
+  if(journal){
+    const [a,b]=journal.receipts[number-1];
+    field("Replay receipt",a===b ? "Unchanged · "+short(a) : short(a)+" → "+short(b));
+  }
   const evidence=add(box,"details");
   evidence.id="evidence";
   add(evidence,"summary","Receipt and full SHA-256 digests");
+  if(journal){
+    const [a,b]=journal.receipts[number-1];
+    for(const [key,value] of [["Original replay receipt",a],["Proposed replay receipt",b],
+        ["Baseline journal head",journal.head.sha256],["Journal file",journal.sha256],
+        ["Original state",journal.beforeState],["Proposed state",journal.afterState]]){
+      add(evidence,"small",key);
+      add(evidence,"code",value,"source");
+    }
+  }
   for(const [key,value] of Object.entries({"Signed receipt":row.receiptSha256,"Signer fingerprint":row.signer,
       "Original prompt":q.prompt,"Proposed prompt":proposal?.at===number && proposed,
       "Original request":row.before,"Compared request":row.after,"Original reply":row.reply,
@@ -193,10 +218,10 @@ function list(pick){
   buttons.clear();
   let choice;
   for(const row of rows){
-    if(filter!=="total" && row.outcome!==filter)continue;
+    if(filter==="different" ? !differs(row.number) : filter!=="total" && row.outcome!==filter)continue;
     const q=row.request;
     if(query && !["turn "+row.number,row.status,row.receiptSha256,row.signer,row.reply,row.before,row.after,
-        q.launch?.run,proposal?.at===row.number && proposal.prompt,...Object.values(q)]
+        q.launch?.run,...(journal?.receipts[row.number-1] ?? []),proposal?.at===row.number && proposal.prompt,...Object.values(q)]
         .some(s=>typeof s==="string" && s.toLowerCase().includes(query)))continue;
     const b=add(el("list"),"button");
     b.dataset.turn=row.number;

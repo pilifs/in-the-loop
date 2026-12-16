@@ -2666,3 +2666,81 @@ fn detailed_budget_decisions_preserve_operand_identity_and_quarantine_contradict
     p.keep.push(4);
     assert_eq!(index.review(&p, |_| panic!()), Err(Error::Position(4)));
 }
+
+#[test]
+fn comparing_one_edit_keeps_original_batch_ids_and_the_pinned_snapshot_prefix() {
+    let mut bytes = Vec::new();
+    let mut snapshot = Vec::new();
+    let log = Journal::create(Memory { bytes: &mut bytes, fail: false }, ID, Review).unwrap();
+    let (log, _) = log.commit(0, &[turn(1, 2, 2)]).unwrap();
+    let cut = log.snapshot(&mut snapshot).unwrap();
+    let (log, first) = log.commit(1, &[turn(1, 3, 1), turn(4, 5, 2)]).unwrap();
+    let (log, last) = log.commit(3, &[turn(6, 5, 1), turn(7, 3, 1)]).unwrap();
+    drop(log);
+    let full = history(&bytes[..], ID, Review, last.head()).unwrap();
+    let tail = journal::history_from_snapshot(
+        io::Cursor::new(bytes), ID, Review, io::Cursor::new(snapshot), &cut, last.head(),
+    ).unwrap();
+    let edit = turn(4, 5, 1).input;
+    let mut seen = Vec::new();
+    let fork = tail.compare_edit(2, edit, |step| {
+        let i = step.recorded.at.offset;
+        assert_eq!(step.head, if i == 2 { first.head() } else { last.head() });
+        assert_eq!(step.original == step.proposed, i != 2);
+        assert!(step.effects.is_empty());
+        seen.push((i, step.recorded.decision, step.decision));
+    }).unwrap();
+    let saved = Outcome::Recorded([7; 32]);
+    assert_eq!(seen, [
+        (2, Outcome::Fresh, saved), (3, Outcome::Dependent(2), saved),
+        (4, Outcome::Dependent(0), Outcome::Dependent(0)),
+    ]);
+    let cold = full.compare_edit(2, edit, |_| {}).unwrap();
+    assert_eq!(fork.state(0), cold.state(0));
+    assert_ne!(fork.state(0), tail.owner().state(0));
+    assert_eq!(full.owner().state(0), tail.owner().state(0));
+    assert!(tail.groups().next().unwrap().1.requests().eq(first.requests()));
+    for n in [0, 5, 6] {
+        assert!(tail.compare_edit(n, edit, |_| panic!()).is_err());
+    }
+}
+
+#[test]
+fn turn_trace_binds_the_selection_and_tracks_a_prompt_across_a_batch_boundary() {
+    let pin = [4; 32];
+    let mut rows = vec![turn(0, 1, 1).input; 258];
+    rows[255] = turn(2, 3, 1).input;
+    rows[256] = turn(4, 3, 1).input;
+    let base = turns::trace(pin, &rows, None).unwrap();
+    assert_eq!(base.before_state, base.after_state);
+    assert_eq!(base, turns::trace(pin, &rows, Some(255)).unwrap());
+    assert_ne!(base.head, turns::trace([5; 32], &rows, None).unwrap().head);
+
+    rows[255].requested = [2; 32];
+    let fork = turns::trace(pin, &rows, Some(255)).unwrap();
+    assert_eq!(fork.head, base.head);
+    assert_eq!(fork.journal, base.journal);
+    // A different edit starts from the checkpoint after the first group.
+    let mut later = rows.clone();
+    later[255].requested = later[255].before;
+    later[256].requested = [3; 32];
+    let last = turns::trace(pin, &later, Some(256)).unwrap();
+    assert_eq!(last.journal, base.journal);
+    assert_eq!(last.after_state, journal::sha256_hex(br#"{"3":256,"4":256}"#));
+    assert_eq!(last.requests, [(256, digest_hex([3; 32]))]);
+    assert_eq!(fork.before_state, base.before_state);
+    assert_eq!(fork.after_state, journal::sha256_hex(br#"{"2":255,"3":255,"4":255}"#));
+    assert_eq!(fork.requests, [(255, digest_hex([2; 32]))]);
+    for (i, (before, after)) in fork.receipts.iter().enumerate() {
+        assert_eq!(before, &base.receipts[i].0);
+        assert_eq!(before != after, i == 255 || i == 256);
+    }
+    assert!(turns::trace(pin, &rows, None).is_err());
+    assert!(turns::trace(pin, &rows, Some(256)).is_err());
+    rows[255].gap = true;
+    assert!(turns::trace(pin, &rows, Some(255)).is_err());
+    rows[255].requested = rows[255].before;
+    assert!(turns::trace(pin, &rows, Some(256)).is_err());
+    assert!(turns::trace(pin, &rows, Some(rows.len())).is_err());
+    assert!(turns::trace(pin, &[], None).is_err());
+}

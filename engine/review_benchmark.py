@@ -302,6 +302,32 @@ def record(mode):
           "event_sha256", pin)
 
 
+def journal():
+    """Time a complete journal audit after import and cold turn classification."""
+    from loop_review import turns, turn_journal
+
+    sys.addaudithook(offline)
+    for count in (256, 4096, 16_384):
+        edit = count - 3
+        old, new, reply = map(digest, (b"original", b"edit", b"original answer"))
+        tape = [(i % 128, i % 128 + 200, False, old, new if i == edit else old, reply) for i in range(count)]
+        selection = digest(encode([count, old, reply]))
+        rows = [dict(outcome=d, blockedBy=k, historicalReply=reply if d == "recorded" else None)
+                for d, k in turns.portable_decisions(tape)]
+        report = dict(historySha256=selection, proposal=dict(at=edit+1), rows=rows)
+        reference, expected = turn_journal.reference(selection, tape, turns.portable_decisions)
+
+        def verify():
+            return turn_journal.rebuild(report, tape, turns.portable_decisions)
+
+        (trace, raw), elapsed = timed(verify, 7)
+        changed = [i for i, (a, b) in enumerate(trace["receipts"]) if a != b]
+        if raw != expected or any(trace[key] != reference[key] for key in reference) or changed != [edit]:
+            raise ValueError("journal or proposed receipts differ from independent replay")
+        print("engine", "rust" if native.library() else "python", "turns", count, "edit", edit + 1,
+              "bytes", len(raw), "rebuild_and_fork_ms", elapsed, "journal_sha256", trace["sha256"])
+
+
 def budgets(path):
     """Price the entire detailed projection, including every unchanged row."""
     from loop_review import engine, files, timing
@@ -408,6 +434,8 @@ if __name__ == "__main__":
         follow()
     elif sys.argv[1:] == ["--launches"]:
         launches()
+    elif sys.argv[1:] == ["--journal"]:
+        journal()
     elif sys.argv[1:] == ["--prompts"]:
         prompts()
     elif len(sys.argv) == 3 and sys.argv[1] == "--record" and sys.argv[2] in ("whole", "batches"):
@@ -425,4 +453,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --record whole|batches | --budgets HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --journal | --record whole|batches | --budgets HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")

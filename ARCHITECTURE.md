@@ -285,6 +285,8 @@ A [snapshot](engine/src/journal/snapshot.rs) pins the rule, stream, ordered slot
 An independent snapshot pin authorizes skipping the earlier journal bytes.
 The reader checks the boundary and every later frame against the requested head.
 [Snapshot-backed history](engine/README.md#fork-inside-the-verified-tail) retains that tail for offline edits, with the original batch heads and request offsets.
+[A single edit](engine/src/journal/comparison.rs) keeps the original slots and compares the complete verified suffix, including unchanged decisions and proposed effects.
+It returns an in-memory owner without a store. Only the original receipts have committed request IDs.
 [Incremental review](engine/README.md#follow-a-growing-journal) advances either kind of history from its verified head through complete successor frames.
 The reader stages touched slots and new groups privately until replay, the independent destination pin and the end of the update all agree.
 The [evidence index](engine/src/evidence.rs) commits to labelled records in partition order.
@@ -666,6 +668,10 @@ The [shared rule](llm-dlc/tools/loop_review/turn_protocol.py) checks completion 
 The [offline reader](llm-dlc/tools/loop_review/turns.py) verifies each signature and interns receipt, session and thread identities.
 The [continuity check](engine/src/continuity.rs) checks issuer uniqueness, resumed context, attempt order and parent commitments before replay.
 An omitted predecessor leaves a gap. A contradictory parent stops the review, even across a gap.
+[A prompt trace](llm-dlc/tools/loop_review/turns.md#check-a-recovered-prompt-edit) binds the ordered selection to an engine journal of its original commitments.
+The [Rust reader](engine/src/turns/trace.rs) recovers that baseline and compares one edit, restoring a snapshot before a later group and checking its final state against the full baseline.
+The [script adapter](llm-dlc/tools/loop_review/turn_journal.py) compares each proposed receipt to cold replay and checks a supplied journal byte for byte.
+The portable reader rebuilds the same file from the signed inputs. Neither the projection nor the proposed effects establish execution.
 [Turn surveys](llm-dlc/tools/loop_review/turns.md#which-prompt-should-i-revisit) compare each supported original prompt independently.
 The [engine](engine/src/turns/survey.rs) connects the last writer of each session and run, computes lost replies on the dependency graph and checks sampled edits by indexed replay.
 A [shared fork](llm-dlc/tools/loop_review/turns.md#send-a-fork-without-disclosing-the-prompts) carries the signed frames in order and the reviewer’s proposed commitment under a separate file digest.

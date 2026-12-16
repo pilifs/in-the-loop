@@ -22,6 +22,34 @@ Turn 7 leads to the broken stream at turn 6.
 Its reply has a valid local completion on the original session but the reader cannot establish the prior context.
 Select **Retained** for the three observations that remain available.
 
+## Check a recovered prompt edit
+
+Use the original signed selection to rebuild an [engine journal](../../../engine/README.md#fork-a-prompt).
+This is an optional, private projection. A teammate with the portable reader can reproduce every byte without Rust.
+The same options work with `--fork` or an ordered list of receipts.
+
+```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/turns.XXXXXXXX")
+tool=llm-dlc/tools/loop.py
+pin=db5adc3190d110a19a261789937cd4cd1ec252ce4fb7a794bce77916f4d507ed
+python3 "$tool" turns --example --save-journal "$out/turns.itl" --expect "$pin" --html "$out/trace.html"
+python3 "$tool" reader "$out/reader.pyz"
+python3 "$out/reader.pyz" turns --example --check-journal "$out/turns.itl" --expect "$pin"
+```
+
+Use `--trace` for the same comparison without a journal file.
+Select **Changed receipts** in the page. Turn 2 proposes the only new request.
+Turn 5 keeps its own prompt but loses the context for its answer. Follow the blocker to turn 2.
+The two SHA-256 values under **Receipt and full SHA-256 digests** identify the original and proposed replay decisions.
+These are local computations. Only the imported frames carry adapter signatures.
+
+* The journal contains the original request and reply commitments, dense context numbers, decisions and state. Changing the proposal leaves the file unchanged. It contains no prompt, reply text or proposed effect.
+* The native reader recovers the whole baseline before comparing a prompt. For edits beyond the first 256 turns it also restores a snapshot before the group containing the edit. It checks the recovered state against a full scan and each proposed receipt against a separate replay from turn one.
+* The standalone reader constructs the same journal and receipts by full replay. Both readers compare a supplied file byte by byte through EOF. A journal by itself cannot establish the source of the observations. Supply the signed frames and an independent report pin.
+* With `--json`, `journal.head` pins the final group. `sha256` covers the whole file. `beforeState` and `afterState` commit to the final map of blocked contexts. Each `receipts` pair compares the two arms in selection order. The `requests` pairs give zero-based engine offsets and proposed request commitments. Displayed turn numbers start at one.
+* A trace accepts 1 to 16,384 turns to bound the total size of repeated state records. An ordinary comparison keeps its existing range. No replay dispatches any request.
+
 ## Which prompt should I revisit?
 
 Ask which original replies would need new evidence for each possible change.
@@ -71,8 +99,8 @@ do
       < original.txt > "$turn.out" || break
 done
 cp state/attempts/"$session"/*.turn.loop state/attempts/"$session"/*.prompt.open .
-python3 -I reader.pyz turns *.turn.loop
-python3 -I reader.pyz turns *.turn.loop --open 1 prompt original.txt 001-*.prompt.open \
+python3 reader.pyz turns *.turn.loop
+python3 reader.pyz turns *.turn.loop --open 1 prompt original.txt 001-*.prompt.open \
   --at 1 --prompt edit.txt 001-*.prompt.open --html review.html
 ```
 
@@ -89,7 +117,7 @@ Neither the text, private openings, original files from the attempt directory no
 The session and run references, tool event counts and timing still make it private.
 
 ```sh
-python3 -I reader.pyz turns *.turn.loop --at 1 --prompt edit.txt 001-*.prompt.open --share candidate.loop
+python3 reader.pyz turns *.turn.loop --at 1 --prompt edit.txt 001-*.prompt.open --share candidate.loop
 ```
 
 Keep the printed fork SHA-256 and report SHA-256.
@@ -99,7 +127,7 @@ The report digest covers the recomputed comparison including any openings checke
 Exchange pins independently. Sharing requires no service and this command sends nothing.
 
 ```sh
-python3 -I reader.pyz turns --fork candidate.loop FORK_SHA256 --expect REPORT_SHA256 --html received.html
+python3 reader.pyz turns --fork candidate.loop FORK_SHA256 --expect REPORT_SHA256 --html received.html
 ```
 
 The [reader](turns.py) requires canonical frames, verifies each original signature and replays the completion and dependency rules.
@@ -110,7 +138,7 @@ It cannot establish what the proposed text says or even that its author knows a 
 To confirm the proposed text locally, the original reviewer can run the following command.
 
 ```sh
-python3 -I reader.pyz turns --fork candidate.loop FORK_SHA256 --open 1 proposal edit.txt 001-*.prompt.open
+python3 reader.pyz turns --fork candidate.loop FORK_SHA256 --open 1 proposal edit.txt 001-*.prompt.open
 ```
 
 This changes the report digest because it adds a local check.

@@ -327,6 +327,31 @@ The example checks the fork against both Python and a complete Rust replay.
 | 4, 8 | Keep the recorded replies on an independent chain |
 | 6, 7 | An interrupted turn and its dependent remain unresolved |
 
+### Reproduce a prompt journal outside Rust
+
+Run [the signed example](../llm-dlc/tools/loop_review/turns.md#check-a-recovered-prompt-edit) with `--save-journal`.
+Its file is an ordinary [v1 journal](src/journal.rs). Use `journal::history` with rule `turns::Review`, one slot,
+revision `turn-review/v1`, the report's `historySha256` as stream and `journal.head` from a trusted report.
+The selection digest binds the ordered signed receipts. Identifiers are interned by first appearance, session before launch.
+Requests and replies are 32-byte arrays. Every original turn has equal `before` and `requested`.
+Groups hold 256 turns except for a possibly shorter final group.
+The [portable implementation](../llm-dlc/tools/loop_review/turn_journal.py) regenerates the exact frames.
+
+[Single edits](src/journal/comparison.rs) preserve the slot and offset and return an owner with no store.
+At each suffix position the observer borrows the original receipt with its batch head, plus the proposed decision and effects.
+For [turns](src/turns/trace.rs), the head always names the original group. Each receipt digest covers compact JSON with these positional fields in order.
+
+1. The literal `itl-turn-receipt/v1`, original group SHA-256, zero-based offset and request SHA-256 for this arm.
+2. An array containing the lowercase outcome and the one-based blocking turn or null.
+3. The retained reply SHA-256 or null, then an array of proposed request digests.
+
+All digests in the receipt are lowercase hexadecimal. State digests cover compact JSON maps with keys in numeric order and zero-based offsets.
+An interrupted or dependent turn contributes no retained reply. The proposed effects have no delivery identifiers.
+
+Use `python3 engine/review_benchmark.py --journal` to time rebuilding and comparing a late prompt edit.
+The benchmark checks every returned receipt and journal byte against the source-only implementation on 128 independent synthetic sessions.
+It starts after importing commitments and classifying the turns from scratch. It excludes signature checks, files and external actions.
+
 ### Check a long turn stream
 
 During capture the [recorder](src/stream/recorder.rs) runs the same stream rule as the verifier.

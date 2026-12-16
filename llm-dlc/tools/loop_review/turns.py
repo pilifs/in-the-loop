@@ -21,6 +21,10 @@ def arguments(p):
     p.add_argument("--pin", help="require this digest of the ordered original receipts")
     p.add_argument("--survey", action="store_true",
                    help="show replies lost by changing each supported original prompt independently")
+    journal = p.add_mutually_exclusive_group()
+    journal.add_argument("--trace", action="store_true", help="compare receipts after recovering the original journal")
+    journal.add_argument("--save-journal", type=Path, help="trace and write the original binary journal to a new file")
+    journal.add_argument("--check-journal", type=Path, help="trace and require these exact original journal bytes")
     p.add_argument("--at", type=int, help="one-based turn to change")
     p.add_argument("--prompt", nargs=2, type=Path, metavar=("TEXT", "OPENING"),
                    help="compare exact candidate bytes with this turn's prompt using its .prompt.open file")
@@ -183,8 +187,9 @@ def block(row, role, text, opening):
     return protocol.commit(row["signer"], role, proof["nonce"], raw)
 
 
-def _portable(tape):
-    blocked = {}
+def portable_decisions(tape, blocked=None):
+    if blocked is None:
+        blocked = {}
     for n, (session, launch, gap, before, requested, reply) in enumerate(tape, 1):
         keys = (session,) if launch is None else (session, launch)
         prior = min((blocked[k] for k in keys if k in blocked), default=None)
@@ -232,14 +237,14 @@ def prompt_survey(tape):
     else:
         # Independent full replay for every supported change. None stands
         # for an unequal request and can never become a usable commitment.
-        baseline = [d == "recorded" for d, _ in _portable(original)]
+        baseline = [d == "recorded" for d, _ in portable_decisions(original)]
         losses = [[] for _ in tape]
         for i, supported in enumerate(baseline):
             if supported:
                 s, launch, gap, before, _, reply = original[i]
                 edit = original.copy()
                 edit[i] = (s, launch, gap, before, None, reply)
-                losses[i] = [j for j, (d, _) in enumerate(_portable(edit)) if baseline[j] and d != "recorded"]
+                losses[i] = [j for j, (d, _) in enumerate(portable_decisions(edit)) if baseline[j] and d != "recorded"]
     lost = [[i + 1 for i in group] for group in losses]
     return dict(supported=sum(map(bool, lost)), lostReplies=lost)
 
@@ -247,7 +252,7 @@ def prompt_survey(tape):
 def compare(rows, sha, proposal=None, openings=(), *, survey=False):
     """Replay independent chains. No observation can satisfy a different request, even on one thread."""
     tape = list(project(rows, proposal))
-    outcomes = native.query({"Turns": tape}) if native.library() else _portable(tape)
+    outcomes = native.query({"Turns": tape}) if native.library() else portable_decisions(tape)
     decisions = []
     for source, event, (outcome, prior) in zip(rows, tape, outcomes, strict=True):
         row = dict(source, outcome=outcome, blockedBy=prior,
@@ -275,6 +280,12 @@ def compare(rows, sha, proposal=None, openings=(), *, survey=False):
                 or actual != (losses[proposal["at"] - 1] if changed else [])):
             raise ValueError("prompt survey differs from the selected replay")
     return report
+
+
+def journal(report):
+    """Regenerate the journal from the verified history under this report."""
+    from . import turn_journal
+    return turn_journal.rebuild(report, list(project(report["rows"], report["proposal"])), portable_decisions)
 
 
 def run(args, offline):
@@ -318,9 +329,16 @@ def run(args, offline):
             raise ValueError("repeated turn opening")
         openings.append(checked)
     report = compare(rows, sha, proposal, openings, survey=args.survey)
+    if args.trace or args.save_journal or args.check_journal:
+        from . import turn_journal
+        report["journal"], raw_journal = journal(report)
+        if args.check_journal:
+            turn_journal.verify(args.check_journal, raw_journal)
     pin = digest(encode(report))
     if args.expect is not None and args.expect != pin:
         raise ValueError("turn report differs from the supplied pin")
+    if args.save_journal:
+        files.put(args.save_journal, raw_journal)
     if args.share:
         raw = pack(receipts, proposal)
         files.put(args.share, raw)
@@ -354,6 +372,12 @@ def run(args, offline):
                     message = ("signed reply lacks supporting context" if rows[number - 1]["reply"]
                                else "no supported reply in the original receipt")
                     print(f"  Turn {number} · {message}")
+        if trace := report.get("journal"):
+            changed = [n for n, (a, b) in enumerate(trace["receipts"], 1) if a != b]
+            print("Changed decisions or requests · turns", ", ".join(map(str, changed)) or "none")
+            print(f"Baseline journal · {trace['bytes']:,} bytes · {len(trace['requests'])} proposed requests · no dispatch")
+            print("Journal head", trace["head"]["sha256"])
+            print("Journal SHA-256", trace["sha256"])
         print("Signers report local CLI activity only. Provider, full context and omitted attempts remain unverified.")
         print("History SHA-256", sha)
         print("Report SHA-256", pin)

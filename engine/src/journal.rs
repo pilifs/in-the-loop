@@ -6,6 +6,8 @@ use std::fs::File;
 use std::io::{self, ErrorKind, Read, Seek, Write};
 use std::path::Path;
 
+mod comparison;
+pub use comparison::Comparison;
 mod pending;
 pub use pending::{Recovered, SingleFlight};
 pub mod simulation;

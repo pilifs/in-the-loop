@@ -146,6 +146,7 @@ enum Operation<'a> {
     Continuity(Vec<continuity::Occurrence>),
     Stream(observations::Close),
     TurnSurvey(Vec<observations::Row>),
+    TurnTrace(String, Vec<observations::Row>, Option<usize>),
     Turns(Vec<observations::Row>),
     Graph(Query),
     Review(resources::Resources),
@@ -335,6 +336,7 @@ pub unsafe extern "C" fn itl_query_v1(
             Operation::Continuity(rows) => serde_json::to_vec(&continuity::gaps(&rows)).ok(),
             Operation::Stream(close) => observations::assess(close),
             Operation::TurnSurvey(rows) => observations::survey(rows),
+            Operation::TurnTrace(pin, rows, edit) => observations::trace(pin, rows, edit),
             Operation::Turns(rows) => observations::turns(rows),
             _ => query(handle, op).ok(),
         });

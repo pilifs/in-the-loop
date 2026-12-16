@@ -80,6 +80,20 @@ impl<'a, R: JournalRule + Clone> Simulation<'a, R> {
         &self.writer.store.bytes
     }
 
+    /// Detach the simulated bytes for an independent reader. This does
+    /// not establish persistence or issue any delivery authority.
+    pub fn into_bytes(self) -> Vec<u8> {
+        self.writer.store.bytes
+    }
+
+    /// Exercise the production snapshot codec at a complete boundary.
+    pub fn snapshot(&self, out: impl io::Write) -> io::Result<super::SnapshotPin>
+    where
+        R::State: serde::de::DeserializeOwned + PartialEq,
+    {
+        self.writer.snapshot(out)
+    }
+
     pub fn head(&self) -> &Head {
         self.writer.head()
     }
