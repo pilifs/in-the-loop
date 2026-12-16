@@ -29,6 +29,12 @@ Starting over and changing only the fourth loses 4 and 8. The interrupted turn a
 Native, source-only and detached readers agreed on SHA-256 `bbdc110fd7e8bcda732cf0c7b8ff9377947393d748897911a9f1b02525672bd8`.
 An offline Chromium check followed the affected replies and returned to the blocking turn at 1,250 and 390 pixels.
 
+Across all 255 nonempty selections in review order, the readers agreed on 1,024 turn positions.
+432 replies could be reused, 464 had a signed reply but insufficient earlier context, and 128 came from interrupted observations.
+These counts repeat turns across selections. The page distinguishes the two reasons a reply can be excluded.
+A separate edit at each position could propose 560 fresh requests, including changes at interrupted turns whose earlier context was intact.
+The remaining 464 edits stopped before a request could be proposed.
+
 On 175 generated selections with joins, interruptions and missing context, the Rust graph agreed with independent scalar replay on 12,255 supported edits across 13,175 positions.
 The [warm benchmark](../../engine/README.md#measure-the-consequences-of-a-prompt-change) measured 1,024 independent edits of synthetic commitments on CPU 6.
 

@@ -103,6 +103,27 @@ class ReviewEngine(unittest.TestCase):
             with mock.patch.object(native, "library", return_value=None):
                 self.assertEqual(fast, turns.prompt_survey(tape))
 
+    def test_all_ordered_subsets_keep_signed_but_unusable_replies_out_of_the_survey(self):
+        receipts, _ = turns.example()
+        checked = {raw: turns.inspect(raw) for raw in receipts}
+        positions = supported = excluded = 0
+        # Hold the authenticated records fixed while varying disclosure.
+        # The adapter must re-evaluate the links for every selection.
+        with mock.patch.object(turns, "inspect", new=checked.__getitem__):
+            for mask in range(1, 1 << len(receipts)):
+                group = [raw for i, raw in enumerate(receipts) if mask & (1 << i)]
+                rows, pin = turns._history(group)
+                report = turns.compare(rows, pin, survey=True)
+                with mock.patch.object(native, "library", return_value=None):
+                    reference = turns.compare(*turns._history(group), survey=True)
+                self.assertEqual(report, reference)
+                for row, lost in zip(report["rows"], report["survey"]["lostReplies"], strict=True):
+                    positions += 1
+                    supported += bool(lost)
+                    excluded += bool(row["reply"] and not lost)
+                    self.assertEqual(bool(lost), row["historicalReply"] is not None)
+        self.assertEqual((positions, supported, excluded), (1024, 432, 464))
+
     def test_signed_prompt_fork_reproduces_with_or_without_native_code(self):
         receipts, proposal = turns.example()
         rows, pin = turns._history(receipts)

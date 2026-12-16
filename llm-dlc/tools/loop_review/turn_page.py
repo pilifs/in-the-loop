@@ -105,6 +105,10 @@ if(proposal){
   el("title").textContent="Prompt comparison at turn "+proposal.at;
   el("scope").append("The reviewer supplied the proposed commitment. The adapter signed only the original turns.");
 }
+if(survey){
+  el("scope").append(" Each survey edit starts from the original receipts, with "+
+    survey.supported+" of "+rows.length+" replies supported for replay.");
+}
 function inspect(row){
   box.replaceChildren();
   if(!row){add(box,"p","No matching turns. Try another filter.");return;}
@@ -131,7 +135,9 @@ function inspect(row){
     const lost=survey.lostReplies[number-1], panel=add(box,"section",null,"survey");
     add(panel,"h3","Change only the original prompt at turn "+number);
     if(!lost.length){
-      add(panel,"p","The original reply was already unavailable. This turn was excluded from the survey.");
+      const reason=row.reply ? "The signed reply lacks the earlier context required for replay." :
+        "The original receipt supplies no supported reply.";
+      add(panel,"p",reason+" This turn was excluded from the survey.");
     }else{
       add(panel,"p",(survey.supported-lost.length)+" of "+survey.supported+
           " supported replies would remain. A fresh reply would be needed here.");

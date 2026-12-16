@@ -351,7 +351,9 @@ def run(args, offline):
                 if lost:
                     print(f"  Change turn {number} · lose {len(lost)} · replies", ", ".join(map(str, lost)))
                 else:
-                    print(f"  Turn {number} · original reply unavailable")
+                    message = ("signed reply lacks supporting context" if rows[number - 1]["reply"]
+                               else "no supported reply in the original receipt")
+                    print(f"  Turn {number} · {message}")
         print("Signers report local CLI activity only. Provider, full context and omitted attempts remain unverified.")
         print("History SHA-256", sha)
         print("Report SHA-256", pin)

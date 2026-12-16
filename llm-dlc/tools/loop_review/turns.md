@@ -33,7 +33,8 @@ python3 llm-dlc/tools/loop.py turns --example --survey --html survey.html \
 
 Six original replies have adequate context.
 Changing turn two loses replies 2, 3 and 5. Changing turn four instead loses 4 and 8.
-The survey starts each edit from the original receipts. Turns six and seven were already unavailable and are excluded.
+The survey starts each edit from the original receipts. Turn six was interrupted. Turn seven has a signed reply, but its earlier context is missing.
+Both are excluded from the survey.
 Select a turn to see the effect of changing its prompt alone, then follow a link to see which later context depends on it.
 The selected fork still has its own comparison. `--check` applies to that comparison.
 
