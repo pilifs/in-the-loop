@@ -14,7 +14,10 @@ def _changes(report, other):
         fields = {k: v for k, v in after.items() if v is not before.get(k) and encode(v) != encode(before[k])}
         if fields:
             changed[before["id"]] = fields
-    return dict(impact=other["impact"], summary=other["summary"], inbox=other.get("inbox"), changes=changed)
+    result = dict(impact=other["impact"], summary=other["summary"], inbox=other.get("inbox"), changes=changed)
+    if "combination" in other:
+        result.update(policy=other["policy"], combination=other["combination"])
+    return result
 
 
 def render(report: dict, evidence=None, comparison=None, *, branch=None, checked=False, implementation=None,
@@ -34,6 +37,8 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
         view["purposeOffer"] = edits.offer(report, view["alternate"], view["parent"])
     payload = json.dumps(view, sort_keys=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     title = "Runner source review" if report.get("impact") else "Runner policy review"
+    if "combination" in report:
+        title = "Budget and warning review"
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(STYLE)}; script-src {integrity(SCRIPT)}")
     return f"""<!doctype html>
@@ -56,6 +61,7 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
   <div id="rules"></div><p id="intent"></p>
   <div id="trust" hidden></div>
   <div id="delta" class="notice" role="status" hidden></div>
+  <section id="combination" aria-label="Combined effects" hidden></section>
   <section id="witness" aria-label="Witnessed exchanges" hidden></section>
   <section id="journal" aria-label="Shadow inbox recovery" hidden></section>
   <section id="implementation" aria-label="Implementation check" hidden></section>
@@ -115,13 +121,17 @@ header {background:#0f3236;color:white}
 h1 {margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.04em}
 #rules {gap:4px 20px;font-size:14px}
 #rules b {color:var(--teal)}
+#intent span {display:block}
 #coverage,p,dt,.pager,small {color:var(--muted)}
 p {margin:6px 0 14px;font-size:14px;overflow-wrap:anywhere}
 #trust {margin-bottom:14px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 #trust button {font-size:13px;padding:4px 8px;margin-right:8px}
-#witness,#journal,#implementation {background:white;border:1px solid var(--edge);border-left:4px solid var(--tone);border-radius:10px;padding:12px 16px;margin:12px 0}
-#witness strong,#journal strong,#implementation strong {color:var(--tone)}
-#witness p,#journal p,#implementation p {margin:4px 0;overflow-wrap:anywhere}
+#witness,#journal,#combination,#implementation {background:white;border:1px solid var(--edge);border-left:4px solid var(--tone);border-radius:10px;padding:12px 16px;margin:12px 0}
+#witness strong,#journal strong,#combination strong,#implementation strong {color:var(--tone)}
+#witness p,#journal p,#combination p,#implementation p {margin:4px 0;overflow-wrap:anywhere}
+#combination {background:var(--tint)}
+#combination button {color:var(--tone)}
+#combination details {margin-top:10px;padding-top:8px}
 #witness .line {margin:5px 0;justify-content:flex-start;font-size:14px}
 #witness button {padding:5px 8px}
 #witness button[aria-pressed=true] {background:#0f4847;color:white}
@@ -220,7 +230,7 @@ if (switched) {
   viewData.proposal.selected = switched.number;
 }
 const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,
-  comparison,branch,sourceChecked,implementation:checked,purposeOffer,journal,witness,proposal:observation,impact:sourceEdit}
+  comparison,branch,sourceChecked,implementation:checked,purposeOffer,journal,witness,proposal:observation,impact:sourceEdit,combination}
   = viewData;
 const choice = witness?.attempts.find(a => a.comparison && location.hash === "#attempt-"+a.number);
 const implementation = choice?.comparison ?? checked;
@@ -238,6 +248,12 @@ const newRisk = new Set(comparison?.newPassingCrossings ?? []);
 const mismatches = new Map(implementation?.differences.map(d => [d.id, d]));
 const unasked = new Map(Object.entries(implementation?.unasked ?? {}));
 const drift = sourceEdit && original.filter(r => r.drift?.length);
+const interactions = new Map(combination?.interactions.map(r => [r.id,r]));
+const lostWarnings = new Set(combination?.interactions.filter(r => r.state !== "preserved").map(r => r.id));
+const restored = new Set(combination?.restored);
+const matching = new Map(Object.entries(combination?.matching ?? {}));
+const extra = new Set([...restored].filter(id => !matching.has(id)));
+const firstInteraction = lostWarnings.values().next().value ?? combination?.interactions[0]?.id;
 const breaches = new Map();
 for (const v of implementation?.violations ?? []) {
   if (!breaches.has(v.id)) breaches.set(v.id, []);
@@ -291,12 +307,13 @@ if (comparison) {
 if (disclosure) {
   const trust = el("trust");
   trust.hidden = false;
-  const receipt = add(trust, "button", disclosure.pinned ? "Publisher key matched" : "Signature valid · key unpinned");
+  const receipt = add(trust, "button", (combination ? "Warning import · " : "") +
+    (disclosure.pinned ? "Publisher key matched" : "Signature valid · key unpinned"));
   add(trust, "span").id = "scope";
   add(trust, "span", " · " + num(summary.total-opened.size) + " names omitted · " + num(opened.size) + " opened");
   add(el("identity"), "p", "Anyone with the source revision can recover the names in job order. Timings may also identify jobs.");
   fields(el("identity"), {"Publisher key SHA-256":disclosure.publisher, "Signed manifest":disclosure.manifestSha256,
-    "Import scope":sourceEdit ? "Historical import only" :
+    "Import scope":combination ? "Warning review import and openings" : sourceEdit ? "Historical import only" :
       disclosure.signedReportSha256 === binding.parentReportSha256 ? "This initial review" : "Parent import only. This is a local proposal.",
     "Original history":disclosure.originalSha256, "Source comparison":disclosure.sourceChecked ? "Timing inputs and openings checked against Git" : "Not requested"});
   add(el("identity"),"p","The publisher signed an import. The signature does not establish who ran a job, what a model saw or whether other runs were omitted.");
@@ -309,11 +326,12 @@ if (disclosure) {
     el("identity").parentNode.scrollIntoView();
   };
 }
+const warningPolicy = combination?.parents.warning.policy ?? policy;
 if (sourceEdit) add(el("rules"), "strong", sourceEdit.intentSha256 ? "Declared intent" : "Baseline");
 for (const [label,before,after] of [
   ["Stall checks after", ratio(baseline.multiplier), ratio(policy.multiplier)],
   ["Minimum", duration(baseline.floor), duration(policy.floor)],
-  ["Warn above", ratio(baseline.warning), ratio(policy.warning)]]) {
+  ["Warn above", ratio(baseline.warning), ratio(warningPolicy.warning)]]) {
   add(add(el("rules"), "span", label + " "), "b", sourceEdit || before === after ? after : before + " → " + after);
 }
 const exceptions = policy.keep.concat(policy.keepJobs);
@@ -323,7 +341,17 @@ if (policy.keepJobs.length) {
   const names = section(el("identity"),"Named job exceptions");
   for (const id of policy.keepJobs) add(names,"code",id,"source");
 }
-el("intent").textContent = (policy.allow.length ? "Changes allowed for " + policy.allow.join(", ") : "No changes declared")
+if (combination) {
+  function scope(rule, terms) {
+    const allowed = terms.allow.includes("all") ? "all purposes" : terms.allow.join(", ") || "no purposes";
+    const original = terms.keep.length ? " · Original rule for "+terms.keep.join(", ") : "";
+    add(el("intent"),"span",rule+" changes allowed for "+allowed+original);
+  }
+  scope("Budget", policy);
+  for (const [purpose, minimum] of Object.entries(combination.minimumEstimates))
+    add(el("intent"),"span","Original budget for "+purpose+" jobs with estimates of "+duration(minimum)+" or longer");
+  scope("Warning", warningPolicy);
+} else el("intent").textContent = (policy.allow.length ? "Changes allowed for " + policy.allow.join(", ") : "No changes declared")
   + "." + (exceptions.length ? (sourceEdit ? " Expect the original rules for " : " Original rules retained for ") +
     scopeLabels.join(", ") + "." : "");
 
@@ -369,13 +397,14 @@ if (observation) {
   add(heading,"strong","Local witness · "+(pinned ? "Key matched" : "Signature valid · key unpinned"));
   add(heading,"span",complete ? "All attempts accounted for" : "Incomplete journal · Results remain open");
   const scope = observation.scope === "all" ? "All attempts" : "Attempt "+observation.scope;
-  add(heading,"small",scope+(ok ? " · Check passed" : " · Check did not pass"));
+  add(heading,"small","CLI verdict · "+scope+(ok ? " · Check passed" : " · Check did not pass"));
   if (observation.filePinned) add(heading,"small","File digest matched");
   const receipt = section(box,"Signed rounds and program digests");
   fields(receipt,{"Witness key SHA-256":observation.fingerprint,"Journal SHA-256":observation.transcriptSha256});
   for (const a of attempts) {
     const line = add(box,"div",null,"line attempt");
-    const control = add(line,"button","Attempt "+a.number);
+    const label = combination ? ["Both edits","Keep by purpose","Keep by estimate"][a.number-1] : "";
+    const control = add(line,"button","Attempt "+a.number+(label ? " · "+label : ""));
     control.disabled = a.number === selected || a.status !== "returned";
     control.setAttribute("aria-pressed",a.number === selected);
     control.onclick = () => { location.hash = "attempt-"+a.number; };
@@ -383,9 +412,11 @@ if (observation) {
     if (a.number === selected) add(line,"span","Viewing","tag intended");
     if (a.status === "returned") {
       add(line,"span",num(a.changed)+" changed · "+num(a.open)+" open");
-      add(line,"span",num(a.drift)+" mismatches · "+num(a.controls)+" controls failed · "+
-        num(a.unexpected)+" unexpected · "+num(a.violations)+" violations",
-        "tag "+(a.drift || a.controls || a.unexpected || a.violations ? "alert" : "preserved"));
+      if (combination) add(line,"span","Unsupported warning changes · "+num(a.lostWarnings)+" · Budgets restored · "+
+        num(a.restored)+(a.remaining ? "" : " · No budget changes left"),"tag "+(a.lostWarnings || !a.remaining ? "alert" : "preserved"));
+      const issues = a.drift || a.controls || a.unexpected || a.violations;
+      if (!combination || issues) add(line,"span",num(a.drift)+" mismatches · "+num(a.controls)+" controls failed · "+
+        num(a.unexpected)+" unexpected · "+num(a.violations)+" violations","tag "+(issues ? "alert" : "preserved"));
     } else add(line,"span",a.status,"tag alert");
     const item = section(receipt,"Attempt "+a.number+" · "+a.status);
     fields(item,{"Program SHA-256":a.programSha256,"runner_time.py":a.code.choices,
@@ -433,6 +464,59 @@ if (journal) {
     "Last event":journal.head,...(prior ? {"Earlier journal":prior.journalSha256} : {})});
 }
 const flag = value => value == null ? "Open" : value ? "Flagged" : "Unflagged";
+const interactionLabels = {open:"Changed request", preserved:"Warning change supported",
+  different:"Different warning", unconfirmed:"Incomplete evidence"};
+function interactionReason(item, row) {
+  if (item.state === "unconfirmed") return "A missing budget leaves the worker request unconfirmed.";
+  if (item.state === "different") return "The combined rules give a different warning decision.";
+  if (item.state === "open") {
+    const change = row.before.timeout !== row.after.timeout ?
+      "The budget changes from "+duration(row.before.timeout)+" to "+duration(row.after.timeout) : "A step limit changes";
+    return change+". The recorded result cannot answer the new request.";
+  }
+  return "The worker request stays the same, so the recorded result still supports this warning change.";
+}
+if (combination) {
+  const box = el("combination");
+  box.hidden = false;
+  const remaining = combination.budgetChanges - restored.size;
+  box.className = lostWarnings.size || !remaining ? "alert" : "preserved";
+  const line = add(box,"div",null,"line");
+  const total = interactions.size;
+  const impact = total === 1 ? (lostWarnings.size ? "Warning change unsupported" : "Warning change supported") :
+    num(total-lostWarnings.size)+" of "+num(total)+" reviewed warning changes supported";
+  add(line,"strong","Attempt "+observation.selected+" · "+impact);
+  if (firstInteraction) {
+    const item = interactions.get(firstInteraction);
+    const inspect = add(line,"button","Inspect "+item.id+" →");
+    inspect.onclick = () => {
+      search.value = "";
+      filter = lostWarnings.size ? "lostWarnings" : "interactions";
+      refresh(item.id);
+      el("job").focus();
+    };
+    add(box,"p",(total > 1 ? item.id+" · " : "")+interactionReason(item, byId.get(item.id)));
+  }
+  const minimum = combination.minimumRestored;
+  if (minimum) {
+    add(box,"p","Preserving every warning change requires restoring at least "+num(minimum)+
+      " budgets. Each job in that group has the same budget inputs as a job with a warning change.");
+  }
+  if (restored.size) {
+    const scope = combination.protected.length ? "all "+combination.protected.join(", ")+" jobs" :
+      Object.entries(combination.minimumEstimates).map(([k,v]) => k+" jobs estimated at "+duration(v)+" or more").join(", ");
+    add(box,"p","Retaining original budgets for "+scope+" restores "+num(restored.size)+
+      " requests from the budget edit"+(minimum && restored.size > minimum ? ", "+num(restored.size-minimum)+" above that lower bound" : "")+".");
+  }
+  if (!remaining) add(box,"strong","This exception undoes every reviewed budget change.");
+  const parents = section(box,"Source reviews and signatures");
+  add(parents,"p","Each review identifies its import publisher and local witness. The combined rule has a separate review.");
+  for (const [label, parent] of [["Budget", combination.parents.budget], ["Warning", combination.parents.warning]]) {
+    add(parents,"b",label+" review · Attempt "+parent.attempt);
+    fields(parents,{"Rule":JSON.stringify(parent.policy), "File SHA-256":parent.sha256, "Report SHA-256":parent.reportSha256, "Program SHA-256":parent.programSha256,
+      "Publisher key SHA-256":parent.publisher, "Witness key SHA-256":parent.witness});
+  }
+}
 function generated(panel, total, controls) {
   add(panel,"p","Generated checks · "+num(controls.length)+" of "+num(total)+" differed, counted separately.");
   let more;
@@ -446,20 +530,22 @@ if (sourceEdit) {
   const panel = el("implementation");
   panel.hidden = false;
   const {code,controls,partial,withheldWarnings,intentSha256} = sourceEdit;
-  panel.className = drift.length || controls.length || summary.violations || summary.unexpected ? "alert" : "preserved";
+  panel.className = drift.length || controls.length || summary.violations || summary.unexpected || lostWarnings.size ? "alert" : "preserved";
   const heading = add(panel,"div",null,"line");
-  add(heading,"strong","Candidate vs. history · "+num(summary.intended+summary.unexpected)+" changed jobs");
+  const changedJobs = summary.intended+summary.unexpected;
+  add(heading,"strong","Candidate vs. history · "+num(changedJobs)+(changedJobs === 1 ? " changed job" : " changed jobs"));
   add(heading,"small","runner_time.py · "+code.choices.slice(0,12)+" · timeout_policy.py · "+code.rules.slice(0,12));
   add(panel,"p",num(summary.plans)+" job budgets · "+num(summary.warnings)+" warning comparisons · "+
     num(partial)+" partially assessed jobs · "+num(withheldWarnings)+" warnings withheld after changed requests");
-  if (inbox) add(panel,"p","Watcher inbox · "+num(inbox.changed)+" flag changes across "+num(inbox.linked)+
+  if (inbox) add(panel,"p","Watcher inbox · "+num(inbox.changed)+(inbox.changed===1?" flag change":" flag changes")+" across "+num(inbox.linked)+
     " linked jobs · "+num(inbox.open)+" unresolved");
   const missed = drift.filter(r => r.outcome === "preserved").length;
   add(panel,"p","Candidate vs. "+(intentSha256 ? "declared intent" : "expected preservation")+" · "+
     num(drift.length)+" jobs with mismatches"+(missed ? " · "+num(missed)+" kept their old decision despite an expected change" : ""));
   generated(panel,sourceEdit.generated,controls);
   if (observation) sourceDiff(panel,observation.attempts.find(a => a.number === observation.selected));
-  add(panel,"small",observation ?
+  add(panel,"small",combination ?
+    "The reader regenerated the rule from both declarations and checked every signed exchange. Changed worker requests remain open." : observation ?
     "Replay checked the program digest against the supplied source and used earlier answers to reconstruct later questions. Worker outcomes after changed requests remain open." :
     "Unsigned answers for normalized limits and warnings. Replay checks the comparison. Worker execution and new stop decisions remain unverified.");
   fields(el("identity"), {"Intent SHA-256":intentSha256 ?? "Preserve the baseline", "Rule inputs":sourceEdit.questionsSha256,
@@ -631,6 +717,29 @@ function inspect(row) {
   for (const message of row.violations) add(panel, "div", "Invariant violation · " + message, "notice alert");
   if (retained && changed) add(panel,"div","Draft exception · This job uses its original policy.","notice");
   if (implementation) checkAnswer(panel, row);
+  if (interactions.has(row.id)) {
+    const item = interactions.get(row.id);
+    const box = add(panel,"div",null,"notice "+(item.state === "preserved" ? "preserved" : "alert"));
+    add(box,"strong",interactionLabels[item.state]);
+    add(box,"div","Warning edit alone · "+warn(item.before)+" → "+warn(item.warning));
+    if (item.flagBefore != null || item.flagAfter != null)
+      add(box,"div","Inbox with warning edit alone · "+flag(item.flagBefore)+" → "+flag(item.flagAfter));
+    add(box,"div",interactionReason(item, row));
+  }
+  if (restored.has(row.id))
+    add(panel,"p","The budget edit alone changed this request. The combined rules restore its original limits.");
+  if (matching.has(row.id)) {
+    const id = matching.get(row.id);
+    const fact = row.evidence;
+    const text = id === row.id ? "A warning change depends on this budget." : "This job has the same budget inputs as "+id+".";
+    add(panel,"p",text+" The runner sees only the purpose, estimate, explicit override and ceiling.");
+    add(panel,"code",JSON.stringify([row.purpose, fact.estimate, fact.explicit, fact.ceiling]),"source");
+    if (id !== row.id) add(panel,"button","Inspect "+id+" →").onclick = () => {
+      search.value = ""; filter = "interactions"; refresh(id); el("job").focus();
+    };
+  } else if (extra.has(row.id)) {
+    add(panel,"p","This exception goes beyond the jobs with matching budget inputs.");
+  }
   for (const d of row.drift ?? []) {
     const decision = d.rule === "warning" ? warn : (seconds => seconds+"s");
     const label = d.rule === "step" ? "step "+d.index : d.rule;
@@ -721,6 +830,13 @@ function inspect(row) {
 
 const labels = {total:"All jobs", ...outcomes, crossings:"New crossings", open:"Open outcomes", violations:"Violations"};
 if (sourceEdit) labels.drift = "Intent mismatches";
+if (combination) {
+  labels.interactions = "Reviewed warning changes";
+  labels.lostWarnings = "Unsupported warning changes";
+  labels.restored = "Restored budgets";
+  labels.matching = "Matching budget inputs";
+  labels.extra = "Additional exceptions";
+}
 if (implementation) {
   labels.mismatches = "Implementation differences";
   if (unasked.size) labels.unasked = "Missing inputs";
@@ -759,6 +875,8 @@ function page(index, focus = false) {
     if (mismatches.has(row.id)) add(b, "small", "Implementation differs", "tag alert");
     if (unasked.has(row.id)) add(b, "small", "Missing input", "tag alert");
     if (row.drift?.length) add(b, "small", "Intent mismatch", "tag alert");
+    if (interactions.has(row.id)) add(b, "small", interactionLabels[interactions.get(row.id).state],
+      "tag "+(lostWarnings.has(row.id) ? "alert" : "preserved"));
     add(b, "code", row.id);
     b.onclick = () => select(i, true);
   }
@@ -786,6 +904,9 @@ function refresh(target) {
       || (filter === "mismatches" && mismatches.has(r.id)) || (filter === "breaches" && breaches.has(r.id))
       || (filter === "unasked" && unasked.has(r.id))
       || (filter === "drift" && r.drift?.length)
+      || (filter === "interactions" && interactions.has(r.id))
+      || (filter === "lostWarnings" && lostWarnings.has(r.id)) || (filter === "restored" && restored.has(r.id))
+      || (filter === "matching" && matching.has(r.id)) || (filter === "extra" && extra.has(r.id))
       || (filter === "deliveries" && deliveries.has(r.id))
       || (filter === "toAck" && toAck.has(r.id)) || (filter === "toPublish" && toPublish.has(r.id))
       || (filter === "fresh" && r.id === branched)
@@ -819,7 +940,7 @@ const differs = row => row.outcome === "unexpected" || row.outcome === "intended
 const outside = allPurposes.filter(k => !policy.allow.includes(k) && !policy.keep.includes(k));
 function update() {
   const target = selected?.id ?? byId.get(location.hash.slice(1))?.id ?? implementation?.differences[0]?.id ??
-    implementation?.violations[0]?.id ?? branched ?? sourceEdit?.firstDrift ?? (sourceEdit ? summary.first : inbox?.first) ??
+    implementation?.violations[0]?.id ?? branched ?? firstInteraction ?? sourceEdit?.firstDrift ?? (sourceEdit ? summary.first : inbox?.first) ??
     comparison?.newPassingCrossings[0] ?? comparison?.additions.coveredPasses[0] ??
     comparison?.lostCoverage[0] ?? summary.first;
   const editing = !!(purposes.size || jobs.size);
@@ -839,6 +960,8 @@ function update() {
   }
   const counts = {...preview, total:rows.length, fresh:branch ? 1 : 0, opened:opened.size, complete:complete.size};
   if (sourceEdit) counts.drift = drift.length;
+  if (combination) Object.assign(counts, {interactions:interactions.size,lostWarnings:lostWarnings.size,
+    restored:restored.size,matching:matching.size,extra:extra.size});
   if (journal) Object.assign(counts,{deliveries:deliveries.size,toAck:toAck.size,toPublish:toPublish.size});
   if (implementation) {
     counts.mismatches = mismatches.size;

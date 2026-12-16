@@ -38,6 +38,27 @@ def _inputs(args):
     return package, package["body"]["review"] if intent is not None else None
 
 
+def combine_arguments(parser):
+    for name in ("budget", "warning"):
+        parser.add_argument("--" + name, required=True, nargs=3, metavar=("REVIEW", "SHA256", "ATTEMPT"),
+                            help=f"signed {name} review, independent file pin and selected attempt")
+    parser.add_argument("--out", type=Path, required=True, help="private review including both complete parent files")
+
+
+def combine(args):
+    from . import combination
+
+    links = {}
+    for name in ("budget", "warning"):
+        path, sha, number = getattr(args, name)
+        links[name] = dict(review=Path(path).read_bytes().decode("ascii"), sha256=sha, attempt=int(number))
+    cases, evidence = combination.prepare(links)
+    print("Private review includes both complete parent files. Only locally generated rules will run.")
+    print("Using the warning import · publisher", evidence["publisher"])
+    return _record(args.out, combination.FRAME, combination.registration(links, cases), len(cases),
+                   lambda publish, respond: proposal.attempts(cases, publish, respond), False)
+
+
 def run(args):
     paths = args.candidate or [[ROOT / "jobs" / name for name in proposal.NAMES.values()]]
     if len(paths) > witness.MAX_ATTEMPTS:
@@ -51,22 +72,30 @@ def run(args):
     plan = dict(package=package, intent=intent, candidates=candidates)
     print("Private review includes both source files per candidate. Job order and timings can identify work.")
     print("Import publisher", digest(bytes.fromhex(package["body"]["publisher"])))
-    with exchange.journal(args.out, proposal.FRAME) as (pin, publish):
+    return _record(args.out, proposal.FRAME, plan, len(paths),
+                   lambda publish, respond: proposal.evaluate(plan, publish, respond), args.check)
+
+
+def _record(path, schema, plan, count, evaluate, check):
+    with exchange.journal(path, schema) as (pin, publish):
         publish(plan)
-        print("Registered", len(paths), "attempts · witness fingerprint", pin, flush=True)
+        print("Registered", count, "attempts · witness fingerprint", pin, flush=True)
 
         def respond(program, attempt, q):
             event = exchange.response(program, attempt, q)
             publish(event)
             return event
 
-        summary, report = proposal.evaluate(plan, publish, respond)
+        summary, report = evaluate(publish, respond)
     for a in summary["attempts"]:
         print("Attempt", a["number"], "·", a["status"], "·", a.get("reportSha256", "no report"))
         print(" ", proposal.describe_attempt(a))
     if report:
         print("Viewing attempt", summary["selected"])
         impact._describe(report, replay=False)
-    print("Review file SHA-256", digest(args.out.read_bytes()))
+        if "combination" in report:
+            from . import combination
+            combination.describe(report)
+    print("Review file SHA-256", digest(path.read_bytes()))
     return int(any(a["status"] != "returned" or a["violations"] for a in summary["attempts"])
-               or args.check and not summary["ok"])
+               or check and not summary["ok"])

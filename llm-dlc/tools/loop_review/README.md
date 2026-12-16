@@ -9,6 +9,9 @@ Add `--intent RECEIPT` for an intentional change.
 Use `loop.py review` to compare the registered drafts and their consequences offline.
 [Return the selected edit to the checkout](proposal.md#return-to-the-checkout) with `loop.py draft-patch`.
 
+[Check two reviewed edits together](combine.md) to see where an earlier stall check would remove the evidence for a warning.
+Compare two ways to keep the warning and inspect which other jobs would be affected.
+
 [Turn a proposal into a runner edit](implementation.md) and check the actual code against the review, including an equality case that history alone misses.
 
 [Witness both implementations](witness.md) to record the exact question, program, order and response for each attempt under a separate signing key.

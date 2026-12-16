@@ -276,6 +276,15 @@ def draft(report):
         raise ValueError(explain(conflicts(report)) + " Try diff --by-purpose to review a broader exception.")
     if summary["unexpected"] or summary["violations"] or not summary["intended"]:
         raise ValueError("draft a change only after reviewing at least one intended change and resolving surprises")
+    raw = runner_time.__loader__.get_data(runner_time.__file__)
+    if digest(raw) != "84901d6e725bc3d620c2f3b41c333072965251ae0d339c5ac07e09bdc4563aa9":
+        raise ValueError("draft from the original reader before editing the runner rule")
+    return edit(raw, policy)
+
+
+def edit(raw, policy, minimums=None):
+    """Fill one fixed slot of a trusted template. Guard values are validated numbers and known purposes."""
+    engine.check_policy(policy, set())
     if scope(policy) == "warning":
         call = "rules.warn(ratio)"
         new = f"rules.warn(ratio, threshold={policy['warning']!r})"
@@ -284,13 +293,14 @@ def draft(report):
         new = (f"rules.job_limit(estimate, resources, ceiling, multiplier={policy['multiplier']!r}, "
                f"floor={policy['floor']!r})")
     keep = policy["keep"]
-    prefix = ""
+    guards = []
     if keep:
-        guard = f"purpose == {keep[0]!r}" if len(keep) == 1 else f"purpose in {tuple(keep)!r}"
-        prefix = f"if {guard}:\n        return {call}\n    "
-    raw = runner_time.__loader__.get_data(runner_time.__file__)
-    if digest(raw) != "84901d6e725bc3d620c2f3b41c333072965251ae0d339c5ac07e09bdc4563aa9":
-        raise ValueError("draft from the original reader before editing the runner rule")
+        guards.append(f"purpose == {keep[0]!r}" if len(keep) == 1 else f"purpose in {tuple(keep)!r}")
+    for purpose, limit in sorted((minimums or {}).items()):
+        if purpose not in engine.PURPOSES or not engine.number(limit):
+            raise ValueError("invalid estimate exception")
+        guards.append(f"purpose == {purpose!r} and estimate >= {limit!r}")
+    prefix = "".join(f"if {guard}:\n        return {call}\n    " for guard in guards)
     return raw.replace(f"return {call}".encode(), f"{prefix}return {new}".encode())
 
 

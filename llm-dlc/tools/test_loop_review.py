@@ -35,6 +35,41 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_combined_budget_keeps_a_warning_only_with_its_original_request(self):
+        from loop_review import combination, impact
+
+        h = history()
+        one, = h["jobs"]
+        other = dict(one, ratio=1, warning=False)
+        h["jobs"].extend([dict(other, id="peer"), dict(other, id="short", estimate=90, timeout=360, steps=[]),
+                          dict(other, id="typed", estimate=100.0)])
+        h["inbox"] = {"one": dict(otherAttention=0, conflicts=0)}
+        sha = digest(encode(h))
+        budget = files.review(h, sha, dict(engine.DEFAULT, multiplier=1, allow=["all"]))
+        warning = files.review(h, sha, dict(engine.DEFAULT, warning=5, allow=["legacy"], keep=sorted(
+            set(engine.PURPOSES) - {"legacy"})))
+        cases = list(combination._options(budget, warning))
+        self.assertEqual(len(cases), 3)
+        for index, (joint, matching) in enumerate(cases):
+            self.assertEqual(matching, {"one": "one", "peer": "one"})
+
+            def limit(_, purpose, estimate, explicit, ceiling):
+                keep = purpose == "legacy" and (index == 1 or index == 2 and estimate >= 100)
+                return rules.job_limit(estimate, {} if explicit is None else {"timeout": explicit}, ceiling,
+                                       multiplier=4 if keep else 1)
+
+            def warn(_, purpose, ratio):
+                return rules.warn(ratio, 5 if purpose == "legacy" else 2)
+
+            with mock.patch("runner_time.budget", limit), mock.patch("runner_time.warning", warn):
+                report, _ = combination._compare(joint, h, sha, impact.baseline(h), {}, budget, warning,
+                                                 matching, implementation.answer)
+            self.assertFalse(report["impact"]["controls"])
+            self.assertEqual(report["summary"]["open"], [4, 0, 1][index])
+            self.assertEqual(report["inbox"]["changed"], int(index != 0))
+            change, = report["combination"]["interactions"]
+            self.assertEqual(change["state"], "preserved" if index else "open")
+
     def test_signed_edit_uses_its_own_limits_for_later_questions(self):
         from loop_review import exchange, proposal
 

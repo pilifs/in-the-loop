@@ -12,6 +12,41 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## Two edits that pass separately
+
+The [review of both changes](../tools/loop_review/combine.md) starts with the warning correction in attempt 3 below and the separate budget change that keeps resolution jobs at their original limits.
+Both matched their declarations.
+Together they would ask the passing [Pulsar test](../../verification/results/2026/12/08/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/result.json) to start checking for a stall after an hour instead of four.
+The recorded step took 5,405.985 seconds.
+The warning at 1.50 times the estimate and its new inbox flag both lose their evidence.
+That makes the first combined check fail even though all 71 generated controls agree.
+
+| Budget exception beyond resolution | Budgets restored | Worker requests open | Warnings withheld | Inbox flags open | Passing jobs newly over a step threshold |
+|---|---:|---:|---:|---:|---:|
+| None | 0 | 1,229 | 1,223 | 105 | 3 |
+| All tests | 470 | 759 | 754 | 60 | 2 |
+| Tests estimated at one hour or longer | 126 | 1,103 | 1,097 | 97 | 2 |
+
+Both alternatives recover the warning and its flag.
+The last restores 344 fewer requests than the broad exception.
+Of the 126 jobs it exempts, 116 share the Pulsar test's typed budget inputs, including its absent override and 86,400-second ceiling.
+A deterministic rule on those inputs must restore all 116 to keep that warning supported.
+The ten additional exceptions are visible separately.
+The one-hour boundary comes from this sample.
+The third attempt checks the second below it, equality and the second above it among 74 generated controls.
+The three comparisons each assessed 3,873 of 4,031 jobs, including 169 partial ones.
+An independent calculation from the original time and inbox records reproduced the counts.
+Neither the warning nor an exception was deployed.
+
+The 4,242,464-byte private combined review has SHA-256 `94793d77396716a78d96940fae0a401dfb5cdd91d2d395e3cf42e273a9e72cc5`.
+The local witness fingerprint is `a48cff84a387f85282b5bae2bf0a214e854057d5d629fa76761ad99440679c90`.
+The opening from the warning import verified for job 3,296.
+Chromium switched among the attempts, filtered the matching jobs and followed the link back to the warning at widths of 390 and 1,280 pixels.
+All 21 incomplete prefixes stayed unresolved and twelve controls failed as expected, including a substituted warning response and an exchanged program order.
+On 16 December 2026, five fresh Python processes on the same host with warm files took a median 2,141 ms to check the parents and witness all nine new process exchanges.
+The standalone reader in a network namespace with an empty executable path took a median 1,705 ms for the full verification and 1,904 ms including rendering the selected correction.
+Each page matched the checkout's bytes.
+
 ## Three drafts in one review
 
 The [source review](../tools/loop_review/proposal.md) used the existing signed import at `73efcaffb19e` and the numbered test-only warning proposal.

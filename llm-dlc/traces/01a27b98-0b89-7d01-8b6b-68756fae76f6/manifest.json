@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T02:41:35.873Z",
-  "duration_seconds": 19004,
+  "ended": "2026-12-16T02:58:49.365Z",
+  "duration_seconds": 20037,
   "stats": {
-    "turns": 12,
-    "api_calls": 1497,
-    "tool_calls": 2528,
-    "tool_errors": 36,
-    "compactions": 9,
+    "turns": 13,
+    "api_calls": 1571,
+    "tool_calls": 2657,
+    "tool_errors": 39,
+    "compactions": 10,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 2782188,
-      "output_tokens": 602143,
-      "cache_read_input_tokens": 287111072,
+      "input_tokens": 2965944,
+      "output_tokens": 635419,
+      "cache_read_input_tokens": 297405979,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1320,
-    "Bash": 1083,
-    "apply_patch": 45,
-    "spawn_agent": 34,
+    "exec": 1383,
+    "Bash": 1135,
+    "apply_patch": 54,
+    "spawn_agent": 37,
     "followup_task": 25,
-    "send_message": 17,
+    "send_message": 19,
     "list_agents": 4
   },
   "files_touched": [
@@ -56,6 +56,7 @@
     "llm-dlc/tools/loop_review/admissions.py",
     "llm-dlc/tools/loop_review/capacity_versions.py",
     "llm-dlc/tools/loop_review/capture.py",
+    "llm-dlc/tools/loop_review/combination.py",
     "llm-dlc/tools/loop_review/exchange.py",
     "llm-dlc/tools/loop_review/files.py",
     "llm-dlc/tools/loop_review/impact.md",
@@ -206,24 +207,38 @@
     {
       "index": 9,
       "started": "2026-12-16T02:15:02.900Z",
-      "ended": "2026-12-16T02:41:35.873Z",
+      "ended": "2026-12-16T02:44:33.477Z",
       "turns": 1,
-      "api_calls": 109,
+      "api_calls": 112,
       "usage": {
-        "input_tokens": 215187,
-        "output_tokens": 49389,
-        "cache_read_input_tokens": 16519110,
+        "input_tokens": 216715,
+        "output_tokens": 55756,
+        "cache_read_input_tokens": 17180316,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 219895
+      "peak_context_tokens": 221372
+    },
+    {
+      "index": 10,
+      "started": "2026-12-16T02:44:33.483Z",
+      "ended": "2026-12-16T02:58:49.365Z",
+      "turns": 1,
+      "api_calls": 71,
+      "usage": {
+        "input_tokens": 182228,
+        "output_tokens": 26909,
+        "cache_read_input_tokens": 9633701,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 188196
     }
   ],
   "log": {
-    "sha256": "06b6a96e43ca1a475f1ccc81bac1d390a63b537254788dad50a7cc833551c975",
-    "bytes": 22263415,
-    "lines": 11945,
+    "sha256": "b2854e6516c88b4921d675ccaf3afd4a60e6d726a363f3bc45a08305f8d885f9",
+    "bytes": 23695052,
+    "lines": 12535,
     "gzip_bytes": null,
-    "cutId": "2933200ec2e4640784d53731c3cabc281671662796da8eccc82c7f98dfa81872",
+    "cutId": "1fcf3aaf3be16403f34baf54f29d311b97a0e91ac3e19a161db9b20facdaeea4",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -492,6 +507,14 @@
       "summary": "Turn a witnessed runner edit into a patch and regression case",
       "body": "Reconcile the signed review with original jobs and the watcher inbox, rebuild the selected program from generated or explicitly trusted local sources, and repeat all three exchanges before drafting a patch. Keep the proposal out of live execution and the existing checkout unchanged. Supply the original budget explicitly to two tests whose premise should hold across budget edits.\n\nThe warning and budget patches selected the same 535 and 501 receipts as the separate direct reviews. Both applied to disposable copies and passed 19 tests each. Leaving out either new case failed on a real receipt. Six invalid selections wrote no patch. The checkout passed all 282 changed tests across 10 suites. Both review pages reproduced byte for byte offline.",
       "log_sha256": "06b6a96e43ca1a475f1ccc81bac1d390a63b537254788dad50a7cc833551c975"
+    },
+    {
+      "change_id": "woouluntqvosxwzstxxyznswuosnqqnq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show when two reviewed runner edits lose a warning together",
+      "body": "Combine two independently signed reviews of the same history. Generate the budget and warning rules from their declarations, witness three rounds per alternative and check both parent journals offline. The browser links each lost warning to the matching budget inputs and shows which exceptions go beyond them.\n\nThe one-times budget except for resolution makes the new Pulsar warning unsupported. Keeping the old budget for tests estimated at an hour or more restores 126 requests, including 116 with identical inputs. The warning and inbox flag are supported again. There are still 1,103 open worker outcomes and two historical passes over new step thresholds. No host rule changed.\n\nVerified on 4,031 jobs with an independent calculation, a portable reader in a separate network namespace, Chromium at two widths, 21 interrupted journals and twelve rejection controls. Full offline review took a median 1,705 ms. All 283 changed tests passed with no skips and cost lint passed.",
+      "log_sha256": "b2854e6516c88b4921d675ccaf3afd4a60e6d726a363f3bc45a08305f8d885f9"
     }
   ],
   "logs": {
@@ -789,6 +812,15 @@
       "lines": 11945,
       "gzip_bytes": null,
       "cutId": "2933200ec2e4640784d53731c3cabc281671662796da8eccc82c7f98dfa81872",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "b2854e6516c88b4921d675ccaf3afd4a60e6d726a363f3bc45a08305f8d885f9": {
+      "url": null,
+      "bytes": 23695052,
+      "lines": 12535,
+      "gzip_bytes": null,
+      "cutId": "1fcf3aaf3be16403f34baf54f29d311b97a0e91ac3e19a161db9b20facdaeea4",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

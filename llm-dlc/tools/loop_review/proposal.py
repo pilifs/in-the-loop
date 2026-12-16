@@ -110,24 +110,31 @@ def _compare(compare, attempt, program, confirm, respond, reproduce):
     attempt.update(status="returned", reportSha256=sha, drift=i["drift"], controls=len(i["controls"]),
                    violations=s["violations"], unexpected=s["unexpected"], changed=s["intended"] + s["unexpected"],
                    open=s["open"])
+    if pair := report.get("combination"):
+        attempt.update(lostWarnings=sum(r["state"] != "preserved" for r in pair["interactions"]),
+                       restored=len(pair["restored"]), remaining=pair["budgetChanges"] - len(pair["restored"]))
     return report
 
 
 def evaluate(plan, confirm, respond, selected=None, reproduce=False, views=None):
     if set(plan) != {"package", "intent", "candidates"}:
         raise ValueError("unexpected proposal registration")
-    candidates = plan["candidates"]
-    if not isinstance(candidates, list) or not 1 <= len(candidates) <= witness.MAX_ATTEMPTS:
-        raise ValueError(f"register between one and {witness.MAX_ATTEMPTS} candidates")
-    if selected is not None and not 1 <= selected <= len(candidates):
-        raise ValueError("attempt outside the registered range")
-    if reproduce and selected is None and len(candidates) > 1:
-        raise ValueError("choose --attempt when reproducing one of several candidates")
     package = plan["package"]
     history = package["history"]
     compare = impact.prepare(history, package["body"]["review"]["historySha256"], plan["intent"], history["inbox"])
+    candidates = plan["candidates"]
+    if not isinstance(candidates, list) or not 1 <= len(candidates) <= witness.MAX_ATTEMPTS:
+        raise ValueError(f"register between one and {witness.MAX_ATTEMPTS} candidates")
+    return attempts([(c, compare) for c in candidates], confirm, respond, selected, reproduce, views)
+
+
+def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None):
+    if selected is not None and not 1 <= selected <= len(cases):
+        raise ValueError("attempt outside the registered range")
+    if reproduce and selected is None and len(cases) > 1:
+        raise ValueError("choose --attempt when reproducing one of several candidates")
     attempts, displayed, complete, viewing = [], None, True, selected
-    for number, candidate in enumerate(candidates, 1):
+    for number, (candidate, compare) in enumerate(cases, 1):
         rebuilt, program = build(candidate["sources"])
         if rebuilt != candidate:
             raise ValueError("candidate archive does not match its source and the version 1 adapter")
@@ -148,7 +155,8 @@ def evaluate(plan, confirm, respond, selected=None, reproduce=False, views=None)
                 displayed = report
                 viewing = number
     checked = [attempts[selected - 1]] if selected else attempts
-    passed = all(a["status"] == "returned" and not (a["drift"] or a["controls"] or a["violations"] or a["unexpected"])
+    passed = all(a["status"] == "returned" and not (a["drift"] or a["controls"] or a["violations"]
+                                                   or a["unexpected"] or a.get("lostWarnings") or a.get("remaining") == 0)
                  for a in checked)
     summary = dict(attempts=attempts, complete=complete, ok=complete and passed, scope=selected or "all",
                    selected=viewing, reproduced=bool(reproduce and displayed))
@@ -156,7 +164,7 @@ def evaluate(plan, confirm, respond, selected=None, reproduce=False, views=None)
 
 
 def inspect(raw, *, expected=None, fingerprint=None, publisher=None, openings=(), selected=None, reproduce=False,
-            views=None):
+            views=None, single=False):
     sha = digest(raw)
     if expected is not None and sha != expected:
         raise ValueError("source review differs from supplied digest")
@@ -164,8 +172,14 @@ def inspect(raw, *, expected=None, fingerprint=None, publisher=None, openings=()
         raise ValueError("supply the review file SHA-256 or the witness fingerprint")
     if fingerprint is not None:
         bundle._hex(fingerprint)
-    key = fingerprint or digest(bundle._hex(json.loads(raw.partition(b"\n")[0])["body"]["witness"]))
-    frames = witness._verify(raw, key, schema=FRAME)
+    header = json.loads(raw.partition(b"\n")[0])["body"]
+    key = fingerprint or digest(bundle._hex(header["witness"]))
+    schema = header["schema"]
+    if schema != FRAME:
+        from . import combination
+        if single or schema != combination.FRAME:
+            raise ValueError("expected a single source review")
+    frames = witness._verify(raw, key, schema=schema)
 
     def take():
         try:
@@ -181,8 +195,15 @@ def inspect(raw, *, expected=None, fingerprint=None, publisher=None, openings=()
         plan = take()
     except MissingFrame:
         raise ValueError("missing source review registration") from None
-    _, evidence = bundle.inspect(plan["package"], openings, publisher)
-    summary, displayed = evaluate(plan, confirm, lambda *_: take(), selected, reproduce, views)
+    if schema == FRAME:
+        _, evidence = bundle.inspect(plan["package"], openings, publisher)
+        summary, displayed = evaluate(plan, confirm, lambda *_: take(), selected, reproduce, views)
+    else:
+        cases, evidence = combination.prepare(plan["parents"], publisher=publisher, openings=openings)
+        if encode(plan) != encode(combination.registration(plan["parents"], cases)):
+            raise ValueError("combined registration differs from the derived programs")
+        summary, displayed = attempts(cases, confirm, lambda *_: take(), selected, reproduce, views)
+        summary["combined"] = True
     if next(frames, None) is not None:
         raise ValueError("unexpected frame after the registered attempts")
     summary.update(transcriptSha256=sha, fingerprint=key, pinned=fingerprint is not None, filePinned=expected is not None)
@@ -193,9 +214,9 @@ def arguments(parser):
     parser.add_argument("file", type=Path, help="signed source review including the numbered history")
     parser.add_argument("--expect", help="pin the SHA-256 of this entire file")
     parser.add_argument("--expect-witness", help="pin the local witness key (required without --expect)")
-    parser.add_argument("--publisher", help="also require this import publisher fingerprint")
+    parser.add_argument("--publisher", help="require this import publisher (warning import for a combined review)")
     parser.add_argument("--attempt", type=int, help="check one registered edit (default: require all to match)")
-    parser.add_argument("--open", type=Path, action="append", help="verify an opening for the embedded import")
+    parser.add_argument("--open", type=Path, action="append", help="verify an opening (warning import for combined reviews)")
     parser.add_argument("--check-runner", action="store_true", help="also ask this trusted reader's own runner functions")
     parser.add_argument("--html", type=Path, help="write the selected edit and its consequences")
     parser.add_argument("--json", action="store_true", help="print the selected report, all attempts and evidence")
@@ -204,8 +225,12 @@ def arguments(parser):
 def describe_attempt(a):
     if a["status"] != "returned":
         return f"{a['status']} after {len(a['rounds'])} starts"
+    interaction = (f" · unsupported warning changes {a['lostWarnings']:,} · budgets restored {a['restored']:,}"
+                   if "lostWarnings" in a else "")
+    if a.get("remaining") == 0:
+        interaction += " · NO budget changes retained"
     return (f"{a['changed']:,} changed · {a['open']:,} open · {a['drift']:,} mismatches · "
-            f"{a['controls']} failed controls · {a['unexpected']:,} unexpected · {a['violations']:,} violations")
+            f"{a['controls']} failed controls · {a['unexpected']:,} unexpected · {a['violations']:,} violations{interaction}")
 
 
 def run(args, offline):
@@ -222,7 +247,8 @@ def run(args, offline):
     if args.json:
         sys.stdout.buffer.write(encode(dict(proposal=summary, report=report, evidence=evidence)) + b"\n")
     else:
-        print("Signed import ·", evidence["publisher"], "·", "pinned" if evidence["pinned"] else "unpinned")
+        label = "Warning import" if summary.get("combined") else "Signed import"
+        print(label, "·", evidence["publisher"], "·", "pinned" if evidence["pinned"] else "unpinned")
         print("Local witness ·", summary["fingerprint"], "·", "pinned" if summary["pinned"] else "unpinned")
         state = "complete" if summary["complete"] else "INCOMPLETE"
         print("Source review ·", summary["transcriptSha256"], "·", state + (" · file digest matched" if summary["filePinned"] else ""))
@@ -234,6 +260,9 @@ def run(args, offline):
             selected = summary["selected"]
             print(f"Viewing attempt {selected} · report SHA-256", summary["attempts"][selected-1]["reportSha256"])
             impact._describe(report, replay=True, witnessed=True)
+            if "combination" in report:
+                from . import combination
+                combination.describe(report)
             if summary["reproduced"]:
                 print("All three answers reproduced by the local runner functions.")
     return int(not summary["ok"])

@@ -209,6 +209,10 @@ def prepare(history, sha, intent, inbox):
     policy = engine.DEFAULT
     if intent is not None:
         policy = files.reproduce(intent, history, sha)["policy"]
+    return partial(_apply, history, sha, intent, inbox, policy, baseline(history))
+
+
+def baseline(history):
     facts = history["jobs"]
     keys = [f["id"] for f in facts]
     if not keys or keys != sorted(set(keys)):
@@ -222,10 +226,10 @@ def prepare(history, sha, intent, inbox):
                          planGap=plan, warningGap=warning))
     if all(r["planGap"] and r["warningGap"] for r in rows):
         raise ValueError("no supported observations")
-    return partial(_apply, history, sha, intent, inbox, policy, rows)
+    return rows
 
 
-def _apply(history, sha, intent, inbox, policy, baseline, answer):
+def _apply(history, sha, intent, inbox, policy, baseline, answer, *, joint=None):
     rows = [dict(row, outcome="unknown", reason=None, open=False, before={}, after={}, steps=[],
                  violations=[], drift=[]) for row in baseline]
     responses = []
@@ -241,7 +245,8 @@ def _apply(history, sha, intent, inbox, policy, baseline, answer):
         responses.append(reply)
         return result
 
-    samples = {encode(k): (k, v) for k, v in implementation.controls(policy)}.values()
+    controls = joint.controls() if joint else implementation.controls(policy)
+    samples = {encode(k): (k, v) for k, v in controls}.values()
     plans = [r for r in rows if not r["planGap"]]
     probes = [k for k, _ in samples if k[0] == "budget"]
     budgets, _ = ask("budget", [*probes, *(implementation.budget_input(r["evidence"]) for r in plans)])
@@ -252,7 +257,9 @@ def _apply(history, sha, intent, inbox, policy, baseline, answer):
         limits.extend((limit, s["explicit"]) for s in row["evidence"]["steps"])
     _, steps = ask("budget", steps=boundaries + limits)
 
-    def terms(r):
+    def terms(r, *, warning=False):
+        if joint:
+            return joint.terms(r["evidence"], warning=warning)
         return engine.DEFAULT if r["id"] in policy["keepJobs"] or r["purpose"] in policy["keep"] else policy
 
     for row in plans:
@@ -261,7 +268,7 @@ def _apply(history, sha, intent, inbox, policy, baseline, answer):
     supported = [implementation.warning_input(r["evidence"]) for r in rows if not r["warningGap"] and not r["open"]]
     warnings, _ = ask("warning", [*probes, *supported])
     for row in rows:
-        _decide(row, terms(row), warnings, inbox.get(row["id"]))
+        _decide(row, terms(row, warning=not row["open"]), warnings, inbox.get(row["id"]))
 
     actual = {**budgets, **warnings}
     missed = [dict(rule=k[0], purpose=k[1], input=k[2:], reviewed=v, implemented=actual[encode(k)])

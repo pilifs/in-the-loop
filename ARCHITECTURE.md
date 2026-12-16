@@ -300,6 +300,10 @@ This is a local observation without independent host or provider attribution.
 The [writer](llm-dlc/tools/loop_review/proposal_writer.py) records the numbered import, declaration, source bytes, program identities and signed exchanges with the [answer adapter](llm-dlc/tools/loop_review/answer_v1.py).
 The [reader](llm-dlc/tools/loop_review/proposal.py) rebuilds the program bytes, questions and consequences for every registered attempt without executing incoming code.
 The [browser](llm-dlc/tools/loop_review/page.py) switches between the verified reports and their source diffs.
+The [combined review](llm-dlc/tools/loop_review/combine.md) checks one budget edit and one warning edit on the same observations.
+Its [reader](llm-dlc/tools/loop_review/combination.py) regenerates both rules from their declarations and identifies changed warnings that lose their supporting worker response.
+The writer registers the joint rule and any derived exceptions together before starting the local comparisons.
+The warning import supplies the numbered job identities and openings.
 The [patch writer](llm-dlc/tools/loop_review/review_patch.py) restores a selected edit to the original receipt identities and reproduces it with generated or explicitly trusted local source.
 It writes a [patch for inspection](llm-dlc/tools/loop_review/proposal.md#return-to-the-checkout) containing the rule and its matching regression case.
 No incoming code runs and the checkout remains unchanged.
