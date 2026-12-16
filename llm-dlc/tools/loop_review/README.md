@@ -13,6 +13,7 @@ Follow a changed request to three questions, see why the PR would remain partial
 [Plan across PRs](consequences.md#plan-a-change-across-prs) to minimize affected questions or protect primary outcomes.
 [Measure a remaining question](consequences.md#measure-one-remaining-question) with a separate worker branch.
 [Check the publisher on that branch](consequences.md#check-the-stricter-publisher-on-a-new-branch) with its own signed answer.
+[Reuse that experiment](consequences.md#reuse-a-branch-on-another-proposal) on later proposals with equivalent requests.
 Use `consequences --forks` to check several alternatives on the same history.
 Keep the page private.
 

@@ -38,9 +38,10 @@ def review(publisher, rows, branch, packet, supplied, record):
     report = dict(selected=0, choices=[dict(sha256=registration)], rows=rows)
     if record:
         # Execute only this reader's generated source, never a received program.
-        supplied = control_source._record(record, source.decode(), report, inputs, sha, len(labels))
-    path, pin = supplied
-    meta, replies = control_source._verify(report, Path(path).read_bytes(), pin, sha, labels)
+        path, pin = control_source._record(record, source.decode(), report, inputs, sha, len(labels))
+        supplied = Path(path).read_bytes(), pin
+    raw, pin = supplied
+    meta, replies = control_source._verify(report, raw, pin, sha, labels)
     if meta["sourceSha256"] != publisher["sourceSha256"]:
         raise ValueError("different publisher program on the branch")
     baseline = {q["index"]: q for q in branch["replay"]["questions"]}

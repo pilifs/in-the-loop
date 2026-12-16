@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from . import PORTABLE, bundle, control_focus, control_source, controls, digest, encode, files, finite_forks, finite_paths
-from . import finite_match, impact, precision, prepared_test, review_reference
+from . import finite_match, finite_worker, impact, precision, prepared_test, review_reference
 
 SCHEMA = "factory-finite-consequences/v1"
 WITNESS = "8d8a5d98863ee9bcdeaafa427cdf8d14f079532eceb65d23b3eff1e76a3dd8c0"
@@ -27,6 +27,9 @@ def arguments(p):
     p.add_argument("--prefer", choices=finite_forks.PRIORITIES, help="priority for --questions (default questions)")
     p.add_argument("--save-pick", type=Path, help="write the checked budget choice to a new file")
     p.add_argument("--match", action="store_true", help="compare a full budget pick with prior worker experiments")
+    p.add_argument("--experiment", nargs=2, action="append", metavar=("FILE", "SHA256"),
+                   help="also check this prior experiment with --match or --forks (repeatable)")
+    p.add_argument("--save-experiment", type=Path, help="export this checked branch and signed answer for later picks")
     p.add_argument("--branch", nargs=2, metavar=("FILE", "SHA256"), help="check a new measurement for the full pick")
     if not PORTABLE:
         p.add_argument("--record-answer", type=Path, help="witness the generated publisher draft on this new branch")
@@ -163,6 +166,8 @@ class Review:
                 sys.addaudithook(offline)
         self.joined = finite_paths.bind(data, study.start, rows, links)
         self.menu = finite_forks.Menu(self.planner, self.joined, self.primary)
+        for reference in getattr(args, "experiment", None) or ():
+            self.experiments.add(reference, self.publisher, self.menu)
         for i, row in enumerate(self.joined):
             decision = self.meta["decisions"].get(str(i))
             row.update(proposed=decision and decision["verdict"], reason=decision and decision["reason"])
@@ -210,18 +215,21 @@ class Review:
 
         observed, fresh = observe(target, packet) if packet else (None, None)
         extra = {}
+        if match or branch:
+            target = finite_worker.target(self.review, selection, rows, requests)
         if match:
             extra["matches"], fresh = self.experiments.compare(target, rows, requests, observe)
         measured = fresh
         if branch:
-            from . import finite_worker
-            extra["branch"], answers, imported = finite_worker.attach(branch, self.review, selection, rows, requests)
+            imported, _ = files.read(*branch)
+            extra["branch"], answers = finite_worker.attach(imported, branch[1], target, rows)
             if fresh and not fresh.keys().isdisjoint(extra["branch"]["indices"]):
                 raise ValueError("choose one experiment per measurement, omit --match to review the new worker")
             measured = {**(fresh or {}), **answers}
             if answer or record:
                 from . import finite_answer
-                checked = finite_answer.review(self.publisher, rows, extra["branch"], imported, answer, record)
+                signed = (Path(answer[0]).read_bytes(), answer[1]) if answer else None
+                checked = finite_answer.review(self.publisher, rows, extra["branch"], imported, signed, record)
                 extra["answer"] = checked
                 fresh = {**(fresh or {}), **{a["index"]: a for a in checked["decisions"]}}
         views = {}
@@ -277,6 +285,9 @@ def _describe(report, pin):
               f"{observed['stepSeconds']:g}s on step · {observed['wallSeconds']:g}s overall")
     for case in report.get("matches", []):
         print(f"Earlier experiment · {case['freshJob']} · {case['status']} · {case['reason']}")
+        if "experimentSha256" in case:
+            print("  Experiment SHA-256", case["experimentSha256"])
+            print("  Separate publisher witness", case["answer"]["witness"])
         if case["observation"]:
             print("  Original journal", case["journalSha256"])
             print("  Shared request context", case["contextSha256"])
@@ -314,6 +325,10 @@ def run(args, offline):
     pick = _read(args.pick) if args.pick else None
     scope = _read(args.scope) if args.scope else None
     record = getattr(args, "record_answer", None)
+    if args.experiment and not (args.match or args.forks):
+        raise ValueError("use --experiment with --match or --forks")
+    if args.save_experiment and not args.answer:
+        raise ValueError("use --save-experiment with a checked --branch and --answer")
     if (record or args.answer) and not args.branch:
         raise ValueError("publisher answers require a separate --branch FILE SHA256")
     if record and (args.answer or args.verify or args.expect is not None):
@@ -341,6 +356,9 @@ def run(args, offline):
         raise ValueError("joint comparison differs from supplied pin")
     if args.save_pick and not report["worker"]["pick"]:
         raise ValueError("this review has no budget pick to save")
+    if args.save_experiment:
+        sha = finite_match.save(args.save_experiment, report, args.branch, args.answer)
+        print("Private experiment · SHA-256", sha, file=sys.stderr)
     if args.verify or args.html:
         from . import consequences_page
         page = consequences_page.render(report, pin, review.menu.data).encode()

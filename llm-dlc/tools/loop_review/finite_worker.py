@@ -1,5 +1,5 @@
 """A separate public comparison on a budget selected from the complete question inventory."""
-from . import bundle, digest, encode, files, jvm_comparison, prepared_test
+from . import bundle, digest, encode, jvm_comparison, prepared_test
 
 
 class Target(prepared_test.Target):
@@ -44,14 +44,11 @@ def target(review, selection, rows, requests):
     return result
 
 
-def attach(reference, review, selection, rows, requests):
+def attach(packet, pin, worker, rows):
     """A new reading can answer the pinned original rule. It has no answer in the earlier signed edit."""
-    path, pin = reference
     bundle._hex(pin)
-    packet, _ = files.read(path, pin)
     if digest(encode(packet)) != pin or packet["schema"] != jvm_comparison.FINITE:
         raise ValueError("expected a canonical full-inventory worker comparison")
-    worker = target(review, selection, rows, requests)
     comparison = prepared_test.verify(packet, worker)
     replay, fact = comparison["replay"], packet["fact"]
     job = packet["original"]
@@ -69,4 +66,4 @@ def attach(reference, review, selection, rows, requests):
                   replaySha256=comparison["replaySha256"], matched=comparison["matched"],
                   **{k: replay[k] for k in ("originalJob", "freshJob", "candidateRequest", "freshRequest",
                                             "packetSha256", "receiptSha256")})
-    return result, answers, packet
+    return result, answers

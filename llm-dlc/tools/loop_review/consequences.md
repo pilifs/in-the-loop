@@ -313,6 +313,48 @@ Send the receipt and fingerprint separately.
 Verification needs no process or network access beyond the reader itself.
 [Measured results](../../loops/getintheloop-north-star-results.md#a-checked-answer-on-the-new-branch)
 
+## Reuse a branch on another proposal
+
+Keep the inputs to one successful comparison as a regression case.
+From [the checked Lucene branch](#check-the-stricter-publisher-on-a-new-branch), export the original budget choice, worker packet and signed answer to a single private file.
+The command uses the variables from that example.
+
+```sh
+python3 "$tool" consequences --basis "$out/inputs" --pick "$examples/hop-lucene-tika.json" --match \
+  --branch "$examples/lucene-cursor-test.loop" "$packet" \
+  --answer "$examples/lucene-cursor-answer.loop" "$signer" \
+  --save-experiment "$out/experiment-1.loop" --check
+```
+
+Authenticate the printed SHA-256 separately.
+It commits to the complete payload including the worker import and the witness fingerprint.
+The witness covers the local publisher exchange.
+The file itself grants no authority to run a job or change a published assessment.
+
+```sh
+experiment=07fcb1473c588548e7659f5b0b18a5892949734c3cb0f26e2665c8ad0b0329d7
+python3 "$tool" consequences --basis "$out/inputs" --questions 516 --by prepared \
+  --match --experiment "$out/experiment-1.loop" "$experiment" --check --html "$out/direct.html"
+python3 "$tool" consequences --basis "$out/inputs" --questions 516 --by job \
+  --match --experiment "$out/experiment-1.loop" "$experiment" --check --html "$out/setup.html"
+```
+
+Both choices affect four questions in Lucene #16982.
+In **direct.html**, choose **Inspect the earlier experiments** and open **adjacent**.
+The experiment used the proposed threshold on the same preparation.
+Under **Signed answer**, follow the four decisions back to the witness and its 40 missing evidence checks.
+In **setup.html** a different job changes the preparation.
+All four answers remain unavailable.
+[Results](../../loops/getintheloop-north-star-results.md#reuse-one-experiment-across-proposals)
+
+Supply one `--experiment FILE SHA256` per additional measurement, in the same order when verifying a comparison.
+For `--forks`, supply the files at startup. Only requests with `"match":true` can use them.
+The reader replays each original pick on its own signed parent, checks the complete registration and caller, and verifies the signed answers against the active publisher.
+It accepts only matching readings and checked replays.
+Two experiments for the same measurement or worker job are ambiguous and stop the comparison.
+The reader checks the new pick separately, including the dependencies of every question and control.
+The new proposal retains its own changed requests and scope even when all verdicts have evidence again.
+
 ## Try several choices in one reader
 
 Start the [offline reader](README.md#share-and-verify) with `python3 -I reader.pyz consequences --basis inputs --forks`.

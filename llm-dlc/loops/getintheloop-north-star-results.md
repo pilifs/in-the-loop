@@ -19,6 +19,21 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## Reuse one experiment across proposals
+
+[Export and check the Lucene experiment](../tools/loop_review/consequences.md#reuse-a-branch-on-another-proposal).
+The private payload SHA-256 is `07fcb1473c588548e7659f5b0b18a5892949734c3cb0f26e2665c8ad0b0329d7`.
+On both signed parents, a new prepared plan for question 516 reused the 123-second Lucene run for all four questions.
+The individual job plan changed setup, so none of the four answers transferred.
+The wider estimate plan reached 78 paths, including 73 finite decisions.
+The earlier Tika and Lucene experiments supported seven of those decisions again, leaving 66 unsupported and 103 of 114 primary outcomes assessed.
+No worker ran during these comparisons.
+
+Changing the digest, original selection, collector, witness, signature or journal framing failed verification.
+A different valid selection, an extra field and a duplicate experiment also failed.
+The reader reproduced eleven previous comparison digests.
+Three Chromium viewport widths showed the supplied witness on the matching verdicts and the reason for withholding answers on the setup change.
+
 ## A checked answer on the new branch
 
 [Reproduce the complete comparison](../tools/loop_review/consequences.md#check-the-stricter-publisher-on-a-new-branch).

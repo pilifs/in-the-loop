@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T13:13:40.443Z",
-  "duration_seconds": 56928,
+  "ended": "2026-12-16T13:26:59.544Z",
+  "duration_seconds": 57727,
   "stats": {
-    "turns": 33,
-    "api_calls": 4469,
-    "tool_calls": 7395,
-    "tool_errors": 90,
-    "compactions": 30,
+    "turns": 34,
+    "api_calls": 4527,
+    "tool_calls": 7484,
+    "tool_errors": 91,
+    "compactions": 31,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 8479891,
-      "output_tokens": 1781990,
-      "cache_read_input_tokens": 859850119,
+      "input_tokens": 8660699,
+      "output_tokens": 1807450,
+      "cache_read_input_tokens": 867930474,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3888,
-    "Bash": 3061,
-    "apply_patch": 176,
-    "spawn_agent": 103,
-    "send_message": 96,
+    "exec": 3931,
+    "Bash": 3098,
+    "apply_patch": 179,
+    "spawn_agent": 106,
+    "send_message": 99,
     "followup_task": 65,
     "list_agents": 6
   },
@@ -63,12 +63,17 @@
     "llm-dlc/tools/loop_review/capture.py",
     "llm-dlc/tools/loop_review/combination.py",
     "llm-dlc/tools/loop_review/combine.md",
+    "llm-dlc/tools/loop_review/consequences.py",
     "llm-dlc/tools/loop_review/control_source.py",
     "llm-dlc/tools/loop_review/controls.py",
     "llm-dlc/tools/loop_review/demo.py",
     "llm-dlc/tools/loop_review/exchange.py",
     "llm-dlc/tools/loop_review/files.py",
+    "llm-dlc/tools/loop_review/finite_answer.py",
     "llm-dlc/tools/loop_review/finite_calls.py",
+    "llm-dlc/tools/loop_review/finite_forks.py",
+    "llm-dlc/tools/loop_review/finite_match.py",
+    "llm-dlc/tools/loop_review/finite_worker.py",
     "llm-dlc/tools/loop_review/impact.md",
     "llm-dlc/tools/loop_review/impact.py",
     "llm-dlc/tools/loop_review/implementation.py",
@@ -536,24 +541,38 @@
     {
       "index": 30,
       "started": "2026-12-16T12:39:41.534Z",
-      "ended": "2026-12-16T13:13:40.443Z",
+      "ended": "2026-12-16T13:17:31.020Z",
       "turns": 1,
-      "api_calls": 208,
+      "api_calls": 213,
       "usage": {
-        "input_tokens": 326440,
-        "output_tokens": 60414,
-        "cache_read_input_tokens": 47376976,
+        "input_tokens": 329558,
+        "output_tokens": 68020,
+        "cache_read_input_tokens": 48994873,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 322282
+      "peak_context_tokens": 325343
+    },
+    {
+      "index": 31,
+      "started": "2026-12-16T13:17:31.029Z",
+      "ended": "2026-12-16T13:26:59.544Z",
+      "turns": 1,
+      "api_calls": 53,
+      "usage": {
+        "input_tokens": 177690,
+        "output_tokens": 17854,
+        "cache_read_input_tokens": 6462458,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 179352
     }
   ],
   "log": {
-    "sha256": "a083ecb0748823654ad503f4f17562d492338549e697954f1f4a4c8cc7853f34",
-    "bytes": 66834057,
-    "lines": 35380,
+    "sha256": "4449ed3340367a3581d88ddee343805d6375f0514fb55a4f15add2d3f06d289c",
+    "bytes": 68146712,
+    "lines": 35847,
     "gzip_bytes": null,
-    "cutId": "2192bdf37757196c431d8da3276c25c04748822ea85b9f2bab030343f191568d",
+    "cutId": "ec0bdd85fc4c5339c1a26a262adbc11f548cc74164b0cab66a1899e2a8065068",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -1278,6 +1297,14 @@
       "summary": "Verify a separate publisher answer on the Lucene branch",
       "body": "The Lucene worker passed in 123 seconds. Rebuilt the packet from collector bdb6392a and matched all eight readings including the file effects. A separate signed exchange applies the same generated publisher draft to these four decisions and 40 missing-input challenges. All 114 primary outcomes now have support, with one intended reopening at Tika. Neither the live policy nor the published verdicts changed.\n\nReproduced all 13 reports without Git or network. A fresh process regenerated and checked the complete page in a median 3.69 seconds. With both parents loaded, checking the worker, publisher and report digest took a median 189 ms over 11 checks. Refused an edited or truncated response, wrong signer and another collector even with identical measurements.\n\nAll 307 selected tests passed. Run 794ab0f28f95410799435a4364bad6e6 was interrupted after eight suites passed. Ran all 116 remaining handoff unit tests in eight groups and each passed.",
       "log_sha256": "a083ecb0748823654ad503f4f17562d492338549e697954f1f4a4c8cc7853f34"
+    },
+    {
+      "change_id": "lnmsoxzmqvzttkwmytpkxqxyowkzkymv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse a verified worker and publisher experiment on later proposals",
+      "body": "Export the original budget pick, worker packet and signed publisher exchange as one independently pinned file. Check the original authorization and all signed calls before comparing the new request and dependencies. The offline reader and local pipe keep ambiguous or mismatched observations out of the verdicts.\n\nThe Lucene experiment supported four decisions on both signed parents and none after a setup edit. Eleven earlier pins reproduced, nine invalid inputs were rejected and Chromium checked the three comparisons at three widths. All 307 selected tests passed.",
+      "log_sha256": "4449ed3340367a3581d88ddee343805d6375f0514fb55a4f15add2d3f06d289c"
     }
   ],
   "logs": {
@@ -2088,6 +2115,15 @@
       "lines": 35380,
       "gzip_bytes": null,
       "cutId": "2192bdf37757196c431d8da3276c25c04748822ea85b9f2bab030343f191568d",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "4449ed3340367a3581d88ddee343805d6375f0514fb55a4f15add2d3f06d289c": {
+      "url": null,
+      "bytes": 68146712,
+      "lines": 35847,
+      "gzip_bytes": null,
+      "cutId": "ec0bdd85fc4c5339c1a26a262adbc11f548cc74164b0cab66a1899e2a8065068",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

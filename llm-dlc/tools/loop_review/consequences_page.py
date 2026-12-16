@@ -85,6 +85,7 @@ body {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #matches section {padding:10px 12px;border-radius:7px;background:white;color:#152f32;min-width:0}
 #matches section details {margin-top:9px;padding-top:7px}
 #matches .tag {margin-right:6px}
+#matches .experiments {grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
 #selection {margin:12px 0;font-size:14px}
 .actions button {color:var(--teal)}
 .review {grid-template-columns:minmax(0,30%) minmax(0,1fr)}
@@ -148,6 +149,7 @@ SCRIPT = r"""
 const el=id=>document.getElementById(id),num=n=>n.toLocaleString("en-US"),report=JSON.parse(el("report").textContent);
 const {rows,primary,worker,publisher,observation:obs,views,matches,branch,answer}=report,{focus}=publisher;
 const runs=matches?matches.filter(m=>m.status==="matched").map(m=>m.observation):obs?[obs]:[];
+const experiments=new Map((matches??[]).filter(m=>m.experimentSha256).map((m,i)=>[m,"experiment-"+(i+1)+".loop"]));
 const runLabel=matches?"Earlier evidence":"Separate run";
 const evidenceLabel=branch?"With evidence":runLabel;
 const branchChecked=branch?.replay.status==="checked";
@@ -311,7 +313,7 @@ function fork(box,q){
     const actions=add(body,"div",null,"actions");
     save(actions,"Include "+count(option.reached.length,"question")+" · Save budget.json ↓","budget.json").id="budget-save";
     if(other.length)link(actions,other[0],"First other question →");
-    add(body,"small","This download declares every affected question. Use --match to check the earlier Tika and Hop runs with a trusted reader. No job starts and changed requests stay open.");
+    add(body,"small","This download declares every affected question. Use --match to check earlier runs with a trusted reader. No job starts and changed requests stay open.");
     add(body,"code",command()+" --pick budget.json --match --html fork.html --check","source");
   }
   const current=worker.pick?.question===selected?worker.pick:null;
@@ -411,6 +413,13 @@ function inspect(){
         "The separate worker supplied fresh readings under the changed budget.");
     const reason=attached?q.freshReason:q.reason;
     if(strict&&reason)add(notice,"div",reason);
+  }
+  const prior=attached&&matches?.find(m=>m.experimentSha256&&m.observation===attached);
+  if(prior){
+    const source=add(notice,"details");
+    add(source,"summary",strict?"Signed answer from "+experiments.get(prior):"Earlier worker evidence from "+experiments.get(prior));
+    runPins(source,attached);
+    experimentPins(source,prior);
   }
   plan(box,q);
   if(state==="blocked"&&report.routes?.[selected]){
@@ -519,6 +528,14 @@ function showAnswer(note){
   for(const d of answer.decisions){
     button(links,rows[d.index].id+" · "+d.verdict+" →",()=>{view="combined";jump(d.index)});
   }
+  answerPins(panel,answer);
+}
+function experimentPins(panel,m){
+  pin(panel,experiments.get(m)+" · SHA-256",m.experimentSha256);
+  add(panel,"p","A local witness signed the stricter publisher’s answers on this earlier worker import.");
+  answerPins(panel,m.answer);
+}
+function answerPins(panel,answer){
   add(panel,"p","The exchange included "+count(answer.invariants,"missing evidence check")+".");
   for(const [k,label] of Object.entries({witness:"Witness fingerprint",journalSha256:"Signed journal",
     sourceSha256:"Publisher source",registrationSha256:"Registration",inputsSha256:"Inputs",
@@ -567,11 +584,13 @@ function showMatches(note){
     num(remaining)+" still "+(remaining===1?"needs":"need")+" evidence"));
   add(panel,"p","Each experiment keeps its own registration and receipt. Matching checks the original job, prepared inputs and all time limits. Request IDs can differ across formats.");
   const cards=add(panel,"div",null,"readings");
+  if(experiments.size)cards.classList.add("experiments");
   for(const m of matches){
     const card=add(cards,"section"),run=m.observation;
     const css={matched:"preserved",blocked:"blocked",unrelated:"outside"};
     add(card,"span",m.status,"tag "+css[m.status]);
     add(card,"b",project(rows[m.indices[0]]));
+    if(m.experimentSha256)add(card,"small",experiments.get(m)+" · "+count(m.answer.decisions.length,"signed answer"));
     add(card,"p",m.reason);
     const actions=add(card,"div",null,"actions");
     for(const i of m.indices)button(actions,rows[i].id+" →",()=>{
@@ -579,6 +598,7 @@ function showMatches(note){
     });
     const pins=add(card,"details");
     add(pins,"summary",run?count(run.rows.length,"reading")+" · "+num(run.wallSeconds)+"s overall · Show evidence":"Show source");
+    if(m.experimentSha256)experimentPins(pins,m);
     pin(pins,"Original job",m.originalJob);
     pin(pins,"Original experiment journal",m.journalSha256);
     for(const [k,label] of Object.entries({loopReviews:"Original worker review",loopPicks:"Original budget choice",
@@ -658,11 +678,16 @@ for(const request of worker.requests){
 }
 function command(){
   return "python3 -I reader.pyz consequences --example "+report.example+" --basis ."+
-    (publisher.custom?" --focus focus.json --witness candidate.loop "+publisher.witness:"");
+    (publisher.custom?" --focus focus.json --witness candidate.loop "+publisher.witness:"")+
+    Array.from(experiments,([m,file])=>" --experiment "+file+" "+m.experimentSha256).join("");
 }
 let cmd=command();
 if(worker.pick){save(el("save"),"Save pick.json ↓","pick.json");cmd+=" --pick pick.json"}
 if(matches)cmd+=" --match";
+if(experiments.size){
+  add(el("pins"),"p","Keep the private experiment files alongside the reader. Verify their digests and witness fingerprints independently.");
+  for(const [m,file] of experiments)pin(el("pins"),file+" · "+project(rows[m.indices[0]])+" · Witness fingerprint",m.answer.witness);
+}
 if(branch){
   cmd+=" --branch branch.loop "+branch.packetSha256;
   add(el("pins"),"p","Use the private branch.loop packet and check its digest independently. The worker report is an import. Every changed historical request remains open.");

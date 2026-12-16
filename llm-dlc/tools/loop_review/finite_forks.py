@@ -15,6 +15,7 @@ class Menu:
     def __init__(self, planner, joined, primary=()):
         self.planner = planner
         self.joined = joined
+        self.primary = primary
         primary_for = {i: j for j, item in enumerate(primary) for i in item["indices"]}
         self.group_ids, self.hits, self.lost = {}, {}, {}
         study = planner.study
@@ -164,7 +165,8 @@ def serve(review, source, output):
     inventory = [dict(case=r["case"], id=r["id"], linked=r["linked"], hasPath=bool(r["needs"]), gap=r["gap"])
                  for r in review.joined]
     emit(0, dict(kind="ready", parentSha256=review.planner.parent, inventorySha256=control_focus.INVENTORY,
-                 linksSha256=finite_paths.LINKS, publisher=review.publisher, questions=inventory))
+                 linksSha256=finite_paths.LINKS, publisher=review.publisher, questions=inventory,
+                 experiments=list(review.experiments.imports)))
     for n, line in enumerate(source, 1):
         try:
             data = json.loads(line)

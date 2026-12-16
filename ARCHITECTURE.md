@@ -455,6 +455,9 @@ The [offline reader](llm-dlc/tools/loop_review/finite_worker.py) binds the new p
 The [contract adapter](llm-dlc/tools/loop_review/optional_audit.py) grades registered string returns and file digests under the original finite rule.
 A [new publisher exchange](llm-dlc/tools/loop_review/finite_answer.py) registers the earlier policy and the new branch together before calling the same generated draft.
 Only a separate signed reply covering the complete new input and omission tests can provide the edited publisher’s verdicts on these readings.
+The [experiment export](llm-dlc/tools/loop_review/consequences.md#reuse-a-branch-on-another-proposal) preserves the original pick, measurement and signed exchange.
+The [matcher](llm-dlc/tools/loop_review/finite_match.py) rechecks each supplied experiment on its original parent against the active publisher before considering its readings for another proposal.
+The caller pins the complete private payload. A changed setup keeps every dependent verdict unavailable.
 Only the runner acts on live jobs.
 [Worker claims](jobs/assembly_capacity.py) stage outside the active ledger before an exclusive link or a download charge update.
 Under the same budget lock the [runner](jobs/pipeline.py) releases claims and on restart clears interrupted writes and dead local owners.
