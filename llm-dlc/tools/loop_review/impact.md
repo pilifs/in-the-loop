@@ -178,6 +178,8 @@ This requirement applies even if the proposed rule intentionally changes the req
 A changed step limit can block a path even when every job limit stays the same.
 Every qualification using an earlier measurement also needs its original measuring job.
 The review holds other inputs fixed and makes no new JVM claim.
+Use [paths](paths.md) to include preparation of the inputs and handoffs between launches.
+It can replay the same answer packet with `--answers`.
 
 To reproduce the [step-only example](../../loops/getintheloop-north-star-results.md#a-one-second-edit-to-the-step-rule), change a copy of the rule.
 The check should return 1.

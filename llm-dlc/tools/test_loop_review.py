@@ -35,6 +35,38 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_resolution_can_block_a_question_through_two_unchanged_inputs(self):
+        from loop_review import path_graph
+
+        ready = "2026-12-03T12:00:00Z"
+        facts = dict(build=dict(startedAt=ready),
+                     resolve=dict(purpose="resolve", status="passed", startedAt="2026-12-03T11:59:00Z",
+                                  finishedAt="2026-12-03T12:01:00Z"))
+        link = dict(resolver="resolve", key="a"*64, bundleSha256="b"*64, outputSha256="c"*64,
+                    basis="output", receiptAt=ready, gap=None)
+        inputs = dict(gates={"build": dict(readiness=1)}, supply=dict(consumers=[dict(job="build", inputs=[link])]))
+        nodes = {k: dict(kind="job", needs=[], gap=None, receiptSha256="d"*64, status="passed", wall=1)
+                 for k in ("job/build", "job/resolve", "job/check")}
+        # The bundle is available while the resolution is still reporting its own success.
+        self.assertEqual(path_graph._supply(nodes, inputs, facts)["early"], 1)
+        nodes["phase/domain"] = dict(kind="phase", needs=["job/build"], gap="no recorded invocation")
+        nodes["job/check"]["needs"].append("phase/domain")
+        q = dict(needs=["job/check", "job/build"], verdict="refuted")
+        base = dict(nodes=nodes, questions=[q], questionsTotal=2)
+        order = path_graph.order(nodes)
+        cited, required = path_graph.required(nodes, order, [q])
+        self.assertEqual((cited, required), (set(q["needs"]), set(nodes)))
+        self.assertEqual(path_graph.consequences(base, order, {})["states"], ["unknown"])
+        affected = path_graph.consequences(base, order, {"job/resolve": {}})
+        self.assertEqual(affected["summary"]["questions"], dict(available=0, unknown=1, blocked=1,
+                         blockedRefutations=1, indirect=1, alreadyUnknown=1))
+        both = path_graph.consequences(base, order, {"job/resolve": {}, "job/check": {}})
+        self.assertEqual(both["blocked"], affected["blocked"])
+        self.assertEqual(both["shadowed"], ["job/check"])
+        link["receiptAt"] = "2026-12-03T12:00:01Z"
+        with self.assertRaisesRegex(ValueError, "clock contradicts"):
+            path_graph._supply(nodes, inputs, facts)
+
     def test_setup_change_withholds_a_refutation_at_an_unchanged_jvm_request(self):
         from loop_review import claims
 

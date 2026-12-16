@@ -79,11 +79,18 @@ def _jobs(tree, history, audit, scopes, needed, uncollected):
 
 
 def at(revision):
-    tree = capture.LocalTree(ROOT, revision)
+    return collect(capture.LocalTree(ROOT, revision))[1]
+
+
+def collect(tree, observe=None):
+    """Collect phase inputs and optional worker dependencies from exactly the same reconciliation."""
+    revision = tree.sha
     launches = _launches(tree)
     audit, scopes, uncollected = Audit(), {}, {}
 
     def remember(job, result):
+        if observe:
+            observe(job, result)
         if scope := assembly_records.identity(job):
             scopes[job["id"]] = scope
             if not result:
@@ -104,8 +111,10 @@ def at(revision):
         for worker in path["workers"]:
             worker["receiptSha256"] = pins[worker["job"]]
         needed.update(pins)
-    return dict(schema="factory-proof-inputs/v1", revision=revision, historySha256=sha,
-                questionEvidenceSha256=checked["evidenceSha256"], costsSha256=phase_costs.SHA256,
-                rosterSha256=phase_costs.ROSTER_SHA256, jobsTotal=len(history["jobs"]),
-                questionsTotal=len(evidence["rows"]), launches=launches,
-                jobs=list(_jobs(tree, history, audit, scopes, needed, uncollected)), questions=checked["paths"])
+    projection = dict(
+        schema="factory-proof-inputs/v1", revision=revision, historySha256=sha,
+        questionEvidenceSha256=checked["evidenceSha256"], costsSha256=phase_costs.SHA256,
+        rosterSha256=phase_costs.ROSTER_SHA256, jobsTotal=len(history["jobs"]),
+        questionsTotal=len(evidence["rows"]), launches=launches,
+        jobs=list(_jobs(tree, history, audit, scopes, needed, uncollected)), questions=checked["paths"])
+    return history, projection

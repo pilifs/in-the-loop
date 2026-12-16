@@ -43,11 +43,15 @@ def at(revision, promotion=None):
         inputs[job["id"]] = project(job, receipt)
 
     history = capture.capture(tree, observe=observe)
+    return dict(schema=HISTORY, history=history, inputs=inputs, versions=runner_versions(tree, history, inputs),
+                promotion=published.attest(history, promotion) if promotion else None)
+
+
+def runner_versions(tree, history, inputs):
     # Bind each timed admission to the scheduler at the commit the worker named.
     versions = {}
     for fact in history["jobs"]:
         commit = fact.get("runnerCommit")
         if commit and fact.get("admittedAt") and inputs[fact["id"]]["needs"] and commit not in versions:
             versions[commit] = worker_version.read(tree, commit)
-    return dict(schema=HISTORY, history=history, inputs=inputs, versions=versions,
-                promotion=published.attest(history, promotion) if promotion else None)
+    return versions

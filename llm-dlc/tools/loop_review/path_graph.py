@@ -1,0 +1,212 @@
+"""Bind worker and launch inputs, then stop each path at its own first unsupported request."""
+from collections import Counter
+from graphlib import TopologicalSorter
+
+from . import admission, bundle, encode, proof_fork
+
+
+def _receipt(fact):
+    if fact.get("gap"):
+        return None
+    hashes = {s["sha256"] for s in fact["sources"] if s["path"].endswith("/result.json")}
+    if len(hashes) != 1 or not any(s["path"].endswith("/index.json") for s in fact["sources"]):
+        raise ValueError(f"missing indexed result for {fact['id']}")
+    sha, = hashes
+    bundle._hex(sha)
+    return sha
+
+
+def _gates(nodes, history, data, facts):
+    """A missing admission clock can still leave an unambiguous, explicitly named input."""
+    gates = data["gates"]
+    _, rows = admission.context(dict(schema=admission.HISTORY, inputs=gates, versions=data["versions"],
+                                     history=history, promotion=None), None)
+    superseded = {r["supersedes"] for r in gates.values()}
+    counts = Counter()
+    for row in rows:
+        if row["violations"]:
+            raise ValueError(f"prerequisite gate conflict for {row['id']}")
+        node = nodes["job/" + row["id"]]
+        for edge in row["needs"]:
+            if not row["gap"]:
+                provider = edge["by"]
+                basis = "admission"
+            else:
+                provider = edge["job"]
+                parent = facts[provider]
+                finish = admission.clock(parent.get("finishedAt"))
+                start = admission.clock(facts[row["id"]].get("startedAt"))
+                if (provider in superseded or parent.get("status") != "passed" or not finish
+                        or not start or finish >= start):
+                    node["prerequisites"].append(dict(job=provider, by=None, basis=row["gap"]))
+                    counts["unknown"] += 1
+                    node["gap"] = node["gap"] or row["gap"]
+                    continue
+                basis = "declaration"
+            node["prerequisites"].append(dict(job=edge["job"], by=provider, basis=basis))
+            counts[basis] += 1
+            node["needs"].append("job/" + provider)
+    return dict(counts)
+
+
+def _supply(nodes, data, facts):
+    """Validate the entire declared range, including consumers without a worker result."""
+    supply = data["supply"]
+    consumers = supply["consumers"]
+    expected = {k: v["readiness"] for k, v in data["gates"].items() if v["readiness"]}
+    if [r["job"] for r in consumers] != sorted(expected):
+        raise ValueError("incomplete readiness inventory")
+    resolvers = {}
+    matched = early = 0
+    for record in consumers:
+        key, links = record["job"], record["inputs"]
+        node = nodes["job/" + key]
+        node["inputs"] = links
+        operations = [e["key"] for e in links]
+        if len(operations) != expected[key] or operations != sorted(set(operations)):
+            raise ValueError(f"ambiguous readiness dependencies for {key}")
+        for link in links:
+            bundle._hex(link["key"])
+            if link["gap"]:
+                if any(v is not None for k, v in link.items() if k not in ("key", "gap")):
+                    raise ValueError("readiness gap claims supporting evidence")
+                node["gap"] = node["gap"] or link["gap"]
+                continue
+            source = link["resolver"]
+            resolver = facts[source]
+            bundle._hex(link["bundleSha256"])
+            if link["basis"] == "output" or link["outputSha256"] is not None:
+                bundle._hex(link["outputSha256"])
+            if (resolver["purpose"] != "resolve" or resolver.get("status") != "passed" or not node["receiptSha256"]
+                    or link["basis"] not in ("conclusion", "output") or resolvers.setdefault(source, link) != link):
+                raise ValueError(f"inconsistent resolution for {key}")
+            # The bundle can be laid before its producer finishes reporting and collecting.
+            ready = admission.clock(link["receiptAt"])
+            start, end = (admission.clock(resolver[k]) for k in ("startedAt", "finishedAt"))
+            use = admission.clock(facts[key]["startedAt"])
+            if not all((ready, start, end, use)):
+                node["gap"] = node["gap"] or "missing readiness clock"
+            elif not start <= ready <= min(end, use):
+                raise ValueError(f"readiness clock contradicts use by {key}")
+            else:
+                early += use < end
+                matched += 1
+            node["needs"].append("job/" + source)
+    return dict(declared=sum(expected.values()), consumers=len(consumers), resolvers=len(resolvers),
+                matched=matched, early=early)
+
+
+def _launches(nodes, proof, branch):
+    report = proof_fork.review(proof, **(branch["proposal"] if branch is not None else {}))
+    if branch is not None and encode(report["branch"]) != encode(branch):
+        raise ValueError("proof fork differs from replay on this cohort")
+    previous, changes = {}, {}
+    for row in report["rows"]:
+        key = "phase/" + row["run"]
+        stage, gen = row["stage"], row["generation"]
+        needs = [] if stage == "generate" else [previous[gen]]
+        needs.extend("job/" + t["job"] for t in row.get("tasks", []))
+        previous[gen] = key
+        if row["outcome"] == "fresh":
+            changes[key] = dict(after=None, steps=[])
+        # Without a launch edit the choice is held fixed. Even an unobserved
+        # choice cannot supply its old answer after one of its inputs changes.
+        nodes[key] = dict(kind="phase", needs=needs, gap=row.get("gap") if branch is not None else None,
+                          invocationGap=row.get("gap"), run=row["run"], stage=stage, case=row["case"],
+                          generation=gen, start=row["start"], handoffSha256=row.get("handoffSha256"),
+                          effort=row.get("invocation", {}).get("effort"),
+                          proposedEffort=row.get("proposed", {}).get("effort"),
+                          reportedCents=row.get("cost", {}).get("reportedCents"))
+        for job in row["jobs"]:
+            nodes["job/" + job["id"]]["needs"].append(key)
+    return changes
+
+
+def graph(history, sha, data, branch):
+    proof, supply = data["proof"], data["supply"]
+    if (data["schema"] != "factory-path-inputs/v1" or supply["schema"] != "factory-readiness-links/v1"
+            or any(x["historySha256"] != sha or x["revision"] != history["revision"] for x in (proof, supply))
+            or proof["jobsTotal"] != len(history["jobs"]) or not 0 < len(proof["questions"]) <= proof["questionsTotal"]):
+        raise ValueError("path inputs differ from the time history")
+    nodes = {}
+    facts = {r["id"]: r for r in history["jobs"]}
+    for key, r in facts.items():
+        nodes["job/" + key] = dict(kind="job", id=key, needs=[], inputs=[], prerequisites=[], purpose=r.get("purpose"),
+                                   startedAt=r.get("startedAt"), finishedAt=r.get("finishedAt"),
+                                   status=r.get("status"), wall=r.get("wall"), before=r.get("timeout"),
+                                   receiptSha256=_receipt(r), gap=r.get("gap"))
+    for job in proof["jobs"]:
+        k = job["id"]
+        if (nodes["job/" + k]["receiptSha256"] != job["receiptSha256"]
+                or any(job[f] != facts[k].get(f) for f in ("purpose", "attempt", "status", "sourceCommit", "wall"))
+                or not job["gap"] and job["specSha256"] != facts[k]["specSha256"]):
+            raise ValueError(f"proof job differs from time history for {k}")
+    gates = _gates(nodes, history, data, facts)
+    counts = _supply(nodes, data, facts)
+    launches = _launches(nodes, proof, branch)
+    for node in nodes.values():
+        node["needs"] = sorted(set(node["needs"]))
+    questions = [dict(q, needs=sorted({"job/" + w["job"] for w in q["workers"]})) for q in proof["questions"]]
+    return dict(nodes=nodes, questions=questions, questionsTotal=proof["questionsTotal"], gates=gates,
+                invocations=sum(not r.get("gap") for r in proof["launches"]),
+                supply=counts, branch=branch), launches
+
+
+def order(nodes):
+    return list(TopologicalSorter({key: node["needs"] for key, node in nodes.items()}).static_order())
+
+
+def required(nodes, ordered, questions):
+    """Every cited job and every known ancestor must retain its request, even if another root also changes."""
+    direct = {key for q in questions for key in q["needs"]}
+    all_inputs = set(direct)
+    for key in reversed(ordered):
+        if key in all_inputs:
+            all_inputs.update(nodes[key]["needs"])
+    return direct, all_inputs
+
+
+def consequences(base, ordered, changed):
+    nodes = base["nodes"]
+    blocked, gaps, shadowed = set(), set(), set()
+    for key in ordered:
+        row = nodes[key]
+        if row["gap"] or not gaps.isdisjoint(row["needs"]):
+            gaps.add(key)
+        if not blocked.isdisjoint(row["needs"]):
+            blocked.add(key)
+            if key in changed:
+                shadowed.add(key)
+        elif key in changed:
+            blocked.add(key)
+    unknown = gaps - blocked
+    states = []
+    refuted = indirect = incomplete = 0
+    for q in base["questions"]:
+        needed = q["needs"]
+        if not blocked.isdisjoint(needed):
+            states.append("blocked")
+            refuted += q["verdict"] == "refuted"
+            indirect += not any(key in changed for key in needed)
+            incomplete += not gaps.isdisjoint(needed)
+        else:
+            states.append("available" if gaps.isdisjoint(needed) else "unknown")
+    counts = Counter(states)
+    questions = dict(available=counts["available"], blocked=counts["blocked"], blockedRefutations=refuted,
+                     unknown=counts["unknown"] + base["questionsTotal"] - len(states), indirect=indirect,
+                     alreadyUnknown=incomplete)
+
+    def totals(kind):
+        keys = {k for k, row in nodes.items() if row["kind"] == kind}
+        return dict(changed=len(keys.intersection(changed)), dependent=len((keys & blocked) - changed.keys()),
+                    unknown=len(keys & unknown), first=next((k for k in ordered if k in keys and k in changed
+                                                             and k not in shadowed), None))
+
+    jobs, phases = totals("job"), totals("phase")
+    affected = [row for k, row in nodes.items() if k in blocked and row["kind"] == "job"]
+    jobs.update(blockedPasses=sum(r["status"] == "passed" for r in affected),
+                blockedSeconds=round(sum(r["wall"] or 0 for r in affected), 3),
+                unmeasured=sum(r["wall"] is None for r in affected))
+    phases["blockedCents"] = sum(nodes[k].get("reportedCents") or 0 for k in blocked)
+    return dict(changed=changed, blocked=sorted(blocked), unknown=sorted(unknown), shadowed=sorted(shadowed),
+                states=states, summary=dict(jobs=jobs, phases=phases, questions=questions))

@@ -369,21 +369,13 @@ def _describe(report, replay, *, witnessed=False):
     print("Scope · normalized job limits, step limits and warnings. No worker execution or new stop decisions.")
 
 
-def run(args, offline):
-    if args.answers and any(getattr(args, k, None) for k in ("save", "save_case", "runner_time", "timeout_policy")):
-        raise ValueError("use saved answers separately from a candidate run")
-    questions = _questions(args)
-    if args.answers and args.history:
-        sys.addaudithook(offline)
-    history, sha, evidence, extra = _inputs(args)
+def evaluate(args, history, sha, intent, *, evidence=None, extra=None):
+    """Use the same answer packet for the time review and its dependent proof paths."""
     saved = bundle.read(args.answers) if args.answers else None
-    intent = bundle.read(args.intent) if args.intent else None
     if args.answers:
-        if not args.history:
-            sys.addaudithook(offline)
         if saved["intentSha256"] != (digest(encode(intent)) if intent is not None else None):
             raise ValueError("supply the same --intent used to record these answers")
-        if args.history:
+        if extra is None:
             extra = saved["referenceInbox"]
         if not isinstance(saved["rounds"], list) or len(saved["rounds"]) != 3:
             raise ValueError("expected all three answer rounds")
@@ -401,6 +393,21 @@ def run(args, offline):
                   intentSha256=report["impact"]["intentSha256"], referenceInbox=extra, rounds=rounds, reportSha256=pin)
     if args.answers and encode(saved) != encode(packet):
         raise ValueError("recorded answers do not reproduce this review")
+    return report, packet
+
+
+def run(args, offline):
+    if args.answers and any(getattr(args, k, None) for k in ("save", "save_case", "runner_time", "timeout_policy")):
+        raise ValueError("use saved answers separately from a candidate run")
+    questions = _questions(args)
+    if args.answers and args.history:
+        sys.addaudithook(offline)
+    history, sha, evidence, extra = _inputs(args)
+    if args.answers and not args.history:
+        sys.addaudithook(offline)
+    intent = bundle.read(args.intent) if args.intent else None
+    report, packet = evaluate(args, history, sha, intent, evidence=evidence, extra=extra)
+    pin = packet["reportSha256"]
     # Saved answers and the runner test case still describe only the rule.
     # The optional review digest binds both the answers and the consumer paths.
     result = report
@@ -415,7 +422,7 @@ def run(args, offline):
         raise ValueError("impact report differs from the supplied pin")
     if getattr(args, "save_case", None):
         from . import runner_case
-        case = runner_case.freeze(report, rounds)
+        case = runner_case.freeze(report, packet["rounds"])
         files.put(args.save_case, (json.dumps(case, indent=2, sort_keys=True) + "\n").encode())
         print(f"Reproduced every question with {len(case['jobs']):,} receipts · "
               f"{sum(case['distinct'].values()):,} distinct historical inputs", file=sys.stderr)

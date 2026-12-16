@@ -1,5 +1,11 @@
 # Review a change to the factory
 
+## Trace the inputs behind a result
+
+[Check a runner edit across the factory](paths.md) with `python3 llm-dlc/tools/loop.py paths --source --check`.
+Follow a changed resolution job to the prepared inputs of a test, then to the proof launch and published questions that used it.
+[Compare four proposals offline](paths.md#try-a-proposal) and save the one that preserves the evidence you need.
+
 ## Fork a real proof run
 
 [Compare two effort changes on jsoup #2615](fork.md).

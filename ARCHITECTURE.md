@@ -298,6 +298,13 @@ The [importer](llm-dlc/tools/loop_review/claim_capture.py) checks the plan, hand
 The [reader](llm-dlc/tools/loop_review/claims.py) checks each cited receipt, withholds the link after any changed request and derives named or purpose exceptions.
 With [earlier evidence](llm-dlc/tools/loop_review/claims.md#challenge-the-exceptions-with-earlier-evidence), the [origin checks](llm-dlc/tools/loop_review/claim_origins.py) bind copied results to the original assessment and reused measurements to both worker receipts.
 The [browser](llm-dlc/tools/loop_review/claims_page.py) returns an ordinary time receipt for the selected alternative.
+[Dependency review](llm-dlc/tools/loop_review/paths.md) follows changes upstream of these citations.
+The [importer](llm-dlc/tools/loop_review/path_capture.py) takes worker prerequisites, proof launch links and [readiness inputs](llm-dlc/tools/loop_review/supply_capture.py) from one job reconciliation.
+It identifies the job that supplied the actual bundle and can check a collected output when the runner recorded no readiness verdict.
+The [reader](llm-dlc/tools/loop_review/path_graph.py) checks receipt times separately from job completion and traces unsupported inputs through handoffs, phase starts and their jobs.
+The [comparison](llm-dlc/tools/loop_review/paths.py) accepts time proposals, the same implemented answers as a working-tree review and an optional proof fork.
+The [browser](llm-dlc/tools/loop_review/paths_page.py) can return a proposal preserving the named upstream jobs or their entire purposes.
+These choices affect replay alone.
 [Working-tree review](llm-dlc/tools/loop_review/impact.md) compares two candidate source files against a pinned history and optional declaration of intent.
 The [impact reader](llm-dlc/tools/loop_review/impact.py) asks for budgets, step limits under those budgets and supported warnings in separate local processes.
 It builds the same three-file candidate as a signed source review.

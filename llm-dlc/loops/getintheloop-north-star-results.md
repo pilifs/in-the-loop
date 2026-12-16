@@ -19,6 +19,47 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## When the worker that prepared the input changes
+
+[Reproduce the comparison](../tools/loop_review/paths.md) at `73efcaffb19e9e7c4bdada73914ec6077f4510e9`.
+A 2× stall threshold applied only to resolution jobs changed 720 requests, crossed no measured step and matched all 71 generated checks.
+The [direct comparison](../tools/loop_review/impact.md#check-published-jvm-observations) kept all 1,021 cited paths when holding the prepared inputs fixed.
+Following the same answers back to the jobs that supplied those inputs blocked **all 1,021**, including six refutations.
+For Commons Codec #455 the [resolution](../../verification/results/2026/12/03/20261203-093335-resolve-588d6661a380-commons-codec-455-b/result.json) supplied the [setup test](../../verification/results/2026/12/03/20261203-093000-verification-intake-commons-codec-455-la-71fbd946/result.json) for both assessments.
+
+A second source edit shortened 4,800 seconds to 4,799 when the purpose was resolve, the estimate 1,200 seconds and the override absent.
+No step crossed. It changed 41 requests and affected another 158 jobs and eight launches.
+The 77 blocked questions included [Reactor #4440](../../verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/review.json) question `early`.
+All 77 kept the same time limits on their cited jobs. The affected launches had US$45.08 of original watcher charges. The cost and responses to new requests remain unknown.
+
+The [1× time proposal](../tools/loop_review/examples/earlier-stall-checks.json) gave these alternatives across 4,031 jobs.
+
+| Exceptions | Direct request changes | Additional jobs affected | Launches affected | Linked questions blocked |
+|---|---:|---:|---:|---:|
+| None | 1,949 | 327 | 51 | 1,021 |
+| 234 cited jobs | 1,715 | 561 | 51 | 1,021 |
+| 373 including upstream jobs | 1,576 | 275 | 5 | 0 |
+| Four purposes | 589 | 0 | 0 | 0 |
+
+The 139 additional exceptions kept 137 resolutions and two earlier verification jobs for JSON-java #1083.
+The named proposal requires conflicting answers to 28 identical budget inputs. The purpose rule can be implemented directly.
+The [2× purpose edit](../tools/loop_review/examples/protect-jvm.json) also kept every linked path and crossed five original failures with no new passing crossing.
+Combining it with the jsoup setup effort fork blocked 22 questions despite unchanged cited limits.
+With the additional invocation checks, 505 questions had matching inputs and 754 were unknown, including 260 outside the JVM links.
+
+The import matched 777 of 936 readiness dependencies to 394 producers.
+It used 752 resolver conclusions and 25 collected outputs. There were 158 missing worker receipts and one missing layout.
+Four consumers started before the resolver finished. The earliest support came from the ready bundle.
+Of 379 explicit job prerequisites, 161 matched at admission, 198 had a named unreplaced earlier pass and 20 remained unknown.
+None of these counts describe new worker executions.
+
+The initial import took 8.14 seconds on the same Ryzen host with local Git.
+In seven fresh processes with warm files and an empty executable search path, the standalone reader took a median 795 ms to verify the four 1× choices and 814 ms with HTML.
+The one-second source edit took 464 ms from its saved answers and 494 ms with HTML.
+These times include startup and reading and checking the pins. They exclude opening the page and executing candidate code.
+Seven reviews reproduced offline, including five byte-identical pages. Eleven altered inputs and incompatible selections failed.
+Chromium at 390 and 1,280 pixels followed the paths without external requests. All 22 downloads matched the CLI files.
+
 ## One setup used by two proof runs
 
 [Fork jsoup #2615](../tools/loop_review/fork.md) at `73efcaffb19e9e7c4bdada73914ec6077f4510e9`.

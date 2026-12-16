@@ -1,0 +1,109 @@
+# Follow a change through the inputs behind a result
+
+A JVM comparison can lose a required input even if every job it cites keeps the same limits.
+[Commons Codec #455](../../../verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/review.json) used a setup test that ran on a prepared bundle.
+Which worker supplied that bundle? Would the proposed rule still ask it the same question?
+
+## Try a proposal
+
+Use a local checkout with Git history and Python 3.11 or newer.
+The first call imports the reference cohort at `73efcaffb19e9e7c4bdada73914ec6077f4510e9`.
+The disposable cache in `~/.cache/in-the-loop/loop-review` is checked against the reader's pins.
+Every output needs a new file. Keep the history, evidence, proposals and pages private.
+
+```sh
+tool=llm-dlc/tools/loop.py
+ex=llm-dlc/tools/loop_review/examples
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/paths.XXXXXXXX")
+cp "$ex/earlier-stall-checks.json" "$out/change.json"
+python3 "$tool" paths --intent "$out/change.json" --protect cited \
+  --save-history "$out/factory.loop" --save-evidence "$out/inputs.loop" --html "$out/review.html" \
+  --expect 866b3a264989fbf490ee55189b444be33e887b28b7df27d397db8f2b69a8654e
+```
+
+Open **Blocked refutation**. The original prediction failed on the parent revision.
+Open the first step of the path, then follow **Used by** back to the setup test.
+Expand its **Readiness bundle** to compare the operation key, bundle digest and resolver output.
+Return to the question and change the proposal. Each choice starts from the supplied declaration.
+
+| Choice | What the reader keeps |
+|---|---|
+| As proposed | The supplied time policy and its exceptions |
+| Keep cited jobs | Also restore changed requests for every worker directly cited on a linked JVM path |
+| Keep upstream jobs too | Also restore changed requests for each known worker on the way to those citations |
+| Keep whole purposes | Extend these exceptions and inherited job exceptions to their purposes across the entire cohort |
+
+**Save time receipt** returns an ordinary proposal for [verify](README.md#change-a-rule).
+A worker cannot in general implement exceptions by historical job ID.
+The purpose choice can retain many unrelated jobs. Check it against all results.
+A preserved worker time rule still leaves any altered model inputs unresolved.
+
+```sh
+python3 "$tool" paths --intent "$out/change.json" --protect inputs --check --save "$out/inputs.json"
+python3 "$tool" paths --intent "$out/change.json" --protect purposes --check --save "$out/purposes.json"
+python3 "$tool" verify "$out/factory.loop" "$out/purposes.json" --draft-rule "$out/runner_time.py"
+```
+
+## Compare the actual implementation
+
+Use `paths --source` on a trusted Linux checkout with Bubblewrap.
+It runs the same three rounds as [impact](impact.md), including effective step limits and generated controls.
+The default expectation is preservation. Supply `--intent` to declare permitted differences.
+Changing just a warning does not change the worker's request.
+
+```sh
+python3 "$tool" paths --source --intent "$out/purposes.json" --runner-time "$out/runner_time.py" \
+  --check --save-answers "$out/answers.json" --html "$out/source.html"
+```
+
+For a counterexample, shorten the budget only for resolution jobs.
+The direct check holds prepared inputs fixed. The second check follows the jobs that made them.
+Expect exit 1 from the last command, even with the same answers, matching rules and no new crossings.
+
+```sh
+python3 "$tool" diff "$out/factory.loop" --multiplier 2 --allow resolve \
+  --keep build --keep legacy --keep maintenance --keep test --keep verify --save "$out/resolve.json"
+python3 "$tool" verify "$out/factory.loop" "$out/resolve.json" --draft-rule "$out/resolve.py"
+python3 "$tool" impact --claims --check --runner-time "$out/resolve.py" --intent "$out/resolve.json" \
+  --save "$out/resolve-answers.json"
+python3 "$tool" paths --intent "$out/resolve.json" --answers "$out/resolve-answers.json" \
+  --html "$out/resolve.html" --check --expect 437357f172cc1179e2692733558a6bc12910dff8cd4c0f3bb0c8b7c1758fdddc
+```
+
+## Send the review or combine it with a proof fork
+
+Give the recipient the original time receipt, history and dependency inputs. Obtain the evidence and report digests independently.
+An implementation comparison also needs the original answers. A launch change needs the saved [phase fork](fork.md).
+Use a trusted [offline reader](README.md#share-and-verify).
+The recipient can reproduce all included alternatives without Git, a network or a candidate process.
+
+```sh
+python3 "$tool" reader "$out/reader.pyz"
+pin=bd4a2252311cee8cb3a892b67fffbc8d76bb1ede0c8b83a286aa49a23a4f6c77
+python3 -I -S "$out/reader.pyz" paths "$out/factory.loop" --evidence "$out/inputs.loop" "$pin" \
+  --intent "$out/change.json" --protect cited --html "$out/received.html" \
+  --expect 866b3a264989fbf490ee55189b444be33e887b28b7df27d397db8f2b69a8654e
+cmp "$out/review.html" "$out/received.html"
+gen=192a2eeaef305bc5bf29ac3335ced287b02ddc3f7ca1ff19dc4cbb999fcc2544
+python3 "$tool" fork --generation "$gen" --stage setup --effort medium --save "$out/fork.json"
+python3 "$tool" paths --intent "$ex/protect-jvm.json" --branch "$out/fork.json" --html "$out/shared.html" \
+  --expect 03b0dc5ed56c48a6ae2181b95be259bbe95cae782db58ee4cd03e224eed4a5e6
+```
+
+Select **Indirect change** in the last page. The original jsoup setup supported two assessments.
+The worker limits match. The earlier request to the model has changed.
+The unchanged launch choices in a time-only comparison are fixed inputs.
+With a fork, the reader also requires comparable invocation evidence along the linked launches.
+A missing invocation leaves those dependent results unknown unless another change already blocks them.
+
+## Evidence boundary
+
+* The [importer](path_capture.py) uses one reconciliation for all four inputs. With `--rev COMMIT` it reconstructs them at an exact local revision carrying the study records. Include the history and `--evidence FILE SHA256` to compare the received projection against Git.
+* [Readiness](supply_capture.py) follows the consumer's named producer, the exact operation key, worker specification, fulfilled pass and bundle digest. Where the conclusion records no verdict, the resolver's output inventory must match the bytes of a ready receipt in Git. A later copy at the same path cannot replace the producer's original conclusion. No private bundle is read. The consumer's recorded use establishes the link even if its start and receipt time tie.
+* [Explicit prerequisites](admissions.md) use the historical admission check where supported. A named, unreplaced pass finishing before the consumer starts can establish a declared dependency even without an admission clock. The record distinguishes these bases. Missing and ambiguous links remain gaps.
+* The [reader](path_graph.py) follows phase succession, shared setup tasks, job ownership, readiness and prerequisite edges in dependency order. A changed job or step limit leaves the worker response open. A known blocker takes precedence over a gap. An edit reached by another edit is counted once and marked in `shadowed`. The comparison lists every changed rule answer on recorded inputs, including ones whose execution is now uncertain.
+* `--check` rejects a blocked linked question, a time decision outside the declared scope, implementation drift or a failed generated control. Unknown paths remain visible on success. Baseline conflicts and violations of time limits stop the comparison. No comparison predicts scheduling, cancellation, retries, new charges or verdicts. Submissions without a supported launch link and other unobserved inputs stay fixed.
+* The report pin binds the graph, selected proposal, alternative results and any source or branch comparison. Each result describes only this cohort. Saved time receipts and answer packets retain their narrower scopes. The dependency inputs are an unsigned import. The reader cannot authenticate worker or provider execution.
+
+[Recorded results](../../loops/getintheloop-north-star-results.md#when-the-worker-that-prepared-the-input-changes)
