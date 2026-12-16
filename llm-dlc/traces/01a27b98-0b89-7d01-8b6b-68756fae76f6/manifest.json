@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T03:37:13.073Z",
-  "duration_seconds": 22341,
+  "ended": "2026-12-16T03:40:16.150Z",
+  "duration_seconds": 22524,
   "stats": {
     "turns": 14,
-    "api_calls": 1744,
-    "tool_calls": 2954,
+    "api_calls": 1759,
+    "tool_calls": 2977,
     "tool_errors": 40,
     "compactions": 11,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 3248980,
-      "output_tokens": 708438,
-      "cache_read_input_tokens": 329257169,
+      "input_tokens": 3258361,
+      "output_tokens": 712444,
+      "cache_read_input_tokens": 332329674,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1533,
-    "Bash": 1245,
+    "exec": 1548,
+    "Bash": 1253,
     "apply_patch": 82,
     "spawn_agent": 40,
     "followup_task": 26,
@@ -241,24 +241,24 @@
     {
       "index": 11,
       "started": "2026-12-16T03:18:40.395Z",
-      "ended": "2026-12-16T03:37:13.073Z",
+      "ended": "2026-12-16T03:40:16.150Z",
       "turns": 1,
-      "api_calls": 93,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 197826,
-        "output_tokens": 34563,
-        "cache_read_input_tokens": 13145619,
+        "input_tokens": 207207,
+        "output_tokens": 38569,
+        "cache_read_input_tokens": 16218124,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 200279
+      "peak_context_tokens": 209433
     }
   ],
   "log": {
-    "sha256": "a4eeb5d83658276c49e621f5580e52551bd9d7b5cb1634636cf5aada8c281e33",
-    "bytes": 25962273,
-    "lines": 13941,
+    "sha256": "408bf8c9770389d6cee7cdd31f9990d84229f6a9f7b92d2016aa10ca081663cc",
+    "bytes": 26054217,
+    "lines": 14063,
     "gzip_bytes": null,
-    "cutId": "d15b25ab9aa0cc93da566bab9ebf46f7738b2589a4ac78a0e8b8bfbc76036f23",
+    "cutId": "2c0f8ad4418e218883e0b28761a3a69cb4d1cb44971c8278a63494cddde83f53",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -567,6 +567,14 @@
       "summary": "Check that new workers report each corrected rule call",
       "body": "A collection can contain passing jobs with the reviewed source and still miss the inputs that exposed a bug. Group the earlier discrepancies by their typed arguments. Require a new receipt with the witnessed answer for each, retain the earlier evidence and show the follow-up only on its selected attempt.\n\nSeven disposable jobs passed. Three old discrepancies reduced to two calls. The audit stayed open with two matching jobs and passed with a third that exercised the missing 91-second step. The isolated reader and restored Git history agreed at all three revisions. Checked 12 adverse variants, Chromium at two widths and independent reversions of both rules. All 286 selected tests and cost lint passed.",
       "log_sha256": "a4eeb5d83658276c49e621f5580e52551bd9d7b5cb1634636cf5aada8c281e33"
+    },
+    {
+      "change_id": "okksormsmnwvroslpkqqlskoxroutkxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse verified inputs across a source review and its repair",
+      "body": "A parent review could reproduce the same declaration three times before a teammate saw the result. Reuse the checked policy only for identical canonical receipts in one verification and keep the original comparison available to the repair. Every edit still needs its own three rounds of answers.\n\nIn seven paired trials, checking the two drafts took a median 774 ms instead of 1,049 ms and rendering them took 884 ms instead of 1,181 ms. The three-draft audit fell from 1,168 to 891 ms. Earlier JSON, HTML, digests, return codes and patch bytes reproduced. All 23 selected tests passed.",
+      "log_sha256": "408bf8c9770389d6cee7cdd31f9990d84229f6a9f7b92d2016aa10ca081663cc"
     }
   ],
   "logs": {
@@ -909,6 +917,15 @@
       "lines": 13941,
       "gzip_bytes": null,
       "cutId": "d15b25ab9aa0cc93da566bab9ebf46f7738b2589a4ac78a0e8b8bfbc76036f23",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "408bf8c9770389d6cee7cdd31f9990d84229f6a9f7b92d2016aa10ca081663cc": {
+      "url": null,
+      "bytes": 26054217,
+      "lines": 14063,
+      "gzip_bytes": null,
+      "cutId": "2c0f8ad4418e218883e0b28761a3a69cb4d1cb44971c8278a63494cddde83f53",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

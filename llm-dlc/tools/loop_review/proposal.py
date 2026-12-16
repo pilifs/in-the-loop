@@ -1,4 +1,5 @@
 """Reproduce a signed source review without executing code from the proposal."""
+from dataclasses import dataclass
 import difflib
 import io
 import json
@@ -118,16 +119,26 @@ def _compare(compare, attempt, program, confirm, respond, reproduce):
     return report
 
 
-def evaluate(plan, confirm, respond, selected=None, reproduce=False, views=None):
+def _single(plan, signed=None):
+    """Reuse only a declaration already reproduced on this exact import in this verification."""
     if set(plan) != {"package", "intent", "candidates"}:
         raise ValueError("unexpected proposal registration")
     package = plan["package"]
     history = package["history"]
-    compare = impact.prepare(history, package["body"]["review"]["historySha256"], plan["intent"], history["inbox"])
+    intent, receipt = plan["intent"], package["body"]["review"]
+    inputs = history, receipt["historySha256"], intent, history["inbox"]
+    if signed is not None and encode(intent) == encode(receipt):
+        compare = impact.bind_policy(*inputs, signed["policy"])
+    else:
+        compare = impact.prepare(*inputs)
     candidates = plan["candidates"]
     if not isinstance(candidates, list) or not 1 <= len(candidates) <= witness.MAX_ATTEMPTS:
         raise ValueError(f"register between one and {witness.MAX_ATTEMPTS} candidates")
-    return attempts([(c, compare) for c in candidates], confirm, respond, selected, reproduce, views)
+    return [(candidate, compare) for candidate in candidates]
+
+
+def evaluate(plan, confirm, respond, selected=None, reproduce=False, views=None):
+    return attempts(_single(plan), confirm, respond, selected, reproduce, views)
 
 
 def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None):
@@ -166,8 +177,23 @@ def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None
     return summary, displayed
 
 
-def inspect(raw, *, expected=None, fingerprint=None, publisher=None, openings=(), selected=None, reproduce=False,
-            views=None, single=False):
+@dataclass(frozen=True)
+class Inspection:
+    """The validated registration and its reports. Only summary["ok"] indicates a passing selection."""
+    summary: dict
+    report: dict | None
+    evidence: dict
+    plan: dict
+    cases: list
+
+
+def inspect(raw, **options):
+    result = verify(raw, **options)
+    return result.summary, result.report, result.evidence
+
+
+def verify(raw, *, expected=None, fingerprint=None, publisher=None, openings=(), selected=None, reproduce=False,
+           views=None, single=False):
     sha = digest(raw)
     if expected is not None and sha != expected:
         raise ValueError("source review differs from supplied digest")
@@ -199,22 +225,21 @@ def inspect(raw, *, expected=None, fingerprint=None, publisher=None, openings=()
     except MissingFrame:
         raise ValueError("missing source review registration") from None
     if schema == FRAME:
-        _, evidence = bundle.inspect(plan["package"], openings, publisher)
-        summary, displayed = evaluate(plan, confirm, lambda *_: take(), selected, reproduce, views)
+        signed, evidence = bundle.inspect(plan["package"], openings, publisher)
+        cases = _single(plan, signed)
     elif schema == repair.FRAME:
         cases, evidence = repair.prepare(plan, publisher=publisher, openings=openings)
-        summary, displayed = attempts(cases, confirm, lambda *_: take(), selected, reproduce, views)
-        summary["repair"] = True
     else:
         cases, evidence = combination.prepare(plan["parents"], publisher=publisher, openings=openings)
         if encode(plan) != encode(combination.registration(plan["parents"], cases)):
             raise ValueError("combined registration differs from the derived programs")
-        summary, displayed = attempts(cases, confirm, lambda *_: take(), selected, reproduce, views)
-        summary["combined"] = True
+    summary, displayed = attempts(cases, confirm, lambda *_: take(), selected, reproduce, views)
+    if schema != FRAME:
+        summary["repair" if schema == repair.FRAME else "combined"] = True
     if next(frames, None) is not None:
         raise ValueError("unexpected frame after the registered attempts")
     summary.update(transcriptSha256=sha, fingerprint=key, pinned=fingerprint is not None, filePinned=expected is not None)
-    return summary, displayed, evidence
+    return Inspection(summary, displayed, evidence, plan, cases)
 
 
 def arguments(parser):

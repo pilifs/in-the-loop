@@ -126,21 +126,20 @@ def prepare(plan, *, publisher=None, openings=()):
         raise ValueError("expected a pinned source review and attempt")
     bundle._hex(parent["sha256"])
     n = parent["attempt"]
-    summary, report, evidence = proposal.inspect(parent["review"].encode("ascii"), expected=parent["sha256"],
-                                                selected=n, publisher=publisher, openings=openings, single=True)
-    if not summary["ok"]:
+    old = proposal.verify(parent["review"].encode("ascii"), expected=parent["sha256"], selected=n,
+                          publisher=publisher, openings=openings, single=True)
+    if not old.summary["ok"]:
         raise ValueError("start from a complete matching source review")
-    audit = audit_runner.audit(plan["collection"], summary, report)
+    audit = audit_runner.audit(plan["collection"], old.summary, old.report)
     bundle._check(audit["collectionSha256"], plan["pin"], "runner collection")
-    case = _case(audit, report["policy"])
+    case = _case(audit, old.report["policy"])
     candidates = plan["candidates"]
     if not isinstance(candidates, list) or not 1 <= len(candidates) <= witness.MAX_ATTEMPTS:
         raise ValueError(f"register between one and {witness.MAX_ATTEMPTS} candidates")
-    old = original(plan)
-    before = old["candidates"][n-1]["sources"]
-    history = old["package"]["history"]
-    compare = impact.prepare(history, report["historySha256"], old["intent"], history["inbox"])
-    return [(c, partial(compare_edit, compare, case, before, c["sources"])) for c in candidates], evidence
+    # Only reuse the checked inputs, never the parent's answers or witness.
+    previous, compare = old.cases[n - 1]
+    before = previous["sources"]
+    return [(c, partial(compare_edit, compare, case, before, c["sources"])) for c in candidates], old.evidence
 
 
 def describe(result):

@@ -209,6 +209,11 @@ def prepare(history, sha, intent, inbox):
     policy = engine.DEFAULT
     if intent is not None:
         policy = files.reproduce(intent, history, sha)["policy"]
+    return bind_policy(history, sha, intent, inbox, policy)
+
+
+def bind_policy(history, sha, intent, inbox, policy):
+    """Bind a reproduced policy to checked baseline rows, never to another program's answers."""
     return partial(_apply, history, sha, intent, inbox, policy, baseline(history))
 
 

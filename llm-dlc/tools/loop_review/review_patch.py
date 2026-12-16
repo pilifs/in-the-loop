@@ -20,14 +20,14 @@ def arguments(parser):
 
 
 def _inputs(raw, args):
-    summary, report, evidence = proposal.inspect(raw, expected=args.expect, selected=args.attempt)
+    review = proposal.verify(raw, expected=args.expect, selected=args.attempt)
+    summary = review.summary
     if args.attempt is None and len(summary["attempts"]) != 1:
         raise ValueError("select one reviewed edit with --attempt")
     if not summary["ok"]:
         raise ValueError("draft only from a complete review and a matching attempt")
-    plan = json.loads(raw.partition(b"\n")[0])["body"]["event"]
     item = summary["attempts"][summary["selected"] - 1]
-    return plan, evidence, item, report, len(summary["attempts"])
+    return review.plan, review.evidence, item, review.report, len(summary["attempts"])
 
 
 def _local(plan, item, args):

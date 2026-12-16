@@ -1,6 +1,5 @@
 """Check collected decisions against a selected signed review and the runner source at each job."""
 from collections import Counter
-import json
 from pathlib import Path
 import sys
 
@@ -206,14 +205,14 @@ def run(args, offline):
         if getattr(args, "save", None) or getattr(args, "repo", None) or not args.collection:
             raise ValueError("use --rev for a local import or supply --collection and --pin")
         sys.addaudithook(offline)
-    raw = args.review.read_bytes()
     views = {} if args.html else None
-    summary, report, evidence = proposal.inspect(raw, expected=args.expect, selected=args.attempt, views=views)
+    review = proposal.verify(args.review.read_bytes(), expected=args.expect, selected=args.attempt, views=views)
+    summary, report = review.summary, review.report
     if not summary["ok"]:
         raise ValueError("select a complete matching attempt")
     prior = None
     if "repair" in report:
-        prior = json.loads(raw.partition(b"\n")[0])["body"]["event"]["collection"]
+        prior = review.plan["collection"]
     elif args.html:
         raise ValueError("use --html with a repair review")
     collection = _read(args)
@@ -243,7 +242,7 @@ def run(args, offline):
         followup = repair.followup(report["repair"], prior, result, local=bool(local))
     if args.html:
         from . import page
-        html = page.render(report, evidence, proposal=summary, views=views, followup=followup)
+        html = page.render(report, review.evidence, proposal=summary, views=views, followup=followup)
         files.put(args.html, html.encode())
     if getattr(args, "save", None):
         files.save(args.save, collection)

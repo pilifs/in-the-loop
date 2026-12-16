@@ -12,6 +12,33 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## Time from a correction to a checked comparison
+
+Recording the corrected warning rule against the original review and the single missed budget input below took a median **708 ms** across seven fresh processes with warm files.
+This included startup, input and signature checks, registration, three isolated candidate processes, comparison on 3,873 of 4,031 jobs with 169 partial, all 71 controls, the additional call, writing the new signed journal and terminal output.
+The remaining 158 jobs had no usable observation.
+The proposal retained one intended warning and flag change with no unexpected differences, limit violations or open worker requests on the assessed inputs.
+The comparison started with the parent and collection on disk.
+It excludes collection, new worker execution and generating HTML.
+
+The [reader](../tools/loop_review/proposal.py) now verifies the imported declaration once when its canonical bytes match the candidate intent.
+A repair reuses the baseline and declaration of its verified parent within that process.
+Each attempted implementation still receives its own questions.
+Seven paired comparisons alternated the order of the standalone readers on the same Ryzen host and warm files.
+Each measurement includes a new process and network namespace with an empty executable path.
+
+| Median elapsed time | Before | With shared inputs |
+|---|---:|---:|
+| Verify both drafts and the missed input | 1,049 ms | 774 ms |
+| Verify both and render the selected correction | 1,181 ms | 884 ms |
+| Verify three drafts and check the seven-job collection | 1,168 ms | 891 ms |
+
+The compared outputs matched byte for byte.
+The readers also agreed on JSON for a two-parent combination, a declaration different from the import, a single attempt and six variants with synthetic observations.
+The private seven-job kit reproduced all five expected exit codes and both HTML files after extraction in isolation.
+Its ZIP has SHA-256 `406caa38b6755143812a6fd81ae2cc26b04df185835c5522ea16ef794257eb16`.
+These are measurements for these imports on one machine. Cold storage and remote verification were outside this comparison.
+
 ## Which corrections did a worker actually report?
 
 Seven passing fixture jobs in a disposable repository exercised the ordinary runner and collector.
