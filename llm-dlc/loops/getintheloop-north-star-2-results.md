@@ -94,9 +94,8 @@ ITL_ENGINE=rust python3 llm-dlc/tools/loop.py consequences --pick llm-dlc/tools/
 python3 llm-dlc/tools/loop.py publisher
 ```
 
-## Stopping point
+## Where the work stands
 
-Reached for this cycle.
 The checkout uses the compiled core for projected stream handling, prompt forks, dependency queries, indexed budget selection and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
