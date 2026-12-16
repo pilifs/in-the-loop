@@ -21,6 +21,7 @@ enum Prepared {
     Graph(Graph),
     Resources(resources::Index),
     Budget(budget::Index),
+    Policies(budget::sweep::Index),
     Forks(budget::forks::Forks),
 }
 
@@ -33,6 +34,7 @@ enum Prepare {
     Graph(Vec<Vec<u32>>),
     Resources(f64, Vec<Option<resources::Observation>>, Vec<resources::Tie>),
     Budget(budget::Policy, budget::Policy, Vec<budget::Observation>),
+    Policies(budget::sweep::Terms, Vec<budget::sweep::Row>),
 }
 
 struct Registry {
@@ -64,6 +66,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
                 Prepared::Resources(resources::Index::new(tolerance, rows, ties).ok()?)
             }
             Prepare::Graph(rows) => Prepared::Graph(Graph::new(&rows).ok()?),
+            Prepare::Policies(base, rows) => Prepared::Policies(budget::sweep::Index::new(base, rows).ok()?),
             Prepare::Budget(base, proposal, rows) => {
                 Prepared::Budget(budget::Index::new(base, proposal, &rows).ok()?)
             }
@@ -107,6 +110,7 @@ enum Operation {
     Review(resources::Resources),
     Sweep(Vec<resources::Resources>),
     Select(Vec<u32>),
+    Policies(Vec<budget::sweep::Proposal>),
     Restrict(Vec<u32>, Vec<u32>),
 }
 
@@ -150,6 +154,10 @@ fn query(handle: u64, op: Operation) -> Result<Vec<u8>, Error> {
         (Prepared::Forks(index), Operation::Restrict(groups, positions)) => {
             let delta = index.restrict(&groups, &positions).map_err(|_| Error::Unknown(0))?;
             return serde_json::to_vec(&delta).map_err(|_| Error::TooLarge);
+        }
+        (Prepared::Policies(index), Operation::Policies(edits)) if edits.len() <= 4096 => {
+            let results = index.sweep(&edits).map_err(|_| Error::TooLarge)?;
+            return serde_json::to_vec(&results).map_err(|_| Error::TooLarge);
         }
         (Prepared::Budget(index), Operation::Select(guards)) => {
             let selected = index.select(&guards).map_err(|_| Error::Unknown(0))?;

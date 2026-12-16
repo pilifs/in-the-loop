@@ -4,6 +4,34 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Which budget changes avoid a new crossing on a historical pass?
+
+**1.51× was the first of 300 tested multipliers with no newly crossing historical pass.**
+The [batch review](../tools/loop_review/README.md#compare-many-time-policies) held the 300-second floor, explicit timeouts and runner ceilings fixed.
+Every choice still changed 1,949 worker requests. Their outcomes remain open.
+The 4,031-job import at `73efcaffb19e` supported 3,725 original budgets and 3,852 warnings, with 306 unknown jobs for these edits and zero baseline violations.
+The history has no step progress journals. Crossings compare recorded elapsed times with the thresholds and cannot predict stalls.
+
+| Multiplier | Newly crossing jobs | Of which passed |
+|---:|---:|---:|
+| 1.00 | 17 | 12 |
+| 1.50 | 6 | 1 |
+| 1.51 | 5 | 0 |
+| 2.50 | 1 | 0 |
+| 2.51 | 0 | 0 |
+
+The [prepared Rust index](../../engine/README.md#compare-whole-policies) processed 1,209,300 job and policy pairs in 4.44 ms including the script bridge, median of 31 trials.
+A fresh process on CPU 6 of a Ryzen AI Max+ 395 took **375 ms** (median of 11, 338–471 ms) with a warm filesystem cache.
+That includes the history pin, six full audits, checking the sweep digest and writing 122,034 bytes to a pipe.
+The standalone reader checked all 300 by full replay in 11.5 seconds in one run and produced identical JSON.
+The sweep digest was `39d85395e3a312e04a07292cde63aef4f38485c484a60a588bfef2a9c7de24c8`.
+Both the unprojected history and the separate signed notification review reproduced ordinary selected receipts.
+
+A further 5,760 generated comparisons covered missing observations, mixed budget and warning edits, signed imports, baseline disagreements and numeric boundaries.
+All 13 fields agreed with full replay. On the 213 linked notifications, clearing one inherited job exception restored one changed flag.
+Clearing the declarations and both exception lists exposed 24 unexpected differences.
+These were review forks. No runner setting or inbox state changed.
+
 ## What is the next missing piece of a signed review?
 
 The [stream reader](../tools/loop_review/proposal.md#follow-a-review-as-records-arrive) reports the next request, answer or report while the pipe stays open.

@@ -2,6 +2,7 @@
 //! equivalence class of inputs. Every row in it moves together. The index
 //! belongs to a checked, immutable baseline and one proposed rule.
 pub mod forks;
+pub mod sweep;
 
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -35,7 +36,11 @@ pub enum Error {
 
 impl Policy {
     pub fn limit(&self, row: &Observation) -> f64 {
-        row.explicit.unwrap_or_else(|| (self.multiplier * row.estimate).max(self.floor)).min(row.ceiling)
+        self.evaluate(row.estimate, row.explicit, row.ceiling)
+    }
+
+    fn evaluate(&self, estimate: f64, explicit: Option<f64>, ceiling: f64) -> f64 {
+        explicit.unwrap_or_else(|| (self.multiplier * estimate).max(self.floor)).min(ceiling)
     }
 
     fn valid(&self) -> bool {

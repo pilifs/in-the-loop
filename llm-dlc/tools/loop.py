@@ -232,6 +232,11 @@ def parser():
             p.add_argument("--check", action="store_true", help="also exit 1 for unexpected differences or a failed test branch")
         if command == "diff":
             p.add_argument("--from-review", type=Path, help="verify and inherit an earlier proposal")
+            p.add_argument("--sweep", type=Path, help="compare a JSON array of time policies on the same parent")
+            p.add_argument("--expect-sweep", metavar="SHA256", help="require this digest of all policy comparisons")
+            p.add_argument("--select", type=int, help="open one alternative by its one-based position in --sweep")
+            p.add_argument("--reset", action="append", choices=("keep", "keep-job", "allow"),
+                           help="clear this inherited list before applying edits (repeatable)")
             p.add_argument("--multiplier", type=float, help="multiple of the duration estimate (default 4)")
             p.add_argument("--floor", type=float, help="minimum default timeout in seconds (default 300)")
             p.add_argument("--warning", type=float, help="warn above this ratio to estimate (default 2)")
@@ -249,12 +254,22 @@ def parser():
 def proposal(args, history, sha, parent=None):
     if args.from_review:
         parent = files.verify(args.from_review, history, sha)
+    changes = args.reset or any(getattr(args, k) is not None for k in engine.DEFAULT)
+    if args.sweep:
+        from loop_review import budget_forks
+        if args.by_purpose or args.patch or changes:
+            raise ValueError("put each edit in the sweep including any exception and intent lists")
+        if args.select is None and (args.job or args.html or args.save or args.progress or args.draft_preview or args.open):
+            raise ValueError("use --select N for a full review, openings, progress or a saved receipt")
+        return budget_forks.choose(history, sha, parent, args.sweep, args.select, args.expect_sweep)
+    if args.select is not None or args.expect_sweep is not None:
+        raise ValueError("--select and --expect-sweep require --sweep")
     if args.by_purpose:
-        if not parent or args.patch or any(getattr(args, k) is not None for k in engine.DEFAULT):
+        if not parent or args.patch or changes:
             raise ValueError("--by-purpose needs a parent review and no other policy edits")
         return files.review(history, sha, edits.by_purpose(parent), parent)
     if args.patch:
-        if not parent or any(getattr(args, k) is not None for k in engine.DEFAULT):
+        if not parent or changes:
             raise ValueError("a patch needs its parent package or --from-review and no other policy edits")
         policy, preview = edits.read(args.patch, parent)
         if policy == parent["policy"]:
@@ -264,8 +279,11 @@ def proposal(args, history, sha, parent=None):
         return report
     previous = parent["policy"] if parent else engine.DEFAULT
     result = {}
+    clear = {"keepJobs" if key == "keep-job" else key for key in args.reset or ()}
     for k, old in previous.items():
         new = getattr(args, k)
+        if k in clear:
+            old = []
         if k in ("keep", "keepJobs"):
             result[k] = sorted(set(old + (new or [])))
         elif k == "allow":
@@ -618,6 +636,12 @@ def main():
     if args.command == "verify" and args.expect_answers is not None and not (args.answers or args.check_runner):
         raise ValueError("--expect-answers needs --answers or --check-runner")
     report, evidence, packet = evaluate(args)
+    if args.command == "diff" and args.sweep and args.select is None:
+        if evidence:
+            print("Signed import ·", evidence["publisher"], "·", "pinned" if evidence["pinned"] else "key not pinned",
+                  file=sys.stderr)
+        sys.stdout.buffer.write(encode(report) + b"\n")
+        return int(bool(report["coverage"]["violations"] or args.check and any(r["unexpected"] for r in report["choices"])))
     observed = None
     if getattr(args, "progress", False) or getattr(args, "draft_preview", None):
         from loop_review import progress

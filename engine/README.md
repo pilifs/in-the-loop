@@ -514,6 +514,23 @@ A missing frame cannot distinguish an uncommitted append from storage loss.
 Record the returned head independently and reconcile any external effects before acting on a recovered request.
 The [turn example](examples/turns.rs) exercises the second case with a discarded response.
 
+### Compare whole policies
+
+Use [budget::sweep::Index](src/budget/sweep.rs) to ask about multiple alternatives to the same baseline.
+A row can support a budget, a threshold comparison, both or neither. Keep the original positions even for unsupported rows.
+The constructor checks each original limit and signal against the declared terms.
+The adapter represents an invalid baseline by withholding both arms and counts violations separately.
+
+Each proposal carries two masks for up to 64 groups, one protecting their limits and signals and the other declaring intended differences.
+Individual protected positions take precedence. One marker array serves the entire batch.
+The hot loop examines individual stage limits only on changed requests. A crossing counts once per observation, even with several affected stages.
+An unsupported request can still support a pure signal edit on the original observation.
+A changed request leaves both the signal and any linked decision unresolved.
+
+The [factory adapter](../llm-dlc/tools/loop_review/README.md#compare-many-time-policies) checks the full recording and maps names to ordinals first.
+It uses scalar replay for values outside the compiled numeric domain, including negative zero.
+To measure a prepared batch, call `Sweep.compare` repeatedly with complete policies. The command additionally checks a sample by full replay and hashes the complete comparison.
+
 ### Follow signed exchanges
 
 [Exchange plans](src/exchange.rs) specify the attempt count, rounds per attempt and whether successful attempts must also supply a report.

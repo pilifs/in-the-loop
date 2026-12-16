@@ -307,7 +307,8 @@ python3 "$tool" verify "$out/factory.loop" "$out/fork.json"
 
 A parent review must reproduce before its policy can be inherited.
 Use `--keep-job ID` to restore a single decision, `--keep PURPOSE` for a group, or change the proposed `--multiplier`, `--floor` (seconds) or `--warning` (ratio).
-Exceptions accumulate. A new `--allow` selection replaces the previous declaration of intent.
+Exceptions accumulate. Use `--reset keep-job` or `--reset keep` to clear inherited exceptions before adding any new ones.
+A new `--allow` selection replaces the previous declaration of intent. Use `--reset allow` to clear the list.
 It classifies differences by job purpose and grants no authority.
 A fork records its immediate parent’s policy and the digest of its decisions.
 The JSON report lists restored jobs, covered crossings and new crossings by ID.
@@ -337,6 +338,30 @@ An unexplained baseline disagreement is a violation and excludes that job from s
 Any violation causes a nonzero exit.
 `diff --check` also fails on unexpected differences.
 An unknown job contributes to the gap count even on a successful check.
+
+## Compare many time policies
+
+Use the captured `factory.loop` from [Change a rule](#change-a-rule) to find the first multiplier where no historical pass newly crosses its threshold.
+Keep the history and the trial order fixed when sharing this comparison.
+
+```sh
+python3 -c 'import json; print(json.dumps([dict(multiplier=i/100, allow=["all"]) for i in range(100,400)]))' > "$out/policies.json"
+batch=39d85395e3a312e04a07292cde63aef4f38485c484a60a588bfef2a9c7de24c8
+python3 "$tool" diff "$out/factory.loop" --sweep "$out/policies.json" --expect-sweep "$batch" > "$out/comparison.json"
+python3 -c 'import json,sys; print(next(r for r in json.load(sys.stdin)["choices"] if not r["crossingPasses"]))' < "$out/comparison.json"
+python3 "$tool" diff "$out/factory.loop" --sweep "$out/policies.json" --expect-sweep "$batch" \
+    --select 52 --save "$out/choice.json" --html "$out/choice.html"
+python3 "$tool" verify "$out/factory.loop" "$out/choice.json"
+```
+
+Choice 52 sets the multiplier to 1.51. Five jobs still cross and 1,949 worker requests differ.
+No conclusion about a fresh run follows from avoiding crossings.
+
+* Supply a JSON array of 1 to 4,096 objects. Each starts from the same policy, the original by default or the reproduced policy from a signed package or `--from-review`.
+* Each object may replace `multiplier`, `floor`, `warning`, `keep`, `keepJobs` or `allow`. Omitted fields carry over. Lists replace the entire previous list and must be sorted and unique. An empty list clears that field. An empty object measures the unchanged parent policy.
+* Each choice compares with the recorded baseline. `unknown` counts unassessed jobs. `open` counts changed requests whose outcomes cannot be carried over. `linkedChanges` and `linkedOpen` count changed and unresolved inbox decisions. The three first differences follow job ID order.
+* The JSON output carries the history pin, parent report pin when present, coverage, effective policies, counts and `sweepSha256` over the result without that last field. `--expect` still checks the history. Use `--publisher` separately for signed inputs.
+* The native reader cross-checks the first, last and every 64th choice by full replay. The standalone reader replays every choice. Both recheck `--select N` through the ordinary review and receipt path. `--check` covers all choices unless one is selected. Only a selected review can write receipts, open job identities or render HTML.
 
 ## What the comparison establishes
 

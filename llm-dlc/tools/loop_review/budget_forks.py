@@ -5,7 +5,7 @@ a change in evidence and contains no answers from an implementation review.
 """
 import math
 
-from . import encode, engine, files, native
+from . import digest, encode, engine, files, native
 
 
 def representable(value):
@@ -120,3 +120,152 @@ class Forks:
                               coveredCrossings=list(map(name, change["covered"])), introducedCrossings=[],
                               coveredPasses=change["coveredPasses"])
         return report, files.receipt_from_rows(report, parts)
+
+
+# Full policy changes have different eligibility from a restriction of
+# one parent. Preserve both gaps, even when the default review needed only
+# one of the two observations.
+COUNTS = ("preserved", "intended", "unexpected", "unknown", "first", "firstUnexpected", "open",
+          "changedSteps", "crossings", "crossingPasses", "firstCrossing")
+COVERAGE = ("total", "plans", "warnings", "journals", "sourceGaps", "violations")
+SWEEP = "factory-time-sweep/v1"
+
+
+def counts(report):
+    inbox = report.get("inbox", {})
+    return dict({k: report["summary"][k] for k in COUNTS}, linkedChanges=inbox.get("changed", 0),
+                linkedOpen=inbox.get("open", 0))
+
+
+def _terms(policy):
+    return terms(policy), policy["warning"]
+
+
+def _mask(purposes):
+    if "all" in purposes:
+        return (1 << (len(engine.PURPOSES) + 1)) - 1
+    return sum(1 << engine.PURPOSES.index(purpose) for purpose in purposes)
+
+
+def _trial(policy, positions):
+    return (_terms(policy), _mask(policy["keep"]), _mask(policy["allow"]), [positions[k] for k in policy["keepJobs"]])
+
+
+def _project(rows):
+    from inbox_policy import flagged
+
+    groups = {purpose: i for i, purpose in enumerate(engine.PURPOSES)}
+    projected = []
+    for row in rows:
+        fact = row["evidence"]
+        signal = request = linked = None
+        if "delivery" in row:
+            link = row["delivery"]
+            if not fact.get("status"):
+                if not row["warningGap"] and not row["violations"]:
+                    return None
+                linked = False  # Neither signal can be used, so this link stays open.
+            else:
+                flags = [flagged(fact["status"], link["otherAttention"] + warning, link["conflicts"])
+                         for warning in (0, 1)]
+                linked = flags[0] != flags[1]
+        if not row["violations"]:
+            if not row["warningGap"]:
+                if not representable(fact["ratio"]):
+                    return None
+                signal = fact["ratio"], fact["warning"]
+            if not row["planGap"]:
+                values = fact["estimate"], fact["explicit"], fact["ceiling"], fact["timeout"]
+                if any(n is not None and not representable(n) for n in values):
+                    return None
+                # Two Python integers can have a product that rounds to
+                # the same float as the previous limit. The ceiling must
+                # clip such products before they affect an exact comparison.
+                if type(fact["estimate"]) is int and fact["ceiling"] > 2**53:
+                    return None
+                stages = []
+                for step in fact["steps"]:
+                    stage = step["explicit"], step["timeout"], step["wall"]
+                    if any(n is not None and not representable(n) for n in stage):
+                        return None
+                    stages.append(stage)
+                request = (*values, stages)
+        projected.append((groups.get(row["purpose"], len(groups)), request, signal,
+                          fact.get("status") == "passed", linked))
+    return projected
+
+
+class Sweep:
+    """Compile a complete original history once. A proposal never becomes a sibling's parent."""
+
+    def __init__(self, history, sha):
+        self.history, self.sha = history, sha
+        self.base = files.review(history, sha, engine.DEFAULT)
+        rows = self.base["rows"]
+        self.names = [r["id"] for r in rows]
+        self.positions = {key: i for i, key in enumerate(self.names)}
+        self.index = None
+        if native.library() and (projected := _project(rows)) is not None:
+            self.index = native.Prepared({"Policies": [_terms(engine.DEFAULT), projected]})
+
+    def compare(self, policies):
+        if not 1 <= len(policies) <= 4096:
+            raise ValueError("choose 1 to 4096 time policies")
+        for policy in policies:
+            engine.check_policy(policy, self.positions)
+        # Preserve Python's integer products, signed zero and duration
+        # strings outside the lossless domain of the compiled projection.
+        if self.index is None or not all(all(map(representable, (*terms(p), p["warning"]))) for p in policies):
+            return [counts(files.review(self.history, self.sha, p)) for p in policies]
+        results = self.index.query({"Policies": [_trial(p, self.positions) for p in policies]})
+        for item, _ in zip(results, policies, strict=True):
+            for key in ("first", "firstUnexpected", "firstCrossing"):
+                if item[key] is not None:
+                    item[key] = self.names[item[key]]
+            if sum(item[k] for k in COUNTS[:4]) != len(self.names):
+                raise ValueError("time comparison omitted an observation")
+        return results
+
+    def report(self, changes, parent):
+        if not isinstance(changes, list) or not all(isinstance(edit, dict) for edit in changes):
+            raise ValueError("expected an array of time policy edits")
+        previous = parent["policy"] if parent else engine.DEFAULT
+        policies = [previous | edit for edit in changes]
+        rows = self.compare(policies)
+        if self.index is not None:
+            # Audit both edges and regularly spaced interior alternatives.
+            for i in sorted({0, len(rows) - 1, *range(63, len(rows), 64)}):
+                if encode(rows[i]) != encode(counts(files.review(self.history, self.sha, policies[i]))):
+                    raise ValueError(f"time policy {i + 1} differs from full replay")
+        coverage = {k: self.base["summary"][k] for k in COVERAGE}
+        coverage["linked"] = self.base.get("inbox", {}).get("linked", 0)
+        return dict(schema=SWEEP, revision=self.history["revision"], historySha256=self.sha, coverage=coverage,
+                    parentReportSha256=digest(encode(parent)) if parent else None,
+                    choices=[dict(number=i, policy=p, **row) for i, (p, row) in enumerate(zip(policies, rows, strict=True), 1)])
+
+
+def choose(history, sha, parent, path, selected, expected):
+    """Expand replacements on a fixed parent. Reopen the selected edit through ordinary replay."""
+    import json
+
+    def unique(pairs):
+        values = dict(pairs)
+        if len(pairs) != len(values):
+            raise ValueError("repeated field in time policy")
+        return values
+
+    changes = json.loads(path.read_bytes(), object_pairs_hook=unique)
+    result = Sweep(history, sha).report(changes, parent)
+    pin = digest(encode(result))
+    if expected is not None and pin != expected:
+        raise ValueError("time policies or their effects differ from the supplied sweep digest")
+    if selected is None:
+        return dict(result, sweepSha256=pin)
+    if not 1 <= selected <= len(changes):
+        raise ValueError("select a policy within the sweep")
+    choice = result["choices"][selected - 1]
+    report = files.review(history, sha, choice["policy"], parent)
+    actual = counts(report)
+    if encode({k: choice[k] for k in actual}) != encode(actual):
+        raise ValueError("selected time policy differs from full replay")
+    return report

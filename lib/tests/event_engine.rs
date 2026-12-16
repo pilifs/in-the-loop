@@ -2199,3 +2199,50 @@ fn exchange_obligations_cannot_be_reordered_or_satisfied_by_a_sibling_request() 
     assert_eq!(once.advance(Pending(a), Finish(Some(a.subject))), Ok(Complete));
     assert_eq!(once.advance(Confirm { attempt: 1 }, Report(1)), Err(Error::InvalidPosition));
 }
+
+#[test]
+fn policy_sweeps_keep_independent_coverage_and_never_borrow_a_changed_requests_signal() {
+    use budget::sweep::{Counts, Error, Index, Proposal, Request, Row, Stage, Terms};
+    use budget::Policy;
+
+    let terms = |multiplier, threshold| Terms { budget: Policy { multiplier, floor: 1.0 }, threshold };
+    let edit = |multiplier, threshold| Proposal {
+        terms: terms(multiplier, threshold), protect: 0, allow: 1, keep: vec![],
+    };
+    let sample = |elapsed| Stage { explicit: None, before: 4.0, elapsed };
+    let request = || Request {
+        estimate: 1.0, explicit: None, ceiling: 5.0, before: 4.0,
+        stages: vec![sample(Some(2.0)), sample(Some(4.0)), sample(Some(3.0)), sample(None),
+                     Stage { explicit: Some(0.0), before: 0.0, elapsed: Some(1.0) }],
+    };
+    let row = |group, request, signal| Row { group, request, signal, passed: true, linked: Some(true) };
+    let original = terms(4.0, 2.0);
+    let data = vec![
+        row(0, Some(request()), Some((2.0, false))), row(63, None, Some((1.5, false))),
+        row(0, Some(request()), None), row(0, None, None),
+    ];
+    let index = Index::new(original, data).unwrap();
+    let trials = [
+        edit(4.0, 2.0), edit(4.0, 1.0), edit(2.0, 1.0),
+        Proposal { keep: vec![0, 0, 2], ..edit(2.0, 1.0) },
+        Proposal { protect: 1 << 63, ..edit(4.0, 1.0) }, edit(2.0, 1.0),
+    ];
+    let rows = index.sweep(&trials).unwrap();
+    assert_eq!(rows[0], Counts { preserved: 2, unknown: 2, linked_open: 3, ..Counts::default() });
+    assert_eq!(rows[1], Counts { intended: 1, unexpected: 1, unknown: 2, first: Some(0),
+                                first_unexpected: Some(1), linked_changes: 2, linked_open: 2, ..Counts::default() });
+    assert_eq!(rows[2], Counts { intended: 2, unknown: 2, first: Some(0), open: 2, changed_steps: 8,
+                                crossings: 2, crossing_passes: 2, first_crossing: Some(0), linked_open: 4,
+                                ..Counts::default() });
+    assert_eq!(rows[3], Counts { preserved: 1, unknown: 3, linked_open: 3, ..Counts::default() });
+    assert_eq!((rows[4].linked_changes, rows[4].unexpected), (1, 0));
+    assert_eq!(rows[5], rows[2]);
+    assert_eq!(index.sweep(&[edit(4.0, f64::NAN)]), Err(Error::Terms));
+    assert_eq!(index.sweep(&[Proposal { keep: vec![4], ..edit(4.0, 2.0) }]), Err(Error::Position(4)));
+    assert_eq!(index.sweep(&trials).unwrap(), rows);
+    for bad in [row(64, None, None), row(0, None, Some((2.0, true))),
+                row(0, Some(Request { before: 2.0, ..request() }), None),
+                row(0, Some(Request { estimate: -0.0, ..request() }), None)] {
+        assert!(matches!(Index::new(original, vec![bad]), Err(Error::Baseline(0))));
+    }
+}
