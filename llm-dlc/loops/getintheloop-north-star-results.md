@@ -12,6 +12,53 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## One notification across three processes
+
+The [recovery experiment](../tools/loop_review/recovery.md) took the 213 supported inbox decisions from the numbered test-only proposal.
+Of 4,031 jobs, the 3,818 without matching notifications supplied no requests.
+The proposal flagged 32 deliveries, one more than the recorded rule.
+The changed one was the Pulsar test, job 003296.
+
+At event 13, six batches of sixteen were acknowledged.
+A worker stopped on the link that made the Pulsar file visible.
+Fourteen files from the seventh batch were present without acknowledgement.
+Two still had to be written.
+The other 101 jobs had no request yet.
+The worker used the existing fourteen and wrote two.
+
+With only the leader left, its local log contained the acknowledgement.
+The client received no success.
+A first prototype assumed the acknowledgement would be absent after recovery.
+The read after re-election disproved that assumption.
+Recovery now checks for the exact event after restoring a majority.
+On the final run it was present.
+Every peer returned the same 28 events after a complete process restart.
+Starting with empty disks in three new processes, the interruption alone with its signed inputs and proposal reproduced all 213 files and the same journal.
+The journal SHA-256 was `f9f028eb5d617849b3399792bdc1b8e49e9ac0b87a6cc4d71d5a6e3f81ad2547`.
+
+| Local exercise on December 16 | One notification per request | Up to 16 per request |
+|---|---:|---:|
+| Events including acknowledgements | 426 | 28 |
+| Ordinary deliveries outside the interrupted batch | 212 | 197 |
+| Total time on those deliveries | 2,398 ms | 1,020 ms |
+| Recover the prior prefix after an isolated leader write | 866 ms | 719 ms |
+| Recover a committed request after loss of its reply and leader | 655 ms | 516 ms |
+| Restore a majority and reconcile the acknowledgement | 655 ms | 598 ms |
+| Restart and check through all three peers | 1,845 ms | 1,183 ms |
+
+Each column is one local ZooKeeper 3.8.4 run on this host, with a private loopback network and a 900 MiB cap.
+Ordinary delivery includes both quorum writes, file publication and digest readback.
+The interruption stages include launching a new client.
+A separate empty-cluster restore took 743 ms to rebuild the interrupted state and 1,382 ms through completion, excluding ensemble startup.
+The two batch sizes produced identical effect IDs and file digests.
+These measurements cover shared hardware and process failures only.
+
+The portable reader verified both journals against the signed review in a median 427 ms across seven fresh Python processes with warm files, including startup, isolation and terminal output.
+It ran without a checkout, network or executable search path.
+Seven altered or mismatched inputs failed, including a missing acknowledgement entry, an output ahead of the journal and a different batch history.
+Chromium opened the review both with the Pulsar identity withheld and with it disclosed at widths of 390 and 1,280 pixels.
+The local experiment supplies no evidence that a real watcher received the proposed warning.
+
 ## When a watcher disappears before reporting an alert
 
 At `2186590e` the [keeper](../tools/queue_keeping.py) marked each batch of assembly notifications delivered before checking for alerts.

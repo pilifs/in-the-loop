@@ -15,6 +15,8 @@ def parser():
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = cli.add_subparsers(dest="command", required=True)
     if not PORTABLE:
+        from loop_review.quorum import rehearse
+        rehearse.arguments(commands.add_parser("rehearse-inbox", help=rehearse.__doc__, allow_abbrev=False))
         reader = commands.add_parser("reader", help="build the offline Python reader from the local checkout")
         reader.add_argument("out", type=Path)
         reader.add_argument("--runner-time", type=Path, help="include a trusted replacement jobs/runner_time.py as executable code")
@@ -149,6 +151,9 @@ def parser():
             p.add_argument("--answers", type=Path, help="compare a separate runner's answers with this review")
             p.add_argument("--check-runner", action="store_true", help="compute answers with this reader’s own runner code")
             p.add_argument("--expect-answers", metavar="SHA256", help="require this digest of the answer file")
+            p.add_argument("--inbox-journal", type=Path, help="replay shadow inbox deliveries on a numbered review")
+            p.add_argument("--from-journal", type=Path, help="also require this earlier prefix and all its outputs")
+            p.add_argument("--expect-journal", metavar="SHA256", help="require this digest of the inbox journal")
             p.add_argument("--branch", type=Path, help="attach a separately executed test observation")
             p.add_argument("--expect-branch", help="require this SHA-256 for the attached observation")
             p.set_defaults(against_git=False, restore=None)
@@ -391,6 +396,9 @@ def evaluate(args):
 def main():
     started = time.perf_counter()
     args = parser().parse_args()
+    if args.command == "rehearse-inbox":
+        from loop_review.quorum import rehearse
+        return rehearse.run(args)
     if args.command == "reader":
         from loop_review.portable import reader
         raw = reader(args.runner_time)
@@ -451,9 +459,16 @@ def main():
     if args.command == "verify" and args.expect_answers is not None and not (args.answers or args.check_runner):
         raise ValueError("--expect-answers needs --answers or --check-runner")
     report, evidence, packet = evaluate(args)
-    comparison = None
+    comparison = journal = None
     if args.command == "verify":
         print("Review reproduced.", file=sys.stderr)
+        if (args.from_journal or args.expect_journal is not None) and not args.inbox_journal:
+            raise ValueError("--from-journal and --expect-journal need --inbox-journal")
+        if args.inbox_journal:
+            from loop_review import outbox
+            if not evidence or args.answers or args.check_runner:
+                raise ValueError("check an inbox journal against a numbered review without implementation answers")
+            journal = outbox.compare(report, args.inbox_journal, args.from_journal, args.expect_journal)
         if args.questions or args.draft_rule or args.answers or args.check_runner:
             from loop_review import implementation
             if packet or args.job:
@@ -496,11 +511,16 @@ def main():
             row = dict(row, opening=evidence["opened"].get(args.job), disclosure=detail)
         if packet:
             row = dict(row, freshBranch=packet, sourceChecked=args.against_git)
+        if journal:
+            item = next((r for r in journal["rows"] if r["job"] == args.job), None)
+            row = dict(row, shadowDelivery=item, journalSha256=journal["journalSha256"])
         print(json.dumps(row, indent=2, sort_keys=True))
     elif args.json:
         full = dict(report, disclosure=evidence) if evidence else report
         if packet:
             full = dict(report, freshBranch=packet, sourceChecked=args.against_git)
+        if journal:
+            full = dict(full, inboxJournal=journal)
         if conflict:
             full = dict(full, conflicts=conflict)
         if comparison:
@@ -508,6 +528,8 @@ def main():
         sys.stdout.buffer.write(encode(full) + b"\n")
     else:
         describe(report, evidence)
+        if journal:
+            outbox.describe(journal)
         if conflict:
             print(implementation.explain(conflict))
         if comparison:
@@ -520,10 +542,13 @@ def main():
     if args.html:
         from loop_review import page
         files.put(args.html, page.render(report, evidence, branch=packet, checked=bool(packet and args.against_git),
-                                         implementation=comparison).encode())
+                                         implementation=comparison, journal=journal).encode())
     print(f"Read, verify and render · {(time.perf_counter()-started)*1000:.0f} ms", file=sys.stderr)
     s = report["summary"]
     failed_branch = packet and packet["fact"]["status"] != "passed"
+    if journal and not journal["complete"]:
+        print("Incomplete inbox journal. Some supported deliveries remain open.", file=sys.stderr)
+        return 1
     if comparison and (comparison["violations"] or comparison["differences"] or comparison["controls"]):
         return 1
     return int(bool(s["violations"] or (getattr(args, "check", False) and (s["unexpected"] or failed_branch))))

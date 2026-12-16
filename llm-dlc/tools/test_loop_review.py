@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from loop_review import implementation, page, session_worker
+from loop_review import implementation, outbox, page, session_worker
 from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, phases, recheck, rules
 from loop_review import admission, admissions, downstream, session_capture, session_case, session_replay as sessions, workers
 from test_viewer_snapshot_jobs import fixture
@@ -282,6 +282,24 @@ class Review(unittest.TestCase):
         changed = files.review(package["history"], review["historySha256"], dict(engine.DEFAULT, multiplier=1))
         self.assertIsNone(changed["rows"][0]["delivery"]["after"])
         self.assertEqual(changed["inbox"]["open"], 1)
+        with self.assertRaisesRegex(ValueError, "no supported"):
+            outbox.plan(changed, 16)
+
+        journal = outbox.Journal(outbox.plan(review, 16))
+        journal.apply(journal.proposal())
+        outputs = journal.expected()
+        cut = journal.packet(outputs)
+        self.assertEqual(outbox.verify(review, cut)["rows"][0]["status"], "awaiting acknowledgement")
+        with self.assertRaisesRegex(ValueError, "sink differs"):
+            journal.proposal({})
+        journal.apply(journal.proposal(outputs))
+        settled = journal.packet(outputs)
+        outbox.require_prefix(cut, settled)
+        self.assertTrue(outbox.verify(review, settled)["complete"])
+        with self.assertRaisesRegex(ValueError, "missing"):
+            outbox.verify(review, dict(settled, outputs={}))
+        with self.assertRaisesRegex(ValueError, "unexpected event"):
+            outbox.verify(child, settled)
 
     def test_open_one_record_and_reject_misattribution(self):
         h = history()

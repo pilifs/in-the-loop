@@ -4,6 +4,8 @@
 
 [Fork a review with a teammate](sharing.md) to inspect a watcher decision without exposing every job name, return a proposal from the browser and check it against the source tree.
 
+[Recover the changed notification](recovery.md) after losing a leader and interrupting delivery, then check the journal and restored files offline.
+
 [Fork a session handover](sessions.md) to trace a compaction change across briefs, save the branch and restart from a checked snapshot.
 
 [Change an instruction or model effort](phases.md) to see which recorded phase would need new work and which later decisions depend on it.

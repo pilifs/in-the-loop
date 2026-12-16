@@ -7,15 +7,15 @@ from . import edits
 from .engine import DEFAULT, PURPOSES
 
 
-def render(report: dict, evidence=None, comparison=None, *, branch=None, checked=False, implementation=None) -> str:
+def render(report: dict, evidence=None, comparison=None, *, branch=None, checked=False, implementation=None, journal=None) -> str:
     """Allow only the fixed program and stylesheet. Report values enter the DOM as text."""
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
-    view = dict(report, baseline=DEFAULT, disclosure=evidence, alternate={} if implementation else edits.alternatives(report),
+    view = dict(report, baseline=DEFAULT, disclosure=evidence, alternate={} if implementation or journal else edits.alternatives(report),
                 parent=edits.identity(report), allPurposes=PURPOSES, comparison=comparison,
-                branch=branch, sourceChecked=checked, implementation=implementation)
-    if not implementation and report["policy"]["keepJobs"]:
+                branch=branch, sourceChecked=checked, implementation=implementation, journal=journal)
+    if not implementation and not journal and report["policy"]["keepJobs"]:
         view["purposeOffer"] = edits.offer(report, view["alternate"], view["parent"])
     payload = json.dumps(view, sort_keys=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
@@ -40,6 +40,7 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
   <div id="rules"></div><p id="intent"></p>
   <div id="trust" hidden></div>
   <div id="delta" class="notice" role="status" hidden></div>
+  <section id="journal" aria-label="Shadow inbox recovery" hidden></section>
   <section id="implementation" aria-label="Implementation check" hidden></section>
   <section id="conflicts" class="notice" hidden></section>
   <section id="edit" aria-label="Draft exceptions" hidden>
@@ -101,9 +102,9 @@ h1 {margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.04em}
 p {margin:6px 0 14px;font-size:14px;overflow-wrap:anywhere}
 #trust {margin-bottom:14px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 #trust button {font-size:13px;padding:4px 8px;margin-right:8px}
-#implementation {background:white;border:1px solid var(--edge);border-left:4px solid var(--tone);border-radius:10px;padding:12px 16px;margin:12px 0}
-#implementation strong {color:var(--tone)}
-#implementation p {margin:4px 0;overflow-wrap:anywhere}
+#journal,#implementation {background:white;border:1px solid var(--edge);border-left:4px solid var(--tone);border-radius:10px;padding:12px 16px;margin:12px 0}
+#journal strong,#implementation strong {color:var(--tone)}
+#journal p,#implementation p {margin:4px 0;overflow-wrap:anywhere}
 #implementation .notice {margin:8px 0}
 #conflicts {background:white;border:1px solid var(--edge);margin:12px 0;padding:14px;overflow-wrap:anywhere}
 #conflicts strong {font-size:16px}
@@ -180,7 +181,7 @@ main {padding-bottom:36px}
 SCRIPT = r"""
 "use strict";
 const el = id => document.getElementById(id);
-const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,comparison,branch,sourceChecked,implementation,purposeOffer}
+const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,comparison,branch,sourceChecked,implementation,purposeOffer,journal}
   = JSON.parse(el("report").textContent);
 let rows = original;
 const jobs = new Set(), purposes = new Set();
@@ -283,6 +284,25 @@ if (fork) {
     + num(fork.coveredCrossings.length) + " previous crossings (" + num(fork.coveredPasses) + " historical passes).");
   fields(el("identity"), {"Previous decisions SHA-256":fork.decisionsSha256,
     "Previous proposal":JSON.stringify(fork.policy), "New crossings on this fork":num(fork.introducedCrossings.length)});
+}
+const deliveries = new Map(journal?.rows.map(r => [r.job,r]));
+const atCut = r => r.earlier ?? r.status;
+const toAck = new Set((journal?.rows ?? []).filter(r => atCut(r) === "awaiting acknowledgement").map(r => r.job));
+const toPublish = new Set((journal?.rows ?? []).filter(r => atCut(r) === "pending").map(r => r.job));
+if (journal) {
+  const banner = el("journal"), prior = journal.earlier;
+  banner.hidden = false;
+  banner.className = journal.complete ? "preserved" : "alert";
+  const heading = add(banner, "div", null, "line");
+  add(heading,"strong","Shadow inbox · " + (journal.complete ? "Complete" : "Incomplete"));
+  add(heading,"small",num(journal.events)+" events · up to "+journal.batch+" jobs per batch");
+  if (prior) add(banner,"p","At event "+prior.events+" · "+num(prior.acknowledged)+" acknowledged · "+
+    num(toAck.size)+" written but unacknowledged · "+num(toPublish.size)+" still to write in the pending batch.");
+  add(banner,"p",num(journal.acknowledged)+" of "+num(journal.supported)+" supported deliveries acknowledged · "+
+    num(journal.flagged)+" flagged among them · "+num(inbox.open)+" unresolved notifications excluded.");
+  add(banner,"small","The reader checked the recorded outputs against the proposal. The publisher signed only the import.");
+  fields(el("identity"), {"Reviewed report":journal.reviewSha256, "Inbox journal":journal.journalSha256,
+    "Last event":journal.head,...(prior ? {"Earlier journal":prior.journalSha256} : {})});
 }
 const flag = value => value == null ? "Open" : value ? "Flagged" : "Unflagged";
 if (implementation) {
@@ -465,6 +485,14 @@ function inspect(row) {
     add(panel,"p",d.open ? "The proposed notification cannot be inferred." :
       num(d.otherAttention) + " other alerts · " + num(d.conflicts) + " conflicts. The watcher's response remains unknown.");
   } else if (inbox) add(panel,"p","No matching assembly notification for this job.");
+  if (deliveries.has(row.id)) {
+    const r = deliveries.get(row.id);
+    const events = r.status === "unrequested" ? "No request" : "Request "+r.position +
+      (r.status === "acknowledged" ? " · acknowledgement "+(r.position+1) : "");
+    add(panel,"div","Shadow inbox · " + (r.earlier ? r.earlier+" → " : "")+r.status, "notice");
+    add(panel,"p",events);
+    fields(section(panel, "Delivery evidence"), {"Effect ID":r.effect,"Reported output":r.sha256 ?? "Missing"});
+  }
   if (promotion && promoted.has(row.id)) {
     add(panel,"p",(complete.has(row.id) ? "Queue through launch, job, result and index" : "Job, result and index") +
       " match the local promotion " + promotion.commit.slice(0,12) + ". Default test run " + promotion.defaultRun + ".");
@@ -530,6 +558,11 @@ if (additions.size) labels.added = "Added jobs";
 if (newRisk.size) labels.risks = "New passing crossings";
 if (coveredAdditions.size) labels.covered = "New passes covered";
 if (inbox?.linked) labels.inboxChanges = implementation ? "Proposed inbox changes" : "Inbox changes";
+if (journal) {
+  labels.deliveries = "Shadow inbox";
+  if (toAck.size) labels.toAck = journal.earlier ? "Written at interruption" : "Awaiting acknowledgement";
+  if (toPublish.size) labels.toPublish = journal.earlier ? "Unwritten at interruption" : "Pending publication";
+}
 if (branch) labels.fresh = "Fresh branch";
 if (opened.size) labels.opened = "Opened";
 if (complete.size) labels.complete = "Queue to promotion";
@@ -576,6 +609,8 @@ function refresh(target) {
   matches = rows.filter(r => {
     const hit = filter === "total" || filter === r.outcome || (filter === "open" && r.open)
       || (filter === "mismatches" && mismatches.has(r.id)) || (filter === "breaches" && breaches.has(r.id))
+      || (filter === "deliveries" && deliveries.has(r.id))
+      || (filter === "toAck" && toAck.has(r.id)) || (filter === "toPublish" && toPublish.has(r.id))
       || (filter === "fresh" && r.id === branched)
       || (filter === "added" && additions.has(r.id))
       || (filter === "risks" && newRisk.has(r.id) && crossing(r))
@@ -626,6 +661,7 @@ function update() {
     }
   }
   const counts = {...preview, total:rows.length, fresh:branch ? 1 : 0, opened:opened.size, complete:complete.size};
+  if (journal) Object.assign(counts,{deliveries:deliveries.size,toAck:toAck.size,toPublish:toPublish.size});
   if (implementation) {
     counts.mismatches = mismatches.size;
     counts.breaches = breaches.size;

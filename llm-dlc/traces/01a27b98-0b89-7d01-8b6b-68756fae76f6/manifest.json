@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T00:48:24.729Z",
-  "duration_seconds": 12212,
+  "ended": "2026-12-16T00:56:56.851Z",
+  "duration_seconds": 12724,
   "stats": {
     "turns": 9,
-    "api_calls": 1018,
-    "tool_calls": 1722,
-    "tool_errors": 26,
+    "api_calls": 1056,
+    "tool_calls": 1783,
+    "tool_errors": 27,
     "compactions": 6,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 1955778,
-      "output_tokens": 391848,
-      "cache_read_input_tokens": 196753742,
+      "input_tokens": 1992229,
+      "output_tokens": 408216,
+      "cache_read_input_tokens": 205010790,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 884,
-    "Bash": 754,
+    "exec": 919,
+    "Bash": 778,
     "spawn_agent": 24,
-    "followup_task": 21,
-    "apply_patch": 20,
+    "followup_task": 22,
+    "apply_patch": 21,
     "send_message": 15,
     "list_agents": 4
   },
@@ -148,24 +148,24 @@
     {
       "index": 6,
       "started": "2026-12-16T00:37:17.305Z",
-      "ended": "2026-12-16T00:48:24.729Z",
+      "ended": "2026-12-16T00:56:56.851Z",
       "turns": 1,
-      "api_calls": 80,
+      "api_calls": 118,
       "usage": {
-        "input_tokens": 198211,
-        "output_tokens": 21133,
-        "cache_read_input_tokens": 11395161,
+        "input_tokens": 234662,
+        "output_tokens": 37501,
+        "cache_read_input_tokens": 19652209,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 199273
+      "peak_context_tokens": 234318
     }
   ],
   "log": {
-    "sha256": "aa49524134f22b1c19986ee15471ff3bee4946e613f5b0adecee4efc659ce152",
-    "bytes": 15649167,
-    "lines": 8087,
+    "sha256": "f28ff38b4d9b283f5d82ed2e17b59c5ede4979e1077f397a54db2d959ed2ea5e",
+    "bytes": 15971019,
+    "lines": 8387,
     "gzip_bytes": null,
-    "cutId": "e11636ff6ae3bb0d41e144bd6d35366c8c97af6941a4ab040d921832d4819c8f",
+    "cutId": "c65608e633a06b49d0de15a854f8a01ecb27ab7d9629e58598cb496cb10852eb",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -338,6 +338,14 @@
       "summary": "Acknowledge assembly notifications after watcher output flushes",
       "body": "Keep attempts pending across the polls of collect, wait and jobs. Merge only the attempts in the emitted report under the writer lock. An interrupted flush leaves them available. A crash just after the flush can repeat the report.\n\nBefore the change, interrupting the flag check hid all 213 notifications from the next poll. Across 201 forced exits with 67 real inboxes and a disposable run per owner, the retry reproduced the flushed report exactly with all 31 alerts. The following poll was empty. The new regression also checks arrivals during a multi-poll command and its flush.\n\nThe changed suite passed 2,745 tests in 154 files. The script inventory saw an unrelated uncommitted rehearsal script. After separating that work all nine inventory tests passed too. Cost lint passed.",
       "log_sha256": "aa49524134f22b1c19986ee15471ff3bee4946e613f5b0adecee4efc659ce152"
+    },
+    {
+      "change_id": "qyvrlswrlquulopklvrynooyqzxmxlpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover a reviewed inbox fork across leader and worker loss",
+      "body": "Run the signed review's supported notifications through a private three-member ZooKeeper journal. Check conditional writes and idempotent publication, lose a leader before and after commitment, interrupt a worker on both sides of its output link, deny success with one peer, then reconcile and restart. The production queue remains authoritative.\n\nAn earlier experiment found that a transaction with no success reply during majority loss could be present after re-election. Recovery checks for that exact event. All three restarted peers returned the full journal. A fresh cluster restored the interruption at the Pulsar change, reused 14 files, wrote two missing outputs and finished with the same 213 deliveries and byte-identical journal. Individual and batched runs produced identical output digests.\n\nThe portable reader checked both journals in a median 427 ms. It rejected seven changed inputs. Desktop and mobile Chromium checked the interrupted batch with the original job withheld and disclosed. All 276 selected tests in nine files and test cost lint passed. The exercise covers local process failure on one machine.",
+      "log_sha256": "f28ff38b4d9b283f5d82ed2e17b59c5ede4979e1077f397a54db2d959ed2ea5e"
     }
   ],
   "logs": {
@@ -527,6 +535,15 @@
       "lines": 8087,
       "gzip_bytes": null,
       "cutId": "e11636ff6ae3bb0d41e144bd6d35366c8c97af6941a4ab040d921832d4819c8f",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "f28ff38b4d9b283f5d82ed2e17b59c5ede4979e1077f397a54db2d959ed2ea5e": {
+      "url": null,
+      "bytes": 15971019,
+      "lines": 8387,
+      "gzip_bytes": null,
+      "cutId": "c65608e633a06b49d0de15a854f8a01ecb27ab7d9629e58598cb496cb10852eb",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }
