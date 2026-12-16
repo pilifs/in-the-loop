@@ -101,7 +101,8 @@ watcher's place reads `brief_queue.py status` and carries on.
   ([operating notes](../../../llm-dlc/operating-notes.md#a-briefs-rounds-and-the-one-family-queue-what-the-watcher-says-and-does)).
 - **An interrupted brief can wait for its turn.** If a plain domain was explicitly stopped with `stop --now`
   and its family parked, use plain `brief_queue.py next` to yield once the selected stop receipt is complete
-  and the workspace is clean at its original admitted parent. Leave the stopped run pending.
+  and the run has no commits. A clean workspace can have advanced through admitted commits from other work.
+  A configured review can still be pending if it has never started. Leave the stopped run pending.
   When the park lifts and the family is active again, continue that same run with `single_run.py start RUN`.
   Use `--finished` only for work that actually finished.
   An earlier start refusal for unlanded workspace commits is rechecked automatically after they land.

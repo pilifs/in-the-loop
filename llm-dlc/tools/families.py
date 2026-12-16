@@ -384,7 +384,17 @@ def _setup_batch_stand(root, run_name: str) -> str | None:
     return None
 
 
-def stand(root, data: dict, entry: dict, api) -> str:
+def deferred_domain(data, entry, run):
+    """Only the exact interrupted leg that yielded its turn is suspended."""
+    name = (entry.get("runs") or {}).get("domain")
+    receipt = (data.get("families") or {}).get("deferredDomains", {}).get(name)
+    return bool(receipt and receipt == run.get("endedLegReceipt") and run.get("stopAsked")
+                and run.get("memberGeneration") == (entry.get("generation") or 0)
+                and entry.get("state") == "domain" and "review-start" not in entry.get("done", ())
+                and not entry["runs"].get("review"))
+
+
+def stand(root, data: dict, entry: dict, api, *, deferred=None) -> str:
     """Where one entry stands, for its family's sake: `running` (a session of it is at work), `landing` (a run of it
     has stopped and its landing or its continuation is due), `startable`, `queue-step` (a step of the queue's own is
     due), `jobs` (it waits on its own jobs), `awaiting` (a brief whose round is out), or what it waits for outside
@@ -408,6 +418,21 @@ def stand(root, data: dict, entry: dict, api) -> str:
     due = next((n for n in api.steps_of(settings) if n not in entry.get("done", [])), None)
     if due is None:
         return "queue-step"
+    if (due in ("domain-land", "review-start", "final-start") and entry.get("state") in ("domain", "review", "final")
+            and not entry.get("project") and key_of(entry) == active(data) and key_of(entry) in parks(data)
+            and (domain := (entry.get("runs") or {}).get("domain"))):
+        # A configured review is the next step even while its author is still working.
+        current = entry["runs"].get("final") or entry["runs"].get("review") or domain
+        if api.run_state(root, current) == "running":
+            return "running"
+        if (entry["state"] == "domain" and current == domain
+                and "review-start" not in entry.get("done", ()) and not entry.get("reviewNote")
+                and not entry.get("finalNote") and (receipt := api.parked_domain_receipt(root, entry, domain))):
+            if deferred is not None:
+                deferred[domain] = receipt
+            return "watcher"
+        if due in ("review-start", "final-start"):
+            return "landing"
     if due.endswith("-land"):
         run = (entry.get("runs") or {}).get(due.split("-")[0])
         if run and api.run_state(root, run) == "running":
@@ -418,10 +443,6 @@ def stand(root, data: dict, entry: dict, api) -> str:
             return attention_actor(att)
         if entry.get("waiting"):
             return "jobs"
-        if (due == "domain-land" and run and key_of(entry) == active(data) and key_of(entry) in parks(data)
-                and not entry.get("project") and not entry.get("runs", {}).get("review")
-                and settings.get("review") == "none" and api.parked_domain_idle(root, entry, run)):
-            return "watcher"  # suspended until its turn returns, with no work to land
         if due == "setup-land" and run and not entry.get("project"):
             if wait_stand := _setup_batch_stand(root, run):
                 return wait_stand
@@ -451,12 +472,12 @@ def stand(root, data: dict, entry: dict, api) -> str:
     return "queue-step"
 
 
-def standing(root, data: dict, key: str, api, among: list[dict] | None = None) -> dict:
+def standing(root, data: dict, key: str, api, among: list[dict] | None = None, *, deferred=None) -> dict:
     """A family's entries by how they stand. `drained`: no session of it is at work and no landing is due, which is
     when the queue may turn to another family. `moves`: something of it can go on without anyone outside the queue."""
     by = {}
     for entry in (of(data, key) if among is None else among):
-        by.setdefault(stand(root, data, entry, api), []).append(entry["name"])
+        by.setdefault(stand(root, data, entry, api, deferred=deferred), []).append(entry["name"])
     return {"family": key, "by": by, "drained": not any(k in by for k in AT_WORK), "moves": any(k in by for k in MOVES + AT_WORK),
             "waitsFor": sorted(k for k in by if k in OUTSIDE)}
 
@@ -533,7 +554,7 @@ def in_scope(data: dict):
     return lambda entry: entry["name"] in names
 
 
-def turn_over(root, data: dict, api) -> str | None:
+def turn_over(root, data: dict, api, *, deferred=None) -> str | None:
     """Why the active family's turn is over, or None while it goes on. Only ever with the family drained."""
     rec = record(data)
     key, turn = rec.get("active"), rec.get("turn") or {}
@@ -542,7 +563,7 @@ def turn_over(root, data: dict, api) -> str | None:
     mine = of(data, key)
     if not mine:
         return f"{key} has no unfinished entry left"
-    state = standing(root, data, key, api)
+    state = standing(root, data, key, api, deferred=deferred)
     if not state["drained"]:
         return None
     if key in parks(data):   # before anything else: business as usual is parked like any family
@@ -629,7 +650,8 @@ def select(root, data: dict, api, *, now: str, by: str = "the queue", last: dict
         if key:   # the queue has come to its end: nothing was chosen, and the log gets no line for it
             return {**_begin(data, None, now, by, f"{key} has no unfinished entry left, and no other family has one"), "plain": True}
         return None
-    why = turn_over(root, data, api)
+    deferred = {}
+    why = turn_over(root, data, api, deferred=deferred)
     gave_up = None
     if why is None:
         gave_up = blocked(root, data, api, last)
@@ -643,6 +665,8 @@ def select(root, data: dict, api, *, now: str, by: str = "the queue", last: dict
         rec["kept"] = {"family": key, "by": keeper, "instead": why, "at": (rec.get("kept") or {}).get("at") or now}
         return None
     rec.pop("kept", None)
+    if why and deferred and key in parks(data):
+        rec.setdefault("deferredDomains", {}).update(deferred)
     forced = None
     if holding:
         # Such a brief stands in another family (holdAfter was set while that family waited, or its turn was given up

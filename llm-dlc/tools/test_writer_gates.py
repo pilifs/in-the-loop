@@ -180,6 +180,54 @@ class Gates(unittest.TestCase):
         self.assertEqual(families.stand(f.root, data, active, brief_queue), "landing")
 
     @cost("tool")
+    def test_unused_reviewed_domain_can_yield_after_another_tenant_advanced_the_line(self):
+        from types import SimpleNamespace
+        import writer_workspace
+
+        f = self.f
+        run = single_run.Run(f.root, "paused")
+        folder = f.root.parent / "shared"
+        later = f.commit("Other tenant", {"other": "landed"})
+        f.send("other", later)
+        private = f.commit("Unlanded work\n\nLLM-Trace: original")
+        f.jj("new", later)
+        f.jj("workspace", "add", "--name", "shared", "-r", later, str(folder))
+        entry = {"name": "paused", "state": "domain", "done": ["domain-start"], "runs": {"domain": run.name}}
+        data = {"entries": [entry, queue_state.new_entry("next")], "families": {"active": "paused"},
+                "defaults": {"setup": "none", "workspace": "shared", "review": "auto"}}
+        families.park(data, "paused", {"landed": "next"}, by="watcher", at="now")
+        queue = {"entry": "paused", "phase": "domain", "watcherLanding": True}
+        payload = {**queue, "run": run.name, "leg": "1", "memberGeneration": 0, "parent": f.base}
+        with f.authority.ledger() as ledger:
+            ledger.issue("test-repository", "intent", "ContinueRun", "run/paused", payload, [])
+            ledger.answer("intent", "started", {})
+        run.update(session="original", workspace="shared", folder=str(folder), startRevision=f.base,
+                   queue=queue, launchIntent="intent", memberGeneration=0, legs=[{}], stopAsked={"now": True, "leg": 1},
+                   loop={"ended": "now", "status": 130, "launchIntent": "intent"})
+        with mock.patch.object(writer_runs, "release_host_budget"):
+            writer_runs.ended(f.authority, run, "intent", 130)
+        with mock.patch.object(brief_queue, "review_launch_state", return_value="launching"):
+            self.assertIsNone(families.select(f.root, data, brief_queue, now="now"))
+        # A private commit by this session still counts after another checkout took its place.
+        pin = commit_writer.PREFIX + "prepared/fixture"
+        f.authority.call("update-ref", pin, private)
+        self.assertIsNone(families.select(f.root, data, brief_queue, now="now"))
+        f.authority.call("update-ref", "-d", pin, private)
+        with mock.patch.object(queue_state, "read", return_value=data):
+            self.assertEqual(writer_workspace.review_owner(f.root, "shared")["domain"], run.name)
+            self.assertEqual(families.select(f.root, data, brief_queue, now="now")["to"], "next")
+            self.assertIsNone(writer_workspace.review_owner(f.root, "shared"))
+            self.assertEqual(entry["done"], ["domain-start"])
+            families.unpark(data, "paused")
+            data["families"]["active"] = "paused"
+            self.assertEqual(brief_queue.step(f.root, data, entry, {}, "review-start", True)["stopped"], run.name)
+            self.assertEqual(writer_workspace.review_owner(f.root, "shared")["domain"], run.name)
+            ticket = writer_runs.register(f.authority, sync.services(), run, SimpleNamespace())
+            self.assertEqual(ticket["payload"]["parent"], later)
+            self.assertNotIn("privateHead", ticket["payload"])
+            self.assertEqual(run.read()["session"], "original")
+
+    @cost("tool")
     def test_dead_domain_must_match_the_selected_controller_and_have_a_free_loop_lock(self):
         import fcntl
 

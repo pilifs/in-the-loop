@@ -424,8 +424,10 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
             raise WriterError(why)
     review = None
     reusable_qual = None
+    import families
+    returning = queue.get("phase") == "domain" and families.deferred_domain(data, entry, record)
     always_private_continue = (
-        queue.get("phase") not in ("review", "final")
+        not returning and queue.get("phase") not in ("review", "final")
         and bool(record.get("session"))
         and not record.get("landed")
         and bool(record.get("startRevision"))
@@ -446,7 +448,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     )
     private_continue = always_private_continue
     if (
-        not private_continue
+        not returning and not private_continue
         and queue.get("phase") not in ("review", "final")
         and bool(record.get("session"))
         and not record.get("landed")

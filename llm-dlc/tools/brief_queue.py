@@ -2077,24 +2077,37 @@ def run_state(root: Path, name: str) -> str:
     return "running" if run.running() else "stopped"
 
 
-def parked_domain_idle(root: Path, entry: dict, name: str) -> bool:
+def parked_domain_receipt(root: Path, entry: dict, name: str) -> str | None:
     """An explicit park can defer a stopped, untouched domain without consuming its landing."""
     import sqlite3
     import writer_runs
-    from writer_workspace import configured, jj
+    from writer_workspace import LINE, configured, jj
+    from commit_writer import PREFIX
 
     try:
         run = single_run.Run(root, name)
         record = run.read()
         workspace, base = record.get("workspace"), record.get("startRevision")
-        if (not workspace or not base or record.get("landed") or (record.get("queue") or {}).get("watcherLanding")
+        if (not workspace or not base or record.get("landed") or not record.get("session")
                 or not (authority := configured(root)) or not writer_runs.confirmed_stop(authority, run, entry)):
-            return False
+            return None
+        reviewer = _review_run_name(entry)
+        if review_launch_state(authority, reviewer) or run_state(root, reviewer) != "none":
+            return None
         folder = Path(jj(root, "workspace", "root", "--name", workspace))
-        return (str(folder) == record.get("folder") and not run_common.loops_in(folder)
-                and _review_parents(folder) == [base] and landing.merged_in(root, workspace))
+        if str(folder) != record.get("folder") or run_common.loops_in(folder):
+            return None
+        head, = _review_parents(folder)
+        if not authority.ancestor(base, head) or not landing.merged_in(root, workspace):
+            return None
+        # A later tenant can have advanced this checkout. Check the stopped session's
+        # own history, including private writer candidates still pinned off the line.
+        if authority.call("rev-list", "--max-count=1", "--fixed-strings", "--grep=LLM-Trace: " + record["session"],
+                          authority.ref(LINE), "--glob=" + PREFIX + "prepared/*", "--not", base):
+            return None
+        return record["endedLegReceipt"]
     except (Problem, run_common.Problem, OSError, ValueError, sqlite3.Error):
-        return False
+        return None
 
 
 def _review_parents(folder: Path) -> list[str]:
@@ -2805,6 +2818,10 @@ def _recover_start(root, data, entry, s, run, kind):
 
 def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool) -> dict | None:
     """Do one step. None means it is done; a dict means stop here (a run started, or one is under way or stopped)."""
+    if (name in ("review-start", "domain-land") and (domain := entry.get("runs", {}).get("domain"))
+            and domain in data.get("families", {}).get("deferredDomains", {})):
+        if families.deferred_domain(data, entry, single_run.Run(root, domain).read()):
+            return {"stopped": domain, "next": f"continue the interrupted run with single_run.py start {domain}"}
     if name in START_STEPS and (entry.get("intake") or {}).get("pending"):
         return {"waitingFor": "intake", "next": f"brief_queue.py intake resume {entry['name']}"}
     if name == "setup-start" and entry.get("preparation"):
