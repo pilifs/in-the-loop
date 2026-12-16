@@ -45,6 +45,26 @@ A separate process that failed on the warning round left the next attempt assess
 The reader rejected the full set and accepted only the explicitly selected correction.
 An altered reference inbox cache also failed before a new import could be signed.
 
+## Bringing a correction back to the factory
+
+[Patch generation](../tools/loop_review/proposal.md#return-to-the-checkout) reproduced the selected warning edit from the verified declaration.
+It restored job 3,296 to the passing Pulsar test, checked the import against the reference history, inbox and local promotion, and repeated all three rounds in isolated processes.
+The resulting 2,282-byte patch changes the rule and its regression together.
+The case matched the earlier direct source review byte for byte on 535 receipts.
+
+A separate registration used the one-times budget with an exception for dependency resolution.
+The patch restored the original 1,229 changed requests and eight new crossings including three historical passes.
+Those worker outcomes remain unsupported.
+This case also matched the direct review byte for byte, on 501 receipts.
+
+Both patches passed `git apply --check` and applied to separate disposable copies.
+Each passed both runner tests and all 17 review tests in a read-only checkout with networking disabled.
+The experiment exposed two tests that had assumed the current checkout always assigned the original job budget.
+They now supply that premise explicitly.
+Restoring the old regression alongside each edited rule failed at a real warning or budget as expected.
+An incomplete registration, an omitted selection, an unknown attempt, both unsuccessful drafts and a different local source all produced no patch.
+The live policy remains unchanged.
+
 ## Start with the source edit
 
 [One command](../tools/loop_review/impact.md) checks a working tree even when the edit came before the proposal.

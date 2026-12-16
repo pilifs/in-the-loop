@@ -48,16 +48,23 @@ def build(sources):
     return dict(sources=sources, programSha256=digest(program)), program
 
 
+def diff(path, before, after):
+    """Exact LF boundaries, including a missing final newline, for display and patch generation."""
+    def lines(raw):
+        return [line.decode() for line in io.BytesIO(raw)]
+
+    for line in difflib.unified_diff(lines(before), lines(after), "a/" + path, "b/" + path):
+        yield line if line.endswith("\n") else line + "\n\\ No newline at end of file\n"
+
+
 def _attempt(number, candidate):
     sources = candidate["sources"]
-    before = dict(choices=BASE, rules=_source(rules).decode())
-    diff = []
+    before = dict(choices=BASE.encode(), rules=_source(rules))
+    changes = []
     for key, name in NAMES.items():
-        for line in difflib.unified_diff(before[key].splitlines(True), sources[key].splitlines(True),
-                                         f"a/jobs/{name}", f"b/jobs/{name}"):
-            diff.append(line if line.endswith("\n") else line + "\n\\ No newline at end of file\n")
+        changes.extend(diff("jobs/" + name, before[key], sources[key].encode()))
     return dict(number=number, programSha256=candidate["programSha256"], status="unstarted", rounds=[],
-                code={k: digest(v.encode()) for k, v in sources.items()}, diff="".join(diff))
+                code={k: digest(v.encode()) for k, v in sources.items()}, diff="".join(changes))
 
 
 class MissingFrame(Exception):

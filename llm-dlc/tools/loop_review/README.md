@@ -7,6 +7,7 @@ Add `--intent RECEIPT` for an intentional change.
 
 [Send the edit and its evidence in one file](proposal.md) with `loop.py propose`.
 Use `loop.py review` to compare the registered drafts and their consequences offline.
+[Return the selected edit to the checkout](proposal.md#return-to-the-checkout) with `loop.py draft-patch`.
 
 [Turn a proposal into a runner edit](implementation.md) and check the actual code against the review, including an equality case that history alone misses.
 

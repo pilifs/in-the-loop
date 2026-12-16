@@ -19,8 +19,9 @@ def parser():
     impact.arguments(commands.add_parser("impact", help=impact.__doc__, allow_abbrev=False))
     source_review.arguments(commands.add_parser("review", help=source_review.__doc__, allow_abbrev=False))
     if not PORTABLE:
-        from loop_review import proposal_writer
+        from loop_review import proposal_writer, review_patch
         proposal_writer.arguments(commands.add_parser("propose", help=proposal_writer.__doc__, allow_abbrev=False))
+        review_patch.arguments(commands.add_parser("draft-patch", help=review_patch.__doc__, allow_abbrev=False))
         from loop_review.quorum import rehearse
         rehearse.arguments(commands.add_parser("rehearse-inbox", help=rehearse.__doc__, allow_abbrev=False))
         witness = commands.add_parser("witness", help="observe local runner answers under a fresh signing key", allow_abbrev=False)
@@ -422,6 +423,9 @@ def main():
     if args.command == "propose":
         from loop_review import proposal_writer
         return proposal_writer.run(args)
+    if args.command == "draft-patch":
+        from loop_review import review_patch
+        return review_patch.run(args)
     if args.command == "impact":
         from loop_review import impact
         return impact.run(args, offline)

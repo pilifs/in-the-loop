@@ -300,6 +300,9 @@ This is a local observation without independent host or provider attribution.
 The [writer](llm-dlc/tools/loop_review/proposal_writer.py) records the numbered import, declaration, source bytes, program identities and signed exchanges with the [answer adapter](llm-dlc/tools/loop_review/answer_v1.py).
 The [reader](llm-dlc/tools/loop_review/proposal.py) rebuilds the program bytes, questions and consequences for every registered attempt without executing incoming code.
 The [browser](llm-dlc/tools/loop_review/page.py) switches between the verified reports and their source diffs.
+The [patch writer](llm-dlc/tools/loop_review/review_patch.py) restores a selected edit to the original receipt identities and reproduces it with generated or explicitly trusted local source.
+It writes a [patch for inspection](llm-dlc/tools/loop_review/proposal.md#return-to-the-checkout) containing the rule and its matching regression case.
+No incoming code runs and the checkout remains unchanged.
 The reader [groups conflicting calls](llm-dlc/tools/loop_review/implementation.md#when-identical-inputs-need-different-answers) and bounds unavoidable differences for a deterministic rule.
 The [proposal reader](llm-dlc/tools/loop_review/edits.py) can replace named exceptions with their purposes after comparing the broader rule on the same jobs.
 [Admission review](llm-dlc/tools/loop_review/admissions.md) checks the explicit job prerequisite gate at recorded admissions.

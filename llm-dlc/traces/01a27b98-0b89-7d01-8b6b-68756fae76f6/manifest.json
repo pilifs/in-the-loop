@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T02:35:19.846Z",
-  "duration_seconds": 18627,
+  "ended": "2026-12-16T02:41:35.873Z",
+  "duration_seconds": 19004,
   "stats": {
     "turns": 12,
-    "api_calls": 1471,
-    "tool_calls": 2477,
+    "api_calls": 1497,
+    "tool_calls": 2528,
     "tool_errors": 36,
     "compactions": 9,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 2756415,
-      "output_tokens": 591646,
-      "cache_read_input_tokens": 281732037,
+      "input_tokens": 2782188,
+      "output_tokens": 602143,
+      "cache_read_input_tokens": 287111072,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1294,
-    "Bash": 1062,
-    "apply_patch": 41,
+    "exec": 1320,
+    "Bash": 1083,
+    "apply_patch": 45,
     "spawn_agent": 34,
     "followup_task": 25,
     "send_message": 17,
@@ -63,9 +63,11 @@
     "llm-dlc/tools/loop_review/implementation.py",
     "llm-dlc/tools/loop_review/page.py",
     "llm-dlc/tools/loop_review/portable.py",
+    "llm-dlc/tools/loop_review/proposal.md",
     "llm-dlc/tools/loop_review/proposal.py",
     "llm-dlc/tools/loop_review/proposal_writer.py",
     "llm-dlc/tools/loop_review/quorum/rehearse.py",
+    "llm-dlc/tools/loop_review/review_patch.py",
     "llm-dlc/tools/loop_review/runner_case.py",
     "llm-dlc/tools/loop_review/witness.py",
     "llm-dlc/tools/loop_review/workers.py",
@@ -204,24 +206,24 @@
     {
       "index": 9,
       "started": "2026-12-16T02:15:02.900Z",
-      "ended": "2026-12-16T02:35:19.846Z",
+      "ended": "2026-12-16T02:41:35.873Z",
       "turns": 1,
-      "api_calls": 83,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 189414,
-        "output_tokens": 38892,
-        "cache_read_input_tokens": 11140075,
+        "input_tokens": 215187,
+        "output_tokens": 49389,
+        "cache_read_input_tokens": 16519110,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 194411
+      "peak_context_tokens": 219895
     }
   ],
   "log": {
-    "sha256": "bc85609cb9f7b8818758e431c01cafa528bda5c64e8c1e6c469eae79c81ff795",
-    "bytes": 22034314,
-    "lines": 11708,
+    "sha256": "06b6a96e43ca1a475f1ccc81bac1d390a63b537254788dad50a7cc833551c975",
+    "bytes": 22263415,
+    "lines": 11945,
     "gzip_bytes": null,
-    "cutId": "48e8c504115e95db5272dea789e65300a17ad459eeb3f95b3f6e71eb82de692a",
+    "cutId": "2933200ec2e4640784d53731c3cabc281671662796da8eccc82c7f98dfa81872",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -482,6 +484,14 @@
       "summary": "Share signed runner edits and their consequences in one file",
       "body": "Register trusted edits against a numbered import. Sign a start and response for each round, ask about steps under the returned budgets and withhold warnings behind changed requests. An offline reviewer reconstructs the programs as data and verifies every exchange, including unsuccessful attempts. The browser switches between source diffs and their effects.\n\nOn 4,031 jobs the first draft changed 1,949 requests. Only the third matched the declared warning and all 71 controls. The portable reader reproduced the HTML offline, checked all drafts in a median 767 ms without rendering and withheld success on all 21 incomplete prefixes. Tested 18 negative controls and both browser widths. All 282 changed tests passed across 10 suites. After isolating the test fixture from the active policy, reran all 17 review tests on the original and proposed rules. Cost lint passed.",
       "log_sha256": "bc85609cb9f7b8818758e431c01cafa528bda5c64e8c1e6c469eae79c81ff795"
+    },
+    {
+      "change_id": "lnmvtoutoxylvotvxuvqlmlyxnwqzkkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Turn a witnessed runner edit into a patch and regression case",
+      "body": "Reconcile the signed review with original jobs and the watcher inbox, rebuild the selected program from generated or explicitly trusted local sources, and repeat all three exchanges before drafting a patch. Keep the proposal out of live execution and the existing checkout unchanged. Supply the original budget explicitly to two tests whose premise should hold across budget edits.\n\nThe warning and budget patches selected the same 535 and 501 receipts as the separate direct reviews. Both applied to disposable copies and passed 19 tests each. Leaving out either new case failed on a real receipt. Six invalid selections wrote no patch. The checkout passed all 282 changed tests across 10 suites. Both review pages reproduced byte for byte offline.",
+      "log_sha256": "06b6a96e43ca1a475f1ccc81bac1d390a63b537254788dad50a7cc833551c975"
     }
   ],
   "logs": {
@@ -770,6 +780,15 @@
       "lines": 11708,
       "gzip_bytes": null,
       "cutId": "48e8c504115e95db5272dea789e65300a17ad459eeb3f95b3f6e71eb82de692a",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "06b6a96e43ca1a475f1ccc81bac1d390a63b537254788dad50a7cc833551c975": {
+      "url": null,
+      "bytes": 22263415,
+      "lines": 11945,
+      "gzip_bytes": null,
+      "cutId": "2933200ec2e4640784d53731c3cabc281671662796da8eccc82c7f98dfa81872",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

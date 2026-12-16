@@ -10,6 +10,11 @@ from loop_review import admission, admissions, downstream, session_capture, sess
 from test_viewer_snapshot_jobs import fixture
 
 
+def original_budget(_, purpose, estimate, explicit, ceiling):
+    """Fix the fixture's budget independently of the policy currently under review."""
+    return rules.job_limit(estimate, {} if explicit is None else {"timeout": explicit}, ceiling)
+
+
 def history():
     spec = dict(run="unpublished command")
     progress = rules.StepProgress(400, 900, 30)
@@ -79,6 +84,7 @@ class Review(unittest.TestCase):
                 proposal.inspect(raw.replace(b'301.0', b'302.0'), fingerprint=pin)
         self.assertTrue(proposal.inspect(raw, fingerprint=pin, selected=2)[0]["ok"])
 
+    @mock.patch("runner_time.budget", original_budget)
     def test_source_edit_keeps_typed_partial_inputs_and_stops_at_a_changed_step(self):
         import runner_time
         import timeout_policy
@@ -158,6 +164,8 @@ class Review(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exact review"):
             witness.inspect(data, dict(request, reviewSha256="1" * 64), pin)
 
+    @mock.patch("runner_time.budget", original_budget)
+    @mock.patch("runner_time.warning", lambda _, purpose, ratio: rules.warn(ratio))
     def test_an_implementation_cannot_hide_a_changed_budget_behind_the_right_warning(self):
         import runner_time
 

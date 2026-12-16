@@ -83,6 +83,39 @@ Never run a program from an incoming review.
 The import publisher vouches for the historical import.
 The witness reports the local exchanges, with no assurance of independent execution, deployment or disclosure of other registrations.
 
+## Return to the checkout
+
+An author can turn a selected attempt into a patch for inspection.
+The patch includes the rule and the matching [receipt regression](impact.md#keep-a-review-as-a-regression-test).
+The command never applies it.
+From the local checkout that produced the two drafts above, use the recorded file digest and your trusted copy of the second draft.
+
+```sh
+python3 "$tool" draft-patch "$out/test.loop" --expect "$sha" --attempt 2 \
+  --runner-time "$out/strict.py" --out "$out/test.patch"
+git apply --check "$out/test.patch"
+```
+
+For an edit made with [the built-in generator](implementation.md), omit `--runner-time`.
+The command generates the local rule from the verified policy.
+For a hand-written edit, supply the exact trusted local source via `--runner-time` or `--timeout-policy` as appropriate.
+Only a byte match to the selected program permits execution.
+The patch writer never extracts executable code from the received file.
+
+The [writer](review_patch.py) requires the version 1 time sources and original regression in the checkout.
+It verifies the complete signed registration and requires a matching selected attempt.
+It checks the numbered import against the full reference history and inbox, including both local cache pins.
+If the import names a promotion it also recomputes the matches from the local tag and Git trees.
+The writer restores the declaration to original job IDs and reruns all three rounds in isolation.
+The typed answers must match exactly before the case selector reopens the local receipts.
+The patch header identifies the review, selected attempt, numbered report, original report and new case by digest.
+Keep it private because it can contain original job identities.
+
+A successful patch establishes agreement on the supported observations and controls.
+The original worker outcomes remain open wherever the edit changed a request.
+The ordinary runner test checks the new expectation once the rule and case are applied together.
+[Results for two different changes](../../loops/getintheloop-north-star-results.md#bringing-a-correction-back-to-the-factory)
+
 ## Receipt
 
 * Each canonical JSON line is a [witness frame](witness.md#receipt-format) with schema `factory-source-review/v1`.
