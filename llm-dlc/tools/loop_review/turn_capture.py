@@ -98,10 +98,12 @@ class Recorder:
         if self.overflowed:
             return
         if self.table:
-            self.pending.append(signal)
+            self.pending.append(tuple(signal))
             if len(self.pending) >= 256:
                 self._flush()
         elif len(self.pending) >= protocol.LIMIT:
+            if self.last is not None:
+                self.pending[self.last] = ["item"]
             self.pending[-1] = ["invalid"]
             self.sent = protocol.LIMIT + 1
         else:
@@ -109,7 +111,7 @@ class Recorder:
                 if self.last is not None:
                     self.pending[self.last] = ["item"]
                 self.last = len(self.pending)
-            self.pending.append(signal)
+            self.pending.append(list(signal))
 
     def finish(self, result):
         """Return canonical event bytes plus the same assessment as offline replay."""
@@ -169,27 +171,27 @@ class Observer:
     def project(self, event):
         kind = event["type"]
         if kind == "thread.started" and event.get("thread_id"):
-            return ["thread", identity("thread", event["thread_id"])]
+            return ("thread", identity("thread", event["thread_id"]))
         if kind in STEPS:
-            return [STEPS[kind]]
+            return (STEPS[kind],)
         if kind in ("item.started", "item.updated", "item.completed"):
             item = event["item"]
             what = item["type"]
             if what == "error":
-                return ["error"]
+                return ("error",)
             if what == "agent_message" and kind == "item.completed":
                 if not item["text"].strip():
-                    return ["invalid"]
-                return ["message", self.message(item["text"])]
+                    return ("invalid",)
+                return ("message", self.message(item["text"]))
             if what in ("command_execution", "mcp_tool_call", "collab_tool_call", "web_search") and kind != "item.updated":
                 if not item.get("id"):
-                    return ["invalid"]
-                return ["begin" if kind == "item.started" else "end", identity("tool", [what, item["id"]])]
+                    return ("invalid",)
+                return ("begin" if kind == "item.started" else "end", identity("tool", [what, item["id"]]))
             if what in ("agent_message", "reasoning", "todo_list", "context_compaction"):
-                return ["item"]
+                return ("item",)
             if what == "file_change" and kind == "item.completed":
-                return ["item"]
-        return ["invalid"]
+                return ("item",)
+        return ("invalid",)
 
     def see(self, line, event):
         try:

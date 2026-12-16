@@ -2470,7 +2470,8 @@ fn only_the_last_message_survives_every_capture_cut_and_overflow() {
             let (projection, observed) = writer.finish(true, Some(final_id));
             let mut expected = tape[..cap.min(tape.len())].to_vec();
             if let Some(last) = expected.iter().rposition(|m| matches!(m, Message(_))) {
-                for item in &mut expected[..last] {
+                let hidden = if cap < tape.len() { last + 1 } else { last };
+                for item in &mut expected[..hidden] {
                     if matches!(item, Message(_)) {
                         *item = Activity;
                     }

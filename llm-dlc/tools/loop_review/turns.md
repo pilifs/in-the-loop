@@ -150,7 +150,7 @@ A signed start alone is unconfirmed. Other attempts might be missing entirely.
 When the [native engine](../../../engine/README.md) is installed, the protocol commitment also binds the Python bridge and the embedded source fingerprint of the compiled engine.
 The [recorder](../../../engine/README.md#check-a-long-turn-stream) receives projected commitments in batches.
 Only the last message can retain a reply commitment. Earlier messages become activity markers before the event list leaves the recorder.
-An overflow replaces the 100,000th signal with an invalid marker. The observer still hashes the remaining client lines.
+An overflow replaces the 100,000th signal with an invalid marker and removes every message commitment in the retained projection. The observer still hashes the remaining client lines.
 Until close, the signed request is the only durable turn frame. A batch acknowledgement establishes no completion.
 The verifier always uses its own local implementation to reproduce the signed assessment.
 An interrupted observer leaves the signed start without a close and cannot change the agent result.

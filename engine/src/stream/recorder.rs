@@ -54,6 +54,12 @@ impl Recorder {
         for &input in batch {
             let i = self.signals.len();
             if i == self.limit {
+                // The suffix could contain a later message. No commitment
+                // from this prefix may be presented as a final message.
+                if let Some(old) = self.message.take() {
+                    self.signals[old] = Signal::Activity;
+                    self.state.last = None;
+                }
                 self.signals[i - 1] = Signal::Invalid;
                 break;
             }

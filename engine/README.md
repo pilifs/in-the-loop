@@ -293,7 +293,7 @@ The example checks the fork against both Python and a complete Rust replay.
 During capture the [recorder](src/stream/recorder.rs) runs the same stream rule as the verifier.
 An append must start at the exact next offset. A misplaced batch or an embedded close leaves the cursor untouched.
 Only the final message commitment survives replacement. Earlier messages appear as activities, including across batch boundaries.
-The last slot at the limit remains provisional. If one more signal arrives, an invalid marker takes that slot and no reply can be accepted.
+The last slot at the limit remains provisional. If one more signal arrives, an invalid marker takes that slot. The recorder clears any earlier message commitment because it can no longer identify the last message.
 
 The bridge holds one lock per live recording and releases it before encoding the result or calling the host.
 The only export consumes the recorder. Dropping one earlier leaves a signed start with no supported reply.

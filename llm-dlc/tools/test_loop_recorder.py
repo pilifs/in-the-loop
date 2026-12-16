@@ -65,7 +65,7 @@ class RecorderTests(TestCase):
                 recorder.push(["start"])
 
     def test_real_observer_binds_only_the_last_reply_and_retains_an_interrupted_start(self):
-        with TemporaryDirectory() as folder, mock.patch.dict("os.environ", {}, clear=True):
+        with TemporaryDirectory() as folder, mock.patch.dict("os.environ", {"FEATURE_LOOP_TURN_RUN": ""}):
             root = Path(folder)
             for close in (True, False):
                 attempt = root / ("complete.log" if close else "interrupted.log")
@@ -111,3 +111,28 @@ class RecorderTests(TestCase):
             self.assertEqual(read.call_count, 3)
             other.symlink_to(path)
             self.assertIsNone(turn_capture._hash_file(other, 8, executable=True))
+
+    def test_overflow_revokes_an_earlier_message_even_when_the_last_message_is_outside_the_prefix(self):
+        a, b, thread = map(digest, (b"first", b"final", b"thread"))
+        writer = turn_capture.Recorder(None)
+        signal = ["thread", thread]
+        writer.push(signal)
+        signal[:] = ["start"]
+        writer.push(signal)
+        signal[:] = ["message", a]
+        writer.push(signal)
+        signal[:] = ["item"]
+        for _ in range(protocol.LIMIT - 3):
+            writer.push(signal)
+        writer.push(["message", b])
+        writer.push(["complete"])
+        end = dict(answer=b, stream=digest(b"stream"), elapsedNs=10, exit=0, success=True)
+        raw, checked = writer.finish(end)
+        self.assertEqual(checked["events"], protocol.LIMIT)
+        self.assertEqual(checked["reason"], protocol.INTERRUPTIONS["Invalid"])
+        self.assertEqual(checked["thread"], thread)
+        self.assertIsNone(checked["reply"])
+        raw = bytes(raw)
+        self.assertTrue(raw.endswith(b'["invalid"]]'))
+        self.assertNotIn(b'"message"', raw)
+        self.assertNotIn(a.encode(), raw)
