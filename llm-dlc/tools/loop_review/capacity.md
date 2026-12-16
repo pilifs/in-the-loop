@@ -203,6 +203,7 @@ The importer never executes the program it reads.
 The contract pins derive from the legacy admission code at `c5298419bd6a` and the recording code at `0f2fbeba6f18`.
 A match by this route adds `contract` and `contractSha256` to the version entry.
 The worker must still report the exact expanded digest of its own revision.
+A loadable workload whose module name starts with `test_` leaves that revision unverified because the runner excludes those files from its digest.
 An unsupported combination remains unverified. A detached reader can repeat the decisions but cannot check the source tree.
 
 To check the seven later observations on the landed history, run

@@ -42,6 +42,10 @@ def _layout(tree, commit):
     for row in listing[:-1].split(b"\0"):
         meta, name = row.split(b"\t", 1)
         path = name.decode()
+        # code_files omits test modules, but workload() can select these
+        # by name. The reported digest cannot bind such a runner.
+        if re.fullmatch(r"jobs/workloads/test_[a-z0-9_]*\.py", path):
+            raise ValueError("loadable workload outside runner inventory")
         if path not in _VERIFY + _EXTRA and (not _CORE.fullmatch(path) or path.rsplit("/", 1)[1].startswith("test_")):
             continue
         mode, kind, oid, size = meta.split()

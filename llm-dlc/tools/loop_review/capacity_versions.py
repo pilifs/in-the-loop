@@ -71,18 +71,24 @@ def _option(prior, statement):
         case ast.Assign(targets=[ast.Name(id="p")], value=ast.Call(
                 func=ast.Attribute(value=ast.Name(id="sub"), attr="add_parser"),
                 args=[ast.Constant(value="resolve" | "collect")])):
-            pass
+            command = prior.value.args[0].value
         case _:
             return False
     if not isinstance(statement, ast.Expr) or not isinstance(statement.value, ast.Call):
         return False
     call = statement.value
-    return (isinstance(call.func, ast.Attribute) and call.func.attr == "add_argument"
+    if not (isinstance(call.func, ast.Attribute) and call.func.attr == "add_argument"
             and isinstance(call.func.value, ast.Name) and call.func.value.id == "p"
             and len(call.args) == 1 and isinstance(call.args[0], ast.Constant)
-            and call.args[0].value == "--keeper"
-            and all(k.arg in {"help", "action", "metavar"} and isinstance(k.value, ast.Constant)
-                    and isinstance(k.value.value, str) for k in call.keywords))
+            and call.args[0].value == "--keeper"):
+        return False
+    if not all(isinstance(k.value, ast.Constant) and isinstance(k.value.value, str) for k in call.keywords):
+        return False
+    options = {k.arg: k.value.value for k in call.keywords}
+    if len(options) != len(call.keywords):
+        return False
+    options.pop("help", None)
+    return options == ({"action": "store_true"} if command == "collect" else {"metavar": "DIGEST"})
 
 
 def _program(raw):
@@ -102,7 +108,8 @@ def _program(raw):
             arguments = node.args
             if (node.name in seen or node.decorator_list or node.returns or getattr(node, "type_params", ())
                     or arguments.defaults or arguments.kwonlyargs or arguments.posonlyargs or arguments.vararg
-                    or arguments.kwarg or any(a.annotation for a in arguments.args)):
+                    or arguments.kwarg or any(a.annotation for a in arguments.args)
+                    or len({a.arg for a in arguments.args}) != len(arguments.args)):
                 return None
             seen.add(node.name)
             end = node.end_lineno

@@ -126,6 +126,9 @@ def main():
                         new.replace(b"return request", b"return request + 1"),
                         new.replace(b"def cmd_collect", b"@register\ndef cmd_collect"),
                         new.replace(b"cmd_collect(args)", b"cmd_collect(args=register())"),
+                        new.replace(b"cmd_collect(args)", b"cmd_collect(args, args)"),
+                        new.replace(b'action="store_true"', b'action="unsupported"'),
+                        new.replace(b'action="store_true"', b'metavar="DIGEST"'),
                         new.replace(b"def write_index", b"register()\ndef write_index"),
                         new.replace(b"def write_index", b"def cmd_collect(x): pass\ndef write_index"),
                         new + b'bad syntax!',
@@ -172,6 +175,13 @@ def main():
         tree = Tree({FIRST: only, SECOND: RUNNER})
         self.assertIsNone(audit_capture.runner_versions(tree, [FIRST])[FIRST])
         self.assertEqual(worker_version.read(tree, FIRST), dict(scheduler=None, digests=[]))
+        # A loadable test_* adapter is outside the runner's code digest.
+        # Never substitute the clean tree's cached inventory at that revision.
+        unbound = Tree({FIRST: RUNNER, SECOND: {**RUNNER, "jobs/workloads/test_trial.py": b"unbound"}})
+        invalid = capacity_versions.read(unbound, [FIRST, SECOND])
+        self.assertTrue(invalid[FIRST]["digests"])
+        self.assertEqual(invalid[SECOND], dict(digests=[], gate=None))
+        self.assertEqual(worker_version.read(unbound, SECOND), dict(scheduler=None, digests=[]))
         self.assertEqual(capacity_versions.read(tree, [FIRST])[FIRST], dict(gate=None, digests=[_code(only)]))
         versions = worker_version.read_many(tree, [THIRD, "unavailable", None, SECOND])
         self.assertEqual(versions[THIRD], dict(scheduler=None, digests=[]))
