@@ -84,28 +84,46 @@ def sources(raw):
 
 @contextmanager
 def journal(path, schema):
-    """One signing key per file. Each start is durable before launching its process."""
+    """One signing key per file. A failed write leaves an uncertain tail for inspection."""
     import time
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-    from . import digest, encode
+    from . import digest, encode, files
 
     key = Ed25519PrivateKey.generate()
     public = key.public_key().public_bytes_raw()
     pin = digest(public)
-    head, sequence = None, 0
+    head, sequence, ready = None, 0, True
 
     def publish(event):
-        nonlocal head, sequence
-        body = dict(schema=schema, witness=public.hex(), previous=head, sequence=sequence,
-                    unixNs=time.time_ns(), event=event)
-        raw = encode(dict(body=body, signature=key.sign(encode(body)).hex()))
-        stream.write(raw + b"\n")
-        stream.flush()
+        nonlocal head, sequence, ready
+        if not ready or stream.closed:
+            raise ValueError("witness journal closed or previous append uncertain")
+        ready = False
+        body = encode(dict(schema=schema, witness=public.hex(), previous=head, sequence=sequence,
+                           unixNs=time.time_ns(), event=event))
+        # Append the exact signed bytes even for a large registration.
+        raw = files.object_bytes(dict(signature=key.sign(body).hex()), body=body)
+        remaining = memoryview(raw + b"\n")
+        while remaining:
+            written = stream.write(remaining)
+            if not written:
+                raise OSError("incomplete witness journal write")
+            remaining = remaining[written:]
         os.fsync(stream.fileno())
         head, sequence = digest(raw), sequence + 1
+        ready = True
 
-    with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
-        yield pin, publish
+    # A file sync alone cannot make a new directory entry durable. Create
+    # relative to the same open directory that we sync before the first start.
+    path = Path(path)
+    folder = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        with open(path.name, "xb", buffering=0,
+                  opener=lambda name, flags: os.open(name, flags, 0o600, dir_fd=folder)) as stream:
+            os.fsync(folder)
+            yield pin, publish
+    finally:
+        os.close(folder)
 
 
 def response(program, item, questions):

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T17:20:07.780Z",
-  "duration_seconds": 8481,
+  "ended": "2026-12-16T17:25:51.558Z",
+  "duration_seconds": 8824,
   "stats": {
     "turns": 4,
-    "api_calls": 702,
-    "tool_calls": 1197,
+    "api_calls": 734,
+    "tool_calls": 1258,
     "tool_errors": 16,
     "compactions": 3,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 1280634,
-      "output_tokens": 244093,
-      "cache_read_input_tokens": 156345142,
+      "input_tokens": 1310177,
+      "output_tokens": 254347,
+      "cache_read_input_tokens": 164981806,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 614,
-    "Bash": 537,
+    "exec": 646,
+    "Bash": 566,
     "followup_task": 14,
     "spawn_agent": 12,
     "apply_patch": 10,
@@ -100,24 +100,24 @@
     {
       "index": 3,
       "started": "2026-12-16T17:02:16.722Z",
-      "ended": "2026-12-16T17:20:07.780Z",
+      "ended": "2026-12-16T17:25:51.558Z",
       "turns": 1,
-      "api_calls": 100,
+      "api_calls": 132,
       "usage": {
-        "input_tokens": 258481,
-        "output_tokens": 35777,
-        "cache_read_input_tokens": 16155506,
+        "input_tokens": 288024,
+        "output_tokens": 46031,
+        "cache_read_input_tokens": 24792170,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 256476
+      "peak_context_tokens": 285731
     }
   ],
   "log": {
-    "sha256": "2fd56381a7167d94d984c6619b941a1ced57dffa5a1d8a4155b5ff9640216f70",
-    "bytes": 10456107,
-    "lines": 5788,
+    "sha256": "b0ff640c075a57ddfad05ee8df40c8e812ec41f1174d69b99997c30b088a583f",
+    "bytes": 10714709,
+    "lines": 6055,
     "gzip_bytes": null,
-    "cutId": "747172eb5f399b38e47140ff00cbdb8ef5ae105de6552e89562e7cadf79c62ac",
+    "cutId": "6e62a946d45f476a37859d642b99c014ccda1894a4ed3ee1ee9d62c10f78b556",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -266,6 +266,14 @@
       "summary": "Share resource admission replay across streams and policy sweeps",
       "body": "Use one Rust gate for streamed reservations and indexed worker, CPU and memory reviews. Bound tied starts by subset packing, apply tolerance to the full sum and keep observations with missing reservations open. The script exposes capacity --sweep and checks the first proposal in every group of 32 by scalar replay. Five paired processes on 4,031 jobs compared 300 alternatives in a median 239 ms with Rust and 1,602 ms with the reference, with identical output. The original report and counterproposal pins, two HTML pages, three simulation pins, 360,100 generated comparisons and 430 selected tests passed.",
       "log_sha256": "2fd56381a7167d94d984c6619b941a1ced57dffa5a1d8a4155b5ff9640216f70"
+    },
+    {
+      "change_id": "sxztluqsyvkovkkmzkrvkqoknpooyxzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Persist witness creation and stop after uncertain appends",
+      "body": "Create each private witness file relative to its synced directory, sign one canonical body and append those exact bytes. Finish short writes and refuse any later append after a write or sync failure. A 4.27 MB synthetic journal was byte-identical in five pairs with the same signer and clock. The signed stand-in turn passed on both backends, as did all 2,902 tests in the 169 targets selected since 69b2b413041e.",
+      "log_sha256": "b0ff640c075a57ddfad05ee8df40c8e812ec41f1174d69b99997c30b088a583f"
     }
   ],
   "logs": {
@@ -428,6 +436,15 @@
       "lines": 5788,
       "gzip_bytes": null,
       "cutId": "747172eb5f399b38e47140ff00cbdb8ef5ae105de6552e89562e7cadf79c62ac",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "b0ff640c075a57ddfad05ee8df40c8e812ec41f1174d69b99997c30b088a583f": {
+      "url": null,
+      "bytes": 10714709,
+      "lines": 6055,
+      "gzip_bytes": null,
+      "cutId": "6e62a946d45f476a37859d642b99c014ccda1894a4ed3ee1ee9d62c10f78b556",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

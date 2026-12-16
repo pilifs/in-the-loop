@@ -107,3 +107,94 @@ class SignedRecords(unittest.TestCase):
             link = path.with_name("link")
             link.symlink_to(path)
             self.assertEqual(exchange._answer(link), ("invalid", 0, None))
+
+    def test_the_signed_bytes_are_the_only_encoding_and_the_directory_is_synced_first(self):
+        import os
+        import stat
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from loop_review import exchange, witness
+
+        class Changing(dict):
+            reads = 0
+
+            def items(self):
+                self.reads += 1
+                return dict(snapshot=self.reads).items()
+
+        original, syncs = os.fsync, []
+
+        def synced(fd):
+            syncs.append("directory" if stat.S_ISDIR(os.fstat(fd).st_mode) else "file")
+            original(fd)
+
+        with TemporaryDirectory() as root, patch.object(os, "fsync", synced):
+            path = Path(root) / "events"
+            source = Changing(snapshot=0)
+            with exchange.journal(path, witness.FRAME) as (pin, publish):
+                self.assertEqual(syncs, ["directory"])
+                publish(source)
+                publish(dict(signed=True))
+                self.assertEqual(syncs, ["directory", "file", "file"])
+            self.assertEqual(source.reads, 1)
+            self.assertEqual(path.stat().st_mode & 0o077, 0)
+            records = list(witness.open_frames(path.read_bytes(), pin, witness.FRAME)[2])
+            self.assertEqual([r[1] for r in records], [dict(snapshot=1), dict(signed=True)])
+            with self.assertRaisesRegex(ValueError, "closed"):
+                publish({})
+            with self.assertRaises(FileExistsError), exchange.journal(path, witness.FRAME):
+                self.fail("creation overwrote a record")
+
+    def test_a_failed_sync_cannot_authorize_a_later_record(self):
+        import os
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from loop_review import exchange, witness
+
+        with TemporaryDirectory() as root:
+            path = Path(root) / "registration"
+            with patch.object(os, "fsync", side_effect=OSError("directory")), self.assertRaisesRegex(OSError, "directory"):
+                with exchange.journal(path, witness.FRAME):
+                    self.fail("released a writer before syncing its directory")
+            path = Path(root) / "interrupted"
+            with exchange.journal(path, witness.FRAME) as (pin, publish):
+                publish(dict(attempts=1))
+                with patch.object(os, "fsync", side_effect=OSError("lost acknowledgement")):
+                    with self.assertRaisesRegex(OSError, "lost acknowledgement"):
+                        publish(dict(start=1))
+                prefix = path.read_bytes()
+                with self.assertRaisesRegex(ValueError, "uncertain"):
+                    publish(dict(completed=True))
+                self.assertEqual(path.read_bytes(), prefix)
+                # Bytes can already be present despite the error. This
+                # prefix is inspectable, but cannot establish a completion.
+                records = list(witness.open_frames(prefix, pin, witness.FRAME)[2])
+                self.assertEqual([r[1] for r in records], [dict(attempts=1), dict(start=1)])
+
+    def test_short_writes_preserve_the_signature_and_zero_progress_stops_the_writer(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from loop_review import exchange, witness
+
+        def limited(*args, **kwargs):
+            raw = open(*args, **kwargs)
+            write = raw.write
+            raw.write = lambda data: write(data[:width])
+            return raw
+
+        with TemporaryDirectory() as root, patch.object(exchange, "open", limited, create=True):
+            path = Path(root) / "events"
+            with exchange.journal(path, witness.FRAME) as (pin, publish):
+                width = 7
+                publish(dict(ready=True))
+                width = 0
+                with self.assertRaisesRegex(OSError, "incomplete"):
+                    publish(dict(start=1))
+                width = 7
+                with self.assertRaisesRegex(ValueError, "uncertain"):
+                    publish(dict(start=1))
+            records = list(witness.open_frames(path.read_bytes(), pin, witness.FRAME)[2])
+            self.assertEqual([r[1] for r in records], [dict(ready=True)])
