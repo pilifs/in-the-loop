@@ -117,6 +117,20 @@ The caller supplies the first position of each tied group and the length of the 
 The adapter checks every 32nd summary starting with the first against scalar replay.
 [Compare a change at every recorded start](../llm-dlc/tools/loop_review/admissions.md#compare-all-start-times)
 
+### Check a result published before completion
+
+The [handoff check](src/precedence/handoffs.rs) handles an output that another worker can use while its producer still runs.
+Pass the start and finish of each producing occurrence and a sequence of uses referring to those occurrences by zero-based index.
+The adapter interns each complete result commitment, including the original timestamp representation.
+Each use also supplies publication and consumption times on the same integer clock.
+
+Publication must fall within the producer's interval and at or before consumption.
+A known start cannot follow a known finish or consumption, even if publication time is missing.
+A receipt explicitly naming the output supports a tie. Missing evidence cannot rescue a known contradiction.
+A producer with two different commitments invalidates the projection.
+The [adapter](../llm-dlc/tools/loop_review/path_graph.py) checks all findings before adding any handoff edges.
+The pass is linear in producers plus uses and works independently of their ordering.
+
 ### Reproduce a complete fork receipt
 
 The [fork index](src/budget/forks.rs) applies to independent decisions with nested limits.

@@ -86,6 +86,7 @@ enum Operation {
     Failures(usize, Vec<delivery::Item>, usize, u64, usize),
     Limits(limits::Query),
     Resolve(Vec<precedence::Record>, Vec<precedence::Request>),
+    Handoffs(Vec<precedence::handoffs::Source>, Vec<precedence::handoffs::Use>),
     Gates(Vec<precedence::Step>),
     Cutovers(Vec<precedence::Step>, Vec<[bool; 3]>, usize, Vec<usize>),
     Causal(u64, u64, Vec<(u32, causal::Cause)>, Vec<causal::Step>, Vec<Option<u64>>),
@@ -204,6 +205,9 @@ pub unsafe extern "C" fn itl_query_v1(
         let result = serde_json::from_slice(bytes).ok().and_then(|op| match op {
             Operation::Resolve(records, requests) => {
                 serde_json::to_vec(&precedence::resolve(&records, &requests).ok()?).ok()
+            }
+            Operation::Handoffs(sources, uses) => {
+                serde_json::to_vec(&precedence::handoffs::check(&sources, &uses).ok()?).ok()
             }
             Operation::Gates(steps) => {
                 use itl_engine::{At, Rule};

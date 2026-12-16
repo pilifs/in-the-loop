@@ -333,7 +333,10 @@ The [browser](llm-dlc/tools/loop_review/claims_page.py) returns an ordinary time
 [Dependency review](llm-dlc/tools/loop_review/paths.md) follows changes upstream of these citations.
 The [importer](llm-dlc/tools/loop_review/path_capture.py) takes worker prerequisites, proof launch links and [readiness inputs](llm-dlc/tools/loop_review/supply_capture.py) from one job reconciliation.
 It identifies the job that supplied the actual bundle and can check a collected output when the runner recorded no readiness verdict.
-The [reader](llm-dlc/tools/loop_review/path_graph.py) checks receipt times separately from job completion and extends the proof fork’s checked launch graph with worker prerequisites and readiness links.
+The [readiness importer](llm-dlc/tools/loop_review/supply_capture.py) compares a literal resolver invocation with its recorded step, operation, output and working directory.
+The [Rust handoff check](engine/src/precedence/handoffs.rs) binds a single result to each producing occurrence and checks receipt availability separately from worker completion.
+Missing times leave a gap only when all known times are consistent.
+The [reader](llm-dlc/tools/loop_review/path_graph.py) validates the entire inventory before adding readiness edges to the proof fork’s checked launch graph and worker prerequisites.
 The [dependency index](llm-dlc/tools/loop_review/dependencies.py) maps these occurrences to dense vertices.
 The [Rust graph](engine/src/dependencies.rs) propagates changes and gaps, finds required inputs and shortest explanations, and checks many proposed changes against the same graph.
 Every query supplies its own output inventory, including additional publisher measurements.

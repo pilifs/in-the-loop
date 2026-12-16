@@ -14,7 +14,8 @@ TICK = timedelta(microseconds=1)
 JOB = re.compile("[A-Za-z0-9][A-Za-z0-9_.+-]{0,159}")
 
 
-def _tick(at):
+def tick(at):
+    """A common integer microsecond clock for admissions and result handoffs."""
     return None if at is None else (at - EPOCH) // TICK
 
 
@@ -27,7 +28,7 @@ def _outcome(fact):
         raise ValueError("unsupported worker status")
     if status != "passed":
         return "Excluded"
-    return {"Completed": _tick(finish)} if finish else "Uncertain"
+    return {"Completed": tick(finish)} if finish else "Uncertain"
 
 
 def _time(receipt, history):
@@ -121,7 +122,7 @@ def context(data, sha, receipt=None):
         records.append((ids.get(parent), outcome))
         if needs:
             clocks[key] = admission.clock(facts[i].get("admittedAt"))
-            requests.append((i, _tick(clocks[key]), [ids[n] for n in needs]))
+            requests.append((i, tick(clocks[key]), [ids[n] for n in needs]))
     if not compiled:
         # The v1 scheduler tolerates replacement rings. Neither reader
         # can establish the earlier version of a cyclic substitution.

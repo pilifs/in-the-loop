@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T19:16:25.298Z",
-  "duration_seconds": 15458,
+  "ended": "2026-12-16T19:27:45.219Z",
+  "duration_seconds": 16138,
   "stats": {
     "turns": 8,
-    "api_calls": 1303,
-    "tool_calls": 2289,
-    "tool_errors": 25,
+    "api_calls": 1352,
+    "tool_calls": 2380,
+    "tool_errors": 27,
     "compactions": 7,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 2440817,
-      "output_tokens": 476680,
-      "cache_read_input_tokens": 273500080,
+      "input_tokens": 2481598,
+      "output_tokens": 485681,
+      "cache_read_input_tokens": 286755077,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1156,
-    "Bash": 1045,
-    "apply_patch": 29,
+    "exec": 1205,
+    "Bash": 1086,
+    "apply_patch": 30,
     "followup_task": 24,
     "spawn_agent": 24,
     "send_message": 10,
@@ -68,10 +68,12 @@
     "llm-dlc/tools/loop_review/session_worker.py",
     "llm-dlc/tools/loop_review/sessions.md",
     "llm-dlc/tools/loop_review/sessions.py",
+    "llm-dlc/tools/loop_review/supply_capture.py",
     "llm-dlc/tools/sync_commands/check.py",
     "llm-dlc/tools/test_agy.py",
     "llm-dlc/tools/test_loop_causal.py",
-    "llm-dlc/tools/test_loop_inventory.py"
+    "llm-dlc/tools/test_loop_inventory.py",
+    "llm-dlc/tools/test_loop_supply.py"
   ],
   "context_windows": [
     {
@@ -175,24 +177,24 @@
     {
       "index": 7,
       "started": "2026-12-16T18:58:06.215Z",
-      "ended": "2026-12-16T19:16:25.298Z",
+      "ended": "2026-12-16T19:27:45.219Z",
       "turns": 1,
-      "api_calls": 102,
+      "api_calls": 151,
       "usage": {
-        "input_tokens": 244313,
-        "output_tokens": 38588,
-        "cache_read_input_tokens": 16104855,
+        "input_tokens": 285094,
+        "output_tokens": 47589,
+        "cache_read_input_tokens": 29359852,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 247332
+      "peak_context_tokens": 287493
     }
   ],
   "log": {
-    "sha256": "3c4f5fede5953aefa56062efec96c1028a79fd1a5b5b3ef10a1576da02a09ce6",
-    "bytes": 19637397,
-    "lines": 10707,
+    "sha256": "471b647ede366bb768f94414a1d42a792f346955a7b710e9921d016d4d219521",
+    "bytes": 20014131,
+    "lines": 11107,
     "gzip_bytes": null,
-    "cutId": "d81c1313dcc6fd2310d5dd1d1df9974a61feb426e7b158f28fed6db0d02e8d4f",
+    "cutId": "b2a374c6c2d450a43d2c1552a51922f92d5f494f7b2c2b5af8c350c8fcad57ae",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -477,6 +479,14 @@
       "summary": "Simulate seeded delivery failures on signed reviews",
       "body": "Move inbox proposals, reconciliation and failure schedules into Rust. Run loop.py simulate --failures on a generated plan or a pinned review and export the interruption and final journal for offline verification. All 500 trials on 213 historical notifications agreed across CPU layouts. The standalone reader reproduced both journals, 1,104 prefixes matched the previous writer, and debug and release Cargo tests, tier lint and all 457 selected tests passed.",
       "log_sha256": "3c4f5fede5953aefa56062efec96c1028a79fd1a5b5b3ef10a1576da02a09ce6"
+    },
+    {
+      "change_id": "trqqrvyomtqrnmkwnxplpzyrzulwqxqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check worker input handoffs on the Rust precedence graph",
+      "body": "Compare resolver requests with their successful steps and bind each result before extending the dependency graph. The new Rust and standalone checks rejected 777 simulated impossible uses despite missing clocks. Both Git imports matched their original pins including four early uses. Debug and release Cargo tests and tier lint passed. All 2,953 selected tests passed in clean scratch after moving a local helper whose name resembled an active exporter directory.",
+      "log_sha256": "471b647ede366bb768f94414a1d42a792f346955a7b710e9921d016d4d219521"
     }
   ],
   "logs": {
@@ -792,6 +802,15 @@
       "lines": 10707,
       "gzip_bytes": null,
       "cutId": "d81c1313dcc6fd2310d5dd1d1df9974a61feb426e7b158f28fed6db0d02e8d4f",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "471b647ede366bb768f94414a1d42a792f346955a7b710e9921d016d4d219521": {
+      "url": null,
+      "bytes": 20014131,
+      "lines": 11107,
+      "gzip_bytes": null,
+      "cutId": "b2a374c6c2d450a43d2c1552a51922f92d5f494f7b2c2b5af8c350c8fcad57ae",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

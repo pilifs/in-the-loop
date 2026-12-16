@@ -1713,3 +1713,28 @@ fn seeded_delivery_exercises_every_batch_and_retains_the_control() {
     assert!(experiment::run(&plan, 65, 42, 1).is_err());
     assert!(experiment::run(&plan, 1, 42, usize::MAX).is_err());
 }
+
+#[test]
+fn handoffs_bind_one_result_per_source_before_using_partial_clocks() {
+    use precedence::handoffs::{check, Finding::*, Source, Use};
+    let sources = [
+        Source(Some(-1), Some(2)),
+        Source(None, Some(2)),
+        Source(Some(3), None),
+        Source(Some(3), Some(2)),
+    ];
+    let uses = [
+        Use(0, 7, Some(0), Some(0)),
+        Use(0, 7, Some(0), Some(2)),
+        Use(0, 7, Some(0), None),
+        Use(0, 8, Some(0), Some(2)),
+        Use(0, 7, Some(1), Some(2)),
+        Use(1, 8, Some(0), Some(-1)),
+        Use(2, 9, None, Some(2)),
+        Use(3, 9, None, None),
+    ];
+    assert_eq!(check(&sources, &uses).unwrap(), [
+        Early, Matched, Gap, Conflict, Conflict, Impossible, Impossible, Impossible,
+    ]);
+    assert_eq!(check(&sources[..3], &uses), Err(dependencies::Error::Unknown(3)));
+}

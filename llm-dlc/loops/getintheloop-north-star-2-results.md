@@ -4,6 +4,23 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Could the worker have seen its input yet?
+
+Four consumers began before their resolver finished. They started 0, 2, 6 and 0 seconds after the recorded bundle receipt, while the resolver still had 196, 52, 168 and 34 seconds left respectively.
+The receipt and the recorded handoff support all four uses. A tie alone would leave their order unknown.
+The [scheduler](../../jobs/pipeline.py) can admit a verified local generation while archive transfer is still pending.
+The review cannot infer which operation occupied those remaining seconds.
+
+Both dependency imports from `73efcaffb19e` retained their original digests.
+Of 936 declared inputs across 934 jobs, the [importer](../tools/loop_review/supply_capture.py) matched 752 through conclusions and 25 through output receipts from 394 resolvers.
+158 inputs lacked a consumer receipt and one lacked a layout.
+The command check now binds the literal resolver arguments, working directory and actual successful step. Live runner permissions stay unchanged.
+
+In 777 separate simulations I removed the producer start and placed its receipt one microsecond after the consumer started.
+The previous reader added all 777 dependencies with a missing-clock warning.
+The [Rust check](../../engine/src/precedence/handoffs.rs) and standalone reader both rejected every contradiction before adding any readiness edge.
+The [regression](../tools/test_loop_supply.py) compares the two implementations across all 256 combinations of four clocks with values missing, earlier, tied or later.
+
 ## Recovering the same changed notification 500 times
 
 The [seeded failure experiment](../tools/loop_review/recovery.md#simulate-worker-interruptions) took **553 ms** on four cores for the complete signed comparison and 500 trials.

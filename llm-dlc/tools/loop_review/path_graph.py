@@ -1,7 +1,8 @@
 """Bind worker and launch inputs, then stop each path at its own first unsupported request."""
 from collections import Counter
+import re
 
-from . import admission, bundle, encode, gates, proof_fork
+from . import admission, bundle, encode, gates, native, proof_fork
 from .dependencies import Index
 
 
@@ -49,53 +50,111 @@ def _gates(nodes, history, data, facts):
     return dict(counts)
 
 
+_LINK = {"key", "resolver", "bundleSha256", "receiptAt", "outputSha256", "basis", "gap"}
+_CLOCK = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6}0*)?(?:Z|[+-]\d{2}:[0-5]\d)", re.ASCII)
+
+
+def _clock(value):
+    if value is None:
+        return None
+    if not isinstance(value, str) or not _CLOCK.fullmatch(value):
+        raise ValueError("expected a readiness clock with an exact microsecond representation")
+    return gates.tick(admission.clock(value))
+
+
+def _handoffs(sources, uses):
+    """Check the same partial order independently in the standalone reader."""
+    if native.library():
+        return native.query({"Handoffs": (sources, uses)})
+    seen, findings = {}, []
+    for source, commitment, ready, observed in uses:
+        start, end = sources[source]
+        lower = [t for t in (start, ready) if t is not None]
+        upper = [t for t in (end, observed) if t is not None]
+        if seen.setdefault(source, (commitment, ready)) != (commitment, ready):
+            findings.append("Conflict")
+        elif lower != sorted(lower) or lower and upper and max(lower) > min(upper):
+            findings.append("Impossible")
+        elif len(lower) + len(upper) < 4:
+            findings.append("Gap")
+        else:
+            findings.append("Early" if observed < end else "Matched")
+    return findings
+
+
 def _supply(nodes, data, facts):
-    """Validate the entire declared range, including consumers without a worker result."""
-    supply = data["supply"]
-    consumers = supply["consumers"]
-    expected = {k: v["readiness"] for k, v in data["gates"].items() if v["readiness"]}
-    if [r["job"] for r in consumers] != sorted(expected):
+    """Check the entire inventory before adding any of its edges to the graph."""
+    consumers = data["supply"]["consumers"]
+    expected = {}
+    for key, row in data["gates"].items():
+        count = row.get("readiness")
+        if type(count) is not int or count < 0:
+            raise ValueError(f"invalid readiness count for {key}")
+        if count:
+            expected[key] = count
+    if (not isinstance(consumers, list) or any(not isinstance(r, dict) for r in consumers)
+            or [r.get("job") for r in consumers] != sorted(expected)):
         raise ValueError("incomplete readiness inventory")
-    resolvers = {}
-    matched = early = 0
+    resolvers, commitments = {}, {}
+    sources, uses, owners = [], [], []
     for record in consumers:
-        key, links = record["job"], record["inputs"]
-        node = nodes["job/" + key]
-        node["inputs"] = links
-        operations = [e["key"] for e in links]
-        if len(operations) != expected[key] or operations != sorted(set(operations)):
+        key, links = record["job"], record.get("inputs")
+        if key not in facts or "job/" + key not in nodes or not isinstance(links, list) or len(links) != expected[key]:
             raise ValueError(f"ambiguous readiness dependencies for {key}")
+        previous = ""
         for link in links:
+            if not isinstance(link, dict) or link.keys() != _LINK:
+                raise ValueError(f"invalid readiness link for {key}")
             bundle._hex(link["key"])
-            if link["gap"]:
-                if any(v is not None for k, v in link.items() if k not in ("key", "gap")):
+            if link["key"] <= previous:
+                raise ValueError(f"ambiguous readiness dependencies for {key}")
+            previous = link["key"]
+            if link["gap"] is not None:
+                if (not isinstance(link["gap"], str) or not link["gap"]
+                        or any(v is not None for k, v in link.items() if k not in ("key", "gap"))):
                     raise ValueError("readiness gap claims supporting evidence")
-                node["gap"] = node["gap"] or link["gap"]
                 continue
             source = link["resolver"]
-            if source not in facts:
-                raise ValueError(f"unknown resolver for {key}")
+            if not isinstance(source, str) or source not in facts or "job/" + source not in nodes or source == key:
+                raise ValueError(f"unknown or circular resolver for {key}")
             resolver = facts[source]
             bundle._hex(link["bundleSha256"])
             if link["basis"] == "output" or link["outputSha256"] is not None:
                 bundle._hex(link["outputSha256"])
-            if (resolver["purpose"] != "resolve" or resolver.get("status") != "passed" or not node["receiptSha256"]
-                    or link["basis"] not in ("conclusion", "output") or resolvers.setdefault(source, link) != link):
+            if (resolver.get("gap") or resolver.get("purpose") != "resolve" or resolver.get("status") != "passed"
+                    or not nodes["job/" + key].get("receiptSha256") or not nodes["job/" + source].get("receiptSha256")
+                    or link["basis"] not in ("conclusion", "output")):
                 raise ValueError(f"inconsistent resolution for {key}")
-            # The bundle can be laid before its producer finishes reporting and collecting.
-            ready = admission.clock(link["receiptAt"])
-            start, end = (admission.clock(resolver[k]) for k in ("startedAt", "finishedAt"))
-            use = admission.clock(facts[key]["startedAt"])
-            if not all((ready, start, end, use)):
+            if source not in resolvers:
+                resolvers[source] = len(sources)
+                sources.append((_clock(resolver.get("startedAt")), _clock(resolver.get("finishedAt"))))
+            identity = (link["key"], link["bundleSha256"], link["outputSha256"], link["basis"], link["receiptAt"])
+            ready = _clock(link["receiptAt"])
+            owners.append(key)
+            uses.append((resolvers[source], commitments.setdefault(identity, len(commitments)),
+                         ready, _clock(facts[key].get("startedAt"))))
+
+    findings = _handoffs(sources, uses)
+    for key, finding in zip(owners, findings, strict=True):
+        if finding == "Impossible":
+            raise ValueError(f"readiness clock contradicts use by {key}")
+        if finding not in ("Matched", "Early", "Gap"):
+            raise ValueError(f"inconsistent resolution for {key}")
+
+    decisions = iter(findings)
+    for record in consumers:
+        node = nodes["job/" + record["job"]]
+        node["inputs"] = record["inputs"]
+        for link in record["inputs"]:
+            if link["gap"]:
+                node["gap"] = node["gap"] or link["gap"]
+                continue
+            if next(decisions) == "Gap":
                 node["gap"] = node["gap"] or "missing readiness clock"
-            elif not start <= ready <= min(end, use):
-                raise ValueError(f"readiness clock contradicts use by {key}")
-            else:
-                early += use < end
-                matched += 1
-            node["needs"].append("job/" + source)
+            node["needs"].append("job/" + link["resolver"])
+    early = findings.count("Early")
     return dict(declared=sum(expected.values()), consumers=len(consumers), resolvers=len(resolvers),
-                matched=matched, early=early)
+                matched=early + findings.count("Matched"), early=early)
 
 
 def _launches(nodes, proof, branch):

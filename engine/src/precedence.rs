@@ -1,6 +1,7 @@
 //! Recover the evidence that could justify a decision at a recorded instant.
 //! The forest describes possible substitutions, not causal dependencies.
 //! A later result must never become evidence for an earlier decision.
+pub mod handoffs;
 pub mod rollout;
 
 use crate::dependencies::{Error, Graph};
