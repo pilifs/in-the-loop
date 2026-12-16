@@ -89,6 +89,21 @@ Keep the rule, configuration, slot mapping and encoding stable for the revision.
 Keep large artifacts outside the log and bind their digests. Store pins independently.
 The format is for local experiments with trusted inputs. It provides neither access control nor proof of origin.
 
+### Restore a snapshot and check the tail
+
+Call `Journal::snapshot` with a new, empty output at a committed boundary.
+Store the bytes durably before publishing the returned `SnapshotPin` independently.
+The index at the end of the file records the schema, journal header digest, head, byte position and each ordered page’s length and SHA-256.
+Pages contain LF-separated encoded states, split only at slot boundaries with a 1 MiB target and a 16 MiB hard limit per page and index.
+The rule's state must round-trip through its deterministic codec.
+Failure to create a snapshot leaves the journal usable.
+
+[Recovery](src/journal/snapshot.rs) takes whole seekable files, the original identity and rule, the snapshot pin and a required final journal head.
+It checks the index, page contents, header and frame digest at the cut before replaying the remaining frames through EOF.
+It returns an owner for offline queries or forks.
+The pin vouches for the prefix state. Damage inside skipped frames requires a full audit to detect.
+Use full recovery for an audit, `history` for earlier request identities and `resume` to keep writing.
+
 ## Measure replay
 
 The [benchmark](examples/throughput.rs) runs the [lease workload](examples/workload/mod.rs) from `durable-workflow-throughput.md`.
@@ -156,3 +171,8 @@ On the same host, two 100,000-event runs produced a 21,162,444-byte log in 98 gr
 Verified readback took 129–136 ms with a warm filesystem cache.
 Both timing paths produced state `112d14d69f31eea0`.
 These measurements characterize this host and reference codec. They establish no physical power-loss or failover guarantee.
+
+The same benchmark takes an in-memory snapshot before the last group and verifies every restored slot against scalar execution.
+Across three runs on CPU 6 on the same host, with 100,000 events in groups of 1,024, median full recovery was 134.47 ms.
+Saving 501,430 bytes took 3.53 ms and restoring them plus 672 later events took 4.58 ms.
+The journal was warm in the filesystem cache. These timings exclude snapshot disk I/O.

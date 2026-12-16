@@ -4,8 +4,11 @@ use super::{At, Event, Owner, Rule};
 use serde::{de::DeserializeOwned, Serialize};
 use std::collections::BTreeSet;
 use std::fs::File;
-use std::io::{self, ErrorKind, Read, Write};
+use std::io::{self, ErrorKind, Read, Seek, Write};
 use std::path::Path;
+
+mod snapshot;
+pub use snapshot::{recover_from_snapshot, SnapshotPin};
 
 // Share the repository's offline SHA-256 without linking the JVM verifier.
 #[path = "../../lib/src/digest.rs"]
@@ -52,7 +55,7 @@ pub struct Identity<'a> {
 }
 
 /// Retain this independently to detect rollback to an older complete frame.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, serde::Deserialize)]
 pub struct Head {
     pub next: u64,
     pub sha256: String,
@@ -170,6 +173,8 @@ impl<R: Rule> History<R> {
 pub struct Journal<R: Rule, S = Local> {
     owner: Owner<R>,
     head: Head,
+    header_sha256: String,
+    end: u64,
     store: S,
 }
 
@@ -262,6 +267,8 @@ impl<R: JournalRule, S: Store> Journal<R, S> {
         store.persist(&bytes)?;
         Ok(Self {
             owner: Owner::new(rule, id.slots as usize),
+            header_sha256: sha256.clone(),
+            end: bytes.len() as u64,
             head: Head { next: 0, sha256 },
             store,
         })
@@ -279,6 +286,7 @@ impl<R: JournalRule, S: Store> Journal<R, S> {
             staged.push(Receipt { at, decision, effects: effects.to_vec() });
         })?;
         let (bytes, sha256) = frame(&body)?;
+        self.end = self.end.checked_add(bytes.len() as u64).ok_or_else(|| invalid("journal length overflow"))?;
         self.store.persist(&bytes)?;
         self.head = Head { next: self.owner.next_offset(), sha256 };
         let committed = Committed { head: self.head.clone(), receipts: staged };
@@ -350,13 +358,27 @@ fn scan<R: JournalRule>(
     id: Identity,
     rule: R,
     pin: Option<&Head>,
-    mut groups: Option<&mut Vec<Group<R>>>,
+    groups: Option<&mut Vec<Group<R>>>,
 ) -> io::Result<(Owner<R>, Head)> {
-    let (metadata, mut parent) = read_frame(&mut reader)?.ok_or_else(|| invalid("missing header"))?;
-    if metadata != header(id, &rule)? {
+    let parent = check_header(&mut reader, id, &rule)?;
+    scan_tail(reader, Owner::new(rule, id.slots as usize), parent, pin, groups)
+}
+
+fn check_header(reader: &mut impl Read, id: Identity, rule: &impl Serialize) -> io::Result<String> {
+    let (metadata, parent) = read_frame(reader)?.ok_or_else(|| invalid("missing header"))?;
+    if metadata != header(id, rule)? {
         return Err(invalid("unexpected history, configuration or rule revision"));
     }
-    let mut owner = Owner::new(rule, id.slots as usize);
+    Ok(parent)
+}
+
+fn scan_tail<R: JournalRule>(
+    mut reader: impl Read,
+    mut owner: Owner<R>,
+    mut parent: String,
+    pin: Option<&Head>,
+    mut groups: Option<&mut Vec<Group<R>>>,
+) -> io::Result<(Owner<R>, Head)> {
     while let Some((payload, hash)) = read_frame(&mut reader)? {
         let line = payload.split(|b| *b == b'\n').next().unwrap();
         let (previous, first, events): (&str, u64, Vec<Event<R::Input>>) = serde_json::from_slice(line)?;
@@ -399,8 +421,11 @@ impl<R: JournalRule> Journal<R, Local> {
     pub fn resume(path: impl AsRef<Path>, id: Identity, rule: R, pin: &Head) -> io::Result<Self> {
         let mut file = File::options().read(true).append(true).open(path)?;
         file.try_lock()?;
-        let (owner, head) = recover(&mut file, id, rule, Some(pin))?;
+        let header_sha256 = check_header(&mut file, id, &rule)?;
+        let start = Owner::new(rule, id.slots as usize);
+        let (owner, head) = scan_tail(&mut file, start, header_sha256.clone(), Some(pin), None)?;
+        let end = file.stream_position()?;
         file.sync_data()?;
-        Ok(Self { owner, head, store: Local(file) })
+        Ok(Self { owner, head, header_sha256, end, store: Local(file) })
     }
 }

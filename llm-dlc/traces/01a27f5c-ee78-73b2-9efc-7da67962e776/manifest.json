@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T15:17:30.192Z",
-  "duration_seconds": 1123,
+  "ended": "2026-12-16T15:18:24.812Z",
+  "duration_seconds": 1178,
   "stats": {
     "turns": 1,
-    "api_calls": 100,
-    "tool_calls": 175,
+    "api_calls": 106,
+    "tool_calls": 186,
     "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 261907,
+    "peak_context_tokens": 266190,
     "usage": {
-      "input_tokens": 258673,
-      "output_tokens": 38385,
-      "cache_read_input_tokens": 16805044,
+      "input_tokens": 263040,
+      "output_tokens": 40146,
+      "cache_read_input_tokens": 18388472,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 86,
-    "Bash": 81,
+    "exec": 92,
+    "Bash": 86,
     "send_message": 4,
     "spawn_agent": 3,
     "followup_task": 1
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-16T14:58:47.099Z",
-      "ended": "2026-12-16T15:17:30.192Z",
+      "ended": "2026-12-16T15:18:24.812Z",
       "turns": 1,
-      "api_calls": 100,
+      "api_calls": 106,
       "usage": {
-        "input_tokens": 258673,
-        "output_tokens": 38385,
-        "cache_read_input_tokens": 16805044,
+        "input_tokens": 263040,
+        "output_tokens": 40146,
+        "cache_read_input_tokens": 18388472,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 261907
+      "peak_context_tokens": 266190
     }
   ],
   "log": {
-    "sha256": "93c9ded619618922cf7c08b5a9a696be5cb58b011cca843f2a6a270ae2a59b4f",
-    "bytes": 2195173,
-    "lines": 817,
+    "sha256": "e624532c8702b0ba21321ddf5bc43625f034a1daec1d3408fe1dd922fc9516b8",
+    "bytes": 2234927,
+    "lines": 866,
     "gzip_bytes": null,
-    "cutId": "5f845515cf004c4f8e0b8517aeb376abc5a55b64b1012f8ea10e9961765d462e",
+    "cutId": "a42065a62e1fe568a86aeb224f5022a3f13c6fffad755ab419bdd8c7f925cc48",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -70,6 +70,14 @@
       "summary": "Isolate policy forks from project review intake and pin replay",
       "body": "Keep experimental receipts out of publication even when their worker writes under an existing project. Reconstruct the publisher regression from the reference Git objects or the verified inventory. The four later project changes remain intact.\n\nReplayed the five test receipts with zero review triggers. Removing the marker restored four triggers. All 10,859 calls matched. Writer, publisher, runner and loop tests passed. The changed-test run passed each target but reported an input change as concurrent work added tests. It needs a stable rerun across the line.",
       "log_sha256": "93c9ded619618922cf7c08b5a9a696be5cb58b011cca843f2a6a270ae2a59b4f"
+    },
+    {
+      "change_id": "nvumlwupopvvksslkqwzvumplzoovywm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restore a pinned engine snapshot and verify its journal tail",
+      "body": "Store bounded state pages and bind their index to the rule, journal cut and header. Independent pins for the snapshot and final head let offline forks skip earlier frame verification. Full effect recovery and writable resume still scan the original log.\n\nAll 13 engine tests and six architecture checks passed. Three 100,000-input runs checked all 4,096 states. Median recovery took 4.58 ms with the snapshot in memory and 672 later events, against 134.47 ms for full replay.",
+      "log_sha256": "e624532c8702b0ba21321ddf5bc43625f034a1daec1d3408fe1dd922fc9516b8"
     }
   ],
   "logs": {
@@ -79,6 +87,15 @@
       "lines": 817,
       "gzip_bytes": null,
       "cutId": "5f845515cf004c4f8e0b8517aeb376abc5a55b64b1012f8ea10e9961765d462e",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "e624532c8702b0ba21321ddf5bc43625f034a1daec1d3408fe1dd922fc9516b8": {
+      "url": null,
+      "bytes": 2234927,
+      "lines": 866,
+      "gzip_bytes": null,
+      "cutId": "a42065a62e1fe568a86aeb224f5022a3f13c6fffad755ab419bdd8c7f925cc48",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

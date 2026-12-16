@@ -275,3 +275,163 @@ fn partitioning_the_skewed_workload_preserves_order_intents_and_golden_state() {
     }
     assert_eq!(digest, 0xefae_0e38_f5b5_cad6);
 }
+
+mod snapshot {
+    use itl_engine::journal::{recover, recover_from_snapshot, Identity, Journal, SnapshotPin, Store};
+    use itl_engine::{At, Event, Rule};
+    use std::cell::Cell;
+    use std::io::{self, Cursor};
+
+    const ID: Identity = Identity { stream: "totals", revision: "sum/v1", slots: 3 };
+
+    struct Capture<'a>(&'a mut Vec<u8>);
+
+    impl Store for Capture<'_> {
+        fn persist(&mut self, frame: &[u8]) -> io::Result<()> {
+            self.0.extend_from_slice(frame);
+            Ok(())
+        }
+    }
+
+    #[derive(Clone, Copy, serde::Serialize)]
+    struct Sum<'a> {
+        scale: u64,
+        #[serde(skip)]
+        calls: &'a Cell<usize>,
+        #[serde(skip)]
+        drift: bool,
+    }
+
+    impl Rule for Sum<'_> {
+        type Input = u64;
+        type State = u64;
+        type Decision = u64;
+        type Effect = u64;
+
+        fn transition(&self, total: &mut u64, at: At, value: &u64, effects: &mut Vec<u64>) -> u64 {
+            self.calls.set(self.calls.get() + 1);
+            *total += self.scale * value;
+            if !self.drift {
+                effects.push(at.offset);
+            }
+            *total
+        }
+    }
+
+    #[test]
+    fn snapshot_recovery_skips_the_prefix_and_rechecks_every_tail_outcome() {
+        let calls = Cell::new(0);
+        let rule = Sum { scale: 2, calls: &calls, drift: false };
+        let (mut log, mut saved) = (Vec::new(), Vec::new());
+        let writer = Journal::create(Capture(&mut log), ID, rule).unwrap();
+        let (writer, prefix) = writer.commit(0, &[Event { run: 0, input: 3 }, Event { run: 1, input: 5 }]).unwrap();
+        let pin = writer.snapshot(&mut saved).unwrap();
+        let (writer, tip) = writer.commit(2, &[Event { run: 0, input: 7 }]).unwrap();
+        let mut final_state = Vec::new();
+        let final_pin = writer.snapshot(&mut final_state).unwrap();
+        drop(writer);
+
+        let (full, _) = recover(&log[..], ID, rule, Some(&tip.head)).unwrap();
+        for (bytes, snapshot_pin, count) in [(&saved, &pin, 1), (&final_state, &final_pin, 0)] {
+            calls.set(0);
+            let (mut branch, head) = recover_from_snapshot(
+                Cursor::new(&log), ID, rule, Cursor::new(bytes), snapshot_pin, &tip.head,
+            ).unwrap();
+            assert_eq!(calls.get(), count);
+            assert_eq!(head, tip.head);
+            for run in 0..ID.slots {
+                assert_eq!(branch.state(run), full.state(run));
+            }
+            branch.replay(head.next, &[Event { run: 2, input: 1 }], |at, d, e| {
+                assert_eq!((at.offset, d, e), (3, 2, &[3][..]));
+            }).unwrap();
+        }
+        let drift = Sum { drift: true, ..rule };
+        let error = recover_from_snapshot(
+            Cursor::new(&log), ID, drift, Cursor::new(&saved), &pin, &tip.head,
+        ).err().unwrap();
+        assert_eq!(error.to_string(), "outcome differs at offset 2");
+        assert!(recover_from_snapshot(
+            Cursor::new(&log), ID, rule, Cursor::new(&saved), &pin, &prefix.head,
+        ).is_err());
+    }
+
+    #[test]
+    fn snapshot_pages_index_boundary_and_final_head_are_independently_checked() {
+        let calls = Cell::new(0);
+        let rule = Sum { scale: 2, calls: &calls, drift: false };
+        let (mut log, mut saved) = (Vec::new(), Vec::new());
+        let writer = Journal::create(Capture(&mut log), ID, rule).unwrap();
+        let (writer, _) = writer.commit(0, &[Event { run: 0, input: 4 }]).unwrap();
+        let pin = writer.snapshot(&mut saved).unwrap();
+        let (_, tip) = writer.commit(1, &[Event { run: 1, input: 3 }]).unwrap();
+        let rejects = |journal: &[u8], snapshot: &[u8], p: &SnapshotPin| {
+            assert!(recover_from_snapshot(
+                Cursor::new(journal), ID, rule, Cursor::new(snapshot), p, &tip.head,
+            ).is_err());
+        };
+        let mut changed = saved.clone();
+        changed[0] ^= 1;
+        rejects(&log, &changed, &pin);
+        rejects(&log, &saved[..saved.len() - 1], &pin);
+        rejects(&log, &saved, &SnapshotPin { index_offset: 1, ..pin.clone() });
+        rejects(&log[..log.len() - 1], &saved, &pin);
+        let mut extra = log.clone();
+        extra.push(0);
+        rejects(&extra, &saved, &pin);
+        let mut alternate = Vec::new();
+        let writer = Journal::create(Capture(&mut alternate), ID, rule).unwrap();
+        let (_, other) = writer.commit(0, &[Event { run: 0, input: 3 }]).unwrap();
+        let error = recover_from_snapshot(
+            Cursor::new(&alternate), ID, rule, Cursor::new(&saved), &pin, &other.head,
+        ).err().unwrap();
+        assert_eq!(error.to_string(), "journal differs at snapshot boundary");
+        for (id, config) in [
+            (Identity { revision: "sum/v2", ..ID }, rule),
+            (Identity { stream: "other", ..ID }, rule),
+            (ID, Sum { scale: 3, ..rule }),
+        ] {
+            let mut other_log = Vec::new();
+            let writer = Journal::create(Capture(&mut other_log), id, config).unwrap();
+            let (_, head) = writer.commit(0, &[Event { run: 0, input: 4 }]).unwrap();
+            let error = recover_from_snapshot(
+                Cursor::new(&other_log), id, config, Cursor::new(&saved), &pin, &head.head,
+            ).err().unwrap();
+            assert_eq!(error.to_string(), "incompatible snapshot or journal");
+        }
+    }
+
+    #[test]
+    fn a_failed_snapshot_write_leaves_the_writer_usable_and_all_pages_are_pinned() {
+        #[derive(serde::Serialize)]
+        struct Text;
+        impl Rule for Text {
+            type Input = usize;
+            type State = String;
+            type Decision = ();
+            type Effect = ();
+
+            fn transition(&self, state: &mut String, _: At, size: &usize, _: &mut Vec<()>) {
+                *state = "x".repeat(*size);
+            }
+        }
+
+        let (mut log, mut saved) = (Vec::new(), Vec::new());
+        let writer = Journal::create(Capture(&mut log), ID, Text).unwrap();
+        assert!(writer.snapshot(&mut [0; 2][..]).is_err());
+        let (writer, tip) = writer.commit(0, &[
+            Event { run: 0, input: 1 << 20 }, Event { run: 2, input: 13 },
+        ]).unwrap();
+        let pin = writer.snapshot(&mut saved).unwrap();
+        drop(writer);
+        let restore = |data: &[u8]| recover_from_snapshot(
+            Cursor::new(&log), ID, Text, Cursor::new(data), &pin, &tip.head,
+        );
+        let (state, _) = restore(&saved).unwrap();
+        assert_eq!(state.state(0).unwrap().len(), 1 << 20);
+        assert!(state.state(1).unwrap().is_empty());
+        assert_eq!(state.state(2).unwrap().len(), 13);
+        saved[pin.index_offset as usize - 2] ^= 1;
+        assert_eq!(restore(&saved).err().unwrap().to_string(), "corrupt snapshot page");
+    }
+}

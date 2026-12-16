@@ -278,6 +278,10 @@ The run controller, worker view and admission workflow read the same [run record
 
 The [Rust event engine](engine/README.md) owns local execution of typed event batches and in-memory forks.
 Its [journal](engine/src/journal.rs) releases receipts after group commit, verifies outcomes during recovery and can restore a pinned history for review.
+A [snapshot](engine/src/journal/snapshot.rs) pins the rule, stream, ordered slot states and committed byte position for read-only recovery.
+An independent snapshot pin authorizes skipping the earlier journal bytes.
+The reader checks the boundary and every later frame against the requested head.
+Writable resume and effect recovery still read the complete journal.
 The [turn rule](engine/src/turns.rs) checks historical reply reuse on request commitments from the [Python verifier](llm-dlc/tools/loop_review/turns.py).
 [One writer](engine/src/lib.rs) applies the same rule at each partition offset and exposes proposed effects for comparison.
 The [timeout port](engine/src/timeout.rs) shadows [the runner policy](jobs/timeout_policy.py).
