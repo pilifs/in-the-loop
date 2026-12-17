@@ -310,3 +310,58 @@ class Progress(unittest.TestCase):
         report = files.review(h, digest(encode(h)), dict(engine.DEFAULT, multiplier=3))
         with self.assertRaises(ValueError):
             stalls.compare(report)
+
+
+class QuestionSweep(unittest.TestCase):
+    def study(self):
+        from loop_review import path_graph
+        history = cohort()
+        jobs = history["jobs"]
+        jobs[3]["warning"] = False
+        # A new request can be necessary even if all its stages retain an
+        # explicit lower limit. Another job lacks only its warning.
+        jobs[0]["steps"] = [jobs[0]["steps"][-1]]
+        nodes = {"job/" + r["id"]: dict(kind="job", needs=[], status=r.get("status"), wall=r.get("wall"),
+                                        gap=r.get("gap")) for r in reversed(jobs)}
+        nodes["job/d"]["needs"] = ["job/a"]
+        nodes["phase/edit"] = dict(kind="phase", needs=[], gap=None)
+        node = lambda *needs: dict(case="x", id="/".join(needs), needs=list(needs), verdict="refuted")
+        questions = [node("job/d"), node("job/b"), node("job/e", "phase/edit"), node("job/c", "job/a")]
+        graph = dict(nodes=nodes, questions=questions, questionsTotal=5, reconstructed=1, branch=None)
+        with patch.object(path_graph, "graph", return_value=(graph, {"phase/edit": {}})):
+            return path_graph.Sweep(history, digest(encode(history)), {}, "pin", None)
+
+    def test_all_siblings_bind_occurrences_gaps_and_phase_inputs_before_counting(self):
+        study = self.study()
+        policies = [dict(engine.DEFAULT, **edit) for edit in
+                    [dict(warning=1), dict(multiplier=2, keepJobs=["b", "d", "e"], warning=1),
+                     dict(multiplier=2), {}]]
+        expected = [study.reference(files.complete(study.history, engine.review(study.history, study.sha, p)))
+                    for p in policies]
+        if native.library():
+            self.assertIsNotNone(study.index)
+            with patch.object(study, "reference", side_effect=AssertionError):
+                self.assertEqual(study.compare(policies), expected)
+            study.binding[0] = study.binding[1]
+            with self.assertRaises(ValueError):
+                study.compare(policies)
+        else:
+            self.assertEqual(study.compare(policies), expected)
+        self.assertEqual([r["states"] for r in expected], ["AUBU", "BABB", "BBBB", "AABU"])
+        self.assertEqual(expected[1]["changedSteps"], 0)
+        self.assertEqual(expected[1]["questions"], dict(available=1, blocked=3, unknown=1, indirect=2,
+                                                        publicationOnly=1, alreadyUnknown=1, blockedRefutations=3))
+
+    def test_reordered_states_with_unchanged_counts_cannot_open_as_a_selected_edit(self):
+        study = self.study()
+        edits = files.Embedded(encode([dict(multiplier=2), {}]))
+        batch = budget_forks.selection(study, None, edits, None, None)
+        self.assertEqual(batch["coverage"]["linkedQuestions"], 4)
+        self.assertEqual(batch["choices"][1]["states"], "AABU")
+        selected = budget_forks.selection(study, None, edits, 2, batch["sweepSha256"])
+        self.assertEqual(selected["policy"], engine.DEFAULT)
+        batch["choices"][1]["states"] = "BAAU"
+        with patch.object(study, "report", return_value=batch), self.assertRaisesRegex(ValueError, "full replay"):
+            budget_forks.selection(study, None, edits, 2, None)
+        with self.assertRaisesRegex(ValueError, "digest"):
+            budget_forks.selection(study, None, edits, 1, "another history")

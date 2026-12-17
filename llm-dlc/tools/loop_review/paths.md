@@ -50,6 +50,43 @@ python3 "$tool" paths --intent "$out/change.json" --protect purposes --check --s
 python3 "$tool" verify "$out/factory.loop" "$out/purposes.json" --draft-rule "$out/runner_time.py"
 ```
 
+## Compare many time policies
+
+Which deadlines can change without invalidating the evidence for a published question?
+Use the same JSON array as [diff](README.md). Each entry replaces fields of the default policy or of one verified `--intent`.
+A saved `--branch` applies to every entry. Include `--rounds` to follow shared sessions as well as worker inputs.
+
+This example tries 60 multipliers across five choices of job purpose.
+Use the `tool` and private `out` directory above.
+
+```sh
+python3 - <<'PYTHON' > "$out/policies.json"
+import json
+purposes = {"build", "legacy", "maintenance", "resolve", "test", "verify"}
+scopes = (purposes, {"test"}, {"resolve"}, {"verify"}, {"build", "legacy", "maintenance"})
+print(json.dumps([dict(multiplier=i / 100, allow=sorted(scope), keep=sorted(purposes - scope))
+                  for i in range(105, 401, 5) for scope in scopes]))
+PYTHON
+batch=de13eb79c3825faabe9b43a6d5eece64a9e79392ad0e33fc3a56b33f955fd858
+python3 "$tool" paths --rounds --sweep "$out/policies.json" --expect-sweep "$batch" --json > "$out/study.json"
+python3 "$tool" paths --rounds --sweep "$out/policies.json" --expect-sweep "$batch" \
+  --select 98 --save "$out/resolver.json" --html "$out/resolver.html" \
+  --expect eaf25b99096cd4985f370178986425d35252349b073241ddbb2992f74eb4cb16
+```
+
+Policy 98 changes resolver limits to twice the estimate, subject to the recorded floor, overrides and ceiling.
+No measured step newly crosses its deadline. All 1,021 linked questions depend indirectly on some of the 720 changed requests.
+**Keep upstream jobs too** restores 137 requests and leaves 583 changed.
+The remaining 260 questions lack a link in this projection. Additional publisher-specific measurements require the [combined review](consequences.md).
+
+In `factory-path-sweep/v1`, each choice's `states` follows the top-level `questions` array in order.
+`A` means available, `B` blocked and `U` unknown. Unlinked questions count toward `unknown` separately.
+`coverage.linked` counts inbox records and `coverage.linkedQuestions` counts questions.
+`--check` rejects any blocked question or unexpected decision across the sweep.
+With `--select N`, it checks the selected path report, including any requested protection.
+The reader verifies the whole sweep pin before expanding that one-based selection.
+A teammate can use the same arguments with a portable reader, the saved time history and the corresponding `--evidence` file and pin.
+
 ## Compare the actual implementation
 
 Use `paths --source` on a trusted Linux checkout with Bubblewrap.

@@ -100,11 +100,11 @@ class PortableGraph:
 class Index:
     """One immutable topology and stable traversal order per study."""
 
-    def __init__(self, nodes):
+    def __init__(self, nodes, *, reference=False):
         self.keys = tuple(nodes)
         self.ids = {k: i for i, k in enumerate(self.keys)}
         rows = [self.indices(row["needs"]) for row in nodes.values()]
-        self.graph = (native.Graph if native.library() else PortableGraph)(rows)
+        self.graph = (PortableGraph if reference or not native.library() else native.Graph)(rows)
         self.order = tuple(self.keys[i] for i in self.graph.order)
 
     def __iter__(self):

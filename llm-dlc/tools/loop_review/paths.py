@@ -32,6 +32,9 @@ def arguments(p):
     p.add_argument("--protect", choices=SCOPES + question_scope.OPTIONS[1:], default="original",
                    help="which requests to retain. With --reopen use scoped for jobs or rule for matching estimates")
     search = p.add_mutually_exclusive_group()
+    search.add_argument("--sweep", type=Path, help="compare a JSON array of time policy edits on all linked questions")
+    p.add_argument("--select", type=int, help="open one policy by its one-based position in --sweep")
+    p.add_argument("--expect-sweep", help="require this digest of all policy and question comparisons")
     search.add_argument("--reopen", action="append", metavar="OWNER/REPO#PR[@ASSESSMENT][:ID]",
                         help="exact set of linked questions to block, repeatable. Use @- for the base case or none for no questions")
     search.add_argument("--scope", type=Path, help="replay a saved question selection, budget proposal and optional phase fork")
@@ -426,9 +429,34 @@ def _received(args):
     return history, data, report, packet, rule
 
 
+def _show_sweep(args, result):
+    choices = result["choices"]
+    if args.json:
+        sys.stdout.buffer.write(encode(result) + b"\n")
+    else:
+        coverage = result["coverage"]
+        print(f"{len(choices)} policies · {coverage['total']:,} jobs · "
+              f"{coverage['linkedQuestions']:,}/{coverage['questions']:,} questions linked")
+        print("  Pick   Changed  Crossings   Blocked  Indirect   Unknown  Unexpected")
+        for row in choices:
+            q = row["questions"]
+            print(f"{row['number']:6} {row['open']:9} {row['crossings']:10} {q['blocked']:9} "
+                  f"{q['indirect']:9} {q['unknown']:9} {row['unexpected']:11}")
+        print("Open one policy with --select N. Worker outcomes after a changed request remain open.")
+        print("Sweep SHA-256", result["sweepSha256"])
+    return int(args.check and any(row["unexpected"] or row["questions"]["blocked"] for row in choices))
+
+
 def run(args, offline):
     live = getattr(args, "source", False)
     checkout = getattr(args, "checkout", False)
+    if args.sweep:
+        if live or args.answers or args.minimize or args.share or args.page:
+            raise ValueError("use --sweep with time proposals and an optional fixed proof fork")
+        if args.select is None and (args.protect != "original" or args.html or args.save or args.expect):
+            raise ValueError("use --select for a path report, protections, --expect, --html or --save")
+    elif args.select is not None or args.expect_sweep is not None:
+        raise ValueError("--select and --expect-sweep require --sweep")
     if checkout and (not live or args.history or args.rev or args.page or args.evidence or args.rounds or args.intent
                      or args.branch or args.runner_time or args.timeout_policy):
         raise ValueError("use --checkout with --source alone to verify the checkout's case and time sources")
@@ -471,6 +499,17 @@ def run(args, offline):
     intent = plan["intent"] if args.plan else bundle.read(args.intent) if args.intent else None
     branch = bundle.read(args.branch) if args.branch else None
     mismatch = False
+    if args.sweep:
+        parent = files.reproduce(intent, history, sha) if intent is not None else None
+        sweep = path_graph.Sweep(history, sha, data, inputs_pin, branch)
+        result = budget_forks.selection(sweep, parent, args.sweep, args.select, args.expect_sweep)
+        if args.select is None:
+            if getattr(args, "save_evidence", None):
+                files.save(args.save_evidence, data)
+            if getattr(args, "save_history", None):
+                files.save(args.save_history, history)
+            return _show_sweep(args, result)
+        intent = files.receipt(result)
     if checkout:
         from . import scope_case
         history, data, report, packet, mismatch = scope_case.checkout(args)

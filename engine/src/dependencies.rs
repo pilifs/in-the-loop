@@ -2,6 +2,8 @@
 //! names of policies or workflows. Each edge points at a required input.
 //! External observations can refer to the same projection in different sets.
 
+pub mod impact;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Error {
     Unknown(u32),
@@ -164,14 +166,19 @@ impl Graph {
         for &(id, mask) in seeds {
             marks[self.index(id)?] |= u16::from(mask);
         }
+        self.propagate_into(&mut marks, 255);
+        Ok(marks)
+    }
+
+    fn propagate_into(&self, marks: &mut [u16], mask: u16) {
         for (id, parents) in self.rows() {
             let mut inherited = 0;
             for &parent in parents {
                 inherited |= marks[parent as usize];
             }
+            inherited &= mask;
             marks[id] |= inherited | (inherited << 8);
         }
-        Ok(marks)
     }
 
     /// One deterministic explanation per affected vertex. Inherited

@@ -143,6 +143,10 @@ class Sweep(timing.Review):
             result["progress"] = stalls.reference(report)["summary"]
         return result
 
+    def compiled(self, trials):
+        operation = "Progress" if self.progress else "Policies"
+        return self.index.query({operation: trials})
+
     def compare(self, policies):
         if not 1 <= len(policies) <= 4096:
             raise ValueError("choose 1 to 4096 time policies")
@@ -152,8 +156,7 @@ class Sweep(timing.Review):
         # strings outside the lossless domain of the compiled projection.
         if self.index is None or not all(all(map(representable, (*terms(p), p["warning"]))) for p in policies):
             return [self.reference(files.complete(self.history, self.review(p))) for p in policies]
-        operation = "Progress" if self.progress else "Policies"
-        results = self.index.query({operation: [timing.trial(p, self.positions) for p in policies]})
+        results = self.compiled([timing.trial(p, self.positions) for p in policies])
         for item, _ in zip(results, policies, strict=True):
             for key in ("first", "firstUnexpected", "firstCrossing"):
                 if item[key] is not None:
@@ -193,8 +196,7 @@ class Sweep(timing.Review):
                     choices=[dict(number=i, policy=p, **row) for i, (p, row) in enumerate(zip(policies, rows, strict=True), 1)])
 
 
-def choose(history, sha, parent, path, selected, expected, *, progress=False):
-    """Expand replacements on a fixed parent. Reopen the selected edit through ordinary replay."""
+def read_changes(path):
     import json
 
     def unique(pairs):
@@ -203,19 +205,26 @@ def choose(history, sha, parent, path, selected, expected, *, progress=False):
             raise ValueError("repeated field in time policy")
         return values
 
-    changes = json.loads(path.read_bytes(), object_pairs_hook=unique)
-    sweep = Sweep(history, sha, progress=progress)
-    result = sweep.report(changes, parent)
+    return json.loads(path.read_bytes(), object_pairs_hook=unique)
+
+
+def selection(sweep, parent, path, selected, expected):
+    """Expand replacements on a fixed parent. Reopen the selected edit through ordinary replay."""
+    result = sweep.report(read_changes(path), parent)
     pin = digest(encode(result))
     if expected is not None and pin != expected:
         raise ValueError("time policies or their effects differ from the supplied sweep digest")
     if selected is None:
         return dict(result, sweepSha256=pin)
-    if not 1 <= selected <= len(changes):
+    if not 1 <= selected <= len(result["choices"]):
         raise ValueError("select a policy within the sweep")
     choice = result["choices"][selected - 1]
-    report = files.complete(history, sweep.review(choice["policy"]), parent)
+    report = files.complete(sweep.history, sweep.review(choice["policy"]), parent)
     actual = sweep.reference(report)
     if encode({k: choice[k] for k in actual}) != encode(actual):
         raise ValueError("selected time policy differs from full replay")
     return report
+
+
+def choose(history, sha, parent, path, selected, expected, *, progress=False):
+    return selection(Sweep(history, sha, progress=progress), parent, path, selected, expected)

@@ -374,6 +374,11 @@ Missing times leave a gap only when all known times are consistent.
 The [reader](llm-dlc/tools/loop_review/path_graph.py) validates the entire inventory before adding readiness edges to the proof fork’s checked launch graph and worker prerequisites.
 The [dependency index](llm-dlc/tools/loop_review/dependencies.py) maps these occurrences to dense vertices.
 The [Rust graph](engine/src/dependencies.rs) propagates changes and gaps, finds required inputs and shortest explanations, and checks many proposed changes against the same graph.
+The [impact study](engine/src/dependencies/impact.rs) distinguishes the primary inputs of an observation from its later context.
+The ordinary review and [paths --sweep](llm-dlc/tools/loop_review/paths.md#compare-many-time-policies) use the same projection.
+The [budget index](engine/src/budget/sweep.rs) supplies changed and unavailable requests in occurrence order for each alternative.
+The adapter binds the occurrences to vertices, keeps the fixed launch proposal and publishes each question's state alongside the coverage gaps.
+The source reader independently checks the first, last, every 64th and selected projections.
 Every query supplies its own output inventory, including additional publisher measurements.
 The group planner checks forward sweeps against reverse reachability.
 The [comparison](llm-dlc/tools/loop_review/paths.py) accepts time proposals, the same implemented answers as a working-tree review and an optional proof fork.

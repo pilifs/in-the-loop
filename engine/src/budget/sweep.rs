@@ -192,6 +192,37 @@ impl Index {
         self.sweep_stages(proposals, |_, _, _, _| {})
     }
 
+    /// Project the positions of changed requests and unavailable original
+    /// requests straight into a dependent comparison. A change to a signal
+    /// alone never invalidates a request. A missing signal can still hide
+    /// the request in a signal-only review. Reuse scratch across trials.
+    pub fn sweep_requests<T>(
+        &self, proposals: &[Proposal], mut project: impl FnMut(&[u32], &[u32]) -> T,
+    ) -> Result<Vec<(Counts, T)>, Error> {
+        let mut kept = vec![0; self.rows.len()];
+        let mut changed = Vec::new();
+        let mut missing = Vec::new();
+        proposals.iter().enumerate().map(|(i, p)| {
+            changed.clear();
+            missing.clear();
+            let mut pos = 0;
+            let counts = self.compare::<true>(p, &mut kept, i + 1, |decision| {
+                if decision.open {
+                    changed.push(pos);
+                } else if decision.limit.is_none() {
+                    missing.push(pos);
+                }
+                pos += 1;
+            }, |_, _, _| {})?;
+            Ok((counts, project(&changed, &missing)))
+        }).collect()
+    }
+
+    /// Number of original occurrences, including unsupported ones.
+    pub fn occurrences(&self) -> usize {
+        self.rows.len()
+    }
+
     /// As in sweep, also visit each changed stage in proposal, row and
     /// stage order. The final argument is its new effective limit. Discard
     /// all observations on error, including those for earlier proposals.

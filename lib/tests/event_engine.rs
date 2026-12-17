@@ -2920,7 +2920,13 @@ fn detailed_budget_decisions_preserve_operand_identity_and_quarantine_contradict
     assert_eq!(stages, [(0, 0, 1, 4.)]);
     assert_eq!(counts, index.sweep(proposals).unwrap());
     assert_eq!(counts, [got]);
+    let classify = |changed: &[u32], missing: &[u32]| (changed.to_vec(), missing.to_vec());
+    let answers = index.sweep_requests(proposals, classify).unwrap();
+    assert_eq!(answers[0].0, counts[0]);
+    assert_eq!(answers[0].1, (vec![0], vec![2, 3]));
     p.terms.budget.multiplier = 4.;
+    let answers = index.sweep_requests(std::slice::from_ref(&p), classify).unwrap();
+    assert_eq!(answers[0].1, (vec![], vec![1, 2, 3]));
     let mut results = Vec::new();
     index.review(&p, |d| results.push((d.limit.is_some(), d.signal))).unwrap();
     assert_eq!(results, [(true, Some(true)), (false, None), (false, None), (false, None)]);
@@ -3221,4 +3227,34 @@ fn earliest_label_checks_the_entire_prefix_but_allows_hidden_matches_in_the_suff
         assert_eq!(accepted, i == 0);
         assert_eq!(root.verify_first(1, &[actual[0], actual[0]], &path.hidden), Err(Error::Shape));
     }
+}
+
+#[test]
+fn observation_impact_separates_changed_inputs_from_lost_context_and_restarts_each_trial() {
+    use dependencies::{Error, Graph, impact::{Counts, Output, State::*, Study}};
+
+    // Input 0 supplies 1 and 2. The last observation also depends on
+    // context 3 through a join. Input 4 is always missing.
+    let graph = Graph::new(&[vec![], vec![0], vec![0], vec![], vec![], vec![2, 3]]).unwrap();
+    let output = |primary, context, tagged| Output { primary, context, tagged };
+    let outputs = [
+        output(vec![1], vec![], true),
+        output(vec![2, 4], vec![3], false),
+        output(vec![], vec![3], true),
+        output(vec![2], vec![5], false),
+    ];
+    let mut study = Study::new(&graph, &outputs, &[3], &[4]).unwrap();
+    let result = study.trial([], []).unwrap();
+    assert_eq!(result.states, [Available, Blocked, Blocked, Blocked]);
+    assert_eq!(result.counts, Counts { tagged: 1, indirect: 3, context_only: 2, incomplete: 1 });
+    let result = study.trial([0, 1], [1]).unwrap();
+    assert_eq!(result.states, [Blocked; 4]);
+    assert_eq!(result.counts, Counts { tagged: 2, indirect: 3, context_only: 1, incomplete: 2 });
+    assert_eq!(result.vertices().collect::<Vec<_>>(), [
+        (Blocked, false), (Blocked, true), (Blocked, false), (Blocked, false), (Unknown, false), (Blocked, false),
+    ]);
+    assert!(matches!(study.trial([1, 6], []), Err(Error::Unknown(6))));
+    assert_eq!(study.trial([], [0]).unwrap().states, [Unknown, Blocked, Blocked, Blocked]);
+    assert_eq!(study.trial([], []).unwrap().states[0], Available);
+    assert!(matches!(Study::new(&graph, &[output(vec![], vec![6], false)], &[], &[]), Err(Error::Unknown(6))));
 }

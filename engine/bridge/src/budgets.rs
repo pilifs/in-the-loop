@@ -147,3 +147,63 @@ pub fn decisions(rows: Vec<(f64, Vec<Change>)>) -> Option<Vec<u8>> {
     }
     serde_json::to_vec(&(totals, details)).ok()
 }
+
+use itl_engine::dependencies::{Graph, impact::{self, Impact, Output, State, Study}};
+
+fn code(state: State) -> char {
+    match state {
+        State::Available => 'A',
+        State::Blocked => 'B',
+        State::Unknown => 'U',
+    }
+}
+
+#[derive(Serialize)]
+struct Observations {
+    counts: impact::Counts,
+    states: String,
+}
+
+fn observations(result: Impact<'_>) -> Observations {
+    Observations { counts: result.counts, states: result.states.iter().copied().map(code).collect() }
+}
+
+pub fn details(
+    graph: &Graph, outputs: &[Output], changes: &[u32], missing: &[u32],
+) -> Option<Vec<u8>> {
+    let mut study = Study::new(graph, outputs, changes, missing).ok()?;
+    let result = study.trial([], []).ok()?;
+    let vertices: String = result.vertices().map(|(state, shadowed)| {
+        if shadowed { 'S' } else { code(state) }
+    }).collect();
+    serde_json::to_vec(&(vertices, observations(result))).ok()
+}
+
+impl Review {
+    pub fn impacts(
+        &self, graph: &Graph, binding: &[u32], outputs: &[Output], changes: &[u32],
+        missing: &[u32], edits: &[Proposal],
+    ) -> Option<Vec<u8>> {
+        if !self.violations.is_empty() || binding.len() != self.index.occurrences()
+            || outputs.len().checked_mul(edits.len())? > 32 << 20
+        {
+            return None;
+        }
+        let mut bound = vec![false; graph.order().len()];
+        for &id in binding {
+            if std::mem::replace(bound.get_mut(id as usize)?, true) {
+                return None;
+            }
+        }
+        let mut study = Study::new(graph, outputs, changes, missing).ok()?;
+        let position = |&id: &u32| binding[id as usize];
+        let rows = self.index.sweep_requests(edits, |changed, gaps| {
+            study.trial(changed.iter().map(position), gaps.iter().map(position)).map(observations)
+        }).ok()?;
+        let mut results = Vec::with_capacity(edits.len());
+        for (counts, result) in rows {
+            results.push((counts, result.ok()?));
+        }
+        serde_json::to_vec(&results).ok()
+    }
+}

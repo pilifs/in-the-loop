@@ -4,6 +4,25 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Which published questions would lose their evidence?
+
+**A change to resolver deadlines produced zero new crossings and still blocked all 1,021 linked questions.**
+[Policy 98](../tools/loop_review/paths.md#compare-many-time-policies) changed 720 requests and reached 956 more jobs and 51 launches.
+Keeping just the cited workers helped none of the questions. Keeping 137 upstream requests as well restored all 1,021.
+The other 260 questions remain unknown under this inventory. The separate publisher comparison still checks its 38 supplemental links.
+Under policy 100, 14 questions lost support only at publication.
+
+A [Rust study](../../engine/src/dependencies/impact.rs) compared 300 policies on 4,031 jobs, 4,215 vertices and 1,021 linked questions.
+The [benchmark](../../engine/README.md#connect-changes-to-downstream-observations) used CPU 6 of the same shared host.
+Seven warm trials took a median 271 ms including six scalar audits. One source-only trial took 12,252 ms.
+Seven fresh processes after one warmup took a median 515 ms including the locally cached imports, digest checks and JSON output.
+These timings exclude reconstruction from Git and any new execution.
+
+The standalone reader in a network-isolated process without the checkout reproduced every byte of the comparison.
+It also matched a four-policy fork of the selected receipt with an edited phase launch.
+Reopening the saved resolver receipt gave the same HTML as the original selection.
+The earlier ordinary and shared-session path reports, signed comparison map and two publisher comparisons retained their pins.
+
 ## Which signed request was interrupted?
 
 **A reader resumed a Tika comparison at record 13 with one outstanding request and verified the remaining 3,906 bytes.**

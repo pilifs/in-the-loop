@@ -2,7 +2,7 @@
 //! A capture has a single append cursor and a consuming close.
 #![deny(unsafe_op_in_unsafe_fn)]
 use itl_engine::{bindings, budget, causal, continuity, cover, delivery, exchange, precedence, resources, timeout};
-use itl_engine::dependencies::{Error, Graph};
+use itl_engine::dependencies::{impact::Output, Error, Graph};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::panic::catch_unwind;
@@ -173,6 +173,8 @@ enum Operation<'a> {
 #[derive(Deserialize)]
 enum Query {
     Order,
+    Impact(Vec<Output>, Vec<u32>, Vec<u32>),
+    Impacts(u64, Vec<u32>, Vec<Output>, Vec<u32>, Vec<u32>, Vec<budget::sweep::Proposal>),
     Explain(Vec<u32>, Vec<u32>),
     Propagate(Vec<u32>, Vec<u32>),
     Required(Vec<u32>),
@@ -262,6 +264,18 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
     };
     match op {
         Query::Order => serde_json::to_vec(graph.order()),
+        Query::Impact(outputs, changes, missing) => {
+            return budgets::details(graph, &outputs, &changes, &missing).ok_or(Error::TooLarge);
+        }
+        Query::Impacts(peer, binding, outputs, changes, missing, edits) => {
+            let other = REGISTRY.lock().map_err(|_| Error::TooLarge)?
+                .tables.get(&peer).cloned().ok_or(Error::Unknown(0))?;
+            let Prepared::Policies(index) = other.as_ref() else { return Err(Error::Unknown(0)) };
+            if edits.len() > 4096 {
+                return Err(Error::TooLarge);
+            }
+            return index.impacts(graph, &binding, &outputs, &changes, &missing, &edits).ok_or(Error::TooLarge);
+        }
         Query::Propagate(first, second) => {
             let seeds = first.into_iter().map(|id| (id, 1))
                 .chain(second.into_iter().map(|id| (id, 2))).collect::<Vec<_>>();

@@ -109,6 +109,16 @@ class Graph(Prepared):
     def _query(self, op, *, binary=False):
         return self.query({"Graph": op}, binary=binary)
 
+    def impact(self, outputs, changes, missing):
+        return self._query({"Impact": (outputs, changes, missing)})
+
+    def impacts(self, policies, binding, outputs, changes, missing, edits):
+        # One byte per observation per trial. Keep a peer alive throughout
+        # each call and bound the temporary table even on large histories.
+        width = max(1, (32 << 20) // max(1, len(outputs)))
+        for i in range(0, len(edits), width):
+            yield from self._query({"Impacts": (policies._handle, binding, outputs, changes, missing, edits[i:i+width])})
+
     def propagate(self, first, second):
         raw = self._query({"Propagate": [first, second]}, binary=True)
         return struct.unpack(f"<{len(self.order)}H", raw)

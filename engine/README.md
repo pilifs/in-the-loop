@@ -89,6 +89,26 @@ It retains the reference path for values outside the supported numeric represent
 The [stream rule](src/stream.rs) checks thread identity, call pairing, final message and completion in the optional observer and offline replay.
 The script keeps signatures, source bindings, historical report formats and all outside actions.
 
+### Connect changes to downstream observations
+
+[Study](src/dependencies/impact.rs) borrows the graph and the current output inventory.
+For each output, specify primary inputs, context inputs and whether to count it in a tagged subset.
+At import, supply any edits and missing evidence that apply to every trial.
+Each `trial` adds its own edits and gaps, clears the previous result and returns a borrowed view.
+A changed ancestor blocks reuse. Missing evidence without a known change leaves the result unknown.
+A change can also reach an already incomplete observation or shadow another edit.
+
+[Budget sweeps](src/budget/sweep.rs) can call the study directly.
+`sweep_requests` passes the original occurrence numbers of changed and unavailable requests to its callback.
+The [bridge](bridge/src/budgets.rs) checks that each occurrence has a distinct valid vertex and supplies those edits to the study.
+The two indices remain independent. No list of candidate worker records crosses into Python.
+The [path reader](../llm-dlc/tools/loop_review/path_graph.py) retains one letter per linked question per edit and checks sampled results against independent scalar propagation.
+
+Run `ITL_ENGINE=rust python3 engine/review_benchmark.py --paths` on the cached December inputs.
+Use `ITL_ENGINE=python` for the complete reference comparison.
+The benchmark includes sampled audits in the native timing, excludes preparation and prints the digest of the same 300 alternatives.
+[Open a selected edit](../llm-dlc/tools/loop_review/paths.md#compare-many-time-policies) to see its causes and possible exceptions.
+
 ### Check missing predecessors
 
 [Continuity](src/continuity.rs) checks ordered selections of independently signed occurrences using one-time keys.

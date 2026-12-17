@@ -395,6 +395,26 @@ def progress(path):
           "comparison_ms", elapsed, "answers_sha256", digest(encode(answers)))
 
 
+def paths():
+    """Follow 60 multipliers under five different intent declarations."""
+    from loop_review import engine, files, impact, path_graph, paths
+
+    source, evidence = paths._cached(impact.REVISION, impact.HISTORY, paths.ROUND_REFERENCE)
+    sys.addaudithook(offline)
+    history, sha = files.load(source, impact.HISTORY)
+    data, pin = files.read(evidence, paths.ROUND_REFERENCE)
+    purposes = set(engine.PURPOSES)
+    scopes = (purposes, {"test"}, {"resolve"}, {"verify"}, {"build", "legacy", "maintenance"})
+    changes = [dict(multiplier=i / 100, allow=sorted(scope), keep=sorted(purposes - scope))
+               for i in range(105, 401, 5) for scope in scopes]
+    study = path_graph.Sweep(history, sha, data, pin, None)
+    if native.library() and study.index is None:
+        raise ValueError("this history requires the portable numeric reader")
+    report, elapsed = timed(lambda: study.report(changes, None), 7 if study.index else 1)
+    print("engine", "rust" if study.index else "python", "coverage", report["coverage"],
+          "policies", len(changes), "audited_ms", elapsed, "sweep_sha256", digest(encode(report)))
+
+
 def admissions(path):
     """Include decoding at the native boundary and periodic scalar comparisons."""
     from loop_review import admissions, files, gates
@@ -507,6 +527,8 @@ def selections(path, index_path, pin):
 if __name__ == "__main__":
     if sys.argv[1:] == ["--startup"]:
         startup()
+    elif sys.argv[1:] == ["--paths"]:
+        paths()
     elif sys.argv[1:] == ["--calls"]:
         run(rounds=True)
     elif sys.argv[1:] == ["--follow"]:
@@ -538,4 +560,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths | --calls | --follow | --launches | --prompts | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")

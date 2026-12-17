@@ -1,7 +1,7 @@
 """Bind worker and launch inputs, then stop each path at its own first unsupported request."""
 from collections import Counter
 
-from . import admission, bundle, encode, gates, native, proof_fork
+from . import admission, budget_forks, bundle, encode, gates, native, proof_fork
 from .dependencies import Index
 
 
@@ -225,10 +225,9 @@ def required(nodes, ordered, questions):
     return direct, ordered.required(direct)
 
 
-def consequences(base, ordered, changed):
-    nodes = base["nodes"]
+def _reference(base, ordered, changed, missing):
+    """Independent scalar comparison for the portable reader and sweep audits."""
     blocked, gaps, shadowed = set(), set(), set()
-    missing = (key for key, row in nodes.items() if row["gap"])
     for key, mask in ordered.propagate(changed, missing):
         if mask & 1:
             blocked.add(key)
@@ -258,6 +257,56 @@ def consequences(base, ordered, changed):
                      unknown=counts["unknown"] + base["questionsTotal"] - len(states), indirect=indirect,
                      alreadyUnknown=incomplete)
 
+    if "reconstructed" in base:
+        questions["publicationOnly"] = publication_only
+    return blocked, unknown, shadowed, states, questions
+
+
+def _outputs(base, ordered):
+    outputs = []
+    for q in base["questions"]:
+        primary, context = [], []
+        for k, i in zip(q["needs"], ordered.indices(q["needs"]), strict=True):
+            (primary if k.startswith("job/") else context).append(i)
+        outputs.append((primary, context, q.get("verdict") == "refuted"))
+    return outputs
+
+
+_STATES = dict(A="available", B="blocked", U="unknown")
+
+
+def _questions(base, result):
+    codes, counts = result["states"], result["counts"]
+    if len(codes) != len(base["questions"]) or sum(codes.count(c) for c in _STATES) != len(codes):
+        raise ValueError("incomplete question inventory")
+    linked = codes.count("A") + codes.count("B")
+    questions = dict(available=codes.count("A"), blocked=codes.count("B"), blockedRefutations=counts["tagged"],
+                     unknown=base["questionsTotal"] - linked, indirect=counts["indirect"],
+                     alreadyUnknown=counts["incomplete"])
+    if "reconstructed" in base:
+        questions["publicationOnly"] = counts["context_only"]
+    return questions
+
+
+def consequences(base, ordered, changed):
+    nodes = base["nodes"]
+    missing = [key for key, row in nodes.items() if row["gap"]]
+    if isinstance(ordered.graph, native.Graph):
+        vertices, result = ordered.graph.impact(_outputs(base, ordered), ordered.indices(changed),
+                                               ordered.indices(missing))
+        blocked, unknown, shadowed = set(), set(), set()
+        for key, code in zip(ordered.keys, vertices, strict=True):
+            if code in ("B", "S"):
+                blocked.add(key)
+                if code == "S":
+                    shadowed.add(key)
+            elif code == "U":
+                unknown.add(key)
+        questions = _questions(base, result)
+        states = list(map(_STATES.__getitem__, result["states"]))
+    else:
+        blocked, unknown, shadowed, states, questions = _reference(base, ordered, changed, missing)
+
     def totals(kind):
         keys = {k for k, row in nodes.items() if row["kind"] == kind}
         return dict(changed=len(keys.intersection(changed)), dependent=len((keys & blocked) - changed.keys()),
@@ -271,7 +320,6 @@ def consequences(base, ordered, changed):
                 unmeasured=sum(r["wall"] is None for r in affected))
     phases["blockedCents"] = sum(nodes[k].get("reportedCents") or 0 for k in blocked)
     if "reconstructed" in base:
-        questions["publicationOnly"] = publication_only
         # Count a phase and its original charges once, even with several unsupported legs.
         priced = [n["round"] for k, n in nodes.items() if "round" in n and n.get("last", k) in blocked]
         phases.update(blockedMicros=sum(p["reportedMicros"] for p in priced), roundPhases=len(priced),
@@ -279,3 +327,48 @@ def consequences(base, ordered, changed):
                       blockedLegs=sum(nodes[k]["kind"] == "leg" for k in blocked))
     return dict(changed=changed, blocked=sorted(blocked), unknown=sorted(unknown), shadowed=sorted(shadowed),
                 states=states, summary=dict(jobs=jobs, phases=phases, questions=questions))
+
+
+class Sweep(budget_forks.Sweep):
+    """Compare policy siblings against the same fixed launch choices and evidence."""
+
+    def __init__(self, history, sha, data, pin, branch):
+        super().__init__(history, sha)
+        if self.base["summary"]["violations"]:
+            raise ValueError("time rule violates recorded limits")
+        self.pin = pin
+        self.graph, self.launches = graph(history, sha, data, branch)
+        nodes = self.graph["nodes"]
+        self.missing = [k for k, row in nodes.items() if row["gap"]]
+        self.scalar = Index(nodes, reference=True)
+        if self.index is not None:
+            self.ordered = order(nodes)
+            self.outputs = _outputs(self.graph, self.ordered)
+            self.binding = self.ordered.indices("job/" + k for k in self.names)
+
+    def reference(self, report):
+        changes = dict(self.launches)
+        missing = list(self.missing)
+        for row in report["rows"]:
+            if row["open"]:
+                changes["job/" + row["id"]] = None
+            if not row.get("recordedRequest"):
+                missing.append("job/" + row["id"])
+        *_, states, questions = _reference(self.graph, self.scalar, changes, missing)
+        codes = "".join(state[0].upper() for state in states)
+        return dict(super().reference(report), questions=questions, states=codes)
+
+    def compiled(self, trials):
+        ids = self.ordered.indices
+        answers = self.ordered.graph.impacts(self.index, self.binding, self.outputs, ids(self.launches),
+                                             ids(self.missing), trials)
+        return [dict(counts, questions=_questions(self.graph, result), states=result["states"])
+                for counts, result in answers]
+
+    def report(self, changes, parent):
+        report = super().report(changes, parent)
+        report.update(schema="factory-path-sweep/v1", evidenceSha256=self.pin, branch=self.graph["branch"],
+                      questions=[{k: q[k] for k in ("case", "id", "verdict")} for q in self.graph["questions"]])
+        report["coverage"].update(vertices=len(self.graph["nodes"]), linkedQuestions=len(report["questions"]),
+                                  questions=self.graph["questionsTotal"])
+        return report
