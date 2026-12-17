@@ -56,3 +56,57 @@ fn replacement_requires_a_live_path_even_after_an_earlier_match() {
     }
     assert!(index.analyze(&Edit::default()).unwrap().affected.is_empty());
 }
+
+#[test]
+fn cheapest_shared_observations_agree_with_all_subsets_and_joins() {
+    use itl_engine::dependencies::forks::MatchRequest;
+    // A single upstream match can protect two independent consumers.
+    // A second edit at one consumer bypasses that shared observation.
+    let parents = [vec![], vec![0], vec![1], vec![1], vec![2], vec![3], vec![4, 5]];
+    let graph = Graph::new(&parents).unwrap();
+    let mut index = Forks::new(&graph, &[], &[(1, [1;32]), (4, [2;32]), (5, [3;32])]).unwrap();
+    for edits in 0..8 {
+        for eligible in 0..8 {
+            for targets in 0..8 {
+                let changed: Vec<_> = [0, 2, 3].into_iter().enumerate()
+                    .filter_map(|(i, k)| (edits & (1 << i) != 0).then_some(k)).collect();
+                let protect: Vec<_> = [2, 4, 6].into_iter().enumerate()
+                    .filter_map(|(i, k)| (targets & (1 << i) != 0).then_some(k)).collect();
+                let costs: Vec<_> = [(1, 5), (4, 3), (5, 4)].into_iter().enumerate()
+                    .filter_map(|(i, k)| (eligible & (1 << i) != 0).then_some(k)).collect();
+                let query = MatchRequest { changed, withheld: vec![], protect, costs };
+                let simulate = |outputs: &[u32]| {
+                    let mut hit = vec![false; parents.len()];
+                    for (i, needs) in parents.iter().enumerate() {
+                        hit[i] = query.changed.contains(&(i as u32)) || (!outputs.contains(&(i as u32))
+                            && needs.iter().any(|&p| hit[p as usize]));
+                    }
+                    query.protect.iter().all(|&p| !hit[p as usize])
+                };
+                let best = (0..1 << query.costs.len()).filter_map(|mask| {
+                    let mut cut = vec![];
+                    let mut cost = 0u64;
+                    for (i, &(id, price)) in query.costs.iter().enumerate() {
+                        if mask & (1 << i) != 0 {
+                            cost += u64::from(price);
+                            cut.push(id);
+                        }
+                    }
+                    simulate(&cut).then_some(cost)
+                }).min();
+                let result = index.plan_matches(&query).unwrap();
+                assert_eq!(result.as_ref().map(|p| p.cost), best);
+                if let Some(plan) = result {
+                    assert!(simulate(&plan.outputs));
+                }
+            }
+        }
+    }
+    let mut query = MatchRequest { changed: vec![0], withheld: vec![2], protect: vec![6], costs: vec![(1, 3)] };
+    assert_eq!(index.plan_matches(&query), Ok(None));
+    query.withheld.clear();
+    for price in [vec![(2, 3)], vec![(1, 0)], vec![(1, 1), (1, 1)], vec![(99, 2)]] {
+        query.costs = price;
+        assert!(index.plan_matches(&query).is_err());
+    }
+}

@@ -4,6 +4,7 @@
 |---|---|---|
 | See what changed between sessions | [Install and run the CLI](cli/README.md) | All factory tools, services and accounts |
 | Ask which results need fresh support | [Review a replacement](cli/README.md#what-would-a-different-setup-change) or use [Rust forks](src/dependencies/forks.rs) | Provider SDKs and factory code |
+| Choose experiments under a budget | [Find the cheapest matching outputs](python/README.md#choose-the-least-expensive-evidence-to-seek) | Worker dispatch and outcome predictions |
 | Compare many proposals and check the answers offline | [Python queries](python/README.md) | Python packages, native bindings and services |
 | Change the report | [Failure counter](local/examples/failures.rs) and [local store](local/README.md) | Git and client processes during replay |
 | Add another provider | [Adapters](adapters/README.md) and [standard records](standard/README.md) | Any particular Git, jj or command adapter |

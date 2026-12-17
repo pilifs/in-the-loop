@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T15:49:21.828Z",
-  "duration_seconds": 3327,
+  "ended": "2026-12-17T15:54:23.333Z",
+  "duration_seconds": 3629,
   "stats": {
     "turns": 2,
-    "api_calls": 277,
-    "tool_calls": 510,
+    "api_calls": 300,
+    "tool_calls": 557,
     "tool_errors": 5,
     "compactions": 1,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 512629,
-      "output_tokens": 109802,
-      "cache_read_input_tokens": 56505952,
+      "input_tokens": 557147,
+      "output_tokens": 119872,
+      "cache_read_input_tokens": 60855612,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 263,
-    "Bash": 232,
-    "apply_patch": 10,
+    "exec": 286,
+    "Bash": 254,
+    "apply_patch": 12,
     "spawn_agent": 4,
     "followup_task": 1
   },
@@ -40,6 +40,8 @@
     "engine/cli/README.md",
     "engine/cli/src/impact.rs",
     "engine/cli/src/main.rs",
+    "engine/python/check_queries.py",
+    "engine/python/itl.py",
     "engine/standard/README.md",
     "engine/standard/src/workflow.rs",
     "~/.cache/in-the-loop/causal-trial.yjPBrsuf/itl.py"
@@ -62,24 +64,24 @@
     {
       "index": 1,
       "started": "2026-12-17T15:33:57.280Z",
-      "ended": "2026-12-17T15:49:21.828Z",
+      "ended": "2026-12-17T15:54:23.333Z",
       "turns": 1,
-      "api_calls": 86,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 159471,
-        "output_tokens": 30348,
-        "cache_read_input_tokens": 9666085,
+        "input_tokens": 203989,
+        "output_tokens": 40418,
+        "cache_read_input_tokens": 14015745,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 165757
+      "peak_context_tokens": 210108
     }
   ],
   "log": {
-    "sha256": "9017d5276f955bee312091c41251797fe211d7fa703e47ed94e21cde53ef5bf9",
-    "bytes": 4199138,
-    "lines": 2279,
+    "sha256": "e935a96744de3c41c64fffa916ea0b6217aecd2f83fe4b43de9b124c95bc2864",
+    "bytes": 4604994,
+    "lines": 2463,
     "gzip_bytes": null,
-    "cutId": "73e375e42dbe9341679726a5a39d9be3f650ecf7d6e2882a42019b943fa3af8c",
+    "cutId": "22df4b10978127e390c19cc3836282fb06eb6e4f7fb7c37c9a628936b87898bd",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -148,6 +150,14 @@
       "summary": "Check the same local experiment against competing forecasts",
       "body": "The Python client can reopen an earlier journal inventory and use an observed output from a later trial without rewriting the original questions. A finding binds the exact before and after comparisons, evidence scope and restored or unknown outcomes. Checking requires the expected forecast and experiment.\n\nThe changed selection passed 448 tests. Offline adoption checks reject a swapped forecast, altered receipt and competing output. An intermittent executable-busy failure in the installation fixture was fixed by copying the binary in a separate process. Three consecutive runs passed.",
       "log_sha256": "9017d5276f955bee312091c41251797fe211d7fa703e47ed94e21cde53ef5bf9"
+    },
+    {
+      "change_id": "rypktntmupsmosmqsykxwtswmpsxtwxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Price the matching observations needed to protect a claim",
+      "body": "Reuse the Rust flow network to find a minimum cost set of independent output matches across all edited paths. Check coverage and an equal-valued flow in Python, expose the blocking path when no set can work, and bind a proposal to the forecast and prices. Conditional plans never supply evidence.\n\nThe changed selection passed 449 tests. The implementation agreed with exhaustive subsets in 512 Rust cases and 1,200 generated comparisons. Checked plans on two 30,000-node histories took a median 55 to 60 ms. The matched trial restored both eligible outcomes and left the context and capture gap unresolved.",
+      "log_sha256": "e935a96744de3c41c64fffa916ea0b6217aecd2f83fe4b43de9b124c95bc2864"
     }
   ],
   "logs": {
@@ -220,6 +230,15 @@
       "lines": 2279,
       "gzip_bytes": null,
       "cutId": "73e375e42dbe9341679726a5a39d9be3f650ecf7d6e2882a42019b943fa3af8c",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "e935a96744de3c41c64fffa916ea0b6217aecd2f83fe4b43de9b124c95bc2864": {
+      "url": null,
+      "bytes": 4604994,
+      "lines": 2463,
+      "gzip_bytes": null,
+      "cutId": "22df4b10978127e390c19cc3836282fb06eb6e4f7fb7c37c9a628936b87898bd",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

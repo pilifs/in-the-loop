@@ -194,3 +194,51 @@ impl Forks {
     }
 }
 
+
+/// Experiments priced in caller-defined units. A price refers to one
+/// opportunity to supply independently observed, matching bytes.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MatchRequest {
+    pub changed: Vec<u32>,
+    pub withheld: Vec<u32>,
+    pub costs: Vec<(u32, u32)>,
+    pub protect: Vec<u32>,
+}
+
+/// A conditional minimum. No entry is evidence or permission to act.
+/// Nonzero flow on original edges witnesses the lower bound.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub struct MatchPlan {
+    pub outputs: Vec<u32>,
+    pub cost: u64,
+    pub flow: Vec<(u32, u32, u64)>,
+}
+
+impl Forks {
+    /// Cover every path from an edit to a protected observation. Failure
+    /// to cover a path, or incomplete protected input, returns None.
+    pub fn plan_matches(&mut self, query: &MatchRequest) -> Result<Option<MatchPlan>, Invalid> {
+        self.reset();
+        self.spread(&query.withheld, GAP, GAP)?;
+        self.spread(&query.changed, EDIT, INHERITED)?;
+        let mut prices = vec![None; self.children.len()];
+        for &(id, cost) in &query.costs {
+            let pin = self.bytes.get(id as usize).ok_or(Invalid::Graph(Error::Unknown(id)))?;
+            if pin.is_none() { return Err(Invalid::NotBytes(id)); }
+            if cost == 0 || self.marks[id as usize] & (BASE | GAP | EDIT) != 0 {
+                return Err(Invalid::Unsupported(id));
+            }
+            if prices[id as usize].replace(cost).is_some() {
+                return Err(Invalid::Duplicate(id));
+            }
+        }
+        let mut missing = false;
+        for &id in &query.protect {
+            let mask = self.marks.get(id as usize).ok_or(Invalid::Graph(Error::Unknown(id)))?;
+            missing |= mask & (BASE | GAP) != 0;
+        }
+        if missing { return Ok(None); }
+        Ok(super::closure::least_cost(&self.children, &query.changed, &query.protect, &prices))
+    }
+}

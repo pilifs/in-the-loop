@@ -84,6 +84,51 @@ Pass `h.check(saved_forecast)` as the expected forecast.
 Verification replays both Rust comparisons and walks both inventories in Python.
 The comparison records what was observed. It grants no authority to act.
 
+## Choose the least expensive evidence to seek
+
+Suppose a setup feeds two independent checks. Both reports support the publication.
+One matching setup output could save both checks. Independent matches at the reports might cost less if only one matters.
+
+```python
+from hashlib import sha256
+from itl import Claim, History, Node
+
+def output(key, parent):
+    return Node(key, [parent], kind="artifact", sha256=sha256(key.encode()).hexdigest())
+
+steps = [Node("setup"), output("input", "setup"),
+         Node("left", ["input"]), Node("right", ["input"]),
+         output("left report", "left"), output("right report", "right")]
+claims = [Claim("a", ["left report"]), Claim("b", ["right report"]),
+          Claim("review", ["left report"], context=["setup"])]
+prices = {"input": 5, "left report": 3, "right report": 4}
+with History(steps, claims, revision="prices/v1") as h:
+    change = h.fork(["setup"])
+    plan = change.plan_matches(preserve=["a", "b"], costs=prices, budget=5)
+    print(plan.outputs, plan.cost, plan.within_budget)  # ('input',) 5 True
+    print(change.plan_matches(preserve=["a"], costs=prices).outputs)
+    blocked = change.plan_matches(preserve=["review"], costs=prices)
+    print(blocked.blocked, blocked.reason, blocked.path)
+```
+
+Protecting **a** alone costs three units. The review depends directly on setup context and no output match can restore it.
+Change both `setup` and `left` and the minimum for **a** and **b** rises to seven.
+A budget below the minimum still returns that minimum with `within_budget=False`.
+If no set suffices, `cost` is `None`. Inspect `blocked` and the first blocked claim's `reason` and `path`.
+
+Each price is a positive 32-bit integer in your units for obtaining **one independent matching output**.
+Only price feasible experiments on byte observations with complete reference evidence. Leave other outputs unpriced.
+Use `"bytes/" + invocation` as the key on local histories. Start from a forecast without replacements.
+The Rust solver finds a minimum cut through the priced observations. Python checks that the selected matches would cover all paths,
+and verifies a flow of equal cost from edits to protected inputs. Each unit must pass a selected observation, which can carry at most its price.
+This lower bound establishes the minimum over the offered observations and additive prices, even with shared paths.
+
+`potential` includes all reopened claims that would regain support if the selected outputs matched.
+It gives no execution authority or prediction of a match. An experiment can fail, cost more than assumed or reveal new dependencies.
+Use an [observed trial](#learn-from-one-later-observation) to check an actual result.
+
+To reproduce a proposal, compare its `plan.receipt()` with one generated from the same independently selected forecast, protected claims, prices and budget.
+
 ## Plan with constraints
 
 ```python

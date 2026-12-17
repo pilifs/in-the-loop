@@ -1,6 +1,6 @@
 //! Read-only local review and the streaming interface used by the Python client.
 use crate::Result;
-use itl_engine::dependencies::{forks::{Edit, Forks, Impact, Invalid}, Graph};
+use itl_engine::dependencies::{forks::{Edit, Forks, Impact, Invalid, MatchPlan, MatchRequest}, Graph};
 use itl_local::Store;
 use itl_standard::{workflow::{Trial, Workflow}, Id};
 use serde::{Deserialize, Serialize};
@@ -26,23 +26,40 @@ fn analyze(index: &mut Forks, edit: &Edit) -> Result<Impact> {
     Ok(index.analyze(edit).map_err(|e| format!("unsupported comparison {e:?}"))?)
 }
 
+#[derive(Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum Query {
+    Edit(Edit),
+    Matches { plan: MatchRequest },
+}
+
+#[derive(Serialize)]
+struct Proposal {
+    plan: Option<MatchPlan>,
+}
+
 // One inventory per process. No path, command, code or callback is accepted
 // over this interface. No worktree, provider or local archive is needed.
 fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
     const LIMIT: u64 = 64 * 1024 * 1024;
     let mut input = input;
     let mut line = Vec::new();
-    let mut index = None;
+    let mut index: Option<Forks> = None;
     loop {
         line.clear();
         let size = (&mut input).take(LIMIT + 1).read_until(b'\n', &mut line)?;
         if size == 0 { return Ok(()); }
         if size as u64 > LIMIT || line.last() != Some(&b'\n') { return Err("expected a complete frame up to 64 MiB".into()); }
         if let Some(table) = &mut index {
-            let edit: Edit = serde_json::from_slice(&line)?;
-            match analyze(table, &edit) {
-                Ok(result) => serde_json::to_writer(&mut output, &result)?,
-                Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": err.to_string()}))?,
+            match serde_json::from_slice(&line)? {
+                Query::Edit(edit) => match analyze(table, &edit) {
+                    Ok(result) => serde_json::to_writer(&mut output, &result)?,
+                    Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": err.to_string()}))?,
+                },
+                Query::Matches { plan } => match table.plan_matches(&plan) {
+                    Ok(plan) => serde_json::to_writer(&mut output, &Proposal { plan })?,
+                    Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": format!("invalid proposal {err:?}")}))?,
+                },
             }
         } else {
             let inventory: Inventory = serde_json::from_slice(&line)?;

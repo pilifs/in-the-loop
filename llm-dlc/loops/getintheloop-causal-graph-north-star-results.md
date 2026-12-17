@@ -131,3 +131,31 @@ The fifth became unknown. Counting every outcome no longer reached by the edit w
 Keeping the reader label changed the bytes and restored none.
 Each trial selected one later start and excluded two others from the five-outcome denominator.
 These are local observations of a declared file interface. They establish no model behaviour or factory authorization.
+
+## Which experiments could close a review?
+
+The [experiment planner](../../engine/python/README.md#choose-the-least-expensive-evidence-to-seek) prices each offered opportunity to observe matching bytes once.
+On the pinned five-outcome review, a single unit for a setup match could protect the check and its indirect consumer.
+The earlier Rust observation confirmed that scope. Retaining the reader label supplied a competing result that restored neither.
+A request to protect the context consumer exposed a direct path from setup that bypasses the file.
+For the incomplete invocation the first blocker was the capture gap itself.
+The local replay bound both findings to the named alternative, the initial proposal and the two journal heads.
+This is a retrospective check of what matching bytes could achieve. The price is an assumption.
+
+In a branching control, a shared output priced at five protected two claims whose separate matches cost three and four.
+Adding a second edit below the shared output raised the minimum to seven.
+The [Rust test](../../engine/tests/consequences.rs) compares 512 combinations of edits, prices offered and target sets with all subsets.
+Another check used 24 generated acyclic graphs with 24 vertices each and 50 proposals each, comparing the installed interface against subset enumeration.
+All 1,200 agreed. The [client controls](../../engine/python/check_queries.py) also reject broken flow evidence.
+
+With 30,000 synthetic observations, the first of each chain edited and the last protected, price an output at depths 1, 7, 14 and 27 at one plus depth modulo five.
+The minimum was two units per chain. The times below use the local release binary. Each plan includes replay of the forecast, the minimum cut, independent coverage and a check of the equal-valued flow.
+Plan time is the median of five repetitions and excludes serialization of the optional proposal receipt.
+
+| Chains | Input construction and open | First verified fork | Checked plan | Dependencies carrying flow |
+|---:|---:|---:|---:|---:|
+| 1 | 146.35 ms | 8.89 ms | 59.85 ms | 29,999 |
+| 1,000 | 142.41 ms | 12.36 ms | 54.80 ms | 29,000 |
+
+The optimization assumes independent experiments, additive prices and successful matches.
+Timing and prices here say nothing about the probability, duration or cost of obtaining those matches.

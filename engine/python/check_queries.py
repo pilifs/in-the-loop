@@ -5,7 +5,7 @@ import json
 import subprocess
 import sys
 
-from itl import Claim, History, Node
+from itl import Claim, History, Node, _check_minimum
 
 
 def refused(action):
@@ -67,6 +67,46 @@ def check(binary):
         assert before.receipt() == h.fork(reversed(before.changed)).receipt()
 
 
+def check_plans(binary):
+    def artifact(key, parent):
+        return Node(key, [parent], kind="artifact", sha256="a" * 64)
+
+    nodes = [Node("setup"), artifact("common", "setup"), Node("left", ["common"]),
+             Node("right", ["common"]), artifact("x", "left"), artifact("y", "right")]
+    claims = [Claim("a", ["x"]), Claim("b", ["y"]), Claim("c", ["x", "y"]),
+              Claim("d", ["x"], ["setup"]), Claim("e", [])]
+    costs = {"common": 5, "x": 3, "y": 4}
+    with History(nodes, claims, revision="parallel", binary=binary) as h:
+        f = h.fork(["setup"])
+        original = f.receipt()
+        both = f.plan_matches(preserve=["a", "b"], costs=costs)
+        assert both.outputs == ("common",) and both.cost == 5 and both.within_budget
+        assert both.potential == ("a", "b", "c")
+        assert both.receipt() == f.plan_matches(preserve=["b", "a"], costs=costs).receipt()
+        assert both.receipt() != f.plan_matches(preserve=["a", "b"], costs=dict(costs, x=4)).receipt()
+        targets = {"x", "y"}
+        for flow in [(), both.flow[:-1], (("setup", "x", 5),), (("setup", "common", 6),)]:
+            refused(lambda: _check_minimum(f, costs, targets, both.outputs, 5, flow))
+        left = f.plan_matches(preserve=["a"], costs=costs, budget=2)
+        assert left.cost == 3 and not left.within_budget and left.outputs == ("x",)
+        split = h.fork(["setup", "left"]).plan_matches(preserve=["c"], costs=costs)
+        assert split.outputs == ("x", "y") and split.cost == 7
+        assert h.fork().plan_matches(preserve=["c"], costs=costs).cost == 0
+        for key in ["d", "e"]:
+            blocked = f.plan_matches(preserve=[key], costs=costs)
+            assert blocked.cost is None and key in blocked.blocked and not blocked.within_budget
+        gap = h.fork(["setup"], withhold=["left"]).plan_matches(preserve=["a"], costs={"common": 3})
+        assert "a" in gap.blocked and gap.cost is None
+        assert gap.reason == "withheld" and gap.path == ("left", "x")
+        direct = f.plan_matches(preserve=["d"], costs=costs)
+        assert direct.path == ("setup",) and direct.reason == "uncovered edit"
+        assert f.plan_matches(preserve=["e"], costs=costs).reason == "missing primary evidence"
+        for prices in [{"x": True}, {"x": 0}, {"x": 2**32}, {"setup": 2}, {"absent": 1}]:
+            refused(lambda: f.plan_matches(preserve=["a"], costs=prices))
+        refused(lambda: f.plan_matches(preserve=["a"], costs=costs, budget=True))
+        assert f.receipt() == original and f.status("a") == "reopened"
+
+
 def check_local(binary, archive, parent, head, setup, other, different):
     def cli(alt):
         args = [binary, "impact", setup, "--replace", alt, "--at", head, "--since", parent,
@@ -78,7 +118,9 @@ def check_local(binary, archive, parent, head, setup, other, different):
         expected = cli(other)
         check, cite = expected["trial"]["restored"]
         with history.trial(other, archive, at=head) as trial:
+            forecast = before.plan_matches(preserve=[check, cite], costs={"bytes/" + setup: 1})
             finding = trial.evaluate(before, replace=setup)
+            assert forecast.potential == finding.restored
             assert finding.restored == (check, cite)
             assert finding.unknown == tuple(expected["incomplete"])
             assert trial.evidence == tuple(expected["trial"]["evidence"])
@@ -110,5 +152,6 @@ def check_local(binary, archive, parent, head, setup, other, different):
 if __name__ == "__main__":
     if len(sys.argv) == 2:
         check(sys.argv[1])
+        check_plans(sys.argv[1])
     else:
         check_local(*sys.argv[1:])

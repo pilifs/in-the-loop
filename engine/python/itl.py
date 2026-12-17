@@ -390,6 +390,54 @@ class Impact:
                             via[parent] = key
                             todo.append(parent)
 
+    def plan_matches(self, *, preserve, costs, budget=None):
+        """Cheapest set of independently matching outputs that could protect every claim.
+
+        Prices are positive integer units. This asks what to observe, never
+        predicts success and never grants support. Use a forecast without transfers.
+        """
+        if self.replacements:
+            raise ValueError("plan on a forecast before selecting replacements")
+        if budget is not None and (type(budget) is not int or budget < 0):
+            raise ValueError("budget must be a nonnegative integer")
+        h = self.history
+        keys = tuple(sorted(set(_names(preserve))))
+        if not keys:
+            raise ValueError("select at least one claim to protect")
+        targets = {v for k in keys for v in h.claims[k].needs}
+        prices = dict(costs.items())
+        changed = set(self.changed)
+        for key, price in prices.items():
+            if type(price) is not int or not 0 < price < 2**32:
+                raise ValueError("use positive 32-bit integer costs")
+            if key not in h.nodes or h.nodes[key].kind != "artifact":
+                raise ValueError("only byte observations can carry a price")
+            if key in self.incomplete or key in changed:
+                raise ValueError(f"output {key} lacks reusable reference bytes")
+        forecast = self.receipt()
+        h.check(forecast)
+        assumption = sha256(forecast).hexdigest(), tuple(sorted(prices.items()))
+        query = dict(changed=h._indices(self.changed), withheld=h._indices(self.withheld),
+                     costs=[[h._ids[k], price] for k, price in assumption[1]],
+                     protect=h._indices(sorted(targets)))
+        raw = h._send(dict(plan=query))["plan"]
+        # An empty primary set is a gap in claim binding, independent of
+        # whether every context path can be covered.
+        if raw is None or any(not h.claims[k].evidence for k in keys):
+            blocked, reason, path = _unprotected(self, keys, prices)
+            if not blocked:
+                raise ValueError("engine rejected a feasible plan")
+            return MatchPlan(*assumption, keys, (), None, budget, (), blocked, reason, path, ())
+        outputs = tuple(h._keys[i] for i in raw["outputs"])
+        flow = tuple((h._keys[i], h._keys[j], amount) for i, j, amount in raw["flow"])
+        cost = raw["cost"]
+        _check_minimum(self, prices, targets, outputs, cost, flow)
+        remaining = set(_unprotected(self, h.claims, set(outputs))[0])
+        if not remaining.isdisjoint(keys):
+            raise ValueError("plan leaves a protected claim unsupported")
+        potential = tuple(k for k in h.claims if k not in remaining and self.status(k) == "reopened")
+        return MatchPlan(*assumption, keys, outputs, cost, budget, potential, (), None, (), flow)
+
     def experiments(self, claims=None):
         """Rank first observations by reach. A new response may change the graph.
 
@@ -451,6 +499,92 @@ class Impact:
                 or tuple(same) != self.transferred or tuple(different) != self.different):
             raise ValueError("incremental comparison differs from full replay")
         return self
+
+
+@dataclass(frozen=True)
+class MatchPlan:
+    forecast: str
+    prices: tuple[tuple[str, int], ...]
+    preserve: tuple[str, ...]
+    outputs: tuple[str, ...]
+    cost: int | None
+    budget: int | None
+    potential: tuple[str, ...]
+    blocked: tuple[str, ...]
+    reason: str | None
+    path: tuple[str, ...]
+    flow: tuple[tuple[str, str, int], ...]
+
+    @property
+    def within_budget(self):
+        return self.cost is not None and (self.budget is None or self.cost <= self.budget)
+
+    def receipt(self):
+        """Compare with a fresh plan computed from independently chosen inputs."""
+        return _encode(dict(schema="itl-match-plan/v1", **asdict(self)))
+
+
+def _unprotected(impact, keys, cuts):
+    """Conditional propagation, kept separate from all observation receipts."""
+    h = impact.history
+    # One witness for a missing input or an uncovered edit. A local edit
+    # remains an independent obstacle if an earlier difference is covered.
+    via = dict.fromkeys(impact.changed)
+    missing = set(impact.withheld)
+    for k in h._order:
+        row = h.nodes[k]
+        if row.gap or k in missing:
+            via[k] = None
+        elif k not in cuts and k not in via:
+            for parent in row.needs:
+                if parent in via:
+                    via[k] = parent
+                    break
+    blocked = tuple(k for k in keys if not h.claims[k].evidence or any(v in via for v in h.claims[k].needs))
+    if not blocked:
+        return (), None, ()
+    row = h.claims[blocked[0]]
+    if not row.evidence:
+        return blocked, "missing primary evidence", ()
+    end = next(k for k in row.needs if k in via)
+    path = []
+    while end is not None:
+        path.append(end)
+        end = via[end]
+    start = path[-1]
+    reason = h.nodes[start].gap or ("withheld" if start in missing else "uncovered edit")
+    return blocked, reason, tuple(reversed(path))
+
+
+def _check_minimum(impact, prices, targets, outputs, cost, flow):
+    """Check the lower bound without solving another optimization problem.
+
+    Any successful set must intercept every unit of flow from edits to
+    protected inputs. No priced observation carries more than its price.
+    """
+    if (type(cost) is not int or len(set(outputs)) != len(outputs) or not set(outputs) <= prices.keys()
+            or sum(prices[k] for k in outputs) != cost):
+        raise ValueError("incorrect output cost")
+    incoming, outgoing = defaultdict(int), defaultdict(int)
+    changes = set(impact.changed)
+    parents = {}
+    for a, b, amount in flow:
+        if b not in parents:
+            parents[b] = set(impact.history.nodes[b].needs)
+        if a not in parents[b] or type(amount) is not int or amount <= 0:
+            raise ValueError("invalid flow edge")
+        outgoing[a] += amount
+        incoming[b] += amount
+    value = 0
+    for k in incoming.keys() | outgoing.keys():
+        if k in prices and incoming[k] > prices[k]:
+            raise ValueError("flow exceeds experiment cost")
+        balance = outgoing[k] - incoming[k]
+        if (balance > 0 and k not in changes) or (balance < 0 and k not in targets):
+            raise ValueError("flow does not connect edits to protected inputs")
+        value += max(0, balance)
+    if value != cost:
+        raise ValueError("lower bound does not establish the minimum")
 
 
 @dataclass(frozen=True)
