@@ -4,6 +4,21 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How much does sharing a consequence change the best choice?
+
+Two changes worth three units each can both depend on two observations.
+At a cost of two units per observation, either change alone loses one unit. Taking both gains two.
+The [Rust planner](../../engine/README.md#price-a-shared-consequence-once) finds every change in the best selection as the relative cost rises, including exact ties.
+
+The [generated example](../../engine/examples/closure.rs) found all 128 boundaries among 65,536 vertices and 81,792 implications in **32.56 ms**.
+The median covers three process medians of five schedules after one warmup each, on CPU 6 of the shared AMD Ryzen AI Max+ 395 with rustc 1.99.1 release.
+It includes building the flow networks and recording all withdrawals. Input construction and the separate checks at all 128 boundaries are excluded. Peak process RSS was 21,144 KiB.
+
+An independent subset enumeration agreed on 339,978 generated graphs, including every four-vertex directed graph without self edges under three weight choices per vertex.
+It checked 640,373 selections along the schedules, 1,964,325 single-price choices and 347,132 ties between different costs.
+A chain and a cycle of 100,000 vertices each completed without recursive descent. A separate 98,304-vertex case yielded 32,768 distinct exits.
+These are computational checks of the linear objective. A reviewer who sets a hard cap may need a different selection.
+
 ## Can a signed session change its parent?
 
 **The earlier reader accepted 46 of 48 deliberately inconsistent signed histories.** A complete second turn could claim that its independent session was now a fork of itself and still supply a recorded reply.

@@ -2,6 +2,7 @@
 //! names of policies or workflows. Each edge points at a required input.
 //! External observations can refer to the same projection in different sets.
 
+pub mod closure;
 pub mod impact;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

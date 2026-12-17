@@ -5301,3 +5301,82 @@ fn a_wrong_thread_report_cannot_rebind_an_interrupted_or_omitted_context() {
     assert_eq!(gaps(&[first, Occurrence { origin: Some(20), ..next }]), error(1, Invalid::Origin));
     assert_eq!(gaps(&[first, Occurrence { complete: true, ..mismatch }]), error(1, Invalid::Resume));
 }
+
+#[test]
+fn shared_consequences_can_make_a_joint_change_strictly_better() {
+    use dependencies::closure::{Choice, Error, Problem, Step};
+    // Neither change pays for the shared observation alone. One of the
+    // changes also needs two positions which imply each other.
+    let weights = [(2, 0), (3, 0), (0, 2), (0, 1), (0, 0), (7, 0), (0, 4)];
+    let edges = [(0, 2), (1, 2), (1, 3), (3, 4), (4, 3), (1, 2), (6, 6)];
+    let problem = Problem::new(&weights, &edges).unwrap();
+    assert_eq!(problem.steps(), [
+        Step { benefit: 0, cost: 4, removed: vec![6] },
+        Step { benefit: 5, cost: 3, removed: vec![0, 1, 2, 3, 4] },
+    ]);
+    let options: Vec<_> = problem.frontier().collect();
+    assert_eq!(options.len(), 3);
+    assert_eq!(options[0], problem.select(0, 1).unwrap());
+    assert_eq!(options[1], Choice { benefit: 12, cost: 3, selected: vec![0, 1, 2, 3, 4, 5] });
+    assert_eq!(options[1], problem.select(8, 5).unwrap());
+    assert_eq!(options[1], problem.select(5, 3).unwrap());
+    assert_eq!(options[2], Choice { benefit: 7, cost: 0, selected: vec![5] });
+    assert_eq!(options[2], problem.select(17, 10).unwrap());
+    assert_eq!(problem.select(1, 0), Err(Error::ZeroUnit));
+    assert!(matches!(Problem::new(&weights, &[(7, 0)]), Err(Error::Unknown(7))));
+    assert!(matches!(Problem::new(&weights, &[(0, 7)]), Err(Error::Unknown(7))));
+    assert_eq!(Problem::new(&[], &[]).unwrap().frontier().count(), 1);
+}
+
+#[test]
+fn closure_prices_preserve_single_unit_differences_beyond_float_precision() {
+    use dependencies::closure::Problem;
+    let m = u32::MAX;
+    let weights = [(m, 0), (m, m), (0, m), (m, m), (0, 0)];
+    let problem = Problem::new(&weights, &[(0, 1), (1, 2)]).unwrap();
+    let all = problem.select(u64::MAX, u64::MAX).unwrap();
+    assert_eq!(all.selected, [0, 1, 2, 3, 4]);
+    assert_eq!(all.cost, 3 * u64::from(m));
+    assert_eq!(problem.select(u64::MAX, u64::MAX - 1).unwrap().selected, [4]);
+    assert_eq!(problem.steps().len(), 1);
+}
+
+#[test]
+fn closure_schedule_matches_every_small_closed_subset_at_every_breakpoint() {
+    use dependencies::closure::Problem;
+    let edges = [(2u32, 0u32), (3, 0), (1, 4), (4, 5), (2, 5), (5, 6)];
+    for seed in 0..48 {
+        let weights: Vec<_> = (0..7).map(|i| ((i * seed + 3) % 7, (i + seed) % 5)).collect();
+        let problem = Problem::new(&weights, &edges).unwrap();
+        let options: Vec<_> = problem.frontier().collect();
+        let mut prices = vec![(0, 1), (100, 1)];
+        for step in problem.steps() {
+            prices.push((step.benefit, step.cost));
+            prices.push((step.benefit * 100 + 1, step.cost * 100));
+        }
+        prices.extend((1..=32).map(|i| (i, 8)));
+        let feasible: Vec<_> = (0..128u32).filter(|bits| {
+            edges.iter().all(|&(i, j)| bits >> i & 1 <= bits >> j & 1)
+        }).collect();
+        for (price, unit) in prices {
+            let score = |b: u64, c: u64| (unit * b) as i64 - (price * c) as i64;
+            let mut best = 0;
+            let mut union = 0;
+            for &bits in &feasible {
+                let value = weights.iter().enumerate().filter(|(i, _)| bits >> i & 1 == 1)
+                    .map(|(_, &(b, c))| score(b.into(), c.into())).sum::<i64>();
+                if value > best {
+                    best = value;
+                    union = bits;
+                } else if value == best {
+                    union |= bits;
+                }
+            }
+            let expected: Vec<u32> = (0..7).filter(|&i| union >> i & 1 == 1).collect();
+            let result = problem.select(price, unit).unwrap();
+            assert_eq!(result.selected, expected);
+            let offered = options.iter().rev().max_by_key(|c| score(c.benefit, c.cost)).unwrap();
+            assert_eq!(&result, offered);
+        }
+    }
+}

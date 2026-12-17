@@ -437,6 +437,9 @@ The [expanded path review](llm-dlc/tools/loop_review/paths.md#check-the-other-fi
 The [registration reader](llm-dlc/tools/loop_review/finite_paths.py) binds both that view and the combined publisher review to the same measurement and setup receipts.
 An original signed scope keeps its original inputs and positions. The expanded selection requires its own evidence digest.
 A pinned v2 file selects its full question and launch inventory on import, including for a command saved by the browser. Explicit requests for wider coverage reject narrower files.
+The [closure optimizer](engine/README.md#price-a-shared-consequence-once) takes weighted vertices and implications.
+It finds every distinct maximal selection supported by a linear price and charges shared consequences once.
+The adapter owns the weights, evidence and interpretation of the selected positions.
 The group planner checks forward sweeps against reverse reachability.
 The [comparison](llm-dlc/tools/loop_review/paths.py) accepts time proposals, the same implemented answers as a working-tree review and an optional proof fork.
 With [round evidence](llm-dlc/tools/loop_review/rounds.md), each shared continuation requires the prior session context and the returned worker observation.

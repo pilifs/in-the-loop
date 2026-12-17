@@ -157,6 +157,41 @@ Two paths to the same target count the target once. The temporary storage is lin
 [`Forks::exposure`](src/turns/survey.rs) filters out unsupported original replies before this walk.
 For a [turn review](../llm-dlc/tools/loop_review/turns.md#which-jobs-came-from-the-affected-turns), the adapter checks the counts against the forward survey at the first, every 32nd offset thereafter, the last and the edited requests needing fresh work.
 
+### Price a shared consequence once
+
+Use [maximum weight closure](src/dependencies/closure.rs) when keeping one edit may require reopening several observations and two edits can share a consequence.
+Give each vertex a pair of nonnegative integer weights for benefit and cost.
+An implication from A to B means selecting A also selects B. Cycles make their vertices inseparable.
+Here two edits each earn three units and both require the same two observations.
+
+```rust
+use itl_engine::dependencies::closure::Problem;
+let plan = Problem::new(&[(3, 0), (3, 0), (0, 1), (0, 1)],
+                        &[(0, 2), (0, 3), (1, 2), (1, 3)]).unwrap();
+// At two units per observation neither edit alone pays. Together both do.
+assert_eq!(plan.select(2, 1).unwrap().selected, [0, 1, 2, 3]);
+let steps = plan.steps();
+assert_eq!(steps.len(), 1);
+assert_eq!((steps[0].benefit, steps[0].cost), (6, 2));
+assert_eq!(plan.select(3, 1).unwrap().selected.len(), 4);
+assert!(plan.select(301, 100).unwrap().selected.is_empty());
+```
+
+`select(price, unit)` maximizes `unit × benefit − price × cost`, taking the union of tied optima.
+All vertices appear at price zero, including unreachable or zero-weight positions. To count downstream losses, include only reachable observations or replay the selection.
+The solver reduces the problem to a minimum cut with exact 128-bit capacities.
+Each implication carries more than the sum of all positive weights. An optimal cut therefore respects all implications.
+At maximum flow, every vertex that can still reach the sink must stay out. The complement is the largest optimal closed set.
+
+As the price rises these sets can only shrink. For optima A then B, adding B minus A to A is feasible, as is removing it from B.
+The earlier price assigns at least as much value to the difference, so optimality at both prices and the tie rule imply B is contained in A.
+`steps()` solves at the exact price where the two endpoints tie. If a better cut exists, it splits the remaining vertices into two smaller problems.
+Otherwise those vertices leave together immediately above the tie.
+The result names each removed position once, with a fraction for the inclusive endpoint. `frontier()` expands the schedule into full choices.
+This solves linear price objectives. A hard cap on cost could favor an option absent from the schedule.
+
+Run `cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example closure` to exercise 65,536 vertices and cross-check every price boundary.
+
 ### Follow alternatives as observations arrive
 
 Use [`causal::Alternatives`](src/causal/alternatives.rs) when the set of alternatives is fixed but the next observation can connect previously independent histories.
