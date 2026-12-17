@@ -185,6 +185,50 @@ Try `itl impact "$OTHER"` to see why even an unselected candidate can matter.
   A later matching file may still need a separate comparison.
   Picks count as outcomes alongside invocations. The reader reports capture gaps independently of changes.
 
+## What if we waited?
+
+A pick can see a running command. To try it, use two terminals in the same project.
+In the first terminal run this command and leave it waiting for input.
+
+```sh
+itl run -- sh -c 'read answer'
+```
+
+In the other terminal set `SLOW` to the invocation ID from the first.
+Select by list priority and let a second command depend on the choice.
+
+```sh
+FAST=$(itl id)
+itl run --once "$FAST" -- true
+PICK=$(itl pick "$SLOW" "$FAST" --order listed)
+itl run --uses "$PICK" -- true
+before=$(itl impact --head)
+itl impact --wait "$PICK" "$SLOW"
+```
+
+At this point the proposed wait has no known answer. Press Enter in the first terminal.
+Back in the second terminal compare the same question at two saved revisions.
+
+```sh
+after=$(itl impact --head)
+itl impact --wait "$PICK" "$SLOW" --at "$before"
+itl impact --wait "$PICK" "$SLOW" --at "$after"
+itl impact --wait-all --order earliest --at "$after"
+```
+
+Waiting for the preferred success changes the winner and reopens the consumer.
+Choosing the earliest success keeps the original winner. Neither query waits in real time or runs any commands.
+
+* Repeat `--wait PICK ID` for distinct picks. Each target must be pending in that recorded pick.
+  The proposed decision sees every listed completion through the target's journal group, even when the target failed.
+  Later results stay pending for that choice. A missing target completion leaves the choice unresolved.
+* `--wait-all` applies one policy to every choice. Wait until **all** its candidates finish.
+  Any `--order` override also applies to every choice. The default preserves each pick's recorded rule.
+* The comparison counts the outcomes at the selected head. The original picks stay intact.
+  It holds starts, completions and declared inputs fixed. It cannot say whether delaying a choice would have
+  changed a worker's environment, caused a timeout or left the rest of the schedule possible.
+  A consumer that depends on timing needs a separate check.
+
 ## Return to an earlier question
 
 Save `itl impact --head` before running an experiment. Keep this pin independently of the journal.

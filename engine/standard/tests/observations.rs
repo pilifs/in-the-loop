@@ -265,6 +265,19 @@ fn a_pick_binds_the_visible_prefix_and_exposes_a_tied_group() {
     assert_eq!(w.steps[5].pick.as_ref(), Some(&original));
     assert_eq!(original.candidates[4].outcome, None);
     assert_eq!(w.steps[4].outcome, Some(Outcome::Exit(0)));
+    let mut suffix = vec![vec![session(25, 2, Client::Other)]];
+    let initial = make(&suffix);
+    suffix.extend_from_slice(&groups[..4]);
+    let staged = Workflow::read(&make(&suffix)).unwrap();
+    let choice = staged.pick(Id(20), Order::Listed, &ids).unwrap();
+    let entries = choice.records(&[Id(12), Id(13), Id(14), Id(15), Id(16)]).unwrap();
+    suffix.push(entries.into_iter().map(|input| Event { run: 0, input }).collect());
+    suffix.push(vec![finish(21, 6, 0)]);
+    let full = make(&suffix);
+    let trial = itl_standard::workflow::Trial::read(
+        &full, &initial.head().sha256, &full.head().sha256, Id(20)).unwrap();
+    assert!(trial.parent.arrivals.is_empty());
+    assert_eq!(trial.arrivals[&Id(6)].at, 6);
     groups.remove(4);
     assert!(Workflow::read(&make(&groups)).is_err());
 }

@@ -372,6 +372,55 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
 }
 
 #[test]
+fn waiting_for_one_choice_stops_before_the_next_success() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let blocked = |file| {
+        let id = read(&repo, &["id"]).trim().to_owned();
+        let mut child = itl(&repo, &["run", "--once", &id, "--output", file, "--", "sh", "-c", "read x"])
+            .stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        let mut note = String::new();
+        BufReader::new(child.stderr.take().unwrap()).read_line(&mut note).unwrap();
+        assert!(note.contains(&id));
+        (child, id)
+    };
+    let (mut slow, last) = blocked("untracked");
+    let (mut fast, target) = blocked("tracked");
+    let id = || read(&repo, &["id"]).trim().to_owned();
+    let (first, check, review) = (id(), id(), id());
+    read(&repo, &["run", "--once", &first, "--output", "tracked", "--", "true"]);
+    let recorded = read(&repo, &["pick", &last, &target, &first, "--order", "listed"]);
+    let key = recorded.trim();
+    read(&repo, &["run", "--once", &check, "--input", key, "tracked", "--", "true"]);
+    read(&repo, &["run", "--once", &review, "--uses", key, "--", "true"]);
+    let query = |args: &[&str]| {
+        let raw = good(itl(&repo, &["impact", "--json"]).args(args).output().unwrap());
+        serde_json::from_str::<serde_json::Value>(&raw).unwrap()
+    };
+    let wait = ["--wait", key, &target];
+    assert_eq!(query(&wait)["picks"][0]["status"], "unknown");
+    fast.stdin.take().unwrap().write_all(b"go\n").unwrap();
+    assert!(fast.wait().unwrap().success());
+    let one = query(&wait);
+    assert_eq!(one["transferred"], serde_json::json!([[key, target]]));
+    assert_eq!(one["affected"], serde_json::json!([key, review]));
+    assert_eq!(one["incomplete"], serde_json::json!([last]));
+    assert_eq!(query(&["--wait-all"])["picks"][0]["status"], "unknown");
+    slow.stdin.take().unwrap().write_all(b"go\n").unwrap();
+    assert!(slow.wait().unwrap().success());
+    let again = query(&wait);
+    assert_eq!(again["picks"], one["picks"]);
+    assert_eq!(again["incomplete"], serde_json::json!([]));
+    assert_eq!(again["retained"], serde_json::json!([check]));
+    let all = query(&["--wait-all"]);
+    assert_eq!(all["different"], serde_json::json!([[key, last]]));
+    assert_eq!(all["affected"], serde_json::json!([key, check, review]));
+    assert_eq!(query(&["--wait-all", "--order", "earliest"])["affected"], serde_json::json!([]));
+    assert!(!itl(&repo, &["impact", "--wait", key, &first]).output().unwrap().status.success());
+    assert!(!itl(&repo, &["impact", "--wait", key, &target, "--wait-all"]).output().unwrap().status.success());
+}
+
+#[test]
 fn one_instruction_edit_finds_all_matching_starts_at_the_selected_head() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();

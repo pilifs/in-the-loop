@@ -357,3 +357,22 @@ Both blocked a new launch. Replacing a test worktree while a child ran gave it a
 The original completion stayed unconfirmed and could not fill a start in the replacement journal, even under the same ID.
 These checks cover cooperating processes on one host. A lost journal, a different state directory or a different host can admit a second launch.
 The destination still owns reconciliation of external actions.
+
+## Could we have waited for another result?
+
+In a [local review](../../engine/cli/README.md#what-if-we-waited), two overlapping commands were pending when the first eligible result was selected.
+One later command consumed the selected bytes, another consumed the selection identity.
+At the first pin, waiting for either pending result had no established answer.
+At the second pin, waiting for the middle result changed the selection and retained the file check.
+At the last pin the same question still gave that answer. Waiting for both instead switched to different bytes and reopened both consumers.
+Waiting for both under earliest priority kept all six outcomes supported.
+A separate process replayed a copied journal with an empty executable search path.
+The CLI and Python agreed on every choice and affected set in the nine comparisons.
+
+A second exercise used 5,000 generated choices with 36,353 input nodes and 13,642 late completions.
+A scalar check of candidate order, ties and the completion cut agreed on every proposed decision.
+In one local release run the inventory took 263 ms to construct and open from prepared records.
+The complete comparison including the independent check took 360 ms. Generating and replaying its receipt took another 468 ms.
+This exercise timed the complete comparison as one batch. It did not stream the first difference or run any workers.
+The [regressions](../../engine/python/check_queries.py) also withhold a late receipt, contradict a completion's prerequisites and substitute a wait with the same winner.
+A wait holds completions fixed. The timing of downstream work under a delayed decision remains unknown.

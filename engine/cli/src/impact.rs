@@ -1,7 +1,7 @@
 //! Read-only local review and the streaming interface used by the Python client.
 use crate::Result;
 use itl_engine::dependencies::{forks::{Edit, Forks, Impact, Invalid, MatchPlan, MatchRequest}, limits, Graph};
-use itl_engine::selection::{Decision, Order, Selection};
+use itl_engine::selection::{Arrival, Candidate, Decision, Order, Selection, Wait, Window};
 use itl_local::Store;
 use itl_standard::{workflow::{Trial, Workflow}, Id};
 use serde::{Deserialize, Serialize};
@@ -34,6 +34,7 @@ enum Query {
     Edit(Edit),
     Matches { plan: MatchRequest },
     Select { select: Vec<Selection> },
+    Wait { wait: Vec<Wait> },
     Limit { limit: limits::Request },
 }
 
@@ -59,6 +60,10 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
                 Query::Edit(edit) => match analyze(table, &edit) {
                     Ok(result) => serde_json::to_writer(&mut output, &result)?,
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": err.to_string()}))?,
+                },
+                Query::Wait { wait } => match wait.iter().map(Wait::evaluate).collect::<std::result::Result<Vec<_>, _>>() {
+                    Ok(windows) => serde_json::to_writer(&mut output, &windows)?,
+                    Err(error) => serde_json::to_writer(&mut output, &serde_json::json!({"error": error}))?,
                 },
                 Query::Select { select } => {
                     let decisions: Vec<_> = select.iter().map(Selection::decide).collect();
@@ -164,10 +169,65 @@ struct PickReview {
     winner: Option<Id>,
     proposed: Option<Id>,
     status: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    wait: Option<WaitReview>,
+}
+
+#[derive(Serialize)]
+struct WaitReview {
+    until: Option<Id>,
+    through: Option<u64>,
+    observed: Vec<(Id, Arrival)>,
+    remaining: Vec<Id>,
+}
+
+#[derive(Default)]
+struct Policy {
+    order: Option<Order>,
+    all: bool,
+    waits: BTreeMap<Id, Id>,
+}
+
+impl Policy {
+    fn active(&self) -> bool { self.order.is_some() || self.all || !self.waits.is_empty() }
+
+    fn review(&self, w: &Workflow, calls: &BTreeMap<Id, u32>, edit: &mut Edit) -> Result<Vec<PickReview>> {
+        if !self.active() { return Ok(vec![]); }
+        let mut reviews = vec![];
+        let mut waits = self.waits.clone();
+        for pick in w.steps.iter().filter_map(|s| s.pick.as_ref()) {
+            let order = self.order.unwrap_or(pick.order);
+            let selection = Selection { order, candidates: pick.candidates.iter().map(|c| c.candidate()).collect() };
+            let target = waits.remove(&pick.id);
+            let name = |i: usize| pick.candidates[i].invocation;
+            let (proposed, wait) = if target.is_some() || self.all && selection.candidates.contains(&Candidate::Pending) {
+                let until = target.map(|id| pick.candidates.iter().position(|c| c.invocation == id)
+                    .ok_or("wait target is outside the recorded choice")).transpose()?;
+                let arrivals = pick.candidates.iter().map(|c| {
+                    w.arrivals.get(&c.invocation).copied().filter(|_| c.outcome.is_none())
+                }).collect();
+                let Window { through, observed, remaining, decision } = Wait { selection, until, arrivals }.evaluate()?;
+                (decision, Some(WaitReview { through, until: target,
+                    observed: observed.into_iter().map(|i| (name(i), w.arrivals[&name(i)])).collect(),
+                    remaining: remaining.into_iter().map(name).collect() }))
+            } else { (selection.decide(), None) };
+            let changed = proposed != Decision::Unknown && proposed != pick.decision;
+            if changed { edit.changed.push(calls[&pick.id]); }
+            if matches!(proposed, Decision::Tie(_) | Decision::Unknown) {
+                edit.withheld.push(calls[&pick.id]);
+            }
+            let winner = match proposed { Decision::Winner(i) => Some(name(i)), _ => None };
+            reviews.push(PickReview { id: pick.id, order, winner: pick.winner(), proposed: winner, wait,
+                status: if changed { "changed" } else { "same" } });
+        }
+        if !waits.is_empty() { return Err("unknown pick in wait proposal".into()); }
+        if reviews.is_empty() { return Err("no recorded choices, see itl pick".into()); }
+        Ok(reviews)
+    }
 }
 
 fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option<TrialReview>,
-           order: Option<Order>) -> Result<Answer> {
+           policy: &Policy) -> Result<Answer> {
     let mut graph = Inventory::default();
     let mut calls = BTreeMap::new();
     let mut files = BTreeMap::new();
@@ -215,6 +275,15 @@ fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option
         edit.changed.push(*calls.get(id).filter(|&&i| (i as usize) < total)
             .ok_or("unknown invocation or pick in this history, see itl replay")?);
     }
+    let mut picks = policy.review(&w, &calls, &mut edit)?;
+    for p in &picks {
+        if let Some(wait) = &p.wait {
+            let needs = &mut graph.needs[calls[&p.id] as usize];
+            for (id, _) in &wait.observed {
+                if receipts[id] != calls[id] { needs.push(receipts[id]); }
+            }
+        }
+    }
     let mut index = graph.compile()?.1;
     let names = |ids: &[u32]| ids.iter().filter_map(|&i| w.steps[..total].get(i as usize)
         .map(|s| s.invocation)).collect::<Vec<_>>();
@@ -223,21 +292,7 @@ fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option
         let artifact = |id: &Id| files.get(id).copied().ok_or("both invocations need a successful --output observation");
         edit.replacements.push((artifact(&edits[0])?, artifact(&other)?));
     }
-    let mut picks = Vec::new();
-    if let Some(order) = order {
-        for pick in w.steps.iter().filter_map(|s| s.pick.as_ref()) {
-            let selection = Selection { order, candidates: pick.candidates.iter().map(|c| c.candidate()).collect() };
-            let proposed = selection.decide();
-            let changed = proposed != pick.decision;
-            if changed { edit.changed.push(calls[&pick.id]); }
-            if matches!(proposed, Decision::Tie(_) | Decision::Unknown) {
-                edit.withheld.push(calls[&pick.id]);
-            }
-            let winner = match proposed { Decision::Winner(i) => Some(pick.candidates[i].invocation), _ => None };
-            picks.push(PickReview { id: pick.id, order, winner: pick.winner(), proposed: winner,
-                status: if changed { "changed" } else { "same" } });
-        }
-        if picks.is_empty() { return Err("no recorded choices, see itl pick".into()); }
+    if !picks.is_empty() {
         let raw = analyze(&mut index, &edit)?;
         // A different winner can supply its own independently observed
         // bytes. A decision downstream of an open input cannot do this.
@@ -306,21 +361,27 @@ pub fn run(args: &[&str]) -> Result<()> {
     if args == ["--stdio"] {
         return stream(io::stdin().lock(), io::stdout().lock());
     }
-    let mut order = None;
+    let mut policy = Policy::default();
     let mut instructions = None;
     let (mut dir, mut replacement) = (None, None);
     let (mut at, mut since) = (None, None);
     let (mut json, mut export, mut pin) = (false, false, false);
     let mut edits = vec![];
     let mut it = args.iter();
-    let usage = "expected itl impact ID... [--replace OTHER [--since PARENT]], --instructions FILE, --instructions-of ID or --order earliest|listed [--at HEAD] [--json] [--offline DIRECTORY]";
+    let usage = "expected itl impact ID... [--replace OTHER [--since PARENT]], --instructions FILE, --instructions-of ID or [--order earliest|listed] [--wait PICK CANDIDATE | --wait-all] [--at HEAD] [--json] [--offline DIRECTORY]";
     while let Some(&word) = it.next() {
         match word {
             "--instructions" if instructions.is_none() =>
                 instructions = Some(Instructions::File(it.next().ok_or(usage)?)),
             "--instructions-of" if instructions.is_none() =>
                 instructions = Some(Instructions::Recorded(it.next().ok_or(usage)?.parse()?)),
-            "--order" if order.is_none() => order = Some(crate::pick::order(it.next().ok_or(usage)?)?),
+            "--order" if policy.order.is_none() => policy.order = Some(crate::pick::order(it.next().ok_or(usage)?)?),
+            "--wait-all" if !policy.all && policy.waits.is_empty() => policy.all = true,
+            "--wait" if !policy.all => {
+                let pick = it.next().ok_or(usage)?.parse()?;
+                let target = it.next().ok_or(usage)?.parse()?;
+                if policy.waits.insert(pick, target).is_some() { return Err("repeated wait for one pick".into()); }
+            }
             "--offline" if dir.is_none() => dir = Some(PathBuf::from(it.next().ok_or(usage)?)),
             "--at" if at.is_none() => at = Some(*it.next().ok_or(usage)?),
             "--since" if since.is_none() => since = Some(*it.next().ok_or(usage)?),
@@ -332,8 +393,8 @@ pub fn run(args: &[&str]) -> Result<()> {
             _ => return Err(usage.into()),
         }
     }
-    let valid = if order.is_some() || instructions.is_some() {
-        order.is_some() != instructions.is_some() && !pin && !export && edits.is_empty()
+    let valid = if policy.active() || instructions.is_some() {
+        policy.active() != instructions.is_some() && !pin && !export && edits.is_empty()
             && replacement.is_none() && since.is_none()
     } else if pin {
         !export && !json && edits.is_empty() && replacement.is_none() && at.is_none() && since.is_none()
@@ -364,7 +425,7 @@ pub fn run(args: &[&str]) -> Result<()> {
     let a = if let (Some(parent), Some(other)) = (since, replacement) {
         let mut t = Trial::read(&history, parent, head, other)?;
         if export {
-            let schema = if t.parent.has_picks() || t.evidence.iter().any(|s| s.pick.is_some()) {
+            let schema = if !t.parent.arrivals.is_empty() || !t.arrivals.is_empty() { "itl-trial/v3" } else if t.parent.has_picks() || t.evidence.iter().any(|s| s.pick.is_some()) {
                 "itl-trial/v2"
             } else { "itl-trial/v1" };
             println!("{}", serde_json::json!({"schema":schema, "trial":t}));
@@ -377,17 +438,17 @@ pub fn run(args: &[&str]) -> Result<()> {
         };
         t.parent.revision = t.revision;
         t.parent.steps.extend(t.evidence);
-        compare(t.parent, &edits, replacement, Some(review), None)?
+        compare(t.parent, &edits, replacement, Some(review), &policy)?
     } else {
         let workflow = Workflow::at(&history, head)?;
         if export {
-            let schema = if workflow.has_picks() { "itl-workflow/v2" } else { "itl-workflow/v1" };
+            let schema = if !workflow.arrivals.is_empty() { "itl-workflow/v3" } else if workflow.has_picks() { "itl-workflow/v2" } else { "itl-workflow/v1" };
             println!("{}", serde_json::json!({"schema":schema, "workflow":workflow}));
             return Ok(());
         }
         let selected = instructions.map(|query| query.select(&workflow)).transpose()?;
         let changes = selected.as_ref().map_or(&edits, |s| &s.matched);
-        let mut answer = compare(workflow, changes, replacement, None, order)?;
+        let mut answer = compare(workflow, changes, replacement, None, &policy)?;
         answer.instructions = selected;
         answer
     };
@@ -413,10 +474,22 @@ pub fn run(args: &[&str]) -> Result<()> {
                 trial.evidence.len(), trial.excluded_starts, trial.updated.len(), trial.extra_opaque);
             println!("  parent  {}", trial.parent);
         }
+        if a.picks.iter().any(|p| p.wait.is_some()) {
+            println!("Holding observed completions fixed. Timing of later work remains open.");
+        }
         for p in a.picks {
             let display = |id: Option<Id>| id.map_or("none".to_owned(), |id| id.to_string());
             let next = if p.status == "unknown" { "unresolved".to_owned() } else { display(p.proposed) };
             println!("  {}  pick {}  {} → {}  ({:?})", p.status, p.id, display(p.winner), next, p.order);
+            if let Some(wait) = p.wait {
+                let target = wait.until.map_or("all candidates".to_string(), |id| id.to_string());
+                let cut = wait.through.map_or("still pending".to_string(), |n| format!("through group {n}"));
+                println!("    wait for {target} · {cut} · {} pending", wait.remaining.len());
+                for (id, receipt) in wait.observed {
+                    let state = if receipt.eligible { "success" } else { "rejected" };
+                    println!("    {id}  group {}  {state}", receipt.at);
+                }
+            }
         }
         println!("{} of {} outcomes need fresh support · {} incomplete (may overlap)",
                  a.affected.len(), a.total, a.incomplete.len());

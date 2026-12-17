@@ -138,6 +138,30 @@ class Choice:
 
 
 @dataclass(frozen=True)
+class Arrival:
+    """A later receipt for an originally pending candidate, on the same rank clock."""
+    choice: str
+    candidate: str
+    receipt: str
+    at: int
+    eligible: bool
+
+    def __post_init__(self):
+        for key in (self.choice, self.candidate, self.receipt):
+            _name(key)
+        if type(self.at) is not int or not 0 <= self.at < 2**64 or type(self.eligible) is not bool:
+            raise ValueError("expected an unsigned arrival rank and Boolean eligibility")
+
+
+@dataclass(frozen=True)
+class Window:
+    until: str | None
+    through: int | None
+    observed: tuple[Arrival, ...]
+    remaining: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class Selection:
     previous: str | None
     proposed: str | None
@@ -152,17 +176,29 @@ class SelectionReview:
     order: str | None
     ranks: tuple
     withheld: tuple[str, ...]
+    parent: str
+    windows: MappingProxyType
+    wait_all: bool
+
+    def _waits(self):
+        return {key: w.until for key, w in self.windows.items() if w.until is not None}
 
     @property
     def question(self):
+        if self.wait_all or self.windows:
+            return sha256(_encode(["itl-selection/v2", self.parent, self.order, self.ranks, self.withheld,
+                                   self.wait_all, self._waits()])).hexdigest()
         return sha256(_encode(["itl-selection/v1", self.impact.history.pin, self.order,
                                self.ranks, self.withheld])).hexdigest()
 
     def receipt(self):
-        return _encode(dict(schema="itl-selection/v1", parent=self.impact.history.pin,
-                            order=self.order, ranks=self.ranks, withheld=self.withheld,
-                            decisions={k: asdict(v) for k, v in self.decisions.items()},
-                            comparison=sha256(self.impact.receipt()).hexdigest()))
+        data = dict(schema="itl-selection/v1", parent=self.parent, order=self.order, ranks=self.ranks,
+                    withheld=self.withheld, decisions={k: asdict(v) for k, v in self.decisions.items()},
+                    comparison=sha256(self.impact.receipt()).hexdigest())
+        if self.wait_all or self.windows:
+            data.update(schema="itl-selection/v2", wait_all=self.wait_all, wait_for=self._waits(),
+                        windows={k: asdict(v) for k, v in self.windows.items()})
+        return _encode(data)
 
 
 def _local(binary, directory, at, *options):
@@ -177,7 +213,7 @@ def _local(binary, directory, at, *options):
 class History:
     """A fixed inventory. The caller establishes the origin of its facts."""
 
-    def __init__(self, nodes, claims, *, revision, choices=(), omitted=0, opaque=0, binary="itl"):
+    def __init__(self, nodes, claims, *, revision, choices=(), arrivals=(), omitted=0, opaque=0, binary="itl"):
         self._choices = _unique(choices, Choice)
         if self._choices:
             nodes = list(nodes)
@@ -198,6 +234,37 @@ class History:
                                       basis="selected", sha256=source.sha256))
         self._nodes = _unique(nodes, Node)
         self._claims = _unique(claims, Claim)
+        late, receipts = {}, {}
+        rows = {key: dict(c.candidates) for key, c in self.choices.items()}
+        latest = {key: max((v for v in values.values() if type(v) is int), default=-1)
+                  for key, values in rows.items()}
+        for arrival in arrivals:
+            if not isinstance(arrival, Arrival):
+                raise ValueError("expected arrival records")
+            c, k, r = arrival.choice, arrival.candidate, arrival.receipt
+            if (c not in self.choices or rows[c].get(k) != "pending" or (c, k) in late
+                    or r not in self.nodes or k not in self.nodes[r].needs or r in self.choices):
+                raise ValueError("expected a distinct receipt for a pending candidate")
+            if receipts.setdefault(k, r) != r:
+                raise ValueError("contradictory receipt for a single candidate")
+            if arrival.at <= latest[c]:
+                raise ValueError("late completion precedes an original result")
+            late[c, k] = arrival
+        self._arrivals = MappingProxyType(late)
+        if receipts:
+            if len(set(receipts.values())) != len(receipts):
+                raise ValueError("each pending candidate needs its own receipt")
+            # Another choice can have seen the same candidate *after* its
+            # receipt arrived. Hiding the receipt must also affect that use.
+            ordered = dict(self.nodes)
+            for key, receipt in receipts.items():
+                if (artifact := ordered.get("bytes/" + key)) and (
+                        artifact.kind != "artifact" or key not in artifact.needs or receipt not in artifact.needs):
+                    raise ValueError("a late output must depend on its candidate and receipt")
+            for key, c in self.choices.items():
+                extra = tuple(receipts[k] for k, rank in c.candidates if k in receipts and rank != "pending")
+                ordered[key] = replace(ordered[key], needs=ordered[key].needs + extra)
+            self._nodes = MappingProxyType(ordered)
         self._revision = _name(revision)
         if type(omitted) is not int or omitted < 0:
             raise ValueError("invalid omitted count")
@@ -211,17 +278,43 @@ class History:
             for row in rows.values():
                 self._indices(row.needs)
         self._order = tuple(TopologicalSorter({k: n.needs for k, n in self.nodes.items()}).static_order())
+        if receipts:
+            self._check_arrivals(receipts)
         self._binary = binary
         self._worker = None
         self._pin = sha256(self.export()).hexdigest()
 
     nodes = property(lambda self: self._nodes)
     choices = property(lambda self: self._choices)
+    arrivals = property(lambda self: self._arrivals)
     claims = property(lambda self: self._claims)
     revision = property(lambda self: self._revision)
     pin = property(lambda self: self._pin)
     omitted = property(lambda self: self._omitted)
     opaque = property(lambda self: self._opaque)
+
+    def _check_arrivals(self, receipts):
+        # Walk each choice's evidence from earliest to latest. An ancestor
+        # examined at an earlier boundary needs no second visit later.
+        for key, choice in self.choices.items():
+            pending = {receipts[k]: self.arrivals.get((key, k)) for k, rank in choice.candidates
+                       if rank == "pending" and k in receipts}
+            if not pending:
+                continue
+            seen = set()
+            def check(roots, through):
+                todo = list(roots)
+                while todo:
+                    node = todo.pop()
+                    if node in seen:
+                        continue
+                    if node == key or node in pending and (pending[node] is None or pending[node].at > through):
+                        raise ValueError("receipt depends on the choice or a later observation")
+                    seen.add(node)
+                    todo.extend(self.nodes[node].needs)
+            check(self.nodes[key].needs, -1)
+            for at, receipt in sorted((a.at, a.receipt) for a in pending.values() if a):
+                check([receipt], at)
 
     def _indices(self, names):
         try:
@@ -235,6 +328,8 @@ class History:
                     claims=[asdict(c) for c in self.claims.values()])
         if self.choices:
             data.update(schema="itl-history/v2", choices=[asdict(c) for c in self.choices.values()])
+        if self.arrivals:
+            data.update(schema="itl-history/v3", arrivals=[asdict(a) for a in self.arrivals.values()])
         keys = self._keys[:self._base_count] if self.choices else self._keys
         return _encode(dict(data, nodes=[asdict(self.nodes[k]) for k in keys]))
 
@@ -245,6 +340,7 @@ class History:
         data = json.loads(raw)
         history = cls((Node(**n) for n in data["nodes"]), (Claim(**c) for c in data["claims"]),
                       choices=(Choice(**c) for c in data.get("choices", [])),
+                      arrivals=(Arrival(**a) for a in data.get("arrivals", [])),
                       revision=data["revision"], omitted=data["omitted"], opaque=data["opaque"], binary=binary)
         if history.export() != raw:
             raise ValueError("expected a canonical history")
@@ -254,7 +350,7 @@ class History:
     def local(cls, directory=None, *, at=None, binary="itl"):
         """Read a verified local journal. A session alone implies no edge."""
         data = _local(binary, directory, at)
-        if data["schema"] not in ("itl-workflow/v1", "itl-workflow/v2"):
+        if data["schema"] not in ("itl-workflow/v1", "itl-workflow/v2", "itl-workflow/v3"):
             raise ValueError("unsupported workflow")
         if at is not None and data["workflow"]["revision"] != at:
             raise ValueError("wrong journal revision")
@@ -262,13 +358,16 @@ class History:
 
     @classmethod
     def _workflow(cls, w, binary, *, subjects=None):
-        nodes, claims, choices = [], [], []
+        nodes, claims, choices, arrivals = [], [], [], []
         steps = {s["invocation"]: s for s in w["steps"]}
         # Keep missing outcomes separate when a choice legitimately saw
         # the start while the outcome was still pending.
         pending = {c["invocation"] for step in w["steps"] for c in step.get("pick", {}).get("candidates", [])
                    if c["outcome"] is None}
-        receipts = {k: "receipt/" + k if k in pending and (s["gap"] or s["outcome"] is None) else k
+        late = w.get("arrivals", {})
+        if late and subjects is None and set(late) != {k for k in pending if steps[k]["outcome"] is not None}:
+            raise ValueError("incomplete late observations")
+        receipts = {k: "receipt/" + k if k in pending and (k in late or s["gap"] or s["outcome"] is None) else k
                     for k, s in steps.items()}
         for step in w["steps"]:
             key = step["invocation"]
@@ -279,6 +378,12 @@ class History:
                     value = ("pending" if outcome is None else
                              c["finished"] if outcome == {"Exit": 0} else "rejected")
                     rows.append((c["invocation"], value))
+                    target = c["invocation"]
+                    if outcome is None and target in late:
+                        a = Arrival(key, target, receipts[target], **late[target])
+                        if a.eligible != (steps[target]["outcome"] == {"Exit": 0}):
+                            raise ValueError("arrival differs from the recorded completion")
+                        arrivals.append(a)
                 gap = any(c["gap"] or c["outcome"] is not None and steps[c["invocation"]]["gap"]
                           for c in pick["candidates"])
                 choice = Choice(key, rows, pick["order"], "journal/" + pick["before"],
@@ -307,12 +412,12 @@ class History:
                 verdict = _encode(step["outcome"]).decode()
             if subjects is None or key in subjects:
                 claims.append(Claim(key, [receipts[key]], verdict=verdict))
-        return cls(nodes, claims, choices=choices, revision=w["revision"], opaque=w["opaque"], binary=binary)
+        return cls(nodes, claims, choices=choices, arrivals=arrivals, revision=w["revision"], opaque=w["opaque"], binary=binary)
 
     def trial(self, alternative, directory=None, *, at=None):
         """Attach a later local observation without revising the original claims."""
         data = _local(self._binary, directory, at, "--since", self.revision, "--replace", _name(alternative))
-        if data["schema"] not in ("itl-trial/v1", "itl-trial/v2"):
+        if data["schema"] not in ("itl-trial/v1", "itl-trial/v2", "itl-trial/v3"):
             raise ValueError("unsupported trial")
         t = data["trial"]
         if self._workflow(t["parent"], self._binary).pin != self.pin:
@@ -322,7 +427,8 @@ class History:
         # The verified journal head binds the complete suffix. Project just the
         # new dependency closure and keep *only* the original claim inventory.
         attached = dict(revision=t["revision"], opaque=self.opaque + t["extra_opaque"],
-                        steps=t["parent"]["steps"] + t["evidence"])
+                        steps=t["parent"]["steps"] + t["evidence"],
+                        arrivals={**t["parent"].get("arrivals", {}), **t.get("arrivals", {})})
         branch = self._workflow(attached, self._binary, subjects=self.claims)
         evidence = tuple(step["invocation"] for step in t["evidence"])
         return Trial(self, branch, alternative, evidence, t["excluded_starts"], tuple(t["updated"]))
@@ -380,17 +486,60 @@ class History:
         return Impact(self, changed, withheld, pairs, names("first"), names("affected"),
                       names("incomplete"), links("transferred"), links("different"))
 
-    def reselect(self, order=None, *, ranks=None, withhold=()):
+    def _wait(self, scenarios, waits):
+        # Independently reconstruct each complete group through the selected
+        # boundary. A rejected arrival can also set that boundary.
+        queries, expected, windows, extra = [], [], {}, {}
+        for key, target in sorted(waits.items()):
+            c = scenarios[key]
+            pending = {k: i for i, (k, rank) in enumerate(c.candidates) if rank == "pending"}
+            if target is not None and target not in pending:
+                raise ValueError("wait for a pending candidate in this choice")
+            rows = [self.arrivals.get((key, k)) for k, _ in c.candidates]
+            until = pending.get(target)
+            queries.append(dict(selection=c._query(), until=until,
+                                arrivals=[dict(at=a.at, eligible=a.eligible) if a else None for a in rows]))
+            needed = [rows[until]] if target is not None else [rows[i] for i in pending.values()]
+            cut = max(a.at for a in needed) if all(needed) else None
+            seen = [i for i, a in enumerate(rows) if a and (cut is None or a.at <= cut)]
+            observed = tuple(rows[i] for i in seen)
+            updates = {a.candidate: a.at if a.eligible else "rejected" for a in observed}
+            remaining = tuple(k for k in pending if k not in updates)
+            windows[key] = Window(target, cut, observed, remaining)
+            extra[key] = tuple(a.receipt for a in observed)
+            scenarios[key] = replace(c, candidates=[(k, updates.get(k, rank)) for k, rank in c.candidates])
+            expected.append(dict(through=cut, observed=seen, remaining=[pending[k] for k in remaining],
+                                 decision=scenarios[key]._replay() if cut is not None else "unknown"))
+        if _encode(self._send(dict(wait=queries))) != _encode(expected):
+            raise ValueError("arrival window differs from independent replay")
+        # Keep the original output digest and all original claim identities.
+        # Add the receipts only to decisions that would have observed them.
+        nodes = [replace(n, needs=n.needs + extra[n.id]) if n.id in extra else n for n in self.nodes.values()]
+        branch = History(nodes, self.claims.values(), binary=self._binary, revision=self.pin,
+                         omitted=self.omitted, opaque=self.opaque)
+        return windows, branch
+
+    def reselect(self, order=None, *, ranks=None, withhold=(), wait_for=None, wait_all=False):
         """Recompute choices under list priority, rank order or explicit scenarios.
 
         A rank edit is an assumption about an already observed candidate.
         It cannot create evidence for a pending, rejected or missing result.
+        wait_for maps choices to pending candidates. wait_all waits for
+        every pending candidate in each choice. Use observed arrivals only.
         """
         if not self.choices:
             raise ValueError("no recorded choices")
         ranks = {} if ranks is None else dict(ranks.items())
         if not ranks.keys() <= self.choices.keys():
             raise ValueError("unknown choice")
+        if type(wait_all) is not bool or wait_all and wait_for:
+            raise ValueError("use wait_all or wait_for")
+        if wait_all:
+            waits = {key: None for key, c in self.choices.items() if any(r == "pending" for _, r in c.candidates)}
+        else:
+            waits = {} if wait_for is None else {_name(k): _name(v) for k, v in wait_for.items()}
+        if not waits.keys() <= self.choices.keys() or waits.keys() & ranks.keys():
+            raise ValueError("wait on existing choices without reordering their clocks")
         scenarios = {}
         for key, choice in self.choices.items():
             updates = ranks.get(key, {})
@@ -407,12 +556,34 @@ class History:
                 raise ValueError("selection differs from independent replay")
             return dict(zip(choices, rows, strict=True))
 
+        withhold = tuple(sorted(set(_names(withhold))))
+        windows, branch = self._wait(scenarios, waits) if waits else ({}, self)
         before, after = decide(self.choices), decide(scenarios)
-        changed = [key for key in before if before[key] != after[key]]
-        withheld = tuple(sorted(set(_names(withhold))))
+        for key, window in windows.items():
+            if window.through is None:
+                after[key] = "unknown"
+        if branch is self:
+            impact = self._selection_impact(branch, before, after, withhold)
+        else:
+            with branch:
+                impact = self._selection_impact(branch, before, after, withhold)
+        decisions = {}
+        for key, choice in self.choices.items():
+            prior, result = before[key], after[key]
+            blocked = not impact.affected.isdisjoint(branch.nodes[key].needs) or key in impact.incomplete
+            tied = tuple(choice.candidates[i][0] for i in result.get("tie", ())) if isinstance(result, dict) else ()
+            status = "unknown" if blocked else "changed" if prior != result else "same"
+            decisions[key] = Selection(choice._winner(prior), None if blocked else choice._winner(result),
+                                       status, tied)
+        edits = tuple(sorted((k, tuple(sorted(v.items()))) for k, v in ranks.items()))
+        return SelectionReview(impact, MappingProxyType(decisions), order, edits, withhold,
+                               self.pin, MappingProxyType(windows), wait_all)
+
+    def _selection_impact(self, branch, before, after, withheld):
+        changed = [key for key in before if before[key] != after[key] and after[key] != "unknown"]
         # The parent node already holds any pre-existing tie or gap.
         gaps = [k for k, result in after.items() if "tie" in result or result == "unknown"]
-        forecast = self.fork(changed, withhold=(*withheld, *gaps)).verify()
+        forecast = branch.fork(changed, withhold=(*withheld, *gaps)).verify()
         transfers = {}
         for key in forecast.first - forecast.incomplete:
             choice = self.choices[key]
@@ -422,18 +593,8 @@ class History:
                 if (a not in forecast.incomplete and b not in forecast.incomplete and b not in forecast.affected
                         and self.nodes[b].kind == "artifact" and winner in self.nodes[b].needs):
                     transfers[a] = b
-        impact = (self.fork(changed, withhold=forecast.withheld, replace=transfers).verify()
-                  if transfers else forecast)
-        decisions = {}
-        for key, choice in self.choices.items():
-            prior, result = before[key], after[key]
-            blocked = not impact.affected.isdisjoint(self.nodes[key].needs) or key in impact.incomplete
-            tied = tuple(choice.candidates[i][0] for i in result.get("tie", ())) if isinstance(result, dict) else ()
-            status = "unknown" if blocked else "changed" if prior != result else "same"
-            decisions[key] = Selection(choice._winner(prior), None if blocked else choice._winner(result),
-                                       status, tied)
-        edits = tuple(sorted((k, tuple(sorted(v.items()))) for k, v in ranks.items()))
-        return SelectionReview(impact, MappingProxyType(decisions), order, edits, withheld)
+        return (branch.fork(changed, withhold=forecast.withheld, replace=transfers).verify()
+                if transfers else forecast)
 
     def required(self, claims):
         """All upstream observations, including edits hidden by earlier ones."""
@@ -511,8 +672,9 @@ class History:
         data = json.loads(receipt)
         if data["parent"] != self.pin:
             raise ValueError("comparison belongs to another history")
-        if data.get("schema") == "itl-selection/v1":
+        if data.get("schema") in ("itl-selection/v1", "itl-selection/v2"):
             review = self.reselect(data["order"], ranks={k: dict(v) for k, v in data["ranks"]},
+                                   wait_all=data.get("wait_all", False), wait_for=data.get("wait_for"),
                                    withhold=data["withheld"])
             if review.receipt() != receipt:
                 raise ValueError("selection differs from replay")

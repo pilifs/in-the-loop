@@ -5,7 +5,7 @@ import json
 import subprocess
 import sys
 
-from itl import Choice, Claim, History, Node, _check_minimum
+from itl import Arrival, Choice, Claim, History, Node, _check_minimum
 
 
 def refused(action):
@@ -158,6 +158,70 @@ def check_choices(binary):
             assert restored.check(tied.receipt(), expected=tied.question).question == tied.question
 
 
+def check_arrivals(binary):
+    names = ("preferred", "middle", "failed", "never", "first")
+    nodes = [Node(k) for k in names] + [Node("done/" + k, [k]) for k in names[:-1]]
+    for k, pin in [("first", "a"), ("middle", "a"), ("preferred", "b")]:
+        nodes.append(Node("bytes/" + k, [k] + (["done/" + k] if k != "first" else []),
+                          kind="artifact", sha256=pin * 64))
+    nodes += [Node("read", ["bytes/cite"]), Node("review", ["cite"]), Node("both", ["cite", "bytes/cite"])]
+    choices = [Choice("cite", [(k, "pending") for k in names[:-1]] + [("first", 5)], "listed", pass_bytes=True),
+               Choice("another", [("middle", "pending"), ("first", 5)]),
+               Choice("subsequent", [("middle", 7), ("first", 5)])]
+    arrivals = [Arrival("cite", k, "done/" + k, at, k != "failed")
+                for k, at in [("failed", 8), ("middle", 7), ("preferred", 9)]]
+    arrivals.append(replace(arrivals[1], choice="another"))
+    claims = [Claim(k, [k]) for k in ("read", "review", "both", "cite", "another", "subsequent")]
+
+    def history(late, steps=nodes):
+        return History(steps, claims, choices=choices, arrivals=late, revision="arrival-test", binary=binary)
+
+    with history(arrivals) as h, History.restore(h.export(), expected=h.pin, binary=binary) as peer:
+        def wait(k="failed", **kwargs):
+            return h.reselect(wait_for={"cite": k}, **kwargs)
+        middle = wait()
+        w = middle.windows["cite"]
+        assert w.through == 8 and w.remaining == ("preferred", "never")
+        assert [a.candidate for a in w.observed] == ["middle", "failed"]
+        assert middle.decisions["cite"].proposed == "middle"
+        assert middle.impact.transferred == (("bytes/cite", "bytes/middle"),)
+        assert middle.impact.status("read") == "supported"
+        assert middle.impact.status("review") == middle.impact.status("both") == "reopened"
+        assert "done/failed" in {n.id for n in middle.impact.support("review")}
+        assert "done/preferred" not in {n.id for n in middle.impact.support("review")}
+        assert "done/failed" not in h.required(["review"])
+        assert wait("preferred").impact.different == (("bytes/cite", "bytes/preferred"),)
+        assert wait("preferred").impact.status("read") == "reopened"
+        assert wait("never").impact.status("read") == "unknown"
+        assert h.reselect(wait_all=True).decisions["cite"].status == "unknown"
+        assert wait(order="earliest").decisions["cite"].status == "same"
+        assert wait(withhold=["done/preferred"]).decisions["cite"].status == "changed"
+        gap = wait(withhold=["done/middle"])
+        assert gap.decisions["cite"].status == gap.decisions["subsequent"].status == "unknown"
+        assert gap.decisions["another"].status == "same" and not gap.impact.transferred
+        assert not h.reselect(withhold=["done/middle"]).impact.incomplete.intersection({"cite", "another"})
+        assert not h.reselect().impact.affected
+        assert peer.check(middle.receipt(), expected=middle.question).receipt() == middle.receipt()
+        assert peer.check(h.reselect(wait_all=True).receipt()).windows["cite"].through is None
+        refused(lambda: peer.check(wait("middle").receipt(), expected=middle.question))
+        refused(lambda: peer.check(middle.receipt().replace(b'"through":8', b'"through":9')))
+        refused(lambda: wait("first"))
+        refused(lambda: wait("missing"))
+        refused(lambda: wait(ranks={"cite": {"first": 1}}))
+        refused(lambda: wait(wait_all=True))
+        refused(lambda: history(arrivals + arrivals[:1]))
+        refused(lambda: history([replace(arrivals[0], at=5)]))
+        refused(lambda: history([replace(arrivals[0], receipt="done/preferred")]))
+        circular = [replace(n, needs=n.needs + ("cite",)) if n.id == "done/middle" else n for n in nodes]
+        refused(lambda: history(arrivals, circular))
+        later = [replace(n, needs=n.needs + ("done/preferred",)) if n.id == "done/middle" else n for n in nodes]
+        refused(lambda: history(arrivals, later))
+        shared = [Node("same", ["a", "b"]), Node("a"), Node("b")]
+        refused(lambda: History(shared, [], choices=[Choice("pick", [("a", "pending"), ("b", "pending")])],
+                                arrivals=[Arrival("pick", "a", "same", 1, True),
+                                          Arrival("pick", "b", "same", 2, True)], revision="shared"))
+
+
 def check_pick(binary, directory, pick, waiting, *heads):
     for at in heads:
         with History.local(directory, binary=binary, at=at) as h:
@@ -173,6 +237,19 @@ def check_pick(binary, directory, pick, waiting, *heads):
                 assert result.summary()["incomplete"] == 1
                 assert comparison.decisions[pick].proposed == expected["picks"][0]["proposed"]
                 assert h.fork([waiting]).verify().status(pick) == "reopened"
+                delayed = h.reselect(rule, wait_for={pick: waiting})
+                pending = at == heads[0]
+                assert (delayed.windows[pick].through is None) == pending
+                assert delayed.decisions[pick].status == "unknown"
+                assert not delayed.impact.transferred
+                assert h.check(delayed.receipt(), expected=delayed.question).receipt() == delayed.receipt()
+                waited = json.loads(subprocess.check_output(
+                    [binary, "impact", "--at", at, "--offline", directory, "--order", rule, "--json",
+                     "--wait", pick, waiting]))
+                assert waited["picks"][0]["status"] == "unknown"
+                assert waited["picks"][0]["wait"]["through"] == delayed.windows[pick].through
+                assert {k for k in h.claims if delayed.impact.status(k) == "reopened"} == set(waited["affected"])
+                assert len(waited["incomplete"]) == delayed.impact.summary()["incomplete"] == 4
 
 
 def check_local(binary, archive, parent, head, setup, other, different):
@@ -417,6 +494,7 @@ if __name__ == "__main__":
         check(sys.argv[1])
         check_plans(sys.argv[1])
         check_choices(sys.argv[1])
+        check_arrivals(sys.argv[1])
         check_sharing(sys.argv[1])
         check_caps(sys.argv[1])
         check_exported_limits(sys.argv[1])

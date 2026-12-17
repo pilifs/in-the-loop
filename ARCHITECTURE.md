@@ -290,6 +290,10 @@ The [selection rule](engine/src/selection.rs) decides by earliest rank or declar
 The [standard projection](engine/standard/src/workflow/pick.rs) binds the candidates, rule, visible journal prefix and decision to one group.
 The [pick command](engine/cli/src/pick.rs) holds the writer lock through selection and append. A stable ID reconciles retries against the original decision.
 The impact reader compares the value of each selection under a different order, transferring bytes only from an independent observed winner.
+For `impact --wait PICK ID` or `--wait-all`, the same Rust rule includes every arrival through a requested candidate or the last pending completion.
+An unobserved boundary leaves the choice unresolved. The v3 projection records later completions separately from the original pick.
+Python checks each window independently, adds receipt edges to a separate graph and binds the windows and the comparison to the original inventory.
+The scenario holds observed completions fixed and makes no scheduling prediction.
 The [sparse fork index](engine/src/dependencies/forks.rs) follows dependent occurrences, keeps missing evidence independent of changes and permits transfer at matched bytes-only observations.
 For an experiment proposal it uses a [minimum cut](engine/src/dependencies/closure.rs) to price matching outputs once across shared paths.
 The Python client checks coverage and a flow of equal value before reporting a conditional minimum. Only a separate observed match can restore support.

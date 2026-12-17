@@ -97,3 +97,9 @@ A step now has an optional session. A pick step has no session or process outcom
 The step's invocation field identifies the pick itself. Its output is the winning invocation's selected digest when available.
 A consumer may use the selection value or just these bytes.
 Earlier journal records keep their v1 encoding. Workflows and trials with choices export as v2 so an older analysis cannot silently miss a decision.
+
+When a previously pending candidate completes, the workflow additionally exports its first terminal group and eligibility
+under `arrivals`. The workflow schema becomes v3, as does a trial whose parent or selected evidence has these observations.
+No new journal record is needed. A later projection cannot rewrite the sealed decision.
+The [wait rule](../src/selection.rs) applies these observations only to the originally pending positions in the selected choice.
+It uses the same zero-based group clock for both rejected and successful arrivals.

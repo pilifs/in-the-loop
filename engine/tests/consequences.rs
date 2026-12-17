@@ -194,3 +194,37 @@ fn cap_search_reports_exhaustion_without_claiming_an_optimum() {
     request.limit = 2;
     assert_eq!(graph.under_limit(&request).unwrap().curve, [(0, 0), (1, 1), (2, 2)]);
 }
+
+#[test]
+fn delaying_a_choice_includes_the_whole_group_and_preserves_a_missing_boundary() {
+    use itl_engine::selection::{Arrival, Candidate::*, Decision, Order, Selection, Wait};
+    let success = |at| Some(Arrival { at, eligible: true });
+    let mut query = Wait {
+        selection: Selection { order: Order::Earliest, candidates: vec![Pending, Pending, Pending, Pending, Rejected] },
+        arrivals: vec![success(10), success(8), Some(Arrival { at: 8, eligible: false }), success(8), None],
+        until: Some(2),
+    };
+    let tied = query.evaluate().unwrap();
+    assert_eq!(tied.observed, [1, 2, 3]);
+    assert_eq!(tied.remaining, [0]);
+    assert_eq!(tied.through, Some(8));
+    assert_eq!(tied.decision, Decision::Tie(vec![1, 3]));
+    query.selection.order = Order::Listed;
+    assert_eq!(query.evaluate().unwrap().decision, Decision::Winner(1));
+    query.until = None;
+    assert_eq!(query.evaluate().unwrap().decision, Decision::Winner(0));
+    query.arrivals[0] = None;
+    let open = query.evaluate().unwrap();
+    assert_eq!(open.through, None);
+    assert_eq!(open.decision, Decision::Unknown);
+    for i in [4, 5] {
+        query.until = Some(i);
+        assert!(query.evaluate().is_err());
+    }
+    query.until = Some(1);
+    query.selection.candidates[4] = Eligible(8);
+    assert!(query.evaluate().is_err());
+    query.selection.candidates[4] = Eligible(7);
+    query.arrivals[4] = success(11);
+    assert!(query.evaluate().is_err());
+}

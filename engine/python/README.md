@@ -93,6 +93,47 @@ Those artifacts must depend on their respective candidates.
 When the choice changes, independently observed matching bytes can preserve file consumers.
 A transfer needing another transfer first stays outside this comparison.
 
+## Wait for a pending result
+
+After the [two-terminal example](../cli/README.md#what-if-we-waited), use the same IDs and saved head.
+A wait is a historical question. It never blocks for new work.
+
+```python
+from itl import History
+
+with History.local(at=after) as h:
+    review = h.reselect(wait_for={pick: slow})
+    print(review.windows[pick])            # group, receipts and remaining candidates
+    print(review.decisions[pick])          # fast → slow
+    print(review.impact.summary())
+    print(h.reselect("earliest", wait_all=True).decisions[pick])
+    h.check(review.receipt(), expected=review.question)
+```
+
+For your own workflow, identify each pending start separately from its later receipt.
+Keep the rank clock consistent within each choice. A receipt can be a prerequisite of other work.
+
+```python
+from itl import Arrival, Choice, Claim, History, Node
+
+nodes = [Node("slow"), Node("fast"), Node("reply", ["slow"], basis="observed completion")]
+choices = [Choice("cite", [("slow", "pending"), ("fast", 4)], order="listed")]
+arrivals = [Arrival("cite", "slow", "reply", at=7, eligible=True)]
+with History(nodes, [Claim("report", ["cite"])], revision="example/v1",
+             choices=choices, arrivals=arrivals) as h:
+    print(h.reselect(wait_all=True).impact.status("report"))  # reopened
+    print(h.reselect(wait_all=True, withhold=["reply"]).decisions["cite"].status)  # unknown
+    print(h.reselect(withhold=["reply"]).impact.status("report"))  # supported
+```
+
+Give each arrival its own receipt node depending on the candidate. Any `bytes/CANDIDATE` output also needs both inputs.
+An absent arrival remains pending. All arrivals through the selected rank count, including rejected results and ties.
+`withhold` simulates missing support while keeping the declared ordering information.
+A proposed wait adds just the observed receipt edges to a separate graph. A circular explanation is rejected.
+`review.impact.support(claim)` follows that graph. To run more forks on it, open `with review.impact.history as branch:`.
+Keep the full selection receipt to bind the original history, every requested boundary and the actual comparison.
+A rank edit on the same choice as a wait would mix clock assumptions and is refused.
+
 ## Learn from one later observation
 
 In an observed project, save `parent = History.local().revision` before an experiment.

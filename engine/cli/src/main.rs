@@ -29,6 +29,8 @@ fn help() {
   itl impact --instructions FILE    What if we changed these instruction bytes?
   itl impact --instructions-of ID   Ask about the bytes recorded for one invocation
   itl impact --order listed         Review choosing by list priority across recorded picks
+  itl impact --wait PICK ID         What if this choice waited for that candidate?
+  itl impact --wait-all             Wait for every listed candidate in every choice
   itl impact ID... [--replace ID]   Review an edit or substitute observed output
       [--since PARENT]              Apply a later replacement to the original outcomes
       [--at HEAD]                   Stop at a verified revision of this journal

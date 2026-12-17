@@ -2,7 +2,7 @@
 //! these commitments as opaque extensions. This projection additionally
 //! requires the declaration and its observation in one committed group.
 use crate::{Archive, Decision, Fact, Id, Index, Outcome, Record, Source};
-use itl_engine::{journal::History, sha256, Owner};
+use itl_engine::{journal::History, selection::Arrival, sha256, Owner};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -60,6 +60,10 @@ pub struct Workflow {
     pub revision: String,
     pub steps: Vec<Step>,
     pub opaque: usize,
+    /// Completions seen after at least one pick had observed the start.
+    /// The sealed pick retains its original eligibility and order.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub arrivals: BTreeMap<Id, Arrival>,
 }
 
 impl Workflow {
@@ -162,7 +166,16 @@ impl Workflow {
                 }
             }
         }
-        Ok(Self { revision: revision.to_owned(), steps, opaque })
+        let mut arrivals = BTreeMap::new();
+        for pick in steps.iter().filter_map(|s| s.pick.as_ref()) {
+            for c in pick.candidates.iter().filter(|c| c.outcome.is_none()) {
+                let s = &steps[ids[&c.invocation]];
+                if let Some(at) = s.finished {
+                    arrivals.insert(c.invocation, Arrival { at, eligible: s.outcome == Some(Outcome::Exit(0)) });
+                }
+            }
+        }
+        Ok(Self { revision: revision.to_owned(), steps, opaque, arrivals })
     }
 }
 
@@ -182,6 +195,8 @@ pub struct Trial {
     pub revision: String,
     pub alternative: Id,
     pub evidence: Vec<Step>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub arrivals: BTreeMap<Id, Arrival>,
     pub excluded_starts: usize,
     pub updated: Vec<Id>,
     pub extra_opaque: usize,
@@ -224,9 +239,12 @@ impl Trial {
             return Err("alternative relies on a later update to an earlier invocation");
         }
         evidence.reverse();
+        let arrivals = evidence.iter().filter_map(|s| s.pick.as_ref())
+            .flat_map(|p| p.candidates.iter()).filter(|c| c.outcome.is_none())
+            .filter_map(|c| later.arrivals.get(&c.invocation).map(|&a| (c.invocation, a))).collect();
         Ok(Self {
             excluded_starts: starts - evidence.iter().filter(|s| s.pick.is_none()).count(), extra_opaque: later.opaque - parent.opaque,
-            parent, revision: later.revision, alternative, evidence, updated,
+            parent, revision: later.revision, alternative, evidence, arrivals, updated,
         })
     }
 }

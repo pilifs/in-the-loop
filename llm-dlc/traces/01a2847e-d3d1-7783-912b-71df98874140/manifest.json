@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T17:33:28.841Z",
-  "duration_seconds": 9574,
+  "ended": "2026-12-17T17:48:33.362Z",
+  "duration_seconds": 10479,
   "stats": {
-    "turns": 4,
-    "api_calls": 757,
-    "tool_calls": 1386,
-    "tool_errors": 13,
-    "compactions": 3,
+    "turns": 5,
+    "api_calls": 828,
+    "tool_calls": 1496,
+    "tool_errors": 17,
+    "compactions": 4,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 1274960,
-      "output_tokens": 313090,
-      "cache_read_input_tokens": 158992587,
+      "input_tokens": 1446438,
+      "output_tokens": 343767,
+      "cache_read_input_tokens": 168193116,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 714,
-    "Bash": 622,
-    "apply_patch": 32,
-    "spawn_agent": 10,
-    "followup_task": 8
+    "exec": 771,
+    "Bash": 670,
+    "apply_patch": 33,
+    "spawn_agent": 13,
+    "followup_task": 9
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -105,24 +105,38 @@
     {
       "index": 3,
       "started": "2026-12-17T16:57:08.006Z",
-      "ended": "2026-12-17T17:33:28.841Z",
+      "ended": "2026-12-17T17:36:04.593Z",
       "turns": 1,
-      "api_calls": 182,
+      "api_calls": 184,
       "usage": {
-        "input_tokens": 314555,
-        "output_tokens": 74270,
-        "cache_read_input_tokens": 37588710,
+        "input_tokens": 316189,
+        "output_tokens": 78390,
+        "cache_read_input_tokens": 38225104,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 317677
+      "peak_context_tokens": 319292
+    },
+    {
+      "index": 4,
+      "started": "2026-12-17T17:36:04.599Z",
+      "ended": "2026-12-17T17:48:33.362Z",
+      "turns": 1,
+      "api_calls": 69,
+      "usage": {
+        "input_tokens": 169844,
+        "output_tokens": 26557,
+        "cache_read_input_tokens": 8564135,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 169794
     }
   ],
   "log": {
-    "sha256": "63d9d9957443825601868202d266c9f1caecbfa1c586a9d469f0b4ed96662d23",
-    "bytes": 10447142,
-    "lines": 6206,
+    "sha256": "b62f48a5804db6455de8917fb77b5c528d5ffe162f2bbfbdeb3bb24a8ada80d7",
+    "bytes": 11763840,
+    "lines": 6755,
     "gzip_bytes": null,
-    "cutId": "da703a075da474ee744e2456ba87fcdf21fd439d69287c4e81869f599aa5cf0f",
+    "cutId": "f3b58031383bb4bbd2e273008cf0f7898a4e410ba85e36d579e31223c28a22fa",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -303,6 +317,14 @@
       "summary": "Reserve one local launch under a caller-selected invocation ID",
       "body": "Let a caller choose a handle with itl id and ask run --once to require a newly committed start. Check for prior use under the same writer lock and refuse to attach a completion to a different start or worktree stream. Ordinary capture still launches on recorder failure.\n\nAll 640 tests selected across this cycle passed with no skips or retries, along with the minimal CLI adoption suite. A 24-call race launched one child. Interrupting a wrapper after the child appended a file left one append, two refused retries and an incomplete outcome. The guarantee depends on keeping the original local history.",
       "log_sha256": "63d9d9957443825601868202d266c9f1caecbfa1c586a9d469f0b4ed96662d23"
+    },
+    {
+      "change_id": "kpzoqnvtrqlomuulpxkovxoyuqozyssn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Review a choice at the arrival of a pending result",
+      "body": "Compare the original decision with waiting for one candidate or all pending work. Include intervening successes, rejections and ties in the same rank clock. Keep the original output and decision intact. Missing completions leave an unresolved choice and a late receipt can support only decisions that would observe it.\n\nThe CLI and Python replayed nine comparisons at three saved heads. An independent simulation agreed on 5,000 choices. The changed selection passed 642 tests, followed by 199 tests after tightening custom receipt validation and carrying late arrivals into experiment branches.",
+      "log_sha256": "b62f48a5804db6455de8917fb77b5c528d5ffe162f2bbfbdeb3bb24a8ada80d7"
     }
   ],
   "logs": {
@@ -501,6 +523,15 @@
       "lines": 6206,
       "gzip_bytes": null,
       "cutId": "da703a075da474ee744e2456ba87fcdf21fd439d69287c4e81869f599aa5cf0f",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "b62f48a5804db6455de8917fb77b5c528d5ffe162f2bbfbdeb3bb24a8ada80d7": {
+      "url": null,
+      "bytes": 11763840,
+      "lines": 6755,
+      "gzip_bytes": null,
+      "cutId": "f3b58031383bb4bbd2e273008cf0f7898a4e410ba85e36d579e31223c28a22fa",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }
