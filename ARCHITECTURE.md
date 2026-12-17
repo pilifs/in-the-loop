@@ -298,8 +298,10 @@ The [first difference check](engine/README.md#verify-the-first-difference) skips
 The [journal example](engine/examples/evidence.rs) checks a prefix across an append and audits the selection against full replay.
 For an edit at a fixed position, the [replay index](engine/src/indexed.rs) rebuilds the affected slot from its initial or snapshot state with original partition offsets.
 The adapter must group all shared context in one slot and keep routing fixed. The [storage comparison](engine/examples/storage.rs) checks these edits against full replay.
-An audit and recovery of earlier effects still replay the complete journal.
+An audit of earlier decisions still replays the complete journal.
 For rules with one outstanding group per slot, the [pending projection](engine/src/journal/pending.rs) retains the original issuing positions and payloads under the writer lock.
+A [tracked writer](engine/README.md#recover-pending-effects) checks each settlement before persistence and snapshots unresolved groups beside the slot states.
+On restart the snapshot pin vouches for both projections. The engine authenticates the entire prefix and advances both through the tail, including a resolved append.
 The clock settles only an accepted sample. Delivery settles only an exact acknowledgement and verifies the whole sink inventory before selecting missing committed requests.
 The [comparison](engine/examples/pending.rs) checks the projected sample requests against a retained history.
 After a lost append acknowledgement, the writer can [resolve a single batch](engine/README.md#resolve-an-uncertain-append) under its file lock.

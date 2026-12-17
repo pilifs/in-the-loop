@@ -1,6 +1,6 @@
 //! Compare peak memory in separate processes. Write one new synthetic
-//! journal, retain its final pin, then compare stdout from both readers.
-use itl_engine::journal::{history, EffectId, Head, Identity, Journal, Local};
+//! journal, retain its final pin, then compare stdout from all three readers.
+use itl_engine::journal::{history, EffectId, Head, Identity, Journal, Local, SnapshotPin};
 use itl_engine::timeout::{Input, SampleRequest, StepProgress};
 use itl_engine::Event;
 use std::fs::File;
@@ -19,8 +19,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let rule = StepProgress::new(1.0, f64::INFINITY, 1.0).unwrap();
     let start = Instant::now();
     match args.as_slice() {
-        [mode, path] if mode == "create" => {
-            let mut log = Journal::create(Local::create(path)?, ID, rule)?;
+        [mode, path] | [mode, path, _] if mode == "create" => {
+            let mut log = Journal::create(Local::create(path)?, ID, rule)?.track_pending()?;
             let mut events = Vec::new();
             for round in 0..ROUNDS {
                 events.clear();
@@ -36,12 +36,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 // A repeated poll while awaiting a sample is refused.
                 log = log.commit(first, &events)?.0;
+                if round + 2 == ROUNDS {
+                    if let Some(name) = args.get(2) {
+                        let mut out = File::create_new(name)?;
+                        let pin = log.snapshot(&mut out)?;
+                        out.sync_all()?;
+                        println!("{}", serde_json::to_string(&pin)?);
+                    }
+                }
             }
             println!("{}", serde_json::to_string(log.head())?);
         }
-        [mode, path, pin] if mode == "resume" => {
+        [mode, path, pin] | [mode, path, pin, _, _] if mode == "resume" => {
             let head: Head = serde_json::from_str(pin)?;
-            let view = Journal::resume_pending(path, ID, rule, &head)?;
+            let view = if let [file, cut] = &args[3..] {
+                let cut: SnapshotPin = serde_json::from_str(cut)?;
+                Journal::resume_pending_from_snapshot(path, ID, rule, File::open(file)?, &cut, &head)?
+            } else {
+                Journal::resume_pending(path, ID, rule, &head)?
+            };
             for run in view.slots() {
                 for (key, request) in view.requests(run) {
                     assert_eq!(view.owner().state(run).unwrap().pending, Some(key.offset));
@@ -69,7 +82,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 show(run, key, request);
             }
         }
-        _ => return Err("usage: pending create NEW_FILE | (resume|audit) FILE HEAD_JSON".into()),
+        _ => return Err("usage: pending create NEW_FILE [NEW_SNAPSHOT] | resume FILE HEAD [SNAPSHOT PIN] | audit FILE HEAD".into()),
     }
     eprintln!("{} {:.2} ms", args[0], start.elapsed().as_secs_f64() * 1e3);
     #[cfg(target_os = "linux")]

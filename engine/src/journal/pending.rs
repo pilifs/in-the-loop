@@ -1,5 +1,9 @@
 //! Recover outstanding effects without retaining all past inputs or requests.
-use super::{invalid, requests, At, EffectId, Group, Head, Identity, Journal, JournalRule, Owner, Projection, Reopen};
+use super::{
+    invalid, requests, At, Committed, EffectId, Event, Group, Head, Identity, Journal,
+    JournalRule, Owner, Projection, Reopen, Store,
+};
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::io;
 use std::path::Path;
@@ -11,9 +15,11 @@ pub trait SingleFlight: JournalRule {
     fn settles(input: &Self::Input, decision: &Self::Decision) -> bool;
 }
 
+#[derive(Serialize, Deserialize, PartialEq)]
 struct Issued<E> {
     batch: String,
-    at: At,
+    run: u32,
+    offset: u64,
     effects: Vec<E>,
 }
 
@@ -27,19 +33,38 @@ impl<E> Default for Pending<E> {
 
 impl<R: SingleFlight> Projection<R> for Pending<R::Effect> {
     fn retain(&mut self, (events, group): Group<R>) -> io::Result<()> {
-        for (event, receipt) in events.into_iter().zip(group.receipts) {
+        self.apply(&events, group, |_| {})
+    }
+}
+
+impl<E> Pending<E> {
+    fn apply<R: SingleFlight<Effect = E>>(
+        &mut self, events: &[Event<R::Input>], group: Committed<R>, mut record: impl FnMut(R::Decision),
+    ) -> io::Result<()> {
+        for (event, receipt) in events.iter().zip(group.receipts) {
             let at = receipt.at;
             if R::settles(&event.input, &receipt.decision) && self.0.remove(&at.run).is_none() {
                 return Err(invalid(format!("unmatched settlement at offset {}", at.offset)));
             }
             if !receipt.effects.is_empty() {
-                let issued = Issued { batch: group.head.sha256.clone(), at, effects: receipt.effects };
+                let issued = Issued {
+                    batch: group.head.sha256.clone(), run: at.run, offset: at.offset, effects: receipt.effects,
+                };
                 if self.0.insert(at.run, issued).is_some() {
                     return Err(invalid(format!("overlapping requests at offset {}", at.offset)));
                 }
             }
+            record(receipt.decision);
         }
         Ok(())
+    }
+
+    pub(super) fn advance<R: SingleFlight<Effect = E>>(
+        &mut self, events: &[Event<R::Input>], group: Committed<R>,
+    ) -> io::Result<Vec<R::Decision>> {
+        let mut decisions = Vec::with_capacity(events.len());
+        self.apply(events, group, |decision| decisions.push(decision))?;
+        Ok(decisions)
     }
 }
 
@@ -47,8 +72,8 @@ impl<R: SingleFlight> Projection<R> for Pending<R::Effect> {
 /// No effects are dispatched. Even an unsettled effect may have reached
 /// its sink. Check the independent inventory before deciding what to do.
 pub struct Recovered<R: SingleFlight, W = Journal<R>> {
-    writer: W,
-    pending: Pending<R::Effect>,
+    pub(super) writer: W,
+    pub(super) pending: Pending<R::Effect>,
 }
 
 impl<R: SingleFlight, W: AsRef<Owner<R>>> Recovered<R, W> {
@@ -68,10 +93,10 @@ impl<R: SingleFlight, W: AsRef<Owner<R>>> Recovered<R, W> {
     /// Original committed positions, including ordinals of visible outputs.
     pub fn requests(&self, run: u32) -> impl Iterator<Item = (EffectId<'_>, &R::Effect)> {
         self.pending.0.get(&run).into_iter()
-            .flat_map(|row| requests(&row.batch, row.at, &row.effects))
+            .flat_map(|row| requests(&row.batch, At { run: row.run, offset: row.offset }, &row.effects))
     }
 
-    /// Consume the view before admitting more inputs.
+    /// Stop tracking pending requests and return to ordinary group commits.
     pub fn into_writer(self) -> W {
         self.writer
     }
@@ -85,12 +110,74 @@ impl<R: JournalRule, S> AsRef<Owner<R>> for Journal<R, S> {
 
 impl<R: SingleFlight> Journal<R> {
     /// Resume a locked local journal and recover unsettled requests in
-    /// the same pass. Snapshots lack the issuing frame's effect IDs.
+    /// the same pass without trusting a snapshot.
     pub fn resume_pending(
         path: impl AsRef<Path>, id: Identity, rule: R, pin: &Head,
     ) -> io::Result<Recovered<R>> {
         let mut pending = Pending::default();
-        let (writer, _) = Self::reopen(path, id, rule, pin, Reopen::Project(&mut pending))?;
+        let (writer, _) = Self::reopen(path, id, rule, pin, Reopen::Project(&mut pending, None))?;
         Ok(Recovered::new(writer, pending))
+    }
+}
+
+impl<R: SingleFlight, S> Journal<R, S> {
+    /// Start tracking before the first input. For a nonempty journal
+    /// recover the original issues with [Journal::resume_pending].
+    pub fn track_pending(self) -> io::Result<Recovered<R, Self>> {
+        if self.head.next != 0 {
+            return Err(invalid("cannot start tracking after the first input"));
+        }
+        Ok(Recovered::new(self, Pending::default()))
+    }
+}
+
+impl<R: SingleFlight, S: Store> Recovered<R, Journal<R, S>> {
+    pub fn head(&self) -> &Head {
+        self.writer.head()
+    }
+
+    /// Commit and advance the projection in input order. Only unsettled
+    /// effects survive the group. Use [Self::requests] for those effects,
+    /// including their original IDs. A failure consumes the writer.
+    pub fn commit(
+        self, first: u64, events: &[Event<R::Input>],
+    ) -> io::Result<(Self, Vec<R::Decision>)> {
+        let Self { writer, mut pending } = self;
+        let (writer, decisions) = writer.commit_with(first, events, |group| pending.advance(events, group))?;
+        Ok((Self::new(writer, pending), decisions))
+    }
+}
+
+impl<R: SingleFlight, S> Recovered<R, Journal<R, S>> {
+    /// Pin the states and all unsettled groups at the very same cut.
+    /// An empty projection is explicit. A plain state snapshot cannot
+    /// establish that the writer has nothing outstanding.
+    pub fn snapshot(&self, out: impl io::Write) -> io::Result<super::SnapshotPin>
+    where
+        R::State: serde::de::DeserializeOwned + PartialEq,
+        R::Effect: serde::de::DeserializeOwned + PartialEq,
+    {
+        self.writer.snapshot_with(out, Some(self.pending.0.values()))
+    }
+}
+
+// State-only readers do not require a decoder for effects.
+pub(super) trait RestorePending {
+    fn row(&mut self, line: &[u8], slots: u32, next: u64) -> io::Result<()>;
+}
+
+impl<E: Serialize + serde::de::DeserializeOwned> RestorePending for Pending<E> {
+    fn row(&mut self, line: &[u8], slots: u32, next: u64) -> io::Result<()> {
+        let row: Issued<E> = serde_json::from_slice(line)?;
+        super::check_encoding(line, &row)?;
+        if row.run >= slots || row.offset >= next || row.effects.is_empty()
+            || self.0.last_key_value().is_some_and(|(&run, _)| run >= row.run)
+            || row.batch.len() != super::HASH_BYTES
+            || !row.batch.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+        {
+            return Err(invalid("invalid outstanding effect group"));
+        }
+        self.0.insert(row.run, row);
+        Ok(())
     }
 }

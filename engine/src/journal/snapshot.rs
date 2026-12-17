@@ -3,12 +3,13 @@
 use super::{
     check_encoding, check_header, digest::sha256_hex, invalid, read_frame, scan_tail, Checked,
     Committed, Event, Head, History, Identity, Journal, JournalRule, Local, Owner, Payload,
-    Reopen, HASH_BYTES, MAX_BYTES,
+    pending::{Pending, RestorePending}, Recovered, Reopen, SingleFlight, HASH_BYTES, MAX_BYTES,
 };
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::Path;
 
+const PENDING: &str = "itl-pending-snapshot/v1";
 const FORMAT: &str = "itl-snapshot/v1";
 // Page boundaries never split a state. An individual state can exceed this
 // target, subject to the same hard limit as a journal frame.
@@ -29,17 +30,58 @@ struct Index {
     head: Head,
     journal_end: u64,
     pages: Vec<(u32, String)>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    state_pages: Option<usize>,
 }
 
-impl Index {
-    fn page(&mut self, out: &mut impl Write, bytes: &[u8]) -> io::Result<()> {
+struct Pages<W> {
+    out: W,
+    index: Index,
+    page: Payload<0>,
+    row: Payload<0>,
+}
+
+impl<W: Write> Pages<W> {
+    fn push<T: Serialize + DeserializeOwned + PartialEq>(&mut self, value: &T) -> io::Result<()> {
+        self.row.0.clear();
+        self.row.line(value)?;
+        let decoded: T = serde_json::from_slice(&self.row.0)?;
+        if decoded != *value {
+            return Err(invalid("snapshot value does not round trip"));
+        }
+        check_encoding(&self.row.0, &decoded)?;
+        if self.page.0.len() + 1 + self.row.0.len() > PAGE_BYTES {
+            self.flush_page()?;
+        }
+        if !self.page.0.is_empty() {
+            self.page.write_all(b"\n")?;
+        }
+        self.page.write_all(&self.row.0)
+    }
+
+    fn flush_page(&mut self) -> io::Result<()> {
+        let bytes = &mut self.page.0;
+        if bytes.is_empty() {
+            return Ok(());
+        }
         // Bound the index before growing the page table. Its encoded length
         // is checked again by Payload, including the fixed header.
-        if self.pages.len() >= MAX_BYTES / HASH_BYTES {
+        if self.index.pages.len() >= MAX_BYTES / HASH_BYTES {
             return Err(invalid("too many snapshot pages"));
         }
-        self.pages.push((bytes.len() as u32, sha256_hex(bytes)));
-        out.write_all(bytes)
+        self.index.pages.push((bytes.len() as u32, sha256_hex(bytes)));
+        self.out.write_all(bytes)?;
+        bytes.clear();
+        Ok(())
+    }
+
+    fn finish(mut self) -> io::Result<SnapshotPin> {
+        self.flush_page()?;
+        let index_offset = self.index.pages.iter().map(|(n, _)| u64::from(*n)).sum();
+        self.page.line(&self.index)?;
+        self.out.write_all(&self.page.0)?;
+        self.out.flush()?;
+        Ok(SnapshotPin { index_offset, sha256: sha256_hex(&self.page.0) })
     }
 }
 
@@ -47,43 +89,41 @@ impl<R: JournalRule, S> Journal<R, S> {
     /// Write a separate snapshot of a committed boundary, starting at byte
     /// zero of an empty output. Publish the returned pin independently only
     /// after storing the snapshot durably. Failure leaves the writer usable.
-    pub fn snapshot(&self, mut out: impl Write) -> io::Result<SnapshotPin>
+    pub fn snapshot(&self, out: impl Write) -> io::Result<SnapshotPin>
     where
         R::State: DeserializeOwned + PartialEq,
     {
-        let mut index = Index {
+        self.snapshot_with(out, None::<std::iter::Empty<&()>>)
+    }
+
+    pub(super) fn snapshot_with<'a, T>(
+        &self, out: impl Write, pending: Option<impl Iterator<Item = &'a T>>,
+    ) -> io::Result<SnapshotPin>
+    where
+        R::State: DeserializeOwned + PartialEq,
+        T: Serialize + DeserializeOwned + PartialEq + 'a,
+    {
+        let index = Index {
             format: FORMAT.into(),
             header_sha256: self.header_sha256.clone(),
             head: self.head.clone(),
             journal_end: self.end,
             pages: Vec::new(),
+            state_pages: None,
         };
-        let mut page = Payload::<0>::default();
-        let mut row = Payload::<0>::default();
+        let mut pages = Pages { out, index, page: Payload::default(), row: Payload::default() };
         for state in &self.owner.states {
-            row.0.clear();
-            row.line(state)?;
-            let decoded: R::State = serde_json::from_slice(&row.0)?;
-            if decoded != *state {
-                return Err(invalid("snapshot state does not round trip"));
-            }
-            check_encoding(&row.0, &decoded)?;
-            if !page.0.is_empty() && page.0.len() + 1 + row.0.len() > PAGE_BYTES {
-                index.page(&mut out, &page.0)?;
-                page.0.clear();
-            }
-            if !page.0.is_empty() {
-                page.write_all(b"\n")?;
-            }
-            page.write_all(&row.0)?;
+            pages.push(state)?;
         }
-        index.page(&mut out, &page.0)?;
-        let index_offset = index.pages.iter().map(|(n, _)| u64::from(*n)).sum();
-        page.0.clear();
-        page.line(&index)?;
-        out.write_all(&page.0)?;
-        out.flush()?;
-        Ok(SnapshotPin { index_offset, sha256: sha256_hex(&page.0) })
+        if let Some(groups) = pending {
+            pages.flush_page()?;
+            pages.index.format = PENDING.into();
+            pages.index.state_pages = Some(pages.index.pages.len());
+            for group in groups {
+                pages.push(group)?;
+            }
+        }
+        pages.finish()
     }
 }
 
@@ -180,9 +220,53 @@ where
     }
 }
 
-enum Prefix {
+impl<R: SingleFlight> Journal<R>
+where
+    R::State: DeserializeOwned,
+    R::Effect: DeserializeOwned,
+{
+    /// Authenticate the prefix under lock, restore the trusted pending
+    /// snapshot and advance both state and outstanding groups to EOF.
+    pub fn resume_pending_from_snapshot(
+        path: impl AsRef<Path>, id: Identity, rule: R, snapshot: impl Read + Seek,
+        pin: &SnapshotPin, expected: &Head,
+    ) -> io::Result<Recovered<R>> {
+        Self::pending_at(path, id, rule, snapshot, pin, expected, None).map(|(writer, _)| writer)
+    }
+
+    /// As for [Self::resolve_from_snapshot], including one matching
+    /// successor in the projection only if its complete frame survived.
+    /// Returns its decisions, or None if the verified file ends at previous.
+    pub fn resolve_pending_from_snapshot(
+        path: impl AsRef<Path>, id: Identity, rule: R, snapshot: impl Read + Seek,
+        pin: &SnapshotPin, previous: &Head, attempted: &[Event<R::Input>],
+    ) -> io::Result<(Recovered<R>, Option<Vec<R::Decision>>)> {
+        Self::pending_at(path, id, rule, snapshot, pin, previous, Some(attempted))
+    }
+
+    fn pending_at(
+        path: impl AsRef<Path>, id: Identity, rule: R, snapshot: impl Read + Seek,
+        pin: &SnapshotPin, expected: &Head, attempted: Option<&[Event<R::Input>]>,
+    ) -> io::Result<(Recovered<R>, Option<Vec<R::Decision>>)> {
+        let mut file = Local::lock(path)?;
+        let mut reader = io::BufReader::new(&mut file.0);
+        let mut pending = Pending::default();
+        let Restored { owner, parent, header } =
+            restore(&mut reader, id, rule, snapshot, pin, expected, Prefix::Pending(&mut pending))?;
+        let mode = Reopen::Project(&mut pending, attempted);
+        let (checked, resolved) = Checked::finish(reader, header, owner, parent, expected, mode)?;
+        let decisions = match (attempted, resolved) {
+            (Some(events), Some(group)) => Some(pending.advance(events, group)?),
+            _ => None,
+        };
+        Ok((Recovered::new(file.resume(checked)?, pending), decisions))
+    }
+}
+
+enum Prefix<'a> {
     Skip,
     Authenticate,
+    Pending(&'a mut dyn RestorePending),
 }
 
 struct Restored<R: JournalRule> {
@@ -198,7 +282,7 @@ fn restore<R: JournalRule>(
     mut snapshot: impl Read + Seek,
     pin: &SnapshotPin,
     expected: &Head,
-    prefix: Prefix,
+    mut prefix: Prefix<'_>,
 ) -> io::Result<Restored<R>>
 where
     R::State: DeserializeOwned,
@@ -212,7 +296,12 @@ where
         return Err(invalid("snapshot index differs from pin"));
     }
     let index: Index = serde_json::from_slice(&bytes)?;
-    if index.format != FORMAT || index.header_sha256 != header {
+    let (format, state_pages) = match (&prefix, index.state_pages) {
+        (Prefix::Pending(_), Some(n)) if n > 0 && n <= index.pages.len() => (PENDING, n),
+        (Prefix::Skip | Prefix::Authenticate, None) => (FORMAT, index.pages.len()),
+        _ => return Err(invalid("wrong snapshot projection")),
+    };
+    if index.format != format || index.header_sha256 != header {
         return Err(invalid("incompatible snapshot or journal"));
     }
     let start = journal.stream_position()?;
@@ -226,7 +315,7 @@ where
             journal.read_exact(&mut parent)?;
             parent == index.head.sha256.as_bytes()
         }
-        Prefix::Authenticate => {
+        Prefix::Authenticate | Prefix::Pending(_) => {
             // A valid final digest alone cannot detect damage to an
             // earlier frame. Verify every payload and v1 parent link up
             // to the pinned byte boundary, without decoding event data.
@@ -249,7 +338,7 @@ where
 
     snapshot.rewind()?;
     let mut states = Vec::new();
-    for (size, digest) in index.pages {
+    for (page, (size, digest)) in index.pages.into_iter().enumerate() {
         if size == 0 || size as usize > MAX_BYTES {
             return Err(invalid("invalid snapshot page length"));
         }
@@ -259,6 +348,11 @@ where
             return Err(invalid("corrupt snapshot page"));
         }
         for line in bytes.split(|b| *b == b'\n') {
+            if page >= state_pages {
+                let Prefix::Pending(view) = &mut prefix else { unreachable!() };
+                view.row(line, id.slots, index.head.next)?;
+                continue;
+            }
             if states.len() >= id.slots as usize {
                 return Err(invalid("extra snapshot state"));
             }

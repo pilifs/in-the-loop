@@ -2112,6 +2112,113 @@ fn resume_matches_only_outstanding_committed_ids_across_slots_and_refusals() {
 }
 
 #[test]
+fn checkpoint_keeps_partial_deliveries_and_resolves_the_exact_successor() {
+    use delivery::{Input::*, Inventory, Item, Plan};
+    use std::{fs, io::Cursor};
+    let path = recovery_path("pending-checkpoint");
+    let id = Identity { slots: 2, ..ID };
+    let items: Vec<_> = (0..5).map(|i| Item(format!("k{i}"), format!("d{i}"))).collect();
+    let plan = Plan::new(4, items.clone()).unwrap();
+    let outputs = |n: usize| items[..n].iter().map(|Item(k, v)| (k.clone(), v.clone())).collect::<Inventory>();
+    let issue = |run| Event { run, input: Issue(items[..4].to_vec()) };
+    let ack = |run, n| Event { run, input: Acknowledge(outputs(n)) };
+    let writer = Journal::create(Local::create(&path).unwrap(), id, plan.clone()).unwrap();
+    let (writer, _) = writer.track_pending().unwrap().commit(0, &[issue(1), issue(0)]).unwrap();
+    let issued = writer.head().clone();
+    assert!(writer.snapshot(&mut [0; 4][..]).is_err());
+    let mut bytes = Vec::new();
+    let pin = writer.snapshot(&mut bytes).unwrap();
+    let writer = writer.into_writer();
+    let mut plain = Vec::new();
+    let plain_pin = writer.snapshot(&mut plain).unwrap();
+    let (writer, last) = writer.commit(2, &[ack(0, 2), ack(1, 4), issue(0)]).unwrap();
+    assert!(writer.track_pending().is_err());
+
+    let open = |data, cut, head| Journal::resume_pending_from_snapshot(
+        &path, id, plan.clone(), Cursor::new(data), cut, head,
+    );
+    assert!(open(&plain, &plain_pin, last.head()).is_err());
+    assert!(Journal::resume_from_snapshot(&path, id, plan.clone(), Cursor::new(&bytes), &pin, last.head()).is_err());
+    assert!(open(&bytes, &pin, &issued).is_err());
+    let mut edited = bytes.clone();
+    edited[pin.index_offset as usize - 2] ^= 1;
+    assert!(open(&edited, &pin, last.head()).is_err());
+
+    let next = [ack(0, 4), Event { run: 0, input: Issue(items[4..].to_vec()) }];
+    let resolve = |attempt| Journal::resolve_pending_from_snapshot(
+        &path, id, plan.clone(), Cursor::new(&bytes), &pin, last.head(), attempt,
+    );
+    let (view, absent) = resolve(&next).unwrap();
+    assert!(absent.is_none());
+    assert!(open(&bytes, &pin, last.head()).is_err());
+    assert!(view.slots().eq([0]));
+    let mut visible = outputs(3);
+    visible.remove("k1");
+    let missing = view.missing(0, &visible).unwrap();
+    for ((key, value), i) in missing.iter().zip([1, 3]) {
+        assert_eq!((key.batch, key.offset, key.ordinal, *value), (issued.sha256.as_str(), 1, i, &items[i]));
+    }
+    assert_eq!(missing.len(), 2);
+    let (writer, decisions) = view.commit(5, &next).unwrap();
+    let head = writer.head().clone();
+    drop(writer);
+    assert!(resolve(&next[..1]).is_err());
+    let (view, found) = resolve(&next).unwrap();
+    assert_eq!(found.unwrap(), decisions);
+    assert_eq!(view.head(), &head);
+    let (key, value) = view.requests(0).next().unwrap();
+    assert_eq!((key.batch, key.offset, key.ordinal, value), (head.sha256.as_str(), 6, 0, &items[4]));
+    let mut restored = Vec::new();
+    let restored_pin = view.snapshot(&mut restored).unwrap();
+    drop(view);
+    let full = Journal::resume_pending(&path, id, plan, &head).unwrap();
+    let mut audited = Vec::new();
+    assert_eq!(full.snapshot(&mut audited).unwrap(), restored_pin);
+    assert_eq!(audited, restored);
+    drop(full);
+    fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn tracking_rejects_overlap_before_persistence_and_lossy_effect_checkpoints() {
+    #[derive(serde::Serialize)]
+    struct Send;
+    #[derive(PartialEq, serde::Serialize, serde::Deserialize)]
+    struct Payload { #[serde(skip)] flag: bool }
+    impl Rule for Send {
+        type State = ();
+        type Input = bool;
+        type Decision = ();
+        type Effect = Payload;
+        fn transition(&self, _: &mut (), _: At, issue: &bool, effects: &mut Vec<Payload>) {
+            if *issue {
+                effects.push(Payload { flag: true });
+            }
+        }
+    }
+    impl journal::SingleFlight for Send {
+        fn settles(issue: &bool, _: &()) -> bool { !issue }
+    }
+    let path = recovery_path("lossy-request");
+    let fresh = Journal::create(Local::create(&path).unwrap(), ID, Send).unwrap().track_pending().unwrap();
+    let mut empty = Vec::new();
+    let cut = fresh.snapshot(&mut empty).unwrap();
+    let event = |input| Event { run: 0, input };
+    let initial = fresh.head().clone();
+    assert!(fresh.commit(0, &[event(true), event(false), event(false)]).is_err());
+    let view = Journal::resume_pending_from_snapshot(&path, ID, Send, io::Cursor::new(&empty), &cut, &initial).unwrap();
+    let (view, _) = view.commit(0, &[event(true)]).unwrap();
+    assert!(view.snapshot(Vec::new()).is_err());
+    let head = view.head().clone();
+    assert!(view.commit(1, &[event(true)]).is_err());
+    let view = Journal::resume_pending_from_snapshot(&path, ID, Send, io::Cursor::new(&empty), &cut, &head).unwrap();
+    assert!(view.requests(0).next().unwrap().1.flag);
+    let (view, _) = view.commit(1, &[event(false)]).unwrap();
+    view.snapshot(Vec::new()).unwrap();
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
 fn refused_samples_leave_the_request_at_its_original_poll() {
     use journal::simulation::Simulation;
     let id = Identity { slots: 2, ..ID };

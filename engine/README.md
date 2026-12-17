@@ -855,8 +855,28 @@ Rules with overlapping groups or partial acknowledgements need their own account
 After sync, `slots()` lists every slot with outstanding work.
 `requests(run)` borrows the original committed effects with their issuing frame digest, offset and ordinal.
 The projection retains one group per outstanding slot plus temporary space for the frame being checked.
-No snapshot contains those original frame IDs. Consume the view with `into_writer()` to admit more inputs.
 `Simulation::restart_pending` uses the same projection in memory.
+
+Start a new tracked journal with `Journal::create(store, id, rule)?.track_pending()?`.
+On a new or recovered view, `commit(first, events)` returns the advanced view and the decisions in order.
+This path moves each issued group into the projection before persistence, rejecting overlaps and unmatched settlements before writing.
+An error consumes the writer. Only a successful commit makes the new view available.
+If a group is settled during the same commit, it is already absent from the view.
+Use `into_writer()` to stop tracking and return to ordinary receipts for every event.
+
+A tracked writer’s `snapshot(out)` records state and outstanding effects at one committed boundary.
+The `itl-pending-snapshot/v1` index adds `state_pages`, the number of initial state pages.
+The remaining pages hold outstanding groups in ascending slot order with the original batch digest, slot, offset and ordered effects.
+Both states and effects must round-trip through the pinned codec.
+The two snapshot formats are distinct even when all requests have settled.
+As with [state snapshots](#restart-a-writer-at-a-snapshot), store the pin independently after durable storage.
+
+`Journal::resume_pending_from_snapshot` takes the same arguments as `resume_from_snapshot`.
+It authenticates all earlier frames under lock and trusts the snapshot pin for the projection and earlier decisions.
+It replays only the later frames, settling or replacing earlier groups in order.
+`Journal::resolve_pending_from_snapshot` additionally checks one attempted batch after the last known head.
+A surviving batch updates the projection exactly once and returns its decisions.
+An absent batch leaves the projection at the supplied head. Check the sink separately before taking any action.
 
 The [sample clock](src/timeout.rs) settles a request only on a valid sample at the requested offset.
 The [comparison](examples/pending.rs) prints each unsettled sample request and its original ID.
@@ -867,10 +887,14 @@ Use a fresh directory on the device under study.
 cargo build --locked --offline --manifest-path engine/Cargo.toml --release --example pending
 bench=engine/target/release/examples/pending
 dir=$(mktemp -d "$TMPDIR/pending-XXXXXXXX")
-pin=$("$bench" create "$dir/log")
+"$bench" create "$dir/log" "$dir/cut" >"$dir/pins"
+cut=$(head -1 "$dir/pins")
+pin=$(tail -1 "$dir/pins")
 "$bench" resume "$dir/log" "$pin" >"$dir/resumed"
+"$bench" resume "$dir/log" "$pin" "$dir/cut" "$cut" >"$dir/tail"
 "$bench" audit "$dir/log" "$pin" >"$dir/history"
 cmp "$dir/resumed" "$dir/history"
+cmp "$dir/tail" "$dir/history"
 ```
 
 [Delivery](src/delivery.rs) is a rule for a fixed plan and an inspectable sink.
@@ -970,7 +994,7 @@ Both operations leave a damaged file untouched.
 
 The snapshot pin vouches for earlier decisions under the exact code revision and slot mapping that created it.
 Retain that pin independently. Use ordinary `resume` to check an implementation against every earlier decision.
-For outstanding effects use `resume_pending`. A state snapshot alone cannot identify the frame that issued a request.
+For [outstanding effects](#recover-pending-effects) use a tracked snapshot or full replay. A state snapshot alone cannot identify the frame that issued a request.
 
 ### Recheck only the slot an edit can reach
 

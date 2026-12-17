@@ -113,7 +113,7 @@ impl<'a, R: JournalRule + Clone> Simulation<'a, R> {
         R: SingleFlight,
     {
         let mut pending = Pending::default();
-        let writer = self.reopen(Reopen::Project(&mut pending))?;
+        let writer = self.reopen(Reopen::Project(&mut pending, None))?;
         Ok(Recovered::new(writer, pending))
     }
 

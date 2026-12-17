@@ -481,10 +481,21 @@ impl<R: JournalRule, S: Store> Journal<R, S> {
     /// For a local file, retain the current head and proposed batch
     /// independently before the call so [Journal::resolve] can check it.
     pub fn commit(
-        mut self,
+        self,
         first: u64,
         events: &[Event<R::Input>],
     ) -> io::Result<(Self, Committed<R>)> {
+        self.commit_with(first, events, Ok)
+    }
+
+    // Internal projections can consume the exact staged effects and reject
+    // a broken contract before persist. Nothing escapes until it succeeds.
+    fn commit_with<T>(
+        mut self,
+        first: u64,
+        events: &[Event<R::Input>],
+        project: impl FnOnce(Committed<R>) -> io::Result<T>,
+    ) -> io::Result<(Self, T)> {
         self.batch.inputs(&self.head.sha256, first, events)?;
         // A lossy serializer could create a journal its own writer cannot
         // read. Keep this check on commit and release its copy before replay.
@@ -500,9 +511,9 @@ impl<R: JournalRule, S: Store> Journal<R, S> {
         let sha256 = self.batch.frame.seal();
         let bytes = &self.batch.frame.0;
         self.end = self.end.checked_add(bytes.len() as u64).ok_or_else(|| invalid("journal length overflow"))?;
-        self.store.persist(bytes)?;
         self.head = Head { next: self.owner.next_offset(), sha256 };
-        let committed = Committed { head: self.head.clone(), receipts: staged };
+        let committed = project(Committed { head: self.head.clone(), receipts: staged })?;
+        self.store.persist(bytes)?;
         Ok((self, committed))
     }
 }
@@ -747,11 +758,11 @@ impl<R: JournalRule> Journal<R, Local> {
     }
 }
 
-// A projection must cover the whole journal. Resolution may consume a
-// successor past the supplied pin and returns that group separately.
+// A projection covers the entire prefix, optionally seeded at a trusted
+// cut. Resolution returns a matching successor separately for projection.
 enum Reopen<'a, R: Rule> {
     Resume,
-    Project(&'a mut dyn Projection<R>),
+    Project(&'a mut dyn Projection<R>, Option<&'a [Event<R::Input>]>),
     Resolve(&'a [Event<R::Input>]),
 }
 
@@ -788,7 +799,7 @@ impl<R: JournalRule> Checked<R> {
     ) -> io::Result<(Self, Option<Committed<R>>)> {
         let (attempted, projection) = match mode {
             Reopen::Resume => (None, None),
-            Reopen::Project(view) => (None, Some(view)),
+            Reopen::Project(view, inputs) => (inputs, Some(view)),
             Reopen::Resolve(inputs) => (Some(inputs), None),
         };
         let mut head = scan_prefix(
