@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T10:31:48.888Z",
-  "duration_seconds": 70382,
+  "ended": "2026-12-17T10:38:29.875Z",
+  "duration_seconds": 70783,
   "stats": {
     "turns": 35,
-    "api_calls": 5666,
-    "tool_calls": 10143,
-    "tool_errors": 136,
+    "api_calls": 5693,
+    "tool_calls": 10199,
+    "tool_errors": 137,
     "compactions": 34,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 11557117,
-      "output_tokens": 2175348,
-      "cache_read_input_tokens": 1255921117,
+      "input_tokens": 11580050,
+      "output_tokens": 2181262,
+      "cache_read_input_tokens": 1263851179,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5105,
-    "Bash": 4672,
+    "exec": 5132,
+    "Bash": 4701,
     "apply_patch": 135,
     "spawn_agent": 103,
     "followup_task": 75,
@@ -622,24 +622,24 @@
     {
       "index": 34,
       "started": "2026-12-17T10:11:52.505Z",
-      "ended": "2026-12-17T10:31:48.888Z",
+      "ended": "2026-12-17T10:38:29.875Z",
       "turns": 1,
-      "api_calls": 98,
+      "api_calls": 125,
       "usage": {
-        "input_tokens": 277015,
-        "output_tokens": 42423,
-        "cache_read_input_tokens": 19362462,
+        "input_tokens": 299948,
+        "output_tokens": 48337,
+        "cache_read_input_tokens": 27292524,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 281341
+      "peak_context_tokens": 303942
     }
   ],
   "log": {
-    "sha256": "92d8309c2fdbc8035b6f4b46cddf22f5f19d570e9b1f05521666d8d1056f5c69",
-    "bytes": 86324104,
-    "lines": 45994,
+    "sha256": "228f9db1c5fb154993c9f989a58d91c323f099fe22b7bae9899dbf359a05165c",
+    "bytes": 86519768,
+    "lines": 46225,
     "gzip_bytes": null,
-    "cutId": "64d095da5f27e42725607bcc3d236beff5062746a77ba8534da7f72344079d1d",
+    "cutId": "020840969c37a2ac7613fe4c002b74b8664dd44ba63d1257ec21d1bbc745b663",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1708,6 +1708,14 @@
       "summary": "Follow job losses through a growing signed prompt comparison",
       "body": "Use one pinned capture for the entire stream of turn receipts. Rust tracks competing work cycles and retracts only their job links. The script and isolated reader preserve the one-shot comparison format. Two disposable builds demonstrated the first link becoming ambiguous. Both readers matched 107 frozen comparison digests. Eight signed updates and 256 choices took a median 2.68 ms with 4,168 generated jobs. Both Rust test profiles passed, and all 181 affected targets passed with the review phase suite passing on verified retry.",
       "log_sha256": "92d8309c2fdbc8035b6f4b46cddf22f5f19d570e9b1f05521666d8d1056f5c69"
+    },
+    {
+      "change_id": "wluoxmlypmuzxnlnuutkrnxsslxsmvox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep fork origins and thread bindings stable across signed updates",
+      "body": "The signed reader could reuse a reply after a session acquired a contradictory parent. The continuity log now checks immutable ancestry and resume context before installing any suffix, including after missing attempts. The script passes the signed origin and the portable reader independently checks the same rule. All 48 contradictory controls were rejected, all 48 valid comparison digests reproduced, and the stand-in fork retained only the parent replies. Both Rust profiles passed 143 tests and all 3,205 affected tests passed without retries.",
+      "log_sha256": "228f9db1c5fb154993c9f989a58d91c323f099fe22b7bae9899dbf359a05165c"
     }
   ],
   "logs": {
@@ -2905,6 +2913,15 @@
       "lines": 45994,
       "gzip_bytes": null,
       "cutId": "64d095da5f27e42725607bcc3d236beff5062746a77ba8534da7f72344079d1d",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "228f9db1c5fb154993c9f989a58d91c323f099fe22b7bae9899dbf359a05165c": {
+      "url": null,
+      "bytes": 86519768,
+      "lines": 46225,
+      "gzip_bytes": null,
+      "cutId": "020840969c37a2ac7613fe4c002b74b8664dd44ba63d1257ec21d1bbc745b663",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

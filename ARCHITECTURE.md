@@ -807,6 +807,9 @@ The bridge lends each canonical signal array to [stream replay](engine/src/strea
 The [witness reader](llm-dlc/tools/loop_review/witness.py) checks the remaining canonical fields, parent links and Ed25519 signature over the original complete body. The adapter compares the signed assessment before using the decision.
 The [continuity check](engine/src/continuity.rs) checks issuer uniqueness, resumed context, attempt order and parent commitments before replay.
 An omitted predecessor leaves a gap. A contradictory parent stops the review, even across a gap.
+Each stream retains its original fork declaration and bound thread across gaps and interruptions.
+The continuity log stages the [fork relationships](engine/README.md#check-missing-predecessors) for the incoming batch and refuses a cycle before admitting any record.
+Naming a parent session leaves the child's inherited context unverified. The reader applies the same checks to visible claims in an interruption selection.
 The turn adapter selects the [unbound start convention](engine/README.md#check-missing-predecessors) for both replay and publication.
 If several launches remain at position one before a thread binds, the first interruption still blocks later replies.
 When filtering hides the retry, the reader checks that the committed range leaves room for each missing predecessor and reports its context as unknown.

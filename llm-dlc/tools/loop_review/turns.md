@@ -569,7 +569,12 @@ The fixed capture still has one legacy job with no turn. A new job or a changed 
 Pass one or more receipt files in review order, starting with the first turn of each session.
 Interleave independent sessions as desired. This order makes no claim about simultaneity.
 A missing earlier turn, including an unobserved fork, leaves the context unknown.
-An adjacent attempt must name the exact previous receipt, and a completed turn must agree with the next resume.
+An adjacent attempt must name the exact previous receipt. Once a thread is bound, every resume must name it, even across gaps.
+If a client reports a different thread on a failed resume, that interruption remains visible. A subsequent attempt must resume the original thread.
+A session must keep the same `forkOf` value throughout. The reader refuses self-forks, circular ancestry and a parent that appears, changes or disappears in later declarations.
+A parent session's own receipts can arrive in any order relative to the child or stay undisclosed.
+Knowing the parent's name cannot establish the exact history the child inherited, so the child's first observed reply stays unsupported.
+A filtered disclosure can reveal contradictions only among its visible records.
 A missing parent's digest cannot name another known receipt anywhere in the selection, including a later turn.
 Two different missing predecessors cannot share a digest.
 A repeated signing key, a thread claimed by two sessions or a contradictory parent invalidates the selection before replay.

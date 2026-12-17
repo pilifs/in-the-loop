@@ -102,7 +102,7 @@ def _links(rows, *, dense=True):
     for row in rows:
         q = row["request"]
         yield dict(receipt=key(row["receiptSha256"]), issuer=key(row["signer"]), stream=key(q["session"]),
-                   position=q["attempt"], parent=key(q["parent"]), resume=key(q["resume"]),
+                   position=q["attempt"], origin=key(q["forkOf"]), parent=key(q["parent"]), resume=key(q["resume"]),
                    observed=key(row["thread"]), complete=row["status"] == "complete")
 
 
@@ -118,7 +118,8 @@ def _continuity(links, offsets=None):
 
 def _reject(reason, offset):
     detail = dict(Offset="unexpected receipt offset", Issuer="repeated turn key", Owner="one thread appears under multiple sessions",
-                  Position="out-of-order or repeated session attempt", Parent="different parent receipt",
+                  Origin="inconsistent fork origin", Position="out-of-order or repeated session attempt",
+                  Parent="different parent receipt",
                   Resume="resumed thread differs")
     raise ValueError(f"{detail[reason]} at turn {offset + 1}")
 
@@ -148,6 +149,18 @@ def _portable_gaps(links, offsets=None):
     def initial(link):
         return link["position"] == 1 and link["parent"] is None and link["resume"] is None
 
+    # A context can be referenced before any of its receipts arrive.
+    # Compress paths iteratively so long chains need no recursion.
+    families = {}
+
+    def root(stream):
+        key = stream
+        while key in families:
+            key = families[key]
+        while stream in families:
+            families[stream], stream = key, families[stream]
+        return key
+
     for i, link in enumerate(links):
         stream, n, parent = link["stream"], link["position"], link["parent"]
         prev = links[last[stream]] if stream in last else None
@@ -162,12 +175,26 @@ def _portable_gaps(links, offsets=None):
         for token in (link["resume"], link["observed"]):
             if token is not None and owners.setdefault(token, stream) != stream:
                 _reject("Owner", i)
-        if link["complete"] and link["observed"] is None:
+        if link["complete"] and (link["observed"] is None
+                                 or link["resume"] is not None and link["resume"] != link["observed"]):
             _reject("Resume", i)
+        origin = link["origin"]
+        if prev:
+            if origin != prev["origin"]:
+                _reject("Origin", i)
+        elif origin is not None:
+            ancestor = root(origin)
+            if link["resume"] is None or ancestor == stream:
+                _reject("Origin", i)
+            families[stream] = ancestor
         unbound = prev and initial(prev) and not prev["complete"] and prev["observed"] is None
         retry = bool(unbound and initial(link))
         if prev and n <= prev["position"] and not retry:
             _reject("Position", i)
+        if prev:
+            bound = prev["resume"] if prev["resume"] is not None else prev["observed"]
+            if bound is not None and link["resume"] != bound:
+                _reject("Resume", i)
         adjacent = prev is not None and n == prev["position"] + 1
         if (unbound and adjacent and parent is not None and parent != prev["receipt"]
                 and room(last[stream], i)):
@@ -176,8 +203,6 @@ def _portable_gaps(links, offsets=None):
         if adjacent:
             if parent != prev["receipt"]:
                 _reject("Parent", i)
-            if prev["complete"] and prev["observed"] != link["resume"]:
-                _reject("Resume", i)
         elif parent is not None:
             if n == 1 or parent in seen or parent in missing:
                 _reject("Parent", i)

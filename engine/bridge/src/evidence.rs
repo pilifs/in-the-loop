@@ -143,6 +143,7 @@ pub fn claim(row: Occurrence<&str>) -> Option<Occurrence<[u8; 32]>> {
         receipt: digest(row.receipt)?,
         issuer: digest(row.issuer)?,
         stream: digest(row.stream)?,
+        origin: optional(row.origin)?,
         position: row.position,
         parent: optional(row.parent)?,
         resume: optional(row.resume)?,

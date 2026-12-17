@@ -155,6 +155,69 @@ class SignedRecords(unittest.TestCase):
         with patch.object(native, "library", return_value=None):
             check()
 
+    def test_signed_forks_cannot_change_origin_or_form_a_cycle_even_in_partial_disclosure(self):
+        import json
+        from loop_review import exchange, merkle, native, turn_protocol as protocol, turns
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        initial = turns.example()[0][0]
+        parent = turns.inspect(initial)
+        template = parent["request"]
+        a, b, c = (digest(encode(["session", n])) for n in range(3))
+        frames = []
+
+        def start(session, origin, *, previous=None, attempt=1, thread=None):
+            path = Path(folder) / str(len(frames))
+            with exchange.journal(path, protocol.FRAME) as (key, publish):
+                request = dict(template, launch=None, session=session, attempt=attempt, forkOf=origin,
+                               resume=thread or digest(encode(["thread", session])),
+                               parent=digest(previous) if previous else None)
+                publish(dict(request=request, before=protocol.request_id(key, request)))
+            frames.append(path.read_bytes())
+            return frames[-1]
+
+        with TemporaryDirectory() as folder:
+            first = start(a, b)
+            second = start(b, c)
+            cycle = start(c, a)
+            repeated = start(a, b, previous=first, attempt=2)
+            changed = start(a, c, previous=first, attempt=2)
+            detached = start(a, None, attempt=4)
+            acquired = start(template["session"], b, previous=initial, attempt=2, thread=parent["thread"])
+            switched = start(template["session"], None, attempt=3)
+            self_fork = start(c, c)
+            with self.assertRaisesRegex(ValueError, "fork origin"):
+                turns.inspect(self_fork)
+
+        # Each disclosed start has a valid signature and position. Even
+        # a fresh trusted root cannot resolve the contradictory ancestry.
+        selected = [first, second, cycle]
+        records = [[1, digest(raw)] for raw in selected]
+        root, ids, hidden = merkle.Index(records).select(1, [])
+        packet = dict(schema=turns.INTERRUPTIONS, root=root, since=0, hidden=hidden,
+                      selected=[[i, [json.loads(selected[i])]] for i in ids])
+        for lib in (native.library(), None):
+            with patch.object(native, "library", return_value=lib):
+                base = turns.SignedTurns([initial, first])
+                watch = base.watch([None])
+                before = watch.sweep()
+                for suffix in ([self_fork], [second, cycle], [changed], [detached], [acquired], [switched]):
+                    for indexed in [False, True]:
+                        with self.assertRaises(ValueError):
+                            turns.SignedTurns([initial, first, *suffix], interruptions=indexed)
+                    with self.assertRaises(ValueError):
+                        watch.append(2, suffix)
+                    self.assertEqual(watch.sweep(), before)
+                with self.assertRaisesRegex(ValueError, "fork origin"):
+                    turns.follow([(packet, turns._cut(root))])
+                self.assertEqual(watch.append(2, [second, repeated]), [True, False])
+                history = turns.SignedTurns([initial, first, second, repeated])
+                self.assertEqual(history.sweep([None]), watch.sweep())
+                self.assertEqual([r["outcome"] for r in history.compare()["rows"]],
+                                 ["recorded", "unknown", "unknown", "dependent"])
+
     def test_one_encoding_covers_the_signature_and_the_whole_canonical_line(self):
         from loop_review import turns, witness
         raw = turns.example()[0][0]

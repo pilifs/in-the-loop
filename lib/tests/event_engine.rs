@@ -2605,7 +2605,7 @@ fn indexed_edits_match_every_decision_request_and_state_on_interleaved_slots() {
 fn a_gap_allows_an_absent_predecessor_but_cannot_reassign_one() {
     use continuity::{gaps, Error, Invalid, Occurrence};
     let first = Occurrence {
-        issuer: 0, receipt: 10, stream: 0, position: 1, parent: None,
+        issuer: 0, receipt: 10, stream: 0, origin: None, position: 1, parent: None,
         resume: None, observed: Some(5), complete: true,
     };
     let other = Occurrence { stream: 1, issuer: 1, receipt: 11, observed: Some(6), ..first };
@@ -2642,7 +2642,7 @@ fn tentative_starts_never_replace_an_issuer_or_take_an_already_bound_position() 
     use continuity::{gaps, Error, Invalid, Log, Occurrence, Starts};
     let policy = Starts::RetryUnbound;
     let failed = Occurrence {
-        issuer: 1, receipt: 11, stream: 0, position: 1, parent: None,
+        issuer: 1, receipt: 11, stream: 0, origin: None, position: 1, parent: None,
         resume: None, observed: None, complete: false,
     };
     let retry = Occurrence { issuer: 2, receipt: 12, observed: Some(7), complete: true, ..failed };
@@ -2679,7 +2679,7 @@ fn tentative_starts_never_replace_an_issuer_or_take_an_already_bound_position() 
 
     let id = |n| [n as u8; 32];
     let rows = full.map(|r| (Occurrence {
-        receipt: id(r.receipt), issuer: id(r.issuer), stream: id(r.stream), position: r.position,
+        receipt: id(r.receipt), issuer: id(r.issuer), stream: id(r.stream), origin: r.origin.map(id), position: r.position,
         parent: r.parent.map(id), resume: r.resume.map(id), observed: r.observed.map(id), complete: r.complete,
     }, u64::from(!r.complete)));
     let mut log = Log::new(policy);
@@ -2699,11 +2699,11 @@ fn a_refused_suffix_preserves_the_authenticated_cut_and_all_stream_claims() {
     use evidence::{Index, Record};
 
     let a = Occurrence {
-        receipt: [1; 32], issuer: [11; 32], stream: [21; 32], position: 1,
+        receipt: [1; 32], issuer: [11; 32], stream: [21; 32], origin: None, position: 1,
         parent: None, resume: None, observed: Some([31; 32]), complete: true,
     };
     let b = Occurrence {
-        receipt: [2; 32], issuer: [12; 32], stream: [22; 32], position: 9,
+        receipt: [2; 32], issuer: [12; 32], stream: [22; 32], origin: None, position: 9,
         resume: Some([32; 32]), observed: None, complete: false, parent: Some([40; 32]),
     };
     let c = Occurrence {
@@ -5055,7 +5055,7 @@ fn growing_prompt_sweeps_keep_the_original_gaps_and_connect_later_sessions() {
     use turns::{Forks, Observation, Turn, Watch};
     let row = |i, session, run: Option<u8>, parent: Option<u8>, complete| Observation {
         claim: Occurrence {
-            issuer: [i; 32], receipt: [i + 10; 32], stream: [session; 32], complete,
+            issuer: [i; 32], receipt: [i + 10; 32], stream: [session; 32], origin: None, complete,
             observed: Some([session + 20; 32]), resume: parent.map(|_| [session + 20; 32]),
             parent: parent.map(|p| [p + 10; 32]), position: if parent.is_some() { 2 } else { 1 },
         },
@@ -5211,7 +5211,7 @@ fn signed_alternatives_require_a_complete_projection_before_revising_links() {
     use turns::{Observation, Watch};
     let event = |id, complete: bool| Observation {
         claim: Occurrence {
-            issuer: [id; 32], receipt: [id + 10; 32], stream: [id + 20; 32],
+            issuer: [id; 32], receipt: [id + 10; 32], stream: [id + 20; 32], origin: None,
             parent: None, resume: None, observed: complete.then_some([id + 30; 32]),
             position: 1, complete,
         },
@@ -5237,4 +5237,67 @@ fn signed_alternatives_require_a_complete_projection_before_revising_links() {
     let after = watch.summaries();
     assert_eq!((after[1].lost, after[1].tagged), (1, 0));
     assert_eq!(after[1].dependent, 2);
+}
+
+#[test]
+fn fork_ancestry_is_immutable_acyclic_and_atomic_across_out_of_order_families() {
+    use continuity::{Error, Invalid, Log, Occurrence, Starts};
+    let id = |n: u64| sha256(&n.to_le_bytes());
+    let fork = |child, parent| (Occurrence {
+        issuer: id(child + 100_000), receipt: id(child + 200_000),
+        stream: id(child), position: 1, origin: Some(id(parent)), parent: None,
+        resume: Some(id(child + 300_000)), observed: Some(id(child + 300_000)), complete: true,
+    }, 0);
+    let mut log = Log::new(Starts::RetryUnbound);
+    let refused = |offset| Err(Error { offset, reason: Invalid::Origin });
+    assert_eq!(log.append(0, &[fork(1, 1)]), refused(0));
+    let (mut first, _) = fork(1, 2);
+    first.resume = None;
+    assert_eq!(log.append(0, &[(first, 0)]), refused(0));
+    // Two roots still unseen. Either may turn out to be a fork itself.
+    assert_eq!(log.append(0, &[fork(1, 2), fork(3, 2), fork(4, 5)]), Ok(vec![true; 3]));
+    let cut = log.index().root().unwrap();
+    assert_eq!(log.append(3, &[fork(2, 4), fork(5, 3)]), refused(4));
+    assert_eq!(log.index().root().unwrap(), cut);
+    assert_eq!(log.append(3, &[fork(5, 1)]), Ok(vec![true]));
+    assert_eq!(log.append(4, &[fork(2, 4)]), refused(4));
+    let (prior, _) = fork(3, 2);
+    let next = Occurrence {
+        issuer: id(900), receipt: id(901), position: 2,
+        parent: Some(prior.receipt), ..prior
+    };
+    for origin in [None, Some(id(9))] {
+        assert_eq!(log.append(4, &[(Occurrence { origin, ..next }, 0)]), refused(4));
+    }
+    assert_eq!(log.append(4, &[(next, 0)]), Ok(vec![false]));
+    let mut chain = Log::default();
+    for first in (0..4096).step_by(64) {
+        let batch: Vec<_> = (first as u64..first as u64 + 64).map(|n| fork(n, n + 1)).collect();
+        assert_eq!(chain.append(first, &batch), Ok(vec![true; 64]));
+    }
+    assert_eq!(chain.append(4096, &[fork(4096, 0)]), refused(4096));
+}
+
+#[test]
+fn a_wrong_thread_report_cannot_rebind_an_interrupted_or_omitted_context() {
+    use continuity::{gaps, Error, Invalid, Occurrence};
+    let first: Occurrence = serde_json::from_str(
+        r#"{"receipt":1,"issuer":10,"stream":0,"position":1,"parent":null,"resume":null,"observed":22,"complete":true}"#
+    ).unwrap();
+    assert_eq!(first.origin, None);
+    assert!(!serde_json::to_string(&first).unwrap().contains("origin"));
+    let mismatch = Occurrence {
+        position: 2, parent: Some(1), receipt: 2, issuer: 11, resume: Some(22),
+        observed: Some(23), complete: false, ..first
+    };
+    let next = Occurrence {
+        position: 3, parent: Some(2), receipt: 3, issuer: 12, resume: Some(22), ..first
+    };
+    let changed = Occurrence { observed: Some(23), resume: Some(23), ..next };
+    let error = |offset, reason| Err(Error { offset, reason });
+    assert_eq!(gaps(&[first, mismatch, next]), Ok(vec![false; 3]));
+    assert_eq!(gaps(&[first, mismatch, changed]), error(2, Invalid::Resume));
+    assert_eq!(gaps(&[first, changed]), error(1, Invalid::Resume));
+    assert_eq!(gaps(&[first, Occurrence { origin: Some(20), ..next }]), error(1, Invalid::Origin));
+    assert_eq!(gaps(&[first, Occurrence { complete: true, ..mismatch }]), error(1, Invalid::Resume));
 }

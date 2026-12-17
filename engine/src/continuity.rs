@@ -14,6 +14,10 @@ pub struct Occurrence<K = u32> {
     pub receipt: K,
     pub issuer: K,
     pub stream: K,
+    /// The stream from which this one was forked, if any. This names
+    /// no particular state or position in the original stream.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub origin: Option<K>,
     pub position: u64,
     pub parent: Option<K>,
     pub resume: Option<K>,
@@ -46,6 +50,7 @@ pub enum Invalid {
     Position,
     Issuer,
     Owner,
+    Origin,
     Parent,
     Resume,
 }
@@ -87,9 +92,34 @@ struct Claims<K> {
     owners: HashMap<K, K>,
     issuers: HashSet<K>,
     commitments: HashSet<K>,
+    // Only forked families need union-find entries. Representatives
+    // describe connectivity only. The exact origin stays in previous.
+    families: HashMap<K, (K, u8)>,
 }
 
 impl<K: Copy + Hash + Eq> Claims<K> {
+    // Each stream declares at most one origin. Before its first
+    // declaration it can have children but no parent. Linking it to a
+    // member of its own component would therefore close a directed cycle.
+    // Union by rank bounds lookup depth without mutating the prefix.
+    fn join(&self, delta: &mut HashMap<K, (K, u8)>, stream: K, origin: K) -> bool {
+        let root = |mut key| loop {
+            let Some(&(parent, rank)) = delta.get(&key).or_else(|| self.families.get(&key))
+                else { break (key, 0) };
+            if parent == key { break (key, rank); }
+            key = parent;
+        };
+        let mut left = root(stream);
+        let mut right = root(origin);
+        if left.0 == right.0 { return false; }
+        if left.1 < right.1 { std::mem::swap(&mut left, &mut right); }
+        delta.insert(right.0, left);
+        if left.1 == right.1 {
+            delta.insert(left.0, (left.0, left.1 + 1));
+        }
+        true
+    }
+
     // Mutate a disposable suffix only. Even an omitted parent reserves a
     // commitment across the entire selection, including other streams.
     fn check<'a>(
@@ -120,12 +150,17 @@ impl<K: Copy + Hash + Eq> Claims<K> {
                     return Err(reject(Invalid::Owner));
                 }
             }
-            if row.complete && row.observed.is_none() {
+            if row.complete && (row.observed.is_none()
+                || row.resume.is_some() && row.resume != row.observed)
+            {
                 return Err(reject(Invalid::Resume));
             }
             let prior = delta.previous.insert(row.stream, (first + i, *row))
                 .or_else(|| self.previous.get(&row.stream).copied());
             if let Some((previous, prior)) = prior {
+                if row.origin != prior.origin {
+                    return Err(reject(Invalid::Origin));
+                }
                 if starts == Starts::RetryUnbound && prior.unbound() {
                     // Never infer a causal parent from a repeated start.
                     // The retry remains downstream of the failed occurrence.
@@ -146,15 +181,22 @@ impl<K: Copy + Hash + Eq> Claims<K> {
                 if prior.position >= row.position {
                     return Err(reject(Invalid::Position));
                 }
+                // A failed attempt can report the wrong context.
+                // The requested binding survives even a missing close.
+                let bound = prior.resume.or(prior.observed);
+                if bound.is_some() && row.resume != bound {
+                    return Err(reject(Invalid::Resume));
+                }
                 if row.position - prior.position == 1 {
                     if row.parent != Some(prior.receipt) {
                         return Err(reject(Invalid::Parent));
                     }
-                    if prior.complete && row.resume != prior.observed {
-                        return Err(reject(Invalid::Resume));
-                    }
                     gaps.push(false);
                     continue;
+                }
+            } else if let Some(origin) = row.origin {
+                if row.resume.is_none() || !self.join(&mut delta.families, row.stream, origin) {
+                    return Err(reject(Invalid::Origin));
                 }
             }
             if let Some(parent) = row.parent {
@@ -176,6 +218,7 @@ impl<K: Copy + Hash + Eq> Claims<K> {
             self.owners.extend(delta.owners);
             self.issuers.extend(delta.issuers);
             self.commitments.extend(delta.commitments);
+            self.families.extend(delta.families);
         }
     }
 }

@@ -29,6 +29,8 @@ def validate(request):
     for name in fixed | optional:
         if name in fixed or request[name] is not None:
             unhex(request[name])
+    if request["forkOf"] == request["session"]:
+        raise ValueError("inconsistent fork origin")
     n = request["attempt"]
     if (type(n) is not int or n < 1 or (n > 1 and not request["resume"])
             or (request["parent"] and n == 1)

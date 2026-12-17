@@ -220,9 +220,16 @@ The [example](examples/attribution.rs) checks both kinds of loss after each of 1
 
 [Continuity](src/continuity.rs) checks ordered selections of independently signed occurrences using one-time keys.
 The importer verifies signatures, validates the envelope and interns opaque commitments first.
-For each stream, positions increase and an adjacent occurrence names its exact parent.
-After a complete close its continuation must match the next resume.
-An incomplete close leaves the earlier outcome unresolved. The replay rule propagates that uncertainty.
+For each stream, positions increase and an adjacent occurrence names its exact parent receipt.
+Once bound, the context must match every subsequent resume, including after a gap.
+An incomplete close leaves the earlier outcome unresolved. A failed resume reporting a different context cannot transfer the binding.
+
+Use `origin: None` in Rust `continuity::Occurrence` literals for independent streams. The serialized form still omits this field and accepts earlier records.
+For a fork, set `origin` to the parent stream's key on every occurrence. The first visible record needs a resume context.
+The origin names a stream. It gives no evidence of the exact prefix inherited, so the first resumed record still has a gap.
+A stream cannot acquire, lose or change its origin. Parent streams may appear later or remain undisclosed.
+A self-reference or cycle returns `Invalid::Origin`. Union by rank checks each new fork without walking the entire chain.
+The log stages the changes alongside its other claims. Even a cycle at the last record of a batch leaves the previous forest intact.
 
 The default `gaps` and `Log::default()` require unique positions.
 For producers that allocate the first durable position only when a context binds, use `Starts::RetryUnbound.gaps(&rows, None)` and `Log::new(Starts::RetryUnbound)`.

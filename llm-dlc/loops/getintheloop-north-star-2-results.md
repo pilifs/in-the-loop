@@ -4,6 +4,24 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can a signed session change its parent?
+
+**The earlier reader accepted 46 of 48 deliberately inconsistent signed histories.** A complete second turn could claim that its independent session was now a fork of itself and still supply a recorded reply.
+The [continuity check](../../engine/src/continuity.rs) now refuses all 48 cases.
+The cases include changed parents, circular ancestry, a replacement thread after a gap and an attempt to adopt a thread reported by a failed resume.
+They were generated specifically to test contradictions and provide no estimate of their frequency in practice.
+
+The Rust, Python and isolated [portable reader](../tools/loop_review/turns.md#verify-a-selection) each reproduced all 48 valid controls from `7d3bfecc7bc5` byte for byte.
+Each refused 96 invalid imports, 190 contradictory updates and 96 stale offsets. A corrected update at the same offset still succeeded.
+Twenty partial disclosure comparisons also caught the contradictions visible in the selected interruptions.
+A separate check used 74,448 generated records in 768 families. All 380 cyclic histories were refused at the expected edge and could continue from the previous cut.
+
+The actual adapter's fork command with a stand-in client produced two parent turns and two child turns.
+Both parent replies were supported. The first child reply was unknown and the second depended on it, whether the child appeared first or between parent turns.
+The local signature names the parent session without attesting to the inherited prefix.
+No provider or live session participated.
+Existing serialized occurrences without a fork still read unchanged. Rust callers constructing an occurrence directly now specify `origin: None` for that case.
+
 ## Did an edit become cheaper or did a link disappear?
 
 **When a second client claimed the same work cycle, the count of affected passes fell from two to one. The missing job became ambiguous.**
