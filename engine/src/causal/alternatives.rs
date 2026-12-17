@@ -62,6 +62,12 @@ impl<K: Copy + Hash + Eq> Alternatives<K> {
 
     pub fn next_offset(&self) -> u64 { self.next }
 
+    /// Whether the next read of this context would inherit a divergence.
+    pub fn blocked(&self, choice: usize, key: &K) -> Option<bool> {
+        self.first.get(choice)?;
+        Some(self.blocked.get(key).is_some_and(|words| words[choice / 64] >> (choice % 64) & 1 != 0))
+    }
+
     /// One zero-based choice, including occurrences that did not write.
     pub fn summary(&self, choice: usize) -> Option<Choice> {
         let first = *self.first.get(choice)?;

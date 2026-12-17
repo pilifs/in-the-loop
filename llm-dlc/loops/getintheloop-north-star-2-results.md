@@ -4,6 +4,31 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How soon does a reviewer learn the effect of the next eight turns?
+
+**A [growing comparison](../tools/loop_review/turns.md#keep-comparing-while-the-run-grows) checked eight new signed receipts and encoded all 256 alternatives in 2.59 ms.**
+In the small stand-in example a proposed prompt initially cost one reply. Three turns later it cost three.
+All three reports matched full replays byte for byte, including through the standalone reader with the network disabled.
+The combined three lines had SHA-256 `8051b992b53a9e2e437d2477790bb2e7d15454297dc11b2a23a09dc45bec5a10`.
+A batch for a different order of alternatives, a stale parent and a floating-point offset were each refused. The next valid batch still produced the original result.
+
+| [Signed comparison](../../engine/README.md#continue-a-prompt-sweep-across-new-observations) | Rust through Python | Source reader |
+|---|---:|---:|
+| Verify the first 4,096 receipts | 885.04 ms | 805.83 ms |
+| Prepare and cross-check all 256 choices | 64.52 ms | 547.79 ms |
+| Check eight new receipts and encode the sweep | 2.59 ms | 261.06 ms |
+| Rebuild the final 4,232-receipt sweep | 942.68 ms | 1,149.87 ms |
+
+Each column gives the medians across three alternating runs on CPU 6 of the shared AMD Ryzen AI Max+ 395, Python 3.14.4 and rustc 1.99.1 release.
+Each run measured 17 updates and reported their median. The first and last matched full imports. The last report was 111,257 bytes.
+The synthetic sessions were independent at first. Later shared runs joined them in pairs.
+The source reader kept compact inputs and replayed each candidate at each cut. Both readers checked new signatures only once on the incremental path.
+The measurements exclude receipt generation, signing, startup and I/O. The comparison omits job links and issues no request.
+
+In a separate signed differential test, each reader agreed with a scalar implementation on 653,032 individual decisions across 48 cuts.
+The six generated selections included retries, missing context, interrupted replies, shared launches and up to 4,096 alternatives.
+Both readers refused 144 invalid inputs apiece and preserved earlier results. The original eight-turn journal and report pins still reproduce.
+
 ## Can a comparison keep up as independent histories meet?
 
 The [streaming example](../../engine/README.md#follow-alternatives-as-observations-arrive) processed 1,048,576 synthetic events across 1,024 alternatives in 53.86 ms.
@@ -2257,7 +2282,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for complete handover threshold surveys, replicated inbox rehearsal, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, coordinated prompt edits and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
+The checkout uses the compiled core for growing prompt comparisons, complete handover threshold surveys, replicated inbox rehearsal, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, coordinated prompt edits and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.

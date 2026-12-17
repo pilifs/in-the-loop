@@ -454,6 +454,76 @@ PY
 
 This last comparison has identical decisions under two distinct proposals. The sweep retains the blocked edit's commitment.
 
+## Keep comparing while the run grows
+
+Suppose the edit at turn 2 initially costs one reply. Does it still look as cheap when the next six turns arrive?
+Start a comparison on the two signed receipts. Each update checks only the new signatures and returns the same counts as reopening the whole selection.
+
+```sh
+PYTHONPATH=llm-dlc/tools python3 - <<'PY'
+from loop_review import digest, encode, turns
+
+receipts, edit = turns.example()
+proposals = [None, edit]
+original = turns.SignedTurns(receipts[:2])
+watch = original.watch(proposals)
+for end in (2, 5, 8):
+    first = watch.count
+    if first < end:
+        watch.append(first, receipts[first:end])
+    report = watch.sweep()
+    before, after = report["choices"]
+    print(end, before["recorded"] - after["recorded"], digest(encode(report)))
+    assert report == turns.SignedTurns(receipts[:end]).sweep(proposals)
+assert len(original) == 2
+assert len(watch.interruptions()["selected"]) == 1
+PY
+```
+
+By turn 5 the edit costs three replies. The interruption at 6 blocks turn 7 even on the original.
+The final sweep SHA-256 is `b5ab689aeefab5d8a6bc144f6730508207a340c0c57278eb1f2f1be7c7b86b61`.
+The last assertion in the loop is a full check. Leave it out on the fast path.
+The same writer can issue [interruption packets](#produce-updates-as-receipts-arrive) for the originals at any accepted cut.
+
+To run the comparison over a private pipe, prepare this two-turn fork and feed it the remaining receipts.
+
+```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/growing.XXXXXXXX")
+PYTHONPATH=llm-dlc/tools python3 - "$out" <<'PY'
+from pathlib import Path
+import sys
+from loop_review import digest, encode, turns
+
+out = Path(sys.argv[1])
+receipts, edit = turns.example()
+packet = turns.pack(receipts[:2], edit)
+(out / "start.loop").write_bytes(packet)
+(out / "pin").write_text(digest(packet))
+(out / "choices.json").write_bytes(encode([[], [2]]))
+with (out / "updates").open("wb") as stream:
+    for first, end, pin in [
+        (2, 5, "bc9dbe9abcee98c0d361c36ebd9eae68b8ac91f3a9979a13884d203065f74ae7"),
+        (5, 8, "1f94f2feb32668672349259bd2ed720831118db4ed175eda8f029ec2488dbcdb"),
+    ]:
+        batch = [r.decode("ascii") for r in receipts[first:end]]
+        stream.write(encode(dict(first=first, parentSha256=pin, receipts=batch)) + b"\n")
+PY
+python3 llm-dlc/tools/loop.py turns --fork "$out/start.loop" "$(cat "$out/pin")" \
+  --sweep "$out/choices.json" --stream-sweep < "$out/updates"
+```
+
+The first output line is the ordinary JSON sweep on the starting selection. Use `--expect-sweep` to require its digest before any output.
+For each input line supply the accepted count as `first`, the latest **sweep** digest as `parentSha256` and a nonempty array of original receipt strings.
+Use canonical JSON and LF as above. The parent binds the exact menu as well as the history.
+A refusal returns `refused: true`, the unchanged count and both digests. Correct the batch at that same position. Any refusal makes the final exit status 1.
+The pipe accepts no file paths or client commands in an update.
+
+Keep one writer per comparison. Choose all edits on the initial prefix. Each attempt number must fit in an unsigned 64-bit integer.
+Keep the original files to restart, change the menu, link jobs or open a detailed fork at a later cut.
+For an independent check on that cut, use the full selection with the same proposals and compare the returned sweep digest.
+The adapter signatures cover individual observations. The choice and order of receipts and any omissions remain the supplier's responsibility.
+
 ## Verify a selection
 
 Pass one or more receipt files in review order, starting with the first turn of each session.

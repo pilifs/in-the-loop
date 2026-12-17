@@ -134,34 +134,34 @@ use itl_engine::continuity::{Log, Occurrence};
 
 pub type Entries<'a> = Vec<(Occurrence<&'a str>, u64)>;
 
-pub fn append(log: &std::sync::Mutex<Log>, first: usize, rows: Entries<'_>) -> Option<Vec<u8>> {
+pub fn claim(row: Occurrence<&str>) -> Option<Occurrence<[u8; 32]>> {
     fn optional(value: Option<&str>) -> Option<Option<[u8; 32]>> {
         value.map_or(Some(None), |s| digest(s).map(Some))
     }
 
+    Some(Occurrence {
+        receipt: digest(row.receipt)?,
+        issuer: digest(row.issuer)?,
+        stream: digest(row.stream)?,
+        position: row.position,
+        parent: optional(row.parent)?,
+        resume: optional(row.resume)?,
+        observed: optional(row.observed)?,
+        complete: row.complete,
+    })
+}
+
+pub fn append(log: &std::sync::Mutex<Log>, first: usize, rows: Entries<'_>) -> Option<Vec<u8>> {
     let entries = rows.into_iter().map(|(row, labels)| {
-        Some((Occurrence {
-            receipt: digest(row.receipt)?,
-            issuer: digest(row.issuer)?,
-            stream: digest(row.stream)?,
-            position: row.position,
-            parent: optional(row.parent)?,
-            resume: optional(row.resume)?,
-            observed: optional(row.observed)?,
-            complete: row.complete,
-        }, labels))
+        Some((claim(row)?, labels))
     }).collect::<Option<Vec<_>>>()?;
     let result = log.lock().ok()?.append(first, &entries);
     serde_json::to_vec(&result).ok()
 }
 
-pub fn read(log: &std::sync::Mutex<Log>, count: u64, since: u64, mask: u64) -> Option<Vec<u8>> {
-    let (root, selection) = {
-        let guard = log.lock().ok()?;
-        let index = guard.index();
-        if count != index.count() { return None; }
-        let selection = if since == 0 { index.select(mask, &[]) } else { index.since(since, mask) };
-        (index.root().ok()?, selection.ok()?)
-    };
-    encode(root, selection)
+pub fn read(log: &Log, count: u64, since: u64, mask: u64) -> Option<Vec<u8>> {
+    let index = log.index();
+    if count != index.count() { return None; }
+    let selection = if since == 0 { index.select(mask, &[]) } else { index.since(since, mask) };
+    encode(index.root().ok()?, selection.ok()?)
 }

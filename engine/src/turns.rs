@@ -3,6 +3,8 @@
 //! context must route to one owner slot. IDs are dense in that namespace.
 mod trace;
 pub use trace::{trace, trace_edits, Trace};
+mod watch;
+pub use watch::{Observation, Watch};
 mod forks;
 pub use forks::Forks;
 mod sweep;

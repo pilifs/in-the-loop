@@ -45,6 +45,7 @@ fn digest(s: &str) -> Option<[u8; 32]> {
 
 enum Prepared {
     Log(Mutex<continuity::Log>),
+    Watch(Mutex<itl_engine::turns::Watch>),
     Prompts(itl_engine::turns::Forks),
     Exchange(feed::Exchange),
     Capture(observations::Capture),
@@ -65,7 +66,8 @@ enum Prepared {
 }
 
 #[derive(Deserialize)]
-enum Prepare {
+enum Prepare<'a> {
+    PromptWatch(#[serde(borrow)] observations::Arrivals<'a>, Vec<observations::Edits>),
     Log,
     TurnLog,
     Prompts(Vec<observations::Row>),
@@ -107,6 +109,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let table = match serde_json::from_slice(bytes).ok()? {
+            Prepare::PromptWatch(rows, edits) => Prepared::Watch(Mutex::new(observations::watch(rows, edits)?)),
             Prepare::Log => Prepared::Log(Mutex::default()),
             Prepare::TurnLog => Prepared::Log(Mutex::new(continuity::Log::new(continuity::Starts::RetryUnbound))),
             Prepare::Prompts(rows) => Prepared::Prompts(observations::prompts(rows)?),
@@ -207,6 +210,8 @@ enum Operation<'a> {
     TurnContinuity(Vec<continuity::Occurrence>, Option<Vec<u64>>),
     AppendLog(usize, #[serde(borrow)] evidence::Entries<'a>),
     ReadLog(u64, u64, u64),
+    AppendPrompts(usize, #[serde(borrow)] observations::Arrivals<'a>),
+    ReadPrompts(u64),
     Stream(#[serde(borrow)] observations::Close<'a>),
     TurnSurvey(Vec<observations::Row>),
     TurnTrace(String, Vec<observations::Row>, observations::Targets),
@@ -254,7 +259,22 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
             return evidence::append(log, first, rows).ok_or(Error::Unknown(0));
         }
         (Prepared::Log(log), Operation::ReadLog(count, since, mask)) => {
-            return evidence::read(log, count, since, mask).ok_or(Error::Unknown(0));
+            let guard = log.lock().map_err(|_| Error::Unknown(0))?;
+            return evidence::read(&guard, count, since, mask).ok_or(Error::Unknown(0));
+        }
+        (Prepared::Watch(watch), Operation::ReadLog(count, since, mask)) => {
+            let guard = watch.lock().map_err(|_| Error::Unknown(0))?;
+            return evidence::read(guard.log(), count, since, mask).ok_or(Error::Unknown(0));
+        }
+        (Prepared::Watch(watch), Operation::AppendPrompts(first, rows)) => {
+            let arrivals = observations::arrivals(rows).ok_or(Error::Unknown(0))?;
+            let result = watch.lock().map_err(|_| Error::Unknown(0))?.append(first, &arrivals);
+            return serde_json::to_vec(&result).map_err(|_| Error::TooLarge);
+        }
+        (Prepared::Watch(watch), Operation::ReadPrompts(count)) => {
+            let guard = watch.lock().map_err(|_| Error::Unknown(0))?;
+            if guard.log().index().count() != count { return Err(Error::Unknown(0)); }
+            return serde_json::to_vec(&guard.summaries()).map_err(|_| Error::TooLarge);
         }
         (Prepared::Prompts(forks), Operation::PromptBaseline) => {
             return observations::baseline(forks).ok_or(Error::TooLarge);

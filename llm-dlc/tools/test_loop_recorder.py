@@ -328,3 +328,62 @@ class RecorderTests(TestCase):
         self.assertTrue(raw.endswith(b'["invalid"]]'))
         self.assertNotIn(b'"message"', raw)
         self.assertNotIn(a.encode(), raw)
+
+    def test_growing_sweep_retains_no_old_reply_on_a_changed_path(self):
+        receipts, edit = turns.example()
+        other = dict(edit, at=4)
+        menu = [None, edit, other, [edit, other]] * 17
+        for backend in (native.library(), None):
+            with mock.patch.object(native, "library", return_value=backend):
+                original = turns.SignedTurns(receipts[:4])
+                snapshot = original.sweep(menu)
+                with mock.patch.object(turns, "inspect", wraps=turns.inspect) as check:
+                    watch = original.watch(menu)
+                    self.assertEqual(watch.sweep(), snapshot)
+                    self.assertEqual(watch.append(4, iter(receipts[4:6])), [False, False])
+                    self.assertEqual(check.call_count, 2)
+                view = turns.SignedTurns(receipts[:6], interruptions=True)
+                for invalid in ([receipts[6], receipts[0]], [receipts[6], receipts[7][:-1]], []):
+                    with self.assertRaises(ValueError):
+                        watch.append(6, invalid)
+                    self.assertEqual(watch.sweep(), view.sweep(menu))
+                    self.assertEqual(watch.interruptions(4), view.interruptions(4))
+                with self.assertRaises(ValueError):
+                    watch.append(5, receipts[6:])
+                watch.append(6, receipts[6:])
+                full = turns.SignedTurns(receipts, interruptions=True)
+                self.assertEqual(watch.interruptions(), full.interruptions())
+                self.assertEqual(watch.history_sha256, full.sha256)
+                watch.sweep()["choices"][1]["proposal"].clear()
+                self.assertEqual(watch.sweep(), full.sweep(menu))
+                self.assertEqual(original.sweep(menu), snapshot)
+                self.assertEqual(watch.sweep()["choices"][1]["recorded"], 3)
+                with self.assertRaises(ValueError):
+                    full.watch([dict(edit, at=7)])
+
+    def test_signed_updates_bind_the_last_sweep_and_refuse_private_bad_batches(self):
+        from io import BytesIO
+
+        receipts, edit = turns.example()
+        history = turns.SignedTurns(receipts[:2])
+        pin = "bc9dbe9abcee98c0d361c36ebd9eae68b8ac91f3a9979a13884d203065f74ae7"
+        next_pin = "1f94f2feb32668672349259bd2ed720831118db4ed175eda8f029ec2488dbcdb"
+        final_pin = "b5ab689aeefab5d8a6bc144f6730508207a340c0c57278eb1f2f1be7c7b86b61"
+
+        def batch(first, parent, items):
+            return encode(dict(first=first, parentSha256=parent, receipts=[r.decode() for r in items])) + b"\n"
+
+        watch = history.watch([None, edit])
+        data = (batch(2, pin, receipts[2:5]) + batch(5, pin, receipts[5:]) +
+                batch(5, next_pin, [receipts[5], b"private evidence"]) + batch(5, next_pin, receipts[5:]))
+        out = BytesIO()
+        with self.assertRaises(ValueError):
+            turns.stream_sweep(watch, BytesIO(data), out, next_pin)
+        self.assertEqual(out.getvalue(), b"")
+        self.assertEqual(turns.stream_sweep(watch, BytesIO(data), out, pin), 1)
+        self.assertNotIn(b"private evidence", out.getvalue())
+        responses = list(map(json.loads, out.getvalue().splitlines()))
+        self.assertEqual([r.pop("sweepSha256") for r in responses], [pin, next_pin, next_pin, next_pin, final_pin])
+        for pos, n in [(0, 2), (1, 5), (4, 8)]:
+            self.assertEqual(responses[pos], turns.SignedTurns(receipts[:n]).sweep([None, edit]))
+        self.assertEqual(responses[2:4], [dict(refused=True, count=5, historySha256=responses[1]["historySha256"])] * 2)

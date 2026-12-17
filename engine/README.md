@@ -290,6 +290,25 @@ Each proposal changes an early prompt and the last one. All known suffix lengths
 Request hashing and summary construction are included. Signing, startup, reading files, job links, report encoding and model responses are excluded.
 The original selection digest varies as keys change. The choices digest must agree across readers.
 
+### Continue a prompt sweep across new observations
+
+[`turns::Watch`](src/turns/watch.rs) checks an initial selection and the complete menu of replacements.
+It keeps the original in position zero of [the streaming comparison](#follow-alternatives-as-observations-arrive).
+The remaining summaries follow proposal order. Use stable session and launch commitments throughout.
+Each append checks every new occurrence before advancing either the interruption index or any alternative.
+The [Python adapter](../llm-dlc/tools/loop_review/turns.md#keep-comparing-while-the-run-grows) checks the starting sweep against the graph and returns the existing report format at each cut.
+
+```sh
+ITL_ENGINE=rust taskset -c 6 python3 engine/review_benchmark.py --prompt-updates
+ITL_ENGINE=python taskset -c 6 python3 engine/review_benchmark.py --prompt-updates
+```
+
+These commands generate 4,232 locally signed stand-in receipts across 64 sessions, including 17 starts without a close.
+The initial 4,096 observations establish 256 alternatives. A further 17 batches of eight turns join previously independent sessions through shared runs.
+The benchmark checks the first and last updates against full signature verification and replay.
+It times opening the parent, preparing the comparison, the median update through JSON encoding, and rebuilding the last sweep from the start.
+It excludes generation, signing, interpreter startup, disk and dispatch.
+
 ### Replay prerequisites at a recorded instant
 
 The [precedence index](src/precedence.rs) accepts one optional predecessor and one result per occurrence.

@@ -38,6 +38,8 @@ def arguments(p):
     p.add_argument("--survey", action="store_true",
                    help="show replies lost by changing each supported original prompt independently")
     p.add_argument("--sweep", type=Path, help="compare a JSON array of subsets of the proposed turn numbers")
+    p.add_argument("--stream-sweep", action="store_true",
+                   help="follow new signed receipt batches on stdin for a fixed --sweep")
     p.add_argument("--select", type=int, help="open one alternative by its one-based position in --sweep")
     p.add_argument("--expect-sweep", help="require this digest of all prompt alternatives and their effects")
     journal = p.add_mutually_exclusive_group()
@@ -347,14 +349,22 @@ class SignedTurns:
 
     def sweep(self, proposals, *, jobs=None):
         """Compare complete alternatives, each against the same original receipts."""
+        return self._sweep(*self._menu(proposals), jobs)
+
+    def watch(self, proposals):
+        """Continue comparing these alternatives as original receipts arrive."""
+        return Watch(self, proposals)
+
+    def _menu(self, proposals):
         if type(proposals) is not list or not 1 <= len(proposals) <= 4096:
             raise ValueError("supply a list of 1 to 4096 prompt alternatives")
-        forks = self._forks
-        # A reviewer can reuse the same edit in many alternatives. Commit
-        # to each distinct request once, return detached proposals throughout.
+        # Bind each distinct proposed request once across all alternatives.
         cache = {}
-        edits = [targets(p, len(self)) for p in proposals]
-        trials = [forks._requests_for(group, cache) for group in edits]
+        groups = [targets(p, len(self)) for p in proposals]
+        return groups, [self._forks._requests_for(group, cache) for group in groups]
+
+    def _sweep(self, groups, trials, jobs):
+        forks = self._forks
         report = dict(schema="factory-turn-sweep/v1", historySha256=self.sha256, baseline=self._coverage.copy())
         links = []
         if jobs is not None:
@@ -363,15 +373,7 @@ class SignedTurns:
             links = [(row["turn"] - 1, row["status"] == "passed") for row in original.pop("rows")]
             report["jobs"] = original
         totals = forks._sweep(trials, links)
-        choices = []
-        for n, (group, counts) in enumerate(zip(edits, totals, strict=True), 1):
-            lost, passed = counts.pop("lost"), counts.pop("tagged")
-            if counts["first"] is not None:
-                counts["first"] += 1
-            if jobs is not None:
-                counts.update(lostJobs=lost, lostPasses=passed)
-            choices.append(dict(number=n, proposal=_proposal(group), **counts))
-        return dict(report, choices=choices)
+        return dict(report, choices=_choices(groups, totals, jobs is not None))
 
     def select(self, proposals, number, *, expect_sweep=None, jobs=None, openings=(), survey=False):
         """Recompute the alternatives, then check the selected outcome by ordinary replay."""
@@ -391,6 +393,18 @@ class SignedTurns:
 
     def share(self, proposal):
         return _packet(self._receipts, proposal)
+
+
+def _choices(groups, totals, linked):
+    choices = []
+    for n, (group, counts) in enumerate(zip(groups, totals, strict=True), 1):
+        lost, passed = counts.pop("lost"), counts.pop("tagged")
+        if counts["first"] is not None:
+            counts["first"] += 1
+        if linked:
+            counts.update(lostJobs=lost, lostPasses=passed)
+        choices.append(dict(number=n, proposal=_proposal(group), **counts))
+    return choices
 
 
 def combine(receipts, proposal, others):
@@ -539,6 +553,25 @@ def _losses(losses):
     return dict(supported=sum(map(bool, lost)), lostReplies=lost)
 
 
+def _reference_replay(original, edits):
+    tape = original.copy()
+    for i, key in edits:
+        session, launch, gap, before, _, reply = tape[i]
+        tape[i] = (session, launch, gap, before, key, reply)
+    return portable_decisions(tape)
+
+
+def _reference_sweep(original, baseline, trials, links):
+    results = []
+    for edits in trials:
+        outcomes = [d for d, _ in _reference_replay(original, edits)]
+        counts = Counter(outcomes)
+        first = outcomes.index("fresh") if counts["fresh"] else None
+        lost = [tag for i, tag in links if baseline[i][0] == "recorded" and outcomes[i] != "recorded"]
+        results.append(dict({k: counts[k] for k in OUTCOMES}, first=first, lost=len(lost), tagged=sum(lost)))
+    return results
+
+
 class Forks:
     """Keep the original selection verified by read() for repeated offline edits."""
 
@@ -564,24 +597,10 @@ class Forks:
             edits.append((i, cache[i, prompt]))
         return edits
 
-    def _replay(self, edits):
-        tape = self._original.copy()
-        for i, key in edits:
-            session, launch, gap, before, _, reply = tape[i]
-            tape[i] = (session, launch, gap, before, key, reply)
-        return portable_decisions(tape)
-
     def _sweep(self, trials, links):
         if self._index:
             return self._index.query({"PromptSweep": (trials, links)})
-        results = []
-        for edits in trials:
-            outcomes = [d for d, _ in self._replay(edits)]
-            counts = Counter(outcomes)
-            first = outcomes.index("fresh") if counts["fresh"] else None
-            lost = [tag for i, tag in links if self._baseline[i][0] == "recorded" and outcomes[i] != "recorded"]
-            results.append(dict({k: counts[k] for k in OUTCOMES}, first=first, lost=len(lost), tagged=sum(lost)))
-        return results
+        return _reference_sweep(self._original, self._baseline, trials, links)
 
     def _trial(self, prompts, audit):
         edits = self._requests_for(prompts, {})
@@ -591,7 +610,7 @@ class Forks:
             check = audit or self._trials == 0 or (self._trials + 1) % 32 == 0
             changes = dict(self._index.query({"PromptChanges": (edits, check)}))
         else:
-            changes = {i: row for i, row in enumerate(self._replay(edits)) if row != self._baseline[i]}
+            changes = {i: row for i, row in enumerate(_reference_replay(self._original, edits)) if row != self._baseline[i]}
         self._trials += 1
         return dict(edits), changes
 
@@ -676,13 +695,23 @@ def _record(row):
     return [int(row["status"] != "complete"), row["receiptSha256"]]
 
 
+def _extend_history(history, first, rows):
+    for i, row in enumerate(rows, first):
+        if i:
+            history.update(b",")
+        history.update(encode(row["receiptSha256"]))
+
+
 class Publisher:
     """One private writer. Retain only commitments and the signed interruptions."""
 
     def __init__(self):
+        self._init(native.Prepared("TurnLog") if native.library() else None)
+
+    def _init(self, table):
         self._count = 0
         self._selected = {}
-        self._log = native.Prepared("TurnLog") if native.library() else None
+        self._log = table
         self._links = []
         # Keep the original canonical history commitment appendable. Finalize
         # both closing brackets on a copy so asking for a pin is constant work.
@@ -712,14 +741,12 @@ class Publisher:
             if type(raw) is not bytes:
                 raise ValueError("expected immutable turn receipt bytes")
             row = inspect(raw)
-            if i:
-                history.update(b",")
-            history.update(encode(row["receiptSha256"]))
             if row["status"] != "complete":
                 selected[i] = raw
             rows.append(dict(row, number=i + 1))
         if not rows:
             raise ValueError("supply an ordered selection of turn receipts")
+        _extend_history(history, first, rows)
         links = list(_links(rows, dense=False))
         # V1 accepts arbitrarily large attempt numbers. Keep the complete
         # selection reader available for those unusual single imports.
@@ -729,8 +756,7 @@ class Publisher:
         if first != self.count:
             raise ValueError("turn log advanced while reading this batch")
         if self._log and not wide:
-            entries = [(link, int(not link["complete"])) for link in links]
-            result = self._log.query({"AppendLog": [first, entries]})
+            result = self._advance(first, rows, links)
             if "Err" in result:
                 error = result["Err"]
                 _reject(error["reason"], error["offset"])
@@ -746,6 +772,10 @@ class Publisher:
             row["gap"] = gap
         return rows
 
+    def _advance(self, first, rows, links):
+        entries = [(link, int(not link["complete"])) for link in links]
+        return self._log.query({"AppendLog": [first, entries]})
+
     def interruptions(self, since=0):
         """Emit a fresh v1 packet. No receipt from the prefix is verified again."""
         if type(since) is not int or not self.count or not 0 <= since <= self.count:
@@ -758,6 +788,69 @@ class Publisher:
             root, ids, hidden = table.since(since, 1) if since else table.select(1, [])
         selected = [[i, [json.loads(line) for line in self._selected[i].splitlines()]] for i in ids]
         return dict(schema=INTERRUPTIONS, root=root, since=since, selected=selected, hidden=hidden)
+
+
+def _arrivals(rows, links):
+    return [(link, launch["run"] if (launch := row["request"]["launch"]) else None, row["before"])
+            for row, link in zip(rows, links, strict=True)]
+
+
+class Watch(Publisher):
+    """One writer, a fixed menu on a verified prefix and append-only original receipts."""
+
+    def __init__(self, selection, proposals):
+        groups, trials = selection._menu(proposals)
+        rows = selection._rows
+        links = list(_links(rows, dense=False))
+        if any(link["position"] >= 2**64 for link in links):
+            raise ValueError("attempt outside incremental range")
+        table = (native.Prepared({"PromptWatch": [_arrivals(rows, links), trials]})
+                 if native.library() else None)
+        self._init(table)
+        self._groups = groups
+        self._status = Counter(r["status"] for r in rows)
+        self._count = len(rows)
+        self._selected = {i: data for i, data in enumerate(selection._receipts) if not links[i]["complete"]}
+        _extend_history(self._history, 0, rows)
+        if not table:
+            self._trials = trials
+            self._links = links
+            self._tape = []
+            self._remember(rows)
+        # This also checks the fixed comparison against full scalar replays.
+        if encode(self.sweep()) != encode(selection._sweep(groups, trials, None)):
+            raise ValueError("growing comparison differs from the original sweep")
+
+    def _remember(self, rows):
+        # The standalone reader replays the compact projection from scratch.
+        for row in rows:
+            q = row["request"]
+            launch = q["launch"]
+            self._tape.append((q["session"], launch and launch["run"], row["gap"],
+                               row["before"], row["before"], row["reply"]))
+
+    def _advance(self, first, rows, links):
+        return self._log.query({"AppendPrompts": [first, _arrivals(rows, links)]})
+
+    def append(self, first, receipts):
+        """Consume one whole authenticated suffix or retain the previous comparison."""
+        rows = self._append(first, receipts)
+        self._status.update(r["status"] for r in rows)
+        if not self._log:
+            self._remember(rows)
+        return [row["gap"] for row in rows]
+
+    def sweep(self):
+        """Return a detached ordinary sweep, including the original history commitment."""
+        if self._log:
+            totals = self._log.query({"ReadPrompts": self.count})
+        else:
+            totals = _reference_sweep(self._tape, None, [[], *self._trials], [])
+        original = totals.pop(0)
+        baseline = dict({k: original[k] for k in OUTCOMES}, total=self.count, complete=self._status["complete"],
+                        unconfirmed=self._status["unconfirmed"], interrupted=self._status["interrupted"])
+        return dict(schema="factory-turn-sweep/v1", historySha256=self.history_sha256, baseline=baseline,
+                    choices=_choices(self._groups, totals, False))
 
 
 def interruptions(receipts, rows, since=0):
@@ -775,12 +868,32 @@ def interruptions(receipts, rows, since=0):
 
 def stream_interruptions(source, output):
     """One canonical JSON request per line. No file names or external actions."""
-    log = Publisher()
+    return _stream(Publisher(), source, output)
+
+
+def stream_sweep(watch, source, output, expected=None):
+    """Issue the pinned initial comparison and then one response per private batch."""
+    return _stream(watch, source, output, watch=True, expected=expected)
+
+
+def _stream(log, source, output, *, watch=False, expected=None):
+    def emit(response):
+        output.write(encode(response) + b"\n")
+        output.flush()
+
+    def compare(pin=None):
+        result = log.sweep()
+        head = _sweep_pin(result, pin)
+        emit(dict(result, sweepSha256=head))
+        return head
+
+    parent = compare(expected) if watch else None
+    fields = {"first", "receipts", "parentSha256"} if watch else {"first", "receipts"}
     refused = False
     for raw in source:
         try:
             batch = json.loads(raw)
-            if (type(batch) is not dict or set(batch) != {"first", "receipts"}
+            if (type(batch) is not dict or set(batch) != fields or batch.get("parentSha256") != parent
                     or type(batch["receipts"]) is not list or encode(batch) + b"\n" != raw
                     or not all(type(item) is str for item in batch["receipts"])):
                 raise ValueError("invalid batch")
@@ -789,12 +902,17 @@ def stream_interruptions(source, output):
         except (ValueError, TypeError, AttributeError, RecursionError, KeyError, IndexError, OverflowError):
             # Input errors must not echo private data, or end the stream.
             refused = True
-            result = dict(refused=True)
+            result = dict(count=log.count, historySha256=log.history_sha256, refused=True)
+            if watch:
+                result["sweepSha256"] = parent
+            emit(result)
         else:
-            packet = log.interruptions(first)
-            result = dict(packet=packet, rootSha256=_cut(packet["root"]))
-        output.write(encode(dict(result, count=log.count, historySha256=log.history_sha256)) + b"\n")
-        output.flush()
+            if watch:
+                parent = compare()
+            else:
+                packet = log.interruptions(first)
+                emit(dict(count=log.count, historySha256=log.history_sha256,
+                          packet=packet, rootSha256=_cut(packet["root"])))
     return int(refused)
 
 
@@ -952,6 +1070,8 @@ def check_choice(sweep, number, report):
 
 def run(args, offline):
     sys.addaudithook(offline)
+    if args.stream_sweep and (not args.sweep or args.select is not None or args.jobs or args.since is not None):
+        raise ValueError("--stream-sweep needs --sweep without a selected alternative, job history or --since")
     if args.sweep:
         if args.follow or args.stream_interruptions:
             raise ValueError("a prompt sweep needs a full turn selection")
@@ -981,6 +1101,7 @@ def run(args, offline):
         data, pin = (_example_bytes(), EXAMPLE) if args.example else (Path(args.fork[0]).read_bytes(), args.fork[1])
         others = ((Path(f).read_bytes(), key) for f, key in args.combine or ())
         selection, proposal = SignedTurns.open(data, pin, others, interruptions=bool(args.interruptions))
+        del data
     else:
         if args.combine:
             raise ValueError("--combine needs --fork or --example")
@@ -1009,6 +1130,10 @@ def run(args, offline):
     openings = [(int(n), role, text, proof) for n, role, text, proof in args.open or ()]
     if args.sweep:
         alternatives = _subsets(json.loads(args.sweep.read_bytes()), edits)
+        if args.stream_sweep:
+            watch = selection.watch(alternatives)
+            del selection
+            return stream_sweep(watch, sys.stdin.buffer, sys.stdout.buffer, args.expect_sweep)
         if args.select is None:
             result = selection.sweep(alternatives, jobs=args.jobs)
             _show_sweep(result, _sweep_pin(result, args.expect_sweep), args.json)

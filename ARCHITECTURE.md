@@ -818,6 +818,11 @@ It joins prior reads and writes before counting active changes, agreements, miss
 The caller supplies stable keys across batches and admissible changes. The core retains only counts, first changes and blocked contexts.
 The [prompt rule](engine/src/turns/sweep.rs) accounts for original interruptions, replies and linked submissions, checking sampled results against the same transition on one slot.
 The sweep digest covers the ordered alternatives and their effects. Selecting an alternative checks the counts against ordinary replay before sharing a fork. The fork and its report keep their existing formats.
+On a [growing selection](llm-dlc/tools/loop_review/turns.md#keep-comparing-while-the-run-grows), `SignedTurns.watch` checks the starting comparison against the full sweep.
+The [Rust writer](engine/src/turns/watch.rs) admits a whole suffix to the continuity log before updating any branch.
+It uses stable session and launch commitments across batches. A new shared run can join paths that originally belonged to different slots.
+`turns --sweep FILE --stream-sweep` checks the previous sweep pin and count on each update. The script authenticates new signatures and can export interruption proofs for the same original history.
+This comparison holds no authority to dispatch. A restart or a change to the menu needs the original receipts.
 A [shared fork](llm-dlc/tools/loop_review/turns.md#send-a-fork-without-disclosing-the-prompts) carries the signed frames in order and the reviewer’s proposed commitment under a separate file digest.
 The recipient recomputes the consequences. The command and script both submit local text and proof paths to the comparison, which checks each disclosure before reporting its position and role.
 Only the [projection](llm-dlc/tools/loop_review/turn_page.py) appears in the browser. No model provider attests to these records.

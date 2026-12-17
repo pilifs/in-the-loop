@@ -199,7 +199,7 @@ def launches():
               "audit_all_ms", round(full, 3), "survey_sha256", digest(expected))
 
 
-def _signed_turns(count, sessions, *, skip=None):
+def _signed_turns(count, sessions, *, skip=None, join_after=None):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from loop_review import turn_protocol, turns
 
@@ -215,6 +215,8 @@ def _signed_turns(count, sessions, *, skip=None):
         public = key.public_key().public_bytes_raw()
         q = dict(request, launch=None, session=digest(encode(["session", session])), parent=previous.get(session),
                  resume=thread if session in previous else None, attempt=1 + i // sessions)
+        if join_after is not None and i >= join_after:
+            q["launch"] = dict(run=digest(encode(["pair", session // 2])), leg=1, cycle=i + 1, kind="cycle")
         events = [["thread", thread], ["start"], ["message", reply], ["complete"]]
         result = dict(events=events, elapsedNs=7, exit=0, answer=reply, success=True, stream=digest(encode(events)))
         pair = [dict(request=q, before=turn_protocol.request_id(digest(public), q))]
@@ -271,6 +273,51 @@ def turn_updates():
     print("engine", "rust" if native.library() else "python", "receipts", len(rows), "batches", len(elapsed),
           "width", width, "initial_ms", round(initial, 3), "append_and_issue_ms", round(median(elapsed), 3),
           "last_from_scratch_ms", round(full, 3), "last_bytes", len(raw), "matches", report["unconfirmed"])
+
+
+def prompt_updates():
+    """One signed parent, then joins between previously independent sessions."""
+    from loop_review import turns
+
+    sys.addaudithook(offline)
+    width, prefix = 8, 4096
+    receipts = _signed_turns(prefix + 17 * width, 64, skip=256, join_after=prefix)
+    edits = [dict(at=2 + i * 2, prompt=digest(encode(["replacement", i]))) for i in range(8)]
+    proposals = []
+    for mask in range(256):
+        group = [e for i, e in enumerate(edits) if mask >> i & 1]
+        proposals.append(group if len(group) > 1 else next(iter(group), None))
+
+    def full(end):
+        return encode(turns.SignedTurns(receipts[:end]).sweep(proposals))
+
+    start_open = perf_counter_ns()
+    history = turns.SignedTurns(receipts[:prefix])
+    opened = perf_counter_ns()
+    watch = history.watch(proposals)
+    ready = perf_counter_ns()
+    del history
+    elapsed = []
+    for first in range(prefix, len(receipts), width):
+        end = first + width
+        start = perf_counter_ns()
+        watch.append(first, receipts[first:end])
+        raw = encode(watch.sweep())
+        elapsed.append((perf_counter_ns() - start) / 1e6)
+        if first == prefix and raw != full(end):
+            raise ValueError("first update differs from full sweep")
+    start = perf_counter_ns()
+    expected = full(len(receipts))
+    rebuilt = (perf_counter_ns() - start) / 1e6
+    if raw != expected:
+        raise ValueError("final update differs from full sweep")
+    result = json.loads(raw)
+    if result["baseline"]["unconfirmed"] != 17 or result["choices"][-1]["fresh"] != len(edits):
+        raise ValueError("missing incomplete observations or fresh requests")
+    print("engine", "rust" if native.library() else "python", "prefix", prefix, "choices", len(proposals),
+          "batches", len(elapsed), "width", width, "open_ms", round((opened - start_open) / 1e6, 3),
+          "prepare_ms", round((ready - opened) / 1e6, 3), "append_and_encode_ms", round(median(elapsed), 3),
+          "last_from_scratch_ms", round(rebuilt, 3), "last_bytes", len(raw), "unconfirmed", 17)
 
 
 def prompt_sweep():
@@ -970,6 +1017,8 @@ if __name__ == "__main__":
         turn_updates()
     elif sys.argv[1:] == ["--read-turn"]:
         read_turn()
+    elif sys.argv[1:] == ["--prompt-updates"]:
+        prompt_updates()
     elif sys.argv[1:] == ["--prompt-sweep"]:
         prompt_sweep()
     elif sys.argv[1:] == ["--prompt-forks"]:
@@ -999,4 +1048,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prompt-sweep | --prompt-forks | --turn-updates | --read-turn | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN | --handovers STARTS HISTORY RECEIPT]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prompt-sweep | --prompt-updates | --prompt-forks | --turn-updates | --read-turn | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN | --handovers STARTS HISTORY RECEIPT]")

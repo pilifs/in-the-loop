@@ -4910,3 +4910,53 @@ fn streaming_choices_match_scalar_context_replay_through_late_joins() {
         assert_eq!(observed.dependent, 513 - observed.same - observed.changed);
     }
 }
+
+#[test]
+fn growing_prompt_sweeps_keep_the_original_gaps_and_connect_later_sessions() {
+    use continuity::Occurrence;
+    use turns::{Forks, Observation, Turn, Watch};
+    let row = |i, session, run: Option<u8>, parent: Option<u8>, complete| Observation {
+        claim: Occurrence {
+            issuer: [i; 32], receipt: [i + 10; 32], stream: [session; 32], complete,
+            observed: Some([session + 20; 32]), resume: parent.map(|_| [session + 20; 32]),
+            parent: parent.map(|p| [p + 10; 32]), position: if parent.is_some() { 2 } else { 1 },
+        },
+        launch: run.map(|n| [n; 32]), before: [i + 40; 32],
+    };
+    let rows = [
+        row(1, 1, Some(8), None, true), row(2, 2, Some(9), None, true),
+        row(3, 3, None, None, false), row(4, 2, Some(8), Some(2), true),
+        row(5, 1, Some(9), Some(1), true), row(6, 4, Some(9), None, true),
+        row(7, 3, Some(8), Some(3), true), row(8, 5, None, Some(100), true),
+    ];
+    let trials = vec![vec![], vec![(0, [0; 32])], vec![(1, [0; 32]), (2, [0; 32])],
+                      vec![(0, rows[0].before)], vec![(2, [0; 32])]];
+    let mut watch = Watch::new(&rows[..3], &trials).unwrap();
+    let prior = watch.log().index().root().unwrap();
+    let before = watch.summaries();
+    assert!(watch.append(3, &[]).is_err());
+    assert!(watch.append(4, &rows[3..5]).is_err());
+    assert_eq!(watch.append(3, &[row(4, 2, Some(8), Some(2), true),
+                                 row(1, 6, None, None, true)]).unwrap_err().offset, 4);
+    assert_eq!(watch.log().index().root().unwrap(), prior);
+    assert_eq!(watch.summaries(), before);
+    for end in 3..=rows.len() {
+        if end > 3 {
+            assert_eq!(watch.append(end - 1, &rows[end - 1..end]).unwrap(), [end == 8]);
+        }
+        let turns = rows[..end].iter().enumerate().map(|(i, observed)| Turn {
+            session: observed.claim.stream[0] as u32,
+            launch: observed.launch.map(|run| run[0] as u32),
+            gap: i == 7, before: observed.before, requested: observed.before,
+            reply: observed.claim.complete.then_some([1; 32]),
+        }).collect();
+        let full = Forks::new(turns).unwrap();
+        assert_eq!(watch.summaries()[1..], full.sweep(&trials, &[]).unwrap());
+        assert_eq!(watch.summaries()[0], watch.summaries()[1]);
+    }
+    assert_eq!(watch.log().index().select(1, &[]).unwrap().positions, [2]);
+    for invalid in [vec![(6, rows[6].before)], vec![(7, [0; 32])], vec![(8, [0; 32])],
+                    vec![(2, [1; 32]), (1, [2; 32])], vec![(1, [1; 32]), (1, [1; 32])]] {
+        assert!(Watch::new(&rows, &[invalid]).is_none());
+    }
+}

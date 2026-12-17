@@ -1,7 +1,7 @@
 //! Bind the script's v1 wire representation to typed inputs. The caller
 //! verifies signatures and context before asking to reuse any response.
 use itl_engine::stream::{Decision, ReadError, Recorder, Signal, Stream};
-use itl_engine::turns::{Digest, Forks, Outcome, Review, Turn};
+use itl_engine::turns::{Digest, Forks, Observation, Outcome, Review, Turn, Watch};
 use itl_engine::{Event, Owner};
 use serde::{Deserialize, Deserializer};
 use serde::de::{self, SeqAccess, Visitor};
@@ -318,6 +318,20 @@ pub type Edits = Vec<(u64, String)>;
 
 fn requests(edits: Edits) -> Option<Vec<(u64, Digest)>> {
     edits.into_iter().map(|(at, key)| Some((at, digest(&key)?))).collect()
+}
+
+pub type Arrivals<'a> = Vec<(itl_engine::continuity::Occurrence<&'a str>, Option<&'a str>, &'a str)>;
+
+pub fn arrivals(rows: Arrivals<'_>) -> Option<Vec<Observation>> {
+    rows.into_iter().map(|(link, launch, before)| Some(Observation {
+        claim: super::evidence::claim(link)?, launch: optional(launch)?, before: digest(before)?,
+    })).collect()
+}
+
+pub fn watch(rows: Arrivals<'_>, choices: Vec<Edits>) -> Option<Watch> {
+    if !(1..=4096).contains(&choices.len()) { return None; }
+    let edits = choices.into_iter().map(requests).collect::<Option<Vec<_>>>()?;
+    Watch::new(&arrivals(rows)?, &edits)
 }
 
 pub fn sweep(forks: &Forks, choices: Vec<Edits>, links: Vec<(usize, bool)>) -> Option<Vec<u8>> {
