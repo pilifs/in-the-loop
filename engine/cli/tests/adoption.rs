@@ -728,7 +728,8 @@ fn fresh_starts_check_actual_inputs_before_using_equal_files() {
         good(itl(&repo, &["run", "--once", &id]).args(options).args(["--", "true"]).output().unwrap());
         id
     };
-    let edit = run(&[]);
+    let packet = run(&["--output", "tracked"]);
+    let edit = run(&["--input", &packet, "tracked"]);
     let data = run(&["--output", "tracked"]);
     let a = run(&["--context-from", &edit, "--input", &data, "tracked", "--uses", &data,
                   "--instructions", "untracked", "--output", "tracked"]);
@@ -740,6 +741,8 @@ fn fresh_starts_check_actual_inputs_before_using_equal_files() {
     let again = |producer: &str, file: &str| run(&["--input", producer, "tracked", "--output", file]);
     let retry = |instructions: &str| run(&["--uses", &data, "--input", &data, "tracked",
                                            "--instructions", instructions, "--output", "tracked"]);
+    let given = run(&["--input", &packet, "tracked", "--input", &data, "tracked", "--uses", &data,
+                      "--instructions", "untracked", "--output", "tracked"]);
     let good_a = retry("untracked");
     let good_b = again(&good_a, "tracked");
     let diff_b = again(&good_a, "untracked");
@@ -761,13 +764,25 @@ fn fresh_starts_check_actual_inputs_before_using_equal_files() {
     }
     let text = read(&repo, &["impact", &edit, "--fresh", &a, &good_a, "--since", parent, "--protect", &first]);
     assert!(text.contains("declarations match") && text.contains("instructions same") && text.contains("restored"));
+    let example = read(&repo, &["impact", &edit, "--protect", &first, "--at", parent]);
+    assert!(example.contains(&format!("--since {parent}")) && example.contains(&format!("--handoff {a} {packet}")));
+    let proposed = read(&repo, &["impact", &edit, "--protect", &first, "--at", parent, "--json"]);
+    let proposal: serde_json::Value = serde_json::from_str(&proposed).unwrap();
+    assert_eq!(proposal["protection"]["isolation"]["handoffs"][&a], serde_json::json!({"count":1,"example":packet}));
+    let offer = |change: &str, turn: &str, source: &str| itl(&repo, &["impact", change, "--since", parent,
+        "--fresh", turn, &given, "--handoff", turn, source]).output().unwrap();
+    assert!(good(offer(&edit, &a, &packet)).contains("declarations match"));
+    assert!(!offer(&packet, &a, &packet).status.success());
+    assert!(!offer(&edit, &a, &data).status.success());
+    assert!(!offer(&edit, &b, &data).status.success());
+    assert!(!offer(&edit, &b, &good_a).status.success());
     let before = read(&repo, &["impact", "--head"]);
     let dir = PathBuf::from(read(&repo, &["path"]).trim());
     let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
     good(command(tmp.path(), "/usr/bin/python3").env("PATH", "").args(["-E", "-s", "-B"]).arg(client)
         .args(["fresh", env!("CARGO_BIN_EXE_itl")]).arg(dir)
         .args([parent, before.trim(), &edit, &data, &a, &b, &first, &second, &good_a, &good_b, &diff_b,
-               &bad_a, &bad_b, &stale_b, &gap_b, &continued, &failed]).output().unwrap());
+               &bad_a, &bad_b, &stale_b, &gap_b, &continued, &failed, &packet, &given]).output().unwrap());
     assert_eq!(before, read(&repo, &["impact", "--head"]));
 }
 

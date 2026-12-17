@@ -19,11 +19,19 @@ struct Isolation {
     /// Starting fresh removes only a declared conversation link.
     minimum: Option<Vec<Id>>,
     adoption: Option<Vec<Id>>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    handoffs: BTreeMap<Id, Files>,
     /// After the minimum, or after all offers when isolation is impossible.
     exposed: Vec<Id>,
     offered: usize,
     #[serde(skip_serializing_if = "Option::is_none")]
     bypass: Option<Path>,
+}
+
+#[derive(Serialize)]
+struct Files {
+    count: usize,
+    example: Id,
 }
 
 #[derive(Serialize)]
@@ -164,11 +172,32 @@ pub(super) fn review(
         }).map_err(|e| format!("invalid conversation proposal {e:?}"))?;
         let names = |ids: &[u32]| ids.iter().filter_map(|&k| w.steps.get(k as usize).map(|s| s.invocation)).collect();
         let minimum = proposal.minimum.as_ref().map(|plan| names(&plan.starts));
+        let mut handoffs = BTreeMap::new();
         let adoption = if let Some(plan) = proposal.minimum {
-            Some(names(&super::analyze(index, &super::Edit { changed: plan.starts, ..Default::default() })?.affected))
+            let migration = super::analyze(index, &super::Edit { changed: plan.starts.clone(), ..Default::default() })?;
+            // Several starts can share the same large file ancestry. Count
+            // every option in batches and keep only one example per turn.
+            let stable: Vec<_> = graph.artifacts.iter().map(|&(id, _)| id).filter(|id|
+                !paths.affected.contains(id) && !paths.incomplete.contains(id)
+                    && migration.affected.binary_search(id).is_err()).collect();
+            if !stable.is_empty() {
+                let inputs = plan.starts.iter().map(|&k| {
+                    let prior = w.steps[k as usize].conversation.unwrap().previous;
+                    vec![receipts[&prior]]
+                }).collect::<Vec<_>>();
+                dependencies.consumers(&inputs, &stable, |file, at| {
+                    let turn = &w.steps[plan.starts[at as usize] as usize];
+                    let example = paths.names[file as usize];
+                    if !turn.inputs.contains(&example) {
+                        handoffs.entry(turn.invocation).or_insert(Files { count: 0, example }).count += 1;
+                    }
+                    Ok(())
+                }).map_err(|e| format!("invalid handoff ancestry {e:?}"))?;
+            }
+            Some(names(&migration.affected))
         } else { None };
         let bypass = (!proposal.bypass.is_empty()).then(|| paths.path(proposal.bypass));
-        Some(Isolation { minimum, offered, adoption, bypass, exposed: names(&proposal.exposed) })
+        Some(Isolation { minimum, offered, adoption, handoffs, bypass, exposed: names(&proposal.exposed) })
     } else { None };
     let experiments = if price {
         let outputs = offers.keys().copied().collect::<Vec<_>>();
@@ -199,7 +228,7 @@ fn show(path: &Path) -> String {
 }
 
 impl Focus {
-    pub(super) fn print(&self) {
+    pub(super) fn print(&self, revision: &str) {
         for item in &self.outcomes {
             println!("{}  {}", item.status, item.id);
             for path in &item.changes { println!("  from edit  {}", show(path)); }
@@ -220,9 +249,14 @@ impl Focus {
                     println!("  Outcomes reopened at adoption · {} · outcomes still exposed to the edit · {}",
                              reopen.len(), proposal.exposed.len());
                     println!("  Only declared conversation links change. Missing evidence stays missing.");
-                    println!("  Save the parent with itl impact --head. After a separate run, repeat this query with");
+                    println!("  After separate runs, check the original edit IDs with");
                     for id in starts { println!("    --fresh {id} ATTEMPT"); }
-                    println!("    --since PARENT  (use invocation IDs for the original edits)");
+                    println!("    --since {revision}");
+                    for (turn, files) in &proposal.handoffs {
+                        println!("  Optional file handoffs at {turn} · {} available", files.count);
+                        println!("    Example for the new run  --input {} FILE", files.example);
+                        println!("    Check the handoff        --handoff {turn} {}", files.example);
+                    }
                 }
             } else if let Some(path) = &proposal.bypass {
                 println!("Starting fresh cannot isolate all selected outcomes. A path remains even after every allowed split.");

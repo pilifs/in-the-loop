@@ -151,8 +151,26 @@ def check_isolation(binary):
                                       edges={"common": "edit", "left": "common"}))
 
 
+    # The winner and selected bytes were present when the prior
+    # turn ran. The other candidate's later file was never read.
+    pin = sha256(b"same").hexdigest()
+    nodes = [Node("winner"), Node("late"), Node("done", ["late"], kind="completion"),
+             Node("bytes/winner", ["winner"], kind="artifact", sha256=pin),
+             Node("bytes/late", ["late", "done"], kind="artifact", sha256=pin),
+             Node("prior", ["bytes/pick"]), Node("new", ["prior"])]
+    with History(nodes, [Claim("review", ["new"])], revision="pending", binary=binary,
+                 continuations=[Continuation("new", "prior")],
+                 choices=[Choice("pick", [("winner", 1), ("late", "pending")], pass_bytes=True)],
+                 arrivals=[Arrival("pick", "late", "done", 3, True)]) as h:
+        plan = h.isolate(["prior"], preserve=["review"])
+        assert plan.handoffs("new") == ("pick", "winner")
+        refused(lambda: plan.with_inputs({"new": ["late"]}))
+        hidden = h.isolate(["prior"], preserve=["review"], withhold=["bytes/pick"])
+        assert hidden.handoffs("new") == ("winner",)
+
+
 def check_fresh(binary, directory, parent, head, edit, data, a, b, first, second, good_a, good_b, diff_b,
-                bad_a, bad_b, stale_b, gap_b, continued, failed):
+                bad_a, bad_b, stale_b, gap_b, continued, failed, packet, given):
     with History.local(directory, binary=binary, at=parent) as h:
         plan = h.isolate([edit], preserve=[first, second])
         assert set(plan.starts) == {a, b}
@@ -169,6 +187,26 @@ def check_fresh(binary, directory, parent, head, edit, data, a, b, first, second
                 assert actual.support == row["support"] and actual.instructions == row["instructions"]
                 assert actual.output == row["output"] and actual.declarations == row["declarations"]
             return result
+
+        single = h.isolate([edit], preserve=[first])
+        assert single.handoffs(a) == (packet,)
+        assert not h.isolate([packet], preserve=[first]).handoffs(a)
+        assert not h.isolate([edit], preserve=[first], withhold=["bytes/" + packet]).handoffs(a)
+        for invalid in ({}, {a: []}, {b: [packet]}, {a: [packet, packet]}, {a: [data]}, {a: [given]}):
+            refused(lambda: single.with_inputs(invalid))
+        enriched = single.with_inputs({a: single.handoffs(a)})
+        assert h.check(enriched.receipt(), expected=enriched.question).inputs == ((a, packet),)
+        refused(lambda: h.check(single.receipt(), expected=enriched.question))
+        extra = single.observe({a: given}, at=head)
+        assert not extra.restored and extra.starts[a].added_inputs == (packet,)
+        actual = enriched.observe({a: given}, at=head)
+        assert actual.starts[a].handoffs == (packet,) and actual.restored == (first,)
+        assert actual.after.status(second) == "reopened"
+        missed = enriched.observe({a: good_a}, at=head)
+        assert missed.starts[a].missing_inputs == (packet,) and not missed.restored
+        saved = actual.receipt()
+        assert enriched.check(saved, attempts={a: given}, at=head).restored == (first,)
+        refused(lambda: single.check(saved, attempts={a: given}, at=head))
 
         success = observe(good_a, good_b)
         assert success.restored == (first, second)

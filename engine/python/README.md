@@ -163,6 +163,34 @@ Outcomes are JSON strings as in local claim verdicts. Matching declarations do n
 Retain both journal heads, the intended question and mapping separately. A recipient can reconstruct the plan,
 check its receipt with `h.check`, then call `plan.check` against the later journal. A different mapping or plan fails replay.
 
+### Which files can we carry into a fresh start?
+
+Suppose the first review read a file and the next turn continued the conversation.
+Starting the second turn without its predecessor might lose the measurement.
+Ask which producers supplied files to the removed context, then require specific files in the new turn.
+
+```python
+with History.local(at=parent) as h:
+    plan = h.isolate([edit], preserve=[checker])
+    turn, = plan.starts
+    print(plan.handoffs(turn))
+    revised = plan.with_inputs({turn: [producer]})
+    h.check(revised.receipt(), expected=revised.question)
+    # After an independent invocation with --input PRODUCER FILE
+    result = revised.observe({turn: attempt}, at=end)
+    print(result.starts[turn].missing_inputs, result.restored)
+```
+
+Use producer IDs throughout. A handoff is an **additional** file, never a replacement for retained dependencies.
+`with_inputs` takes the complete mapping of additional files for this proposal.
+It changes the question pin. Use `plan.check` on the chosen version to reject an answer for the other.
+The candidates are complete `bytes/ID` artifacts upstream of the removed context.
+A pending candidate's eventual output does not qualify merely because a choice saw its start.
+Files already read directly by the turn are excluded.
+Every proposed file must survive both the original edit and the migration, including all omissions.
+Adding only these edges leaves the minimum start count or price and future reach unchanged.
+It does not predict the cost of handing over files, guarantee they will still be available or grant permission to send them.
+
 ## Explore real evidence
 
 Use the [local setup example](../cli/README.md#what-would-a-different-setup-change) first.

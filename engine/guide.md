@@ -7,6 +7,7 @@
 | Check who might rely on a file before editing it | [Ask about recorded instruction bytes](cli/README.md#what-would-changing-these-instructions-disturb) | File paths in the journal or a list of invocation IDs |
 | Check when a conversation carries work between projects | [Record the previous turn](cli/README.md#what-if-we-started-a-separate-conversation) and [test a split](python/README.md#follow-a-recorded-conversation) | Session inference or transcript capture |
 | Find where to start fresh | [Protect a result](cli/README.md#find-the-fewest-fresh-starts) or [price the alternatives](python/README.md#where-should-we-start-fresh) | Enumerating all conversation splits |
+| Keep useful evidence on a split | [Find possible file handoffs](python/README.md#which-files-can-we-carry-into-a-fresh-start) and [check one](cli/README.md#what-if-starting-fresh-discards-a-useful-file) | Carrying the previous conversation |
 | Check what a fresh run actually kept | [Compare declared inputs](cli/README.md#did-the-fresh-start-keep-the-required-inputs) or [check the whole plan](python/README.md#did-the-new-runs-follow-the-plan) | Inferring a change in context from matching files |
 | Identify work before launching it | [Reserve a local attempt](cli/README.md#give-an-attempt-a-name-before-launch) | Stderr parsing or guessing which invocation finished last |
 | Ask which results need fresh support | [Review a replacement](cli/README.md#what-would-a-different-setup-change) or use [Rust forks](src/dependencies/forks.rs) | Provider SDKs and factory code |

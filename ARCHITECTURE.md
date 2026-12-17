@@ -359,6 +359,12 @@ Only independent, complete attempts with matching declarations and qualifying pr
 The CLI checks the supplied correspondence. Python's `Isolation.observe` also replays the chosen minimum, requires exactly its starts and independently checks the declared edges.
 The v1 fresh review receipt binds the plan, both heads, the mapping, trial inventory, per-attempt findings and both impact comparisons.
 No observation of command identity or actual provider context follows from this comparison.
+For a named file handoff, `Isolation.handoffs` checks the Rust graph's required inputs against a separate Python traversal from the removed predecessor.
+Only additional file observations unaffected by both the edit and migration, with complete evidence, can enter a v2 isolation question through `with_inputs`.
+The v2 fresh export compares declarations with the additional required file IDs. It performs no impact assessment.
+The focused CLI counts available file handoffs in batches of 64 starts, retaining one example per turn.
+The CLI impact comparison with `--handoff TURN PRODUCER` also checks file ancestry and availability under the supplied edits and starts.
+The v2 fresh review receipt binds the same handoffs to the new evidence. Unchanged questions retain their v1 identities.
 The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.
 Its [private review page](engine/python/factory_page.py) uses the shared offline document renderer to display verified paths, gaps and alternatives.
 The same export pins the publication inventory, session order, candidate effort edits, earlier citation and return positions in `session.json`.

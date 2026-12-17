@@ -36,6 +36,7 @@ fn help() {
   itl impact ID... [--replace ID]   Review an edit or substitute observed output
       [--match PRODUCER OTHER]      Check an affected file against another run
       [--fresh TURN ATTEMPT]        Check a fresh start and its output with --since
+      [--handoff TURN PRODUCER]     Require an earlier file in that fresh start
       [--protect ID]                Explain one outcome and look for matching files
       [--since PARENT]              Apply a later replacement to the original outcomes
       [--at HEAD]                   Stop at a verified revision of this journal

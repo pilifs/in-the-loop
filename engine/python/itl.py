@@ -967,7 +967,10 @@ class History:
 
     def required(self, claims):
         """All upstream observations, including edits hidden by earlier ones."""
-        todo = [v for name in _names(claims) for v in self.claims[name].needs]
+        return self._upstream(v for name in _names(claims) for v in self.claims[name].needs)
+
+    def _upstream(self, roots):
+        todo = list(roots)
         seen = set()
         while todo:
             v = todo.pop()
@@ -1086,9 +1089,14 @@ class History:
             result = self.compare(rows, preserve=data["preserve"], costs=data["costs"], budget=data["budget"])
             if result.receipt() != receipt:
                 raise ValueError("study differs from replay")
-        elif data.get("schema") == "itl-isolation/v1":
+        elif data.get("schema") in ("itl-isolation/v1", "itl-isolation/v2"):
             result = self.isolate(data["changed"], preserve=data["preserve"], costs=dict(data["costs"]),
                                   withhold=data["withheld"])
+            if "inputs" in data:
+                handoffs = defaultdict(list)
+                for turn, producer in data["inputs"]:
+                    handoffs[turn].append(producer)
+                result = result.with_inputs(handoffs)
             if result.receipt() != receipt:
                 raise ValueError("isolation differs from replay")
         elif data.get("schema") == "itl-partition/v1":
@@ -1156,15 +1164,19 @@ class Isolation:
     migration: Impact | None
     exposed: frozenset[str]
     bypass: tuple[str, ...]
+    inputs: tuple[tuple[str, str], ...] = ()
 
     @property
     def incomplete(self):
         return self.original.incomplete_claims
 
     def _inputs(self):
-        return dict(schema="itl-isolation/v1", parent=self.original.history.pin,
+        data = dict(schema="itl-isolation/v1", parent=self.original.history.pin,
                     changed=self.original.changed, withheld=self.original.withheld,
                     preserve=self.preserve, costs=self.costs)
+        if self.inputs:
+            data.update(schema="itl-isolation/v2", inputs=self.inputs)
+        return data
 
     @property
     def question(self):
@@ -1174,6 +1186,37 @@ class Isolation:
         adoption = sha256(self.migration.receipt()).hexdigest() if self.migration is not None else None
         return _encode(dict(self._inputs(), starts=self.starts, cost=self.cost, migration=adoption,
                             exposed=sorted(self.exposed), incomplete=sorted(self.incomplete), bypass=self.bypass))
+
+    def handoffs(self, turn):
+        """Stable file producers in the context that this turn would lose."""
+        if _name(turn) not in self.starts:
+            raise ValueError("expected a planned fresh start")
+        h = self.original.history
+        edge = h.continuations[turn]
+        roots = [edge.receipt or edge.previous]
+        required = h._upstream(roots)
+        actual = h._send(dict(required=h._indices(roots)))
+        if sorted(actual) != sorted(h._indices(required)):
+            raise ValueError("handoff ancestry differs from replay")
+        direct = set(h.nodes[turn].needs)
+        files = (h.nodes[k] for k in required)
+        return tuple(sorted(n.id[6:] for n in files
+                            if n.kind == "artifact" and n.sha256 and n.id.startswith("bytes/")
+                            and n.id[6:] in n.needs and n.id not in direct
+                            and n.id not in self.original.affected and n.id not in self.original.incomplete
+                            and n.id not in self.migration.affected))
+
+    def with_inputs(self, inputs):
+        """Require selected handoffs in addition to the retained dependencies."""
+        pairs = []
+        for turn, producers in inputs.items():
+            ids = _names(producers)
+            if not ids or len(set(ids)) != len(ids) or not set(ids).issubset(self.handoffs(turn)):
+                raise ValueError("choose distinct, stable handoffs from the removed context")
+            pairs.extend((turn, key) for key in ids)
+        if not pairs:
+            raise ValueError("select a handoff")
+        return replace(self, inputs=tuple(sorted(pairs)))
 
     def observe(self, attempts, *, at=None, directory=None):
         """Check actual declarations, then offer independent outputs under
@@ -1186,14 +1229,15 @@ class Isolation:
         if not plan.starts or set(pairs) != set(plan.starts) or len(set(roots)) != len(roots):
             raise ValueError("supply one distinct new invocation per planned fresh start")
         args = [arg for k, v in sorted(pairs.items()) for arg in ("--fresh", k, v)]
+        args.extend(arg for k, v in plan.inputs for arg in ("--handoff", k, v))
         data = _local(h._binary, h._directory if directory is None else directory, at,
                       "--since", h.revision, *args)
-        if data["schema"] != "itl-fresh/v1":
+        if data["schema"] != ("itl-fresh/v2" if plan.inputs else "itl-fresh/v1"):
             raise ValueError("unsupported fresh start comparison")
         with h._trial(data["trial"], roots, at) as trial:
             branch = trial.branch
             before = branch.fork(plan.original.changed + plan.starts, withhold=plan.original.withheld).verify()
-            starts = _fresh(data, pairs, before)
+            starts = _fresh(data, pairs, before, plan.inputs)
             files = {"bytes/" + k: "bytes/" + s.attempt for k, s in starts.items()
                      if s.support == "independent" and s.output in ("same", "different")
                      and "bytes/" + k not in before.changed and "bytes/" + k not in before.incomplete}
@@ -1225,6 +1269,7 @@ class FreshStart:
     outcome: str
     declarations: str
     support: str
+    handoffs: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -1238,15 +1283,20 @@ class FreshReview:
 
     def receipt(self):
         t = self.trial
-        return _encode(dict(schema="itl-fresh-review/v1", plan=sha256(self.plan.receipt()).hexdigest(),
+        rows = [asdict(s) for s in self.starts.values()]
+        if not self.plan.inputs:
+            for row in rows:
+                del row["handoffs"]
+        schema = "itl-fresh-review/v2" if self.plan.inputs else "itl-fresh-review/v1"
+        return _encode(dict(schema=schema, plan=sha256(self.plan.receipt()).hexdigest(),
                             parent=t.parent.pin, revision=t.branch.revision, inventory=t.branch.pin,
                             evidence=t.evidence, updated=t.updated, excluded_starts=t.excluded_starts,
-                            starts=[asdict(s) for s in self.starts.values()], restored=self.restored,
+                            starts=rows, restored=self.restored,
                             before=sha256(self.before.receipt()).hexdigest(),
                             after=sha256(self.after.receipt()).hexdigest()))
 
 
-def _fresh(data, pairs, before):
+def _fresh(data, pairs, before, inputs):
     """Reconstruct declarations from the verified projection. Instruction
     fingerprints stay private to the journal reader. Only their comparison
     crosses this boundary.
@@ -1266,6 +1316,9 @@ def _fresh(data, pairs, before):
         return sorted((expected - observed).elements()), sorted((observed - expected).elements())
 
     t = data["trial"]
+    handoffs = defaultdict(list)
+    for turn, producer in inputs:
+        handoffs[turn].append(producer)
     attempts = {s["invocation"]: s for s in t["evidence"]}
     originals = [s for s in t["parent"]["steps"] if s["invocation"] in pairs]
     starts = {}
@@ -1279,7 +1332,7 @@ def _fresh(data, pairs, before):
             raise ValueError("expected a separable turn and a new invocation")
         required = uses(old)
         missing, added = delta(required.elements(), uses(new).elements())
-        lost, extra = delta(old["inputs"], new["inputs"])
+        lost, extra = delta(old["inputs"] + handoffs[k], new["inputs"])
         continued = new.get("conversation", {}).get("previous")
         instructions = check["instructions"]
         if instructions not in ("same", "different", "missing", "added", "unobserved"):
@@ -1297,6 +1350,8 @@ def _fresh(data, pairs, before):
                    missing_uses=missing, added_uses=added, missing_inputs=lost, added_inputs=extra,
                    instructions=instructions, output=output, original_outcome=old["outcome"],
                    outcome=new["outcome"], declarations=declarations)
+        if handoffs[k]:
+            row["handoffs"] = tuple(handoffs[k])
         if _encode(row) != _encode(check):
             raise ValueError("fresh start declarations differ from replay")
         if declarations == "unknown" or not before.incomplete.isdisjoint((k, v, "receipt/" + k, "receipt/" + v)):

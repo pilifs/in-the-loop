@@ -43,6 +43,7 @@ enum Query {
     Select { select: Vec<Selection> },
     Wait { wait: Vec<Wait> },
     Limit { limit: limits::Request },
+    Required { required: Vec<u32> },
     Isolate { isolate: isolation::Request },
     Partition { partition: partition::Request, #[serde(default)] receipts: Vec<(u32, u32)> },
     Choices { choices: Offers },
@@ -104,6 +105,12 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
                     let decisions: Vec<_> = select.iter().map(Selection::decide).collect();
                     serde_json::to_writer(&mut output, &decisions)?;
                 }
+                Query::Required { required } => match graph.required(&required) {
+                    Ok(result) => serde_json::to_writer(&mut output, &result)?,
+                    Err(e) => serde_json::to_writer(&mut output, &serde_json::json!({
+                        "error": format!("invalid prerequisite request ({e:?})")
+                    }))?,
+                },
                 Query::Isolate { isolate } => match graph.isolate(&isolate) {
                     Ok(result) => serde_json::to_writer(&mut output, &result)?,
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({
@@ -344,6 +351,7 @@ fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<Tr
         .map(|s| s.invocation)).collect::<Vec<_>>();
     let forecast = if trial.is_some() { Some(analyze(&mut index, &edit)?) } else { None };
     if let (Some(t), Some(before)) = (&mut trial, &forecast) {
+        fresh::check_handoffs(&t.fresh, &dependencies, before, &receipts, &files)?;
         fresh::qualify(&mut t.fresh, &w, before, &mut edit, &calls, &receipts, &files);
     }
     for (producer, other) in matches {
@@ -429,13 +437,14 @@ pub fn run(args: &[&str]) -> Result<()> {
     let mut dir = None;
     let mut replacements = vec![];
     let mut fresh: Vec<(Id, Id)> = vec![];
+    let mut handoffs = vec![];
     let mut matches: Vec<(Id, Id)> = vec![];
     let (mut at, mut since) = (None, None);
     let (mut json, mut export, mut pin) = (false, false, false);
     let mut edits = vec![];
     let mut protected = vec![];
     let mut it = args.iter();
-    let usage = "expected itl impact ID... [--replace OTHER | --match PRODUCER OTHER | --fresh TURN ATTEMPT] [--since PARENT], --instructions FILE, --instructions-of ID or [--order earliest|listed] [--wait PICK CANDIDATE | --wait-all] [--protect ID] [--at HEAD] [--json] [--offline DIRECTORY]";
+    let usage = "expected itl impact ID... [--replace OTHER | --match PRODUCER OTHER | --fresh TURN ATTEMPT [--handoff TURN PRODUCER]] [--since PARENT], --instructions FILE, --instructions-of ID or [--order earliest|listed] [--wait PICK CANDIDATE | --wait-all] [--protect ID] [--at HEAD] [--json] [--offline DIRECTORY]";
     while let Some(&word) = it.next() {
         match word {
             "--instructions" if instructions.is_none() =>
@@ -454,6 +463,7 @@ pub fn run(args: &[&str]) -> Result<()> {
             "--at" if at.is_none() => at = Some(*it.next().ok_or(usage)?),
             "--since" if since.is_none() => since = Some(*it.next().ok_or(usage)?),
             "--replace" => replacements.push(it.next().ok_or(usage)?.parse()?),
+            "--handoff" => handoffs.push((it.next().ok_or(usage)?.parse()?, it.next().ok_or(usage)?.parse()?)),
             "--fresh" => fresh.push((it.next().ok_or(usage)?.parse()?, it.next().ok_or(usage)?.parse()?)),
             "--match" => matches.push((it.next().ok_or(usage)?.parse()?, it.next().ok_or(usage)?.parse()?)),
             "--json" if !json => json = true,
@@ -485,7 +495,7 @@ pub fn run(args: &[&str]) -> Result<()> {
     } else {
         (!edits.is_empty() || !protected.is_empty()) && since.is_none()
     };
-    if !valid || (!protected.is_empty() && (pin || export)) {
+    if !valid || (fresh.is_empty() && !handoffs.is_empty()) || (!protected.is_empty() && (pin || export)) {
         return Err(usage.into());
     }
     if !fresh.is_empty() {
@@ -516,9 +526,10 @@ pub fn run(args: &[&str]) -> Result<()> {
     let head = at.unwrap_or(&history.head().sha256);
     let (mut workflow, trial, evidence) = if let Some(parent) = since {
         let t = Trial::read_many(&history, parent, head, &replacements)?;
-        let checks = if fresh.is_empty() { vec![] } else { t.fresh_starts(&fresh)? };
+        let checks = if fresh.is_empty() { vec![] } else { t.fresh_with_inputs(&fresh, &handoffs)? };
         if export && !checks.is_empty() {
-            println!("{}", serde_json::json!({"schema":"itl-fresh/v1", "trial":t, "starts":checks}));
+            let schema = if handoffs.is_empty() { "itl-fresh/v1" } else { "itl-fresh/v2" };
+            println!("{}", serde_json::json!({"schema":schema, "trial":t, "starts":checks}));
             return Ok(());
         }
         if export {
@@ -566,7 +577,7 @@ pub fn run(args: &[&str]) -> Result<()> {
             for row in &t.fresh { row.print(); }
             println!("Includes adoption of these starts. Commands, actual reads and provider context remain unverified.");
         }
-        if let Some(focus) = &a.protection { focus.print(); }
+        if let Some(focus) = &a.protection { focus.print(&a.revision); }
         if let Some(s) = a.instructions {
             println!("Instruction bytes matched {} of {} starts · {} different · {} without a fingerprint · {} picks",
                      s.matched.len(), a.total - s.picks, s.other, s.unobserved, s.picks);

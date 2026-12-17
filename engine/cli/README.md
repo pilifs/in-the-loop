@@ -203,6 +203,24 @@ To ask just about the files, use `--match`.
 No declaration establishes what the program read, its arguments, the environment, the Git tree or a provider's context.
 The original outcomes remain the denominator. Inspect `trial.fresh` and `trial.restored` in `--json` for the details.
 
+### What if starting fresh discards a useful file?
+
+Suppose the original reviewer used a measurement file. A new reviewer needs those measurements,
+but should be independent of the earlier interpretation.
+`itl impact EDIT --protect RESULT` lists the number of available files per proposed start and one example where available.
+In JSON, look under `protection.isolation.handoffs`. Use the [Python query](../python/README.md#which-files-can-we-carry-into-a-fresh-start)
+to find files that can safely cross this boundary. Declare the extra file with `--input` when running the new command.
+Check it against the proposed handoff by naming the original turn and the file's producer.
+
+```sh
+itl impact "$edit" --fresh "$turn" "$attempt" --handoff "$turn" "$producer" --since "$parent"
+```
+
+Use one `--handoff` per additional file. Keep any other declared dependencies.
+A handoff must come from the removed context, remain complete and be unaffected by both the edit and adopting the split.
+Omitting a required input or substituting a new producer shows a difference even when the output matches.
+Changing the measurement itself can rule out a handoff that works when editing only the interpretation.
+
 ## What would a different setup change?
 
 Try this with a local file you are comfortable fingerprinting.

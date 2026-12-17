@@ -760,3 +760,60 @@ All 197 bytes matched, including the missing fix status on one of six parent ref
 Only the checker regained support. Limiting the Lang query to three examples in an eighth command dropped the missing status along with two other rows.
 The ninth command drafted 104 bytes and restored nothing.
 These are observations of catalog files and command results. No verifier ran or changed the status of an example.
+
+## Can we discard a conversation and keep the comparison?
+
+A fresh draft can preserve the current result while losing the reason it differs from an earlier one.
+For [Maven 12744](../../verification/projects/apache/maven/12744/), the two recorded consumer configurations
+used the same parent and fix. The [consumer reader](../tools/project_consumer.py) checked the serialized
+POMs and sentinels against the retained measurements. Both successful job receipts matched the measured files,
+and both registrations matched the measurements. The drafts used those observations and the claim rules.
+A separate comparison with the two existing reviews agreed on all eight verdicts.
+
+| Question | Default configuration | Explicit POM flattening |
+|---|---|---|
+| Keep the nonmatching profile | established | refuted |
+| Drop the nonmatching profile | refuted | established |
+| Resolve the plain dependency with the gated dependency | refuted | established |
+| Resolve the independent control | established | established |
+
+Seven local commands formed the parent. Two read the existing measurements. A third interpreted the default result.
+Two turns continued that context and read the explicit configuration directly.
+One summarized that configuration. The other compared both. Each had a file-only check.
+Changing the default interpretation reached five outcomes. Isolating both checks required two fresh starts.
+Adopting them alone reopened four historical outcomes.
+
+The [fresh start comparison](../../engine/cli/README.md#did-the-fresh-start-keep-the-required-inputs)
+checked the union of the edit and adoption. Five exploratory commands produced these observations.
+
+| What the new turn used | Output | Consequence |
+|---|---|---|
+| Explicit configuration alone for the summary | All 356 bytes matched | The summary check regained support |
+| Explicit configuration alone for the comparison | 435 bytes with an unavailable reference | The comparison check stayed open |
+| A new copy of the explicit configuration for the summary | All 356 bytes matched | The planned producer was missing, so the split earned no transfer |
+| An extra default measurement for the comparison | All 852 bytes matched | The original proposal did not call for that input |
+
+The [handoff query](../../engine/python/README.md#which-files-can-we-carry-into-a-fresh-start)
+found one eligible file for each turn, the original default measurement. Requiring it only for the comparison
+restored both checks on replay. Editing the measurement itself removed that option.
+An independent file comparison using the same later evidence supported the summary alone under the measurement edit.
+
+After that exploration, a revised proposal and both new invocation IDs were fixed before two further commands ran.
+The summary took 70.37 ms and the comparison 62.59 ms including local recording.
+Both matched their declared inputs, instruction observations and earlier outputs.
+Both selected checks regained support. The interpretation and both original turns still needed fresh support.
+Four of seven parent outcomes had support and none had missing observations.
+The two new observations excluded five unrelated later starts from the comparison.
+The SHA-256 of the revised plan was `2e6a416f3ce58599c449cdec5cc70c205708fa64a03be30f6fcdeda8704f0752`.
+The checked return was `04e519bcd5ff9d61f5d219f7704fce38cac47d2d3fc37f63c32da3f234b3e257`.
+
+Against a private 14-start snapshot, 17 local offline reviews had median times of 2.19 ms to read the journal
+and open its parent index, 0.088 ms to the first checked difference after load, 0.383 ms to propose the handoff
+and 3.214 ms to replay the returned observation. Median total through verification was 5.936 ms.
+The CLI and Python agreed on the restored outcomes. Both readers used the same machine with warm filesystem caches.
+A separate overlap check saved 16 snapshots at ten distinct heads. Each reproduced the original projection
+at its own head, including a command that finished later.
+
+These are checks of recorded files and local commands. The configuration observations are historical.
+No new Maven build, model turn or formal proof ran. Neither a declaration nor matching instructions establish
+what a provider actually saw. No live factory behavior changed.

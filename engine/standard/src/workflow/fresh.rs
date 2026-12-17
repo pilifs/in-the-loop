@@ -13,6 +13,8 @@ pub struct FreshStart {
     pub continued_from: Option<Id>,
     pub missing_uses: Vec<Id>,
     pub added_uses: Vec<Id>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub handoffs: Vec<Id>,
     pub missing_inputs: Vec<Id>,
     pub added_inputs: Vec<Id>,
     pub instructions: &'static str,
@@ -55,7 +57,22 @@ impl Trial {
     /// turns are retried together, the later one must use the new attempt
     /// for every retained dependency on the earlier one.
     pub fn fresh_starts(&self, pairs: &[(Id, Id)]) -> Result<Vec<FreshStart>, &'static str> {
+        self.fresh_with_inputs(pairs, &[])
+    }
+
+    /// Compare the declarations with additional named file inputs.
+    /// The caller separately checks ancestry and stability under the edit.
+    pub fn fresh_with_inputs(
+        &self, pairs: &[(Id, Id)], inputs: &[(Id, Id)],
+    ) -> Result<Vec<FreshStart>, &'static str> {
         let replacements: BTreeMap<_, _> = pairs.iter().copied().collect();
+        let mut expected = BTreeMap::<Id, Vec<Id>>::new();
+        for &(turn, producer) in inputs {
+            expected.entry(turn).or_default().push(producer);
+        }
+        let files: std::collections::BTreeSet<_> = if inputs.is_empty() { Default::default() } else {
+            self.parent.steps.iter().filter(|s| s.output.is_some()).map(|s| s.invocation).collect()
+        };
         let mut attempts: Vec<_> = pairs.iter().map(|&(_, id)| id).collect();
         attempts.sort_unstable();
         let mut roots = self.additional.clone();
@@ -75,7 +92,15 @@ impl Trial {
             let new = later.get(&attempt).filter(|s| s.pick.is_none()).ok_or("expected a new invocation, not a pick")?;
             let continued_from = new.conversation.map(|c| c.previous);
             let (missing_uses, added_uses) = difference(uses(old).map(remap), uses(new));
-            let (missing_inputs, added_inputs) = difference(old.inputs.iter().copied().map(remap), new.inputs.iter().copied());
+            let mut handoffs = expected.remove(&turn).unwrap_or_default();
+            handoffs.sort_unstable();
+            if handoffs.windows(2).any(|p| p[0] == p[1]) || handoffs.iter().any(|id|
+                old.inputs.contains(id) || replacements.contains_key(id) || !files.contains(id))
+            {
+                return Err("each handoff needs a distinct additional file from the parent");
+            }
+            let inputs = old.inputs.iter().copied().map(remap).chain(handoffs.iter().copied());
+            let (missing_inputs, added_inputs) = difference(inputs, new.inputs.iter().copied());
             let instructions = compare(old.instructions, new.instructions);
             let declarations = if old.gap || new.gap || !old.can_continue() || !new.can_continue() {
                 "unknown"
@@ -87,11 +112,12 @@ impl Trial {
                 "match"
             };
             rows.push(FreshStart {
-                turn, attempt, previous, continued_from, missing_uses, added_uses, missing_inputs, added_inputs,
+                turn, attempt, previous, continued_from, missing_uses, added_uses, handoffs, missing_inputs, added_inputs,
                 instructions, output: compare(old.output, new.output), original_outcome: old.outcome,
                 outcome: new.outcome, declarations,
             });
         }
+        if !expected.is_empty() { return Err("handoff requires a selected fresh start"); }
         if rows.len() != pairs.len() { return Err("expected an original turn at the parent head"); }
         Ok(rows)
     }

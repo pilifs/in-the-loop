@@ -19,12 +19,32 @@ impl Review {
         let outcome = |value: Option<itl_standard::Outcome>| value.map_or_else(|| "unconfirmed".to_owned(), |v| format!("{v:?}"));
         println!("  instructions {}  ·  output {}  ·  {} → {}", s.instructions, s.output,
                  outcome(s.original_outcome), outcome(s.outcome));
+        for id in &s.handoffs { println!("  required file from  {id}"); }
         if let Some(id) = s.continued_from { println!("  still in a conversation from  {id}"); }
         for (label, ids) in [("missing --uses", &s.missing_uses), ("added --uses", &s.added_uses),
                              ("missing --input", &s.missing_inputs), ("added --input", &s.added_inputs)] {
             for id in ids { println!("  {label}  {id}"); }
         }
     }
+}
+
+/// Only files already in the removed context can be handed over. A
+/// producer's mere presence (for example a start at a pick) is insufficient.
+pub(super) fn check_handoffs(
+    rows: &[Review], graph: &super::Graph, before: &Impact, receipts: &BTreeMap<Id, u32>, files: &BTreeMap<Id, u32>,
+) -> super::Result<()> {
+    for s in rows.iter().map(|r| &r.start).filter(|s| !s.handoffs.is_empty()) {
+        let required = graph.required(&[receipts[&s.previous]]).map_err(|e| format!("invalid handoff {e:?}"))?;
+        let ancestors: BTreeSet<_> = required.into_iter().collect();
+        for producer in &s.handoffs {
+            let file = files[producer];
+            if !ancestors.contains(&file) || before.affected.binary_search(&file).is_ok()
+                || before.incomplete.binary_search(&file).is_ok() {
+                return Err(format!("handoff {producer} must be a complete, unchanged file in the removed context").into());
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The original order is topological even if the later attempts arrived
