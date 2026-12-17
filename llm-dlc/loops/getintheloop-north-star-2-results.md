@@ -4,6 +4,130 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can a teammate check just the first change?
+
+**The first changed worker request took 2,696 bytes to share. All 1,949 changed requests together took 974,603 bytes.**
+The original [1.51× review](../tools/loop_review/README.md#compare-many-time-policies) covered 4,031 jobs at `73efcaffb19e`.
+The first changed request was job 149. The first of the five new threshold crossings was job 221.
+Positions follow the numbered import in job ID order.
+
+[Open the first crossing](../tools/loop_review/sharing.md#open-just-the-first-crossing) with `select --first --match crossing`.
+The [index](../../engine/src/evidence.rs) at `626c10c14085` uses the same prefix search for a label as for a difference between histories.
+
+* An isolated process with just a trusted standalone reader, the publisher fingerprint and a 2,701-byte selection checked job 221 and 12 sibling commitments.
+  It refused the genuine opening for job 222 in its place, a response containing all five matches and a singleton presented as a complete result.
+* The recipient returned a 398-byte proposal for one exception. The owner checked the full signed import against the pinned Git source and restored the original job IDs.
+  All 4,031 job rows agreed on the compared decisions across both representations. Job 222 became the first of four remaining crossings.
+  There were 1,948 changed requests, 306 unknowns, no new passing crossings and no baseline violations.
+* A second signed review changed one of 213 linked inbox decisions. Its first-match response was identical to the previous 2,763-byte full selection for that label.
+  A 441-byte exception left all 213 inbox decisions supported and unchanged.
+* The native and portable readers agreed on all 511 nonempty combinations of labels on each of the two indexes.
+  There were 944 hits and 78 negative answers. Both readers refused a later genuine match in all 752 queries that had one.
+
+The publisher supplies the labels on undisclosed jobs. Their combined masks are visible, sometimes down to one neighbour.
+Only the owner replayed every job when preparing the index. The selection grants no disclosure or execution authority.
+
+In the [selection benchmark](../../engine/review_benchmark.py), the full audit and index build took 142 ms with the Rust library, including the Python adapter and signature check.
+For the first crossing, median selection took 0.016 ms and independent verification 0.308 ms over 31 trials.
+The source reader took 0.009 and 0.259 ms on the same query. The chief savings here are the amount disclosed and the work the recipient can skip.
+
+## Which proposals could have stopped a worker earlier?
+
+**Two policies had the same five crossings. Only one left a step with time to stall.**
+In a [sweep of 300 proposals](../tools/loop_review/progress.md#compare-stops-across-many-proposals), both 2× and 2.01× preserved 1,776 jobs and changed 1,949 requests. The declared scope covered all job purposes.
+Another 306 jobs lacked evidence. No baseline violations or out-of-scope changes appeared.
+None of these jobs supplied complete polling journals.
+
+| Proposal | Changed steps | Too short | Unresolved | Dependent |
+|---|---:|---:|---:|---:|
+| 2× | 3,398 | 3,396 | 1 | 1 |
+| 2.01× | 3,398 | 3,398 | 0 | 0 |
+
+The unresolved step was a Spring build with 3,000.728 seconds on the clock.
+At 2× the first sample could occur just after 2,400 seconds and a full 600-second window could fit.
+At 2.01× the first possible sample moves past 2,412 seconds.
+Even when the clock excludes a stall, the comparison keeps the changed worker outcome open.
+
+[The Rust comparison](../../engine/src/timeout/comparison.rs) at `f92f098b20c0` checks both recorded decisions on a shared clock before retaining the interval of reusable thresholds.
+The [script adapter](../tools/loop_review/stalls.py) at `e32a8e93e195` supplies measured inputs and renders the historical receipt.
+On eight signed experimental jobs, setting the threshold exactly at 0.601154 seconds lost the first sample of job 4.
+The portable reader reproduced all four selected reports, the earlier tour and both Spring proposals byte for byte.
+A separate comparison across 68 generated policies on 384 jobs matched all 19,331 changed steps including 127 earlier stops, 15 previews still running at the live stop and 9,393 dependent steps.
+
+| Measurement | Elapsed |
+|---|---:|
+| Prepared Rust sweep, median of 31 batches | 13.22 ms |
+| Full Python reference, one batch building each detailed report and receipt | 27.46 s |
+| Fresh CLI process through all 169,768 bytes of the checked sweep | 768 ms |
+| Fresh CLI process through all 8,883,407 bytes of selected proposal 101 | 909 ms |
+
+The [benchmark](../../engine/README.md#compare-whole-policies) used CPU 6 on the shared Ryzen AI Max+ 395 with a release build and warm files.
+The first two paths do different amounts of work. Both produced the same ordered answers over 1,019,400 changed steps.
+The CLI timings at `25c23a110f46` are medians of seven processes with output through a pipe and other tests running.
+They include replay of the first, last and every 64th choice with the scalar reader.
+The selected proposal also went through the full review. The measurements exclude the earlier Git import.
+A detached interpreter independently regenerated the complete sweep without the Rust library.
+
+## Would replay catch a change to a recovery acknowledgement?
+
+**An interrupted setup with no acknowledgement stayed unresolved across both polls.**
+The [workflow driver](../../verification/replay/README.md#check-the-first-difference) and time policy audits now compare exact observations in order.
+The worker reports the running queue format. The driver derives the expected interrupted states from the recorded start, the reviewed defaults and the original uninterrupted run.
+No golden observations changed.
+
+```sh
+python3 verification/replay/replay_workflows.py --verify-sources
+python3 llm-dlc/tools/loop.py simulate --workflows --json \
+  --expect d00cf0f6df0e9155996f054fc7f8db57f3cb779b1bc44c06a196450c1a01b76c
+python3 llm-dlc/tools/loop.py simulate --workflows --recovery \
+  --expect f21e7b4c1c48f88a87cd85f3317af940fba58536a35984ab357c5277534935cc
+```
+
+At `25c23a110f46` both readers matched all 62 checkpoints in 27 cases and returned byte-identical comparisons.
+The original source projections matched `85ea1051ae3a`. Both historical failures agreed with the new runs at interruption and diverged on the first poll.
+Both readers rejected 1,876 individual changes to the five recovery cases.
+In a separate disposable checkout the hold command returned Boolean false instead of numeric zero.
+The drivers independently reported `architecture-hold/1` and verified the same 1,362-byte comparison.
+The isolated worker ran the real queue and controller with a stand-in launcher. It contacted no model.
+
+On [two generated histories](../../engine/README.md#verify-the-first-difference) of 100,000 entries each at `b6427d66b19a`, both readers identified 99,988 equal observations before the first change.
+Building both indexes once took 767 ms with Rust and 832 ms with Python.
+The warm checked comparison took 0.074 ms with Rust and 5.05 ms with Python.
+The Python reader decoded and verified the 2,058-byte result in 0.061 ms.
+Both full roots and the experiment identity need independent pins. A comparison by itself supplies no attestation of execution.
+
+## Does the signature cover the decision that was checked?
+
+A direct script call could once pass a row with numeric zero in place of the Boolean `open` flag and obtain a signed projection.
+The normal CLI had already checked its input. The shared [signing path](../tools/loop_review/bundle.py) at `043268d1ea7a` now reproduces the source receipt before generating any private openings.
+The owner repeats this check for a numbered child before restoring private job IDs.
+[Tests](../tools/test_loop_selection.py) change a flag, a step time, job identity, count, parent or inbox independently.
+
+* A freshly signed index on the 1.51× history returned the same first crossing. After a separate reader proposed the exception, restoring the result from Git produced the identical private receipt across both imports.
+* A [Tika scope](../tools/loop_review/scope.md#bring-the-selection-into-the-checkout) used the original identities. The checked draft changed five worker requests, reached exactly the five targets and matched all 76 generated checks.
+* A [numbered warning review](../tools/loop_review/proposal.md#return-to-the-checkout) changed one flag with zero unexpected differences. All 71 generated checks agreed.
+  Both private patches passed `git apply --check` and remain unapplied.
+* The map of the signed review and its interactive question forks reproduced in a detached reader. The two expanded publisher comparisons and the 500 simulated worker restarts retained their earlier digests.
+
+## How fast is the underlying event loop?
+
+The [lease and retry workload](../../engine/README.md#measure-replay) at `626c10c14085` used 10 million decoded events, 262,144 histories, 32 bytes per input and 64 bytes per slot.
+Each of five measured trials checked every decision, proposed intent and final state against a scalar execution after timing.
+These release runs used the same shared Ryzen host during testing. Each owner preserved order within a run.
+
+| Distribution | Longest chain | Intents | CPU 6 | CPUs 6–9 |
+|---|---:|---:|---:|---:|
+| Uniform | 70 | 9,707,653 | 558 ms | 102 ms |
+| Half of inputs directed to one run | 4,999,951 | 4,883,577 | 272 ms | 82 ms |
+
+Median uniform throughput on a single owner was 17.9 million events per second.
+Peak resident memory including input, oracle and observation buffers was 523 MiB for the uniform single-owner run and 511 MiB for four owners.
+The skewed input generated fewer intents. The times exclude preparation, parsing, disk, verification and external execution.
+
+The six selected test runs passed 234, 2,997, 3,044, 431, 3,049 and 2,926 tests respectively. These selections overlap.
+All 81 engine tests, the bridge and digest tests and both documentation tests passed in debug and release.
+Both readers passed 208 Python loop tests. The original runner oracle matched all 2,873 simulated events.
+
 ## Can a teammate reopen the original prompt decisions?
 
 **The original journal stayed byte-identical when the reviewer edited turn 2. Only the replay receipts at turns 2, 3 and 5 changed.**
@@ -1040,7 +1164,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for evidence selection, history comparison, incremental turn capture, signed exchange order, prompt and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
+The checkout uses the compiled core for signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, prompt and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.
