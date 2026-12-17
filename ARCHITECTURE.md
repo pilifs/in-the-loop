@@ -365,6 +365,10 @@ It keeps static imports, the offline guard and the checkout-only command boundar
 The [replay benchmark](engine/examples/throughput.rs) measures predecoded histories on one or more independent owners.
 
 [Factory policy review](llm-dlc/tools/loop_review/README.md) applies the runner’s time rules to committed inputs.
+The [offline document renderer](llm-dlc/tools/loop_review/document.py) owns the shared stylesheet, exact script and style hashes, inert JSON encoding and framing of each review.
+Individual page modules supply a trusted body, local program and a projection of the observations.
+For [page-backed references](llm-dlc/tools/loop_review/reference.md#use-the-original-review-page), the [Rust adapter](engine/bridge/src/observations.rs) locates the two detached objects inside the pinned input.
+The [reference reader](llm-dlc/tools/loop_review/review_reference.py) checks every surrounding field and the restored journal digest before witness verification checks the signature, inner inputs and regenerated page.
 The [offline tour](llm-dlc/tools/loop_review/tour.py) regenerates four examples from this reader’s pinned inputs.
 Its [stall comparison](llm-dlc/tools/loop_review/progress.md#follow-the-whole-comparison-offline) pairs the historical search with a signed import from a separate runner experiment and a fork of that import.
 The [combined page](llm-dlc/tools/loop_review/tour_page.py) opens each original review in its own frame.

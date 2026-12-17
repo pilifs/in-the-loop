@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from . import bundle, digest, encode, files, paths_page
+from . import bundle, digest, document, encode, files, paths_page
 
 SCHEMA = "factory-question-page/v1"
 PRICED = "factory-question-page/v2"
@@ -34,18 +34,19 @@ def reproduce_prices(study, data):
 
 
 def render_bytes(payload, report, pin, *, prices=None):
-    body = payload.replace(b"<", b"\\u003c")
+    body = document.inert(payload)
     page = paths_page.render(report, pin, shared=True, prices=prices).encode()
-    prefix, mark, tail = page.partition(b"</body>")
-    if not mark:
+    end = page.find(b"</body>")
+    if end == -1:
         raise ValueError("missing page boundary")
-    raw = prefix + START + body + END + mark + tail
-    if len(raw) > LIMIT:
+    if len(page) + len(START) + len(body) + len(END) > LIMIT:
         raise ValueError("shared review exceeds 64 MiB, send the separate evidence files")
-    return raw
+    view = memoryview(page)
+    return b"".join((view[:end], START, body, END, view[end:]))
 
 
-def read(path, expected):
+def extract(path, expected):
+    """Authenticate the file and locate its inert data. No authority over the contents."""
     bundle.unhex(expected)
     with Path(path).open("rb") as stream:
         raw = stream.read(LIMIT + 1)
@@ -55,7 +56,12 @@ def read(path, expected):
     end = raw.find(END, begin + len(START))
     if begin == -1 or end == -1:
         raise ValueError("expected a shared page with replay inputs")
-    data = json.loads(raw[begin + len(START):end])
+    return raw, raw[begin + len(START):end]
+
+
+def read(path, expected):
+    raw, payload = extract(path, expected)
+    data = json.loads(payload)
     return raw, data, *validate(data)
 
 

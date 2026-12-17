@@ -1,16 +1,10 @@
 """Explore precomputed stall thresholds and return a choice for full replay."""
-from base64 import b64encode
-from hashlib import sha256
 from string import Template
 
-from . import digest, encode
-from .page import STYLE
+from . import digest, document, encode
 
 
 def render(data):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
     stall = data.get("criterion") == "stall"
     if stall:
         headline = "Which steps had time to stall?"
@@ -30,19 +24,9 @@ def render(data):
         catalog = "Jobs crossing at one estimate"
         title = "Crossings at 1×"
         legend = "Each bar ends at the job’s last crossing."
-    style = STYLE + EXTRA
+    style = document.STYLE + EXTRA
     script = _script(stall)
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(script)}")
-    payload = encode(data).decode("ascii").replace("<", r"\u003c")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Earlier stall checks · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="rev"></code></div></header>
-<noscript>This local file needs JavaScript to display the comparisons.</noscript>
-<main class="wrap">
+    body = f"""<main class="wrap">
 <div class="headline"><h1>{headline}</h1><span id="coverage"></span></div>
 <p>{aim} <span id="scope"></span></p>
 <div id="alerts"></div>
@@ -87,7 +71,8 @@ and the preview counts for the first history. The reader replays the choice befo
 <p>Reproduce the initial selection and the complete comparison with the reader.</p>
 <code class="source" id="original" data-pin="{digest(encode(data))}"></code><div id="sources"></div>
 </details></main>
-<script id="report" type="application/json">{payload}</script><script>{script}</script></body></html>"""
+"""
+    return document.review("Earlier stall checks", body, data, style, script)
 
 
 EXTRA = """

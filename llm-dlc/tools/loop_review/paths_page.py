@@ -1,15 +1,9 @@
 """Follow a checked dependency path, keeping the same selection across alternative time rules."""
-from base64 import b64encode
-from hashlib import sha256
 
-from . import encode
-from .page import STYLE
+from . import document, encode
 
 
 def render(report, pin, *, prices=None, shared=False, exchange=None, parent_check=None, observation=None):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
     def download(value):
         # The browser must never round numbers on their way to a receipt.
         return encode(value).decode() + "\n" if value else None
@@ -24,7 +18,7 @@ def render(report, pin, *, prices=None, shared=False, exchange=None, parent_chec
     transfer = report.get("transfer")
     if transfer:
         view["transfer"] = dict(transfer, plan=download(transfer["plan"]))
-    style = STYLE + EXTRA + (FIT_STYLE if fitted else "")
+    style = document.STYLE + EXTRA + (FIT_STYLE if fitted else "")
     panel = FIT_PANEL if fitted else ""
     script = INSPECT + BROWSER + CHOOSE + NAVIGATE + COMMAND + START + (FIT_SCRIPT if fitted else "")
     title = "Earlier stall checks" if fitted else "Which results still have support?"
@@ -84,17 +78,7 @@ def render(report, pin, *, prices=None, shared=False, exchange=None, parent_chec
         script += scope_review_page.script(minimum="minimum" in report["scope"], branch=exchange.get("branch"))
         guidance = ("Use a trusted reader and an independently checked digest of signed.loop. "
                     "This command verifies the whole journal and checks the attempt on display.")
-    payload = encode(view).decode().replace("<", r"\u003c")
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(script)}")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Evidence paths · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="revision"></code></div></header>
-<noscript>This local file needs JavaScript to display the review.</noscript>
-<main class="wrap">
+    body = f"""<main class="wrap">
 <div class="headline"><h1>{title}</h1><span id="coverage"></span></div>
 {intro}
 <section id="edit" aria-label="Compare time policies">
@@ -131,7 +115,10 @@ def render(report, pin, *, prices=None, shared=False, exchange=None, parent_chec
     <button id="fork" hidden>Save phase fork ↓</button></div>
   <div id="pins"></div>
 </details>
-</main><script id="report" type="application/json">{payload}</script><script>{script}</script></body></html>"""
+</main>"""
+    return document.review("Evidence paths", body, view, style, script,
+                           revision="revision",
+                           notice="This local file needs JavaScript to display the review.")
 
 
 EXTRA = """

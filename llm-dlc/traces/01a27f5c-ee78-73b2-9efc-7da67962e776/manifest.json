@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T11:32:37.965Z",
-  "duration_seconds": 74031,
+  "ended": "2026-12-17T11:42:37.176Z",
+  "duration_seconds": 74630,
   "stats": {
     "turns": 37,
-    "api_calls": 5953,
-    "tool_calls": 10658,
-    "tool_errors": 144,
+    "api_calls": 6010,
+    "tool_calls": 10768,
+    "tool_errors": 148,
     "compactions": 36,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 12165982,
-      "output_tokens": 2286705,
-      "cache_read_input_tokens": 1318218718,
+      "input_tokens": 12213969,
+      "output_tokens": 2302750,
+      "cache_read_input_tokens": 1334578031,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5365,
-    "Bash": 4912,
-    "apply_patch": 137,
+    "exec": 5420,
+    "Bash": 4959,
+    "apply_patch": 144,
     "spawn_agent": 108,
     "followup_task": 79,
-    "send_message": 53,
+    "send_message": 54,
     "list_agents": 4
   },
   "files_touched": [
@@ -87,6 +87,7 @@
     "llm-dlc/tools/loop_review/combination.py",
     "llm-dlc/tools/loop_review/combine.md",
     "llm-dlc/tools/loop_review/conditional.py",
+    "llm-dlc/tools/loop_review/document.py",
     "llm-dlc/tools/loop_review/edits.py",
     "llm-dlc/tools/loop_review/files.py",
     "llm-dlc/tools/loop_review/finite_match.py",
@@ -115,7 +116,9 @@
     "llm-dlc/tools/loop_review/recovery.md",
     "llm-dlc/tools/loop_review/repair.py",
     "llm-dlc/tools/loop_review/review_patch.py",
+    "llm-dlc/tools/loop_review/review_reference.py",
     "llm-dlc/tools/loop_review/scope.md",
+    "llm-dlc/tools/loop_review/scope_exchange.py",
     "llm-dlc/tools/loop_review/selection.py",
     "llm-dlc/tools/loop_review/session_case.py",
     "llm-dlc/tools/loop_review/session_worker.py",
@@ -651,24 +654,24 @@
     {
       "index": 36,
       "started": "2026-12-17T11:15:37.133Z",
-      "ended": "2026-12-17T11:32:37.965Z",
+      "ended": "2026-12-17T11:42:37.176Z",
       "turns": 1,
-      "api_calls": 98,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 259681,
-        "output_tokens": 34687,
-        "cache_read_input_tokens": 16642937,
+        "input_tokens": 307668,
+        "output_tokens": 50732,
+        "cache_read_input_tokens": 33002250,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 264123
+      "peak_context_tokens": 310714
     }
   ],
   "log": {
-    "sha256": "0dc28beccd00181d1648025c94a956bbe85547b9ba409d1eeaedec8094884822",
-    "bytes": 90899146,
-    "lines": 48292,
+    "sha256": "d847bc34821fb3d82d025527f0c76100ff8ca368f8e6d2f561a4e7f66058d8e0",
+    "bytes": 91289065,
+    "lines": 48766,
     "gzip_bytes": null,
-    "cutId": "a24bbb8c990789a3caf8a41d769f672e273c2576fd1d9f4289367dd81f407f2f",
+    "cutId": "064e4615075bdcb60eb72d7798eda87032708b865a69fbe871d7c86346101452",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1785,6 +1788,14 @@
       "summary": "Recover the replicated inbox after two supervisor exits",
       "body": "Replace the in-memory generation with a locally synced writer record and a stamped conditional grant. Keep both older connections alive to check their exclusion. The three-peer experiments and independent reader reproduced all 213 notifications and the original journal bytes. Two controls removed one protection apiece and stopped before export. Both Rust builds, all 517 changed tests and tier lint passed.",
       "log_sha256": "0dc28beccd00181d1648025c94a956bbe85547b9ba409d1eeaedec8094884822"
+    },
+    {
+      "change_id": "nwsoylktstuwutsnosnqrkrpznkqzsno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share the offline renderer and restore signed review inputs once",
+      "body": "Move framing, integrity hashes and inert JSON for all sixteen offline pages into one renderer. Recover the detached objects from borrowed Rust spans and check the complete signed journal and original page. Reconstruction fell from 118 to 35 ms on the private example. All 724 changed tests, tier lint and 150 checks per Rust build passed. Both backends matched 52 earlier pages and 2,624 generated documents. A fresh portable reader reproduced both tours and the signed review.",
+      "log_sha256": "d847bc34821fb3d82d025527f0c76100ff8ca368f8e6d2f561a4e7f66058d8e0"
     }
   ],
   "logs": {
@@ -3036,6 +3047,15 @@
       "lines": 48292,
       "gzip_bytes": null,
       "cutId": "a24bbb8c990789a3caf8a41d769f672e273c2576fd1d9f4289367dd81f407f2f",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "d847bc34821fb3d82d025527f0c76100ff8ca368f8e6d2f561a4e7f66058d8e0": {
+      "url": null,
+      "bytes": 91289065,
+      "lines": 48766,
+      "gzip_bytes": null,
+      "cutId": "064e4615075bdcb60eb72d7798eda87032708b865a69fbe871d7c86346101452",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

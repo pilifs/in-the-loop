@@ -1,27 +1,12 @@
 """Inspect the reader's verified client receipts and follow a prompt change offline."""
-from base64 import b64encode
-from hashlib import sha256
 
-from . import encode
-from .page import STYLE
+from . import document
 
 
 def render(report, sha):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
-    style = STYLE + EXTRA
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
-    payload = encode(dict(report, reportSha256=sha)).decode("ascii").replace("<", r"\u003c")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Client turns · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="rev"></code></div></header>
-<noscript>This local file needs JavaScript to display the comparison.</noscript>
-<main class="wrap">
+    style = document.STYLE + EXTRA
+    data = dict(report, reportSha256=sha)
+    body = """<main class="wrap">
 <div class="headline"><h1 id="title">Client turns</h1><span id="coverage"></span></div>
 <p>The local adapter signed these observations. The provider and the full conversation remain unverified.
 Prompt and reply text stay out of this page.</p>
@@ -45,7 +30,9 @@ Compare the report SHA-256 with a pin from a trusted source.</p>
 <p>A signature checks integrity under the supplied key. It cannot establish who holds that key,
 whether other attempts exist or what a new call would return. This page displays a saved comparison.
 No client runs here.</p></details></main>
-<script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+"""
+    return document.review("Client turns", body, data, style, SCRIPT,
+                           notice="This local file needs JavaScript to display the comparison.")
 
 
 EXTRA = """

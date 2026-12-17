@@ -204,6 +204,24 @@ fn span(input: &[u8], value: &RawValue) -> Option<(usize, usize)> {
     Some((start, end))
 }
 
+// Detach the two large objects from a review without decoding their
+// contents a second time. The host reconstructs and compares the exact
+// outer envelope, then checks the full signed journal and both inner pins.
+pub fn basis(input: &[u8]) -> Option<Vec<u8>> {
+    #[derive(Deserialize)]
+    struct Basis<'a> {
+        #[serde(borrow)]
+        history: &'a RawValue,
+        #[serde(borrow)]
+        inputs: &'a RawValue,
+    }
+    let doc: Basis<'_> = serde_json::from_slice(input).ok()?;
+    if !doc.history.get().starts_with('{') || !doc.inputs.get().starts_with('{') {
+        return None;
+    }
+    serde_json::to_vec(&(span(input, doc.history)?, span(input, doc.inputs)?)).ok()
+}
+
 pub fn groups(input: &[u8]) -> Option<Vec<u8>> {
     let doc: Packet<'_> = serde_json::from_slice(input).ok()?;
     let mut records = Vec::with_capacity(doc.receipts.len());

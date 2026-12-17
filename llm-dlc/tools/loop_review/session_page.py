@@ -1,19 +1,10 @@
 """Display precomputed handover comparisons. Only the offline reader runs the rule."""
-from base64 import b64encode
-from hashlib import sha256
-import json
 
-from . import digest, encode
-from .page import STYLE
+from . import digest, document, encode
 
 
 def render(report, sha, case, alternatives, *, survey=None):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
-    style = STYLE + EXTRA
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
+    style = document.STYLE + EXTRA
     data = dict(report, reportSha256=sha, case=case, alternatives=[dict(v) for v in alternatives])
     data["rows"] = [
         dict(row, handover=dict(hand, threshold=str(hand["threshold"]),
@@ -41,15 +32,7 @@ def render(report, sha, case, alternatives, *, survey=None):
             variant["policy"] = dict(variant["policy"], threshold=str(threshold))
         raw = encode(variant.pop("case"))
         variant.update(caseText=raw.decode("ascii"), caseSha256=digest(raw))
-    payload = json.dumps(data, sort_keys=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Session handovers · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="rev"></code></div></header>
-<noscript>This local file needs JavaScript to display the comparisons.</noscript>
-<main class="wrap">
+    body = """<main class="wrap">
 <div class="headline"><h1>Session handovers</h1><span id="coverage"></span></div>
 <section id="edit" aria-label="Compare policies">
   <div class="line"><strong>Compaction threshold</strong><div id="choices" class="actions"></div></div>
@@ -88,7 +71,8 @@ def render(report, sha, case, alternatives, *, survey=None):
   <p>The watcher recorded these starts. A matching action establishes a handover choice only.
   No agent ran during replay. These records cannot establish a model response or a successful compaction.</p>
 </details></main>
-<script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+"""
+    return document.review("Session handovers", body, data, style, SCRIPT)
 
 
 EXTRA = """

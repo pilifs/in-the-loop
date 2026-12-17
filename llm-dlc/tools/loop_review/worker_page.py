@@ -1,28 +1,12 @@
 """A private, offline comparison of precomputed worker ceilings."""
-from base64 import b64encode
-from hashlib import sha256
-import json
 
-from .page import STYLE
+from . import document
 
 
 def render(views, evidence, limit):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
-    style = STYLE + EXTRA
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
-    payload = json.dumps(dict(views=views, evidence=evidence, limit=limit), sort_keys=True,
-                         allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Worker capacity · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="rev"></code></div></header>
-<noscript>This local file needs JavaScript to display the comparisons.</noscript>
-<main class="wrap">
+    style = document.STYLE + EXTRA
+    data = dict(views=views, evidence=evidence, limit=limit)
+    body = """<main class="wrap">
 <div class="headline"><h1>Worker capacity</h1><span id="coverage"></span></div>
 <div class="line"><strong>Choose a worker ceiling</strong><small>Minimum conflicts · <b>Minimum historical passes</b></small></div>
 <div id="choices" role="group" aria-label="Worker ceiling"></div>
@@ -47,7 +31,8 @@ def render(views, evidence, limit):
 <details><summary>Reproduce the selected comparison offline</summary>
 <p>Run the command with the reader and history. Check the report against the selected digest.</p>
 <code class="source" id="command" tabindex="0"></code><div id="pins"></div></details></main>
-<script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+"""
+    return document.review("Worker capacity", body, data, style, SCRIPT)
 
 
 EXTRA = """

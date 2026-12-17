@@ -79,6 +79,9 @@ python3 -I "$out/reader.pyz" review "$out/six.ref" --basis-page "$out/review.htm
 ```
 
 The reader checks the page digest before decoding the embedded data. The reference must name this page and the same initial scope.
+The compiled reader locates the two original objects in the embedded JSON and checks every byte around them against the reference.
+The source reader decodes the data and checks that encoding it again gives the same bytes.
+These steps recover the transport bytes only.
 After reconstructing the exact journal the ordinary signature, registration, full page and decision checks still apply.
 Neither the page nor a digest supplied alongside it establishes the witness's identity.
 No HTML or candidate code executes during reconstruction.

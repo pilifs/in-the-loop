@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import PORTABLE, bundle, digest, encode, files, impact, native, paths, scope_exchange, scope_review
+from . import PORTABLE, bundle, digest, document, encode, files, impact, native, paths, scope_exchange, scope_review
 
 SCHEMA = "factory-question-reference/v1"
 JOURNAL = "b8048171b0a902c162ee3d07ad2eada91fd11adef9c24b5ab8c44f6badf27f94"
@@ -87,17 +87,38 @@ def restore_page(raw, embedded, page_sha, expected):
     """The caller pins the exact page. The signed reader regenerates it from the restored journal."""
     registration, tail = _header(raw)
     event = registration["body"]["event"]
-    header = {k: v for k, v in embedded.items() if k not in ("history", "inputs")}
-    if event["pageSha256"] != page_sha or encode(event["page"]) != encode(header):
+    if event["pageSha256"] != page_sha:
         raise ValueError("reference names a different private page")
-    return _assemble(registration, tail, encode(embedded), expected)
+    if isinstance(embedded, bytes) and native.library():
+        # Only the two detached values can come from the page. Compare
+        # every surrounding byte to the canonical reference, including
+        # field order, delimiters and the complete selected scope.
+        payload = document.recover(embedded)
+        (a, b), (c, d) = native.read(payload, "Basis")
+        view = memoryview(payload)
+        if files.object_bytes(event["page"], history=view[a:b], inputs=view[c:d]) != payload:
+            raise ValueError("reference names a different private page")
+    else:
+        page = json.loads(embedded) if isinstance(embedded, bytes) else embedded
+        if (not isinstance(page, dict) or not isinstance(page.get("history"), dict)
+                or not isinstance(page.get("inputs"), dict)):
+            raise ValueError("expected two embedded objects")
+        header = {k: v for k, v in page.items() if k not in ("history", "inputs")}
+        if encode(event["page"]) != encode(header):
+            raise ValueError("reference names a different private page")
+        payload = encode(page)
+        if isinstance(embedded, bytes) and document.inert(payload) != embedded:
+            raise ValueError("noncanonical embedded JSON")
+    # As with separate basis files, the witness reader still verifies
+    # the signature, both inner digests, recordings and full page replay.
+    return _assemble(registration, tail, payload, expected)
 
 
 def _assemble(registration, tail, page_bytes, expected):
     body = registration["body"]
     event = files.object_bytes(body["event"], page=page_bytes)
     record = files.object_bytes(registration, body=files.object_bytes(body, event=event))
-    journal = record + b"\n" + tail
+    journal = b"".join((record, b"\n", tail))
     if digest(journal) != expected:
         raise ValueError("restored review differs from the supplied journal digest")
     return journal
@@ -133,7 +154,7 @@ def read(args):
         if args.basis_page:
             if not args.expect_page:
                 raise ValueError("pin the original private page with --expect-page")
-            _, embedded, _, _ = scope_exchange.read(args.basis_page, args.expect_page)
+            _, embedded = scope_exchange.extract(args.basis_page, args.expect_page)
             return restore_page(raw, embedded, args.expect_page, args.expect)
         if not args.basis and PORTABLE:
             raise ValueError("the standalone example needs --basis HISTORY DEPENDENCIES or --basis-page with --expect-page")

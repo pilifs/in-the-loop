@@ -665,11 +665,13 @@ pub unsafe extern "C" fn itl_read_v1(
         enum Read<'a> {
             Stream(Option<&'a str>),
             Groups,
+            Basis,
             Delivery(u64, replica::Read),
         }
         let data = match serde_json::from_slice(op).ok()? {
             Read::Stream(resume) => observations::project(line, resume),
             Read::Groups => observations::groups(line),
+            Read::Basis => observations::basis(line),
             Read::Delivery(handle, command) => {
                 let table = REGISTRY.lock().ok()?.tables.get(&handle)?.clone();
                 let Prepared::Replica(driver) = table.as_ref() else { return None };

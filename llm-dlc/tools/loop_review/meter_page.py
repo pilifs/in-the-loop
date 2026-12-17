@@ -1,29 +1,13 @@
 """Inspect precomputed token ceilings against the same recorded model requests."""
-from base64 import b64encode
-from hashlib import sha256
 
-from . import encode
-from .page import STYLE
+from . import document
 from .meter import CONTINUE, EXAMPLE, EXAMPLE_EDIT
 
 
 def render(report, sha, variants):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
-    style = STYLE + EXTRA
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
+    style = document.STYLE + EXTRA
     data = dict(views=[dict(report=report, sha=sha), *variants], example=EXAMPLE_EDIT, original=CONTINUE, edited=EXAMPLE)
-    payload = encode(data).decode("ascii").replace("<", r"\u003c")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Model budget · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Model budget <code id="rev"></code></div></header>
-<noscript>This local file needs JavaScript to display the comparisons.</noscript>
-<main class="wrap">
+    body = """<main class="wrap">
 <div class="headline"><h1>Would the next request fit?</h1><span id="coverage"></span></div>
 <p>Choose a token ceiling per case. Each comparison starts from the recorded history.
 These are operator reports. The reader uses no model replies and sends no requests.</p>
@@ -46,7 +30,8 @@ These are operator reports. The reader uses no model replies and sends no reques
 <small>Report SHA-256</small><code class="source" id="report-pin"></code>
 <p>The page displays saved comparisons. Verify the report digest against a trusted pin.</p>
 </details></main>
-<script id="reports" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+"""
+    return document.review("Model budget", body, data, style, SCRIPT, label="Model budget", element="reports")
 
 
 EXTRA = """

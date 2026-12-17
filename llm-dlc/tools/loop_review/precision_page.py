@@ -1,9 +1,6 @@
 """Inspect the scope of a budget fork. The reader recomputes every returned choice."""
-from base64 import b64encode
-from hashlib import sha256
 
-from . import encode
-from .page import STYLE
+from . import document, encode
 
 
 def _compact(data):
@@ -27,21 +24,8 @@ def _compact(data):
 
 
 def render(data):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
-    style = STYLE + EXTRA
-    payload = encode(_compact(data)).decode().replace("<", r"\u003c")
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Budget forks · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Private planner <code id="revision"></code></div></header>
-<noscript>This offline planner needs JavaScript to display the comparison.</noscript>
-<main class="wrap">
+    style = document.STYLE + EXTRA
+    body = """<main class="wrap">
 <div class="headline"><h1>Which results can reopen alone?</h1><span id="coverage"></span></div>
 <p>A changed budget blocks reuse of the recorded result and answers that depend on it. Fresh outcomes stay open.</p>
 <div id="totals" aria-label="How often can each target reopen alone?"></div>
@@ -77,7 +61,11 @@ def render(data):
   A pick changes no policy and starts no jobs. Keep the data private and use a trusted reader with an independently obtained journal digest.</p>
   <code id="command" class="source"></code><p id="parent"></p>
 </details>
-</main><script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+</main>"""
+    return document.review("Budget forks", body, _compact(data), style, SCRIPT,
+                           label="Private planner",
+                           revision="revision",
+                           notice="This offline planner needs JavaScript to display the comparison.")
 
 
 EXTRA = """

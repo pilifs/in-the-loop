@@ -2,14 +2,12 @@
 from base64 import b64encode
 from hashlib import sha256
 from html import escape
-import json
 import re
+
+from . import document
 
 
 def render(entries, *, preview=None):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
     option = context = ""
     style = STYLE
     if preview is not None:
@@ -18,32 +16,19 @@ def render(entries, *, preview=None):
         context = f"""<p>The last two commands use the same numbered, signed import.</p>
 <a id="signed" download="stall-preview.json" href="data:application/json;base64,{b64encode(preview).decode()}">Save stall-preview.json ↓</a>
 <p>Import SHA-256 · {sha256(preview).hexdigest()}</p>"""
-    styles, scripts = [integrity(style)], [integrity(SCRIPT)]
     cards, checks, pages = [], [], {}
     for i, item in enumerate(entries, 1):
         key, page = item["key"], item["html"]
         if key in pages or not re.fullmatch("[a-z]+", key) or sha256(page.encode()).hexdigest() != item["sha256"]:
             raise ValueError("invalid tour chapter or digest")
         pages[key] = page
-        # srcdoc inherits this policy in addition to its own. Allow only the exact chapter scripts and styles.
-        for tag, hashes in (("style", styles), ("script", scripts)):
-            content, = re.findall(f"<{tag}>(.*?)</{tag}>", page, re.DOTALL)
-            hashes.append(integrity(content))
         title = escape(item["title"])
         cards.append(f"""<a href="#{key}" id="open-{key}">
 <small><b>0{i}</b>{escape(item['kind'])}<span aria-hidden="true">→</span></small>
 <h2>{title}</h2><strong>{escape(item['lead'])}</strong><p>{escape(item['description'])}</p></a>""")
         checks.append(f"""<h3>{title}</h3><code>{escape(item['command'])}</code>
 <p>HTML SHA-256 · {item['sha256']}</p>""")
-    payload = json.dumps(pages, separators=(",", ":")).replace("<", r"\u003c")
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {' '.join(styles)}; script-src {' '.join(scripts)}")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Review the proof factory · In the Loop</title><style>{style}</style></head>
-<body><main id="home">
+    body = f"""<main id="home">
 <header><div class="wrap"><strong>In the Loop</strong>Offline review</div></header>
 <div class="wrap"><h1>Where does the evidence stop?</h1>
 <p>Try a change to the Java proof factory. Follow the first decision it changes and see which observations still hold.
@@ -59,7 +44,8 @@ Everything runs in this file. No jobs or model calls start.</p>
 <a id="back" href="#home">← All reviews</a><strong id="current" aria-live="polite"></strong>
 <a id="previous" aria-label="Previous review">←</a><a id="next" aria-label="Next review">→</a>
 </nav></section>
-<script type="application/json" id="pages">{payload}</script><script>{SCRIPT}</script></body></html>"""
+"""
+    return document.render("Review the proof factory", body, pages, style, SCRIPT, element="pages")
 
 
 STYLE = """

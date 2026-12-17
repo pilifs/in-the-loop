@@ -1,25 +1,13 @@
 """One private phase report. The browser groups decisions and displays their evidence."""
-from base64 import b64encode
-from hashlib import sha256
 
-from . import encode
-from .page import STYLE
+from html import escape
+
+from . import document
 
 
 def render(report, sha):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-    style = STYLE + EXTRA
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
-    payload = encode(report).decode().replace("<", r"\u003c")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Proof phase review · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Private phase review <code id="rev"></code></div></header>
-<main class="wrap">
+    style = document.STYLE + EXTRA
+    body = f"""<main class="wrap">
 <div class="headline"><h1 id="proposal"></h1><span id="coverage"></span></div>
 <p id="intent"></p>
 <div id="totals" role="group" aria-label="Filter phase decisions"></div>
@@ -33,8 +21,9 @@ def render(report, sha):
 <p>Each generation follows its recorded phase order. A change cuts off later decisions within that generation.
 An unknown phase has incomplete evidence. A historical finish records a factory event. The full conversation and provider response are unavailable.</p>
 <p>This local page displays the original report. Reproduce it from the pinned Git history with the same proposal to check its digest.</p>
-<code class="source">{sha}</code></details></main>
-<script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+<code class="source">{escape(sha)}</code></details></main>
+"""
+    return document.review("Proof phase review", body, report, style, SCRIPT, label="Private phase review", notice=None)
 
 
 EXTRA = """

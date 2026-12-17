@@ -1,32 +1,16 @@
 """Display precomputed prerequisite checks on the recorded admission timeline."""
-from base64 import b64encode
-from hashlib import sha256
-import json
 
-from .page import STYLE
+from . import document
 
 
 def render(context, variants, focus=None):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
-    style = STYLE + EXTRA
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
+    style = document.STYLE + EXTRA
     view = dict(context, variants=variants, focus=focus)
     warning = ""
     if gaps := context.get("sourceGaps"):
         warning = (f'<p role="alert" class="notice alert">Partial import · {gaps:d} source gaps. '
                    'Affected admissions cannot establish preservation.</p>')
-    payload = json.dumps(view, sort_keys=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Job admission · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="rev"></code></div></header>
-<noscript>This local file needs JavaScript to display the comparisons.</noscript>
-<main class="wrap">
+    body = f"""<main class="wrap">
 <div class="headline"><h1>Job admission</h1><span id="coverage"></span></div>
 {warning}<section id="edit" aria-label="Compare prerequisite rules">
   <div class="line"><strong>Prerequisite rule</strong><div id="choices" class="actions"></div></div>
@@ -56,7 +40,8 @@ def render(context, variants, focus=None):
      A changed worker request leaves its result open. A delayed admission leaves the next start time,
      queue order and outcome open. No work runs here.</p>
 </details></main>
-<script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+"""
+    return document.review("Job admission", body, view, style, SCRIPT)
 
 
 EXTRA = """

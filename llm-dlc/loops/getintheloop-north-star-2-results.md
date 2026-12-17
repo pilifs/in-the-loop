@@ -4,6 +4,30 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can a faster reader preserve the original offline reviews?
+
+**Reconstructing the signed journal from the page and reference fell from 117.77 ms to 35.05 ms.**
+The complete fresh-process review took 805.06 ms, down from 881.57 ms.
+It still verified the 8,399,135-byte journal, regenerated the original 14,099,794-byte [price comparison](#can-the-recipient-verify-a-different-implementation-from-the-same-page) and returned the same 12,346,983 bytes of JSON.
+
+The [renderer](../tools/loop_review/document.py) now owns the document structure, style and program hashes and inert JSON for all 16 offline page types.
+The [reference reader](../tools/loop_review/reference.md#use-the-original-review-page) uses Rust to find both detached inputs without materializing the history twice.
+The ordinary witness reader verifies the complete record before using either input.
+An early test found that a literal backslash followed by `u003c` could take a slower decoding route that normalized duplicate fields.
+The reader now requires that route to reproduce the exact embedded bytes.
+
+Both backends matched 52 earlier documents byte for byte, including both four-part tours.
+A separate 2,624-document test matched the aggregate digest over 135,492,708 bytes and checked the embedded JSON and content policy for each page.
+A freshly built standalone reader reproduced all 51 portable cases. Phase review needs a checkout.
+The Tika and Hop v1 pages, journals and the signed v2 selection all reproduced.
+An offline Chromium check covered the choices on desktop and at 390 pixels.
+
+The comparison used CPU 6 of the shared AMD Ryzen AI Max+ 395 with Python 3.14.4, rustc 1.99.1 release and warm filesystem caches.
+Seven pairs of fresh processes after a warmup pair alternated the Python adapters at `4e10f97ddb13` and the updated ones against the same library.
+Times are medians from launch through complete standard output and exit for `review --basis-page` with the page, journal and witness pins, returned scope, attempt 1 and `--json`.
+Reconstruction alone used 11 timed reads per adapter after one warmup and checked each journal digest separately.
+Neither measurement includes Git capture or executing the candidate again.
+
 ## Can an interrupted supervisor leave two writers?
 
 **Two supervisors exited and the second connection won generation 2 without its supervisor seeing the reply.**
