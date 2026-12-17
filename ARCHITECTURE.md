@@ -380,6 +380,8 @@ A recorded zero-second string bypasses the raw step rule as it does in the runne
 The [canonical JSON reader](engine/src/canonical.rs) checks complete record bytes while selecting exact values by object path.
 It keeps the original number types, checks decoded key order and bounds nesting before returning borrowed spans.
 The [Python adapter](llm-dlc/tools/loop_review/native.py) loads the checkout's [in-process bridge](engine/bridge/src/lib.rs) and checks its source fingerprint before using it.
+Automatic discovery stays checkout-local. Explicit Rust selection also accepts a trusted Cargo target directory and the [rehearsal](llm-dlc/tools/loop_review/quorum/rehearse.py) mounts that build for a second check.
+The bridge bounds each borrowed input and callback transfer before crossing the interface.
 The optional turn observer and the offline verifier use the same [stream transition](engine/src/stream.rs).
 The factory retains live scheduling, process control and all external actions.
 The portable zipapp carries a source-only implementation for independent replay.

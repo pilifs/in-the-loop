@@ -62,9 +62,10 @@ def exercise(plan, work, jdk, jars, backup):
         box.extend(["--ro-bind", path, "/src/llm-dlc/tools/" + dest])
     # Recheck the exact build inside the namespace. Bind only the inputs
     # needed for its source fingerprint and the trusted checkout library.
-    if native.library():
-        box.extend(["--setenv", "ITL_ENGINE", "rust"])
-        for rel in ("engine/target/release/libitl_bridge.so", "engine/Cargo.toml", "engine/Cargo.lock",
+    if lib := native.library():
+        box.extend(["--setenv", "ITL_ENGINE", "rust",
+                    "--ro-bind", lib._name, "/src/engine/target/release/libitl_bridge.so"])
+        for rel in ("engine/Cargo.toml", "engine/Cargo.lock",
                     "engine/src", "engine/bridge/Cargo.toml", "engine/bridge/build.rs", "engine/bridge/src"):
             box.extend(["--ro-bind", ROOT / rel, "/src/" + rel])
     else:

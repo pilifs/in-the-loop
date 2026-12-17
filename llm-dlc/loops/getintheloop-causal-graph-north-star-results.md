@@ -88,3 +88,22 @@ An unpaired result cannot claim zero gaps, and a string containing a digest cann
 A declared partial history stays reviewable with preservation withheld.
 The script interface replays the policy before reporting coverage, so baseline rows substituted into a changed policy cannot certify it.
 These checks concern the supplied inventory. Authenticating the original files still requires independent evidence.
+
+## How much of a history an edit reaches
+
+A synthetic control built 100,000 observations in Python, giving node `i` a single parent `i - stride` whenever nonnegative and using the last node of each chain as a claim.
+Each of seven forks edited one of positions 0 through 6 and withheld the last node.
+With 10,000 chains, each edit reached ten nodes. Median incremental time was 0.163 ms and the time including full verification was 14.466 ms.
+With one chain, edits reached 99,994 to 100,000 nodes. The corresponding medians were 11.641 and 33.298 ms.
+Creating the observations, hashing their inventory and opening the process took 518 and 503 ms respectively.
+This measures graph propagation and replay, excluding claim receipt serialization, disk history and model work.
+A hot conversation still has a long affected suffix.
+
+## Reader checks
+
+All eleven external evidence controls now give the expected answer under both readers.
+The [native adapter](../tools/loop_review/native.py) bounds small-output batches by the bridge's 4,096-edit limit.
+The [Rust bridge](../../engine/bridge/src/lib.rs) rejects null inputs, absent callbacks and oversized transfers.
+Explicit Rust mode can load an operator-selected Cargo target and still checks the build fingerprint.
+These measures assume trusted local code and valid host allocations.
+The product client uses the installed binary directly and needs no shared library.
