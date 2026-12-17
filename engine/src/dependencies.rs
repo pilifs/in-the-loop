@@ -11,11 +11,18 @@ pub enum Error {
     TooLarge,
 }
 
-/// Count 64 populations side by side. At most u32::MAX observations.
-#[derive(Default)]
-pub(crate) struct Counts([u64; 32]);
+/// Count 64 populations side by side, with a bit plane per count bit.
+/// Static graphs have at most u32::MAX observations. A growing stream
+/// uses the full width of a journal offset.
+pub(crate) struct Populations<const BITS: usize>([u64; BITS]);
 
-impl Counts {
+pub(crate) type Counts = Populations<32>;
+
+impl<const BITS: usize> Default for Populations<BITS> {
+    fn default() -> Self { Self([0; BITS]) }
+}
+
+impl<const BITS: usize> Populations<BITS> {
     pub(crate) fn add(&mut self, mut mask: u64) {
         for word in &mut self.0 {
             if mask == 0 { break; }
@@ -25,8 +32,14 @@ impl Counts {
         }
     }
 
+    pub(crate) fn total(&self, bit: usize) -> u64 {
+        self.0.iter().rev().fold(0, |n, word| (n << 1) | ((word >> bit) & 1))
+    }
+}
+
+impl Counts {
     pub(crate) fn get(&self, bit: usize) -> usize {
-        self.0.iter().rev().fold(0, |n, word| (n << 1) | ((word >> bit) & 1) as usize)
+        self.total(bit) as usize
     }
 }
 

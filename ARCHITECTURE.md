@@ -813,6 +813,9 @@ A later edit blocked by an earlier one contributes a proposed commitment but no 
 `SignedTurns` keeps this index across comparisons. A [sweep of prompt alternatives](llm-dlc/tools/loop_review/turns.md#choose-which-edits-to-keep) can check subsets of a combined edit with `turns --sweep`.
 The [dependency graph](engine/src/dependencies.rs) counts distinct edits with no changed ancestor and counts affected observations by label in groups of 64 alternatives.
 It shares its counters with [prerequisite replay](engine/src/precedence/rollout.rs).
+For a growing history the [streaming comparison](engine/src/causal/alternatives.rs) carries one bit per alternative on each affected context.
+It joins prior reads and writes before counting active changes, agreements, missing observations and dependent outcomes.
+The caller supplies stable keys across batches and admissible changes. The core retains only counts, first changes and blocked contexts.
 The [prompt rule](engine/src/turns/sweep.rs) accounts for original interruptions, replies and linked submissions, checking sampled results against the same transition on one slot.
 The sweep digest covers the ordered alternatives and their effects. Selecting an alternative checks the counts against ordinary replay before sharing a fork. The fork and its report keep their existing formats.
 A [shared fork](llm-dlc/tools/loop_review/turns.md#send-a-fork-without-disclosing-the-prompts) carries the signed frames in order and the reviewer’s proposed commitment under a separate file digest.

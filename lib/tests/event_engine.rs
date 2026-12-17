@@ -4851,3 +4851,62 @@ fn fenced_stream_checks_frame_boundaries_and_restores_a_writable_pending_cut() {
     changed[cut..].copy_from_slice(hash.as_bytes());
     assert!(open(1).push(&changed).is_err());
 }
+
+#[test]
+fn streaming_choices_read_before_writing_and_refuse_bad_offsets_atomically() {
+    use causal::{Alternatives, Choice, ChoiceError::*};
+    assert!(Alternatives::<u64>::new(0).is_none());
+    let mut stream = Alternatives::new(65).unwrap();
+    assert_eq!(stream.summary(65), None);
+    assert_eq!(stream.push(0, &[], &[7, 7], true, &[0, 0, 64]), Ok(()));
+    assert_eq!(stream.push(1, &[], &[8], false, &[63]), Ok(()));
+    let before = (0..65).map(|i| stream.summary(i)).collect::<Vec<_>>();
+    assert_eq!(stream.push(1, &[], &[9], false, &[]), Err(Offset));
+    assert_eq!(stream.push(3, &[], &[9], false, &[]), Err(Offset));
+    assert_eq!(stream.push(2, &[8], &[9], true, &[1, 65]), Err(Unknown(65)));
+    assert_eq!(stream.next_offset(), 2);
+    assert!(before.into_iter().eq((0..65).map(|i| stream.summary(i))));
+
+    stream.push(2, &[7], &[9], true, &[0, 1]).unwrap();
+    stream.push(3, &[9], &[], false, &[1, 2]).unwrap();
+    stream.push(4, &[], &[7], true, &[]).unwrap();
+    stream.push(5, &[], &[8, 9], true, &[3]).unwrap();
+    let check = |i, same, changed, unknown, dependent, first| {
+        assert_eq!(stream.summary(i), Some(Choice { same, changed, unknown, dependent, first }));
+    };
+    for i in [0, 64] {
+        check(i, 0, 1, 1, 4, Some(0));
+    }
+    check(1, 2, 1, 1, 2, Some(2));
+    check(2, 3, 1, 1, 1, Some(3));
+    check(3, 3, 0, 2, 1, None);
+    check(63, 3, 1, 1, 1, Some(1));
+}
+
+#[test]
+fn streaming_choices_match_scalar_context_replay_through_late_joins() {
+    use causal::{Alternatives, Decision, Review, State, Step, Test};
+    let mut stream = Alternatives::new(129).unwrap();
+    let mut tape = Vec::new();
+    for i in 0..513u64 {
+        let step = Step {
+            position: i + 1,
+            reads: if i % 5 == 2 { vec![i as u32 % 21] } else { vec![] },
+            writes: if i % 7 == 2 { vec![] } else { vec![i as u32 % 37] },
+            test: Test::AtLeast(i * 31 % 137, i % 17 != 3),
+        };
+        let changed = (0..129).filter(|&n| (i * 31 % 137 >= n as u64) != (i % 17 != 3)).collect::<Vec<_>>();
+        stream.push(i, &step.reads, &step.writes, true, &changed).unwrap();
+        tape.push(step);
+    }
+    for n in 0..129 {
+        let rule = Review { bound: Some(n) };
+        let decisions = rule.replay(&mut State::default(), 513, &tape).unwrap();
+        let observed = stream.summary(n as usize).unwrap();
+        assert_eq!(observed.first, decisions.iter().position(|&d| d == Decision::Changed).map(|i| i as u64));
+        assert_eq!(observed.same, decisions.iter().filter(|&&d| d == Decision::Same).count() as u64);
+        assert_eq!(observed.changed, decisions.iter().filter(|&&d| d == Decision::Changed).count() as u64);
+        assert_eq!(observed.unknown, 0);
+        assert_eq!(observed.dependent, 513 - observed.same - observed.changed);
+    }
+}

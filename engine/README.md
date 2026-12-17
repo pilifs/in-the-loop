@@ -157,6 +157,33 @@ Two paths to the same target count the target once. The temporary storage is lin
 [`Forks::exposure`](src/turns/survey.rs) filters out unsupported original replies before this walk.
 For a [turn review](../llm-dlc/tools/loop_review/turns.md#which-jobs-came-from-the-affected-turns), the adapter checks the counts against the forward survey at the first, every 32nd offset thereafter, the last and the edited requests needing fresh work.
 
+### Follow alternatives as observations arrive
+
+Use [`causal::Alternatives`](src/causal/alternatives.rs) when the set of alternatives is fixed but the next observation can connect previously independent histories.
+Assign each context one stable key across batches. Place all shared inputs in the read or write set, including context that the proposal would use.
+This example compares two changes with an unedited control.
+
+```rust
+use itl_engine::causal::Alternatives;
+let mut review = Alternatives::new(3).unwrap();
+review.push(0, &[], &[10], true, &[1]).unwrap();
+review.push(1, &[], &[20], true, &[2]).unwrap();
+review.push(2, &[10], &[20], true, &[]).unwrap();
+review.push(3, &[], &[10], true, &[]).unwrap();
+assert_eq!(review.summary(0).unwrap().same, 4);
+assert_eq!(review.summary(1).unwrap().dependent, 2);
+assert_eq!(review.summary(2).unwrap().dependent, 1);
+```
+
+Each call supplies the next zero-based offset, read-only keys, updated keys, availability of the original observation and indices of alternatives changing this event on intact inputs.
+Every update depends on that key’s previous value. At the join above, the change to 10 affects 20. The change to 20 has no effect on the later read of 10.
+A missing result blocks the updated contexts even for the control. A missing input must also preclude proposing an edit there.
+The caller authenticates observations and establishes which edits have the required inputs. No reply or request can be dispatched.
+
+The stream keeps one bit per alternative per affected key and counts outcomes in groups of 64.
+It retains no input tape. Keep inputs separately for explanations, a different set of proposals or a restart.
+Run `cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example alternatives` to check 1,024 alternatives across 1,048,576 events with late joins, including every count and first change at 16 cuts.
+
 ### Check missing predecessors
 
 [Continuity](src/continuity.rs) checks ordered selections of independently signed occurrences using one-time keys.

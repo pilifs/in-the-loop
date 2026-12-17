@@ -4,6 +4,19 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can a comparison keep up as independent histories meet?
+
+The [streaming example](../../engine/README.md#follow-alternatives-as-observations-arrive) processed 1,048,576 synthetic events across 1,024 alternatives in 53.86 ms.
+The 1,024 chains joined in pairs halfway through. Each alternative changed one different initial input.
+Every count and first change agreed with the analytic result at all 16 cuts. The process used 2,624 KiB peak RSS.
+This is a median of three process medians on CPU 6 of the shared AMD Ryzen AI Max+ 395 with rustc 1.99.1 release.
+Each process ran a warmup and five trials. Timing includes creating the input slices, propagating the changes and extracting all summaries in memory.
+It excludes the assertions, receipt verification, storage and dispatch.
+
+A separate scalar implementation with one set of blocked keys per alternative matched all 916,855 checked summaries.
+It processed 446 generated histories containing 1,169,647 events and 88,568,382 individual comparisons, including read-only forks, missing results and repeated keys.
+All 2,350 invalid offsets or alternative indices were refused without advancing the stream.
+
 ## Can a teammate inspect the whole threshold survey offline?
 
 The [handover page](../tools/loop_review/sessions.md#check-every-threshold) now shows the 19 ranges alongside five detailed choices, including both sides of the changed worker comparison.
