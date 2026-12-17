@@ -26,12 +26,14 @@ fn help() {
   itl pick ID...                    Record the earliest committed success, return pick ID
       [--order earliest|listed]     Or prefer the first success in the supplied list
       [--id ID] [--json]            Retry by stable ID or inspect the visible candidates
+  itl impact --protect ID           Trace recorded support for one result
   itl impact --instructions FILE    What if we changed these instruction bytes?
   itl impact --instructions-of ID   Ask about the bytes recorded for one invocation
   itl impact --order listed         Review choosing by list priority across recorded picks
   itl impact --wait PICK ID         What if this choice waited for that candidate?
   itl impact --wait-all             Wait for every listed candidate in every choice
   itl impact ID... [--replace ID]   Review an edit or substitute observed output
+      [--protect ID]                Explain one outcome and look for matching files
       [--since PARENT]              Apply a later replacement to the original outcomes
       [--at HEAD]                   Stop at a verified revision of this journal
       [--offline DIRECTORY]         Read a private copy without Git

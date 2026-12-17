@@ -116,8 +116,10 @@ mkdir -p "$HOME/.cache/in-the-loop"
 demo=$(mktemp -d "$HOME/.cache/in-the-loop/impact.XXXXXXXX")
 SETUP=$(itl id)
 itl run --once "$SETUP" --output "$demo/data" -- sh -c 'echo ready > "$1"' sh "$demo/data"
-itl run --input "$SETUP" "$demo/data" -- grep -q ready "$demo/data"
-itl run --uses "$SETUP" -- true
+CHECK=$(itl id)
+REVIEW=$(itl id)
+itl run --once "$CHECK" --input "$SETUP" "$demo/data" -- grep -q ready "$demo/data"
+itl run --once "$REVIEW" --uses "$SETUP" -- true
 parent=$(itl impact --head)
 itl impact "$SETUP" --at "$parent"
 OTHER=$(itl id)
@@ -146,6 +148,41 @@ With `--offline DIRECTORY` the same query reads a copied journal without Git.
 Historical queries execute no workers. A matching output can only preserve consumers reached through those bytes.
 An alternative needs its own complete history independent of the proposed change.
 For repeated forks, protections and offline comparison receipts, use the [Python client](../python/README.md).
+
+## Can I still defend one result?
+
+Save IDs up front with `itl id` and use `--once` to record them. Or find an existing invocation or pick in `itl replay`.
+Add `--protect` for each outcome you care about. After the setup example, try
+
+```sh
+itl impact --protect "$CHECK" --at "$parent"
+itl impact "$SETUP" --protect "$CHECK" --at "$parent"
+itl impact "$SETUP" --protect "$CHECK" --protect "$REVIEW" --at "$parent"
+itl impact "$SETUP" --protect "$CHECK" --replace "$OTHER" --since "$parent"
+```
+
+The first question traces the recorded inputs of the check without proposing any edit.
+The answer includes file digests on declared file edges, context IDs and the candidates visible at each pick.
+A candidate still pending at that choice contributes its start only, unless another path needs its result.
+The JSON field `protection.evidence` contains these steps in start order.
+
+Editing setup asks for one independent match of the setup file.
+Adding the review shows why every file could match and the reviewer would still need support.
+The final command checks an observed replacement on the original outcomes.
+The focused answer names one shortest graph path from each first change and each missing observation.
+Each path lists the IDs in order and labels the links as file bytes, candidate observations or context.
+An outcome can be reopened and incomplete at the same time. The wider totals still include every original outcome.
+
+For edits by ID or instruction fingerprint, the forecast also reports the smallest number of matching files
+that could preserve all selected outcomes. This assumes independent supply at every affected, complete invocation output,
+each priced at one. Picks have no independent output of their own. An edit that bypasses all those files or a gap
+can rule out full protection. Check feasibility before running anything.
+For observed replacements and changes to selection rules, the focused answer describes the resulting support directly.
+
+Use `--json` for the full impact plus `protection.outcomes`. When present, `protection.experiments.minimum`
+is a list of producer IDs, empty if support holds already and null when no set suffices.
+`gains` pairs each helpful producer with the number of selected outcomes its matching output alone could restore.
+For unequal prices and [several proposals](../python/README.md#compare-experiments-across-proposals), use the Python client.
 
 ## Which result would we have chosen?
 

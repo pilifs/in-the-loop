@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T18:24:45.504Z",
-  "duration_seconds": 12651,
+  "ended": "2026-12-17T18:31:11.349Z",
+  "duration_seconds": 13037,
   "stats": {
     "turns": 6,
-    "api_calls": 993,
-    "tool_calls": 1775,
+    "api_calls": 1018,
+    "tool_calls": 1821,
     "tool_errors": 19,
     "compactions": 5,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 1722358,
-      "output_tokens": 420078,
-      "cache_read_input_tokens": 199896987,
+      "input_tokens": 1756196,
+      "output_tokens": 434350,
+      "cache_read_input_tokens": 204043542,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 922,
-    "Bash": 790,
+    "exec": 946,
+    "Bash": 812,
     "apply_patch": 36,
     "spawn_agent": 16,
     "followup_task": 11
@@ -133,24 +133,24 @@
     {
       "index": 5,
       "started": "2026-12-17T18:13:59.908Z",
-      "ended": "2026-12-17T18:24:45.504Z",
+      "ended": "2026-12-17T18:31:11.349Z",
       "turns": 1,
-      "api_calls": 54,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 147446,
-        "output_tokens": 23652,
-        "cache_read_input_tokens": 5506640,
+        "input_tokens": 181284,
+        "output_tokens": 37924,
+        "cache_read_input_tokens": 9653195,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 150889
+      "peak_context_tokens": 183879
     }
   ],
   "log": {
-    "sha256": "10c8f8891ff54a13811de198b46d654468613aeb1a7e42e7eaf530d5bd360642",
-    "bytes": 14022492,
-    "lines": 8107,
+    "sha256": "af30509aaac76bcb96d19d6c8a89503fe071b9032a61a07b967915e442fa6552",
+    "bytes": 14278651,
+    "lines": 8334,
     "gzip_bytes": null,
-    "cutId": "7f34f241595fa0fad5123483536af41d052e8048821875472179570c23c38bb8",
+    "cutId": "45b040aeb263cf00e370ff55c2e5c4a96c28405ed5e2acabb48adcb73dacb257",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -371,6 +371,14 @@
       "summary": "Plan and check one experiment across competing proposals",
       "body": "Rank shared byte matches by the protected outcomes they could restore, check a joint minimum and replay a later trial separately under each proposal. Keep gaps, changed sources and untouched controls visible and retain the offline journal location across trials.\n\nAll 617 selected tests passed. Independent simulations agreed on 12,600 single matches and exhaustive search on 360 joint minima. The checked comparison of 20 alternatives and 4,096 file claims took a median 490 ms on a synthetic chain.",
       "log_sha256": "10c8f8891ff54a13811de198b46d654468613aeb1a7e42e7eaf530d5bd360642"
+    },
+    {
+      "change_id": "xwusommllukutpnqrluqpluxmltlyyom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace one local outcome and find the fewest matching outputs",
+      "body": "Use itl impact --protect to trace a recorded outcome back to declared inputs, keeping pending observations distinct. For ordinary edits, explain which matching files could keep the selected outcomes and show a path when the edit bypasses all such files.\n\nRan the documented walkthrough in an isolated Git project after a disposable install and passed all 645 selected tests across the planner and CLI changes, including offline replay of a pending choice.",
+      "log_sha256": "af30509aaac76bcb96d19d6c8a89503fe071b9032a61a07b967915e442fa6552"
     }
   ],
   "logs": {
@@ -614,6 +622,15 @@
       "lines": 8107,
       "gzip_bytes": null,
       "cutId": "7f34f241595fa0fad5123483536af41d052e8048821875472179570c23c38bb8",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "af30509aaac76bcb96d19d6c8a89503fe071b9032a61a07b967915e442fa6552": {
+      "url": null,
+      "bytes": 14278651,
+      "lines": 8334,
+      "gzip_bytes": null,
+      "cutId": "45b040aeb263cf00e370ff55c2e5c4a96c28405ed5e2acabb48adcb73dacb257",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

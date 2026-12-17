@@ -6,6 +6,7 @@
 | Check who might rely on a file before editing it | [Ask about recorded instruction bytes](cli/README.md#what-would-changing-these-instructions-disturb) | File paths in the journal or a list of invocation IDs |
 | Identify work before launching it | [Reserve a local attempt](cli/README.md#give-an-attempt-a-name-before-launch) | Stderr parsing or guessing which invocation finished last |
 | Ask which results need fresh support | [Review a replacement](cli/README.md#what-would-a-different-setup-change) or use [Rust forks](src/dependencies/forks.rs) | Provider SDKs and factory code |
+| Defend one result after an edit | [Follow the change and price matching files](cli/README.md#can-i-still-defend-one-result) | Python or a graph export |
 | Check a different rule for picking a result | [Choose among completed attempts](cli/README.md#which-result-would-we-have-chosen) or [compare project reviews](python/README.md#which-attempt-came-first-in-a-project-review) | Worker scheduling, transcripts and wall clocks |
 | Review a decision made while other work was pending | [Wait for a result](cli/README.md#what-if-we-waited) | New executions and reconstructed wall times |
 | Choose experiments under a budget | [Find the cheapest matching outputs](python/README.md#choose-the-least-expensive-evidence-to-seek) | Worker dispatch and outcome predictions |

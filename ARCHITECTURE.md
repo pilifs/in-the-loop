@@ -307,6 +307,9 @@ An offline history retains its source directory for subsequent local trials. No 
 The [reopening limit solver](engine/src/dependencies/limits.rs) maximizes the number of proposed edits retained under a cap on distinct affected claims.
 The caller defines which edits must travel together. Python excludes groups conflicting with protections, checks the attainable counts independently and replays the selected groups.
 The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the private workflow and accepts a dense graph for repeated read-only comparisons over standard input.
+The [focused view](engine/cli/src/impact/protect.rs) follows each `--protect ID` to first changes and missing evidence.
+Without edits it projects the selected ancestry, exposing digests on file edges and keeping pending starts separate from later receipts.
+For plain ID and instruction edits it offers complete affected invocation outputs at unit cost and asks the fork index for individual gains and a joint minimum.
 Its instruction query edits all starts with matching prelaunch bytes at the selected journal head. It counts unobserved starts separately and keeps the fingerprints out of the workflow export.
 Its `--since` comparison counts regained support only for original claims with complete evidence, including indirect consumers.
 The [Python client](engine/python/README.md) binds names and claim roles to that inventory, proposes exceptions over caller-defined groups and checks comparison receipts by full topological replay.

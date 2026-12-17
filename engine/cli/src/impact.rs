@@ -7,6 +7,8 @@ use itl_standard::{workflow::{Trial, Workflow}, Id};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, env, io::{self, BufRead, Read, Write}, path::PathBuf};
 
+mod protect;
+
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Inventory {
@@ -135,6 +137,8 @@ struct Answer {
     trial: Option<TrialReview>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     picks: Vec<PickReview>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    protection: Option<protect::Focus>,
 }
 
 enum Instructions<'a> {
@@ -247,7 +251,7 @@ impl Policy {
 }
 
 fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option<TrialReview>,
-           policy: &Policy) -> Result<Answer> {
+           policy: &Policy, selected: &[Id]) -> Result<Answer> {
     let mut graph = Inventory::default();
     let mut calls = BTreeMap::new();
     let mut files = BTreeMap::new();
@@ -323,6 +327,11 @@ fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option
         Invalid::Unsupported(_) => "replacement needs independent, complete evidence for both outputs".to_string(),
         _ => format!("unsupported comparison {error:?}"),
     })?;
+    let protection = if selected.is_empty() { None } else {
+        let view = protect::View { workflow: &w, graph: &graph, receipts: &receipts, files: &files, total,
+            explain: edits.is_empty() && !policy.active() };
+        Some(protect::review(view, selected, &edit, &result, !edits.is_empty() && replacement.is_none() && !policy.active(), &mut index)?)
+    };
     let affected = |i| result.affected.binary_search(&i).is_ok();
     let incomplete = |s: &itl_standard::workflow::Step|
         result.incomplete.binary_search(&receipts[&s.invocation]).is_ok();
@@ -363,7 +372,7 @@ fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option
     let producers: BTreeMap<_, _> = files.iter().map(|(k, v)| (*v, *k)).collect();
     let pairs = |items: Vec<(u32, u32)>| items.into_iter().map(|(a,b)| (producers[&a], producers[&b])).collect();
     Ok(Answer {
-        dependencies, retained, trial, picks, instructions: None,
+        dependencies, retained, trial, picks, protection, instructions: None,
         revision: w.revision, total, opaque: w.opaque, first: names(&result.first),
         affected: names(&result.affected), incomplete: w.steps[..total].iter()
             .filter(|s| incomplete(s)).map(|s| s.invocation).collect(),
@@ -381,8 +390,9 @@ pub fn run(args: &[&str]) -> Result<()> {
     let (mut at, mut since) = (None, None);
     let (mut json, mut export, mut pin) = (false, false, false);
     let mut edits = vec![];
+    let mut protected = vec![];
     let mut it = args.iter();
-    let usage = "expected itl impact ID... [--replace OTHER [--since PARENT]], --instructions FILE, --instructions-of ID or [--order earliest|listed] [--wait PICK CANDIDATE | --wait-all] [--at HEAD] [--json] [--offline DIRECTORY]";
+    let usage = "expected itl impact ID... [--replace OTHER [--since PARENT]], --instructions FILE, --instructions-of ID or [--order earliest|listed] [--wait PICK CANDIDATE | --wait-all] [--protect ID] [--at HEAD] [--json] [--offline DIRECTORY]";
     while let Some(&word) = it.next() {
         match word {
             "--instructions" if instructions.is_none() =>
@@ -396,6 +406,7 @@ pub fn run(args: &[&str]) -> Result<()> {
                 let target = it.next().ok_or(usage)?.parse()?;
                 if policy.waits.insert(pick, target).is_some() { return Err("repeated wait for one pick".into()); }
             }
+            "--protect" => protected.push(it.next().ok_or(usage)?.parse()?),
             "--offline" if dir.is_none() => dir = Some(PathBuf::from(it.next().ok_or(usage)?)),
             "--at" if at.is_none() => at = Some(*it.next().ok_or(usage)?),
             "--since" if since.is_none() => since = Some(*it.next().ok_or(usage)?),
@@ -417,9 +428,9 @@ pub fn run(args: &[&str]) -> Result<()> {
     } else if replacement.is_some() {
         edits.len() == 1
     } else {
-        !edits.is_empty() && since.is_none()
+        (!edits.is_empty() || !protected.is_empty()) && since.is_none()
     };
-    if !valid {
+    if !valid || (!protected.is_empty() && (pin || export)) {
         return Err(usage.into());
     }
     let store = match dir {
@@ -452,7 +463,7 @@ pub fn run(args: &[&str]) -> Result<()> {
         };
         t.parent.revision = t.revision;
         t.parent.steps.extend(t.evidence);
-        compare(t.parent, &edits, replacement, Some(review), &policy)?
+        compare(t.parent, &edits, replacement, Some(review), &policy, &protected)?
     } else {
         let workflow = Workflow::at(&history, head)?;
         if export {
@@ -462,13 +473,17 @@ pub fn run(args: &[&str]) -> Result<()> {
         }
         let selected = instructions.map(|query| query.select(&workflow)).transpose()?;
         let changes = selected.as_ref().map_or(&edits, |s| &s.matched);
-        let mut answer = compare(workflow, changes, replacement, None, &policy)?;
+        if changes.is_empty() && selected.is_some() && !protected.is_empty() {
+            return Err("no matching instruction edit to review at this head".into());
+        }
+        let mut answer = compare(workflow, changes, replacement, None, &policy, &protected)?;
         answer.instructions = selected;
         answer
     };
     if json {
         println!("{}", serde_json::to_string(&a)?);
     } else {
+        if let Some(focus) = &a.protection { focus.print(); }
         if let Some(s) = a.instructions {
             println!("Instruction bytes matched {} of {} starts · {} different · {} without a fingerprint · {} picks",
                      s.matched.len(), a.total - s.picks, s.other, s.unobserved, s.picks);
@@ -513,12 +528,14 @@ pub fn run(args: &[&str]) -> Result<()> {
         for (id, source) in a.different {
             println!("  different output bytes  {id} from {source}  ·  no transfer");
         }
-        for id in a.first { println!("  first change  {id}"); }
-        for d in a.dependencies {
-            println!("  reopen  {}  via {} of {}", d.consumer, d.via, d.producer);
+        if a.protection.is_none() {
+            for id in a.first { println!("  first change  {id}"); }
+            for d in a.dependencies {
+                println!("  reopen  {}  via {} of {}", d.consumer, d.via, d.producer);
+            }
+            for id in a.retained { println!("  keep  {id}  matched bytes"); }
+            for id in a.incomplete { println!("  incomplete  {id}"); }
         }
-        for id in a.retained { println!("  keep  {id}  matched bytes"); }
-        for id in a.incomplete { println!("  incomplete  {id}"); }
         println!("Declared inputs only · {} other extensions outside scope · history {}", a.opaque, a.revision);
         println!("No commands ran. A session label alone does not establish shared context.");
     }

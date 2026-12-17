@@ -237,6 +237,25 @@ fn replace_an_observed_output_without_reusing_the_old_review() {
                         .args(["--json", &setup]).args(args).output().unwrap());
         serde_json::from_str::<serde_json::Value>(&data).unwrap()
     };
+    let single = query(&["--protect", &test]);
+    let focus = &single["protection"];
+    assert_eq!(focus["experiments"]["minimum"], serde_json::json!([setup]));
+    assert_eq!(focus["experiments"]["gains"], serde_json::json!([[setup, 1]]));
+    assert_eq!(focus["outcomes"][0]["changes"], serde_json::json!([{"ids":[setup, test],"via":["bytes"]}]));
+    let both = query(&["--protect", &test, "--protect", &review, "--protect", &gap]);
+    let focus = &both["protection"];
+    assert_eq!(focus["experiments"]["minimum"], serde_json::Value::Null);
+    assert_eq!(focus["outcomes"][1]["bypass"], serde_json::json!({"ids":[setup, review],"via":["context"]}));
+    assert_eq!(focus["outcomes"][2]["gaps"], serde_json::json!([{"ids":[gap],"via":[]}]));
+    assert_eq!(focus["outcomes"][2]["status"], "unknown");
+    let matched = query(&["--protect", &test, "--replace", &other]);
+    assert_eq!(matched["protection"]["outcomes"][0]["status"], "supported");
+    assert!(matched["protection"].get("experiments").is_none());
+    assert!(read(&repo, &["impact", &setup, "--protect", &review]).contains("even with every offered file matched"));
+    for args in [vec![&setup[..], "--protect", &test, "--protect", &test],
+                 vec!["--head", "--protect", &test], vec!["--export", "--protect", &test]] {
+        assert!(!itl(&repo, &["impact"]).args(args).output().unwrap().status.success());
+    }
     let original = query(&[]);
     let candidate = query(&["--replace", &other]);
     assert_eq!(original["affected"], serde_json::json!([setup, test, review]));
@@ -279,6 +298,12 @@ fn later_evidence_restores_only_supported_parent_outcomes() {
     let other = run(&["--uses", &helper, "--output", "tracked", "--", "true"]);
     let head = read(&repo, &["impact", "--head"]);
     let query = ["impact", &setup, "--replace", &other, "--since", parent.trim(), "--json"];
+    let mut focus = query.to_vec();
+    focus.extend(["--protect", &citation]);
+    let restored: serde_json::Value = serde_json::from_str(&read(&repo, &focus)).unwrap();
+    assert_eq!(restored["protection"]["outcomes"][0]["status"], "supported");
+    *focus.last_mut().unwrap() = &other;
+    assert!(!itl(&repo, &focus).output().unwrap().status.success());
     let answer = read(&repo, &query);
     let trial: serde_json::Value = serde_json::from_str(&answer).unwrap();
     assert_eq!(trial["revision"], head.trim());
@@ -352,6 +377,18 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
         serde_json::from_str::<serde_json::Value>(&good(out)).unwrap()
     };
     for at in [&pending, &end] {
+        let current = query(at, &["--protect", &check]);
+        let evidence = &current["protection"]["evidence"];
+        assert_eq!(evidence.as_array().unwrap().len(), 5);
+        assert_eq!(evidence[0]["start_only"], true);
+        assert!(evidence[0].get("outcome").is_none() && evidence[0].get("sha256").is_none());
+        assert_eq!(evidence[0]["gap"], false);
+        assert_eq!(evidence[1]["sha256"].as_str().unwrap().len(), 64);
+        assert!(evidence[2].get("sha256").is_none());
+        assert_eq!(evidence[3]["pick"], chosen["pick"]);
+        assert_eq!(evidence[4]["inputs"], serde_json::json!([stable]));
+        assert_eq!(current["protection"]["outcomes"][0]["status"], "supported");
+        assert!(current["protection"].get("experiments").is_none());
         let answer = query(at, &["--order", "listed"]);
         assert_eq!(answer["total"], 6);
         assert_eq!(answer["first"], serde_json::json!([stable]));
@@ -464,10 +501,17 @@ fn one_instruction_edit_finds_all_matching_starts_at_the_selected_head() {
     assert_eq!(answer["first"], serde_json::json!([first]));
     assert_eq!(answer["affected"], serde_json::json!([first, second, check, pick.trim(), review]));
     assert_eq!(answer["incomplete"], serde_json::json!([gap]));
+    let focus = ["impact", "--instructions", "AGENTS.md", "--protect", &review, "--protect", &check, "--json"];
+    let focused: serde_json::Value = serde_json::from_str(&read(&repo, &focus)).unwrap();
+    let goals = &focused["protection"]["outcomes"];
+    assert_eq!(goals[0]["changes"], serde_json::json!([{"ids":[first, second, pick.trim(), review],"via":["context","candidate","context"]}]));
+    assert_eq!(goals[0]["bypass"], serde_json::json!({"ids":[second, pick.trim(), review],"via":["candidate","context"]}));
+    assert_eq!(focused["protection"]["experiments"]["gains"], serde_json::json!([[first, 1]]));
     assert!(read(&repo, &query).contains("matched 2 of 6 starts"));
     assert!(!read(&repo, &["impact", "--export"]).contains("instructions"));
     fs::write(&file, "different").unwrap();
     assert!(read(&repo, &query).contains("No matching edit"));
+    assert!(!itl(&repo, &focus).output().unwrap().status.success());
     let latest = run(&["--instructions", "AGENTS.md"]);
     let dir = read(&repo, &["path"]);
     let replay = |id: &str| command(tmp.path(), env!("CARGO_BIN_EXE_itl")).env("PATH", "")

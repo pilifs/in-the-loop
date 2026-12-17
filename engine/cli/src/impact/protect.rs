@@ -1,0 +1,267 @@
+//! Explain a selected outcome without printing the entire affected suffix.
+use super::{Forks, Id, Impact, Inventory, MatchRequest, Result, SingleMatches, Workflow};
+use serde::Serialize;
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+#[derive(Serialize)]
+pub(super) struct Focus {
+    outcomes: Vec<Outcome>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    evidence: Vec<Evidence>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    experiments: Option<Experiments>,
+}
+
+#[derive(Serialize)]
+struct Experiments {
+    /// Each independent match costs one. None means no such set exists.
+    minimum: Option<Vec<Id>>,
+    /// Only outputs with a positive gain, ordered by decreasing gain.
+    gains: Vec<(Id, usize)>,
+    offered: usize,
+}
+
+#[derive(Serialize)]
+struct Outcome {
+    id: Id,
+    status: &'static str,
+    /// One shortest path from each independent first cause.
+    changes: Vec<Path>,
+    gaps: Vec<Path>,
+    /// A changed path remaining after supplying every offered file.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    bypass: Option<Path>,
+}
+
+#[derive(Serialize)]
+struct Path {
+    ids: Vec<Id>,
+    via: Vec<&'static str>,
+}
+
+struct Paths<'a> {
+    files: BTreeSet<u32>,
+    picks: BTreeSet<Id>,
+    graph: &'a Inventory,
+    names: Vec<Id>,
+    affected: BTreeSet<u32>,
+    incomplete: BTreeSet<u32>,
+}
+
+impl Paths<'_> {
+    fn trace(&self, target: u32, roots: &BTreeSet<u32>, allowed: &BTreeSet<u32>, stop: Option<&BTreeSet<u32>>) -> Vec<Path> {
+        if !allowed.contains(&target) { return vec![]; }
+        let mut via = BTreeMap::from([(target, None)]);
+        let mut queue = VecDeque::from([target]);
+        let mut paths = vec![];
+        while let Some(k) = queue.pop_front() {
+            if roots.contains(&k) {
+                let mut ids = vec![];
+                let mut links = vec![];
+                let mut current = Some(k);
+                while let Some(id) = current {
+                    let name = self.names[id as usize];
+                    if ids.last() != Some(&name) { ids.push(name); }
+                    current = via[&id];
+                    if let Some(next) = current {
+                        let consumer = self.names[next as usize];
+                        if name != consumer {
+                            links.push(if self.files.contains(&id) { "bytes" }
+                                else if self.picks.contains(&consumer) { "candidate" }
+                                else { "context" });
+                        }
+                    }
+                }
+                paths.push(Path { ids, via: links });
+                if stop.is_some() { break; }
+            }
+            for &parent in &self.graph.needs[k as usize] {
+                if allowed.contains(&parent) && !stop.is_some_and(|cuts| cuts.contains(&parent)) && !via.contains_key(&parent) {
+                    via.insert(parent, Some(k));
+                    queue.push_back(parent);
+                }
+            }
+        }
+        paths
+    }
+}
+
+pub(super) struct View<'a> {
+    pub workflow: &'a Workflow,
+    pub graph: &'a Inventory,
+    pub receipts: &'a BTreeMap<Id, u32>,
+    pub files: &'a BTreeMap<Id, u32>,
+    pub total: usize,
+    pub explain: bool,
+}
+
+pub(super) fn review(
+    view: View<'_>, selected: &[Id], edit: &super::Edit, impact: &Impact, price: bool, index: &mut Forks,
+) -> Result<Focus> {
+    let View { workflow: w, graph, receipts, files, total, explain } = view;
+    let mut names: Vec<_> = w.steps.iter().map(|s| s.invocation).collect();
+    names.resize(graph.needs.len(), *selected.first().ok_or("select at least one outcome")?);
+    for (&id, &i) in receipts.iter().chain(files) { names[i as usize] = id; }
+    let paths = Paths { graph, names,
+        files: files.values().copied().collect(),
+        picks: w.steps.iter().filter(|s| s.pick.is_some()).map(|s| s.invocation).collect(),
+        affected: impact.affected.iter().copied().collect(),
+        incomplete: impact.incomplete.iter().copied().collect() };
+    let first = impact.first.iter().copied().collect();
+    let missing = graph.missing.iter().chain(&edit.withheld).copied().collect();
+    let changed = edit.changed.iter().copied().collect();
+    let offers: BTreeMap<u32, Id> = w.steps[..total].iter().filter(|s| s.pick.is_none())
+        .filter_map(|s| Some((*files.get(&s.invocation)?, s.invocation)))
+        .filter(|(i, _)| paths.affected.contains(i) && !paths.incomplete.contains(i)).collect();
+    let cuts = offers.keys().copied().collect();
+    let mut seen = BTreeSet::new();
+    let mut protect = vec![];
+    let mut outcomes = vec![];
+    let available: BTreeSet<_> = w.steps[..total].iter().map(|s| s.invocation).collect();
+    for &id in selected {
+        if !available.contains(&id) { return Err("unknown protected outcome at the selected parent".into()); }
+        if !seen.insert(id) { return Err("repeated protected outcome".into()); }
+        let target = receipts[&id];
+        protect.push(target);
+        let status = if paths.affected.contains(&target) { "reopened" }
+            else if paths.incomplete.contains(&target) { "unknown" } else { "supported" };
+        outcomes.push(Outcome {
+            id, status,
+            changes: paths.trace(target, &first, &paths.affected, None),
+            gaps: paths.trace(target, &missing, &paths.incomplete, None),
+            bypass: if price {
+                paths.trace(target, &changed, &paths.affected, Some(&cuts)).into_iter().next()
+            } else { None },
+        });
+    }
+    let experiments = if price {
+        let outputs = offers.keys().copied().collect::<Vec<_>>();
+        let counts = index.single_matches(&SingleMatches {
+            changed: edit.changed.clone(), withheld: edit.withheld.clone(), outputs: outputs.clone(),
+            claims: protect.iter().map(|&k| vec![k]).collect(),
+        }).map_err(|e| format!("invalid output comparison {e:?}"))?;
+        let mut gains: Vec<_> = outputs.iter().zip(counts)
+            .filter_map(|(k, n)| (n > 0).then_some((offers[k], n))).collect();
+        gains.sort_by_key(|&(_, n)| std::cmp::Reverse(n));
+        let plan = index.plan_matches(&MatchRequest {
+            changed: edit.changed.clone(), withheld: edit.withheld.clone(), protect,
+            costs: outputs.iter().map(|&k| (k, 1)).collect(),
+        }).map_err(|e| format!("invalid protection {e:?}"))?;
+        let minimum = plan.map(|p| p.outputs.iter().map(|k| offers[k]).collect());
+        Some(Experiments { gains, minimum, offered: outputs.len() })
+    } else { None };
+    Ok(Focus { outcomes, experiments, evidence: if explain { evidence(w, selected) } else { vec![] } })
+}
+
+fn show(path: &Path) -> String {
+    use std::fmt::Write;
+    let mut line = path.ids[0].to_string();
+    for (role, id) in path.via.iter().zip(&path.ids[1..]) {
+        write!(line, " → {role} → {id}").unwrap();
+    }
+    line
+}
+
+impl Focus {
+    pub(super) fn print(&self) {
+        for item in &self.outcomes {
+            println!("{}  {}", item.status, item.id);
+            for path in &item.changes { println!("  from edit  {}", show(path)); }
+            for path in &item.gaps { println!("  missing evidence  {}", show(path)); }
+            if let Some(path) = &item.bypass {
+                println!("  even with every offered file matched  {}", show(path));
+            }
+        }
+        if !self.evidence.is_empty() {
+            println!("Recorded support · {} steps in start order", self.evidence.len());
+            for step in &self.evidence { step.print(); }
+        }
+        if let Some(e) = &self.experiments {
+            match &e.minimum {
+                None => println!("File matches alone cannot support every selected outcome."),
+                Some(set) if set.is_empty() => println!("All selected outcomes still have support."),
+                Some(set) => {
+                    println!("Fewest independent output matches to seek for all selected outcomes · {}", set.len());
+                    for id in set { println!("  match output of  {id}"); }
+                }
+            }
+            if let Some((id, n)) = e.gains.first() {
+                println!("A match for {id} alone could restore {n} of {} selected outcomes.", self.outcomes.len());
+            }
+            if e.offered != 0 {
+                println!("Assumes independent matches for recorded outputs · {} offered · no match predicted", e.offered);
+            }
+        }
+    }
+}
+
+#[derive(Serialize)]
+struct Evidence {
+    id: Id,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pick: Option<itl_standard::workflow::Pick>,
+    start_only: bool,
+    gap: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    outcome: Option<itl_standard::Outcome>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    sha256: Option<String>,
+    context: Vec<Id>,
+    inputs: Vec<Id>,
+}
+
+// A start that was still pending at a pick cannot bring its later
+// completion into that decision. Include a file hash only on a file edge.
+fn evidence(w: &Workflow, selected: &[Id]) -> Vec<Evidence> {
+    #[derive(Clone, Copy, Eq, PartialEq, Ord, PartialOrd)]
+    enum Need { Start, Result, Bytes }
+    let mut wanted = selected.iter().map(|&k| (k, Need::Result)).collect::<BTreeMap<_, _>>();
+    let mut rows = Vec::new();
+    for s in w.steps.iter().rev() {
+        let Some(need) = wanted.remove(&s.invocation) else { continue; };
+        let mut add = |id, value| {
+            let entry = wanted.entry(id).or_insert(value);
+            *entry = (*entry).max(value);
+        };
+        if let Some(pick) = &s.pick {
+            for c in &pick.candidates {
+                add(c.invocation, if c.outcome.is_none() { Need::Start } else { Need::Result });
+            }
+            if let Some(id) = pick.winner().filter(|_| need == Need::Bytes) {
+                add(id, Need::Bytes);
+            }
+        } else {
+            for &id in &s.context { add(id, Need::Result); }
+        }
+        for &id in &s.inputs { add(id, Need::Bytes); }
+        let start_only = need == Need::Start;
+        let sha256 = s.output.filter(|_| need == Need::Bytes)
+            .map(|bytes| bytes.iter().map(|b| format!("{b:02x}")).collect());
+        rows.push(Evidence { id: s.invocation, pick: s.pick.clone(), start_only, sha256,
+            outcome: s.outcome.filter(|_| !start_only), gap: !start_only && s.gap,
+            context: if s.pick.is_some() { vec![] } else { s.context.clone() }, inputs: s.inputs.clone() });
+    }
+    rows.reverse();
+    rows
+}
+
+impl Evidence {
+    fn print(&self) {
+        if let Some(pick) = &self.pick {
+            let choice = pick.winner().map_or_else(|| format!("{:?}", pick.decision), |id| id.to_string());
+            println!("  {}  {:?} pick → {choice}", self.id, pick.order);
+            for c in &pick.candidates {
+                println!("    candidate  {}  {:?}", c.invocation, c.candidate());
+            }
+        } else {
+            let state = if self.start_only { "start only".to_string() } else {
+                self.outcome.map_or_else(|| "missing completion".to_string(), |o| format!("{o:?}"))
+            };
+            println!("  {}  {state}", self.id);
+        }
+        if self.gap { println!("    capture gap"); }
+        if let Some(pin) = &self.sha256 { println!("    output SHA-256  {pin}"); }
+        for id in &self.context { println!("    uses context  {id}"); }
+        for id in &self.inputs { println!("    reads bytes   {id}"); }
+    }
+}

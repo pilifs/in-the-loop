@@ -481,3 +481,16 @@ The first output could restore 43,000 of 81,920 proposal and claim pairs. The co
 Constructing and opening 8,192 nodes and 4,096 claims took 55 ms. Checking the first fork took 1.83 ms, preparing all twenty more took 15.97 ms.
 The full comparison including independent checks took a median 490 ms over five warm calls with the release binary.
 One additional receipt creation and replay took 641 ms. The graph was in memory. No model, storage or experiment execution time is included.
+
+## Can a reviewer start with just one outcome?
+
+The [focused CLI walkthrough](../../engine/cli/README.md#can-i-still-defend-one-result) ran in a fresh Git worktree with a disposable install.
+With no edit, protecting the file check showed two of three steps, the recorded digest and a byte edge.
+Editing setup exposed a single matching output that could preserve the check.
+Adding the review showed a context path still open after every offered file match.
+The independent later output restored the check alone. The selected outcome and all three original outcomes stayed separately visible.
+
+The [offline adoption controls](../../engine/cli/tests/adoption.rs) also check a still-pending candidate at a recorded pick.
+The protected file consumer includes the winner's digest, the other candidate's result and just the pending start.
+That evidence is the same after the pending command returns with a capture gap. The gap remains visible in the wider inventory.
+The paths expose declared inputs only. The minimum assumes unit cost and an independent alternative available at each complete affected invocation output.
