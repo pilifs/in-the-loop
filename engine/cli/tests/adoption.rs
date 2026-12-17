@@ -666,6 +666,47 @@ fn completion_stays_with_its_own_journal_if_a_worktree_is_replaced() {
 }
 
 #[test]
+fn identical_start_rows_do_not_transfer_a_completion_after_an_input_is_dropped() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use itl_engine::{journal::{Journal, Local}, Event};
+    use itl_standard::{Archive, Fact};
+    let (_tmp, repo) = dirty();
+    let producer = read(&repo, &["id"]);
+    read(&repo, &["run", "--once", producer.trim(), "--", "true"]);
+    let mut child = itl(&repo, &["run", "--uses", producer.trim(), "--", "sh", "-c", "echo ready; read x"])
+        .stdout(Stdio::piped()).stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut ready = String::new();
+    BufReader::new(child.stdout.take().unwrap()).read_line(&mut ready).unwrap();
+    assert_eq!(ready, "ready\n");
+    let stream = PathBuf::from(read(&repo, &["path"]).trim());
+    let history = itl_local::Store::offline_history(stream.clone()).unwrap();
+    let id = Archive::identity(stream.file_name().unwrap().to_str().unwrap());
+    fs::rename(stream.join("events"), stream.join("original")).unwrap();
+    let mut writer = Journal::create(Local::create(stream.join("events")).unwrap(), id, Archive).unwrap();
+    let mut removed = 0;
+    for (group, _) in history.groups() {
+        let rows: Vec<_> = group.iter().filter_map(|e| match e.input.fact {
+            Fact::Extension { .. } => { removed += 1; None }
+            _ => Some(Event { run: 0, input: e.input.clone() }),
+        }).collect();
+        let offset = writer.head().next;
+        writer = writer.commit(offset, &rows).unwrap().0;
+    }
+    let tip = serde_json::json!({"head": writer.head(), "pending": []});
+    fs::write(stream.join("tip"), serde_json::to_vec(&tip).unwrap()).unwrap();
+    drop(writer);
+    assert_eq!(removed, 1);
+    let replacement = read(&repo, &["impact", "--head"]);
+    assert_ne!(replacement.trim(), history.head().sha256);
+    child.stdin.take().unwrap().write_all(b"done\n").unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+    assert!(String::from_utf8(out.stderr).unwrap().contains("completion unconfirmed"));
+    assert_eq!(read(&repo, &["impact", "--head"]), replacement);
+    assert!(read(&repo, &["replay"]).contains("completion unknown"));
+}
+
+#[test]
 fn a_declared_conversation_survives_a_pick_a_split_and_a_later_trial() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();

@@ -12,28 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T20:31:29.032Z",
-  "duration_seconds": 20254,
+  "ended": "2026-12-17T20:37:48.961Z",
+  "duration_seconds": 20634,
   "stats": {
-    "turns": 10,
-    "api_calls": 1593,
-    "tool_calls": 2853,
+    "turns": 11,
+    "api_calls": 1623,
+    "tool_calls": 2904,
     "tool_errors": 25,
-    "compactions": 9,
+    "compactions": 10,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 2817834,
-      "output_tokens": 689808,
-      "cache_read_input_tokens": 303348882,
+      "input_tokens": 2939643,
+      "output_tokens": 700821,
+      "cache_read_input_tokens": 306270013,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1471,
-    "Bash": 1277,
-    "apply_patch": 61,
-    "spawn_agent": 29,
-    "followup_task": 15
+    "exec": 1493,
+    "Bash": 1299,
+    "apply_patch": 64,
+    "spawn_agent": 32,
+    "followup_task": 15,
+    "send_message": 1
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -199,24 +200,38 @@
     {
       "index": 9,
       "started": "2026-12-17T20:09:41.697Z",
-      "ended": "2026-12-17T20:31:29.032Z",
+      "ended": "2026-12-17T20:34:20.512Z",
       "turns": 1,
-      "api_calls": 106,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 218582,
-        "output_tokens": 48317,
-        "cache_read_input_tokens": 15719990,
+        "input_tokens": 220447,
+        "output_tokens": 52961,
+        "cache_read_input_tokens": 16389461,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 222522
+      "peak_context_tokens": 224336
+    },
+    {
+      "index": 10,
+      "started": "2026-12-17T20:34:20.518Z",
+      "ended": "2026-12-17T20:37:48.961Z",
+      "turns": 1,
+      "api_calls": 27,
+      "usage": {
+        "input_tokens": 119944,
+        "output_tokens": 6369,
+        "cache_read_input_tokens": 2251660,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 126177
     }
   ],
   "log": {
-    "sha256": "d571eda2819f459bbc1d413df9fbb1ce7f9e3dfe191810c3f5687934c8d331d1",
-    "bytes": 22329540,
-    "lines": 13045,
+    "sha256": "35e50e566fbd57e939664292100382b3810a6c596ce3763fd12e1f6ea5377267",
+    "bytes": 23216748,
+    "lines": 13288,
     "gzip_bytes": null,
-    "cutId": "b48f131108314565065ef78da45a3c8d80b2fcf91c7e3a908981285ef4068d41",
+    "cutId": "c6688d615aafa00b1fa9480a2695c55eab1fbae14620fe4498d3a029ac050afd",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -597,6 +612,14 @@
       "summary": "Carry stable evidence across fresh conversation starts",
       "body": "Show files that can cross a split without reintroducing the edit. Bind the selected producers to the proposal and compare the observed inputs and results at a later journal head. Two confirmed Maven drafts restored both file checks when editing the review, while changing the underlying measurement prevented one transfer. All 507 selected tests and 17 CLI tests without default features passed. The two readers agreed across 70 fresh starts and 157 additional inputs.",
       "log_sha256": "d571eda2819f459bbc1d413df9fbb1ce7f9e3dfe191810c3f5687934c8d331d1"
+    },
+    {
+      "change_id": "xkknwqppmtvnmslnnorqkxlrltsktrot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require the original start group before recording a completion",
+      "body": "Keep the head of the committed launch and require that boundary in the same stream on return. A restored journal with the identical start row and an omitted dependency now leaves completion unconfirmed. Intervening commands can still finish on the original line. The changed selection passed 212 tests including the restored journal regression and concurrent launches. Test inventory lint passed.",
+      "log_sha256": "35e50e566fbd57e939664292100382b3810a6c596ce3763fd12e1f6ea5377267"
     }
   ],
   "logs": {
@@ -1020,6 +1043,15 @@
       "lines": 13045,
       "gzip_bytes": null,
       "cutId": "b48f131108314565065ef78da45a3c8d80b2fcf91c7e3a908981285ef4068d41",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "35e50e566fbd57e939664292100382b3810a6c596ce3763fd12e1f6ea5377267": {
+      "url": null,
+      "bytes": 23216748,
+      "lines": 13288,
+      "gzip_bytes": null,
+      "cutId": "c6688d615aafa00b1fa9480a2695c55eab1fbae14620fe4498d3a029ac050afd",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

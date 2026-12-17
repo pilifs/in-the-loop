@@ -35,7 +35,8 @@ pub(crate) fn fingerprint(path: &Path) -> Result<[u8; 32]> {
 struct Capture {
     root: PathBuf,
     stream: PathBuf,
-    start: Record,
+    invocation: Id,
+    started: itl_engine::journal::Head,
     output: Option<PathBuf>,
 }
 
@@ -85,7 +86,7 @@ impl Capture {
         };
         let base = head.map(|c| observed(&store, &mut rows, c, Source::Git)).transpose()?;
         let start = Record::new(invocation, Source::Harness, Fact::Started { session, at_ms, base, instructions });
-        rows.push(start.clone());
+        rows.push(start);
         if declared {
             let prior = archive.map(|h| workflow::Workflow::read(&h)).transpose()?;
             if let Some(id) = options.context_from {
@@ -119,13 +120,13 @@ impl Capture {
             rows.push(Record::new(fresh()?, Source::Harness, Fact::Gap { invocation }));
         }
         let stream = store.path().to_path_buf();
-        store.append(rows)?;
+        let started = store.append_with_head(rows)?;
         let _ = writeln!(std::io::stderr(), "itl: session {session}  invocation {invocation}  agent {}", agent.id);
-        Ok(Self { root, stream, start, output: options.output })
+        Ok(Self { root, stream, invocation, started, output: options.output })
     }
 
     fn finish(self, outcome: Outcome) -> Result<()> {
-        let invocation = self.start.id;
+        let invocation = self.invocation;
         let mut rows = vec![Record::new(fresh()?, Source::Harness, Fact::Finished { invocation, outcome })];
         if let (Some(path), Outcome::Exit(0)) = (self.output, outcome) {
             match fingerprint(&path) {
@@ -136,10 +137,12 @@ impl Capture {
                 }
             }
         }
-        // A worktree can be replaced while the child is running. A caller
-        // can then use the same ID on a different history at the same path.
-        let store = Store::writer(&self.root)?;
-        if store.path() != self.stream || store.view().record(invocation) != Some(&self.start) {
+        // A restored stream can repeat the start row with different input
+        // declarations. Accept intervening appends only on our own prefix.
+        let (store, history) = Store::writer_with_history(&self.root)?;
+        if store.path() != self.stream || !history.is_some_and(|h|
+            h.groups().any(|(_, group)| group.head() == &self.started))
+        {
             return Err("the original start is unavailable in this history".into());
         }
         store.append(rows)

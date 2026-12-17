@@ -9,6 +9,7 @@ It has no CLI or provider dependency. Use it from a separate Rust program with t
 - `Store::read_history(root)` and `Store::offline_history(directory)` verify the archive in one pass and release the lock before returning. Start here for a custom projection.
 - `store.history()` reads the file again and verifies it at the same head. Use it for an explicit recheck.
 - `Store::writer(root)` serializes local appends. Pass a canonical Git worktree root. Create record IDs with `fresh()`. Use `append` once per group and release the handle before executing external work.
+- `store.append_with_head(rows)` also returns the committed head. Before recording a completion the CLI finds that exact boundary in the verified history. Other commands can append while the child runs. Repeating the start row on a different prefix or omitting its dependency declarations cannot substitute for the original group.
 - `Store::writer_with_history(root)` also returns the checked archive used to build the writer's view, or `None` before the first recording. A writer can inspect the original groups without another scan. Its append still rechecks the on-disk history.
 
 The [failure counter](examples/failures.rs) consumes the same recording as the CLI.
