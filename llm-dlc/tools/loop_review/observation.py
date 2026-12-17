@@ -1,7 +1,7 @@
 """Bind one separately executed test to a proposed request without amending the review."""
 import re
 
-from . import engine, rules
+from . import engine, projection, rules
 
 SCHEMA = "loop-test-observation/v1"
 ID = re.compile(r"\d{8}-\d{6}-loop-test-[a-f0-9]{20}")
@@ -23,7 +23,7 @@ def check_budget(fact):
     """A separate attempt always pins its job timeout, even on an older worker."""
     if not engine.number(fact["explicit"]) or fact["explicit"] != fact["timeout"]:
         raise ValueError("worker did not pin the requested budget")
-    for step in fact["steps"]:
+    for step in projection.checked_steps(fact):
         if step.get("journal") is not None:
             rules.validate_recording(step)
         if "preview" in step:

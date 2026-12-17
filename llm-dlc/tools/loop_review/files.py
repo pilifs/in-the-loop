@@ -7,7 +7,7 @@ import re
 from typing import NamedTuple
 
 from . import digest, encode, rules
-from . import engine, timing
+from . import engine, projection, timing
 
 HISTORY = "factory-time-history/v1"
 RECEIPT = "factory-time-receipt/v1"
@@ -92,8 +92,10 @@ def validate_history(doc):
 
 
 def _raw_steps(doc):
+    if type(doc.get("sourceGaps")) is not int or doc["sourceGaps"] < 0:
+        raise ValueError("invalid source gap count")
     for job in doc["jobs"]:
-        for step in rules.ordered_steps(job.get("steps", [])):
+        for step in projection.checked_steps(job):
             if step.get("journal") is None:
                 if "preview" in step:
                     raise ValueError("stall preview without a live journal")

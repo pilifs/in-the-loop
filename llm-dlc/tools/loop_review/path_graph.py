@@ -1,18 +1,19 @@
 """Bind worker and launch inputs, then stop each path at its own first unsupported request."""
 from collections import Counter
 
-from . import admission, budget_forks, bundle, encode, gates, native, proof_fork
-from .dependencies import Index
+from . import admission, budget_forks, bundle, encode, gates, native, projection, proof_fork
+from .dependencies import Index, STATES
 
 
 def _receipt(fact):
+    projection.check_result(fact)
     if fact.get("gap"):
         return None
     hashes = {s["sha256"] for s in fact["sources"] if s["path"].endswith("/result.json")}
     if len(hashes) != 1 or not any(s["path"].endswith("/index.json") for s in fact["sources"]):
         raise ValueError(f"missing indexed result for {fact['id']}")
     sha, = hashes
-    bundle._hex(sha)
+    bundle.unhex(sha)
     return sha
 
 
@@ -94,7 +95,7 @@ def _supply(nodes, data, facts):
         for link in links:
             if not isinstance(link, dict) or link.keys() != _LINK:
                 raise ValueError(f"invalid readiness link for {key}")
-            bundle._hex(link["key"])
+            bundle.unhex(link["key"])
             if link["key"] <= previous:
                 raise ValueError(f"ambiguous readiness dependencies for {key}")
             previous = link["key"]
@@ -107,9 +108,9 @@ def _supply(nodes, data, facts):
             if not isinstance(source, str) or source not in facts or "job/" + source not in nodes or source == key:
                 raise ValueError(f"unknown or circular resolver for {key}")
             resolver = facts[source]
-            bundle._hex(link["bundleSha256"])
+            bundle.unhex(link["bundleSha256"])
             if link["basis"] == "output" or link["outputSha256"] is not None:
-                bundle._hex(link["outputSha256"])
+                bundle.unhex(link["outputSha256"])
             if (resolver.get("gap") or resolver.get("purpose") != "resolve" or resolver.get("status") != "passed"
                     or not nodes["job/" + key].get("receiptSha256") or not nodes["job/" + source].get("receiptSha256")
                     or link["basis"] not in ("conclusion", "output")):
@@ -189,12 +190,13 @@ def graph(history, sha, data, branch):
                                    startedAt=r.get("startedAt"), finishedAt=r.get("finishedAt"),
                                    status=r.get("status"), wall=r.get("wall"), before=r.get("timeout"),
                                    receiptSha256=_receipt(r), gap=r.get("gap"))
+    fields = ("purpose", "attempt", "status", "sourceCommit", "wall")
     for job in proof["jobs"]:
         k = job["id"]
         if k not in facts:
             raise ValueError(f"unknown proof job {k}")
         if (nodes["job/" + k]["receiptSha256"] != job["receiptSha256"]
-                or any(job[f] != facts[k].get(f) for f in ("purpose", "attempt", "status", "sourceCommit", "wall"))
+                or encode([job[f] for f in fields]) != encode([facts[k].get(f) for f in fields])
                 or not job["gap"] and job["specSha256"] != facts[k]["specSha256"]):
             raise ValueError(f"proof job differs from time history for {k}")
     gates = _gates(nodes, history, data)
@@ -225,43 +227,6 @@ def required(nodes, ordered, questions):
     return direct, ordered.required(direct)
 
 
-def _reference(base, ordered, changed, missing):
-    """Independent scalar comparison for the portable reader and sweep audits."""
-    blocked, gaps, shadowed = set(), set(), set()
-    for key, mask in ordered.propagate(changed, missing):
-        if mask & 1:
-            blocked.add(key)
-        if mask & 2:
-            gaps.add(key)
-        if mask & (1 << 8) and key in changed:
-            shadowed.add(key)
-    unknown = gaps - blocked
-    states = []
-    refuted = indirect = incomplete = publication_only = 0
-    for q in base["questions"]:
-        needed = q["needs"]
-        for key in needed:
-            if key not in ordered.ids:
-                raise ValueError(f"unknown dependency {key}")
-        if not blocked.isdisjoint(needed):
-            states.append("blocked")
-            refuted += q["verdict"] == "refuted"
-            workers = [key for key in needed if key.startswith("job/")]
-            indirect += not any(key in changed for key in workers)
-            publication_only += blocked.isdisjoint(workers) and gaps.isdisjoint(workers)
-            incomplete += not gaps.isdisjoint(needed)
-        else:
-            states.append("available" if gaps.isdisjoint(needed) else "unknown")
-    counts = Counter(states)
-    questions = dict(available=counts["available"], blocked=counts["blocked"], blockedRefutations=refuted,
-                     unknown=counts["unknown"] + base["questionsTotal"] - len(states), indirect=indirect,
-                     alreadyUnknown=incomplete)
-
-    if "reconstructed" in base:
-        questions["publicationOnly"] = publication_only
-    return blocked, unknown, shadowed, states, questions
-
-
 def _outputs(base, ordered):
     outputs = []
     for q in base["questions"]:
@@ -272,12 +237,9 @@ def _outputs(base, ordered):
     return outputs
 
 
-_STATES = dict(A="available", B="blocked", U="unknown")
-
-
 def _questions(base, result):
     codes, counts = result["states"], result["counts"]
-    if len(codes) != len(base["questions"]) or sum(codes.count(c) for c in _STATES) != len(codes):
+    if len(codes) != len(base["questions"]) or sum(codes.count(c) for c in STATES) != len(codes):
         raise ValueError("incomplete question inventory")
     linked = codes.count("A") + codes.count("B")
     questions = dict(available=codes.count("A"), blocked=codes.count("B"), blockedRefutations=counts["tagged"],
@@ -291,21 +253,17 @@ def _questions(base, result):
 def consequences(base, ordered, changed):
     nodes = base["nodes"]
     missing = [key for key, row in nodes.items() if row["gap"]]
-    if isinstance(ordered.graph, native.Graph):
-        vertices, result = ordered.graph.impact(_outputs(base, ordered), ordered.indices(changed),
-                                               ordered.indices(missing))
-        blocked, unknown, shadowed = set(), set(), set()
-        for key, code in zip(ordered.keys, vertices, strict=True):
-            if code in ("B", "S"):
-                blocked.add(key)
-                if code == "S":
-                    shadowed.add(key)
-            elif code == "U":
-                unknown.add(key)
-        questions = _questions(base, result)
-        states = list(map(_STATES.__getitem__, result["states"]))
-    else:
-        blocked, unknown, shadowed, states, questions = _reference(base, ordered, changed, missing)
+    vertices, result = ordered.impact(_outputs(base, ordered), changed, missing)
+    blocked, unknown, shadowed = set(), set(), set()
+    for key, code in zip(ordered.keys, vertices, strict=True):
+        if code in ("B", "S"):
+            blocked.add(key)
+            if code == "S":
+                shadowed.add(key)
+        elif code == "U":
+            unknown.add(key)
+    questions = _questions(base, result)
+    states = list(map(STATES.__getitem__, result["states"]))
 
     def totals(kind):
         keys = {k for k, row in nodes.items() if row["kind"] == kind}
@@ -341,9 +299,9 @@ class Sweep(budget_forks.Sweep):
         nodes = self.graph["nodes"]
         self.missing = [k for k, row in nodes.items() if row["gap"]]
         self.scalar = Index(nodes, reference=True)
+        self.outputs = _outputs(self.graph, self.scalar)
         if self.index is not None:
             self.ordered = order(nodes)
-            self.outputs = _outputs(self.graph, self.ordered)
             self.binding = self.ordered.indices("job/" + k for k in self.names)
 
     def reference(self, report):
@@ -354,9 +312,8 @@ class Sweep(budget_forks.Sweep):
                 changes["job/" + row["id"]] = None
             if not row.get("recordedRequest"):
                 missing.append("job/" + row["id"])
-        *_, states, questions = _reference(self.graph, self.scalar, changes, missing)
-        codes = "".join(state[0].upper() for state in states)
-        return dict(super().reference(report), questions=questions, states=codes)
+        _, result = self.scalar.impact(self.outputs, changes, missing)
+        return dict(super().reference(report), questions=_questions(self.graph, result), states=result["states"])
 
     def compiled(self, trials):
         ids = self.ordered.indices

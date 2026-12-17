@@ -57,6 +57,54 @@ class ClaimBinding(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing matching collected pass"):
             claims.consequences(self.report, self.evidence)
 
+    def test_shared_measurements_setup_and_gaps_stay_distinct_across_alternatives(self):
+        from unittest.mock import patch
+        from loop_review import native
+
+        workers = dict.fromkeys(["a", "b", "c", "setup", "measure"])
+        setup = dict(job="setup")
+        donor = dict(job="measure")
+        row = dict(job="a", tasks=[setup, setup], verdict="refuted", gap=None, measured=donor)
+        rows = [row, dict(gap="missing receipt"), dict(row, job="b", verdict="established"),
+                dict(job="c", tasks=[setup], verdict="established", gap=None)]
+
+        def check():
+            study = claims._Study(workers, rows)
+            self.assertEqual(study.protection(set(workers) | {"uncited"}),
+                             (set(workers), {"a", "setup", "measure"}))
+            for changed, missing, expected, counters in (
+                    ({"measure", "setup"}, {"b"}, "BUBB", (1, 1, 2)),
+                    (set(), {"measure"}, "UUUA", (0, 0, 0)),
+                    ({"b"}, {"setup"}, "UUBU", (0, 0, 0)),
+                    ({"a"}, set(), "BUAA", (1, 0, 0)),
+                    (set(), set(), "AUAA", (0, 0, 0))):
+                decisions = [dict(id=job, open=job in changed, recordedRequest="old",
+                                  candidateRequest="new" if job in changed else "old")
+                             for job in reversed(workers) if job not in missing]
+                report = dict(rows=decisions, summary=dict(open=len(changed), unexpected=0))
+                states, summary = study.availability(report)
+                self.assertEqual("".join(s[0].upper() for s in states), expected)
+                self.assertEqual((summary["blockedRefutations"], summary["setupOnly"],
+                                  summary["changedMeasurements"]), counters)
+
+        check()
+        with patch.object(native, "library", return_value=None):
+            check()
+
+    def test_qualification_forks_bind_their_parent_and_reject_mistyped_origins(self):
+        saved = files.receipt(self.report)
+        broken = dict(saved, reportSha256="a" * 64)
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            claims.compare_receipt(self.history, saved["historySha256"], broken, self.evidence, "original")
+        for revision in (True, 0, 1.0, "1"):
+            registration = dict(case="prior", revision=revision, planSha256="a" * 64,
+                                path=f"prior/plan-revisions/{revision}.plan.json")
+            with self.assertRaisesRegex(ValueError, "original registration"):
+                claims._check_origin(dict(registration=registration), claims.REUSE)
+        self.evidence["rows"][0]["gap"] = True
+        with self.assertRaisesRegex(ValueError, "question evidence gap"):
+            claims.compare(self.history, self.report, self.evidence, "original")
+
     def test_cannot_promote_a_stale_job_exception_to_its_purpose(self):
         self.report["policy"]["keepJobs"] = ["stale"]
         with self.assertRaisesRegex(ValueError, "cannot keep an unknown job.*stale"):

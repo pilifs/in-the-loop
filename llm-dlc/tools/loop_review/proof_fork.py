@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import PORTABLE, bundle, digest, encode, files, phase_replay
+from . import PORTABLE, bundle, digest, encode, files, phase_replay, projection
 from .dependencies import Index
 
 REFERENCE = "b5689bec87d1f5b3fe8c00278c917a775873a466012b279edd5532602ab73b1d"
@@ -21,7 +21,7 @@ def study_gap(evidence):
         if field not in evidence:
             raise ValueError("missing transfer study inventory")
         if evidence[field] is not None:
-            bundle._hex(evidence[field])
+            bundle.unhex(evidence[field])
     if any(evidence[field] is None for field in STUDY):
         return "incomplete transfer study at this revision"
     if any(evidence[field] != pin for field, pin in STUDY.items()):
@@ -52,7 +52,7 @@ def arguments(p):
 def _inputs(args):
     if args.evidence:
         path, pin = args.evidence
-        bundle._hex(pin)
+        bundle.unhex(pin)
         data, _ = files.read(path, pin)
         if digest(encode(data)) != pin:
             raise ValueError("noncanonical proof inputs")
@@ -60,7 +60,7 @@ def _inputs(args):
             return data
     from . import fork_capture, impact
     if args.rev:
-        bundle._hex(args.rev, 40)
+        bundle.unhex(args.rev, 40)
         imported = fork_capture.at(args.rev, rounds=args.rounds)
         if args.evidence and encode(imported) != encode(data):
             raise ValueError("proof inputs differ from Git")
@@ -82,8 +82,8 @@ def _check_charge(row):
     cost, stage = row["cost"], row["stage"]
     if not isinstance(cost, dict) or not isinstance(row.get("invocation"), dict):
         raise ValueError("unbound phase charge")
-    bundle._hex(cost.get("promptSha256"))
-    bundle._hex(cost.get("baseCommit"), 40)
+    bundle.unhex(cost.get("promptSha256"))
+    bundle.unhex(cost.get("baseCommit"), 40)
     if (cost.get("run") != row["run"] or cost.get("stage") != stage or not row["finish"]
             or "launchChoice" in row or row.get("effortReceipt")
             or any(not isinstance(cost.get(k), str) or cost[k] != row["invocation"].get(k)
@@ -92,7 +92,7 @@ def _check_charge(row):
             or not cost["legs"]):
         raise ValueError("unbound phase charge")
     if stage != "generate":
-        bundle._hex(cost.get("planSha256"))
+        bundle.unhex(cost.get("planSha256"))
         if cost["planSha256"] != row.get("planSha256") or cost["baseCommit"] != row.get("planRevision"):
             raise ValueError("unbound phase charge")
 
@@ -106,7 +106,7 @@ def _check_launches(launches):
                 "jobs", "proposed", "sessionBlock"}.intersection(r):
             raise ValueError("derived review fields on a launch input")
         case, gen, stage, run = r["case"], r["generation"], r["stage"], r["run"]
-        bundle._hex(gen)
+        bundle.unhex(gen)
         if generations.setdefault(gen, case) != case or run in seen:
             raise ValueError("ambiguous generation or phase producer")
         seen.add(run)
@@ -125,7 +125,7 @@ def _check_launches(launches):
                 raise ValueError(f"unexpected {action} locator for {run}")
         if "briefSha256" in r:
             sha = r["briefSha256"]
-            bundle._hex(sha)
+            bundle.unhex(sha)
             if (stage == "generate" or r["brief"] != f"{case}/assembly/{gen}/brief.md"
                     or briefs.setdefault(gen, sha) != sha):
                 raise ValueError(f"inconsistent frozen brief for {run}")
@@ -133,10 +133,10 @@ def _check_launches(launches):
             _check_charge(r)
         if r.get("gap"):
             continue
-        bundle._hex(r["contextSha256"])
+        bundle.unhex(r["contextSha256"])
         if stage != "generate":
-            bundle._hex(r["briefSha256"])
-            bundle._hex(r["planSha256"])
+            bundle.unhex(r["briefSha256"])
+            bundle.unhex(r["planSha256"])
         if stage == "domain" and not r.get("tasks"):
             raise ValueError("missing setup handoff")
         if "launchChoice" in r:
@@ -173,26 +173,28 @@ def _match(jobs, rows):
         r["jobs"] = []
     for j in jobs.values():
         scope = j["scope"]
+        # Cited setup receipts can have no phase owner. Check them too.
+        if scope or j.get("receiptSha256") is not None:
+            projection.check_result(j)
+        if j["gap"] and j.get("receiptSha256") is not None:
+            raise ValueError("unsupported job has a result")
         if not scope:
             continue
         owner = by_phase.get((scope["case"], scope["generation"], scope["producer"]))
         if owner is None:
             continue
-        bundle._hex(j["specSha256"])
-        if j["gap"]:
-            if j["status"] is not None or j["receiptSha256"] is not None:
-                raise ValueError("unsupported job has a result")
-        else:
+        bundle.unhex(j["specSha256"])
+        if not j["gap"]:
             for field in ("manifestSha256", "receiptSha256"):
-                bundle._hex(j[field])
-            bundle._hex(j["sourceCommit"], 40)
+                bundle.unhex(j[field])
+            bundle.unhex(j["sourceCommit"], 40)
         owners[j["id"]] = owner
         owner["jobs"].append(j)
     return owners
 
 
 def _pass(jobs, key, receipt):
-    bundle._hex(receipt)
+    bundle.unhex(receipt)
     if key not in jobs or jobs[key]["status"] != "passed" or jobs[key]["receiptSha256"] != receipt:
         raise ValueError(f"unmatched collected pass for {key}")
 
@@ -305,7 +307,7 @@ def _work(evidence, rows, summary):
         if identity in seen:
             raise ValueError("repeated question in one review")
         seen.add(identity)
-        bundle._hex(q["reviewSha256"])
+        bundle.unhex(q["reviewSha256"])
         roles = [w["role"] for w in q["workers"]]
         if roles.count("measurement") != 1 or not any(role.startswith("setup · ") for role in roles):
             raise ValueError("incomplete JVM path")
@@ -360,13 +362,13 @@ def replay(evidence, *, stage=None, effort=None, generation=None, replacementBri
           or any("publication" in q or "publicationOnly" in q for q in evidence["questions"])
           or any("prior" in w for q in evidence["questions"] for w in q["workers"])):
         raise ValueError("unknown proof inputs")
-    bundle._hex(evidence["revision"], 40)
+    bundle.unhex(evidence["revision"], 40)
     for field in ("historySha256", "questionEvidenceSha256"):
-        bundle._hex(evidence[field])
+        bundle.unhex(evidence[field])
     if generation is not None:
-        bundle._hex(generation)
+        bundle.unhex(generation)
     if replacementBriefSha256 is not None:
-        bundle._hex(replacementBriefSha256)
+        bundle.unhex(replacementBriefSha256)
         if generation is None or effort is not None or stage != "setup":
             raise ValueError("edit the brief at setup in one generation")
     elif (effort is None) != (stage is None) or stage is not None and (stage not in phase_replay.STAGES or not effort):

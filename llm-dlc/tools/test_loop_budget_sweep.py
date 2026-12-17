@@ -41,6 +41,43 @@ class Budgets(unittest.TestCase):
         self.assertEqual(report["choices"][0]["linkedOpen"], 6)
         self.assertEqual(digest(encode(history)), sha)
 
+    def test_normalized_job_fields_cannot_be_reinterpreted_by_the_legacy_rule(self):
+        from loop_review import gates, observation, projection
+
+        for field, bad in (("sourceGaps", False), ("sourceGaps", -1), ("explicit", True),
+                           ("explicit", "1s"), ("wall", False), ("wall", -1), ("estimate", False),
+                           ("ceiling", True), ("timeout", True), ("ratio", True), ("warning", 0),
+                           ("stall", True), ("status", "running"), ("invalid", 0),
+                           ("step.wall", False), ("step.timeout", True)):
+            h = cohort()
+            h["jobs"] = h["jobs"][:1]
+            job = h["jobs"][0]
+            job.update(stall=30, explicit=1, timeout=1, steps=[dict(index=2, explicit=None, timeout=1, wall=1)])
+            if field == "sourceGaps":
+                h[field] = bad
+            elif field.startswith("step."):
+                job["steps"][0][field[5:]] = bad
+            else:
+                job[field] = bad
+            sha = digest(encode(h))
+            saved = files.receipt(files.complete(h, engine.review(h, sha, engine.DEFAULT)))
+            reads = [lambda: files.load(files.Embedded(files.frame(h))),
+                     lambda: files.reproduce(saved, h, sha), lambda: gates._time(saved, h)]
+            if field != "sourceGaps":
+                reads += [lambda: projection.project(job, 1, digest(b"opaque")), lambda: observation.check_budget(job)]
+            for read in reads:
+                with self.subTest(field=field, bad=bad), self.assertRaises(ValueError):
+                    read()
+
+        h = cohort()
+        job = h["jobs"][0]
+        job.update(explicit=0, timeout=0.0, warning=None, ratio=None, wall=None,
+                   steps=[dict(index=2, explicit=0.0, timeout=0., wall=None)])
+        sha = digest(encode(h))
+        saved = files.receipt(files.complete(h, engine.review(h, sha, engine.DEFAULT)))
+        checked = files.reproduce(saved, *files.load(files.Embedded(files.frame(h))))
+        self.assertEqual(encode(files.receipt(checked)), encode(saved))
+
     def test_signed_zero_uses_original_request_identity(self):
         history = cohort()
         history["jobs"][0].update(explicit=0, timeout=-0.0, steps=[])

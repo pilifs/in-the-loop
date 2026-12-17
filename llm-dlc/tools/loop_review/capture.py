@@ -4,7 +4,7 @@ import re
 from brief_lifecycle import _date as date
 from viewer_snapshot import job_history
 from viewer_snapshot.snapshot_inventory import Audit
-from . import ROOT, digest, encode, lineage, rules
+from . import ROOT, digest, encode, lineage, projection, rules
 from .engine import PURPOSES, number
 from .files import HISTORY
 from .pinned import LocalTree
@@ -110,7 +110,7 @@ def project(job, receipt, runs, sources):
     context = {k: receipt.get(k) for k in ("sourceCommit", "runner", "runnerRoles", "environment",
                                            "attempt", "readiness", "limits", "startedAt")}
     context["spec"] = receipt["job"]["sha256"]
-    if receipt["status"] not in ("passed", "failed", "error", "timeout", "out-of-memory", "cancelled"):
+    if receipt["status"] not in projection.STATUSES:
         raise ValueError("unknown worker status")
     row.update(status=receipt["status"], sourceCommit=_identifier(receipt.get("sourceCommit"), "[0-9a-f]{40}"),
                attempt=_identifier(attempt.get("id"), r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,200}"),

@@ -235,6 +235,57 @@ class Survey(unittest.TestCase):
             self.assertEqual(q["available"], 0)
             self.assertEqual(q["alreadyUnknown"], q["blocked"])
 
+    def test_worker_evidence_is_checked_before_counting_every_blocked_job(self):
+        # The extra worker has a producer but no question or setup citation.
+        # A receipt check only on cited passes would miss it.
+        evidence = self.fixture()
+        extra = dict(evidence["jobs"][1], id="trial", status="failed", wall=None)
+        evidence["jobs"].append(extra)
+
+        def review(**changes):
+            evidence["jobs"][-1] = dict(extra, **changes)
+            return proof_fork.review(evidence, stage="domain", effort="low")["summary"]["jobs"]
+
+        self.assertEqual(review()["blockedSeconds"], 3)
+        self.assertEqual(review(status="cancelled", wall=0.25)["blockedSeconds"], 3.25)
+        self.assertEqual(review(wall=0)["blocked"], 2)
+        for invalid in (dict(wall=-4), dict(wall=True), dict(wall=False), dict(wall="1"),
+                        dict(status=None), dict(status="running"), dict(gap=False),
+                        dict(gap="missing", status=None, receiptSha256=None, wall=0)):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "worker"):
+                review(**invalid)
+        evidence = self.fixture()
+        evidence["jobs"][0].update(scope=None, wall=True)
+        with self.assertRaisesRegex(ValueError, "worker"):
+            proof_fork.review(evidence)
+
+    def test_path_join_requires_the_same_typed_worker_observation(self):
+        proof = self.fixture()
+        jobs, gates = [], {}
+        for job in proof["jobs"]:
+            key = job["id"]
+            job.update(attempt=None, purpose="test")
+            sources = [dict(path="verification/" + path, sha256=job["receiptSha256"]) for path in
+                       (f"jobs/{key}.json", f"results/{key}/result.json", "results/index.json")]
+            jobs.append(dict(job, sources=sources))
+            gates[key] = dict(needs=[], supersedes=None, readiness=0)
+        proof["jobsTotal"] = len(jobs)
+        sha = proof["historySha256"]
+        history = dict(schema="factory-time-history/v1", revision=proof["revision"], jobs=jobs, sourceGaps=0)
+        supply = dict(schema="factory-readiness-links/v1", revision=proof["revision"], historySha256=sha, consumers=[])
+        data = dict(schema="factory-path-inputs/v1", proof=proof, supply=supply, gates=gates, versions={})
+
+        def joint():
+            return path_graph.graph(history, sha, data, None)
+
+        self.assertEqual(joint()[0]["nodes"]["job/test"]["wall"], 3)
+        jobs[1]["wall"] = 3.0
+        with self.assertRaisesRegex(ValueError, "proof job differs"):
+            joint()
+        jobs[1]["wall"] = proof["jobs"][1]["wall"] = False
+        with self.assertRaisesRegex(ValueError, "worker"):
+            joint()
+
     def test_choice_records_cannot_substitute_equal_looking_values_of_another_type(self):
         evidence = self.fixture()
         launch = evidence["launches"][0]

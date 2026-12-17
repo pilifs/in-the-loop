@@ -4,6 +4,21 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How quickly can a reviewer check exceptions for published questions?
+
+**The four choices in the [claims comparison](../tools/loop_review/claims.md#follow-a-refutation) took a median 173 ms, down from 491 ms with the previous walker and fork handling.**
+Both versions used the release engine and the same decoded December evidence, starting at parent receipt verification and ending at the complete comparison digest.
+A fresh CLI process took 303 ms with Rust and 612 ms with the source reader, including reading the cached files, checking both pins and returning 2,241,714 bytes of identical JSON.
+Each comparison ran on CPU 6 with seven alternating trials per implementation after one warmup. Reconstructing the Git evidence is separate.
+
+* The first review linked 990 of 1,281 questions. Setup alone accounted for 151 blocked questions. Restoring 230 requests recovered all 990 direct links.
+* [Following earlier work](../tools/loop_review/claims.md#challenge-the-exceptions-with-earlier-evidence) exposed another 31 blocked questions. They depended on four changed requests. Restoring three left five questions blocked by one measuring job.
+* The earlier three claims digests and the [300-policy path comparison](../tools/loop_review/paths.md#compare-many-time-policies) reproduced in the checkout and isolated source reader. The claims comparison retains its narrower inventory. Full upstream coverage still requires the path review.
+
+At seed 20261217 the previous walkers and both current readers agreed on 2,220 generated claims trials covering 192,210 question occurrences and 1,635 path trials covering 132,983 linked outputs.
+[Typed input checks](../tools/test_loop_budget_sweep.py) now reject a Boolean timeout even with a recomputed receipt. [Phase forks](../tools/test_loop_phases.py) reject negative blocked time and a proof duration encoded differently from the matching time record.
+A fresh Git import retained the time and shared-session digests across 4,031 jobs and 6,178 steps.
+
 ## Can teammates answer a new question with only the rows they have?
 
 **Two overlapping disclosures reproduced all five crossing jobs and a proposal that removed those crossings on full replay.**

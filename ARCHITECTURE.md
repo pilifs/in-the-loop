@@ -322,7 +322,9 @@ The [script adapter](llm-dlc/tools/loop_review/rules.py) checks projected input 
 [Raw imports, capture and disclosure](llm-dlc/tools/loop_review/progress.md#check-the-original-clock) share its checks on recorded decisions and poll bounds.
 [Receipt replay](llm-dlc/tools/loop_review/files.py) also checks the recordings inside a gate review.
 [Embedded pages](llm-dlc/tools/loop_review/scope_exchange.py) check their full time history before opening the question selection.
+The [worker projection](llm-dlc/tools/loop_review/projection.py) checks normalized job and step times, worker status and Boolean evidence flags before raw import, receipt replay, disclosure and fresh test comparison.
 The script adapter requires distinct positive integer positions in recorded order, allowing gaps for skipped steps.
+A phase fork checks worker results even for an unowned setup receipt. A joint review requires the proof and time records to agree on the JSON types of their shared fields.
 Capture and disclosure batch the standalone journals of each job. Complete previews cover both arms together.
 With [optional poll recording](jobs/README.md#observe-an-earlier-threshold), the worker keeps the common clock even after a preview stops.
 The [time review](llm-dlc/tools/loop_review/progress.md#open-the-first-missing-measurement) reports the first unsupported request and blocks later changed steps of that job.
@@ -381,6 +383,8 @@ The [reader](llm-dlc/tools/loop_review/path_graph.py) validates the entire inven
 The [dependency index](llm-dlc/tools/loop_review/dependencies.py) maps these occurrences to dense vertices.
 The [Rust graph](engine/src/dependencies.rs) propagates changes and gaps, finds required inputs and shortest explanations, and checks many proposed changes against the same graph.
 The [impact study](engine/src/dependencies/impact.rs) distinguishes the primary inputs of an observation from its later context.
+[Published claims](llm-dlc/tools/loop_review/claims.py) bind each question to its own worker, any original measuring job and the recorded setup tasks.
+The same graph finds required exceptions and projects the four alternatives. The [budget fork index](llm-dlc/tools/loop_review/budget_forks.py) reuses verified parent rows when the policy only adds eligible exceptions.
 The ordinary review and [paths --sweep](llm-dlc/tools/loop_review/paths.md#compare-many-time-policies) use the same projection.
 The [budget index](engine/src/budget/sweep.rs) supplies changed and unavailable requests in occurrence order for each alternative.
 The adapter binds the occurrences to vertices, keeps the fixed launch proposal and publishes each question's state alongside the coverage gaps.

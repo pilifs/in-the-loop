@@ -6,6 +6,7 @@ from . import native
 
 
 Cause = namedtuple("Cause", "source via first")
+STATES = dict(A="available", B="blocked", U="unknown")
 
 
 class PortableGraph:
@@ -26,6 +27,29 @@ class PortableGraph:
                 inherited = marks[parent] & 255
                 marks[i] |= inherited | (inherited << 8)
         return marks
+
+    def impact(self, outputs, changes, missing):
+        """Project both causes independently. A known change wins over missing evidence."""
+        marks = self.propagate(changes, missing)
+        changed = set(changes)
+        blocked = {i for i, mask in enumerate(marks) if mask & 1}
+        gaps = {i for i, mask in enumerate(marks) if mask & 2}
+        vertices = "".join("S" if i in changed and mask & (1 << 8) else "B" if i in blocked
+                           else "U" if i in gaps else "A" for i, mask in enumerate(marks))
+        states = []
+        tagged = indirect = incomplete = context_only = 0
+        for primary, context, tag in outputs:
+            needed = primary + context
+            if blocked.isdisjoint(needed):
+                states.append("A" if gaps.isdisjoint(needed) else "U")
+            else:
+                states.append("B")
+                tagged += tag
+                indirect += changed.isdisjoint(primary)
+                context_only += blocked.isdisjoint(primary) and gaps.isdisjoint(primary)
+                incomplete += not gaps.isdisjoint(needed)
+        counts = dict(tagged=tagged, indirect=indirect, incomplete=incomplete, context_only=context_only)
+        return vertices, dict(states="".join(states), counts=counts)
 
     def explain(self, changes, marked):
         changes, marked = set(changes), set(marked)
@@ -115,6 +139,13 @@ class Index:
             return list(map(self.ids.__getitem__, keys))
         except KeyError as exc:
             raise ValueError(f"unknown dependency {exc.args[0]}") from exc
+
+    def impact(self, outputs, changed, missing):
+        """Use primary and context indices bound to this topology for a single trial."""
+        vertices, result = self.graph.impact(outputs, self.indices(changed), self.indices(missing))
+        if len(vertices) != len(self.keys) or len(result["states"]) != len(outputs):
+            raise ValueError("incomplete dependency projection")
+        return vertices, result
 
     def explain(self, changes, marked=()):
         """First affected parent wins. Include the first marked key on its path."""
