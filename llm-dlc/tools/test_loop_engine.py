@@ -11,6 +11,9 @@ class ReviewEngine(unittest.TestCase):
         import os
         from pathlib import Path
 
+        mode = os.environ.get("ITL_ENGINE")
+        if mode in ("rust", "python"):
+            self.assertEqual(native.library() is not None, mode == "rust")
         with mock.patch.dict(os.environ, CARGO_TARGET_DIR="/build"):
             self.assertEqual(native._target("rust"), Path("/build"))
             self.assertEqual(native._target("auto"), native.ROOT / "engine/target")

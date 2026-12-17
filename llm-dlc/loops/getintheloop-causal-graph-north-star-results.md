@@ -179,7 +179,7 @@ With matching signs the consistency check passes. The signed input control also 
 ## Why did the capacity review lose forty conflicts?
 
 The [eight-worker comparison](../tools/loop_review/capacity.md#reproduce-the-source-coverage-on-another-checkout) on `0f2fbeba6f18` includes 4,038 jobs.
-Runner commits outside its ancestry account for all 408 additional unavailable versions on a second checkout.
+Runner commits outside its ancestry account for all 408 additional job observations with unavailable versions on a second checkout.
 The [pinned map](../tools/loop_review/examples/capacity-runners.json) groups those 118 revisions by 23 identical source inventories.
 The other 181 named revisions were available directly.
 
@@ -238,3 +238,11 @@ Their consumer retained support. The full files differed, reopening the other ch
 Five of ten outcomes reopened, five retained support and none were incomplete.
 The installed CLI and Python reader agreed. An isolated process repeated the comparison from a copied journal.
 The order of the local observations was chosen for this control. It supplies no new historical ordering evidence.
+
+
+## Does an isolated bridge edit test the comparison?
+
+A changed-test selection with only `engine/bridge/src/lib.rs` built the locked release library, ran the engine workspace including the bridge, and selected four reader contracts under both implementations.
+The 75 Python cases in each mode covered the engine, inventory, recorder and reservation reader.
+All 366 tests in that run passed without retries or skips. The explicit Rust process also checked that native code loaded.
+The release library for these tests lives under a separate target directory.

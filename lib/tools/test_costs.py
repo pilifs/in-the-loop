@@ -1070,6 +1070,40 @@ def unregistered_suite(root, rel):
     return rel != "lib/tools/test_costs.py" and Path(rel).match("test_*.py") and (root/rel).is_file()
 
 
+# Mirror the release fingerprint in engine/bridge/build.rs. Neither CLI-only
+# work nor changes to unrelated Python adapters need a second Rust build.
+BRIDGE_INPUT = re.compile(r"engine/(?:(?:bridge/)?src/.+\.rs|(?:bridge/)?Cargo\.toml|Cargo\.lock|bridge/build\.rs)"
+                          r"|llm-dlc/tools/loop_review/native\.py")
+BRIDGE_SUITES = frozenset("llm-dlc/tools/test_loop_" + name + ".py"
+                          for name in ("engine", "reservations", "recorder", "inventory"))
+
+
+def bridge_runs(runs, root):
+    """Give the same reader contracts separate processes and evidence records."""
+    base = Path(root).resolve() / (os.environ.get("CARGO_TARGET_DIR") or "engine/target")
+    target = str(base / "reader-tests")
+    selected = set()
+    for label, argv, env, cwd in runs:
+        if label not in BRIDGE_SUITES:
+            yield label, argv, env, cwd
+            continue
+        selected.add(label)
+        for reader in ("python", "rust"):
+            settings = dict(env, ITL_ENGINE=reader)
+            if reader == "rust":
+                settings["CARGO_TARGET_DIR"] = target
+            yield f"{label} [{reader}]", argv, settings, cwd
+    if selected != BRIDGE_SUITES:
+        raise ValueError(f"missing reader contracts: {sorted(BRIDGE_SUITES - selected)}")
+
+
+def bridge_build(runs, jobs):
+    for _, _, env, cwd in runs:
+        if env.get("ITL_ENGINE") == "rust":
+            return (["cargo", "build", "--manifest-path", "engine/Cargo.toml", "--locked", "--release",
+                     "-p", "itl-bridge", "--target-dir", env["CARGO_TARGET_DIR"], "-j", str(max(1, jobs))], env, cwd)
+
+
 def changed_selection(root, doc, changed):
     """What the change in CHANGED (repository paths) asks to run: (`cargo test` arguments or None, the Python test
     files with why each). A Python file is chosen when it changed, when a module it imports (transitively) changed,
@@ -1103,6 +1137,7 @@ def changed_selection(root, doc, changed):
         rust = sorted({"tiers" if TIERS_READS.fullmatch(c) else Path(c).stem for c in rust_changed
                        if TIERS_READS.fullmatch(c) or (root / c).is_file()}) if only_tests else []
     modules, cache, chosen, real = _python_modules(root), {}, {}, root.resolve()
+    bridge = next((c for c in changed if BRIDGE_INPUT.fullmatch(c)), None)
     changed_abs = {(root / c).resolve(): c for c in changed}
     named = [(c, Path(c).name, CASE_LOCAL.match(c)) for c in changed if not NOT_BY_NAME.search(c)]
     cases = {m[1]: c for c, _, m in reversed(named) if m}  # each case with a changed file: the first one, to say why
@@ -1118,6 +1153,8 @@ def changed_selection(root, doc, changed):
         why = None
         if test in changed_abs:
             why = "it changed"
+        elif bridge and rel in BRIDGE_SUITES:
+            why = f"it checks the reader boundary of {bridge}"
         elif deleted:
             why = f"shared module {deleted} was deleted"
         elif hit := next((c for f, c in changed_abs.items() if f in files), None):  # the first, as CHANGED lists them
@@ -1225,7 +1262,8 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed):
     runs = tier_runs(tier, doc, root, only, tests, test_threads)
     if changed is not None:  # only the tests of what changed (CHANGED: repository paths)
         rust, chosen = changed_selection(root, doc, changed)
-        engine = any(c.startswith("engine/") and not c.endswith(".md") for c in changed)
+        both = tier == "default" and not only and not tests and any(BRIDGE_INPUT.fullmatch(c) for c in changed)
+        engine = both or any(c.startswith("engine/") and not c.endswith(".md") for c in changed)
         print(
             f"{len(changed)} changed file(s): "
             + (f"cargo test{' --test ' + ' --test '.join(rust) if rust else ''}" if rust is not None else "no lib cargo test")
@@ -1241,6 +1279,8 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed):
             runs = [r for r in runs if r[0] != "cargo test"] + [r for r in selected if r[0] == "cargo test"]
         runs = [r for r in runs if (r[0] == "cargo test" and rust is not None)
                 or (r[0] == ENGINE_RUN and engine) or r[0] in chosen]
+        if both:
+            runs = list(bridge_runs(runs, root))
     return runs
 
 
@@ -1364,6 +1404,8 @@ def run_tier(
     if tier == "proof" and not any(label not in CARGO_RUNS for label, *_ in runs) and only != "rust":
         print("python: no proof-tier tests")
     if dry_run:
+        if build := bridge_build(runs, 1 if serial else rust_jobs):
+            print(_shown(build[0], build[1]))
         for label, argv, env, cwd in runs:
             print(_shown(argv, env))
         return 0
@@ -1404,6 +1446,17 @@ def run_tier(
         return [(label, rust_test_run.run(argv, env, cwd, jobs, rust_seconds(doc), root, journal, retry, BINARY_SECONDS))
                 for label, argv, env, cwd in cargo]
 
+    if build := bridge_build(runs, 1 if serial else rust_jobs):
+        argv, env, cwd = build
+        label = "release bridge"
+        attempt, output = journal.attempt(label, argv, env, cwd, build=True)
+        if attempt["exit"] != 0:
+            print(f"FAIL {label}\n{output}")
+            journal.finish([run_evidence.suite(label, attempt, "failed/incomplete")], [label], [])
+            if evidence is not None:
+                evidence.update(journal.doc)
+            return 1
+        print("Built locked release bridge for the Rust and Python comparison", flush=True)
     background = ThreadPoolExecutor(max_workers=1) if cargo and not serial else None
     future = background.submit(rust) if background else None
     keep_times = only != "rust" and changed is None and tier == "default"

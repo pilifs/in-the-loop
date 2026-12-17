@@ -406,6 +406,8 @@ The portable zipapp carries a source-only implementation for independent replay.
 The [command parser](llm-dlc/tools/loop.py) binds an adapter's options and handler together for a single invocation.
 It keeps static imports, the offline guard and the checkout-only command boundary. General help and the script parser load all available interfaces.
 The [tiered runner](lib/tools/test_costs.py) builds the engine workspace separately from the verifier and checks its [contract tests](engine/tests/event_engine.rs), package tests and [adoption scenarios](engine/cli/tests/adoption.rs).
+For a change to a bridge fingerprint input or the Python binding, the ordinary changed-test run builds a locked release library in a separate test target.
+It runs the engine, reservation, recorder and inventory reader contracts in distinct Python and Rust modes. Explicit Rust mode must load a matching library.
 The [inventory](lib/tools/cost_inventory.py) reads both source trees, including when [rendered from a commit](llm-dlc/tools/writer_projections.py).
 The [replay benchmark](engine/examples/throughput.rs) measures predecoded histories on one or more independent owners.
 
