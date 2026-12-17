@@ -548,7 +548,9 @@ class History:
         data = _local(self._binary, directory, at, "--since", self.revision, *options)
         if data["schema"] not in ("itl-trial/v1", "itl-trial/v2", "itl-trial/v3", "itl-trial/v4", "itl-trial/v5"):
             raise ValueError("unsupported trial")
-        t = data["trial"]
+        return self._trial(data["trial"], roots, at)
+
+    def _trial(self, t, roots, at):
         if self._workflow(t["parent"], self._binary).pin != self.pin:
             raise ValueError("trial parent differs from this inventory")
         if (t["alternative"], *t.get("additional", ())) != roots or (at is not None and t["revision"] != at):
@@ -1172,6 +1174,151 @@ class Isolation:
         adoption = sha256(self.migration.receipt()).hexdigest() if self.migration is not None else None
         return _encode(dict(self._inputs(), starts=self.starts, cost=self.cost, migration=adoption,
                             exposed=sorted(self.exposed), incomplete=sorted(self.incomplete), bypass=self.bypass))
+
+    def observe(self, attempts, *, at=None, directory=None):
+        """Check actual declarations, then offer independent outputs under
+        both the initial edit and adoption of every planned fresh start.
+        """
+        h = self.original.history
+        plan = h.check(self.receipt(), expected=self.question)
+        pairs = {_name(k): _name(v) for k, v in attempts.items()}
+        roots = tuple(sorted(pairs.values()))
+        if not plan.starts or set(pairs) != set(plan.starts) or len(set(roots)) != len(roots):
+            raise ValueError("supply one distinct new invocation per planned fresh start")
+        args = [arg for k, v in sorted(pairs.items()) for arg in ("--fresh", k, v)]
+        data = _local(h._binary, h._directory if directory is None else directory, at,
+                      "--since", h.revision, *args)
+        if data["schema"] != "itl-fresh/v1":
+            raise ValueError("unsupported fresh start comparison")
+        with h._trial(data["trial"], roots, at) as trial:
+            branch = trial.branch
+            before = branch.fork(plan.original.changed + plan.starts, withhold=plan.original.withheld).verify()
+            starts = _fresh(data, pairs, before)
+            files = {"bytes/" + k: "bytes/" + s.attempt for k, s in starts.items()
+                     if s.support == "independent" and s.output in ("same", "different")
+                     and "bytes/" + k not in before.changed and "bytes/" + k not in before.incomplete}
+            after = branch.fork(before.changed, withhold=before.withheld, replace=files).verify()
+            restored = tuple(k for k in h.claims if before.status(k) == "reopened" and after.status(k) == "supported")
+            return FreshReview(plan, trial, MappingProxyType(starts), before, after, restored)
+
+    def check(self, raw, *, attempts, at, directory=None):
+        """Replay at an independently selected later journal head."""
+        result = self.observe(attempts, at=_name(at), directory=directory)
+        if result.receipt() != raw:
+            raise ValueError("fresh start review differs from replay")
+        return result
+
+
+@dataclass(frozen=True)
+class FreshStart:
+    turn: str
+    attempt: str
+    previous: str
+    continued_from: str | None
+    missing_uses: tuple[str, ...]
+    added_uses: tuple[str, ...]
+    missing_inputs: tuple[str, ...]
+    added_inputs: tuple[str, ...]
+    instructions: str
+    output: str
+    original_outcome: str
+    outcome: str
+    declarations: str
+    support: str
+
+
+@dataclass(frozen=True)
+class FreshReview:
+    plan: Isolation
+    trial: Trial
+    starts: MappingProxyType
+    before: Impact
+    after: Impact
+    restored: tuple[str, ...]
+
+    def receipt(self):
+        t = self.trial
+        return _encode(dict(schema="itl-fresh-review/v1", plan=sha256(self.plan.receipt()).hexdigest(),
+                            parent=t.parent.pin, revision=t.branch.revision, inventory=t.branch.pin,
+                            evidence=t.evidence, updated=t.updated, excluded_starts=t.excluded_starts,
+                            starts=[asdict(s) for s in self.starts.values()], restored=self.restored,
+                            before=sha256(self.before.receipt()).hexdigest(),
+                            after=sha256(self.after.receipt()).hexdigest()))
+
+
+def _fresh(data, pairs, before):
+    """Reconstruct declarations from the verified projection. Instruction
+    fingerprints stay private to the journal reader. Only their comparison
+    crosses this boundary.
+    """
+    from collections import Counter
+
+    def uses(step):
+        result = Counter(step["context"])
+        edge = step.get("conversation")
+        if edge and not edge["also_used"]:
+            result.subtract([edge["previous"]])
+        return +result
+
+    def delta(required, actual):
+        expected = Counter(pairs.get(k, k) for k in required)
+        observed = Counter(actual)
+        return sorted((expected - observed).elements()), sorted((observed - expected).elements())
+
+    t = data["trial"]
+    attempts = {s["invocation"]: s for s in t["evidence"]}
+    originals = [s for s in t["parent"]["steps"] if s["invocation"] in pairs]
+    starts = {}
+    blocked = set()
+    for old, check in zip(originals, data["starts"], strict=True):
+        k = old["invocation"]
+        v = pairs[k]
+        new = attempts[v]
+        previous = old["conversation"]["previous"]
+        if old["conversation"]["also_used"] or new.get("pick"):
+            raise ValueError("expected a separable turn and a new invocation")
+        required = uses(old)
+        missing, added = delta(required.elements(), uses(new).elements())
+        lost, extra = delta(old["inputs"], new["inputs"])
+        continued = new.get("conversation", {}).get("previous")
+        instructions = check["instructions"]
+        if instructions not in ("same", "different", "missing", "added", "unobserved"):
+            raise ValueError("invalid instruction comparison")
+        a, b = old["output"], new["output"]
+        output = ("unobserved" if a is b is None else "added" if a is None else "missing" if b is None
+                  else "same" if a == b else "different")
+        if any(s["gap"] or s["outcome"] in (None, "LaunchFailed") for s in (old, new)):
+            declarations = "unknown"
+        elif missing or added or lost or extra or continued or instructions not in ("same", "unobserved"):
+            declarations = "different"
+        else:
+            declarations = "match"
+        row = dict(turn=k, attempt=v, previous=previous, continued_from=continued,
+                   missing_uses=missing, added_uses=added, missing_inputs=lost, added_inputs=extra,
+                   instructions=instructions, output=output, original_outcome=old["outcome"],
+                   outcome=new["outcome"], declarations=declarations)
+        if _encode(row) != _encode(check):
+            raise ValueError("fresh start declarations differ from replay")
+        if declarations == "unknown" or not before.incomplete.isdisjoint((k, v, "receipt/" + k, "receipt/" + v)):
+            support = "incomplete evidence"
+        elif declarations != "match":
+            support = "changed declarations"
+        elif v in before.affected:
+            support = "depends on a change"
+        elif not blocked.isdisjoint(required) or not blocked.isdisjoint(old["inputs"]):
+            support = "blocked prerequisite"
+        else:
+            support = "independent"
+        if support != "independent":
+            blocked.add(k)
+        for name in ("original_outcome", "outcome"):
+            row[name] = _encode(row[name]).decode()
+        for name in ("missing_uses", "added_uses", "missing_inputs", "added_inputs"):
+            row[name] = tuple(row[name])
+        starts[k] = FreshStart(**row, support=support)
+    if set(starts) != set(pairs):
+        raise ValueError("missing fresh start observation")
+    return starts
 
 
 @dataclass(frozen=True)

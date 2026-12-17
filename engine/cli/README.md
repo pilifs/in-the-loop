@@ -171,6 +171,38 @@ Both are null on failure. An empty minimum means no change is needed.
 The original `incomplete` list still applies. A break in a conversation cannot fill a gap in evidence.
 See [unequal costs and returned receipts](../python/README.md#where-should-we-start-fresh).
 
+### Did the fresh start keep the required inputs?
+
+After the three commands above, keep the request and leave out the middle turn.
+Save the journal head **before** trying the change. Start a new invocation with the same explicit use.
+
+```sh
+parent=$(itl impact --head)
+new=$(itl id)
+itl run --once "$new" --uses "$ask" -- true
+itl impact "$other" --protect "$cite" --fresh "$cite" "$new" --since "$parent"
+```
+
+Look for **declarations match** and **independent**. The old citation still needs fresh support.
+Both processes exited successfully, but neither supplied an output for comparison.
+Repeat without `--uses "$ask"` under another new ID to see the missing dependency.
+
+Use `--fresh TURN ATTEMPT` once per proposed start, naming distinct later attempts.
+This checks the turns you name. To require the entire minimum from a particular question, use
+[the Python comparison](../python/README.md#did-the-new-runs-follow-the-plan).
+Include the original edit IDs. Omitting them checks adoption alone.
+A fresh start removes just the conversation input and keeps every other declared use, including file inputs.
+If one retried turn depends on another, supply the new producer to the new consumer.
+A missing or changed instruction fingerprint counts as a difference if either attempt selected a file.
+Without either fingerprint, instructions stay unobserved.
+
+Only a matching declaration with complete evidence independent of the edits and old turns can offer output bytes.
+An independent attempt can produce different bytes. A matching file can restore a consumer that depends only on those bytes.
+An unexpected helper, different instructions or another conversation blocks that offer even if the bytes match.
+To ask just about the files, use `--match`.
+No declaration establishes what the program read, its arguments, the environment, the Git tree or a provider's context.
+The original outcomes remain the denominator. Inspect `trial.fresh` and `trial.restored` in `--json` for the details.
+
 ## What would a different setup change?
 
 Try this with a local file you are comfortable fingerprinting.

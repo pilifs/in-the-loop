@@ -348,6 +348,14 @@ It returns a flow on original dependencies or an unavoidable path after removing
 The focused CLI prices each separable context once for direct edit forecasts.
 Python's `isolate` accepts a restricted set and prices, verifies the lower bound and future reach independently, and checks adoption on the parent.
 The v1 isolation receipt binds this question and the outcome, including historical gaps.
+For `impact --fresh TURN ATTEMPT --since PARENT`, the [standard trial](engine/standard/src/workflow/fresh.rs) checks the declared split.
+It removes one separable predecessor per turn, redirects retained inputs between mapped turns and compares the remaining roles and instruction observations.
+The v1 fresh export includes these comparisons and the selected trial, omitting instruction hashes.
+The [impact reader](engine/cli/src/impact/fresh.rs) evaluates the union of the original edits and adoption.
+Only independent, complete attempts with matching declarations and qualifying prerequisites offer files.
+The CLI checks the supplied correspondence. Python's `Isolation.observe` also replays the chosen minimum, requires exactly its starts and independently checks the declared edges.
+The v1 fresh review receipt binds the plan, both heads, the mapping, trial inventory, per-attempt findings and both impact comparisons.
+No observation of command identity or actual provider context follows from this comparison.
 The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.
 Its [private review page](engine/python/factory_page.py) uses the shared offline document renderer to display verified paths, gaps and alternatives.
 The same export pins the publication inventory, session order, candidate effort edits, earlier citation and return positions in `session.json`.

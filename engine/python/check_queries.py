@@ -151,6 +151,63 @@ def check_isolation(binary):
                                       edges={"common": "edit", "left": "common"}))
 
 
+def check_fresh(binary, directory, parent, head, edit, data, a, b, first, second, good_a, good_b, diff_b,
+                bad_a, bad_b, stale_b, gap_b, continued, failed):
+    with History.local(directory, binary=binary, at=parent) as h:
+        plan = h.isolate([edit], preserve=[first, second])
+        assert set(plan.starts) == {a, b}
+
+        def observe(x, y):
+            result = plan.observe({b: y, a: x}, at=head)
+            cli = json.loads(subprocess.check_output([binary, "impact", "--offline", directory, "--json", edit,
+                             "--since", parent, "--at", head, "--fresh", b, y, "--fresh", a, x]))
+            assert set(cli["trial"]["restored"]) == set(result.restored)
+            assert set(cli["affected"]) == {k for k in h.claims if result.after.status(k) == "reopened"}
+            assert cli["incomplete"] == []
+            for row in cli["trial"]["fresh"]:
+                actual = result.starts[row["turn"]]
+                assert actual.support == row["support"] and actual.instructions == row["instructions"]
+                assert actual.output == row["output"] and actual.declarations == row["declarations"]
+            return result
+
+        success = observe(good_a, good_b)
+        assert success.restored == (first, second)
+        assert success.starts[a].instructions == "same"
+        assert success.starts[b].instructions == "unobserved"
+        assert success.after.status(a) == success.after.status(b) == "reopened"
+        assert set(success.trial.evidence) == {good_a, good_b}
+        pairs = {a: good_a, b: good_b}
+        saved = success.receipt()
+        assert plan.check(saved, attempts=pairs, at=head).receipt() == saved
+        refused(lambda: plan.check(saved.replace(b'independent', b'changed'), attempts=pairs, at=head))
+        refused(lambda: plan.check(saved, attempts={**pairs, b: diff_b}, at=head))
+        refused(lambda: h.isolate([edit], preserve=[first, second], costs={a: 3, b: 2})
+                .check(saved, attempts=pairs, at=head))
+        refused(lambda: plan.observe({a: good_a}))
+        refused(lambda: plan.observe({a: good_a, b: good_a}))
+        refused(lambda: replace(plan, cost=10).observe(pairs))
+        blocked = h.isolate([edit], preserve=[first, second], withhold=[data]).observe(pairs, at=head)
+        assert not blocked.restored and blocked.starts[a].support == "incomplete evidence"
+        mismatch = observe(good_a, diff_b)
+        assert mismatch.starts[b].support == "independent" and mismatch.starts[b].output == "different"
+        assert mismatch.restored == (first,)
+        wrong = observe(bad_a, bad_b)
+        assert wrong.starts[a].instructions == "different" and wrong.starts[a].output == "same"
+        assert wrong.starts[b].support == "blocked prerequisite" and not wrong.restored
+        still = observe(continued, good_b)
+        assert still.starts[a].continued_from == data and still.starts[a].missing_uses == (data,)
+        assert not still.restored
+        stale = observe(good_a, stale_b)
+        assert stale.starts[b].added_inputs == (a,) and stale.starts[b].missing_inputs == (good_a,)
+        assert stale.restored == (first,)
+        for other in (gap_b, failed):
+            unknown = observe(good_a, other)
+            assert unknown.starts[b].declarations == "unknown" and unknown.restored == (first,)
+        # Copying the same bytes alone answers a different question.
+        with h.trial(bad_a, at=head) as trial:
+            assert first in trial.evaluate(plan.original, replace=a).restored
+
+
 def check_context(binary, directory, parent, a, b, c, mixed, file, trial):
     from itl import _encode
     from itl_share import Review
@@ -1107,6 +1164,8 @@ if __name__ == "__main__":
         check_exported_limits(sys.argv[1])
         check_order_inventory(sys.argv[1])
         check_review_files(sys.argv[1])
+    elif sys.argv[1] == "fresh":
+        check_fresh(*sys.argv[2:])
     elif sys.argv[1] == "context":
         check_context(*sys.argv[2:])
     elif sys.argv[1] == "pick":

@@ -131,6 +131,38 @@ Check `plan.incomplete` separately for missing evidence, including `withhold` om
 Only the graph structure is being compared. A new turn needs fresh support and may discover different work.
 Before deploying a rule, check that it selects these boundaries using facts available before each launch.
 
+### Did the new runs follow the plan?
+
+With a [recorded split and a new invocation](../cli/README.md#did-the-fresh-start-keep-the-required-inputs),
+pass the earlier and later journal heads and the four invocation IDs to a script.
+The example assumes one proposed start. For a larger plan, name every proposed turn once in `attempts`.
+
+```python
+from itl import History
+
+def check_start(parent, end, edit, protected, turn, attempt, directory=None):
+    with History.local(directory, at=parent) as h:
+        plan = h.isolate([edit], preserve=[protected])
+        attempts = {turn: attempt}
+        review = plan.observe(attempts, at=end)
+        print(review.starts[turn])
+        print(review.restored, review.after.status(protected))
+        return plan.check(review.receipt(), attempts=attempts, at=end)
+```
+
+`observe` checks the original plan and the one-to-one correspondence before comparing declarations.
+`review.before` includes both the edit and the cost of adoption in reopened outcomes.
+`review.after` adds only qualifying output comparisons. Both count the original claims.
+Follow `review.after.support(protected)` to inspect new dependencies. Inspect `review.trial.evidence`
+for the complete list of selected later steps, including unexpected prerequisites.
+The returned trial's worker is closed. Use `with review.trial` for further forks.
+
+A row in `review.starts` separates declared inputs, instruction comparison, outcomes, source support and file equality.
+A gap or unconfirmed launch leaves the comparison unresolved. Two absent instruction observations are reported as unobserved.
+Outcomes are JSON strings as in local claim verdicts. Matching declarations do not establish program identity or a fresh provider session.
+Retain both journal heads, the intended question and mapping separately. A recipient can reconstruct the plan,
+check its receipt with `h.check`, then call `plan.check` against the later journal. A different mapping or plan fails replay.
+
 ## Explore real evidence
 
 Use the [local setup example](../cli/README.md#what-would-a-different-setup-change) first.

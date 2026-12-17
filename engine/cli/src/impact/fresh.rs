@@ -1,0 +1,58 @@
+//! A matching file answers a narrower question than a matching experiment.
+use super::{BTreeMap, Edit, Id, Impact, Serialize, Workflow};
+use itl_standard::workflow::FreshStart;
+use std::collections::BTreeSet;
+
+#[derive(Serialize)]
+pub(super) struct Review {
+    #[serde(flatten)]
+    pub start: FreshStart,
+    pub support: &'static str,
+}
+
+impl Review {
+    pub fn new(start: FreshStart) -> Self { Self { start, support: "unchecked" } }
+
+    pub fn print(&self) {
+        let s = &self.start;
+        println!("Fresh start at {} → {}  ·  declarations {}  ·  {}", s.turn, s.attempt, s.declarations, self.support);
+        let outcome = |value: Option<itl_standard::Outcome>| value.map_or_else(|| "unconfirmed".to_owned(), |v| format!("{v:?}"));
+        println!("  instructions {}  ·  output {}  ·  {} → {}", s.instructions, s.output,
+                 outcome(s.original_outcome), outcome(s.outcome));
+        if let Some(id) = s.continued_from { println!("  still in a conversation from  {id}"); }
+        for (label, ids) in [("missing --uses", &s.missing_uses), ("added --uses", &s.added_uses),
+                             ("missing --input", &s.missing_inputs), ("added --input", &s.added_inputs)] {
+            for id in ids { println!("  {label}  {id}"); }
+        }
+    }
+}
+
+/// The original order is topological even if the later attempts arrived
+/// in a different order. Do not let a good downstream declaration conceal
+/// an upstream departure from the plan.
+pub(super) fn qualify(
+    rows: &mut [Review], w: &Workflow, before: &Impact, edit: &mut Edit,
+    calls: &BTreeMap<Id, u32>, receipts: &BTreeMap<Id, u32>, files: &BTreeMap<Id, u32>,
+) {
+    let mut blocked = BTreeSet::new();
+    for row in rows {
+        let s = &row.start;
+        let old = &w.steps[calls[&s.turn] as usize];
+        let incomplete = |k: Id| before.incomplete.binary_search(&receipts[&k]).is_ok();
+        row.support = if s.declarations == "unknown" || incomplete(s.turn) || incomplete(s.attempt) {
+            "incomplete evidence"
+        } else if s.declarations != "match" {
+            "changed declarations"
+        } else if before.affected.binary_search(&calls[&s.attempt]).is_ok() {
+            "depends on a change"
+        } else if old.context.iter().filter(|&&k| k != s.previous).chain(&old.inputs).any(|k| blocked.contains(k)) {
+            "blocked prerequisite"
+        } else {
+            if let (Some(&a), Some(&b)) = (files.get(&s.turn), files.get(&s.attempt)) {
+                edit.replacements.push((a, b));
+            }
+            "independent"
+        };
+        if row.support != "independent" { blocked.insert(s.turn); }
+    }
+}

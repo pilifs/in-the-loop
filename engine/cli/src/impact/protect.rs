@@ -220,6 +220,9 @@ impl Focus {
                     println!("  Outcomes reopened at adoption · {} · outcomes still exposed to the edit · {}",
                              reopen.len(), proposal.exposed.len());
                     println!("  Only declared conversation links change. Missing evidence stays missing.");
+                    println!("  Save the parent with itl impact --head. After a separate run, repeat this query with");
+                    for id in starts { println!("    --fresh {id} ATTEMPT"); }
+                    println!("    --since PARENT  (use invocation IDs for the original edits)");
                 }
             } else if let Some(path) = &proposal.bypass {
                 println!("Starting fresh cannot isolate all selected outcomes. A path remains even after every allowed split.");

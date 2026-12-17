@@ -8,6 +8,7 @@ use itl_standard::{workflow::{Trial, Workflow}, Id};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, env, io::{self, BufRead, Read, Write}, path::PathBuf};
 
+mod fresh;
 mod protect;
 
 #[derive(Default, Deserialize)]
@@ -212,6 +213,8 @@ struct TrialReview {
     extra_opaque: usize,
     before: Vec<Id>,
     restored: Vec<Id>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    fresh: Vec<fresh::Review>,
 }
 
 #[derive(Serialize)]
@@ -340,6 +343,9 @@ fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<Tr
     let names = |ids: &[u32]| ids.iter().filter_map(|&i| w.steps[..total].get(i as usize)
         .map(|s| s.invocation)).collect::<Vec<_>>();
     let forecast = if trial.is_some() { Some(analyze(&mut index, &edit)?) } else { None };
+    if let (Some(t), Some(before)) = (&mut trial, &forecast) {
+        fresh::qualify(&mut t.fresh, &w, before, &mut edit, &calls, &receipts, &files);
+    }
     for (producer, other) in matches {
         if !calls.get(producer).is_some_and(|&id| (id as usize) < total) {
             return Err("the original output must belong to the selected parent".into());
@@ -364,7 +370,7 @@ fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<Tr
         let view = protect::View { workflow: &w, graph: &graph, dependencies: &dependencies,
             receipts: &receipts, files: &files, total,
             explain: edits.is_empty() && !policy.active() };
-        Some(protect::review(view, selected, &edit, &result, !edits.is_empty() && matches.is_empty() && !policy.active(), &mut index)?)
+        Some(protect::review(view, selected, &edit, &result, !edits.is_empty() && matches.is_empty() && trial.is_none() && !policy.active(), &mut index)?)
     };
     let affected = |i| result.affected.binary_search(&i).is_ok();
     let incomplete = |s: &itl_standard::workflow::Step|
@@ -422,13 +428,14 @@ pub fn run(args: &[&str]) -> Result<()> {
     let mut instructions = None;
     let mut dir = None;
     let mut replacements = vec![];
+    let mut fresh: Vec<(Id, Id)> = vec![];
     let mut matches: Vec<(Id, Id)> = vec![];
     let (mut at, mut since) = (None, None);
     let (mut json, mut export, mut pin) = (false, false, false);
     let mut edits = vec![];
     let mut protected = vec![];
     let mut it = args.iter();
-    let usage = "expected itl impact ID... [--replace OTHER | --match PRODUCER OTHER] [--since PARENT], --instructions FILE, --instructions-of ID or [--order earliest|listed] [--wait PICK CANDIDATE | --wait-all] [--protect ID] [--at HEAD] [--json] [--offline DIRECTORY]";
+    let usage = "expected itl impact ID... [--replace OTHER | --match PRODUCER OTHER | --fresh TURN ATTEMPT] [--since PARENT], --instructions FILE, --instructions-of ID or [--order earliest|listed] [--wait PICK CANDIDATE | --wait-all] [--protect ID] [--at HEAD] [--json] [--offline DIRECTORY]";
     while let Some(&word) = it.next() {
         match word {
             "--instructions" if instructions.is_none() =>
@@ -447,6 +454,7 @@ pub fn run(args: &[&str]) -> Result<()> {
             "--at" if at.is_none() => at = Some(*it.next().ok_or(usage)?),
             "--since" if since.is_none() => since = Some(*it.next().ok_or(usage)?),
             "--replace" => replacements.push(it.next().ok_or(usage)?.parse()?),
+            "--fresh" => fresh.push((it.next().ok_or(usage)?.parse()?, it.next().ok_or(usage)?.parse()?)),
             "--match" => matches.push((it.next().ok_or(usage)?.parse()?, it.next().ok_or(usage)?.parse()?)),
             "--json" if !json => json = true,
             "--export" if !export => export = true,
@@ -457,7 +465,10 @@ pub fn run(args: &[&str]) -> Result<()> {
     }
     let explicit = !matches.is_empty();
     let shorthand = !replacements.is_empty();
-    let valid = if policy.active() {
+    let valid = if !fresh.is_empty() {
+        since.is_some() && !pin && !policy.active() && instructions.is_none() && !shorthand && !explicit
+            && (!export || (!json && edits.is_empty()))
+    } else if policy.active() {
         instructions.is_none() && !pin && !export && edits.is_empty() && !explicit
             && !shorthand && since.is_none()
     } else if instructions.is_some() {
@@ -477,7 +488,13 @@ pub fn run(args: &[&str]) -> Result<()> {
     if !valid || (!protected.is_empty() && (pin || export)) {
         return Err(usage.into());
     }
-    if explicit {
+    if !fresh.is_empty() {
+        replacements.extend(fresh.iter().map(|&(_, k)| k));
+        replacements.sort_unstable();
+        edits.extend(fresh.iter().map(|&(k, _)| k));
+        edits.sort_unstable();
+        edits.dedup();
+    } else if explicit {
         // A single new observation can supply several old interfaces.
         replacements.extend(matches.iter().map(|&(_, new)| new));
         replacements.sort_unstable();
@@ -499,6 +516,11 @@ pub fn run(args: &[&str]) -> Result<()> {
     let head = at.unwrap_or(&history.head().sha256);
     let (mut workflow, trial, evidence) = if let Some(parent) = since {
         let t = Trial::read_many(&history, parent, head, &replacements)?;
+        let checks = if fresh.is_empty() { vec![] } else { t.fresh_starts(&fresh)? };
+        if export && !checks.is_empty() {
+            println!("{}", serde_json::json!({"schema":"itl-fresh/v1", "trial":t, "starts":checks}));
+            return Ok(());
+        }
         if export {
             let schema = if t.parent.steps.iter().chain(&t.evidence).any(|s| s.conversation.is_some()) {
                 "itl-trial/v5"
@@ -513,7 +535,7 @@ pub fn run(args: &[&str]) -> Result<()> {
         let review = TrialReview {
             parent: t.parent.revision, evidence: t.evidence.iter().map(|s| s.invocation).collect(),
             updated: t.updated, excluded_starts: t.excluded_starts, extra_opaque: t.extra_opaque,
-            before: vec![], restored: vec![],
+            before: vec![], restored: vec![], fresh: checks.into_iter().map(fresh::Review::new).collect(),
         };
         (Workflow { revision: t.revision, ..t.parent }, Some(review), t.evidence)
     } else {
@@ -540,6 +562,10 @@ pub fn run(args: &[&str]) -> Result<()> {
     if json {
         println!("{}", serde_json::to_string(&a)?);
     } else {
+        if let Some(t) = a.trial.as_ref().filter(|t| !t.fresh.is_empty()) {
+            for row in &t.fresh { row.print(); }
+            println!("Includes adoption of these starts. Commands, actual reads and provider context remain unverified.");
+        }
         if let Some(focus) = &a.protection { focus.print(); }
         if let Some(s) = a.instructions {
             println!("Instruction bytes matched {} of {} starts · {} different · {} without a fingerprint · {} picks",

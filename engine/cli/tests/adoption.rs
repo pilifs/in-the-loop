@@ -713,3 +713,55 @@ fn a_declared_conversation_survives_a_pick_a_split_and_a_later_trial() {
         .args(["context", env!("CARGO_BIN_EXE_itl")]).arg(dir)
         .args([parent.trim(), &a, &b, &c, &mixed, &file, &trial]).output().unwrap());
 }
+
+#[test]
+fn fresh_starts_check_actual_inputs_before_using_equal_files() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let run = |options: &[&str]| {
+        let id = read(&repo, &["id"]).trim().to_owned();
+        good(itl(&repo, &["run", "--once", &id]).args(options).args(["--", "true"]).output().unwrap());
+        id
+    };
+    let edit = run(&[]);
+    let data = run(&["--output", "tracked"]);
+    let a = run(&["--context-from", &edit, "--input", &data, "tracked", "--uses", &data,
+                  "--instructions", "untracked", "--output", "tracked"]);
+    let b = run(&["--context-from", &edit, "--input", &a, "tracked", "--output", "tracked"]);
+    let first = run(&["--input", &a, "tracked"]);
+    let second = run(&["--input", &b, "tracked"]);
+    let parent = read(&repo, &["impact", "--head"]);
+    let parent = parent.trim();
+    let again = |producer: &str, file: &str| run(&["--input", producer, "tracked", "--output", file]);
+    let retry = |instructions: &str| run(&["--uses", &data, "--input", &data, "tracked",
+                                           "--instructions", instructions, "--output", "tracked"]);
+    let good_a = retry("untracked");
+    let good_b = again(&good_a, "tracked");
+    let diff_b = again(&good_a, "untracked");
+    let bad_a = retry("tracked");
+    let bad_b = again(&bad_a, "tracked");
+    let stale_b = again(&a, "tracked");
+    let gap_b = run(&["--input", &good_a, "untracked", "--output", "tracked"]);
+    let continued = run(&["--context-from", &data, "--input", &data, "tracked",
+                          "--instructions", "untracked", "--output", "tracked"]);
+    let failed = read(&repo, &["id"]).trim().to_owned();
+    let launch = itl(&repo, &["run", "--once", &failed, "--input", &good_a, "tracked",
+                             "--", "./missing"]).output().unwrap();
+    assert_eq!(launch.status.code(), Some(127));
+    for opts in [vec!["--fresh", &a, &good_a], vec!["--since", parent, "--fresh", &data, &good_a],
+                 vec!["--since", parent, "--fresh", &a, &good_a, "--fresh", &b, &good_a],
+                 vec!["--since", parent, "--fresh", &a, &good_a, "--fresh", &a, &good_b],
+                 vec!["--since", parent, "--fresh", &a, &good_a, "--match", &b, &good_b]] {
+        assert!(!itl(&repo, &["impact", &edit]).args(opts).output().unwrap().status.success());
+    }
+    let text = read(&repo, &["impact", &edit, "--fresh", &a, &good_a, "--since", parent, "--protect", &first]);
+    assert!(text.contains("declarations match") && text.contains("instructions same") && text.contains("restored"));
+    let before = read(&repo, &["impact", "--head"]);
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
+    good(command(tmp.path(), "/usr/bin/python3").env("PATH", "").args(["-E", "-s", "-B"]).arg(client)
+        .args(["fresh", env!("CARGO_BIN_EXE_itl")]).arg(dir)
+        .args([parent, before.trim(), &edit, &data, &a, &b, &first, &second, &good_a, &good_b, &diff_b,
+               &bad_a, &bad_b, &stale_b, &gap_b, &continued, &failed]).output().unwrap());
+    assert_eq!(before, read(&repo, &["impact", "--head"]));
+}

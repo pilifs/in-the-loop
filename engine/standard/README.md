@@ -98,6 +98,12 @@ The projection reports later updates to previously incomplete invocations separa
 The projection refuses a later gap on a completed parent invocation.
 The caller still checks independence, missing inputs and output equality before reusing any observation.
 
+[Trial::fresh_starts](src/workflow/fresh.rs) checks a proposed correspondence between original turns
+and new invocations, in original start order. It requires a separate later invocation for each separable link.
+It compares the multiset of remaining context and file dependencies after mapping references between these turns.
+Instruction hashes stay in the reader. Only their equality or absence crosses the export boundary.
+A gap, failed launch or missing completion prevents a declaration match. File equality is reported independently.
+
 ## Decisions over a visible set
 
 The [choice projection](src/workflow/pick.rs) recognizes one complete pick per committed group.
