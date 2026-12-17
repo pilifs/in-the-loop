@@ -4,6 +4,38 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## What would a teammate have known two records earlier?
+
+**The recipient restarted the second implementation check from record 13. The warning request was still pending, even though the same file held its answer.**
+Record 14 supplied that answer. The signed report at record 15 closed the comparison.
+A [standalone reader](../tools/loop_review/proposal.md#reopen-the-review-at-a-signed-request) in a network-isolated process confirmed the original pending request identity and regenerated both pages byte for byte.
+All 16 progress records matched following the original journal, apart from the new series digest in the final response when saving.
+
+The recipient could also select the unsuccessful first implementation. The unchanged runner missed all 933 requested changes and 33 linked questions and failed 49 controls.
+The generated edit matched all 306 controls. The 933 changed outcomes and 222 questions without linked evidence remain open.
+The [writer](../../engine/bridge/src/series.rs) works with exact bytes. Only ordinary signed replay can establish which program the witness observed and whether its answers matched.
+
+| Local inputs in order | Original file bytes | Series bytes |
+|---|---:|---:|
+| Tika and Hop, then two signed price comparisons | 33,526,655 | 8,533,134 |
+| Five full JSON reports, including the rejected candidate | 60,706,102 | 15,625,757 |
+| Mixed collection of 44 distinct files | 244,301,892 | 25,544,877 |
+
+The first two journals alone took 8,411,510 bytes together.
+Adding the two price comparisons on a reopened writer took 121,624 additional bytes and produced exactly the same series as a single write.
+The mixed collection also included prefixes, pages, references, worker observations, repair inputs and eight stand-in turn histories.
+The checkout and isolated reader each audited the [series](../tools/loop_review/series.py) and recovered all 44 originals under their separate pins.
+The five reports, both finite worker checks, two interrupted restarts, turn proposal and partial and complete repair outcomes reproduced.
+These comparisons use uncompressed sizes. A private demonstration with 20 members, the offline reader and instructions compressed to 2,109,415 bytes.
+No archive or live process was changed.
+
+A fresh process selected the third of four journals and returned the complete 12,346,983-byte report in **717 ms**.
+The full journal on its own took 673 ms and the page plus reference took 715 ms.
+Each timing includes startup, reading, digest and witness checks, page regeneration, replay, standard output and exit.
+The [row 6 comparison](../tools/loop_review/reference.md#use-the-original-review-page) used all three pins, the returned scope, attempt 1 and `--json`.
+Times are medians of seven trials per route after one warmup each with rotating order, warm filesystem caches, CPU 6 on the shared AMD Ryzen AI Max+ 395, Python 3.14.4 and rustc 1.99.1 release.
+No Git capture, network, candidate execution or fresh worker result was included.
+
 ## Can every earlier cut travel with the last one?
 
 **A signed review and all 14 earlier prefixes took 8,441,728 bytes.**
@@ -2643,7 +2675,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for signed record validation, runner and publisher regression selection, growing prompt comparisons, complete handover threshold surveys, replicated inbox rehearsal, supervisor handoff, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, coordinated prompt edits and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
+The checkout uses the compiled core for versioned review transfer, signed record validation, runner and publisher regression selection, growing prompt comparisons, complete handover threshold surveys, replicated inbox rehearsal, supervisor handoff, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, coordinated prompt edits and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.

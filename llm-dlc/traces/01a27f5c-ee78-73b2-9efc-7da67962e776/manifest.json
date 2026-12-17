@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T12:27:59.756Z",
-  "duration_seconds": 77353,
+  "ended": "2026-12-17T12:41:51.607Z",
+  "duration_seconds": 78185,
   "stats": {
     "turns": 39,
-    "api_calls": 6219,
-    "tool_calls": 11140,
+    "api_calls": 6280,
+    "tool_calls": 11261,
     "tool_errors": 149,
     "compactions": 38,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 12718822,
-      "output_tokens": 2386801,
-      "cache_read_input_tokens": 1375600204,
+      "input_tokens": 12795795,
+      "output_tokens": 2413461,
+      "cache_read_input_tokens": 1391285735,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5605,
-    "Bash": 5133,
+    "exec": 5665,
+    "Bash": 5194,
     "apply_patch": 149,
     "spawn_agent": 113,
     "followup_task": 82,
@@ -684,24 +684,24 @@
     {
       "index": 38,
       "started": "2026-12-17T12:13:47.229Z",
-      "ended": "2026-12-17T12:27:59.756Z",
+      "ended": "2026-12-17T12:41:51.607Z",
       "turns": 1,
-      "api_calls": 62,
+      "api_calls": 123,
       "usage": {
-        "input_tokens": 212991,
-        "output_tokens": 28638,
-        "cache_read_input_tokens": 10102458,
+        "input_tokens": 289964,
+        "output_tokens": 55298,
+        "cache_read_input_tokens": 25787989,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 219489
+      "peak_context_tokens": 295753
     }
   ],
   "log": {
-    "sha256": "ab786caef33dfce576b197eba225a246f34636b1f82ff1923d04be6c27fd950f",
-    "bytes": 94986948,
-    "lines": 50405,
+    "sha256": "2583bd7d39ae542bd8baa0b02e8c57cb5e6353e31e3cef702ac240d229208b3e",
+    "bytes": 95593233,
+    "lines": 50926,
     "gzip_bytes": null,
-    "cutId": "bfd2d464240e41339fc22bb8e158c15260e1a2cb6ca4b8eba6f98b29e20ffff3",
+    "cutId": "5777c0702ca0b535401370cfedbe78662fa2b18db01adfd9c853d5c822046615",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1850,6 +1850,14 @@
       "summary": "Store growing histories and related versions in a Rust series",
       "body": "Store consecutive stream bytes once and reuse exact blocks across files. Hash new bytes incrementally, reopen an independently pinned prefix and restore any checked member directly. The 15 witnessed cuts took 8,441,728 bytes. Rust debug and release tests, 4,944 differential cases, 8,000 mixed writes, tier lint and all 31 selected targets passed. One JVM output test picked up a perf counter lock warning and passed on the harness retry in the original executable.",
       "log_sha256": "ab786caef33dfce576b197eba225a246f34636b1f82ff1923d04be6c27fd950f"
+    },
+    {
+      "change_id": "yosvstzrurvtwrmzpsmvkswturlvnort",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reopen a signed review at any recorded request",
+      "body": "The Rust cursor records byte-exact prefixes as signed events arrive. The script can package related versions, return only an extension, or select a member under two independent pins for ordinary replay or restart. Both readers recovered 44 files exactly. The offline reader kept the pending warning request and the rejected attempt, then regenerated both pages. The selected four-journal review took 717 ms. All 3,196 tests in 179 selected targets passed, as did both script backends, the Rust debug and release suites, tier lint, historical comparisons and the 943-decision publisher check.",
+      "log_sha256": "2583bd7d39ae542bd8baa0b02e8c57cb5e6353e31e3cef702ac240d229208b3e"
     }
   ],
   "logs": {
@@ -3137,6 +3145,15 @@
       "lines": 50405,
       "gzip_bytes": null,
       "cutId": "bfd2d464240e41339fc22bb8e158c15260e1a2cb6ca4b8eba6f98b29e20ffff3",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "2583bd7d39ae542bd8baa0b02e8c57cb5e6353e31e3cef702ac240d229208b3e": {
+      "url": null,
+      "bytes": 95593233,
+      "lines": 50926,
+      "gzip_bytes": null,
+      "cutId": "5777c0702ca0b535401370cfedbe78662fa2b18db01adfd9c853d5c822046615",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

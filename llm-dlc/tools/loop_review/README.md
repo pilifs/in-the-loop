@@ -42,6 +42,9 @@ A matching signed comparison can become a patch with its regression and the expe
 
 ## Reproduce a change and its worker test
 
+[Restart at a signed request](proposal.md#reopen-the-review-at-a-signed-request) and check the same outstanding work from a compact series of earlier versions.
+A recipient can reopen one pinned review or audit every original file offline.
+
 ```sh
 python3 llm-dlc/tools/loop.py review --example --html tika.html
 ```

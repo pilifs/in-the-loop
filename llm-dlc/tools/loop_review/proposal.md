@@ -132,6 +132,78 @@ Supply only successor records on stdin. Duplicates, wrong parents and missing re
 The stream accepts at most 64 MiB per line. Use ordinary file review for larger registrations, HTML, private attachments or forks.
 A trusted digest identifies one disclosed history. This local protocol cannot establish that no other history exists.
 
+## Reopen the review at a signed request
+
+Add `--save-series FILE` to `review --follow` in a [compiled checkout](../../../engine/README.md#use-the-engine-from-python).
+The Rust writer records each signed line as an extension of the preceding version.
+The final progress record returns `seriesSha256` after writing the file.
+A well-formed incomplete prefix can be saved. A bad signature, malformed record or wrong final pin prevents that write.
+A previous file is never overwritten. The series is a private transfer, with no automatic publication or changes to archive retention.
+
+Try this from the repository root. In the repair example, record 20 starts the third attempt's last round.
+The two remaining records answer the request and confirm the report.
+The following commands capture all 22 versions, then restart a trusted standalone reader at version 20.
+Use an isolated Python installation with cryptography 40 or later.
+
+```sh
+tool=llm-dlc/tools/loop.py
+journal=llm-dlc/tools/loop_review/examples/repair/correction.loop
+issuer=6f2b3cb76b7a964fc752daa19e6e1d73d5779b24004e4786028eee927d7be710
+final=a10bb30a49835d8ee68bf84369ab46167419baa17610f73d05d3333eaf785697
+prefix=b2177f2c7a817ed9a2967fedb7a065cccf7b75583b0e79799d7a16657d3ea1c5
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/series.XXXXXXXX")
+ITL_ENGINE=rust python3 "$tool" review --follow --expect-witness "$issuer" --attempt 3 \
+  --save-series "$out/cuts" --expect "$final" < "$journal" > "$out/progress"
+transport=$(python3 -c 'import json,sys; print(json.loads(list(sys.stdin)[-1])["seriesSha256"])' < "$out/progress")
+python3 "$tool" reader "$out/reader.pyz"
+tail -n 2 "$journal" | python3 -I "$out/reader.pyz" review --follow --attempt 3 \
+  --resume "$out/cuts" "$prefix" --series 20 "$transport" --expect "$final" --expect-witness "$issuer"
+```
+
+The first update after restart names the same pending request as update 20.
+Later versions in the file cannot answer it. The reader requires the signed successor lines on the pipe.
+With empty standard input the same command without `--expect "$final"` reports an incomplete registration and exits 1.
+With `--resume`, a new `--save-series` includes the replayed prefix too.
+
+To review a complete member directly, supply its position, the pin of the whole series and the independent original journal pin.
+Ordinary registration, signature, program, report and selection checks still apply.
+
+```sh
+python3 -I "$out/reader.pyz" review "$out/cuts" --series 22 "$transport" \
+  --expect "$final" --expect-witness "$issuer" --attempt 3 --save-journal "$out/copy"
+cmp "$journal" "$out/copy"
+```
+
+### Transfer another file to the same reader
+
+Use `series --add` for whole files, including different branches, older captures, references or reports.
+The writer finds identical blocks even when the surrounding bytes change.
+Use `--after BASE SHA256` to write only the suffix. Here the recipient already has the cuts.
+
+```sh
+later=llm-dlc/tools/loop_review/examples/repair/complete.loop
+ITL_ENGINE=rust python3 "$tool" series "$out/tail" --after "$out/cuts" "$transport" --add "$later" > "$out/added"
+joined=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["sha256"])' < "$out/added")
+(set -C; cat "$out/cuts" "$out/tail" > "$out/joined")
+python3 -I "$out/reader.pyz" series "$out/joined" --expect "$joined" --audit
+python3 -I "$out/reader.pyz" series "$out/joined" --expect "$joined" \
+  --get 23 e354ec4d29a5bb28e1c5ddb88584306b300bb3e6684ad987dfefe09a711eea68 --out "$out/complete"
+cmp "$later" "$out/complete"
+```
+
+* Keep the original pins separately. The examples take the outer pins from a local writer. For a transfer, obtain the expected pins through a trusted channel.
+* The writer reports the joined `sha256` and `bytes`, the preceding member count `after`, `baseSha256` (null for a new series), `addedSha256`, `addedBytes` and the new `members`.
+  Each member is a triple of full file SHA-256, original size and exclusive end offset in the joined series. Positions start at 1.
+  For a framed history, the file digest includes the framing. The inner history pin used by `replay` covers only its payload.
+* `series FILE --expect PIN` checks transport integrity and framing and lists the claimed members.
+  `--audit` verifies all member digests, up to 1 GiB of expanded data.
+  `--get NUMBER SHA256 --out NEW_FILE` checks one member and writes its exact bytes without interpreting them.
+  Checking one member leaves all other member claims unaudited. The [wire format](../../../engine/README.md#itlser01-format) permits 256 MiB per member.
+  The script limits each input file, selected member and joined series to 64 MiB.
+* Verify permissions for **every file** before creating a series. Anyone with the series can read its other versions too.
+  No filename, execution request, evidence classification, signature or relationship between files is inferred by the transport.
+
 ## Return to the checkout
 
 An author can turn a selected attempt into a patch for inspection.

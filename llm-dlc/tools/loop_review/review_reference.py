@@ -31,12 +31,15 @@ def arguments(p):
                         help="restore a reference using these two private inputs")
     inputs.add_argument("--basis-page", type=Path,
                         help="use the original private page as both inputs, requires --expect-page")
+    inputs.add_argument("--series", nargs=2, metavar=("NUMBER", "SHA256"),
+                        help="open this member of a pinned series, with --expect JOURNAL_SHA256 or --resume")
     if not PORTABLE:
+        p.add_argument("--save-series", type=Path, help="with --follow save a private cut at each signed record")
         inputs.add_argument("--from-git", action="store_true",
                             help="restore a December reference using local Git and recorded source digests")
     p.add_argument("--save-reference", type=Path, help="save a question review without the two shared inputs")
     p.add_argument("--save-page", type=Path, help="recover the private starting page for a new implementation review")
-    p.add_argument("--save-journal", type=Path, help="write the complete private journal from a verified reference")
+    p.add_argument("--save-journal", type=Path, help="write the complete private journal from a verified reference or series")
     p.add_argument("--save-basis", nargs=2, type=Path, metavar=("HISTORY", "DEPENDENCIES"),
                    help="save the two private inputs for other reviews of the same history")
 
@@ -138,6 +141,11 @@ def _example(name):
 
 def read(args):
     """Resolve any explicitly requested Git inputs before installing the offline replay guard."""
+    if getattr(args, "series", None):
+        from . import series
+        if not args.file or not args.expect:
+            raise ValueError("--series needs FILE and --expect JOURNAL_SHA256")
+        return series.member(args.file, args.series, args.expect)
     if args.example:
         journal, witness, _, number = EXAMPLES[args.example]
         if (args.attempt not in (None, number) or (args.branch and not args.pick) or args.expect not in (None, journal)

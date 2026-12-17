@@ -39,6 +39,9 @@ def _parser(selected):
         bind(command, adapter.run if direct else lambda args: adapter.run(args, offline))
         return command
 
+    if name := requested("series"):
+        from loop_review import series
+        register(name, series)
     if name := requested("select"):
         from loop_review import selection
         register(name, selection, direct=True)

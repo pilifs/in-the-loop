@@ -320,7 +320,7 @@ def _replay(source, publisher, openings, selected, reproduce, views, single, pag
 
 
 def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=None, publisher=None,
-           openings=(), reproduce=False, page_sha=None, scope=None):
+           openings=(), reproduce=False, page_sha=None, scope=None, save_series=None):
     """Emit a provisional projection after each checked record. Only EOF can close the review."""
     import hashlib
 
@@ -331,19 +331,28 @@ def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=No
         bundle._hex(expected)
     if prefix is not None:
         bundle._hex(prefix[1])
+    writer = None
+    if save_series is not None:
+        from . import series
+        writer = series.Writer()
     transcript = hashlib.sha256()
+    head = transcript.hexdigest()
     size = count = 0
     pending = None
     resuming = prefix is not None
 
     def lines(source):
-        nonlocal size, count
+        nonlocal size, count, head
         limit = 64 << 20
         while raw := source.readline(limit + 1):
             raw = witness.snapshot(raw)
             if len(raw) > limit or not raw.endswith(b"\n"):
                 raise ValueError("incomplete witness record or line over 64 MiB")
-            transcript.update(raw)
+            if writer is None:
+                transcript.update(raw)
+                head = transcript.hexdigest()
+            else:
+                head = writer.add(raw, append=True)
             size += len(raw)
             count += 1
             yield raw[:-1]
@@ -352,7 +361,7 @@ def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=No
         nonlocal resuming
         if prefix is not None:
             yield from lines(prefix[0])
-            if count == 0 or transcript.hexdigest() != prefix[1]:
+            if count == 0 or head != prefix[1]:
                 raise ValueError("signed prefix differs from the supplied digest")
             resuming = False
             emit(pending)
@@ -383,7 +392,7 @@ def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=No
             if "round" in data:
                 upcoming["round"] = KINDS[data["round"] - 1]
         pending = dict(schema="factory-review-progress/v1", fingerprint=fingerprint, records=count, bytes=size,
-                       transcriptSha256=transcript.hexdigest(), attempts=items, next=upcoming, final=False)
+                       transcriptSha256=head, attempts=items, next=upcoming, final=False)
         if outstanding is not None:
             record, offset, ordinal, subject = outstanding
             pending["pendingRequest"] = dict(recordSha256=record, sequence=offset, ordinal=ordinal,
@@ -393,12 +402,17 @@ def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=No
 
     source = witness.open_lines(records(), fingerprint)
     review = _replay(source, publisher, openings, selected, reproduce, None, False, page_sha, scope, progress)
-    sha = transcript.hexdigest()
+    sha = head
     if expected is not None and sha != expected:
         raise ValueError("source review differs from supplied digest")
     summary = review.summary
     summary.update(transcriptSha256=sha, pinned=True, filePinned=expected is not None)
     result = {k: summary[k] for k in ("complete", "matched", "ok", "selected", "scope", "reproduced", "filePinned")}
+    if writer is not None:
+        # A verified prefix can be incomplete. Never publish a series on
+        # malformed input, a failed signature or a wrong final pin.
+        saved = writer.save(save_series)
+        result["seriesSha256"] = saved["sha256"]
     emit(dict(pending, final=True, next=None if result["complete"] else pending["next"], **result))
     return review
 
@@ -406,7 +420,11 @@ def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=No
 def _follow(args, offline):
     from contextlib import ExitStack
 
-    if (args.basis or args.basis_page or getattr(args, "from_git", False) or args.save_reference or args.save_page
+    selection_in_series = getattr(args, "series", None)
+    if selection_in_series and not args.resume:
+        raise ValueError("with --follow use --series to select a --resume prefix")
+    if (args.basis or args.basis_page or getattr(args, "from_git", False)
+            or args.save_reference or args.save_page
             or args.save_journal or args.save_basis or args.branch or args.expect_replay or args.html or args.json
             or args.forks or args.map or args.pick or args.expect_pick):
         raise ValueError("--follow reads signed records and emits JSON progress only")
@@ -417,10 +435,16 @@ def _follow(args, offline):
     with ExitStack() as stack:
         prefix = None
         if args.resume:
-            prefix = stack.enter_context(open(args.resume[0], "rb")), args.resume[1]
+            path, pin = args.resume
+            if selection_in_series:
+                from . import series
+                prefix = io.BytesIO(series.member(path, selection_in_series, pin)), pin
+            else:
+                prefix = stack.enter_context(open(path, "rb")), pin
         review = follow(sys.stdin.buffer, lambda row: print(encode(row).decode(), flush=True),
                         fingerprint=args.expect_witness, expected=args.expect, prefix=prefix,
                         publisher=args.publisher, selected=args.attempt, reproduce=args.check_runner,
+                        save_series=getattr(args, "save_series", None),
                         page_sha=args.expect_page, scope=selection, openings=[bundle.read(p) for p in args.open or []])
     return int(not review.summary["ok"])
 
@@ -474,6 +498,8 @@ def run(args, offline):
     from . import review_reference
     if args.follow:
         return _follow(args, offline)
+    if getattr(args, "save_series", None):
+        raise ValueError("--save-series requires --follow")
     if args.resume:
         raise ValueError("--resume requires --follow")
     if ((args.expect_pick is not None and not args.pick) or args.forks and (args.map or args.pick)

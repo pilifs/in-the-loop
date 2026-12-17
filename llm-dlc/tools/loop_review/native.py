@@ -52,7 +52,7 @@ def library():
     return lib
 
 
-def read(raw, op):
+def read(raw, op, *, binary=False):
     """Borrow original bytes separately from the small trusted operation."""
     import ctypes as c
 
@@ -61,8 +61,10 @@ def read(raw, op):
     response = []
     emit = lib.emit(lambda data, size: response.append(c.string_at(data, size)))
     if not lib.itl_read_v1(raw, len(raw), request, len(request), emit) or not response:
+        if response and isinstance(op, dict) and "Series" in op:
+            raise ValueError(response[0].decode())
         raise ValueError("invalid engine projection")
-    return json.loads(response[0])
+    return response[0] if binary else json.loads(response[0])
 
 
 def header(raw):
@@ -193,3 +195,16 @@ class Graph(Prepared):
         width = max(1, PAIR_LIMIT // max(1, len(self.order)))
         for i in range(0, len(targets), width):
             yield from self._query({"Routes": [sources, targets[i:i + width]]})
+
+
+class Series(Prepared):
+    """One encoder. A failed handoff cannot silently skip a member on retry."""
+
+    def __init__(self):
+        super().__init__("Series")
+
+    def resume(self, raw, pin):
+        return read(raw, {"Series": {"Resume": [self._handle, pin]}})
+
+    def write(self, raw, count, append):
+        return read(raw, {"Series": {"Write": [self._handle, count, append]}}, binary=True)

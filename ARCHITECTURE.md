@@ -565,6 +565,10 @@ The offline reader validates each signature and event before staging and confirm
 Both paths identify an outstanding request by the original signed start, sequence and ordinal.
 [Streaming review](llm-dlc/tools/loop_review/proposal.md#follow-a-review-as-records-arrive) reuses the active comparison and emits provisional progress after each checked frame.
 Acceptance waits for the end of the input, any final file pin and every registered attempt. A new reader can replay a pinned prefix and consume only the new records from its pipe.
+With [`--save-series`](llm-dlc/tools/loop_review/proposal.md#reopen-the-review-at-a-signed-request), the [Rust cursor](engine/bridge/src/series.rs) derives the progress digest for each signed prefix.
+The follower writes the series after the final checks, including on a verified interruption.
+The [series adapter](llm-dlc/tools/loop_review/series.py) also packs whole files or writes an extension against a pinned base.
+Both readers restore an independently pinned member for review or restart. Only the ordinary verifier can accept the signed exchange.
 The [browser](llm-dlc/tools/loop_review/page.py) switches between the verified reports and their source diffs.
 The [combined review](llm-dlc/tools/loop_review/combine.md) checks one budget edit and one warning edit on the same observations.
 Its [reader](llm-dlc/tools/loop_review/combination.py) regenerates both rules from their declarations and identifies changed warnings that lose their supporting worker response.

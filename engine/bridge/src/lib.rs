@@ -18,6 +18,7 @@ mod limits;
 mod observations;
 mod record;
 mod replica;
+mod series;
 mod transfer;
 
 type Emit = extern "C" fn(*const u8, usize);
@@ -46,6 +47,7 @@ fn digest(s: &str) -> Option<[u8; 32]> {
 }
 
 enum Prepared {
+    Series(series::Cursor),
     Handoff(Mutex<Option<Attempt>>),
     Log(Mutex<continuity::Log>),
     Watch(Mutex<itl_engine::turns::Watch>),
@@ -71,6 +73,7 @@ enum Prepared {
 
 #[derive(Deserialize)]
 enum Prepare<'a> {
+    Series,
     Handoff(String, String, Grant, String),
     PromptWatch(#[serde(borrow)] observations::Arrivals<'a>, Vec<observations::Edits>,
                 #[serde(default)] Vec<Option<u32>>, #[serde(default)] Vec<(observations::Link, bool)>),
@@ -116,6 +119,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let table = match serde_json::from_slice(bytes).ok()? {
+            Prepare::Series => Prepared::Series(series::Cursor::default()),
             Prepare::Handoff(header, bytes, observed, fresh) => {
                 let record = Record::open(&header, bytes.as_bytes()).ok()?;
                 let attempt = record.prepare(&observed, &fresh).ok()?;
@@ -651,6 +655,8 @@ pub unsafe extern "C" fn itl_query_v1(
 
 /// Borrow a packet or a complete stream without copying it into a second
 /// bridge request. The caller must still authenticate each frame.
+/// On failure a series operation can emit a UTF-8 diagnostic instead
+/// of a result. Always check the return value before using the bytes.
 ///
 /// # Safety
 /// Both inputs must remain readable and immutable until return. The
@@ -667,12 +673,20 @@ pub unsafe extern "C" fn itl_read_v1(
             Stream(Option<&'a str>),
             Groups,
             Basis,
+            Series(series::Read),
             Witness(u64, Option<&'a str>),
             Delivery(u64, replica::Read),
         }
         let data = match serde_json::from_slice(op).ok()? {
             Read::Stream(resume) => observations::project(line, resume),
             Read::Groups => observations::groups(line),
+            Read::Series(command) => match series::read(line, command) {
+                Ok(data) => Some(data),
+                Err(reason) => {
+                    emit(reason.as_ptr(), reason.len());
+                    None
+                }
+            },
             Read::Basis => observations::basis(line),
             Read::Witness(next, prior) => record::witness(line, next, prior),
             Read::Delivery(handle, command) => {
