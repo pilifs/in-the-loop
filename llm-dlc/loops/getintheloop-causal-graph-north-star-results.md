@@ -6,7 +6,73 @@ A reviewer can make a change against a recorded history, follow each affected co
 Demonstrate the same Rust semantics on an ordinary local workflow and the shared factory history, with a programmable interface, a missing observation and an independent full comparison.
 Measure history preparation separately from exploration.
 Keep execution and publication with their current owners.
-This is in progress.
+Reached for declared local workflows and the pinned December review.
+The [local walkthrough](../../engine/cli/README.md#what-would-a-different-setup-change) and [Python walkthrough](../../engine/python/README.md) run without provider accounts.
+Factory dispatch and publication are unchanged.
+A new independent factory cohort with direct context evidence, an authorized provider experiment and reproduction on another physical host remain outside this demonstration.
+
+## Which evidence survives?
+
+The [factory script](../../engine/python/factory_review.py) projects the checked December worker, prerequisite, readiness and shared-session data.
+The effort edit on Resilience4j reached the third Pulsar review leg.
+Two earlier Pulsar measurements retain their requests.
+Nine publication links need fresh support solely through review context.
+Of 1,281 questions, 968 retain support, 12 reopen including those nine, 41 have incomplete inputs and 260 are outside the linked inventory.
+With no edit and one of the two measurements withheld, the incomplete count rises to 217.
+These session links were reconstructed. They cannot establish what the model read or what it would choose.
+
+For the wider comparison, hold 1,376 request edits fixed and add shared-session history.
+The number of reopened conclusions grows from 363 to 441.
+Protecting the extra 78 requires retaining eight original requests.
+A policy using only purpose and estimate has to retain 338, since it cannot distinguish those eight from 330 peers.
+The [planner](../../engine/python/itl.py) reports specific pairs that force a common choice.
+Each row below adds a requirement to the preceding row.
+
+| Protect | Required individual exceptions | Groups excluded | Edits retained | Linked conclusions reopened | Previously passing jobs crossing a tighter limit |
+|---|---:|---:|---:|---:|---:|
+| Original proposal, shared sessions included | 0 | 0 | 1,376 | 441 | 11 |
+| The additional 78 conclusions | 8 | 4 | 1,038 | 242 | 10 |
+| All six linked refutations too | 12 | 5 | 991 | 238 | 10 |
+| Previously passing jobs with observed crossings too | 23 | 9 | 860 | 238 | 0 |
+| All 1,059 linked conclusions and those passes | 178 | 25 | 656 | 0 | 0 |
+
+The last rule uses decision-time purpose and estimate alone.
+It removes 720 proposed changes and keeps 656, including no known historical pass crossing.
+The script evaluates the proposed groups against all 4,031 jobs and checks the exact changed request set.
+There are 3,725 comparable worker plans. The other 306 and the 222 unlinked questions remain outside the positive result.
+All changed requests still need fresh outcomes. Historical time cannot establish savings or justify authorization.
+
+## Reproduction
+
+Follow the [private export and offline instructions](../../engine/python/README.md#check-a-comparison-on-another-machine).
+The Rust and Python factory readers produced byte-identical private files using the pinned December source mappings.
+The histories use recorded source matches for ten or nineteen commits outside the reconstruction, depending on the input.
+Replaying the private comparison in a separate process outside the checkout required only the installed binary, the Python module and the data.
+The independent topological pass checks graph semantics. It does not authenticate the capture.
+
+| File | SHA-256 |
+|---|---|
+| `history.json` | `ad24b140f5d1ae5a675514c5cdd65a09f0293abd84081d3deba61e458f92e52c` |
+| `original.json` | `a010b97d977b55589fc4f05edf7ec6c3f0cb5515024cd20b1dbdecd1fee30174` |
+| `proposal.json` | `33879796ccc25170adf22ce49b0d159ad8bf158f61bb070ae34ddae607b4c8bd` |
+| `runner_time.py` draft | `ec912e6a3cae4fc0c2601295d9bb536e801bd627816b03054cb098d94b4f737c` |
+
+With the release binary and Rust factory bridge, one cached publication import and historical replay took 220.42 ms.
+Projecting 4,215 nodes and opening the product reader took another 34.50 ms.
+A fork checked against the factory's first differences took 0.15 ms. A separate full comparison of every linked claim and affected occurrence took 0.70 ms.
+On the wider 1,376-edit comparison the median of eleven warm calls was 0.89 ms incremental and 3.49 ms including independent replay and receipt equality.
+These observations exclude the initial Git reconstruction, installation and any provider execution.
+
+## Live local control
+
+An isolated local install recorded separate Python and Rust runs of the external guard checks.
+Each output retained the check results after removing the implementation label.
+A check consumed only those bytes. A separate command declared dependence on both the check and the original invocation.
+Replacing the original run with the independent matching output reduced affected outcomes from three of four to two.
+The check remained supported and the context consumer reopened.
+The installed CLI and Python client agreed on the journal revision and affected set.
+[Regression coverage](../../engine/cli/tests/adoption.rs) includes mismatched bytes and offline replay without executable lookup.
+[Graph controls](../../engine/tests/consequences.rs) compare 4,096 combinations of edits and gaps with full propagation and reject unsupported or redundant transfers.
 
 ## Checking inputs before comparing alternatives
 

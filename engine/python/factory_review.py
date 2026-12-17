@@ -1,0 +1,175 @@
+"""Compare the product graph with the pinned December factory reader.
+
+From the checkout root, put the installed itl on PATH and run this script.
+Only the adapter knows the factory rules or the selected historical edits.
+"""
+from argparse import ArgumentParser
+from collections import defaultdict
+from pathlib import Path
+from statistics import median
+from time import perf_counter
+import sys
+
+from itl import Claim, History, Node
+
+TOOLS = Path(__file__).resolve().parents[2] / "llm-dlc/tools"
+sys.path.insert(0, str(TOOLS))
+from loop_review import bundle, digest, encode, files, impact, native, paths, proof_fork, question_scope
+
+GENERATION = "054ff9ae17c3234823e6c684a12eda01537fc6c8a6c97462ff0d5ba0ea73c9f1"
+
+
+def inventory(report):
+    """Use the checked path reader's effective worker and context inputs."""
+    def claim(q):
+        jobs = [key for key in q["needs"] if key.startswith("job/")]
+        context = [key for key in q["needs"] if not key.startswith("job/")]
+        return Claim(q["case"] + "#" + q["id"], jobs, context, q["verdict"])
+
+    nodes = [Node(key, row["needs"], row["kind"],
+                  "reconstructed" if row["kind"] != "job" else "receipt and reconstructed dependencies",
+                  row["gap"] or None, row.get("receiptSha256"))
+             for key, row in report["nodes"].items()]
+    return History(nodes, map(claim, report["questions"]), revision=digest(encode(report)),
+                   omitted=report["questionsTotal"] - len(report["questions"]))
+
+
+def capture(pin):
+    history, inputs = paths.reference_inputs(pin, recorded=True)
+    facts, sha = files.load(history, impact.HISTORY)
+    return facts, sha, files.read(inputs, pin)[0], pin
+
+
+def compare(history, report):
+    selected = report["choices"][report["selected"]]
+    result = history.fork(selected["changed"]).verify()
+    states = {"available": "supported", "unknown": "unknown", "blocked": "reopened"}
+    if [result.status(k) for k in history.claims] != [states[s] for s in selected["states"]]:
+        raise ValueError("claim support differs from the factory replay")
+    if result.affected != set(selected["blocked"]) or result.first != selected["changed"].keys() - set(selected["shadowed"]):
+        raise ValueError("first changes or downstream occurrences differ from factory replay")
+    return result
+
+
+def publication():
+    start = perf_counter()
+    facts, sha, data, pin = capture(paths.ROUND_REFERENCE)
+    branch = proof_fork.review(data["proof"], stage="domain", generation=GENERATION, effort="medium")["branch"]
+    report = paths.compare(facts, sha, data, pin, branch, None, "original")
+    ready = perf_counter()
+    with inventory(report) as history:
+        opened = perf_counter()
+        preview = history.fork(report["choices"]["original"]["changed"])
+        if preview.first != report["choices"]["original"]["changed"].keys() - set(report["choices"]["original"]["shadowed"]):
+            raise ValueError("first divergence differs from factory replay")
+        first = perf_counter()
+        result = compare(history, report)
+        verified = perf_counter()
+        print("Publication", result.summary())
+        keys = [k for k, c in history.claims.items() if result.status(k) == "reopened"
+                and c.evidence and result.reusable(k) == c.evidence]
+        key = keys[0]
+        print(key, "can retain", *result.reusable(key))
+        for route in result.explain(key):
+            print(route["role"], " -> ".join(route["path"]))
+        missing = result.reusable(key)[0]
+        omission = history.fork(withhold=[missing]).verify()
+        if omission.status(key) != "unknown":
+            raise ValueError("omitted worker observation still supports a conclusion")
+        print("Withhold one measurement", omission.summary())
+        restored = History.restore(history.export(), expected=history.pin)
+        with restored:
+            restored.check(result.receipt())
+        print("History", history.pin, "comparison", digest(result.receipt()))
+        print("Milliseconds · factory import + historical replay %.2f · projection + open %.2f · "
+              "first checked divergence %.2f · separate full comparison %.2f"
+              % ((ready - start)*1000, (opened - ready)*1000, (first - opened)*1000, (verified - first)*1000))
+
+
+def prices(pin):
+    intent = bundle.read(TOOLS / "loop_review/examples/earlier-stall-checks.json")
+    study = paths.Scope(*capture(pin), intent, None)
+    options = question_scope.tradeoffs(study, "rule")
+    report, _ = question_scope.open_choice(study, options, 2)
+    return study, report
+
+
+def narrower(save=None):
+    _, original = prices(paths.FINITE_REFERENCE)
+    study, expanded = prices(paths.FINITE_ROUNDS)
+    with inventory(original) as before, inventory(expanded) as after:
+        old = compare(before, original)
+        compare(after, expanded)
+        if tuple(before.claims) != tuple(after.claims):
+            raise ValueError("different question inventories")
+        changed = old.changed
+        same = after.fork(changed).verify()
+        protect = [k for k in after.claims if old.status(k) == "supported" and same.status(k) == "reopened"]
+        print("Same", len(changed), "edits · additional losses from shared context", len(protect))
+        groups = {k: (g["purpose"], g["estimate"]) for g in expanded["scope"]["groups"] for k in g["jobs"]}
+        refuted = [k for k, c in after.claims.items() if c.verdict == "refuted"]
+        passed = {"job/" + row["id"] for row in study.original["rows"]
+                  if row["evidence"].get("status") == "passed" and any(s["crossed"] for s in row["steps"])}
+        print("Linked refutations", len(refuted), "· historical passes newly crossing", len(passed.intersection(changed)))
+        for name, promised, keep in [("Additional losses", protect, ()),
+                                      ("Plus supported refutations", protect + refuted, ()),
+                                      ("Plus crossed passes", protect + refuted, passed),
+                                      ("All linked claims and crossed passes", after.claims, passed)]:
+            plan = after.plan(changed, preserve=promised, group_by=lambda n: groups[n.id], keep=keep)
+            if plan.unresolved:
+                raise ValueError("a protected claim lacks evidence")
+            answer = plan.candidate.verify()
+            # Run the actual rule over the complete job cohort, including
+            # unchanged requests and peers of the proposed exceptions.
+            estimates = defaultdict(list)
+            for purpose, estimate in sorted(plan.allowed):
+                estimates[purpose].append(estimate)
+            rule = question_scope.ExactRule(dict(study.original["policy"], keepJobs=[]), dict(estimates))
+            replay = rule.project(study.history, study.sha, study.original)
+            actual = {"job/" + r["id"] for r in replay["rows"] if r["open"]}
+            if (actual != set(answer.changed) or replay["summary"]["violations"]
+                    or keep and replay["summary"]["crossingPasses"]):
+                raise ValueError("no matching rule on the full cohort")
+            _, oracle = study.ordered.projection.trial(actual)
+            codes = {"supported": "A", "unknown": "U", "reopened": "B"}
+            if "".join(codes[answer.status(k)] for k in after.claims) != oracle["states"]:
+                raise ValueError("narrower rule differs from full factory projection")
+            print(name, "· individually necessary exceptions", sum(map(len, plan.exceptions.values())),
+                  "· grouped exceptions", len(plan.exceptions), "· remaining edits", len(actual),
+                  "· historical pass crossings", replay["summary"]["crossingPasses"], answer.summary())
+            print("Rule", digest(rule.source()), "comparison", digest(answer.receipt()))
+            if plan.conflicts:
+                label, pair = next(iter(plan.conflicts.items()))
+                print("One inseparable pair", label, *pair)
+        if save is not None:
+            # The final proposal is the most protective one. The parent
+            # inventory and the answers are separable for offline replay.
+            if answer.summary()["supported"] != len(after.claims):
+                raise ValueError("not all linked claims retained support")
+            save.mkdir(mode=0o700)
+            files.put(save / "history.json", after.export())
+            files.put(save / "proposal.json", answer.receipt())
+            files.put(save / "original.json", same.receipt())
+            files.put(save / "runner_time.py", rule.source())
+            print("Private comparison · history SHA-256", after.pin)
+        first, full = [], []
+        for _ in range(11):
+            t = perf_counter()
+            trial = after.fork(changed)
+            mid = perf_counter()
+            trial.verify()
+            if trial.receipt() != same.receipt():
+                raise ValueError("comparison changed on repeat")
+            first.append((mid - t)*1000)
+            full.append((perf_counter() - t)*1000)
+        print("Median of 11 · %d nodes · incremental %.2f ms · including full replay and receipt check %.2f ms"
+              % (len(after.nodes), median(first), median(full)))
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--save", type=Path, help="save the protective rule and private comparison in a new directory")
+    options = parser.parse_args()
+    print("Factory reader", "Rust" if native.library() else "Python", "· product reader Rust + Python replay")
+    publication()
+    narrower(options.save)

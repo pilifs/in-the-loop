@@ -88,6 +88,7 @@ With `--offline DIRECTORY` the same query reads a copied journal without Git.
 `itl impact --export` writes the private invocation projection to standard output.
 Historical queries execute no workers. A matching output can only preserve consumers reached through those bytes.
 An alternative needs its own complete history independent of the proposed change.
+For repeated forks, protections and offline comparison receipts, use the [Python client](../python/README.md).
 
 ## Connect a session to work
 

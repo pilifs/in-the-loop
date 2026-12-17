@@ -1,0 +1,421 @@
+"""Ask what changes under a proposed edit. No third-party Python packages.
+
+Use a History as a context manager to keep the Rust index warm across forks.
+A comparison carries no authority to execute a request.
+"""
+from __future__ import annotations
+
+from collections import defaultdict, deque
+from dataclasses import asdict, dataclass
+from graphlib import TopologicalSorter
+from hashlib import sha256
+import json
+import re
+import subprocess
+from types import MappingProxyType
+
+
+def _encode(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+
+def _name(value):
+    if not isinstance(value, str) or not value:
+        raise ValueError("expected a nonempty name")
+    return value
+
+
+def _names(items):
+    if isinstance(items, str):
+        raise ValueError("supply an iterable of names, for example [name]")
+    return tuple(_name(i) for i in items)
+
+
+def _unique(rows, kind):
+    items = {}
+    for row in rows:
+        if not isinstance(row, kind) or row.id in items:
+            raise ValueError(f"expected unique {kind.__name__} entries")
+        items[row.id] = row
+    return MappingProxyType(items)
+
+
+@dataclass(frozen=True)
+class Node:
+    id: str
+    needs: tuple[str, ...] = ()
+    kind: str = "decision"
+    basis: str = "declared"
+    gap: str | None = None
+    # Only an artifact's entire value is its bytes. A receipt digest on
+    # another node is for inspection and never licenses substitution.
+    sha256: str | None = None
+
+    def __post_init__(self):
+        _name(self.id)
+        _name(self.kind)
+        _name(self.basis)
+        object.__setattr__(self, "needs", _names(self.needs))
+        if self.gap is not None:
+            _name(self.gap)
+        if self.sha256 is not None and not re.fullmatch("[0-9a-f]{64}", _name(self.sha256)):
+            raise ValueError("invalid SHA-256")
+        if self.kind == "artifact" and not self.sha256 and not self.gap:
+            raise ValueError("an artifact needs a digest or a gap")
+
+
+@dataclass(frozen=True)
+class Claim:
+    id: str
+    evidence: tuple[str, ...]
+    context: tuple[str, ...] = ()
+    verdict: str = "observed"
+
+    def __post_init__(self):
+        _name(self.id)
+        _name(self.verdict)
+        for field in ("evidence", "context"):
+            object.__setattr__(self, field, _names(getattr(self, field)))
+
+    @property
+    def needs(self):
+        return self.evidence + self.context
+
+
+class History:
+    """A fixed inventory. The caller establishes the origin of its facts."""
+
+    def __init__(self, nodes, claims, *, revision, omitted=0, opaque=0, binary="itl"):
+        self._nodes = _unique(nodes, Node)
+        self._claims = _unique(claims, Claim)
+        self._revision = _name(revision)
+        if type(omitted) is not int or omitted < 0:
+            raise ValueError("invalid omitted count")
+        self._omitted = omitted
+        if type(opaque) is not int or opaque < 0:
+            raise ValueError("invalid opaque count")
+        self._opaque = opaque
+        self._ids = {name: i for i, name in enumerate(self.nodes)}
+        self._keys = tuple(self.nodes)
+        for rows in (self.nodes, self.claims):
+            for row in rows.values():
+                self._indices(row.needs)
+        self._order = tuple(TopologicalSorter({k: n.needs for k, n in self.nodes.items()}).static_order())
+        self._binary = binary
+        self._worker = None
+        self._pin = sha256(self.export()).hexdigest()
+
+    nodes = property(lambda self: self._nodes)
+    claims = property(lambda self: self._claims)
+    revision = property(lambda self: self._revision)
+    pin = property(lambda self: self._pin)
+    omitted = property(lambda self: self._omitted)
+    opaque = property(lambda self: self._opaque)
+
+    def _indices(self, names):
+        try:
+            return [self._ids[k] for k in names]
+        except KeyError as exc:
+            raise ValueError(f"unknown observation {exc.args[0]}") from None
+
+    def export(self):
+        """Canonical private inventory. Keep its pin independently."""
+        return _encode(dict(schema="itl-history/v1", revision=self.revision, omitted=self.omitted, opaque=self.opaque,
+                            nodes=[asdict(n) for n in self.nodes.values()],
+                            claims=[asdict(c) for c in self.claims.values()]))
+
+    @classmethod
+    def restore(cls, raw, *, expected, binary="itl"):
+        if sha256(raw).hexdigest() != expected:
+            raise ValueError("history differs from expected pin")
+        data = json.loads(raw)
+        history = cls((Node(**n) for n in data["nodes"]), (Claim(**c) for c in data["claims"]),
+                      revision=data["revision"], omitted=data["omitted"], opaque=data["opaque"], binary=binary)
+        if history.export() != raw:
+            raise ValueError("expected canonical itl-history/v1")
+        return history
+
+    @classmethod
+    def local(cls, directory=None, *, binary="itl"):
+        """Read a verified local journal. A session alone implies no edge."""
+        argv = [binary, "impact", "--export"]
+        if directory is not None:
+            argv.extend(["--offline", directory])
+        data = json.loads(subprocess.check_output(argv))
+        if data["schema"] != "itl-workflow/v1":
+            raise ValueError("unsupported workflow")
+        w = data["workflow"]
+        nodes, claims = [], []
+        for step in w["steps"]:
+            key = step["invocation"]
+            needs = step["context"] + ["bytes/" + k for k in step["inputs"]]
+            gap = ("missing completion" if step["outcome"] is None else
+                   "capture gap" if step["gap"] else None)
+            nodes.append(Node(key, needs, kind="invocation", gap=gap))
+            if step["output"] is not None:
+                nodes.append(Node("bytes/" + key, [key], kind="artifact", basis="observed",
+                                  sha256=bytes(step["output"]).hex()))
+            claims.append(Claim(key, [key], verdict=_encode(step["outcome"]).decode()))
+        return cls(nodes, claims, revision=w["revision"], opaque=w["opaque"], binary=binary)
+
+    def __enter__(self):
+        if self._worker is not None:
+            raise RuntimeError("history is already open")
+        inventory = dict(needs=[self._indices(n.needs) for n in self.nodes.values()],
+                         missing=[i for i, n in enumerate(self.nodes.values()) if n.gap],
+                         artifacts=[[i, list(bytes.fromhex(n.sha256))] for i, n in enumerate(self.nodes.values())
+                                    if n.kind == "artifact" and n.sha256])
+        self._worker = subprocess.Popen([self._binary, "impact", "--stdio"], stdin=subprocess.PIPE,
+                                        stdout=subprocess.PIPE)
+        try:
+            if self._send(inventory) != {"schema": "itl-impact/v1"}:
+                raise ValueError("unexpected engine reply")
+        except BaseException:
+            self.close()
+            raise
+        return self
+
+    def close(self):
+        if self._worker is not None:
+            worker, self._worker = self._worker, None
+            with worker:
+                worker.stdin.close()
+
+    def __exit__(self, *_):
+        self.close()
+
+    def _send(self, packet):
+        if self._worker is None:
+            raise RuntimeError("open this history with 'with history:' before exploring")
+        self._worker.stdin.write(_encode(packet) + b"\n")
+        self._worker.stdin.flush()
+        line = self._worker.stdout.readline()
+        if not line:
+            raise ValueError("engine closed the comparison")
+        answer = json.loads(line)
+        if "error" in answer:
+            raise ValueError(answer["error"])
+        return answer
+
+    def fork(self, changed=(), *, withhold=(), replace=None):
+        """Replace only named bytes-only outputs. Other uses of the producer stay open."""
+        changed = tuple(sorted(set(_names(changed))))
+        withheld = tuple(sorted(set(_names(withhold))))
+        pairs = tuple(sorted((_name(a), _name(b)) for a, b in (replace or {}).items()))
+        response = self._send(dict(changed=self._indices(changed), withheld=self._indices(withheld),
+                                   replacements=[self._indices(p) for p in pairs]))
+        def names(field):
+            return frozenset(self._keys[i] for i in response[field])
+        def links(field):
+            return tuple(sorted((self._keys[i], self._keys[j]) for i, j in response[field]))
+        return Impact(self, changed, withheld, pairs, names("first"), names("affected"),
+                      names("incomplete"), links("transferred"), links("different"))
+
+    def required(self, claims):
+        """All upstream observations, including edits hidden by earlier ones."""
+        todo = [v for name in _names(claims) for v in self.claims[name].needs]
+        seen = set()
+        while todo:
+            v = todo.pop()
+            if v not in seen:
+                seen.add(v)
+                todo.extend(self.nodes[v].needs)
+        return frozenset(seen)
+
+    def plan(self, changed, *, preserve, group_by, eligible=None, keep=()):
+        """Maximal safe subset of the proposed groups, under exact dependency reuse.
+
+        group_by(Node) must describe an available policy choice on every eligible
+        occurrence. Only the supplied proposal is considered. No transfers here.
+        """
+        protected = _names(preserve)
+        keep = _names(keep)
+        self._indices(keep)
+        required = self.required(protected) | set(keep)
+        proposed = set(_names(changed))
+        universe = proposed if eligible is None else set(_names(eligible))
+        if not proposed <= universe:
+            raise ValueError("proposal contains ineligible changes")
+        groups = defaultdict(set)
+        for key in sorted(universe):
+            groups[group_by(self.nodes[key])].add(key)
+        rejected, allowed, conflicts = {}, set(), {}
+        for label, members in groups.items():
+            selected = members & proposed
+            if not selected:
+                continue
+            excluded = (members - proposed) | (members & required)
+            if excluded:
+                rejected[label] = frozenset(excluded)
+                if selected - required:
+                    conflicts[label] = (min(selected - required), min(excluded))
+            else:
+                allowed.add(label)
+        candidate = self.fork(k for label in allowed for k in groups[label])
+        return Plan(candidate, frozenset(allowed), MappingProxyType(rejected), MappingProxyType(conflicts),
+                    tuple(k for k in protected if candidate.status(k) != "supported"))
+
+    def check(self, receipt):
+        """Replay a canonical comparison against this independently selected inventory."""
+        data = json.loads(receipt)
+        if data["parent"] != self.pin:
+            raise ValueError("comparison belongs to another history")
+        result = self.fork(data["changed"], withhold=data["withheld"], replace=dict(data["replacements"]))
+        if result.receipt() != receipt:
+            raise ValueError("comparison differs from replay")
+        return result.verify()
+
+
+@dataclass(frozen=True)
+class Plan:
+    candidate: Impact
+    allowed: frozenset
+    exceptions: MappingProxyType
+    conflicts: MappingProxyType
+    unresolved: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Experiment:
+    observation: str
+    claims: tuple[str, ...]
+    also_blocked: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Impact:
+    history: History
+    changed: tuple[str, ...]
+    withheld: tuple[str, ...]
+    replacements: tuple[tuple[str, str], ...]
+    first: frozenset[str]
+    affected: frozenset[str]
+    incomplete: frozenset[str]
+    transferred: tuple[tuple[str, str], ...]
+    different: tuple[tuple[str, str], ...]
+
+    def status(self, claim):
+        needed = self.history.claims[claim].needs
+        if not self.affected.isdisjoint(needed):
+            return "reopened"
+        return "supported" if self.history.claims[claim].evidence and self.incomplete.isdisjoint(needed) else "unknown"
+
+    def reusable(self, claim):
+        return tuple(k for k in self.history.claims[claim].evidence
+                     if k not in self.affected and k not in self.incomplete)
+
+    def summary(self):
+        result = dict(supported=0, reopened=0, unknown=0, incomplete=0, context_only=0,
+                      omitted=self.history.omitted, total=len(self.history.claims) + self.history.omitted)
+        for key, claim in self.history.claims.items():
+            state = self.status(key)
+            result[state] += 1
+            result["incomplete"] += not claim.evidence or not self.incomplete.isdisjoint(claim.needs)
+            if state == "reopened" and claim.evidence and self.reusable(key) == claim.evidence:
+                result["context_only"] += 1
+        return result
+
+    def support(self, claim):
+        """Trace all required observations in parent order, once per ID.
+
+        Follow transferred bytes to their new source. Retain both digest
+        observations but do not consult the old producer through that edge.
+        """
+        cut = dict(self.transferred)
+        todo = list(self.history.claims[claim].needs)
+        seen = set()
+        while todo:
+            key = todo.pop()
+            if key not in seen:
+                seen.add(key)
+                if key in cut:
+                    todo.append(cut[key])
+                else:
+                    todo.extend(self.history.nodes[key].needs)
+        return tuple(self.history.nodes[k] for k in self.history._order if k in seen)
+
+    def explain(self, claim):
+        """One shortest path per distinct first change and gap, per support role."""
+        row = self.history.claims[claim]
+        cut = dict(self.transferred)
+        withheld = set(self.withheld)
+        for role, roots in (("evidence", row.evidence), ("context", row.context)):
+            via = dict.fromkeys(roots)
+            todo = deque(via)
+            while todo:
+                key = todo.popleft()
+                node = self.history.nodes[key]
+                if key in self.first or key in withheld or node.gap:
+                    path, current = [], key
+                    while current is not None:
+                        path.append(current)
+                        current = via[current]
+                    yield dict(role=role, path=tuple(path), changed=key in self.first,
+                               withheld=key in withheld, gap=node.gap)
+                if key not in cut:
+                    for parent in node.needs:
+                        if parent not in via and (parent in self.affected or parent in self.incomplete):
+                            via[parent] = key
+                            todo.append(parent)
+
+    def experiments(self, claims=None):
+        """Rank first observations by reach. A new response may change the graph.
+
+        also_blocked names the reached claims with at least one other known
+        cause or no primary support. This is exposure, never a savings forecast.
+        """
+        selected = self.history.claims if claims is None else dict.fromkeys(_names(claims))
+        reached, other = defaultdict(list), defaultdict(list)
+        for name in selected:
+            if self.status(name) == "supported":
+                continue
+            reasons = list(self.explain(name))
+            causes = {r["path"][0] for r in reasons}
+            for key in causes:
+                reached[key].append(name)
+                if len(causes) > 1 or not self.history.claims[name].evidence:
+                    other[key].append(name)
+        return tuple(Experiment(k, tuple(reached[k]), tuple(other[k]))
+                     for k in sorted(reached, key=lambda k: (-len(reached[k]), k)))
+
+    def receipt(self):
+        return _encode(dict(schema="itl-comparison/v1", parent=self.history.pin, changed=self.changed,
+                            withheld=self.withheld, replacements=self.replacements, first=sorted(self.first),
+                            affected=sorted(self.affected), incomplete=sorted(self.incomplete),
+                            transferred=self.transferred, different=self.different,
+                            outcomes={k: self.status(k) for k in self.history.claims}))
+
+    def verify(self):
+        """Independent full topological replay of the supplied graph, including gaps."""
+        nodes = self.history.nodes
+        def replay(cut):
+            affected, first = set(), set()
+            missing = set(self.withheld)
+            changes = set(self.changed)
+            for key in self.history._order:
+                row = nodes[key]
+                if row.gap or not missing.isdisjoint(row.needs):
+                    missing.add(key)
+                if key not in cut and not affected.isdisjoint(row.needs):
+                    affected.add(key)
+                elif key in changes:
+                    first.add(key)
+                    affected.add(key)
+            return affected, first, missing
+
+        affected, first, missing = replay(set())
+        same, different = [], []
+        for a, b in self.replacements:
+            if (nodes[a].kind != "artifact" or nodes[b].kind != "artifact"
+                    or a not in affected or a in self.changed or b in affected
+                    or a in missing or b in missing):
+                raise ValueError("unjustified transfer")
+            (same if nodes[a].sha256 == nodes[b].sha256 else different).append((a, b))
+        if same:
+            affected, first, missing = replay(dict(same))
+        if any(affected.isdisjoint(nodes[k].needs) for k, _ in self.replacements):
+            raise ValueError("no remaining path to replacement")
+        if (affected != self.affected or first != self.first or missing != self.incomplete
+                or tuple(same) != self.transferred or tuple(different) != self.different):
+            raise ValueError("incremental comparison differs from full replay")
+        return self
