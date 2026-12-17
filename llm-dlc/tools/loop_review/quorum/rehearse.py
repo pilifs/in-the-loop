@@ -1,4 +1,5 @@
 """Exercise an inbox fork on three private ZooKeeper peers. No access to the live inbox."""
+import io
 import json
 import os
 from pathlib import Path
@@ -52,7 +53,8 @@ def exercise(plan, work, jdk, jars, backup):
            "--ro-bind", jdk, "/jdk"]
     for name, path in jars.items():
         box.extend(["--ro-bind", path, "/jars/" + name])
-    for path in (HERE / "Journal.java", HERE / "peers.py", HERE / "driver.py", ROOT / "jobs/immutable.py",
+    for path in (HERE / "Journal.java", HERE / "peers.py", HERE / "driver.py", HERE / "partition.py",
+                 ROOT / "jobs/immutable.py", ROOT / "llm-dlc/tools/loop_review/journal.py",
                  ROOT / "llm-dlc/tools/loop_review/native.py", ROOT / "llm-dlc/tools/loop_review/__init__.py",
                  ROOT / "llm-dlc/tools/loop_review/outbox.py"):
         dest = "loop_review/" + path.name if path.parent.name == "loop_review" else path.name
@@ -76,7 +78,7 @@ def exercise(plan, work, jdk, jars, backup):
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
             raise ValueError(f"inbox rehearsal stopped at {cmd[0]}") from exc
     cut = backup if backup is not None else bundle.read(work / "interrupted.json")
-    return bundle.read(work / "journal.json"), cut
+    return bundle.read(work / "journal.json"), cut, (work / "delivery.itl").read_bytes()
 
 
 def arguments(parser):
@@ -88,12 +90,16 @@ def arguments(parser):
     mode.add_argument("--recover", type=Path, help="restore a pinned journal on fresh peers and resume delivery")
     parser.add_argument("--expect-journal", metavar="SHA256", help="required journal digest for --recover")
     mode.add_argument("--save-cut", type=Path, help="save the interrupted delivery before reconciliation")
+    parser.add_argument("--save-engine", type=Path, help="save the actual replicated frames with their plan header")
     parser.add_argument("--batch", type=int, help="notifications per transaction, 1 to 64 (default 16)")
     parser.add_argument("--jdk", type=Path, default=Path(JDK).expanduser())
     parser.add_argument("--bundle", type=Path, default=Path.home() / ".cache/in-the-loop/readiness/bundles" / KEY)
 
 
 def run(args):
+    outputs = [p.resolve() for p in (args.out, args.save_engine, args.save_cut) if p]
+    if len(outputs) != len(set(outputs)):
+        raise ValueError("use separate output files for the journals")
     package = bundle.read(args.package)
     _, evidence = bundle.inspect(package, publisher=args.publisher)
     report = files.verify(args.receipt, package["history"], package["body"]["review"]["historySha256"])
@@ -116,12 +122,16 @@ def run(args):
     temp = Path(os.environ.get("TMPDIR") or Path.home() / ".cache/in-the-loop")
     temp.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=temp) as folder:
-        packet, cut = exercise(plan, Path(folder), jdk, jars, backup)
+        packet, cut, raw = exercise(plan, Path(folder), jdk, jars, backup)
     result = replay.verify(packet)
     if not result["complete"]:
         raise RuntimeError("incomplete recovery")
     prefix = replay.verify(cut)
     outbox.require_prefix(cut, packet)
+    pin = outbox.check_frames(io.BytesIO(raw), plan, packet["events"])
+    if args.save_engine:
+        files.put(args.save_engine, raw)
+        print("Engine journal ·", pin)
     if args.save_cut:
         files.put(args.save_cut, encode(cut) + b"\n")
         print("Interrupted journal ·", prefix["journalSha256"])

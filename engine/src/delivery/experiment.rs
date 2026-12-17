@@ -70,15 +70,17 @@ fn publish(outputs: &mut Inventory, Item(key, value): &Item) -> io::Result<()> {
     check(outputs.insert(key.clone(), value.clone()).is_none(), "repeated output")
 }
 
-struct Run {
-    log: Simulation<'static, Plan>,
+struct Run<'a> {
+    log: Simulation<'a, Plan>,
     groups: Vec<Committed<Plan>>,
     events: Vec<Event<Input>>,
     interrupted: Inventory,
 }
 
-fn execute(plan: &Plan, trial: Option<&Trial>, control: Option<&Run>) -> io::Result<Run> {
-    let mut log = Simulation::new(ID, plan.clone())?;
+fn execute<'a>(
+    id: Identity<'a>, plan: &Plan, trial: Option<&Trial>, control: Option<&Run<'_>>,
+) -> io::Result<Run<'a>> {
+    let mut log = Simulation::new(id, plan.clone())?;
     let mut outputs = Inventory::new();
     let mut interrupted = Inventory::new();
     let mut groups = Vec::new();
@@ -157,13 +159,31 @@ fn execute(plan: &Plan, trial: Option<&Trial>, control: Option<&Run>) -> io::Res
 /// Interrupt the first trial just after the selected item became visible.
 /// Further trials choose a batch and an arbitrary subset of its outputs.
 /// Return the first interruption and the common event tape for export.
-pub fn run(plan: &Plan, focus: usize, mut seed: u64, runs: usize) -> io::Result<Report> {
+pub fn run(plan: &Plan, focus: usize, seed: u64, runs: usize) -> io::Result<Report> {
+    compare(plan, focus, seed, runs, ID, None)
+}
+
+/// Require an uninterrupted local writer to reproduce a whole external
+/// journal before comparing any failure schedule. The pin covers the
+/// complete file, including the header. No stored effect is dispatched.
+pub fn against(
+    plan: &Plan, focus: usize, seed: u64, runs: usize, stream: &str, journal_sha256: &str,
+) -> io::Result<Report> {
+    compare(plan, focus, seed, runs, Identity { stream, ..ID }, Some(journal_sha256))
+}
+
+fn compare(
+    plan: &Plan, focus: usize, mut seed: u64, runs: usize, id: Identity<'_>, expected: Option<&str>,
+) -> io::Result<Report> {
     let n = plan.items.len();
     let batches = n.div_ceil(plan.width);
     check(plan.width <= 64 && focus < n && (1..=4096).contains(&runs)
           && runs.saturating_mul(n) <= 1_000_000
           && runs.saturating_mul(n).saturating_mul(batches) <= 16_000_000, "invalid or oversized simulation")?;
-    let mut control = execute(plan, None, None)?;
+    let mut control = execute(id, plan, None, None)?;
+    if let Some(pin) = expected {
+        check(crate::journal::sha256_hex(control.log.bytes()) == pin, "engine journal differs from delivery control")?;
+    }
     control.log = control.log.restart()?;
     let mut report = Report {
         head: control.log.head().clone(), events: Vec::new(),
@@ -181,7 +201,7 @@ pub fn run(plan: &Plan, focus: usize, mut seed: u64, runs: usize) -> io::Result<
     }).collect();
     let lanes = std::thread::available_parallelism().map_or(1, |n| n.get().min(4));
     let observations = sweep(&schedule, lanes, |i, trial| {
-        let result = execute(plan, Some(trial), Some(&control))
+        let result = execute(id, plan, Some(trial), Some(&control))
             .map_err(|e| io::Error::other(format!("trial {} batch {}: {e}", i + 1, trial.batch + 1)))?;
         let reused = result.interrupted.len() - trial.batch * plan.width;
         Ok((reused, (i == 0).then_some(result.interrupted)))

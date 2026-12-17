@@ -15,6 +15,7 @@ mod feed;
 mod inbox;
 mod limits;
 mod observations;
+mod replica;
 mod transfer;
 
 type Emit = extern "C" fn(*const u8, usize);
@@ -51,6 +52,7 @@ enum Prepared {
     Disclosure(Mutex<itl_engine::evidence::Disclosure>),
     Inbox(inbox::Review),
     Follower(inbox::Follower),
+    Replica(replica::Replica),
     Limits(limits::Limits),
     Graph(Arc<Graph>),
     Projection(Mutex<itl_engine::dependencies::impact::Projection>),
@@ -72,6 +74,7 @@ enum Prepare {
     Disclosure(evidence::Packets),
     Inbox(inbox::Selection),
     Follower(inbox::Selection),
+    Replica(String, usize, Vec<delivery::Item>),
     Limits(Vec<limits::Row>),
     Forks(budget::Policy, budget::Policy, Vec<budget::forks::Trial>),
     Graph(Vec<Vec<u32>>),
@@ -111,6 +114,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
             Prepare::Evidence(rows) => Prepared::Evidence(evidence::prepare(rows)?),
             Prepare::Inbox(selection) => Prepared::Inbox(inbox::Review::prepare(selection)?),
             Prepare::Follower(selection) => Prepared::Follower(inbox::Follower::new(selection)?),
+            Prepare::Replica(review, width, items) => Prepared::Replica(replica::Replica::new(review, width, items)?),
             Prepare::Limits(rows) => Prepared::Limits(limits::prepare(rows)?),
             Prepare::Forks(base, edit, rows) => {
                 Prepared::Forks(budget::forks::Forks::new(base, edit, &rows).ok()?)
@@ -179,7 +183,8 @@ enum Operation<'a> {
     Exchange(feed::Command),
     Bindings(Vec<bindings::Record>, Vec<bindings::Record>),
     Follow(#[serde(borrow)] inbox::Command<'a>),
-    Failures(usize, Vec<delivery::Item>, usize, u64, usize),
+    Replicate(replica::Command),
+    Failures(usize, Vec<delivery::Item>, usize, u64, usize, #[serde(default)] Option<(String, String)>),
     Limits(limits::Query),
     Resolve(Vec<precedence::Record>, Vec<precedence::Request>),
     Baseline(Vec<precedence::baseline::Observation>, Vec<precedence::baseline::Use>),
@@ -306,6 +311,9 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
         }
         (Prepared::Inbox(review), Operation::Inbox(packet)) => {
             return review.check(&packet).ok_or(Error::Unknown(0));
+        }
+        (Prepared::Replica(driver), Operation::Replicate(command)) => {
+            return driver.query(command).ok_or(Error::Unknown(0));
         }
         (Prepared::Follower(cursor), Operation::Follow(command)) => {
             return cursor.query(command).ok_or(Error::Unknown(0));
@@ -520,12 +528,15 @@ pub unsafe extern "C" fn itl_query_v1(
                 serde_json::to_vec(&results).ok()
             }
             Operation::Cover(groups) => serde_json::to_vec(&cover::minimum(groups)).ok(),
-            Operation::Failures(width, items, focus, seed, runs) => {
+            Operation::Failures(width, items, focus, seed, runs, external) => {
                 if items.iter().any(|i| i.0.len() != 64 || i.1.len() != 64) {
                     return None;
                 }
                 let plan = delivery::Plan::new(width, items).ok()?;
-                let result = delivery::experiment::run(&plan, focus, seed, runs).map_err(|e| e.to_string());
+                let result = match external {
+                    Some((stream, pin)) => delivery::experiment::against(&plan, focus, seed, runs, &stream, &pin),
+                    None => delivery::experiment::run(&plan, focus, seed, runs),
+                }.map_err(|e| e.to_string());
                 serde_json::to_vec(&result).ok()
             }
             Operation::Continuity(rows) => serde_json::to_vec(&continuity::gaps(&rows)).ok(),
@@ -557,7 +568,21 @@ pub unsafe extern "C" fn itl_read_v1(
     catch_unwind(|| {
         let line = unsafe { std::slice::from_raw_parts(line, len) };
         let op = unsafe { std::slice::from_raw_parts(op, size) };
-        let data = observations::read(line, op)?;
+        #[derive(Deserialize)]
+        enum Read<'a> {
+            Stream(Option<&'a str>),
+            Groups,
+            Delivery(u64, replica::Read),
+        }
+        let data = match serde_json::from_slice(op).ok()? {
+            Read::Stream(resume) => observations::project(line, resume),
+            Read::Groups => observations::groups(line),
+            Read::Delivery(handle, command) => {
+                let table = REGISTRY.lock().ok()?.tables.get(&handle)?.clone();
+                let Prepared::Replica(driver) = table.as_ref() else { return None };
+                driver.read(line, command)
+            }
+        }?;
         emit(data.as_ptr(), data.len());
         Some(())
     }).ok().flatten().is_some()

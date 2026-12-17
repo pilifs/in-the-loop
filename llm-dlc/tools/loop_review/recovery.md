@@ -92,7 +92,8 @@ mkdir -p "$TMPDIR"
 out=$(mktemp -d "$TMPDIR/recovery.XXXXXXXX")
 systemd-run --user --scope -q -p MemoryMax=900M -p MemorySwapMax=0 timeout 55 \
   python3 "$tool" rehearse-inbox "$package" "$review" --publisher "$pin" \
-  --batch 16 --save-cut "$out/before.json" --out "$out/recovered.json"
+  --batch 16 --save-cut "$out/before.json" --out "$out/recovered.json" \
+  --save-engine "$out/delivery.itl"
 ```
 
 The [driver](quorum/driver.py) picks the first changed flag in job ID order or the middle supported observation if none changed.
@@ -103,6 +104,37 @@ It exercises these boundaries.
 3. Exit the worker on either side of the selected file's hard link inside [immutable publication](../../../jobs/immutable.py). The second exit leaves the file visible, with acknowledgement outstanding. Reconcile the directory. Only missing outputs may be created. Sync the directory even when the last link was already visible. A different digest at an existing name stops recovery.
 4. Kill the remaining follower. Wait for the acknowledgement bytes in the lone leader's log. The client must receive no success. Restore a majority, read the committed prefix again and check whether that exact acknowledgement made it. If absent, confirm the existing files before acknowledging them.
 5. Finish the remaining deliveries, kill all three peers and restart from disk. Read back the complete journal through each peer and compare it with the output directory.
+
+## Check the replicated frames
+
+`--save-engine` writes a private binary journal. Each peer stores the digest of its header at position zero.
+The export reconstructs that header from the numbered plan and appends the original bytes read from the peers.
+The header names the reproduced review digest, revision `delivery/v1`, one slot, the batch width and every ordered pair of effect ID and expected file digest.
+No notification text is needed. The signed import does not attest to these deliveries.
+
+Give a teammate the same signed package, proposal, two JSON packets and this file.
+Use the separately obtained publisher fingerprint and the printed **Recovered journal** digest as `end`.
+The [standalone reader](README.md#share-and-verify) checks every frame, including the final byte boundary.
+It needs access to the installed cryptography package. Use `-I` only if that package is available in isolated mode.
+
+```sh
+python3 reader.pyz verify "$package" "$review" --publisher "$pin" \
+  --inbox-journal "$out/recovered.json" --expect-journal "$end" \
+  --from-journal "$out/before.json" --engine-journal "$out/delivery.itl"
+```
+
+In a checkout with the compiled engine, run the failure simulation against those same bytes.
+
+```sh
+ITL_ENGINE=rust python3 "$tool" simulate --failures --seed 42 --runs 500 --batch 16 \
+  --inbox "$package" --publisher "$pin" --receipt "$review" \
+  --engine-journal "$out/delivery.itl"
+```
+
+A complete local control must reproduce the supplied journal before the first trial.
+Every interrupted trial must then recover the control's journal bytes, decisions and effect identities.
+This version 2 report binds the file digest and the final engine head. The ordinary version 1 experiment keeps its original simulation identity.
+Only the simulation's in-memory worker is interrupted. There is no connection to the peers or to the original inbox.
 
 ## Restore on fresh peers
 
@@ -115,8 +147,10 @@ A real external action needs its own acknowledgement or reconciliation.
 ```sh
 systemd-run --user --scope -q -p MemoryMax=900M -p MemorySwapMax=0 timeout 55 \
   python3 "$tool" rehearse-inbox "$package" "$review" --publisher "$pin" \
-  --recover "$out/before.json" --expect-journal "$cut" --out "$out/restored.json"
+  --recover "$out/before.json" --expect-journal "$cut" --out "$out/restored.json" \
+  --save-engine "$out/restored.itl"
 cmp "$out/restored.json" "$out/recovered.json"
+cmp "$out/restored.itl" "$out/delivery.itl"
 ```
 
 ## What the reader checks
@@ -132,14 +166,15 @@ Use `ITL_ENGINE=python` to exercise the reference throughout.
 Both distinguish a pending request from an output that is visible and still awaiting acknowledgement.
 Missing notifications and open comparisons never become deliveries.
 Requests are ordered by numbered job ID, independently of actual dispatch times.
-The [adapter](quorum/Journal.java) commits one event per ZooKeeper transaction.
-It checks the predecessor and atomically updates the head digest at the expected version alongside the new immutable position.
-The initial head is the plan header digest. Each client caches the last confirmed head.
+The [adapter](quorum/Journal.java) commits one [engine frame](../../../engine/README.md#commit-a-batch-to-an-external-store) per ZooKeeper transaction.
+Each frame after the header holds one issue or acknowledgement. The engine checks its previous payload digest, offset, decision, effects and resulting state.
+ZooKeeper stores SHA-256 of each **whole frame** as the transport head. The frame itself ends in SHA-256 of the **payload**.
+The conditional operation checks the predecessor and atomically updates the head digest at the expected version alongside the new immutable child.
+Each connection checks the same initial header digest. An identical child at position one with a different initial digest is a conflict.
 A separate write on the reading connection fences each read.
-The [cursor](../../../engine/README.md#follow-a-conditional-store) can continue on a new connection using just the records after its last verified position.
-The peer checks that position even for an empty suffix and returns the stored head and count.
-The driver gives the cursor this reply, the one outstanding proposal if any and the current directory inventory.
-Any difference leaves its previous position intact. It can retry only the same conditional proposal.
+The [driver](quorum/partition.py) can continue from its last verified position. The peer checks that position even for an empty suffix.
+The writer checks the exact attempted bytes, final head and observed inventory before advancing on a lost reply.
+An empty suffix can race the first write. A retry sends only the same proposal and checks a new fenced read even when the store reports a duplicate.
 The counters `fencedReads`, `suffixRecords` and `prefixRecordsSkipped` cover these successful reconnects, excluding cold reads and deliberate refusals.
 Each cold restart checks the full sequence and every visible file. Old logical backup packets retain their v1 format.
 The experiment always creates fresh ZooKeeper namespaces.

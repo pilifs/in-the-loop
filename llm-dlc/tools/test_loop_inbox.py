@@ -219,7 +219,7 @@ class ReplayInbox(unittest.TestCase):
         first, second = other["events"]
         first["requests"][0]["job"] = "different"
         second["previous"] = digest(encode(first))
-        other["outputs"] = second["acknowledge"] = dict(outbox._items(first["requests"]))
+        other["outputs"] = second["acknowledge"] = dict(outbox.items(first["requests"]))
         other["head"] = digest(encode(second))
         with self.assertRaisesRegex(ValueError, "unexpected event"):
             replay.verify(other)
@@ -234,7 +234,7 @@ class ReplayInbox(unittest.TestCase):
             initial = journal.position
             issue = journal.proposal()
             first = 1, digest(encode(issue))
-            visible = dict(outbox._items(issue["requests"][1:2]))
+            visible = dict(outbox.items(issue["requests"][1:2]))
             wrong = dict(issue, position=True)
             self.assertFalse(journal.resolve(issue, [], initial, {}))
             for attempt, events, end, outputs in [
@@ -267,3 +267,101 @@ class ReplayInbox(unittest.TestCase):
             self.assertEqual(journal.done, 3)
             self.assertEqual(journal.events, [issue, ack])
             self.assertEqual(journal.packet(batch), outbox.Journal(plan, [issue, ack], reference=True).packet(batch))
+
+    def test_replicated_delivery_checks_the_commit_and_inventory_before_releasing_a_batch(self):
+        from io import BytesIO
+        from loop_review import outbox
+        from loop_review.quorum.partition import Partition
+
+        report = outbox._generated()
+        report["rows"] = report["rows"][:7]
+        report["rows"][0]["id"] = "échantillon"
+        plan = outbox.plan(report, 3)
+        state = Partition(plan)
+        initial = state.position
+        self.assertEqual(initial, (0, digest(outbox.header(plan))))
+        issue = state.proposal()
+        first = 1, digest(issue.frame)
+        visible = dict(outbox.items(plan["requests"][1:2]))
+        self.assertFalse(state.resolve(issue, [], initial, {}))
+        with self.assertRaises(ValueError):
+            state.proposal()
+        with self.assertRaises(ValueError):
+            state.confirm(issue._replace(frame=issue.frame + b"!"))
+        for suffix, end, inventory in (
+                ([], initial, visible), ([], first, {}), ([issue.frame], initial, {}),
+                ([issue.frame], (True, first[1]), {}), ([issue.frame], (1, initial[1]), {}),
+                ([issue.frame[:-1]], first, {}), ([issue.frame, issue.frame], first, {}),
+                ([issue.frame], first, {"other": "wrong"})):
+            with self.assertRaises(ValueError):
+                state.resolve(issue, suffix, end, inventory)
+            self.assertEqual((state.position, state.pending), (initial, []))
+        self.assertTrue(state.resolve(issue, [issue.frame], first, visible))
+        self.assertEqual(state.missing(visible), plan["requests"][:3:2])
+        with self.assertRaises(ValueError):
+            state.confirm(issue)
+        with self.assertRaises(ValueError):
+            state.proposal(visible)
+        outputs = dict(outbox.items(plan["requests"][:3]))
+        ack = state.proposal(outputs)
+        second = 2, digest(ack.frame)
+        with self.assertRaises(ValueError):
+            state.resolve(ack, [ack.frame], second, visible)
+        self.assertEqual(state.position, first)
+        self.assertEqual(state.pending, plan["requests"][:3])
+        prefix = state.packet(visible)
+        self.assertEqual(outbox.verify(report, prefix)["pending"], 3)
+        state.confirm(ack)
+        records = [issue.frame, ack.frame]
+        cold = Partition.recover(plan, records, second, outputs)
+        self.assertEqual(cold.packet(outputs), state.packet(outputs))
+        self.assertEqual(cold.proposal(), state.proposal())
+        self.assertEqual(cold.done, 3)
+        for candidate, end, inventory in (
+                (records, first, outputs), (records, second, visible),
+                ([issue.frame[:-1], ack.frame], second, outputs),
+                ([issue.frame + ack.frame[:1], ack.frame[1:]], (2, digest(ack.frame[1:])), outputs),
+                ([ack.frame, issue.frame], (2, first[1]), outputs)):
+            with self.assertRaises(ValueError):
+                Partition.recover(plan, candidate, end, inventory)
+
+        events = cold.packet(outputs)["events"]
+        raw = b"".join([state.header, *records])
+        self.assertEqual(outbox.check_frames(BytesIO(raw), plan, events), digest(raw))
+        for wrong in (raw[:-1], raw + b"!", raw[:20] + b"?" + raw[21:]):
+            with self.assertRaises(ValueError):
+                outbox.check_frames(BytesIO(wrong), plan, events)
+
+    def test_rehearsed_journal_and_interrupted_simulations_share_the_exact_delivery_frames(self):
+        from io import BytesIO
+        from unittest.mock import Mock
+        from loop_review import outbox
+        from loop_review.quorum.partition import Partition
+
+        report = outbox._generated()
+        for width in (1, 16, 64):
+            plan = outbox.plan(report, width)
+            state = Partition(plan)
+            outputs, frames = {}, [state.header]
+            while state.done < len(plan["requests"]):
+                issue = state.proposal()
+                frames.append(issue.frame)
+                state.confirm(issue)
+                visible = dict(outbox.items(state.pending))
+                outputs.update(visible)
+                ack = state.proposal(visible)
+                frames.append(ack.frame)
+                state.confirm(ack)
+            raw = b"".join(frames)
+            packet = state.packet(outputs)
+            self.assertEqual(list(outbox.frames(plan, packet["events"])), frames)
+            if native.library():
+                source = Mock()
+                source.open.side_effect = lambda mode: BytesIO(raw)
+                result, _, final = outbox.simulate(report, 42, 3, width, engine_journal=source)
+                self.assertEqual(result["engineHead"]["sha256"], raw[-64:].decode("ascii"))
+                self.assertEqual(result["engineJournalSha256"], digest(raw))
+                self.assertEqual(final, packet)
+                source.open.side_effect = lambda mode: BytesIO(raw[:-1])
+                with self.assertRaisesRegex(ValueError, "delivery control"):
+                    outbox.simulate(report, 42, 1, width, engine_journal=source)

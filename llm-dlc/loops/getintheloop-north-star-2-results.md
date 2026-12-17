@@ -4,6 +4,41 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can a teammate replay the bytes that survived the loss of a leader?
+
+**Three local peers, a fresh ensemble restored from the interrupted delivery, and 500 simulated interruptions produced the same 122,030-byte engine journal.**
+The [rehearsal](../tools/loop_review/recovery.md#check-the-replicated-frames) now sends the Rust writer's original frames to the peers.
+A separate Python reader checked each input, decision, request and state against the numbered inbox.
+Both checkout modes and a network-isolated standalone reader returned byte-identical JSON.
+The isolated reader rejected a one-byte edit, a truncated digest and trailing data. The edit also stopped the simulator before export.
+
+The signed December review contains 4,031 jobs. Only the 213 supported deliveries entered this experiment, including 32 flagged notices.
+The worker disappeared while publishing job 003296. Recovery reused the 14 visible files in its batch and created only the two missing files.
+The store rejected an append at the wrong predecessor, a reconnect using another header and a duplicate first record claiming another origin.
+A delayed reader retried the exact request after it had committed. The duplicate reply and a second fenced read led to the same pending effects as the first reader.
+The loss of a majority prevented a successful reply. The stored acknowledgement was present after quorum returned.
+
+| Operation on the shared host | Elapsed |
+|---|---:|
+| Median of 13 ordinary batches, including publication | 176 ms |
+| Elect and verify the earlier prefix after killing the isolated leader | 702 ms |
+| Recover after losing a committed reply and killing the second leader | 525 ms |
+| Restart the three peers and audit their journals and inventory | 1,353 ms |
+| Restore the interrupted prefix on fresh peers and complete all deliveries | 2,520 ms |
+
+These timings describe one Rust run and one restoration on the same AMD Ryzen AI Max+ 395, with a local filesystem, ZooKeeper 3.8.4, JDK 17 and 16 notices per batch.
+The eight reconnect reads checked three new records and skipped 100 already checked records in total. Cold reads started at the header.
+The source-only run and its restoration reproduced the same final frame digest. The logical packet digests beginning `0a2f67554cd1` and `6c77547e62f1` still match the prior rehearsal.
+The complete binary file has SHA-256 `6ca8970692bd0010a59db5b037a2351198807d4210a5cc35c562131faa85a3ad`.
+
+With that file as the required control, seed 42 simulated 510 absent writes and 490 lost replies, rejecting 1,000 duplicates and 500 conflicts.
+Its report digest was `f3526b916ee1521ec5bea1a64c3ec0570507d6680f333d01daf97edad6abe4af`.
+[Contract tests](../tools/test_loop_inbox.py) cover invalid cuts, partial inventories and different batch widths.
+A separate differential check compared 111 generated plans, 1,696 frames, 871 lost replies and 433 recoveries. Both readers agreed and rejected 48,900 malformed operations between them.
+
+The peers were disposable processes on a single host. This checks local recovery and reproducibility. It establishes neither independent machine availability nor external receipt of a notification.
+The live watcher did not use this journal.
+
 ## What happens while a group is waiting for confirmation?
 
 **The [conditional writer](../../engine/README.md#commit-a-batch-to-an-external-store) keeps the previous committed state and pending requests visible until the whole proposed frame is confirmed.**

@@ -49,7 +49,9 @@ public final class Journal {
 
     private static boolean matches(ZooKeeper zk, int position, String pin) throws Exception {
         try {
-            return digest(zk.getData(HEAD + "/" + position, false, null)).equals(pin);
+            byte[] bytes = zk.getData(HEAD + "/" + position, false, null);
+            // Position zero stores the initial pin itself. Later positions store whole records.
+            return (position == 0 ? HexFormat.of().formatHex(bytes) : digest(bytes)).equals(pin);
         } catch (KeeperException.NoNodeException missing) {
             return false;
         }
@@ -99,7 +101,7 @@ public final class Journal {
         // The conditional transaction below decides whether the head moved.
         if (expected == confirmed.count()) {
             if (!confirmed.pin().equals(fields[2])) return "CONFLICT";
-        } else if (expected > 0 && !matches(zk, expected, fields[2])) {
+        } else if (!matches(zk, expected, fields[2])) {
             return "CONFLICT";
         }
 
@@ -138,10 +140,15 @@ public final class Journal {
             byte[] header = HexFormat.of().parseHex(args[1]);
             if (header.length != 32) throw new IllegalArgumentException("invalid plan digest");
             try {
-                zk.multi(List.of(create(HEAD, header), create(FENCE, EMPTY)));
+                zk.multi(List.of(create(HEAD, header), create(HEAD + "/0", header), create(FENCE, EMPTY)));
                 journal.confirmed = new Head(0, args[1]);
             } catch (KeeperException.NodeExistsException existing) {
                 journal.confirmed = fence(zk);
+                if (!matches(zk, 0, args[1])) {
+                    System.out.println("CONFLICT");
+                    zk.close();
+                    return;
+                }
             }
             if (lost.get()) uncertain();
             System.out.println("READY");

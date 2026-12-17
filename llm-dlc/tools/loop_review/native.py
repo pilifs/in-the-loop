@@ -61,7 +61,7 @@ def read(raw, op):
     response = []
     emit = lib.emit(lambda data, size: response.append(c.string_at(data, size)))
     if not lib.itl_read_v1(raw, len(raw), request, len(request), emit) or not response:
-        raise ValueError("invalid turn projection")
+        raise ValueError("invalid engine projection")
     return json.loads(response[0])
 
 
@@ -102,6 +102,9 @@ class Prepared:
         if not self._handle:
             raise ValueError("invalid or cyclic engine input for " + next(iter(data)))
         finalize(self, lib.itl_drop_v1, self._handle)
+
+    def read(self, raw, kind, operation):
+        return read(raw, {kind: [self._handle, operation]})
 
     def query(self, operation, *, binary=False):
         return query(operation, self._handle, binary=binary)

@@ -215,6 +215,31 @@ impl Plan {
 }
 
 impl crate::Owner<Plan> {
+    /// The v1 delivery projection has a single slot and admits exactly
+    /// one successful transition per position. A refusal occupies an
+    /// offset without increasing progress, so it cannot pass this check.
+    pub fn delivery_position(&self, accepted: usize) -> Result<(usize, usize), Error> {
+        let expected = self.rule.prefix(accepted)?;
+        if self.states.len() != 1 || self.next_offset() != accepted as u64 || self.state(0) != Some(&expected) {
+            return Err(Error::InvalidState);
+        }
+        Ok((expected.acknowledged, expected.issued))
+    }
+
+    /// Prepare the next delivery event. An acknowledgement must carry
+    /// the actual observations of every output in the pending group.
+    pub fn delivery_input(&self, run: u32, observed: Option<Inventory>) -> Result<Input, Error> {
+        let state = self.state(run).ok_or(Error::InvalidState)?;
+        self.rule.check(state)?;
+        match observed {
+            Some(outputs) => {
+                self.rule.acknowledge(state, &outputs)?;
+                Ok(Input::Acknowledge(outputs))
+            }
+            None => Ok(Input::Issue(self.rule.items[self.rule.issue(state)?].to_vec())),
+        }
+    }
+
     /// Check the complete inventory before proposing any new work.
     /// Use only with a committed owner when resolving delivery.
     pub fn next_action(&self, run: u32, inventory: &Inventory) -> Result<Action<'_>, Error> {

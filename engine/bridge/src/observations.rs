@@ -171,7 +171,7 @@ pub fn assess(close: Close<'_>) -> Option<Vec<u8>> {
 
 /// Return the byte span of the complete canonical array, plus its
 /// provisional result. The span is derived from the borrowed input alone.
-fn project(line: &[u8], resume: Option<&str>) -> Option<Vec<u8>> {
+pub fn project(line: &[u8], resume: Option<&str>) -> Option<Vec<u8>> {
     let frame: Frame<'_> = serde_json::from_slice(line).ok()?;
     let result = frame.body.event.result;
     // The host checks the exact integer type, including wide nonzero
@@ -204,7 +204,7 @@ fn span(input: &[u8], value: &RawValue) -> Option<(usize, usize)> {
     Some((start, end))
 }
 
-fn groups(input: &[u8]) -> Option<Vec<u8>> {
+pub fn groups(input: &[u8]) -> Option<Vec<u8>> {
     let doc: Packet<'_> = serde_json::from_slice(input).ok()?;
     let mut records = Vec::with_capacity(doc.receipts.len());
     for Pair(first, last) in doc.receipts {
@@ -215,19 +215,6 @@ fn groups(input: &[u8]) -> Option<Vec<u8>> {
         records.push((span(input, first)?, end));
     }
     serde_json::to_vec(&(span(input, doc.proposal)?, records)).ok()
-}
-
-#[derive(Deserialize)]
-enum Projection<'a> {
-    Stream(Option<&'a str>),
-    Groups,
-}
-
-pub fn read(input: &[u8], op: &[u8]) -> Option<Vec<u8>> {
-    match serde_json::from_slice(op).ok()? {
-        Projection::Stream(resume) => project(input, resume),
-        Projection::Groups => groups(input),
-    }
 }
 
 /// A recorder is single use. Keep its lock local to the stream and never

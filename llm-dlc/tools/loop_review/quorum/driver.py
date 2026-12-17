@@ -11,7 +11,8 @@ import time
 
 import immutable
 import peers
-from loop_review import digest, encode, native, outbox
+from loop_review import digest, encode, native
+from partition import Partition
 
 
 def require(condition, message):
@@ -33,8 +34,8 @@ class Client:
         return line.rstrip()
 
     def append(self, event):
-        raw = encode(event)
-        print("APPEND", event["position"] - 1, event["previous"], digest(raw), b64encode(raw).decode(),
+        position, previous, raw = event
+        print("APPEND", position - 1, previous, digest(raw), b64encode(raw).decode(),
               file=self.process.stdin, flush=True)
 
     def read(self, after=0, head=None):
@@ -47,21 +48,19 @@ class Client:
                 require(count == str(after + len(events)), "incomplete journal read")
                 return events, (int(count), pin)
             require(line.startswith("EVENT "), f"unexpected journal read · {line}")
-            raw = b64decode(line[6:], validate=True)
-            event = json.loads(raw)
-            require(encode(event) == raw, "journal bytes differ")
-            events.append(event)
+            events.append(b64decode(line[6:], validate=True))
 
 
 @contextmanager
-def client(nodes, peer=None):
+def client(nodes, peer=None, *, wrong_header=False):
     with open("client.log", "ab") as log, subprocess.Popen(
             peers.java + ["Journal", nodes.addresses if peer is None else f"127.0.0.1:{2180 + peer}",
-                          nodes.header], stdin=subprocess.PIPE,
+                          "0" * 64 if wrong_header else nodes.header], stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=log, text=True) as process:
         try:
             connection = Client(process)
-            require(connection.line() == "READY", "client could not establish a write fence")
+            expected = "CONFLICT" if wrong_header else "READY"
+            require(connection.line() == expected, "unexpected journal registration")
             yield connection
         finally:
             if process.poll() is None:
@@ -134,24 +133,35 @@ def refresh(connection, state, measurements, attempted=None):
 
 
 def audit(connection, plan, expected):
-    # After a cold restart read everything, also checking independently
-    # against the source implementation before returning any packet.
     events, end = connection.read()
-    recovered = outbox.Journal(plan, events)
-    require(recovered.position == end, "wrong head on cold restart")
-    require(encode(events) == encode(expected), "recovered journal differs")
-    visible = inventory()
-    observed = recovered.packet(visible)
-    reference = outbox.Journal(plan, events, reference=True).packet(visible)
-    require(encode(observed) == encode(reference), "recovery differs from offline replay")
+    require(end == expected, "wrong head on cold restart")
+    recovered = Partition.recover(plan, events, end, inventory())
+    # These are the exact remote bytes. The reviewed plan supplies the
+    # header whose digest the peers retain as their immutable position zero.
+    path = Path("delivery.itl")
+    raw = b"".join([recovered.header, *events])
+    if path.exists():
+        require(path.read_bytes() == raw, "peers returned different journal bytes")
+    elif recovered.done == len(plan["requests"]):
+        path.write_bytes(raw)
     return recovered
+
+
+def retry(connection, state, event, measurements):
+    # The original write may commit between the empty read and this
+    # retry. Reconcile the fenced bytes in either case before advancing.
+    connection.append(event)
+    reply = connection.line()
+    require(reply in (f"COMMITTED {event.position}", f"DUPLICATE {event.position}"), "retry was not confirmed")
+    require(refresh(connection, state, measurements, event), "retry missing from the fenced read")
+    return reply
 
 
 def commit(connection, state, observed=None):
     event = state.proposal(observed)
     connection.append(event)
-    require(connection.line() == f"COMMITTED {event['position']}", "expected a fresh quorum commit")
-    state.apply(event)
+    require(connection.line() == f"COMMITTED {event.position}", "expected a fresh quorum commit")
+    state.confirm(event)
 
 
 def deliver(connection, state):
@@ -166,7 +176,7 @@ def deliver(connection, state):
 def until_logged(nodes, leader, event):
     # A local append only establishes that the peer received this proposal.
     # It gives no authority to apply it.
-    raw = encode(event)
+    raw = event.frame
     directory = nodes.folders[leader] / "data/version-2"
     deadline = time.monotonic() + 1
     while time.monotonic() < deadline:
@@ -196,7 +206,7 @@ def rehearse(nodes, plan, cut):
     before = nodes.leader()
     measurements = dict(firstLeader=before, fencedReads=0, suffixRecords=0, prefixRecordsSkipped=0)
     times = []
-    state = outbox.Journal(plan)
+    state = Partition(plan)
     with client(nodes, before) as session:
         for _ in range(cut // plan["batch"]):
             times.append(deliver(session, state))
@@ -214,6 +224,12 @@ def rehearse(nodes, plan, cut):
         nodes.start(before)
         nodes.leader()
         with client(nodes, before) as witness:
+            # Another reader saw no new record. Retain that cut to
+            # exercise a retry which loses the race to the first write.
+            records, end = witness.read()
+            lagging = Partition.recover(plan, records, end, inventory())
+            delayed = lagging.proposal()
+            require(delayed == next_event, "restart proposed different bytes")
             session.append(next_event)
             deadline = time.monotonic() + 3
             while True:
@@ -228,14 +244,15 @@ def rehearse(nodes, plan, cut):
     with client(nodes, leader) as session:
         refresh(session, state, measurements)
         measurements.update(lostReplyMs=elapsed(start))
-        session.append(next_event)
-        require(session.line() == f"DUPLICATE {next_event['position']}", "lost duplicate detection")
-        session.append(dict(next_event, requests=[]))
+        response = retry(session, lagging, delayed, measurements)
+        require(response == f"DUPLICATE {next_event.position}", "lost duplicate detection")
+        require(lagging.position == state.position and lagging.pending == state.pending, "retried view diverged")
+        session.append(next_event._replace(frame=next_event.frame + b"!"))
         require(session.line() == "CONFLICT", "accepted a competing writer at the same position")
         # Even at the current version, a writer on a different history
         # cannot append. An empty read must check its predecessor too.
         count, _ = state.position
-        session.append(dict(next_event, position=count + 1, previous="0" * 64))
+        session.append(next_event._replace(position=count + 1, previous="0" * 64))
         require(session.line() == "CONFLICT", "accepted a different predecessor")
         print("READ", count, "0" * 64, file=session.process.stdin, flush=True)
         require(session.line() == "CONFLICT", "accepted a different read boundary")
@@ -271,7 +288,7 @@ def rehearse(nodes, plan, cut):
         if state.pending:
             outputs = inventory()
             require(not state.missing(outputs), "lost output during majority recovery")
-            commit(session, state, {r["effect"]: outputs[r["effect"]] for r in state.pending})
+            retry(session, state, ack, measurements)
         measurements.update(restoredMs=elapsed(start))
         nodes.start(follower)
         nodes.leader()
@@ -285,9 +302,16 @@ def rehearse(nodes, plan, cut):
     for i in peers.IDS:
         nodes.start(i)
     nodes.leader()
+    with client(nodes, wrong_header=True):
+        pass
     for peer in peers.IDS:
         with client(nodes, peer) as session:
-            recovered = audit(session, plan, state.events)
+            recovered = audit(session, plan, state.position)
+            if peer == peers.IDS[0]:
+                # An identical first record cannot be retried on another registration.
+                first = Partition(plan).proposal()
+                session.append(first._replace(previous="0" * 64))
+                require(session.line() == "CONFLICT", "first retry bypassed the original header")
     measurements.update(restartMs=elapsed(start), ordinaryBatches=len(times), ordinaryMs=round(sum(times), 2))
     if times:
         measurements.update(medianBatchMs=statistics.median(times), p95BatchMs=sorted(times)[int(.95 * len(times))])
@@ -298,11 +322,10 @@ def rebuild(nodes, plan, backup):
     """Recreate only the private, deterministic files whose digests the backup reports."""
     start = time.monotonic()
     with client(nodes) as session:
-        state = outbox.Journal(plan)
+        state = Partition(plan)
         require(session.read() == ([], state.position), "recovery requires an empty journal")
         observed = None
-        for event in backup["events"]:
-            require(encode(state.proposal(observed)) == encode(event), "unexpected backup event")
+        for _ in backup["events"]:
             commit(session, state, observed)
             if state.pending:
                 chosen = [r for r in state.pending if r["effect"] in backup["outputs"]]
@@ -310,16 +333,16 @@ def rebuild(nodes, plan, backup):
                 require(len(created) == len(chosen), "duplicate backup output")
             else:
                 observed = None
-        state = audit(session, plan, backup["events"])
+        state = audit(session, plan, state.position)
         require(encode(state.packet(inventory())) == encode(backup), "backup restoration differs")
-        metrics = dict(restoredMs=elapsed(start), restoredEvents=len(state.events), restoredOutputs=len(inventory()))
+        metrics = dict(restoredMs=elapsed(start), restoredEvents=state.position[0], restoredOutputs=len(inventory()))
         if state.pending:
             created, observed = repair(state)
             metrics.update(reused=len(observed) - len(created), created=len(created))
             commit(session, state, observed)
         while state.done < len(plan["requests"]):
             deliver(session, state)
-        state = audit(session, plan, state.events)
+        state = audit(session, plan, state.position)
         return state.packet(inventory()), dict(metrics, completedMs=elapsed(start))
 
 
@@ -329,12 +352,14 @@ def main():
     cut = changed[0] if changed else len(plan["requests"]) // 2
     Path("inbox").mkdir()
     with peers.cluster() as nodes:
-        nodes.header = outbox.Journal(plan).head
+        nodes.header = Partition(plan).position[1]
         if Path("backup.json").exists():
             packet, measurements = rebuild(nodes, plan, json.loads(Path("backup.json").read_bytes()))
         else:
             packet, measurements = rehearse(nodes, plan, cut)
     Path("journal.json").write_bytes(encode(packet) + b"\n")
+    raw = Path("delivery.itl").read_bytes()
+    measurements.update(frameBytes=len(raw), frameSha256=digest(raw), engineHead=raw[-64:].decode("ascii"))
     measurements["engine"] = "rust" if native.library() else "python"
     print(json.dumps(measurements, indent=2))
 

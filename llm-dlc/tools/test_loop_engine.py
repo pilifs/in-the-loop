@@ -492,11 +492,11 @@ class ReviewEngine(unittest.TestCase):
         while reference.done < len(selected["requests"]):
             issue = reference.proposal()
             reference.apply(issue)
-            events.append(dict(run=0, input=dict(Issue=outbox._items(issue["requests"]))))
+            events.append(dict(run=0, input=dict(Issue=outbox.items(issue["requests"]))))
             ack = reference.proposal(reference.expected())
             reference.apply(ack)
             events.append(dict(run=0, input=dict(Acknowledge=ack["acknowledge"])))
-        partial = dict(outbox._items(selected["requests"][:37]))
+        partial = dict(outbox.items(selected["requests"][:37]))
         result = dict(interrupted=5, visible=partial, head=dict(next=len(events)), events=events)
         with mock.patch.object(native, "library", return_value=True), mock.patch.object(
                 native, "query", return_value=dict(Ok=result)):

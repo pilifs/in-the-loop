@@ -1386,7 +1386,12 @@ A reconnect checks at most one new record and scans only issued items, with one 
 Storage includes all predicted records and states. For unpredictable responses use [Feed](src/journal/feed.rs).
 A cold restart still checks every record from the beginning.
 
-The [three-peer exercise](../llm-dlc/tools/loop_review/recovery.md#exercise-the-cluster) uses that cursor inside the isolated driver.
+The [three-peer exercise](../llm-dlc/tools/loop_review/recovery.md#exercise-the-cluster) now uses the [conditional writer](#commit-a-batch-to-an-external-store).
+Its logical exports still replay through the prepared cursor. The live experiment stages only the next frame.
+The [transport adapter](bridge/src/replica.rs) requires one accepted transition per child, an immutable header digest and a full inventory at reconciliation.
+For a complete export, `delivery::experiment::against` takes the stream name and SHA-256 of the entire binary journal.
+It verifies a synchronous control against that digest before checking every interruption against the control's bytes, effect keys and final state.
+
 The `--inbox` benchmark above also reports the median cost of resolving an absent final acknowledgement at the penultimate cut.
 It compares the retained cursor with a complete rebuild from the decoded plan and prefix, both including the inventory check.
 It then supplies the committed acknowledgement and requires exact packet equality.

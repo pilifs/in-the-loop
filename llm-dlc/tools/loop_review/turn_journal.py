@@ -6,12 +6,9 @@ contain only positional fields. Neither encoding includes the prompt text.
 import json
 
 from . import digest, encode, native
+from .journal import append, wire
 
 GROUP = 256
-
-
-def _wire(value):
-    return json.dumps(value, separators=(",", ":")).encode("ascii")
 
 
 def _receipt(head, i, request, outcome, cause, reply):
@@ -19,19 +16,11 @@ def _receipt(head, i, request, outcome, cause, reply):
     return digest(encode(["itl-turn-receipt/v1", head, i, request, [outcome, cause], reply, effects]))
 
 
-def _frame(raw, payload):
-    pin = digest(payload)
-    raw.extend(len(payload).to_bytes(4, "little"))
-    raw.extend(payload)
-    raw.extend(pin.encode("ascii"))
-    return pin
-
-
 def reference(sha, tape, replay):
     """Reconstruct the exact group commits using the source-only turn rule."""
     raw = bytearray()
     identity = dict(stream=sha, revision="turn-review/v1", slots=1)
-    head = _frame(raw, _wire(["itl-journal/v1", identity, None]))
+    head = append(raw, wire(["itl-journal/v1", identity, None]))
     baseline = [(s, launch, gap, before, before, reply) for s, launch, gap, before, _, reply in tape]
     blocked, proposed = {}, {}
     original, edited = replay(baseline, blocked), replay(tape, proposed)
@@ -50,7 +39,7 @@ def reference(sha, tape, replay):
                 observed = dict(Recorded=answer)
             else:
                 observed = "Unknown"
-            outputs.append(_wire([observed, []]))
+            outputs.append(wire([observed, []]))
             after, prior = next(edited)
             if after == "fresh":
                 requests.append([i, requested])
@@ -59,12 +48,12 @@ def reference(sha, tape, replay):
         # Blockers in the human-facing rule are one-based. The journal
         # stores offsets and orders context keys as unsigned integers.
         state = {k: blocked[k] - 1 for k in sorted(blocked)}
-        head = _frame(raw, b"\n".join([_wire([head, start, inputs]), *outputs, _wire([0, state])]))
+        head = append(raw, b"\n".join([wire([head, start, inputs]), *outputs, wire([0, state])]))
         for i, pair in enumerate(decisions, start):
             pairs.append([_receipt(head, i, *arm) for arm in pair])
     after = {k: proposed[k] - 1 for k in sorted(proposed)}
-    return dict(head=dict(next=len(tape), sha256=head), beforeState=digest(_wire(state)),
-                afterState=digest(_wire(after)), receipts=pairs, requests=requests), raw
+    return dict(head=dict(next=len(tape), sha256=head), beforeState=digest(wire(state)),
+                afterState=digest(wire(after)), receipts=pairs, requests=requests), raw
 
 
 def _check(report, tape, trace, raw):

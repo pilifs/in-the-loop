@@ -1,5 +1,6 @@
 """Ordered requests and acknowledgements for a shadow copy of the assembly inbox."""
 from copy import deepcopy
+import hashlib
 import json
 from threading import RLock
 
@@ -30,10 +31,46 @@ def plan(report, batch):
     return dict(reviewSha256=review, batch=batch, requests=requests)
 
 
-def _items(rows):
+def items(rows):
     if not isinstance(rows, list) or any(not isinstance(r, dict) or "effect" not in r for r in rows):
         raise ValueError("invalid inbox request batch")
     return [(r["effect"], digest(encode(r) + b"\n")) for r in rows]
+
+
+def header(plan):
+    from . import journal
+    return journal.delivery_header(plan["reviewSha256"], plan["batch"], items(plan["requests"]))
+
+
+def frame(parent, event, done):
+    """Encode an already verified v1 decision in the engine journal."""
+    from . import journal
+    step = (dict(Issue=items(event["requests"])) if "requests" in event
+            else dict(Acknowledge=event["acknowledge"]))
+    return journal.delivery_frame(parent, event["position"] - 1, done, step)
+
+
+def frames(plan, events):
+    """Independent encoder for an ordered, verified logical prefix."""
+    raw = header(plan)
+    yield raw
+    done = 0
+    for event in events:
+        raw = frame(raw[-64:].decode("ascii"), event, done)
+        yield raw
+        done += len(event.get("acknowledge", ()))
+
+
+def check_frames(stream, plan, events):
+    """Require every byte, including grouping, order and EOF."""
+    h = hashlib.sha256()
+    for raw in frames(plan, events):
+        if stream.read(len(raw)) != raw:
+            raise ValueError("engine journal differs from verified inbox events")
+        h.update(raw)
+    if stream.read(1):
+        raise ValueError("engine journal continues beyond the verified inbox")
+    return h.hexdigest()
 
 
 class Journal:
@@ -146,7 +183,7 @@ class Journal:
     def expected(self):
         if self._cursor:
             return dict(self._query("Pending"))
-        return dict(_items(self._pending))
+        return dict(items(self._pending))
 
     def apply(self, event):
         with self._lock:
@@ -291,7 +328,7 @@ def require_prefix(prior, packet):
         raise ValueError("missing events or outputs from the earlier inbox journal")
 
 
-def compare(report, path, earlier=None, expected=None):
+def compare(report, path, earlier=None, expected=None, *, engine_journal=None):
     from .bundle import read
 
     packet = read(path)
@@ -299,6 +336,9 @@ def compare(report, path, earlier=None, expected=None):
     result = replay.verify(packet)
     if expected is not None and result["journalSha256"] != expected:
         raise ValueError("inbox journal differs from the supplied pin")
+    if engine_journal is not None:
+        with engine_journal.open("rb") as stream:
+            result["engineJournalSha256"] = check_frames(stream, replay.plan, packet["events"])
     if earlier is not None:
         prior = read(earlier)
         before = replay.verify(prior)
@@ -318,6 +358,8 @@ def describe(result):
           f"{result['acknowledged']} of {result['supported']} supported deliveries acknowledged · "
           f"{result['flagged']} flagged among them")
     print("Checked journal ·", result["journalSha256"])
+    if "engineJournalSha256" in result:
+        print("Checked engine journal ·", result["engineJournalSha256"])
     print("Local experiment only. The import signature covers neither the journal nor execution.")
 
 
@@ -337,7 +379,7 @@ def _packets(selected, result):
         step = entry["input"]
         if "Issue" in step:
             event = journal.proposal()
-            expected = {"Issue": _items(event["requests"])}
+            expected = {"Issue": items(event["requests"])}
         else:
             event = journal.proposal(journal.expected())
             expected = {"Acknowledge": event["acknowledge"]}
@@ -353,7 +395,7 @@ def _packets(selected, result):
     return cut, complete
 
 
-def simulate(report, seed, runs, batch):
+def simulate(report, seed, runs, batch, *, engine_journal=None):
     """Exercise a checked projection. No effects leave the memory store."""
     from . import native
 
@@ -364,13 +406,18 @@ def simulate(report, seed, runs, batch):
     selected = plan(report, batch)
     requests = selected["requests"]
     index = next((i for i, r in enumerate(requests) if r["before"] != r["flagged"]), len(requests) // 2)
-    reply = native.query({"Failures": [batch, _items(requests), index, seed, runs]})
+    inputs = [batch, items(requests), index, seed, runs]
+    if engine_journal is not None:
+        with engine_journal.open("rb") as stream:
+            pin = hashlib.file_digest(stream, "sha256").hexdigest()
+        inputs.append([selected["reviewSha256"], pin])
+    reply = native.query({"Failures": inputs})
     if "Err" in reply:
         raise ValueError(f"seed {seed} · {reply['Err']}")
     result = reply["Ok"]
     cut, final = _packets(selected, result)
     if (result["interrupted"] != 2 * (index // batch) + 1 or result["head"]["next"] != len(final["events"])
-            or cut["outputs"] != dict(_items(requests[:index + 1]))):
+            or cut["outputs"] != dict(items(requests[:index + 1]))):
         raise ValueError("simulation missed the selected interruption or final head")
     info = dict(schema="factory-delivery-simulation/v1", seed=seed, runs=runs, batch=batch,
                 reviewSha256=selected["reviewSha256"], engineHead=result["head"], focus=requests[index]["job"],
@@ -379,6 +426,11 @@ def simulate(report, seed, runs, batch):
                 interrupted=result["interrupted"], visible=len(cut["outputs"]),
                 counts={k: result[k] for k in ("absent", "lost", "reused", "missing", "duplicates", "conflicts")},
                 batches=result["batches"])
+    if engine_journal is not None:
+        with engine_journal.open("rb") as stream:
+            if check_frames(stream, selected, final["events"]) != pin:
+                raise ValueError("delivery journal changed during the experiment")
+        info.update(schema="factory-delivery-simulation/v2", engineJournalSha256=pin)
     return info, cut, final
 
 
@@ -395,11 +447,12 @@ def run(args):
         source = dict(kind="numbered review", manifestSha256=evidence["manifestSha256"],
                       publisher=evidence["publisher"], jobs=len(report["rows"]))
     else:
-        if args.publisher or args.receipt or args.out or args.save_cut:
+        if args.publisher or args.receipt or args.out or args.save_cut or args.engine_journal:
             raise ValueError("publisher, receipt and journal output options require --inbox")
         report = _generated()
         source = dict(kind="generated", jobs=len(report["rows"]))
-    info, cut, final = simulate(report, args.seed, args.runs, args.batch if args.batch is not None else 16)
+    info, cut, final = simulate(report, args.seed, args.runs, args.batch if args.batch is not None else 16,
+                                engine_journal=args.engine_journal)
     info["source"] = source
     pin = digest(encode(info))
     if args.expect is not None and args.expect != pin:
@@ -412,6 +465,8 @@ def run(args):
     if args.json:
         print(encode(info).decode())
     else:
+        if args.engine_journal:
+            print("Reproduced engine journal ·", info["engineJournalSha256"])
         counts = info["counts"]
         print(f"Seed {args.seed} · {args.runs:,} simulated worker restarts · {source['kind']} · "
               f"{info['supported']:,} supported of {source['jobs']:,} jobs · {info['flagged']:,} flagged")

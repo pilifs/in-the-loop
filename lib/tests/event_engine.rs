@@ -1499,6 +1499,8 @@ fn delivery_recovers_a_partial_inventory_and_never_acknowledges_a_different_effe
     ).unwrap();
     assert_eq!(restored.reconcile(0, &inventory).unwrap(), [Pending, Visible, Unrequested]);
     assert_eq!(restored.reconcile(1, &inventory), Err(Error::InvalidState));
+    assert_eq!(restored.delivery_position(1), Ok((0, 2)));
+    assert_eq!(restored.delivery_input(0, Some(inventory.clone())), Err(Error::UnexpectedAcknowledgement));
     let wrong = Input::Acknowledge(inventory.clone());
     restored.replay(1, &[Event { run: 0, input: wrong.clone() }], |_, result, effects| {
         assert_eq!(result, Err(Error::UnexpectedAcknowledgement));
@@ -1508,6 +1510,11 @@ fn delivery_recovers_a_partial_inventory_and_never_acknowledges_a_different_effe
 
     inventory.insert("a".into(), "a-digest".into());
     let ack = Input::Acknowledge(inventory.clone());
+    // The input is admissible now but the intervening refusal means
+    // this history cannot be imported as a successful v1 prefix.
+    assert_eq!(restored.delivery_input(0, Some(inventory.clone())), Ok(ack.clone()));
+    assert_eq!(restored.delivery_position(1), Err(Error::InvalidState));
+    assert_eq!(restored.delivery_position(2), Err(Error::InvalidState));
     let partial = vec![issue.clone(), ack.clone()];
     assert_eq!(verify(plan.clone(), vec![issue.clone(), wrong, ack.clone()], &inventory),
                Err(Error::UnexpectedAcknowledgement));
@@ -2295,6 +2302,22 @@ fn seeded_delivery_exercises_every_batch_and_retains_the_control() {
     assert_eq!(a.head, b.head);
     assert_eq!(a.events, b.events);
     assert_eq!(a.head.next, 4);
+    let id = Identity { stream: "review", revision: "delivery/v1", slots: 1 };
+    let mut journal = journal::Conditional::new(id, plan.clone()).unwrap();
+    let mut bytes = journal.header().to_vec();
+    for (i, event) in a.events.iter().enumerate() {
+        journal.stage(i as u64, std::slice::from_ref(event)).unwrap();
+        let (head, frame) = journal.proposal().unwrap();
+        let end = head.clone();
+        bytes.extend_from_slice(frame);
+        assert_eq!(journal.confirm(&end).unwrap(), [Ok(())]);
+    }
+    let pin = journal::sha256_hex(&bytes);
+    assert!(experiment::against(&plan, 63, 42, 1, "another", &pin).is_err());
+    let verified = experiment::against(&plan, 63, 42, 8, id.stream, &pin).unwrap();
+    assert_eq!(&verified.head, journal.head());
+    assert_ne!(verified.head, a.head);
+    assert_eq!(verified.events, a.events);
     assert_eq!((a.interrupted, a.visible.len()), (1, 64));
     assert_eq!((b.interrupted, b.visible.len()), (3, 65));
     assert_eq!((a.duplicates, a.conflicts), (16, 8));

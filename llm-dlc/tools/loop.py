@@ -104,6 +104,7 @@ def parser():
         mode.add_argument("--failures", action="store_true", help="exercise interrupted delivery in the Rust engine")
         sim.add_argument("--inbox", type=Path, help="use a signed review for --failures instead of generated observations")
         sim.add_argument("--publisher", help="required publisher fingerprint for --inbox")
+        sim.add_argument("--engine-journal", type=Path, help="require all simulated deliveries to reproduce these frames")
         sim.add_argument("--receipt", type=Path, help="use a reviewed proposal for the signed inbox")
         sim.add_argument("--batch", type=int, help="requests in each delivery batch for --failures (default 16)")
         sim.add_argument("--save-cut", type=Path, help="save the first simulated interruption of the signed inbox")
@@ -224,6 +225,7 @@ def parser():
             p.add_argument("--check-runner", action="store_true", help="compute answers with this reader’s own runner code")
             p.add_argument("--expect-answers", metavar="SHA256", help="require this digest of the answer file")
             p.add_argument("--inbox-journal", type=Path, help="replay shadow inbox deliveries on a numbered review")
+            p.add_argument("--engine-journal", type=Path, help="also check the native frames for these inbox events")
             p.add_argument("--from-journal", type=Path, help="also require this earlier prefix and all its outputs")
             p.add_argument("--expect-journal", metavar="SHA256", help="require this digest of the inbox journal")
             p.add_argument("--branch", type=Path, help="attach a separately executed test observation")
@@ -616,7 +618,7 @@ def main():
                 sys.addaudithook(offline)
                 return outbox.run(args)
             if any(value is not None for value in (args.inbox, args.publisher, args.receipt, args.batch,
-                                                    args.save_cut, args.out)):
+                                                    args.save_cut, args.out, args.engine_journal)):
                 raise ValueError("delivery simulation options require --failures")
             if args.workflows:
                 from loop_review import ROOT
@@ -703,13 +705,14 @@ def main():
                 request = witness.challenge(report, evidence)
                 files.put(args.challenge, encode(request) + b"\n")
                 print("Runner challenge · SHA-256", digest(encode(request)), file=sys.stderr)
-        if (args.from_journal or args.expect_journal is not None) and not args.inbox_journal:
-            raise ValueError("--from-journal and --expect-journal need --inbox-journal")
+        if (args.engine_journal or args.from_journal or args.expect_journal is not None) and not args.inbox_journal:
+            raise ValueError("--engine-journal, --from-journal and --expect-journal need --inbox-journal")
         if args.inbox_journal:
             from loop_review import outbox
             if not evidence or args.answers or args.check_runner:
                 raise ValueError("check an inbox journal against a numbered review without implementation answers")
-            journal = outbox.compare(report, args.inbox_journal, args.from_journal, args.expect_journal)
+            journal = outbox.compare(report, args.inbox_journal, args.from_journal, args.expect_journal,
+                                     engine_journal=args.engine_journal)
         if args.questions or args.draft_rule or args.answers or args.check_runner:
             from loop_review import implementation
             if packet or args.job:
@@ -756,6 +759,8 @@ def main():
         if journal:
             item = next((r for r in journal["rows"] if r["job"] == args.job), None)
             row = dict(row, shadowDelivery=item, journalSha256=journal["journalSha256"])
+            if "engineJournalSha256" in journal:
+                row["engineJournalSha256"] = journal["engineJournalSha256"]
         if observed:
             row = dict(row, progress=next((r["steps"] for r in observed["rows"] if r["id"] == args.job), []))
         print(json.dumps(row, indent=2, sort_keys=True))

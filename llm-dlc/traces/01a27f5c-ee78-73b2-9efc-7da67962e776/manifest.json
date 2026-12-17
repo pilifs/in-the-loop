@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T07:08:46.397Z",
-  "duration_seconds": 58199,
+  "ended": "2026-12-17T07:23:25.084Z",
+  "duration_seconds": 59078,
   "stats": {
     "turns": 29,
-    "api_calls": 4747,
-    "tool_calls": 8483,
-    "tool_errors": 117,
+    "api_calls": 4811,
+    "tool_calls": 8605,
+    "tool_errors": 119,
     "compactions": 28,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 9450157,
-      "output_tokens": 1809241,
-      "cache_read_input_tokens": 1058148166,
+      "input_tokens": 9532433,
+      "output_tokens": 1837620,
+      "cache_read_input_tokens": 1075028521,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4277,
-    "Bash": 3906,
+    "exec": 4339,
+    "Bash": 3965,
     "apply_patch": 109,
     "spawn_agent": 86,
-    "followup_task": 67,
+    "followup_task": 68,
     "send_message": 35,
     "list_agents": 3
   },
@@ -528,24 +528,24 @@
     {
       "index": 28,
       "started": "2026-12-17T06:59:01.817Z",
-      "ended": "2026-12-17T07:08:46.397Z",
+      "ended": "2026-12-17T07:23:25.084Z",
       "turns": 1,
-      "api_calls": 55,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 216686,
-        "output_tokens": 17411,
-        "cache_read_input_tokens": 9037716,
+        "input_tokens": 298962,
+        "output_tokens": 45790,
+        "cache_read_input_tokens": 25918071,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 222885
+      "peak_context_tokens": 303398
     }
   ],
   "log": {
-    "sha256": "7f49de0135097f11408ee07e498662923d2abd6ce723abf37daaaffe68e2c54e",
-    "bytes": 72429546,
-    "lines": 38517,
+    "sha256": "f57e8d31252490d9dde023c38ee269a03889f0a83a4855849522a295f12f1666",
+    "bytes": 73128539,
+    "lines": 39048,
     "gzip_bytes": null,
-    "cutId": "642849a1ce0d7bb2a82d83b73faabaf22b5cc60780492ba67c0d099fc8d82c7a",
+    "cutId": "70677bdd27bdf01ceb69afdb9d28ed7181fcb693ea98cb27346570897225feb3",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1454,6 +1454,14 @@
       "summary": "Stage native journal groups for conditional storage",
       "body": "Give an external store exactly the frame the local writer would commit. Only a confirmed batch changes states and pending effects. A fenced read with no new record keeps the same proposal available in case the read raced the write. Checked 201,271 generated events against synchronous commit, both Cargo profiles, documentation and all 548 selected tests.",
       "log_sha256": "7f49de0135097f11408ee07e498662923d2abd6ce723abf37daaaffe68e2c54e"
+    },
+    {
+      "change_id": "ksotprlomoslslvynqksyvqoslowkpvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replicate Rust journal frames and replay them through the simulation and offline reader",
+      "body": "Use the same staged delivery and recorded effects on disposable ZooKeeper peers as in the local journal. Check registration even for stale retries of the first event, and reconcile an uncertain reply against the actual fenced bytes and inventory. Preserve existing JSON packets and let a teammate verify the complete binary export. Three local peers, restoration and 500 fault schedules produced identical journal bytes for each of two proposals. Both Cargo profiles and all 3,167 selected tests passed.",
+      "log_sha256": "f57e8d31252490d9dde023c38ee269a03889f0a83a4855849522a295f12f1666"
     }
   ],
   "logs": {
@@ -2471,6 +2479,15 @@
       "lines": 38517,
       "gzip_bytes": null,
       "cutId": "642849a1ce0d7bb2a82d83b73faabaf22b5cc60780492ba67c0d099fc8d82c7a",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "f57e8d31252490d9dde023c38ee269a03889f0a83a4855849522a295f12f1666": {
+      "url": null,
+      "bytes": 73128539,
+      "lines": 39048,
+      "gzip_bytes": null,
+      "cutId": "70677bdd27bdf01ceb69afdb9d28ed7181fcb693ea98cb27346570897225feb3",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }
