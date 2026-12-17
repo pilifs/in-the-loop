@@ -26,12 +26,19 @@ impl Trace {
     fn check(
         &self, ceiling: f64, window: f64, polls: impl Iterator<Item = f64>,
     ) -> Result<State, Invalid> {
+        self.replay_on(ceiling, window, polls, |_, _, _| Ok(()))
+    }
+
+    pub(super) fn replay_on(
+        &self, ceiling: f64, window: f64, polls: impl Iterator<Item = f64>,
+        mut record: impl FnMut(usize, Option<f64>, u64) -> Result<(), Invalid>,
+    ) -> Result<State, Invalid> {
         let rule = StepProgress::new(self.timeout, ceiling, window)?;
         let mut state = State::default();
         let mut effects = Vec::with_capacity(1);
         let mut samples = self.samples.iter();
         let mut at = At { offset: 0, run: 0 };
-        for elapsed in polls {
+        for (index, elapsed) in polls.enumerate() {
             rule.transition(&mut state, at, &Input::Poll(elapsed), &mut effects)?;
             at.offset += 1;
             if let Some(request) = effects.pop() {
@@ -41,6 +48,7 @@ impl Trace {
                 }
                 let input = Input::Sample { requested_at: request.requested_at, cpu, bytes };
                 rule.transition(&mut state, at, &input, &mut effects)?;
+                record(index, cpu, bytes)?;
                 at.offset += 1;
             }
             if state.stopped.is_some() {

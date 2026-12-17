@@ -2,7 +2,7 @@
 //! names, source locations and legacy diagnostics stay with the caller.
 use itl_engine::budget::{sweep::{Index, Outcome, Proposal, Row, Terms}, Source};
 
-use itl_engine::timeout::comparison::{Decision, Evidence, Sequence, Step, Summary};
+use itl_engine::timeout::comparison::{Arm, Decision, Evidence, Sequence, Step, Summary};
 use serde::Serialize;
 
 pub struct Review {
@@ -67,7 +67,7 @@ struct Analysis<T> {
 }
 
 impl Review {
-    pub fn observed(base: Terms, inputs: Vec<(Row, Vec<Evidence>)>) -> Option<Self> {
+    pub fn observed(base: Terms, inputs: Vec<(Row, Vec<Recording>)>) -> Option<Self> {
         let mut rows = Vec::with_capacity(inputs.len());
         let mut clocks = Vec::with_capacity(inputs.len());
         for (row, observations) in inputs {
@@ -77,7 +77,7 @@ impl Review {
                     return None;
                 }
                 for (stage, recording) in req.stages.iter().zip(observations) {
-                    steps.push(recording.prepare(stage.before, req.ceiling, stage.elapsed, TOLERANCE).ok()?);
+                    steps.push(recording.prepare(stage.before, req.ceiling, stage.elapsed)?);
                 }
             } else if !observations.is_empty() {
                 return None;
@@ -116,7 +116,20 @@ impl Review {
     }
 }
 
-pub type Change = (f64, f64, Option<f64>, Evidence);
+#[derive(serde::Deserialize)]
+pub struct Recording(
+    Option<f64>, Option<Arm>, Option<(f64, Option<Arm>)>,
+    #[serde(default)] Option<Vec<f64>>,
+);
+
+impl Recording {
+    fn prepare(self, before: f64, ceiling: f64, elapsed: Option<f64>) -> Option<Step> {
+        let Recording(window, live, preview, polls) = self;
+        Evidence { window, live, preview }.prepare_on(before, ceiling, elapsed, TOLERANCE, polls).ok()
+    }
+}
+
+pub type Change = (f64, f64, Option<f64>, Recording);
 
 /// The caller supplies only changed stages, in order within each sequence.
 pub fn decisions(rows: Vec<(f64, Vec<Change>)>) -> Option<Vec<u8>> {
@@ -126,7 +139,7 @@ pub fn decisions(rows: Vec<(f64, Vec<Change>)>) -> Option<Vec<u8>> {
         let row = u32::try_from(row).ok()?;
         let mut sequence = Sequence::default();
         for (position, (before, after, elapsed, evidence)) in stages.into_iter().enumerate() {
-            let step = evidence.prepare(before, ceiling, elapsed, TOLERANCE).ok()?;
+            let step = evidence.prepare(before, ceiling, elapsed)?;
             let decision = sequence.compare(position, &step, after).ok()??;
             totals.observe(row, decision);
             details.push(decision);

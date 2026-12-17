@@ -65,7 +65,7 @@ enum Prepare {
     Resources(f64, Vec<Option<resources::Observation>>, Vec<resources::Tie>),
     Budget(budget::Policy, budget::Policy, Vec<budget::Observation>),
     Policies(budget::sweep::Terms, Vec<budget::sweep::Row>),
-    ObservedPolicies(budget::sweep::Terms, Vec<(budget::sweep::Row, Vec<timeout::comparison::Evidence>)>),
+    ObservedPolicies(budget::sweep::Terms, Vec<(budget::sweep::Row, Vec<budgets::Recording>)>),
 }
 
 struct Registry {
@@ -147,6 +147,7 @@ enum Operation<'a> {
     Cutovers(Vec<precedence::Step>, Vec<[bool; 3]>, usize, Vec<usize>),
     Causal(u64, u64, Vec<(u32, causal::Cause)>, Vec<causal::Step>, Vec<Option<u64>>),
     Timeout(Vec<(f64, f64, Vec<timeout::Trace>)>),
+    Polls(f64, f64, Vec<timeout::Trace>, Vec<f64>),
     Cover(Vec<cover::Group>),
     Inbox(Box<serde_json::value::RawValue>),
     Continuity(Vec<continuity::Occurrence>),
@@ -341,6 +342,12 @@ pub unsafe extern "C" fn itl_query_v1(
                 serde_json::to_vec(&results).ok()
             }
             Operation::Stalls(rows) => budgets::decisions(rows),
+            Operation::Polls(ceiling, window, traces, polls) => {
+                let result = timeout::Timeline::verify(polls, ceiling, window, &traces).map(|(_, arms)| {
+                    arms.into_iter().map(|arm| (arm.stopped, arm.overran)).collect::<Vec<_>>()
+                });
+                serde_json::to_vec(&result).ok()
+            }
             Operation::Timeout(histories) => {
                 let results: Vec<_> = histories.into_iter().map(|(ceiling, window, traces)| {
                     timeout::shared(&traces, ceiling, window).map(|arms| {

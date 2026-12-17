@@ -1,7 +1,7 @@
 //! From the repository root run
 //! `python3 engine/timeout_oracle.py | cargo run --offline --manifest-path engine/Cargo.toml --example timeout`.
 
-use itl_engine::timeout::{Input, Reading, SampleRequest, State, StepProgress, Stop, Trace};
+use itl_engine::timeout::{Input, Reading, SampleRequest, State, StepProgress, Stop, Timeline, Trace, Trial};
 use itl_engine::{Event, Owner};
 use std::io;
 
@@ -75,6 +75,12 @@ fn main() -> serde_json::Result<()> {
             last: state.last_poll,
         };
         assert_eq!(&trace.replay(*ceiling, *window).unwrap(), state, "compressed replay");
+        let polls = rows.iter().filter(|r| r.1.is_none()).map(|r| r.0).collect();
+        let samples = trace.samples.len();
+        let (clock, checked) = Timeline::verify(polls, *ceiling, *window, &[trace]).unwrap();
+        assert_eq!(checked, [*state]);
+        let stop = state.stopped.map(|reason| (clock.polls().len() - 1, reason));
+        assert_eq!(clock.replay(*timeout, *window), Ok(Trial::Complete { samples, stop }));
         events += owner.next_offset();
     }
     println!(

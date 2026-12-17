@@ -311,6 +311,8 @@ The [turn rule](engine/src/turns.rs) checks historical reply reuse on request co
 [One writer](engine/src/lib.rs) applies the same rule at each partition offset and exposes proposed effects for comparison.
 The [timeout transition](engine/src/timeout.rs) shadows [the runner policy](jobs/timeout_policy.py).
 Its [history reader](engine/src/timeout/history.rs) reconstructs sample requests and terminal polls from compressed journals.
+Given a complete poll sequence, the [timeline](engine/src/timeout/timeline.rs) checks both arms on every applicable poll and indexes measurements by occurrence.
+For a changed threshold or sampling window it skips idle polls and stops at the first unmeasured request or proposed stop.
 The [script adapter](llm-dlc/tools/loop_review/rules.py) checks projected input types and applies the same transition to live and preview observations on their shared clock.
 [Raw imports, capture and disclosure](llm-dlc/tools/loop_review/progress.md#check-the-original-clock) share its checks on recorded decisions and poll bounds.
 Capture and disclosure batch the standalone journals of each job. Complete previews cover both arms together.

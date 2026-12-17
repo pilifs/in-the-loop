@@ -2842,6 +2842,61 @@ mod stall_comparison {
     }
 
     #[test]
+    fn complete_clocks_distinguish_an_earlier_stop_from_an_unmeasured_request() {
+        let build = |e: Evidence, times| e.prepare_on(8., 12., Some(6.), 0., Some(times));
+        let step = build(paired(), vec![0.25, 2., 3., 4., 6.]).unwrap();
+        let decide = |n| Sequence::default().compare(0, &step, n).unwrap().unwrap();
+        // A change below the preview threshold still requests exactly the
+        // recorded samples. At equality the first request moves to poll 2.
+        assert_eq!(decide(0.25), Measured { change: Change::Stop, samples: 2, stop: Some(3) });
+        assert_eq!(decide(2.), Missing { samples: 0, poll: 2 });
+        assert_eq!(decide(3.), Missing { samples: 1, poll: 4 });
+        assert_eq!(decide(6.), Measured { change: Change::Same, samples: 0, stop: None });
+        for threshold in [0.25, 2., 3.] {
+            let mut sequence = Sequence::default();
+            sequence.compare(5, &step, threshold).unwrap();
+            assert_eq!(sequence.compare(6, &step, 6.), Ok(Some(Blocked(5))));
+        }
+        for bad in [vec![2., 6.], vec![1.5, 2., 4., 6.], vec![2., 4., 3., 6.],
+                    vec![2., 4., f64::NAN, 6.], vec![2., 4., 5.9]] {
+            assert!(build(paired(), bad).is_err());
+        }
+        let mut disputed = paired();
+        disputed.live.as_mut().unwrap().overran = true;
+        assert_eq!(build(disputed, vec![2., 4., 6.]).unwrap_err(), Invalid::DecisionMismatch);
+    }
+
+    #[test]
+    fn repeated_times_keep_position_and_candidates_can_mix_both_observed_arms() {
+        use timeout::{Timeline, Trace, Trial::*};
+        let live = Trace {
+            timeout: 3., last: Some(6.),
+            samples: vec![Reading(4., Some(1.), 3), Reading(6., Some(1.), 3)],
+        };
+        let shadow = Trace {
+            timeout: 0., last: Some(6.),
+            samples: vec![Reading(1., None, 1), Reading(3., Some(1.), 3), Reading(5., Some(1.), 4)],
+        };
+        let times = vec![1., 2., 3., 4., 5., 6.];
+        let (clock, states) = Timeline::verify(times.clone(), 12., 2., &[live, shadow]).unwrap();
+        assert_eq!(states[0].stopped, Some(Stop::Stalled));
+        assert_eq!(states[1].stopped, None);
+        assert_eq!(clock.replay(2., 1.), Ok(Complete { samples: 2, stop: Some((3, Stop::Stalled)) }));
+        assert_eq!(clock.replay(1., 1.), Ok(Missing { samples: 0, poll: 1 }));
+        assert_eq!(clock.replay(4., 1.), Ok(Complete { samples: 2, stop: None }));
+        assert_eq!(clock.replay(3., f64::NAN), Err(Invalid::BadLimits));
+        let same = Trace { timeout: 0., last: Some(1.), samples: vec![
+            Reading(1., None, 1), Reading(1., Some(0.), 2), Reading(1., Some(0.), 2),
+        ] };
+        let (clock, _) = Timeline::verify(vec![1.; 3], 12., 0., &[same.clone()]).unwrap();
+        assert_eq!(clock.replay(0., 0.), Ok(Complete { samples: 3, stop: Some((2, Stop::Stalled)) }));
+        assert_eq!(Timeline::verify(vec![1.; 4], 12., 0., &[same]).unwrap_err(), Invalid::AfterStop);
+        let hard = Trace { timeout: 9., last: Some(2.), samples: Vec::new() };
+        let (clock, _) = Timeline::verify(vec![1., 2.], 1., 1., &[hard]).unwrap();
+        assert_eq!(clock.replay(1., 0.), Ok(Complete { samples: 0, stop: Some((1, Stop::Ceiling)) }));
+    }
+
+    #[test]
     fn reuse_ends_strictly_before_the_first_sample_and_only_blocks_one_sequence() {
         let step = paired().prepare(8., 12., Some(6.), 0.).unwrap();
         let mut summary = Summary::default();

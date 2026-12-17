@@ -9,8 +9,10 @@ use crate::{At, Rule};
 use serde::{Deserialize, Serialize};
 
 mod history;
+mod timeline;
 pub mod comparison;
 pub use history::{shared, Reading, Trace};
+pub use timeline::{Timeline, Trial};
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Input {
@@ -77,6 +79,11 @@ pub struct StepProgress {
 }
 
 impl StepProgress {
+    fn needs_sample(&self, state: &State, elapsed: f64) -> bool {
+        elapsed > self.timeout && (state.progress.is_none()
+            || elapsed - state.checked >= self.stall_window.min(30.0))
+    }
+
     /// Limits in seconds. The runner allows an unbounded ceiling.
     pub fn new(timeout: f64, ceiling: f64, stall_window: f64) -> Result<Self, Invalid> {
         if !timeout.is_finite()
@@ -123,9 +130,7 @@ impl Rule for StepProgress {
                     state.stopped = Some(Stop::Ceiling);
                 } else if elapsed > self.timeout {
                     state.overran = true;
-                    if state.progress.is_none()
-                        || elapsed - state.checked >= self.stall_window.min(30.0)
-                    {
+                    if self.needs_sample(state, elapsed) {
                         state.checked = elapsed;
                         state.pending = Some(at.offset);
                         effects.push(SampleRequest {

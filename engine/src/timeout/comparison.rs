@@ -1,6 +1,6 @@
 //! Compile the range of alternative thresholds supported by a pair of
 //! compressed observation streams. No live sampler is available to a review.
-use super::{shared, Invalid, Reading, State, Stop, Trace};
+use super::{shared, Invalid, Reading, State, Stop, Timeline, Trace, Trial};
 use serde::{Deserialize, Serialize};
 
 /// A complete journal and the decision claimed by its producer.
@@ -45,6 +45,9 @@ pub enum Decision {
     TooShort,
     /// The Boolean records reuse across a different preview threshold.
     Matched(Change, bool),
+    /// Replayed requests against a complete clock. Positions are zero-based.
+    Measured { change: Change, samples: usize, stop: Option<usize> },
+    Missing { samples: usize, poll: usize },
     Open(Gap),
     /// Position of the earliest changed stage needing new work.
     Blocked(usize),
@@ -57,15 +60,16 @@ enum Clock {
     Until(f64),
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 enum Coverage {
     Absent,
     Incomplete,
     Interval { lower: f64, first: Option<f64>, decision: Change },
+    Exact { clock: Box<Timeline>, live: Option<Stop> },
 }
 
-/// A validated comparison retains no sample arrays.
-#[derive(Clone, Copy, Debug)]
+/// Only a complete clock retains measurements indexed by poll position.
+#[derive(Clone, Debug)]
 pub struct Step {
     before: f64,
     window: Option<f64>,
@@ -96,6 +100,15 @@ impl Evidence {
     pub fn prepare(
         self, before: f64, ceiling: f64, elapsed: Option<f64>, tolerance: f64,
     ) -> Result<Step, Invalid> {
+        self.prepare_on(before, ceiling, elapsed, tolerance, None)
+    }
+
+    /// A supplied clock must contain every live poll in order, including
+    /// those after the preview stopped. Never infer it from sample times.
+    pub fn prepare_on(
+        self, before: f64, ceiling: f64, elapsed: Option<f64>, tolerance: f64,
+        polls: Option<Vec<f64>>,
+    ) -> Result<Step, Invalid> {
         let Self { window, live, preview } = self;
         if !valid(before) || !valid(ceiling) || !valid(tolerance)
             || !elapsed.is_none_or(valid) || !window.is_none_or(valid)
@@ -113,7 +126,22 @@ impl Evidence {
             },
             None => bound.map_or(Clock::Unknown, until),
         };
-        let coverage = if let Some((lower, Some(shadow))) = preview {
+        let coverage = if let Some(polls) = polls {
+            let window = window.ok_or(Invalid::BadLimits)?;
+            let (a, expected) = live.ok_or(Invalid::MissingSample)?.split(before);
+            let mut arms = vec![a];
+            let mut claims = vec![expected];
+            if let Some((lower, shadow)) = preview {
+                let (b, claimed) = shadow.ok_or(Invalid::MissingSample)?.split(lower);
+                arms.push(b);
+                claims.push(claimed);
+            }
+            let (timeline, states) = Timeline::verify(polls, ceiling, window, &arms)?;
+            for (state, claim) in states.iter().zip(claims) {
+                check(state, claim)?;
+            }
+            Coverage::Exact { clock: Box::new(timeline), live: expected.0 }
+        } else if let Some((lower, Some(shadow))) = preview {
             let window = window.ok_or(Invalid::BadLimits)?;
             let (a, expected_a) = live.ok_or(Invalid::MissingSample)?.split(before);
             let (b, expected_b) = shadow.split(lower);
@@ -146,6 +174,23 @@ impl Evidence {
 }
 
 impl Step {
+    fn evaluate(&self, after: f64) -> Result<Decision, Invalid> {
+        let Coverage::Exact { clock, live } = &self.coverage else {
+            return Ok(self.classify(after));
+        };
+        match clock.replay(after, self.window.ok_or(Invalid::BadLimits)?)? {
+            Trial::Missing { samples, poll } => Ok(Decision::Missing { samples, poll }),
+            Trial::Complete { samples, stop } => {
+                let change = match stop {
+                    Some((i, reason)) if i + 1 != clock.polls().len() || Some(reason) != *live => Change::Stop,
+                    None if live.is_some() => Change::Later,
+                    _ => Change::Same,
+                };
+                Ok(Decision::Measured { change, samples, stop: stop.map(|(i, _)| i) })
+            }
+        }
+    }
+
     /// Every omitted poll before the first sample was at or below the
     /// preview threshold. Raising it strictly short of that sample preserves
     /// every request, by induction on the subsequent progress state.
@@ -170,6 +215,7 @@ impl Step {
             Coverage::Incomplete => Gap::Incomplete,
             Coverage::Interval { lower, .. } if after < lower => Gap::EarlierPoll,
             Coverage::Interval { .. } => Gap::SkippedSample,
+            Coverage::Exact { .. } => unreachable!("complete clock handled by evaluate"),
         })
     }
 }
@@ -194,8 +240,10 @@ impl Sequence {
         if let Some(earlier) = self.blocker {
             return Ok(Some(Decision::Blocked(earlier)));
         }
-        let outcome = step.classify(after);
-        if matches!(outcome, Decision::Open(_) | Decision::Matched(Change::Stop | Change::Later, _)) {
+        let outcome = step.evaluate(after)?;
+        if matches!(outcome, Decision::Open(_) | Decision::Missing { .. }
+            | Decision::Matched(Change::Stop | Change::Later, _)
+            | Decision::Measured { change: Change::Stop | Change::Later, .. }) {
             self.blocker = Some(position);
         }
         Ok(Some(outcome))
@@ -224,9 +272,9 @@ impl Summary {
     pub fn observe(&mut self, row: u32, decision: Decision) {
         self.changed_steps += 1;
         match decision {
-            Decision::Matched(change, equivalent) => {
+            Decision::Matched(change, _) | Decision::Measured { change, .. } => {
                 self.matched += 1;
-                self.equivalent += usize::from(equivalent);
+                self.equivalent += usize::from(matches!(decision, Decision::Matched(_, true)));
                 match change {
                     Change::Same => self.same += 1,
                     Change::Later => self.later += 1,
@@ -236,7 +284,7 @@ impl Summary {
                     }
                 }
             }
-            Decision::Open(_) => {
+            Decision::Open(_) | Decision::Missing { .. } => {
                 self.open += 1;
                 self.first_open.get_or_insert(row);
             }

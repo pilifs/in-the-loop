@@ -298,6 +298,25 @@ A complete v1 journal has at most 512 samples.
 Use `python3 llm-dlc/tools/loop.py tour --progress --html FILE` to reproduce the original signed stall example and its fork.
 The runner remains responsible for all measurements and signals.
 
+### Replay a complete clock
+
+Use [Timeline::verify](src/timeout/timeline.rs) when the producer recorded every elapsed time on one worker, including the polls where no rule took a sample.
+Supply the ordered clock, hard ceiling, observation window and the original arm followed by any previews.
+The verifier applies the same transition as the writer, checks all requested readings and returns the final state of each arm for comparison with the producer's claims.
+The first arm must cover the entire clock. A preview can finish early.
+A repeated clock value still occupies a distinct position.
+
+`timeline.replay(threshold, window)` searches the ordered polls for the next sample or ceiling decision.
+It reuses a measurement only at that occurrence, including when the measured CPU value was unavailable.
+`Trial::Missing` gives the first unsupported position and number of earlier samples reused.
+`Trial::Complete` gives the number reused and any stop position and reason through the recorded end.
+Positions start at zero. A worker still running at the original stop would need fresh evidence to determine its fate.
+The [timeout example](examples/timeout.rs) checks the full state and indexed result against the Python worker on the same inputs.
+
+For ordered comparisons, `Evidence::prepare_on` checks the original claims before returning a reusable step.
+Passing an explicit clock permits comparisons on either side of the original threshold.
+Absent clocks retain the conservative interval rule below. A list of sample times alone cannot establish the clock.
+
 ### Compare earlier thresholds
 
 [Evidence::prepare](src/timeout/comparison.rs) replays the original and any complete preview on their common clock.
