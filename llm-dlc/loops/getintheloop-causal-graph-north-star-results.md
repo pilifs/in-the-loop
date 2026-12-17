@@ -159,3 +159,19 @@ Plan time is the median of five repetitions and excludes serialization of the op
 
 The optimization assumes independent experiments, additive prices and successful matches.
 Timing and prices here say nothing about the probability, duration or cost of obtaining those matches.
+
+## What did a passing time review establish?
+
+The [time assessment](../tools/loop_review/README.md#state-what-a-successful-time-check-must-establish) rechecked the [earlier stall checks](../tools/loop_review/examples/earlier-stall-checks.json) on the December capture.
+The history pin was `ab848359caa081aa2b141839c4ac8627619205ff726a496146321381c06725d7`.
+The Rust-backed checkout, source-only checkout and isolated portable reader wrote identical assessments with SHA-256 `7c486c517adab3f6b22f39e6d6ed1bd00703359c2a0857c45e69c78dc7f40b5a`.
+The 4,031 jobs had 3,725 comparable time requests and 3,852 warning decisions.
+The original proposal preserved 1,776 time decisions and changed 1,949 requests within the intended scope.
+There were no baseline contradictions. Another 158 jobs lacked receipts and 148 lacked a runner ceiling.
+Requiring settled outcomes failed. So did a different assessment pin.
+This is the original time proposal before narrowing. It gives no new worker results.
+
+A one-job control used a recorded limit of negative zero, a ceiling of positive zero and no warning evidence.
+The legacy comparison counted the request as both preserved and open.
+The assessment checks the effective baseline request separately and rejects that contradiction.
+With matching signs the consistency check passes. The signed input control also rejects projected fields without their package and any change to the signed evidence.

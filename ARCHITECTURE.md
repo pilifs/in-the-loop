@@ -375,6 +375,9 @@ For a changed threshold or sampling window it skips idle polls and stops at the 
 The [script adapter](llm-dlc/tools/loop_review/rules.py) checks projected input types and applies the same transition to live and preview observations on their shared clock.
 [Raw imports, capture and disclosure](llm-dlc/tools/loop_review/progress.md#check-the-original-clock) share its checks on recorded decisions and poll bounds.
 [Receipt replay](llm-dlc/tools/loop_review/files.py) also checks the recordings inside a gate review.
+An optional [time assessment](llm-dlc/tools/loop_review/assessment.py) on `diff` and `verify` binds the current interpretation and v1 receipt after scalar comparison.
+It evaluates consistency, declared intent, input coverage, outstanding worker outcomes and preservation separately for time requests and warnings.
+The portable reader can reproduce this record. Its scope excludes execution authority and the original author's unrecorded adapter version.
 [Embedded pages](llm-dlc/tools/loop_review/scope_exchange.py) check their full time history before opening the question selection.
 The [worker projection](llm-dlc/tools/loop_review/projection.py) checks normalized job and step times, worker status and Boolean evidence flags before raw import, receipt replay, disclosure and fresh test comparison.
 The script adapter requires distinct positive integer positions in recorded order, allowing gaps for skipped steps.

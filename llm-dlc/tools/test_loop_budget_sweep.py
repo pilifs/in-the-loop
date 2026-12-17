@@ -22,6 +22,99 @@ def cohort():
 
 
 class Budgets(unittest.TestCase):
+    def test_cli_rechecks_a_time_assessment_without_treating_an_open_request_as_preserved(self):
+        import io
+        import sys
+
+        def run(*args):
+            with patch.object(sys, "argv", ["loop.py", *map(str, args)]), patch.object(sys, "addaudithook"), \
+                    patch.object(sys, "stdout", io.StringIO()), patch.object(sys, "stderr", io.StringIO()):
+                return loop.main()
+
+        h = cohort()
+        h["jobs"] = h["jobs"][:1]
+        h["sourceGaps"] = 0
+        with TemporaryDirectory() as directory:
+            history, receipt, assessment = (Path(directory) / key for key in ("history", "receipt", "assessment"))
+            files.save(history, h)
+            self.assertEqual(run("diff", history, "--multiplier", 1, "--allow", "all", "--save", receipt,
+                                 "--assessment", assessment, "--require", "in-scope", "--require", "covered"), 0)
+            pin = digest(assessment.read_bytes())
+            args = ["verify", history, receipt, "--expect-assessment", pin]
+            self.assertEqual(run(*args, "--check"), 0)
+            self.assertEqual(run(*args, "--require", "preserved"), 1)
+            self.assertEqual(run(*args, "--require", "settled"), 1)
+            with self.assertRaisesRegex(ValueError, "interpretation"):
+                run(*args[:-1], "f" * 64)
+            with self.assertRaisesRegex(ValueError, "select"):
+                run("diff", history, "--sweep", "unopened", "--require", "consistent")
+
+    def test_time_assessment_binds_the_interpretation_and_separates_open_requests(self):
+        from loop_review import assessment, bundle
+
+        h = cohort()
+        h["jobs"] = h["jobs"][:1]
+        h["inbox"] = {}
+        h["jobs"][0]["stall"] = 30
+        h["sourceGaps"] = 0
+
+        def saved(policy):
+            return files.receipt(files.review(h, digest(encode(h)), policy))
+
+        base = saved(engine.DEFAULT)
+        initial = assessment.replay(h, base)
+        pin = digest(encode(initial))
+        self.assertTrue(all(initial["checks"].values()))
+        self.assertFalse(initial["executionAuthorized"])
+        self.assertEqual(assessment.check(h, base, expected=pin, require=["preserved"]), (initial, ()))
+        self.assertEqual(initial["receipt"], base)
+        package, _ = bundle.seal(h, files.reproduce(base, h, base["historySha256"]), {})
+        signed = package["body"]["review"]
+        assessed = assessment.replay(package, signed)
+        self.assertEqual(assessed["signedImportSha256"], digest(encode(package["body"])))
+        self.assertTrue(assessed["checks"]["preserved"])
+        with self.assertRaisesRegex(ValueError, "unsupported history"):
+            assessment.replay(package["history"], signed)
+        package["history"]["sourceGaps"] = 1
+        with self.assertRaisesRegex(ValueError, "signed digest"):
+            assessment.replay(package, signed)
+        source = files.source_digest
+        with patch.object(files, "source_digest", side_effect=lambda m:
+                          "0" * 64 if m is files.rules else source(m)):
+            self.assertEqual(saved(engine.DEFAULT), base)
+            with self.assertRaisesRegex(ValueError, "interpretation"):
+                assessment.check(h, base, expected=pin)
+        with self.assertRaises(ValueError):
+            assessment.replay(h, dict(base, summary=dict(base["summary"], total=2)))
+        with self.assertRaises(ValueError):
+            assessment.check(h, base, require=["authorized"])
+        edited = saved(dict(engine.DEFAULT, multiplier=1, allow=["all"]))
+        with self.assertRaises(ValueError):
+            assessment.check(h, edited, expected=pin)
+        current, unmet = assessment.check(h, edited, require=iter(assessment.QUESTIONS))
+        self.assertEqual(unmet, ("settled", "preserved"))
+        self.assertEqual(current["receipt"]["summary"]["open"], 1)
+        self.assertFalse(assessment.replay(h, saved(dict(engine.DEFAULT, multiplier=1)))["checks"]["in-scope"])
+        warning = assessment.replay(h, saved(dict(engine.DEFAULT, warning=1, allow=["test"])))
+        self.assertTrue(warning["checks"]["settled"])
+        self.assertFalse(warning["checks"]["preserved"])
+        h["jobs"][0]["warning"] = None
+        partial = assessment.replay(h, saved(engine.DEFAULT))
+        self.assertTrue(partial["checks"]["consistent"])
+        self.assertFalse(partial["checks"]["covered"])
+        self.assertFalse(partial["checks"]["preserved"])
+        h["jobs"][0]["warning"] = True
+        self.assertFalse(assessment.replay(h, saved(engine.DEFAULT))["checks"]["consistent"])
+        h["jobs"][0].update(timeout=-0., ceiling=0., warning=None, steps=[])
+        zero = saved(dict(engine.DEFAULT, multiplier=1))
+        self.assertEqual((zero["summary"]["preserved"], zero["summary"]["open"]), (1, 1))
+        rejected = assessment.replay(h, zero)
+        self.assertEqual(rejected["requestMismatches"], ["a"])
+        self.assertFalse(rejected["checks"]["consistent"])
+        self.assertFalse(rejected["checks"]["in-scope"])
+        h["jobs"][0]["ceiling"] = -0.
+        self.assertTrue(assessment.replay(h, saved(engine.DEFAULT))["checks"]["consistent"])
+
     def test_all_policy_combinations_match_the_original_reader(self):
         history = cohort()
         sha = digest(encode(history))

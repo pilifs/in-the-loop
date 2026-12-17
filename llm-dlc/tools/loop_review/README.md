@@ -353,6 +353,45 @@ Any violation causes a nonzero exit.
 `diff --check` also fails on unexpected differences.
 An unknown job contributes to the gap count even on a successful check.
 
+## State what a successful time check must establish
+
+On `diff` and `verify`, add a repeatable `--require` to select the properties that must hold.
+Use `--assessment FILE` to save a private assessment and keep its printed SHA-256 independently.
+The following uses the [earlier proposal](#change-a-rule) and a fresh output path.
+
+```sh
+python3 "$tool" verify "$out/factory.loop" "$out/early.json" \
+    --assessment "$out/time.json" --require in-scope
+python3 "$tool" verify "$out/factory.loop" "$out/early.json" \
+    --expect-assessment "$pin" --require settled
+```
+
+Use the first command's assessment digest as `pin`.
+On the December example the second command reproduces the comparison and still exits 1.
+
+| Requirement | What the assessment checks |
+|---|---|
+| `consistent` | No observed baseline contradiction. Missing evidence can remain. |
+| `in-scope` | Consistent, with no assessed difference outside the stated intent. |
+| `covered` | Consistent, with every baseline budget and warning assessed and no declared source gaps. |
+| `settled` | Covered, with no worker request awaiting a new outcome. |
+| `preserved` | Settled, with every time decision unchanged. |
+
+These requirements apply to the whole selected comparison of time requests and duration warnings at fixed admissions.
+Choose one policy with `--select` when using a sweep. A job filter only changes the display.
+Stop evidence, delivery, publication, actual costs and authorization each need their own check.
+The assessment grants no execution authority. It can be saved even when a requirement fails.
+
+The [assessment](assessment.py) replays the v1 receipt, compares all time decisions with scalar policy replay and binds the Python interpretation to source digests.
+This includes normalization, input validation, reference rules, the native adapter and the assessment itself.
+The assessment also checks the sign of zero in the original request. A legacy receipt can report a preserved limit while the request bytes differ.
+Any such baseline request mismatch appears in `requestMismatches` and fails the assessment.
+It uses the same canonical history and receipt on the portable reader and in the checkout.
+For signed inputs, use the complete package. The reader checks the publisher signature and each projected field and binds the signed manifest digest. Use `--publisher` to pin the expected signer.
+The checkout checks the native build separately. Capture authenticity and the original author's reader remain separate questions.
+A changed interpretation requires a new assessment even when the v1 receipt still matches.
+Without the new options, ordinary v1 receipts and checks stay unchanged.
+
 ## Compare many time policies
 
 Use the captured `factory.loop` from [Change a rule](#change-a-rule) to find the first multiplier where no historical pass newly crosses its threshold.
@@ -394,7 +433,7 @@ This adds the stall comparisons to the sweep digest.
   Missing clocks stay unknown. Collection and the committed index establish local availability only.
 * [Replay](timing.py) checks recorded estimates, explicit overrides, ceilings and requested steps using the [budget index](../../../engine/src/budget/sweep.rs).
   The [Python reference](engine.py) and [version 1 rules](time_v1.py) retain the original source pins in receipts.
-  Those pins identify the reproducible comparison contract. The checkout [checks the compiled bridge](native.py) against local source separately.
+  Those pins alone omit the adapter interpretation. Use a [time assessment](#state-what-a-successful-time-check-must-establish) to bind it. The checkout [checks the compiled bridge](native.py) against local source separately.
   The portable reader uses the reference throughout. The checkout also uses it for inputs such as negative zero and integers outside the exact projection range.
   The duration warning is checked separately against the runner’s attention entry.
   The comparison holds admission fixed for each job. It does not simulate cascading scheduler changes.
