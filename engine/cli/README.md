@@ -128,6 +128,32 @@ The guard needs one [intact journal](../local/README.md#storage-contract) and co
 Changing the state directory, moving or replacing the worktree, restoring an older copy, deleting history or switching hosts can lose the reservation.
 A local launch record provides no guarantee about external effects or retries inside the child.
 
+## What if we started a separate conversation?
+
+Use `--context-from ID` for the **previous turn** when a command continues work with earlier context.
+Here three stand-ins model requesting a result, switching projects, then returning to cite it.
+
+```sh
+ask=$(itl id)
+other=$(itl id)
+cite=$(itl id)
+itl run --once "$ask" -- true
+itl run --once "$other" --context-from "$ask" -- true
+itl run --once "$cite" --context-from "$other" --uses "$ask" -- true
+itl impact "$other" --protect "$cite"
+```
+
+The citation needs new support through the conversation. Its separate request still stands.
+To check the effect of putting the middle turn in another conversation, use the
+[Python query](../python/README.md#follow-a-recorded-conversation) with these same IDs.
+
+* Name one previous invocation that exited or was signalled. A pending start, failed launch, pick or unknown ID stops launch.
+  With this flag the start and its dependency must be recorded before the command can run. Optional file observations can still have gaps.
+* Use `--uses ID` as well when a separate dependency on that result must survive starting fresh.
+  Use `--input ID FILE` as well when just the file must survive. A split keeps every such input.
+* Several commands can branch from the same previous turn. Each names its own predecessor, regardless of session labels or intervening work.
+  This is a declaration. It starts no provider session and gives no evidence of what a model actually saw.
+
 ## What would a different setup change?
 
 Try this with a local file you are comfortable fingerprinting.

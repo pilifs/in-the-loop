@@ -12,34 +12,35 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T19:41:14.588Z",
-  "duration_seconds": 17240,
+  "ended": "2026-12-17T19:53:55.399Z",
+  "duration_seconds": 18001,
   "stats": {
-    "turns": 8,
-    "api_calls": 1367,
-    "tool_calls": 2439,
+    "turns": 9,
+    "api_calls": 1422,
+    "tool_calls": 2541,
     "tool_errors": 23,
-    "compactions": 7,
+    "compactions": 8,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 2343437,
-      "output_tokens": 580283,
-      "cache_read_input_tokens": 267055931,
+      "input_tokens": 2503783,
+      "output_tokens": 607283,
+      "cache_read_input_tokens": 273584360,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1268,
-    "Bash": 1086,
-    "apply_patch": 50,
-    "spawn_agent": 23,
-    "followup_task": 12
+    "exec": 1313,
+    "Bash": 1129,
+    "apply_patch": 60,
+    "spawn_agent": 26,
+    "followup_task": 13
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "engine/cli/README.md",
     "engine/cli/src/capture.rs",
     "engine/cli/src/impact.rs",
+    "engine/cli/src/impact/protect.rs",
     "engine/cli/src/main.rs",
     "engine/cli/tests/adoption.rs",
     "engine/cli/tests/queries.rs",
@@ -58,6 +59,7 @@
     "engine/src/dependencies.rs",
     "engine/src/dependencies/forks.rs",
     "engine/src/dependencies/limits.rs",
+    "engine/src/dependencies/partition.rs",
     "engine/standard/README.md",
     "engine/standard/src/workflow.rs",
     "engine/standard/src/workflow/pick.rs",
@@ -169,24 +171,38 @@
     {
       "index": 7,
       "started": "2026-12-17T19:13:50.360Z",
-      "ended": "2026-12-17T19:41:14.588Z",
+      "ended": "2026-12-17T19:43:50.762Z",
       "turns": 1,
-      "api_calls": 142,
+      "api_calls": 145,
       "usage": {
-        "input_tokens": 267959,
-        "output_tokens": 59055,
-        "cache_read_input_tokens": 26257545,
+        "input_tokens": 269502,
+        "output_tokens": 63427,
+        "cache_read_input_tokens": 27068493,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 269970
+      "peak_context_tokens": 271462
+    },
+    {
+      "index": 8,
+      "started": "2026-12-17T19:43:50.771Z",
+      "ended": "2026-12-17T19:53:55.399Z",
+      "turns": 1,
+      "api_calls": 52,
+      "usage": {
+        "input_tokens": 158803,
+        "output_tokens": 22628,
+        "cache_read_input_tokens": 5717481,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 163957
     }
   ],
   "log": {
-    "sha256": "4c84fe819e676411b1f475934ada9c3b8b36f9faf2442cd3de3b176c1fdb32ae",
-    "bytes": 18631047,
-    "lines": 11219,
+    "sha256": "c2ee60fc8dceab7e25309bccc9726a5a0b2e523acf5cdf7c5f4ebd8d669286fe",
+    "bytes": 19846237,
+    "lines": 11666,
     "gzip_bytes": null,
-    "cutId": "f1d3c0d20050970054381587cafc67b255d546b7e13066cd4b566708af65be4f",
+    "cutId": "55e4c9d3794de192ccd8454980a0829350a0b0fcfcb9e19abb432a6fe9e884ec",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -519,6 +535,14 @@
       "summary": "Show when Pulsar needs its own conversation",
       "body": "Ask whether the nine citations can be isolated from all ten other-project effort edits. The example enumerates the 203 repository partitions and shows the 52 feasible groupings. Ran the documented script offline, checked 2,487,156 memberships independently and confirmed withholding the retry prevents all positive results. The documentation-only selection had no further tests.",
       "log_sha256": "4c84fe819e676411b1f475934ada9c3b8b36f9faf2442cd3de3b176c1fdb32ae"
+    },
+    {
+      "change_id": "pyrqxmlpwlnkxowmplvostyqovlmqoyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record conversation edges and retain separate uses on a split",
+      "body": "The local harness commits an explicit previous turn with the start. A continuation requires a recorded earlier exit or signal. Older readers keep the ordinary dependency. The workflow, trial, focused CLI view and Python inventory distinguish shared context from independent use. A proposed split keeps separate file and result inputs, including completions that arrived after a choice saw just the start. The change selection passed 655 tests. An independent traversal checked 116,436 memberships across 240 conversations. The previous binary agreed on all 15 edits across two local catalog revisions.",
+      "log_sha256": "c2ee60fc8dceab7e25309bccc9726a5a0b2e523acf5cdf7c5f4ebd8d669286fe"
     }
   ],
   "logs": {
@@ -888,6 +912,15 @@
       "lines": 11219,
       "gzip_bytes": null,
       "cutId": "f1d3c0d20050970054381587cafc67b255d546b7e13066cd4b566708af65be4f",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "c2ee60fc8dceab7e25309bccc9726a5a0b2e523acf5cdf7c5f4ebd8d669286fe": {
+      "url": null,
+      "bytes": 19846237,
+      "lines": 11666,
+      "gzip_bytes": null,
+      "cutId": "55e4c9d3794de192ccd8454980a0829350a0b0fcfcb9e19abb432a6fe9e884ec",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

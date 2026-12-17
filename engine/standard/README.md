@@ -53,7 +53,7 @@ Test with `cargo test --manifest-path engine/Cargo.toml --locked -p itl-standard
 
 ## Explicit dependencies
 
-The [workflow projection](src/workflow.rs) recognizes three optional invocation extension topics.
+The [workflow projection](src/workflow.rs) recognizes these optional invocation extension topics.
 The v1 index still treats these as opaque. It can read the same archive without interpreting the declarations.
 The extension cause is the invocation ID. The observation and extension must share a committed group.
 The projection rejects a misplaced declaration, conflicting observations or multiple selected outputs.
@@ -70,6 +70,19 @@ Only earlier committed completions resolve the first two references.
 An unresolved reference leaves the consumer incomplete.
 A consumer can depend on both bytes and context, even across different local sessions.
 There is no implicit context edge, file ownership assertion or proof of consumption.
+
+## Conversation predecessors
+
+`continuation` emits a context dependency followed immediately by a marker with topic `0x49544c07`.
+Both name the new start as cause. The marker commits to SHA-256 of ASCII `itl-conversation/v1`, a zero byte,
+the context record ID and the previous invocation ID, each ID in big-endian order.
+Only an earlier committed exit or signal qualifies. A missing marker leaves an ordinary dependency for replay.
+A marker without its matching dependency or a second marker on one start invalidates the projection.
+Older readers retain the ordinary edge and count the marker as opaque.
+
+`Step.conversation.previous` appears once in `context`. An additional context declaration for that same ID sets
+`also_used`, so a proposed split cannot drop both roles. Neither a session ID nor journal adjacency contributes a predecessor.
+A workflow with conversation declarations exports as v4 and a trial with them on either side as v5.
 
 ## Revisit an earlier decision
 

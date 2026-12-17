@@ -41,7 +41,7 @@ struct Path {
 
 struct Paths<'a> {
     files: BTreeSet<u32>,
-    picks: BTreeSet<Id>,
+    steps: &'a [itl_standard::workflow::Step],
     graph: &'a Inventory,
     names: Vec<Id>,
     affected: BTreeSet<u32>,
@@ -67,7 +67,7 @@ impl Paths<'_> {
                         let consumer = self.names[next as usize];
                         if name != consumer {
                             links.push(if self.files.contains(&id) { "bytes" }
-                                else if self.picks.contains(&consumer) { "candidate" }
+                                else if let Some(step) = self.steps.get(next as usize) { step.context_role(name) }
                                 else { "context" });
                         }
                     }
@@ -104,7 +104,7 @@ pub(super) fn review(
     for (&id, &i) in receipts.iter().chain(files) { names[i as usize] = id; }
     let paths = Paths { graph, names,
         files: files.values().copied().collect(),
-        picks: w.steps.iter().filter(|s| s.pick.is_some()).map(|s| s.invocation).collect(),
+        steps: &w.steps,
         affected: impact.affected.iter().copied().collect(),
         incomplete: impact.incomplete.iter().copied().collect() };
     let first = impact.first.iter().copied().collect();
@@ -207,6 +207,8 @@ struct Evidence {
     #[serde(skip_serializing_if = "Option::is_none")]
     sha256: Option<String>,
     context: Vec<Id>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    conversation: Option<itl_standard::workflow::Conversation>,
     inputs: Vec<Id>,
 }
 
@@ -239,6 +241,7 @@ fn evidence(w: &Workflow, selected: &[Id]) -> Vec<Evidence> {
             .map(|bytes| bytes.iter().map(|b| format!("{b:02x}")).collect());
         rows.push(Evidence { id: s.invocation, pick: s.pick.clone(), start_only, sha256,
             outcome: s.outcome.filter(|_| !start_only), gap: !start_only && s.gap,
+            conversation: s.conversation,
             context: if s.pick.is_some() { vec![] } else { s.context.clone() }, inputs: s.inputs.clone() });
     }
     rows.reverse();
@@ -261,7 +264,13 @@ impl Evidence {
         }
         if self.gap { println!("    capture gap"); }
         if let Some(pin) = &self.sha256 { println!("    output SHA-256  {pin}"); }
-        for id in &self.context { println!("    uses context  {id}"); }
+        for id in &self.context {
+            if let Some(c) = self.conversation.filter(|c| c.previous == *id) {
+                println!("    conversation from  {id}");
+                if !c.also_used { continue; }
+            }
+            println!("    uses context  {id}");
+        }
         for id in &self.inputs { println!("    reads bytes   {id}"); }
     }
 }

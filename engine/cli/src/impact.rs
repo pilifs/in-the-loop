@@ -41,7 +41,7 @@ enum Query {
     Select { select: Vec<Selection> },
     Wait { wait: Vec<Wait> },
     Limit { limit: limits::Request },
-    Partition { partition: partition::Request },
+    Partition { partition: partition::Request, #[serde(default)] receipts: Vec<(u32, u32)> },
     Choices { choices: Offers },
 }
 
@@ -101,7 +101,7 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
                     let decisions: Vec<_> = select.iter().map(Selection::decide).collect();
                     serde_json::to_writer(&mut output, &decisions)?;
                 }
-                Query::Partition { partition } => match graph.partition(&partition) {
+                Query::Partition { partition, receipts } => match graph.partition_with_receipts(&partition, &receipts) {
                     Ok(result) => serde_json::to_writer(&mut output, &result)?,
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({
                         "error": format!("cannot split this context chain ({err:?})")
@@ -381,7 +381,7 @@ fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<Tr
         if affected(i as u32) {
             for &producer in &step.context {
                 if affected(calls[&producer]) {
-                    let via = if step.pick.is_some() { "candidate" } else { "context" };
+                    let via = step.context_role(producer);
                     dependencies.push(Dependency { consumer, producer, via });
                 }
             }
@@ -491,7 +491,11 @@ pub fn run(args: &[&str]) -> Result<()> {
     let (mut workflow, trial, evidence) = if let Some(parent) = since {
         let t = Trial::read_many(&history, parent, head, &replacements)?;
         if export {
-            let schema = if !t.additional.is_empty() { "itl-trial/v4" } else if !t.parent.arrivals.is_empty() || !t.arrivals.is_empty() { "itl-trial/v3" } else if t.parent.has_picks() || t.evidence.iter().any(|s| s.pick.is_some()) {
+            let schema = if t.parent.steps.iter().chain(&t.evidence).any(|s| s.conversation.is_some()) {
+                "itl-trial/v5"
+            } else if !t.additional.is_empty() { "itl-trial/v4" }
+            else if !t.parent.arrivals.is_empty() || !t.arrivals.is_empty() { "itl-trial/v3" }
+            else if t.parent.has_picks() || t.evidence.iter().any(|s| s.pick.is_some()) {
                 "itl-trial/v2"
             } else { "itl-trial/v1" };
             println!("{}", serde_json::json!({"schema":schema, "trial":t}));
@@ -506,7 +510,9 @@ pub fn run(args: &[&str]) -> Result<()> {
     } else {
         let workflow = Workflow::at(&history, head)?;
         if export {
-            let schema = if !workflow.arrivals.is_empty() { "itl-workflow/v3" } else if workflow.has_picks() { "itl-workflow/v2" } else { "itl-workflow/v1" };
+            let schema = if workflow.steps.iter().any(|s| s.conversation.is_some()) { "itl-workflow/v4" }
+                else if !workflow.arrivals.is_empty() { "itl-workflow/v3" }
+                else if workflow.has_picks() { "itl-workflow/v2" } else { "itl-workflow/v1" };
             println!("{}", serde_json::json!({"schema":schema, "workflow":workflow}));
             return Ok(());
         }

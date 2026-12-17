@@ -455,3 +455,21 @@ fn partition_carries_each_groups_context_and_keeps_the_other_inputs() {
         .partition(&Request { claims: vec![], edits: vec![vec![]], ..q }),
         Err(Error::InvalidPredecessor(2)));
 }
+
+#[test]
+fn a_split_redirects_the_completion_without_confusing_it_with_a_pending_start() {
+    use itl_engine::dependencies::partition::{Error, Request};
+    // 0 starts, 1 sees only that start, 2 completes 0. Then 3 and 4.
+    let g = Graph::new(&[vec![], vec![0], vec![0], vec![2], vec![3], vec![1, 0]]).unwrap();
+    let q = Request { turns: vec![(0, 0), (3, 1), (4, 0)], keep: vec![],
+        edits: vec![vec![0], vec![2], vec![3]], claims: vec![vec![1], vec![3], vec![4]] };
+    assert_eq!(g.partition(&q), Err(Error::InvalidPredecessor(3)));
+    let exposure = g.partition_with_receipts(&q, &[(0, 2)]).unwrap();
+    assert_eq!(exposure.boundaries, [(3, 0, None), (4, 3, Some(0))]);
+    assert_eq!(exposure.before, [1, 7, 7]);
+    assert_eq!(exposure.after, [1, 4, 3]);
+    for pairs in [vec![(0, 2), (3, 2)], vec![(0, 2), (0, 1)], vec![(0, 2), (1, 5)],
+                  vec![(0, 2), (4, 5)], vec![(0, 2), (4, 3)], vec![(0, 2), (4, 99)]] {
+        assert!(g.partition_with_receipts(&q, &pairs).is_err());
+    }
+}

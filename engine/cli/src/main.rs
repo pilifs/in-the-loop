@@ -20,6 +20,7 @@ fn help() {
       [--once ID]                   Before --, launch only on a new recorded start
       [--instructions FILE]         Before --, fingerprint one file for comparison
       [--agent ID | --session ID]   Before --, reuse a participant or session
+      [--context-from ID]           Declare a previous turn, require recording before launch
       [--uses ID]                   Depend on an invocation or selection value
       [--input ID FILE]             Depend only on the producer's observed bytes
       [--output FILE]               Fingerprint one output after success

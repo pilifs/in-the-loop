@@ -254,10 +254,32 @@ def _local(binary, directory, at, *options):
     return json.loads(subprocess.check_output(argv))
 
 
+@dataclass(frozen=True)
+class Continuation:
+    """Mark an existing dependency as the previous turn in a conversation.
+
+    also_used retains a separate use of the result when context changes.
+    receipt names a distinct completion if a choice saw just the start.
+    """
+    id: str
+    previous: str
+    also_used: bool = False
+    receipt: str | None = None
+
+    def __post_init__(self):
+        _name(self.id)
+        _name(self.previous)
+        if type(self.also_used) is not bool:
+            raise ValueError("expected a boolean for also_used")
+        if self.receipt is not None:
+            _name(self.receipt)
+
+
 class History:
     """A fixed inventory. The caller establishes the origin of its facts."""
 
-    def __init__(self, nodes, claims, *, revision, choices=(), arrivals=(), outputs=(), omitted=0, opaque=0, binary="itl"):
+    def __init__(self, nodes, claims, *, revision, choices=(), arrivals=(), outputs=(),
+                 continuations=(), omitted=0, opaque=0, binary="itl"):
         self._choices = _unique(choices, Choice)
         self._named = _unique(outputs, Output)
         rows = {key: dict(c.candidates) for key, c in self.choices.items()}
@@ -337,6 +359,19 @@ class History:
         self._order = tuple(TopologicalSorter({k: n.needs for k, n in self.nodes.items()}).static_order())
         if receipts:
             self._check_arrivals(receipts)
+        self._continuations = _unique(continuations, Continuation)
+        completions = dict(receipts)
+        for edge in self.continuations.values():
+            turn, prior = edge.id, edge.previous
+            self._indices([turn, prior])
+            if any(k in self.choices or self.nodes[k].kind in ("artifact", "completion") for k in (turn, prior)):
+                raise ValueError("expected two conversation turns")
+            source = edge.receipt or prior
+            if (self.nodes[turn].needs.count(source) != 1
+                    or completions.setdefault(prior, source) != source):
+                raise ValueError("conversation differs from the recorded dependency")
+            if edge.receipt and (self.nodes[source].kind != "completion" or self.nodes[source].needs != (prior,)):
+                raise ValueError("expected the previous turn's completion")
         self._binary = binary
         self._directory = None
         self._worker = None
@@ -346,6 +381,7 @@ class History:
     choices = property(lambda self: self._choices)
     outputs = property(lambda self: self._outputs)
     arrivals = property(lambda self: self._arrivals)
+    continuations = property(lambda self: self._continuations)
     claims = property(lambda self: self._claims)
     revision = property(lambda self: self._revision)
     pin = property(lambda self: self._pin)
@@ -404,6 +440,8 @@ class History:
             data.update(schema="itl-history/v3", arrivals=[asdict(a) for a in self.arrivals.values()])
         if self._named:
             data.update(schema="itl-history/v4", outputs=[asdict(o) for o in self._named.values()])
+        if self.continuations:
+            data.update(schema="itl-history/v5", continuations=[asdict(c) for c in self.continuations.values()])
         keys = self._keys[:self._base_count] if self.choices else self._keys
         return _encode(dict(data, nodes=[asdict(self.nodes[k]) for k in keys]))
 
@@ -416,6 +454,7 @@ class History:
                       choices=(Choice(**c) for c in data.get("choices", [])),
                       arrivals=(Arrival(**a) for a in data.get("arrivals", [])),
                       outputs=(Output(**o) for o in data.get("outputs", [])),
+                      continuations=(Continuation(**c) for c in data.get("continuations", [])),
                       revision=data["revision"], omitted=data["omitted"], opaque=data["opaque"], binary=binary)
         if history.export() != raw:
             raise ValueError("expected a canonical history")
@@ -425,7 +464,7 @@ class History:
     def local(cls, directory=None, *, at=None, binary="itl"):
         """Read a verified local journal. A session alone implies no edge."""
         data = _local(binary, directory, at)
-        if data["schema"] not in ("itl-workflow/v1", "itl-workflow/v2", "itl-workflow/v3"):
+        if data["schema"] not in ("itl-workflow/v1", "itl-workflow/v2", "itl-workflow/v3", "itl-workflow/v4"):
             raise ValueError("unsupported workflow")
         if at is not None and data["workflow"]["revision"] != at:
             raise ValueError("wrong journal revision")
@@ -436,7 +475,7 @@ class History:
 
     @classmethod
     def _workflow(cls, w, binary, *, subjects=None):
-        nodes, claims, choices, arrivals = [], [], [], []
+        nodes, claims, choices, arrivals, continuations = [], [], [], [], []
         steps = {s["invocation"]: s for s in w["steps"]}
         # Keep missing outcomes separate when a choice legitimately saw
         # the start while the outcome was still pending.
@@ -449,6 +488,11 @@ class History:
                     for k, s in steps.items()}
         for step in w["steps"]:
             key = step["invocation"]
+            if "conversation" in step:
+                role = step["conversation"]
+                parent = role["previous"]
+                source = receipts[parent]
+                continuations.append(Continuation(key, **role, receipt=source if source != parent else None))
             if pick := step.get("pick"):
                 rows = []
                 for c in pick["candidates"]:
@@ -490,7 +534,8 @@ class History:
                 verdict = _encode(step["outcome"]).decode()
             if subjects is None or key in subjects:
                 claims.append(Claim(key, [receipts[key]], verdict=verdict))
-        return cls(nodes, claims, choices=choices, arrivals=arrivals, revision=w["revision"], opaque=w["opaque"], binary=binary)
+        return cls(nodes, claims, choices=choices, arrivals=arrivals, continuations=continuations,
+                   revision=w["revision"], opaque=w["opaque"], binary=binary)
 
     def trial(self, alternative, directory=None, *, at=None):
         """Attach one or several later local observations at the same verified head."""
@@ -501,7 +546,7 @@ class History:
             raise ValueError("select distinct later observations")
         options = [arg for key in roots for arg in ("--replace", key)]
         data = _local(self._binary, directory, at, "--since", self.revision, *options)
-        if data["schema"] not in ("itl-trial/v1", "itl-trial/v2", "itl-trial/v3", "itl-trial/v4"):
+        if data["schema"] not in ("itl-trial/v1", "itl-trial/v2", "itl-trial/v3", "itl-trial/v4", "itl-trial/v5"):
             raise ValueError("unsupported trial")
         t = data["trial"]
         if self._workflow(t["parent"], self._binary).pin != self.pin:
@@ -610,7 +655,7 @@ class History:
         # Add the receipts and files only to decisions that read them.
         nodes = [replace(n, needs=n.needs + extra[n.id]) if n.id in extra else n for n in self.nodes.values()]
         return History(nodes, self.claims.values(), binary=self._binary, revision=self.pin,
-                       omitted=self.omitted, opaque=self.opaque)
+                       continuations=self.continuations.values(), omitted=self.omitted, opaque=self.opaque)
 
     def _matching(self, required, scenarios, before, after, extra, withheld):
         groups = defaultdict(dict)
@@ -786,6 +831,15 @@ class History:
                              and b in ready and (key,) in ready))
         return branch._impact(raw, forecast.changed, forecast.withheld, pairs).verify()
 
+    def conversation(self, tip):
+        """Return the declared lineage to this turn, oldest first."""
+        if _name(tip) not in self.continuations and not any(c.previous == tip for c in self.continuations.values()):
+            raise ValueError("no conversation declared for this turn")
+        turns = [tip]
+        while edge := self.continuations.get(turns[-1]):
+            turns.append(edge.previous)
+        return tuple(reversed(turns))
+
     def partition(self, turns, *, group_by, edits=None, keep=(), withhold=()):
         """Split one shared context chain and measure future exposure.
 
@@ -797,9 +851,20 @@ class History:
         if not turns or len(set(turns)) != len(turns):
             raise ValueError("expected distinct turns in one shared conversation")
         self._indices(turns)
-        keep = tuple(sorted(set(_names(keep))))
-        if not set(keep) <= set(turns[1:]):
+        retain = set(_names(keep))
+        if not retain <= set(turns[1:]):
             raise ValueError("keep only consumers on the context chain")
+        receipts = {}
+        if self.continuations:
+            for previous, turn in zip(turns, turns[1:]):
+                edge = self.continuations.get(turn)
+                if edge is None or edge.previous != previous:
+                    raise ValueError(f"expected the declared conversation into {turn}")
+                if edge.also_used:
+                    retain.add(turn)
+                if edge.receipt:
+                    receipts[previous] = edge.receipt
+        keep = tuple(sorted(retain))
         if edits is None:
             edits = {k: [k] for k in turns}
         scenarios = {_name(k): tuple(sorted(set(_names(v)))) for k, v in edits.items()}
@@ -815,13 +880,15 @@ class History:
             group = _name(group_by(node))
             chain.append((key, group))
             parent = last.get(group)
-            if previous is not None and node.needs.count(previous) != 1:
+            old = receipts.get(previous, previous)
+            new = receipts.get(parent, parent)
+            if previous is not None and node.needs.count(old) != 1:
                 raise ValueError(f"expected one direct context edge into {key}")
             if previous != parent:
                 boundaries[key] = (previous, parent)
-                needs = [k for k in node.needs if k != previous or key in keep]
-                if parent and parent not in needs:
-                    needs.append(parent)
+                needs = [k for k in node.needs if k != old or key in retain]
+                if new and new not in needs:
+                    needs.append(new)
                 inputs[key] = tuple(needs)
             groups.setdefault(group, len(groups))
             last[group] = previous = key
@@ -829,7 +896,10 @@ class History:
         query = dict(turns=[(self._ids[k], groups[g]) for k, g in chain], keep=self._indices(keep),
                      claims=[self._indices(c.needs) for c in self.claims.values()],
                      edits=[self._indices(v) for v in scenarios.values()])
-        answer = self._send(dict(partition=query))
+        packet = dict(partition=query)
+        if receipts:
+            packet["receipts"] = [self._indices(pair) for pair in receipts.items()]
+        answer = self._send(packet)
         expected = [[self._ids[k], self._ids[a], self._ids[b] if b else None]
                     for k, (a, b) in boundaries.items()]
         if answer["boundaries"] != expected:

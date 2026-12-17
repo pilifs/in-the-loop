@@ -109,6 +109,42 @@ def check_partition(binary):
         assert wide.summary()["pairs_after"] == 514 * 2 + 513 * 4
 
 
+def check_context(binary, directory, parent, a, b, c, mixed, file, trial):
+    from itl import _encode
+    from itl_share import Review
+    with History.local(directory, binary=binary, at=parent) as h:
+        assert h.conversation(c) == (a, b, c)
+        assert h.conversation(mixed) == (a, b, mixed)
+        receipt = "receipt/" + a
+        assert h.continuations[b].receipt == receipt
+        assert h.continuations[mixed].also_used
+        groups = lambda n: "other" if n.id == b else "same"
+        def split(end):
+            return h.partition(h.conversation(end), group_by=groups, edits={"B": [b], "result": [receipt]})
+
+        change = split(c)
+        assert change.path(c, "B", original=True) == (b, c)
+        assert not change.path(c, "B")
+        assert change.path(c, "result") == (receipt, c)
+        assert not change.exposed("result").intersection(h.choices)
+        assert change.migration.status(c) == "reopened"
+        assert split(file).path(file, "B") == (b, "bytes/" + b, file)
+        both = split(mixed)
+        assert both.keep == (mixed,) and both.path(mixed, "B") == (b, mixed)
+        refused(lambda: h.partition([a, c], group_by=groups))
+        refused(lambda: h.check(_encode(dict(json.loads(both.receipt()), keep=[]))))
+        with History.restore(h.export(), expected=h.pin, binary=binary) as peer:
+            assert peer.conversation(c) == (a, b, c)
+            assert peer.check(change.receipt(), expected=change.question).summary() == change.summary()
+        assert h.reselect("listed", wait_all=True).impact.history.conversation(c) == (a, b, c)
+        shared = Review(h.fork([b]), protect=[c])
+        assert not any(k.encode() in shared.export(reveal=shared.slots) for k in (a, b, c))
+        with h.trial(trial) as t:
+            assert t.branch.conversation(trial) == (a, trial)
+            assert t.branch.conversation(c) == h.conversation(c)
+            assert t.evaluate(h.fork([b]), replace=c).after.status(c) == "reopened"
+
+
 def check_sessions(binary):
     from pathlib import Path
     from tempfile import TemporaryDirectory
@@ -1011,6 +1047,8 @@ if __name__ == "__main__":
         check_exported_limits(sys.argv[1])
         check_order_inventory(sys.argv[1])
         check_review_files(sys.argv[1])
+    elif sys.argv[1] == "context":
+        check_context(*sys.argv[2:])
     elif sys.argv[1] == "pick":
         check_pick(*sys.argv[2:])
     else:

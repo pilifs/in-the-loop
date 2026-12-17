@@ -285,8 +285,11 @@ A prior reservation or uncertain commit blocks this launch. Recovery never dispa
 This applies to one intact local history. Reconciliation of external effects remains the destination's responsibility.
 The [standard library](engine/standard/README.md) owns v1 observations, duplicate and conflict handling, and causal references.
 The [workflow projection](engine/standard/src/workflow.rs) resolves explicit context and file dependencies from the same journal groups as the observed starts and finishes.
+For `run --context-from ID` the harness requires a committed start and records a conversation marker beside an ordinary dependency.
+Replay checks both against an earlier exit or signal and retains any separate use of the same result.
+The workflow exports these roles as v4 and the trial as v5 when present on either side.
 It reconstructs a trial at two committed heads, keeping the original outcomes separate from later alternatives and the union of their new prerequisites.
-Multiple roots in `impact --export --since` use the v4 trial. Every root must be new at the selected head.
+Without conversation markers, multiple roots in `impact --export --since` use the v4 trial. Every root must be new at the selected head.
 The [selection rule](engine/src/selection.rs) decides by earliest rank or declared list priority, retaining ties, pending candidates and missing observations.
 The [standard projection](engine/standard/src/workflow/pick.rs) binds the candidates, rule, visible journal prefix and decision to one group.
 The [pick command](engine/cli/src/pick.rs) holds the writer lock through selection and append. A stable ID reconciles retries against the original decision.
@@ -334,6 +337,8 @@ Python replays the filter and checks the v4 selection receipt against the origin
 The client checks each Rust selection independently before comparing selection values, conditional byte transfers and dependent claims under the proposed ranks.
 For a local trial it checks both forecasts against the same original claims. A finding binds the selected experiment, the two comparisons and the outcomes that regained support or became unknown.
 For a [context partition](engine/src/dependencies/partition.rs) the caller identifies a chain of direct context dependencies and marks any overlapping roles to retain.
+In a v5 Python inventory `conversation` recovers declared predecessors. A partition checks them and always retains overlapping uses.
+A turn seen pending by a pick has a distinct completion. Rust checks that completion against the start and redirects the result edge when splitting.
 The Rust graph assigns each turn its last earlier input in the proposed group and computes both exposure matrices in batches of 64 edits.
 Python checks all pairs independently, preserving original gaps and measuring adoption separately as an ordinary fork at the changed turns.
 The v1 partition receipt binds the ordered grouping, scenarios, original history, withheld inputs, migration comparison and both matrices.

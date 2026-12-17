@@ -67,6 +67,38 @@ The reader allows up to 1,048,576 claim words per matrix, one word per claim per
 The example still needs a new citation decision. The smaller exposure describes a future workflow with those dependencies,
 assuming the same set of decisions and outputs exists. It cannot tell you which result the next reviewer will choose.
 
+### Follow a recorded conversation
+
+After the [three local commands](../cli/README.md#what-if-we-started-a-separate-conversation),
+run this in the same shell with `itl.py` on the Python path. Use `itl python .` to install it in an empty script directory.
+
+```sh
+python3 - "$other" "$cite" <<'PYTHON'
+import sys
+from itl import History
+
+other, cite = sys.argv[1:]
+with History.local() as h:
+    turns = h.conversation(cite)
+    split = h.partition(turns, group_by=lambda n: "B" if n.id == other else "A")
+    print(split.path(cite, other, original=True))  # (other, cite)
+    print(split.path(cite, other))                 # ()
+    print(split.migration.status(cite))            # reopened
+    h.check(split.receipt(), expected=split.question)
+PYTHON
+```
+
+`conversation` follows declared predecessors back to the first observed turn in this chain.
+It refuses IDs with no conversation evidence. A different branch can share a prefix.
+With declarations present, `partition` checks every adjacent pair against them.
+It automatically keeps a second use of the predecessor and preserves separate file dependencies.
+A previous turn that was pending at a pick contributes its completion to later turns while the pick keeps its original view.
+
+For a custom history, add `continuations=[Continuation("cite", "other", also_used=True)]` to mark an existing dependency.
+For a distinct completion, supply `receipt="done"` and have the consumer depend on `Node("done", ["other"], kind="completion")`.
+The v5 inventory pins these roles. An older inventory without declarations still accepts a caller-supplied chain and `keep`.
+For a mixed journal, select the older revision with `at` to replay an earlier manual study.
+
 ## Explore real evidence
 
 Use the [local setup example](../cli/README.md#what-would-a-different-setup-change) first.

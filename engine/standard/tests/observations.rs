@@ -289,3 +289,52 @@ fn a_pick_binds_the_visible_prefix_and_exposes_a_tied_group() {
     groups.remove(4);
     assert!(Workflow::read(&make(&groups)).is_err());
 }
+
+#[test]
+fn a_conversation_marker_binds_an_adjacent_use_of_a_completed_turn() {
+    use itl_standard::workflow::{continuation, consumes, Conversation, Workflow};
+    let start = |id| row(id, Harness, Started {
+        session: Id(1), at_ms: 0, base: None, instructions: None,
+    });
+    let finish = |outcome| row(3, Harness, Finished { invocation: Id(2), outcome });
+    let group = vec![session(1, 8, Client::Other), start(2), finish(Outcome::Exit(1))];
+    let [edge, marker] = continuation([Id(5), Id(6)], Id(4), Id(2)).map(|input| Event { run: 0, input });
+    let another = Event { run: 0, input: consumes(Id(7), Id(4), Id(2), None) };
+    let replay = |groups: &[Vec<Event<Record>>]| {
+        let id = Archive::identity("context");
+        let mut bytes = Vec::new();
+        let mut writer = Journal::create(Memory(&mut bytes), id, Archive).unwrap();
+        for rows in groups {
+            let offset = writer.head().next;
+            writer = writer.commit(offset, rows).unwrap().0;
+        }
+        let head = writer.head().clone();
+        drop(writer);
+        Workflow::read(&history(&bytes[..], id, Archive, &head).unwrap())
+    };
+    let pair = vec![start(4), edge.clone(), marker.clone()];
+    let w = replay(&[group.clone(), pair.clone(), pair.clone()]).unwrap();
+    assert_eq!(w.steps[1].context, [Id(2)]);
+    assert_eq!(w.steps[1].conversation, Some(Conversation { previous: Id(2), also_used: false }));
+    let mut both = pair.clone();
+    both.insert(1, another.clone());
+    let w = replay(&[group.clone(), both]).unwrap();
+    assert_eq!(w.steps[1].context, [Id(2)]);
+    assert!(w.steps[1].conversation.unwrap().also_used);
+    // Without the marker an older declaration is still a hard dependency.
+    let w = replay(&[group.clone(), pair[..2].to_vec()]).unwrap();
+    assert_eq!(w.steps[1].context, [Id(2)]);
+    assert!(w.steps[1].conversation.is_none());
+    let other = continuation([Id(8), Id(9)], Id(4), Id(2)).map(|input| Event { run: 0, input });
+    for groups in [
+        vec![group.clone(), vec![start(4), marker.clone()]],
+        vec![group.clone(), vec![start(4), another, marker.clone()]],
+        vec![group.clone(), pair[..2].to_vec(), vec![marker]],
+        vec![group.clone(), [pair.clone(), other.to_vec()].concat()],
+        vec![group[..2].to_vec(), pair.clone()],
+        vec![[group.clone(), pair.clone()].concat()],
+        vec![vec![group[0].clone(), start(2), finish(Outcome::LaunchFailed)], pair],
+    ] {
+        assert!(replay(&groups).is_err());
+    }
+}

@@ -659,3 +659,47 @@ fn completion_stays_with_its_own_journal_if_a_worktree_is_replaced() {
     assert!(read(&repo, &["replay"]).contains("Exit(0)"));
     assert!(read(&repo, &["replay", first_dir.trim()]).contains("completion unknown"));
 }
+
+#[test]
+fn a_declared_conversation_survives_a_pick_a_split_and_a_later_trial() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let id = || read(&repo, &["id"]).trim().to_owned();
+    let a = id();
+    let mut child = itl(&repo, &["run", "--once", &a, "--", "sh", "-c", "read x"])
+        .stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut note = String::new();
+    BufReader::new(child.stderr.take().unwrap()).read_line(&mut note).unwrap();
+    assert!(note.contains(&a));
+    let pick = id();
+    assert_eq!(itl(&repo, &["pick", &a, "--id", &pick]).output().unwrap().status.code(), Some(1));
+    let pending = read(&repo, &["impact", "--head"]);
+    for parent in [a.as_str(), pick.trim(), &id()] {
+        let denied = itl(&repo, &["run", "--context-from", parent, "--", "touch", "unexpected"]).output().unwrap();
+        assert_eq!(denied.status.code(), Some(2));
+    }
+    assert!(!repo.join("unexpected").exists());
+    assert_eq!(read(&repo, &["impact", "--head"]), pending);
+    child.stdin.take().unwrap().write_all(b"done\n").unwrap();
+    assert!(child.wait().unwrap().success());
+    let [b, c, mixed, file, trial] = [(); 5].map(|_| id());
+    read(&repo, &["run", "--once", &b, "--context-from", &a, "--output", "tracked", "--", "true"]);
+    read(&repo, &["run", "--once", &c, "--context-from", &b, "--output", "tracked", "--", "true"]);
+    read(&repo, &["run", "--once", &mixed, "--uses", &b, "--context-from", &b, "--", "true"]);
+    read(&repo, &["run", "--once", &file, "--context-from", &b, "--input", &b, "tracked", "--", "true"]);
+    let parent = read(&repo, &["impact", "--head"]);
+    read(&repo, &["run", "--once", &trial, "--context-from", &a, "--output", "tracked", "--", "true"]);
+    let data = read(&repo, &["impact", &a, "--protect", &mixed, "--json"]);
+    let value = serde_json::from_str::<serde_json::Value>(&data).unwrap();
+    assert_eq!(value["protection"]["outcomes"][0]["changes"][0]["via"],
+               serde_json::json!(["conversation", "conversation+uses"]));
+    let data = read(&repo, &["impact", "--protect", &mixed, "--json"]);
+    let value = serde_json::from_str::<serde_json::Value>(&data).unwrap();
+    assert_eq!(value["protection"]["evidence"][2]["conversation"],
+               serde_json::json!({"previous":b, "also_used":true}));
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
+    good(command(tmp.path(), "/usr/bin/python3").env("PATH", "").args(["-E", "-s", "-B"]).arg(client)
+        .args(["context", env!("CARGO_BIN_EXE_itl")]).arg(dir)
+        .args([parent.trim(), &a, &b, &c, &mixed, &file, &trial]).output().unwrap());
+}

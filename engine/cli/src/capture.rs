@@ -1,5 +1,5 @@
-//! Ordinary capture allows launch on recorder failure. With an explicit
-//! one-use ID, the start must be newly committed before launching.
+//! Ordinary capture allows launch on recorder failure. A one-use ID or
+//! an explicit continuation requires a committed start before launch.
 use crate::{observed, Result};
 use itl_local::{fresh, Store};
 use itl_adapters::{git, harness};
@@ -17,6 +17,7 @@ struct Options {
     agent: Option<Id>,
     session: Option<Id>,
     instructions: Option<PathBuf>,
+    context_from: Option<Id>,
     dependencies: Vec<(Id, Option<PathBuf>)>,
     output: Option<PathBuf>,
 }
@@ -55,7 +56,8 @@ impl Capture {
                 }
             },
         };
-        let (store, archive) = if options.dependencies.is_empty() {
+        let declared = !options.dependencies.is_empty() || options.context_from.is_some();
+        let (store, archive) = if !declared {
             (Store::writer(&root)?, None)
         } else {
             Store::writer_with_history(&root)?
@@ -84,8 +86,14 @@ impl Capture {
         let base = head.map(|c| observed(&store, &mut rows, c, Source::Git)).transpose()?;
         let start = Record::new(invocation, Source::Harness, Fact::Started { session, at_ms, base, instructions });
         rows.push(start.clone());
-        if !options.dependencies.is_empty() {
+        if declared {
             let prior = archive.map(|h| workflow::Workflow::read(&h)).transpose()?;
+            if let Some(id) = options.context_from {
+                if !prior.as_ref().is_some_and(|w| w.steps.iter().any(|s| s.invocation == id && s.can_continue())) {
+                    return Err(format!("expected an earlier exit or signal for --context-from {id}").into());
+                }
+                rows.extend(workflow::continuation([fresh()?, fresh()?], invocation, id));
+            }
             for (parent, path) in options.dependencies {
                 let producer = prior.as_ref().and_then(|w| w.steps.iter().find(|s| s.invocation == parent));
                 let bytes = match path {
@@ -151,6 +159,8 @@ pub fn run(args: &[OsString]) -> Result<i32> {
                 options.once = Some(value.to_str().ok_or(usage)?.parse()?),
             Some("--instructions") if options.instructions.is_none() => options.instructions = Some(value.into()),
             Some("--output") if options.output.is_none() => options.output = Some(value.into()),
+            Some("--context-from") if options.context_from.is_none() =>
+                options.context_from = Some(value.to_str().ok_or(usage)?.parse()?),
             Some(flag @ ("--uses" | "--input")) => {
                 let path = if flag == "--input" { Some(iter.next().ok_or(usage)?.into()) } else { None };
                 options.dependencies.push((value.to_str().ok_or(usage)?.parse()?, path));
@@ -169,10 +179,14 @@ pub fn run(args: &[OsString]) -> Result<i32> {
         _ => Client::Other,
     };
     let once = options.once;
+    let context_from = options.context_from;
     let recording = Capture::start(client, options);
     if let Err(e) = &recording {
         if let Some(id) = once {
             return Err(format!("skipped launch for --once {id} ({e})").into());
+        }
+        if let Some(id) = context_from {
+            return Err(format!("skipped launch for --context-from {id} ({e})").into());
         }
         let _ = writeln!(std::io::stderr(), "itl: capture gap ({e}), continuing without recording");
     }

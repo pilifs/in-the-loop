@@ -12,6 +12,7 @@ pub use pick::{Pick, Visible};
 const CONTEXT: u32 = 0x49544c01;
 const BYTES: u32 = 0x49544c02;
 const OUTPUT: u32 = 0x49544c03;
+const CONTINUATION: u32 = 0x49544c07;
 
 fn key(parent: Id, pin: Option<[u8; 32]>) -> [u8; 32] {
     let mut data = b"itl-consumes/v1\0".to_vec();
@@ -28,6 +29,27 @@ fn extension(id: Id, topic: u32, cause: Id, sha256: [u8; 32]) -> Record {
 /// the observer declares that only the selected bytes cross this edge.
 pub fn consumes(id: Id, invocation: Id, parent: Id, bytes: Option<[u8; 32]>) -> Record {
     extension(id, if bytes.is_some() { BYTES } else { CONTEXT }, invocation, key(parent, bytes))
+}
+
+/// Keep the ordinary dependency visible to older readers. The second
+/// record marks one use as the replaceable conversation predecessor.
+pub fn continuation(ids: [Id; 2], invocation: Id, previous: Id) -> [Record; 2] {
+    [consumes(ids[0], invocation, previous, None),
+     extension(ids[1], CONTINUATION, invocation, marker(ids[0], previous))]
+}
+
+fn marker(edge: Id, previous: Id) -> [u8; 32] {
+    let mut data = b"itl-conversation/v1\0".to_vec();
+    data.extend_from_slice(&edge.0.to_be_bytes());
+    data.extend_from_slice(&previous.0.to_be_bytes());
+    sha256(&data)
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+pub struct Conversation {
+    pub previous: Id,
+    /// A second, independent dependency on the very same result.
+    pub also_used: bool,
 }
 
 /// Bind the observed bytes in the same frame as a successful completion.
@@ -49,10 +71,28 @@ pub struct Step {
     finished: Option<u64>,
     /// For picks, every candidate in declared order, including pending starts.
     pub context: Vec<Id>,
+    /// When present, previous is also included in context.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub conversation: Option<Conversation>,
     pub inputs: Vec<Id>,
     pub output: Option<[u8; 32]>,
     pub outcome: Option<Outcome>,
     pub gap: bool,
+}
+
+impl Step {
+    pub fn can_continue(&self) -> bool {
+        matches!(self.outcome, Some(Outcome::Exit(_) | Outcome::Signal(_)))
+    }
+
+    pub fn context_role(&self, parent: Id) -> &'static str {
+        if self.pick.is_some() { return "candidate"; }
+        match self.conversation.filter(|c| c.previous == parent) {
+            Some(c) if c.also_used => "conversation+uses",
+            Some(_) => "conversation",
+            None => "context",
+        }
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -113,7 +153,9 @@ impl Workflow {
             }
             let mut started = BTreeSet::new();
             let mut finished = BTreeSet::new();
+            let mut context_edge = None;
             for (event, decision) in events.iter().zip(decisions) {
+                let preceding = context_edge.take();
                 let row = &event.input;
                 match decision {
                     Decision::Duplicate => continue,
@@ -125,7 +167,7 @@ impl Workflow {
                         started.insert(row.id);
                         ids.insert(row.id, steps.len());
                         steps.push(Step { invocation: row.id, session: Some(session), instructions, pick: None, finished: None,
-                                          context: vec![], inputs: vec![],
+                                          context: vec![], conversation: None, inputs: vec![],
                                           output: None, outcome: None, gap: false });
                     }
                     Fact::Finished { invocation, outcome } => {
@@ -151,12 +193,42 @@ impl Workflow {
                         let step = &mut steps[ids[&cause]];
                         match prior.get(&(topic, sha256)) {
                             Some(&parent) if topic == BYTES => step.inputs.push(parent),
-                            Some(&parent) => step.context.push(parent),
+                            Some(&parent) => {
+                                step.context.push(parent);
+                                context_edge = Some((row.id, cause, parent));
+                            }
                             None => step.gap = true,
                         }
                     }
+                    Fact::Extension { topic: CONTINUATION, cause, sha256 } => {
+                        if !started.contains(&cause) {
+                            return Err("a conversation must accompany a start");
+                        }
+                        let (_, _, previous) = preceding.filter(|&(edge, start, id)|
+                            start == cause && marker(edge, id) == sha256 && steps[ids[&id]].can_continue())
+                            .ok_or("expected a matching edge to a completed earlier turn")?;
+                        let step = &mut steps[ids[&cause]];
+                        if step.conversation.is_some() {
+                            return Err("expected one conversation marker after its context dependency");
+                        }
+                        step.conversation = Some(Conversation { previous, also_used: false });
+                    }
                     Fact::Extension { .. } => opaque += 1,
                     _ => {}
+                }
+            }
+            for id in started {
+                let step = &mut steps[ids[&id]];
+                if let Some(c) = &mut step.conversation {
+                    // Preserve one graph edge with both roles, irrespective
+                    // of the order of independent declarations.
+                    let mut found = false;
+                    step.context.retain(|&k| {
+                        if k != c.previous { return true; }
+                        if found { c.also_used = true; return false; }
+                        found = true;
+                        true
+                    });
                 }
             }
             for id in finished {
