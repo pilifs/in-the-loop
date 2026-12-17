@@ -1,6 +1,7 @@
 //! Price only the remaining starts in a single committed question. An
 //! independent match stops a file dependency. A new invocation never
 //! transfers the result of the historical invocation itself.
+mod report;
 use super::{local_graph, BTreeMap, BTreeSet, Id, LocalGraph, Progress, Request, Result, Serialize, Workflow};
 use super::super::Answer;
 use itl_engine::dependencies::{limits, Graph};
@@ -139,13 +140,15 @@ impl Request {
 }
 
 impl Proposal {
+    pub(super) fn best_gain(&self) -> usize { self.potential.len() }
+
     pub(super) fn print(&self, starts: &[Progress], costs: &[(Id, u32)]) {
         if let Some(minimum) = self.minimum_for_gain.filter(|n| *n > self.budget) {
             println!("The first possible gain costs {minimum} units · {} available", self.budget);
         } else if self.selected.is_empty() {
             println!("No remaining start could restore another protected outcome at this head.");
         } else {
-            println!("If the required files match · up to {} more protected outcomes for {} of {} units",
+            println!("If the required files match · could restore up to {} for {} of {} units",
                      self.potential.len(), self.cost, self.budget);
         }
         let prices = costs.iter().copied().collect::<BTreeMap<_, _>>();

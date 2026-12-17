@@ -1534,6 +1534,7 @@ class NextExperiments:
     ready: tuple[str, ...]
     potential: tuple[str, ...]
     needs: MappingProxyType
+    plan: Isolation
 
     def _proposal(self):
         return dict(budget=self.budget, cost=self.cost, minimum_for_gain=self.minimum_for_gain,
@@ -1544,6 +1545,57 @@ class NextExperiments:
         return _encode(dict(schema="itl-next-experiments/v1", request=self.progress.request,
                             revision=self.progress.revision, progress=sha256(self.progress.receipt()).hexdigest(),
                             **self._proposal()))
+
+    def choose(self, *goals):
+        """Price a competing set of protected outcomes from this same head."""
+        requested = tuple(sorted(_names(goals)))
+        eligible = {k: row for k, row in self.needs.items() if row.starts and not row.blocked}
+        if not requested or len(set(requested)) != len(requested) or not set(requested) <= eligible.keys():
+            raise ValueError("choose distinct outcomes that still need work and have no blockers")
+        selected = {t for k in requested for t in eligible[k].starts}
+        matches = {t for k in requested for t in eligible[k].matches}
+        prices = dict(self.plan.costs)
+        cost = sum(prices[t] for t in selected)
+        if cost > self.budget:
+            raise ValueError(f"these outcomes require {cost} units, budget is {self.budget}")
+        pending = set(self.progress.outstanding)
+        ready = tuple(sorted(t for t in selected if all(
+            key.removeprefix("bytes/").removeprefix("receipt/") not in pending for key in self.plan._retained(t))))
+        covered = tuple(sorted(k for k, row in eligible.items() if matches.issuperset(row.matches)))
+        extra = tuple(sorted(k for k, row in eligible.items()
+                             if selected.issuperset(row.starts) and not matches.issuperset(row.matches)))
+        return ExperimentChoice(self.progress.request, self.progress.revision, self.budget, cost,
+                                requested, tuple(sorted(selected)), ready, tuple(sorted(matches)), covered, extra)
+
+    def check_choice(self, raw):
+        """Rebuild a peer's proposal against this independently checked offer."""
+        data = json.loads(raw)
+        if not isinstance(data, dict) or not isinstance(data.get("goals"), list):
+            raise ValueError("expected a list of requested outcomes")
+        choice = self.choose(*data["goals"])
+        if choice.receipt() != raw:
+            raise ValueError("returned choice differs from replay")
+        return choice
+
+
+@dataclass(frozen=True)
+class ExperimentChoice:
+    """Conditional on the listed matches. Extra gains require additional equalities."""
+    request: str
+    revision: str
+    budget: int
+    cost: int
+    goals: tuple[str, ...]
+    selected: tuple[str, ...]
+    ready: tuple[str, ...]
+    matches: tuple[str, ...]
+    potential: tuple[str, ...]
+    extra: tuple[str, ...]
+
+    def receipt(self):
+        # Preserve the full integer range when exchanging files with a browser.
+        return _encode(dict(asdict(self), schema="itl-experiment-choice/v1",
+                            cost=str(self.cost), budget=str(self.budget)))
 
 
 def _next_experiments(plan, progress, budget, proposal):
@@ -1637,7 +1689,7 @@ def _next_experiments(plan, progress, budget, proposal):
         raise ValueError("proposed starts miss the budget optimum")
     selected = tuple(k for k in plan.starts if k in actions)
     ready = tuple(k for k in selected if all(p not in pending for p, _ in deps[k]))
-    result = NextExperiments(progress, budget, cost, minimum, curve, selected, ready, potential, MappingProxyType(needs))
+    result = NextExperiments(progress, budget, cost, minimum, curve, selected, ready, potential, MappingProxyType(needs), plan)
     if _encode(result._proposal()) != _encode(proposal):
         raise ValueError("experiment budget differs from replay")
     return result

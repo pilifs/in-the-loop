@@ -238,6 +238,39 @@ def check_request(binary):
         all_steps = request.plan_next(2)
         assert all_steps.selected == (a, b) and all_steps.ready == (a,)
         assert all_steps.curve == ((0, 0), (1, 1), (2, 2))
+        choice = all_steps.choose(check)
+        assert choice.matches == (b,) and choice.ready == (a,) and choice.cost == 2
+        assert choice.potential == (check,) and choice.extra == (early,)
+        assert all_steps.check_choice(choice.receipt()) == choice
+        refused(lambda: all_steps.choose(check, check))
+        refused(lambda: all_steps.choose(data))
+        refused(lambda: first.choose(check))
+        refused(lambda: first.check_choice(choice.receipt()))
+        sheet = Path("review.html")
+        labels = Path("names.json")
+        labels.write_bytes(_encode({a: "Draft", b: "Draft", check: "Cost </script> ✓"}))
+        args = ["impact", "--request", path, pin, "--budget", "2", "--at", parent]
+        out(*args, "--html", sheet, "--labels", labels)
+        assert sheet.stat().st_mode & 0o077 == 0 and head() == parent
+        html = sheet.read_text()
+        assert "Cost </script>" not in html and "untracked" not in html and data not in html and gap not in html
+        facts = json.loads(html.split('id="facts">', 1)[1].split("</script>", 1)[0])
+        assert facts["labels"][check] == "Cost </script> ✓" and facts["budget"] == "2"
+        assert facts["needs"][check]["matches"] == [b] and facts["best"] == sorted([early, check])
+        blocked([binary, *args, "--html", sheet])
+        labels.write_bytes(_encode({data: "Private handoff"}))
+        blocked([binary, *args, "--html", "hidden.html", "--labels", labels])
+        assert not Path("hidden.html").exists()
+        reply = Path("selected.json")
+        reply.write_bytes(choice.receipt())
+        verified = json.loads(out(*args, "--choice", reply, "--json"))
+        assert _encode(verified["choice"]) == choice.receipt()
+        for wrong in [dict(cost="1"), dict(revision="0" * 64), dict(ready=[b]), dict(command=[]),
+                      dict(matches=[a, b]), dict(extra=[]), dict(goals=[check, check])]:
+            forged = _encode(dict(json.loads(choice.receipt()), **wrong))
+            refused(lambda: all_steps.check_choice(forged))
+            reply.write_bytes(forged)
+            blocked([binary, *args, "--choice", reply])
         assert request.check_next(first.receipt(), budget=1, at=parent).receipt() == first.receipt()
         refused(lambda: request.check_next(first.receipt(), budget=2, at=parent))
         refused(lambda: request.check_next(first.receipt() + b" ", budget=1, at=parent))
@@ -299,6 +332,8 @@ def check_request(binary):
         assert more.cost == 2 and more.potential == (check,)
         assert partial.after.history._worker is None
         rest = request.plan_next(1)
+        refused(lambda: rest.choose(early))
+        refused(lambda: rest.check_choice(first.choose(early).receipt()))
         assert rest.ready == rest.selected == (b,) and rest.potential == (check,)
         assert not rest.needs[early].starts and rest.needs[check].starts == (b,)
         refused(lambda: request.check_next(first.receipt(), budget=1, at=partial.revision))
@@ -369,6 +404,8 @@ def check_request(binary):
         next_step = mismatch.plan_next(2)
         assert next_step.ready == (b, context) and set(next_step.potential) == {check, context_check}
         assert next_step.needs[early].blocked == ((a, "different output"),)
+        refused(lambda: next_step.choose(early))
+        assert next_step.choose(context_check).ready == (context,)
         failed, argv = other_file(["sh", "-c", "exit 17"], "missing")
         assert subprocess.run(argv).returncode == 17
         failed_offer = failed.plan_next(5)

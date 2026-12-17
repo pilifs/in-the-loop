@@ -307,6 +307,31 @@ On a search limit the optimizer refuses to certify an answer. Reduce the budget 
 The receipt binds the exact progress, budget, prerequisites, barriers and selected work.
 Check it against the same request, observed head and budget. After another result arrives, ask again at the new head.
 
+### Return a different proposal
+
+Choose the checks you want to recover. The engine can recommend a different set under the same budget.
+Start from the verified `offer` above and the ID of a protected outcome that still needs work.
+
+```python
+choice = offer.choose(check_id)
+print(choice.cost, choice.ready, choice.matches)
+print(choice.potential, choice.extra)
+saved = choice.receipt()
+
+# The author opens their own copy of the request and journal
+checked = request.plan_next(4, at=checkpoint).check_choice(saved)
+```
+
+`choose(*goals)` requires a nonempty set of distinct, unblocked outcomes with outstanding work and refuses overspending.
+`selected` includes all new prerequisites. `ready` identifies which of them could start first.
+Only `matches` must reproduce the corresponding old bytes. Those matches could restore all of `potential`,
+including equivalent requirements on unselected outcomes. The same launches could help `extra` if additional files also match.
+
+The [browser and CLI](../cli/README.md#check-a-returned-proposal) exchange the same canonical bytes.
+Read the browser download with `Path("experiment-choice.json").read_bytes()`. Supply your own expected head and budget.
+Verification replays a proposed selection. A different, internally consistent set of goals is a different proposal.
+Establish authorship and approval separately.
+
 ## Explore real evidence
 
 Use the [local setup example](../cli/README.md#what-would-a-different-setup-change) first.

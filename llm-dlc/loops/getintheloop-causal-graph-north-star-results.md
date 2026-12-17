@@ -870,3 +870,54 @@ After load, median time to the first verified difference was 0.093 ms, request r
 and the returned comparison took 3.620 ms. Median total was 6.872 ms. These were separate processes on one warm host.
 The earlier assessments were historical. No model call, new JVM search, formal proof or live factory change occurred.
 The request binds local declarations. Commands, file authorship and provider behavior require separate evidence.
+
+## What would we still run after a comparison changed?
+
+A new 14-command history used the same Commons Pool evidence. Three measurements fed a notebook and three drafts.
+Seven checks asked about the drafts, individually and together. Editing the notebook reopened eleven outcomes.
+A separate request priced a fresh summary at two units, a fresh comparison at three and a diagnostic audit at one.
+These are assumptions about effort. The audit needs the new comparison as an input.
+
+The [budget question](../../engine/cli/README.md#what-should-we-run-next) kept all seven checks in scope.
+The original summary invocation was an explicit input to one of them. Even six units and every matching file
+could recover only the other six. The best sets need not grow by adding a turn.
+
+| Units available | Proposed starts | Cost | Checks that could recover |
+|---:|---|---:|---:|
+| 0 or 1 | None | 0 | 0 |
+| 2 or 3 | Summary | 2 | 2 |
+| 4 | Comparison and audit | 4 | 3 |
+| 5 | Summary and comparison | 5 | 4 |
+| 6 | All three | 6 | 6 |
+
+The four-unit proposal could restore the check of the comparison, the audit check and the check relating both.
+The alternate [reviewer choice](../../engine/python/README.md#return-a-different-proposal) asked only for the audit check.
+It required the same work. Only the audit file had to match for that narrower goal.
+
+The new comparison included a note identifying the handoff of the earlier measurements.
+Removing that field for inspection gave the original data. The recorded bytes differed.
+The direct comparison check and every joint check needing that file stayed open.
+The one remaining unit could still pay for the audit. It used the new comparison and the earlier diagnostics.
+All 731 audit bytes matched, restoring the check of the earlier sighting. Two separately budgeted units
+then bought a matching summary. Its two file checks recovered and the check of invocation identity remained open.
+
+| Return | Additional protected checks restored | Protected supported of seven | All supported of fourteen | Local time with recording |
+|---|---:|---:|---:|---:|
+| Comparison | 0 | 0 | 3 | 74.36 ms |
+| Audit | 1 | 1 | 4 | 68.77 ms |
+| Summary | 2 | 3 | 6 | 65.38 ms |
+
+Eight original outcomes stayed open. None was missing or excluded. This measured local commands on historical inputs.
+It provides no new JVM or model results and establishes no savings in a live factory.
+
+The request SHA-256 was `71555d0e8255b3a176d3a094ffba43a3e5238954ff26954825027049911cedc9`.
+The before-launch four-unit proposal was `98d08f682b082b2610112ce8aff294fb1932fc3849afee43e82f5ee69a29cd80`.
+The full return was `a5da6759d15521eeef94dac19cd0689d7ba9dcc18af7a1a9c10fa2a859961dbf`.
+With a disposable installation on the same warm host, 17 offline checks of the private 17-start copy had
+median times of 2.584 ms for load, 0.086 ms to the first verified difference after load,
+2.072 ms for request verification and 1.917 ms for the first budget comparison.
+The median total through all four proposals and the full return was 27.092 ms.
+The browser returned four choices, including a disjoint summary proposal and an audit-only request.
+The CLI and Python checked each against the selected request, head and budget.
+A separate exhaustive comparison agreed with the shared cost solver at 49,034 price points across 15,389 budgets
+on 1,206 small instances. The solver refuses to certify an answer if it exhausts its search limits.

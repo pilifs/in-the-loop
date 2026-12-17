@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T21:20:32.383Z",
-  "duration_seconds": 23198,
+  "ended": "2026-12-17T21:30:28.605Z",
+  "duration_seconds": 23794,
   "stats": {
     "turns": 12,
-    "api_calls": 1823,
-    "tool_calls": 3255,
+    "api_calls": 1864,
+    "tool_calls": 3336,
     "tool_errors": 30,
     "compactions": 11,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 3302098,
-      "output_tokens": 794444,
-      "cache_read_input_tokens": 342002008,
+      "input_tokens": 3339659,
+      "output_tokens": 814449,
+      "cache_read_input_tokens": 352258267,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1667,
-    "Bash": 1454,
-    "apply_patch": 76,
+    "exec": 1708,
+    "Bash": 1489,
+    "apply_patch": 81,
     "spawn_agent": 37,
     "followup_task": 18,
     "send_message": 3
@@ -44,6 +44,8 @@
     "engine/cli/src/impact/protect.rs",
     "engine/cli/src/impact/request.rs",
     "engine/cli/src/impact/request/budget.rs",
+    "engine/cli/src/impact/request/budget/report.rs",
+    "engine/cli/src/impact/request/budget/review.html",
     "engine/cli/src/main.rs",
     "engine/cli/tests/adoption.rs",
     "engine/cli/tests/queries.rs",
@@ -233,24 +235,24 @@
     {
       "index": 11,
       "started": "2026-12-17T21:00:15.747Z",
-      "ended": "2026-12-17T21:20:32.383Z",
+      "ended": "2026-12-17T21:30:28.605Z",
       "turns": 1,
-      "api_calls": 105,
+      "api_calls": 146,
       "usage": {
-        "input_tokens": 226839,
-        "output_tokens": 43765,
-        "cache_read_input_tokens": 17321066,
+        "input_tokens": 264400,
+        "output_tokens": 63770,
+        "cache_read_input_tokens": 27577325,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 230162
+      "peak_context_tokens": 267757
     }
   ],
   "log": {
-    "sha256": "b2fb200e0f47126c8a7fe47a084764b3b2c68fd60f46252306dd0b7b124afdbb",
-    "bytes": 26002738,
-    "lines": 14903,
+    "sha256": "801fdd40133e67d844f9d6fcf4a53069ecc8e40ab3b5b98ed1ff3086c8a93279",
+    "bytes": 26297185,
+    "lines": 15264,
     "gzip_bytes": null,
-    "cutId": "c6b55d77c0489e4b98f48aec7bfae028b43d28fd4df6ac019d4553267f7c3839",
+    "cutId": "301b164b1162331b2e565544b09ce46e6259a4c523e176bc0cd80b17c76244e6",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -687,6 +689,14 @@
       "summary": "Choose the next experiments within a remaining budget",
       "body": "Price each unrecorded start once across protected outcomes. Distinguish launch prerequisites from files that must match, and expose blocked paths, ready attempts and every improvement up to the budget. Python checks the full comparison, requirements and costs independently. On seven local checks a changed comparison ruled out two proposed gains but could still supply a matching audit. All 663 selected tests passed. A separate exhaustive oracle matched 15,389 budgets on 1,206 small instances.",
       "log_sha256": "b2fb200e0f47126c8a7fe47a084764b3b2c68fd60f46252306dd0b7b124afdbb"
+    },
+    {
+      "change_id": "uwvsrsyorkvwpkynoqpmoztywvystvvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return a competing experiment choice from an offline review",
+      "body": "Export a private interactive budget review with optional display names. Check returned goals in the CLI or Python against the independently selected request, head and budget. The audit example shows how two selections with the same work can need different files to match. All 716 selected tests passed. The browser, Rust CLI and Python agreed on 205 subsets across six views, with 77 valid proposals. A separate installation replayed the four saved stages and reproduced their pages byte for byte.",
+      "log_sha256": "801fdd40133e67d844f9d6fcf4a53069ecc8e40ab3b5b98ed1ff3086c8a93279"
     }
   ],
   "logs": {
@@ -1173,6 +1183,15 @@
       "lines": 14903,
       "gzip_bytes": null,
       "cutId": "c6b55d77c0489e4b98f48aec7bfae028b43d28fd4df6ac019d4553267f7c3839",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "801fdd40133e67d844f9d6fcf4a53069ecc8e40ab3b5b98ed1ff3086c8a93279": {
+      "url": null,
+      "bytes": 26297185,
+      "lines": 15264,
+      "gzip_bytes": null,
+      "cutId": "301b164b1162331b2e565544b09ce46e6259a4c523e176bc0cd80b17c76244e6",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

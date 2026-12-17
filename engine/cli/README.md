@@ -19,6 +19,40 @@ For a smaller binary, add `--no-default-features` to omit jj and swarm support.
 There is no project initialization step. No hook, service, telemetry, network request, Git or agent configuration change is needed.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
 
+## Try a review in your browser
+
+Which check could you defend with one more experiment? Try this in a Bash shell in any Git worktree.
+The subshell uses a separate history. The example writes only to a new private folder.
+
+```sh
+(
+  set -eu
+  mkdir -p "$HOME/.cache/in-the-loop"
+  folder=$(mktemp -d "$HOME/.cache/in-the-loop/first-review.XXXXXXXX")
+  export XDG_STATE_HOME="$folder/state"
+  edit=$(itl id)
+  draft=$(itl id)
+  audit=$(itl id)
+  check=$(itl id)
+  verify=$(itl id)
+  itl run --once "$edit" -- true
+  itl run --once "$draft" --context-from "$edit" --output "$folder/draft" -- sh -c 'echo ready > "$1"' sh "$folder/draft"
+  itl run --once "$audit" --context-from "$edit" --input "$draft" "$folder/draft" --output "$folder/audit" -- sh -c 'wc -c < "$1" > "$2"' sh "$folder/draft" "$folder/audit"
+  itl run --once "$check" --input "$draft" "$folder/draft" -- grep -q ready "$folder/draft"
+  itl run --once "$verify" --input "$audit" "$folder/audit" -- test -s "$folder/audit"
+  file=$folder/request.json
+  itl impact "$edit" --protect "$check" --protect "$verify" --prepare "$file"
+  pin=$(sha256sum "$file" | cut -d' ' -f1)
+  echo "{\"$edit\":\"Shared context\",\"$draft\":\"Draft\",\"$audit\":\"Audit\",\"$check\":\"Check the draft\",\"$verify\":\"Check the audit\"}" > "$folder/names.json"
+  itl impact --request "$file" "$pin" --budget 2 --html "$folder/review.html" --labels "$folder/names.json"
+)
+```
+
+Open the printed HTML path. Clear the selection and choose **Check the audit**.
+The audit still needs a fresh draft as input. Only the audit file must match to recover that check.
+If the draft also matches, its own check could recover too. Choose **Check the draft** alone to see what one unit buys.
+The page works offline. **Save proposal** downloads a choice for [independent replay](#check-a-returned-proposal).
+
 ## Use the same binary from Python
 
 In a directory where you want to keep a script, run `itl python .` once.
@@ -239,6 +273,31 @@ like the citation above, remains open even with an unlimited budget. A file-only
 * JSON `proposal` uses original turn IDs. Look up the corresponding invocation IDs in `starts`.
   The [Python client](../python/README.md#which-experiments-fit-the-remaining-budget) can verify the proposal and each price point offline.
   A conflicting ID leaves both `interim` and `proposal` null.
+
+### Check a returned proposal
+
+Use a request and pin you already trust. Record the head, choose a budget, and keep all three values independently of the recipient.
+
+```sh
+head=$(itl impact --head)
+itl impact --request "$file" "$pin" --at "$head" --budget 4 --html review.html
+# After the reviewer saves a proposal in the browser
+itl impact --request "$file" "$pin" --at "$head" --budget 4 --choice experiment-choice.json
+```
+
+Add `--offline DIRECTORY` to read a saved journal. Use `--json` for both the checked `choice` and the original best `proposal`.
+An older choice belongs to its original head. Check the latest status before considering any launch.
+
+The HTML file is created privately and must have a new name. It contains protected outcome IDs, edits,
+planned turns and attempt IDs, dependencies needed for the comparison, prices, aggregate counts and pins.
+Optional `--labels FILE` takes a JSON object mapping original turn, edit or protected IDs to display names
+of up to 120 printable characters. Those names appear in the HTML. Keep the page private.
+The page carries no commands, local file paths, handoff files or journal. It displays a projection.
+Independent verification requires the original pinned request and access to the journal.
+
+The returned JSON contains the chosen goals, costs, IDs, remaining budget and pins.
+The author checks the inputs, eligibility, shared prices, required matches and possible gains again.
+Neither the page nor the return identifies the sender or grants permission.
 
 ### Did the fresh start keep the required inputs?
 

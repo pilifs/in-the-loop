@@ -30,11 +30,15 @@ pub(crate) fn fingerprint(path: &Path) -> Result<[u8; 32]> {
 }
 
 pub(crate) fn read_file(path: &Path) -> Result<Vec<u8>> {
+    read_bounded(path, LIMIT)
+}
+
+pub(crate) fn read_bounded(path: &Path, limit: u64) -> Result<Vec<u8>> {
     let file = File::options().read(true).custom_flags(libc::O_NONBLOCK | libc::O_NOFOLLOW).open(path)?;
     if !file.metadata()?.is_file() { return Err("expected a regular file".into()); }
     let mut bytes = Vec::new();
-    file.take(LIMIT + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > LIMIT { return Err("file exceeds 1 MiB".into()); }
+    file.take(limit + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > limit { return Err(format!("file exceeds {} MiB", limit / LIMIT).into()); }
     Ok(bytes)
 }
 

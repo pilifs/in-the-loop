@@ -459,6 +459,7 @@ pub fn run(args: &[&str]) -> Result<()> {
     }
     let mut policy = Policy::default();
     let mut budget = None;
+    let (mut html, mut labels, mut choice) = (None, None, None);
     let (mut prepare, mut requested, mut status) = (None, None, false);
     let mut instructions = None;
     let mut dir = None;
@@ -489,6 +490,9 @@ pub fn run(args: &[&str]) -> Result<()> {
             "--budget" if budget.is_none() => {
                 budget = Some(it.next().ok_or("expected --budget N")?.parse::<u64>()?);
             }
+            "--html" if html.is_none() => html = Some(PathBuf::from(it.next().ok_or("expected --html FILE")?)),
+            "--labels" if labels.is_none() => labels = Some(PathBuf::from(it.next().ok_or("expected --labels FILE")?)),
+            "--choice" if choice.is_none() => choice = Some(PathBuf::from(it.next().ok_or("expected --choice FILE")?)),
             "--prepare" if prepare.is_none() => prepare = Some(PathBuf::from(it.next().ok_or(usage)?)),
             "--request-stdin" if requested.is_none() => {
                 let pin = *it.next().ok_or("expected --request-stdin SHA256")?;
@@ -516,6 +520,12 @@ pub fn run(args: &[&str]) -> Result<()> {
     }
     if (status || budget.is_some()) && requested.is_none() {
         return Err("--status and --budget require a pinned experiment request".into());
+    }
+    if html.is_some() && budget.is_none() || labels.is_some() && html.is_none() {
+        return Err("expected --budget N --html NEW_FILE [--labels FILE]".into());
+    }
+    if choice.is_some() && (budget.is_none() || html.is_some()) {
+        return Err("check a saved proposal with --budget N --choice FILE".into());
     }
     let plain = !pin && !export && !policy.active() && instructions.is_none() && since.is_none()
         && fresh.is_empty() && matches.is_empty() && replacements.is_empty();
@@ -586,7 +596,7 @@ pub fn run(args: &[&str]) -> Result<()> {
     let head = at.unwrap_or(&history.head().sha256);
     if status || budget.is_some() {
         let (spec, pin) = requested.unwrap();
-        return spec.status(&history, head, pin, json, budget, status);
+        return spec.status(&history, head, pin, request::Display { json, budget, show_starts: status, html, labels, choice });
     }
     if let Some(file) = prepare {
         return request::prepare(&Workflow::at(&history, head)?, edits, protected, handoffs, &file, json);

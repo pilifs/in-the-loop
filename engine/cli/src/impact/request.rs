@@ -3,11 +3,20 @@
 use super::{analyze, fresh, isolation, local_graph, BTreeMap, Deserialize, Edit, Id, LocalGraph, Result, Serialize, Workflow};
 use itl_engine::{journal::{sha256_hex, History}, sha256};
 use itl_standard::{workflow::{FreshInputs, TrialWindow}, Archive, Outcome};
-use std::{collections::BTreeSet, fs::File, io::Write, os::unix::fs::OpenOptionsExt, path::Path};
+use std::{collections::BTreeSet, fs::File, io::Write, os::unix::fs::OpenOptionsExt, path::{Path, PathBuf}};
 
 mod budget;
 
 const SCHEMA: &str = "itl-fresh-request/v1";
+
+pub(super) struct Display {
+    pub json: bool,
+    pub budget: Option<u64>,
+    pub show_starts: bool,
+    pub html: Option<PathBuf>,
+    pub labels: Option<PathBuf>,
+    pub choice: Option<PathBuf>,
+}
 
 // Field order is the canonical JSON order shared with the Python client.
 #[derive(Serialize, Deserialize)]
@@ -228,16 +237,29 @@ impl Request {
     }
 
     pub(super) fn status(
-        mut self, history: &History<Archive>, head: &str, pin: &str, json: bool, budget: Option<u64>,
-        show_starts: bool,
+        mut self, history: &History<Archive>, head: &str, pin: &str, display: Display,
     ) -> Result<()> {
+        let Display { json, budget, show_starts, html, labels, choice } = display;
         let window = TrialWindow::read(history, &self.parent, head)?;
         let starts = self.progress(history, window.parent(), window.later(), pin)?;
         let (interim, proposal) = self.interim(window, &starts, budget)?;
+        let alternative = match choice {
+            Some(path) => Some(proposal.as_ref().ok_or("conflicting attempt, choice unavailable")?
+                .check_choice(&self, &starts, head, pin, &path)?),
+            None => None,
+        };
+        if let Some(path) = html {
+            let (Some(plan), Some(review)) = (&proposal, &interim) else {
+                return Err("conflicting attempt, inspect --status before saving a review".into());
+            };
+            plan.save(&self, &starts, review, head, pin, &path, labels.as_deref())?;
+            if !json { println!("Private review saved to {}", path.display()); }
+        }
         if json {
             let mut data = serde_json::json!({"schema":"itl-fresh-status/v1", "request":pin,
                 "parent":self.parent, "revision":head, "starts":starts, "interim":interim});
             if budget.is_some() { data["proposal"] = serde_json::to_value(proposal)?; }
+            if let Some(other) = alternative { data["choice"] = serde_json::to_value(other)?; }
             println!("{data}");
         } else {
             println!("Experiment {pin} · observed at {head}");
@@ -252,7 +274,11 @@ impl Request {
                 println!("Conflicting attempt · interim comparison unavailable");
             }
             if let Some(plan) = proposal {
-                plan.print(&starts, &self.costs);
+                if let Some(other) = alternative {
+                    other.print(&starts, plan.best_gain());
+                } else {
+                    plan.print(&starts, &self.costs);
+                }
                 if !show_starts {
                     println!("No commands ran. Add --status to inspect every attempt and its inputs.");
                     return Ok(());

@@ -45,6 +45,9 @@ fn help() {
   itl impact --request-stdin SHA256  Read the same request from standard input
       [--status]                    Show recorded attempts and outstanding prerequisites
       [--budget N]                  Price the next experiments with N remaining units
+      [--html FILE]                 Save a private interactive budget review
+      [--labels FILE]               Add display names from a JSON object keyed by ID
+      [--choice FILE]               Check a returned choice against this budget and head
       [--at HEAD]                   Stop at a verified revision of this journal
       [--offline DIRECTORY]         Read a private copy without Git
       [--json]                      Return affected and incomplete outcomes
