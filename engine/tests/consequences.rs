@@ -320,3 +320,48 @@ fn each_single_match_must_cover_every_edited_path_and_leave_no_gap() {
     assert_eq!(counts[..3], [2; 3]);
     assert!(counts[3..].iter().all(|&n| n == 1));
 }
+
+#[test]
+fn simultaneous_offers_preserve_live_edges_and_drop_redundant_or_circular_sources() {
+    // 1 feeds 2 and 3. Both 2 and 3 feed report
+    // 4. Supplying 1 makes 2 clean and lets replacement 6 run from 2.
+    let graph = Graph::new(&[vec![], vec![0], vec![1], vec![1], vec![2, 3],
+        vec![], vec![2], vec![3], vec![]]).unwrap();
+    let mut files = (1..=7).map(|i| (i, [0; 32])).collect::<Vec<_>>();
+    files.push((8, [1; 32]));
+    let mut index = Forks::new(&graph, &[], &files).unwrap();
+    let mut q = Edit { changed: vec![0], withheld: vec![], replacements: vec![(1, 5), (2, 6), (3, 7)] };
+    let first = index.offers(&q).unwrap();
+    assert_eq!(first.transferred, [(1, 5)]);
+    assert_eq!(first.affected, [0]);
+    // 2 gets its value from 5. Then 6 can justify 1, which
+    // apparently restores 2. Dropping 2 → 5 would leave a cycle.
+    q.replacements = vec![(1, 6), (2, 5), (3, 7)];
+    let witness = index.offers(&q).unwrap();
+    assert_eq!(witness.transferred, [(1, 6), (2, 5)]);
+    assert_eq!(witness.affected, [0]);
+    q.replacements.reverse();
+    assert_eq!(index.offers(&q).unwrap(), witness);
+    q.withheld = vec![5];
+    assert!(index.offers(&q).unwrap().transferred.is_empty());
+    q.withheld.clear();
+    q.replacements = vec![(2, 7), (3, 6)];
+    assert!(index.offers(&q).unwrap().transferred.is_empty());
+    q.replacements.push((2, 8));
+    assert_eq!(index.offers(&q), Err(Invalid::Duplicate(2)));
+    q.replacements = vec![(2, 5), (3, 6)];
+    let second = index.offers(&q).unwrap();
+    assert_eq!(second.transferred, [(2, 5), (3, 6)]);
+    assert_eq!(second.affected, [0, 1]);
+    q.replacements.reverse();
+    assert_eq!(index.offers(&q).unwrap(), second);
+    q.withheld = vec![5];
+    assert!(index.offers(&q).unwrap().transferred.is_empty());
+    q.withheld.clear();
+    q.replacements = vec![(2, 8), (3, 6)];
+    let mismatch = index.offers(&q).unwrap();
+    assert_eq!(mismatch.different, [(2, 8)]);
+    assert!(mismatch.transferred.is_empty());
+    q.replacements = vec![(2, 5), (3, 6), (1, 8)];
+    assert_eq!(index.offers(&q).unwrap().different, [(1, 8)]);
+}

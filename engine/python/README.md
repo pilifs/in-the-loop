@@ -104,7 +104,7 @@ Use `h.reselect("listed", chain=False)` to ask the original, more conservative q
 Earlier v1 and v2 receipts still use their original rule.
 
 Explicit `h.fork(..., replace=...)` proposals may also use a source restored by another match.
-Every proposed comparison must still have a changed input after the other transfers.
+A proposed comparison must intercept a change or supply indispensable evidence for another transfer.
 For example, if `bytes/check` relies only on a now restored setup, it no longer needs replacement.
 Remove that redundant pair. Missing evidence on either side of a proposed transfer still prevents it.
 
@@ -291,6 +291,33 @@ A different output, a missing file, an incomplete reference or source, and a sou
 each remain visible. An unaffected proposal needs no transfer. A single observation can be usable for just some rows.
 A comparison authorizes no work. To check it offline, open `History.local(directory, at=parent)` on a private copy.
 The trial uses that same directory by default. Its path stays outside the inventory and receipts.
+
+### Combine observations at one head
+
+Suppose an alternative produced a results file and a separate report of unresolved claims.
+Use the successful invocation ID of each new file. The keys are the original priced file observations.
+
+```python
+offers = {"bytes/" + results: new_results, "bytes/" + report: new_report}
+with History.local(directory, at=parent) as h, h.trial(set(offers.values()), at=end) as trial:
+    study = h.check(saved_study, expected=question)
+    update = study.observe(trial, replace=offers)
+    for name, row in update.results.items():
+        print(name, row.statuses, row.restored, row.unknown)
+    study.check(update.receipt(), trial=trial, replace=offers)
+```
+
+Use the exact set of new IDs and the same later head to replay a private journal copy.
+The trial checks all roots at once. It brings their shared prerequisites into the comparison once.
+It leaves other new starts out and keeps the original claims, including any existing gaps.
+A file that was unaffected in one proposal can be critical in another.
+A new source can itself depend on a file restored by another match.
+
+Inspect `row.statuses` for each offered file. A redundant offer became unnecessary after an earlier match.
+A file marked `supports source` is still required to justify a different transfer. Dropping it would make that evidence circular.
+For a mix of equal and different files, `row.after.transferred` and `row.after.different` identify the pairs used.
+Your mapping states which bytes you want to substitute. The archive supplies the observations.
+Authenticate the archive heads and select the mapping independently. A Python object alone cannot authenticate a journal.
 
 ## Plan with constraints
 

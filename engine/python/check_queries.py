@@ -273,6 +273,28 @@ def check_chained_choices(binary):
         with read(raw, expected=shared.pin, disclosures=[shared.disclose(["observation"])], binary=binary) as v:
             assert not v.unverified and v.impact.status("c0") == "supported"
 
+    # B's new independent result makes a replacement for A available.
+    # The original B would now seem clean, but that relies on A itself.
+    from itl import _observe
+    nodes = [Node("setup"), artifact("a", ["setup"]), artifact("b", ["bytes/a"]),
+             artifact("other", ["bytes/b"]), artifact("new", [])]
+    with History(nodes, [Claim("claim", ["bytes/a"])], revision="grounded", binary=binary) as h:
+        before = h.fork(["setup"])
+        offers = {"bytes/a": "bytes/other", "bytes/b": "bytes/new"}
+        after, states = _observe(h, before, offers)
+        assert after.status("claim") == "supported" and states["bytes/b"] == "supports source"
+        assert {n.id for n in after.support("claim")} == {"bytes/a", "bytes/b", "bytes/new", "bytes/other"}
+        assert h.check(after.receipt()).transferred == after.transferred
+        refused(lambda: h.fork(["setup"], replace={"bytes/a": "bytes/other"}))
+        blocked, _ = _observe(h, h.fork(["setup"], withhold=["bytes/new"]), offers)
+        assert not blocked.transferred
+        shared = Review(after, protect=["claim"])
+        with read(shared.export(reveal=shared.slots), expected=shared.pin, binary=binary) as view:
+            assert view.impact.status("c0") == "supported"
+        with read(shared.export(reveal=shared.slots.keys() - {"bytes/new"}), expected=shared.pin,
+                  binary=binary) as view:
+            assert view.impact.status("c0") != "supported"
+
 
 def check_arrivals(binary):
     names = ("preferred", "middle", "failed", "never", "first")
@@ -400,7 +422,8 @@ def check_local(binary, archive, parent, head, setup, other, different, contamin
             replay = lambda blob: trial.check(blob, forecast=before, replace=setup)
             assert replay(raw).receipt() == raw
             refused(lambda: replay(raw + b" "))
-            refused(lambda: trial.evaluate(before, replace=check))
+            refused(lambda: trial.evaluate(before, replace=cite))
+            assert trial.evaluate(before, replace=check).restored == (cite,)
             both = history.fork([setup, check])
             assert not trial.evaluate(both, replace=setup).restored
             refused(lambda: trial.check(raw, forecast=both, replace=setup))
@@ -432,6 +455,41 @@ def check_local(binary, archive, parent, head, setup, other, different, contamin
                 result = study.observe(invalid, output=output)
                 assert result.results["setup"].status == status
                 assert not any(v.restored for v in result.results.values())
+        report = "bytes/" + check
+        paired = history.compare({"setup": before, "both": both}, preserve=[check, cite],
+                                 costs={output: 2, report: 1})
+        refused(lambda: history.trial([], at=head))
+        refused(lambda: history.trial([other, other], at=head))
+        with history.trial([different, other], at=head) as trial:
+            assert trial.excluded_starts == 1 and set(trial.evidence) == {other, helper, different}
+            refused(lambda: trial.evaluate(before, replace=setup))
+            refused(lambda: paired.observe(trial, output=output))
+            offers = {output: other, report: different}
+            observed = paired.observe(trial, replace=offers)
+            assert observed.results["setup"].statuses == {output: "matched", report: "redundant"}
+            assert observed.results["both"].statuses == {output: "matched", report: "different"}
+            assert observed.results["setup"].restored == tuple(sorted([check, cite]))
+            assert not observed.results["both"].restored
+            saved = observed.receipt()
+            swapped = {output: different, report: other}
+            refused(lambda: paired.check(saved, trial=trial, replace=swapped))
+            again = paired.observe(trial, replace=swapped)
+            assert all(r.restored == (cite,) for r in again.results.values())
+            send = trial.branch._send
+            def drop(packet):
+                if "offers" in packet:
+                    packet["offers"]["replacements"] = []
+                return send(packet)
+            trial.branch._send = drop
+            refused(lambda: paired.observe(trial, replace=offers))
+            trial.branch._send = send
+        with history.trial([other, different], at=head) as trial:
+            assert paired.check(saved, trial=trial, replace=offers).receipt() == saved
+        with history.trial(other, at=head) as trial:
+            # One observed file may correspond to multiple original outputs.
+            observed = paired.observe(trial, replace={output: other, report: other})
+            assert observed.results["both"].restored == (cite,)
+            assert observed.results["setup"].statuses[report] == "redundant"
         assert before.receipt() == history.fork([setup]).receipt()
         false_parent = History(history.nodes.values(), [], revision=parent, binary=binary)
         refused(lambda: false_parent.trial(other, archive, at=head))

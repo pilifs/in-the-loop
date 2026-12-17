@@ -34,6 +34,7 @@ fn analyze(index: &mut Forks, edit: &Edit) -> Result<Impact> {
 #[serde(untagged, deny_unknown_fields)]
 enum Query {
     Edit(Edit),
+    Offers { offers: Edit },
     Matches { plan: MatchRequest },
     Singles { singles: SingleMatches },
     Select { select: Vec<Selection> },
@@ -72,6 +73,10 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
                 Query::Edit(edit) => match analyze(table, &edit) {
                     Ok(result) => serde_json::to_writer(&mut output, &result)?,
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": err.to_string()}))?,
+                },
+                Query::Offers { offers } => match table.offers(&offers) {
+                    Ok(answer) => serde_json::to_writer(&mut output, &answer)?,
+                    Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": format!("invalid evidence {err:?}")}))?,
                 },
                 Query::Wait { wait } => match wait.iter().map(Wait::evaluate).collect::<std::result::Result<Vec<_>, _>>() {
                     Ok(windows) => serde_json::to_writer(&mut output, &windows)?,
@@ -386,7 +391,8 @@ pub fn run(args: &[&str]) -> Result<()> {
     }
     let mut policy = Policy::default();
     let mut instructions = None;
-    let (mut dir, mut replacement) = (None, None);
+    let mut dir = None;
+    let mut replacements = vec![];
     let (mut at, mut since) = (None, None);
     let (mut json, mut export, mut pin) = (false, false, false);
     let mut edits = vec![];
@@ -410,7 +416,7 @@ pub fn run(args: &[&str]) -> Result<()> {
             "--offline" if dir.is_none() => dir = Some(PathBuf::from(it.next().ok_or(usage)?)),
             "--at" if at.is_none() => at = Some(*it.next().ok_or(usage)?),
             "--since" if since.is_none() => since = Some(*it.next().ok_or(usage)?),
-            "--replace" if replacement.is_none() => replacement = Some(it.next().ok_or(usage)?.parse()?),
+            "--replace" => replacements.push(it.next().ok_or(usage)?.parse()?),
             "--json" if !json => json = true,
             "--export" if !export => export = true,
             "--head" if !pin => pin = true,
@@ -418,6 +424,7 @@ pub fn run(args: &[&str]) -> Result<()> {
             _ => return Err(usage.into()),
         }
     }
+    let replacement = replacements.first().copied();
     let valid = if policy.active() || instructions.is_some() {
         policy.active() != instructions.is_some() && !pin && !export && edits.is_empty()
             && replacement.is_none() && since.is_none()
@@ -430,7 +437,7 @@ pub fn run(args: &[&str]) -> Result<()> {
     } else {
         (!edits.is_empty() || !protected.is_empty()) && since.is_none()
     };
-    if !valid || (!protected.is_empty() && (pin || export)) {
+    if !valid || (!export && replacements.len() > 1) || (!protected.is_empty() && (pin || export)) {
         return Err(usage.into());
     }
     let store = match dir {
@@ -447,10 +454,10 @@ pub fn run(args: &[&str]) -> Result<()> {
         return Ok(());
     }
     let head = at.unwrap_or(&history.head().sha256);
-    let a = if let (Some(parent), Some(other)) = (since, replacement) {
-        let mut t = Trial::read(&history, parent, head, other)?;
+    let a = if let (Some(parent), Some(_)) = (since, replacement) {
+        let mut t = Trial::read_many(&history, parent, head, &replacements)?;
         if export {
-            let schema = if !t.parent.arrivals.is_empty() || !t.arrivals.is_empty() { "itl-trial/v3" } else if t.parent.has_picks() || t.evidence.iter().any(|s| s.pick.is_some()) {
+            let schema = if !t.additional.is_empty() { "itl-trial/v4" } else if !t.parent.arrivals.is_empty() || !t.arrivals.is_empty() { "itl-trial/v3" } else if t.parent.has_picks() || t.evidence.iter().any(|s| s.pick.is_some()) {
                 "itl-trial/v2"
             } else { "itl-trial/v1" };
             println!("{}", serde_json::json!({"schema":schema, "trial":t}));

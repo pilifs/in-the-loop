@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T18:31:11.349Z",
-  "duration_seconds": 13037,
+  "ended": "2026-12-17T18:40:19.232Z",
+  "duration_seconds": 13585,
   "stats": {
     "turns": 6,
-    "api_calls": 1018,
-    "tool_calls": 1821,
-    "tool_errors": 19,
+    "api_calls": 1055,
+    "tool_calls": 1889,
+    "tool_errors": 20,
     "compactions": 5,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 1756196,
-      "output_tokens": 434350,
-      "cache_read_input_tokens": 204043542,
+      "input_tokens": 1798499,
+      "output_tokens": 455467,
+      "cache_read_input_tokens": 211576908,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 946,
-    "Bash": 812,
-    "apply_patch": 36,
+    "exec": 983,
+    "Bash": 842,
+    "apply_patch": 37,
     "spawn_agent": 16,
     "followup_task": 11
   },
@@ -49,6 +49,7 @@
     "engine/python/test_factory_page.py",
     "engine/python/test_review_order.py",
     "engine/src/dependencies.rs",
+    "engine/src/dependencies/forks.rs",
     "engine/src/dependencies/limits.rs",
     "engine/standard/README.md",
     "engine/standard/src/workflow.rs",
@@ -133,24 +134,24 @@
     {
       "index": 5,
       "started": "2026-12-17T18:13:59.908Z",
-      "ended": "2026-12-17T18:31:11.349Z",
+      "ended": "2026-12-17T18:40:19.232Z",
       "turns": 1,
-      "api_calls": 79,
+      "api_calls": 116,
       "usage": {
-        "input_tokens": 181284,
-        "output_tokens": 37924,
-        "cache_read_input_tokens": 9653195,
+        "input_tokens": 223587,
+        "output_tokens": 59041,
+        "cache_read_input_tokens": 17186561,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 183879
+      "peak_context_tokens": 225831
     }
   ],
   "log": {
-    "sha256": "af30509aaac76bcb96d19d6c8a89503fe071b9032a61a07b967915e442fa6552",
-    "bytes": 14278651,
-    "lines": 8334,
+    "sha256": "dd47e5b3bf0cefcc9d2db04026bf45bbfc17a12a4bcfe01cede9baffba7c587a",
+    "bytes": 14611970,
+    "lines": 8667,
     "gzip_bytes": null,
-    "cutId": "45b040aeb263cf00e370ff55c2e5c4a96c28405ed5e2acabb48adcb73dacb257",
+    "cutId": "f03696a41310fc49acfda959acc2727f2a62e65bdf9898f5f7c27c68d0ef4c58",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -379,6 +380,14 @@
       "summary": "Trace one local outcome and find the fewest matching outputs",
       "body": "Use itl impact --protect to trace a recorded outcome back to declared inputs, keeping pending observations distinct. For ordinary edits, explain which matching files could keep the selected outcomes and show a path when the edit bypasses all such files.\n\nRan the documented walkthrough in an isolated Git project after a disposable install and passed all 645 selected tests across the planner and CLI changes, including offline replay of a pending choice.",
       "log_sha256": "af30509aaac76bcb96d19d6c8a89503fe071b9032a61a07b967915e442fa6552"
+    },
+    {
+      "change_id": "qmpqoylnyznuookptovmpnmkyuuxoprw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check several later observations on one branch",
+      "body": "Attach the union of selected experiment inputs at a verified head. Combine matching outputs per proposal, keep mismatches and gaps visible, and retain a match needed to justify another source even if it seems redundant on the restored graph.\n\nAll 646 selected tests passed. An independent readiness check agreed across 32,400 offered pairs. In a local projection of Commons Text #770, separate finite and count matches preserved six of nine claims across the three edits. The two open rows still named a different claim. Replaying the private kit also rejected a missing offered file, a dropped proposal and truncated journal.",
+      "log_sha256": "dd47e5b3bf0cefcc9d2db04026bf45bbfc17a12a4bcfe01cede9baffba7c587a"
     }
   ],
   "logs": {
@@ -631,6 +640,15 @@
       "lines": 8334,
       "gzip_bytes": null,
       "cutId": "45b040aeb263cf00e370ff55c2e5c4a96c28405ed5e2acabb48adcb73dacb257",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "dd47e5b3bf0cefcc9d2db04026bf45bbfc17a12a4bcfe01cede9baffba7c587a": {
+      "url": null,
+      "bytes": 14611970,
+      "lines": 8667,
+      "gzip_bytes": null,
+      "cutId": "f03696a41310fc49acfda959acc2727f2a62e65bdf9898f5f7c27c68d0ef4c58",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

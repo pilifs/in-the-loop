@@ -76,7 +76,12 @@ There is no implicit context edge, file ownership assertion or proof of consumpt
 `Workflow::at` rebuilds the observations visible at a committed group head.
 `Trial::read` verifies the parent and later boundary against the same checked history.
 It returns the parent and only those later starts needed by the selected alternative, in start order.
-It reports later updates to previously incomplete invocations separately. A new prerequisite cannot use such an update.
+`Trial::read_many` accepts several distinct alternatives. Every root must start in the suffix.
+It returns the union of their prerequisites once, with the original denominator and excluded start count.
+The CLI uses this rule for `impact --export --since PARENT --replace A --replace B` at the selected head.
+The v4 export keeps the first root in `alternative` and the rest in `additional`. Single-root formats are unchanged.
+
+The projection reports later updates to previously incomplete invocations separately. A new prerequisite cannot use such an update.
 The projection refuses a later gap on a completed parent invocation.
 The caller still checks independence, missing inputs and output equality before reusing any observation.
 

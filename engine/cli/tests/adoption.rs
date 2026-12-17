@@ -286,8 +286,8 @@ fn later_evidence_restores_only_supported_parent_outcomes() {
         log.split_whitespace().skip_while(|&s| s != "invocation").nth(1).unwrap().to_string()
     };
     let setup = run(&["--output", "tracked", "--", "true"]);
-    let test = run(&["--input", &setup, "tracked", "--", "true"]);
-    let citation = run(&["--uses", &test, "--", "true"]);
+    let test = run(&["--input", &setup, "tracked", "--output", "tracked", "--", "true"]);
+    let citation = run(&["--input", &test, "tracked", "--", "true"]);
     let review = run(&["--uses", &setup, "--", "true"]);
     let gap = run(&["--instructions", "missing", "--uses", &test, "--", "true"]);
     let parent = read(&repo, &["impact", "--head"]);

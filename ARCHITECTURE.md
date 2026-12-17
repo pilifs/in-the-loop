@@ -285,7 +285,8 @@ A prior reservation or uncertain commit blocks this launch. Recovery never dispa
 This applies to one intact local history. Reconciliation of external effects remains the destination's responsibility.
 The [standard library](engine/standard/README.md) owns v1 observations, duplicate and conflict handling, and causal references.
 The [workflow projection](engine/standard/src/workflow.rs) resolves explicit context and file dependencies from the same journal groups as the observed starts and finishes.
-It reconstructs a trial at two committed heads, keeping the original outcomes separate from a later alternative and its new prerequisites.
+It reconstructs a trial at two committed heads, keeping the original outcomes separate from later alternatives and the union of their new prerequisites.
+Multiple roots in `impact --export --since` use the v4 trial. Every root must be new at the selected head.
 The [selection rule](engine/src/selection.rs) decides by earliest rank or declared list priority, retaining ties, pending candidates and missing observations.
 The [standard projection](engine/standard/src/workflow/pick.rs) binds the candidates, rule, visible journal prefix and decision to one group.
 The [pick command](engine/cli/src/pick.rs) holds the writer lock through selection and append. A stable ID reconciles retries against the original decision.
@@ -303,6 +304,9 @@ The Python client checks coverage and a flow of equal value before reporting a c
 For a shared study the [single-match index](engine/src/dependencies/forks/singles.rs) identifies which offered outputs occur on every edited path to a claim.
 Python checks the gains using independent forward simulations and prices a joint cut over the union of edits for the same protected set.
 The study receipt binds every named forecast, the prices, scope and budget. A local update checks the observed source separately under each proposal and keeps unavailable results visible.
+For a multi-file update the same index follows both original prerequisites and optional matches, starting only from complete evidence.
+It drops redundant offers but retains a match that another source would otherwise need to justify itself. Python removes each such match in turn to check its necessity.
+The v2 update binds the complete file mapping and the status of each offer under each proposal.
 An offline history retains its source directory for subsequent local trials. No path is part of the study identity.
 The [reopening limit solver](engine/src/dependencies/limits.rs) maximizes the number of proposed edits retained under a cap on distinct affected claims.
 The caller defines which edits must travel together. Python excludes groups conflicting with protections, checks the attainable counts independently and replays the selected groups.

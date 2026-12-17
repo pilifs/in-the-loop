@@ -494,3 +494,39 @@ The [offline adoption controls](../../engine/cli/tests/adoption.rs) also check a
 The protected file consumer includes the winner's digest, the other candidate's result and just the pending start.
 That evidence is the same after the pending command returns with a capture gap. The gap remains visible in the wider inventory.
 The paths expose declared inputs only. The minimum assumes unit cost and an independent alternative available at each complete affected invocation output.
+
+## What if two attempts have the same counts?
+
+A fresh local history used [the Commons Text #770 review](../../verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/review.json).
+The [attempt reader](../../engine/python/review_order.py) checked the three qualifying attempts, receipt pins and execution files.
+Each supplied 16 finite and two open rows.
+The local projector omitted just the top-level receipt path on each row and serialized the ordered rows using the reader's canonical JSON.
+The first two produced SHA-256 `b823de99b9c88a57c5b35f4dcd7afb99b32405d3fadf7eba3be738020ed79d7b`.
+The third produced `618744847bb7767f5e1043ae33b5d085a7bd675540855557f7279e5c06c0aac4`.
+Both open rows changed the claim label from `q4` to `equal-singleton-score-is-zero`. All finite rows matched.
+Identity of the full files, equivalence of the renamed claims and fresh JVM verdicts remain outside this exercise.
+
+Nine original invocations included a configuration observation, the projector, three separate extractors and file consumers, and a review depending on both the finite file and the projector's identity.
+Protect the three file consumers. Compare replacing the projector, also changing the finite configuration, also editing the open extractor, and an untouched control.
+The three edits reopened nine proposal and consumer pairs. The control retained all three.
+Assume a price of three for a match of all rows and one per extracted file. One match of all rows offered the most recoveries under three units.
+The joint minimum for all nine was the three individual file matches.
+
+| Later local observation | Reopened pairs restored out of nine |
+|---|---:|
+| Second attempt, all rows | 7 |
+| Third attempt, all rows | 0 |
+| Third attempt, separate finite, open and count files | 6 |
+| Second attempt, all rows with an added dependency on the finite configuration | 5 |
+
+The [multi-file check](../../engine/python/README.md#combine-observations-at-one-head) brought the third attempt's three extractions and their one common projector into a single branch. Two other starts stayed out.
+The six restored pairs concerned finite rows and counts. The open rows still differed.
+All three edited proposals left the context review open. Merely comparing digests on the configuration-dependent source would have credited two extra recoveries.
+In this local run the six later invocations took 514 ms together, including the CLI and process launches. Prices were illustrative.
+No factory job or model ran. The local read checks observed nonempty JSON, with file dependencies declared explicitly. These observations establish the behavior of the proposed file interfaces only.
+
+A generated control exposed a case where an output match restores the very prerequisite that makes it look unnecessary.
+Removing it would leave a cycle. The [fork reader](../../engine/src/dependencies/forks.rs) keeps that match only when indispensable.
+On 45 generated acyclic graphs with 26 observations, 2,025 proposals with 32,400 optional pairs agreed with iterative readiness from the original inputs.
+Removing each of the 27 additional supporting matches broke its justification.
+This fallback can take a graph traversal per apparently redundant offer when dropping them together leaves circular evidence.

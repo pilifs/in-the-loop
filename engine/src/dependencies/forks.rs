@@ -131,7 +131,7 @@ impl Forks {
     /// matching output's incoming edges with its source, plus the inputs
     /// needed to decide its selection again. A circular chain has no first
     /// witness, so none of its members can become ready.
-    fn supported(&self, matches: &[(u32, u32)], guards: &[(u32, u32)]) -> Vec<bool> {
+    fn supported(&self, matches: &[(u32, u32)], guards: &[(u32, u32)], offers: &[(u32, u32)]) -> Vec<bool> {
         let n = self.children.len();
         let mut replaced = vec![false; n];
         let mut guard = vec![None; n];
@@ -154,6 +154,13 @@ impl Forks {
                 }
             }
         }
+        // Optional offers are OR edges. The caller has checked both
+        // endpoints and only supplies complete, unedited, equal bytes.
+        let mut alternatives = vec![];
+        if !offers.is_empty() {
+            alternatives.resize_with(n, Vec::new);
+            for &(old, new) in offers { alternatives[new as usize].push(old); }
+        }
         let mut queue: Vec<_> = (0..n).filter(|&i| degree[i] == 0).collect();
         let mut pos = 0;
         while pos < queue.len() {
@@ -162,8 +169,18 @@ impl Forks {
             let ordinary = self.children[i].iter().filter(|&&k| !replaced[k as usize]);
             for &child in ordinary.chain(&extra[i]) {
                 let k = child as usize;
+                if degree[k] == 0 { continue; }
                 degree[k] -= 1;
                 if degree[k] == 0 { queue.push(k); }
+            }
+            if let Some(ids) = alternatives.get(i) {
+                for &id in ids {
+                    let k = id as usize;
+                    if degree[k] != 0 {
+                        degree[k] = 0;
+                        queue.push(k);
+                    }
+                }
             }
         }
         degree.into_iter().map(|d| d == 0).collect()
@@ -201,7 +218,7 @@ impl Forks {
                 guards.push((choice, old));
             }
         }
-        let ready = self.supported(&matches, &guards);
+        let ready = self.supported(&matches, &guards, &[]);
         for (i, children) in self.children.iter().enumerate() {
             if !ready[i] {
                 for &id in children { offered[id as usize] = false; }
@@ -214,6 +231,63 @@ impl Forks {
         }
         if edit.replacements.is_empty() { return Ok(initial); }
         self.analyze(&edit)
+    }
+
+    /// Offer several later observations together. Keep the original
+    /// prerequisites whenever they become sufficient. A match can also
+    /// restore a prerequisite of a different experiment. Neither a gap nor
+    /// a circular set of matches is a starting point for this propagation.
+    pub fn offers(&mut self, edit: &Edit) -> Result<Impact, Invalid> {
+        let mut accepted = Edit { changed: edit.changed.clone(), withheld: edit.withheld.clone(), replacements: vec![] };
+        let initial = self.analyze(&accepted)?;
+        let mut seen = BTreeSet::new();
+        let mut pairs = vec![];
+        let mut equal = vec![];
+        for &(old, new) in &edit.replacements {
+            if !seen.insert(old) { return Err(Invalid::Duplicate(old)); }
+            for id in [old, new] {
+                let bytes = self.bytes.get(id as usize).ok_or(Invalid::Graph(Error::Unknown(id)))?;
+                if bytes.is_none() { return Err(Invalid::NotBytes(id)); }
+            }
+            let valid = |id: u32| self.marks[id as usize] & (BASE | GAP | EDIT) == 0;
+            if !valid(old) || !valid(new) || self.marks[old as usize] & INHERITED == 0 { continue; }
+            pairs.push((old, new));
+            if self.bytes[old as usize] == self.bytes[new as usize] { equal.push((old, new)); }
+        }
+        if pairs.is_empty() { return Ok(initial); }
+        let ready = self.supported(&[], &[], &equal);
+        let mut hit = vec![false; ready.len()];
+        for (i, children) in self.children.iter().enumerate() {
+            if !ready[i] {
+                for &child in children { hit[child as usize] = true; }
+            }
+        }
+        accepted.replacements = pairs.into_iter().filter(|&(old, new)| hit[old as usize] && ready[new as usize]).collect();
+        // A downstream match can be the only reason an earlier source
+        // became available. Dropping every apparently redundant match at
+        // once would then leave circular evidence. Only in that case,
+        // remove optional equalities individually in inventory order.
+        // Availability is monotone in the set of optional equalities.
+        let mut grounded: Vec<_> = equal.into_iter().filter(|&(_, b)| ready[b as usize]).collect();
+        let live: Vec<_> = grounded.iter().copied().filter(|&(a, _)| hit[a as usize]).collect();
+        if grounded.len() > live.len() && live.iter().any(|&(_, b)| self.marks[b as usize] & INHERITED != 0) {
+            let direct = self.supported(&live, &[], &[]);
+            if live.iter().any(|&(_, b)| !direct[b as usize]) {
+                grounded.sort_unstable();
+                let mut i = 0;
+                while i < grounded.len() {
+                    let (old, new) = grounded[i];
+                    if !hit[old as usize] {
+                        grounded.remove(i);
+                        if self.supported(&[], &[], &grounded)[old as usize] { continue; }
+                        grounded.insert(i, (old, new));
+                        accepted.replacements.push((old, new));
+                    }
+                    i += 1;
+                }
+            }
+        }
+        self.analyze(&accepted)
     }
 
     pub fn analyze(&mut self, edit: &Edit) -> Result<Impact, Invalid> {
@@ -248,7 +322,7 @@ impl Forks {
             }
         }
         if edit.replacements.iter().any(|&(_, new)| self.marks[new as usize] & INHERITED != 0) {
-            let ready = self.supported(&transferred, &[]);
+            let ready = self.supported(&transferred, &[], &[]);
             for &(_, new) in &edit.replacements {
                 if !ready[new as usize] { return Err(Invalid::Unsupported(new)); }
             }
@@ -260,10 +334,14 @@ impl Forks {
                 self.mark(id, MATCH)?;
             }
             self.spread(&edit.changed, EDIT, INHERITED)?;
-            // An earlier match may make a later substitution irrelevant.
-            // Never report a comparison we did not actually use.
+            // A match must intercept a live path or be indispensable
+            // evidence for a source that would otherwise be circular.
             for (id, _) in &edit.replacements {
                 if self.marks[*id as usize] & (HIT | INHERITED) == 0 {
+                    if self.marks[*id as usize] & MATCH != 0 {
+                        let without: Vec<_> = transferred.iter().copied().filter(|(a, _)| a != id).collect();
+                        if !self.supported(&without, &[], &[])[*id as usize] { continue; }
+                    }
                     return Err(Invalid::Unaffected(*id));
                 }
             }

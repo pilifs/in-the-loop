@@ -194,6 +194,8 @@ pub struct Trial {
     pub parent: Workflow,
     pub revision: String,
     pub alternative: Id,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub additional: Vec<Id>,
     pub evidence: Vec<Step>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub arrivals: BTreeMap<Id, Arrival>,
@@ -206,6 +208,17 @@ impl Trial {
     pub fn read(
         history: &History<Archive>, parent: &str, revision: &str, alternative: Id,
     ) -> Result<Self, &'static str> {
+        Self::read_many(history, parent, revision, &[alternative])
+    }
+
+    /// Keep the union of prerequisite closures in original start order,
+    /// counting a shared observation only once. Every root must be new.
+    pub fn read_many(
+        history: &History<Archive>, parent: &str, revision: &str, alternatives: &[Id],
+    ) -> Result<Self, &'static str> {
+        let (&alternative, additional) = alternatives.split_first().ok_or("select at least one alternative")?;
+        let mut wanted: BTreeSet<_> = alternatives.iter().copied().collect();
+        if wanted.len() != alternatives.len() { return Err("repeated alternative"); }
         let start = boundary(history, parent)?;
         let end = boundary(history, revision)?;
         if start >= end { return Err("expected an earlier parent head"); }
@@ -223,7 +236,6 @@ impl Trial {
                 updated.push(a.invocation);
             }
         }
-        let mut wanted = BTreeSet::from([alternative]);
         let mut evidence = Vec::new();
         let starts = later.steps[n..].iter().filter(|s| s.pick.is_none()).count();
         // A prerequisite was recorded before its consumer started. A single
@@ -234,7 +246,9 @@ impl Trial {
                 evidence.push(step);
             }
         }
-        if evidence.is_empty() { return Err("alternative must start after the parent head"); }
+        if alternatives.iter().any(|k| wanted.contains(k)) {
+            return Err("alternative must start after the parent head");
+        }
         if updated.iter().any(|id| wanted.contains(id)) {
             return Err("alternative relies on a later update to an earlier invocation");
         }
@@ -244,7 +258,7 @@ impl Trial {
             .filter_map(|c| later.arrivals.get(&c.invocation).map(|&a| (c.invocation, a))).collect();
         Ok(Self {
             excluded_starts: starts - evidence.iter().filter(|s| s.pick.is_none()).count(), extra_opaque: later.opaque - parent.opaque,
-            parent, revision: later.revision, alternative, evidence, arrivals, updated,
+            parent, revision: later.revision, alternative, additional: additional.to_vec(), evidence, arrivals, updated,
         })
     }
 }

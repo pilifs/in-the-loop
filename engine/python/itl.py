@@ -422,16 +422,20 @@ class History:
         return cls(nodes, claims, choices=choices, arrivals=arrivals, revision=w["revision"], opaque=w["opaque"], binary=binary)
 
     def trial(self, alternative, directory=None, *, at=None):
-        """Attach a later local observation without revising the original claims."""
+        """Attach one or several later local observations at the same verified head."""
         if directory is None:
             directory = self._directory
-        data = _local(self._binary, directory, at, "--since", self.revision, "--replace", _name(alternative))
-        if data["schema"] not in ("itl-trial/v1", "itl-trial/v2", "itl-trial/v3"):
+        roots = (_name(alternative),) if isinstance(alternative, str) else tuple(sorted(_names(alternative)))
+        if not roots or len(set(roots)) != len(roots):
+            raise ValueError("select distinct later observations")
+        options = [arg for key in roots for arg in ("--replace", key)]
+        data = _local(self._binary, directory, at, "--since", self.revision, *options)
+        if data["schema"] not in ("itl-trial/v1", "itl-trial/v2", "itl-trial/v3", "itl-trial/v4"):
             raise ValueError("unsupported trial")
         t = data["trial"]
         if self._workflow(t["parent"], self._binary).pin != self.pin:
             raise ValueError("trial parent differs from this inventory")
-        if t["alternative"] != alternative or (at is not None and t["revision"] != at):
+        if (t["alternative"], *t.get("additional", ())) != roots or (at is not None and t["revision"] != at):
             raise ValueError("wrong experiment or evidence revision")
         # The verified journal head binds the complete suffix. Project just the
         # new dependency closure and keep *only* the original claim inventory.
@@ -440,7 +444,9 @@ class History:
                         arrivals={**t["parent"].get("arrivals", {}), **t.get("arrivals", {})})
         branch = self._workflow(attached, self._binary, subjects=self.claims)
         evidence = tuple(step["invocation"] for step in t["evidence"])
-        return Trial(self, branch, alternative, evidence, t["excluded_starts"], tuple(t["updated"]))
+        if not set(roots) <= set(evidence):
+            raise ValueError("incomplete trial observations")
+        return Trial(self, branch, roots[0], evidence, t["excluded_starts"], tuple(t["updated"]), roots[1:])
 
     def __enter__(self):
         if self._worker is not None:
@@ -1053,7 +1059,16 @@ class Impact:
                 raise ValueError("replacement evidence is affected or circular")
         if same:
             affected, first, missing = replay(dict(same))
-        if any(affected.isdisjoint(nodes[k].needs) for k, _ in self.replacements):
+        for k, source in self.replacements:
+            if not affected.isdisjoint(nodes[k].needs):
+                continue
+            # A later match may supply an earlier replacement. Reverting
+            # just that later edge must then break its own justification.
+            if (k, source) in same:
+                without = {i: row.needs for i, row in nodes.items()}
+                without.update({a: (b,) for a, b in same if a != k})
+                if k not in _supported(without, missing.union(self.changed)):
+                    continue
             raise ValueError("no remaining path to replacement")
         if (affected != self.affected or first != self.first or missing != self.incomplete
                 or tuple(same) != self.transferred or tuple(different) != self.different):
@@ -1156,6 +1171,11 @@ class Trial:
     evidence: tuple[str, ...]
     excluded_starts: int
     updated: tuple[str, ...]
+    additional: tuple[str, ...] = ()
+
+    @property
+    def alternatives(self):
+        return (self.alternative, *self.additional)
 
     def __enter__(self):
         self.branch.__enter__()
@@ -1166,6 +1186,8 @@ class Trial:
 
     def evaluate(self, forecast, *, replace):
         """Check an output against a prior proposal, preserving every other edit."""
+        if self.additional:
+            raise ValueError("use a comparison to check several observations together")
         if forecast.history.pin != self.parent.pin:
             raise ValueError("forecast belongs to a different parent")
         before = self.parent.check(forecast.receipt())
@@ -1302,45 +1324,36 @@ class Comparison:
             result[name] = tuple(k for k in self.preserve if k not in remaining and f.status(k) == "reopened")
         return result
 
-    def observe(self, trial, *, output):
-        """Offer one later local output separately to every named proposal."""
+    def observe(self, trial, *, output=None, replace=None):
+        """Offer later outputs to every proposal. Map old files to new invocation IDs."""
         if trial.parent.pin != self.history.pin:
             raise ValueError("trial belongs to another parent")
-        if output not in self.costs or not output.startswith("bytes/"):
-            raise ValueError("select a priced local output")
+        if (output is None) == (replace is None):
+            raise ValueError("name one output or supply a replacement mapping")
+        offers = ({_name(output): trial.alternative} if replace is None else
+                  {_name(k): _name(v) for k, v in replace.items()})
+        if set(offers.values()) != set(trial.alternatives):
+            raise ValueError("name exactly the selected trial observations")
+        if any(k not in self.costs or not k.startswith("bytes/") for k in offers):
+            raise ValueError("select priced local outputs")
         study = self.history.check(self.receipt(), expected=self.question)
-        predicted = study.preview(output)
-        source = "bytes/" + trial.alternative
+        replacements = {k: "bytes/" + v for k, v in sorted(offers.items())}
         results = {}
         for name, before in study.forecasts.items():
-            # The new observation can depend on an edit in just one proposal.
-            # Keep that proposal visible even if another can use the result.
-            branch = trial.branch
-            after = branch.fork(before.changed, withhold=before.withheld).verify()
-            if output not in after.affected:
-                status = "unaffected"
-            elif output in after.incomplete:
-                status = "incomplete reference"
-            elif source not in branch.nodes:
-                status = "missing output"
-            elif source in after.incomplete:
-                status = "incomplete source"
-            elif source in after.affected:
-                status = "changed source"
-            else:
-                after = branch.fork(before.changed, withhold=before.withheld, replace={output: source}).verify()
-                status = "matched" if after.transferred else "different"
+            # A new observation can depend on an edit in just one proposal.
+            after, states = _observe(trial.branch, before, replacements)
             reopened = [k for k in study.preserve if before.status(k) == "reopened"]
             restored = tuple(k for k in reopened if after.status(k) == "supported")
             unknown = tuple(k for k in reopened if after.status(k) == "unknown")
-            if restored != (predicted[name] if status == "matched" else ()):
+            blocked = set(_unprotected(before, study.preserve, dict(after.transferred))[0])
+            if restored != tuple(k for k in reopened if k not in blocked):
                 raise ValueError("observed support differs from conditional replay")
-            results[name] = Observation(status, after, restored, unknown)
-        return Update(study, trial, output, MappingProxyType(results))
+            results[name] = Observation(MappingProxyType(states), after, restored, unknown)
+        return Update(study, trial, MappingProxyType(offers), MappingProxyType(results))
 
-    def check(self, receipt, *, trial, output):
+    def check(self, receipt, *, trial, output=None, replace=None):
         """Reproduce a study update using independently chosen evidence."""
-        update = self.observe(trial, output=output)
+        update = self.observe(trial, output=output, replace=replace)
         if update.receipt() != receipt:
             raise ValueError("experiment update differs from replay")
         return update
@@ -1361,27 +1374,77 @@ class Comparison:
                             joint=sha256(self.joint.receipt()).hexdigest()))
 
 
+def _observe(branch, before, replacements):
+    """Check that every live and supported offer was used, including
+    sources that depend on other matches. Full replay excludes cycles.
+    """
+    pairs = [(k, v) for k, v in replacements.items() if v in branch.nodes]
+    query = dict(changed=branch._indices(before.changed), withheld=branch._indices(before.withheld),
+                 replacements=[branch._indices(p) for p in pairs])
+    raw = branch._send(dict(offers=query))
+    used = tuple(sorted((branch._keys[a], branch._keys[b]) for field in ("transferred", "different")
+                        for a, b in raw[field]))
+    after = branch._impact(raw, before.changed, before.withheld, used).verify()
+    states = {}
+    for old, new in replacements.items():
+        if old not in before.affected:
+            state = "unaffected"
+        elif old in before.incomplete:
+            state = "incomplete reference"
+        elif after.affected.isdisjoint(branch.nodes[old].needs):
+            state = "supports source" if (old, new) in after.transferred else "redundant"
+        elif new not in branch.nodes:
+            state = "missing output"
+        elif new in after.incomplete:
+            state = "incomplete source"
+        elif new in after.affected:
+            state = "changed source"
+        else:
+            state = "matched" if branch.nodes[old].sha256 == branch.nodes[new].sha256 else "different"
+        states[old] = state
+    expected = tuple((a, b) for a, b in replacements.items() if states[a] in ("matched", "different", "supports source"))
+    if expected != used:
+        raise ValueError("experiment offers differ from replay")
+    return after, states
+
+
 @dataclass(frozen=True)
 class Observation:
-    status: str
+    statuses: MappingProxyType
     after: Impact
     restored: tuple[str, ...]
     unknown: tuple[str, ...]
+
+    @property
+    def status(self):
+        values = set(self.statuses.values())
+        return next(iter(values)) if len(values) == 1 else "mixed"
 
 
 @dataclass(frozen=True)
 class Update:
     study: Comparison
     trial: Trial
-    output: str
+    offers: MappingProxyType
     results: MappingProxyType
+
+    @property
+    def output(self):
+        return next(iter(self.offers)) if len(self.offers) == 1 else None
 
     def receipt(self):
         t = self.trial
-        return _encode(dict(schema="itl-study-update/v1", study=sha256(self.study.receipt()).hexdigest(),
-                            output=self.output, revision=t.branch.revision, inventory=t.branch.pin,
-                            alternative=t.alternative, evidence=t.evidence, updated=t.updated,
-                            excluded_starts=t.excluded_starts,
-                            results={k: dict(status=r.status, restored=r.restored, unknown=r.unknown,
-                                             comparison=sha256(r.after.receipt()).hexdigest())
-                                     for k, r in self.results.items()}))
+        data = dict(study=sha256(self.study.receipt()).hexdigest(), revision=t.branch.revision,
+                    inventory=t.branch.pin, evidence=t.evidence, updated=t.updated, excluded_starts=t.excluded_starts,
+                    results={k: dict(restored=r.restored, unknown=r.unknown,
+                                     comparison=sha256(r.after.receipt()).hexdigest())
+                             for k, r in self.results.items()})
+        if self.output is not None:
+            data.update(schema="itl-study-update/v1", output=self.output, alternative=t.alternative)
+            for k, r in self.results.items():
+                data["results"][k]["status"] = r.status
+        else:
+            data.update(schema="itl-study-update/v2", offers=dict(self.offers))
+            for k, r in self.results.items():
+                data["results"][k]["statuses"] = dict(r.statuses)
+        return _encode(data)

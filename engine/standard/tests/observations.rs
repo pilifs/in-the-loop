@@ -203,6 +203,14 @@ fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
     assert!(!trial.parent.steps[1].gap);
     assert!(Workflow::read(&saved).unwrap().steps[1].gap);
     assert!(Workflow::at(&saved, "absent").is_err());
+    let many = Trial::read_many(&saved, pin(0), pin(4), &[Id(9), Id(12)]).unwrap();
+    assert_eq!(many.additional, [Id(12)]);
+    assert_eq!(many.evidence, trial.evidence);
+    assert_eq!(many.excluded_starts, 1);
+    for extra in [12, 6, 3, 55] {
+        assert!(Trial::read_many(&saved, pin(0), pin(4), &[Id(12), Id(extra)]).is_err());
+    }
+    assert!(Trial::read_many(&saved, pin(0), pin(4), &[]).is_err());
     assert!(Trial::read(&saved, pin(0), pin(4), Id(6)).is_err());
     assert!(Trial::read(&saved, pin(0), pin(4), Id(2)).is_err());
     assert!(Trial::read(&saved, pin(0), pin(5), Id(12)).is_err());
