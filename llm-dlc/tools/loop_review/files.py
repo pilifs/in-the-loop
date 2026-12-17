@@ -1,12 +1,11 @@
 """Portable inputs and small reproducible review receipts. No paths are read from a history."""
 import hashlib
-import json
 import os
 from pathlib import Path
 import re
 from typing import NamedTuple
 
-from . import digest, encode, rules
+from . import decode, digest, encode, rules, same
 from . import engine, projection, timing
 
 HISTORY = "factory-time-history/v1"
@@ -58,7 +57,7 @@ def payload(raw, expected=None):
 
 def unpack(raw, expected=None):
     data, sha = payload(raw, expected)
-    return json.loads(data), sha
+    return decode(data), sha
 
 
 def object_bytes(fields, **encoded):
@@ -109,7 +108,7 @@ def _raw_steps(doc):
             if "preview" in step:
                 observed = step["preview"]
                 checked = rules.preview(step, observed, job["ceiling"], job["stall"])
-                if encode(checked) != encode(observed):
+                if not same(checked, observed):
                     raise ValueError("unexpected preview fields")
             yield step, job.get("ceiling"), job.get("stall")
 
@@ -168,8 +167,13 @@ def _receipt(report, pin):
                 engineSha256=source_digest(engine))
 
 
+def read_receipt(path):
+    # Historical receipts exist both with and without a single trailing LF.
+    return decode(content(path).removesuffix(b"\n"))
+
+
 def verify(path, history, sha):
-    return reproduce(json.loads(Path(path).read_bytes()), history, sha)
+    return reproduce(read_receipt(path), history, sha)
 
 
 def review(history, sha, policy, parent=None):
@@ -211,7 +215,7 @@ def reproduce(saved, history, sha, *, split=False):
         replayed = receipt_from_rows(report, parts)
     else:
         replayed = receipt(report)
-    if encode(saved) != encode(replayed):
+    if not same(saved, replayed):
         raise ValueError("review differs from replay, check the engine, time rules and report digest")
     if split:
         decisions = hashlib.sha256()

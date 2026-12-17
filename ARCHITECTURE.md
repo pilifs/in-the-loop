@@ -5,6 +5,8 @@ A held poll leaves the high and low watermark state unchanged.
 [Single-job submission](jobs/pipeline.py) validates the assembled request and checks ID conflicts before writing readiness operations and then the job under the submission lock.
 Dry runs publish neither.
 [Runner recognition](llm-dlc/tools/loop_review/capacity.md#recognize-a-runner-after-a-collector-change) pins the revised submission body separately and retains the original clock contract.
+[Review inputs](llm-dlc/tools/loop_review/__init__.py) use canonical byte identity for histories, bundles and receipts.
+The [witness](llm-dlc/tools/loop_review/witness.md) limits nesting to 128 containers in the native and standalone readers.
 
 Given a Java change, what should a caller see on the new revision, and what must it still see on both? A domain agent turns those questions into claims. The repository binds each claim to executable bytecode, runs the appropriate checks, and records what the evidence establishes, what it refutes, and where it stops. A watcher carries the work from a brief to a landed change. The next run can use the resulting evidence, caller, adapter or verifier improvement. [Reproduce a first example](README.md#explore-it-or-reproduce-a-result).
 
@@ -755,7 +757,7 @@ The [offline verifier](llm-dlc/tools/loop_review/witness.py) checks the [exchang
 The [Rust bridge](engine/bridge/src/record.rs) checks the record shape, unsigned timestamp, exact sequence and previous digest with the [canonical reader](engine/src/canonical.rs).
 The host freezes mutable buffers before pinning and authenticates the original signed byte range with Ed25519.
 For projected turns the stream codec checks the omitted array and the projector receives a separate copy of the authenticated registration.
-The standalone reader and records deeper than 128 containers use the Python encoding check.
+The standalone reader checks canonical encoding in Python and rejects the same over-depth records as the native reader.
 The [question review reader](llm-dlc/tools/loop_review/scope_exchange.py) consumes the signed registration and its page and input spans together.
 It hashes the original values, validates the history and regenerates the page. For JSON output the [replay adapter](llm-dlc/tools/loop_review/proposal.py) keeps the selected confirmed report bytes until the last record has been checked.
 It reports the selected match separately from acceptance, which requires a complete registration.

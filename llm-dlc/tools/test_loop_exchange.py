@@ -320,19 +320,44 @@ class SignedProgress(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "embedded evidence"):
                             scope_exchange.registration(frames)
 
-    def test_deep_registration_checks_the_complete_record_on_the_source_path(self):
-        branch = [1.0]
-        for _ in range(150):
+    def test_witness_rejects_129_containers_before_admission_on_both_readers(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        key = Ed25519PrivateKey.generate()
+        public = key.public_key().public_bytes_raw()
+        branch = "[" * 200  # Quoted delimiters do not add containers.
+        for _ in range(126):
             branch = [branch]
-        with TemporaryDirectory() as folder:
-            path = Path(folder) / "deep"
-            with exchange.journal(path, "example") as (pin, publish):
-                publish(dict(event=branch))
-            raw = path.read_bytes()
-        frames = witness.open_frames(raw, pin)[2]
-        self.assertEqual(next(frames)[1], dict(event=branch))
-        with self.assertRaises(ValueError):
-            witness.open_frames(raw.replace(b'1.0]', b'1.00]'), pin)
+        body = dict(event=[branch], schema="example", witness=public.hex(), sequence=0, previous=None, unixNs=1)
+        invalid = encode(dict(body=body, signature=key.sign(encode(body)).hex())) + b"\n"
+        for backend in (native.library(), None):
+            with patch.object(native, "library", return_value=backend), TemporaryDirectory() as folder:
+                with self.assertRaisesRegex(ValueError, "128"):
+                    witness.open_frames(invalid, digest(public))
+                path = Path(folder) / "deep"
+                with exchange.journal(path, "example") as (pin, publish):
+                    with self.assertRaisesRegex(ValueError, "128"):
+                        publish([branch], prepare=lambda _: self.fail("staged invalid event"))
+                    with self.assertRaises(ValueError):
+                        publish({}, item=b'{"x":1,"x":1}')
+                    self.assertEqual(path.read_bytes(), b"")
+                    publish(branch)
+                self.assertEqual(next(witness.open_frames(path.read_bytes(), pin)[2])[1], branch)
+
+    def test_typed_canonical_boundaries_reject_ambiguous_or_deep_values(self):
+        from loop_review import bundle, decode, files, same
+
+        for a, b in [(True, 1), (False, 0), ("false", False), (300, 300.0), (0.0, -0.0)]:
+            self.assertFalse(same({"v": [a]}, {"v": [b]}))
+            self.assertEqual(encode(decode(encode(a))), encode(a))
+        for raw in (b'{"v":1,"v":1}', b'{"v":NaN}', b'{"v":-0}', b'[' * 129 + b']' * 129):
+            packet = files.Embedded(raw + b"\n")
+            with self.assertRaises(ValueError):
+                bundle.read(packet)
+            with self.assertRaises(ValueError):
+                files.read_receipt(packet)
+            with self.assertRaises(ValueError):
+                files.unpack(digest(raw).encode() + b"\n" + packet.raw)
 
     def test_a_growing_buffer_cannot_close_a_pinned_prefix(self):
         prefix = b"".join(self.frames[:2])

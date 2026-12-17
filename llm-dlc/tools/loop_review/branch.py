@@ -15,7 +15,7 @@ from viewer_snapshot.snapshot_inventory import Audit
 
 
 def selected(receipt, key):
-    saved = json.loads(receipt.read_bytes())
+    saved = files.read_receipt(receipt)
     revision = saved["revision"]
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("branch requires a review with a pinned source")

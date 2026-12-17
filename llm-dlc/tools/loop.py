@@ -472,7 +472,7 @@ def pack(args):
     if digest(encode(original)) != sha:
         raise ValueError("history differs from pinned Git tree")
     sys.addaudithook(offline)
-    receipt = json.loads(args.receipt.read_bytes())
+    receipt = files.read_receipt(args.receipt)
     package, private, index = bundle.seal_receipt(original, receipt, inbox, record, indexed=bool(args.index))
     shared, evidence = bundle.inspect(package)
     files.put(args.private, encode(private) + b"\n")
@@ -554,7 +554,7 @@ def _evaluate(args):
             raise ValueError("these options require a signed review package")
     if args.command == "verify" and args.against_git:
         from loop_review import capture
-        revision = json.loads(args.receipt.read_bytes())["revision"]
+        revision = files.read_receipt(args.receipt)["revision"]
         if not re.fullmatch("[0-9a-f]{40}", revision):
             raise ValueError("expected an exact source commit")
         history = capture.at(revision)

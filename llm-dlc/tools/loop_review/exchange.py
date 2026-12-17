@@ -87,19 +87,14 @@ def journal(path, schema):
     """One signing key per file. A failed write leaves an uncertain tail for inspection."""
     import time
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-    from . import digest, encode, files
+    from . import decode, digest, encode, files, native, needs_depth_check, witness
 
     key = Ed25519PrivateKey.generate()
     public = key.public_key().public_bytes_raw()
     pin = digest(public)
     head, sequence, ready = None, 0, True
 
-    def publish(event, *, prepare=None, **encoded):
-        """Optional fragments must be canonical JSON from the trusted local encoder."""
-        nonlocal head, sequence, ready
-        if not ready or stream.closed:
-            raise ValueError("witness journal closed or previous append uncertain")
-        ready = False
+    def signed(event, encoded):
         envelope = dict(schema=schema, witness=public.hex(), previous=head, sequence=sequence, unixNs=time.time_ns())
         if encoded:
             body = files.object_bytes(envelope, event=files.object_bytes(event, **encoded))
@@ -107,11 +102,28 @@ def journal(path, schema):
             body = encode(dict(envelope, event=event))
         # Append the exact signed bytes even for a large registration.
         raw = files.object_bytes(dict(signature=key.sign(body).hex()), body=body)
-        published = digest(raw)
-        link = sequence, head, published
+        # Ordinary records already came from the local encoder. Recheck
+        # embedded fragments and possible depth overflow on the exact bytes
+        # before staging a transition or writing any part of this record.
+        if encoded or needs_depth_check(raw):
+            if native.library():
+                witness._spans(raw, sequence, head)
+            else:
+                decode(raw)
+        return raw
+
+    def publish(event, *, prepare=None, **encoded):
+        """Optional fragments must be canonical JSON from the trusted local encoder."""
+        nonlocal head, sequence, ready
+        if not ready or stream.closed:
+            raise ValueError("witness journal closed or previous append uncertain")
         # A pure admission failure occurs before the first write. After
         # that point any error, including a failed sync, fences this writer.
+        ready = False
         try:
+            raw = signed(event, encoded)
+            published = digest(raw)
+            link = sequence, head, published
             commit = prepare(link) if prepare is not None else None
         except Exception:
             ready = True
@@ -144,9 +156,8 @@ def journal(path, schema):
 
 
 def response(program, item, questions):
-    import json
     import time
-    from . import encode, implementation
+    from . import decode, encode, implementation, same
 
     start = time.monotonic_ns()
     status, code, raw = observe(program, encode(questions) + b"\n")
@@ -154,9 +165,11 @@ def response(program, item, questions):
     answers = None
     if raw is not None:
         try:
-            answer = json.loads(raw)
+            if not raw.endswith(b"\n"):
+                raise ValueError("missing answer terminator")
+            answer = decode(raw[:-1])
             implementation.validate(questions, answer)
-            if raw != encode(answer) + b"\n" or answer["code"] != item["code"]:
+            if not same(answer["code"], item["code"]):
                 raise ValueError("unexpected answer bytes or code")
             answers = answer
         except (ValueError, TypeError, KeyError, OverflowError, RecursionError):

@@ -114,7 +114,10 @@ The protocol for the registered schema determines whether those events form a co
 The [native reader](../../../engine/README.md#borrow-exact-fields-from-canonical-records) checks the envelope and returns the offsets of the original signed body.
 A trusted turn projector can consume an entire canonical signal array separately. The signature still covers every byte of the original body.
 The script checks the key, schema and signature before it supplies the event to the application.
-The source-only reader checks the same format by re-encoding. A record beyond the native nesting limit goes through that full check, subject to the host decoder’s limits.
+The source-only reader checks the same format by re-encoding.
+Both readers and the writer reject more than 128 nested objects and arrays, counting the record and its body.
+Duplicate keys are invalid. Canonical comparisons distinguish booleans, strings, integers, floats and the sign of zero.
+The v1 worker timeout rule still converts effective limits to binary64 when identifying a request.
 
 For a source comparison, `proposal.verify(raw, expected=journal_sha, fingerprint=key, selected=1, keep_bytes=True)` retains the exact JSON bytes used for the selected report digest.
 The reader returns `None` for `report_bytes` if the selected attempt has no confirmed report.

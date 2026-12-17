@@ -1,6 +1,5 @@
 """Trace a worker policy change to published JVM observations and their setup jobs."""
 from collections import Counter
-import json
 from pathlib import Path
 import sys
 
@@ -296,7 +295,7 @@ def run(args, offline):
     sys.addaudithook(offline)
     if args.evidence and digest(encode(evidence)) != args.evidence[1]:
         raise ValueError("question evidence has a noncanonical digest")
-    report = compare_receipt(history, sha, json.loads(args.receipt.read_bytes()), evidence, args.protect)
+    report = compare_receipt(history, sha, files.read_receipt(args.receipt), evidence, args.protect)
     pin = digest(encode(report))
     if args.expect is not None and pin != args.expect:
         raise ValueError("question report differs from supplied pin")

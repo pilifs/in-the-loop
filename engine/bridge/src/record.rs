@@ -14,9 +14,7 @@ pub fn witness(line: &[u8], next: u64, prior: Option<&str>) -> Option<Vec<u8>> {
         &["body", "event", "page", "inputs"],
     ]) {
         Ok(found) => found,
-        // The source reader can handle deeper documents. It must check
-        // the entire line independently before exposing any part of it.
-        Err(canonical::Error::Depth) => return Some(b"null".to_vec()),
+        Err(canonical::Error::Depth) => return Some(br#""nesting exceeds 128 containers""#.to_vec()),
         Err(_) => return Some(br#""encoding""#.to_vec()),
     };
     let [Some(root), Some(body), Some(_), Some(event), Some(schema), Some(seq), Some(prev),

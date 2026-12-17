@@ -1,9 +1,8 @@
 """A signed timing review. Source evidence can be opened one occurrence at a time."""
-import json
 import re
 import secrets
 
-from . import digest, encode, files, projection
+from . import decode, digest, encode, files, projection, same
 
 PACKAGE = "factory-review-package/v1"
 TIMINGS = "factory-review-timings/v1"
@@ -13,14 +12,13 @@ OPENING = "factory-review-opening/v1"
 
 def read(path):
     raw = path.read_bytes()
-    doc = json.loads(raw)
-    if encode(doc) + b"\n" != raw:
+    if not raw.endswith(b"\n"):
         raise ValueError("expected canonical review data")
-    return doc
+    return decode(raw[:-1])
 
 
 def _check(actual, expected, label):
-    if encode(actual) != encode(expected):
+    if not same(actual, expected):
         raise ValueError(f"{label} differs from committed evidence")
 
 
@@ -238,7 +236,7 @@ def reconcile(package, evidence, report, original, inbox, promotion):
     base = _replay(original, sha, signed, restore)
     _check(digest(encode(files.receipt(base))), package["body"]["originalReceiptSha256"], "original receipt")
     saved = files.receipt(report)
-    if encode(saved) == encode(signed):
+    if same(saved, signed):
         translated = base
     else:
         # A direct caller can supply a child without going through the CLI.

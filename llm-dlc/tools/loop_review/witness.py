@@ -1,7 +1,7 @@
 """Read a signed, bounded series of local runner exchanges without loading candidate code."""
 import json
 
-from . import bundle, digest, encode, implementation, native
+from . import bundle, decode, digest, encode, implementation, native, same
 
 CHALLENGE = "factory-runner-challenge/v1"
 FRAME = "factory-runner-witness/v1"
@@ -40,11 +40,18 @@ def _lines(raw):
         offset = end + 1
 
 
-def _decode(data, index, prior, page=None):
-    """Return the decoded envelope and byte ranges in this exact immutable line."""
-    spans = native.read(data, {"Witness": [index, prior]}) if native.library() else None
+def _spans(data, index, prior):
+    spans = native.read(data, {"Witness": [index, prior]})
     if isinstance(spans, str):
         raise ValueError(f"invalid witness {spans}")
+    if spans is None:
+        raise ValueError("missing native witness validation")
+    return spans
+
+
+def _decode(data, index, prior, page=None):
+    """Return the decoded envelope and byte ranges in this exact immutable line."""
+    spans = _spans(data, index, prior) if native.library() else None
     if page is not None and spans is not None and spans[1]:
         # The native scan checked the complete canonical envelope and found
         # this exact field. Skip decoding only a byte-identical page. The
@@ -54,12 +61,13 @@ def _decode(data, index, prior, page=None):
             raise ValueError("signed reviews start from different pages")
         record = json.loads(data[:start] + b"null" + data[end:])
         record["body"]["event"]["page"] = page
-    else:
+    elif spans is not None:
         record = json.loads(data)
     if spans is not None:
         return record, *spans
 
-    # Independent source reader, also used beyond the engine's nesting bound.
+    # The source reader enforces the same canonical form and depth limit.
+    record = decode(data)
     if not isinstance(record, dict) or set(record) != {"body", "signature"}:
         raise ValueError("incomplete or noncanonical witness record")
     body = record["body"]
@@ -69,13 +77,10 @@ def _decode(data, index, prior, page=None):
             or type(body["sequence"]) is not int or body["sequence"] != index
             or type(body["unixNs"]) is not int or body["unixNs"] < 0):
         raise ValueError("broken witness sequence or previous digest")
-    signed = encode(body)
+    # Canonical order and the two exact keys fix both body boundaries.
     prefix = b'{"body":'
     suffix = b',"signature":' + encode(record["signature"]) + b'}'
-    if (len(data) != len(prefix) + len(signed) + len(suffix) or not data.startswith(prefix)
-            or not data.startswith(signed, len(prefix)) or not data.endswith(suffix)):
-        raise ValueError("incomplete or noncanonical witness record")
-    return record, (len(prefix), len(prefix) + len(signed)), None, None
+    return record, (len(prefix), len(data) - len(suffix)), None, None
 
 
 def _records(lines, fingerprint, schema, project, committed, page=None):
@@ -209,7 +214,7 @@ def _close(event, candidate, questions):
         raise ValueError("invalid witness completion")
     if status == "returned" and code == 0:
         implementation.validate(questions, answers)
-        if answers["code"] != candidate["code"]:
+        if not same(answers["code"], candidate["code"]):
             raise ValueError("answer code differs from the witnessed program")
     elif answers is not None or not ((status == "timeout" and code is None)
                                      or (status in ("missing", "invalid") and code == 0)
@@ -310,7 +315,7 @@ class Exchange:
         pending = [record, offset, 0, bytes(value["subject"]).hex()] if kind == "Start" else None
 
         def apply(actual):
-            if actual != link or (self._next, self._head) != (offset, previous):
+            if not same(actual, link) or (self._next, self._head) != (offset, previous):
                 raise ValueError("confirmation differs from staged exchange event")
             self._next, self._head = offset + 1, record
             self.state, self.pending = state, pending
@@ -358,7 +363,7 @@ def inspect(raw, request, pin, *, previous=None):
         started, event = next(frames, (None, None))
         if started is None:
             continue
-        if encode(event) != encode(dict(start=number, programSha256=candidate["programSha256"])):
+        if not same(event, dict(start=number, programSha256=candidate["programSha256"])):
             raise ValueError("witness start differs from the registered order")
         exchange.start(number, 1, subject)
         attempt.update(started=started, status="unconfirmed")
@@ -407,7 +412,7 @@ def check(report, evidence, args):
             attempt["comparison"] = comparison
     if args.check_runner:
         local = implementation.answer(implementation.recorded_questions(report, responses.get(selected)))
-        if encode(local) != encode(responses.get(selected)):
+        if not same(local, responses.get(selected)):
             raise ValueError("local runner did not reproduce the selected witnessed answers")
         displayed["locallyComputed"] = True
     checked = [a for a in choices if args.attempt is None or args.attempt == a["number"]]
