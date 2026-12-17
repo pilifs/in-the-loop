@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T09:47:18.565Z",
-  "duration_seconds": 67711,
+  "ended": "2026-12-17T09:54:18.483Z",
+  "duration_seconds": 68131,
   "stats": {
     "turns": 34,
-    "api_calls": 5466,
-    "tool_calls": 9784,
+    "api_calls": 5503,
+    "tool_calls": 9845,
     "tool_errors": 134,
     "compactions": 33,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 11178461,
-      "output_tokens": 2092002,
-      "cache_read_input_tokens": 1210882079,
+      "input_tokens": 11212746,
+      "output_tokens": 2103876,
+      "cache_read_input_tokens": 1218867652,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4921,
-    "Bash": 4502,
+    "exec": 4955,
+    "Bash": 4528,
     "apply_patch": 135,
-    "spawn_agent": 100,
+    "spawn_agent": 101,
     "followup_task": 74,
     "send_message": 48,
     "list_agents": 4
@@ -608,24 +608,24 @@
     {
       "index": 33,
       "started": "2026-12-17T09:36:08.375Z",
-      "ended": "2026-12-17T09:47:18.565Z",
+      "ended": "2026-12-17T09:54:18.483Z",
       "turns": 1,
-      "api_calls": 57,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 195155,
-        "output_tokens": 21970,
-        "cache_read_input_tokens": 8639833,
+        "input_tokens": 229440,
+        "output_tokens": 33844,
+        "cache_read_input_tokens": 16625406,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 201761
+      "peak_context_tokens": 234915
     }
   ],
   "log": {
-    "sha256": "f36b1a43afc6ce55d1b35c498b0528925d16afe12b93121fa081229f88f9de56",
-    "bytes": 83445977,
-    "lines": 44335,
+    "sha256": "414a655c3ba20955a9e53cd0a7f76ab47f3829068cd2ff8e6d8045ce96f3995c",
+    "bytes": 83722014,
+    "lines": 44654,
     "gzip_bytes": null,
-    "cutId": "6baceae3a75db01f219fac527b8560f69be92081fa7b8b98b3a7e3bd8073d88f",
+    "cutId": "c68d40a7b3ff03beeda9da066705fbc2e7ced7e0a2d1ef841c621558397a6e9e",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1662,6 +1662,14 @@
       "summary": "Restart interrupted trials from a tracked journal checkpoint",
       "body": "Capture committed state and outstanding effects independently of the store. Resolve writes against just the successor frames and preserve absolute byte positions across further forks. All 563 changed tests passed, as did debug and release engine tests, rustdoc and cost lint. Independent ledger and exchange trials matched 744,588 decisions. With eight open accounts, 1,024 trials took 102 ms after 1.1 million events.",
       "log_sha256": "f36b1a43afc6ce55d1b35c498b0528925d16afe12b93121fa081229f88f9de56"
+    },
+    {
+      "change_id": "xypkpwsxnwvsnlxutqmprylyrqulpzxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise repeated worker loss on the same delivery history",
+      "body": "Reuse committed checkpoints across seeded trials, check exact frames, request identities and the complete inventory on recovery, and interrupt the replacement in every batch with --every-batch. All 633 changed tests passed. The recorded 213-delivery control took 72 ms for 500 single-batch trials on one core, previously 716 ms. A further 14,000 simulated restarts reproduced both packets. Separate generators matched 1,206 prior cases and 15,620 repeated trials.",
+      "log_sha256": "414a655c3ba20955a9e53cd0a7f76ab47f3829068cd2ff8e6d8045ce96f3995c"
     }
   ],
   "logs": {
@@ -2823,6 +2831,15 @@
       "lines": 44335,
       "gzip_bytes": null,
       "cutId": "6baceae3a75db01f219fac527b8560f69be92081fa7b8b98b3a7e3bd8073d88f",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "414a655c3ba20955a9e53cd0a7f76ab47f3829068cd2ff8e6d8045ce96f3995c": {
+      "url": null,
+      "bytes": 83722014,
+      "lines": 44654,
+      "gzip_bytes": null,
+      "cutId": "c68d40a7b3ff03beeda9da066705fbc2e7ced7e0a2d1ef841c621558397a6e9e",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

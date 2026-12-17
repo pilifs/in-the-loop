@@ -395,7 +395,7 @@ def _packets(selected, result):
     return cut, complete
 
 
-def simulate(report, seed, runs, batch, *, engine_journal=None):
+def simulate(report, seed, runs, batch, *, engine_journal=None, every_batch=False):
     """Exercise a checked projection. No effects leave the memory store."""
     from . import native
 
@@ -406,12 +406,13 @@ def simulate(report, seed, runs, batch, *, engine_journal=None):
     selected = plan(report, batch)
     requests = selected["requests"]
     index = next((i for i, r in enumerate(requests) if r["before"] != r["flagged"]), len(requests) // 2)
-    inputs = [batch, items(requests), index, seed, runs]
+    if type(every_batch) is not bool:
+        raise ValueError("expected a Boolean for every_batch")
+    pin = None
     if engine_journal is not None:
         with engine_journal.open("rb") as stream:
             pin = hashlib.file_digest(stream, "sha256").hexdigest()
-        inputs.append([selected["reviewSha256"], pin])
-    reply = native.query({"Failures": inputs})
+    reply = native.query({"Failures": [selected, index, seed, runs, every_batch, pin]})
     if "Err" in reply:
         raise ValueError(f"seed {seed} · {reply['Err']}")
     result = reply["Ok"]
@@ -431,6 +432,8 @@ def simulate(report, seed, runs, batch, *, engine_journal=None):
             if check_frames(stream, selected, final["events"]) != pin:
                 raise ValueError("delivery journal changed during the experiment")
         info.update(schema="factory-delivery-simulation/v2", engineJournalSha256=pin)
+    if every_batch:
+        info.update(schema="factory-delivery-simulation/v3", everyBatch=True, repairs=result["repairs"])
     return info, cut, final
 
 
@@ -452,7 +455,7 @@ def run(args):
         report = _generated()
         source = dict(kind="generated", jobs=len(report["rows"]))
     info, cut, final = simulate(report, args.seed, args.runs, args.batch if args.batch is not None else 16,
-                                engine_journal=args.engine_journal)
+                                engine_journal=args.engine_journal, every_batch=args.every_batch)
     info["source"] = source
     pin = digest(encode(info))
     if args.expect is not None and args.expect != pin:
@@ -468,12 +471,19 @@ def run(args):
         if args.engine_journal:
             print("Reproduced engine journal ·", info["engineJournalSha256"])
         counts = info["counts"]
-        print(f"Seed {args.seed} · {args.runs:,} simulated worker restarts · {source['kind']} · "
+        if args.every_batch:
+            repairs = info["repairs"]
+            print(f"{len(info['batches']):,} batches per trial · {2 * sum(info['batches']):,} worker restarts")
+            print(f"First replacements restored {repairs['restored']:,} files · "
+                  f"second replacements found {repairs['remaining']:,} holes and {repairs['complete']:,} complete batches")
+        unit = "trials" if args.every_batch else "worker restarts"
+        print(f"Seed {args.seed} · {args.runs:,} simulated {unit} · {source['kind']} · "
               f"{info['supported']:,} supported of {source['jobs']:,} jobs · {info['flagged']:,} flagged")
         print(f"{counts['lost']:,} lost replies · {counts['absent']:,} writes absent · "
               f"{counts['duplicates']:,} duplicates and {counts['conflicts']:,} conflicts rejected")
         print(f"Interrupted batches · {counts['reused']:,} outputs reused · {counts['missing']:,} missing restored")
-        print(f"First interruption at {info['focus']} · {info['visible']:,} outputs visible")
+        label = "Selected" if args.every_batch else "First"
+        print(f"{label} interruption at {info['focus']} · {info['visible']:,} outputs visible")
         print("Interrupted journal ·", info["interruptedSha256"])
         print("Recovered journal ·", info["recoveredSha256"])
         print("Simulation SHA-256", pin)

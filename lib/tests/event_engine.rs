@@ -2474,6 +2474,25 @@ fn seeded_delivery_exercises_every_batch_and_retains_the_control() {
 }
 
 #[test]
+fn repeated_delivery_interrupts_the_replacement_on_the_same_branch() {
+    use delivery::{experiment, Item, Plan};
+    let items = (0..81).map(|n| Item(format!("file{n}"), format!("bytes{n}"))).collect();
+    let plan = Plan::new(16, items).unwrap();
+    let one = experiment::run(&plan, 37, 42, 1).unwrap();
+    let all = experiment::repeated(&plan, 37, 42, 10, None).unwrap();
+    assert_eq!((all.head, all.events, all.visible), (one.head, one.events, one.visible));
+    assert_eq!(all.interrupted, 5);
+    assert_eq!(all.batches, [10; 6]);
+    assert_eq!(all.reused + all.missing, 810);
+    assert_eq!(all.absent + all.lost, 120);
+    assert_eq!((all.conflicts, all.duplicates), (60, 120));
+    let again = all.repairs.unwrap();
+    assert_eq!(again.remaining + again.restored, all.missing);
+    assert!(again.complete >= 10 && again.remaining > 0);
+    assert!(experiment::repeated(&plan, 0, 42, 1, Some(("a", "bad"))).is_err());
+}
+
+#[test]
 fn handoffs_bind_one_result_per_source_before_using_partial_clocks() {
     use precedence::handoffs::{check, Finding::*, Source, Use};
     let sources = [

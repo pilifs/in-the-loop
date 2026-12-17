@@ -724,7 +724,9 @@ With `--engine-journal`, `verify` checks those bytes against the numbered inbox 
 Reconciliation reports visible but unacknowledged work without dispatching it.
 The [seeded simulation](llm-dlc/tools/loop_review/recovery.md#simulate-worker-interruptions) accepts generated requests or a publisher-pinned review.
 The [engine](engine/src/delivery/experiment.rs) commits each issue and acknowledgement separately, restarts the simulated worker and checks the complete journal against an uninterrupted control.
-The script reproduces the event tape independently before exporting the first interruption and recovered state as ordinary shadow journals.
+The engine first replays the complete control. A single interruption shares the unchanged suffix only after the exact frames, state, outstanding requests and inventory agree at acknowledgement.
+With [`--every-batch`](llm-dlc/tools/loop_review/recovery.md#interrupt-the-replacement-too), the worker and its replacement both exit in every batch. Each trial carries its own checkpoints and output directory forward.
+The simulation shares the replica adapter’s plan and file commitments. The script reproduces the event tape independently before exporting the selected interruption and recovered state as ordinary shadow journals.
 These files alone cannot establish which experiment produced them or whether any external action occurred.
 The [package writer](llm-dlc/tools/loop_review/bundle.py) reproduces the complete original receipt before creating private openings and signing a numbered import.
 The same check applies to script calls and `loop.py pack`. A returned child must reproduce on the numbered evidence before the owner can restore its original job IDs.

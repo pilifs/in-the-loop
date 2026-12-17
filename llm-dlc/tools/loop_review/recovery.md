@@ -40,8 +40,37 @@ The unsigned 64-bit seed and trial count reproduce the schedule independent of C
 Use `--json` for the per-batch interruption counts and both journal pins. Use `--expect` with the simulation digest to repeat the complete comparison.
 The experiment accepts 1 to 4,096 trials and widths 1 to 64, up to one million requests across trials and 16 million request and batch pairs.
 The [engine](../../../engine/src/delivery/experiment.rs) uses up to four independent lanes and never writes a notification.
+The control is fully replayed before trials start.
+The single-batch experiment restores its earlier checkpoint and reconstructs the earlier outputs from the immutable plan.
+It checks the two changed frames, outstanding requests, state and complete directory at acknowledgement before sharing the rest of the control.
 The two exports are v1 shadow journals. Their bytes carry no attestation of actual delivery or cluster behaviour.
 The ordinary reader can verify them as below. A new import uses fresh commitments so its pins will differ.
+
+### Interrupt the replacement too
+
+Add `--every-batch` to carry the same simulated journal and output directory through repeated failures.
+Try the generated control with a seed and digest first.
+
+```sh
+ITL_ENGINE=rust python3 llm-dlc/tools/loop.py simulate --failures --every-batch \
+  --seed 42 --runs 500 --expect aec7ced75c694076a2145f2a97275822078883f692d794d4fd7b1ccd94540d53
+```
+
+Every trial starts before the first delivery. Every batch encounters both write faults and two worker exits.
+The first worker leaves an arbitrary subset of the requested files visible.
+Its replacement checks every file, restores the earliest missing one if there is one and exits before acknowledgement.
+The next worker checks the directory again. It must find exactly the remaining holes under the original request IDs.
+It fills those holes and submits the acknowledgement. The next batch starts from this trial’s own [checkpoint](../../../engine/README.md#interrupt-a-continuation).
+
+A v3 report counts files restored by the first replacement in `repairs.restored`, files still missing in `repairs.remaining` and batches with no work left for the second replacement in `repairs.complete`.
+The first two counts must sum to `counts.missing`. The report binds the same external journal digest when supplied.
+The exported cut is still the first trial at the selected notification, before either replacement acts on that batch.
+
+For reproducibility the engine draws unsigned 64-bit values from SplitMix64 in trial order.
+In this mode it visits batches in order. The selected batch in the first trial uses the fixed visible prefix through the selected notification.
+For every other batch it draws one mask, low bit first. It then draws once for each write, issue before acknowledgement, including in the fixed batch.
+An odd draw means the write was absent. An even one means the response was lost.
+[Results for the signed inbox](../../loops/getintheloop-north-star-2-results.md#what-if-the-replacement-worker-also-disappears)
 
 ## Read a recovery offline
 

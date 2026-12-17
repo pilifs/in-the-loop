@@ -190,7 +190,7 @@ enum Operation<'a> {
     Bindings(Vec<bindings::Record>, Vec<bindings::Record>),
     Follow(#[serde(borrow)] inbox::Command<'a>),
     Replicate(replica::Command),
-    Failures(usize, Vec<delivery::Item>, usize, u64, usize, #[serde(default)] Option<(String, String)>),
+    Failures(inbox::Selection, usize, u64, usize, bool, Option<String>),
     Limits(limits::Query),
     Resolve(Vec<precedence::Record>, Vec<precedence::Request>),
     Baseline(Vec<precedence::baseline::Observation>, Vec<precedence::baseline::Use>),
@@ -574,14 +574,14 @@ pub unsafe extern "C" fn itl_query_v1(
                 serde_json::to_vec(&cover::regression(groups, &required, &events)?).ok()
             }
             Operation::Cover(groups) => serde_json::to_vec(&cover::minimum(groups)).ok(),
-            Operation::Failures(width, items, focus, seed, runs, external) => {
-                if items.iter().any(|i| i.0.len() != 64 || i.1.len() != 64) {
-                    return None;
-                }
-                let plan = delivery::Plan::new(width, items).ok()?;
-                let result = match external {
-                    Some((stream, pin)) => delivery::experiment::against(&plan, focus, seed, runs, &stream, &pin),
-                    None => delivery::experiment::run(&plan, focus, seed, runs),
+            Operation::Failures(selection, focus, seed, runs, every, pin) => {
+                let (review, plan) = selection.into_replica()?;
+                let result = match (every, pin.as_deref()) {
+                    (true, pin) => delivery::experiment::repeated(
+                        &plan, focus, seed, runs, pin.map(|p| (review.as_str(), p)),
+                    ),
+                    (false, Some(pin)) => delivery::experiment::against(&plan, focus, seed, runs, &review, pin),
+                    (false, None) => delivery::experiment::run(&plan, focus, seed, runs),
                 }.map_err(|e| e.to_string());
                 serde_json::to_vec(&result).ok()
             }

@@ -166,6 +166,8 @@ def _parser(selected):
         mode.add_argument("--workflows", action="store_true", help="replay the isolated workflow corpus and watcher exits")
         sim.add_argument("--recovery", action="store_true", help="only the five setup cases with --workflows")
         mode.add_argument("--failures", action="store_true", help="exercise interrupted delivery in the Rust engine")
+        sim.add_argument("--every-batch", action="store_true",
+                         help="interrupt the worker and its replacement in every batch with --failures")
         sim.add_argument("--inbox", type=Path, help="use a signed review for --failures instead of generated observations")
         sim.add_argument("--publisher", help="required publisher fingerprint for --inbox")
         sim.add_argument("--engine-journal", type=Path, help="require all simulated deliveries to reproduce these frames")
@@ -635,8 +637,8 @@ def main():
                 from loop_review import outbox
                 sys.addaudithook(offline)
                 return outbox.run(args)
-            if any(value is not None for value in (args.inbox, args.publisher, args.receipt, args.batch,
-                                                    args.save_cut, args.out, args.engine_journal)):
+            if args.every_batch or any(value is not None for value in (
+                    args.inbox, args.publisher, args.receipt, args.batch, args.save_cut, args.out, args.engine_journal)):
                 raise ValueError("delivery simulation options require --failures")
             if args.workflows:
                 from loop_review import ROOT

@@ -4,6 +4,34 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## What if the replacement worker also disappears?
+
+**The [repeated interruption experiment](../tools/loop_review/recovery.md#interrupt-the-replacement-too) reproduced the original interrupted and completed packets for job 003296.**
+At the selected cut, 14 of 16 files were already visible. One replacement could fill one hole and disappear. Its successor would have to discover the last missing file independently.
+The 122,030-byte journal from the earlier three-peer exercise matched the uninterrupted control before the experiment started.
+
+On the 213 supported deliveries from 4,031 jobs, 500 trials of 14 batches each included 14,000 worker restarts, 7,033 absent writes and 6,967 lost replies.
+The first replacements found 53,178 visible outputs and filled 6,984 of 53,322 holes before exiting.
+Their successors found 98 batches complete and restored the remaining 46,338 files.
+All 14,000 duplicates and 7,000 conflicting files were rejected.
+With seed 42, width 16 and the earlier peer journal, the v3 report digest was `4dc80b83070644a15c53b1d12b008323fa8cf19e7ab905bddb81ae82737d2866` on both one and four cores.
+These are simulated interruptions of deterministic file delivery. No peer, actual notification or external action participated.
+
+| Single-batch experiment | Earlier implementation | [Checkpointed implementation](../../engine/src/delivery/experiment.rs) |
+|---|---:|---:|
+| Peer journal, 213 deliveries, width 16, 500 trials | 716.15 ms | 72.35 ms |
+| Generated, 125 deliveries, width 1, 256 trials | 262.95 ms | 8.63 ms |
+| Generated, 2,000 deliveries, width 64, 200 trials | 1,011.25 ms | 114.92 ms |
+
+These medians of three process medians used CPU 8 on the shared AMD Ryzen AI Max+ 395, rustc 1.99.1 release and seed 42.
+Each process warmed up once and timed five calls including control construction and result generation, excluding plan decoding and report encoding.
+Against revision `f8d903befd29`, 1,206 reports and expected errors covering all 64 widths matched byte for byte.
+An independent generator checked 15,620 additional trials of the repeated mode across 44,484 batches, with identical results on one and four cores.
+
+From Python 3.14.4 process start through checked JSON output, the signed review took 320.34 ms for the original experiment and 611.21 ms for the repeated one.
+Both used CPUs 3 through 6 and locally cached files. These are medians of five alternating pairs after one warmup pair.
+The original signed simulation digest remains `f3526b916ee1521ec5bea1a64c3ec0570507d6680f333d01daf97edad6abe4af`.
+
 ## How much history does another crash test have to replay?
 
 The [reservation experiment](../../engine/examples/restarts.rs) completed 1,024 trials in **102.03 ms** after 1,115,192 committed events.

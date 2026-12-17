@@ -366,6 +366,31 @@ class ReplayInbox(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "delivery control"):
                     outbox.simulate(report, 42, 1, width, engine_journal=source)
 
+    def test_every_batch_recovers_an_interrupted_repair_before_the_next_delivery(self):
+        from loop_review import outbox
+
+        report = outbox._generated()
+        if not native.library():
+            with self.assertRaisesRegex(ValueError, "compiled engine"):
+                outbox.simulate(report, 42, 1, 16, every_batch=True)
+            return
+        with self.assertRaisesRegex(ValueError, "Boolean"):
+            outbox.simulate(report, 42, 1, 16, every_batch=1)
+        for width in (1, 16, 64):
+            once, cut, end = outbox.simulate(report, 42, 1, width)
+            info, before, after = outbox.simulate(report, 42, 4, width, every_batch=True)
+            self.assertEqual((before, after), (cut, end))
+            self.assertEqual(info["engineHead"], once["engineHead"])
+            self.assertEqual(info["schema"], "factory-delivery-simulation/v3")
+            self.assertTrue(info["everyBatch"])
+            self.assertEqual(info["batches"], [4] * ((81 + width - 1) // width))
+            counts, repairs = info["counts"], info["repairs"]
+            self.assertEqual(counts["reused"] + counts["missing"], 4 * 81)
+            self.assertEqual(repairs["restored"] + repairs["remaining"], counts["missing"])
+            if width == 1:
+                self.assertEqual(repairs["complete"], 4 * 81)
+                self.assertEqual(repairs["remaining"], 0)
+
     def test_pending_checkpoint_recovers_only_after_the_fence_and_fresh_inventory(self):
         from loop_review import journal, outbox
         from loop_review.quorum.partition import Partition

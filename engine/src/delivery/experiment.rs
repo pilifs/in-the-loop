@@ -1,7 +1,7 @@
 //! Seeded interruptions of committed deliveries to an idempotent sink.
-//! Every trial checks the same ordered groups as the uninterrupted control.
+//! Compare exact frames and the complete sink at the rejoin boundary.
 use super::{Action, Error, Input, Inventory, Item, Plan};
-use crate::journal::{simulation::{sweep, Cut, Simulation}, Committed, Head, Identity};
+use crate::journal::{recover, simulation::{sweep, Checkpoint, Cut, Memory, Trial}, Head, Identity, Journal};
 use crate::{Event, Owner};
 use serde::Serialize;
 use std::io;
@@ -21,13 +21,27 @@ pub struct Report {
     pub missing: usize,
     pub duplicates: usize,
     pub conflicts: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub repairs: Option<Repairs>,
 }
 
-struct Trial {
-    batch: usize,
+/// What the second replacement saw after the first one filled up to one hole.
+#[derive(Default, Serialize)]
+pub struct Repairs {
+    pub restored: usize,
+    pub remaining: usize,
+    pub complete: usize,
+}
+
+struct Fault {
     visible: u64,
     issue: Cut,
     acknowledge: Cut,
+}
+
+struct Schedule {
+    first: usize,
+    faults: Vec<Fault>,
 }
 
 // SplitMix64. Keep the schedule independent of application hashing,
@@ -70,97 +84,196 @@ fn publish(outputs: &mut Inventory, Item(key, value): &Item) -> io::Result<()> {
     check(outputs.insert(key.clone(), value.clone()).is_none(), "repeated output")
 }
 
-struct Run<'a> {
-    log: Simulation<'a, Plan>,
-    groups: Vec<Committed<Plan>>,
-    events: Vec<Event<Input>>,
-    interrupted: Inventory,
+struct Boundary {
+    base: Option<Checkpoint<Plan>>,
+    start: usize,
+    issued: Head,
+    end: usize,
 }
 
-fn execute<'a>(
-    id: Identity<'a>, plan: &Plan, trial: Option<&Trial>, control: Option<&Run<'_>>,
-) -> io::Result<Run<'a>> {
-    let mut log = Simulation::new(id, plan.clone())?;
-    let mut outputs = Inventory::new();
-    let mut interrupted = Inventory::new();
-    let mut groups = Vec::new();
-    let mut events = Vec::new();
-    for (batch, expected) in plan.items.chunks(plan.width).enumerate() {
-        let selected = trial.filter(|t| t.batch == batch);
-        for issue in [true, false] {
-            let position = batch * 2 + usize::from(!issue);
-            // Ordinary batches replay the checked control. At the point
-            // of interruption derive both events from the observed sink.
-            let proposal;
-            let event = if let (Some(reference), None) = (control, selected) {
-                &reference.events[position]
-            } else {
-                let Action::Propose(input) = action(log.owner(), &outputs)? else {
-                    return Err(io::Error::other("expected a proposal"));
-                };
-                proposal = Event { run: 0, input };
-                &proposal
-            };
-            let failure = selected.map(|t| if issue { t.issue } else { t.acknowledge });
-            let (next, group) = log.submit(std::slice::from_ref(event), failure)?;
-            log = next;
-            check(group.receipts()[0].decision.is_ok(), "refused proposed delivery")?;
-            if let Some(reference) = control {
-                let original = &reference.groups[position];
-                check(group.head() == original.head() && group.requests().eq(original.requests()),
-                      "changed decision or effect identity")?;
+struct Control {
+    log: Journal<Plan, Memory>,
+    events: Vec<Event<Input>>,
+    batches: Vec<Boundary>,
+}
+
+fn propose(owner: &Owner<Plan>, outputs: &Inventory) -> io::Result<Event<Input>> {
+    match action(owner, outputs)? {
+        Action::Propose(input) => Ok(Event { run: 0, input }),
+        _ => Err(io::Error::other("expected a proposal")),
+    }
+}
+
+type Writer = crate::journal::Recovered<Plan, Journal<Plan, Memory>>;
+
+fn advance(log: Writer, outputs: &Inventory, events: &mut Vec<Event<Input>>) -> io::Result<Writer> {
+    let event = propose(log.owner(), outputs)?;
+    let (next, decisions) = log.commit(events.len() as u64, std::slice::from_ref(&event))?;
+    check(decisions == [Ok(())], "refused control event")?;
+    events.push(event);
+    Ok(next)
+}
+
+impl Control {
+    fn new(id: Identity<'_>, plan: &Plan, starts: &[bool], pin: Option<&str>) -> io::Result<Self> {
+        let mut log = Journal::create(Memory::default(), id, plan.clone())?.track_pending()?;
+        let mut outputs = Inventory::new();
+        let mut events = Vec::new();
+        let mut batches = Vec::new();
+        for (expected, &selected) in plan.items.chunks(plan.width).zip(starts) {
+            let base = selected.then(|| Checkpoint::capture(&log)).transpose()?;
+            let start = log.committed_bytes() as usize;
+            log = advance(log, &outputs, &mut events)?;
+            let issued = log.head().clone();
+            check(log.requests(0).map(|(_, item)| item).eq(expected), "wrong issued batch")?;
+            for (_, item) in log.requests(0) {
+                publish(&mut outputs, item)?;
             }
-            if selected.is_some() {
-                duplicate(log.owner(), event)?;
-            }
-            if issue {
-                check(group.requests().map(|(_, item)| item).eq(expected), "wrong issued batch")?;
-                for (i, (_, item)) in group.requests().enumerate() {
-                    if selected.is_none_or(|t| t.visible >> i & 1 == 1) {
-                        publish(&mut outputs, item)?;
-                    }
-                }
-                if let Some(t) = selected {
-                    interrupted = outputs.clone();
-                    let recovered = log.restart_pending()?;
-                    // A different digest must stop all recovery, even
-                    // when the rest of the group has not yet been written.
-                    let mut bad = outputs.clone();
-                    bad.insert(expected[0].0.clone(), String::new());
-                    check(recovered.missing(0, &bad) == Err(Error::MissingOrConflictingOutput),
-                          "conflicting visible output accepted")?;
-                    let missing = recovered.missing(0, &outputs)
-                        .map_err(|e| io::Error::other(format!("inventory differs: {e:?}")))?;
-                    let original = &control.unwrap().groups[position];
-                    let pending = original.requests().filter(|(key, _)| t.visible >> key.ordinal & 1 == 0);
-                    check(missing.iter().copied().eq(pending), "changed request after worker restart")?;
-                    for (_, item) in missing {
-                        publish(&mut outputs, item)?;
-                    }
-                    log = recovered.into_writer();
-                }
-            } else {
-                check(group.requests().next().is_none(), "acknowledgement issued work")?;
-            }
-            if control.is_none() {
-                groups.push(group);
-                events.push(event.clone());
+            log = advance(log, &outputs, &mut events)?;
+            check(log.slots().len() == 0, "unsettled control")?;
+            batches.push(Boundary { base, start, issued, end: log.committed_bytes() as usize });
+        }
+        check(action(log.owner(), &outputs)? == Action::Complete, "unfinished delivery")?;
+        let log = log.into_writer();
+        if let Some(pin) = pin {
+            check(crate::journal::sha256_hex(log.bytes()) == pin, "engine journal differs from delivery control")?;
+        }
+        let (cold, _) = recover(log.bytes(), id, plan.clone(), Some(log.head()))?;
+        check(cold.state(0) == log.owner().state(0), "control differs after restart")?;
+        Ok(Self { log, events, batches })
+    }
+}
+
+#[derive(Default)]
+struct Observed {
+    visible: Option<Inventory>,
+    reused: usize,
+    repairs: Repairs,
+}
+
+fn step<'a>(
+    trial: Trial<'a, Plan>, outputs: &Inventory, cut: Cut, expected: &Event<Input>,
+) -> io::Result<Trial<'a, Plan>> {
+    let event = propose(trial.owner(), outputs)?;
+    check(event == *expected, "changed proposed input")?;
+    let (next, decisions) = trial.submit(std::slice::from_ref(&event), Some(cut))?;
+    check(decisions == [Ok(())], "refused proposed delivery")?;
+    duplicate(next.owner(), &event)?;
+    Ok(next)
+}
+
+fn repair(
+    trial: &Trial<'_, Plan>, outputs: &Inventory, expected: &[Item], issued: &Head, visible: u64,
+) -> io::Result<Vec<usize>> {
+    let missing = trial.missing(0, outputs)
+        .map_err(|e| io::Error::other(format!("inventory differs: {e:?}")))?;
+    let issued_requests = expected.iter().enumerate().map(|(ordinal, item)| {
+        let key = crate::journal::EffectId { batch: &issued.sha256, offset: issued.next - 1, ordinal };
+        (key, item)
+    });
+    check(trial.requests(0).eq(issued_requests.clone()), "changed request after worker restart")?;
+    let holes = issued_requests.filter(|(key, _)| visible >> key.ordinal & 1 == 0);
+    check(missing.iter().copied().eq(holes), "wrong pending requests after worker restart")?;
+    Ok(missing.into_iter().map(|(key, _)| key.ordinal).collect())
+}
+
+struct Worker<'a> {
+    plan: &'a Plan,
+    control: &'a Control,
+    twice: bool,
+    outputs: Inventory,
+    observed: Observed,
+}
+
+impl Worker<'_> {
+    fn interrupt<'a>(
+        &mut self, base: &'a Checkpoint<Plan>, batch: usize, fault: &Fault, export: bool,
+    ) -> io::Result<Trial<'a, Plan>> {
+        let outputs = &mut self.outputs;
+        let cut = &self.control.batches[batch];
+        let prior = batch * self.plan.width;
+        let end = (prior + self.plan.width).min(self.plan.items.len());
+        let expected = &self.plan.items[prior..end];
+        let trial = step(base.start()?, outputs, fault.issue, &self.control.events[2 * batch])?;
+        check(trial.head() == &cut.issued && trial.requests(0).map(|(_, item)| item).eq(expected),
+              "changed issued batch")?;
+        for (key, item) in trial.requests(0) {
+            if fault.visible >> key.ordinal & 1 == 1 {
+                publish(outputs, item)?;
             }
         }
+        self.observed.reused += outputs.len() - prior;
+        if export {
+            self.observed.visible = Some(outputs.clone());
+        }
+        let mut trial = trial.restart()?;
+        // A conflicting file must block the whole repair, even when
+        // earlier holes have legitimate requests.
+        let key = &expected[expected.len() - 1].0;
+        let saved = outputs.insert(key.clone(), String::new());
+        check(trial.missing(0, outputs) == Err(Error::MissingOrConflictingOutput),
+              "conflicting visible output accepted")?;
+        if let Some(saved) = saved {
+            outputs.insert(key.clone(), saved);
+        } else {
+            outputs.remove(key);
+        }
+        let mut holes = repair(&trial, outputs, expected, &cut.issued, fault.visible)?;
+        if self.twice {
+            // Lose the repairing worker immediately after its first link,
+            // or just before acknowledgement when all files already exist.
+            let mut visible = fault.visible;
+            if let Some(&next) = holes.first() {
+                publish(outputs, &expected[next])?;
+                visible |= 1 << next;
+                self.observed.repairs.restored += 1;
+            }
+            trial = trial.restart()?;
+            holes = repair(&trial, outputs, expected, &cut.issued, visible)?;
+            self.observed.repairs.remaining += holes.len();
+            self.observed.repairs.complete += usize::from(holes.is_empty());
+        }
+        for next in holes {
+            publish(outputs, &expected[next])?;
+        }
+        let trial = step(trial, outputs, fault.acknowledge, &self.control.events[2 * batch + 1])?;
+        // A successful acknowledgement, the exact pending set, full sink
+        // and identical frames rejoin the control at this boundary. Reuse
+        // its remaining suffix only after all these checks have succeeded.
+        check(trial.suffix() == &self.control.log.bytes()[cut.start..cut.end]
+              && trial.slots().len() == 0
+              && trial.owner().delivery_position(2 * batch + 2) == Ok((end, end))
+              && trial.missing(0, outputs).is_ok(), "journal, state or inventory differs at acknowledgement")?;
+        Ok(trial)
     }
-    check(action(log.owner(), &outputs)? == Action::Complete, "unfinished delivery")?;
-    if let Some(reference) = control {
-        check(log.bytes() == reference.log.bytes() && log.owner().state(0) == reference.log.owner().state(0),
-              "final journal or state changed")?;
+}
+
+fn execute(
+    plan: &Plan, control: &Control, schedule: &Schedule, twice: bool, export: Option<usize>,
+) -> io::Result<Observed> {
+    let first = schedule.first;
+    let outputs = plan.items[..first * plan.width].iter()
+        .map(|Item(key, value)| (key.clone(), value.clone())).collect();
+    let mut worker = Worker { plan, control, twice, outputs, observed: Observed::default() };
+    let start = control.batches[first].base.as_ref().ok_or_else(|| io::Error::other("missing checkpoint"))?;
+    let mut rotated = None;
+    for (i, fault) in schedule.faults.iter().enumerate() {
+        let batch = first + i;
+        let base = rotated.as_ref().unwrap_or(start);
+        let trial = worker.interrupt(base, batch, fault, export == Some(batch))
+            .map_err(|e| io::Error::other(format!("batch {}: {e}", batch + 1)))?;
+        if i + 1 < schedule.faults.len() {
+            rotated = Some(trial.checkpoint()?);
+        }
     }
-    Ok(Run { log, groups, events, interrupted })
+    Ok(worker.observed)
 }
 
 /// Interrupt the first trial just after the selected item became visible.
 /// Further trials choose a batch and an arbitrary subset of its outputs.
 /// Return the first interruption and the common event tape for export.
 pub fn run(plan: &Plan, focus: usize, seed: u64, runs: usize) -> io::Result<Report> {
-    compare(plan, focus, seed, runs, ID, None)
+    compare(plan, focus, seed, runs, false, None)
 }
 
 /// Require an uninterrupted local writer to reproduce a whole external
@@ -169,57 +282,76 @@ pub fn run(plan: &Plan, focus: usize, seed: u64, runs: usize) -> io::Result<Repo
 pub fn against(
     plan: &Plan, focus: usize, seed: u64, runs: usize, stream: &str, journal_sha256: &str,
 ) -> io::Result<Report> {
-    compare(plan, focus, seed, runs, Identity { stream, ..ID }, Some(journal_sha256))
+    compare(plan, focus, seed, runs, false, Some((stream, journal_sha256)))
+}
+
+/// Interrupt both the worker and its replacement in every batch of each
+/// trial. Carry that trial's own state and sink through all later failures.
+pub fn repeated(
+    plan: &Plan, focus: usize, seed: u64, runs: usize, external: Option<(&str, &str)>,
+) -> io::Result<Report> {
+    compare(plan, focus, seed, runs, true, external)
 }
 
 fn compare(
-    plan: &Plan, focus: usize, mut seed: u64, runs: usize, id: Identity<'_>, expected: Option<&str>,
+    plan: &Plan, focus: usize, mut seed: u64, runs: usize, every: bool, external: Option<(&str, &str)>,
 ) -> io::Result<Report> {
     let n = plan.items.len();
     let batches = n.div_ceil(plan.width);
     check(plan.width <= 64 && focus < n && (1..=4096).contains(&runs)
           && runs.saturating_mul(n) <= 1_000_000
           && runs.saturating_mul(n).saturating_mul(batches) <= 16_000_000, "invalid or oversized simulation")?;
-    let mut control = execute(id, plan, None, None)?;
-    if let Some(pin) = expected {
-        check(crate::journal::sha256_hex(control.log.bytes()) == pin, "engine journal differs from delivery control")?;
-    }
-    control.log = control.log.restart()?;
-    let mut report = Report {
-        head: control.log.head().clone(), events: Vec::new(),
-        interrupted: (focus / plan.width) * 2 + 1, visible: Inventory::new(),
-        batches: vec![0; batches], absent: 0, lost: 0, reused: 0, missing: 0, duplicates: 0, conflicts: 0,
-    };
+    let selected = focus / plan.width;
+    let mut starts = vec![false; batches];
     let schedule: Vec<_> = (0..runs).map(|i| {
-        let (batch, visible) = if i == 0 {
-            (focus / plan.width, u64::MAX >> (63 - focus % plan.width))
-        } else {
-            ((draw(&mut seed) % batches as u64) as usize, draw(&mut seed))
-        };
-        let mut cut = || if draw(&mut seed) & 1 == 0 { Cut::LostReply } else { Cut::Before };
-        Trial { batch, visible, issue: cut(), acknowledge: cut() }
+        let first = if every { 0 } else if i == 0 { selected } else { (draw(&mut seed) % batches as u64) as usize };
+        starts[first] = true;
+        let count = if every { batches } else { 1 };
+        let faults = (first..first + count).map(|batch| {
+            let visible = if i == 0 && batch == selected {
+                u64::MAX >> (63 - focus % plan.width)
+            } else {
+                draw(&mut seed)
+            };
+            let mut cut = || if draw(&mut seed) & 1 == 0 { Cut::LostReply } else { Cut::Before };
+            Fault { visible, issue: cut(), acknowledge: cut() }
+        }).collect();
+        Schedule { first, faults }
     }).collect();
+    let id = Identity { stream: external.map_or(ID.stream, |p| p.0), ..ID };
+    let control = Control::new(id, plan, &starts, external.map(|p| p.1))?;
     let lanes = std::thread::available_parallelism().map_or(1, |n| n.get().min(4));
     let observations = sweep(&schedule, lanes, |i, trial| {
-        let result = execute(id, plan, Some(trial), Some(&control))
-            .map_err(|e| io::Error::other(format!("trial {} batch {}: {e}", i + 1, trial.batch + 1)))?;
-        let reused = result.interrupted.len() - trial.batch * plan.width;
-        Ok((reused, (i == 0).then_some(result.interrupted)))
+        execute(plan, &control, trial, every, (i == 0).then_some(selected))
+            .map_err(|e| io::Error::other(format!("trial {}: {e}", i + 1)))
     })?;
-    for (trial, (reused, visible)) in schedule.iter().zip(observations) {
-        report.batches[trial.batch] += 1;
-        let prior = trial.batch * plan.width;
-        report.reused += reused;
-        report.missing += plan.width.min(n - prior) - reused;
-        report.duplicates += 2;
-        report.conflicts += 1;
-        for failure in [trial.issue, trial.acknowledge] {
-            if failure == Cut::Before { report.absent += 1; } else { report.lost += 1; }
+    let mut report = Report {
+        head: control.log.head().clone(), events: control.events,
+        interrupted: selected * 2 + 1, visible: Inventory::new(),
+        batches: vec![0; batches], absent: 0, lost: 0, reused: 0, missing: 0, duplicates: 0, conflicts: 0,
+        repairs: every.then(Repairs::default),
+    };
+    for (trial, outcome) in schedule.iter().zip(observations) {
+        report.reused += outcome.reused;
+        report.duplicates += 2 * trial.faults.len();
+        report.conflicts += trial.faults.len();
+        for (i, fault) in trial.faults.iter().enumerate() {
+            let batch = trial.first + i;
+            report.batches[batch] += 1;
+            report.missing += plan.width.min(n - batch * plan.width);
+            for failure in [fault.issue, fault.acknowledge] {
+                if failure == Cut::Before { report.absent += 1; } else { report.lost += 1; }
+            }
         }
-        if let Some(outputs) = visible {
+        report.missing -= outcome.reused;
+        if let Some(counts) = &mut report.repairs {
+            counts.restored += outcome.repairs.restored;
+            counts.remaining += outcome.repairs.remaining;
+            counts.complete += outcome.repairs.complete;
+        }
+        if let Some(outputs) = outcome.visible {
             report.visible = outputs;
         }
     }
-    report.events = control.events;
     Ok(report)
 }
