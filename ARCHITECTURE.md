@@ -821,7 +821,12 @@ The [recovery rehearsal](llm-dlc/tools/loop_review/recovery.md) uses [three disp
 The [launcher](llm-dlc/tools/loop_review/quorum/rehearse.py) verifies the prepared tools and projected requests before starting an isolated experiment.
 The [driver](llm-dlc/tools/loop_review/quorum/driver.py) interrupts the leader and worker and can restore an interrupted delivery on fresh peers.
 The [inbox adapter](llm-dlc/tools/loop_review/outbox.py) binds each event and file digest to the numbered review.
-Its shadow journal owns a private plan and the accepted event bytes. Proposals, pending requests and exported packets are detached copies.
+For the separate [local destination rehearsal](llm-dlc/tools/loop_review/shadow_inbox.py), verified openings bind each numbered job to its original job and attempt.
+The action key covers operation, destination, occurrence and intended version. The numbered review and batch remain part of the private plan pin.
+The same delivery journal checks the issued requests and receipts for that plan. SQLite stores the active generation, issues, payload reservations and immutable destination rows.
+Only issued matches count toward acknowledgement. The local supervisor advances the generation by comparison with the previous value.
+The destination checks the generation and plan inside every write transaction. No live notification or assignment uses this database.
+The inbox adapter's shadow journal owns a private plan and the accepted event bytes. Proposals, pending requests and exported packets are detached copies.
 The checkout's [Rust delivery rule](engine/src/delivery.rs) proposes the next ordered batch, checks complete acknowledgements and reconciles output inventories.
 For a fixed plan of successful deliveries, the [Rust chain](engine/src/delivery/chain.rs) prepares every expected position under that rule.
 The [format adapter](engine/bridge/src/inbox.rs) binds exact request bytes and distinguishes file hashes with a trailing newline from event hashes without one.

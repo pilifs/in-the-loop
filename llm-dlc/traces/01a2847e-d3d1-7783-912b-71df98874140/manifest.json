@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T18:02:52.234Z",
-  "duration_seconds": 11338,
+  "ended": "2026-12-17T18:11:28.483Z",
+  "duration_seconds": 11854,
   "stats": {
     "turns": 5,
-    "api_calls": 895,
-    "tool_calls": 1611,
-    "tool_errors": 17,
+    "api_calls": 936,
+    "tool_calls": 1684,
+    "tool_errors": 19,
     "compactions": 4,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 1528493,
-      "output_tokens": 374472,
-      "cache_read_input_tokens": 182157828,
+      "input_tokens": 1573390,
+      "output_tokens": 392156,
+      "cache_read_input_tokens": 193505750,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 837,
-    "Bash": 718,
+    "exec": 877,
+    "Bash": 751,
     "apply_patch": 33,
     "spawn_agent": 13,
     "followup_task": 10
@@ -119,24 +119,24 @@
     {
       "index": 4,
       "started": "2026-12-17T17:36:04.599Z",
-      "ended": "2026-12-17T18:02:52.234Z",
+      "ended": "2026-12-17T18:11:28.483Z",
       "turns": 1,
-      "api_calls": 136,
+      "api_calls": 177,
       "usage": {
-        "input_tokens": 251899,
-        "output_tokens": 57262,
-        "cache_read_input_tokens": 22528847,
+        "input_tokens": 296796,
+        "output_tokens": 74946,
+        "cache_read_input_tokens": 33876769,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 250804
+      "peak_context_tokens": 294349
     }
   ],
   "log": {
-    "sha256": "deda73c30b6fa394a3f20d63d495b188fe5d4a7c50ab362bff587fb33721c284",
-    "bytes": 12443955,
-    "lines": 7317,
+    "sha256": "2864d065ae233701647d2ed57a6859ba4400682220bd97d5622acdd0357bf968",
+    "bytes": 12899855,
+    "lines": 7658,
     "gzip_bytes": null,
-    "cutId": "934cd364fed2d501b66bd19a79691f231bb8f8ada93d70dcff5981a2eec230b3",
+    "cutId": "e78663b8cb71f25486a8d45eec4a67beea17ba48f4c1f062c70cd859147fb003",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -341,6 +341,14 @@
       "summary": "Allow matching outputs to restore later selection inputs",
       "body": "Track proposed sources and deciding inputs in the same dependency order. Require every transfer to trace to usable evidence and reject circular matches. Check the resulting graph independently in Python and follow nested sources when sharing a limited view. Retain the original selection semantics for earlier receipts.\n\nChanging 4,000 consecutive winners retained all 4,000 file consumers and reopened every identity consumer. A separate forward simulation agreed on 12,000 mixed claims. An offline copy of a new nine-outcome experiment restored a file check only after the pending receipt arrived. The combined changed selection passed 644 tests with no retries or skips. Both readers passed the external graph checks and eleven controls.",
       "log_sha256": "deda73c30b6fa394a3f20d63d495b188fe5d4a7c50ab362bff587fb33721c284"
+    },
+    {
+      "change_id": "xrrsyuqxpomvupsqwxwurxllmpspovwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile action identity across revised inbox reviews",
+      "body": "Keep the original audit IDs. Bind a separate flag action to the destination, opened job attempt and intended version. Check the generation, plan, issue, exact stored bytes and acknowledgement under local SQLite transactions. The immutable destination row is the entire experimental effect. No live inbox changed.\n\nRecovery after killing a worker with 81 visible records and 80 acknowledgements rejected five stale writers and added only the explicitly revised action. The Python and Rust histories agreed. Across two independently signed factory imports all 213 notifications matched. A narrower proposal conflicted on one flag. The combined selection passed all 648 tests without skips or retries.",
+      "log_sha256": "2864d065ae233701647d2ed57a6859ba4400682220bd97d5622acdd0357bf968"
     }
   ],
   "logs": {
@@ -566,6 +574,15 @@
       "lines": 7317,
       "gzip_bytes": null,
       "cutId": "934cd364fed2d501b66bd19a79691f231bb8f8ada93d70dcff5981a2eec230b3",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "2864d065ae233701647d2ed57a6859ba4400682220bd97d5622acdd0357bf968": {
+      "url": null,
+      "bytes": 12899855,
+      "lines": 7658,
+      "gzip_bytes": null,
+      "cutId": "e78663b8cb71f25486a8d45eec4a67beea17ba48f4c1f062c70cd859147fb003",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

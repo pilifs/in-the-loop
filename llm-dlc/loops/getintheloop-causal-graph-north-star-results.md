@@ -421,3 +421,41 @@ The exercise included file and context joins, failed observations and unrelated 
 The [CLI test](../../engine/cli/tests/adoption.rs) rechecked two selections on a copied history.
 The [recipient test](../../engine/python/check_queries.py) hid an observation behind two transfers. Both became unverified.
 Opening the missing observation restored both. Circular replacements and transfers based on a still-open choice were refused.
+
+## Does a revised report repeat an action?
+
+The [local destination](../tools/loop_review/recovery.md#would-revising-the-report-repeat-a-notification) used the same 81 generated flag requests as the interruption study.
+One process committed the last row of a 16-wide plan. A second process observed 81 destination records and 80 acknowledged actions, then killed the first before its reply.
+A revised review changed the last flag and the batch width to 64. All 81 numbered audit IDs changed.
+The destination found 80 matches and one conflict. The revised plan initially had zero issued matches.
+After explicitly assigning version two to the last action, its first issue made 64 matches eligible for acknowledgement.
+Only one additional action was recorded. The final 82 rows had 82 distinct action keys.
+Five concurrent attempts with the earlier grant were refused.
+
+The first run started with the Python reader and recovered with Rust. The second reversed them.
+Both interrupted inventories matched byte for byte, as did the two final comparisons with SHA-256 `7b192826e114d5e1946198252eaf9f79fe0d519d522710dcf35aaf4b95a0752b`.
+The [signed fixture](../tools/test_shadow_inbox.py) re-sealed the history and moved the job to another position.
+The verified opening recovered the same action. A missing opening or wrong publisher prevented the comparison.
+An interrupted issue before a single row became visible still reserved its intended payload.
+These are controlled local results. The action is the database row itself. No separate host, live notification, real provider or factory policy was involved.
+
+### Two signed factory histories
+
+The [test warning proposal](../tools/loop_review/examples/test-warnings.json) bound 4,031 jobs at `73efcaffb19e`.
+A second capture used the same rule at `413256577f88` over 4,038 jobs.
+Of 228 scoped jobs in each, ten lacked a current attempt, five were unbound and 213 matched the recorded notifications.
+The seven additional jobs were unscoped. Both histories predate this reader's use on new work.
+
+I signed each import separately in memory and supplied every matched opening, pinning each publisher for the check.
+The first used the Rust reader. The later import ran through Python independently and a second time through Rust.
+A deliberately missing opening stopped the binding. The private local destination was `local/factory-shadow`.
+The first plan committed 213 shadow rows in batches of up to 64. The independently sealed import matched all 213.
+The digest of the ordered canonical action requests was `1b3bca84c70abd2cda8f1468233ddfeb8c48395ce7acdc350670e99158a6693b` in both.
+
+Keeping the original warning for `job-003296` in a child of the numbered review changed all 213 review-scoped IDs.
+In a read-only comparison with batch width 16, the local destination matched 212 requests and reported one conflicting payload.
+Assigning version two to that action alone gave 212 matches and one absent action.
+The revised action inventory had SHA-256 `c76a6cf1d6dd78c29a0c323534b8f0850e7ad51efa1d64541ef53685f8f8a174`.
+Neither child was dispatched.
+The later Git capture took 5.04 s on a local run. Once bound, checking the full destination inventory and returning the conflict
+took a median 3.26 ms over eleven inspections. This excludes signing, policy replay and database writes.
