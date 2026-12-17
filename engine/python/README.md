@@ -191,6 +191,58 @@ Every proposed file must survive both the original edit and the migration, inclu
 Adding only these edges leaves the minimum start count or price and future reach unchanged.
 It does not predict the cost of handing over files, guarantee they will still be available or grant permission to send them.
 
+### Prepare one experiment for another worker
+
+Use a [private snapshot](../cli/README.md#replay-privacy-and-removal) to prepare a request offline.
+Here `edit` and `check` name local invocations. Add `with_inputs` before preparation if a turn needs a handoff.
+
+```python
+from itl import History
+
+with History.local(snapshot, at=parent) as h:
+    plan = h.isolate([edit], preserve=[check])
+    request = plan.prepare()
+    with request_path.open("xb") as f:  # private directory
+        f.write(request.receipt())
+    print(request.pin, request.attempts)
+```
+
+Keep the SHA-256 pin independently. The worker can also receive a request from
+[`itl impact --prepare`](../cli/README.md#check-the-plan-before-launch).
+The worker replays the proposal on the original project. This example uses the three-turn citation with no selected files.
+
+```python
+import subprocess
+
+with History.local(at=parent) as h:
+    request = h.request(request_path.read_bytes(), expected=pin)
+    print(request.status(request_path)["starts"])
+    turn, = request.plan.starts
+    argv = request.command(turn, ["true"], request=request_path)
+    # Only the worker decides whether to execute this program.
+    subprocess.run(argv, check=True)
+    result = request.observe()
+    print(result.trial.branch.revision, result.restored)
+```
+
+`command` builds a list of arguments without running it. To pass files, use `files={producer: path}` with **original** producer IDs.
+If another start replaces that producer, supply the new file. The client redirects the ID and keeps duplicate declarations.
+Supply `instructions=path` and `output=new_path` when called for in status.
+The binary replays the minimum, checks the current bytes against the declarations and requires a new local session before recording the start.
+It records the request pin in that group. Use `request.status(request_path, at=end)` to reconcile uncertain or partial attempts.
+A recorded attempt is spent, including a failed launch.
+
+Preparation needs a nonempty minimum on a local history. Use invocation or pick IDs as edits.
+Withheld inputs, incomplete selected starts or protections, and retained inputs that depend on a change outside the remapping block preparation.
+Each launch allows 4,092 dependency declarations. The request is limited to 1 MiB. The host also limits command argument sizes.
+Use `plan.prepare(attempts)` to supply your own distinct new IDs. Changing which proposal a recorded attempt belongs to is refused.
+
+On return, give the reviewer the updated snapshot, the end head and `result.receipt()`.
+Open the new snapshot at the original parent, load the request against the original pin, then call
+`request.check(receipt, at=end)`. The review checks every recorded request, including starts that have yet to finish.
+File equality, declaration agreement and regained support are separate findings.
+For a retrospective comparison without prelaunch commitments, use [`plan.observe`](#did-the-new-runs-follow-the-plan).
+
 ## Explore real evidence
 
 Use the [local setup example](../cli/README.md#what-would-a-different-setup-change) first.

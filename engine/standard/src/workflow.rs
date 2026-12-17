@@ -7,7 +7,7 @@ use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
 mod fresh;
-pub use fresh::FreshStart;
+pub use fresh::{FreshInputs, FreshStart};
 mod pick;
 pub use pick::{Pick, Visible};
 
@@ -15,6 +15,7 @@ const CONTEXT: u32 = 0x49544c01;
 const BYTES: u32 = 0x49544c02;
 const OUTPUT: u32 = 0x49544c03;
 const CONTINUATION: u32 = 0x49544c07;
+const REQUEST: u32 = 0x49544c08;
 
 fn key(parent: Id, pin: Option<[u8; 32]>) -> [u8; 32] {
     let mut data = b"itl-consumes/v1\0".to_vec();
@@ -59,6 +60,12 @@ pub fn output(id: Id, invocation: Id, bytes: [u8; 32]) -> Record {
     extension(id, OUTPUT, invocation, bytes)
 }
 
+/// Bind a separately retained experiment request to this start. The
+/// commitment alone neither authorizes execution nor attests to success.
+pub fn request(id: Id, invocation: Id, digest: [u8; 32]) -> Record {
+    extension(id, REQUEST, invocation, digest)
+}
+
 #[derive(Debug, Eq, PartialEq, Serialize)]
 pub struct Step {
     /// Handle of the start or pick. Only invocations have a session.
@@ -67,6 +74,8 @@ pub struct Step {
     /// Prelaunch observation. Keep instruction hashes out of workflow exports.
     #[serde(skip)]
     pub instructions: Option<[u8; 32]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub request: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pick: Option<Pick>,
     #[serde(skip)]
@@ -168,7 +177,8 @@ impl Workflow {
                     Fact::Started { session, instructions, .. } => {
                         started.insert(row.id);
                         ids.insert(row.id, steps.len());
-                        steps.push(Step { invocation: row.id, session: Some(session), instructions, pick: None, finished: None,
+                        steps.push(Step { invocation: row.id, session: Some(session), instructions, request: None,
+                                          pick: None, finished: None,
                                           context: vec![], conversation: None, inputs: vec![],
                                           output: None, outcome: None, gap: false });
                     }
@@ -179,6 +189,14 @@ impl Workflow {
                         step.finished = Some(group as u64);
                     }
                     Fact::Gap { invocation } => steps[ids[&invocation]].gap = true,
+                    Fact::Extension { topic: REQUEST, cause, sha256 } => {
+                        if !started.contains(&cause) {
+                            return Err("experiment request must accompany a start");
+                        }
+                        let step = &mut steps[ids[&cause]];
+                        if step.request.is_some() { return Err("expected one request per start"); }
+                        step.request = Some(sha256.iter().map(|b| format!("{b:02x}")).collect());
+                    }
                     Fact::Extension { topic: OUTPUT, cause, sha256 } => {
                         if !finished.contains(&cause) {
                             return Err("output must accompany a completion");

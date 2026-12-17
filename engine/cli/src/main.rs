@@ -18,6 +18,7 @@ fn help() {
   itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
       [--once ID]                   Before --, launch only on a new recorded start
+      [--request FILE SHA256]       Require this fresh experiment and its inputs before launch
       [--instructions FILE]         Before --, fingerprint one file for comparison
       [--agent ID | --session ID]   Before --, reuse a participant or session
       [--context-from ID]           Declare a previous turn, require recording before launch
@@ -39,6 +40,9 @@ fn help() {
       [--handoff TURN PRODUCER]     Require an earlier file in that fresh start
       [--protect ID]                Explain one outcome and look for matching files
       [--since PARENT]              Apply a later replacement to the original outcomes
+      [--prepare FILE]              Save a fresh request for the edit and --protect IDs
+  itl impact --request FILE SHA256  Check the selected starts against their original request
+      [--status]                    Show recorded attempts and outstanding prerequisites
       [--at HEAD]                   Stop at a verified revision of this journal
       [--offline DIRECTORY]         Read a private copy without Git
       [--json]                      Return affected and incomplete outcomes

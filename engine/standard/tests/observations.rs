@@ -330,6 +330,12 @@ fn a_conversation_marker_binds_an_adjacent_use_of_a_completed_turn() {
         drop(writer);
         Workflow::read(&history(&bytes[..], id, Archive, &head).unwrap())
     };
+    let request = |id| Event { run: 0, input: itl_standard::workflow::request(Id(id), Id(4), [3; 32]) };
+    let guarded = vec![start(4), request(10)];
+    let projected = replay(&[group.clone(), guarded.clone(), guarded.clone()]).unwrap();
+    assert_eq!(projected.steps[1].request, Some("03".repeat(32)));
+    assert!(replay(&[group.clone(), vec![start(4)], vec![request(10)]]).is_err());
+    assert!(replay(&[group.clone(), vec![start(4), request(10), request(11)]]).is_err());
     let pair = vec![start(4), edge.clone(), marker.clone()];
     let w = replay(&[group.clone(), pair.clone(), pair.clone()]).unwrap();
     assert_eq!(w.steps[1].context, [Id(2)]);

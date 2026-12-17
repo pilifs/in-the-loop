@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T20:38:53.723Z",
-  "duration_seconds": 20699,
+  "ended": "2026-12-17T20:50:31.047Z",
+  "duration_seconds": 21396,
   "stats": {
     "turns": 11,
-    "api_calls": 1632,
-    "tool_calls": 2918,
+    "api_calls": 1679,
+    "tool_calls": 3002,
     "tool_errors": 25,
     "compactions": 10,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 2951360,
-      "output_tokens": 702647,
-      "cache_read_input_tokens": 307444390,
+      "input_tokens": 3025309,
+      "output_tokens": 730040,
+      "cache_read_input_tokens": 315552484,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1500,
-    "Bash": 1305,
-    "apply_patch": 65,
-    "spawn_agent": 32,
-    "followup_task": 15,
-    "send_message": 1
+    "exec": 1540,
+    "Bash": 1344,
+    "apply_patch": 66,
+    "spawn_agent": 33,
+    "followup_task": 17,
+    "send_message": 2
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -63,6 +63,7 @@
     "engine/src/dependencies/partition.rs",
     "engine/standard/README.md",
     "engine/standard/src/workflow.rs",
+    "engine/standard/src/workflow/fresh.rs",
     "engine/standard/src/workflow/pick.rs",
     "engine/standard/tests/observations.rs",
     "engine/tests/consequences.rs",
@@ -215,24 +216,24 @@
     {
       "index": 10,
       "started": "2026-12-17T20:34:20.518Z",
-      "ended": "2026-12-17T20:38:53.723Z",
+      "ended": "2026-12-17T20:50:31.047Z",
       "turns": 1,
-      "api_calls": 36,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 131661,
-        "output_tokens": 8195,
-        "cache_read_input_tokens": 3426037,
+        "input_tokens": 205610,
+        "output_tokens": 35588,
+        "cache_read_input_tokens": 11534131,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 136812
+      "peak_context_tokens": 207770
     }
   ],
   "log": {
-    "sha256": "86868c78162db0c668ad20054945ddfb5aba3891960f4bf096703ac92c456af2",
-    "bytes": 23301239,
-    "lines": 13354,
+    "sha256": "88f496e93e3345f00e514a3fe03c314203b6cc875b7fb1865f7b597c4488851c",
+    "bytes": 23880594,
+    "lines": 13741,
     "gzip_bytes": null,
-    "cutId": "4cb354c44693a276b8aa36da51cc023013d4f861a9157d6c67c705da36b1a33d",
+    "cutId": "418e9fcdf3fa418e1fc1416086ae98fb27accc67df1c8116fcc27d25442f58e0",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -629,6 +630,14 @@
       "summary": "Keep a pending candidate's later result outside a pinned trial",
       "body": "A choice made while a parent candidate was still pending depends on its start. Keep the parent gap and exclude the later arrival when attaching that choice. Another selected use that requires the result still blocks attachment. Verified both orders of the joint selection, checked identical Python nodes before and after a live overlapping command exited, and passed 212 changed tests.",
       "log_sha256": "86868c78162db0c668ad20054945ddfb5aba3891960f4bf096703ac92c456af2"
+    },
+    {
+      "change_id": "roxolsoztovwrnsryslxmloulsokrnmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind fresh experiments to their declared inputs before launch",
+      "body": "Prepare a canonical request from the CLI or Python and carry its pin through the start group and offline comparison. The recording guard replays the priced minimum, checks declared inputs, instructions, handoffs and prior attempts, and requires a new path for a planned output. Workers choose commands separately. Progress identifies conflicting IDs and uncertain launches. Existing histories retain their original export and receipt formats.",
+      "log_sha256": "88f496e93e3345f00e514a3fe03c314203b6cc875b7fb1865f7b597c4488851c"
     }
   ],
   "logs": {
@@ -1070,6 +1079,15 @@
       "lines": 13354,
       "gzip_bytes": null,
       "cutId": "4cb354c44693a276b8aa36da51cc023013d4f861a9157d6c67c705da36b1a33d",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "88f496e93e3345f00e514a3fe03c314203b6cc875b7fb1865f7b597c4488851c": {
+      "url": null,
+      "bytes": 23880594,
+      "lines": 13741,
+      "gzip_bytes": null,
+      "cutId": "418e9fcdf3fa418e1fc1416086ae98fb27accc67df1c8116fcc27d25442f58e0",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

@@ -912,3 +912,12 @@ fn snapshot_refuses_redirected_or_occupied_destinations_and_damaged_sources() {
     assert_eq!(fs::read(&events).unwrap(), bytes);
     assert_eq!(fs::read_dir(&destination).unwrap().count(), 0);
 }
+
+#[test]
+fn prepared_experiments_check_the_pinned_plan_before_launch_and_on_return() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let check = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
+    good(command(&repo, "python3").args(["-E", "-s", "-B"]).arg(check)
+        .args(["request", env!("CARGO_BIN_EXE_itl")]).output().unwrap());
+}
