@@ -114,8 +114,8 @@ def _portable(sources, claims):
                 yield dict(Ok=i)
 
 
-def submissions(jobs, report, baseline, index):
-    """Relate a separately pinned capture to the replies supported in each arm."""
+def submissions(jobs, rows, baseline, index, *, report=None):
+    """Link the pinned capture once. Without an edited report, assess original support only."""
     path, pin = jobs
     bundle.unhex(pin)
     history, _ = files.load(path, pin)
@@ -132,7 +132,7 @@ def submissions(jobs, report, baseline, index):
 
     sources, claims = [], []
     sessions, threads = {}, {}
-    for row in report["rows"]:
+    for row in rows:
         launch = row["request"]["launch"]
         sources.append(link((launch["run"], launch["leg"], launch["cycle"]), row["thread"])
                        if launch and launch["kind"] == "cycle" else None)
@@ -146,7 +146,7 @@ def submissions(jobs, report, baseline, index):
                     or threads.setdefault(session, thread) != thread):
                 raise ValueError("inconsistent submission session and thread commitments")
         claims.append((link(*marker) if marker else None, fact.get("status") == "passed"))
-    survey = report.get("survey")
+    survey = report.get("survey") if report is not None else None
     if index:
         matches, totals = index.query({"PromptOrigins": [sources, claims, bool(survey)]})
     else:
@@ -162,11 +162,11 @@ def submissions(jobs, report, baseline, index):
             missing[reasons[match["Err"]]].append(n)
             continue
         i = match["Ok"]
-        row = report["rows"][i]
+        row = report["rows"][i] if report is not None else None
         if baseline[i][0] != "recorded":
             state = "unsupported"
         else:
-            state = "retained" if row["outcome"] == "recorded" else "lost"
+            state = "retained" if row is None or row["outcome"] == "recorded" else "lost"
             weights[i + 1] += 1
             passed[i + 1] += job.get("status") == "passed"
         linked.append(dict(job=n, status=job.get("status"), turn=i + 1, context=state,

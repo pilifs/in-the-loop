@@ -199,29 +199,26 @@ def launches():
               "audit_all_ms", round(full, 3), "survey_sha256", digest(expected))
 
 
-def turn_updates():
-    """Time complete signed imports and short updates against a separate full scan."""
+def _signed_turns(count, sessions, *, skip=None):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-    from loop_review import merkle, turn_protocol, turns
+    from loop_review import turn_protocol, turns
 
-    sys.addaudithook(offline)
     # Fresh local stand-ins. Each stream names its own exact predecessor.
     frames = [json.loads(line) for line in turns.example()[0][0].splitlines()]
     request = frames[0]["body"]["event"]["request"]
     reply = digest(b"stand-in reply")
     previous, receipts = {}, []
-    width, prefix = 8, 4096
-    for i in range(prefix + 17 * width):
-        session = i % 64
+    for i in range(count):
+        session = i % sessions
         thread = digest(encode(["thread", session]))
         key = Ed25519PrivateKey.generate()
         public = key.public_key().public_bytes_raw()
         q = dict(request, launch=None, session=digest(encode(["session", session])), parent=previous.get(session),
-                 resume=thread if session in previous else None, attempt=1 + i // 64)
+                 resume=thread if session in previous else None, attempt=1 + i // sessions)
         events = [["thread", thread], ["start"], ["message", reply], ["complete"]]
         result = dict(events=events, elapsedNs=7, exit=0, answer=reply, success=True, stream=digest(encode(events)))
         pair = [dict(request=q, before=turn_protocol.request_id(digest(public), q))]
-        if i % width:
+        if skip is None or i % skip:
             pair.append(dict(result=result, assessment=turn_protocol.assess(q, result)))
         raw, parent = b"", None
         for n, event in enumerate(pair):
@@ -232,7 +229,16 @@ def turn_updates():
             parent = digest(line)
         previous[session] = digest(raw)
         receipts.append(raw)
+    return receipts
 
+
+def turn_updates():
+    """Time complete signed imports and short updates against a separate full scan."""
+    from loop_review import merkle, turns
+
+    sys.addaudithook(offline)
+    width, prefix = 8, 4096
+    receipts = _signed_turns(prefix + 17 * width, 64, skip=width)
     log = turns.Publisher()
     start = perf_counter_ns()
     log.append(0, receipts[:prefix])
@@ -265,6 +271,47 @@ def turn_updates():
     print("engine", "rust" if native.library() else "python", "receipts", len(rows), "batches", len(elapsed),
           "width", width, "initial_ms", round(initial, 3), "append_and_issue_ms", round(median(elapsed), 3),
           "last_from_scratch_ms", round(full, 3), "last_bytes", len(raw), "matches", report["unconfirmed"])
+
+
+def prompt_sweep():
+    """A long chain. Check every alternative against known suffixes and ordinary forks."""
+    from loop_review import turns
+
+    sys.addaudithook(offline)
+    size = 4096
+    receipts = _signed_turns(size, 1)
+    changes = [dict(at=n, prompt=digest(encode(["replacement", n]))) for n in range(1, size, 16)]
+    proposals = [[edit, dict(at=size, prompt=digest(b"last"))] for edit in changes]
+    start = perf_counter_ns()
+    history = turns.SignedTurns(receipts)
+    opened = (perf_counter_ns() - start) / 1e6
+
+    def sweep():
+        return history.sweep(proposals)
+
+    start = perf_counter_ns()
+    initial = sweep()
+    prepare = (perf_counter_ns() - start) / 1e6
+    result, elapsed = timed(sweep, 7)
+    if initial != result:
+        raise ValueError("inconsistent sweep")
+
+    def individual():
+        return [len(history.changes(p)) for p in proposals]
+
+    lengths, separate = timed(individual, 3)
+    for i, (p, row, length) in enumerate(zip(proposals, result["choices"], lengths, strict=True), 1):
+        n = p[0]["at"]
+        expected = dict(number=i, proposal=p, first=n, fresh=1, recorded=n - 1, dependent=size - n, unknown=0)
+        if row != expected or length != size - n + 1:
+            raise ValueError("incorrect downstream counts")
+    for i in (0, 127, 255):
+        report = history.compare(proposals[i])
+        turns.check_choice(result, i + 1, report)
+    print("engine", "rust" if native.library() else "python", "signed_turns", size,
+          "bytes", sum(map(len, receipts)), "proposals", len(proposals), "affected", sum(lengths),
+          "open_ms", round(opened, 3), "prepare_and_sweep_ms", round(prepare, 3),
+          "sweep_ms", elapsed, "enumerate_ms", separate, "choices_sha256", digest(encode(result["choices"])))
 
 
 def prompt_forks():
@@ -829,6 +876,8 @@ if __name__ == "__main__":
         turn_updates()
     elif sys.argv[1:] == ["--read-turn"]:
         read_turn()
+    elif sys.argv[1:] == ["--prompt-sweep"]:
+        prompt_sweep()
     elif sys.argv[1:] == ["--prompt-forks"]:
         prompt_forks()
     elif sys.argv[1:] == ["--prompts"]:
@@ -854,4 +903,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prompt-forks | --turn-updates | --read-turn | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prompt-sweep | --prompt-forks | --turn-updates | --read-turn | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")

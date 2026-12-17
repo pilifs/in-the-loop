@@ -327,8 +327,19 @@ pub fn baseline(forks: &Forks) -> Option<Vec<u8>> {
     serde_json::to_vec(&outcomes).ok()
 }
 
-pub fn changes(forks: &Forks, edits: Vec<(u64, String)>, audit: bool) -> Option<Vec<u8>> {
-    let replacements = edits.iter().map(|(at, key)| Some((*at, digest(key)?))).collect::<Option<Vec<_>>>()?;
+pub type Edits = Vec<(u64, String)>;
+
+fn requests(edits: Edits) -> Option<Vec<(u64, Digest)>> {
+    edits.into_iter().map(|(at, key)| Some((at, digest(&key)?))).collect()
+}
+
+pub fn sweep(forks: &Forks, choices: Vec<Edits>, links: Vec<(usize, bool)>) -> Option<Vec<u8>> {
+    let proposals = choices.into_iter().map(requests).collect::<Option<Vec<_>>>()?;
+    serde_json::to_vec(&forks.sweep(&proposals, &links)?).ok()
+}
+
+pub fn changes(forks: &Forks, edits: Edits, audit: bool) -> Option<Vec<u8>> {
+    let replacements = requests(edits)?;
     let changes = if audit { forks.checked_changes(&replacements) } else { forks.changes(&replacements) }?;
     let rows: Vec<_> = changes.into_iter().map(|(i, d)| (i, label(d))).collect();
     serde_json::to_vec(&rows).ok()

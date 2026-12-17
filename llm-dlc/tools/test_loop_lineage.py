@@ -144,6 +144,33 @@ class Submissions(unittest.TestCase):
         with patch.object(native, "library", return_value=None):
             self.assertEqual(self.review(self.jobs), result)
 
+    def test_coordinated_alternatives_count_each_link_once_and_keep_missing_evidence_visible(self):
+        self.jobs += [dict(self.jobs[4], id="private-name-9", status="failed"), dict(id="z", gap="missing receipt")]
+        raw = files.frame(dict(schema=files.HISTORY, revision="a" * 40, sourceGaps=1, jobs=self.jobs))
+        jobs = (files.Embedded(raw), raw[:64].decode())
+        choices = [None, [self.proposal, dict(self.proposal, at=5)], dict(self.proposal, at=6)]
+        # The synthetic cycle assignments in setUp stand in for the importer.
+        with patch.object(turns, "history", return_value=(self.rows, self.pin)):
+            history = turns.SignedTurns([])
+            with patch.object(files, "load", wraps=files.load) as read:
+                sweep = history.sweep(choices, jobs=jobs)
+                self.assertEqual(read.call_count, 1)
+            with patch.object(native, "library", return_value=None):
+                self.assertEqual(turns.SignedTurns([]).sweep(choices, jobs=jobs), sweep)
+        self.assertEqual(sweep["jobs"]["summary"], dict(total=10, linked=9, retained=7, lost=0, lostPasses=0,
+                                                       unsupported=2, missingResults=1, sourceGaps=1))
+        self.assertEqual(sweep["jobs"]["unlinked"], {"no recorded turn": [10]})
+        self.assertNotIn(b"private-", encode(sweep))
+        self.assertEqual([(c["lostJobs"], c["lostPasses"]) for c in sweep["choices"]], [(0, 0), (4, 3), (0, 0)])
+        for choice in sweep["choices"]:
+            report = history.select(choices, choice["number"], jobs=jobs, expect_sweep=digest(encode(sweep)))
+            self.assertEqual(history.compare(choice["proposal"], jobs=jobs), report)
+            report["jobs"]["historySha256"] = digest(b"other")
+            with self.assertRaises(ValueError):
+                turns.check_choice(sweep, choice["number"], report)
+        with self.assertRaises(ValueError):
+            history.sweep(choices, jobs=(jobs[0], digest(b"unrelated")))
+
     def test_an_unavailable_engine_is_not_recorded_as_missing_job_evidence(self):
         from loop_review import capture
         with patch.object(native, "library", side_effect=ValueError("stale engine")):

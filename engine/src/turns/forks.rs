@@ -52,6 +52,14 @@ impl Forks {
         &self.baseline
     }
 
+    pub(super) fn replacement(&self, offset: u64, requested: Digest) -> Option<Turn> {
+        let original = self.index.event(offset)?.input;
+        if original.gap || matches!(self.baseline[offset as usize], Outcome::Dependent(_)) {
+            return None;
+        }
+        Some(Turn { requested, ..original })
+    }
+
     /// Compare one or more request replacements, returning only decisions
     /// that changed, in partition order. All offsets are zero-based.
     /// Every target must have had its original context. A target blocked
@@ -59,11 +67,7 @@ impl Forks {
     pub fn changes(&self, edits: &[(u64, Digest)]) -> Option<Vec<(u64, Outcome)>> {
         let mut inputs = Vec::with_capacity(edits.len());
         for &(offset, requested) in edits {
-            let original = self.index.event(offset)?.input;
-            if original.gap || matches!(self.baseline[offset as usize], Outcome::Dependent(_)) {
-                return None;
-            }
-            inputs.push(Turn { requested, ..original });
+            inputs.push(self.replacement(offset, requested)?);
         }
         let edits: Vec<_> = edits.iter().zip(&inputs).map(|(&(i, _), input)| (i, input)).collect();
         let mut changed = Vec::new();
@@ -80,11 +84,25 @@ impl Forks {
     /// that request. No second import of the original tape is needed.
     pub fn checked_changes(&self, edits: &[(u64, Digest)]) -> Option<Vec<(u64, Outcome)>> {
         let changed = self.changes(edits)?;
-        let mut replacements = edits.iter().peekable();
         let mut differences = changed.iter().peekable();
+        self.scan(edits, |offset, outcome| {
+            let expected = differences.next_if(|d| d.0 == offset)
+                .map_or(self.baseline[offset as usize], |d| d.1);
+            (expected == outcome).then_some(())
+        })?;
+        if differences.next().is_some() { return None; }
+        Some(changed)
+    }
+
+    // Replay a validated edit set, including no-ops and the unchanged arm.
+    // Compare every proposed effect with the exact request at its occurrence.
+    pub(super) fn scan(
+        &self, edits: &[(u64, Digest)], mut visit: impl FnMut(u64, Outcome) -> Option<()>,
+    ) -> Option<()> {
+        let mut replacements = edits.iter().peekable();
         let mut state = Default::default();
         let mut effects = Vec::new();
-        for (i, &original) in self.baseline.iter().enumerate() {
+        for i in 0..self.baseline.len() {
             let offset = i as u64;
             let mut input = self.index.event(offset)?.input;
             if let Some(&(_, key)) = replacements.next_if(|e| e.0 == offset) {
@@ -92,11 +110,10 @@ impl Forks {
             }
             effects.clear();
             let outcome = Review.transition(&mut state, At { offset, run: 0 }, &input, &mut effects);
-            let expected = differences.next_if(|d| d.0 == offset).map_or(original, |d| d.1);
             let request = (outcome == Outcome::Fresh).then_some(input.requested);
-            if outcome != expected || effects != request.as_slice() { return None; }
+            if effects != request.as_slice() { return None; }
+            visit(offset, outcome)?;
         }
-        if differences.next().is_some() || replacements.next().is_some() { return None; }
-        Some(changed)
+        replacements.next().is_none().then_some(())
     }
 }

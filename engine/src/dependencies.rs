@@ -11,6 +11,33 @@ pub enum Error {
     TooLarge,
 }
 
+/// Count 64 populations side by side. At most u32::MAX observations.
+#[derive(Default)]
+pub(crate) struct Counts([u64; 32]);
+
+impl Counts {
+    pub(crate) fn add(&mut self, mut mask: u64) {
+        for word in &mut self.0 {
+            if mask == 0 { break; }
+            let carry = mask & *word;
+            *word ^= mask;
+            mask = carry;
+        }
+    }
+
+    pub(crate) fn get(&self, bit: usize) -> usize {
+        self.0.iter().rev().fold(0, |n, word| (n << 1) | ((word >> bit) & 1) as usize)
+    }
+}
+
+/// One alternative. Active roots have no changed ancestor. The counts
+/// are over reached observations, once per occurrence and selected label.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Frontier<const N: usize> {
+    pub active: usize,
+    pub reached: [usize; N],
+}
+
 /// A forest needs just the number of remaining children at each vertex.
 /// Its single parent link suffices to advance the queue. This specialization
 /// avoids allocating adjacency lists on the common single-input path.
@@ -300,6 +327,58 @@ impl Graph {
         Ok(counts)
     }
 
+    // Each bit is an alternative. A vertex receives the union of all
+    // earlier changes, even when the same edit reaches it via both parents.
+    fn spread(
+        &self, group: &[Vec<u32>], masks: &mut [u64], mut active: impl FnMut(u64),
+    ) {
+        masks.fill(0);
+        for (bit, roots) in group.iter().enumerate() {
+            for &id in roots {
+                masks[id as usize] |= 1 << bit;
+            }
+        }
+        for (id, parents) in self.rows() {
+            let inherited = parents.iter().fold(0, |m, &p| m | masks[p as usize]);
+            active(masks[id] & !inherited);
+            masks[id] |= inherited;
+        }
+    }
+
+    /// For each set of proposed edits count distinct unblocked roots and
+    /// affected observations. Each reference names one vertex and any
+    /// subset of N labels. Repeated references add weight, repeated paths
+    /// and duplicate roots do not. Space is independent of the number of
+    /// matching pairs. Validate the whole input before the first pass.
+    pub fn frontiers<const N: usize>(
+        &self, changes: &[Vec<u32>], observations: &[(u32, [bool; N])],
+    ) -> Result<Vec<Frontier<N>>, Error> {
+        u32::try_from(observations.len()).map_err(|_| Error::TooLarge)?;
+        for &id in changes.iter().flatten().chain(observations.iter().map(|row| &row.0)) {
+            self.index(id)?;
+        }
+        let mut masks = vec![0; self.order.len()];
+        let mut result = Vec::with_capacity(changes.len());
+        for group in changes.chunks(64) {
+            let mut roots = Counts::default();
+            self.spread(group, &mut masks, |bits| roots.add(bits));
+            let mut counts: [Counts; N] = std::array::from_fn(|_| Counts::default());
+            for (id, labels) in observations {
+                let bits = masks[*id as usize];
+                if bits != 0 {
+                    for (count, &selected) in counts.iter_mut().zip(labels) {
+                        if selected { count.add(bits); }
+                    }
+                }
+            }
+            result.extend((0..group.len()).map(|bit| Frontier {
+                active: roots.get(bit),
+                reached: std::array::from_fn(|i| counts[i].get(bit)),
+            }));
+        }
+        Ok(result)
+    }
+
     /// Evaluate alternative edits in parallel bits of a machine word. Each
     /// candidate is a set of changed vertices. Report only reached outputs,
     /// in ascending order per candidate. An empty set has no effects.
@@ -316,19 +395,7 @@ impl Graph {
         }
         let mut masks = vec![0u64; self.order.len()];
         for (block, group) in changes.chunks(64).enumerate() {
-            masks.fill(0);
-            for (bit, roots) in group.iter().enumerate() {
-                for &id in roots {
-                    masks[id as usize] |= 1 << bit;
-                }
-            }
-            for (id, parents) in self.rows() {
-                let mut bits = masks[id];
-                for &parent in parents {
-                    bits |= masks[parent as usize];
-                }
-                masks[id] = bits;
-            }
+            self.spread(group, &mut masks, |_| {});
             for (i, roots) in outputs.iter().enumerate() {
                 let mut bits = roots.iter().fold(0, |m, &v| m | masks[v as usize]);
                 while bits != 0 {

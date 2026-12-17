@@ -397,6 +397,63 @@ python3 "$out/reader.pyz" turns \
 Turns 2 and 4 need new replies. Turn 5 depends on turn 2, even after proposing its own change.
 Only the original answer at turn 1 survives. The interrupted turn 6 still blocks turn 7.
 
+## Choose which edits to keep
+
+Continue with the [combined fork](#reproduce-a-coordinated-review-without-private-openings).
+Suppose you want to retain three of the six usable replies. Keeping edits 2 and 5 requires only one new request because 5 waits for 2.
+Keeping 4 and 5 also retains three replies, but both edits can request new work immediately.
+The following comparison checks all eight subsets, then exports the seventh choice for a teammate.
+
+```sh
+printf '%s\n' '[[],[2],[4],[5],[2,4],[2,5],[4,5],[2,4,5]]' > "$out/choices.json"
+parent=be5164ce94579056e91fab353a23913ebe11d762e5730433a868bfbe153f186e
+choices=c3bd6bdab669e61ef9512d884f7d111c39775808921f8822c807d97fdc528d13
+python3 "$tool" turns --fork "$out/together.loop" "$parent" --sweep "$out/choices.json"
+python3 "$tool" turns --fork "$out/together.loop" "$parent" --sweep "$out/choices.json" \
+  --expect-sweep "$choices" --select 7 --survey --trace --share "$out/chosen.loop"
+python3 "$out/reader.pyz" turns --survey --trace \
+  --fork "$out/chosen.loop" 4f3a89ef4d1feb1c62088b652e7fddb2682e3f98a43a1171279bdc6083f5ac1a \
+  --expect 6ea2bda9e5932054043b5853ca859b9d8ae9b850f240c04f871354c2974096a8
+```
+
+Each array selects **all** edits to keep in that alternative. Use ascending one-based turn numbers from the proposal, without repeats.
+An empty array restores the original. Each alternative starts from the original receipts. The sweep accepts 1 to 4,096 alternatives.
+It avoids listing every lost reply and can compare histories longer than the survey limit.
+Use `--select` for the ordinary review, including any text openings, journal checks, HTML or export. The selected alternative must agree with full replay before any file is written.
+
+With `--json`, the `factory-turn-sweep/v1` report lists the original coverage and the alternatives in input order.
+Each choice gives its complete proposed commitments, retained, fresh, dependent and unknown counts, and the first turn requiring a fresh request or null.
+With [job evidence](#which-jobs-came-from-the-affected-turns), the report also gives original submission coverage, unlinked positions by reason and each choice's newly affected jobs and passes.
+Each job counts once, even when several edits reach it. No new action is authorized or dispatched.
+`sweepSha256` covers the canonical report excluding the digest field itself. It binds the history pins and the alternatives actually examined.
+The selected fork contains just that proposal and the original frames. To repeat the entire sweep, share the parent, menu and any separate job capture privately with their trusted pins.
+
+### Compare alternatives in a script
+
+`SignedTurns` builds its index on the first query. Reuse it for `changes`, `survey`, `sweep`, `select` and `compare`.
+The script accepts complete proposals, so two choices can even propose different commitments at the same position.
+For a private job capture pass `jobs=(path, job_pin)` to both `sweep` and `select`.
+
+```sh
+PYTHONPATH=llm-dlc/tools python3 - <<'PY'
+from loop_review import digest, encode, turns
+
+receipts, edit = turns.example()
+history = turns.SignedTurns(receipts)
+later = dict(at=5, prompt=digest(b"synthetic replacement"))
+proposals = [None, edit, later, [edit, later]]
+sweep = history.sweep(proposals)
+for row in sweep["choices"]:
+    print(row["number"], row["recorded"], row["fresh"], row["first"])
+chosen = history.select(proposals, 4, expect_sweep=digest(encode(sweep)))
+assert chosen["rows"][4]["blockedBy"] == 2
+assert history.changes(chosen["proposal"]) == history.changes(edit)
+assert history.share(chosen["proposal"]) != history.share(edit)
+PY
+```
+
+This last comparison has identical decisions under two distinct proposals. The sweep retains the blocked edit's commitment.
+
 ## Verify a selection
 
 Pass one or more receipt files in review order, starting with the first turn of each session.

@@ -5,6 +5,8 @@ mod trace;
 pub use trace::{trace, trace_edits, Trace};
 mod forks;
 pub use forks::Forks;
+mod sweep;
+pub use sweep::Summary;
 mod survey;
 pub use survey::survey;
 

@@ -4,6 +4,42 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Which prompt edits can run together?
+
+**Comparing 256 alternatives on 4,096 signed turns took 3.47 ms on a warm selection.**
+The [script and command](../tools/loop_review/turns.md#choose-which-edits-to-keep) let a reviewer remove individual changes from a combined fork, compare consequences and share just the selected proposal.
+On the eight-turn example, edits 2 and 5 together retain three replies and need one fresh request. Edits 4 and 5 also retain three but need two fresh requests.
+The interrupted turn and its dependent remain visible in both cases.
+The checkout and a network-isolated standalone reader reproduced all eight alternatives, their exported forks and the original journal.
+Changing even an unselected alternative in the pinned comparison prevented export.
+
+In a separate three-turn stand-in capture, the first work cycle and the second each submitted one passing job.
+Editing the first prompt lost context for both jobs. Editing only the second lost one. Changing the summary left both links intact.
+All eight combinations matched the isolated reader. With the 4,031-job December history the same test reported 4,031 unlinked submissions and 158 missing results.
+These are consequences for recorded observations. A new response could lead to different work.
+
+| Single synthetic session, 9,402,075 bytes | Rust with script adapter | Source-only algorithm |
+|---|---:|---:|
+| Verify 4,096 signed observations from memory | 862.81 ms | 790.41 ms |
+| Build the index and compare 256 proposals | 41.15 ms | 301.34 ms |
+| Repeat the batch on the same index | 3.47 ms | 259.66 ms |
+| Individually enumerate all 526,336 changed decisions | 203.24 ms | 355.23 ms |
+
+Run the [prompt benchmark](../../engine/README.md#count-alternative-prompt-edits-together) with `--prompt-sweep`.
+Medians across three alternating process pairs on CPU 6 of the shared AMD Ryzen AI Max+ 395, Python 3.14.4 and rustc 1.99.1.
+Each process timed seven warm sweeps and three batches of individual comparisons. Both readers returned choices digest `52c812a20205c2543e82fda5241a2e8eb2df880d9f4aa638b4497ae438a63595`.
+The first import remains slower through the bridge on these short turns. No signing, startup, disk I/O, job matching, final report encoding or external work is timed.
+
+The [independent Rust example](../../engine/examples/frontiers.rs) checks 4,096 sets of three edits on 65,536 vertices with 131,069 edges and 1,048,576 observations.
+Each earliest edit blocks both later edits, and a quarter of the observations have a second label.
+Median time after one warmup was 72.93 ms over seven trials on the same core. The process peaked at 16,456 KiB RSS.
+Each count matched the known suffix size. Construction and comparison to the expected counts are outside the timing.
+
+The [graph and transition tests](../../lib/tests/event_engine.rs) include duplicate paths, interrupted requests, overlapping edit sets, and gaps.
+Across 27 generated signed histories, 4,635 alternatives agreed with independent replay, including 3,081 with job evidence.
+The histories included 120 gaps, 181 interruptions and 95 unconfirmed starts. A separate 2,051-turn chain matched all 66 alternatives beyond the full reply survey limit.
+Prerequisite replay, which shares the counters, matched the original scheduler at 138,252 polls under 492 cases of missing evidence.
+
 ## Which disclosures did the reviewer check?
 
 The script accepted a claimed reply opening for turn 777 of the eight-turn selection.

@@ -75,6 +75,31 @@ A gap can coexist with a change, and a second changed request hidden behind a fi
 Shortest routes preserve declared parent order on ties.
 Unknown keys and cycles invalidate the projection.
 
+`Graph::frontiers` answers a different question about the same change sets. Which edits can act independently, and how many observations do they affect together?
+Each request to change a vertex is active only if none of its ancestors changed. Multiple paths to a vertex count once.
+Each observation references a vertex and carries one Boolean per label. Two observations at the same vertex contribute separately.
+Use the counts to compare large alternatives without constructing the list of every affected pair.
+
+```rust
+use itl_engine::dependencies::Graph;
+
+let graph = Graph::new(&[vec![], vec![], vec![0, 1], vec![2]]).unwrap();
+let readings = [(2, [true, true]), (2, [true, false]), (3, [true, true])];
+let outcomes = graph.frontiers(&[vec![0, 1, 3], vec![3]], &readings).unwrap();
+assert_eq!((outcomes[0].active, outcomes[0].reached), (2, [3, 2]));
+assert_eq!((outcomes[1].active, outcomes[1].reached), (1, [1, 1]));
+```
+
+The [standalone example](examples/frontiers.rs) attaches 1,048,576 observations to a 65,536-vertex graph with overlapping paths.
+It checks all 4,096 proposals against their known suffix counts after each timing.
+The traversal uses one word per vertex. Each label uses 32 words as 64 parallel counters, so the number of observation rows must fit in a `u32`.
+Graph construction, input generation and answer checks are outside the timed region.
+
+```sh
+cargo build --release --locked --offline --manifest-path engine/Cargo.toml --example frontiers
+taskset -c 6 engine/target/release/examples/frontiers
+```
+
 `explain` returns one witness per affected vertex in a single forward pass.
 Each witness names the original source, the immediate input and the first marked vertex on that path, including either endpoint.
 A source points to itself. A changed ancestor takes precedence over an edit further down the same path.
@@ -209,6 +234,25 @@ ITL_ENGINE=python taskset -c 6 python3 engine/review_benchmark.py --prompt-forks
 The benchmark starts with decoded synthetic commitments. It checks 128 proposals per batch against the known loss sets across 1,024 independent sessions.
 Each proposal targets four sessions twice. The second edit in each loses its context.
 The timed portion includes request hashing, bridge calls, scheduled audits and collecting the changes. Signature checks, rendering and journal reconstruction are separate.
+
+### Count alternative prompt edits together
+
+The [prompt sweep](src/turns/sweep.rs) accepts full request commitments on the verified baseline.
+It drops equal replacements after eligibility checks, then uses `Graph::frontiers` to count fresh requests.
+Edited turns that have already lost their context stay dependent. A change to an interrupted request can require fresh work without losing a supported reply.
+The rule counts losses among previously supported observations and a tagged subset. The [script](../llm-dlc/tools/loop_review/turns.md#choose-which-edits-to-keep) uses these for linked jobs and historical passes.
+The first, last and every 64th alternative also run through the unpartitioned transition, checking the requested effects.
+
+```sh
+ITL_ENGINE=rust taskset -c 6 python3 engine/review_benchmark.py --prompt-sweep
+ITL_ENGINE=python taskset -c 6 python3 engine/review_benchmark.py --prompt-sweep
+```
+
+The [benchmark](review_benchmark.py) opens 4,096 freshly signed synthetic turns on a single session.
+It measures signature verification and the first comparison with index construction separately from seven warm batches of 256 proposals.
+Each proposal changes an early prompt and the last one. All known suffix lengths must agree with individual calls to `changes` (three measured batches).
+Request hashing and summary construction are included. Signing, startup, reading files, job links, report encoding and model responses are excluded.
+The original selection digest varies as keys change. The choices digest must agree across readers.
 
 ### Replay prerequisites at a recorded instant
 

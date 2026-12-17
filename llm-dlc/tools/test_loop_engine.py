@@ -215,6 +215,82 @@ class ReviewEngine(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "original request"):
             turns.Forks(rows)
 
+    def test_a_sweep_reuses_the_signed_parent_and_matches_every_selected_replay(self):
+        receipts, a = turns.example()
+        history = turns.SignedTurns(receipts)
+        b = dict(a, at=4)
+        blocked = dict(a, at=5)
+        interrupted = dict(a, at=6)
+        same = dict(at=1, prompt=history.turn(1)["request"]["prompt"])
+        proposals = [None, a, [a, b, blocked], [same, interrupted], blocked, same] * 22
+        with mock.patch.object(turns, "Forks", wraps=turns.Forks) as build:
+            result = history.sweep(proposals)
+            self.assertEqual(result["baseline"], history.compare()["summary"])
+            self.assertEqual(history.survey(), history.compare(a, survey=True)["survey"])
+            self.assertEqual([r["number"] for r in history.changes(a)], [2, 3, 5])
+            for row, proposal in zip(result["choices"], proposals, strict=True):
+                report = history.compare(proposal)
+                turns.check_choice(result, row["number"], report)
+            with self.assertRaises(ValueError):
+                turns.check_choice(result, 1, dict(history.compare(), historySha256=digest(b"other")))
+            for bad in (True, 0, 1.0, len(proposals) + 1):
+                with self.assertRaises(ValueError):
+                    history.select(proposals, bad)
+                self.assertEqual(row["proposal"], proposal)
+            self.assertEqual(build.call_count, 1)
+        with mock.patch.object(native, "library", return_value=None):
+            self.assertEqual(turns.SignedTurns(receipts).sweep(proposals), result)
+        saved = encode(result)
+        for invalid in ([], [None] * 4097, [a] * 64 + [dict(a, at=7)], [[a, a]], [[b, a]]):
+            with self.assertRaises(ValueError):
+                history.sweep(invalid)
+        self.assertEqual(encode(history.sweep(proposals)), saved)
+        result["choices"][1]["proposal"].clear()
+        result["baseline"].clear()
+        self.assertEqual(result["choices"][7]["proposal"], a)
+        self.assertEqual(encode(history.sweep(proposals)), saved)
+
+    def test_turn_sweep_selects_only_reviewed_edits_and_rejects_a_stale_pin_before_writing(self):
+        import argparse
+        import json
+        from io import StringIO
+        from loop_review import files
+
+        parser = argparse.ArgumentParser()
+        turns.arguments(parser)
+        args = parser.parse_args(["--example", "--json"])
+        args.sweep = files.Embedded(b'[[],[2]]')
+
+        def invoke():
+            with mock.patch("sys.addaudithook"), mock.patch("sys.stdout", new_callable=StringIO) as stream:
+                self.assertEqual(turns.run(args, None), 0)
+                return json.loads(stream.getvalue())
+
+        sweep = invoke()
+        args.expect_sweep = sweep.pop("sweepSha256")
+        self.assertEqual(args.expect_sweep, digest(encode(sweep)))
+        args.select = 2
+        with mock.patch.object(files, "put") as write, mock.patch("sys.stderr"):
+            args.share = "fork.loop"
+            report = invoke()
+            self.assertEqual(digest(encode(report)), "75d8595de052c5e16864a7de513c3386d0589fda0462da1c571b663f37ce809e")
+            self.assertEqual(digest(write.call_args.args[1]), turns.EXAMPLE)
+            write.reset_mock()
+            for bad in (b'[]', b'[[2],[]]', b'[[1]]', b'[[2,2]]', b'[[2.0]]', b'[[true]]'):
+                args.sweep = files.Embedded(bad)
+                with self.assertRaises(ValueError):
+                    invoke()
+            args.sweep = files.Embedded(b'[[],[2]]')
+            args.select = 0
+            with self.assertRaises(ValueError):
+                invoke()
+            args.select = 2
+            with mock.patch.object(turns.SignedTurns, "compare", return_value=dict(
+                    report, summary=dict(report["summary"], fresh=True))):
+                with self.assertRaisesRegex(ValueError, "full replay"):
+                    invoke()
+            write.assert_not_called()
+
     def test_turn_packets_reject_unordered_retyped_and_ambiguous_edits(self):
         import json
 

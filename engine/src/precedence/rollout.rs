@@ -1,7 +1,7 @@
 //! Compare policy start positions or losses of corroborating evidence.
 //! Each lane uses the same ordered decision rule and counters.
 use super::{variations, Step};
-use crate::dependencies::leaves_first;
+use crate::dependencies::{leaves_first, Counts};
 use serde::{Deserialize, Serialize};
 
 #[derive(Default, Serialize)]
@@ -16,25 +16,6 @@ pub struct Summary {
     pub passes: usize,
     pub first: Option<usize>,
     pub first_lost: Option<usize>,
-}
-
-/// Count 64 populations side by side. At most u32::MAX observations.
-#[derive(Default)]
-struct Counts([u64; 32]);
-
-impl Counts {
-    fn add(&mut self, mut mask: u64) {
-        for word in &mut self.0 {
-            if mask == 0 { break; }
-            let carry = mask & *word;
-            *word ^= mask;
-            mask = carry;
-        }
-    }
-
-    fn get(&self, bit: usize) -> usize {
-        self.0.iter().rev().fold(0, |n, word| (n << 1) | ((word >> bit) & 1) as usize)
-    }
 }
 
 fn first(

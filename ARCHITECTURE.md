@@ -782,6 +782,11 @@ The [engine](engine/src/turns/survey.rs) connects the last writer of each sessio
 [Coordinated forks](llm-dlc/tools/loop_review/turns.md#combine-prompt-edits-on-one-history) require identical signed frames and compatible edits at shared positions.
 The [Rust prompt index](engine/src/turns/forks.rs) establishes the unedited decisions and groups connected sessions and runs before replaying replacements.
 A later edit blocked by an earlier one contributes a proposed commitment but no effect or reply. Each complete report checks the sparse result against an unpartitioned replay.
+`SignedTurns` keeps this index across comparisons. A [sweep of prompt alternatives](llm-dlc/tools/loop_review/turns.md#choose-which-edits-to-keep) can check subsets of a combined edit with `turns --sweep`.
+The [dependency graph](engine/src/dependencies.rs) counts distinct edits with no changed ancestor and counts affected observations by label in groups of 64 alternatives.
+It shares its counters with [prerequisite replay](engine/src/precedence/rollout.rs).
+The [prompt rule](engine/src/turns/sweep.rs) accounts for original interruptions, replies and linked submissions, checking sampled results against the same transition on one slot.
+The sweep digest covers the ordered alternatives and their effects. Selecting an alternative checks the counts against ordinary replay before sharing a fork. The fork and its report keep their existing formats.
 A [shared fork](llm-dlc/tools/loop_review/turns.md#send-a-fork-without-disclosing-the-prompts) carries the signed frames in order and the reviewer’s proposed commitment under a separate file digest.
 The recipient recomputes the consequences. The command and script both submit local text and proof paths to the comparison, which checks each disclosure before reporting its position and role.
 Only the [projection](llm-dlc/tools/loop_review/turn_page.py) appears in the browser. No model provider attests to these records.

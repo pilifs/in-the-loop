@@ -4337,3 +4337,79 @@ fn streamed_observations_need_a_complete_bounded_projection_before_close() {
         thread: Some(key), tools: 1, interruption: Some(Interruption::Failed), reply: None,
     })));
 }
+
+#[test]
+fn frontier_counts_distinct_active_edits_and_each_reached_reference_once() {
+    use dependencies::{Error, Frontier, Graph};
+    // Forward references, joins, repeated edges, two independent roots.
+    let g = Graph::new(&[vec![2, 1], vec![3, 3], vec![3], vec![], vec![], vec![4, 0]]).unwrap();
+    let refs = [(0, [true, false]), (0, [true, true]), (5, [false, true]), (1, [true, true])];
+    let changes: Vec<_> = (0..137).map(|i| match i % 4 {
+        0 => vec![0, 3, 3, 5],
+        1 => vec![2, 4, 5],
+        2 => vec![],
+        _ => vec![2, 1, 4],
+    }).collect();
+    let totals = g.frontiers(&changes, &refs).unwrap();
+    for (i, &actual) in totals.iter().enumerate() {
+        let (active, reached) = [(1, [3, 3]), (2, [2, 2]), (0, [0, 0]), (3, [3, 3])][i % 4];
+        assert_eq!(actual, Frontier { active, reached });
+    }
+    assert_eq!(g.frontiers(&changes, &[(6, [false])]), Err(Error::Unknown(6)));
+    assert_eq!(g.frontiers(&[vec![0], vec![7]], &refs), Err(Error::Unknown(7)));
+    let heavy = vec![(5, [true]); 65_537];
+    assert_eq!(g.frontiers(&[vec![3, 4]], &heavy).unwrap(), [Frontier { active: 2, reached: [65_537] }]);
+}
+
+#[test]
+fn every_prompt_combination_counts_the_same_losses_and_requests_as_live_transitions() {
+    let mut tape = vec![
+        turn(0, 10, 1), turn(1, 11, 1), turn(2, 10, 1), turn(2, 11, 1),
+        turn(0, 11, 1), turn(3, 12, 1), turn(4, 13, 1), turn(1, 11, 1),
+        turn(3, 10, 1), turn(5, 11, 1), turn(6, 13, 1),
+    ];
+    tape[4].input.reply = None;
+    tape[6].input.gap = true;
+    let parent = turns::Forks::new(tape.iter().map(|e| e.input).collect()).unwrap();
+    let links = [(0, true), (3, false), (3, true), (4, true), (6, true), (8, false), (9, true)];
+    let proposals: Vec<Vec<_>> = (0..256).map(|mask| {
+        [0, 1, 2, 3, 4, 5, 8].into_iter().enumerate()
+            .filter(|(i, _)| mask & (1 << i) != 0)
+            .map(|(_, i)| (i, [if mask & 128 != 0 && i % 2 == 0 { 1 } else { 2 }; 32]))
+            .collect()
+    }).collect();
+    let rows = parent.sweep(&proposals, &links).unwrap();
+    assert_eq!(rows.len(), proposals.len());
+    for (edits, &actual) in proposals.iter().zip(&rows) {
+        for event in &mut tape { event.input.requested = event.input.before; }
+        for &(i, key) in edits { tape[i as usize].input.requested = key; }
+        let mut expected = turns::Summary::default();
+        Owner::new(Review, 1).replay(0, &tape, |at, decision, effects| {
+            let i = at.offset as usize;
+            if !effects.is_empty() {
+                expected.first.get_or_insert(at.offset);
+                expected.fresh += effects.len();
+                assert_eq!(effects, [tape[i].input.requested]);
+            }
+            match decision {
+                Outcome::Recorded(_) => expected.recorded += 1,
+                Outcome::Unknown => expected.unknown += 1,
+                Outcome::Dependent(_) => expected.dependent += 1,
+                Outcome::Fresh => assert!(!effects.is_empty()),
+            }
+            if matches!(parent.baseline()[i], Outcome::Recorded(_)) && parent.baseline()[i] != decision {
+                for &(_, tag) in links.iter().filter(|&&(pos, _)| pos == i) {
+                    expected.lost += 1;
+                    expected.tagged += usize::from(tag);
+                }
+            }
+        }).unwrap();
+        assert_eq!(actual, expected);
+    }
+    for bad in [vec![2, 2], vec![3, 0], vec![6], vec![7], vec![11], vec![u64::MAX]] {
+        let edits = bad.into_iter().map(|i| (i, [1; 32])).collect();
+        assert!(parent.sweep(&[vec![], edits], &links).is_none());
+    }
+    assert!(parent.sweep(&proposals, &[(11, false)]).is_none());
+    assert_eq!(parent.sweep(&proposals, &links), Some(rows));
+}

@@ -199,7 +199,8 @@ enum Operation<'a> {
     TurnSurvey(Vec<observations::Row>),
     TurnTrace(String, Vec<observations::Row>, observations::Targets),
     PromptBaseline,
-    PromptChanges(Vec<(u64, String)>, bool),
+    PromptChanges(observations::Edits, bool),
+    PromptSweep(Vec<observations::Edits>, Vec<(usize, bool)>),
     PromptSurvey,
     PromptOrigins(Vec<observations::Link>, Vec<(observations::Link, bool)>, bool),
     Turns(Vec<observations::Row>),
@@ -248,6 +249,9 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
         }
         (Prepared::Prompts(forks), Operation::PromptChanges(edits, audit)) => {
             return observations::changes(forks, edits, audit).ok_or(Error::Unknown(0));
+        }
+        (Prepared::Prompts(forks), Operation::PromptSweep(choices, links)) if choices.len() <= 4096 => {
+            return observations::sweep(forks, choices, links).ok_or(Error::Unknown(0));
         }
         (Prepared::Prompts(forks), Operation::PromptOrigins(sources, references, survey)) => {
             return observations::origins(forks, sources, references, survey).ok_or(Error::Unknown(0));
