@@ -95,6 +95,8 @@ The CLI uses this rule for `impact --export --since PARENT --replace A --replace
 The v4 export keeps the first root in `alternative` and the rest in `additional`. Single-root formats are unchanged.
 
 The projection reports later updates to previously incomplete invocations separately. A new prerequisite cannot use such an update.
+A later choice that still saw a parent candidate pending can use its start. The trial retains the parent's gap and omits that candidate's eventual arrival.
+If another selected step requires the late completion, the whole trial is refused.
 The projection refuses a later gap on a completed parent invocation.
 The caller still checks independence, missing inputs and output equality before reusing any observation.
 

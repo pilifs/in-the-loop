@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T20:37:48.961Z",
-  "duration_seconds": 20634,
+  "ended": "2026-12-17T20:38:53.723Z",
+  "duration_seconds": 20699,
   "stats": {
     "turns": 11,
-    "api_calls": 1623,
-    "tool_calls": 2904,
+    "api_calls": 1632,
+    "tool_calls": 2918,
     "tool_errors": 25,
     "compactions": 10,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 2939643,
-      "output_tokens": 700821,
-      "cache_read_input_tokens": 306270013,
+      "input_tokens": 2951360,
+      "output_tokens": 702647,
+      "cache_read_input_tokens": 307444390,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1493,
-    "Bash": 1299,
-    "apply_patch": 64,
+    "exec": 1500,
+    "Bash": 1305,
+    "apply_patch": 65,
     "spawn_agent": 32,
     "followup_task": 15,
     "send_message": 1
@@ -64,6 +64,7 @@
     "engine/standard/README.md",
     "engine/standard/src/workflow.rs",
     "engine/standard/src/workflow/pick.rs",
+    "engine/standard/tests/observations.rs",
     "engine/tests/consequences.rs",
     "llm-dlc/tools/loop.py",
     "llm-dlc/tools/loop_review/assessment.py",
@@ -214,24 +215,24 @@
     {
       "index": 10,
       "started": "2026-12-17T20:34:20.518Z",
-      "ended": "2026-12-17T20:37:48.961Z",
+      "ended": "2026-12-17T20:38:53.723Z",
       "turns": 1,
-      "api_calls": 27,
+      "api_calls": 36,
       "usage": {
-        "input_tokens": 119944,
-        "output_tokens": 6369,
-        "cache_read_input_tokens": 2251660,
+        "input_tokens": 131661,
+        "output_tokens": 8195,
+        "cache_read_input_tokens": 3426037,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 126177
+      "peak_context_tokens": 136812
     }
   ],
   "log": {
-    "sha256": "35e50e566fbd57e939664292100382b3810a6c596ce3763fd12e1f6ea5377267",
-    "bytes": 23216748,
-    "lines": 13288,
+    "sha256": "86868c78162db0c668ad20054945ddfb5aba3891960f4bf096703ac92c456af2",
+    "bytes": 23301239,
+    "lines": 13354,
     "gzip_bytes": null,
-    "cutId": "c6688d615aafa00b1fa9480a2695c55eab1fbae14620fe4498d3a029ac050afd",
+    "cutId": "4cb354c44693a276b8aa36da51cc023013d4f861a9157d6c67c705da36b1a33d",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -620,6 +621,14 @@
       "summary": "Require the original start group before recording a completion",
       "body": "Keep the head of the committed launch and require that boundary in the same stream on return. A restored journal with the identical start row and an omitted dependency now leaves completion unconfirmed. Intervening commands can still finish on the original line. The changed selection passed 212 tests including the restored journal regression and concurrent launches. Test inventory lint passed.",
       "log_sha256": "35e50e566fbd57e939664292100382b3810a6c596ce3763fd12e1f6ea5377267"
+    },
+    {
+      "change_id": "rwwrsvrwnkqlskpvmzyouwnuyltwnwqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a pending candidate's later result outside a pinned trial",
+      "body": "A choice made while a parent candidate was still pending depends on its start. Keep the parent gap and exclude the later arrival when attaching that choice. Another selected use that requires the result still blocks attachment. Verified both orders of the joint selection, checked identical Python nodes before and after a live overlapping command exited, and passed 212 changed tests.",
+      "log_sha256": "86868c78162db0c668ad20054945ddfb5aba3891960f4bf096703ac92c456af2"
     }
   ],
   "logs": {
@@ -1052,6 +1061,15 @@
       "lines": 13288,
       "gzip_bytes": null,
       "cutId": "c6688d615aafa00b1fa9480a2695c55eab1fbae14620fe4498d3a029ac050afd",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "86868c78162db0c668ad20054945ddfb5aba3891960f4bf096703ac92c456af2": {
+      "url": null,
+      "bytes": 23301239,
+      "lines": 13354,
+      "gzip_bytes": null,
+      "cutId": "4cb354c44693a276b8aa36da51cc023013d4f861a9157d6c67c705da36b1a33d",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

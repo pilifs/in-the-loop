@@ -311,12 +311,24 @@ impl Trial {
             }
         }
         let mut evidence = Vec::new();
+        let earlier: BTreeMap<_, _> = parent.steps.iter().map(|s| (s.invocation, s)).collect();
         let starts = later.steps[n..].iter().filter(|s| s.pick.is_none()).count();
         // A prerequisite was recorded before its consumer started. A single
         // backward pass visits the whole selected suffix, in dependency order.
         for step in later.steps.into_iter().skip(n).rev() {
             if wanted.remove(&step.invocation) {
-                wanted.extend(step.context.iter().chain(&step.inputs).copied());
+                if let Some(pick) = &step.pick {
+                    // A still-pending parent candidate contributes only
+                    // its start. Do not require (or import) a later finish.
+                    // Another dependency can still require that receipt.
+                    for c in &pick.candidates {
+                        if c.outcome.is_none() && earlier.get(&c.invocation)
+                            .is_some_and(|s| s.outcome.is_none() && s.gap == c.gap) { continue; }
+                        wanted.insert(c.invocation);
+                    }
+                } else {
+                    wanted.extend(step.context.iter().chain(&step.inputs).copied());
+                }
                 evidence.push(step);
             }
         }
@@ -328,7 +340,7 @@ impl Trial {
         }
         evidence.reverse();
         let arrivals = evidence.iter().filter_map(|s| s.pick.as_ref())
-            .flat_map(|p| p.candidates.iter()).filter(|c| c.outcome.is_none())
+            .flat_map(|p| p.candidates.iter()).filter(|c| c.outcome.is_none() && !earlier.contains_key(&c.invocation))
             .filter_map(|c| later.arrivals.get(&c.invocation).map(|&a| (c.invocation, a))).collect();
         Ok(Self {
             excluded_starts: starts - evidence.iter().filter(|s| s.pick.is_none()).count(), extra_opaque: later.opaque - parent.opaque,

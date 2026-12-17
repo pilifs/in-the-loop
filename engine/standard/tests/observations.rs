@@ -286,6 +286,24 @@ fn a_pick_binds_the_visible_prefix_and_exposes_a_tied_group() {
         &full, &initial.head().sha256, &full.head().sha256, Id(20)).unwrap();
     assert!(trial.parent.arrivals.is_empty());
     assert_eq!(trial.arrivals[&Id(6)].at, 6);
+    // The same choice with a parent that already contains the pending
+    // start must keep that original gap even after the worker returns.
+    let parent = &staged.revision;
+    let selected = make(&suffix[..6]);
+    let pick = |h: &itl_engine::journal::History<Archive>|
+        itl_standard::workflow::Trial::read(h, parent, &h.head().sha256, Id(20)).unwrap();
+    let at_pick = pick(&selected);
+    let later = pick(&full);
+    assert_eq!(at_pick.evidence, later.evidence);
+    assert_eq!(later.updated, [Id(6)]);
+    assert!(later.arrivals.is_empty() && later.parent.steps[4].outcome.is_none());
+    // A separate direct use of that completion still makes attachment unsafe.
+    suffix.push(vec![start(30), Event { run: 0,
+        input: itl_standard::workflow::consumes(Id(31), Id(30), Id(6), None) }]);
+    let both = make(&suffix);
+    for roots in [[Id(20), Id(30)], [Id(30), Id(20)]] {
+        assert!(itl_standard::workflow::Trial::read_many(&both, parent, &both.head().sha256, &roots).is_err());
+    }
     groups.remove(4);
     assert!(Workflow::read(&make(&groups)).is_err());
 }
