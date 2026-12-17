@@ -786,6 +786,60 @@ class History:
                              and b in ready and (key,) in ready))
         return branch._impact(raw, forecast.changed, forecast.withheld, pairs).verify()
 
+    def partition(self, turns, *, group_by, edits=None, keep=(), withhold=()):
+        """Split one shared context chain and measure future exposure.
+
+        The caller identifies a chain of direct context edges. Name a
+        consumer in keep if it also requires that predecessor in another
+        role. All other inputs remain. Each scenario is one joint edit.
+        """
+        turns = _names(turns)
+        if not turns or len(set(turns)) != len(turns):
+            raise ValueError("expected distinct turns in one shared conversation")
+        self._indices(turns)
+        keep = tuple(sorted(set(_names(keep))))
+        if not set(keep) <= set(turns[1:]):
+            raise ValueError("keep only consumers on the context chain")
+        if edits is None:
+            edits = {k: [k] for k in turns}
+        scenarios = {_name(k): tuple(sorted(set(_names(v)))) for k, v in edits.items()}
+        if not scenarios:
+            raise ValueError("supply at least one edit")
+        scenarios = dict(sorted(scenarios.items()))
+        groups, last, chain, boundaries, inputs = {}, {}, [], {}, {}
+        previous = None
+        for key in turns:
+            node = self.nodes[key]
+            if key in self.choices or node.kind == "artifact":
+                raise ValueError("context turns must be decisions, never choices or artifacts")
+            group = _name(group_by(node))
+            chain.append((key, group))
+            parent = last.get(group)
+            if previous is not None and node.needs.count(previous) != 1:
+                raise ValueError(f"expected one direct context edge into {key}")
+            if previous != parent:
+                boundaries[key] = (previous, parent)
+                needs = [k for k in node.needs if k != previous or key in keep]
+                if parent and parent not in needs:
+                    needs.append(parent)
+                inputs[key] = tuple(needs)
+            groups.setdefault(group, len(groups))
+            last[group] = previous = key
+
+        query = dict(turns=[(self._ids[k], groups[g]) for k, g in chain], keep=self._indices(keep),
+                     claims=[self._indices(c.needs) for c in self.claims.values()],
+                     edits=[self._indices(v) for v in scenarios.values()])
+        answer = self._send(dict(partition=query))
+        expected = [[self._ids[k], self._ids[a], self._ids[b] if b else None]
+                    for k, (a, b) in boundaries.items()]
+        if answer["boundaries"] != expected:
+            raise ValueError("context changes differ from replay")
+        before = _exposure(self, scenarios, {}, answer["before"])
+        after = _exposure(self, scenarios, inputs, answer["after"])
+        migration = self.fork(boundaries, withhold=withhold).verify()
+        return Partition(migration, tuple(chain), keep, MappingProxyType(scenarios),
+                         MappingProxyType(boundaries), MappingProxyType(inputs), before, after)
+
     def required(self, claims):
         """All upstream observations, including edits hidden by earlier ones."""
         todo = [v for name in _names(claims) for v in self.claims[name].needs]
@@ -907,6 +961,12 @@ class History:
             result = self.compare(rows, preserve=data["preserve"], costs=data["costs"], budget=data["budget"])
             if result.receipt() != receipt:
                 raise ValueError("study differs from replay")
+        elif data.get("schema") == "itl-partition/v1":
+            groups = dict(data["turns"])
+            result = self.partition(groups, group_by=lambda n: groups[n.id], edits=data["edits"],
+                                    keep=data["keep"], withhold=data["withheld"])
+            if result.receipt() != receipt:
+                raise ValueError("context partition differs from replay")
         elif data.get("schema") in ("itl-selection/v1", "itl-selection/v2", "itl-selection/v3", "itl-selection/v4"):
             review = self.reselect(data["order"], ranks={k: dict(v) for k, v in data["ranks"]},
                                    wait_all=data.get("wait_all", False), wait_for=data.get("wait_for"),
@@ -924,6 +984,114 @@ class History:
         if expected is not None and expected != result.question:
             raise ValueError("comparison answers a different question")
         return result
+
+
+def _exposure(h, scenarios, inputs, words):
+    """Independent forward replay with Python integers, bounded per vertex."""
+    count = len(h.claims)
+    if len(words) != ((len(scenarios) + 63) // 64) * count:
+        raise ValueError("incomplete exposure comparison")
+    edits = list(scenarios.values())
+    masks = dict.fromkeys(h.claims, 0)
+    for start in range(0, len(edits), 1024):
+        marks = {}
+        for bit, roots in enumerate(edits[start:start+1024]):
+            for root in roots:
+                marks[root] = marks.get(root, 0) | (1 << bit)
+        for k in h._order:
+            mask = marks.get(k, 0)
+            for parent in inputs.get(k, h.nodes[k].needs):
+                mask |= marks[parent]
+            marks[k] = mask
+        for i, claim in enumerate(h.claims.values()):
+            mask = 0
+            for root in claim.needs:
+                mask |= marks[root]
+            for offset in range(0, min(1024, len(edits) - start), 64):
+                word = words[(start + offset) // 64 * count + i]
+                if type(word) is not int or word != (mask >> offset) & ((1 << 64) - 1):
+                    raise ValueError(f"exposure differs from replay for {claim.id}")
+            masks[claim.id] |= mask << start
+    return MappingProxyType(masks)
+
+
+@dataclass(frozen=True)
+class Partition:
+    """Adoption on the recorded graph and reach on two proposed readings.
+
+    Exposure is structural. A separated path never grants support. Keep
+    original missing evidence visible even across an omitted context edge.
+    """
+    migration: Impact
+    turns: tuple[tuple[str, str], ...]
+    keep: tuple[str, ...]
+    edits: MappingProxyType
+    boundaries: MappingProxyType
+    inputs: MappingProxyType
+    _before: MappingProxyType
+    _after: MappingProxyType
+
+    def exposed(self, edit, *, original=False):
+        """Claims reached by the named edit, including incomplete ones."""
+        mask = 1 << tuple(self.edits).index(edit)
+        values = self._before if original else self._after
+        return frozenset(k for k, bits in values.items() if bits & mask)
+
+    def edits_for(self, claim, *, original=False):
+        bits = (self._before if original else self._after)[claim]
+        return tuple(k for i, k in enumerate(self.edits) if bits & (1 << i))
+
+    @property
+    def incomplete(self):
+        return frozenset(c.id for c in self.migration.history.claims.values()
+                         if not c.evidence or not self.migration.incomplete.isdisjoint(c.needs))
+
+    def summary(self):
+        return dict(groups=len({group for _, group in self.turns}), boundaries=len(self.boundaries),
+                    scenarios=len(self.edits), migration=self.migration.summary(),
+                    pairs_before=sum(v.bit_count() for v in self._before.values()),
+                    pairs_after=sum(v.bit_count() for v in self._after.values()))
+
+    def path(self, claim, edit, *, original=False):
+        """One shortest exposure path, or an empty tuple if none remains."""
+        h = self.migration.history
+        roots = set(self.edits[edit])
+        via = dict.fromkeys(h.claims[claim].needs)
+        todo = deque(via)
+        while todo:
+            key = todo.popleft()
+            if key in roots:
+                path = []
+                while key is not None:
+                    path.append(key)
+                    key = via[key]
+                return tuple(path)
+            parents = h.nodes[key].needs
+            for parent in parents if original else self.inputs.get(key, parents):
+                if parent not in via:
+                    via[parent] = key
+                    todo.append(parent)
+        return ()
+
+    def _inputs(self):
+        return dict(schema="itl-partition/v1", parent=self.migration.history.pin, turns=self.turns,
+                    edits=dict(self.edits), keep=self.keep, withheld=self.migration.withheld)
+
+    @property
+    def question(self):
+        return sha256(_encode(self._inputs())).hexdigest()
+
+    def receipt(self):
+        # Keep the result proportional to the input for dense studies.
+        def pin(masks):
+            size = (len(self.edits) + 7) // 8
+            digest = sha256()
+            for k in self.migration.history.claims:
+                digest.update(masks[k].to_bytes(size, "little"))
+            return digest.hexdigest()
+        return _encode(dict(self._inputs(), boundaries=dict(self.boundaries), summary=self.summary(),
+                            before=pin(self._before), after=pin(self._after),
+                            migration=sha256(self.migration.receipt()).hexdigest()))
 
 
 def _supported(needs, blocked):

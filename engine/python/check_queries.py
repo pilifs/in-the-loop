@@ -70,6 +70,45 @@ def check(binary):
         assert before.receipt() == h.fork(reversed(before.changed)).receipt()
 
 
+def check_partition(binary):
+    from itl import _encode, _exposure
+    steps = [Node("a1"), Node("b1", ["a1"]), Node("a2", ["b1", "report"]),
+             Node("report", ["a1"]), Node("b2", ["a2"]), Node("joint", ["a2", "b2"])]
+    claims = [Claim("a", ["report"], ["a2"]), Claim("b", ["b2"]), Claim("both", ["joint"]),
+              Claim("unknown", [], ["b2"])]
+    with History(steps, claims, revision="shared", omitted=9, binary=binary) as h:
+        turns = ["a1", "b1", "a2", "b2"]
+        def split(**kw):
+            return h.partition(turns, group_by=lambda n: n.id[0], **kw)
+
+        study = split()
+        assert study.boundaries == {"b1": ("a1", None), "a2": ("b1", "a1"), "b2": ("a2", "b1")}
+        assert study.exposed("b1", original=True) == set(h.claims)
+        assert study.exposed("b1") == {"b", "both", "unknown"}
+        assert study.edits_for("a") == ("a1", "a2")
+        assert study.migration.status("a") == "reopened"
+        assert study.migration.reusable("a") == ("report",)
+        assert study.path("a", "b1", original=True) == ("b1", "a2")
+        assert study.path("a", "b1") == ()
+        assert study.path("b", "b1") == ("b1", "b2")
+        assert split(keep=["a2"]).path("a", "b1") == ("b1", "a2")
+        assert split(withhold=["b1"]).incomplete == set(h.claims)
+        assert study.incomplete == {"unknown"} and study.summary()["migration"]["omitted"] == 9
+        assert not h.partition(turns, group_by=lambda n: "one").migration.affected
+        assert h.check(study.receipt(), expected=study.question).summary() == study.summary()
+        refused(lambda: h.check(split(keep=["a2"]).receipt(), expected=study.question))
+        refused(lambda: h.check(_encode(dict(json.loads(study.receipt()), after="0"*64))))
+        refused(lambda: _exposure(h, study.edits, study.inputs, [0] * len(h.claims)))
+        refused(lambda: h.partition(["a1", "a2"], group_by=lambda n: n.id))
+        refused(lambda: split(keep=["a1"]))
+        refused(lambda: split(edits={"bad": ["none"]}))
+        changes = {str(i): ["b1", "report"] if i % 2 else ["a2"] for i in range(1027)}
+        wide = split(edits=changes)
+        assert wide.exposed("1026") == {"a", "both"}
+        assert wide.exposed("1025") == set(h.claims)
+        assert wide.summary()["pairs_after"] == 514 * 2 + 513 * 4
+
+
 def check_plans(binary):
     def artifact(key, parent):
         return Node(key, [parent], kind="artifact", sha256="a" * 64)
@@ -910,6 +949,7 @@ def check_sharing(binary):
 if __name__ == "__main__":
     if len(sys.argv) == 2:
         check(sys.argv[1])
+        check_partition(sys.argv[1])
         check_plans(sys.argv[1])
         check_study(sys.argv[1])
         check_choices(sys.argv[1])

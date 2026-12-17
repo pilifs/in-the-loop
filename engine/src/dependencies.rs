@@ -6,6 +6,7 @@ pub mod closure;
 pub mod forks;
 pub mod impact;
 pub mod limits;
+pub mod partition;
 pub mod scope;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

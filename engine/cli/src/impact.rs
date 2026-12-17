@@ -1,6 +1,6 @@
 //! Read-only local review and the streaming interface used by the Python client.
 use crate::Result;
-use itl_engine::dependencies::{forks::{Edit, Forks, Impact, Invalid, MatchPlan, MatchRequest, SingleMatches}, limits, Graph};
+use itl_engine::dependencies::{forks::{Edit, Forks, Impact, Invalid, MatchPlan, MatchRequest, SingleMatches}, limits, partition, Graph};
 use itl_engine::selection::{Arrival, Candidate, Decision, Matching, Order, Selection, Wait, Window};
 use itl_local::Store;
 use itl_standard::{workflow::{Trial, Workflow}, Id};
@@ -41,6 +41,7 @@ enum Query {
     Select { select: Vec<Selection> },
     Wait { wait: Vec<Wait> },
     Limit { limit: limits::Request },
+    Partition { partition: partition::Request },
     Choices { choices: Offers },
 }
 
@@ -100,6 +101,12 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
                     let decisions: Vec<_> = select.iter().map(Selection::decide).collect();
                     serde_json::to_writer(&mut output, &decisions)?;
                 }
+                Query::Partition { partition } => match graph.partition(&partition) {
+                    Ok(result) => serde_json::to_writer(&mut output, &result)?,
+                    Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({
+                        "error": format!("cannot split this context chain ({err:?})")
+                    }))?,
+                },
                 Query::Limit { limit } => match graph.under_limit(&limit) {
                     Ok(result) => serde_json::to_writer(&mut output, &result)?,
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({

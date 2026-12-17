@@ -331,6 +331,11 @@ The proposed graph depends on every inspected file, including those that exclude
 Python replays the filter and checks the v4 selection receipt against the original inventory and intended requirements.
 The client checks each Rust selection independently before comparing selection values, conditional byte transfers and dependent claims under the proposed ranks.
 For a local trial it checks both forecasts against the same original claims. A finding binds the selected experiment, the two comparisons and the outcomes that regained support or became unknown.
+For a [context partition](engine/src/dependencies/partition.rs) the caller identifies a chain of direct context dependencies and marks any overlapping roles to retain.
+The Rust graph assigns each turn its last earlier input in the proposed group and computes both exposure matrices in batches of 64 edits.
+Python checks all pairs independently, preserving original gaps and measuring adoption separately as an ordinary fork at the changed turns.
+The v1 partition receipt binds the ordered grouping, scenarios, original history, withheld inputs, migration comparison and both matrices.
+Future reachability conveys no support for the new answers.
 The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.
 Its [private review page](engine/python/factory_page.py) uses the shared offline document renderer to display verified paths, gaps and alternatives.
 For each improvement under a reopening limit the export checks the rule on the full cohort and saves the proposed guard and plan.

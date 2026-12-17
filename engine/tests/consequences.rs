@@ -417,3 +417,41 @@ fn simultaneous_offers_preserve_live_edges_and_drop_redundant_or_circular_source
     q.replacements = vec![(2, 5), (3, 6), (1, 8)];
     assert_eq!(index.offers(&q).unwrap().different, [(1, 8)]);
 }
+
+#[test]
+fn partition_carries_each_groups_context_and_keeps_the_other_inputs() {
+    use itl_engine::dependencies::partition::{Error, Request};
+    // A, B, A, B in non-topological inventory order. The second A
+    // still needs an independent result from outside the conversation.
+    let rows = [vec![3], vec![2], vec![0, 4], vec![], vec![]];
+    let g = Graph::new(&rows).unwrap();
+    let mut q = Request {
+        turns: vec![(3, 0), (0, 1), (2, 0), (1, 1)],
+        keep: vec![], edits: (0..130).map(|i| vec![i % 5]).collect(),
+        claims: vec![vec![1], vec![2], vec![1, 2], vec![]],
+    };
+    let result = g.partition(&q).unwrap();
+    assert_eq!(result.boundaries, [(0, 3, None), (2, 0, Some(3)), (1, 2, Some(0))]);
+    for (i, edit) in q.edits.iter().enumerate() {
+        let id = edit[0];
+        let bit = |values: &[u64], j: usize| values[i / 64 * 4 + j] & (1 << (i % 64)) != 0;
+        assert!(bit(&result.before, 0));
+        assert_eq!(bit(&result.after, 0), id <= 1);
+        assert_eq!(bit(&result.after, 1), id >= 2);
+        assert!(bit(&result.after, 2));
+        assert!(!bit(&result.after, 3));
+    }
+    q.keep.push(2);
+    assert_eq!(g.partition(&q).unwrap().after[1] & 31, 29);
+    q.keep.push(3);
+    assert_eq!(g.partition(&q), Err(Error::InvalidKeep(3)));
+    q.keep.clear();
+    q.turns[2].0 = 3;
+    assert_eq!(g.partition(&q), Err(Error::Repeated(3)));
+    q.turns[2].0 = 4;
+    assert_eq!(g.partition(&q), Err(Error::InvalidPredecessor(4)));
+    q.turns[2].0 = 2;
+    assert_eq!(Graph::new(&[vec![3], vec![2], vec![0, 0], vec![]]).unwrap()
+        .partition(&Request { claims: vec![], edits: vec![vec![]], ..q }),
+        Err(Error::InvalidPredecessor(2)));
+}

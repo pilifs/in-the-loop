@@ -29,6 +29,44 @@ The historical verdict stays refuted. How a new reviewer would answer remains un
 Try withholding the measurement too with `history.fork(["prompt"], withhold=["test"])`.
 The same claim is now both reopened and incomplete.
 
+## Should two projects share a conversation?
+
+An editor can test a different grouping before starting another review.
+Here two projects share one conversation. The first project asks for a check, waits through another review, then returns to cite the result.
+
+```python
+from itl import Claim, History, Node
+
+turns = ["ask", "other", "cite"]
+steps = [Node("ask"), Node("test", ["ask"]), Node("other", ["ask"]),
+         Node("cite", ["other", "test"])]
+with History(steps, [Claim("published", ["test"], ["cite"])], revision="shared/v1") as h:
+    split = h.partition(turns, group_by=lambda n: "B" if n.id == "other" else "A")
+    print(split.path("published", "other", original=True))  # ('other', 'cite')
+    print(split.inputs["cite"])                          # ('test', 'ask')
+    print(split.edits_for("published"))                   # ('ask', 'cite')
+    print(split.migration.status("published"))           # reopened
+    h.check(split.receipt(), expected=split.question)
+```
+
+Give `partition` the ordered turns of **one** conversation. Each must directly require its immediate predecessor exactly once.
+You attest that this edge carries the conversation. Use `keep=["cite"]` when the same edge also represents an independent dependency.
+For example, an explicit summary written by the other reviewer still depends on that review.
+All inputs outside the context chain, including returned results, stay in place.
+Each new context comes from the last earlier turn with the same group label, or starts fresh.
+The receipt pins the labels for this history. Separately check the grouping code against decision-time inputs before using a rule elsewhere.
+
+By default each turn is a separate hypothetical edit. Try `edits={"lower effort": ["other"], "both": ["other", "ask"]}`.
+`split.exposed("lower effort")` returns the claims reached through **any** input in that scenario.
+Use `original=True` for the shared session. `split.summary()` counts each scenario and claim pair once, including incomplete claims.
+`split.incomplete` keeps all historical gaps and any `withhold` omissions, even if an edge disappears.
+Omitted claims are counted separately. For large comparisons, group scenarios into batches of 64.
+The reader allows up to 1,048,576 claim words per matrix, one word per claim per batch.
+
+**Adoption itself changes the inputs.** `split.migration` is the verified impact of changing the boundaries on the recorded history.
+The example still needs a new citation decision. The smaller exposure describes a future workflow with those dependencies,
+assuming the same set of decisions and outputs exists. It cannot tell you which result the next reviewer will choose.
+
 ## Explore real evidence
 
 Use the [local setup example](../cli/README.md#what-would-a-different-setup-change) first.
