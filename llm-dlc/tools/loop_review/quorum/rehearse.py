@@ -54,6 +54,7 @@ def exercise(plan, work, jdk, jars, backup):
     for name, path in jars.items():
         box.extend(["--ro-bind", path, "/jars/" + name])
     for path in (HERE / "Journal.java", HERE / "peers.py", HERE / "driver.py", HERE / "partition.py",
+                 HERE / "ownership.py",
                  ROOT / "jobs/immutable.py", ROOT / "llm-dlc/tools/loop_review/journal.py",
                  ROOT / "llm-dlc/tools/loop_review/native.py", ROOT / "llm-dlc/tools/loop_review/__init__.py",
                  ROOT / "llm-dlc/tools/loop_review/outbox.py"):

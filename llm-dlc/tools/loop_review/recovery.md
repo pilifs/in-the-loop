@@ -128,7 +128,7 @@ systemd-run --user --scope -q -p MemoryMax=900M -p MemorySwapMax=0 timeout 55 \
 The [driver](quorum/driver.py) picks the first changed flag in job ID order or the middle supported observation if none changed.
 It exercises these boundaries.
 
-1. Hand off the writer with both connections at the same position. Reject the old writer's proposal. Pause both followers. Wait for the new writer's proposal to appear in the leader's transaction log, kill the leader, discard both follower processes and restart those two from disk. The interrupted caller must report uncertainty. The prior prefix must be intact. The isolated proposal must be absent.
+1. Interrupt two supervisors during [writer handoff](#hand-off-a-writer). Reject both older writers at the same position. Pause both followers. Wait for the new writer's proposal to appear in the leader's transaction log, kill the leader, discard both follower processes and restart those two from disk. The interrupted caller must report uncertainty. The prior prefix must be intact. The isolated proposal must be absent.
 2. Restore the third peer. Send the same request and leave the submitter's reply unread. A different peer must now report the committed request through a write fence. Kill the leader. The next leader must retain it, recognize an identical retry and reject different bytes at the same position.
 3. Exit the worker on either side of the selected file's hard link inside [immutable publication](../../../jobs/immutable.py). The second exit leaves the file visible, with acknowledgement outstanding. Stop a replacement after its first new link, or before acknowledgement if everything was visible. Reconcile the directory in another fresh process. Only missing outputs may be created. Sync the directory even when the last link was already visible. A different digest at an existing name stops recovery.
 4. Kill the remaining follower. Wait for the acknowledgement bytes in the lone leader's log. The client must receive no success. Restore a majority, read the committed prefix again and check whether that exact acknowledgement made it. If absent, confirm the existing files before acknowledging them.
@@ -171,14 +171,29 @@ The [peer adapter](quorum/Journal.java) therefore checks two versions in the sam
 The version of `/journal` counts records. The version of `/writer` counts ownership grants.
 Changing ownership never changes the recorded history or an effect ID.
 
-The [supervisor](quorum/driver.py) starts a writer with the generation it intends to replace.
-The connection checks the registration, advances the generation conditionally and keeps its own grant for its lifetime.
-An observer can make fenced reads but cannot append. Reading the latest record cannot refresh a superseded grant.
-After a failed or uncertain handoff the experiment stops. A delayed first registration after peer restart has to fail, and a different registration cannot take ownership.
-The report gives the number of records at the contested append in `fencedWriterAt` and the final grant in `writerGeneration`.
+The [supervisor](quorum/ownership.py) keeps a single [ownership record](../../../engine/README.md#recover-writer-ownership) in a private directory inside the rehearsal.
+Each new grant runs in a fresh interpreter. Its connection starts without permission to append.
+The supervisor locks the directory, checks the peer's generation and stamp against the saved record and saves the proposed transfer before requesting it.
+It syncs the file before each rename and the directory after each rename.
+The peer checks the previous stamp at the specified version and advances that version conditionally.
+Only a new successful write grants ownership. A reader or a previous writer cannot ask for another grant on its connection.
 
-This protects the journal among cooperating clients in the isolated namespace.
-The supervisor retains its generation in memory throughout. The exercise does not recover a lost supervisor, authenticate competing hosts or fence arbitrary external actions.
+The [driver](quorum/driver.py) leaves the connections alive across two supervisor exits.
+
+1. Stop after saving the intended grant but before sending it. Confirm the peer still has the prior stamp.
+2. Retry the exact proposal from disk, then exit after sending it and before reading the reply. The test harness alone reads the reply. Verify that an identical delayed proposal loses and that the wrong stamp at the current version cannot win.
+3. Start a third supervisor on a new connection. It has to recognize the lost reply and win the following generation. Recover the journal and sink inventory on this connection and reconstruct the same next issue. Both old writers must fail to append it even after reading the current head.
+
+The report gives the unacknowledged and replacement generations in `lostGeneration` and `replacementGeneration`.
+`supervisorMs` covers opening the replacement connection, recovering ownership and recreating the proposal.
+`fencedWriterAt` counts records at the contested append. `writerGeneration` gives the final grant after the cold restart.
+A delayed registration and a different header must still fail after restarting every peer.
+
+This covers a cooperative supervisor in an isolated namespace with an intact local directory.
+Provisioning a new store is explicit. A missing or damaged record, an unknown owner, a rejected swap or an unavailable majority stops the handoff.
+The script never installs a new owner from the peer's word alone. On an uncertain reply a replacement must start over with the saved record.
+Ownership records stay inside the rehearsal. A delivery packet carries no evidence of which connection wrote it.
+[Measured results](../../loops/getintheloop-north-star-2-results.md#can-an-interrupted-supervisor-leave-two-writers)
 
 ## Restart from an outstanding issue
 

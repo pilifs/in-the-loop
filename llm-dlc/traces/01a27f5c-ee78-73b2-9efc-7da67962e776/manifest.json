@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T11:24:06.690Z",
-  "duration_seconds": 73520,
+  "ended": "2026-12-17T11:32:37.965Z",
+  "duration_seconds": 74031,
   "stats": {
     "turns": 37,
-    "api_calls": 5899,
-    "tool_calls": 10556,
+    "api_calls": 5953,
+    "tool_calls": 10658,
     "tool_errors": 144,
     "compactions": 36,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 12065843,
-      "output_tokens": 2269589,
-      "cache_read_input_tokens": 1307138675,
+      "input_tokens": 12165982,
+      "output_tokens": 2286705,
+      "cache_read_input_tokens": 1318218718,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5315,
-    "Bash": 4864,
-    "apply_patch": 135,
-    "spawn_agent": 107,
-    "followup_task": 78,
+    "exec": 5365,
+    "Bash": 4912,
+    "apply_patch": 137,
+    "spawn_agent": 108,
+    "followup_task": 79,
     "send_message": 53,
     "list_agents": 4
   },
@@ -108,6 +108,7 @@
     "llm-dlc/tools/loop_review/proposal.py",
     "llm-dlc/tools/loop_review/proposal_writer.py",
     "llm-dlc/tools/loop_review/quorum/driver.py",
+    "llm-dlc/tools/loop_review/quorum/ownership.py",
     "llm-dlc/tools/loop_review/quorum/partition.py",
     "llm-dlc/tools/loop_review/quorum/peers.py",
     "llm-dlc/tools/loop_review/recheck.py",
@@ -650,24 +651,24 @@
     {
       "index": 36,
       "started": "2026-12-17T11:15:37.133Z",
-      "ended": "2026-12-17T11:24:06.690Z",
+      "ended": "2026-12-17T11:32:37.965Z",
       "turns": 1,
-      "api_calls": 44,
+      "api_calls": 98,
       "usage": {
-        "input_tokens": 159542,
-        "output_tokens": 17571,
-        "cache_read_input_tokens": 5562894,
+        "input_tokens": 259681,
+        "output_tokens": 34687,
+        "cache_read_input_tokens": 16642937,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 165562
+      "peak_context_tokens": 264123
     }
   ],
   "log": {
-    "sha256": "63692512e0ccfe39abee3994740d141112d5a266ff430990c1450f3adde8c47a",
-    "bytes": 90066896,
-    "lines": 47868,
+    "sha256": "0dc28beccd00181d1648025c94a956bbe85547b9ba409d1eeaedec8094884822",
+    "bytes": 90899146,
+    "lines": 48292,
     "gzip_bytes": null,
-    "cutId": "7e33f95373941513cb1e0cd79d8cbbbe946a3c99a1cba31547dc0fa5954f60d7",
+    "cutId": "a24bbb8c990789a3caf8a41d769f672e273c2576fd1d9f4289367dd81f407f2f",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1776,6 +1777,14 @@
       "summary": "Recover writer ownership across uncertain conditional grants",
       "body": "Add a workflow-independent handoff protocol with one bounded record and a separate monotonic register. A restarting supervisor repeats the exact pending swap or fences its winner with a fresh grant. An independent comparison exercised 117,649 short schedules and 128 long histories. All 579 changed tests and both 150-check Rust builds passed, along with tier lint and documentation checks.",
       "log_sha256": "63692512e0ccfe39abee3994740d141112d5a266ff430990c1450f3adde8c47a"
+    },
+    {
+      "change_id": "ussnzspormtlqkozsoyouwxrvrspqnmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover the replicated inbox after two supervisor exits",
+      "body": "Replace the in-memory generation with a locally synced writer record and a stamped conditional grant. Keep both older connections alive to check their exclusion. The three-peer experiments and independent reader reproduced all 213 notifications and the original journal bytes. Two controls removed one protection apiece and stopped before export. Both Rust builds, all 517 changed tests and tier lint passed.",
+      "log_sha256": "0dc28beccd00181d1648025c94a956bbe85547b9ba409d1eeaedec8094884822"
     }
   ],
   "logs": {
@@ -3018,6 +3027,15 @@
       "lines": 47868,
       "gzip_bytes": null,
       "cutId": "7e33f95373941513cb1e0cd79d8cbbbe946a3c99a1cba31547dc0fa5954f60d7",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "0dc28beccd00181d1648025c94a956bbe85547b9ba409d1eeaedec8094884822": {
+      "url": null,
+      "bytes": 90899146,
+      "lines": 48292,
+      "gzip_bytes": null,
+      "cutId": "a24bbb8c990789a3caf8a41d769f672e273c2576fd1d9f4289367dd81f407f2f",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

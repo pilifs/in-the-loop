@@ -4,6 +4,29 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can an interrupted supervisor leave two writers?
+
+**Two supervisors exited and the second connection won generation 2 without its supervisor seeing the reply.**
+A third process recovered the pending transfer from disk and acquired generation 3.
+The [three peers](../tools/loop_review/recovery.md#hand-off-a-writer) refused both earlier writers at record 12, even with the correct next issue and predecessor.
+The store also refused the first process's delayed request, a wrong stamp at the right version and an unconditional version.
+
+On the signed 4,031-job history, the new connection, ownership recovery, full prefix read, inventory check and next proposal took 253.03 ms with Rust and 268.52 ms with the source reader.
+These are single observations on the same AMD Ryzen AI Max+ 395, three local ZooKeeper processes, groups of 16 and a 900 MiB limit per rehearsal.
+Each finished at generation 7 with 213 supported notifications acknowledged and 32 flagged.
+All 122,030 journal bytes matched the [earlier recovery](#could-a-fresh-worker-finish-just-the-missing-deliveries).
+Fresh peers restored from the interrupted packet and from the first repair also reproduced those bytes.
+The standalone reader and the 500-trial simulation agreed on all three packets.
+A one-notification rehearsal also recovered at the empty prefix.
+
+Two disposable controls removed the stamp comparison and the ownership check on append in turn.
+The first allowed a foreign transfer and the second allowed a retired writer to append. The rehearsal caught each before export.
+An independent model checked 17,616 preparations across 432 schedules against both adapters.
+Both matched every serialized record, rejected 6,720 foreign grants each and recovered across 16 injected storage and transport failures per adapter.
+
+The rehearsal keeps the test driver and the local ownership directory alive.
+It exercises process loss on one machine. It establishes no independent host recovery, disaster recovery of that directory or authority over a general external sink.
+
 ## What if the supervisor loses the grant reply?
 
 **A recovered supervisor can recognize an earlier grant without taking it over.**
@@ -2525,7 +2548,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for runner and publisher regression selection, growing prompt comparisons, complete handover threshold surveys, replicated inbox rehearsal, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, coordinated prompt edits and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
+The checkout uses the compiled core for runner and publisher regression selection, growing prompt comparisons, complete handover threshold surveys, replicated inbox rehearsal, supervisor handoff, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, coordinated prompt edits and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.

@@ -3,6 +3,7 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 use itl_engine::{bindings, budget, causal, continuity, cover, exchange, precedence, resources, timeout};
 use itl_engine::dependencies::{impact::Output, scope, Error, Graph};
+use itl_engine::journal::handoff::{Attempt, Grant, Record};
 use itl_engine::resources::{admissions, ledger, occupancy};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -44,6 +45,7 @@ fn digest(s: &str) -> Option<[u8; 32]> {
 }
 
 enum Prepared {
+    Handoff(Mutex<Option<Attempt>>),
     Log(Mutex<continuity::Log>),
     Watch(Mutex<itl_engine::turns::Watch>),
     Prompts(itl_engine::turns::Forks),
@@ -68,6 +70,7 @@ enum Prepared {
 
 #[derive(Deserialize)]
 enum Prepare<'a> {
+    Handoff(String, String, Grant, String),
     PromptWatch(#[serde(borrow)] observations::Arrivals<'a>, Vec<observations::Edits>,
                 #[serde(default)] Vec<Option<u32>>, #[serde(default)] Vec<(observations::Link, bool)>),
     Log,
@@ -112,6 +115,11 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let table = match serde_json::from_slice(bytes).ok()? {
+            Prepare::Handoff(header, bytes, observed, fresh) => {
+                let record = Record::open(&header, bytes.as_bytes()).ok()?;
+                let attempt = record.prepare(&observed, &fresh).ok()?;
+                Prepared::Handoff(Mutex::new(Some(attempt)))
+            }
             Prepare::PromptWatch(rows, edits, keys, links) =>
                 Prepared::Watch(Mutex::new(observations::watch(rows, edits, keys, links)?)),
             Prepare::Log => Prepared::Log(Mutex::default()),
@@ -178,6 +186,9 @@ pub extern "C" fn itl_drop_v1(handle: u64) {
 
 #[derive(Deserialize)]
 enum Operation<'a> {
+    RegisterWriter(String, String),
+    WriterRequest,
+    WriterGranted(Grant),
     Capture(observations::CaptureOp),
     Violations,
     Decisions(budget::sweep::Proposal),
@@ -268,6 +279,18 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
     let table = REGISTRY.lock().map_err(|_| Error::TooLarge)?
         .tables.get(&handle).cloned().ok_or(Error::Unknown(0))?;
     let (graph, op) = match (table.as_ref(), op) {
+        (Prepared::Handoff(slot), Operation::WriterRequest) => {
+            let guard = slot.lock().map_err(|_| Error::Unknown(0))?;
+            let attempt = guard.as_ref().ok_or(Error::Unknown(0))?;
+            let bytes = attempt.encode();
+            let record = std::str::from_utf8(&bytes).map_err(|_| Error::Unknown(0))?;
+            return serde_json::to_vec(&(attempt.source(), attempt.previous(), attempt.requested(), record))
+                .map_err(|_| Error::TooLarge);
+        }
+        (Prepared::Handoff(slot), Operation::WriterGranted(grant)) => {
+            let attempt = slot.lock().map_err(|_| Error::Unknown(0))?.take().ok_or(Error::Unknown(0))?;
+            return Ok(attempt.confirm(&grant).map_err(|_| Error::Unknown(0))?.encode());
+        }
         (Prepared::Log(log), Operation::AppendLog(first, rows)) => {
             return evidence::append(log, first, rows).ok_or(Error::Unknown(0));
         }
@@ -518,6 +541,9 @@ pub unsafe extern "C" fn itl_query_v1(
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let result = serde_json::from_slice(bytes).ok().and_then(|op| match op {
+            Operation::RegisterWriter(header, initial) => {
+                Some(Record::register(&header, &initial).ok()?.encode())
+            }
             Operation::Occupancy(records) => {
                 let result = resources::occupancy::project(&records, 2_000_000);
                 serde_json::to_vec(&result).ok().filter(|bytes| bytes.len() <= 32 << 20)

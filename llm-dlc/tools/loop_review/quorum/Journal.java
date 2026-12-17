@@ -38,13 +38,35 @@ public final class Journal {
     // Zero is unowned. A connection keeps its original grant even after
     // reading a newer head. Only a separate owner handoff advances it.
     private int generation;
+    private boolean candidate;
 
-    private boolean acquire(ZooKeeper zk, int previous) throws Exception {
+    private record Owner(int version, String stamp) {}
+
+    private static Owner owner(ZooKeeper zk) throws Exception {
+        // One read couples the data to the exact version being replaced.
+        Stat stat = new Stat();
+        byte[] stamp = zk.getData(OWNER, false, stat);
+        if (stamp.length != 32 || stat.getVersion() < 0) {
+            throw new IllegalStateException("invalid writer register");
+        }
+        return new Owner(stat.getVersion(), HexFormat.of().formatHex(stamp));
+    }
+
+    private String acquire(ZooKeeper zk, int previous, String stamp, String next) throws Exception {
+        if (!candidate) return "READ_ONLY";
+        candidate = false;
+        if (previous == Integer.MAX_VALUE || !next.matches("[0-9a-f]{64}")
+                || next.equals(stamp)) return "CONFLICT";
+        // The read may be stale. The non-wrapping version check in setData
+        // makes a delayed operation lose even if the bytes are identical.
+        if (!owner(zk).equals(new Owner(previous, stamp))) return "FENCED";
         try {
-            generation = zk.setData(OWNER, EMPTY, previous).getVersion();
-            return generation == previous + 1;
+            generation = zk.setData(OWNER, HexFormat.of().parseHex(next), previous).getVersion();
+            if (generation != previous + 1) throw new IllegalStateException("writer generation advanced twice");
+            confirmed = fence(zk);
+            return "GRANTED " + generation + " " + next;
         } catch (KeeperException.BadVersionException stale) {
-            return false;
+            return "FENCED";
         }
     }
 
@@ -87,6 +109,11 @@ public final class Journal {
     }
 
     private String command(ZooKeeper zk, String line) throws Exception {
+        if (line.equals("OWNER")) {
+            fence(zk);
+            Owner current = owner(zk);
+            return "OWNER " + current.version() + " " + current.stamp();
+        }
         if (line.equals("READ")) return read(zk, 0, "-");
         String[] fields = line.split(" ", 5);
         if (fields.length < 3 || fields[2].isEmpty()) return "CONFLICT";
@@ -98,6 +125,9 @@ public final class Journal {
         }
         // ZooKeeper reserves version -1 for unconditional writes.
         if (expected < 0 || !Integer.toString(expected).equals(fields[1])) return "CONFLICT";
+        if (fields.length == 4 && fields[0].equals("ACQUIRE")) {
+            return acquire(zk, expected, fields[2], fields[3]);
+        }
         if (fields.length == 3 && fields[0].equals("READ") && expected > 0) {
             return read(zk, expected, fields[2]);
         }
@@ -156,23 +186,19 @@ public final class Journal {
             var journal = new Journal();
             byte[] header = HexFormat.of().parseHex(args[1]);
             if (header.length != 32) throw new IllegalArgumentException("invalid plan digest");
-            // The supervisor supplies the generation it is replacing.
-            // Never acquire the latest version after a stale handoff, and
-            // never use ZooKeeper's wildcard version for a grant or append.
-            Integer previous = null;
-            if (args.length == 3) {
-                previous = Integer.valueOf(args[2]);
-                if (previous < 0 || previous == Integer.MAX_VALUE || !previous.toString().equals(args[2])) {
-                    throw new IllegalArgumentException("invalid writer generation");
-                }
-                if (previous == 0) {
-                    try {
-                        zk.multi(List.of(create(HEAD, header), create(HEAD + "/0", header),
-                                         create(FENCE, EMPTY), create(OWNER, EMPTY)));
-                    } catch (KeeperException.NodeExistsException existing) {
-                        // A delayed first registration must still pass the
-                        // header and generation checks below.
-                    }
+            // Only explicit provisioning may create the register, and
+            // only for a fresh namespace. Reopen never initializes a peer.
+            journal.candidate = args.length == 3 && args[2].equals("writer");
+            if (args.length == 3 && !journal.candidate) {
+                byte[] initial = HexFormat.of().parseHex(args[2]);
+                if (initial.length != 32) throw new IllegalArgumentException("invalid initial stamp");
+                try {
+                    zk.multi(List.of(create(HEAD, header), create(HEAD + "/0", header),
+                                     create(FENCE, EMPTY), create(OWNER, initial)));
+                } catch (KeeperException.NodeExistsException existing) {
+                    System.out.println("FENCED");
+                    zk.close();
+                    return;
                 }
             }
             journal.confirmed = fence(zk);
@@ -181,13 +207,8 @@ public final class Journal {
                 zk.close();
                 return;
             }
-            if (previous != null && !journal.acquire(zk, previous)) {
-                System.out.println("FENCED");
-                zk.close();
-                return;
-            }
             if (lost.get()) uncertain();
-            System.out.println("READY " + journal.generation);
+            System.out.println("READY");
             var input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.US_ASCII));
             String line;
             while ((line = input.readLine()) != null && !line.equals("QUIT")) {

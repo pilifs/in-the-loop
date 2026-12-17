@@ -33,7 +33,6 @@ class _Peers:
     addresses = ",".join(f"{HOST}:{2180 + i}" for i in IDS)
 
     def __init__(self):
-        self.generation = 0
         self.running = {}
         self.folders = {i: Path(f"/work/peer-{i}") for i in IDS}
         for number, folder in self.folders.items():

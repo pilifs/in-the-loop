@@ -11,6 +11,7 @@ import sys
 import time
 
 import immutable
+import ownership
 import peers
 from loop_review import digest, encode, native, outbox
 from partition import Partition
@@ -63,16 +64,18 @@ def address(peer):
     return f"127.0.0.1:{2180 + peer}"
 
 
+WRITER = Path("supervisor")
+
+
 @contextmanager
-def connect(endpoint, header, previous=None, *, refusal=None):
-    grant = [] if previous is None else [str(previous)]
-    expected = refusal or f"READY {0 if previous is None else previous + 1}"
+def connect(endpoint, header, role=None, *, refusal=None):
+    args = [] if role is None else [role]
     with open("client.log", "ab") as log, subprocess.Popen(
-            peers.java + ["Journal", endpoint, header, *grant], stdin=subprocess.PIPE,
+            peers.java + ["Journal", endpoint, header, *args], stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=log, text=True) as process:
         try:
             connection = Client(process)
-            require(connection.line() == expected, "unexpected journal registration")
+            require(connection.line() == (refusal or "READY"), "unexpected journal registration")
             yield connection
         finally:
             if process.poll() is None:
@@ -80,16 +83,84 @@ def connect(endpoint, header, previous=None, *, refusal=None):
             process.wait()
 
 
+def supervise(header, sender, receiver, cut):
+    """One supervisor process. Its sole persistent input is the local record."""
+    peers.require_isolation()
+    with os.fdopen(int(sender), "w") as send, os.fdopen(int(receiver)) as receive:
+        def observe():
+            print("OWNER", file=send, flush=True)
+            return grant(receive.readline(), "OWNER")
+
+        def swap(previous, requested):
+            if cut == "prepared":
+                os._exit(73)
+            print("ACQUIRE", *previous, requested[1], file=send, flush=True)
+            if cut == "sent":
+                os._exit(73)  # Leave the reply on the connection.
+            return grant(receive.readline(), "GRANTED")
+
+        source, applied = ownership.acquire(WRITER, header, observe, swap)
+        print(json.dumps([source, applied]))
+
+
+def grant(line, kind):
+    status, version, stamp = line.split()
+    require(status == kind and version.isascii() and version.isdecimal() and str(int(version)) == version
+            and len(stamp) == 64 and all(c in "0123456789abcdef" for c in stamp),
+            "unexpected ownership reply")
+    return int(version), stamp
+
+
+def handoff(session, header, cut="complete"):
+    # Keep the connection alive even if its supervisor disappears.
+    pipes = session.process.stdin.fileno(), session.process.stdout.fileno()
+    command = [sys.executable, "-BS", __file__, "supervise", header, *map(str, pipes), cut]
+    result = subprocess.run(command, pass_fds=pipes, stdout=subprocess.PIPE, timeout=12)
+    if cut != "complete":
+        require(result.returncode == 73, "supervisor failed outside requested cut")
+        return
+    result.check_returncode()
+    session.source, session.grant = json.loads(result.stdout)
+
+
 @contextmanager
 def client(nodes, peer=None, *, writer=False):
-    # The supervisor alone supplies a replacement generation. A client
-    # cannot turn a lookup of the latest position into a new grant.
     endpoint = nodes.addresses if peer is None else address(peer)
-    previous = nodes.generation if writer else None
-    with connect(endpoint, nodes.header, previous) as session:
+    with connect(endpoint, nodes.header, "writer" if writer else None) as session:
         if writer:
-            nodes.generation += 1
+            handoff(session, nodes.header)
         yield session
+
+
+def observed(session):
+    print("OWNER", file=session.process.stdin, flush=True)
+    return grant(session.line(), "OWNER")
+
+
+def refuse(session, previous, successor, expected):
+    print("ACQUIRE", *previous, successor, file=session.process.stdin, flush=True)
+    require(session.line() == expected, "unexpected grant on an ineligible connection or predecessor")
+
+
+def interrupt_supervisors(prior, uncertain, header, endpoint):
+    with connect(endpoint, header, "writer") as delayed:
+        handoff(delayed, header, "prepared")
+        saved = (WRITER / "owner").read_bytes()
+        previous = observed(prior)
+        require(previous == tuple(prior.grant), "unsent transfer changed ownership")
+        handoff(uncertain, header, "sent")
+        # The second supervisor has exited. Only the test harness reads
+        # its reply. Recovery must not be told who won the race.
+        applied = grant(uncertain.line(), "GRANTED")
+        require(saved == (WRITER / "owner").read_bytes(), "retry replaced the prepared transfer")
+        require(observed(prior) == applied, "unacknowledged grant absent")
+        refuse(delayed, previous, applied[1], "FENCED")
+        refuse(prior, applied, previous[1], "READ_ONLY")
+    # The right version on the wrong lineage still cannot take over.
+    with connect(endpoint, header, "writer") as foreign:
+        refuse(foreign, (-1, applied[1]), previous[1], "CONFLICT")
+        refuse(foreign, (applied[0], previous[1]), applied[1], "FENCED")
+    return applied
 
 
 def inventory():
@@ -278,16 +349,27 @@ def rehearse(nodes, plan, cut):
         for _ in range(cut // plan["batch"]):
             times.append(deliver(prior, state))
         next_event = state.proposal()
-        # Both connections know the exact same predecessor. A read by
-        # the prior writer must not refresh its authority to append.
-        with client(nodes, before, writer=True) as session:
-            require(prior.read(*state.position) == ([], state.position), "handoff changed journal")
-            prior.append(next_event)
-            require(prior.line() == "FENCED", "retired writer committed at current position")
-            require(session.read(*state.position) == ([], state.position), "fenced proposal became visible")
-            measurements.update(fencedWriterAt=state.position[0])
+        with connect(address(before), nodes.header, "writer") as uncertain:
+            lost = interrupt_supervisors(prior, uncertain, nodes.header, address(before))
             start = time.monotonic()
-            lose_leader(nodes, before, session, next_event)
+            with client(nodes, before, writer=True) as session:
+                require(session.source == "LostReply" and session.grant[0] == lost[0] + 1,
+                        "replacement adopted the unacknowledged grant")
+                # Discard the writer. Recover the contested proposal from
+                # the store after fencing both former connections.
+                state = Partition.restart(plan, session.stream, inventory)
+                proposed = state.proposal()
+                require(proposed == next_event, "new writer proposed a different issue")
+                next_event = proposed
+                measurements.update(supervisorMs=elapsed(start), lostGeneration=lost[0],
+                                    replacementGeneration=session.grant[0], fencedWriterAt=state.position[0])
+                for old in (prior, uncertain):
+                    require(old.read(*state.position) == ([], state.position), "handoff changed journal")
+                    old.append(next_event)
+                    require(old.line() == "FENCED", "retired writer committed at current position")
+                require(session.read(*state.position) == ([], state.position), "fenced proposal became visible")
+                start = time.monotonic()
+                lose_leader(nodes, before, session, next_event)
 
     leader = nodes.leader()
     measurements.update(secondLeader=leader, electionMs=elapsed(start))
@@ -346,7 +428,7 @@ def rehearse(nodes, plan, cut):
         outputs = inventory()
         Path("interrupted.json").write_bytes(encode(state.packet(outputs)) + b"\n")
         # Neither new process inherits the owner's view of missing work.
-        # The supervisor retains the pin and keeps the writer idle.
+        # The test harness retains the pin and keeps the writer idle.
         driver = [sys.executable, "-BS", __file__]
         args = [pin, str(leader)]
         interrupted = subprocess.run([*driver, "interrupt", *args], timeout=12)
@@ -407,19 +489,20 @@ def rehearse(nodes, plan, cut):
     for i in peers.IDS:
         nodes.start(i)
     nodes.leader()
-    with connect(nodes.addresses, "0" * 64, nodes.generation, refusal="CONFLICT"):
+    with connect(nodes.addresses, "0" * 64, "writer", refusal="CONFLICT"):
         pass
-    with connect(nodes.addresses, nodes.header, 0, refusal="FENCED"):
+    with connect(nodes.addresses, nodes.header, nodes.initial, refusal="FENCED"):
         pass
     for peer in peers.IDS:
         with client(nodes, peer, writer=peer == peers.IDS[0]) as session:
             recovered = audit(session, plan, state.position)
             if peer == peers.IDS[0]:
+                measurements["writerGeneration"] = session.grant[0]
                 # An identical first record cannot be retried on another registration.
                 first = Partition(plan).proposal()
                 session.append(first._replace(previous="0" * 64))
                 require(session.line() == "CONFLICT", "first retry bypassed the original header")
-    measurements.update(writerGeneration=nodes.generation, restartMs=elapsed(start),
+    measurements.update(restartMs=elapsed(start),
                         ordinaryBatches=len(times), ordinaryMs=round(sum(times), 2))
     if times:
         measurements.update(medianBatchMs=statistics.median(times), p95BatchMs=sorted(times)[int(.95 * len(times))])
@@ -455,6 +538,9 @@ def rebuild(nodes, plan, backup):
 
 
 def main():
+    if len(sys.argv) == 6 and sys.argv[1] == "supervise":
+        supervise(*sys.argv[2:])
+        return
     plan = json.loads(Path("plan.json").read_bytes())
     if len(sys.argv) == 4 and sys.argv[1] in ("interrupt", "replace"):
         replacement(plan, sys.argv[2], int(sys.argv[3]), interrupt=sys.argv[1] == "interrupt")
@@ -464,6 +550,10 @@ def main():
     Path("inbox").mkdir()
     with peers.cluster() as nodes:
         nodes.header = Partition(plan).position[1]
+        nodes.initial = ownership.install(WRITER, nodes.header)
+        with connect(nodes.addresses, nodes.header, nodes.initial) as registration:
+            require(observed(registration) == (0, nodes.initial), "unexpected initial writer")
+            refuse(registration, (0, nodes.initial), nodes.header, "READ_ONLY")
         if Path("backup.json").exists():
             packet, measurements = rebuild(nodes, plan, json.loads(Path("backup.json").read_bytes()))
         else:

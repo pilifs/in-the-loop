@@ -727,9 +727,11 @@ The [format adapter](engine/bridge/src/inbox.rs) binds exact request bytes and d
 Inside the isolated rehearsal, the [delivery adapter](engine/bridge/src/replica.rs) stages each issue and acknowledgement with the [conditional writer](engine/src/journal/conditional.rs).
 The [script](llm-dlc/tools/loop_review/quorum/partition.py) transfers its sealed binary frame unchanged. The engine checks the store head, exact suffix and sink inventory before resolving a lost reply.
 ZooKeeper records the initial header digest at registration and commits the whole-frame digest with each record at the expected version.
-The [rehearsal supervisor](llm-dlc/tools/loop_review/quorum/driver.py) separately names the writer generation being replaced.
-The new connection takes that generation forward by a conditional update. Every append transaction also checks the connection's generation.
-A previous writer can still read the current position. It cannot append there. An uncertain handoff stops the rehearsal.
+The [supervisor](llm-dlc/tools/loop_review/quorum/ownership.py) locks and syncs a local ownership record across each exchange.
+It uses the engine handoff through the bridge or the independent Python reader.
+The peer checks the predecessor stamp and conditionally advances its version. Each append checks that version in the same transaction as the journal update.
+The driver interrupts a supervisor before the swap and a second supervisor before reading the reply, retaining the old connections to test their exclusion.
+A fresh supervisor must win another grant and the driver must reconstruct the same next request after a fenced read.
 Clients check the registration on reconnect and the predecessor on every conditional write, including a duplicate of the first record.
 The engine separately checks each payload commitment and the position of each delivery.
 The driver publishes only missing committed files during recovery and syncs the directory before acknowledging the batch.
@@ -1371,7 +1373,7 @@ Publishing guarded evidence to production still needs separate long-lived key cu
 
 | Open question | Where to check progress |
 |---|---|
-| When can agents rely on a shared event service? | The [engine](engine/README.md) runs in process. The [local rehearsal](llm-dlc/tools/loop_review/recovery.md#hand-off-a-writer) fences superseded connections and recovers committed deliveries. The supervisor stays alive throughout. Durable recovery of ownership, authority at external sinks and recovery across independent hosts remain open. |
+| When can agents rely on a shared event service? | The [engine](engine/README.md) runs in process. The [local rehearsal](llm-dlc/tools/loop_review/recovery.md#hand-off-a-writer) fences superseded connections and recovers committed deliveries. It recovers the supervisor from an intact local ownership record. Loss of that directory, authority at external sinks and recovery across independent hosts remain open. |
 | When does whole-brief execution become the ordinary multi-PR default? | The live gate needs a due ordinary commission, one internal generator and at least two runnable PRs with job-backed reviews from the same domain session. The rollout command verifies provider turns, landed receipts, interleaving and two independently collected case reviews before committing the default for new commissions. [Acceptance contract](llm-dlc/loops/17-one-session-per-brief-phase.md) |
 | What storage policy remains for the operator? | Spring Boot uses the mounted data drive after a verified rollback and cold recovery. The report-only user timers remain active until the operator accepts the system services under their dedicated identity. Fleet migration, enforced floors, production purge and hard write quotas are operator decisions. Quotas need a separate ceiling test, and durable recycle sizing needs more release days. [Two-drive evaluation](llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief-results.md) |
 | Which new PRs reach a formal result from the URL alone? | The repository-operated Proof Workflow takes the URL and returns a revision-bound report. Its calibration produced fresh strict proofs and a replayed counterexample. A previously unworked CLI change produced finite evidence and an explicit checker stop. Generalization of automatic intent and caller selection remains open. [Project workflow results](llm-dlc/loops/in-the-loop-project-pr-proof-workflow-brief-results.md) · [Blind caller results](llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief-results.md#recovery-of-customer-intent) |
