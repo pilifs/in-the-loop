@@ -289,7 +289,7 @@ def test_costs_outputs(authority, revision, folder):
     _, regular_paths = _tree_entries(authority, revision)
     needed = []
     for path in regular_paths:
-        if path == "lib/tests/costs.json" or path.startswith("verification/test-costs/"):
+        if path in ("lib/Cargo.toml", "lib/tests/costs.json") or path.startswith("verification/test-costs/"):
             needed.append(path)
         elif (path.startswith(("lib/src/", "lib/tests/")) and path.endswith(".rs")) or ENGINE_COST_INPUT.fullmatch(path):
             needed.append(path)

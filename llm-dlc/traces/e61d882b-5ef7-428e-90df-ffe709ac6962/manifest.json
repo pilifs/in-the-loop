@@ -12,37 +12,37 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-16T14:24:53.805Z",
-  "duration_seconds": 2512030,
+  "ended": "2026-12-17T14:35:25.465Z",
+  "duration_seconds": 2599062,
   "stats": {
-    "turns": 909,
-    "api_calls": 10824,
-    "tool_calls": 9372,
-    "tool_errors": 90,
-    "compactions": 40,
+    "turns": 921,
+    "api_calls": 11041,
+    "tool_calls": 9578,
+    "tool_errors": 91,
+    "compactions": 41,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 125481,
-      "output_tokens": 7415401,
-      "cache_read_input_tokens": 3414179968,
-      "cache_creation_input_tokens": 20799548
+      "input_tokens": 126033,
+      "output_tokens": 7667377,
+      "cache_read_input_tokens": 3479852131,
+      "cache_creation_input_tokens": 21370712
     }
   },
   "tools": {
-    "Bash": 8511,
+    "Bash": 8711,
     "SendMessage": 290,
     "Edit": 133,
     "Read": 118,
     "Write": 117,
-    "ToolSearch": 55,
+    "ToolSearch": 57,
     "AskUserQuestion": 29,
     "ListAgents": 23,
     "TaskStop": 21,
     "Agent": 18,
-    "CronCreate": 15,
-    "CronDelete": 13,
+    "CronCreate": 16,
+    "CronDelete": 15,
     "Monitor": 13,
-    "CronList": 7,
+    "CronList": 8,
     "Skill": 3,
     "PushNotification": 2,
     "ScheduleWakeup": 2,
@@ -761,24 +761,38 @@
     {
       "index": 40,
       "started": "2026-12-16T11:43:08.917Z",
-      "ended": "2026-12-16T14:24:53.805Z",
-      "turns": 3,
-      "api_calls": 40,
+      "ended": "2026-12-17T01:56:28.154Z",
+      "turns": 8,
+      "api_calls": 140,
       "usage": {
-        "input_tokens": 96,
-        "output_tokens": 51729,
-        "cache_read_input_tokens": 7319652,
-        "cache_creation_input_tokens": 231406
+        "input_tokens": 350,
+        "output_tokens": 164335,
+        "cache_read_input_tokens": 42589432,
+        "cache_creation_input_tokens": 443891
       },
-      "peak_context_tokens": 252866
+      "peak_context_tokens": 466865
+    },
+    {
+      "index": 41,
+      "started": "2026-12-17T01:56:29.001Z",
+      "ended": "2026-12-17T14:35:25.465Z",
+      "turns": 7,
+      "api_calls": 117,
+      "usage": {
+        "input_tokens": 298,
+        "output_tokens": 139370,
+        "cache_read_input_tokens": 30402383,
+        "cache_creation_input_tokens": 358679
+      },
+      "peak_context_tokens": 380786
     }
   ],
   "log": {
-    "sha256": "d6025db3585c6369ba3beb964ad299da27c813866e968a3a336bd1075609e20b",
-    "bytes": 50949587,
-    "lines": 49302,
+    "sha256": "20c2a52e1bd6e6182cd7330a1f664c1d7286a198f8b5193e48830b85a2d83169",
+    "bytes": 52368777,
+    "lines": 50422,
     "gzip_bytes": null,
-    "cutId": "f1fd5b0222d38b8e24843f8a20c80eb45186a257038e73504a6230fed28b12f1",
+    "cutId": "d2a5a7abdb52ea9cb808c94ec4d85ae4c7690db84380d0ae872fe6f0a2b534e6",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -44536,6 +44550,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "d6025db3585c6369ba3beb964ad299da27c813866e968a3a336bd1075609e20b"
+    },
+    {
+      "change_id": "xyrltlxptprxyuvvpkyvqkvrlqksrklu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep engine test coverage across sparse inventory renders",
+      "body": "A running pre-split renderer supplied only the verifier Rust files and erased the engine rows after landing. Carry the same revision's engine test names, calls and ignore declarations across that partial input. Complete renders supply the manifests and take removals from source. Both paths now produce identical inventory bytes with all 174 engine tests.\n\nThe inventory lint passed. All 184 selected suites passed, including one verified retry of the Antigravity loop stand-in.",
+      "log_sha256": "20c2a52e1bd6e6182cd7330a1f664c1d7286a198f8b5193e48830b85a2d83169"
     }
   ],
   "logs": {
@@ -55603,6 +55625,15 @@
       "lines": 49302,
       "gzip_bytes": null,
       "cutId": "f1fd5b0222d38b8e24843f8a20c80eb45186a257038e73504a6230fed28b12f1",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "20c2a52e1bd6e6182cd7330a1f664c1d7286a198f8b5193e48830b85a2d83169": {
+      "url": null,
+      "bytes": 52368777,
+      "lines": 50422,
+      "gzip_bytes": null,
+      "cutId": "d2a5a7abdb52ea9cb808c94ec4d85ae4c7690db84380d0ae872fe6f0a2b534e6",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

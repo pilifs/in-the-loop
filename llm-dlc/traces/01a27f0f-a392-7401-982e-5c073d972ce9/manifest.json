@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T13:50:37.001Z",
-  "ended": "2026-12-17T14:28:54.295Z",
-  "duration_seconds": 88697,
+  "ended": "2026-12-17T14:37:53.821Z",
+  "duration_seconds": 89237,
   "stats": {
     "turns": 4,
-    "api_calls": 255,
-    "tool_calls": 420,
-    "tool_errors": 13,
+    "api_calls": 291,
+    "tool_calls": 487,
+    "tool_errors": 15,
     "compactions": 1,
     "peak_context_tokens": 273871,
     "usage": {
-      "input_tokens": 735342,
-      "output_tokens": 104365,
-      "cache_read_input_tokens": 39095183,
+      "input_tokens": 774873,
+      "output_tokens": 113186,
+      "cache_read_input_tokens": 48226336,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 205,
-    "Bash": 192,
+    "exec": 241,
+    "Bash": 223,
     "followup_task": 14,
     "send_message": 4,
     "spawn_agent": 3,
@@ -56,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-17T13:47:26.862Z",
-      "ended": "2026-12-17T14:28:54.295Z",
+      "ended": "2026-12-17T14:37:53.821Z",
       "turns": 1,
-      "api_calls": 109,
+      "api_calls": 145,
       "usage": {
-        "input_tokens": 229828,
-        "output_tokens": 45427,
-        "cache_read_input_tokens": 15565888,
+        "input_tokens": 269359,
+        "output_tokens": 54248,
+        "cache_read_input_tokens": 24697041,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 228349
+      "peak_context_tokens": 267603
     }
   ],
   "log": {
-    "sha256": "c313b6471f582cc9455aecf6fa7bd77c43fc43afe718aa2f5da4b930e4f79366",
-    "bytes": 3835509,
-    "lines": 2166,
+    "sha256": "d0dd0e44fc74fc282c83369abf6cbb6c69880836f7cde4251c9a2189f04feb4a",
+    "bytes": 4188329,
+    "lines": 2447,
     "gzip_bytes": null,
-    "cutId": "296430b4f05470224a3aabeade783df75bea8aed2863c8071aab1bf54429a490",
+    "cutId": "3ead42db9fa7e346f92a303cda4777e62fa647b62a3e78e5679e91332c5fa795",
     "generation": 1,
     "stream": "01a27f0f-a392-7401-982e-5c073d972ce9"
   },
@@ -118,6 +118,14 @@
       "summary": "Complete the engine contract suite move out of the verifier",
       "body": "The scoped writer took the destination of the detected rename and left the original target in the working change. Remove that target and restore the test inventory for the two independent Cargo workspaces. The resulting source tree matches the 3,607-test run, with the trace manifest as the only difference. The cost lint and 29 focused tests passed again.",
       "log_sha256": "c313b6471f582cc9455aecf6fa7bd77c43fc43afe718aa2f5da4b930e4f79366"
+    },
+    {
+      "change_id": "xyrltlxptprxyuvvpkyvqkvrlqksrklu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep engine test coverage across sparse inventory renders",
+      "body": "A running pre-split renderer supplied only the verifier Rust files and erased the engine rows after landing. Carry the same revision's engine test names, calls and ignore declarations across that partial input. Complete renders supply the manifests and take removals from source. Both paths now produce identical inventory bytes with all 174 engine tests.\n\nThe inventory lint passed. All 184 selected suites passed, including one verified retry of the Antigravity loop stand-in.",
+      "log_sha256": "d0dd0e44fc74fc282c83369abf6cbb6c69880836f7cde4251c9a2189f04feb4a"
     }
   ],
   "logs": {
@@ -163,6 +171,15 @@
       "lines": 2166,
       "gzip_bytes": null,
       "cutId": "296430b4f05470224a3aabeade783df75bea8aed2863c8071aab1bf54429a490",
+      "stream": "01a27f0f-a392-7401-982e-5c073d972ce9",
+      "generation": 1
+    },
+    "d0dd0e44fc74fc282c83369abf6cbb6c69880836f7cde4251c9a2189f04feb4a": {
+      "url": null,
+      "bytes": 4188329,
+      "lines": 2447,
+      "gzip_bytes": null,
+      "cutId": "3ead42db9fa7e346f92a303cda4777e62fa647b62a3e78e5679e91332c5fa795",
       "stream": "01a27f0f-a392-7401-982e-5c073d972ce9",
       "generation": 1
     }

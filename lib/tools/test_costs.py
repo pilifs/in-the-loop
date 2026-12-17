@@ -511,6 +511,15 @@ def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, list
     historical = (root / cost_observations.BASELINE).is_file()
     tests = {"rust": rust_tests, "python": py_tests}
     if historical and not fetch and tuple(exclude) == ("test-cost",):
+        # A renderer started before the workspace split supplies only lib's
+        # Rust files, neither manifest, and the prior inventory at this exact
+        # revision. Recover static inputs for the omitted workspace only.
+        # Recompute tiers, timings and authorizations from the usual evidence.
+        if previous and not (root / "lib/Cargo.toml").exists() and not (root / "engine/Cargo.toml").exists():
+            rust_tests.extend(
+                {"file": r["file"], "name": r["name"], "calls": r["calls"], "ignore": r.get("ignored")}
+                for r in previous["rust"] if r["file"].startswith("engine/")
+            )
         frozen = cost_observations.baseline(root)
         samples = cost_observations.project(root, frozen, tests, ci.cost)
         previous = cost_observations.decisions(root, frozen)

@@ -229,6 +229,30 @@ class Calls(unittest.TestCase):
         [(event, _)] = tc.cost_observations.events(self.root)
         self.assertEqual(event["identity"]["file"], rel)
 
+    def test_sparse_renderer_preserves_engine_inputs_until_it_supplies_the_workspace(self):
+        import gzip
+        baseline = self.root / tc.cost_observations.BASELINE
+        baseline.parent.mkdir(parents=True)
+        with gzip.open(baseline, "wt") as f:
+            json.dump({"evidence": {"rust": {}, "python": {}}, "read": {},
+                       "exceptions": {"rust": [], "python": []}}, f)
+        old = {"rust": [{"file": "engine/cli/tests/events.rs", "name": "events",
+                         "calls": ["process"], "tier": "unit"}]}
+        def rows():
+            return [(r["name"], r["tier"]) for r in tc.estimate(self.root, previous=old)["rust"]
+                    if r["file"].startswith("engine/")]
+        # Even the earlier projection copies Python files from every workspace.
+        (self.root / "engine").mkdir()
+        (self.root / "engine/reader.py").touch()
+        self.assertEqual(rows(), [("events", "tool")])
+        # A complete input can really remove the engine or replace a test.
+        (self.root / "lib/Cargo.toml").touch()
+        self.assertEqual(rows(), [])
+        (self.root / "engine/tests").mkdir(parents=True)
+        (self.root / "engine/Cargo.toml").touch()
+        (self.root / "engine/tests/core.rs").write_text("#[test]\nfn current() {}\n")
+        self.assertEqual(rows(), [("current", "unit")])
+
     def test_what_each_python_test_calls(self):
         tests = {t["name"]: t for t in ci.python_tests(self.root, [self.root / "examples/tools/test_made_up.py"])}
         self.assertEqual(sorted(tests), ["Base.test_inherited", "Spawning.test_a_mocked_process_is_not_a_call",
