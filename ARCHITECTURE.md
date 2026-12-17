@@ -322,6 +322,9 @@ The [scoped reader](engine/python/itl_share.py) rechecks a numbered projection o
 It binds the graph and proposal independently of each opening. The recipient checks the selected commitments and treats hidden observations as gaps.
 The sender replays returned exceptions against both the disclosed view and the original inventory. Only the sender holds the private recipe.
 An inventory with choices includes the ordered candidates and their eligibility in its v2 digest.
+The v4 inventory binds named selected files to their respective candidate artifacts. A known late receipt must support its file.
+The client rejects files depending on observations beyond their decision or arrival boundary.
+The fork index checks the shared inputs of each changed choice once and compares each file independently.
 The client checks each Rust selection independently before comparing selection values, conditional byte transfers and dependent claims under the proposed ranks.
 For a local trial it checks both forecasts against the same original claims. A finding binds the selected experiment, the two comparisons and the outcomes that regained support or became unknown.
 The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.

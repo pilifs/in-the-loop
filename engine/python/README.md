@@ -108,6 +108,46 @@ A proposed comparison must intercept a change or supply indispensable evidence f
 For example, if `bytes/check` relies only on a now restored setup, it no longer needs replacement.
 Remove that redundant pair. Missing evidence on either side of a proposed transfer still prevents it.
 
+## What if only some files match?
+
+Give each file from a single choice a name. A checker may read just a summary while a reviewer also needs the details or the identity of the winning attempt.
+
+```python
+from hashlib import sha256
+from itl import Choice, Claim, History, Node, Output
+
+nodes = [Node("first"), Node("retry")]
+outputs = []
+for name, values in {"total": [b"1", b"1"], "details": [b"failed", b"passed"]}.items():
+    sources = {}
+    for candidate, value in zip(["first", "retry"], values):
+        sources[candidate] = name + "/" + candidate
+        nodes.append(Node(sources[candidate], [candidate], kind="artifact",
+                          sha256=sha256(value).hexdigest()))
+    outputs.append(Output(name, "pick", sources))
+
+pick = Choice("pick", [("retry", 2), ("first", 1)])
+claims = [Claim("count", ["total"]), Claim("result", ["details"]),
+          Claim("credit", ["total"], context=["pick"])]
+with History(nodes, claims, choices=[pick], outputs=outputs, revision="files/v1") as h:
+    review = h.reselect("listed")
+    print(review.outputs["details"])         # different
+    print(review.outputs["total"])           # matched
+    print(review.impact.status("count"))     # supported
+    print(review.impact.status("credit"))    # reopened
+    h.check(review.receipt(), expected=review.question)
+```
+
+Each `Output` creates one artifact. Map only the files actually observed, each with a direct dependency on its candidate.
+The output report gives both source names and one of `same` (original choice and file still supported),
+`matched` (independently checked equality), `different` (checked mismatch) or `unknown` (no justified comparison).
+For instance, withholding `details/retry` keeps the count supported. It leaves the result reopened with an unknown file comparison.
+Withholding the candidate `retry` leaves the decision itself unknown.
+With late arrivals, each source must also depend directly on its receipt and be available by its recorded arrival.
+The original candidates' files must be available at the original choice.
+The v4 inventory binds the file mappings. The selection receipt checks the parent pin, decisions and transfers.
+You can use named files alongside `pass_bytes=True`. The local command harness still observes one output per invocation.
+
 ## Wait for a pending result
 
 After the [two-terminal example](../cli/README.md#what-if-we-waited), use the same IDs and saved head.

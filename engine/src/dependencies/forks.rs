@@ -134,23 +134,34 @@ impl Forks {
     fn supported(&self, matches: &[(u32, u32)], guards: &[(u32, u32)], offers: &[(u32, u32)]) -> Vec<bool> {
         let n = self.children.len();
         let mut replaced = vec![false; n];
-        let mut guard = vec![None; n];
         for &(old, _) in matches { replaced[old as usize] = true; }
-        for &(choice, old) in guards { guard[choice as usize] = Some(old); }
 
         let mut degree: Vec<usize> = self.marks.iter()
             .map(|mask| usize::from(mask & (BASE | GAP | EDIT) != 0)).collect();
         let mut extra = vec![Vec::new(); n];
         for &(old, new) in matches {
-            extra[new as usize].push(old);
+            extra[new as usize].push(old as usize);
             degree[old as usize] += 1;
+        }
+        // One internal vertex per decision. It becomes ready when every
+        // selection input is ready, even though the decision itself changed.
+        // Do not materialize inputs × outputs edges for wide choices.
+        let mut guard = vec![None; n];
+        for &(choice, old) in guards {
+            let gate = *guard[choice as usize].get_or_insert_with(|| {
+                extra.push(Vec::new());
+                degree.push(0);
+                degree.len() - 1
+            });
+            degree[old as usize] += 1;
+            extra[gate].push(old as usize);
         }
         for (i, children) in self.children.iter().enumerate() {
             for &child in children {
                 if !replaced[child as usize] { degree[child as usize] += 1; }
-                if let Some(old) = guard[child as usize] {
-                    degree[old as usize] += 1;
-                    extra[i].push(old);
+                if let Some(gate) = guard[child as usize] {
+                    degree[gate] += 1;
+                    extra[i].push(gate);
                 }
             }
         }
@@ -161,14 +172,14 @@ impl Forks {
             alternatives.resize_with(n, Vec::new);
             for &(old, new) in offers { alternatives[new as usize].push(old); }
         }
-        let mut queue: Vec<_> = (0..n).filter(|&i| degree[i] == 0).collect();
+        let mut queue: Vec<_> = (0..degree.len()).filter(|&i| degree[i] == 0).collect();
         let mut pos = 0;
         while pos < queue.len() {
             let i = queue[pos];
             pos += 1;
-            let ordinary = self.children[i].iter().filter(|&&k| !replaced[k as usize]);
-            for &child in ordinary.chain(&extra[i]) {
-                let k = child as usize;
+            let ordinary = self.children.get(i).into_iter().flatten()
+                .map(|&k| k as usize).filter(|&k| !replaced[k]);
+            for k in ordinary.chain(extra[i].iter().copied()) {
                 if degree[k] == 0 { continue; }
                 degree[k] -= 1;
                 if degree[k] == 0 { queue.push(k); }
@@ -183,12 +194,12 @@ impl Forks {
                 }
             }
         }
-        degree.into_iter().map(|d| d == 0).collect()
+        degree.into_iter().take(n).map(|d| d == 0).collect()
     }
 
     /// Reconsider each changed selection as earlier byte matches restore
     /// its prerequisites. Offers are (decision, original bytes, new bytes).
-    /// Decisions must have one output each, and a live edit at the decision.
+    /// Each distinct target must be a direct output of the edited decision.
     pub fn choices(&mut self, changed: &[u32], withheld: &[u32], offers: &[(u32, u32, u32)])
         -> Result<Impact, Invalid>
     {
@@ -197,16 +208,16 @@ impl Forks {
         if offers.is_empty() { return Ok(initial); }
         let n = self.children.len();
         let mut offered = vec![false; n];
-        let mut target = vec![false; n];
+        let mut target = vec![None; n];
         let mut matches = vec![];
         let mut guards = vec![];
         for &(choice, old, new) in offers {
             for id in [choice, old, new] {
                 if id as usize >= n { return Err(Invalid::Graph(Error::Unknown(id))); }
             }
-            if std::mem::replace(&mut offered[choice as usize], true) { return Err(Invalid::Duplicate(choice)); }
-            if std::mem::replace(&mut target[old as usize], true) { return Err(Invalid::Duplicate(old)); }
-            if self.marks[choice as usize] & EDIT == 0 || !self.children[choice as usize].contains(&old) {
+            offered[choice as usize] = true;
+            if target[old as usize].replace(choice).is_some() { return Err(Invalid::Duplicate(old)); }
+            if self.marks[choice as usize] & EDIT == 0 {
                 return Err(Invalid::Unsupported(choice));
             }
             for id in [old, new] {
@@ -217,6 +228,16 @@ impl Forks {
                 matches.push((old, new));
                 guards.push((choice, old));
             }
+        }
+        for (choice, children) in self.children.iter().enumerate() {
+            if !offered[choice] { continue; }
+            for &id in children {
+                let source = &mut target[id as usize];
+                if *source == Some(choice as u32) { *source = None; }
+            }
+        }
+        if let Some(choice) = target.into_iter().flatten().next() {
+            return Err(Invalid::Unsupported(choice));
         }
         let ready = self.supported(&matches, &guards, &[]);
         for (i, children) in self.children.iter().enumerate() {

@@ -266,6 +266,31 @@ fn chained_transfers_need_a_grounded_source_and_every_selection_input() {
 }
 
 #[test]
+fn one_choice_can_supply_independent_outputs_with_a_shared_prerequisite() {
+    // The second file reads the first selected file. File 3 differs.
+    // The selection itself requires observation 7 in addition to 8.
+    let graph = Graph::new(&[vec![7, 8], vec![0], vec![0], vec![0], vec![], vec![1],
+        vec![], vec![], vec![], vec![0, 1], vec![1, 2]]).unwrap();
+    let files = [(1, [1;32]), (2, [2;32]), (3, [3;32]), (4, [1;32]), (5, [2;32]), (6, [4;32])];
+    let mut index = Forks::new(&graph, &[], &files).unwrap();
+    let offers = [(0, 3, 6), (0, 2, 5), (0, 1, 4)];
+    let result = index.choices(&[0], &[], &offers).unwrap();
+    assert_eq!(result.transferred, [(1, 4), (2, 5)]);
+    assert_eq!(result.different, [(3, 6)]);
+    assert_eq!(result.affected, [0, 3, 9]);
+    let partial = index.choices(&[0], &[5], &offers).unwrap();
+    assert_eq!(partial.transferred, [(1, 4)]);
+    assert!(partial.affected.contains(&10));
+    for missing in [4, 7, 8] {
+        assert!(index.choices(&[0], &[missing], &offers).unwrap().transferred.is_empty());
+    }
+    assert!(index.choices(&[0, 7], &[], &offers).unwrap().transferred.is_empty());
+    assert!(matches!(index.choices(&[0], &[], &[(0, 1, 4), (0, 1, 5)]), Err(Invalid::Duplicate(1))));
+    assert!(matches!(index.choices(&[0], &[], &[(0, 1, 4), (0, 5, 2)]), Err(Invalid::Unsupported(0))));
+    assert_eq!(index.choices(&[0], &[], &offers).unwrap(), result);
+}
+
+#[test]
 fn each_single_match_must_cover_every_edited_path_and_leave_no_gap() {
     use itl_engine::dependencies::forks::SingleMatches;
     // Declared out of order. Two arms share output 6. Local changes to

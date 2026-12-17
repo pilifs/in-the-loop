@@ -296,6 +296,72 @@ def check_chained_choices(binary):
             assert view.impact.status("c0") != "supported"
 
 
+def check_outputs(binary):
+    from itl import Output
+    from itl_share import Review, read
+    def file(name, *parents, pin="a"):
+        return Node(name, parents, kind="artifact", sha256=pin*64)
+    choice = Choice("pick", [("retry", 2), ("first", 1)], pass_bytes=True)
+    nodes = [Node("first"), Node("retry"), file("bytes/first", "first"), file("bytes/retry", "retry", pin="b"),
+             file("log", "first"), file("a", "first"), file("b", "retry"),
+             file("x", "first"), file("y", "retry", "counts")]
+    outputs = [Output("rows", "pick", {"first": "x", "retry": "y"}),
+               Output("counts", "pick", {"first": "a", "retry": "b"}),
+               Output("notes", "pick", {"first": "log"})]
+    claims = [Claim(k, [k]) for k in ("pick", "bytes/pick", "counts", "rows", "notes")]
+    claims.append(Claim("both", ["counts", "rows"], context=["pick"]))
+
+    def history(files=outputs, steps=nodes):
+        return History(steps, claims, revision="named", choices=[choice], outputs=files, binary=binary)
+
+    with history() as h, History.restore(h.export(), expected=h.pin, binary=binary) as peer:
+        assert json.loads(h.export())["schema"] == "itl-history/v4"
+        assert all(f.status == "same" for f in h.reselect().outputs.values())
+        result = h.reselect("listed")
+        assert result.impact.transferred == (("counts", "b"), ("rows", "y"))
+        assert result.impact.different == (("bytes/pick", "bytes/retry"),)
+        assert result.impact.summary()["supported"] == 2 and result.impact.status("both") == "reopened"
+        assert {k: f.status for k, f in result.outputs.items()} == {
+            "counts": "matched", "rows": "matched", "notes": "unknown", "bytes/pick": "different"}
+        assert result.outputs["notes"].proposed is None and result.outputs["rows"].previous == "x"
+        assert peer.check(result.receipt(), expected=result.question).outputs == result.outputs
+        assert h.reselect("listed", chain=False).impact.transferred == (("counts", "b"),)
+        assert h.reselect("listed", withhold=["y"]).impact.transferred == (("counts", "b"),)
+        assert not h.reselect("listed", withhold=["b"]).impact.transferred
+        assert h.reselect("listed", withhold=["retry"]).decisions["pick"].status == "unknown"
+        shared = Review(result.impact, protect=["counts"])
+        assert set(shared.slots) == {"counts", "pick", "a", "b", "first", "retry"}
+        with read(shared.export(reveal=shared.slots.keys() - {"b"}), expected=shared.pin, binary=binary) as partial:
+            assert partial.unverified and partial.impact.status("c0") == "reopened"
+        with history([*outputs[:-1], Output("notes", "pick", {})]) as missing:
+            assert missing.reselect().impact.status("notes") == "unknown"
+            refused(lambda: missing.check(result.receipt()))
+    for bad in ({"retry": "x"}, {"first": "retry"}, {"first": "unknown"}, {"other": "a"}):
+        refused(lambda: history(outputs + [Output("extra", "pick", bad)]))
+    refused(lambda: Output("extra", "pick", [("first", "a"), ("first", "x")]))
+    refused(lambda: history(outputs + [Output("extra", "wrong", {})]))
+    refused(lambda: history(outputs + [Output("counts", "pick", {})]))
+    # Files are evidence at a decision boundary. Even an indirect dependency
+    # on a receipt arriving after that boundary cannot justify a transfer.
+    pending = replace(choice, candidates=(("retry", "pending"), ("more", "pending"), ("first", 1)),
+                      order="listed")
+    arrivals = [Arrival("pick", k, "done/" + k, t, True) for k, t in [("retry", 2), ("more", 3)]]
+    base = [Node(k) for k in ("retry", "more", "first")] + [Node(a.receipt, [a.candidate]) for a in arrivals]
+    base += [Node("future", ["done/more"]), file("a", "first"), file("b", "retry", "done/retry"),
+             file("bytes/first", "first"), file("bytes/retry", "retry", "done/retry")]
+    def wait_history(steps):
+        return History(steps, [Claim("count", ["counts"])], revision="late", choices=[pending],
+                       outputs=[outputs[1]], arrivals=arrivals, binary=binary)
+    with wait_history(base) as h:
+        middle = h.reselect(wait_for={"pick": "retry"})
+        assert middle.outputs["counts"].status == "matched"
+        assert h.check(middle.receipt()).impact.status("count") == "supported"
+        assert not h.reselect(wait_all=True, withhold=["done/retry"]).impact.transferred
+    for name in ["a", "b", "bytes/first", "bytes/retry"]:
+        refused(lambda: wait_history([replace(n, needs=n.needs + ("future",)) if n.id == name else n for n in base]))
+    refused(lambda: wait_history([replace(n, needs=("retry",)) if n.id == "b" else n for n in base]))
+
+
 def check_arrivals(binary):
     names = ("preferred", "middle", "failed", "never", "first")
     nodes = [Node(k) for k in names] + [Node("done/" + k, [k]) for k in names[:-1]]
@@ -728,6 +794,7 @@ if __name__ == "__main__":
         check_study(sys.argv[1])
         check_choices(sys.argv[1])
         check_arrivals(sys.argv[1])
+        check_outputs(sys.argv[1])
         check_chained_choices(sys.argv[1])
         check_sharing(sys.argv[1])
         check_caps(sys.argv[1])

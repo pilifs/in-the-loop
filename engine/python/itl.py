@@ -139,6 +139,31 @@ class Choice:
 
 
 @dataclass(frozen=True)
+class Output:
+    """One selected file. Map candidates to their observed artifacts."""
+    id: str
+    choice: str
+    sources: tuple[tuple[str, str], ...]
+
+    def __post_init__(self):
+        _name(self.id)
+        _name(self.choice)
+        items = self.sources.items() if hasattr(self.sources, "items") else self.sources
+        pairs = tuple(sorted((_name(k), _name(v)) for k, v in items))
+        if len(dict(pairs)) != len(pairs):
+            raise ValueError("expected at most one file per candidate")
+        object.__setattr__(self, "sources", pairs)
+
+    def _node(self, winner, inputs):
+        key = dict(self.sources).get(winner)
+        if key is None:
+            return Node(self.id, [self.choice], kind="artifact", basis="selected", gap="missing selected output")
+        source = inputs[key]
+        return Node(self.id, [self.choice, key], kind="artifact", basis="selected",
+                    sha256=source.sha256, gap=None if source.sha256 else "missing selected output")
+
+
+@dataclass(frozen=True)
 class Arrival:
     """A later receipt for an originally pending candidate, on the same rank clock."""
     choice: str
@@ -171,6 +196,13 @@ class Selection:
 
 
 @dataclass(frozen=True)
+class FileChange:
+    previous: str | None
+    proposed: str | None
+    status: str
+
+
+@dataclass(frozen=True)
 class SelectionReview:
     impact: Impact
     decisions: MappingProxyType
@@ -181,6 +213,7 @@ class SelectionReview:
     windows: MappingProxyType
     wait_all: bool
     chain: bool
+    outputs: MappingProxyType
 
     def _waits(self):
         return {key: w.until for key, w in self.windows.items() if w.until is not None}
@@ -216,29 +249,42 @@ def _local(binary, directory, at, *options):
 class History:
     """A fixed inventory. The caller establishes the origin of its facts."""
 
-    def __init__(self, nodes, claims, *, revision, choices=(), arrivals=(), omitted=0, opaque=0, binary="itl"):
+    def __init__(self, nodes, claims, *, revision, choices=(), arrivals=(), outputs=(), omitted=0, opaque=0, binary="itl"):
         self._choices = _unique(choices, Choice)
-        if self._choices:
+        self._named = _unique(outputs, Output)
+        rows = {key: dict(c.candidates) for key, c in self.choices.items()}
+        files = []
+        if self._choices or self._named:
             nodes = list(nodes)
             self._base_count = len(nodes)
             inputs = _unique(nodes, Node)
+            winners = {k: c._winner(c._replay()) for k, c in self.choices.items()}
             for choice in self._choices.values():
                 nodes.append(choice._node())
                 if choice.pass_bytes:
-                    winner = choice._winner(choice._replay())
-                    source = inputs.get("bytes/" + winner) if winner else None
-                    if not source or source.kind != "artifact" or not source.sha256:
+                    output = Output("bytes/" + choice.id, choice.id,
+                                    {k: "bytes/" + k for k, rank in choice.candidates
+                                     if (type(rank) is int or rank == "pending") and "bytes/" + k in inputs})
+                    selected = output._node(winners[choice.id], inputs)
+                    if not selected.sha256:
                         raise ValueError("expected selected candidate bytes")
-                    for key, rank in choice.candidates:
-                        if type(rank) is int and (artifact := inputs.get("bytes/" + key)):
-                            if artifact.kind != "artifact" or key not in artifact.needs:
-                                raise ValueError("candidate output must depend on that candidate")
-                    nodes.append(Node("bytes/" + choice.id, [choice.id, source.id], kind="artifact",
-                                      basis="selected", sha256=source.sha256))
+                    files.append(output)
+                    nodes.append(selected)
+            for output in self._named.values():
+                if output.choice not in rows:
+                    raise ValueError("output names an unknown choice")
+                if any(src not in inputs for _, src in output.sources):
+                    raise ValueError("unknown candidate file")
+                nodes.append(output._node(winners[output.choice], inputs))
+                files.append(output)
+            for output in files:
+                for key, src in output.sources:
+                    if key not in rows[output.choice] or inputs[src].kind != "artifact" or key not in inputs[src].needs:
+                        raise ValueError("candidate output must depend on that candidate")
+        self._outputs = _unique(files, Output)
         self._nodes = _unique(nodes, Node)
         self._claims = _unique(claims, Claim)
         late, receipts = {}, {}
-        rows = {key: dict(c.candidates) for key, c in self.choices.items()}
         latest = {key: max((v for v in values.values() if type(v) is int), default=-1)
                   for key, values in rows.items()}
         for arrival in arrivals:
@@ -290,6 +336,7 @@ class History:
 
     nodes = property(lambda self: self._nodes)
     choices = property(lambda self: self._choices)
+    outputs = property(lambda self: self._outputs)
     arrivals = property(lambda self: self._arrivals)
     claims = property(lambda self: self._claims)
     revision = property(lambda self: self._revision)
@@ -298,6 +345,12 @@ class History:
     opaque = property(lambda self: self._opaque)
 
     def _check_arrivals(self, receipts):
+        files = defaultdict(list)
+        for output in self.outputs.values():
+            for candidate, src in output.sources:
+                if candidate in receipts and receipts[candidate] not in self.nodes[src].needs:
+                    raise ValueError("a late output must depend on its candidate and receipt")
+                files[output.choice, candidate].append(src)
         # Walk each choice's evidence from earliest to latest. An ancestor
         # examined at an earlier boundary needs no second visit later.
         for key, choice in self.choices.items():
@@ -317,8 +370,15 @@ class History:
                     seen.add(node)
                     todo.extend(self.nodes[node].needs)
             check(self.nodes[key].needs, -1)
-            for at, receipt in sorted((a.at, a.receipt) for a in pending.values() if a):
-                check([receipt], at)
+            # An output offered at this boundary cannot read a receipt
+            # that has yet to arrive, even through an intermediate step.
+            for k, rank in choice.candidates:
+                if type(rank) is int:
+                    check(files.get((key, k), ()), -1)
+            for a in sorted((a for a in pending.values() if a), key=lambda a: a.at):
+                check([a.receipt], a.at)
+                if a.eligible:
+                    check(files.get((key, a.candidate), ()), a.at)
 
     def _indices(self, names):
         try:
@@ -334,6 +394,8 @@ class History:
             data.update(schema="itl-history/v2", choices=[asdict(c) for c in self.choices.values()])
         if self.arrivals:
             data.update(schema="itl-history/v3", arrivals=[asdict(a) for a in self.arrivals.values()])
+        if self._named:
+            data.update(schema="itl-history/v4", outputs=[asdict(o) for o in self._named.values()])
         keys = self._keys[:self._base_count] if self.choices else self._keys
         return _encode(dict(data, nodes=[asdict(self.nodes[k]) for k in keys]))
 
@@ -345,6 +407,7 @@ class History:
         history = cls((Node(**n) for n in data["nodes"]), (Claim(**c) for c in data["claims"]),
                       choices=(Choice(**c) for c in data.get("choices", [])),
                       arrivals=(Arrival(**a) for a in data.get("arrivals", [])),
+                      outputs=(Output(**o) for o in data.get("outputs", [])),
                       revision=data["revision"], omitted=data["omitted"], opaque=data["opaque"], binary=binary)
         if history.export() != raw:
             raise ValueError("expected a canonical history")
@@ -550,7 +613,7 @@ class History:
         if type(chain) is not bool:
             raise ValueError("expected a Boolean transfer option")
         # One selected output cannot enable a second transfer by itself.
-        chain = chain and sum(c.pass_bytes for c in self.choices.values()) > 1
+        chain = chain and len(self.outputs) > 1
         ranks = {} if ranks is None else dict(ranks.items())
         if not ranks.keys() <= self.choices.keys():
             raise ValueError("unknown choice")
@@ -598,8 +661,18 @@ class History:
             decisions[key] = Selection(choice._winner(prior), None if blocked else choice._winner(result),
                                        status, tied)
         edits = tuple(sorted((k, tuple(sorted(v.items()))) for k, v in ranks.items()))
+        results = {}
+        matched, different = dict(impact.transferred), dict(impact.different)
+        for key, output in self.outputs.items():
+            decision = decisions[output.choice]
+            sources = dict(output.sources)
+            old, new = sources.get(decision.previous), sources.get(decision.proposed)
+            status = ("matched" if key in matched else "different" if key in different else
+                      "same" if decision.status == "same" and key not in impact.affected
+                      and key not in impact.incomplete else "unknown")
+            results[key] = FileChange(old, new, status)
         return SelectionReview(impact, MappingProxyType(decisions), order, edits, withhold,
-                               self.pin, MappingProxyType(windows), wait_all, chain)
+                               self.pin, MappingProxyType(windows), wait_all, chain, MappingProxyType(results))
 
     def _selection_impact(self, branch, before, after, withheld, chain):
         changed = [key for key in before if before[key] != after[key] and after[key] != "unknown"]
@@ -607,13 +680,12 @@ class History:
         gaps = [k for k, result in after.items() if "tie" in result or result == "unknown"]
         forecast = branch.fork(changed, withhold=(*withheld, *gaps)).verify()
         offers = []
-        for key in changed:
-            choice = self.choices[key]
-            winner = choice._winner(after[key])
-            if choice.pass_bytes and winner and "bytes/" + winner in self.nodes:
-                a, b = "bytes/" + key, "bytes/" + winner
-                if self.nodes[b].kind == "artifact" and winner in self.nodes[b].needs and self.nodes[b].sha256:
-                    offers.append((key, a, b))
+        winners = {key: self.choices[key]._winner(after[key]) for key in changed}
+        for a, output in self.outputs.items():
+            winner = winners.get(output.choice)
+            if winner and (b := dict(output.sources).get(winner)):
+                if self.nodes[a].sha256 and self.nodes[b].sha256:
+                    offers.append((output.choice, a, b))
         if not offers:
             return forecast
         if not chain:
@@ -630,12 +702,15 @@ class History:
         # dependents are unavailable, even if every digest matches.
         nodes = branch.nodes
         proposed = {k: n.needs for k, n in nodes.items()}
+        # One shared prerequisite per choice. Tuple keys are disjoint
+        # from observation names. A decision's identity remains changed.
+        proposed.update({(k,): nodes[k].needs for k in changed})
         for key, old, new in offers:
             if nodes[old].sha256 == nodes[new].sha256:
-                proposed[old] = (new,) + nodes[key].needs
+                proposed[old] = (new, (key,))
         ready = _supported(proposed, forecast.incomplete.union(changed))
         pairs = tuple(sorted((a, b) for key, a, b in offers if a not in forecast.incomplete
-                             and b in ready and ready.issuperset(nodes[key].needs)))
+                             and b in ready and (key,) in ready))
         return branch._impact(raw, forecast.changed, forecast.withheld, pairs).verify()
 
     def required(self, claims):
