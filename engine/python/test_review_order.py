@@ -6,7 +6,8 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from review_order import _boundary, capture, digest, micros
+from review_order import _boundary, capture, compare, digest, micros, revision
+from itl import History
 
 
 class ReviewOrder(unittest.TestCase):
@@ -109,6 +110,30 @@ class ReviewOrder(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "rank"):
             boundary()
 
+
+    def test_full_list_requires_consistent_clocks_at_capture_and_replay(self):
+        a = self.attempt(1, "finite")
+        self.attempt(2, "finite")
+        path = self.root / "verification/results/2026/12/11" / a / "result.json"
+        raw = json.loads(path.read_bytes())
+        for change in (dict(startedAt=self.at(3)), dict(collected=dict(at=self.at(1)))):
+            self.reports["attempts"][0]["receiptSha256"] = self.write(path, dict(raw, **change))
+            with self.assertRaisesRegex(ValueError, "inconsistent clocks"):
+                self.read()
+        self.reports["attempts"][0]["receiptSha256"] = self.write(path, dict(
+            raw, startedAt=self.at(2), collected=dict(at=self.at(2))))
+        history, source = self.read()
+        key, = history.choices
+        for field in ("finished", "collected", "started", "ranks"):
+            _, data = self.read()
+            if field == "ranks":
+                data["collected"][key][a] += 1
+            else:
+                data["facts"][a][field] = self.at(3 if field != "collected" else 1)
+            h = History([n for n in history.nodes.values() if n.id != key], history.claims.values(),
+                        choices=history.choices.values(), revision=revision(data))
+            with self.assertRaisesRegex(ValueError, "inconsistent clocks|ranks differ"):
+                compare(h, data)
 
     def test_a_missing_output_is_a_gap_and_a_substituted_output_stops_import(self):
         first = self.attempt(1, "open")

@@ -709,9 +709,12 @@ def check_order_inventory(binary):
     from pathlib import Path
     from tempfile import TemporaryDirectory
     from review_order import compare, encode, replay, revision, waits
+    def stamp(n):
+        return f"1970-01-01T00:00:00.{n:06}+00:00"
     choices = [Choice("order", [("a", 4), ("b", 2)], order="listed")]
     source = dict(metrics={"order": 4}, collected={"order": {"a": 5, "b": 5}},
-                  facts={"a": {"seconds": 4}, "b": {"seconds": 2}}, outside=13)
+                  facts={k: dict(seconds=n, finished=stamp(n), collected=stamp(5))
+                         for k, n in choices[0].candidates}, outside=13)
     with History([Node("a", kind="attempt"), Node("b", kind="attempt")], [Claim("order", ["order"])],
                  choices=choices, revision=revision(source), binary=binary) as h, TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -740,8 +743,6 @@ def check_order_inventory(binary):
 
 
     def attempt(start, finish, collected, pin):
-        def stamp(n):
-            return f"1970-01-01T00:00:00.{n:06}+00:00"
         return dict(started=stamp(start), finished=stamp(finish), collected=stamp(collected),
                     seconds=finish, rowsSha256="a" * 64, executionSha256=pin * 64)
 
@@ -782,7 +783,9 @@ def check_review_files(binary):
         row = dict(kind="finite", side="fix", outcome=i == 2)
         raw = encode(dict(job=job, rows=[dict(row, receipt=job)]))
         executions[job] = raw.decode()
-        facts[job] = dict(executionSha256=digest(raw), rowsSha256=digest(encode([row])), seconds=i)
+        stamp = f"1970-01-01T00:00:00.{i+1:06}+00:00"
+        facts[job] = dict(executionSha256=digest(raw), rowsSha256=digest(encode([row])), seconds=i,
+                          finished=stamp, collected=stamp)
     source = dict(fileRule="itl-review-files/v1", facts=facts, metrics={"select": 0},
                   collected={"select": dict(choice.candidates)})
     with History([Node(k, kind="attempt") for k in jobs], [Claim("select", ["select"])],

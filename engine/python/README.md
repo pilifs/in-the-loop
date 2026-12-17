@@ -603,7 +603,9 @@ The [waiting comparison](review_order.py) takes the first finish or collection i
 Freeze the set of started attempts then and ask what would change if we waited for all of those attempts.
 Choose the first qualifying result in report order, or prioritize more recent starts with report order breaking equal starts.
 A completion includes its own start. A different start tied with the boundary leaves membership unknown.
-A missing attempt, missing start or inconsistent clock also leaves the comparison open.
+A missing attempt or missing start also leaves this comparison open.
+Capture and offline replay reject a known start after finish, a collection before finish or a rank that contradicts its clock.
+A missing start alone still permits comparing finishes and collections on the full list.
 Results at the same time enter together. These rules assume the list order and starts were available.
 They describe hypothetical choices on fixed timestamps. The measured gap does not determine additional publication time.
 

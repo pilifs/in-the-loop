@@ -201,6 +201,7 @@ def capture(root, *, executions=None):
     # Excluded project reports and selected claims have different units.
     # Commit their counts and the facts behind the display alongside the graph.
     history = History(nodes, claims, revision=revision(source), choices=choices)
+    _clocks(history, source)
     return history, source
 
 
@@ -208,9 +209,33 @@ def revision(source):
     return digest(encode(["itl-attempt-evidence/v1", source]))
 
 
+def _clocks(history, source):
+    """Check the ordering facts before either clock can select a winner."""
+    facts = source["facts"]
+    collected = {}
+    for key, choice in history.choices.items():
+        ranks = collected[key] = {}
+        for job, rank in choice.candidates:
+            if job not in facts and rank == "missing":
+                continue
+            fact = facts.get(job, {})
+            if not fact.get("finished") or not fact.get("collected"):
+                raise ValueError(f"missing clock for {job}")
+            finish, seen = micros(fact["finished"]), micros(fact["collected"])
+            if finish > seen or fact.get("started") and micros(fact["started"]) > finish:
+                raise ValueError(f"inconsistent clocks for {job}")
+            if type(rank) is int:
+                if rank != finish:
+                    raise ValueError(f"attempt rank differs from recorded finish for {job}")
+                ranks[job] = seen
+    if encode(collected) != encode(source["collected"]):
+        raise ValueError("attempt ranks differ from recorded collection")
+
+
 def compare(h, source, withhold=()):
     if h.revision != revision(source):
         raise ValueError("attempt evidence differs from the selected projection")
+    _clocks(h, source)
     withhold = tuple(withhold)
     if any(key not in h.nodes or h.nodes[key].kind != "attempt" for key in withhold):
         raise ValueError("withhold an attempt from the selected cohort")
@@ -260,6 +285,7 @@ def waits(history, source, *, withhold=(), binary="itl"):
     """
     if source.get("waitRule") != "itl-first-completion/v1" or history.revision != revision(source):
         raise ValueError("attempt evidence differs from the selected projection")
+    _clocks(history, source)
     withheld = set(withhold)
     if any(k not in history.nodes or history.nodes[k].kind != "attempt" for k in withheld):
         raise ValueError("withhold an attempt from the selected cohort")
