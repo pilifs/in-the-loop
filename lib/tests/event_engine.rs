@@ -2436,6 +2436,62 @@ fn a_gap_allows_an_absent_predecessor_but_cannot_reassign_one() {
 }
 
 #[test]
+fn tentative_starts_never_replace_an_issuer_or_take_an_already_bound_position() {
+    use continuity::{gaps, Error, Invalid, Log, Occurrence, Starts};
+    let policy = Starts::RetryUnbound;
+    let failed = Occurrence {
+        issuer: 1, receipt: 11, stream: 0, position: 1, parent: None,
+        resume: None, observed: None, complete: false,
+    };
+    let retry = Occurrence { issuer: 2, receipt: 12, observed: Some(7), complete: true, ..failed };
+    let next = Occurrence {
+        issuer: 3, receipt: 13, position: 2, resume: Some(7), parent: Some(12), ..failed
+    };
+    let error = |offset, reason| Err(Error { offset, reason });
+    let full = [failed, retry, next];
+    assert_eq!(gaps(&full), error(1, Invalid::Position));
+    assert_eq!(policy.gaps(&full, None), Ok(vec![false, true, false]));
+    assert_eq!(policy.gaps(&[failed, next], None), error(1, Invalid::Parent));
+    assert_eq!(policy.gaps(&[failed, retry, Occurrence { parent: Some(11), ..next }], None),
+               error(2, Invalid::Parent));
+    for (bad, reason) in [
+        (Occurrence { issuer: 1, ..retry }, Invalid::Issuer),
+        (Occurrence { receipt: 11, ..retry }, Invalid::Parent),
+        (Occurrence { resume: Some(7), ..retry }, Invalid::Position),
+        (Occurrence { parent: Some(11), ..retry }, Invalid::Position),
+    ] {
+        assert_eq!(policy.gaps(&[failed, bad], None), error(1, reason));
+    }
+    assert_eq!(policy.gaps(&[Occurrence { observed: Some(7), ..failed }, retry], None),
+               error(1, Invalid::Position));
+    let other = Occurrence { issuer: 4, receipt: 14, stream: 1, ..failed };
+    let later = Occurrence { issuer: 5, receipt: 15, stream: 1, resume: Some(8), parent: Some(16), ..next };
+    let visible = [failed, other, next, later];
+    assert_eq!(policy.gaps(&visible, Some(&[0, 1, 2, 3])), error(2, Invalid::Parent));
+    assert_eq!(policy.gaps(&visible, Some(&[0, 1, 3, 4])), error(3, Invalid::Parent));
+    assert_eq!(policy.gaps(&visible, Some(&[0, 1, 4, 5])), Ok(vec![false, false, true, true]));
+    assert_eq!(policy.gaps(&visible, Some(&[0, 2, 2, 3])), error(2, Invalid::Offset));
+    assert_eq!(policy.gaps(&visible, Some(&[0, 2])), error(2, Invalid::Offset));
+    let wrong = Occurrence { parent: next.parent, ..later };
+    assert_eq!(policy.gaps(&[failed, other, next, wrong], Some(&[0, 1, 4, 5])), error(3, Invalid::Parent));
+
+    let id = |n| [n as u8; 32];
+    let rows = full.map(|r| (Occurrence {
+        receipt: id(r.receipt), issuer: id(r.issuer), stream: id(r.stream), position: r.position,
+        parent: r.parent.map(id), resume: r.resume.map(id), observed: r.observed.map(id), complete: r.complete,
+    }, u64::from(!r.complete)));
+    let mut log = Log::new(policy);
+    assert_eq!(log.append(0, &rows[..1]), Ok(vec![false]));
+    let root = log.index().root().unwrap();
+    let mut bad = rows;
+    bad[2].0.parent = Some(id(11));
+    assert_eq!(log.append(1, &bad[1..]), error(2, Invalid::Parent));
+    assert_eq!(log.index().root(), Ok(root));
+    assert_eq!(log.append(1, &rows[1..]), Ok(vec![true, false]));
+    assert_eq!(log.index().select(1, &[]).unwrap().positions, [0, 2]);
+}
+
+#[test]
 fn a_refused_suffix_preserves_the_authenticated_cut_and_all_stream_claims() {
     use continuity::{Error, Invalid, Log, Occurrence};
     use evidence::{Index, Record};

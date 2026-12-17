@@ -165,6 +165,15 @@ For each stream, positions increase and an adjacent occurrence names its exact p
 After a complete close its continuation must match the next resume.
 An incomplete close leaves the earlier outcome unresolved. The replay rule propagates that uncertainty.
 
+The default `gaps` and `Log::default()` require unique positions.
+For producers that allocate the first durable position only when a context binds, use `Starts::RetryUnbound.gaps(&rows, None)` and `Log::new(Starts::RetryUnbound)`.
+Position one can recur only after an incomplete first record with no observed context. Both starts must lack a parent and resume token.
+The new occurrence gets a gap bit. All issuers and receipt commitments remain reserved. A following position two must name the latest start.
+For a filtered view supply the authenticated offsets as the second argument to `gaps`.
+If the start that bound a context could be hidden between an unbound start and position two, the reader requires its missing digest and a distinct hidden position inside that interval.
+Processing successors in order and using the earliest free position leaves later positions available to streams starting later.
+Only consumed positions need storage. This checks space for each missing retry. The reader cannot establish which thread a hidden observation actually bound.
+
 The checker returns a missing-context bit per occurrence or the offset and reason for a contradiction.
 A resumed first position can have unknown earlier context. A parent claimed across a gap reserves its identity, even if a later record belongs to another stream.
 A selection cannot establish that no other histories exist.

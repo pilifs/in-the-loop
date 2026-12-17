@@ -463,8 +463,12 @@ An adjacent attempt must name the exact previous receipt, and a completed turn m
 A missing parent's digest cannot name another known receipt anywhere in the selection, including a later turn.
 Two different missing predecessors cannot share a digest.
 A repeated signing key, a thread claimed by two sessions or a contradictory parent invalidates the selection before replay.
-If a client fails before binding its first thread, a retry can also be numbered one. Version 1 cannot order both receipts together.
-Keep both observations and report the missing context if you review a smaller selection.
+If a client fails before binding its first thread, a retry can also be numbered one.
+Keep both receipts in review order. A repeated first attempt is accepted only when the preceding one in that session is incomplete and has no observed thread, and both lack a resume thread and parent.
+The retry has a gap and remains blocked by the earlier interruption. Even a signed success cannot supply a historical reply on that chain.
+The next attempt must name the latest first receipt. Repeated later attempt numbers still fail.
+An interruption selection can hide the successful retry. The reader then checks that each such missing predecessor has a distinct possible position between the visible attempts.
+It reserves the missing parent digest and reports a gap. Only the original receipts can establish what occurred there.
 A change, interruption or missing context blocks later turns in that session and, where reported, that run.
 The reader cannot discover other dependencies such as files shared by independent runs.
 

@@ -104,14 +104,14 @@ def _links(rows, *, dense=True):
                    observed=key(row["thread"]), complete=row["status"] == "complete")
 
 
-def _continuity(links):
+def _continuity(links, offsets=None):
     if native.library() and all(link["position"] < 2**64 for link in links):
-        result = native.query({"Continuity": links})
+        result = native.query({"TurnContinuity": [links, offsets]})
         if "Err" in result:
             problem = result["Err"]
             _reject(problem["reason"], problem["offset"])
         return result["Ok"]
-    return _portable_gaps(links)
+    return _portable_gaps(links, offsets)
 
 
 def _reject(reason, offset):
@@ -121,13 +121,34 @@ def _reject(reason, offset):
     raise ValueError(f"{detail[reason]} at turn {offset + 1}")
 
 
-def _portable_gaps(links):
+def _portable_gaps(links, offsets=None):
     """Track included and omitted predecessors separately in the offline reader."""
     missing, signers, owners, last, seen = set(), set(), {}, {}, set()
     gaps = []
+
+    # Allocate distinct omitted positions in order of the successor.
+    # Hidden ranks avoid materialising the publisher's entire range.
+    used = {}
+
+    def room(previous, current):
+        if offsets is None:
+            return False
+        start = free = offsets[previous] - previous
+        while free in used:
+            free = used[free]
+        if free >= offsets[current] - current:
+            return False
+        while start < free:
+            used[start], start = free + 1, used[start]
+        used[free] = free + 1
+        return True
+
+    def initial(link):
+        return link["position"] == 1 and link["parent"] is None and link["resume"] is None
+
     for i, link in enumerate(links):
         stream, n, parent = link["stream"], link["position"], link["parent"]
-        prev = last.get(stream)
+        prev = links[last[stream]] if stream in last else None
         if n < 1 or (n > 1 and link["resume"] is None):
             _reject("Position", i)
         if link["issuer"] in signers:
@@ -141,9 +162,15 @@ def _portable_gaps(links):
                 _reject("Owner", i)
         if link["complete"] and link["observed"] is None:
             _reject("Resume", i)
-        if prev and n <= prev["position"]:
+        unbound = prev and initial(prev) and not prev["complete"] and prev["observed"] is None
+        retry = bool(unbound and initial(link))
+        if prev and n <= prev["position"] and not retry:
             _reject("Position", i)
         adjacent = prev is not None and n == prev["position"] + 1
+        if (unbound and adjacent and parent is not None and parent != prev["receipt"]
+                and room(last[stream], i)):
+            # A filtered selection may have hidden the retry that bound the stream.
+            adjacent = False
         if adjacent:
             if parent != prev["receipt"]:
                 _reject("Parent", i)
@@ -153,8 +180,8 @@ def _portable_gaps(links):
             if n == 1 or parent in seen or parent in missing:
                 _reject("Parent", i)
             missing.add(parent)
-        last[stream] = link
-        gaps.append(link["resume"] is not None and not adjacent)
+        last[stream] = i
+        gaps.append(retry or (link["resume"] is not None and not adjacent))
     return gaps
 
 
@@ -655,7 +682,7 @@ class Publisher:
     def __init__(self):
         self._count = 0
         self._selected = {}
-        self._log = native.Prepared("Log") if native.library() else None
+        self._log = native.Prepared("TurnLog") if native.library() else None
         self._links = []
         # Keep the original canonical history commitment appendable. Finalize
         # both closing brackets on a copy so asking for a pin is constant work.
@@ -825,7 +852,7 @@ def follow(packets):
         raise ValueError("missing interruption selection")
     # Check contradictions among visible signers and predecessors. Even a
     # complete match for this label leaves the omitted context unverified.
-    gaps = _continuity(list(_links(rows))) if rows else []
+    gaps = _continuity(list(_links(rows)), [r["number"] - 1 for r in rows]) if rows else []
     root, positions, hidden = view.select(1, [])
     if positions != [i for i, _ in selected]:
         raise ValueError("missing receipt for a selected interruption")

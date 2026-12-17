@@ -67,6 +67,7 @@ enum Prepared {
 #[derive(Deserialize)]
 enum Prepare {
     Log,
+    TurnLog,
     Prompts(Vec<observations::Row>),
     Exchange(exchange::Plan, String),
     Capture(Option<String>),
@@ -107,6 +108,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let table = match serde_json::from_slice(bytes).ok()? {
             Prepare::Log => Prepared::Log(Mutex::default()),
+            Prepare::TurnLog => Prepared::Log(Mutex::new(continuity::Log::new(continuity::Starts::RetryUnbound))),
             Prepare::Prompts(rows) => Prepared::Prompts(observations::prompts(rows)?),
             Prepare::Exchange(plan, key) => Prepared::Exchange(feed::Exchange::new(plan, &key)?),
             Prepare::Capture(resume) => Prepared::Capture(observations::Capture::new(resume)?),
@@ -199,6 +201,7 @@ enum Operation<'a> {
     Cover(Vec<cover::Group>),
     Inbox(Box<serde_json::value::RawValue>),
     Continuity(Vec<continuity::Occurrence>),
+    TurnContinuity(Vec<continuity::Occurrence>, Option<Vec<u64>>),
     AppendLog(usize, #[serde(borrow)] evidence::Entries<'a>),
     ReadLog(u64, u64, u64),
     Stream(#[serde(borrow)] observations::Close<'a>),
@@ -545,6 +548,10 @@ pub unsafe extern "C" fn itl_query_v1(
                 serde_json::to_vec(&result).ok()
             }
             Operation::Continuity(rows) => serde_json::to_vec(&continuity::gaps(&rows)).ok(),
+            Operation::TurnContinuity(rows, offsets) => {
+                let policy = continuity::Starts::RetryUnbound;
+                serde_json::to_vec(&policy.gaps(&rows, offsets.as_deref())).ok()
+            }
             Operation::Stream(close) => observations::assess(close),
             Operation::TurnSurvey(rows) => observations::survey(rows),
             Operation::TurnTrace(pin, rows, edit) => observations::trace(pin, rows, edit),

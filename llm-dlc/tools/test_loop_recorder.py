@@ -228,6 +228,60 @@ class RecorderTests(TestCase):
                 if close:
                     self.assertEqual(info["reply"], observer.message("second"))
 
+    def test_an_unbound_start_blocks_its_retry_even_when_a_complete_turn_is_hidden(self):
+        with TemporaryDirectory() as folder, mock.patch.dict("os.environ", {"FEATURE_LOOP_TURN_RUN": ""}):
+            def capture(session, number, status, parent=None):
+                attempt = Path(folder) / f"{number:03d}-20261217T000000Z-{status}.jsonl"
+                turn = SimpleNamespace(attempt=attempt, cwd=Path(folder), session=session)
+                before = {} if not parent else {"attempt": str(parent), "thread": session}
+                with ExitStack() as stack:
+                    observer = turn_capture.Observer(stack, turn, number, before, ["absent-example", "question"],
+                                                     "gpt-example", "high", Path(__file__))
+                    if status == 0:
+                        return attempt
+                    if status == 1:
+                        observer.close(1, dict(subtype="failure"))
+                    else:
+                        for event in [dict(type="thread.started", thread_id=session), dict(type="turn.started"),
+                                      dict(type="item.completed", item=dict(type="agent_message", text="answer")),
+                                      dict(type="turn.completed")]:
+                            observer.see(json.dumps(event), event)
+                        observer.close(0, dict(subtype="success", is_error=False, result="answer"))
+                return attempt
+
+            start = capture("a", 1, 0)
+            failed = capture("a", 1, 1)
+            independent = capture("b", 1, 2)
+            bound = capture("a", 1, 3)
+            later = capture("a", 2, 1, bound)
+            receipts = [p.with_suffix(".turn.loop").read_bytes() for p in (start, independent, failed, bound, later)]
+
+        for library in (native.library(), None):
+            with mock.patch.object(native, "library", return_value=library):
+                history = turns.SignedTurns(receipts, interruptions=True)
+                report = history.compare(survey=True)
+                self.assertEqual(report, turns.SignedTurns(receipts).compare(survey=True))
+                self.assertEqual([r["outcome"] for r in report["rows"]],
+                                 ["unknown", "recorded", "dependent", "dependent", "dependent"])
+                self.assertEqual([r["gap"] for r in report["rows"]], [False, False, True, True, False])
+                self.assertIsNone(report["rows"][3]["historicalReply"])
+                self.assertEqual(report["rows"][3]["blockedBy"], 1)
+                with self.assertRaisesRegex(ValueError, "earlier gap"):
+                    history.changes(dict(at=4, prompt=digest(b"change")))
+                with self.assertRaisesRegex(ValueError, "different parent"):
+                    turns.history(receipts[:3] + receipts[4:])
+                with self.assertRaisesRegex(ValueError, "session attempt"):
+                    turns.history([receipts[3], receipts[2]])
+                log, packets = turns.Publisher(), []
+                for i, raw in enumerate(receipts):
+                    self.assertEqual(log.append(i, [raw]), [report["rows"][i]["gap"]])
+                    packet = log.interruptions(i)
+                    packets.append((packet, turns._cut(packet["root"])))
+                partial, combined = turns.follow(packets)
+                self.assertEqual(combined, history.interruptions())
+                self.assertEqual([(r["number"], r["gap"]) for r in partial["rows"]],
+                                 [(1, False), (3, True), (5, True)])
+
     def test_only_an_unchanged_executable_reuses_its_digest(self):
         import hashlib
         import os

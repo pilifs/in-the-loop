@@ -21,6 +21,25 @@ pub struct Occurrence<K = u32> {
     pub complete: bool,
 }
 
+/// Some producers do not advance their durable position until the first
+/// context is bound. Even then each signed start is a distinct occurrence.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Starts {
+    #[default]
+    Unique,
+    RetryUnbound,
+}
+
+impl<K> Occurrence<K> {
+    fn initial(&self) -> bool {
+        self.position == 1 && self.resume.is_none() && self.parent.is_none()
+    }
+
+    fn unbound(&self) -> bool {
+        self.initial() && !self.complete && self.observed.is_none()
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum Invalid {
     Offset,
@@ -37,9 +56,34 @@ pub struct Error {
     pub reason: Invalid,
 }
 
+/// Match omitted retries to distinct gaps, in increasing order of the
+/// visible successor. A visible row at offset x, rank i, has x-i hidden
+/// predecessors. Allocate the earliest free hidden rank in each interval.
+/// Only consumed ranks need storage, even for a u64-sized projection.
+#[derive(Default)]
+struct Omissions(HashMap<u64, u64>);
+
+impl Omissions {
+    fn take(&mut self, offsets: &[u64], previous: usize, current: usize) -> bool {
+        let mut start = offsets[previous] - previous as u64;
+        let mut free = start;
+        while let Some(&next) = self.0.get(&free) {
+            free = next;
+        }
+        if free >= offsets[current] - current as u64 {
+            return false;
+        }
+        while start < free {
+            start = self.0.insert(start, free + 1).unwrap();
+        }
+        self.0.insert(free, free + 1);
+        true
+    }
+}
+
 #[derive(Default)]
 struct Claims<K> {
-    previous: HashMap<K, Occurrence<K>>,
+    previous: HashMap<K, (usize, Occurrence<K>)>,
     owners: HashMap<K, K>,
     issuers: HashSet<K>,
     commitments: HashSet<K>,
@@ -50,8 +94,10 @@ impl<K: Copy + Hash + Eq> Claims<K> {
     // commitment across the entire selection, including other streams.
     fn check<'a>(
         &self, first: usize, rows: impl ExactSizeIterator<Item = &'a Occurrence<K>>, delta: &mut Self,
+        starts: Starts, offsets: Option<&[u64]>,
     ) -> Result<Vec<bool>, Error> where K: 'a {
         let mut gaps = Vec::with_capacity(rows.len());
+        let mut missing = Omissions::default();
         for (i, row) in rows.enumerate() {
             let reject = |reason| Error { offset: first + i, reason };
             if row.position == 0 || (row.position > 1 && row.resume.is_none()) {
@@ -77,9 +123,26 @@ impl<K: Copy + Hash + Eq> Claims<K> {
             if row.complete && row.observed.is_none() {
                 return Err(reject(Invalid::Resume));
             }
-            let prior = delta.previous.insert(row.stream, *row)
+            let prior = delta.previous.insert(row.stream, (first + i, *row))
                 .or_else(|| self.previous.get(&row.stream).copied());
-            if let Some(prior) = prior {
+            if let Some((previous, prior)) = prior {
+                if starts == Starts::RetryUnbound && prior.unbound() {
+                    // Never infer a causal parent from a repeated start.
+                    // The retry remains downstream of the failed occurrence.
+                    if row.initial() {
+                        gaps.push(true);
+                        continue;
+                    }
+                    // In a filtered view the successful retry may be hidden.
+                    // Require space for it and reserve its unseen identity.
+                    if row.position == 2 && row.parent != Some(prior.receipt)
+                        && offsets.is_some_and(|at| missing.take(at, previous, i))
+                    {
+                        reserve(row.parent.ok_or_else(|| reject(Invalid::Parent))?)?;
+                        gaps.push(true);
+                        continue;
+                    }
+                }
                 if prior.position >= row.position {
                     return Err(reject(Invalid::Position));
                 }
@@ -120,7 +183,25 @@ impl<K: Copy + Hash + Eq> Claims<K> {
 /// A true bit means earlier context is missing. Such a gap is compatible
 /// with an absent parent, never with a contradictory one.
 pub fn gaps(rows: &[Occurrence]) -> Result<Vec<bool>, Error> {
-    Claims::default().check(0, rows.iter(), &mut Claims::default())
+    Starts::Unique.gaps(rows, None)
+}
+
+impl Starts {
+    /// For a filtered disclosure supply the authenticated, strictly
+    /// increasing positions of the visible records in the original log.
+    /// They can establish room for a missing retry, never its contents.
+    /// Use `None` on a complete import. Error offsets index the input slice.
+    pub fn gaps(self, rows: &[Occurrence], offsets: Option<&[u64]>) -> Result<Vec<bool>, Error> {
+        if let Some(at) = offsets {
+            if at.len() != rows.len() {
+                return Err(Error { offset: at.len().min(rows.len()), reason: Invalid::Offset });
+            }
+            if let Some(i) = at.windows(2).position(|p| p[0] >= p[1]) {
+                return Err(Error { offset: i + 1, reason: Invalid::Offset });
+            }
+        }
+        Claims::default().check(0, rows.iter(), &mut Claims::default(), self, offsets)
+    }
 }
 
 /// Ordered projection of authenticated records from multiple streams.
@@ -129,11 +210,17 @@ pub fn gaps(rows: &[Occurrence]) -> Result<Vec<bool>, Error> {
 /// Only commitments, identity claims and the latest links are retained.
 #[derive(Default)]
 pub struct Log {
+    starts: Starts,
     claims: Claims<[u8; 32]>,
     index: Index,
 }
 
 impl Log {
+    /// Choose the stream's first-position convention once for the entire log.
+    pub fn new(starts: Starts) -> Self {
+        Self { starts, ..Self::default() }
+    }
+
     /// Admit the complete suffix or leave both continuity and disclosure
     /// unchanged. Offsets and errors are zero-based across all streams.
     /// Returns one gap bit per new record. Work depends on the new claims
@@ -145,7 +232,7 @@ impl Log {
             return Err(Error { offset: self.index.count() as usize, reason: Invalid::Offset });
         }
         let mut delta = Claims::default();
-        let gaps = self.claims.check(first, rows.iter().map(|r| &r.0), &mut delta)?;
+        let gaps = self.claims.check(first, rows.iter().map(|r| &r.0), &mut delta, self.starts, None)?;
         self.claims.install(delta);
         for (row, labels) in rows {
             self.index.push(Record { labels: *labels, digest: row.receipt });

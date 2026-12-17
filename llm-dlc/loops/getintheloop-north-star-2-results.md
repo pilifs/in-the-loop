@@ -4,6 +4,23 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## What happens if the first launch never gets a thread?
+
+**Both readers previously rejected a failed start followed by two successful observations numbered 1, 1, 2.**
+Omitting the first observation made both replies appear reusable. The [continuity rule](../../engine/README.md#check-missing-predecessors) now retains all three, with one unknown decision and two dependent replies.
+The [observer test](../tools/test_loop_recorder.py) interleaves a different session whose reply stays usable.
+The generic engine still requires distinct positions by default. The factory's client binding and retry behaviour are unchanged.
+
+Six local stand-in sessions failed one, two or three times before binding. Each then completed two turns, with or without a further interruption.
+Testing those six sequences with signed failures and again with only the initial registrations gave 54 observations across 12 comparisons.
+The checkout and network-isolated zip reader produced identical surveys and journal traces. No reply carried over and no request was issued.
+Incremental publication and following interruption packets produced the same selection as a single import.
+
+An interruption packet can hide the successful retry between two failures.
+An exhaustive assignment of possible hidden positions agreed with both readers on 13,340 generated arrangements of up to five interleaved streams.
+It found room for all the implied retries in 3,914 cases and rejected 9,426. An intervening visible turn cannot supply that space and two missing retries cannot share one position.
+This is a necessary check on disclosure coverage. The parent remains unverified until disclosed.
+
 ## How much of the reader needs to start?
 
 **A fresh standalone reader returned the four-job comparison in 105 ms, down from 336 ms.**

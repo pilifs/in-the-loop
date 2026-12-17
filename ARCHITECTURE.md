@@ -784,6 +784,9 @@ The bridge lends each canonical signal array to [stream replay](engine/src/strea
 The [witness reader](llm-dlc/tools/loop_review/witness.py) checks the remaining canonical fields, parent links and Ed25519 signature over the original complete body. The adapter compares the signed assessment before using the decision.
 The [continuity check](engine/src/continuity.rs) checks issuer uniqueness, resumed context, attempt order and parent commitments before replay.
 An omitted predecessor leaves a gap. A contradictory parent stops the review, even across a gap.
+The turn adapter selects the [unbound start convention](engine/README.md#check-missing-predecessors) for both replay and publication.
+If several launches remain at position one before a thread binds, the first interruption still blocks later replies.
+When filtering hides the retry, the reader checks that the committed range leaves room for each missing predecessor and reports its context as unknown.
 The [interruption reader](llm-dlc/tools/loop_review/turns.md#follow-interruptions-without-the-full-selection) exports original signed receipts lacking a supported close with a separately pinned projection of the ordered selection.
 For [streaming updates](llm-dlc/tools/loop_review/turns.md#produce-updates-as-receipts-arrive), `turns --stream-interruptions` verifies signed batches on a private pipe.
 The Rust continuity log checks new claims against the committed prefix and each other before advancing the evidence index.
