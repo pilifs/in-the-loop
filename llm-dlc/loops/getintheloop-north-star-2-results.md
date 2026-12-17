@@ -4,6 +4,34 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can two different edits pass the same preview?
+
+**The five crossing jobs in the December 1.51× proposal gave 31 distinct ways to protect at least one job and only five distinct sets of totals.**
+Ten proposals shared a single set of counts.
+The [indexed proposal](../tools/loop_review/sharing.md#check-the-exact-edited-decisions) distinguished all 31.
+For each nonempty subset, both readers calculated the same root on just the requested rows and on the five-row view.
+Rebuilding from the full 4,031 decisions agreed in every case.
+
+An isolated reader with only the 5,496-byte selection and publisher fingerprint returned a 1,709-byte proposal.
+Its digest matched direct extraction and a combination of overlapping selections.
+Using that digest with the first job alone failed before output.
+When given the full package, the isolated reader and both checkout modes returned identical decisions and receipts.
+The owner reproduced the parent from Git, restored the original IDs and verified the child receipt against the source history.
+Its report digest was `74a2641cc0ebd1d3f2134e237be99226991bdaf9c671699672314a385d3ef2ac`.
+No crossing remained. There were still 1,944 changed requests with no supported outcome and 306 unassessed jobs.
+
+| Local comparison | Rust with Python adapter | Portable algorithm in checkout |
+|---|---:|---:|
+| Propose on the prepared five-job view | 0.214 ms | 0.196 ms |
+| Decode, verify, replay, propose and encode | 0.864 ms | 0.772 ms |
+| New process, check selection and proposal pin, emit JSON | 82 ms | 74 ms |
+| New process, check full package and patch, emit 4,087,887 bytes | 422 ms | 446 ms |
+
+The [selection benchmark](../../engine/review_benchmark.py) uses 31 in-memory trials for the first two rows.
+The last two rows give the medians of seven invocations on CPU 6 with cached local files, including interpreter startup and reading the complete response.
+Reconstruction from Git took another 4.5 seconds in a separate check.
+At five jobs the native bridge costs more than the source calculation saves. The larger operation here is replaying and encoding the entire cohort.
+
 ## What can a reviewer change without the rest of the journal?
 
 **A reader with seven records from a 100,003-event lease history calculated the exact revised root in 34 µs.**

@@ -689,6 +689,9 @@ The package and [patch writer](llm-dlc/tools/loop_review/review_patch.py) compar
 With `pack --index`, the same import key also signs a [selection index](llm-dlc/tools/loop_review/sharing.md#index-and-selection-format).
 The [adapter](llm-dlc/tools/loop_review/selection.py) uses the [Rust index](engine/src/evidence.rs) or [source reader](llm-dlc/tools/loop_review/merkle.py) to check disclosed rows and the labels reported for hidden ranges.
 The [select command](llm-dlc/tools/loop_review/sharing.md#review-only-the-crossing-jobs) replays each disclosed decision and can return named exceptions for the full [proposal check](llm-dlc/tools/loop_review/edits.py).
+An [indexed proposal](llm-dlc/tools/loop_review/sharing.md#check-the-exact-edited-decisions) retains the signed parent index and predicts the root of every numbered decision after the edit.
+The owner verifies both parent signatures and checks the proposed root and totals by full replay.
+Both `select` and `diff` can require an independent digest of the unsigned proposal with `--expect-patch`.
 A [first-match query](llm-dlc/tools/loop_review/sharing.md#open-just-the-first-crossing) checks a single disclosed decision and the absence of the requested labels on its entire preceding prefix.
 The recipient chooses the query. Later hidden matches still count against disclosure coverage.
 The [sparse index](engine/src/evidence/disclosure.rs) authenticates additional paths under the same root and bounds the hidden occurrences of each label.

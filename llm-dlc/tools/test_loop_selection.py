@@ -101,6 +101,104 @@ class Selection(unittest.TestCase):
             edits.check(child, preview)
         self.assertEqual((preview["crossings"], preview["violations"], preview["inboxChanges"]), (0, 1, 0))
 
+    def test_indexed_proposal_checks_the_entire_child_even_when_counts_agree(self):
+        history, _, _, _, _ = fixture()
+        # An exception restores the old timeout, exposing a missing warning.
+        # Either edit has exactly the same consequences in the totals.
+        first = dict(history["jobs"][0], warning=None, ratio=None)
+        history["jobs"] = [dict(first, id=str(i)) for i in range(3)]
+        report = files.review(history, digest(encode(history)), dict(engine.DEFAULT, multiplier=1, warning=1.4))
+        package, _, index = bundle.seal_indexed(history, report, {})
+        pin = bundle.authenticate(package)
+        parent, _ = bundle.inspect(package, publisher=pin)
+        full = selection.Index(parent)
+        packet = full.select(index, ["crossing"], [])
+        view = selection.Disclosure(packet, pin)
+        a, b = "job-000001", "job-000002"
+        one, two = view.protect([a]), view.protect([b])
+        self.assertEqual(one["preview"]["unknown"], 1)
+        self.assertEqual(dict(one["preview"], root=None), dict(two["preview"], root=None))
+        self.assertNotEqual(one["preview"]["root"], two["preview"]["root"])
+        first = full.select(index, ["crossing"], [], first=True)
+        self.assertEqual(selection.verify(first, pin, ["crossing"], first=True, proposal=True)["proposal"], one)
+        with self.assertRaises(ValueError):
+            selection.Disclosure(first, pin).protect([b])
+        for jobs in ([], [a, a], ["job-000004"]):
+            with self.assertRaises(ValueError):
+                view.protect(jobs)
+
+        def apply(doc, expected=None):
+            raw = encode(doc) + b"\n"
+            policy, preview = edits.read(files.Embedded(raw), parent, package=package, publisher=pin, pin=expected)
+            child = files.review(package["history"], parent["historySha256"], policy, parent)
+            edits.check(child, preview)
+            return child
+
+        expected = digest(encode(one) + b"\n")
+        child = apply(one, expected)
+        self.assertEqual(child["rows"][0]["outcome"], "unknown")
+        with self.assertRaisesRegex(ValueError, "supplied pin"):
+            apply(two, expected)
+        with self.assertRaisesRegex(ValueError, "differ from full replay"):
+            apply(dict(one, keepJobs=[b]))
+        with self.assertRaisesRegex(ValueError, "differ from full replay"):
+            apply(dict(one, preview=dict(one["preview"], unknown=True)))
+        # A full replay also catches a change outside the edited positions.
+        child["rows"][2]["evidence"]["wall"] = 360.0
+        with self.assertRaisesRegex(ValueError, "differ from full replay"):
+            edits.check(child, one["preview"])
+
+    def test_indexed_patch_needs_the_exact_signed_parent_and_never_carries_openings(self):
+        history, package, private, index, pin = fixture()
+        parent, _ = bundle.inspect(package, publisher=pin)
+        full = selection.Index(parent)
+        packet = full.select(index, ["crossing"], [])
+        opening = bundle.disclose(package, private, history, "job-000001")
+        result = selection.verify(packet, pin, ["crossing"], openings=[opening], proposal=True)
+        proposal = result["proposal"]
+        raw = encode(proposal) + b"\n"
+        self.assertNotIn(opening["nonce"].encode(), raw)
+        self.assertNotIn(b"source-a", raw)
+        self.assertEqual(proposal["keepJobs"], ["job-000001", "job-000002", "job-000004"])
+        self.assertEqual(proposal["preview"]["violations"], 1)
+        self.assertEqual(proposal["preview"]["inboxOpen"], 0)
+        with patch.object(native, "library", return_value=None):
+            self.assertEqual(encode(selection.Disclosure(packet, pin).protect()) + b"\n", raw)
+        base = files.Embedded(raw)
+        changed = deepcopy(package)
+        changed["history"]["jobs"][0]["status"] = "failed"
+        for origin, signer in ((None, pin), (package, None), (package, "0" * 64),
+                               (dict(package, signature="0" * 128), pin), (changed, pin)):
+            with self.assertRaises(ValueError):
+                edits.read(base, parent, package=origin, publisher=signer)
+        with self.assertRaisesRegex(ValueError, "signed parent"):
+            edits.read(base, dict(parent, fork=None), package=package, publisher=pin)
+        altered = deepcopy(proposal)
+        altered["index"]["body"]["sourceGaps"] += 1
+        for invalid in (raw[:-1], b'{"schema":0,' + raw[1:], encode(altered) + b"\n",
+                        encode(dict(proposal, preview=edits.counts(parent))) + b"\n",
+                        encode(dict(proposal, keepJobs=["job-000001"])) + b"\n",
+                        encode(dict(proposal, keepJobs=["job-000003", "job-000004"])) + b"\n"):
+            with self.assertRaises(ValueError):
+                edits.read(files.Embedded(invalid), parent, package=package, publisher=pin)
+        with TemporaryDirectory() as folder, redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            source, out = (Path(folder) / name for name in ("source", "patch"))
+            source.write_bytes(encode(packet) + b"\n")
+            args = ["select", str(source), "--publisher", pin, "--match", "crossing", "--protect", str(out)]
+            with self.assertRaisesRegex(ValueError, "supplied pin"):
+                selection.run(loop.parser().parse_args(args + ["--expect-patch", "0" * 64]))
+            self.assertFalse(out.exists())
+            self.assertEqual(selection.run(loop.parser().parse_args(args + ["--expect-patch", digest(raw)])), 1)
+            self.assertEqual(out.read_bytes(), raw)
+            args = ["diff", "package", "--publisher", pin, "--expect-patch", digest(raw)]
+            with self.assertRaisesRegex(ValueError, "requires"):
+                loop.proposal(loop.parser().parse_args(args), package["history"], parent["historySha256"], parent)
+            parsed = loop.parser().parse_args(args + ["--patch", str(out)])
+            child = loop.proposal(parsed, package["history"], parent["historySha256"], parent, package=package)
+            self.assertEqual(selection.Index(child).root, proposal["preview"]["root"])
+            self.assertEqual(bundle.reconcile(package, bundle.inspect(package)[1], child, history, private["inbox"],
+                                              None)["policy"]["keepJobs"], ["source-a", "source-b", "source-d"])
+
     def test_same_selection_with_and_without_native_code_and_empty_matches(self):
         _, package, _, index, pin = fixture(warning=True)
         table = selection.prepare(package, index, pin)

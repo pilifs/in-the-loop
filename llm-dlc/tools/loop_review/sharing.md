@@ -77,12 +77,15 @@ For a separate private opening, the owner can use `disclose` as above with the n
 The recipient adds `--open PATH` to the same query. The opening must identify a selected job. Only `--json` prints its contents.
 
 The optional `--protect` returns an **unsigned** proposal to keep the original rule on every changed, assessed job in the selection.
-No original identity is needed. The preview adds the selected decisions' changes to the publisher's reported totals.
-The owner checks the complete parent and preview with the ordinary exception reader before restoring the original identities.
+It prints the SHA-256 of the returned file, including its final newline. Give that pin to the owner separately.
+Another reader with the selection can reproduce the exact proposal using just the pin.
+Set `proposal` to the independently received digest.
 
 ```sh
+python3 "$out/reader.pyz" select "$out/crossings" --publisher "$pin" --match crossing \
+  --expect-patch "$proposal"
 python3 "$tool" diff "$out/numbered.loop" --publisher "$pin" --patch "$out/exceptions.json" \
-  --check --save "$out/revised.json"
+  --expect-patch "$proposal" --check --save "$out/revised.json"
 python3 "$tool" verify "$out/numbered.loop" "$out/revised.json" --publisher "$pin" \
   --against-git --restore "$out/restored.json"
 ```
@@ -92,6 +95,36 @@ Each omitted subtree reveals its combined labels, sometimes for a single neighbo
 The recipient verifies membership and coverage **under the publisher's labels**.
 Replaying hidden rows, checking omitted classifications or establishing the original report digest requires the full package.
 The index cannot establish that every real attempt was imported or that an outside worker acted.
+
+### Check the exact edited decisions
+
+Two proposals can remove the same number of crossings while protecting different jobs.
+The `factory-time-exceptions/v2` proposal carries the original signed `index`, the sorted `keepJobs` including inherited exceptions, and a `preview` of all ten totals plus the new `root`.
+Each job decision here depends only on that job, its notification and the policy.
+Adding a named exception leaves every other decision unchanged.
+The reader [revises the tree](../../../engine/README.md#revise-a-disclosed-projection) at those exact positions using complete replayed rows, including the delivery decisions.
+An exception can expose missing warning evidence and leave an outcome unknown.
+
+The owner supplies the numbered package and `--publisher`.
+The reader verifies both signatures, the parent report and the entire parent index.
+It permits additions only for changed jobs and checks the proposed totals and root against a complete replay.
+The publisher signed the parent alone. The exception file contains no row bodies or openings.
+Its root covers the ordered decisions. The ordinary saved receipt separately commits to the whole report, including the fork summary.
+Older v1 browser and selection proposals remain readable with their original count checks.
+Use `--expect-patch` to detect a substituted file, including a replacement with an older format.
+
+For repeated edits on one verified selection, keep the view in memory.
+This example uses the five crossings above. Omitting the argument to `protect` includes every disclosed change.
+
+```python
+from loop_review import bundle, encode, selection
+
+view = selection.Disclosure(bundle.read(crossings_path), publisher_fingerprint)
+one = view.protect(["job-000221"])
+two = view.protect(["job-000221", "job-000222"])
+assert one["preview"]["crossings"] == 4 and two["preview"]["crossings"] == 3
+patch_bytes = encode(two) + b"\n"
+```
 
 ### Open just the first crossing
 

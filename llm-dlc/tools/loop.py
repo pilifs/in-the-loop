@@ -256,11 +256,14 @@ def parser():
             p.add_argument("--allow", action="append", choices=(*engine.PURPOSES, "all"),
                            help="declare intended changes by purpose (repeatable, default none)")
             p.add_argument("--by-purpose", action="store_true", help="extend named exceptions to their recorded purposes")
-            p.add_argument("--patch", type=Path, help="apply exceptions downloaded from the parent HTML review")
+            p.add_argument("--patch", type=Path, help="apply exceptions from the parent review or selection")
+            p.add_argument("--expect-patch", metavar="SHA256", help="require this digest of the complete patch file")
     return cli
 
 
-def proposal(args, history, sha, parent=None):
+def proposal(args, history, sha, parent=None, *, package=None):
+    if args.expect_patch is not None and not args.patch:
+        raise ValueError("--expect-patch requires --patch")
     if args.from_review:
         parent = files.verify(args.from_review, history, sha)
     changes = args.reset or any(getattr(args, k) is not None for k in engine.DEFAULT)
@@ -280,7 +283,8 @@ def proposal(args, history, sha, parent=None):
     if args.patch:
         if not parent or changes:
             raise ValueError("a patch needs its parent package or --from-review and no other policy edits")
-        policy, preview = edits.read(args.patch, parent)
+        policy, preview = edits.read(args.patch, parent, package=package, publisher=args.publisher,
+                                     pin=args.expect_patch)
         if policy == parent["policy"]:
             raise ValueError("empty exception proposal")
         report = files.review(history, sha, policy, parent)
@@ -410,7 +414,7 @@ def signed_review(args, package, receipt):
     sys.addaudithook(offline)
     signed, evidence = bundle.inspect(package, [bundle.read(p) for p in args.open or []], args.publisher)
     if args.command == "diff":
-        report = proposal(args, history, sha, signed)
+        report = proposal(args, history, sha, signed, package=package)
     elif receipt:
         report = files.verify(receipt, history, sha)
     else:

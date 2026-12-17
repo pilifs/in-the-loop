@@ -125,6 +125,19 @@ def prepare(package, index, publisher):
     """Audit the whole index against the original numbered import."""
     body = _authenticate(index, publisher)
     report, _ = bundle.inspect(package, publisher=publisher)
+    return _audit(package, report, body)
+
+
+def check_parent(package, report, index, publisher):
+    """Check a script's parent against both signatures and the complete index."""
+    body = _authenticate(index, publisher)
+    bundle.authenticate(package, publisher)
+    if digest(encode(report)) != package["body"]["review"]["reportSha256"]:
+        raise ValueError("selection needs the signed parent report")
+    _audit(package, report, body)
+
+
+def _audit(package, report, body):
     table = Index(report)
     if encode(header(package, report, table.root)) != encode(body):
         raise ValueError("signed index differs from full replay")
@@ -208,6 +221,8 @@ class Disclosure:
                 raise ValueError("selections need the same signed index")
             add(other)
         self.chosen, self.visible = _replay(body, self.inputs)
+        self._changes = {row["id"]: (pos, row) for pos, row in self.chosen
+                         if row["outcome"] in ("intended", "unexpected")}
         records = {pos: [pos, *_record(row)] for pos, row in self.chosen}
         self.tree = merkle.Disclosure(body["root"], [([records[pos] for pos in ids], hidden) for ids, hidden in paths])
         self.remaining = {key: n - self.visible[key] for key, n in body["totals"].items()}
@@ -222,6 +237,25 @@ class Disclosure:
                 self.omitted |= bit
         _coverage(self.remaining, count - len(self.chosen), self.omitted)
 
+    def protect(self, jobs=None):
+        """Keep the original decision at each requested, disclosed change."""
+        changes = self._changes.values()
+        if jobs is not None:
+            if len(set(jobs)) != len(jobs) or any(key not in self._changes for key in jobs):
+                raise ValueError("each exception needs a distinct disclosed change")
+            changes = [self._changes[key] for key in sorted(jobs)]
+        jobs, after = _protected(self.body, [row for _, row in changes])
+        replacements = []
+        for (pos, before), row in zip(changes, after["rows"], strict=True):
+            if before["id"] != row["id"]:
+                raise ValueError("replacement changed job order")
+            replacements.append([pos, *_record(row)])
+        root, counts = self.tree.revise(replacements, [self.body["totals"][k] for k in FIELDS])
+        preview = dict(zip(FIELDS, counts, strict=True))
+        preview["preserved"] = root[0] - sum(counts[:3])
+        _coverage(preview, root[0], root[1][0])
+        return dict(schema=edits.INDEXED, index=self.index, keepJobs=jobs, preview=dict(preview, root=root))
+
     def select(self, matches, jobs, *, first=False):
         mask, positions = _request(self.body["root"][0], matches, jobs, first)
         try:
@@ -234,7 +268,7 @@ class Disclosure:
         return dict(schema=SELECTION, index=self.index, inputs=[self.inputs[pos] for pos in chosen], hidden=hidden)
 
 
-def verify(packet, publisher, matches=(), jobs=(), openings=(), *, first=False):
+def verify(packet, publisher, matches=(), jobs=(), openings=(), *, first=False, proposal=False):
     """Demand the recipient's own query. A different valid subset is insufficient."""
     if first:
         count = _index(packet)["body"]["root"][0]
@@ -265,22 +299,29 @@ def verify(packet, publisher, matches=(), jobs=(), openings=(), *, first=False):
                   opened=opened, rows=[row for _, row in chosen])
     if first:
         result["firstFor"] = sorted(matches)
+    if proposal:
+        result["proposal"] = view.protect()
     return result
 
 
-def protect(result):
-    """Return an ordinary exception patch. Unseen rows retain the signed counts."""
+def _protected(result, rows):
     policy = result["policy"]
-    changed = [r for r in result["rows"] if r["outcome"] in ("intended", "unexpected")]
+    changed = [r["id"] for r in rows if r["outcome"] in ("intended", "unexpected")]
     if not changed:
         raise ValueError("no changed decision in this selection")
-    jobs = sorted(set(policy["keepJobs"]).union(r["id"] for r in changed))
+    jobs = sorted(set(policy["keepJobs"]).union(changed))
     if jobs == policy["keepJobs"]:
         raise ValueError("selected jobs are already protected")
-    rows = result["rows"]
     after = _review(result, [r["evidence"] for r in rows],
                     {r["id"]: bundle.notification(r["delivery"]) for r in rows if "delivery" in r},
                     dict(policy, keepJobs=jobs))
+    return jobs, after
+
+
+def protect(result):
+    """Legacy count-only proposal from an already exported v1 JSON answer."""
+    policy = result["policy"]
+    jobs, after = _protected(result, result["rows"])
     preview = {k: result["publisherTotals"][k] - result["selectedTotals"][k] + n
                for k, n in edits.counts(after).items()}
     return dict(schema=edits.SCHEMA, historySha256=result["historySha256"],
@@ -299,6 +340,7 @@ def arguments(parser):
     parser.add_argument("--job", action="append", default=[], help="also require this numbered job (repeatable)")
     parser.add_argument("--open", action="append", type=Path, default=[], help="verify a separate private opening")
     parser.add_argument("--protect", type=Path, help="return a diff --patch proposal protecting selected changes")
+    parser.add_argument("--expect-patch", metavar="SHA256", help="reproduce the exact exception file from this selection")
     parser.add_argument("--json", action="store_true", help="include decisions and all supplied openings")
 
 
@@ -315,14 +357,21 @@ def run(args):
         view = Disclosure(packet, args.publisher, (bundle.read(path) for path in args.combine or []))
         packet = view.select(args.match, args.job, first=args.first)
     result = verify(packet, args.publisher, args.match, args.job,
-                    [bundle.read(path) for path in args.open], first=args.first)
+                    [bundle.read(path) for path in args.open], first=args.first,
+                    proposal=args.protect is not None or args.expect_patch is not None)
     result["fullReportChecked"] = bool(args.package)
-    patch = protect(result) if args.protect else None
+    patch = result.pop("proposal", None)
+    if patch:
+        raw = encode(patch) + b"\n"
+        if args.expect_patch is not None and args.expect_patch != digest(raw):
+            raise ValueError("exception proposal differs from supplied pin")
     if args.out:
         files.put(args.out, encode(packet) + b"\n")
     if patch:
-        files.put(args.protect, encode(patch) + b"\n")
-        print("Unsigned exception proposal. Check the preview on the full package with diff --patch.", file=sys.stderr)
+        if args.protect:
+            files.put(args.protect, raw)
+        print("Unsigned exception proposal · SHA-256", digest(raw), file=sys.stderr)
+        print("Check all decisions with diff --publisher PIN --patch FILE --expect-patch SHA256.", file=sys.stderr)
     if args.json:
         sys.stdout.buffer.write(encode(result) + b"\n")
     else:

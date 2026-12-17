@@ -648,9 +648,20 @@ def selections(path, index_path, pin):
         if encode(result["rows"]) != encode(expected):
             raise ValueError("disclosed rows differ from the full history")
         if any(r["outcome"] in ("intended", "unexpected") for r in expected):
-            patch = selection.protect(result)
+            view = selection.Disclosure(packet, pin)
+            patch, warm = timed(view.protect, 31)
+
+            def propose():
+                answer = selection.verify(bundle.read(files.Embedded(raw)), pin, [label], proposal=True)
+                return encode(answer["proposal"]) + b"\n"
+
+            proposal, complete = timed(propose, 31)
+            if proposal != encode(patch) + b"\n":
+                raise ValueError("prepared and independently verified patches differ")
             policy = dict(body["policy"], keepJobs=patch["keepJobs"])
             edits.check(files.review(package["history"], body["historySha256"], policy), patch["preview"])
+            print("exceptions", label, "warm_ms", warm, "verify_propose_ms", complete,
+                  "patch_bytes", len(proposal), "patch_sha256", digest(proposal))
         print("label", label, "matches", len(expected), "bytes", len(raw), "proof_nodes", len(packet["hidden"]),
               "select_ms", issue, "verify_ms", verify, "selection_sha256", digest(raw))
 
