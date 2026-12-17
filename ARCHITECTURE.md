@@ -298,6 +298,8 @@ The client checks each Rust selection independently before comparing selection v
 For a local trial it checks both forecasts against the same original claims. A finding binds the selected experiment, the two comparisons and the outcomes that regained support or became unknown.
 The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.
 Its [private review page](engine/python/factory_page.py) uses the shared offline document renderer to display verified paths, gaps and alternatives.
+The [attempt order example](engine/python/review_order.py) builds choices from project reports and checked receipts. It compares elapsed times separately from the output files cited by qualified refutations.
+The [offline page](engine/python/order_page.py) presents the checked rules and single-attempt omissions.
 The browser filters these results without running policies or checking the historical sources.
 A committed assertion associates a session with a commit until a matching withdrawal.
 The [private store](engine/local/README.md) owns worktree scoping, writer exclusion, the local head, interrupted append resolution and verified reconstruction.

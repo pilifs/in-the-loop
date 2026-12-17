@@ -195,3 +195,46 @@ Direct capture reproduced `1dfd5632aebeb14710f498e68e5d9c70034eaece0e772e0255165
 With the map, its imported history was byte-identical to the complete checkout's direct import.
 Both and a detached zipapp reproduced report `4cfd713d9a5898c53008a264df999a34b45e7374f0653b8b2cfa79c6b376c2b1`.
 The missing originals' equality is attested. No new reservations or execution outcomes were observed.
+
+## Which result came first?
+
+The [attempt comparison](../../engine/python/README.md#which-attempt-came-first-in-a-project-review) used all 67 multi-attempt PR reviews in this checkout.
+Another 254 PR reviews and four reports of other formats were outside the study.
+The shadow rule requires a passing, fulfilled receipt and a checked execution with a finite or target row.
+Among 153 attempts, 112 qualified, 24 failed or were unfulfilled, six were caller-target only and three had no qualifying row.
+Seven execution files and one receipt were unavailable. Five choices remained unknown.
+In all 62 comparable cases the first qualifying entry in list order gave the reported elapsed time.
+This agreement cannot establish the historical publisher's full eligibility logic or what a reviewer saw.
+
+| Order over the same candidates | Same selection as list | Different | Unknown |
+|---|---:|---:|---:|
+| Listed | 62 | 0 | 5 |
+| Worker finish | 61 | 1 | 5 |
+| Collection time | 61 | 0 | 6 |
+
+In the [Commons Text #768 assessment](../../verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/review.md), the first listed attempt ended at 21:01:36 UTC.
+The next ended one second earlier. List order yielded 5,399.069719 seconds from submission. Finish order yielded 5,398.069719.
+The collector reported 21:03:30 for both. That clock cannot separate them.
+The published `recorded-window-predicate` refutation cites the second attempt and a later caller-target check.
+Changing the ordering policy kept the checked file links of all six qualified refutations.
+Withholding the first attempt left all six intact. Withholding the second instead reduced coverage to five.
+Both simulated omissions left the timing choice unknown.
+The links cover both sides, named controls and target receipts. No worker, proof or publication was repeated.
+
+The [client](../../engine/python/itl.py) checked Rust selection and propagation against independent replay.
+The private inventory had 226 nodes and 73 claims, with SHA-256 `605ef87a3b93e215fab88dc9ce387960757d2173e81ba1fcbca57eb1616bb970`.
+Across eleven local repetitions, median import and open took 114.25 ms, first checked proposal 0.95 ms, both proposals together 1.87 ms and receipt generation and rechecking another 2.52 ms.
+These times exclude the optional page and its single-observation omission comparisons.
+
+## Following a local selection through two file interfaces
+
+A disposable install ran a new check of each Commons Text attempt's receipt and execution binding.
+The earlier worker finish was checked first locally. The candidate list declared the opposite order.
+One pair of invocations exposed just the row counts, 20 finite and two open in both.
+Another pair exposed the complete execution JSON. Each choice had a file-only JSON check and a stand-in relying on the selection identity.
+Under the proposed list rule both choices changed. Both identity consumers reopened.
+The counts had identical SHA-256 `7e63bd9035ccab6f1fc56888eef55a05e0fa2b9fea3b192785326844dd02182d`.
+Their consumer retained support. The full files differed, reopening the other check.
+Five of ten outcomes reopened, five retained support and none were incomplete.
+The installed CLI and Python reader agreed. An isolated process repeated the comparison from a copied journal.
+The order of the local observations was chosen for this control. It supplies no new historical ordering evidence.

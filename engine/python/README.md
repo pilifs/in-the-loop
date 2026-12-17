@@ -239,3 +239,45 @@ The graph alone cannot authenticate the original receipts, detect an omission by
 * `first` lists edits with no changed predecessor. `explain` returns one shortest path per first change or gap per role. Use `support` to inspect the full dependency set and `required` for pre-edit ancestors.
 * `experiments` ranks first observations by distinct claims reached. `also_blocked` names claims facing other known obstacles. New observations may introduce different work.
 * A single opened history uses one sequential `itl impact --stdio` process. The first line is a dense graph, followed by one edit per line. Frames are limited to 64 MiB. No executable name comes from the history.
+
+## Which attempt came first in a project review?
+
+Run this from the checkout root with the installed binary on `PATH`. The optional export requires a new directory.
+
+```sh
+python3 engine/python/review_order.py --save "$HOME/.cache/in-the-loop/attempt-order"
+```
+
+Open `review.html` there. In the Commons Text #768 recording-matcher assessment, switch between **Attempt list**, **Worker finish** and **Collection time**.
+The two eligible attempts finished in reverse list order. The collector gave them the same timestamp.
+Withhold the second attempt and inspect the qualified refutation. Restore it and withhold the first instead.
+The timing choice is uncertain in both cases. Only one of these omissions breaks a citation.
+
+The [example](review_order.py) reads every multi-attempt `project-pr-review/v1` report under `verification/projects`.
+An attempt qualifies for this timing policy when the pinned job passed, fulfilled its request and returned a checked execution file with a finite or target row.
+The comparison includes superseded plans and holds the attempt list fixed.
+The simple rule can agree with a published elapsed time without reproducing all historical eligibility checks.
+It cannot establish the instant at which a reviewer saw an observation.
+A missing receipt or execution leaves an explicit gap. A pin disagreement stops import.
+The separate citation check follows both sides, the named control and any target receipts of qualified refutations to the job output digests.
+It establishes file linkage only. No verdict is recomputed or published.
+
+To replay outside the checkout, keep the printed history digest independently.
+Run the following with the installed binary on `PATH` and `itl.py` on the Python import path.
+
+```python
+from pathlib import Path
+from itl import History
+
+folder = Path.home() / ".cache/in-the-loop/attempt-order"
+with History.restore((folder / "history.json").read_bytes(), expected=pin) as h:
+    for name in ("finish", "collection"):
+        result = h.check((folder / (name + ".json")).read_bytes())
+        for key, decision in result.decisions.items():
+            if decision.status == "changed" or decision.tied:
+                print(key, decision)
+```
+
+The two receipts check against the private inventory. Verify the separately printed digests for the explanatory `evidence.json` and the page.
+To recheck the original files, repeat the capture from the same checkout.
+Use `--withhold JOB` for a simulated omission. The export still contains the observation. Share only where the whole inventory is permitted.
