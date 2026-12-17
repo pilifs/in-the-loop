@@ -12,6 +12,10 @@ FRAME = "factory-source-review/v1"
 NAMES = {"choices": "runner_time.py", "rules": "timeout_policy.py"}
 KINDS = ("budget", "step", "warning")
 
+# This pin identifies exact program bytes for generated edits. A custom
+# candidate instead goes through impact.check_scope and keeps its own ID.
+CHECKED_RULES = "b74ee688aed1dd2da4ece9ca69b331b2c09196444472db9494b21dca7b0c7982"
+
 # The original runner_time.py at the introduction of the purpose argument.
 BASE = '''"""The runner's time decisions by purpose. Only the caller can dispatch work or read a clock."""
 
@@ -31,6 +35,20 @@ def _source(module):
     if module is rules:
         module = rules.time_v1
     return module.__loader__.get_data(module.__file__)
+
+
+def default_rules(source):
+    """Accept only a trusted local baseline when generating executable code."""
+    return digest(source) == CHECKED_RULES or source == _source(rules)
+
+
+def local_rules():
+    from . import ROOT
+
+    raw = (ROOT / "jobs" / NAMES["rules"]).read_bytes()
+    if not default_rules(raw):
+        raise ValueError("generated edits require an unmodified timeout policy baseline")
+    return raw
 
 
 def build(sources):
@@ -273,7 +291,8 @@ def _replay(source, publisher, openings, selected, reproduce, views, single, pag
     elif schema == repair.FRAME:
         cases, evidence = repair.prepare(plan, publisher=publisher, openings=openings)
     else:
-        cases, evidence = combination.prepare(plan["parents"], publisher=publisher, openings=openings)
+        cases, evidence = combination.prepare(plan["parents"], publisher=publisher, openings=openings,
+                                               policy=plan.get("rules"))
         if encode(plan) != encode(combination.registration(plan["parents"], cases)):
             raise ValueError("combined registration differs from the derived programs")
     summary, displayed = attempts(cases, confirm, lambda *_: take(), selected, reproduce, views, progress=progress)

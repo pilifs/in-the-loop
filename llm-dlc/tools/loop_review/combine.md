@@ -43,6 +43,9 @@ It compares the common projection, excluding the independently randomized commit
 Hidden content remains unverified.
 The combined comparison uses the warning import for its request identities, notifications, promotion and optional openings.
 It never transfers a response from the budget import.
+New registrations using the checked journal include its exact baseline source for independent archive reconstruction.
+Earlier registrations imply the original v1 source.
+The writer builds programs from the local baseline. The reader checks the registered version and handles the received source only as data.
 
 ## Inspect the interaction
 

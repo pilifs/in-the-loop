@@ -30,6 +30,14 @@ def _inputs(raw, args):
     return review, item
 
 
+def _rules(item, override=None):
+    if override:
+        return override.read_bytes()
+    if item["code"]["rules"] == proposal.CHECKED_RULES:
+        return proposal.local_rules()
+    return proposal._source(rules)
+
+
 def _local(plan, item, args):
     # The incoming source is data only. Generate a local implementation from
     # validated policy fields or use the two explicitly trusted local files.
@@ -40,7 +48,7 @@ def _local(plan, item, args):
     if not runner and not intent:
         raise ValueError("supply --runner-time to reproduce an edit without a declared policy")
     sources = dict(choices=runner.read_bytes() if runner else implementation.draft(intent),
-                   rules=args.timeout_policy.read_bytes() if args.timeout_policy else proposal._source(rules))
+                   rules=_rules(item, args.timeout_policy))
     return sources
 
 
@@ -116,8 +124,8 @@ def _combined(plan, shared, item, before, baseline):
         generated = implementation.edit(proposal.BASE.encode(), parent["policy"])
         if before["jobs/runner_time.py"] != generated:
             continue
-        sources = dict(choices=generated, rules=proposal._source(rules))
         candidate = proposal._attempt(parent["attempt"], registration["candidates"][parent["attempt"] - 1])
+        sources = dict(choices=generated, rules=_rules(candidate))
         report, rounds = impact.compare(*inputs, _reproduce(sources, candidate))
         if before[CASE] != _parent_case(before, report, rounds):
             raise ValueError(f"the checkout case differs from the reviewed {kind} parent")
@@ -125,7 +133,7 @@ def _combined(plan, shared, item, before, baseline):
     if not base:
         raise ValueError("start from version 1 or one of the two generated parents with its exact regression")
     joint = Joint(shared["policy"], shared["warningPolicy"], shared["minimumEstimates"])
-    sources = {k: v.encode() for k, v in joint.sources().items()}
+    sources = {k: v.encode() for k, v in joint.sources(_rules(item).decode()).items()}
     (history, sha), inbox = reference
     report, rounds = joint.apply(history, sha, inbox, _reproduce(sources, item))
     provenance = f"Checkout base {base}\n" + "".join(
@@ -149,16 +157,25 @@ def _repair(plan, evidence, shared, item, before, baseline, args):
     if not baseline:
         current = {k: before["jobs/" + name] for k, name in proposal.NAMES.items()}
         original = proposal._attempt(number, candidate)
-        report, replies = impact.compare(*inputs, _reproduce(current, original))
+        parent_rules = current["rules"]
+        if (digest(parent_rules) == proposal.CHECKED_RULES
+                and original["code"]["rules"] == digest(proposal._source(rules))):
+            parent_rules = proposal._source(rules)
+        witnessed = dict(current, rules=parent_rules)
+        report, replies = impact.compare(*inputs, _reproduce(witnessed, original))
         if before[CASE] != _parent_case(before, report, replies):
             raise ValueError("the checkout regression differs from the audited parent")
+        if witnessed != current:
+            restored, _ = _retain_journal(current["rules"], witnessed, json.loads(before[CASE]), replies)
+            if restored != current:
+                raise ValueError("local parent differs from the audited edit")
         base = "audited parent"
     # Build from version 1 even when the current checkout contains the erroneous rule.
     generated = proposal.BASE.encode()
     if not args.runner_time and parent["intent"] and shared["policy"] != engine.DEFAULT:
         generated = implementation.edit(generated, shared["policy"])
     sources = dict(choices=args.runner_time.read_bytes() if args.runner_time else generated,
-                   rules=args.timeout_policy.read_bytes() if args.timeout_policy else proposal._source(rules))
+                   rules=_rules(item, args.timeout_policy))
     after = {k: v.decode() for k, v in sources.items()}
     report, rounds = repair.compare_edit(impact.prepare(*inputs), repair.regression(result),
                                          candidate["sources"], after, _reproduce(sources, item))
@@ -177,7 +194,7 @@ def _scoped(review, item, args):
     scope_case.reference(scope)
     rule = question_scope.ExactRule(shared["policy"], shared["bands"])
     sources = dict(choices=args.runner_time.read_bytes() if args.runner_time else rule.source(),
-                   rules=args.timeout_policy.read_bytes() if args.timeout_policy else proposal._source(rules))
+                   rules=_rules(item, args.timeout_policy))
     _, compare = review.cases[item["number"] - 1]
     report, rounds = compare(_reproduce(sources, item))
     if digest(encode(report)) != item["reportSha256"]:
@@ -186,6 +203,44 @@ def _scoped(review, item, args):
                   f"Scope SHA-256 {review.evidence['scopeSha256']}\n"
                   f"Dependency report SHA-256 {item['pathsSha256']}\n")
     return sources, report, rounds, provenance
+
+
+def same_response(original, checked):
+    """Allow exactly the reviewed journal revision in one otherwise byte-identical answer."""
+    if original["code"]["rules"] != digest(proposal._source(rules)):
+        return False
+    code = dict(original["code"], rules=proposal.CHECKED_RULES)
+    return encode(checked) == encode(dict(original, code=code))
+
+
+def _retain_journal(current, sources, case, rounds):
+    """Check an older edit on the local observation revision before carrying it forward."""
+    from . import runner_case
+
+    if sources["rules"] == current or not impact.check_scope(current.decode()):
+        return sources, ""
+    if digest(current) != proposal.CHECKED_RULES or sources["rules"] != proposal._source(rules):
+        if not impact.check_scope(sources["rules"].decode()):
+            raise ValueError("review this policy edit again with the checked journal implementation")
+        return sources, ""
+    draft = dict(sources, rules=current)
+    built, program = proposal.build({k: v.decode() for k, v in draft.items()})
+    code = {k: digest(v) for k, v in draft.items()}
+    pending = iter(rounds)
+
+    def answer(questions):
+        old = next(pending, None)
+        result = exchange.response(program, {"code": code}, questions)
+        if (old is None or result["status"] != "returned"
+                or not same_response(old, result["answers"])):
+            raise ValueError("retaining the checked journal changed a reviewed response")
+        return result["answers"]
+
+    runner_case.replay(case, answer)
+    if next(pending, None) is not None:
+        raise ValueError("incomplete comparison on the checked journal")
+    return draft, (f"Locally rechecked program SHA-256 {built['programSha256']}\n"
+                   f"Retained timeout_policy.py SHA-256 {code['rules']}\n")
 
 
 def run(args):
@@ -198,7 +253,7 @@ def run(args):
     before[CASE] = (ROOT / CASE).read_bytes()
     if args.repo and "repair" not in shared:
         raise ValueError("--repo is only for checking a repair's worker collection")
-    original_rules = before["jobs/timeout_policy.py"] == proposal._source(rules)
+    original_rules = proposal.default_rules(before["jobs/timeout_policy.py"])
     if not original_rules and "repair" not in shared:
         raise ValueError("start from the original timeout_policy.py")
     baseline = original_rules and before["jobs/runner_time.py"] == proposal.BASE.encode() and digest(before[CASE]) == BASE_CASE
@@ -221,11 +276,12 @@ def run(args):
         raise ValueError("local responses differ from the selected witnessed answers")
     bundle.check_decisions(report, shared, numbered="paths" not in shared)
     case = runner_case.freeze(report, rounds)
+    sources, retained = _retain_journal(before["jobs/timeout_policy.py"], sources, case, rounds)
     after = {"jobs/" + name: sources[key] for key, name in proposal.NAMES.items()}
     after[CASE] = _case_bytes(case)
     label = "Witnessed" if "paths" in shared else "Numbered"
     original = "" if "paths" in shared else f"Original report SHA-256 {case['reportSha256']}\n"
-    preamble = (f"Source review SHA-256 {args.expect}\n{provenance}"
+    preamble = (f"Source review SHA-256 {args.expect}\n{provenance}{retained}"
                 f"Attempt {item['number']} of {count}\n"
                 f"{label} report SHA-256 {item['reportSha256']}\n"
                 f"{original}Regression case SHA-256 {digest(after[CASE])}\n\n")

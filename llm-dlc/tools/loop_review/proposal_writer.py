@@ -61,7 +61,7 @@ def combine(args):
     for name in ("budget", "warning"):
         path, sha, number = getattr(args, name)
         links[name] = dict(review=Path(path).read_bytes().decode("ascii"), sha256=sha, attempt=int(number))
-    cases, evidence = combination.prepare(links)
+    cases, evidence = combination.prepare(links, policy=proposal.local_rules().decode())
     print("Private review includes both complete parent files. Only locally generated rules will run.")
     print("Using the warning import · publisher", evidence["publisher"])
     return _record(args.out, combination.FRAME, combination.registration(links, cases), len(cases),
@@ -116,7 +116,7 @@ def run(args):
 
 
 def _scoped(args):
-    from . import rules, scope_exchange, scope_review
+    from . import scope_exchange, scope_review
 
     if args.package or args.private or args.intent or args.publisher:
         raise ValueError("a private proposal page already contains the original history and intent")
@@ -129,7 +129,7 @@ def _scoped(args):
             raise ValueError("the generated rule must change budgets and meet the question and worker targets")
         if len(candidates) >= witness.MAX_ATTEMPTS:
             raise ValueError("the generated draft counts towards the attempt limit")
-        draft = dict(choices=rule.source().decode(), rules=proposal._source(rules).decode())
+        draft = dict(choices=rule.source().decode(), rules=proposal.local_rules().decode())
         candidates.append(proposal.build(draft)[0])
     plan = dict(page=page, pageSha256=args.page[1], scope=scope, candidates=candidates)
     cases = [(candidate, compare) for candidate in candidates]

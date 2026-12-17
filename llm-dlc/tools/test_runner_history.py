@@ -9,6 +9,34 @@ import pipeline
 
 
 class RunnerHistory(unittest.TestCase):
+    def test_live_samples_detach_and_bad_recordings_have_a_single_refusal_boundary(self):
+        policy = pipeline.StepProgress(0, float("inf"), 1)
+        self.assertIsNone(policy.stop(1, lambda: (None, 9)))
+        before = policy.journal()
+        before["samples"][0][2] = 99
+        self.assertEqual(policy.stop(2, lambda: (0, 9)), "stalled")
+        self.assertEqual(before["samples"], [[1, None, 99]])
+        valid = policy.journal()
+        self.assertEqual(valid["samples"], [[1, None, 9], [2, 0, 9]])
+
+        def replay(trace):
+            return pipeline.timeout_policy.replay(0, float("inf"), 1, trace)
+
+        self.assertEqual(replay(valid), dict(overranTimeout=True, stoppedFor="stalled"))
+        one = dict(valid, samples=valid["samples"][:1], lastPoll=1)
+        for invalid in (None, [], {}, dict(one, truncated=0), dict(one, lastPoll=True),
+                        dict(one, lastPoll=10**500), dict(one, lastPoll=None),
+                        {k: v for k, v in one.items() if k != "lastPoll"},
+                        *(dict(one, samples=s) for s in (
+                            None, 1, [None], ["abc"], [[1]], [[1, False, 0]], [[1, 0, True]],
+                            [[1, None, 2**64]], [[1, 2**53 + 1, 0]], [[1, None, 1]] * 513))):
+            with self.assertRaises(ValueError):
+                replay(invalid)
+        for bad in (-1, False, float("nan"), 10**500):
+            for limits in ((bad, 3, 1), (0, bad, 1), (0, 3, bad)):
+                with self.assertRaises(ValueError):
+                    pipeline.timeout_policy.replay(*limits, valid)
+
     def test_zero_step_override_survives_warning_rendering(self):
         step = dict(index=1, name="clock", timeoutSeconds=0., status="passed", wallSeconds=5,
                     overranTimeout=True, peakMemoryBytes=None, cpuSeconds=None)

@@ -49,11 +49,11 @@ class Joint:
         fact = dict(purpose=purpose, estimate=estimate, explicit=explicit, ceiling=ceiling)
         return implementation.budget_input(fact), engine.limit(fact, self.terms(fact, warning=False))
 
-    def sources(self):
+    def sources(self, policy=None):
         # Never splice code from a signed parent. Generate both functions from local templates.
         raw = implementation.edit(proposal.BASE.encode(), self.budget, self.minimums)
         raw = implementation.edit(raw, self.warning)
-        return dict(choices=raw.decode(), rules=proposal._source(rules).decode())
+        return dict(choices=raw.decode(), rules=proposal._source(rules).decode() if policy is None else policy)
 
     def apply(self, history, sha, inbox, answer, baseline=None):
         intent = dict(budget=self.budget, warning=self.warning, minimumEstimates=self.minimums)
@@ -146,7 +146,11 @@ def _compare(joint, history, sha, baseline, parents, budget, warning, matching, 
     return report, replies
 
 
-def prepare(links, *, publisher=None, openings=()):
+def prepare(links, *, publisher=None, openings=(), policy=None):
+    # Original registrations imply the frozen v1 source. A later reader
+    # can reconstruct a new archive even after its own checkout changes.
+    if policy is not None and (not isinstance(policy, str) or not proposal.default_rules(policy.encode())):
+        raise ValueError("unknown combined timeout policy baseline")
     if set(links) != {"budget", "warning"}:
         raise ValueError("expected one budget review and one warning review")
     b, budget, original = _parent("budget", links["budget"])
@@ -159,14 +163,18 @@ def prepare(links, *, publisher=None, openings=()):
     baseline = impact.baseline(history)
     cases = []
     for joint, matching in _options(budget, warning):
-        candidate, _ = proposal.build(joint.sources())
+        candidate, _ = proposal.build(joint.sources(policy))
         compare = partial(_compare, joint, history, sha, baseline, dict(budget=b, warning=w), budget, warning, matching)
         cases.append((candidate, compare))
     return cases, evidence
 
 
 def registration(links, cases):
-    return dict(parents=links, programs=[c["programSha256"] for c, _ in cases])
+    result = dict(parents=links, programs=[c["programSha256"] for c, _ in cases])
+    policy = cases[0][0]["sources"]["rules"]
+    if digest(policy.encode()) == proposal.CHECKED_RULES:
+        result["rules"] = policy
+    return result
 
 
 def describe(report):

@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T00:37:02.962Z",
-  "duration_seconds": 34696,
+  "ended": "2026-12-17T00:51:57.486Z",
+  "duration_seconds": 35590,
   "stats": {
     "turns": 17,
-    "api_calls": 2944,
-    "tool_calls": 5248,
-    "tool_errors": 69,
+    "api_calls": 3018,
+    "tool_calls": 5396,
+    "tool_errors": 71,
     "compactions": 16,
-    "peak_context_tokens": 374224,
+    "peak_context_tokens": 384795,
     "usage": {
-      "input_tokens": 5294655,
-      "output_tokens": 1101927,
-      "cache_read_input_tokens": 636275647,
+      "input_tokens": 5369517,
+      "output_tokens": 1131064,
+      "cache_read_input_tokens": 662362172,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2655,
-    "Bash": 2423,
-    "apply_patch": 55,
+    "exec": 2726,
+    "Bash": 2492,
+    "apply_patch": 62,
     "spawn_agent": 53,
-    "followup_task": 45,
+    "followup_task": 46,
     "send_message": 16,
     "list_agents": 1
   },
@@ -54,6 +54,7 @@
     "engine/src/timeout/comparison.rs",
     "engine/src/timeout/history.rs",
     "jobs/README.md",
+    "jobs/timeout_policy.py",
     "lib/src/digest.rs",
     "lib/tests/event_engine.rs",
     "llm-dlc/loops/getintheloop-north-star-2-results.md",
@@ -64,6 +65,8 @@
     "llm-dlc/tools/loop_review/audit_runner.py",
     "llm-dlc/tools/loop_review/budget_forks.py",
     "llm-dlc/tools/loop_review/capacity.md",
+    "llm-dlc/tools/loop_review/combination.py",
+    "llm-dlc/tools/loop_review/combine.md",
     "llm-dlc/tools/loop_review/conditional.py",
     "llm-dlc/tools/loop_review/edits.py",
     "llm-dlc/tools/loop_review/files.py",
@@ -78,8 +81,13 @@
     "llm-dlc/tools/loop_review/pinned.py",
     "llm-dlc/tools/loop_review/progress.md",
     "llm-dlc/tools/loop_review/proof_fork.py",
+    "llm-dlc/tools/loop_review/proposal.md",
+    "llm-dlc/tools/loop_review/proposal.py",
+    "llm-dlc/tools/loop_review/proposal_writer.py",
     "llm-dlc/tools/loop_review/recheck.py",
     "llm-dlc/tools/loop_review/recovery.md",
+    "llm-dlc/tools/loop_review/review_patch.py",
+    "llm-dlc/tools/loop_review/scope.md",
     "llm-dlc/tools/loop_review/selection.py",
     "llm-dlc/tools/loop_review/session_case.py",
     "llm-dlc/tools/loop_review/session_worker.py",
@@ -93,6 +101,7 @@
     "llm-dlc/tools/test_agy.py",
     "llm-dlc/tools/test_loop_budget_sweep.py",
     "llm-dlc/tools/test_loop_causal.py",
+    "llm-dlc/tools/test_loop_conditional.py",
     "llm-dlc/tools/test_loop_inventory.py",
     "llm-dlc/tools/test_loop_supply.py",
     "llm-dlc/tools/test_runner_history.py",
@@ -326,24 +335,24 @@
     {
       "index": 16,
       "started": "2026-12-17T00:12:41.400Z",
-      "ended": "2026-12-17T00:37:02.962Z",
+      "ended": "2026-12-17T00:51:57.486Z",
       "turns": 1,
-      "api_calls": 157,
+      "api_calls": 231,
       "usage": {
-        "input_tokens": 311402,
-        "output_tokens": 48668,
-        "cache_read_input_tokens": 32228483,
+        "input_tokens": 386264,
+        "output_tokens": 77805,
+        "cache_read_input_tokens": 58315008,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 312618
+      "peak_context_tokens": 384795
     }
   ],
   "log": {
-    "sha256": "cabe2aa16309af3fc7725b2830224f992bccfd215691f2511f720b4da6fe2454",
-    "bytes": 42455337,
-    "lines": 24071,
+    "sha256": "6400bcfc592cb0758c295a6d0d9ceda411fa210778464aef8f12550216db9481",
+    "bytes": 43056486,
+    "lines": 24721,
     "gzip_bytes": null,
-    "cutId": "09b389360890233133081d53edcbd2c3718b8b24bf51bab7fbec4adf9fb5b74c",
+    "cutId": "67e5252af16557676921a40f5b8463c875813fef614406d94f423ee48eb4996d",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -980,6 +989,14 @@
       "summary": "Trace proposed stalls to individual worker polls",
       "body": "Let an operator record bounded clocks on existing previews. Compare exact requests in Rust, check portable and signed imports against the same measurements and leave a missing sample and its dependents open. Accept duration strings for the preview floor, preserve zero overrides in warnings and separate queue observations from result calculation. The 183 selected targets passed with 3,120 tests run and two skipped. Independent checks matched 19,870 trials. A three-job fixture produced the same 300 proposals on native and standalone readers, including an isolated replay without network access.",
       "log_sha256": "cabe2aa16309af3fc7725b2830224f992bccfd215691f2511f720b4da6fe2454"
+    },
+    {
+      "change_id": "kzqmrzrroqxlmqztnvzmypnyzwuxmxtv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep timeout samples independent across reviewed revisions",
+      "body": "Detach sample rows and refuse malformed limits, flags, samples and final polls. Recognize the revised journal as a unit while preserving the exact previous program. Recheck all three typed response rounds before carrying an older edit onto the new journal or sharing a checkout comparison. Both policies preserved all 3,873 assessed jobs. An applied Tika draft reproduced 834 receipts and an extra source edit prevented sharing. All 2,939 selected tests passed.",
+      "log_sha256": "6400bcfc592cb0758c295a6d0d9ceda411fa210778464aef8f12550216db9481"
     }
   ],
   "logs": {
@@ -1691,6 +1708,15 @@
       "lines": 24071,
       "gzip_bytes": null,
       "cutId": "09b389360890233133081d53edcbd2c3718b8b24bf51bab7fbec4adf9fb5b74c",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "6400bcfc592cb0758c295a6d0d9ceda411fa210778464aef8f12550216db9481": {
+      "url": null,
+      "bytes": 43056486,
+      "lines": 24721,
+      "gzip_bytes": null,
+      "cutId": "67e5252af16557676921a40f5b8463c875813fef614406d94f423ee48eb4996d",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

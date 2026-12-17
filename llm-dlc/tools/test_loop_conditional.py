@@ -124,6 +124,61 @@ class CandidateScope(unittest.TestCase):
 
         self.source = rules.time_v1.__loader__.get_data(rules.time_v1.__file__).decode()
 
+    def test_checked_journal_is_one_revision_and_still_allows_rule_edits(self):
+        from loop_review import ROOT, combination, proposal
+
+        source = (ROOT / "jobs/timeout_policy.py").read_text()
+        self.assertFalse(impact.check_scope(self.source))
+        self.assertTrue(impact.check_scope(source))
+        self.assertTrue(impact.check_scope(source.replace("DEFAULT_WARNING = 2", "DEFAULT_WARNING = 7")
+                                          .replace("def journal(self):", 'def journal(self):\n        """Export."""')))
+        for old, new in (("row.copy()", "row"), ("2 ** 53", "2 ** 54"), ("> 512", ">= 512"),
+                         ("type(size) is not int", "not isinstance(size, int)"),
+                         ("elapsed > self.ceiling", "elapsed >= self.ceiling")):
+            mutated = source.replace(old, new)
+            self.assertNotEqual(mutated, source)
+            with self.assertRaises(ValueError):
+                impact.check_scope(mutated)
+        with self.assertRaisesRegex(ValueError, "unknown combined"):
+            combination.prepare(dict(budget={}, warning={}), policy=mutated)
+        # Isolate the registration format from edits to the checkout's
+        # own budget and warning functions.
+        with mock.patch.object(proposal, "CHECKED_RULES", digest(source.encode())):
+            for text in (self.source, source):
+                candidate, _ = proposal.build(dict(choices=proposal.BASE, rules=text))
+                registered = combination.registration({}, [(candidate, None)])
+                self.assertEqual(registered.get("rules", self.source), text)
+
+    def test_old_program_needs_matching_typed_answers_to_retain_the_checked_journal(self):
+        from loop_review import ROOT, proposal, review_patch, runner_case
+
+        current = (ROOT / "jobs/timeout_policy.py").read_bytes()
+        old = dict(choices=proposal.BASE.encode(), rules=self.source.encode())
+        code = {k: digest(v) for k, v in old.items()}
+        reply = dict(calls=[1], steps=[], questionsSha256=digest(b"request"), code=code)
+
+        def check(value, rounds):
+            def answer(program, item, questions):
+                return dict(status="returned", answers=dict(reply, calls=[value], code=item["code"]))
+
+            with mock.patch.object(proposal, "CHECKED_RULES", digest(current)), \
+                    mock.patch.object(runner_case, "replay", side_effect=lambda case, ask: ask({})), \
+                    mock.patch.object(review_patch.exchange, "response", side_effect=answer):
+                return review_patch._retain_journal(current, old, {}, rounds)
+
+        sources, details = check(1, [reply])
+        self.assertEqual(sources, dict(old, rules=current))
+        self.assertIn(digest(current), details)
+        self.assertEqual(old["rules"].decode(), self.source)
+        for value, rounds in ((True, [reply]), (1., [reply]), (1, []), (1, [reply, reply])):
+            with self.assertRaises(ValueError):
+                check(value, rounds)
+        for changed in (dict(reply, code=dict(code, choices=digest(b"other"))),
+                        dict(reply, code=dict(code, rules=digest(b"other"))),
+                        dict(reply, questionsSha256=digest(b"other"))):
+            with self.assertRaises(ValueError):
+                check(1, [changed])
+
     def test_docstrings_and_private_helpers_change_only_the_identity_of_a_candidate(self):
         from loop_review import proposal
 

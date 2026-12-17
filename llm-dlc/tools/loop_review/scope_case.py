@@ -95,7 +95,9 @@ def check_requests(data, rows):
 
 def checkout(args):
     """Rebuild both the explanation and the receipt selection without relying on a saved exchange."""
-    from . import review_patch, runner_case
+    from argparse import Namespace
+    from pathlib import Path
+    from . import proposal, review_patch, rules, runner_case
 
     raw = (ROOT / review_patch.CASE).read_bytes()
     case = json.loads(raw)
@@ -124,15 +126,33 @@ def checkout(args):
         report = study.implemented(target, source)
         full = dict(source, paths=report)
     actual = digest(encode(full))
-    if actual != case["reportSha256"]:
+    # A checked-out draft can retain a newer journal than the original
+    # signed program. Reproduce the old program and full selection too.
+    # Always publish the local packet and its own identity, never relabel it.
+    verified, rounds = full, packet["rounds"]
+    mismatch = actual != case["reportSha256"]
+    if mismatch and full["impact"]["code"]["rules"] == proposal.CHECKED_RULES:
+        original = Namespace(**vars(args))
+        original.timeout_policy = Path(rules.time_v1.__file__)
+        if scope is None:
+            prior, prior_packet = impact.evaluate(original, history, sha, None, extra=inbox)
+        else:
+            prior, prior_packet = impact.evaluate(original, history, sha, scope, fitted=rule)
+            prior = dict(prior, paths=study.implemented(target, prior))
+        historical = prior_packet["rounds"]
+        if (digest(encode(prior)) == case["reportSha256"] and len(rounds) == len(historical) == 3
+                and all(review_patch.same_response(a, b) for a, b in zip(historical, rounds))):
+            verified, rounds, mismatch = prior, historical, False
+            print(f"Checked local report {actual} against original report {case['reportSha256']}", file=sys.stderr)
+    if mismatch:
         message = f"Checkout comparison differs · expected {case['reportSha256']} · got {actual}"
         if args.share:
             raise ValueError(f"{message} · use --html to inspect the difference before sharing")
         print(message, file=sys.stderr)
     else:
-        rebuilt = runner_case.freeze(full, packet["rounds"])
+        rebuilt = runner_case.freeze(verified, rounds)
         if review_patch._case_bytes(rebuilt) != raw:
             raise ValueError("the checked-in regression differs from the full receipt selection")
         print(f"Reproduced the full review and {len(case['jobs'])} local receipts · case SHA-256 {digest(raw)}",
               file=sys.stderr)
-    return history, data, report, packet, actual != case["reportSha256"]
+    return history, data, report, packet, mismatch

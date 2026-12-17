@@ -177,7 +177,13 @@ python3 "$tool" paths --source --checkout --share after.html
 ```
 
 * **Ordinary test.** The [case](scope_case.py) retains every changed request, every job upstream of a linked question and enough additional receipts to repeat the complete typed calls. It keeps the exact estimate guards when selecting [crossing evidence](impact.md#retain-the-steps-behind-an-earlier-stall-check). It checks each changed request by digest and looks up its affected questions on the frozen graph. A different edit that reaches the same questions can still fail. This test allows source refactoring that preserves the checked answers.
-* **Full comparison.** The second command reopens the pinned history, rebuilds the graph, executes the trusted checkout's own time sources in isolation and regenerates the complete case. Even a source-only difference fails the digest check. The command uses the original or a `factory-question-case/v1` regression from this procedure. No signed file or browser download is needed. The resulting private page includes the new local answers. Keep the original signed journal to verify the earlier witness.
+* **Full comparison.** The second command reopens the pinned history, rebuilds the graph, executes the trusted checkout's own time sources in isolation and regenerates the complete case. The command uses the original or a `factory-question-case/v1` regression from this procedure. No signed file or browser download is needed. The resulting private page includes the new local answers. Keep the original signed journal to verify the earlier witness.
+
+For a case recorded with the original timeout module, the checked journal changes the local program digest.
+The command reruns the original module with the same checkout budget and warning source.
+It requires the entire original report and case by digest, and identical typed questions and answers across all three rounds apart from that one module identity.
+It reports both digests and uses the checked program's actual answers in the page.
+Other source changes still fail the digest check.
 
 Only a matching checkout can write a shared page with this command. Use `--html` to inspect a difference.
 The page itself checks the local rule decisions. Verify the checkout separately to establish that its case was reproduced.

@@ -103,8 +103,36 @@ def _inputs(args):
     return history, sha, None, inbox
 
 
+# One reviewed change to the observation protocol. Signatures and every
+# other fixed statement still have to match v1. The three bodies must
+# match together, including control flow, types, operators and literals.
+_CHECKED_JOURNAL = "08e44c424636a616830f06e95edcad72b6f48d2f75dd3137003be08f0a14b50c"
+
+
+def _journal_bodies(tree):
+    import ast
+
+    return [node for item in tree.body
+            for node in (item.body if isinstance(item, ast.ClassDef) and item.name == "StepProgress" else [item])
+            if isinstance(node, ast.FunctionDef) and node.name in {"journal", "_seconds", "replay"}]
+
+
+def _journal_contract(bodies):
+    import ast
+
+    def syntax(value):
+        # ast.dump's treatment of empty fields varies by Python version.
+        if isinstance(value, ast.AST):
+            return [type(value).__name__, {k: syntax(v) for k, v in ast.iter_fields(value)}]
+        if isinstance(value, list):
+            return [syntax(v) for v in value]
+        return repr(value)
+
+    return digest(encode([[n.name, syntax(n.body)] for n in bodies]))
+
+
 def check_scope(candidate):
-    """Check the shape of trusted source without executing or rewriting the candidate."""
+    """Check trusted source without executing it. Return whether it preserves checked journals."""
     import ast
 
     calls = {"job_limit", "step_limit", "warn"}
@@ -130,6 +158,13 @@ def check_scope(candidate):
             if (isinstance(node, (ast.Module, ast.FunctionDef, ast.ClassDef))
                     and ast.get_docstring(node, clean=False) is not None):
                 del node.body[0]
+        checked = False
+        if tree is not original:
+            methods = _journal_bodies(tree)
+            checked = _journal_contract(methods) == _CHECKED_JOURNAL
+            if checked:
+                for method, prior in zip(methods, _journal_bodies(original), strict=True):
+                    method.body = prior.body
         fixed, added = [], set()
         for node in tree.body:
             if isinstance(node, ast.FunctionDef):
@@ -145,14 +180,17 @@ def check_scope(candidate):
                 fixed.append(("numeric", node.targets[0].id))
             else:
                 fixed.append(ast.dump(node))
-        return fixed
+        return fixed, checked
 
     try:
         proposed = ast.parse(candidate)
     except SyntaxError as exc:
         raise ValueError(f"invalid time rule source at line {exc.lineno}") from None
-    if outside(proposed) != outside(original):
+    reference, _ = outside(original)
+    actual, checked = outside(proposed)
+    if actual != reference:
         raise ValueError("unsupported timeout_policy.py change outside job_limit, step_limit, warn or their numeric defaults")
+    return checked
 
 
 def _candidate(args):

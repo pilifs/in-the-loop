@@ -143,7 +143,7 @@ For a hand-written edit, supply the exact trusted local source via `--runner-tim
 Only a byte match to the selected program permits execution.
 The patch writer never extracts executable code from the received file.
 
-For a single review the [writer](review_patch.py) requires the version 1 time sources and original regression in the checkout.
+For a single review the [writer](review_patch.py) requires the original purpose rule and regression, and either supported timeout policy baseline in the checkout.
 For two reviews it can [start from either generated parent](combine.md#apply-the-second-change).
 It verifies the complete signed registration and requires a matching selected attempt.
 It checks the numbered import against the full reference history and inbox, including both local cache pins.
@@ -151,6 +151,13 @@ If the import names a promotion it also recomputes the matches from the local ta
 The writer restores the declaration to original job IDs and reruns all three rounds in isolation.
 The typed answers must match exactly before the case selector reopens the local receipts.
 The patch header identifies the review, selected attempt, numbered report, original report and new case by digest.
+An older review may have used the original timeout module.
+In a checkout with the checked journal, the writer reproduces that exact review first.
+It then repeats the three rounds with the generated edit and local checked journal against the selected receipts.
+Every question and typed answer must match, allowing only the known source identity change.
+The patch retains the checked journal and names the additional local program separately.
+A custom edit to the older timeout policy needs a new review on the checked version.
+`--check-runner` still requires an exact source match to the witness.
 Keep it private because it can contain original job identities.
 
 A successful patch establishes agreement on the supported observations and controls.

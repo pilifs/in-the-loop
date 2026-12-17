@@ -72,6 +72,12 @@ The [comparison](impact.py) accepts trusted Python source, including a separate 
 A candidate may change the bodies of `job_limit`, `step_limit` and `warn`, plus the three module defaults.
 Each default must remain a nonnegative literal exactly representable as a finite binary64 value.
 The scope check preserves the order, number, decorators and signatures of the rule definitions.
+It recognizes two versions of journal export and replay.
+The original version remains available to reconstruct signed programs.
+The checked version detaches sample rows, validates clock and byte ranges and rejects incomplete or malformed observations before comparing a final poll.
+The checker matches the parsed bodies of `StepProgress.journal`, `_seconds` and `replay` together.
+Mixing their versions or editing the poll or sampling logic fails the scope check.
+Use `--timeout-policy llm-dlc/tools/loop_review/time_v1.py` to repeat the original source comparison.
 It ignores docstrings and permits new private helper functions beginning with a single underscore.
 Use new names, no decorators, annotations or type parameters, and only literal constants as argument defaults.
 The comparison uses the parsed structure for scope alone. Even a documentation edit changes the bytes committed by the program and answer digests.

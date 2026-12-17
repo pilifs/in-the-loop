@@ -81,28 +81,41 @@ class StepProgress:
         return self.observe(*sample()) if request == "sample" else request
 
     def journal(self):
-        return {"schema": JOURNAL, "samples": self.samples, "lastPoll": self.last_poll, "truncated": self.truncated}
+        return {"schema": JOURNAL, "samples": [row.copy() for row in self.samples],
+                "lastPoll": self.last_poll, "truncated": self.truncated}
 
 
 def _seconds(value):
-    return type(value) in (float, int) and math.isfinite(value) and value >= 0
+    if type(value) is int:
+        return 0 <= value <= 2 ** 53
+    return type(value) is float and math.isfinite(value) and value >= 0
 
 
 def replay(timeout, ceiling, stall_window, journal):
     """Replay a completed trace under its original limits. No fallback to a live sampler."""
-    if journal.get("schema") != JOURNAL or journal.get("truncated") is not False:
+    if (not _seconds(timeout) or not _seconds(stall_window)
+            or not (_seconds(ceiling) or type(ceiling) is float and ceiling == math.inf)):
+        raise ValueError("invalid timeout limits")
+    if (not isinstance(journal, dict) or journal.get("schema") != JOURNAL
+            or journal.get("truncated") is not False or "lastPoll" not in journal
+            or not isinstance(journal.get("samples"), list) or len(journal["samples"]) > 512):
         raise ValueError("unsupported or incomplete timeout journal")
+    last = journal["lastPoll"]
+    if last is not None and not _seconds(last):
+        raise ValueError("unexpected final poll")
     step = StepProgress(timeout, ceiling, stall_window)
     decision = None
-    for elapsed, cpu, size in journal["samples"]:
+    for row in journal["samples"]:
+        if not isinstance(row, list) or len(row) != 3:
+            raise ValueError("unexpected timeout sample")
+        elapsed, cpu, size = row
         if (not _seconds(elapsed) or elapsed < step.checked or decision
-                or (cpu is not None and not _seconds(cpu)) or type(size) is not int or size < 0
+                or (cpu is not None and not _seconds(cpu)) or type(size) is not int or not 0 <= size < 2 ** 64
                 or step.poll(elapsed) != "sample"):
             raise ValueError("unexpected timeout sample")
         decision = step.observe(cpu, size)
-    last = journal["lastPoll"]
     if last != step.last_poll:
-        if decision or not _seconds(last) or last < step.checked:
+        if decision or last is None or last < step.checked:
             raise ValueError("unexpected final poll")
         decision = step.poll(last)
         if decision == "sample":

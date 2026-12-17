@@ -347,6 +347,10 @@ A missing budget and a missing warning are independent. A changed request leaves
 The [runner](jobs/pipeline.py) supplies the job purpose to its [budget and warning functions](jobs/runner_time.py).
 Its `step_timeout` projects the step specification to the same duration inputs as the review and handles an explicit zero ceiling directly.
 The reader preserves the [version 1 time rules](llm-dlc/tools/loop_review/time_v1.py) by their original source bytes so the baseline stays fixed across runner edits.
+The [live rule](jobs/timeout_policy.py) exports detached samples and checks the types, ranges and order of replay inputs.
+The [source comparison](llm-dlc/tools/loop_review/impact.md#what-the-reader-checks) recognizes both observation implementations as complete revisions, keeping candidate code identity separate from compatibility.
+When a [draft](llm-dlc/tools/loop_review/proposal.md) retains the newer journal on an older witnessed edit, the writer rechecks the typed answers with that local program and identifies both versions.
+The [checkout check](llm-dlc/tools/loop_review/scope_case.py) reproduces the old case with the original module and checks all three rounds against the new answers before sharing the local report.
 [Stall threshold search](llm-dlc/tools/loop_review/window.md) finds a range of multipliers from the recorded step times.
 The [reader](llm-dlc/tools/loop_review/window.py) uses the original rules to locate each crossing boundary and checks the selected policy by full replay.
 The [browser](llm-dlc/tools/loop_review/window_page.py) returns a choice bound to the first history so later jobs can challenge it without changing it.
