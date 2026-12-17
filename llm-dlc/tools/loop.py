@@ -12,43 +12,107 @@ from loop_review import PORTABLE, bundle, digest, edits, encode, engine, files, 
 
 
 def parser():
-    from loop_review import audit_runner, capacity_cli, claims, consequences, control_cases, controls, impact, meter, paths, proof_fork, proposal as source_review, selection, tour, turns, window
+    """Build all command parsers for scripts and interactive help."""
+    return _parser(None)
 
+
+def _parser(selected):
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = cli.add_subparsers(dest="command", required=True)
-    selection.arguments(commands.add_parser("select", help=selection.__doc__, allow_abbrev=False))
+
+    def requested(name):
+        # Keep the full list for argparse's diagnostics. Only an exact
+        # command at argv[1] can use the shorter path. Imports stay static.
+        if selected is None or name == selected:
+            return name
+        commands.add_parser(name, allow_abbrev=False)
+        return None
+
+    def bind(command, handler):
+        # The public parser returns plain script arguments as before.
+        if selected is not None:
+            command.set_defaults(handler=handler)
+
+    def register(name, adapter, *, direct=False):
+        command = commands.add_parser(name, help=adapter.__doc__, allow_abbrev=False)
+        adapter.arguments(command)
+        bind(command, adapter.run if direct else lambda args: adapter.run(args, offline))
+        return command
+
+    if name := requested("select"):
+        from loop_review import selection
+        register(name, selection, direct=True)
     demo = commands.add_parser("demo", help="follow a runner fix across eight recorded fixture jobs", allow_abbrev=False)
     demo.add_argument("--html", type=Path, help="write an interactive offline walkthrough to a new file")
-    tour.arguments(commands.add_parser("tour", help=tour.__doc__, allow_abbrev=False))
-    window.arguments(commands.add_parser("window", help=window.__doc__, allow_abbrev=False))
-    meter.arguments(commands.add_parser("model-budget", help=meter.__doc__, allow_abbrev=False))
-    paths.arguments(commands.add_parser("paths", help=paths.__doc__, allow_abbrev=False))
-    proof_fork.arguments(commands.add_parser("fork", help=proof_fork.__doc__, allow_abbrev=False))
-    consequences.arguments(commands.add_parser("consequences", help=consequences.__doc__, allow_abbrev=False))
-    control = commands.add_parser("controls", help=controls.__doc__, allow_abbrev=False)
-    controls.arguments(control)
-    control.add_argument("--focus", type=Path, help="review a one-question fork. With --record alone, run the locally generated rule")
-    control_cases.arguments(commands.add_parser("control-cases", help=control_cases.__doc__, allow_abbrev=False))
-    claims.arguments(commands.add_parser("claims", help=claims.__doc__, allow_abbrev=False))
-    turns.arguments(commands.add_parser("turns", help=turns.__doc__, allow_abbrev=False))
-    impact.arguments(commands.add_parser("impact", help=impact.__doc__, allow_abbrev=False))
-    source_review.arguments(commands.add_parser("review", help=source_review.__doc__, allow_abbrev=False))
-    audit_runner.arguments(commands.add_parser("audit-runner", help=audit_runner.__doc__, allow_abbrev=False))
+    if name := requested("tour"):
+        from loop_review import tour
+        register(name, tour)
+    if name := requested("window"):
+        from loop_review import window
+        register(name, window)
+    if name := requested("model-budget"):
+        from loop_review import meter
+        register(name, meter)
+    if name := requested("paths"):
+        from loop_review import paths
+        register(name, paths)
+    if name := requested("fork"):
+        from loop_review import proof_fork
+        register(name, proof_fork)
+    if name := requested("consequences"):
+        from loop_review import consequences
+        register(name, consequences)
+    if name := requested("controls"):
+        from loop_review import controls
+        control = register(name, controls)
+        control.add_argument("--focus", type=Path, help="review a one-question fork. With --record alone, run the locally generated rule")
+    if name := requested("control-cases"):
+        from loop_review import control_cases
+        register(name, control_cases)
+    if name := requested("claims"):
+        from loop_review import claims
+        register(name, claims)
+    if name := requested("turns"):
+        from loop_review import turns
+        register(name, turns)
+    if name := requested("impact"):
+        from loop_review import impact
+        register(name, impact)
+    if name := requested("review"):
+        from loop_review import proposal
+        register(name, proposal)
+    if name := requested("audit-runner"):
+        from loop_review import audit_runner
+        register(name, audit_runner)
     call = commands.add_parser("check-call", help="repeat a runner or publisher regression", allow_abbrev=False)
     call.add_argument("case", type=Path, help="regression from audit-runner --save-call or control-cases")
     call.add_argument("--expect", required=True, help="trusted digest of the saved call")
     if not PORTABLE:
         call.add_argument("--source", type=Path, help="run a trusted local finite_review.py on the saved publisher cases")
-        from loop_review import control_patch, proposal_writer, review_patch
-        proposal_writer.arguments(commands.add_parser("propose", help=proposal_writer.__doc__, allow_abbrev=False))
-        proposal_writer.repair_arguments(commands.add_parser(
-            "repair", help="test corrections against a signed review and later worker discrepancies", allow_abbrev=False))
-        proposal_writer.combine_arguments(commands.add_parser(
-            "combine", help="check two witnessed rules together and recover unsupported warnings", allow_abbrev=False))
-        control_patch.arguments(commands.add_parser("publisher", help=control_patch.__doc__, allow_abbrev=False))
-        review_patch.arguments(commands.add_parser("draft-patch", help=review_patch.__doc__, allow_abbrev=False))
-        from loop_review.quorum import rehearse
-        rehearse.arguments(commands.add_parser("rehearse-inbox", help=rehearse.__doc__, allow_abbrev=False))
+        if name := requested("propose"):
+            from loop_review import proposal_writer
+            register(name, proposal_writer, direct=True)
+        if name := requested("repair"):
+            from loop_review import proposal_writer
+            repair = commands.add_parser(name, allow_abbrev=False,
+                                         help="test corrections against a signed review and later worker discrepancies")
+            proposal_writer.repair_arguments(repair)
+            bind(repair, proposal_writer.repair_run)
+        if name := requested("combine"):
+            from loop_review import proposal_writer
+            combine = commands.add_parser(name, allow_abbrev=False,
+                                          help="check two witnessed rules together and recover unsupported warnings")
+            proposal_writer.combine_arguments(combine)
+            bind(combine, proposal_writer.combine)
+        if name := requested("publisher"):
+            from loop_review import control_patch
+            register(name, control_patch)
+        if name := requested("draft-patch"):
+            from loop_review import review_patch
+            register(name, review_patch, direct=True)
+        if name := requested("rehearse-inbox"):
+            from loop_review.quorum import rehearse
+            register(name, rehearse, direct=True)
         witness = commands.add_parser("witness", help="observe local runner answers under a fresh signing key", allow_abbrev=False)
         witness.add_argument("challenge", type=Path)
         witness.add_argument("--candidate", nargs=2, action="append", required=True, metavar=("PYZ", "SHA256"),
@@ -115,7 +179,9 @@ def parser():
     sim.add_argument("--runs", type=int, help="number of generated schedules or interruptions (default 500)")
     sim.add_argument("--expect", metavar="SHA256", help="require this simulation report digest")
     sim.add_argument("--json", action="store_true", help="print simulation counts and source digests")
-    capacity_cli.arguments(commands.add_parser("capacity", help=capacity_cli.__doc__, allow_abbrev=False))
+    if name := requested("capacity"):
+        from loop_review import capacity_cli
+        register(name, capacity_cli)
     workers = commands.add_parser("workers", help="check a worker ceiling at recorded admissions", allow_abbrev=False)
     workers.add_argument("history", type=Path, help="private history from admissions --save")
     workers.add_argument("--limit", required=True, type=int, help="proposed maximum concurrent workers")
@@ -500,73 +566,22 @@ def evaluate(args):
 
 def main():
     started = time.perf_counter()
-    args = parser().parse_args()
-    if args.command == "tour":
-        from loop_review import tour
-        return tour.run(args, offline)
-    if args.command == "window":
-        from loop_review import window
-        return window.run(args, offline)
-    if args.command == "model-budget":
-        from loop_review import meter
-        return meter.run(args, offline)
-    if args.command == "paths":
-        from loop_review import paths
-        return paths.run(args, offline)
-    if args.command == "fork":
-        from loop_review import proof_fork
-        return proof_fork.run(args, offline)
-    if args.command == "consequences":
-        from loop_review import consequences
-        return consequences.run(args, offline)
-    if args.command == "controls":
-        if args.focus:
-            from loop_review import control_focus
-            return control_focus.run(args, offline)
-        from loop_review import controls
-        return controls.run(args, offline)
-    if args.command == "control-cases":
-        from loop_review import control_cases
-        return control_cases.run(args, offline)
-    if args.command == "claims":
-        from loop_review import claims
-        return claims.run(args, offline)
-    if args.command == "turns":
-        from loop_review import turns
-        return turns.run(args, offline)
+    selected = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else None
+    args = _parser(selected).parse_args()
+    handler = vars(args).pop("handler", None)
+    if args.command == "controls" and args.focus:
+        from loop_review import control_focus
+        return control_focus.run(args, offline)
+    if args.command == "select":
+        sys.addaudithook(offline)
+    if handler is not None:
+        return handler(args)
     if args.command == "demo":
         from loop_review import demo
         return demo.run(args, offline)
-    if args.command == "review":
-        from loop_review import proposal as source_review
-        return source_review.run(args, offline)
-    if args.command == "audit-runner":
-        from loop_review import audit_runner
-        return audit_runner.run(args, offline)
     if args.command == "check-call":
         from loop_review import call_case
         return call_case.run(args, offline)
-    if args.command == "propose":
-        from loop_review import proposal_writer
-        return proposal_writer.run(args)
-    if args.command == "repair":
-        from loop_review import proposal_writer
-        return proposal_writer.repair_run(args)
-    if args.command == "combine":
-        from loop_review import proposal_writer
-        return proposal_writer.combine(args)
-    if args.command == "publisher":
-        from loop_review import control_patch
-        return control_patch.run(args, offline)
-    if args.command == "draft-patch":
-        from loop_review import review_patch
-        return review_patch.run(args)
-    if args.command == "impact":
-        from loop_review import impact
-        return impact.run(args, offline)
-    if args.command == "rehearse-inbox":
-        from loop_review.quorum import rehearse
-        return rehearse.run(args)
     if args.command == "witness":
         from loop_review import exchange
         return exchange.run(args)
@@ -638,9 +653,6 @@ def main():
             return capacity_simulation.run(args, offline)
         from loop_review import worker_simulation
         return worker_simulation.run(args, offline)
-    if args.command == "capacity":
-        from loop_review import capacity_cli
-        return capacity_cli.run(args, offline)
     if args.command == "workers":
         from loop_review import worker_cli
         return worker_cli.run(args, offline)
@@ -662,10 +674,6 @@ def main():
     if args.command == "pack":
         pack(args)
         return 0
-    if args.command == "select":
-        from loop_review import selection
-        sys.addaudithook(offline)
-        return selection.run(args)
     if args.command == "disclose":
         sys.addaudithook(offline)
         package = bundle.read(args.package)

@@ -351,6 +351,8 @@ The [Python adapter](llm-dlc/tools/loop_review/native.py) loads the checkout's [
 The optional turn observer and the offline verifier use the same [stream transition](engine/src/stream.rs).
 The factory retains live scheduling, process control and all external actions.
 The portable zipapp carries a source-only implementation for independent replay.
+The [command parser](llm-dlc/tools/loop.py) binds an adapter's options and handler together for a single invocation.
+It keeps static imports, the offline guard and the checkout-only command boundary. General help and the script parser load all available interfaces.
 [Contract tests](lib/tests/event_engine.rs) run in both the engine crate and the tiered suite.
 The [replay benchmark](engine/examples/throughput.rs) measures predecoded histories on one or more independent owners.
 

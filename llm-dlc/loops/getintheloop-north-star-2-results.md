@@ -4,6 +4,23 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How much of the reader needs to start?
+
+**A fresh standalone reader returned the four-job comparison in 105 ms, down from 336 ms.**
+The [command parser](../tools/loop.py) used to load capacity analysis, JVM controls, graph queries and prompt review even when the user requested a handful of time decisions.
+With `-X importtime` on `select --help`, the number of imports under `loop_review` dropped from 72 to 13.
+The reader still contains the full portable command set.
+
+| Fresh process through complete JSON and exit | Previous parser | Selected command |
+|---|---:|---:|
+| Checkout with Rust | 91.78 ms | 69.04 ms |
+| Standalone Python zip reader | 335.65 ms | 105.16 ms |
+
+Each number is the median of 11 measurements after one warmup, alternating order on CPU 6 of the shared AMD Ryzen AI Max+ 395 with Python 3.14.4 and warm filesystem caches.
+The source-only checkout took 63.53 ms with the new parser. All runs verified the same two pinned proposals and returned the same 8,458 bytes as the isolated reader below.
+All 40 command help requests, general help, missing command and unknown command checks reproduced the previous output and exit status in both distributions, accounting for the executable path.
+The signed review, interactive map and recovered inbox also matched across the checkout and the source-only reader.
+
 ## What remains after two reviewers protect different jobs?
 
 **Four original decisions were enough to verify both proposals and identify job 227 as the first remaining crossing among 4,031 jobs.**
