@@ -903,7 +903,7 @@
     "jobs/script_inventory.py",
     "lib/benchmark/trusted-kernel/verdict_qualification.py",
     "llm-dlc/tools/brief_queue.py",
-    "llm-dlc/tools/loop_review/worker_version.py",
+    "llm-dlc/tools/loop_review/runner_inventory.py",
     "llm-dlc/tools/vm_inventory.py",
     "llm-dlc/tools/writer_service.py",
     "verification/experiments/pr-first-attempt-evidence/writer_replay.py",
@@ -912,13 +912,14 @@
     "verification/storage/current-drive/exercise.py"
    ],
    "pages": [
+    "ARCHITECTURE.md",
     "jobs/schema/result.schema.json",
     "llm-dlc/README.md",
     "llm-dlc/specification.md",
     "verification/README.md",
     "verification/schema/result.schema.json"
    ],
-   "pagesCount": 5,
+   "pagesCount": 6,
    "records": [
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
@@ -6073,10 +6074,12 @@
     "llm-dlc/tools/backlog_projects.py",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/loop_review/branch.py",
+    "llm-dlc/tools/loop_review/gates.py",
+    "llm-dlc/tools/loop_review/portable.py",
     "llm-dlc/tools/loop_review/prepared_logs.py",
     "llm-dlc/tools/loop_review/published.py",
     "llm-dlc/tools/loop_review/runner_case.py",
-    "llm-dlc/tools/loop_review/worker_version.py",
+    "llm-dlc/tools/loop_review/runner_inventory.py",
     "llm-dlc/tools/promotion_records.py",
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/sync.py",
@@ -6094,13 +6097,14 @@
     "verification/replay/replay_workflows.py"
    ],
    "pages": [
+    "ARCHITECTURE.md",
     "jobs/README.md",
     "lib/benchmark/organic-java/README.md",
     "llm-dlc/index.json",
     "llm-dlc/specification.md",
-    "verification/README.md"
+    "llm-dlc/tools/loop_review/admissions.md"
    ],
-   "pagesCount": 5,
+   "pagesCount": 7,
    "records": [
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
@@ -7117,6 +7121,7 @@
     "llm-dlc/tools/test_brief_batch.py",
     "llm-dlc/tools/test_commit_only.py",
     "llm-dlc/tools/test_early_setup.py",
+    "llm-dlc/tools/test_loop_inventory.py",
     "llm-dlc/tools/test_loop_review.py",
     "llm-dlc/tools/test_performance.py",
     "llm-dlc/tools/test_queue_keeping.py",
@@ -7131,6 +7136,7 @@
     "verification/test_pipeline.py"
    ],
    "code": [
+    "engine/timeout_oracle.py",
     "examples/tools/accept.py",
     "examples/tools/build.py",
     "examples/tools/targets/workflow_handoff.py",
@@ -7152,10 +7158,9 @@
     "llm-dlc/tools/benchmark_upcoming.py",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/feature-loop.sh",
-    "llm-dlc/tools/loop_review/capacity_versions.py",
     "llm-dlc/tools/loop_review/project_branch.py",
+    "llm-dlc/tools/loop_review/runner_inventory.py",
     "llm-dlc/tools/loop_review/scope_branch.py",
-    "llm-dlc/tools/loop_review/worker_version.py",
     "llm-dlc/tools/proof_line.py",
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/rehearse_keeper.py",
@@ -7192,7 +7197,7 @@
     "examples/349-commons-text-csv-upgrade/target.json",
     "examples/README.md"
    ],
-   "pagesCount": 49,
+   "pagesCount": 50,
    "records": [
     "llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md",
     "llm-dlc/loops/05-first-attempt-evidence-hardening.md",
@@ -7923,6 +7928,7 @@
    ],
    "code": [
     "llm-dlc/tools/loop.py",
+    "llm-dlc/tools/loop_review/session_worker.py",
     "llm-dlc/tools/writer_reviews.py"
    ],
    "pages": [
@@ -7983,6 +7989,7 @@
    ],
    "code": [
     "llm-dlc/tools/loop.py",
+    "llm-dlc/tools/loop_review/session_worker.py",
     "llm-dlc/tools/writer_reviews.py"
    ],
    "pages": [
@@ -9876,9 +9883,11 @@
     "verification/replay/replay_workflows.py"
    ],
    "pages": [
-    "itl/changes/2026/12/recover-queue-start-b9968bd0e44fa162.md"
+    "ARCHITECTURE.md",
+    "itl/changes/2026/12/recover-queue-start-b9968bd0e44fa162.md",
+    "itl/changes/2026/12/workflow-replay-boundary-42311b22cc3b89c2.md"
    ],
-   "pagesCount": 1,
+   "pagesCount": 3,
    "records": [],
    "recordsCount": 0
   },
@@ -9898,13 +9907,19 @@
    "tests": [
     "verification/test_workflow_replay.py"
    ],
-   "code": [],
+   "code": [
+    "llm-dlc/tools/loop.py"
+   ],
    "pages": [
+    "itl/changes/2026/12/first-change-review-results-5d36f18166de0cd5.md",
+    "itl/changes/2026/12/workflow-replay-boundary-42311b22cc3b89c2.md",
     "verification/replay/README.md"
    ],
-   "pagesCount": 1,
-   "records": [],
-   "recordsCount": 0
+   "pagesCount": 3,
+   "records": [
+    "llm-dlc/loops/getintheloop-north-star-2-results.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/setups/formal-verification-opportunities/step.py",
@@ -11297,18 +11312,19 @@
     "verification/test_capture.py"
    ],
    "code": [
+    "engine/timeout_oracle.py",
     "jobs/pipeline.py",
     "verification/storage/current-drive/exercise.py"
    ],
    "pages": [
+    "itl/changes/2026/12/reported-worker-polls-bdf2ece329e3924c.md",
     "itl/changes/2026/12/runner-admission-probes-be885cd5248ab838.md",
     "itl/changes/2026/12/step-timeout-journal-896a1d6d43e2909f.md",
     "itl/changes/2026/12/worker-slot-replay-66e00ced3ea48000.md",
     "lib/README.md",
-    "lib/tests/costs.json",
-    "verification/README.md"
+    "lib/tests/costs.json"
    ],
-   "pagesCount": 9,
+   "pagesCount": 10,
    "records": [
     "llm-dlc/loops/build-orchestration.md",
     "llm-dlc/loops/example-targets.md",
@@ -11335,10 +11351,11 @@
    "tests": [],
    "code": [],
    "pages": [
+    "itl/changes/2026/12/workflow-replay-boundary-42311b22cc3b89c2.md",
     "lib/tests/costs.json",
     "verification/test-costs/observations/d6/d648a192b4089b06a9a24c3d2bcb71eb08125f1ff7e9dc0ed6955fc3c782f055.json"
    ],
-   "pagesCount": 2,
+   "pagesCount": 3,
    "records": [
     "llm-dlc/loops/16-durable-brief-records-results.md"
    ],
