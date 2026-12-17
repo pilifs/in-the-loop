@@ -1,12 +1,12 @@
 # Which conclusions still have support after an edit?
 
-## Stopping point
+## Where the work stands
 
 A reviewer can make a change against a recorded history, follow each affected conclusion back to the deciding evidence, and check a narrower alternative offline.
 Demonstrate the same Rust semantics on an ordinary local workflow and the shared factory history, with a programmable interface, a missing observation and an independent full comparison.
 Measure history preparation separately from exploration.
 Keep execution and publication with their current owners.
-Reached for declared local workflows and the pinned December review.
+This works for declared local workflows and the pinned December review.
 The [local walkthrough](../../engine/cli/README.md#what-would-a-different-setup-change) and [Python walkthrough](../../engine/python/README.md) run without provider accounts.
 Factory dispatch and publication are unchanged.
 A new independent factory cohort with direct context evidence, an authorized provider experiment and reproduction on another physical host remain outside this demonstration.
