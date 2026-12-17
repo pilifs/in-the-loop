@@ -13,24 +13,40 @@ def identity(report):
     return dict(schema=SCHEMA, historySha256=report["historySha256"], parentReportSha256=digest(encode(report)))
 
 
-def read(path, parent, *, package=None, publisher=None, pin=None):
-    raw = path.read_bytes()
+def decode(raw, pin):
     if pin is not None and digest(raw) != pin:
         raise ValueError("exception proposal differs from supplied pin")
     doc = json.loads(raw)
+    if type(doc) is not dict:
+        raise ValueError("expected an exception proposal")
+    if doc.get("schema") == INDEXED:
+        if (set(doc) != {"schema", "index", "keepJobs", "preview"} or raw != encode(doc) + b"\n"
+                or type(doc["preview"]) is not dict or "root" not in doc["preview"]
+                or type(doc["keepJobs"]) is not list or not all(type(key) is str for key in doc["keepJobs"])
+                or doc["keepJobs"] != sorted(set(doc["keepJobs"]))):
+            raise ValueError("expected a canonical indexed exception proposal")
+    return doc
+
+
+def additions(doc, policy):
+    """Only changes to a strict superset of the parent's named exceptions can compose."""
+    old, new = set(policy["keepJobs"]), set(doc["keepJobs"])
+    if not old < new:
+        raise ValueError("each proposal must add exceptions and retain inherited jobs")
+    return new - old
+
+
+def read(path, parent, *, package=None, publisher=None, pin=None):
+    doc = decode(path.read_bytes(), pin)
     if doc.get("schema") == INDEXED:
         from . import selection
         if package is None or not publisher:
             raise ValueError("an indexed proposal needs the signed package and --publisher")
-        if (set(doc) != {"schema", "index", "keepJobs", "preview"} or raw != encode(doc) + b"\n"
-                or type(doc["preview"]) is not dict or "root" not in doc["preview"]):
-            raise ValueError("expected a canonical indexed exception proposal")
         selection.check_parent(package, parent, doc["index"], publisher)
         policy = dict(parent["policy"], keepJobs=doc["keepJobs"])
         engine.check_policy(policy, {row["id"] for row in parent["rows"]})
-        old, new = set(parent["policy"]["keepJobs"]), set(policy["keepJobs"])
         changed = {r["id"] for r in parent["rows"] if r["outcome"] in ("intended", "unexpected")}
-        if not old < new or not new - old <= changed:
+        if not additions(doc, parent["policy"]) <= changed:
             raise ValueError("indexed exceptions can only add changed jobs")
         return policy, doc["preview"]
     if "root" in doc["preview"]:

@@ -176,6 +176,7 @@ enum Operation<'a> {
     EvidenceSince(u64, u64),
     AdvanceEvidence(u64, u64, evidence::Proof),
     ReviseEvidence(evidence::Revision),
+    SelectAfter(evidence::Revision, u64, bool),
     HiddenBounds(Vec<u64>),
     VerifyFirst(u64, evidence::Proof),
     CommonPrefix(u64),
@@ -289,6 +290,10 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
         (Prepared::Disclosure(view), Operation::ReviseEvidence(proposal)) => {
             let view = view.lock().map_err(|_| Error::Unknown(0))?;
             return evidence::revise(&view, proposal).ok_or(Error::Unknown(0));
+        }
+        (Prepared::Disclosure(view), Operation::SelectAfter(proposal, mask, first)) => {
+            let view = view.lock().map_err(|_| Error::Unknown(0))?;
+            return evidence::select_after(&view, proposal, mask, first).ok_or(Error::Unknown(0));
         }
         (Prepared::Disclosure(view), Operation::HiddenBounds(masks)) => {
             let view = view.lock().map_err(|_| Error::Unknown(0))?;

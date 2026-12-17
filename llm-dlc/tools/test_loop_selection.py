@@ -76,6 +76,106 @@ class Selection(unittest.TestCase):
         self.assertEqual(restored["policy"]["keepJobs"], ["source-a"])
         self.assertTrue(evidence["sourceChecked"])
 
+    def test_follow_two_proposals_opens_only_the_edits_and_next_match(self):
+        history, _, _, _, _ = fixture()
+        # The old duration rule needs a warning the first row never recorded.
+        fact = history["jobs"][0]
+        history["jobs"] = [dict(fact, id=str(i)) for i in range(9)]
+        history["jobs"][0].update(warning=None, ratio=None)
+        report = files.review(history, digest(encode(history)), dict(engine.DEFAULT, multiplier=1, warning=1.4,
+                                                                    keepJobs=["8"]))
+        package, _, index = bundle.seal_indexed(history, report, {})
+        pin = bundle.authenticate(package)
+        parent, _ = bundle.inspect(package, publisher=pin)
+        full = selection.Index(parent)
+        a, b, c, d, e = [r["id"] for r in parent["rows"][:5]]
+        source = full.select(index, ["crossing"], [])
+
+        def pinned(doc):
+            raw = encode(doc) + b"\n"
+            return raw, digest(raw)
+
+        view = selection.Disclosure(source, pin)
+        left, right = view.protect([a, d]), view.protect([a, b])
+        patches = [pinned(left), pinned(right)]
+        combined = view.protect([a, b, d])
+        policy, preview = edits.read(files.Embedded(encode(combined) + b"\n"), parent, package=package, publisher=pin)
+        child = files.review(package["history"], parent["historySha256"], policy, parent)
+        edits.check(child, preview)
+        for library in (native.library(), None):
+            with patch.object(native, "library", return_value=library):
+                full = selection.Index(parent)
+                packet = deepcopy(source)
+                view = selection.Disclosure(packet, pin)
+                packet["inputs"][0][0]["warning"] = True
+                narrow, result = view.after(patches, ["crossing"], first=True)
+                self.assertEqual(narrow, full.select(index, [], [a, b, c, d]))
+                self.assertEqual(result["matches"], [c])
+                self.assertEqual(result["patchSha256"], pinned(combined)[1])
+                self.assertEqual(result["preview"], preview)
+                self.assertEqual(result["rows"], [child["rows"][i] for i in (0, 1, 3)])
+                selected = selection.verify(narrow, pin, ["crossing"], after=patches, first=True, proposal=True)
+                self.assertEqual(selected["after"], result)
+                self.assertEqual(selected["proposal"], view.protect([a, b, c, d]))
+                self.assertNotIn("firstFor", selected)
+                for labels in ([], ["crossing"], ["unknown"], ["unknown", "crossing"]):
+                    subset, answer = view.after(patches[::-1], labels)
+                    self.assertEqual(answer["patchSha256"], result["patchSha256"])
+                    expected = [r["id"] for r in child["rows"] if r["outcome"] == "unknown" and "unknown" in labels
+                                or "crossing" in labels and any(s["crossed"] for s in r["steps"])]
+                    self.assertEqual(answer["matches"], expected)
+                    self.assertEqual(subset, full.select(index, [], sorted({a, b, d, *expected})))
+                with self.assertRaisesRegex(ValueError, "differs from requested"):
+                    selection.verify(source, pin, ["crossing"], after=patches, first=True)
+                with self.assertRaisesRegex(ValueError, "required label"):
+                    view_only_edits = selection.Disclosure(full.select(index, [], [a, b, d, e]), pin)
+                    view_only_edits.after(patches, ["crossing"], first=True)
+                # Returned data must not change a subsequent query.
+                result["rows"][0]["evidence"]["wall"] = 7
+                narrow["index"]["body"]["totals"].clear()
+                self.assertEqual(view.after(patches, ["crossing"], first=True)[1]["preview"], preview)
+                self.assertEqual(view.protect([a, b, d]), combined)
+
+    def test_follow_requires_an_exact_preview_even_if_another_proposal_covers_the_edit(self):
+        _, package, _, index, pin = fixture()
+        full = selection.prepare(package, index, pin)
+        packet = full.select(index, ["crossing"], [])
+        view = selection.Disclosure(packet, pin)
+        one = view.protect(["job-000001"])
+        both = view.protect()
+
+        def pinned(doc):
+            raw = encode(doc) + b"\n"
+            return raw, digest(raw)
+
+        for invalid in [
+            (pinned(one)[0], "0" * 64), pinned(dict(one, schema=edits.SCHEMA)),
+            pinned(dict(one, keepJobs=one["keepJobs"][:1])), pinned(dict(one, preview=both["preview"])),
+            pinned(dict(one, keepJobs=["job-000002", "job-000004"])), pinned(dict(one, index=fixture()[3])),
+            pinned(dict(one, preview=dict(one["preview"], crossings=True))),
+            pinned(dict(one, extra=[])),
+        ]:
+            with self.assertRaises(ValueError):
+                view.after([pinned(both), invalid], ["crossing"])
+        with self.assertRaises(ValueError):
+            view.after([], ["crossing"])
+        self.assertEqual(view.after([pinned(both)], ["crossing"], first=True)[1]["matches"], [])
+
+        with TemporaryDirectory() as folder, redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            src, left, joint, out, subset = [Path(folder) / name for name in ("src", "left", "both", "out", "subset")]
+            src.write_bytes(pinned(packet)[0])
+            left.write_bytes(pinned(one)[0])
+            joint.write_bytes(pinned(both)[0])
+            args = ["select", str(src), "--publisher", pin, "--after", str(left), pinned(one)[1],
+                    "--match", "crossing", "--first", "--protect", str(out), "--out", str(subset)]
+            bad = args + ["--after", str(joint), pinned(one)[1]]
+            with self.assertRaisesRegex(ValueError, "supplied pin"):
+                selection.run(loop.parser().parse_args(bad))
+            self.assertFalse(out.exists() or subset.exists())
+            self.assertEqual(selection.run(loop.parser().parse_args(args)), 1)
+            self.assertEqual(out.read_bytes(), joint.read_bytes())
+            self.assertEqual(subset.read_bytes(), src.read_bytes())
+
     def test_crossings_with_earlier_exceptions_replay_and_restore_a_full_patch(self):
         history, package, private, index, pin = fixture()
         parent, _ = bundle.inspect(package, publisher=pin)

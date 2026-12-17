@@ -855,6 +855,24 @@ def selections(path, index_path, pin):
                 raise ValueError("joint selection differs from direct extraction")
             print("overlap", 1, "input_bytes", sum(len(f.raw) for f in sources),
                   "combine_ms", merge, "reselect_ms", query)
+            if len(jobs) >= 4 and all(row["outcome"] in ("intended", "unexpected") for row in expected[:3]):
+                patches = []
+                for key in jobs[:2]:
+                    data = encode(view.protect([key, jobs[2]])) + b"\n"
+                    patches.append((data, digest(data)))
+                (subset, outcome), warm = timed(lambda: view.after(patches, [label], first=True), 31)
+                evidence = files.Embedded(encode(subset) + b"\n")
+                again, verify = timed(lambda: selection.verify(
+                    bundle.read(evidence), pin, [label], first=True, after=patches), 31)
+                policy = dict(body["policy"], keepJobs=outcome["keepJobs"])
+                full = files.review(package["history"], body["historySha256"], policy)
+                edits.check(full, outcome["preview"])
+                first = next((row["id"] for row in full["rows"] if matches(row)), None)
+                if (encode(again["after"]) != encode(outcome)
+                        or outcome["matches"] != ([] if first is None else [first])):
+                    raise ValueError("first match after exceptions differs from full replay")
+                print("first_after", first, "positions", again["selected"], "bytes", len(evidence.raw),
+                      "patch_bytes", sum(len(p[0]) for p in patches), "warm_ms", warm, "verify_ms", verify)
 
 
 if __name__ == "__main__":

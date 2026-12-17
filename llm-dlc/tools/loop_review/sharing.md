@@ -197,6 +197,53 @@ The reader checks those bounds for the hidden portion of each signed total.
 A more detailed disclosure can contradict a total that looked plausible with fewer paths.
 Only full replay can check every original classification.
 
+### Find the first crossing after two proposals
+
+Two reviewers want to protect jobs 221 and 222 respectively. Both also want to protect 224.
+Start from the five crossings above. Create a packet for each reviewer and a third one for job 227.
+
+```sh
+python3 "$tool" select "$out/crossings" --publisher "$pin" --job job-000221 --job job-000224 \
+  --out "$out/left" --protect "$out/left.patch"
+python3 "$tool" select "$out/crossings" --publisher "$pin" --job job-000222 --job job-000224 \
+  --out "$out/right" --protect "$out/right.patch"
+python3 "$tool" select "$out/crossings" --publisher "$pin" --job job-000227 --out "$out/next"
+```
+
+Use the separately received proposal digests as `left` and `right`. The same job can appear in both proposals.
+Every proposal must independently reproduce against the **same signed parent**, including its inherited exceptions, exact root and totals.
+The reader replays each distinct replacement once for that calculation. These job-specific exceptions commute because changing one cannot affect another row.
+The reader never combines the authors' counts by addition.
+
+```sh
+python3 "$out/reader.pyz" select "$out/left" --combine "$out/right" --publisher "$pin" \
+  --after "$out/left.patch" "$left" --after "$out/right.patch" "$right" \
+  --protect "$out/three.patch" --out "$out/three"
+python3 "$out/reader.pyz" select "$out/three" --combine "$out/next" --publisher "$pin" \
+  --after "$out/left.patch" "$left" --after "$out/right.patch" "$right" \
+  --match crossing --first --out "$out/four"
+```
+
+With no label query, `--after` asks for exactly the edited jobs. The first command returns their combined proposal.
+The second finds job 227, the first of two remaining crossings in job ID order.
+Without the third packet the reader stops at the missing range 225 through 256.
+The four-row packet still carries the original signed index. A peer can repeat the query with the two input patches or with the combined patch and its separate digest `three`.
+
+```sh
+python3 "$out/reader.pyz" select "$out/four" --publisher "$pin" --after "$out/three.patch" "$three" \
+  --match crossing --first --protect "$out/four.patch" --json
+```
+
+The top-level rows describe the original selection. The `after` object lists the input pins, combined proposal digest, predicted totals and root, replacement rows and matching job IDs.
+An edit can itself become a match, for example when restoring a budget exposes a missing warning.
+`--protect` and `--expect-patch` apply to **all changed original decisions in the resulting packet**. Here they include 227 as well.
+The owner uses `diff --patch` with the matching digest and full package as above before relying on the proposal.
+Neither the publisher signature nor a digest on an unsigned proposal establishes who proposed it.
+
+The script equivalent is `packet, result = view.after([(raw, sha256)], ["crossing"], first=True)` with the exact proposal bytes, including the final newline.
+Repeat with `selection.verify(packet, pin, ["crossing"], first=True, after=[(raw, sha256)])`.
+Omit `first` to require every matching job. A label query after edits cannot include `--job`.
+
 ### Index and selection format
 
 Both documents use the existing canonical JSON encoding and final LF.

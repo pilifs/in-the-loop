@@ -1,4 +1,5 @@
 """Select signed decisions and verify their coverage without the full history."""
+from copy import deepcopy
 from pathlib import Path
 import re
 import sys
@@ -197,11 +198,31 @@ def _paths(packet, body):
     return positions, hidden
 
 
+def _additions(index, patches):
+    """Require independent byte pins. Check the entire preview on the replayed rows below."""
+    groups = []
+    for raw, pin in patches:
+        if type(raw) is not bytes or type(pin) is not str:
+            raise ValueError("expected proposal bytes and a supplied pin")
+        doc = edits.decode(raw, pin)
+        if doc.get("schema") != edits.INDEXED or encode(doc["index"]) != encode(index):
+            raise ValueError("expected an indexed proposal against this signed parent")
+        groups.append((sorted(edits.additions(doc, index["body"]["policy"])), raw, pin))
+    if not groups:
+        raise ValueError("supply at least one pinned exception proposal")
+    return groups
+
+
+def _missing(gap):
+    start, end = projection.alias(gap.start + 1), projection.alias(gap.start + gap.length)
+    return ValueError(f"selection omits a required label or one of the requested jobs in {start} through {end}")
+
+
 class Disclosure:
     """Replay the union once. Every packet must independently reproduce the signed root."""
 
     def __init__(self, packet, publisher, others=()):
-        self.index = _index(packet)
+        self.index = deepcopy(_index(packet))
         body = self.body = _authenticate(self.index, publisher)
         count = body["root"][0]
         paths = []
@@ -209,11 +230,11 @@ class Disclosure:
 
         def add(item):
             positions, hidden = _paths(item, body)
-            paths.append((positions, hidden))
+            paths.append((positions, deepcopy(hidden)))
             for pos, pair in zip(positions, item["inputs"], strict=True):
                 if pos in self.inputs and encode(self.inputs[pos]) != encode(pair):
                     raise ValueError("different inputs for the same selected job")
-                self.inputs[pos] = pair
+                self.inputs[pos] = deepcopy(pair)
 
         add(packet)
         for other in others:
@@ -237,40 +258,77 @@ class Disclosure:
                 self.omitted |= bit
         _coverage(self.remaining, count - len(self.chosen), self.omitted)
 
-    def protect(self, jobs=None):
-        """Keep the original decision at each requested, disclosed change."""
-        changes = self._changes.values()
-        if jobs is not None:
-            if len(set(jobs)) != len(jobs) or any(key not in self._changes for key in jobs):
-                raise ValueError("each exception needs a distinct disclosed change")
-            changes = [self._changes[key] for key in sorted(jobs)]
-        jobs, after = _protected(self.body, [row for _, row in changes])
-        replacements = []
+    def _replay_changes(self, jobs):
+        if len(set(jobs)) != len(jobs) or any(key not in self._changes for key in jobs):
+            raise ValueError("each exception needs a distinct disclosed change")
+        changes = [self._changes[key] for key in sorted(jobs)]
+        keep, after = _protected(self.body, [row for _, row in changes])
+        replacements = {}
         for (pos, before), row in zip(changes, after["rows"], strict=True):
             if before["id"] != row["id"]:
                 raise ValueError("replacement changed job order")
-            replacements.append([pos, *_record(row)])
-        root, counts = self.tree.revise(replacements, [self.body["totals"][k] for k in FIELDS])
+            replacements[row["id"]] = [pos, *_record(row)]
+        return keep, replacements, after["rows"]
+
+    def _proposal(self, jobs, root, counts):
         preview = dict(zip(FIELDS, counts, strict=True))
         preview["preserved"] = root[0] - sum(counts[:3])
         _coverage(preview, root[0], root[1][0])
-        return dict(schema=edits.INDEXED, index=self.index, keepJobs=jobs, preview=dict(preview, root=root))
+        return dict(schema=edits.INDEXED, index=deepcopy(self.index), keepJobs=jobs, preview=dict(preview, root=root))
+
+    def protect(self, jobs=None):
+        """Keep the original decision at each requested, disclosed change."""
+        keep, edits_by_job, _ = self._replay_changes(self._changes if jobs is None else jobs)
+        root, counts = self.tree.revise(list(edits_by_job.values()), [self.body["totals"][k] for k in FIELDS])
+        return self._proposal(keep, root, counts)
+
+    def after(self, patches, matches=(), *, first=False):
+        """Return a minimal original packet and the projection under pinned (bytes, SHA-256) patches."""
+        mask = _request(self.body["root"][0], matches, (), first)[0] if matches or first else 0
+        groups = _additions(self.index, patches)
+        # Each job depends only on its own exception. Replay overlaps once,
+        # then check each contributor's exact root and totals in isolation.
+        keep, changes, revised = self._replay_changes({key for group, _, _ in groups for key in group})
+        totals = [self.body["totals"][k] for k in FIELDS]
+        inherited = self.body["policy"]["keepJobs"]
+        for group, raw, _ in groups:
+            root, counts = self.tree.revise([changes[key] for key in group], totals)
+            proposal = self._proposal(sorted(inherited + group), root, counts)
+            if encode(proposal) + b"\n" != raw:
+                raise ValueError("exception proposal differs from selected replay")
+        try:
+            root, counts, hits, positions, hidden = self.tree.select_after(
+                list(changes.values()), totals, mask, first=first)
+        except merkle.Withheld as gap:
+            raise _missing(gap) from None
+        packet = self._packet(positions, hidden)
+        combined = self._proposal(keep, root, counts)
+        outcome = dict(patches=[pin for _, _, pin in groups], patchSha256=digest(encode(combined) + b"\n"),
+                       keepJobs=keep, preview=combined["preview"], first=first, labels=sorted(matches),
+                       matches=[projection.alias(pos + 1) for pos in hits],
+                       rows=deepcopy(revised))
+        return packet, outcome
+
+    def _packet(self, positions, hidden):
+        return deepcopy(dict(schema=SELECTION, index=self.index, inputs=[self.inputs[pos] for pos in positions],
+                             hidden=hidden))
 
     def select(self, matches, jobs, *, first=False):
         mask, positions = _request(self.body["root"][0], matches, jobs, first)
         try:
             root, chosen, hidden = self.tree.select(mask, positions, first=first)
         except merkle.Withheld as gap:
-            start, end = projection.alias(gap.start + 1), projection.alias(gap.start + gap.length)
-            raise ValueError(f"selection omits a required label or one of the requested jobs in {start} through {end}") from None
+            raise _missing(gap) from None
         if root != self.body["root"]:
             raise ValueError("selection belongs to a different index")
-        return dict(schema=SELECTION, index=self.index, inputs=[self.inputs[pos] for pos in chosen], hidden=hidden)
+        return self._packet(chosen, hidden)
 
 
-def verify(packet, publisher, matches=(), jobs=(), openings=(), *, first=False, proposal=False):
+def verify(packet, publisher, matches=(), jobs=(), openings=(), *, first=False, proposal=False, after=()):
     """Demand the recipient's own query. A different valid subset is insufficient."""
-    if first:
+    if after and jobs:
+        raise ValueError("--after accepts label queries only")
+    if first and not after:
         count = _index(packet)["body"]["root"][0]
         projection.alias(count)
         if (type(packet["inputs"]) is not list or type(packet["hidden"]) is not list
@@ -279,7 +337,10 @@ def verify(packet, publisher, matches=(), jobs=(), openings=(), *, first=False, 
     view = Disclosure(packet, publisher)
     body, chosen, visible = view.body, view.chosen, view.visible
     count = body["root"][0]
-    requested = view.select(matches, jobs, first=first)
+    if after:
+        requested, outcome = view.after(after, matches, first=first)
+    else:
+        requested = view.select(matches, jobs, first=first)
     # Re-selection can only remove positions from a valid packet.
     if len(requested["inputs"]) != len(chosen):
         raise ValueError("selection differs from requested jobs or omits a required label")
@@ -297,7 +358,9 @@ def verify(packet, publisher, matches=(), jobs=(), openings=(), *, first=False, 
                   publisherTotals=body["totals"], selectedTotals=visible, withheldViolations=view.remaining["violations"],
                   fullReportChecked=False, sourceChecked=False,
                   opened=opened, rows=[row for _, row in chosen])
-    if first:
+    if after:
+        result["after"] = outcome
+    elif first:
         result["firstFor"] = sorted(matches)
     if proposal:
         result["proposal"] = view.protect()
@@ -339,6 +402,8 @@ def arguments(parser):
     parser.add_argument("--match", choices=LABELS, action="append", default=[], help="match any of these labels (repeatable)")
     parser.add_argument("--job", action="append", default=[], help="also require this numbered job (repeatable)")
     parser.add_argument("--open", action="append", type=Path, default=[], help="verify a separate private opening")
+    parser.add_argument("--after", nargs=2, action="append", metavar=("PATCH", "SHA256"),
+                        help="verify and combine indexed proposals before matching labels (repeatable)")
     parser.add_argument("--protect", type=Path, help="return a diff --patch proposal protecting selected changes")
     parser.add_argument("--expect-patch", metavar="SHA256", help="reproduce the exact exception file from this selection")
     parser.add_argument("--json", action="store_true", help="include decisions and all supplied openings")
@@ -349,15 +414,27 @@ def run(args):
         raise ValueError("--package requires --out")
     if args.out and args.protect and args.out.resolve() == args.protect.resolve():
         raise ValueError("the selection and patch need separate files")
+    if args.after and args.job:
+        raise ValueError("--after accepts label queries only")
+    patches = [(Path(path).read_bytes(), pin) for path, pin in args.after or ()]
     packet = bundle.read(args.file)
     if args.package:
         table = prepare(bundle.read(args.package), packet, args.publisher)
-        packet = table.select(packet, args.match, args.job, first=args.first)
-    elif args.combine or args.out:
+        if patches:
+            # Every new match lies among the edits. Other matches must
+            # already carry the label under the signed parent.
+            jobs = {key for group, _, _ in _additions(packet, patches) for key in group}
+            packet = table.select(packet, args.match, jobs)
+        else:
+            packet = table.select(packet, args.match, args.job, first=args.first)
+    if args.combine or (args.out and (patches or not args.package)):
         view = Disclosure(packet, args.publisher, (bundle.read(path) for path in args.combine or []))
-        packet = view.select(args.match, args.job, first=args.first)
+        if patches:
+            packet, _ = view.after(patches, args.match, first=args.first)
+        else:
+            packet = view.select(args.match, args.job, first=args.first)
     result = verify(packet, args.publisher, args.match, args.job,
-                    [bundle.read(path) for path in args.open], first=args.first,
+                    [bundle.read(path) for path in args.open], first=args.first, after=patches,
                     proposal=args.protect is not None or args.expect_patch is not None)
     result["fullReportChecked"] = bool(args.package)
     patch = result.pop("proposal", None)
@@ -378,7 +455,16 @@ def run(args):
         print(f"Pinned publisher · {result['selected']} of {result['total']} decisions selected · "
               f"{result['withheld']} withheld · {result['sourceGaps']} source gaps · {len(result['opened'])} opened")
         print("Full import replayed." if args.package else "Selected decisions replayed. Hidden labels and totals are publisher claims.")
-        if args.first:
+        if patches:
+            outcome = result["after"]
+            print("Combined exception proposal · SHA-256", outcome["patchSha256"])
+            if args.match:
+                print("First match after exceptions" if args.first else "Matches after exceptions",
+                      ", ".join(outcome["matches"]) or "none")
+            for row in outcome["rows"]:
+                print(row["id"], "after exceptions", row["outcome"], row["reason"] or "unchanged")
+            print("Original decisions")
+        elif args.first:
             print("First matching job in ID order." if result["selected"] else "No matching label in the signed range.")
         for row in result["rows"]:
             print(row["id"], row["outcome"], row["reason"] or "unchanged")

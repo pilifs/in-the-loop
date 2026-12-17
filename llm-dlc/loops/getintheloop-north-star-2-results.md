@@ -4,6 +4,37 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## What remains after two reviewers protect different jobs?
+
+**Four original decisions were enough to verify both proposals and identify job 227 as the first remaining crossing among 4,031 jobs.**
+On the [1.51× review](../tools/loop_review/sharing.md#find-the-first-crossing-after-two-proposals) the two proposals covered jobs 221 and 224, and 222 and 224.
+The reader checked both roots, counted the overlap once and found that two of five crossings remained.
+With only the three edited jobs available it requested the missing range 225 through 256. With job 227 added it needed no further disclosures.
+The four-row selection was 4,231 bytes and the two proposals together were 3,340 bytes. The full package was 1,845,387 bytes.
+
+The isolated portable reader produced the same JSON as both checkout modes, SHA-256 `ff57d3da5ee11cdbfeb3ac0350bbe259b4dfba692d930da8a90bef457e7e1d20` on this signed import.
+The owner checked the three-job proposal by full replay and restored it to the original Git history.
+Extending protection to job 227 left job 1665 as the last crossing. That proposal also reproduced in full and restored.
+One more step recovered the exact original five-job proposal.
+All five were historical non-passes. The three-job proposal left 1,946 changed requests open and 306 unknown decisions.
+The runner sees identical inputs on other jobs with different requested limits. Any rule on those inputs alone would still differ from this proposal on at least three jobs.
+
+| Median time on this import | Rust with Python adapter | Source reader in checkout |
+|---|---:|---:|
+| Query a prepared disclosure and reproduce both proposals | 0.460 ms | 0.448 ms |
+| Decode and verify the four-row answer and both proposals from memory | 0.997 ms | 0.957 ms |
+| Start a fresh process, read the files, verify and return JSON | 80.70 ms | 77.50 ms |
+
+The [selection benchmark](../../engine/review_benchmark.py) used three alternating process pairs, 31 queries per process and preloaded local data.
+The command timings used nine more processes per mode after one warmup, including shutdown with a warm filesystem cache.
+The standalone zip reader took 318.78 ms in the same experiment. These small queries include more bridge work than the native traversal saves.
+All timings used CPU 6 on the shared AMD Ryzen AI Max+ 395 with Python 3.14.4 and rustc 1.99.1.
+
+A separate generated comparison combined 524 proposals in 216 groups across 72 signed imports.
+All 1,080 queries matched full replay, including 304 empty answers and 307 matches on edited positions.
+The two readers rejected 10,058 missing or extra openings, mistyped counts and wrong pins between them.
+These checks establish consistency with the supplied observations. Only the full review audits the publisher's hidden labels.
+
 ## Which retry is first after editing the projection?
 
 **Eight records and 106 hidden nodes sufficed to check both roots and find the earliest remaining retry in a 100,003-event lease journal.**

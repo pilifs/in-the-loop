@@ -86,6 +86,22 @@ pub fn revise(view: &Disclosure, ((count, head), edits, totals): Revision) -> Op
     }
 }
 
+pub fn select_after(
+    view: &Disclosure, ((count, head), edits, totals): Revision, mask: u64, first: bool,
+) -> Option<Vec<u8>> {
+    let parent = Root { count, node: decode(head)? };
+    if view.root() != parent { return None; }
+    match view.select_after(&rows(edits)?, &totals, mask, first) {
+        Ok(result) => {
+            let hidden: Vec<_> = result.proof.hidden.into_iter().map(pair).collect();
+            let root = (result.root.count, pair(result.root.node));
+            serde_json::to_vec(&(root, result.totals, result.matches, result.proof.positions, hidden)).ok()
+        }
+        Err(Error::Withheld { start, len }) => serde_json::to_vec(&[start, len]).ok(),
+        Err(_) => None,
+    }
+}
+
 pub fn verify(((count, head), records, proof): Proof, first: Option<u64>) -> Option<u64> {
     let root = Root { count, node: decode(head)? };
     let (shown, hidden) = path(records, proof)?;

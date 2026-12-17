@@ -724,6 +724,9 @@ The recipient chooses the query. Later hidden matches still count against disclo
 The [sparse index](engine/src/evidence/disclosure.rs) authenticates additional paths under the same root and bounds the hidden occurrences of each label.
 [Combining selections](llm-dlc/tools/loop_review/sharing.md#combine-disclosures-without-the-package) requires an identical signed index and exact agreement on overlapping inputs.
 The reader checks the totals against those bounds and can extract just the requested rows without the complete package.
+With [`select --after`](llm-dlc/tools/loop_review/sharing.md#find-the-first-crossing-after-two-proposals), the script checks each pinned exception file against the same signed parent.
+It replays the union of job-specific edits and asks the engine for the original paths covering every edit and the requested candidate matches.
+Only those original rows leave the selection. The JSON comparison identifies the projected matches separately.
 Only a full replay audits hidden decisions and their classification.
 A [local promotion comparison](llm-dlc/tools/loop_review/published.py) can link the job and its queue history to an annotated tag’s tree.
 The [offline reader](llm-dlc/tools/loop_review/portable.py) verifies the import, openings and proposed exceptions.

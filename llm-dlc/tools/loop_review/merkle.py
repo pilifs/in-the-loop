@@ -222,6 +222,15 @@ class Disclosure:
 
     def revise(self, replacements, totals=()):
         """Return a hypothetical root and low-bit counts. Keep the original paths."""
+        return self._revise(replacements, totals, None, False)
+
+    def select_after(self, replacements, totals, mask, *, first=False):
+        """Return root, totals, hits and the original paths for hits plus edits."""
+        if type(mask) is not int or not 0 <= mask < 2**64 or type(first) is not bool:
+            raise ValueError("invalid evidence query")
+        return self._revise(replacements, totals, mask, first)
+
+    def _revise(self, replacements, totals, mask, first):
         count = self.root[0]
         if len(totals) > 64 or any(type(n) is not int or not 0 <= n <= count for n in totals):
             raise ValueError("invalid evidence totals")
@@ -233,26 +242,41 @@ class Disclosure:
                 raise ValueError("invalid evidence replacement")
             previous = position
         if self.table:
-            root, revised = self.table.query({"ReviseEvidence": [self.root, replacements, totals]})
-            if type(root) is int:
-                raise Withheld(root, revised)
-            return root, revised
+            args = [self.root, replacements, totals]
+            op = {"ReviseEvidence": args} if mask is None else {"SelectAfter": [args, mask, first]}
+            answer = self.table.query(op)
+            if type(answer[0]) is int:
+                raise Withheld(*answer)
+            return tuple(answer)
 
         # Independent portable fold. Consume replacements in position order.
         edits = iter(replacements)
         current = next(edits, None)
         retained, added = list(totals), [0] * len(totals)
         unchanged = 0
+        hits, positions, hidden = [], [], []
 
         def visit(start, end):
             nonlocal current, unchanged
             old = self.nodes[start, end]
-            if current is None or current[0] >= end:
+            edited = current is not None and current[0] < end
+            if not edited:
                 unchanged |= old[0]
-                return old
+                if mask is None:
+                    return old
+                if not old[0] & mask or first and hits:
+                    hidden.append(old)
+                    return old
             if (start, end) not in self.expanded:
                 raise Withheld(start, end - start)
             if end - start == 1:
+                if mask is not None:
+                    positions.append(start)
+                    labels = current[1] if edited else old[0]
+                    if labels & mask and not (first and hits):
+                        hits.append(start)
+                if not edited:
+                    return old
                 new = _leaf(start, current[1:])
                 for i in range(len(totals)):
                     retained[i] -= (old[0] >> i) & 1
@@ -260,13 +284,15 @@ class Disclosure:
                 current = next(edits, None)
                 return new
             mid = _split(start, end)
-            return _join(visit(start, mid), visit(mid, end))
+            left, right = visit(start, mid), visit(mid, end)
+            return _join(left, right) if edited else old
 
         root = [count, visit(0, count)]
         for i, n in enumerate(retained):
             if not 0 <= n <= count - len(replacements) or bool(n) != bool(unchanged & (1 << i)):
                 raise ValueError("evidence totals disagree with replacements")
-        return root, [a + b for a, b in zip(retained, added)]
+        totals = [a + b for a, b in zip(retained, added)]
+        return (root, totals) if mask is None else (root, totals, hits, positions, hidden)
 
     def select(self, mask, positions, *, first=False):
         if self.table:

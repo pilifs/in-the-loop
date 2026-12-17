@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T07:37:22.251Z",
-  "duration_seconds": 59915,
+  "ended": "2026-12-17T07:46:19.352Z",
+  "duration_seconds": 60452,
   "stats": {
     "turns": 30,
-    "api_calls": 4876,
-    "tool_calls": 8717,
-    "tool_errors": 120,
+    "api_calls": 4921,
+    "tool_calls": 8806,
+    "tool_errors": 123,
     "compactions": 29,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 9983206,
-      "output_tokens": 1862137,
-      "cache_read_input_tokens": 1086404846,
+      "input_tokens": 10052763,
+      "output_tokens": 1879067,
+      "cache_read_input_tokens": 1095674323,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4396,
-    "Bash": 4012,
-    "apply_patch": 114,
+    "exec": 4438,
+    "Bash": 4051,
+    "apply_patch": 120,
     "spawn_agent": 88,
-    "followup_task": 68,
-    "send_message": 36,
+    "followup_task": 69,
+    "send_message": 37,
     "list_agents": 3
   },
   "files_touched": [
@@ -128,6 +128,7 @@
     "llm-dlc/tools/test_loop_inventory.py",
     "llm-dlc/tools/test_loop_lineage.py",
     "llm-dlc/tools/test_loop_recorder.py",
+    "llm-dlc/tools/test_loop_selection.py",
     "llm-dlc/tools/test_loop_supply.py",
     "llm-dlc/tools/test_runner_history.py",
     "llm-dlc/tools/viewer_snapshot/README.md",
@@ -543,24 +544,24 @@
     {
       "index": 29,
       "started": "2026-12-17T07:28:30.168Z",
-      "ended": "2026-12-17T07:37:22.251Z",
+      "ended": "2026-12-17T07:46:19.352Z",
       "turns": 1,
-      "api_calls": 47,
+      "api_calls": 92,
       "usage": {
-        "input_tokens": 166582,
-        "output_tokens": 16285,
-        "cache_read_input_tokens": 6093062,
+        "input_tokens": 236139,
+        "output_tokens": 33215,
+        "cache_read_input_tokens": 15362539,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 173026
+      "peak_context_tokens": 241392
     }
   ],
   "log": {
-    "sha256": "2849f76291d55f1bf63af13bbf46214c8a834bd2c76505f4d5da82cc07da751e",
-    "bytes": 74394214,
-    "lines": 39546,
+    "sha256": "c1e14cb1529edb2eb4b053a414b15c2c437430c71447ea7ec78c2c531d3eb1b1",
+    "bytes": 74987607,
+    "lines": 39930,
     "gzip_bytes": null,
-    "cutId": "b0d49e5d07f0d6f6626ebacb5146848b8fe4121fc7d6947d23d91bc68c0679db",
+    "cutId": "5118b9c1ce1061c992de1d747b17ca68c0d9d37e7a572b3192904daf1014ab79",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1493,6 +1494,14 @@
       "summary": "Find the first remaining match across sparse evidence edits",
       "body": "Query candidate labels during the revision fold. The same paths authenticate the original and proposed records, including edits past the first match. The lease example and 13,200 generated comparisons agreed with full rebuilds. Both cargo profiles, rustdoc with warnings denied, tier lint and all 551 changed tests passed.",
       "log_sha256": "2849f76291d55f1bf63af13bbf46214c8a834bd2c76505f4d5da82cc07da751e"
+    },
+    {
+      "change_id": "pwypltqulkskvmkvsumulrupnwxzpyuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify the next crossing after combining pinned proposals",
+      "body": "Reproduce individual exception roots and totals, then query the union in the Rust engine. The standalone reader found job 227 from four rows of a signed 4,031-job import. Full replay and restoration agreed. Both readers matched 1,080 generated queries and rejected 10,058 bad inputs. Both cargo profiles, tier lint and all 3,126 changed tests passed.",
+      "log_sha256": "c1e14cb1529edb2eb4b053a414b15c2c437430c71447ea7ec78c2c531d3eb1b1"
     }
   ],
   "logs": {
@@ -2537,6 +2546,15 @@
       "lines": 39546,
       "gzip_bytes": null,
       "cutId": "b0d49e5d07f0d6f6626ebacb5146848b8fe4121fc7d6947d23d91bc68c0679db",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "c1e14cb1529edb2eb4b053a414b15c2c437430c71447ea7ec78c2c531d3eb1b1": {
+      "url": null,
+      "bytes": 74987607,
+      "lines": 39930,
+      "gzip_bytes": null,
+      "cutId": "5118b9c1ce1061c992de1d747b17ca68c0d9d37e7a572b3192904daf1014ab79",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }
