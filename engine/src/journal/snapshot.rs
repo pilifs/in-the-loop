@@ -24,7 +24,7 @@ pub struct SnapshotPin {
     pub sha256: String,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 struct Index {
     format: String,
     header_sha256: String,
@@ -402,6 +402,45 @@ where
         scratch: Vec::with_capacity(1),
     };
     Ok(Restored { owner, parent: index.head.sha256, header: index.header_sha256, end: index.journal_end })
+}
+
+// Frozen locally from a tracked writer. The private image keeps the
+// decoded index with its pages, so a simulation need never regenerate a
+// potentially large header. There is no external import through this path.
+pub(super) struct Image {
+    bytes: Vec<u8>,
+    pin: SnapshotPin,
+    index: Index,
+}
+
+impl Image {
+    pub(super) fn capture<R: SingleFlight, S>(
+        writer: &Journal<R, S>, pending: &Pending<R::Effect>,
+    ) -> io::Result<Self>
+    where
+        R::State: DeserializeOwned + PartialEq,
+        R::Effect: DeserializeOwned + PartialEq,
+    {
+        let mut bytes = Vec::new();
+        let pin = pending.snapshot(writer, &mut bytes)?;
+        let index = serde_json::from_slice(&bytes[pin.index_offset as usize..])?;
+        Ok(Self { bytes, pin, index })
+    }
+
+    pub(super) fn head(&self) -> &Head {
+        &self.index.head
+    }
+
+    pub(super) fn restore<R: SingleFlight>(
+        &self, rule: R, slots: u32, pending: &mut Pending<R::Effect>,
+    ) -> io::Result<Restored<R>>
+    where
+        R::State: DeserializeOwned,
+        R::Effect: DeserializeOwned,
+    {
+        decode(io::Cursor::new(&self.bytes), &self.pin, self.index.clone(), slots, rule,
+               Prefix::Pending(pending))
+    }
 }
 
 /// Validate the checkpoint against the requested stream and rule without

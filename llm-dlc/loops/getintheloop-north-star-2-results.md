@@ -4,6 +4,22 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How much history does another crash test have to replay?
+
+The [reservation experiment](../../engine/examples/restarts.rs) completed 1,024 trials in **102.03 ms** after 1,115,192 committed events.
+It took 97.98 ms after 1,032 events and 96.65 ms after 66,592.
+Each [trial](../../engine/README.md#interrupt-a-continuation) restored eight pending reservations, interrupted a group of excessive charges, restarted, checked all eight request identities, interrupted the valid settlements and compared the final snapshot byte for byte with the control.
+The four combinations of absent writes and lost replies occurred equally often.
+
+These are medians of three process medians on CPU 6 of the shared AMD Ryzen AI Max+ 395 with rustc 1.99.1 release, one warmup and five measured passes.
+Timing includes reconstruction, both submissions and assertions. It excludes building the control and capturing its checkpoint, which took 33 µs at the last cut.
+Peak process RSS including the 81,458,529-byte prefix was 82,536 KiB. All stores were in memory.
+
+A separate differential exercise covered 864 histories with one to nine slots across reservations, exchanges and a rule that can settle and reissue multiple effects at once.
+The interrupted branches matched 744,588 decisions and 1,416,477 outstanding request identities and payloads against independent controls.
+The checks included 3,208 checkpoints taken while another append was staged and 30,906 checkpoint rotations.
+All 38,886 partial frames and 41,478 invalid positions or slots were refused.
+
 ## Will the smaller regression still catch the same mistake?
 
 **The [shared reducer](../../engine/README.md#keep-a-regression-small-without-moving-the-first-failure) kept the first difference on Caffeine #1990 when 10,859 publisher calls were reduced to 83.**

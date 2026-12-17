@@ -330,6 +330,9 @@ A fenced read can establish that the exact proposal committed. An empty suffix l
 Only the authenticated final head unlocks the recovered writer. The store must also check the requested snapshot boundary and exclude earlier writers. An audit of skipped records requires full replay.
 The host owns conditional storage, writer exclusion and durability. External delivery still needs separate evidence from the sink.
 The [interruption simulator](engine/src/journal/simulation.rs) runs the same writer and recovery checks against an in-memory store that can fail before, during or after a frame write.
+A [simulation checkpoint](engine/README.md#interrupt-a-continuation) captures committed state and outstanding effects from a tracked writer.
+Trials verify their own successor frames through the same recovery path, preserving absolute byte positions when the trial takes another snapshot.
+The checkpoint stays in process and confers no permission to dispatch work.
 The [turn experiment](engine/examples/turns.rs) compares recovered decisions and request identities with the uninterrupted prompt edit.
 The [turn rule](engine/src/turns.rs) checks historical reply reuse on request commitments from the [Python verifier](llm-dlc/tools/loop_review/turns.py).
 [One writer](engine/src/lib.rs) applies the same rule at each partition offset and exposes proposed effects for comparison.

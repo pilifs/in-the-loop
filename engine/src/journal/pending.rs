@@ -237,7 +237,18 @@ impl<R: SingleFlight, S> Recovered<R, Journal<R, S>> {
         R::State: serde::de::DeserializeOwned + PartialEq,
         R::Effect: serde::de::DeserializeOwned + PartialEq,
     {
-        self.writer.snapshot_with(out, Some(self.pending.0.values()))
+        self.pending.snapshot(&self.writer, out)
+    }
+}
+
+impl<E: Serialize + serde::de::DeserializeOwned + PartialEq> Pending<E> {
+    pub(super) fn snapshot<R: SingleFlight<Effect = E>, S>(
+        &self, writer: &Journal<R, S>, out: impl io::Write,
+    ) -> io::Result<super::SnapshotPin>
+    where
+        R::State: serde::de::DeserializeOwned + PartialEq,
+    {
+        writer.snapshot_with(out, Some(self.0.values()))
     }
 }
 

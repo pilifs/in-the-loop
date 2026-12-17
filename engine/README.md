@@ -1379,6 +1379,38 @@ For independent trials, `simulation::sweep` takes a precomputed schedule and a n
 It divides the work into contiguous chunks and returns results in schedule order.
 Each trial owns its writer. An error identifies the earliest failing trial when the caller includes the supplied index in the error.
 
+### Interrupt a continuation
+
+To compare many failures after one expensive prefix, use a tracked writer with a [single outstanding group per slot](#recover-pending-effects).
+Capture it before the first group that could change. The control can keep advancing or close.
+A conditional writer can even have another unconfirmed proposal. Only committed requests enter the checkpoint.
+
+```rust
+use itl_engine::journal::simulation::{Checkpoint, Cut};
+
+let base = Checkpoint::capture(&control)?;
+for cut in [Cut::Before, Cut::LostReply] {
+    let (trial, decisions) = base.start()?.submit(&batch, Some(cut))?;
+    let restored = trial.restart()?;
+    assert_eq!(restored.suffix(), expected_frames);
+    assert_eq!(restored.head(), &expected_head);
+}
+```
+
+Each trial decodes the same private pending snapshot, verifies its pages and starts with an empty suffix.
+A restart reconstructs the original request identities, checks every successor frame and requires the exact head and EOF.
+Compare `requests(slot)` with the control separately from the decisions.
+An absent write permits one retry in this lossless simulation. A torn write consumes only the affected trial.
+Use `trial.checkpoint()` for further branches and `trial.snapshot(out)` to compare with the uninterrupted snapshot, including its absolute byte count.
+The checkpoint has no external import path. The original journal and any external sink still need independent checks.
+
+The [reservation example](examples/restarts.rs) repeats the same interruptions at three different prefix lengths.
+It uses `Journal::create(Memory::default(), id, rule)?.track_pending()?` for a disposable control, where `Memory` comes from `journal::simulation`.
+
+```sh
+cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example restarts
+```
+
 ### Recover pending effects
 
 When a slot has at most one outstanding group, implement [SingleFlight](src/journal/pending.rs).

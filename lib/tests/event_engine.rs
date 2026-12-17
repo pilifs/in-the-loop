@@ -2314,6 +2314,87 @@ fn interruptions_preserve_every_effect_or_end_at_the_torn_frame() {
 }
 
 #[test]
+fn repeated_interruptions_preserve_earlier_reservations_and_absolute_checkpoint_positions() {
+    use journal::simulation::{Checkpoint, Cut, Memory};
+    use resources::ledger::{Decision::*, Input::*, Invalid, Ledger};
+    let id = Identity { stream: "credits", revision: "ledger/v1", slots: 2 };
+    let log = Journal::create(Memory::default(), id, Ledger { limit: 9 }).unwrap();
+    let control = log.track_pending().unwrap();
+    let at = |run, input| Event { run, input };
+    let issues = [at(1, Reserve(5)), at(0, Reserve(2))];
+    let first = [at(0, Settle { request: 1, charge: 3 }), at(1, Settle { request: 0, charge: 4 }),
+                 at(1, Reserve(3))];
+    let last = [at(1, Settle { request: 4, charge: 3 }), at(0, Settle { request: 1, charge: 1 })];
+    let empty = Checkpoint::capture(&control).unwrap();
+    let (control, _) = control.commit(0, &issues).unwrap();
+    let base = Checkpoint::capture(&control).unwrap();
+    let start = control.committed_bytes() as usize;
+    let (control, decisions) = control.commit(2, &first).unwrap();
+    assert_eq!(decisions, [Err(Invalid::Overdrawn), Ok(Settled), Ok(Admit)]);
+    let middle = control.committed_bytes() as usize;
+    let (control, _) = control.commit(5, &last).unwrap();
+    let mut expected = Vec::new();
+    let pin = control.snapshot(&mut expected).unwrap();
+    let control = control.into_writer();
+    let (replayed, _) = empty.start().unwrap().submit(&issues, Some(Cut::LostReply)).unwrap();
+    assert_eq!(replayed.head(), base.head());
+    for loss in [None, Some(Cut::LostReply), Some(Cut::Before)] {
+        let trial = base.start().unwrap();
+        let (trial, observed) = trial.submit(&first, loss).unwrap();
+        assert_eq!(observed, decisions);
+        let trial = trial.restart().unwrap();
+        assert!(trial.slots().eq([0, 1]));
+        let (old, reservation) = trial.requests(0).next().unwrap();
+        assert_eq!((old.batch, old.offset, reservation.amount), (base.head().sha256.as_str(), 1, 2));
+        assert_eq!(trial.requests(1).next().unwrap().0.offset, 4);
+        let rotated = trial.checkpoint().unwrap();
+        for (trial, begin) in [(rotated.start().unwrap(), middle), (trial, start)] {
+            let (trial, _) = trial.submit(&last, Some(Cut::Before)).unwrap();
+            let trial = trial.restart().unwrap();
+            assert_eq!(trial.slots().len(), 0);
+            assert_eq!(trial.suffix(), &control.bytes()[begin..]);
+            assert_eq!(trial.head(), control.head());
+            let mut actual = Vec::new();
+            assert_eq!(trial.snapshot(&mut actual).unwrap(), pin);
+            assert_eq!(actual, expected);
+        }
+    }
+    for n in 1..middle - start {
+        let error = base.start().unwrap().submit(&first, Some(Cut::Inside(n))).err().unwrap();
+        assert_eq!(error.kind(), io::ErrorKind::UnexpectedEof);
+    }
+    assert_eq!(base.start().unwrap().slots().len(), 2);
+}
+
+#[test]
+fn simulation_excludes_staged_exchanges_and_keeps_alternative_replies_separate() {
+    use exchange::{Input::*, Plan, Request, State};
+    use journal::{simulation::{Checkpoint, Cut}, Conditional};
+    let id = Identity { stream: "witness", revision: "exchange/v1", slots: 1 };
+    let rule = Plan { attempts: 1, rounds: 2, report: true };
+    let mut writer = Conditional::new(id, rule).unwrap();
+    let request = Request { attempt: 1, round: 1, subject: [8; 32] };
+    let event = |input| [Event { run: 0, input }];
+    writer.stage(0, &event(Start(request))).unwrap();
+    let head = writer.proposal().unwrap().0.clone();
+    writer.confirm(&head).unwrap();
+    let reply = event(Finish(Some(request.subject)));
+    writer.stage(1, &reply).unwrap();
+    let base = Checkpoint::capture(&writer).unwrap();
+    assert_eq!(base.head(), &head);
+    let trial = base.start().unwrap();
+    assert_eq!(trial.requests(0).next().unwrap().1, &request);
+    let (failed, _) = trial.submit(&event(Finish(None)), Some(Cut::Before)).unwrap();
+    assert_eq!(failed.owner().state(0), Some(&State::Complete));
+    let (ok, _) = base.start().unwrap().submit(&reply, Some(Cut::LostReply)).unwrap();
+    assert_eq!(ok.owner().state(0), Some(&State::Ready { attempt: 1, round: 2 }));
+    assert_ne!(failed.head(), ok.head());
+    assert_eq!(writer.proposal(), Some((ok.head(), ok.suffix())));
+    assert_eq!(writer.head(), &head);
+    assert_eq!(writer.slots().len(), 1);
+}
+
+#[test]
 fn recovered_delivery_restores_only_missing_outputs_before_proposing_a_separate_ack() {
     use delivery::{Action, Error, Input, Inventory, Item, Plan};
     use journal::simulation::{Cut, Simulation};

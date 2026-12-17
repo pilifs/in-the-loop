@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T09:32:21.131Z",
-  "duration_seconds": 66814,
+  "ended": "2026-12-17T09:47:18.565Z",
+  "duration_seconds": 67711,
   "stats": {
-    "turns": 33,
-    "api_calls": 5404,
-    "tool_calls": 9681,
-    "tool_errors": 132,
-    "compactions": 32,
+    "turns": 34,
+    "api_calls": 5466,
+    "tool_calls": 9784,
+    "tool_errors": 134,
+    "compactions": 33,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 10981417,
-      "output_tokens": 2063706,
-      "cache_read_input_tokens": 1200656610,
+      "input_tokens": 11178461,
+      "output_tokens": 2092002,
+      "cache_read_input_tokens": 1210882079,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4869,
-    "Bash": 4455,
+    "exec": 4921,
+    "Bash": 4502,
     "apply_patch": 135,
-    "spawn_agent": 98,
-    "followup_task": 73,
-    "send_message": 47,
+    "spawn_agent": 100,
+    "followup_task": 74,
+    "send_message": 48,
     "list_agents": 4
   },
   "files_touched": [
@@ -594,24 +594,38 @@
     {
       "index": 32,
       "started": "2026-12-17T09:03:41.764Z",
-      "ended": "2026-12-17T09:32:21.131Z",
+      "ended": "2026-12-17T09:36:08.369Z",
       "turns": 1,
-      "api_calls": 149,
+      "api_calls": 154,
       "usage": {
-        "input_tokens": 315608,
-        "output_tokens": 52550,
-        "cache_read_input_tokens": 33660520,
+        "input_tokens": 317497,
+        "output_tokens": 58876,
+        "cache_read_input_tokens": 35246156,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 316497
+      "peak_context_tokens": 318329
+    },
+    {
+      "index": 33,
+      "started": "2026-12-17T09:36:08.375Z",
+      "ended": "2026-12-17T09:47:18.565Z",
+      "turns": 1,
+      "api_calls": 57,
+      "usage": {
+        "input_tokens": 195155,
+        "output_tokens": 21970,
+        "cache_read_input_tokens": 8639833,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 201761
     }
   ],
   "log": {
-    "sha256": "be094a9f1a7150f2e23448c3f42173f232a80c6949f9a2962d300eea01f9e8e1",
-    "bytes": 81960455,
-    "lines": 43851,
+    "sha256": "f36b1a43afc6ce55d1b35c498b0528925d16afe12b93121fa081229f88f9de56",
+    "bytes": 83445977,
+    "lines": 44335,
     "gzip_bytes": null,
-    "cutId": "db50d34ccddc4b8cd67c949588185786921ef13965ea2472c403cd2a204209a2",
+    "cutId": "6baceae3a75db01f219fac527b8560f69be92081fa7b8b98b3a7e3bd8073d88f",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1640,6 +1654,14 @@
       "summary": "Keep the first counterexamples in a shared regression reducer",
       "body": "A workflow-independent Rust selector preserves mandatory groups and ordered witnesses, covers rare labels first and drops redundant choices. The runner reconstructed the 535-receipt case byte for byte. The publisher retained the Caffeine counterexample in 83 of 10,859 calls across three readers. Both backends matched the previous selectors on 6,354 generated cases. All 724 changed tests passed, along with debug and release Rust tests, the typed reader suites and 27 workflow cases on each backend.",
       "log_sha256": "be094a9f1a7150f2e23448c3f42173f232a80c6949f9a2962d300eea01f9e8e1"
+    },
+    {
+      "change_id": "vrzxnxmuxxyunurpvwvztumouurtnlso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restart interrupted trials from a tracked journal checkpoint",
+      "body": "Capture committed state and outstanding effects independently of the store. Resolve writes against just the successor frames and preserve absolute byte positions across further forks. All 563 changed tests passed, as did debug and release engine tests, rustdoc and cost lint. Independent ledger and exchange trials matched 744,588 decisions. With eight open accounts, 1,024 trials took 102 ms after 1.1 million events.",
+      "log_sha256": "f36b1a43afc6ce55d1b35c498b0528925d16afe12b93121fa081229f88f9de56"
     }
   ],
   "logs": {
@@ -2792,6 +2814,15 @@
       "lines": 43851,
       "gzip_bytes": null,
       "cutId": "db50d34ccddc4b8cd67c949588185786921ef13965ea2472c403cd2a204209a2",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "f36b1a43afc6ce55d1b35c498b0528925d16afe12b93121fa081229f88f9de56": {
+      "url": null,
+      "bytes": 83445977,
+      "lines": 44335,
+      "gzip_bytes": null,
+      "cutId": "6baceae3a75db01f219fac527b8560f69be92081fa7b8b98b3a7e3bd8073d88f",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }
