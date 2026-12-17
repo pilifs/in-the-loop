@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T04:36:28.112Z",
-  "duration_seconds": 49061,
+  "ended": "2026-12-17T04:43:30.572Z",
+  "duration_seconds": 49483,
   "stats": {
     "turns": 24,
-    "api_calls": 4030,
-    "tool_calls": 7197,
-    "tool_errors": 97,
+    "api_calls": 4069,
+    "tool_calls": 7266,
+    "tool_errors": 99,
     "compactions": 23,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 7923904,
-      "output_tokens": 1539486,
-      "cache_read_input_tokens": 896153465,
+      "input_tokens": 7960624,
+      "output_tokens": 1550434,
+      "cache_read_input_tokens": 907452807,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3629,
-    "Bash": 3347,
+    "exec": 3667,
+    "Bash": 3377,
     "spawn_agent": 74,
     "apply_patch": 62,
-    "followup_task": 58,
+    "followup_task": 59,
     "send_message": 25,
     "list_agents": 2
   },
@@ -433,24 +433,24 @@
     {
       "index": 23,
       "started": "2026-12-17T04:17:44.656Z",
-      "ended": "2026-12-17T04:36:28.112Z",
+      "ended": "2026-12-17T04:43:30.572Z",
       "turns": 1,
-      "api_calls": 97,
+      "api_calls": 136,
       "usage": {
-        "input_tokens": 266878,
-        "output_tokens": 39877,
-        "cache_read_input_tokens": 16423792,
+        "input_tokens": 303598,
+        "output_tokens": 50825,
+        "cache_read_input_tokens": 27723134,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 269939
+      "peak_context_tokens": 305973
     }
   ],
   "log": {
-    "sha256": "c54d81546f95902b0be7cda111328b4b0043f334099ceb5507f9b78edcafe7f5",
-    "bytes": 60819709,
-    "lines": 32797,
+    "sha256": "aa1ef76652430f9ac94c0b20dc5ec0c2d8310732c75e72451adc20556f9285f3",
+    "bytes": 61135838,
+    "lines": 33113,
     "gzip_bytes": null,
-    "cutId": "e4f4c33298c531dfaf5a6cb25f39388c223cdb10b6cf54feb246489ab403106a",
+    "cutId": "d80e7f4e845b184ecb9b9957db385b4469325facc507af6ab8999c208a65df70",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1263,6 +1263,14 @@
       "summary": "Combine prompt edits and trace lost replies on one signed history",
       "body": "Keep verified turns and their connected sessions in the Rust replay index. Compare coordinated requests against an unpartitioned scan and the recovered journal, allowing an edited prompt to stay blocked. Reproduce proposals from independent pins in the standalone reader. Both Cargo profiles, 640 selected tests, 6,561 stand-in combinations, 207 journal audits and offline browser checks passed.",
       "log_sha256": "c54d81546f95902b0be7cda111328b4b0043f334099ceb5507f9b78edcafe7f5"
+    },
+    {
+      "change_id": "uqoprynosnwxurkmwqnunqquonuuyuts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reject publisher comparisons that depend on loose JSON equality",
+      "body": "Check registered observations, self-controls and control prediction types before releasing a v1 review or using candidate answers. Preserve the exact historical program and decision reader. All 496 selected tests passed. The 10,859-call publisher regression and the signed 10,875-call Tika proposal reproduced, including the 79 reduced checks. Both readers declined the same 40 ambiguous cases in 288 generated comparisons.",
+      "log_sha256": "aa1ef76652430f9ac94c0b20dc5ec0c2d8310732c75e72451adc20556f9285f3"
     }
   ],
   "logs": {
@@ -2172,6 +2180,15 @@
       "lines": 32797,
       "gzip_bytes": null,
       "cutId": "e4f4c33298c531dfaf5a6cb25f39388c223cdb10b6cf54feb246489ab403106a",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "aa1ef76652430f9ac94c0b20dc5ec0c2d8310732c75e72451adc20556f9285f3": {
+      "url": null,
+      "bytes": 61135838,
+      "lines": 33113,
+      "gzip_bytes": null,
+      "cutId": "d80e7f4e845b184ecb9b9957db385b4469325facc507af6ab8999c208a65df70",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

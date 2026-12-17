@@ -86,7 +86,7 @@ def freeze(data, sha, allow, reference, against, focus=None):
         row = rows[i]
         item = dict(group=group, call=pos, kind=kind, index=i, case=row["case"], id=row["id"],
                     reviewSha256=row["reviewSha256"], expected=_decision(expected[pos]),
-                    inputs=finite_calls.inputs(groups[group]).decode("ascii"))
+                    inputs=finite_calls.v1.inputs(groups[group]).decode("ascii"))
         if kind == "probe":
             item.update(kind="simulation", test="Failed control checks · " + (", ".join(detail["failed"]) or "none"))
         elif kind == "simulation":
@@ -101,7 +101,7 @@ def freeze(data, sha, allow, reference, against, focus=None):
 
     choice = report["choices"][selected]
     return dict(schema=SCHEMA, revision=report["revision"], evidenceSha256=sha, inputsSha256=request,
-                adapterSha256=files.source_digest(finite_calls), require=choice["require"], allow=report["allow"],
+                adapterSha256=files.source_digest(finite_calls.v1), require=choice["require"], allow=report["allow"],
                 reference=dict(identity(ref), comparisonSha256=choice["sha256"]),
                 against=[dict(identity(m), first=first) for m, first in zip(exchanges, differences, strict=True)],
                 totalCalls=len(labels), cases=cases, **(dict(focus=focus) if focus else {}))
@@ -126,13 +126,13 @@ def run(args, offline):
 
 def _plan(case):
     if (case["schema"] != SCHEMA or not case["cases"]
-            or case["adapterSha256"] != files.source_digest(finite_calls)):
+            or case["adapterSha256"] != files.source_digest(finite_calls.v1)):
         raise ValueError("expected a pinned finite regression for this adapter")
     groups, checks = [], []
     for row in case["cases"]:
         group = json.loads(row["inputs"])
         (claim, control), omissions = group
-        if (finite_calls.inputs(group).decode() != row["inputs"] or claim["id"] != row["id"]
+        if (finite_calls.v1.inputs(group).decode() != row["inputs"] or claim["id"] != row["id"]
                 or control["id"] != claim["control"] or row["kind"] not in ("history", "branch", "simulation")
                 or omissions is not (row["kind"] == "history")):
             raise ValueError("regression does not match its decision inputs")

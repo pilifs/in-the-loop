@@ -4,6 +4,19 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Could the same publisher disagree with itself?
+
+**Yes.** In a [two-question test](../tools/test_publisher_history.py), the prediction was the number `1` and the observation was the boolean `true`.
+The original reader reproduced a refutation. The same finite rule in the candidate process left the question open.
+The [admission check](../tools/loop_review/finite_calls.py) now refuses this comparison before releasing the report or running the candidate.
+It also checks equal-looking parent and fix predictions, nested effects, signed zero, missing fields and conflicting self-control inputs.
+
+The original publisher regression still matched 10,859 calls across 117 assessments.
+A fresh local recording of the [Tika proposal](../tools/loop_review/controls.md#reopen-one-question) matched the pinned program, inputs and answers for 10,875 calls.
+An independent network-isolated reader reproduced both signed reports. The proposal preserved 942 eligible decisions, reopened one as intended and left 338 outside scope.
+The 28 retained examples reproduced all 79 reduced calls. The generated patch passed its application check in the checkout and stayed private and unapplied.
+The live publisher, canonical assessments and original candidate bytes remain unchanged.
+
 ## What happens when teammates edit prompts on the same run?
 
 **Two proposals that separately lost five and four replies lost six together.**

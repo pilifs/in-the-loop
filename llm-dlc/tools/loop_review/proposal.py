@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 from zipfile import ZipFile, ZipInfo
 
-from . import answer_v1, bundle, digest, encode, files, impact, implementation, rules, witness
+from . import answer_v1, bundle, digest, encode, files, finite_calls, impact, implementation, rules, witness
 
 FRAME = "factory-source-review/v1"
 NAMES = {"choices": "runner_time.py", "rules": "timeout_policy.py"}
@@ -34,6 +34,8 @@ def _source(module):
     # A v1 candidate embeds the actual policy, never the local replay adapter.
     if module is rules:
         module = rules.time_v1
+    elif module is finite_calls:
+        module = finite_calls.v1
     return module.__loader__.get_data(module.__file__)
 
 
