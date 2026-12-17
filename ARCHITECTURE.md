@@ -322,7 +322,10 @@ The [comparison](engine/examples/pending.rs) checks the projected sample request
 After a lost append acknowledgement, the writer can [resolve a single batch](engine/README.md#resolve-an-uncertain-append) under its file lock.
 It checks the prior head, accepts either that exact prefix or its one matching successor and syncs before releasing receipts.
 [Tracked file recovery](engine/src/journal/pending.rs) can resolve the same uncertainty while reconstructing pending requests in one pass under the same lock.
-External delivery still needs separate evidence from the sink.
+For a store that confirms an append separately, the [conditional writer](engine/src/journal/conditional.rs) builds the identical frame over a sparse copy of the touched slots.
+It checks every issue and settlement in batch order. Confirmation installs all changes together.
+A fenced read can establish that the exact proposal committed. An empty suffix leaves the proposal in flight.
+The host owns conditional storage, writer exclusion and durability. External delivery still needs separate evidence from the sink.
 The [interruption simulator](engine/src/journal/simulation.rs) runs the same writer and recovery checks against an in-memory store that can fail before, during or after a frame write.
 The [turn experiment](engine/examples/turns.rs) compares recovered decisions and request identities with the uninterrupted prompt edit.
 The [turn rule](engine/src/turns.rs) checks historical reply reuse on request commitments from the [Python verifier](llm-dlc/tools/loop_review/turns.py).

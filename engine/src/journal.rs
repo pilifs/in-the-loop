@@ -8,6 +8,8 @@ use std::path::Path;
 
 mod comparison;
 pub use comparison::Comparison;
+mod conditional;
+pub use conditional::Conditional;
 mod feed;
 pub use feed::{Feed, Link};
 mod pending;
@@ -464,12 +466,11 @@ impl<R: Rule, S> Journal<R, S> {
     }
 }
 
-impl<R: JournalRule, S: Store> Journal<R, S> {
-    /// The store must be empty and positioned at its start.
-    pub fn create(mut store: S, id: Identity, rule: R) -> io::Result<Self> {
+impl<R: JournalRule, S> Journal<R, S> {
+    fn initialize(id: Identity, rule: R, init: impl FnOnce(&[u8]) -> io::Result<S>) -> io::Result<Self> {
         let mut frame = header(id, &rule)?;
         let sha256 = frame.seal();
-        store.persist(&frame.0)?;
+        let store = init(&frame.0)?;
         Ok(Self {
             owner: Owner::new(rule, id.slots as usize),
             header_sha256: sha256.clone(),
@@ -477,6 +478,16 @@ impl<R: JournalRule, S: Store> Journal<R, S> {
             batch: Batch { frame, slots: Vec::new() },
             head: Head { next: 0, sha256 },
             store,
+        })
+    }
+}
+
+impl<R: JournalRule, S: Store> Journal<R, S> {
+    /// The store must be empty and positioned at its start.
+    pub fn create(mut store: S, id: Identity, rule: R) -> io::Result<Self> {
+        Self::initialize(id, rule, |bytes| {
+            store.persist(bytes)?;
+            Ok(store)
         })
     }
 
@@ -500,24 +511,13 @@ impl<R: JournalRule, S: Store> Journal<R, S> {
         events: &[Event<R::Input>],
         project: impl FnOnce(Committed<R>) -> io::Result<T>,
     ) -> io::Result<(Self, T)> {
-        self.batch.inputs(&self.head.sha256, first, events)?;
-        // A lossy serializer could create a journal its own writer cannot
-        // read. Keep this check on commit and release its copy before replay.
-        {
-            let line = self.batch.frame.body();
-            let (_, _, decoded): (&str, u64, Vec<Event<R::Input>>) = serde_json::from_slice(line)?;
-            if decoded != events {
-                return Err(invalid("input does not round trip"));
-            }
-            check_encoding(line, &(&self.head.sha256, first, &decoded))?;
-        }
-        let staged = self.batch.outcomes(&mut self.owner.playback(), first, events, true)?;
-        let sha256 = self.batch.frame.seal();
-        let bytes = &self.batch.frame.0;
-        self.end = self.end.checked_add(bytes.len() as u64).ok_or_else(|| invalid("journal length overflow"))?;
-        self.head = Head { next: self.owner.next_offset(), sha256 };
-        let committed = project(Committed { head: self.head.clone(), receipts: staged })?;
-        self.store.persist(bytes)?;
+        let (group, end) = self.batch.build(
+            &mut self.owner.playback(), &self.head.sha256, self.end, first, events,
+        )?;
+        self.head = group.head.clone();
+        self.end = end;
+        let committed = project(group)?;
+        self.store.persist(&self.batch.frame.0)?;
         Ok((self, committed))
     }
 }
@@ -546,6 +546,29 @@ struct Batch {
 }
 
 impl Batch {
+    // The synchronous store and the externally confirmed writer must
+    // produce exactly the same bytes, checks and effect identities.
+    fn build<R: JournalRule>(
+        &mut self, owner: &mut Playback<'_, R, impl Slots<R::State>>, parent: &str,
+        start: u64, first: u64, events: &[Event<R::Input>],
+    ) -> io::Result<(Committed<R>, u64)> {
+        self.inputs(parent, first, events)?;
+        // A lossy serializer could create a journal its own writer cannot
+        // read. Release the decoded copy before replay.
+        {
+            let line = self.frame.body();
+            let (_, _, decoded): (&str, u64, Vec<Event<R::Input>>) = serde_json::from_slice(line)?;
+            if decoded != events {
+                return Err(invalid("input does not round trip"));
+            }
+            check_encoding(line, &(parent, first, &decoded))?;
+        }
+        let receipts = self.outcomes(owner, first, events, true)?;
+        let head = Head { next: *owner.next, sha256: self.frame.seal() };
+        let end = start.checked_add(self.frame.0.len() as u64).ok_or_else(|| invalid("journal length overflow"))?;
+        Ok((Committed { head, receipts }, end))
+    }
+
     fn inputs<I: Serialize>(&mut self, parent: &str, first: u64, events: &[Event<I>]) -> io::Result<()> {
         if events.is_empty() {
             return Err(invalid("empty journal batch"));
@@ -838,7 +861,7 @@ impl<R: JournalRule> Checked<R> {
         Ok((Self { owner, head, header_sha256, end, batch }, resolved))
     }
 
-    fn attach<S: Store>(self, store: S) -> Journal<R, S> {
+    fn attach<S>(self, store: S) -> Journal<R, S> {
         let Self { owner, head, header_sha256, end, batch } = self;
         Journal { owner, head, header_sha256, end, batch, store }
     }

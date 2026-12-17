@@ -4,6 +4,22 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## What happens while a group is waiting for confirmation?
+
+**The [conditional writer](../../engine/README.md#commit-a-batch-to-an-external-store) keeps the previous committed state and pending requests visible until the whole proposed frame is confirmed.**
+A failed check cannot settle a request. An empty fenced read can race a write, so the exact proposal remains available.
+The [contract test](../../lib/tests/event_engine.rs) compares a three-account batch with synchronous commit, a pending snapshot plus its tail, and restart from all the frames.
+It rejects every nonempty proper prefix of the second proposal. The original effect ID survives a mismatched settlement.
+
+An external Rust client generated 201,271 events in 9,510 batches over exchanges, deliveries and a rule replacing several outstanding effects together.
+It simulated 4,758 lost replies, 561 cancellations, 183 snapshots during a pending write and 54 full reopens across seeds 20261217, 42 and 0.
+The two paths agreed on decisions, pending IDs and payloads, state and all 37,862,632 journal bytes.
+
+With four requests and four replies on four fixed slots per frame, staging and confirming took 21.46 µs per group on eight slots and 21.94 µs on 262,144 slots.
+Synchronous commit took 21.47 µs on both. Each trial wrote 1,024 groups to preallocated memory and checked the decisions.
+These are medians of seven processes on CPU 9 of the shared AMD Ryzen AI Max+ 395, each with three warmups and nine alternating pairs using the release library and rustc 1.99.1.
+Initialization, comparing the complete journals, network, persistence and external execution are excluded. This measures the local cost of separating preparation from confirmation.
+
 ## How much of a long session must a late edit replay?
 
 **A late edit on one million lease ticks replayed 256 transitions in 2.97 µs after 4.69 ms of checkpoint preparation.**

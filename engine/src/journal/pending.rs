@@ -56,12 +56,19 @@ impl<E> Pending<E> {
     pub(super) fn prepare<R: SingleFlight<Effect = E>>(
         &self, input: &R::Input, receipt: super::Receipt<R>, batch: impl FnOnce() -> String,
     ) -> io::Result<(R::Decision, Option<Change<E>>)> {
+        Self::change::<R>(input, receipt, batch, |run| self.0.contains_key(&run))
+    }
+
+    fn change<R: SingleFlight<Effect = E>>(
+        input: &R::Input, receipt: super::Receipt<R>, batch: impl FnOnce() -> String,
+        outstanding: impl FnOnce(u32) -> bool,
+    ) -> io::Result<(R::Decision, Option<Change<E>>)> {
         let super::Receipt { at, decision, effects } = receipt;
         let settles = R::settles(input, &decision);
         if !settles && effects.is_empty() {
             return Ok((decision, None));
         }
-        if self.0.contains_key(&at.run) != settles {
+        if outstanding(at.run) != settles {
             let why = if settles { "unmatched settlement" } else { "overlapping requests" };
             return Err(invalid(format!("{why} at offset {}", at.offset)));
         }
@@ -69,6 +76,28 @@ impl<E> Pending<E> {
             batch: batch(), run: at.run, offset: at.offset, effects,
         });
         Ok((decision, Some(Change { run: at.run, issued })))
+    }
+
+    // A later event on a touched slot observes earlier changes within
+    // this batch, including removals. Keep only the final change per slot.
+    pub(super) fn stage<R: SingleFlight<Effect = E>>(
+        &self, events: &[Event<R::Input>], group: Committed<R>,
+    ) -> io::Result<(Vec<R::Decision>, Vec<Change<E>>)> {
+        let mut decisions = Vec::with_capacity(events.len());
+        let mut changes = BTreeMap::<u32, Change<E>>::new();
+        for (event, receipt) in events.iter().zip(group.receipts) {
+            let (decision, change) = Self::change::<R>(
+                &event.input, receipt, || group.head.sha256.clone(), |run| match changes.get(&run) {
+                    Some(change) => change.issued.is_some(),
+                    None => self.0.contains_key(&run),
+                },
+            )?;
+            if let Some(change) = change {
+                changes.insert(change.run, change);
+            }
+            decisions.push(decision);
+        }
+        Ok((decisions, changes.into_values().collect()))
     }
 
     pub(super) fn install(&mut self, change: Option<Change<E>>) {

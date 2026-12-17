@@ -2701,7 +2701,12 @@ fn an_inconsistent_single_flight_contract_cannot_erase_a_request() {
         fn settles(issue: &bool, _: &()) -> bool { !issue }
     }
     let event = |input| Event { run: 0, input };
+    let mut remote = journal::Conditional::new(ID, Broken).unwrap();
     for invalid in [vec![event(false)], vec![event(true), event(true)]] {
+        assert!(remote.stage(0, &invalid).is_err());
+        assert!(remote.proposal().is_none());
+        assert_eq!(remote.head().next, 0);
+        assert_eq!(remote.slots().len(), 0);
         let sim = Simulation::new(ID, Broken).unwrap().submit(&invalid, None).unwrap().0;
         assert!(sim.restart_pending().is_err());
     }
@@ -4506,4 +4511,81 @@ fn late_prompt_edits_keep_early_blockers_across_cached_and_declined_cuts() {
         assert!(changes.iter().skip(1).all(|&(_, d)| d == Outcome::Dependent(i)));
     }
     assert!(forks.changes(&[(1400, [2; 32])]).is_none());
+}
+
+#[test]
+fn conditional_batches_recover_identical_frames_and_only_confirmed_requests() {
+    use journal::{simulation::Simulation, Conditional, Replica};
+    use resources::ledger::{Decision::*, Input::*, Invalid, Ledger};
+    let id = Identity { slots: 3, ..ID };
+    let rule = Ledger { limit: 10 };
+    let event = |run, input| Event { run, input };
+    let first = [event(0, Reserve(5)), event(1, Reserve(3))];
+    let second = [
+        event(0, Settle { request: 0, charge: 4 }), event(0, Reserve(6)),
+        event(2, Reserve(1)), event(2, Settle { request: 4, charge: 0 }),
+        event(1, Settle { request: 0, charge: 2 }),
+    ];
+    let mut remote = Conditional::new(id, rule).unwrap();
+    let control = Simulation::new(id, rule).unwrap();
+    assert_eq!(remote.header(), control.bytes());
+    let initial = remote.head().clone();
+    assert!(remote.stage(0, &[]).is_err());
+    assert!(remote.stage(1, &first).is_err());
+    assert!(remote.stage(0, &[first[0], event(3, Reserve(0))]).is_err());
+    assert!(remote.proposal().is_none());
+    remote.stage(0, &first).unwrap();
+    let (control, start) = control.submit(&first, None).unwrap();
+    assert_eq!(remote.proposal(), Some((start.head(), &control.bytes()[remote.header().len()..])));
+    assert_eq!(remote.head(), &initial);
+    assert_eq!(remote.slots().len(), 0);
+    remote.cancel(start.head()).unwrap();
+    assert!(remote.confirm(start.head()).is_err());
+    remote.stage(0, &first).unwrap();
+    assert_eq!(remote.confirm(start.head()).unwrap(), [Ok(Admit); 2]);
+    let mut checkpoint = Vec::new();
+    let pin = remote.snapshot(&mut checkpoint).unwrap();
+    let cut = control.bytes().len();
+    let (control, end) = control.submit(&second, None).unwrap();
+    let tail = &control.bytes()[cut..];
+    remote.stage(2, &second).unwrap();
+    assert!(remote.stage(2, &second).is_err());
+    assert!(remote.cancel(start.head()).is_err());
+    assert!(remote.confirm(start.head()).is_err());
+    assert!(remote.resolve(tail, start.head()).is_err());
+    assert!(remote.resolve(&[], end.head()).is_err());
+    assert!(remote.resolve(&[], start.head()).unwrap().is_none());
+    for n in 1..tail.len() {
+        assert!(remote.resolve(&tail[..n], end.head()).is_err());
+    }
+    let mut altered = tail.to_vec();
+    altered[4] ^= 1;
+    assert!(remote.resolve(&altered, end.head()).is_err());
+    assert!(remote.resolve(&[tail, tail].concat(), end.head()).is_err());
+    assert_eq!(remote.committed_bytes() as usize, cut);
+    assert_eq!(remote.head(), start.head());
+    assert_eq!(remote.proposal(), Some((end.head(), tail)));
+    assert_eq!(remote.snapshot(Vec::new()).unwrap(), pin);
+    assert!(remote.requests(0).eq(start.requests().take(1)));
+    assert_eq!(remote.owner().state(0).unwrap().spent, 0);
+    assert_eq!(remote.resolve(tail, end.head()).unwrap().unwrap(),
+               [Ok(Settled), Ok(Admit), Ok(Admit), Ok(Settled), Err(Invalid::WrongRequest)]);
+    assert!(remote.resolve(tail, end.head()).is_err());
+    assert!(remote.confirm(end.head()).is_err());
+    assert!(remote.proposal().is_none());
+    assert!(remote.slots().eq([0, 1]));
+    assert!(remote.requests(0).eq(end.requests().take(1)));
+    assert!(remote.requests(1).eq(start.requests().skip(1)));
+    assert_eq!(remote.committed_bytes() as usize, control.bytes().len());
+
+    let read = || io::Cursor::new(control.bytes());
+    assert!(Conditional::open(read(), id, rule, start.head()).is_err());
+    assert!(Conditional::open(read(), id, Ledger { limit: 11 }, end.head()).is_err());
+    let cold = Conditional::open(read(), id, rule, end.head()).unwrap();
+    let replica = Replica::open(id, rule, io::Cursor::new(checkpoint), &pin, tail, end.head()).unwrap();
+    assert_eq!(cold.snapshot(Vec::new()).unwrap(), remote.snapshot(Vec::new()).unwrap());
+    for slot in 0..3 {
+        assert_eq!(cold.owner().state(slot), control.owner().state(slot));
+        assert!(cold.requests(slot).eq(replica.requests(slot)));
+    }
 }

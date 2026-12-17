@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T06:55:16.823Z",
-  "duration_seconds": 57390,
+  "ended": "2026-12-17T07:08:46.397Z",
+  "duration_seconds": 58199,
   "stats": {
-    "turns": 28,
-    "api_calls": 4687,
-    "tool_calls": 8382,
-    "tool_errors": 114,
-    "compactions": 27,
+    "turns": 29,
+    "api_calls": 4747,
+    "tool_calls": 8483,
+    "tool_errors": 117,
+    "compactions": 28,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 9220110,
-      "output_tokens": 1785825,
-      "cache_read_input_tokens": 1047489878,
+      "input_tokens": 9450157,
+      "output_tokens": 1809241,
+      "cache_read_input_tokens": 1058148166,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4228,
-    "Bash": 3859,
+    "exec": 4277,
+    "Bash": 3906,
     "apply_patch": 109,
-    "spawn_agent": 84,
-    "followup_task": 66,
-    "send_message": 33,
+    "spawn_agent": 86,
+    "followup_task": 67,
+    "send_message": 35,
     "list_agents": 3
   },
   "files_touched": [
@@ -514,24 +514,38 @@
     {
       "index": 27,
       "started": "2026-12-17T06:22:57.641Z",
-      "ended": "2026-12-17T06:55:16.823Z",
+      "ended": "2026-12-17T06:59:01.809Z",
       "turns": 1,
-      "api_calls": 163,
+      "api_calls": 168,
       "usage": {
-        "input_tokens": 320540,
-        "output_tokens": 56444,
-        "cache_read_input_tokens": 38240897,
+        "input_tokens": 333901,
+        "output_tokens": 62449,
+        "cache_read_input_tokens": 39861469,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 325464
+      "peak_context_tokens": 327758
+    },
+    {
+      "index": 28,
+      "started": "2026-12-17T06:59:01.817Z",
+      "ended": "2026-12-17T07:08:46.397Z",
+      "turns": 1,
+      "api_calls": 55,
+      "usage": {
+        "input_tokens": 216686,
+        "output_tokens": 17411,
+        "cache_read_input_tokens": 9037716,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 222885
     }
   ],
   "log": {
-    "sha256": "e851bce793fb090c931441745575fbb0a01140799f1373568878ab02aac3197c",
-    "bytes": 70735797,
-    "lines": 38069,
+    "sha256": "7f49de0135097f11408ee07e498662923d2abd6ce723abf37daaaffe68e2c54e",
+    "bytes": 72429546,
+    "lines": 38517,
     "gzip_bytes": null,
-    "cutId": "e7cca66f2780c39ebb7603b7b3abdb8a3cc37b74fcb55c63ee00ec2f7a223f66",
+    "cutId": "642849a1ce0d7bb2a82d83b73faabaf22b5cc60780492ba67c0d099fc8d82c7a",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1432,6 +1446,14 @@
       "summary": "Resume late forks from state retained per replay slot",
       "body": "Cache selected intermediate states on a fixed tape and select the nearest state before each slot first changes. Preserve exact transition counts and keep complete replay for audits. Prompt comparisons now retain small maps every 256 events. On one million lease events this reduced late replay to 256 transitions after 4.69 ms of preparation. Full replay agreed across 218,400 generated comparisons and 520 recovered journal forks. A fresh process compared 256 alternatives on 4,096 signed turns in 994 ms median across seven trials, with three over one second. An isolated reader reproduced the report and journal. Debug and release tests, all 547 tests across 19 changed targets, documentation and cost lint passed.",
       "log_sha256": "e851bce793fb090c931441745575fbb0a01140799f1373568878ab02aac3197c"
+    },
+    {
+      "change_id": "yvouqwtpuwppuvnquxmoouyolrsvvoqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage native journal groups for conditional storage",
+      "body": "Give an external store exactly the frame the local writer would commit. Only a confirmed batch changes states and pending effects. A fenced read with no new record keeps the same proposal available in case the read raced the write. Checked 201,271 generated events against synchronous commit, both Cargo profiles, documentation and all 548 selected tests.",
+      "log_sha256": "7f49de0135097f11408ee07e498662923d2abd6ce723abf37daaaffe68e2c54e"
     }
   ],
   "logs": {
@@ -2440,6 +2462,15 @@
       "lines": 38069,
       "gzip_bytes": null,
       "cutId": "e7cca66f2780c39ebb7603b7b3abdb8a3cc37b74fcb55c63ee00ec2f7a223f66",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "7f49de0135097f11408ee07e498662923d2abd6ce723abf37daaaffe68e2c54e": {
+      "url": null,
+      "bytes": 72429546,
+      "lines": 38517,
+      "gzip_bytes": null,
+      "cutId": "642849a1ce0d7bb2a82d83b73faabaf22b5cc60780492ba67c0d099fc8d82c7a",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

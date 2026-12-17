@@ -909,6 +909,51 @@ A missing frame cannot distinguish an uncommitted append from storage loss.
 Record the returned head independently and reconcile any external effects before acting on a recovered request.
 The [turn example](examples/turns.rs) exercises the second case with a discarded response.
 
+### Commit a batch to an external store
+
+Use [Conditional](src/journal/conditional.rs) with a [SingleFlight](src/journal/pending.rs) rule when the acknowledgement will arrive later.
+It uses the same v1 encoder, transition, effect IDs and pending snapshot as a synchronous [Journal](src/journal.rs).
+The store must accept the entire frame atomically at its exact predecessor, preserve its bytes and fence competing writers.
+The engine has no connection to the store.
+
+```rust
+use itl_engine::{Event, journal::{Conditional, Identity}, resources::ledger::{Input, Ledger}};
+
+let id = Identity { stream: "two-accounts", revision: "ledger/v1", slots: 2 };
+let mut partition = Conditional::new(id, Ledger { limit: 10 })?;
+let mut bytes = partition.header().to_vec(); // local stand-in for a store
+let previous = partition.head().clone();
+let events = [Event { run: 0, input: Input::Reserve(4) },
+              Event { run: 1, input: Input::Reserve(7) }];
+partition.stage(previous.next, &events)?;
+let (proposed, frame) = partition.proposal().unwrap();
+let accepted = proposed.clone();
+let cut = bytes.len();
+bytes.extend_from_slice(frame);
+assert_eq!(partition.slots().len(), 0);
+
+// The reply was lost. A fenced read returns the next bytes and their head.
+let decisions = partition.resolve(&bytes[cut..], &accepted)?.unwrap();
+assert!(decisions.iter().all(Result::is_ok));
+assert!(partition.slots().eq([0, 1]));
+```
+
+First establish the exact header at the store and independently retain the committed head.
+Send the proposal only to the conditional store. A tentative frame includes its outputs but grants no permission to act.
+Keep the proposal until the store confirms it or definitively excludes it.
+Call `confirm(&accepted)` on an authenticated durable acknowledgement for the exact submission.
+If the reply is uncertain, give `resolve` the complete suffix at the last confirmed boundary and its independently checked head.
+An empty suffix at that head can race the write. Recheck later or retry the same bytes under the same condition.
+Use `cancel` only before submission or after a definitive exclusion.
+On any mismatch the old committed and tentative views remain intact.
+
+Each touched state is cloned once per batch and must be independent.
+The writer keeps only the final outstanding group per changed slot. Settling a request and issuing the next one in the same batch preserves the new request's original offset.
+Snapshots while waiting include only confirmed work.
+Use `Conditional::open(reader, id, rule, &pin)` on a complete fenced journal to reconstruct all outstanding requests after a restart.
+Exclude stale writers and resolve any previous append before continuing. Reconcile each request against its sink before acting.
+The store may count transactions or hash whole frames. The engine head counts **events** and hashes the **payload**. Check both positions at the adapter.
+
 ### Compare whole policies
 
 Use [budget::sweep::Index](src/budget/sweep.rs) to ask about multiple alternatives to the same baseline.
