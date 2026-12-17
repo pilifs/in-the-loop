@@ -60,9 +60,20 @@ struct Interim {
 
 impl Request {
     pub fn read(path: &Path, pin: &str) -> Result<Self> {
-        let bytes = crate::capture::read_file(path)?;
-        if sha256_hex(&bytes) != pin { return Err("experiment request differs from the expected SHA-256".into()); }
-        let spec: Self = serde_json::from_slice(&bytes).map_err(|_| "invalid experiment request")?;
+        Self::decode(&crate::capture::read_file(path)?, pin)
+    }
+
+    pub(super) fn from_stdin(pin: &str) -> Result<Self> {
+        use std::io::Read;
+        let mut bytes = Vec::new();
+        std::io::stdin().take(crate::capture::LIMIT + 1).read_to_end(&mut bytes)?;
+        if bytes.len() as u64 > crate::capture::LIMIT { return Err("request exceeds 1 MiB".into()); }
+        Self::decode(&bytes, pin)
+    }
+
+    fn decode(bytes: &[u8], pin: &str) -> Result<Self> {
+        if sha256_hex(bytes) != pin { return Err("experiment request differs from the expected SHA-256".into()); }
+        let spec: Self = serde_json::from_slice(bytes).map_err(|_| "invalid experiment request")?;
         if spec.schema != SCHEMA || serde_json::to_vec(&spec)? != bytes {
             return Err("expected a canonical v1 fresh request".into());
         }
@@ -175,7 +186,9 @@ impl Request {
             let step = later.get(&launch.attempt);
             let state = if !seen.contains(&launch.attempt) {
                 "unrecorded"
-            } else if step.and_then(|s| s.request.as_deref()) != Some(pin) {
+            } else if step.and_then(|s| s.request.as_deref()) != Some(pin) || !waiting_for.is_empty() {
+                // A recorded consumer cannot precede its requested inputs.
+                // Never substitute the original producer on a partial return.
                 "conflict"
             } else { "recorded" };
             let ours = step.filter(|_| state == "recorded");

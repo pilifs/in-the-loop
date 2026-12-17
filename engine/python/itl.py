@@ -1277,6 +1277,11 @@ class Isolation:
         request = FreshRequest(plan, MappingProxyType(pairs))
         if len(request.receipt()) > 1024 * 1024:
             raise ValueError("request exceeds 1 MiB")
+        # The projection intentionally omits most record IDs. The journal
+        # owns the whole namespace, including sessions, finishes and links.
+        parent = request.status(at=h.revision)
+        if any(row["state"] != "unrecorded" for row in parent["starts"]):
+            raise ValueError("attempt ID already used in the parent journal")
         return request
 
     def _retained(self, turn):
@@ -1376,24 +1381,26 @@ class FreshRequest:
             cmd.extend(["--output", output])
         return [*cmd, "--", *args]
 
-    def status(self, request, *, at=None, directory=None):
-        """Inspect the selected prefix, including unconfirmed starts. Never launches work."""
+    def status(self, request=None, *, at=None, directory=None):
+        """Check a file or this in-memory request against a journal prefix."""
         h = self.plan.original.history
-        args = [h._binary, "impact", "--request", request, self.pin, "--status", "--json"]
+        source = ["--request-stdin"] if request is None else ["--request", request]
+        args = [h._binary, "impact", *source, self.pin, "--status", "--json"]
         if directory is None:
             directory = h._directory
         if directory is not None:
             args.extend(["--offline", directory])
         if at is not None:
             args.extend(["--at", _name(at)])
-        data = json.loads(subprocess.check_output(args))
-        if (data["schema"] != "itl-fresh-status/v1" or data["request"] != self.pin
+        raw = self.receipt() if request is None else None
+        data = json.loads(subprocess.check_output(args, input=raw))
+        if (data.get("schema") != "itl-fresh-status/v1" or "interim" not in data or data["request"] != self.pin
                 or data["parent"] != h.revision or at is not None and data["revision"] != at
                 or sorted((s["turn"], s["attempt"]) for s in data["starts"]) != sorted(self.attempts.items())):
             raise ValueError("wrong request status")
         return data
 
-    def progress(self, request, *, at=None, directory=None):
+    def progress(self, request=None, *, at=None, directory=None):
         """Recheck the entire proposal with just the attempts recorded so far."""
         h = self.plan.original.history
         plan = h.check(self.plan.receipt(), expected=self.plan.question)
@@ -1423,7 +1430,7 @@ class FreshRequest:
             raise ValueError("interim consequences differ from replay")
         return FreshProgress(self.pin, end, outstanding, unconfirmed, starts, before, after, restored)
 
-    def check_progress(self, raw, request, *, at, directory=None):
+    def check_progress(self, raw, request=None, *, at, directory=None):
         result = self.progress(request, at=_name(at), directory=directory)
         if result.receipt() != raw:
             raise ValueError("experiment progress differs from replay")

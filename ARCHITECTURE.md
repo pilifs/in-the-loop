@@ -373,6 +373,8 @@ For `run --request FILE SHA256 --once ID` the harness repeats the minimum and ha
 It requires matching dependencies and instruction observations, a new session and a previously absent path for any output.
 The standard projection keeps the request commitment in the start group. Marked steps select workflow v5, trial v6 and fresh export v3.
 `impact --request FILE SHA256 --status` reports reservations and outstanding prerequisite IDs at the selected boundary.
+The read-only `--request-stdin SHA256` variant accepts the same pinned bytes. Python uses it to preflight the entire record ID namespace
+at the parent during preparation without exporting unrelated IDs. A recorded consumer missing a required new attempt conflicts with the request.
 The [trial window](engine/standard/src/workflow.rs) keeps both verified prefixes available for selecting recorded attempts.
 Status also computes interim support under the full proposed edit and adoption. Conflicting attempts suppress this comparison.
 Python's `FreshRequest.progress` checks the interim result against independent replay at that same boundary.

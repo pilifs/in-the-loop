@@ -225,6 +225,14 @@ def check_request(binary):
         assert request.plan.receipt() == plan.receipt()
         refused(lambda: plan.prepare({a: x, b: x}))
         refused(lambda: plan.prepare({a: x, b: data}))
+        occupied = json.loads(out("impact", "--export"))["workflow"]["steps"][0]["session"]
+        refused(lambda: plan.prepare({a: x, b: occupied}))
+        assert request.status() == request.status(path) and head() == parent
+        assert request.progress().receipt() == unopened.receipt()
+        for bad in (raw + b"\n", b" " * (1024 * 1024 + 1)):
+            status = subprocess.run([binary, "impact", "--request-stdin", pin, "--status"],
+                                    input=bad, capture_output=True)
+            assert status.returncode == 2 and not status.stdout and head() == parent
         refused(lambda: h.isolate([edit], preserve=[gap]).prepare())
         refused(lambda: h.isolate([edit], preserve=[early, check], withhold=[data]).prepare())
         refused(lambda: h.request(raw + b" ", expected=pin))
@@ -273,6 +281,7 @@ def check_request(binary):
         assert partial.after.history._worker is None
         assert partial.after.status(check) == "reopened" and partial.restored == (early,)
         assert request.check_progress(partial.receipt(), path, at=partial.revision).outstanding == (b,)
+        assert request.check_progress(partial.receipt(), at=partial.revision).outstanding == (b,)
         refused(lambda: alternative.progress(foreign))
         assert first["state"] == "recorded" and first["outcome"] == {"Exit": 0}
         assert last["state"] == "unrecorded" and not last["waiting_for"]

@@ -486,6 +486,10 @@ pub fn run(args: &[&str]) -> Result<()> {
             }
             "--status" if !status => status = true,
             "--prepare" if prepare.is_none() => prepare = Some(PathBuf::from(it.next().ok_or(usage)?)),
+            "--request-stdin" if requested.is_none() => {
+                let pin = *it.next().ok_or("expected --request-stdin SHA256")?;
+                requested = Some((request::Request::from_stdin(pin)?, pin));
+            }
             "--request" if requested.is_none() => {
                 let file = it.next().ok_or(usage)?;
                 let pin = *it.next().ok_or("expected --request FILE SHA256")?;

@@ -42,6 +42,7 @@ fn help() {
       [--since PARENT]              Apply a later replacement to the original outcomes
       [--prepare FILE]              Save a fresh request for the edit and --protect IDs
   itl impact --request FILE SHA256  Check the selected starts against their original request
+  itl impact --request-stdin SHA256  Read the same request from standard input
       [--status]                    Show recorded attempts and outstanding prerequisites
       [--at HEAD]                   Stop at a verified revision of this journal
       [--offline DIRECTORY]         Read a private copy without Git

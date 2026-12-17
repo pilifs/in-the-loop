@@ -235,7 +235,10 @@ A recorded attempt is spent, including a failed launch.
 Preparation needs a nonempty minimum on a local history. Use invocation or pick IDs as edits.
 Withheld inputs, incomplete selected starts or protections, and retained inputs that depend on a change outside the remapping block preparation.
 Each launch allows 4,092 dependency declarations. The request is limited to 1 MiB. The host also limits command argument sizes.
-Use `plan.prepare(attempts)` to supply your own distinct new IDs. Changing which proposal a recorded attempt belongs to is refused.
+Use `plan.prepare(attempts)` to supply your own distinct new IDs. Preparation checks the pinned parent for every occupied record ID,
+including session and completion IDs outside the graph. A later reservation can still prevent launch.
+Changing which proposal a recorded attempt belongs to is refused.
+The request path is optional for `status`, `progress` and `check_progress`. Omit it to check the in-memory proposal.
 
 On return, give the reviewer the updated snapshot, the end head and `result.receipt()`.
 Open the new snapshot at the original parent, load the request against the original pin, then call

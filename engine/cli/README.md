@@ -209,6 +209,8 @@ A successful comparison here still leaves the original citation open. Neither ci
   The interim counts include every proposed split, even before the first launch.
   A returned match can restore a check while other work is still pending. JSON `interim` contains the original total
   and IDs of reopened, incomplete and restored outcomes. It is null on a conflicting attempt.
+* To check request bytes from a pipe, use `itl impact --request-stdin "$pin" --status < "$file"`.
+  Send the exact bytes, without an extra newline. A launch still requires a separate request file.
 * Use a separate new output path per attempt. Existing paths, including dangling links, are refused.
   A successful command that omits the promised file leaves a gap. Stable, trusted paths are required throughout.
   An instruction fingerprint and input checks cannot establish what a command read or who wrote a file.
