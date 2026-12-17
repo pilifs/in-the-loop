@@ -4,6 +4,32 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How much of a long session must a late edit replay?
+
+**A late edit on one million lease ticks replayed 256 transitions in 2.97 µs after 4.69 ms of checkpoint preparation.**
+The [replay index](../../engine/README.md#retain-state-for-late-edits) can keep intermediate states independently for each slot.
+Editing several inputs uses the latest state before each affected slot's first edit. The index computes and owns every copy.
+
+| Events per checkpoint | States retained | Preparation | Transitions per edit | Edit latency |
+|---|---:|---:|---:|---:|
+| No checkpoints | 0 | 0 | 1,048,576 | 4,520.84 µs |
+| 4,096 | 255 | 4.41 ms | 4,096 | 18.36 µs |
+| 256 | 4,095 | 4.69 ms | 256 | 2.97 µs |
+
+The [experiment](../../engine/examples/edits.rs) replaced one tick 217 positions from the end and checked every subsequent decision, effect and the final state against complete replay.
+These are medians of three release invocations on CPU 6 of the shared AMD Ryzen AI Max+ 395 with rustc 1.99.1.
+Each invocation warmed up three times and measured 15 edits per interval. Building the index took a separate 6.34 ms median.
+Timings include collecting the suffix and exclude input generation, verification, persistence and dispatch. For a single edit, preparing checkpoints can cost more than it saves.
+
+The [prompt index](../../engine/src/turns/forks.rs) retains a state every 256 turns on long components while the map has at most 32 blocked contexts.
+On one synthetic session of 131,072 decoded requests, editing each of the last 128 prompts separately took 69.38 ms together, down from 138.85 ms at `8906e3ad34f4`. The index took 529 ms to prepare, previously 501 ms.
+Across 512 sessions of 256 turns each, the same queries took 66.01 ms, previously 66.49 ms. No checkpoints were needed there.
+These are medians across three alternating process pairs, five warm batches each, including the Python script interface and its regular full audits. Both builds returned identical changes.
+
+Two independent Rust clients exercised the [contract](../../lib/tests/event_engine.rs) with 218,400 generated fork comparisons and 520 forks after restoring a 13-slot journal at event 1,479 of 5,003.
+Two lost acknowledgements, two interruptions before writing and two restarts left the same journal bytes. All 509,000 observed decisions and 4,664 effects on the restored forks matched full replay.
+These are local simulations. The cached states confer no authority to recover a writer.
+
 ## Which prompt edits can run together?
 
 **Comparing 256 alternatives on 4,096 signed turns took 3.47 ms on a warm selection.**

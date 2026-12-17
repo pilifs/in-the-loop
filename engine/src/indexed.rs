@@ -16,6 +16,14 @@ struct Chain {
     len: usize,
 }
 
+// Sorted by (slot, next tape position). There is no per-event or
+// per-slot storage cost when the caller declines to retain checkpoints.
+struct Checkpoint<S> {
+    run: u32,
+    suffix: Chain,
+    state: S,
+}
+
 /// Built in one reverse pass. The index borrows events from an owner or
 /// verified journal by default. [ReplayIndex::from_events] takes ownership
 /// of a decoded tape. Use a new index for changes to routing, rule or length.
@@ -25,6 +33,7 @@ pub struct ReplayIndex<'a, R: Rule, E = &'a Event<<R as Rule>::Input>> {
     first: u64,
     rows: Vec<Link<E>>,
     slots: Vec<Chain>,
+    checkpoints: Vec<Checkpoint<R::State>>,
 }
 
 /// The final state of one edited slot. Untouched slots retain their baseline
@@ -83,7 +92,7 @@ impl<'a, R: Rule, E: Borrow<Event<R::Input>>> ReplayIndex<'a, R, E> {
             chain.first = i;
             chain.len += 1;
         }
-        Self { rule, start, first, rows, slots }
+        Self { rule, start, first, rows, slots, checkpoints: Vec::new() }
     }
 
     fn position(&self, offset: u64) -> Option<usize> {
@@ -95,18 +104,72 @@ impl<'a, R: Rule, E: Borrow<Event<R::Input>>> ReplayIndex<'a, R, E> {
         Some(self.rows[self.position(offset)?].event.borrow())
     }
 
-    /// Exact number of transitions needed for this edit, in constant time.
-    pub fn work(&self, offset: u64) -> Option<usize> {
-        Some(self.slots[self.event(offset)?.run as usize].len)
-    }
-
-    fn seed(&self, run: u32) -> Edited<R::State>
+    /// Rebuild optional in-memory checkpoints on this exact tape. After
+    /// every `stride` events of a slot, offer its state before the next
+    /// event at that event's original coordinates. Zero clears the cache.
+    /// Only slots longer than the stride run, in slot order. No effects
+    /// are published. The result is the number of retained state clones.
+    ///
+    /// Use `keep` to limit memory, especially for growing states. Clones
+    /// must be independent and replay deterministic, as for [Owner::fork].
+    /// Declining a checkpoint never skips its intervening transitions.
+    pub fn checkpoint_every(
+        &mut self, stride: usize, mut keep: impl FnMut(At, &R::State) -> bool,
+    ) -> usize
     where
         R::State: Clone,
     {
+        self.checkpoints = Vec::new();
+        if stride == 0 || self.rows.len() <= stride { return 0; }
+        let mut effects = Vec::new();
+        for (slot, chain) in self.slots.iter().enumerate() {
+            if chain.len <= stride { continue; }
+            let run = slot as u32;
+            let mut state = self.start.map_or_else(R::State::default, |states| states[slot].clone());
+            let mut suffix = *chain;
+            while suffix.len > stride {
+                for _ in 0..stride {
+                    let row = &self.rows[suffix.first];
+                    let at = At { run, offset: self.first + suffix.first as u64 };
+                    effects.clear();
+                    self.rule.transition(&mut state, at, &row.event.borrow().input, &mut effects);
+                    suffix.first = row.next;
+                }
+                suffix.len -= stride;
+                let next = At { run, offset: self.first + suffix.first as u64 };
+                if keep(next, &state) {
+                    self.checkpoints.push(Checkpoint { run, suffix, state: state.clone() });
+                }
+            }
+        }
+        self.checkpoints.len()
+    }
+
+    fn prefix(&self, run: u32, target: usize) -> (Chain, Option<&R::State>) {
+        let n = self.checkpoints.partition_point(|p| (p.run, p.suffix.first) <= (run, target));
+        if n != 0 {
+            let p = &self.checkpoints[n - 1];
+            if p.run == run { return (p.suffix, Some(&p.state)); }
+        }
         let slot = run as usize;
-        let state = self.start.map_or_else(R::State::default, |states| states[slot].clone());
-        Edited { run, state, replayed: self.slots[slot].len }
+        (self.slots[slot], self.start.map(|states| &states[slot]))
+    }
+
+    /// Exact transitions for a single edit. Constant time without checkpoints,
+    /// otherwise logarithmic in the number retained.
+    pub fn work(&self, offset: u64) -> Option<usize> {
+        let target = self.position(offset)?;
+        let run = self.rows[target].event.borrow().run;
+        Some(self.prefix(run, target).0.len)
+    }
+
+    fn seed(&self, run: u32, target: usize) -> (usize, Edited<R::State>)
+    where
+        R::State: Clone,
+    {
+        let (chain, start) = self.prefix(run, target);
+        let state = start.cloned().unwrap_or_default();
+        (chain.first, Edited { run, state, replayed: chain.len })
     }
 
     /// Replace one input without changing its routing. Rebuild only this
@@ -128,8 +191,7 @@ impl<'a, R: Rule, E: Borrow<Event<R::Input>>> ReplayIndex<'a, R, E> {
     {
         let target = self.position(offset)?;
         let run = self.rows[target].event.borrow().run;
-        let mut result = self.seed(run);
-        let mut current = self.slots[run as usize].first;
+        let (mut current, mut result) = self.seed(run, target);
         let mut effects = Vec::new();
         while let Some(row) = self.rows.get(current) {
             let at = At { offset: self.first + current as u64, run };
@@ -171,12 +233,13 @@ impl<'a, R: Rule, E: Borrow<Event<R::Input>>> ReplayIndex<'a, R, E> {
         let mut starts = Vec::new();
         let mut work = 0;
         for &(offset, _) in edits {
-            let run = self.event(offset)?.run;
+            let target = self.position(offset)?;
+            let run = self.rows[target].event.borrow().run;
             if seen.insert(run) {
-                let state = self.seed(run);
+                let (first, state) = self.seed(run, target);
                 work += state.replayed;
                 states.push(state);
-                starts.push(offset);
+                starts.push((first, offset));
             }
         }
         let mut pending = edits.iter().peekable();
@@ -188,7 +251,7 @@ impl<'a, R: Rule, E: Borrow<Event<R::Input>>> ReplayIndex<'a, R, E> {
                 .map_or_else(|| &row.event.borrow().input, |&(_, value)| value);
             effects.clear();
             let decision = self.rule.transition(&mut state.state, at, input, &mut effects);
-            if at.offset >= starts[slot] {
+            if at.offset >= starts[slot].1 {
                 observe(at, decision, &effects);
             }
         };
@@ -199,17 +262,17 @@ impl<'a, R: Rule, E: Borrow<Event<R::Input>>> ReplayIndex<'a, R, E> {
             for (slot, state) in states.iter().enumerate() {
                 lookup[state.run as usize] = slot;
             }
-            for (i, row) in self.rows.iter().enumerate() {
+            let first = starts.iter().map(|&(first, _)| first).min()?;
+            for (i, row) in self.rows.iter().enumerate().skip(first) {
                 let slot = lookup[row.event.borrow().run as usize];
-                if let Some(state) = states.get_mut(slot) {
-                    apply(i, slot, state);
+                if slot != usize::MAX && i >= starts[slot].0 {
+                    apply(i, slot, &mut states[slot]);
                 }
             }
         } else {
             // Merge one cursor per distinct slot without scanning unrelated rows.
-            let mut cursors: BinaryHeap<_> = states.iter().enumerate().map(|(slot, state)| {
-                Reverse((self.slots[state.run as usize].first, slot))
-            }).collect();
+            let mut cursors: BinaryHeap<_> = starts.iter().enumerate()
+                .map(|(slot, &(first, _))| Reverse((first, slot))).collect();
             while let Some(mut top) = cursors.peek_mut() {
                 let Reverse((current, slot)) = *top;
                 apply(current, slot, &mut states[slot]);

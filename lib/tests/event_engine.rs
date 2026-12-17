@@ -1089,6 +1089,78 @@ mod snapshot {
     }
 
     #[test]
+    fn cached_slot_states_follow_the_snapshot_and_only_precede_the_first_edit() {
+        use itl_engine::journal::{history, history_from_snapshot};
+        let calls = Cell::new(0);
+        let rule = Sum { scale: 2, calls: &calls, drift: false };
+        let (mut log, mut saved) = (Vec::new(), Vec::new());
+        let events: Vec<_> = (0..90).map(|i| Event { run: i % 3, input: u64::from(i) }).collect();
+        let writer = Journal::create(Capture(&mut log), ID, rule).unwrap();
+        let writer = writer.commit(0, &events[..9]).unwrap().0;
+        let pin = writer.snapshot(&mut saved).unwrap();
+        let (writer, _) = writer.commit(9, &events[9..54]).unwrap();
+        let (_, tip) = writer.commit(54, &events[54..]).unwrap();
+        let full = history(&log[..], ID, rule, tip.head()).unwrap();
+        let tail = history_from_snapshot(
+            Cursor::new(&log), ID, rule, Cursor::new(&saved), &pin, tip.head(),
+        ).unwrap();
+        let mut index = tail.index();
+        assert_eq!(index.checkpoint_every(4, |at, &total| {
+            let expected = (u64::from(at.run)..at.offset).step_by(3).sum::<u64>();
+            assert_eq!(total, 2 * expected);
+            at.run != 2 && at.offset != 69
+        }), 11);
+        assert_eq!(index.work(8), None);
+        assert_eq!(index.work(18), Some(27)); // before the first checkpoint
+        assert_eq!(index.work(21), Some(23));
+        assert_eq!(index.work(69), Some(11)); // declined, resume before 57
+        assert_eq!(index.work(70), Some(7));
+        assert_eq!(index.work(89), Some(27)); // no state from another slot
+        calls.set(0);
+        for bad in [vec![5, 40], vec![72, 72], vec![76, 70], vec![83, 90]] {
+            let edits = bad.iter().map(|&i| (i, &3)).collect::<Vec<_>>();
+            assert!(index.edits(&edits, |_, _, _| panic!()).is_none());
+        }
+        assert_eq!(calls.get(), 0);
+
+        // Cover both the linear scan with different starts and the sparse
+        // merge with two late edits on one slot.
+        for positions in [vec![21, 24, 70, 86], vec![81, 82, 87, 88], vec![66, 69, 70], vec![82]] {
+            let mut starts = [None; 3];
+            let mut work = 0;
+            for &i in &positions {
+                let slot = &mut starts[(i % 3) as usize];
+                if slot.is_none() {
+                    *slot = Some(i);
+                    work += index.work(i).unwrap();
+                }
+            }
+            let mut expected = Vec::new();
+            let changes = positions.iter().map(|&i| (i, i + 1000)).collect::<Vec<_>>();
+            let cold = full.compare_edits(changes.clone(), |step| {
+                let at = step.recorded.at;
+                if starts[at.run as usize].is_some_and(|n| n <= at.offset) {
+                    expected.push((at, step.decision, step.effects.to_vec()));
+                }
+            }).unwrap();
+            let edits = changes.iter().map(|(i, x)| (*i, x)).collect::<Vec<_>>();
+            calls.set(0);
+            let mut seen = Vec::new();
+            let states = index.edits(&edits, |at, d, fx| seen.push((at, d, fx.to_vec()))).unwrap();
+            assert_eq!(calls.get(), work);
+            assert_eq!(seen, expected);
+            assert_eq!(states.iter().map(|state| state.replayed).sum::<usize>(), work);
+            for state in states { assert_eq!(Some(&state.state), cold.state(state.run)); }
+        }
+        assert_eq!(index.checkpoint_every(27, |_, _| panic!()), 0);
+        assert_eq!(index.work(82), Some(27));
+        assert_eq!(index.checkpoint_every(1, |_, _| true), 78);
+        assert_eq!(index.work(89), Some(1));
+        assert_eq!(index.checkpoint_every(0, |_, _| panic!()), 0);
+        assert_eq!(index.work(89), Some(27));
+    }
+
+    #[test]
     fn coordinated_replay_preserves_offsets_across_snapshots_and_touches_each_slot_once() {
         use itl_engine::journal::{history, history_from_snapshot};
         use itl_engine::ReplayIndex;
@@ -4412,4 +4484,26 @@ fn every_prompt_combination_counts_the_same_losses_and_requests_as_live_transiti
     }
     assert!(parent.sweep(&proposals, &[(11, false)]).is_none());
     assert_eq!(parent.sweep(&proposals, &links), Some(rows));
+}
+
+#[test]
+fn late_prompt_edits_keep_early_blockers_across_cached_and_declined_cuts() {
+    // The last joins connect these earlier, independent contexts. The
+    // history has one small blocked map and later exceeds the cache guard.
+    let mut rows = vec![turn(0, 1, 1).input; 1536];
+    rows[0] = turn(2, 3, 1).input;
+    rows[0].reply = None;
+    for k in 0..40 {
+        let other = 10 + k as u32;
+        rows[512 + k] = turn(other, 3, 1).input;
+        rows[1400 + k] = turn(1, other, 1).input;
+    }
+    let forks = turns::Forks::new(rows).unwrap();
+    for i in [255, 256, 257, 511, 768, 1024, 1399] {
+        let changes = forks.checked_changes(&[(i, [2; 32])]).unwrap();
+        assert_eq!(changes.first(), Some(&(i, Outcome::Fresh)));
+        assert_eq!(changes.last().unwrap().0, 1399);
+        assert!(changes.iter().skip(1).all(|&(_, d)| d == Outcome::Dependent(i)));
+    }
+    assert!(forks.changes(&[(1400, [2; 32])]).is_none());
 }

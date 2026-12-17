@@ -1444,6 +1444,37 @@ Put histories sharing data in the same slot, including any possible future link.
 Rebuild for a change to routing, order, length or the rule itself.
 A single long chain can still require full replay. Compare against full execution regularly.
 
+### Retain state for late edits
+
+If many edits fall near the end of a long slot, amortize the cost of rebuilding its prefix.
+Ask the index to retain independent state copies at fixed intervals on each slot.
+
+```rust
+let mut index = history.index();
+let saved = index.checkpoint_every(256, |_, _| true);
+let work = index.work(offset).expect("offset in the verified history");
+let branch = index.edit(offset, &replacement, observe).unwrap();
+assert_eq!(branch.replayed, work);
+```
+
+Preparation starts at the original snapshot or default state. After each interval on a slot, the callback sees the **next** event's coordinates and the state just before it.
+It can decline any copy, for example when the state is large or a memory limit has been reached.
+The index offers no copy after the final event. A new call replaces all earlier choices. An interval of zero clears them.
+The copies belong to this in-memory index. They cannot replace a journal or a verified snapshot and never release effects.
+
+For one or more replacements, the engine looks up the most recent retained state at or before the first replacement on **each** affected slot.
+With every checkpoint retained, at most `stride - 1` transitions per touched slot precede that replacement.
+A skipped copy costs additional replay. The complete affected suffix still runs. Checkpoint lookup takes logarithmic time in the number of retained states.
+The [turn adapter](src/turns/forks.rs) uses stride 256 and retains maps of at most 32 blocked contexts. The independent full scans still start at turn one.
+
+The [late edit experiment](examples/edits.rs) changes one input 217 events from the end of a single chain of 1,048,576 lease ticks.
+It checks every observed decision, effect and final state against a complete replay after each timed edit.
+
+```sh
+cargo build --locked --offline --release --manifest-path engine/Cargo.toml --example edits
+taskset -c 6 engine/target/release/examples/edits --late
+```
+
 ### Change several inputs together
 
 Pass a nonempty list of strictly increasing partition offsets to `ReplayIndex::edits`.
@@ -1461,7 +1492,7 @@ let candidate = history.compare_edits(vec![(7, first), (15, second)], observe_su
 * The full comparison starts the observer at the first edit on **any** slot. It visits every later decision with its original request, receipt and enclosing journal head. Use it to audit the sparse result, including every effect and final state.
 * To retain a decoded input vector independently of the producer, use `ReplayIndex::from_events(&rule, slots, events)`. It starts at zero with default states. As with `owner.index`, verify the original decisions separately.
 
-The sparse path merges one cursor per touched slot. With K such slots and W events on them, it takes O(W log(K + 1)) work and O(K) auxiliary space besides the rule's state and effects.
+The sparse path merges one cursor per touched slot. After locating each starting state, with K such slots and W remaining events on them, it takes O(W log(K + 1)) work and O(K) auxiliary space besides the rule's state and effects.
 When both affected events and affected slots reach one eighth of their respective totals, the reader scans the tape once and still invokes the rule only on affected slots.
 The choice affects cost alone. A fresh dense run can be faster when changing most slots.
 

@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T06:48:39.848Z",
-  "duration_seconds": 56993,
+  "ended": "2026-12-17T06:55:16.823Z",
+  "duration_seconds": 57390,
   "stats": {
     "turns": 28,
-    "api_calls": 4642,
-    "tool_calls": 8302,
-    "tool_errors": 113,
+    "api_calls": 4687,
+    "tool_calls": 8382,
+    "tool_errors": 114,
     "compactions": 27,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 9187404,
-      "output_tokens": 1777519,
-      "cache_read_input_tokens": 1033561839,
+      "input_tokens": 9220110,
+      "output_tokens": 1785825,
+      "cache_read_input_tokens": 1047489878,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4185,
-    "Bash": 3825,
-    "apply_patch": 107,
+    "exec": 4228,
+    "Bash": 3859,
+    "apply_patch": 109,
     "spawn_agent": 84,
     "followup_task": 66,
-    "send_message": 32,
+    "send_message": 33,
     "list_agents": 3
   },
   "files_touched": [
@@ -514,24 +514,24 @@
     {
       "index": 27,
       "started": "2026-12-17T06:22:57.641Z",
-      "ended": "2026-12-17T06:48:39.848Z",
+      "ended": "2026-12-17T06:55:16.823Z",
       "turns": 1,
-      "api_calls": 118,
+      "api_calls": 163,
       "usage": {
-        "input_tokens": 287834,
-        "output_tokens": 48138,
-        "cache_read_input_tokens": 24312858,
+        "input_tokens": 320540,
+        "output_tokens": 56444,
+        "cache_read_input_tokens": 38240897,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 294080
+      "peak_context_tokens": 325464
     }
   ],
   "log": {
-    "sha256": "734aaa65d8523a26378c973de208cc12bec1eeccafe2fa4aec8948db7bddfcd8",
-    "bytes": 70471512,
-    "lines": 37703,
+    "sha256": "e851bce793fb090c931441745575fbb0a01140799f1373568878ab02aac3197c",
+    "bytes": 70735797,
+    "lines": 38069,
     "gzip_bytes": null,
-    "cutId": "bfcf0d65f65d19c25f80c2ae9d19ded2795cc596610265012aeabd2fe95d21c2",
+    "cutId": "e7cca66f2780c39ebb7603b7b3abdb8a3cc37b74fcb55c63ee00ec2f7a223f66",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1424,6 +1424,14 @@
       "summary": "Compare coordinated prompt edits on one verified graph",
       "body": "Share parallel counters across prerequisite replay and a generic dependency graph. Compare up to 4,096 alternatives through SignedTurns and turns --sweep. Recheck each selected edit and its linked jobs by ordinary replay before export. The warm 256-choice review of 4,096 synthetic turns took 3.47 ms. All 4,635 generated choices matched independent replay, and a network-isolated reader reproduced the exported forks. All 3,162 tests across 180 changed targets, both engine builds, cost lint and documentation checks passed.",
       "log_sha256": "734aaa65d8523a26378c973de208cc12bec1eeccafe2fa4aec8948db7bddfcd8"
+    },
+    {
+      "change_id": "pqrtwzrzrnpvoxvrznxookvwrwynllkp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resume late forks from state retained per replay slot",
+      "body": "Cache selected intermediate states on a fixed tape and select the nearest state before each slot first changes. Preserve exact transition counts and keep complete replay for audits. Prompt comparisons now retain small maps every 256 events. On one million lease events this reduced late replay to 256 transitions after 4.69 ms of preparation. Full replay agreed across 218,400 generated comparisons and 520 recovered journal forks. A fresh process compared 256 alternatives on 4,096 signed turns in 994 ms median across seven trials, with three over one second. An isolated reader reproduced the report and journal. Debug and release tests, all 547 tests across 19 changed targets, documentation and cost lint passed.",
+      "log_sha256": "e851bce793fb090c931441745575fbb0a01140799f1373568878ab02aac3197c"
     }
   ],
   "logs": {
@@ -2423,6 +2431,15 @@
       "lines": 37703,
       "gzip_bytes": null,
       "cutId": "bfcf0d65f65d19c25f80c2ae9d19ded2795cc596610265012aeabd2fe95d21c2",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "e851bce793fb090c931441745575fbb0a01140799f1373568878ab02aac3197c": {
+      "url": null,
+      "bytes": 70735797,
+      "lines": 38069,
+      "gzip_bytes": null,
+      "cutId": "e7cca66f2780c39ebb7603b7b3abdb8a3cc37b74fcb55c63ee00ec2f7a223f66",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

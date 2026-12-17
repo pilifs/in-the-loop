@@ -305,7 +305,9 @@ It retains earlier openings and rejects a changed prefix before updating the spa
 The [bridge](engine/bridge/src/evidence.rs) locks one such view per cursor and checks the previous count on updates.
 The [revision operation](engine/src/evidence/revision.rs) derives a hypothetical root and label counts from replacements at known positions without changing the authenticated view.
 The application remains responsible for determining all affected positions and replaying their decisions.
-For [coordinated edits](engine/README.md#change-several-inputs-together), the [replay index](engine/src/indexed.rs) rebuilds each affected slot once from its initial or snapshot state.
+For [coordinated edits](engine/README.md#change-several-inputs-together), the [replay index](engine/src/indexed.rs) rebuilds each affected slot once.
+It starts from the initial or snapshot state, or from a [local checkpoint](engine/README.md#retain-state-for-late-edits) no later than that slot’s first edit.
+Only the index can produce those checkpoints by replaying the original events. They have no storage or recovery authority.
 It observes each affected slot from its first edit in original partition order. The [lease experiment](engine/examples/edits.rs) compares the result with a complete run.
 The adapter must group all shared context in one slot and keep routing fixed. The [storage comparison](engine/examples/storage.rs) checks these edits against full replay.
 An audit of earlier decisions still replays the complete journal.
@@ -781,6 +783,7 @@ The portable reader rebuilds the same file from the signed inputs. Neither the p
 The [engine](engine/src/turns/survey.rs) connects the last writer of each session and run, computes lost replies on the dependency graph and checks sampled edits by indexed replay.
 [Coordinated forks](llm-dlc/tools/loop_review/turns.md#combine-prompt-edits-on-one-history) require identical signed frames and compatible edits at shared positions.
 The [Rust prompt index](engine/src/turns/forks.rs) establishes the unedited decisions and groups connected sessions and runs before replaying replacements.
+On long components it caches the state every 256 events while the map holds at most 32 blocked contexts. Larger maps replay from the last retained state.
 A later edit blocked by an earlier one contributes a proposed commitment but no effect or reply. Each complete report checks the sparse result against an unpartitioned replay.
 `SignedTurns` keeps this index across comparisons. A [sweep of prompt alternatives](llm-dlc/tools/loop_review/turns.md#choose-which-edits-to-keep) can check subsets of a combined edit with `turns --sweep`.
 The [dependency graph](engine/src/dependencies.rs) counts distinct edits with no changed ancestor and counts affected observations by label in groups of 64 alternatives.

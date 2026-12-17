@@ -44,7 +44,10 @@ impl Forks {
         for (event, run) in tape.iter_mut().zip(slots) {
             event.run = run;
         }
-        let index = ReplayIndex::from_events(&Review, runs, tape).ok()?;
+        let mut index = ReplayIndex::from_events(&Review, runs, tape).ok()?;
+        // Bound the cost of retaining blocked contexts on long components.
+        // A larger state still replays from the last affordable checkpoint.
+        index.checkpoint_every(256, |_, blocked| blocked.len() <= 32);
         Some(Self { graph, index, baseline })
     }
 

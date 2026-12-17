@@ -9,7 +9,53 @@ use workload::{generate, Decision, Scheduler};
 const COUNT: usize = 1 << 20;
 const RUNS: usize = 8192;
 
+fn late() {
+    let mut events: Vec<_> = (1..=COUNT).map(|i| {
+        Event { run: 0, input: generate(i as u64 * 150_000, 1, 0) }
+    }).collect();
+    let mut baseline = Owner::new(Scheduler, 1);
+    baseline.replay(0, &events, |_, _, _| {}).unwrap();
+    let target = COUNT - 217;
+    let mut expected = Owner::new(Scheduler, 1);
+    let mut observations = Vec::new();
+    let mut replacement = generate(1, 1, 0);
+    std::mem::swap(&mut events[target].input, &mut replacement);
+    expected.replay(0, &events, |at, d, fx| {
+        if at.offset >= target as u64 { observations.push((at, d, fx.to_vec())); }
+    }).unwrap();
+    std::mem::swap(&mut events[target].input, &mut replacement);
+    let prefix = Owner::new(Scheduler, 1);
+    let start = Instant::now();
+    let mut index = prefix.index(0, &events).unwrap();
+    println!("events={COUNT} slots=1 build_ms={:.3}", start.elapsed().as_secs_f64() * 1e3);
+    for stride in [0, 4096, 256] {
+        let start = Instant::now();
+        let saved = index.checkpoint_every(stride, |_, _| true);
+        let prepared = start.elapsed();
+        let work = index.work(target as u64).unwrap();
+        let mut elapsed = Vec::new();
+        for trial in 0..18 {
+            let mut output = Vec::with_capacity(observations.len());
+            let start = Instant::now();
+            let edited = index.edit(target as u64, black_box(&replacement), |at, d, fx| {
+                output.push((at, d, fx.to_vec()));
+            }).unwrap();
+            if trial > 2 { elapsed.push(start.elapsed()); }
+            assert_eq!(work, edited.replayed);
+            assert!(observations == output);
+            assert_eq!(expected.state(0), Some(&edited.state));
+            assert_ne!(baseline.state(0), Some(&edited.state));
+        }
+        elapsed.sort_unstable();
+        println!("stride={stride} checkpoints={saved} prepare_ms={:.3} replayed={work} edit_us={:.2}",
+                 prepared.as_secs_f64() * 1e3, elapsed[7].as_secs_f64() * 1e6);
+    }
+}
+
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--late") {
+        return late();
+    }
     let source = || (1..=COUNT).map(|seq| {
         let input = generate(seq as u64, RUNS, 0);
         Event { run: input.run, input }
