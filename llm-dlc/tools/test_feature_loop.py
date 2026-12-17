@@ -8,6 +8,7 @@ commits, or it compacts and waits to be told to go on. No model is called and no
 ~/.claude. test_single_run.py tests the same script through single_run.py, the tool that starts it."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -76,7 +77,8 @@ if prompt.startswith(("Do the made-up work", "Go on with the made-up work")):
         if Path(os.environ["STANDIN_GO"]).exists():
             commit()
 with open(os.environ["STANDIN_LOG"], "a") as f:
-    f.write(json.dumps({"args": args, "cwd": os.getcwd()}) + "\n")
+    f.write(json.dumps({"args": args, "cwd": os.getcwd(), "turn": os.environ.get("ITL_JOB_TURN"),
+                        "watcher": any(k.startswith("FEATURE_LOOP_") for k in os.environ)}) + "\n")
 emit({"type": "result", "subtype": "success", "result": "the stand-in's reply", "num_turns": 1, "duration_ms": 1,
       "total_cost_usd": 0})
 '''
@@ -181,6 +183,9 @@ class TheLoop(unittest.TestCase):
         result = self.loop("single-agent", "2", FEATURE_LOOP_LEG="1", FEATURE_LOOP_JUDGE_WAIT="15")
         thread.join(5)
         self.assertEqual(result.returncode, 0, result.stderr)
+        mark = hashlib.sha256(b"single-made-up\0" + os.fsencode(self.root.resolve())).hexdigest()
+        self.assertEqual(self.calls()[0]["turn"], mark + ":1:1")
+        self.assertFalse(self.calls()[0]["watcher"])
         report = self.record()
         for expected in ("## Summary", plan["decision"], "Ready to test", "order--original", "/pull/8",
                          "Do a piece of the made-up work", "order-brief-results.md", "results are pending"):

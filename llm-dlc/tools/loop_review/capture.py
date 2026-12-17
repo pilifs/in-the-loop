@@ -99,6 +99,8 @@ def project(job, receipt, runs, sources):
         raise ValueError("unsupported job purpose")
     row = dict(id=job["id"], purpose=purpose, run=run,
                lineage=runs.get(run), sources=sources)
+    if turn := job_history.submission_turn(job):
+        row["submissionTurn"] = turn
     if not receipt:
         return dict(row, gap="missing receipt")
     runner = receipt.get("runner") or {}

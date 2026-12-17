@@ -518,8 +518,8 @@ def step_network(job, step) -> str:
 
 def submitting_run(cgroup: str = "/proc/self/cgroup") -> str | None:
     """The run the calling session works in, as `single-NAME`: a loop runs its agent in the systemd scope
-    `feature-loop-single-NAME`, and everything the agent starts inherits it. A loop's agent is given nothing of its
-    run by design (no variable to read, set or lose), and this needs none. None outside a run."""
+    `feature-loop-single-NAME`, and everything the agent starts inherits it. An environment marker
+    cannot establish membership. None outside a run."""
     try:
         m = re.search(r"/feature-loop-([^/\s]+)\.scope(?:/|$)", Path(cgroup).read_text(), re.M)
     except OSError:
@@ -1372,7 +1372,7 @@ def setup_submission(job):
             if not is_v2(job):
                 sys.exit("early setup jobs must declare a purpose")
             family_gate.attach(job, permit)
-            job["submitted"].update(phase="setup", run=permit["run"])
+            job["submitted"] = family_gate.bind_submission(job["submitted"], permit["run"], "setup")
     except ValueError as exc:
         sys.exit(str(exc))
 
@@ -6215,11 +6215,25 @@ def ordered(job):
     return {k: job[k] for k in order if k in job} | {k: v for k, v in job.items() if k not in order}
 
 
+def submission_turn(scope, marker):
+    """A work cycle claimed by the launcher. Never use this for authorization."""
+    if not scope or not marker:
+        return None
+    match = re.fullmatch(r"([0-9a-f]{64}):([1-9][0-9]{0,8}):([1-9][0-9]{0,8})", marker)
+    if match and sha256(scope.encode() + b"\0" + os.fsencode(ROOT.resolve())) == match[1]:
+        return {"leg": int(match[2]), "cycle": int(match[3])}
+    return None
+
+
 def submitted_by(args, at, before=None):
     """Who submits, and from where: the time, the session, and the run the session works in (its loop's scope).
     The run is not the source revision, and not who collects the result: a job carries it from the start, so
     that nobody has to infer it later from times (VF-077)."""
+    # A template or superseded job may name a different submitter. Keep unrelated
+    # fields for schema validation, but never fill gaps with that earlier identity.
     submitted = {**(before or {}), "at": iso(at)}
+    for field in ("by", "session", "run", "phase", "turn"):
+        submitted.pop(field, None)
     # The session that submits: Codex marks its commands with its thread, and one started from a Claude Code session
     # may still carry that session's id beside it, so its own comes first. The loop statistics
     # (llm-dlc/tools/loop_stats.py) tie a job to the loop cycle that submitted it by this id.
@@ -6227,10 +6241,11 @@ def submitted_by(args, at, before=None):
         submitted["session"] = session
     if getattr(args, "by", None):
         submitted["by"] = args.by
-    submitted.pop("run", None)   # of the job this one was made from: this submission's is read now
-    submitted.pop("phase", None)
-    if run := getattr(args, "run_name", None) or submitting_run(os.environ.get("VERIFY_CGROUP_FILE") or "/proc/self/cgroup"):
+    scope = submitting_run(os.environ.get("VERIFY_CGROUP_FILE") or "/proc/self/cgroup")
+    if run := getattr(args, "run_name", None) or scope:
         submitted["run"] = run
+        if run == scope and (turn := submission_turn(scope, os.environ.get("ITL_JOB_TURN"))):
+            submitted["turn"] = turn
     if getattr(args, "run_phase", None):
         submitted["phase"] = args.run_phase
     return submitted
@@ -6821,10 +6836,10 @@ def main(argv=None):
     p.add_argument("--requires", action="append", help="java javac jbmc tlc cargo jvmcontract gradle maven, or any command; repeatable")
     p.add_argument("--priority", type=int, help="higher runs first (default 0)")
     p.add_argument("--revision", help="run at this commit instead of the one that commits the job file")
-    p.add_argument("--session", help="the submitting session's id (default: the Claude Code session running this, if any)")
+    p.add_argument("--session", help="the submitting session's id (defaults to the current client session, if known)")
     p.add_argument("--by", help="who submitted it: an agent or a person")
     p.add_argument("--stop-on-failure", choices=["yes", "no"], help="skip later steps after a failure (default yes)")
-    p.add_argument("--from-file", help="start from this JSON file")
+    p.add_argument("--from-file", help="start from this JSON file and record the current submitter")
     p.add_argument("--manifest", metavar="FILE", help="a batch (itl-job-batch/v1, jobs/batch.py): one ordinary job for each row, with ids "
                    "the manifest alone decides, so that submitting it again writes nothing twice; the other flags do not apply")
     p.add_argument("--json", action="store_true", help="with --manifest: what was done with each row, as data")

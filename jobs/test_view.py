@@ -818,6 +818,11 @@ class ARunnersCode(View):
             self.assertEqual(later, sorted(k for k in table["introduced"] if "." not in k), f"{path.name}: a top-level word with no level in jobs/schema/job-format.json")
             more = sorted(f"resources.{k}" for k in set(schema["properties"]["resources"]["properties"]) - set(known["resources"]))
             self.assertEqual(more, sorted(k for k in table["introduced"] if k.startswith("resources.")), f"{path.name}: a word of resources with no level")
+            turn = schema["properties"]["submitted"]["properties"]["turn"]
+            self.assertEqual(set(turn["required"]), {"leg", "cycle"})
+            self.assertFalse(turn["additionalProperties"])
+        self.assertEqual(pipeline.format_needed({"submitted": {"turn": {"leg": 1, "cycle": 2}}}),
+                         (10, ["submitted.turn"]))
         self.assertEqual(table["level"], max([*table["introduced"].values(), *table["operation"].values()]))
         # A job on a readiness is of the level its operation's words need: the runner makes the view and the door its
         # steps run behind (gRPC #13083's and Jackson Dataformats Binary #905's task jobs failed on a runner of the
@@ -838,7 +843,7 @@ class ARunnersCode(View):
             from unittest import mock
             with mock.patch.object(pipeline, "ROOT", Path(d)):
                 self.assertEqual((pipeline.stamp_format({"needs": [{"readiness": "bb"}]}).get("format"), pipeline.stamp_format({"needs": [{"readiness": "aa"}]}).get("format")), (4, None))
-        self.assertEqual(sorted(table["levels"]), [str(n) for n in range(1, table["level"] + 1)])
+        self.assertEqual(sorted(table["levels"], key=int), [str(n) for n in range(1, table["level"] + 1)])
         # A job states a level only when it needs one above the first, so that every runner reads a job of the first.
         self.assertEqual((pipeline.format_needed({"resources": {"cpus": 1}}), pipeline.format_needed({"resources": {"disk": "1G"}}), pipeline.format_needed({"format": 9})),
                          ((1, []), (2, ["resources.disk"]), (9, [])))

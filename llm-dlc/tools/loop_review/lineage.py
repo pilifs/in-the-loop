@@ -13,8 +13,9 @@ def _name(value):
 def by_run(git):
     """Return queue context through launch, excluding later amendments and resumed legs.
 
-    The job records a run, not which turn of that run submitted it. Ordinary
-    submissions can carry the single- prefix. Early setup names its run directly.
+    Jobs without a turn keep this run-level context. A later submissionTurn
+    belongs to the individual job and cannot be inferred from these events.
+    Early setup can name its run without the ordinary single- prefix.
     """
     records = watcher_history.journal(git, allow_absent=True)
     additions = Counter()

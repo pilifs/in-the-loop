@@ -4,6 +4,31 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Which turn submitted a job?
+
+**A job made from an earlier specification could name the earlier submitter, including on a retry with no session.**
+The [job writer](../../jobs/README.md#which-turn-submitted-a-job) now refreshes the attribution on each single submission.
+An observed work cycle supplies leg and cycle numbers when both the systemd scope and the checkout match.
+The result keeps that record. The private snapshot and review readers agree on the turn and a digest of the submitting session.
+The viewer’s public job schema stays unchanged.
+
+In network-isolated disposable checkouts, Codex, Claude and Antigravity stand-ins each ran two cycles in leg 13.
+All six jobs retained their original submitter through execution and collection.
+The Rust and source readers reproduced identical timing receipts without gaps or violations.
+All 18 dry runs with a different scope, missing scope or different checkout omitted the turn.
+The [tests](../../jobs/test_formats.py) also check both job formats, templates and resubmission.
+The [snapshot tests](../tools/test_viewer_snapshot_jobs.py) reject an embedded cycle of `true` or `1.0` substituted for the integer `1`.
+
+This exercised synthetic cgroups and stand-in clients.
+The marker is local metadata and depends on the client passing it through.
+It cannot authenticate the client or recover missing historical turns.
+The 4,031-job capture at `73efcaffb19e` remained byte-identical, with digest `ab848359caa081aa2b141839c4ac8627619205ff726a496146321381c06725d7`.
+The pinned runner comparison reproduced 3,873 preserved decisions and 158 unknowns, with no changed result across 71 generated checks.
+The first integration run caught two problems.
+The inventory reader no longer recognized unchanged admission rules, and the format test sorted level 10 before level 2.
+The [reader](../tools/loop_review/capacity.md#recognize-a-runner-after-a-collector-change) now checks the attribution-independent part of the reviewed program separately from the runner digest.
+The [format check](../../jobs/test_view.py) orders levels numerically and checks that both job schemas require leg and cycle together.
+
 ## Can two different edits pass the same preview?
 
 **The five crossing jobs in the December 1.51× proposal gave 31 distinct ways to protect at least one job and only five distinct sets of totals.**

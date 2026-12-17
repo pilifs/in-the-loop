@@ -354,6 +354,12 @@ Its [stall comparison](llm-dlc/tools/loop_review/progress.md#follow-the-whole-co
 The [combined page](llm-dlc/tools/loop_review/tour_page.py) opens each original review in its own frame.
 Verification compares the received bytes with a fresh build without interpreting the received file.
 [Capture](llm-dlc/tools/loop_review/capture.py) consumes the viewer’s reconciled jobs before rendering and joins explicit run identities to the queue journal.
+The [launcher](llm-dlc/tools/feature-loop.sh) marks work cycles for [job attribution](jobs/README.md#which-turn-submitted-a-job).
+The pipeline checks the scope and checkout before recording the leg and cycle in the job and its receipt.
+The [family gate](jobs/family_gate.py) discards a turn when changing its run.
+The [version reader](llm-dlc/tools/loop_review/capacity.md#recognize-a-runner-after-a-collector-change) can recognize the same admission and clock rules across changes to submission metadata while retaining each exact code digest.
+The [job reader](llm-dlc/tools/viewer_snapshot/job_history.py) checks typed agreement with the embedded spec and shares the turn projection between private inventory and time capture.
+The public viewer wire format and signed numbered projection omit the turn.
 The [journal reader](llm-dlc/tools/viewer_snapshot/watcher_history.py) binds each event to its position, source locator and exact byte digest before projecting job lineage, session starts and round launches.
 The viewer reports partial evidence when a listed file is missing or malformed.
 The three review projections refuse that journal because a gap can change the meaning of every later position.

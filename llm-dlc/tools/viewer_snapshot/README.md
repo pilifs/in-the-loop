@@ -5,6 +5,11 @@ objects, watcher files and the writer's read-only ledger. It never starts a run,
 checkpoint, uploads a log, acknowledges a delivery or opens an exporter outbox for writing.
 [The continuous exporter](../../viewer-export.md) owns both sequence numbers and delivery.
 
+The private audit records [submitting turns](../../../jobs/README.md#which-turn-submitted-a-job) under `details.jobs.submissionTurns`, keyed by job ID when present.
+Each entry holds the leg, cycle and a session digest, or null for an unknown session.
+The digest covers the viewer's canonical JSON for `["job-session/v1", session]`.
+These details stay out of the public job rows.
+
 ## Protected rehearsal
 
 A repository under the publication guard requires a new private cut at the verified public

@@ -235,6 +235,11 @@ The importer never executes the program it reads.
 The contract pins derive from the legacy admission code at `c5298419bd6a` and the recording code at `0f2fbeba6f18`.
 A match by this route adds `contract` and `contractSha256` to the version entry.
 The worker must still report the exact expanded digest of its own revision.
+A second projection recognizes the existing clock and reservation rules across changes to job attribution.
+Its reference is the same program at `82e11cf38f12` with the bodies of `submitted_by`, `submitting_run` and `setup_submission` excluded.
+Their headers and all admission logic remain in scope.
+The projection also permits the plain `submission_turn` helper and changes to the literal help text of `--session` and `--from-file`.
+These exclusions apply only to recognition of the rules. The exact inventory still covers the job writer and its schemas.
 A loadable workload whose module name starts with `test_` leaves that revision unverified because the runner excludes those files from its digest.
 An unsupported combination remains unverified. A detached reader can repeat the decisions but cannot check the source tree.
 

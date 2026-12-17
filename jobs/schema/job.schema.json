@@ -58,6 +58,16 @@
       "properties": {
         "at": {"type": "string", "format": "date-time"},
         "by": {"type": "string"},
+        "turn": {
+          "description": "Launcher-reported position within the submitting run. Both numbers start at one.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["leg", "cycle"],
+          "properties": {
+            "leg": {"type": "integer", "minimum": 1, "maximum": 999999999},
+            "cycle": {"type": "integer", "minimum": 1, "maximum": 999999999}
+          }
+        },
         "session": {"description": "The submitting session, to find the conversation behind the job.", "type": "string"},
         "run": {"description": "The run the submitting session was working in (single-NAME), read from the scope the loop runs its agent in. Absent when the job was submitted outside a run. It is not the source revision, and not who collects the result.", "type": "string"},
         "phase": {"description": "The phase of that run: generation, setup, domain, or watcher for the watcher's own.", "type": "string"}

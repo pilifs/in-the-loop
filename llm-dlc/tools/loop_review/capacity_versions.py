@@ -92,20 +92,33 @@ def _option(prior, statement):
     return options == ({"action": "store_true"} if command == "collect" else {"metavar": "DIGEST"})
 
 
-def _program(raw):
+def _help(statement):
+    """Only these two strings vary. The calls, options and other arguments stay pinned."""
+    match statement:
+        case ast.Expr(value=ast.Call(
+                func=ast.Attribute(value=ast.Name(id="p"), attr="add_argument"),
+                args=[ast.Constant(value="--session" | "--from-file")],
+                keywords=[ast.keyword(arg="help", value=ast.Constant(value=str()) as text)])):
+            return text
+
+
+def _program(raw, program, *, exclude_submission=False):
     """Mask unrelated statements using syntax boundaries, preserving all other bytes."""
-    if len(raw) > 1 << 20 or b"\r" in raw:
-        return None
-    try:
-        program = ast.parse(raw.decode("utf-8"))
-    except (SyntaxError, ValueError, RecursionError):
-        return None
     lines = raw.split(b"\n")
     omit, seen = set(), set()
     for node in program.body:
         if not isinstance(node, ast.FunctionDef):
             continue
-        if node.name in _SEPARATE:
+        if exclude_submission and node.name in {"submitted_by", "submitting_run", "setup_submission"}:
+            # Preserve every byte up to and including the function header.
+            # These bodies run when producing requests, never when deciding
+            # which recorded requests fit or when a step should time out.
+            first = node.body[0].lineno
+            if first <= node.lineno or node.name in seen or node.decorator_list:
+                return None
+            seen.add(node.name)
+            omit.update(range(first - 1, node.end_lineno))
+        elif node.name in _SEPARATE or exclude_submission and node.name == "submission_turn":
             arguments = node.args
             if (node.name in seen or node.decorator_list or node.returns or getattr(node, "type_params", ())
                     or arguments.defaults or arguments.kwonlyargs or arguments.posonlyargs or arguments.vararg
@@ -119,6 +132,9 @@ def _program(raw):
             omit.update(range(node.lineno - 1, end))
         elif node.name == "main":
             for prior, statement in zip(node.body, node.body[1:]):
+                if exclude_submission and (text := _help(statement)) and text.lineno == text.end_lineno:
+                    line = lines[text.lineno - 1]
+                    lines[text.lineno - 1] = line[:text.col_offset] + b'""' + line[text.end_col_offset:]
                 if not _option(prior, statement):
                     continue
                 # The declaration occupies a whole line immediately after
@@ -132,8 +148,7 @@ def _program(raw):
     return b"\n".join(line for i, line in enumerate(lines) if i not in omit)
 
 
-def _contract(files):
-    program = _program(files["jobs/pipeline.py"])
+def _signature(files, program):
     if program is None:
         return None
     h = hashlib.sha256(b"itl-local-admission/v1\0")
@@ -156,6 +171,27 @@ _CONTRACTS = {
     "ea8c63af48c4c93859f467c8f52a819f74a238e83196db6c19971ce08dbc5890": "legacy",
     "8d2eb88da701bc1bae894d61163886c888b236d08e54d7ed121e25c6a89ec10b": "recorded",
 }
+
+
+# The CLOCK_CONTRACT program, with only submitter metadata factored out.
+# This recognizes the same review interface across job provenance changes.
+_CLOCK_SCOPE = "f3db8225ceaa3ec739d83fe00d6759335f1069d7da98a17b5baf89c896bfa8b9"
+
+
+def _contract(files):
+    raw = files["jobs/pipeline.py"]
+    if len(raw) > 1 << 20 or b"\r" in raw:
+        return None
+    try:
+        program = ast.parse(raw.decode("utf-8"))
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+    original = _signature(files, _program(raw, program))
+    if original is None or original in _CONTRACTS:
+        return original
+    if _signature(files, _program(raw, program, exclude_submission=True)) == _CLOCK_SCOPE:
+        return CLOCK_CONTRACT
+    return original
 
 
 def inventories(tree, commits, *, sources=(), marker=None):

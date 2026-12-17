@@ -380,6 +380,8 @@ This adds the stall comparisons to the sweep digest.
 * [Queue context](lineage.py) requires an explicit submitted run, unique owner and admission.
   It follows ordering and definition events up to the first matching launch.
   A later job can belong to a resumed leg.
+  For a [recorded work cycle](../../../jobs/README.md#which-turn-submitted-a-job), the private history also carries `submissionTurn` with the leg, cycle and a digest of the submitting client session when known.
+  The first launch alone cannot establish this position. Numbered review packages omit it.
   Missing clocks stay unknown. Collection and the committed index establish local availability only.
 * [Replay](timing.py) checks recorded estimates, explicit overrides, ceilings and requested steps using the [budget index](../../../engine/src/budget/sweep.rs).
   The [Python reference](engine.py) and [version 1 rules](time_v1.py) retain the original source pins in receipts.

@@ -314,10 +314,12 @@ Three things those sections said hold for every run:
   results, the examples table, the outputs applied; the findings page with `--findings`, by the session that wrote
   in it), and an agent names its own
   ([`operating-notes.md`](operating-notes.md#a-commit-from-a-working-copy-that-several-sessions-share)).
-- **A loop's session is given nothing of the run.** `feature-loop.sh` drops its own and the run's variables
+- **Keep the run controls out of the session.** `feature-loop.sh` drops its own and the run's variables
   (`FEATURE_LOOP_*`, `LOOP_WATCH_*`, `LOOP_CONDUCTOR` and the retired workflows' prefixes) before it starts the
   client: with a watcher's variable in its shell, an agent's test of these scripts put its made-up questions to the
   real watcher (2026-11-17).
+  A work cycle gets a passive [job attribution marker](../jobs/README.md#which-turn-submitted-a-job).
+  It carries a scope and checkout digest with the leg and cycle numbers. It cannot direct a command to a watcher.
 - **A workspace jj calls stale** is put right with [`tools/unstale.py`](tools/unstale.py), which keeps the edits
   that `jj workspace update-stale` alone would take off the disk.
 

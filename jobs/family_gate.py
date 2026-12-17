@@ -87,6 +87,14 @@ def attach(job, permit):
             raise ValueError(f"{label} differs from the admitted early setup")
 
 
+def bind_submission(submitted, run, phase):
+    """Retain a turn only for its owning run, allowing the scope's single- prefix."""
+    owner = dict(submitted, run=run, phase=phase)
+    if submitted.get("run") not in (run, "single-" + run):
+        owner.pop("turn", None)
+    return owner
+
+
 def bind_manifest(manifest):
     """Carry the registered owner through overrides, replay and later submission."""
     permit = current()
@@ -98,7 +106,7 @@ def bind_manifest(manifest):
         override = row.get("override") or {}
         if "labels" in override:
             attach(override, permit)
-    result.setdefault("submitted", {}).update(run=permit["run"], phase="setup")
+    result["submitted"] = bind_submission(result.get("submitted", {}), permit["run"], "setup")
     return result
 
 

@@ -146,7 +146,7 @@ def submit_setup(api, root, folder, generated, path, claim, session, cents):
                     raise Problem("the shared operation belongs to a different setup position")
                 sources[plan["position"]].update(op.get("repositories",[]))
                 sources[plan["position"]].update(op.get("door",{}).get("ivy",[]))
-    manifest["submitted"] = {**manifest.get("submitted",{}),"phase":"setup","run":claim["run"]}
+    manifest["submitted"] = pipeline.family_gate.bind_submission(manifest.get("submitted", {}), claim["run"], "setup")
     raw = batch.encoded(manifest)
     digest = batch.sha(raw)
     target = folder / "setup-manifests" / (digest + ".json")
@@ -199,7 +199,7 @@ def submit_jobs(api, root, folder, plan, phase, manifest_path, claim, session, c
     for row in manifest["rows"]:
         if "labels" in row.get("override", {}):
             assembly_records.attach(row["override"], scope)
-    manifest["submitted"] = {**manifest.get("submitted", {}), "run": claim["run"], "phase": phase}
+    manifest["submitted"] = pipeline.family_gate.bind_submission(manifest.get("submitted", {}), claim["run"], phase)
     if phase == "setup":
         try:
             jobs = pipeline.batch.expand(manifest, pipeline)

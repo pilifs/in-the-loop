@@ -65,6 +65,40 @@ class RunnerInventory(unittest.TestCase):
         self.assertIsNone(capacity[SECOND]["gate"])
         self.assertNotEqual(time[FIRST]["digest"], time[SECOND]["digest"])
 
+    def test_attribution_does_not_hide_admission_changes_or_executable_defaults(self):
+        import ast
+
+        def scope(source):
+            return capacity_versions._program(source, ast.parse(source), exclude_submission=True)
+
+        caller = b"""def cmd_collect(args): pass
+def write_index(): pass
+def cmd_resolve(args): pass
+def collect_locked(args): pass
+
+def submitted_by(args, at, before=None):
+    return None
+
+def admit(job):
+    return job.cost < 2
+
+def main():
+    p = sub.add_parser("submit")
+    p.add_argument("--session", help="label")
+"""
+        helper = b"def submission_turn(scope, marker): return True\n"
+        next_caller = helper + caller.replace(b"return None", b"return 2").replace(b'"label"', b'"help"')
+        expected = scope(caller)
+        self.assertIsNotNone(expected)
+        self.assertEqual(scope(next_caller), expected)
+        for old, new in ((b"before=None", b"before=run()"), (b"marker)", b"marker: run())"),
+                         (b"def submitted_by", b"@run\ndef submitted_by"),
+                         (b"def submission_turn", b"@run\ndef submission_turn"),
+                         (b"job.cost < 2", b"job.cost <= 2"), (b'"help"', b'f"{run()}"'),
+                         (b"help=", b"default="), (b"--session", b"--workers")):
+            self.assertNotEqual(scope(next_caller.replace(old, new)), expected)
+        self.assertIsNone(scope(helper + next_caller))
+
     def test_current_checkout_agrees_with_the_live_inventory_contract(self):
         from loop_review import ROOT
         import pipeline

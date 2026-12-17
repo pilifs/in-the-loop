@@ -106,7 +106,23 @@ submitted with `--from-file`.
 A job records the run its submitter works in (`submitted.run`, as `single-NAME`), read from the systemd scope the
 loop runs its agent in, so that nobody has to infer it later from times (VF-077). It is not the source revision,
 and not who collects. A job of the first format records it too. `submitted.phase` is there when the submitter
-says it (`--run-phase`): a loop's agent cannot read its run's phase from where it runs.
+says it (`--run-phase`). A loop's agent cannot read its run's phase from where it runs.
+
+### Which turn submitted a job?
+
+A work cycle can record `submitted.turn` with one-based `leg` and `cycle` numbers.
+The collector retains the whole submission in `job.spec.submitted` on the result.
+Single-job `submit --from-file` and `resubmit` discard the previous `by`, `session`, `run`, `phase` and `turn`, even when the current session is unknown.
+Use `submit --by` to name the submitter and `--session` to override the client session.
+[Batches](#a-batch-from-a-manifest) use the manifest’s declared submitter so replay writes identical bytes.
+Reassigning a manifest to another run removes any earlier turn.
+
+The [launcher](../llm-dlc/tools/feature-loop.sh) clears any inherited `ITL_JOB_TURN` and sets it for work cycles alone.
+It contains the SHA-256 of the scope name after `feature-loop-` and before `.scope`, a NUL byte and the absolute checkout path, followed by a colon and each decimal number separated by a colon.
+Submission checks the digest against the actual scope and repository before copying the numbers.
+If the client drops the marker, the scope is unavailable or the checkout differs, the turn stays unknown.
+The marker is a local attribution claim. It grants no authority and supplies no proof of execution.
+The field requires [job format level 10](schema/job-format.json). Earlier runners hold such jobs until handover.
 
 ### Step timeout evidence
 
