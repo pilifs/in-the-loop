@@ -230,7 +230,7 @@ impl Request {
             super::attach(t, checks)
         };
         w.steps.extend(evidence);
-        let result = super::compare(&w, &changed, &[], trial, &super::Policy::default(), &[])?;
+        let result = super::compare(&w, &changed, &[], trial, &super::Policy::default(), &[], None)?;
         let proposal = budget.map(|n| self.allocate(&w, starts, &result, n)).transpose()?;
         Ok((Some(Interim { total: result.total, reopened: result.affected, incomplete: result.incomplete,
             restored: result.trial.map(|t| t.restored).unwrap_or_default() }), proposal))

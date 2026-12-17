@@ -457,6 +457,33 @@ is a list of producer IDs, empty if support holds already and null when no set s
 `gains` pairs each helpful producer with the number of selected outcomes its matching output alone could restore.
 For unequal prices and [several proposals](../python/README.md#compare-experiments-across-proposals), use the Python client.
 
+### What could one more matching file protect?
+
+Use the setup and check above, or any recorded edit. Try the same question before and after a return.
+
+```sh
+itl impact "$SETUP" --at "$parent" --file-budget 1
+itl impact "$SETUP" --replace "$OTHER" --since "$parent" --file-budget 1
+```
+
+Before the return, matching the setup file could restore the check. The separate review uses the invocation
+itself and stays open. Once the replacement supplies matching bytes, the check has support.
+The same allowance then buys no additional support for these three outcomes.
+
+The search considers every original outcome by default. Repeat `--protect ID` to focus on selected outcomes.
+Each affected, complete invocation output is one possible experiment priced at one, including another
+independent source for a file that differed. A pick has no separate file to offer.
+The first lines show what has support today and the most additional outcomes that could recover
+if the selected files matched. The search can recommend two files that help only in combination.
+Failure to fit the search limits yields no certified answer. Try fewer protected outcomes or a lower cap.
+
+With `--json`, `file_plan.outputs` names the original producers. `file_plan.potential` lists possible
+additional recoveries and `curve` gives each improvement as a pair of file count and possible gain.
+Missing observations stay incomplete. No files are read from the project to check output equality.
+
+Use [named procedures](../python/README.md#which-way-of-rebuilding-a-file-would-help) when prices or required inputs differ.
+To plan actual outstanding starts on a pinned request, [set the remaining launch budget](#what-should-we-run-next).
+
 ## Which result would we have chosen?
 
 Suppose two checks reported success. One finished first, the other has priority.

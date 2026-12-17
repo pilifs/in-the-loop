@@ -921,3 +921,59 @@ The browser returned four choices, including a disjoint summary proposal and an 
 The CLI and Python checked each against the selected request, head and budget.
 A separate exhaustive comparison agreed with the shared cost solver at 49,034 price points across 15,389 budgets
 on 1,206 small instances. The solver refuses to certify an answer if it exhausts its search limits.
+
+## When is the same file worth more?
+
+Two new commands reproduced all 2,056 bytes of the original Commons Pool comparison.
+One of them restored three more conclusions across our proposals. The other restored eight.
+The difference was which evidence each command still needed.
+
+We asked about three separate edits to the [recorded workflow](../../engine/python/README.md#what-can-we-protect-with-a-shared-budget).
+One changed the notebook. The others changed the procedures for extracting the earlier or later measurements.
+The measurements in the worker records stayed fixed. Each proposal had the same seven protected checks.
+All 21 proposal and check pairs reopened at the original head. The count includes each check once per edit.
+Each of the 14 original outcomes remains inspectable in each proposal.
+
+Five hypothetical file matches cost one for the audit, two for the summary, three for the comparison,
+four for the earlier extraction and five for the later one. Each offered file counted once across all proposals.
+Three units first favored a summary and audit, which together could have protected nine pairs.
+Checking the previous three returns supplied five pairs. The summary was usable under two edits.
+The audit matched but required both extractions. Only the notebook edit could use it.
+The comparison had different bytes. At this point the best use of three additional units switched
+to the comparison alone, provided we could supply it independently.
+
+| Way to reproduce the comparison | Notebook edit | Earlier extraction edit | Later extraction edit | Total supported of 21 including the previous five | Local command and recording |
+|---|---:|---:|---:|---:|---:|
+| Read the two old extracts | +3 | 0 | 0 | 8 | 91.16 ms |
+| Read the retained worker records | +3 | +2 | +3 | 13 | 1,444.73 ms |
+
+The two rows are alternatives against the same earlier five, so their gains cannot be added.
+Each comparison attached four later observations, including the old comparison used by the audit.
+The second excluded the first alternative start. The direct readback checked 5,392 historical primary trials,
+the registered scenario and output digests, and all twelve assessment verdicts including three refutations.
+It reused the extraction and drafting code. The question held these functions and the underlying assessments fixed
+while intervening on specific invocations. Neither matching bytes nor launch declarations establish independence from a change to shared code.
+
+The [named procedures](../../engine/python/README.md#which-way-of-rebuilding-a-file-would-help) were modeled after these runs.
+Replaying the earlier head with prices of one for reading the extracts and three for reading records
+gave exactly the two observed sets of additional checks. This was a retrospective test of the input declarations.
+The prices are assumptions. Times are single local observations. No launch savings are claimed.
+Withholding the diagnostic in just the notebook proposal left seven pairs incomplete.
+The previous five supported pairs fell to two and the three-unit offer could help only five more.
+All 21 remained visible.
+
+The three-unit question SHA-256 was `6dffa3d53cda9ea0af6ece0b30389e9ab11b38eec689d459e23dfc354f70ecd7`.
+The two return SHA-256 values were `c9fb4f9e0a85a35de191b376efca06dff80c52b9e166701732e054ab716978d7`
+and `574c4344721eb3b8dcc7688e0b3d8937c2bda2e82ad4707653235b940945aaea`.
+The [CLI file budget](../../engine/cli/README.md#what-could-one-more-matching-file-protect) and Python agreed on all
+150 comparisons of the original claims and two narrower sets at five budgets across seven joint edits and three returns.
+A separate exhaustive reader checked 34,160 combinations of independent files and 86,069 combinations of named procedures
+on small graphs. Both the selected set and every improvement agreed at 8,529 budgets.
+
+Across 17 warm reads of the 19-start copy, median load was 2.22 ms and first verified difference took 0.073 ms more.
+The full offline comparison through both alternatives and the omission took 24.79 ms including load.
+A separate synthetic history had 12,930 observations, 1,024 offered files and 10,242 claims per proposal.
+Two proposals had 20,484 pairs, including two incomplete. One proposal already had 512 matching files and 128 different files.
+With 600 additional matches the curve reached 11,120 potential gains. Initial load took 73.78 ms and the first verified
+difference 6.16 ms more. Seven warm comparisons gave medians of 86.60 ms for allocation and 150.92 ms for receipt replay.
+All measurements used the same machine. No new model or JVM work, factory policy or publishing decision was involved.

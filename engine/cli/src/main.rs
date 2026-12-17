@@ -39,6 +39,7 @@ fn help() {
       [--fresh TURN ATTEMPT]        Check a fresh start and its output with --since
       [--handoff TURN PRODUCER]     Require an earlier file in that fresh start
       [--protect ID]                Explain one outcome and look for matching files
+      [--file-budget N]             What could N more matching files protect?
       [--since PARENT]              Apply a later replacement to the original outcomes
       [--prepare FILE]              Save a fresh request for the edit and --protect IDs
   itl impact --request FILE SHA256  Check the selected starts against their original request

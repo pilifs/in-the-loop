@@ -307,6 +307,30 @@ fn later_evidence_restores_only_supported_parent_outcomes() {
     let helper = run(&["--", "true"]);
     let other = run(&["--uses", &helper, "--output", "tracked", "--", "true"]);
     let head = read(&repo, &["impact", "--head"]);
+    // A matching file can recover the citation. The identity of the
+    // setup and the missing instructions remain independent obstacles.
+    let price = |args: &[&str]| {
+        let out = itl(&repo, &["impact", &setup, "--json"]).args(args).output().unwrap();
+        serde_json::from_str::<serde_json::Value>(&good(out)).unwrap()["file_plan"].clone()
+    };
+    let first = price(&["--at", parent.trim(), "--file-budget", "1"]);
+    assert_eq!(first, serde_json::json!({"budget":1, "total":5, "incomplete":1, "supported":0,
+        "offered":2, "outputs":[setup], "potential":[test, citation], "curve":[[0,0],[1,2]]}));
+    assert_eq!(price(&["--at", parent.trim(), "--file-budget", "0"])["curve"], serde_json::json!([[0,0]]));
+    let partial = price(&["--since", parent.trim(), "--match", &test, &other,
+                         "--file-budget", "1", "--protect", &citation, "--protect", &test, "--protect", &gap]);
+    assert_eq!(partial, serde_json::json!({"budget":1, "total":3, "incomplete":1, "supported":1,
+        "offered":1, "outputs":[setup], "potential":[test], "curve":[[0,0],[1,1]]}));
+    let done = price(&["--since", parent.trim(), "--replace", &other, "--file-budget", "1"]);
+    assert_eq!(done["potential"], serde_json::json!([]));
+    assert_eq!(done["supported"], 2);
+    let diff = price(&["--since", parent.trim(), "--replace", &different, "--file-budget", "1"]);
+    assert_eq!(diff, first);
+    for bad in [vec!["--file-budget", "1"], vec!["--file-budget", "1", "--protect", &test],
+                vec![&setup, "--file-budget", "-1"], vec![&setup, "--file-budget", "1", "--file-budget", "2"],
+                vec!["--file-budget", "1", "--head"], vec!["--file-budget", "1", "--export"]] {
+        assert!(!itl(&repo, &["impact"]).args(bad).output().unwrap().status.success());
+    }
     let query = ["impact", &setup, "--replace", &other, "--since", parent.trim(), "--json"];
     let mut focus = query.to_vec();
     focus.extend(["--protect", &citation]);
@@ -357,6 +381,8 @@ fn later_evidence_restores_only_supported_parent_outcomes() {
     assert_eq!(replay(&["impact", &setup, "--json"], parent.trim()), before);
     assert_eq!(serde_json::from_str::<serde_json::Value>(&replay(&match_file, head.trim())).unwrap(), later);
     assert_eq!(replay(&query, head.trim()), answer);
+    let offline = replay(&["impact", &setup, "--file-budget", "1", "--json"], parent.trim());
+    assert_eq!(serde_json::from_str::<serde_json::Value>(&offline).unwrap()["file_plan"], first);
     let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
     good(command(tmp.path(), "python3").args(["-E", "-s", "-B"]).arg(client)
         .arg(env!("CARGO_BIN_EXE_itl")).arg(&dir)
@@ -427,6 +453,9 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
         assert_eq!(answer["retained"], serde_json::json!([check]));
         assert_eq!(answer["transferred"], serde_json::json!([[stable, second]]));
         assert_eq!(answer["picks"][0]["proposed"], second);
+        let budget = query(at, &["--order", "listed", "--file-budget", "1"]);
+        assert_eq!(budget["file_plan"], serde_json::json!({"total":6, "supported":3, "incomplete":1,
+            "budget":1, "outputs":[], "offered":0, "potential":[], "curve":[[0,0]]}));
         let changed = query(at, &[waiting]);
         assert_eq!(changed["affected"], serde_json::json!([waiting, stable, check, review]));
         assert_eq!(query(at, &["--order", "earliest"])["affected"], serde_json::json!([]));
@@ -538,6 +567,8 @@ fn one_instruction_edit_finds_all_matching_starts_at_the_selected_head() {
     assert_eq!(goals[0]["bypass"], serde_json::json!({"ids":[second, pick.trim(), review],"via":["candidate","context"]}));
     assert_eq!(focused["protection"]["experiments"]["gains"], serde_json::json!([[first, 1]]));
     assert!(read(&repo, &query).contains("matched 2 of 6 starts"));
+    let limited = read(&repo, &["impact", "--instructions-of", &first, "--file-budget", "1"]);
+    assert!(limited.contains("Up to 1 more") && limited.contains(&format!("could recover    {check}")));
     assert!(!read(&repo, &["impact", "--export"]).contains("instructions"));
     fs::write(&file, "different").unwrap();
     assert!(read(&repo, &query).contains("No matching edit"));

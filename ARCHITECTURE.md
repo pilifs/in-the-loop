@@ -331,6 +331,9 @@ The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the 
 The [focused view](engine/cli/src/impact/protect.rs) follows each `--protect ID` to first changes and missing evidence.
 Without edits it projects the selected ancestry, exposing digests on file edges and keeping pending starts separate from later receipts.
 For plain ID and instruction edits it offers complete affected invocation outputs at unit cost and asks the fork index for individual gains and a joint minimum.
+The [file budget](engine/cli/src/impact/files.rs) uses the same eligible outputs for `impact --file-budget N`, including after verified returns.
+It maximizes additional support for the protected IDs or all original outcomes and checks the chosen files in dependency order.
+Only the original prefix can contribute goals and offers. The request budget separately prices outstanding launches.
 Its instruction query edits all starts with matching prelaunch bytes at the selected journal head. It counts unobserved starts separately and keeps the fingerprints out of the workflow export.
 For explicit `--match PRODUCER OTHER` pairs it resolves the edits, instruction matches and original producers against the parent.
 It attaches the union of prerequisites for distinct later sources, then checks all proposed file transfers on the same branch.

@@ -8,6 +8,7 @@ use itl_standard::{workflow::{Trial, Workflow}, Id};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, env, io::{self, BufRead, Read, Write}, path::PathBuf};
 
+mod files;
 mod fresh;
 mod protect;
 pub(crate) mod request;
@@ -190,6 +191,8 @@ struct Answer {
     picks: Vec<PickReview>,
     #[serde(skip_serializing_if = "Option::is_none")]
     protection: Option<protect::Focus>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    file_plan: Option<files::Plan>,
 }
 
 enum Instructions<'a> {
@@ -366,8 +369,28 @@ fn local_graph(w: &Workflow) -> Result<LocalGraph> {
     Ok(LocalGraph { graph, calls, receipts, files })
 }
 
+/// The original prefix determines eligible outcomes and experiments.
+/// Appended evidence can supply transfers but cannot expand either set.
+struct View<'a> {
+    workflow: &'a Workflow,
+    graph: &'a Inventory,
+    dependencies: &'a Graph,
+    receipts: &'a BTreeMap<Id, u32>,
+    files: &'a BTreeMap<Id, u32>,
+    total: usize,
+    explain: bool,
+}
+
+impl View<'_> {
+    fn offers<'a>(&'a self, impact: &'a Impact) -> impl Iterator<Item = (u32, Id)> + 'a {
+        self.workflow.steps[..self.total].iter().filter(|s| s.pick.is_none())
+            .filter_map(|s| Some((*self.files.get(&s.invocation)?, s.invocation)))
+            .filter(|(i, _)| impact.affected.binary_search(i).is_ok() && impact.incomplete.binary_search(i).is_err())
+    }
+}
+
 fn compare(w: &Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<TrialReview>,
-           policy: &Policy, selected: &[Id]) -> Result<Answer> {
+           policy: &Policy, selected: &[Id], file_budget: Option<u64>) -> Result<Answer> {
     let LocalGraph { mut graph, calls, receipts, files } = local_graph(w)?;
     let total = w.steps.len() - trial.as_ref().map_or(0, |t| t.evidence.len());
     let mut edit = Edit::default();
@@ -413,12 +436,12 @@ fn compare(w: &Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<T
         Invalid::Duplicate(_) => "select at most one replacement per original output".to_string(),
         _ => format!("unsupported comparison {error:?}"),
     })?;
+    let view = View { workflow: w, graph: &graph, dependencies: &dependencies,
+        receipts: &receipts, files: &files, total, explain: edits.is_empty() && !policy.active() };
     let protection = if selected.is_empty() { None } else {
-        let view = protect::View { workflow: w, graph: &graph, dependencies: &dependencies,
-            receipts: &receipts, files: &files, total,
-            explain: edits.is_empty() && !policy.active() };
-        Some(protect::review(view, selected, &edit, &result, !edits.is_empty() && matches.is_empty() && trial.is_none() && !policy.active(), &mut index)?)
+        Some(protect::review(&view, selected, &edit, &result, !edits.is_empty() && matches.is_empty() && trial.is_none() && !policy.active(), &mut index)?)
     };
+    let file_plan = file_budget.map(|n| files::plan(&view, selected, &edit, &result, &mut index, n)).transpose()?;
     let affected = |i| result.affected.binary_search(&i).is_ok();
     let incomplete = |s: &itl_standard::workflow::Step|
         result.incomplete.binary_search(&receipts[&s.invocation]).is_ok();
@@ -459,7 +482,7 @@ fn compare(w: &Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<T
     let producers: BTreeMap<_, _> = files.iter().map(|(k, v)| (*v, *k)).collect();
     let pairs = |items: Vec<(u32, u32)>| items.into_iter().map(|(a,b)| (producers[&a], producers[&b])).collect();
     Ok(Answer {
-        dependencies, retained, trial, picks, protection, instructions: None,
+        dependencies, retained, trial, picks, protection, file_plan, instructions: None,
         revision: w.revision.clone(), total, opaque: w.opaque, first: names(&result.first),
         affected: names(&result.affected), incomplete: w.steps[..total].iter()
             .filter(|s| incomplete(s)).map(|s| s.invocation).collect(),
@@ -473,6 +496,7 @@ pub fn run(args: &[&str]) -> Result<()> {
     }
     let mut policy = Policy::default();
     let mut budget = None;
+    let mut file_budget = None;
     let (mut html, mut labels, mut choice) = (None, None, None);
     let (mut prepare, mut requested, mut status) = (None, None, false);
     let mut instructions = None;
@@ -486,7 +510,7 @@ pub fn run(args: &[&str]) -> Result<()> {
     let mut edits = vec![];
     let mut protected = vec![];
     let mut it = args.iter();
-    let usage = "expected itl impact ID... [--replace OTHER | --match PRODUCER OTHER | --fresh TURN ATTEMPT [--handoff TURN PRODUCER]] [--since PARENT], --instructions FILE, --instructions-of ID or [--order earliest|listed] [--wait PICK CANDIDATE | --wait-all] [--protect ID] [--at HEAD] [--json] [--offline DIRECTORY]";
+    let usage = "expected itl impact ID... [--replace OTHER | --match PRODUCER OTHER | --fresh TURN ATTEMPT [--handoff TURN PRODUCER]] [--since PARENT], --instructions FILE, --instructions-of ID or [--order earliest|listed] [--wait PICK CANDIDATE | --wait-all] [--protect ID] [--file-budget N] [--at HEAD] [--json] [--offline DIRECTORY]";
     while let Some(&word) = it.next() {
         match word {
             "--instructions" if instructions.is_none() =>
@@ -501,6 +525,9 @@ pub fn run(args: &[&str]) -> Result<()> {
                 if policy.waits.insert(pick, target).is_some() { return Err("repeated wait for one pick".into()); }
             }
             "--status" if !status => status = true,
+            "--file-budget" if file_budget.is_none() => {
+                file_budget = Some(it.next().ok_or("expected --file-budget N")?.parse::<u64>()?);
+            }
             "--budget" if budget.is_none() => {
                 budget = Some(it.next().ok_or("expected --budget N")?.parse::<u64>()?);
             }
@@ -531,6 +558,10 @@ pub fn run(args: &[&str]) -> Result<()> {
             _ if !word.starts_with('-') => edits.push(word.parse()?),
             _ => return Err(usage.into()),
         }
+    }
+    if file_budget.is_some() && (requested.is_some() || prepare.is_some() || export || pin
+            || (edits.is_empty() && fresh.is_empty() && instructions.is_none() && !policy.active())) {
+        return Err("use --file-budget N with an edit. For a pinned request use --budget N".into());
     }
     if (status || budget.is_some()) && requested.is_none() {
         return Err("--status and --budget require a pinned experiment request".into());
@@ -657,15 +688,16 @@ pub fn run(args: &[&str]) -> Result<()> {
     // must not expand the set of originally selected invocations.
     let selected = instructions.map(|query| query.select(&workflow)).transpose()?;
     let changes = selected.as_ref().map_or(&edits, |s| &s.matched);
-    if changes.is_empty() && selected.is_some() && (!protected.is_empty() || explicit) {
+    if changes.is_empty() && selected.is_some() && (!protected.is_empty() || explicit || file_budget.is_some()) {
         return Err("no matching instruction edit to review at this head".into());
     }
     workflow.steps.extend(evidence);
-    let mut a = compare(&workflow, changes, &matches, trial, &policy, &protected)?;
+    let mut a = compare(&workflow, changes, &matches, trial, &policy, &protected, file_budget)?;
     a.instructions = selected;
     if json {
         println!("{}", serde_json::to_string(&a)?);
     } else {
+        if let Some(plan) = &a.file_plan { plan.print(); }
         if let Some(t) = a.trial.as_ref().filter(|t| !t.fresh.is_empty()) {
             for row in &t.fresh { row.print(); }
             println!("Includes adoption of these starts. Commands, actual reads and provider context remain unverified.");
@@ -715,7 +747,7 @@ pub fn run(args: &[&str]) -> Result<()> {
         for (id, source) in a.different {
             println!("  different output bytes  {id} from {source}  ·  no transfer");
         }
-        if a.protection.is_none() {
+        if a.protection.is_none() && a.file_plan.is_none() {
             for id in a.first { println!("  first change  {id}"); }
             for d in a.dependencies {
                 println!("  reopen  {}  via {} of {}", d.consumer, d.via, d.producer);

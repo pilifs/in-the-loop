@@ -1,5 +1,5 @@
 //! Explain a selected outcome without printing the entire affected suffix.
-use super::{Forks, Id, Impact, Inventory, MatchRequest, Result, SingleMatches, Workflow};
+use super::{Forks, Id, Impact, Inventory, MatchRequest, Result, SingleMatches, View, Workflow};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -112,20 +112,10 @@ impl Paths<'_> {
     }
 }
 
-pub(super) struct View<'a> {
-    pub workflow: &'a Workflow,
-    pub graph: &'a Inventory,
-    pub dependencies: &'a super::Graph,
-    pub receipts: &'a BTreeMap<Id, u32>,
-    pub files: &'a BTreeMap<Id, u32>,
-    pub total: usize,
-    pub explain: bool,
-}
-
 pub(super) fn review(
-    view: View<'_>, selected: &[Id], edit: &super::Edit, impact: &Impact, price: bool, index: &mut Forks,
+    view: &View<'_>, selected: &[Id], edit: &super::Edit, impact: &Impact, price: bool, index: &mut Forks,
 ) -> Result<Focus> {
-    let View { workflow: w, graph, dependencies, receipts, files, total, explain } = view;
+    let View { workflow: w, graph, dependencies, receipts, files, total, explain } = *view;
     let mut names: Vec<_> = w.steps.iter().map(|s| s.invocation).collect();
     names.resize(graph.needs.len(), *selected.first().ok_or("select at least one outcome")?);
     for (&id, &i) in receipts.iter().chain(files) { names[i as usize] = id; }
@@ -137,9 +127,7 @@ pub(super) fn review(
     let first = impact.first.iter().copied().collect();
     let missing = graph.missing.iter().chain(&edit.withheld).copied().collect();
     let changed = edit.changed.iter().copied().collect();
-    let offers: BTreeMap<u32, Id> = w.steps[..total].iter().filter(|s| s.pick.is_none())
-        .filter_map(|s| Some((*files.get(&s.invocation)?, s.invocation)))
-        .filter(|(i, _)| paths.affected.contains(i) && !paths.incomplete.contains(i)).collect();
+    let offers: BTreeMap<_, _> = view.offers(impact).collect();
     let cuts = offers.keys().copied().collect();
     let mut seen = BTreeSet::new();
     let mut protect = vec![];
