@@ -5,7 +5,7 @@ use super::{Error, Graph};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 mod allocation;
-pub use allocation::{AllocationError, AllocationRequest, MatchAllocation};
+pub use allocation::{AllocationError, AllocationRequest, MatchAllocation, SupplyAllocation};
 mod singles;
 pub use singles::SingleMatches;
 

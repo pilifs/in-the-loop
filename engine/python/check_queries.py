@@ -773,6 +773,53 @@ def check_allocation(binary):
         h._send = send
 
 
+def check_supply(binary):
+    from itl import Supply
+    pin = sha256(b"one file").hexdigest()
+    nodes = [Node("notes"), Node("left"), Node("right"), Node("extract", ["left"], kind="artifact", sha256=pin),
+             Node("copy", kind="artifact", sha256=pin), Node("other", gap="missing"),
+             Node("draft", ["notes"]), Node("file", ["draft"], kind="artifact", sha256=pin)]
+    claims = [Claim("publish", ["file"]), Claim("context", ["file"], ["draft"])]
+    with History(nodes, claims, revision="two sources", binary=binary) as h:
+        rows = {k: h.fork(["notes", k]) for k in ("left", "right", "notes")}
+        rows["missing"] = h.fork(["notes"], withhold=["extract"])
+        rows["matched"] = h.fork(["notes", "left"], replace={"extract": "copy"})
+        methods = {"slow": Supply("file", 4), "cached": Supply("file", 1, ["extract"]),
+                   "blocked": Supply("file", 1, ["other"]), "right": Supply("file", 2, ["right"])}
+
+        def run(budget, offers=methods, forecasts=rows):
+            return h.allocate(forecasts, preserve=h.claims, offers=offers, budget=budget)
+
+        plan = run(4)
+        assert plan.curve == ((0, 0), (1, 3), (2, 4), (3, 5))
+        assert plan.selected == ("cached", "right") and plan.outputs == ("file",)
+        assert plan.gain == 5 and plan.cost == 3 and plan.summary()["total"] == 10
+        assert plan.preview("slow") == plan.preview(*plan.selected) == plan.potential
+        assert plan.remaining("left", "context")[1] == ("notes", "draft")
+        assert plan.offers["cached"].blocked_by(rows["left"]) == ("extract",)
+        assert plan.offers["cached"].blocked_by(rows["matched"]) == ()
+        assert plan.offers["cached"].blocked_by(rows["missing"]) == ("extract",)
+        assert not any(plan.preview("blocked").values())
+        assert run(1).remaining("left", "publish")[1] == ("notes", "draft", "file")
+        assert run(1).remaining("matched", "publish") == (None, ())
+        raw = plan.receipt()
+        assert h.check(raw, expected=plan.question).receipt() == raw
+        assert run(4, dict(reversed(list(methods.items())))).receipt() == raw
+        refused(lambda: h.check(raw.replace(b'"needs":["extract"]', b'"needs":[]')))
+        supplied = run(4, dict(methods, cached=Supply("file", 1, ["extract", "copy"])))
+        assert plan.selected == supplied.selected and plan.curve == supplied.curve
+        refused(lambda: h.check(supplied.receipt(), expected=plan.question))
+        refused(lambda: plan.preview("file"))
+        refused(lambda: Supply("file", 1, ["left", "left"]))
+        refused(lambda: Supply("file", False))
+        refused(lambda: run(2, {"bad": Supply("file", 1, ["absent"])}))
+        refused(lambda: run(2, {"bad": 1}))
+        refused(lambda: h.allocate(rows, preserve=h.claims, budget=1, costs={}, offers=methods))
+        # A hypothetical match cannot justify using a file during a new launch.
+        blocked = run(3, {"cached": methods["cached"], "prepare": Supply("extract", 1)}, {"left": rows["left"]})
+        assert not blocked.gain and not blocked.selected
+
+
 def check_choices(binary):
     pin = sha256(b"ok").hexdigest()
     nodes = [Node(k) for k in ("a", "b", "pending", "failed", "other")]
@@ -1231,6 +1278,10 @@ def check_local(binary, archive, parent, head, setup, other, different, contamin
         # another independent report. Its original check remains edited.
         additional = observed.allocate(1, costs={report: 1})
         assert additional.potential == {"both": (cite,), "setup": ()}
+        from itl import Supply
+        guarded = observed.allocate(4, offers={"needs original": Supply(report, 1, [setup]),
+                                               "needs file": Supply(report, 3, [output])})
+        assert guarded.selected == ("needs file",) and guarded.potential == additional.potential
         with history.trial([other, different], at=head) as trial:
             assert trial.branch.check(additional.receipt(), expected=additional.question).gain == 1
             assert paired.check(saved, trial=trial, replace=offers).receipt() == saved
@@ -1533,6 +1584,7 @@ if __name__ == "__main__":
         check_plans(sys.argv[1])
         check_study(sys.argv[1])
         check_allocation(sys.argv[1])
+        check_supply(sys.argv[1])
         check_choices(sys.argv[1])
         check_arrivals(sys.argv[1])
         check_outputs(sys.argv[1])

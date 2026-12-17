@@ -12,7 +12,8 @@ pub struct AllocationRequest {
     /// All primary and context inputs of each claim. Send an empty list
     /// for a claim with no primary evidence.
     pub claims: Vec<Vec<u32>>,
-    /// One independent offer per file, available across all forecasts.
+    /// One price per offer. For allocate, each file has one independent
+    /// offer. For allocate_from, two offers may target the same file.
     pub costs: Vec<(u32, u32)>,
     pub budget: u64,
 }
@@ -25,10 +26,18 @@ pub struct MatchAllocation {
     pub curve: Vec<(u64, u32)>,
 }
 
+/// A selection of named procedures, allowing several per file.
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+pub struct SupplyAllocation {
+    pub selected: Vec<u32>,
+    pub curve: Vec<(u64, u32)>,
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum AllocationError {
     Invalid(Invalid),
     NoForecast,
+    Requirements,
     ZeroPrice,
     Limit(limits::Error),
 }
@@ -104,15 +113,42 @@ impl Forks {
     /// transfers stop propagation in their own forecast only. No pending or
     /// rejected offer receives speculative credit. Exhaustion is an error.
     pub fn allocate(&mut self, q: &AllocationRequest) -> Result<MatchAllocation> {
-        use AllocationError::{NoForecast, ZeroPrice, Limit};
+        let plan = self.optimize(q, None)?;
+        let mut outputs: Vec<_> = plan.selected.iter().map(|&id| q.costs[id as usize].0).collect();
+        outputs.sort_unstable();
+        Ok(MatchAllocation { outputs, curve: plan.curve })
+    }
+
+    /// Separate ways to supply a file. Each price has an explicit list of
+    /// required observations. It can help only in forecasts where those
+    /// observations already have support, before any hypothetical matches.
+    /// Selected positions refer to the caller's price table.
+    pub fn allocate_from(&mut self, q: &AllocationRequest, requires: &[Vec<u32>]) -> Result<SupplyAllocation> {
+        if requires.len() != q.costs.len() { return Err(AllocationError::Requirements); }
+        for inputs in requires {
+            let mut seen = std::collections::BTreeSet::new();
+            for &id in inputs {
+                if id as usize >= self.children.len() {
+                    return Err(Invalid::Graph(GraphError::Unknown(id)).into());
+                }
+                if !seen.insert(id) { return Err(Invalid::Duplicate(id).into()); }
+            }
+        }
+        self.optimize(q, Some(requires))
+    }
+
+    fn optimize(&mut self, q: &AllocationRequest, requires: Option<&[Vec<u32>]>) -> Result<SupplyAllocation> {
+        use AllocationError::{Limit, NoForecast, ZeroPrice};
+        u32::try_from(q.costs.len()).map_err(|_| Limit(limits::Error::ReachLimit))?;
         if q.forecasts.is_empty() { return Err(NoForecast); }
-        let mut offers = vec![None; self.children.len()];
+        let mut offers = vec![Vec::new(); self.children.len()];
         let mut prices = Vec::with_capacity(q.costs.len());
         for &(id, cost) in &q.costs {
             if cost == 0 { return Err(ZeroPrice); }
             let slot = offers.get_mut(id as usize).ok_or(Invalid::Graph(GraphError::Unknown(id)))?;
             if self.artifact(id).is_none() { return Err(Invalid::NotBytes(id).into()); }
-            if slot.replace(prices.len() as u32).is_some() { return Err(Invalid::Duplicate(id).into()); }
+            if requires.is_none() && !slot.is_empty() { return Err(Invalid::Duplicate(id).into()); }
+            slot.push(prices.len() as u32);
             prices.push(cost);
         }
         for &id in q.claims.iter().flatten() {
@@ -124,18 +160,20 @@ impl Forks {
         for forecast in &q.forecasts {
             self.analyze(forecast)?;
             for &id in &forecast.changed {
-                if offers[id as usize].is_some() { return Err(Invalid::Unsupported(id).into()); }
+                if !offers[id as usize].is_empty() { return Err(Invalid::Unsupported(id).into()); }
             }
-            self.options(&q.claims, &offers, &mut search)?;
+            self.options(&q.claims, &offers, requires, &mut search)?;
         }
         let (answer, paid) = limits::alternatives(search.goals.into_iter(), &prices, q.budget, |_| 1)
             .map_err(Limit)?;
-        let mut outputs: Vec<_> = paid.into_iter().map(|id| q.costs[id as usize].0).collect();
-        outputs.sort_unstable();
-        Ok(MatchAllocation { outputs, curve: answer.curve })
+        let mut selected = paid;
+        selected.sort_unstable();
+        Ok(SupplyAllocation { selected, curve: answer.curve })
     }
 
-    fn options(&self, claims: &[Vec<u32>], offers: &[Option<u32>], search: &mut Search) -> Result<()> {
+    fn options(
+        &self, claims: &[Vec<u32>], offers: &[Vec<u32>], requires: Option<&[Vec<u32>]>, search: &mut Search,
+    ) -> Result<()> {
         let n = self.children.len();
         let affected = |id: u32| self.marks[id as usize] & CHANGE != 0;
         let eligible = |claim: &&Vec<u32>| claim.iter().any(|&k| affected(k))
@@ -177,10 +215,21 @@ impl Forks {
             let i = id as usize;
             if !needed[i] { continue; }
             let mut menu = menus[i].take().unwrap_or_default();
-            // OR the vertex's own offer. No ancestor can already contain it.
-            if let Some(k) = offers[i].filter(|&k| u64::from(search.prices[k as usize]) <= search.budget) {
-                search.store(1 + menu.iter().map(Vec::len).sum::<usize>())?;
-                Rc::make_mut(&mut menu).push(vec![k]);
+            // Alternative suppliers may overlap. A procedure cannot
+            // bootstrap its own input with a hoped-for future match.
+            let (prices, budget) = (search.prices, search.budget);
+            let usable = |&k: &u32| {
+                u64::from(prices[k as usize]) <= budget && requires.is_none_or(|inputs|
+                    inputs[k as usize].iter().all(|&v| self.marks[v as usize] & (CHANGE | BASE | GAP) == 0))
+            };
+            let mut choices = offers[i].iter().copied().filter(usable).peekable();
+            if choices.peek().is_some() {
+                search.store(menu.iter().map(Vec::len).sum())?;
+                let list = Rc::make_mut(&mut menu);
+                for k in choices {
+                    search.store(1)?;
+                    list.push(vec![k]);
+                }
             }
             for &child in &self.children[i] {
                 if inherited(child) && needed[child as usize] {

@@ -40,6 +40,7 @@ enum Query {
     Offers { offers: Edit },
     Matches { plan: MatchRequest, #[serde(default)] replacements: Vec<(u32, u32)> },
     Singles { singles: SingleMatches },
+    Supplies { allocate: AllocationRequest, requires: Vec<Vec<u32>> },
     Allocate { allocate: AllocationRequest },
     Matching { matching: Vec<Matching> },
     Select { select: Vec<Selection> },
@@ -129,6 +130,12 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
                     Ok(result) => serde_json::to_writer(&mut output, &result)?,
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({
                         "error": format!("cannot certify this cap ({err:?}), narrow the proposal or reduce the cap")
+                    }))?,
+                },
+                Query::Supplies { allocate, requires } => match table.allocate_from(&allocate, &requires) {
+                    Ok(plan) => serde_json::to_writer(&mut output, &plan)?,
+                    Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({
+                        "error": format!("cannot certify experiment allocation ({err:?})")
                     }))?,
                 },
                 Query::Allocate { allocate } => match table.allocate(&allocate) {

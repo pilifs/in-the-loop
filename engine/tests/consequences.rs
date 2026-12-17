@@ -675,3 +675,33 @@ fn experiment_search_limits_only_the_requested_paths_and_recovers() {
     q.budget = 0;
     assert_eq!(index.allocate(&q).unwrap().curve, [(0, 0)]);
 }
+
+#[test]
+fn alternative_sources_require_current_evidence_in_each_forecast() {
+    use itl_engine::dependencies::forks::{AllocationRequest, SupplyAllocation};
+    let graph = Graph::new(&[vec![], vec![0], vec![], vec![], vec![2], vec![3], vec![]]).unwrap();
+    let mut index = Forks::new(&graph, &[], &[(1, [1;32]), (4, [2;32]), (6, [2;32])]).unwrap();
+    let mut q = AllocationRequest {
+        forecasts: vec![
+            Edit { changed: vec![0, 2], ..Edit::default() },
+            Edit { changed: vec![0, 3], ..Edit::default() },
+            Edit { changed: vec![0], ..Edit::default() },
+            Edit { changed: vec![0], withheld: vec![2], ..Edit::default() },
+            Edit { changed: vec![0, 2], replacements: vec![(4, 6)], ..Edit::default() },
+        ],
+        claims: vec![vec![1]], costs: vec![(1, 2), (1, 3), (1, 6)], budget: 6,
+    };
+    // The two partial sources overlap on the unchanged and restored
+    // inputs. A file can be supplied twice but each gain counts once.
+    let requirements = [vec![4], vec![5], vec![]];
+    let answer = index.allocate_from(&q, &requirements).unwrap();
+    assert_eq!(answer, SupplyAllocation { selected: vec![0, 1], curve: vec![(0, 0), (2, 3), (3, 4), (5, 5)] });
+    q.costs[2].1 = 4;
+    assert_eq!(index.allocate_from(&q, &requirements).unwrap().selected, [2]);
+    assert!(index.allocate_from(&q, &[vec![4], vec![5]]).is_err());
+    assert!(index.allocate_from(&q, &[vec![4], vec![5, 5], vec![]]).is_err());
+    assert!(index.allocate_from(&q, &[vec![4], vec![5], vec![7]]).is_err());
+    q.forecasts.truncate(1);
+    q.costs = vec![(1, 1), (4, 1)];
+    assert!(index.allocate_from(&q, &[vec![4], vec![]]).unwrap().selected.is_empty());
+}

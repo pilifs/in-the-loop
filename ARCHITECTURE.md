@@ -320,6 +320,10 @@ The solver prices a file once across all the claims and proposals it could help.
 Python checks every improvement independently and propagates the selected matches over each forecast.
 The v1 allocation receipt binds the inventory, named edits, omissions, replacements, prices, budget and selected claims.
 Only previously verified transfers carry forward. A hypothetical matching file confers no support.
+With named procedures the v2 allocation binds the proposed output, price and inputs of each method.
+The fork index admits a procedure only where every declared input is already supported.
+Two methods for one file can reach different proposals. A pair covered by both earns credit once.
+The Python reader checks each procedure's scope against the same verified forecast before combining prices.
 An offline history retains its source directory for subsequent local trials. No path is part of the study identity.
 The [reopening limit solver](engine/src/dependencies/limits.rs) maximizes the number of proposed edits retained under a cap on distinct affected claims.
 The caller defines which edits must travel together. Python excludes groups conflicting with protections, checks the attainable counts independently and replays the selected groups.

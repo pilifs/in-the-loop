@@ -29,6 +29,9 @@ The historical verdict stays refuted. How a new reviewer would answer remains un
 Try withholding the measurement too with `history.fork(["prompt"], withhold=["test"])`.
 The same claim is now both reopened and incomplete.
 
+To decide what to try next, [compare two ways to rebuild a report](#which-way-of-rebuilding-a-file-would-help)
+when the cheaper one relies on the input under review.
+
 ## Should two projects share a conversation?
 
 An editor can test a different grouping before starting another review.
@@ -709,6 +712,45 @@ Keep the verified update as evidence of how that inventory and its transfers aro
   For a single proposal where every claim must survive, [price a minimum cut](#choose-the-least-expensive-evidence-to-seek).
 * These are proposals. For a specific set of planned launches with prerequisites use
   [the request budget](#which-experiments-fit-the-remaining-budget).
+
+### Which way of rebuilding a file would help?
+
+A team can regenerate a report from an earlier extract or reconstruct it from original records.
+Changing extraction makes the shortcut depend on the very step under review.
+Changing only the editor leaves that shortcut available.
+
+```python
+from hashlib import sha256
+from itl import Claim, History, Node, Supply
+
+steps = [Node("extract"), Node("editor", ["extract"]),
+         Node("report", ["editor"], kind="artifact", sha256=sha256(b"ready").hexdigest())]
+methods = {"reuse extract": Supply("report", 1, needs=["extract"]),
+           "read records": Supply("report", 3)}
+with History(steps, [Claim("publish", ["report"])], revision="files/v1") as h:
+    rows = {k: h.fork([k]) for k in ("extract", "editor")}
+    plan = h.allocate(rows, preserve=["publish"], offers=methods, budget=3)
+    print(plan.curve)                      # ((0, 0), (1, 1), (3, 2))
+    print(plan.selected)                   # ('read records',)
+    print(plan.preview("reuse extract"))   # only the editor proposal benefits
+    print(methods["reuse extract"].blocked_by(rows["extract"]))  # ('extract',)
+    h.check(plan.receipt(), expected=plan.question)
+```
+
+Each `Supply` names an original byte observation, a positive integer cost and the observations required to
+supply those bytes again. List **every** input the experiment needs from the graph. For a recorded invocation
+use `bytes/ID` for a file-only input and its result observation for a dependency on the invocation.
+An empty list assumes independent evidence is available outside the affected work. Check that assumption separately.
+
+* Use `offers=` instead of `costs=` to give each experiment a name. `plan.selected` lists experiment names.
+  `plan.outputs` lists distinct files. Two procedures for the same file can both be worth choosing when they help
+  different proposals. Where either one would suffice, the pair earns credit once.
+* Only already supported inputs qualify. `blocked_by(forecast)` names the changed or incomplete inputs.
+  A hoped-for match from another experiment cannot qualify an input. After a verified transfer,
+  try `update.allocate(3, offers=methods)` to check what became possible.
+* The allocation receipt binds these declarations. It contains no commands or execution authority.
+  Use the recorded inputs and actual file observations to [check the return](#check-a-shared-local-observation).
+  When testing several producers for the same file, check their returns separately.
 
 ### Check a shared local observation
 
