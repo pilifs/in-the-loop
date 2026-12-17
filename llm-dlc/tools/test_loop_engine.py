@@ -638,6 +638,15 @@ class ReviewEngine(unittest.TestCase):
         self.assertEqual(review(step)["journals"], 1)
         self.assertEqual(review(dict(step, journal={"truncated": True}))["journals"], 0)
         self.assertEqual(review(dict(step, journal=None))["journals"], 0)
+        for absent in ("estimate", "timeout"):
+            for flags in ({}, dict(overranTimeout=True), dict(stoppedFor="stalled")):
+                raw["jobs"] = [dict(job(dict(step, **flags)), **{absent: None})]
+                policy = dict(engine.DEFAULT, warning=.5, allow=["test"])
+                if flags:
+                    with self.assertRaisesRegex(ValueError, "baseline violation"):
+                        files.review(raw, commitment, policy)
+                else:
+                    self.assertEqual(files.review(raw, commitment, policy)["summary"]["intended"], 1)
         mismatch = review(dict(step, overranTimeout=True))
         self.assertEqual((mismatch["violations"], mismatch["journals"]), (1, 0))
 

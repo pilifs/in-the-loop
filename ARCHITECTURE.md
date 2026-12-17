@@ -420,6 +420,7 @@ The [adapter](llm-dlc/tools/loop_review/timing.py) binds recorded clocks, purpos
 It restores the selected numeric types and request commitments in each v1 report.
 The [source reader](llm-dlc/tools/loop_review/engine.py) supplies legacy diagnostics, independent replay for sampled choices and exact comparisons outside the index's numeric range.
 Its original bytes remain the reference identified by v1 receipts.
+The adapter also checks complete stop decisions before the v1 fallback when the job estimate or timeout is absent.
 A missing budget and a missing warning are independent. A changed request leaves its worker outcome and warning open.
 The [runner](jobs/pipeline.py) supplies the job purpose to its [budget and warning functions](jobs/runner_time.py).
 Its `step_timeout` projects the step specification to the same duration inputs as the review and handles an explicit zero ceiling directly.
@@ -633,6 +634,8 @@ The [baseline projection](engine/src/precedence/baseline.rs) checks order across
 Admission and worker paths share that projection. The adapter checks runner identity, converts exact clocks and uses the dependency graph to find required exceptions.
 The adapter and portable reader use the same [factory layout](verification/layout.py) to check each imported declaration and reconcile receipt and index counts, including a claimed zero.
 An [attributed gap](llm-dlc/tools/loop_review/admissions.md#review-an-incomplete-import) leaves every affected substitution line uncertain. A partial report cannot pass `--check` or protect a time change.
+The [capacity reader](llm-dlc/tools/loop_review/occupancy.py) checks retained source pairs and typed runner inventories before projection.
+[Coverage](llm-dlc/tools/loop_review/reservations.py) replays the selected policy before accepting report rows.
 The worker path review requires the whole inventory. A declaration can supply a direct dependency only before the start and any known admission.
 `admissions --cutovers` [compares all recorded start times](llm-dlc/tools/loop_review/admissions.md#compare-all-start-times) in [batches of 64](engine/src/precedence/rollout.rs) with periodic reference comparisons.
 `admissions --losses` [simulates a missing result or shared index](llm-dlc/tools/loop_review/admissions.md#which-missing-evidence-could-hide-a-surprise).

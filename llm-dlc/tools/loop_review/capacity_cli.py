@@ -71,16 +71,14 @@ def _views(comparison, report, fork=None):
         seen.add(encode(policy))
         alt = report if policy == report["policy"] else comparison.view(**_ceilings(policy))
         pin = digest(encode(alt))
-        views.append(dict(alt, label=label, reportSha256=pin, command=_command(alt, pin)))
+        views.append(dict(alt, coverage=comparison.coverage(alt), label=label, reportSha256=pin, command=_command(alt, pin)))
         if fork and alt is report:
             child = fork["report"]
             seen.add(encode(child["policy"]))
             child_pin = fork["receipt"]["reportSha256"]
             command = _command(report, child_pin) + " --protect-others"
-            views.append(dict(child, label="Cover others", command=command, reportSha256=child_pin,
+            views.append(dict(child, coverage=comparison.coverage(child), label="Cover others", command=command, reportSha256=child_pin,
                               reasons=fork["reasons"], proposal=(encode(fork["receipt"]) + b"\n").decode()))
-    for view in views:
-        view["coverage"] = comparison.coverage(view)
     return views
 
 

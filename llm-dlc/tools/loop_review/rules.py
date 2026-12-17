@@ -184,13 +184,23 @@ def recording(step):
                 stoppedFor=step["stoppedFor"])
 
 
-def check_recordings(records):
+def check_recordings(records, *, require_match=False):
     """Replay standalone traces before deciding which policies can use them.
 
     Each record supplies a validated step, ceiling and window. A complete
     preview already checked the live arm on the union of both clocks.
     """
-    pending = []
+    def flush():
+        results = replay_many(pending)
+        # Normally v1 reports disagreements as row-level violations. When
+        # a budget is absent it never visits the steps. Refuse a contrary
+        # receipt before a warning-only edit can select that occurrence.
+        if require_match:
+            for step, (result,) in zip(steps, results, strict=True):
+                if any(step[key] != value for key, value in result.items()):
+                    raise ValueError(f"baseline violation · step {step['index']} stop decision differs from receipt")
+
+    pending, steps = [], []
     for step, ceiling, window in records:
         trace = step.get("journal")
         if trace is None or trace["truncated"]:
@@ -198,12 +208,13 @@ def check_recordings(records):
         if "preview" in step and not step["preview"]["journal"]["truncated"]:
             continue
         pending.append((ceiling, window, [(step["timeout"], trace)]))
+        steps.append(step)
         # Limit temporary bridge storage even for a very long job.
         if len(pending) == 128:
-            replay_many(pending)
-            pending = []
+            flush()
+            pending, steps = [], []
     if pending:
-        replay_many(pending)
+        flush()
 
 
 def _clock(polls, arms):

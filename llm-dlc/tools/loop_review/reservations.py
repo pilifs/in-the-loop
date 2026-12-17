@@ -284,7 +284,10 @@ class Review:
 
     def coverage(self, report):
         self._check(report)
-        return capacity_fork.coverage(report)
+        replay = self.view(**_ceilings(report["policy"]))
+        if encode(replay) != encode(report):
+            raise ValueError("capacity report differs from replay")
+        return capacity_fork.coverage(replay)
 
     def offer(self, parent):
         """Reproduce the parent before deriving an alternative at the same scope."""
@@ -361,7 +364,7 @@ class Review:
                 if not compiled or i % 32 == 0:
                     parent = self._reference(policy)
                     child = self._reference(edit) if reasons else parent
-                    check = parent["summary"], child["summary"], self.coverage(child)["preserved"]
+                    check = parent["summary"], child["summary"], capacity_fork.coverage(child)["preserved"]
                     if compiled and encode((before, after, preserved)) != encode(check):
                         raise ValueError(f"counterproposal {start + i + 1} differs from independent replay")
                     before, after, preserved = check

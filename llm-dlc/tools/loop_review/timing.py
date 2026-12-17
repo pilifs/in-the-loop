@@ -129,7 +129,19 @@ def _inputs(facts, inbox):
     return rows, coverage
 
 
+def _unbudgeted(facts):
+    for fact in facts:
+        if fact.get("gap") or fact.get("estimate") is None or fact.get("timeout") is None:
+            for step in fact.get("steps", []):
+                if step.get("journal") is not None:
+                    rules.validate_recording(step)
+                    # A caller supplying facts directly may not have checked
+                    # a preview. Always compare the independent live arm.
+                    yield {k: v for k, v in step.items() if k != "preview"}, fact.get("ceiling"), fact.get("stall")
+
+
 def _prepare(facts, inbox=None, *, progress=False):
+    rules.check_recordings(_unbudgeted(facts), require_match=True)
     if not native.library() or (inputs := _inputs(facts, inbox)) is None:
         return None, None
     rows, coverage = inputs
@@ -276,6 +288,4 @@ class Review:
 
 
 def review(history, sha, policy):
-    if not native.library():
-        return engine.review(history, sha, policy)
     return Review(history, sha).review(policy)
