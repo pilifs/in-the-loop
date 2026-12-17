@@ -319,6 +319,25 @@ fn later_evidence_restores_only_supported_parent_outcomes() {
     assert_eq!(trial["trial"]["excluded_starts"], 2);
     assert_eq!(trial["affected"], serde_json::json!([setup, review]));
     assert_eq!(trial["incomplete"], serde_json::json!([gap]));
+    // The changed invocation and the output to check can differ.
+    let match_file = ["impact", &setup, "--match", &test, &other, "--since", parent.trim(),
+                      "--protect", &citation, "--json"];
+    let later: serde_json::Value = serde_json::from_str(&read(&repo, &match_file)).unwrap();
+    assert_eq!(later["trial"]["restored"], serde_json::json!([citation]));
+    assert_eq!(later["transferred"], serde_json::json!([[test, other]]));
+    assert_eq!(later["protection"]["outcomes"][0]["status"], "supported");
+    assert_eq!(later["first"], serde_json::json!([setup]));
+    assert_eq!(later["affected"], serde_json::json!([setup, test, review, gap]));
+    for bad in [vec!["--replace", &other], vec!["--match", &test, &other], vec!["--match", &helper, &other]] {
+        assert!(!itl(&repo, &match_file).args(bad).output().unwrap().status.success());
+    }
+    let two: serde_json::Value = serde_json::from_str(&read(&repo, &[
+        "impact", &setup, &test, "--match", &setup, &different, "--match", &test, &other,
+        "--since", parent.trim(), "--json"])).unwrap();
+    assert_eq!(two["different"], serde_json::json!([[setup, different]]));
+    assert_eq!(two["transferred"], serde_json::json!([[test, other]]));
+    assert_eq!(two["trial"]["evidence"], serde_json::json!([different, helper, other]));
+    assert_eq!(two["trial"]["restored"], serde_json::json!([citation]));
     let mismatch = read(&repo, &["impact", &setup, "--replace", &different, "--since", parent.trim()]);
     assert!(mismatch.contains("0 of 5") && mismatch.contains("different output"));
     for alt in [&contaminated, &setup, &helper] {
@@ -331,6 +350,7 @@ fn later_evidence_restores_only_supported_parent_outcomes() {
     let replay = |args: &[&str], at: &str| good(command(tmp.path(), env!("CARGO_BIN_EXE_itl"))
         .env("PATH", "").args(args).args(["--at", at, "--offline"]).arg(&dir).output().unwrap());
     assert_eq!(replay(&["impact", &setup, "--json"], parent.trim()), before);
+    assert_eq!(serde_json::from_str::<serde_json::Value>(&replay(&match_file, head.trim())).unwrap(), later);
     assert_eq!(replay(&query, head.trim()), answer);
     let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
     good(command(tmp.path(), "python3").args(["-E", "-s", "-B"]).arg(client)
@@ -518,6 +538,17 @@ fn one_instruction_edit_finds_all_matching_starts_at_the_selected_head() {
     assert!(read(&repo, &query).contains("No matching edit"));
     assert!(!itl(&repo, &focus).output().unwrap().status.success());
     let latest = run(&["--instructions", "AGENTS.md"]);
+    let producer = run(&["--instructions", "untracked", "--output", "tracked"]);
+    let peer = run(&["--input", &producer, "tracked"]);
+    let cut = read(&repo, &["impact", "--head"]);
+    let alternate = run(&["--output", "tracked"]);
+    let result: serde_json::Value = serde_json::from_str(&read(&repo, &[
+        "impact", "--instructions-of", &first, "--match", &first, &alternate,
+        "--match", &producer, &alternate, "--since", cut.trim(), "--json"])).unwrap();
+    assert_eq!(result["instructions"]["matched"], serde_json::json!([first, second, producer]));
+    assert_eq!(result["instructions"]["unobserved"], 4);
+    assert_eq!(result["trial"]["restored"], serde_json::json!([check, peer]));
+    assert_eq!(result["trial"]["evidence"], serde_json::json!([alternate]));
     let dir = read(&repo, &["path"]);
     let replay = |id: &str| command(tmp.path(), env!("CARGO_BIN_EXE_itl")).env("PATH", "")
         .args(["impact", "--offline", dir.trim(), "--at", parent.trim(), "--instructions-of", id, "--json"])

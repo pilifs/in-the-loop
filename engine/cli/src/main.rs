@@ -33,6 +33,7 @@ fn help() {
   itl impact --wait PICK ID         What if this choice waited for that candidate?
   itl impact --wait-all             Wait for every listed candidate in every choice
   itl impact ID... [--replace ID]   Review an edit or substitute observed output
+      [--match PRODUCER OTHER]      Check an affected file against another run
       [--protect ID]                Explain one outcome and look for matching files
       [--since PARENT]              Apply a later replacement to the original outcomes
       [--at HEAD]                   Stop at a verified revision of this journal

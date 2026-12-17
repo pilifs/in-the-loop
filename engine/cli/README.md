@@ -172,6 +172,35 @@ Historical queries execute no workers. A matching output can only preserve consu
 An alternative needs its own complete history independent of the proposed change.
 For repeated forks, protections and offline comparison receipts, use the [Python client](../python/README.md).
 
+### What if the edit is earlier than the file?
+
+A change to a review can reach a draft and then a file checker.
+The output to compare belongs to the draft. Supply both invocation IDs with `--match`.
+Here a different drafting process supplies the same bytes without reading the earlier review.
+
+```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+demo=$(mktemp -d "$HOME/.cache/in-the-loop/draft.XXXXXXXX")
+review=$(itl id)
+draft=$(itl id)
+check=$(itl id)
+other=$(itl id)
+itl run --once "$review" -- true
+itl run --once "$draft" --uses "$review" --output "$demo/a" -- sh -c 'echo ready > "$1"' sh "$demo/a"
+itl run --once "$check" --input "$draft" "$demo/a" -- grep -q ready "$demo/a"
+parent=$(itl impact --head)
+itl run --once "$other" --output "$demo/b" -- sh -c 'echo ready > "$1"' sh "$demo/b"
+itl impact "$review" --match "$draft" "$other" --since "$parent" --protect "$check"
+```
+
+The checker regains support. The review and original draft stay open.
+Repeat `--match PRODUCER OTHER` to check several files on a single branch. The same observation can supply several matches.
+With `--since`, every producer must belong to the parent and every alternative must be new.
+Without it, both sides come from the selected head. You can select edits by ID or use the instruction query on the parent.
+`itl impact A --replace B` is shorthand for `itl impact A --match A B`. Do not mix the two forms.
+Each original file must intercept a changed path. A redundant match, repeated producer, unobserved file or circular justification stops the comparison.
+Different bytes are reported and grant no transfer. The caller still has to verify that each new command implemented the proposed experiment.
+
 ## Can I still defend one result?
 
 Save IDs up front with `itl id` and use `--once` to record them. Or find an existing invocation or pick in `itl replay`.
@@ -293,7 +322,7 @@ Choosing the earliest success keeps the original winner. Neither query waits in 
 
 Save `itl impact --head` before running an experiment. Keep this pin independently of the journal.
 `--at HEAD` reads exactly that revision, including commands that were still running.
-`--since PARENT` with `--replace` asks how a later observation changes support for the original outcomes.
+`--since PARENT` with `--replace` or `--match` asks how a later observation changes support for the original outcomes.
 It follows the new invocation's declared dependencies, leaving unrelated new work and late completions out of the comparison.
 Both pins must be full journal heads in one verified history. A replacement must have started after the parent.
 To reproduce a trial after more work arrives, use both pins.

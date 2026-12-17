@@ -270,7 +270,7 @@ impl Policy {
     }
 }
 
-fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option<TrialReview>,
+fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<TrialReview>,
            policy: &Policy, selected: &[Id]) -> Result<Answer> {
     let mut graph = Inventory::default();
     let mut calls = BTreeMap::new();
@@ -332,9 +332,12 @@ fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option
     let names = |ids: &[u32]| ids.iter().filter_map(|&i| w.steps[..total].get(i as usize)
         .map(|s| s.invocation)).collect::<Vec<_>>();
     let forecast = if trial.is_some() { Some(analyze(&mut index, &edit)?) } else { None };
-    if let Some(other) = replacement {
+    for (producer, other) in matches {
+        if !calls.get(producer).is_some_and(|&id| (id as usize) < total) {
+            return Err("the original output must belong to the selected parent".into());
+        }
         let artifact = |id: &Id| files.get(id).copied().ok_or("both invocations need a successful --output observation");
-        edit.replacements.push((artifact(&edits[0])?, artifact(&other)?));
+        edit.replacements.push((artifact(producer)?, artifact(other)?));
     }
     let result = if picks.is_empty() {
         index.analyze(&edit)
@@ -345,12 +348,14 @@ fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option
         index.choices(&edit.changed, &edit.withheld, &outputs)
     }.map_err(|error| match error {
         Invalid::Unsupported(_) => "replacement needs independent, complete evidence for both outputs".to_string(),
+        Invalid::Unaffected(_) => "the original output must intercept an affected path".to_string(),
+        Invalid::Duplicate(_) => "select at most one replacement per original output".to_string(),
         _ => format!("unsupported comparison {error:?}"),
     })?;
     let protection = if selected.is_empty() { None } else {
         let view = protect::View { workflow: &w, graph: &graph, receipts: &receipts, files: &files, total,
             explain: edits.is_empty() && !policy.active() };
-        Some(protect::review(view, selected, &edit, &result, !edits.is_empty() && replacement.is_none() && !policy.active(), &mut index)?)
+        Some(protect::review(view, selected, &edit, &result, !edits.is_empty() && matches.is_empty() && !policy.active(), &mut index)?)
     };
     let affected = |i| result.affected.binary_search(&i).is_ok();
     let incomplete = |s: &itl_standard::workflow::Step|
@@ -408,12 +413,13 @@ pub fn run(args: &[&str]) -> Result<()> {
     let mut instructions = None;
     let mut dir = None;
     let mut replacements = vec![];
+    let mut matches: Vec<(Id, Id)> = vec![];
     let (mut at, mut since) = (None, None);
     let (mut json, mut export, mut pin) = (false, false, false);
     let mut edits = vec![];
     let mut protected = vec![];
     let mut it = args.iter();
-    let usage = "expected itl impact ID... [--replace OTHER [--since PARENT]], --instructions FILE, --instructions-of ID or [--order earliest|listed] [--wait PICK CANDIDATE | --wait-all] [--protect ID] [--at HEAD] [--json] [--offline DIRECTORY]";
+    let usage = "expected itl impact ID... [--replace OTHER | --match PRODUCER OTHER] [--since PARENT], --instructions FILE, --instructions-of ID or [--order earliest|listed] [--wait PICK CANDIDATE | --wait-all] [--protect ID] [--at HEAD] [--json] [--offline DIRECTORY]";
     while let Some(&word) = it.next() {
         match word {
             "--instructions" if instructions.is_none() =>
@@ -432,6 +438,7 @@ pub fn run(args: &[&str]) -> Result<()> {
             "--at" if at.is_none() => at = Some(*it.next().ok_or(usage)?),
             "--since" if since.is_none() => since = Some(*it.next().ok_or(usage)?),
             "--replace" => replacements.push(it.next().ok_or(usage)?.parse()?),
+            "--match" => matches.push((it.next().ok_or(usage)?.parse()?, it.next().ok_or(usage)?.parse()?)),
             "--json" if !json => json = true,
             "--export" if !export => export = true,
             "--head" if !pin => pin = true,
@@ -439,21 +446,35 @@ pub fn run(args: &[&str]) -> Result<()> {
             _ => return Err(usage.into()),
         }
     }
-    let replacement = replacements.first().copied();
-    let valid = if policy.active() || instructions.is_some() {
-        policy.active() != instructions.is_some() && !pin && !export && edits.is_empty()
-            && replacement.is_none() && since.is_none()
+    let explicit = !matches.is_empty();
+    let shorthand = !replacements.is_empty();
+    let valid = if policy.active() {
+        instructions.is_none() && !pin && !export && edits.is_empty() && !explicit
+            && !shorthand && since.is_none()
+    } else if instructions.is_some() {
+        !pin && !export && edits.is_empty() && !shorthand && (since.is_none() || explicit)
     } else if pin {
-        !export && !json && edits.is_empty() && replacement.is_none() && at.is_none() && since.is_none()
+        !export && !json && edits.is_empty() && !shorthand && !explicit
+            && at.is_none() && since.is_none()
     } else if export {
-        !json && edits.is_empty() && since.is_some() == replacement.is_some()
-    } else if replacement.is_some() {
-        edits.len() == 1
+        !json && edits.is_empty() && !explicit && since.is_some() == shorthand
+    } else if explicit {
+        !edits.is_empty() && !shorthand
+    } else if shorthand {
+        replacements.len() == 1 && edits.len() == 1
     } else {
         (!edits.is_empty() || !protected.is_empty()) && since.is_none()
     };
-    if !valid || (!export && replacements.len() > 1) || (!protected.is_empty() && (pin || export)) {
+    if !valid || (!protected.is_empty() && (pin || export)) {
         return Err(usage.into());
+    }
+    if explicit {
+        // A single new observation can supply several old interfaces.
+        replacements.extend(matches.iter().map(|&(_, new)| new));
+        replacements.sort_unstable();
+        replacements.dedup();
+    } else if let (Some(&producer), Some(&other)) = (edits.first(), replacements.first()) {
+        matches.push((producer, other));
     }
     let history = match dir {
         Some(path) => Store::offline_history(path)?,
@@ -467,8 +488,8 @@ pub fn run(args: &[&str]) -> Result<()> {
         return Ok(());
     }
     let head = at.unwrap_or(&history.head().sha256);
-    let a = if let (Some(parent), Some(_)) = (since, replacement) {
-        let mut t = Trial::read_many(&history, parent, head, &replacements)?;
+    let (mut workflow, trial, evidence) = if let Some(parent) = since {
+        let t = Trial::read_many(&history, parent, head, &replacements)?;
         if export {
             let schema = if !t.additional.is_empty() { "itl-trial/v4" } else if !t.parent.arrivals.is_empty() || !t.arrivals.is_empty() { "itl-trial/v3" } else if t.parent.has_picks() || t.evidence.iter().any(|s| s.pick.is_some()) {
                 "itl-trial/v2"
@@ -481,9 +502,7 @@ pub fn run(args: &[&str]) -> Result<()> {
             updated: t.updated, excluded_starts: t.excluded_starts, extra_opaque: t.extra_opaque,
             before: vec![], restored: vec![],
         };
-        t.parent.revision = t.revision;
-        t.parent.steps.extend(t.evidence);
-        compare(t.parent, &edits, replacement, Some(review), &policy, &protected)?
+        (Workflow { revision: t.revision, ..t.parent }, Some(review), t.evidence)
     } else {
         let workflow = Workflow::at(&history, head)?;
         if export {
@@ -491,15 +510,18 @@ pub fn run(args: &[&str]) -> Result<()> {
             println!("{}", serde_json::json!({"schema":schema, "workflow":workflow}));
             return Ok(());
         }
-        let selected = instructions.map(|query| query.select(&workflow)).transpose()?;
-        let changes = selected.as_ref().map_or(&edits, |s| &s.matched);
-        if changes.is_empty() && selected.is_some() && !protected.is_empty() {
-            return Err("no matching instruction edit to review at this head".into());
-        }
-        let mut answer = compare(workflow, changes, replacement, None, &policy, &protected)?;
-        answer.instructions = selected;
-        answer
+        (workflow, None, Vec::new())
     };
+    // Resolve the question before attaching later evidence. Its inputs
+    // must not expand the set of originally selected invocations.
+    let selected = instructions.map(|query| query.select(&workflow)).transpose()?;
+    let changes = selected.as_ref().map_or(&edits, |s| &s.matched);
+    if changes.is_empty() && selected.is_some() && (!protected.is_empty() || explicit) {
+        return Err("no matching instruction edit to review at this head".into());
+    }
+    workflow.steps.extend(evidence);
+    let mut a = compare(workflow, changes, &matches, trial, &policy, &protected)?;
+    a.instructions = selected;
     if json {
         println!("{}", serde_json::to_string(&a)?);
     } else {

@@ -674,3 +674,17 @@ One checker declared only the draft file from that command. A second also declar
 Changing the intervening study reopened four commands. The eighth command used both files without that extra context.
 Matching its 14,090-byte draft restored only the file checker. The other three outcomes remained open.
 These declarations test the boundary. They do not attest to process isolation or reconstruct the contents of a conversation.
+
+## Can an edited reviewer supply a matching draft?
+
+The local trial above exposed a missing step in the command interface.
+An edit to the intervening review affects the draft, but the reviewer has no output file to compare.
+Use [`itl impact REVIEW --match DRAFT OTHER --since PARENT`](../../engine/cli/README.md#what-if-the-edit-is-earlier-than-the-file).
+The command resolves the original question before attaching the later observations, including when the caller selects by instruction bytes.
+It agreed with Python on the recovered file checker and on the mixed consumer that still needed the original context.
+
+In a separate local control, 18 original commands used a mixture of context and file dependencies.
+Ten subsequent attempts offered three different file contents, some with earlier prerequisites.
+Across 300 selections the CLI and the Python trial agreed on 244 accepted comparisons, including 132 with multiple pairs.
+Both refused the other 56. Accepted results agreed on first edits, affected outcomes, transferred and different bytes, and regained support.
+Both clients use the Rust index. Python independently checks each accepted comparison by topological replay.
