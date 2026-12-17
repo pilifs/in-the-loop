@@ -1089,6 +1089,70 @@ mod snapshot {
     }
 
     #[test]
+    fn coordinated_replay_preserves_offsets_across_snapshots_and_touches_each_slot_once() {
+        use itl_engine::journal::{history, history_from_snapshot};
+        use itl_engine::ReplayIndex;
+
+        let calls = Cell::new(0);
+        let rule = Sum { scale: 2, calls: &calls, drift: false };
+        let (mut log, mut saved) = (Vec::new(), Vec::new());
+        let events: Vec<_> = (0..18).map(|i| Event { run: i % 3, input: u64::from(i) }).collect();
+        let writer = Journal::create(Capture(&mut log), ID, rule).unwrap();
+        let writer = writer.commit(0, &events[..5]).unwrap().0;
+        let pin = writer.snapshot(&mut saved).unwrap();
+        let (writer, middle) = writer.commit(5, &events[5..11]).unwrap();
+        let (_, tip) = writer.commit(11, &events[11..]).unwrap();
+        let full = history(&log[..], ID, rule, tip.head()).unwrap();
+        let tail = history_from_snapshot(
+            Cursor::new(&log), ID, rule, Cursor::new(&saved), &pin, tip.head(),
+        ).unwrap();
+        let index = tail.index();
+        calls.set(0);
+        for bad in [vec![], vec![4, 5], vec![5, 18], vec![5, u64::MAX], vec![6, 5], vec![5, 6, 6]] {
+            let edits = bad.iter().map(|&n| (n, &99)).collect::<Vec<_>>();
+            assert!(index.edits(&edits, |_, _, _| panic!()).is_none());
+            let edits = bad.into_iter().map(|n| (n, 99)).collect();
+            assert!(tail.compare_edits(edits, |_| panic!()).is_err());
+        }
+        assert_eq!(calls.get(), 0);
+        let changes = vec![(8, 19), (10, 20), (11, 0), (17, 17)];
+        let mut expected = Vec::new();
+        let cold = full.compare_edits(changes.clone(), |step| {
+            let at = step.recorded.at;
+            assert_eq!(step.head, if at.offset < 11 { middle.head() } else { tip.head() });
+            assert_eq!(*step.original, at.offset);
+            assert_eq!(step.original != step.proposed, matches!(at.offset, 8 | 10 | 11));
+            if at.run != 0 {
+                expected.push((at, step.decision, step.effects.to_vec()));
+            }
+        }).unwrap();
+        let warm = tail.compare_edits(changes.clone(), |_| {}).unwrap();
+        for run in 0..3 {
+            assert_eq!(cold.state(run), warm.state(run));
+            assert_eq!(full.owner().state(run), tail.owner().state(run));
+        }
+        let edits = changes.iter().map(|(at, input)| (*at, input)).collect::<Vec<_>>();
+        calls.set(0);
+        let mut seen = Vec::new();
+        let states = index.edits(&edits, |at, d, fx| seen.push((at, d, fx.to_vec()))).unwrap();
+        assert_eq!(calls.get(), 9);
+        assert_eq!(seen, expected);
+        assert_eq!(states.iter().map(|s| (s.run, s.replayed)).collect::<Vec<_>>(), [(2, 5), (1, 4)]);
+        for state in states {
+            assert_eq!(Some(&state.state), cold.state(state.run));
+        }
+        assert!(ReplayIndex::from_events(&rule, 2, events.clone()).is_err());
+        let owned = ReplayIndex::from_events(&rule, 3, events).unwrap();
+        let mut seen = Vec::new();
+        let states = owned.edits(&edits, |at, d, fx| seen.push((at, d, fx.to_vec()))).unwrap();
+        assert_eq!(seen, expected);
+        assert_eq!(calls.get(), 9 + 12);
+        assert_eq!(states.len(), 2);
+        assert_eq!(owned.event(8).unwrap().input, 8);
+        assert!(owned.event(18).is_none());
+    }
+
+    #[test]
     fn an_index_rebuilds_only_the_edited_slot_from_the_verified_cut() {
         use itl_engine::journal::{history, history_from_snapshot};
 

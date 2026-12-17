@@ -1305,6 +1305,38 @@ Put histories sharing data in the same slot, including any possible future link.
 Rebuild for a change to routing, order, length or the rule itself.
 A single long chain can still require full replay. Compare against full execution regularly.
 
+### Change several inputs together
+
+Pass a nonempty list of strictly increasing partition offsets to `ReplayIndex::edits`.
+Both the sparse index and `History::compare_edits` reject a malformed set before running the rule.
+Neither can move an input to a different slot.
+
+```rust
+let index = history.index();
+let states = index.edits(&[(7, &first), (15, &second)], observe_changes)
+    .ok_or("invalid offsets")?;
+let candidate = history.compare_edits(vec![(7, first), (15, second)], observe_suffix)?;
+```
+
+* The index visits only affected slots, starting the observer at each slot's first edit. Two edits on one slot see each other's consequences. All callbacks stay in partition order. The returned states follow first-edit order and include the work of reconstructing each affected prefix.
+* The full comparison starts the observer at the first edit on **any** slot. It visits every later decision with its original request, receipt and enclosing journal head. Use it to audit the sparse result, including every effect and final state.
+* To retain a decoded input vector independently of the producer, use `ReplayIndex::from_events(&rule, slots, events)`. It starts at zero with default states. As with `owner.index`, verify the original decisions separately.
+
+The sparse path merges one cursor per touched slot. With K such slots and W events on them, it takes O(W log(K + 1)) work and O(K) auxiliary space besides the rule's state and effects.
+When both affected events and affected slots reach one eighth of their respective totals, the reader scans the tape once and still invokes the rule only on affected slots.
+The choice affects cost alone. A fresh dense run can be faster when changing most slots.
+
+Run the [coordinated lease experiment](examples/edits.rs) after building in release mode.
+
+```sh
+cargo build --locked --offline --release --manifest-path engine/Cargo.toml --example edits
+taskset -c 6 engine/target/release/examples/edits
+```
+
+Each proposal changes two ticks per chosen slot on the same predecoded million-event tape.
+The experiment compares the ordered decision and effect checksums and checks each final state against complete replay after every trial.
+Index construction is timed separately. Preparation of the inputs, recovery, signing and storage are outside the clock.
+
 ### Fork inside the verified tail
 
 Use [`history_from_snapshot`](src/journal/snapshot.rs) with the same arguments as `recover_from_snapshot` to review a late edit.

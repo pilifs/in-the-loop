@@ -1,4 +1,4 @@
-//! Reapply a single changed input in the complete verified context.
+//! Reapply changed inputs in the complete verified context.
 use super::{invalid, Event, Head, History, Owner, Receipt, Rule};
 use std::io;
 
@@ -14,20 +14,23 @@ pub struct Comparison<'a, R: Rule> {
 }
 
 impl<R: Rule, Start> History<R, Start> {
-    fn replay_edit(
+    fn replay_edits(
         &self,
-        offset: u64,
         prefix: impl FnOnce(u64) -> io::Result<Owner<R>>,
-        input: R::Input,
+        edits: Vec<(u64, R::Input)>,
         mut observe: impl FnMut(Comparison<'_, R>),
     ) -> io::Result<Owner<R>> {
-        if offset >= self.head.next {
-            return Err(invalid("edit outside verified history"));
+        let offset = edits.first().ok_or_else(|| invalid("empty edit set"))?.0;
+        if offset < self.first_offset() || edits.last().unwrap().0 >= self.head.next
+            || edits.windows(2).any(|pair| pair[0].0 >= pair[1].0)
+        {
+            return Err(invalid("unordered edit or offset outside verified history"));
         }
         let mut owner = prefix(offset)?;
-        let mut replacement = Some(input);
+        let mut replacements = edits.into_iter().peekable();
         for (event, recorded, head) in self.suffix(offset)? {
-            let change = replacement.take().map(|input| Event { run: event.run, input });
+            let change = replacements.next_if(|(at, _)| *at == recorded.at.offset)
+                .map(|(_, input)| Event { run: event.run, input });
             let next = change.as_ref().unwrap_or(event);
             owner.replay(recorded.at.offset, std::slice::from_ref(next), |_, decision, effects| {
                 observe(Comparison {
@@ -46,7 +49,16 @@ impl<R: Rule + Clone> History<R> {
     pub fn compare_edit(
         &self, offset: u64, input: R::Input, observe: impl FnMut(Comparison<'_, R>),
     ) -> io::Result<Owner<R>> {
-        self.replay_edit(offset, |n| self.prefix(n), input, observe)
+        self.compare_edits(vec![(offset, input)], observe)
+    }
+
+    /// Replace inputs at strictly increasing offsets, preserving routing.
+    /// Check the nonempty edit set before evaluating the prefix. Visit
+    /// every event from the earliest edit, including unaffected slots.
+    pub fn compare_edits(
+        &self, edits: Vec<(u64, R::Input)>, observe: impl FnMut(Comparison<'_, R>),
+    ) -> io::Result<Owner<R>> {
+        self.replay_edits(|n| self.prefix(n), edits, observe)
     }
 }
 
@@ -59,6 +71,15 @@ where
     pub fn compare_edit(
         &self, offset: u64, input: R::Input, observe: impl FnMut(Comparison<'_, R>),
     ) -> io::Result<Owner<R>> {
-        self.replay_edit(offset, |n| self.prefix(n), input, observe)
+        self.compare_edits(vec![(offset, input)], observe)
+    }
+
+    /// Replay a nonempty set of strictly increasing replacements from the
+    /// snapshot. All offsets must be in the verified tail. Visit the whole
+    /// suffix from the first edit, preserving original batch identities.
+    pub fn compare_edits(
+        &self, edits: Vec<(u64, R::Input)>, observe: impl FnMut(Comparison<'_, R>),
+    ) -> io::Result<Owner<R>> {
+        self.replay_edits(|n| self.prefix(n), edits, observe)
     }
 }

@@ -290,7 +290,8 @@ The host retains the generation pin separately from the event head. [Activation]
 Restart checks the pinned active generation and its suffix. A full audit follows the earlier segments and replays the original journal independent of the snapshots.
 It can resolve one uncertain append after the requested head with the same checks as full recovery.
 [Snapshot-backed history](engine/README.md#fork-inside-the-verified-tail) retains that tail for offline edits, with the original batch heads and request offsets.
-[A single edit](engine/src/journal/comparison.rs) keeps the original slots and compares the complete verified suffix, including unchanged decisions and proposed effects.
+[Journal comparison](engine/src/journal/comparison.rs) validates all edited positions before restoring the prefix.
+It keeps the original slots and compares the complete suffix from the first edit, including unchanged decisions and proposed effects.
 It returns an in-memory owner without a store. Only the original receipts have committed request IDs.
 [Incremental review](engine/README.md#follow-a-growing-journal) advances either kind of history from its verified head through complete successor frames.
 The reader stages touched slots and new groups privately until replay, the independent destination pin and the end of the update all agree.
@@ -302,7 +303,8 @@ The [journal example](engine/examples/evidence.rs) checks a prefix across an app
 [Incremental disclosure](engine/src/evidence/disclosure.rs) checks the earlier and latest roots together and requires every newly matching label.
 It retains earlier openings and rejects a changed prefix before updating the sparse view.
 The [bridge](engine/bridge/src/evidence.rs) locks one such view per cursor and checks the previous count on updates.
-For an edit at a fixed position, the [replay index](engine/src/indexed.rs) rebuilds the affected slot from its initial or snapshot state with original partition offsets.
+For [coordinated edits](engine/README.md#change-several-inputs-together), the [replay index](engine/src/indexed.rs) rebuilds each affected slot once from its initial or snapshot state.
+It observes each affected slot from its first edit in original partition order. The [lease experiment](engine/examples/edits.rs) compares the result with a complete run.
 The adapter must group all shared context in one slot and keep routing fixed. The [storage comparison](engine/examples/storage.rs) checks these edits against full replay.
 An audit of earlier decisions still replays the complete journal.
 For rules with one outstanding group per slot, the [pending projection](engine/src/journal/pending.rs) retains the original issuing positions and payloads under the writer lock.

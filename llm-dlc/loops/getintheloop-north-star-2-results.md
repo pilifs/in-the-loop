@@ -4,6 +4,30 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## What does a coordinated change cost?
+
+**Changing 16 inputs on eight independent histories replayed 1,021 of 1,048,576 events in 58 µs.** Full replay took 10.49 ms.
+The [lease experiment](../../engine/examples/edits.rs) changes two ticks on each selected slot. Each slot sees all its edits together.
+The warm [index](../../engine/README.md#change-several-inputs-together) preserves global event order and emits proposed effects only.
+All final states and the checksums of ordered observations agreed with complete replay.
+
+| Slots edited out of 8,192 | Events replayed by index | Warm index | Full replay |
+|---:|---:|---:|---:|
+| 1 | 130 | 5.22 µs | 13.08 ms |
+| 8 | 1,021 | 58.49 µs | 10.49 ms |
+| 64 | 8,197 | 1.96 ms | 9.76 ms |
+| 2,048 | 262,031 | 6.59 ms | 10.51 ms |
+| 8,192 | 1,048,576 | 10.97 ms | 5.05 ms |
+
+Index construction took 8.14 ms once after decoding. Values are medians of 31 alternating pairs after five warmups in a release build on CPU 6.
+Timings include collecting the observation checksums. They exclude preparing the tapes, checking final states, storage, authentication and dispatch.
+A broad edit scans the tape directly to avoid merging thousands of cursors. Complete replay still wins when every slot changes.
+
+An independent Rust client compared the full sequence of decisions, effect lists and final states on all 109,788 nonempty proposals through six events on three slots, with two different starting offsets.
+It also checked 10,000 random proposals at seeds 42 and 20261217.
+Invalid inputs, including repeated or unordered offsets, invoked no transition.
+The [journal test](../../lib/tests/event_engine.rs) checks the same edits from a full import, a snapshot cut and a separately retained tape.
+
 ## Can a reader recover the same requests after an interrupted exchange?
 
 **All 15 resume points reproduced the same remaining updates and final decision in both readers.**
