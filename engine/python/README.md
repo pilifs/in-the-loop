@@ -517,7 +517,7 @@ If no set suffices, `cost` is `None`. Inspect `blocked` and the first blocked cl
 
 Each price is a positive 32-bit integer in your units for obtaining **one independent matching output**.
 Only price feasible experiments on byte observations with complete reference evidence. Leave other outputs unpriced.
-Use `"bytes/" + invocation` as the key on local histories. Start from a forecast without replacements.
+Use `"bytes/" + invocation` as the key on local histories.
 The Rust solver finds a minimum cut through the priced observations. Python checks that the selected matches would cover all paths,
 and verifies a flow of equal cost from edits to protected inputs. Each unit must pass a selected observation, which can carry at most its price.
 This lower bound establishes the minimum over the offered observations and additive prices, even with shared paths.
@@ -527,6 +527,24 @@ It gives no execution authority or prediction of a match. An experiment can fail
 Use an [observed trial](#learn-from-one-later-observation) to check an actual result.
 
 To reproduce a proposal, compare its `plan.receipt()` with one generated from the same independently selected forecast, protected claims, prices and budget.
+
+### What is still worth matching?
+
+Ask the same question on a checked return. For example, add an independent copy of the left report to the inventory above.
+
+```python
+copy = Node("copy", kind="artifact", sha256=sha256(b"left report").hexdigest())
+with History([*steps, copy], claims, revision="prices/v2") as h:
+    after = h.fork(["setup"], replace={"left report": "copy"})
+    remaining = after.plan_matches(preserve=["a", "b"], costs=prices)
+    print(remaining.outputs, remaining.cost, remaining.potential)  # ('right report',) 4 ('b',)
+```
+
+The left report already matches. Four units for the other report now beat five for a shared input.
+Use `result.after.plan_matches(...)` on a returned trial or `progress.after.plan_matches(...)` between returns.
+Prices apply to **new independent supplies**. A previous mismatch earns no credit.
+Leave the output unpriced if no further independent source exists. This calculation assumes no launch prerequisites.
+Keep the trial or progress receipt alongside the proposal to check how the matches were observed.
 
 ## Compare experiments across proposals
 

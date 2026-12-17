@@ -275,8 +275,11 @@ pub(super) fn least_cost(
     for (i, price) in prices.iter().enumerate() {
         let out = 2 * i + 1;
         if side[2 * i] && !side[out] {
-            plan.cost += u64::from((*price)?);
-            plan.outputs.push(i as u32);
+            let cost = (*price)?;
+            if cost != 0 { // A verified transfer needs no further experiment.
+                plan.cost += u64::from(cost);
+                plan.outputs.push(i as u32);
+            }
         }
         for edge in &graph.0[out] {
             if edge.to >= source || edge.to == 2 * i { continue; }

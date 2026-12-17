@@ -268,6 +268,9 @@ def check_request(binary):
         first, last = request.status(path)["starts"]
         partial = request.progress(path)
         assert partial.outstanding == (b,) and partial.starts[a].output == "same"
+        more = partial.after.plan_matches(preserve=plan.preserve, costs={"bytes/" + b: 2})
+        assert more.cost == 2 and more.potential == (check,)
+        assert partial.after.history._worker is None
         assert partial.after.status(check) == "reopened" and partial.restored == (early,)
         assert request.check_progress(partial.receipt(), path, at=partial.revision).outstanding == (b,)
         refused(lambda: alternative.progress(foreign))
@@ -519,7 +522,8 @@ def check_plans(binary):
         return Node(key, [parent], kind="artifact", sha256="a" * 64)
 
     nodes = [Node("setup"), artifact("common", "setup"), Node("left", ["common"]),
-             Node("right", ["common"]), artifact("x", "left"), artifact("y", "right")]
+             Node("right", ["common"]), artifact("x", "left"), artifact("y", "right"),
+             Node("copy", kind="artifact", sha256="a" * 64)]
     claims = [Claim("a", ["x"]), Claim("b", ["y"]), Claim("c", ["x", "y"]),
               Claim("d", ["x"], ["setup"]), Claim("e", [])]
     costs = {"common": 5, "x": 3, "y": 4}
@@ -538,6 +542,15 @@ def check_plans(binary):
         assert left.cost == 3 and not left.within_budget and left.outputs == ("x",)
         split = h.fork(["setup", "left"]).plan_matches(preserve=["c"], costs=costs)
         assert split.outputs == ("x", "y") and split.cost == 7
+        partial = h.fork(["setup"], replace={"x": "copy"})
+        remaining = partial.plan_matches(preserve=["c"], costs=costs)
+        assert remaining.cost == 4 and remaining.outputs == ("y",) and remaining.potential == ("b", "c")
+        assert partial.plan_matches(preserve=["a"], costs=costs).cost == 0
+        assert partial.plan_matches(preserve=["c"], costs={}).path == ("setup", "common", "right", "y")
+        assert partial.plan_matches(preserve=["d"], costs=costs).path == ("setup",)
+        # The old minimum of five would still have a feasible flow on the original graph.
+        refused(lambda: _check_minimum(partial, costs, targets, both.outputs, 5, both.flow))
+        refused(lambda: _check_minimum(partial, costs, targets, ("x",), 3, remaining.flow))
         assert h.fork().plan_matches(preserve=["c"], costs=costs).cost == 0
         for key in ["d", "e"]:
             blocked = f.plan_matches(preserve=[key], costs=costs)

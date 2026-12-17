@@ -422,9 +422,25 @@ impl Forks {
     /// Cover every path from an edit to a protected observation. Failure
     /// to cover a path, or incomplete protected input, returns None.
     pub fn plan_matches(&mut self, query: &MatchRequest) -> Result<Option<MatchPlan>, Invalid> {
-        self.reset();
-        self.spread(&query.withheld, GAP, GAP)?;
-        self.spread(&query.changed, EDIT, INHERITED)?;
+        self.plan_after(query, &[])
+    }
+
+    /// Price *additional* independent evidence. Recheck the whole branch
+    /// before crediting any transfer. An unequal observation earns nothing.
+    /// A price on that output offers another, independently supplied file.
+    pub fn plan_after(
+        &mut self, query: &MatchRequest, replacements: &[(u32, u32)],
+    ) -> Result<Option<MatchPlan>, Invalid> {
+        if replacements.is_empty() {
+            self.reset();
+            self.spread(&query.withheld, GAP, GAP)?;
+            self.spread(&query.changed, EDIT, INHERITED)?;
+        } else {
+            self.analyze(&Edit {
+                changed: query.changed.clone(), withheld: query.withheld.clone(),
+                replacements: replacements.to_vec(),
+            })?;
+        }
         let mut prices = vec![None; self.children.len()];
         for &(id, cost) in &query.costs {
             let pin = self.bytes.get(id as usize).ok_or(Invalid::Graph(Error::Unknown(id)))?;
@@ -442,6 +458,12 @@ impl Forks {
             missing |= mask & (BASE | GAP) != 0;
         }
         if missing { return Ok(None); }
+        // Every verified equality already stops the edit for all file
+        // consumers. Zero capacity also excludes those paths from the
+        // lower-bound flow, including when their source needed a transfer.
+        for &id in &self.touched {
+            if self.marks[id as usize] & MATCH != 0 { prices[id as usize] = Some(0); }
+        }
         Ok(super::closure::least_cost(&self.children, &query.changed, &query.protect, &prices))
     }
 }

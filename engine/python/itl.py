@@ -1858,10 +1858,9 @@ class Impact:
         """Cheapest set of independently matching outputs that could protect every claim.
 
         Prices are positive integer units. This asks what to observe, never
-        predicts success and never grants support. Use a forecast without transfers.
+        predicts success and never grants support. Already verified transfers
+        need no further work. Prices offer new independent observations.
         """
-        if self.replacements:
-            raise ValueError("plan on a forecast before selecting replacements")
         if budget is not None and (type(budget) is not int or budget < 0):
             raise ValueError("budget must be a nonnegative integer")
         h = self.history
@@ -1875,12 +1874,19 @@ class Impact:
             if key in self.incomplete:
                 raise ValueError(f"output {key} lacks reusable reference bytes")
         forecast = self.receipt()
-        h.check(forecast)
         assumption = sha256(forecast).hexdigest(), tuple(sorted(prices.items()))
         query = dict(changed=h._indices(self.changed), withheld=h._indices(self.withheld),
                      costs=[[h._ids[k], price] for k, price in assumption[1]],
                      protect=h._indices(sorted(targets)))
-        raw = h._send(dict(plan=query))["plan"]
+        packet = dict(plan=query)
+        if self.replacements:
+            packet["replacements"] = [h._indices(p) for p in self.replacements]
+        # A returned fresh comparison owns a closed trial. Reuse an open
+        # index when possible, otherwise reopen just for this question.
+        from contextlib import nullcontext
+        with nullcontext() if h._worker is not None else h:
+            h.check(forecast)
+            raw = h._send(packet)["plan"]
         # An empty primary set is a gap in claim binding, independent of
         # whether every context path can be covered.
         if raw is None or any(not h.claims[k].evidence for k in keys):
@@ -2004,6 +2010,7 @@ class MatchPlan:
 def _unprotected(impact, keys, cuts):
     """Conditional propagation, kept separate from all observation receipts."""
     h = impact.history
+    cuts = set(cuts).union(a for a, _ in impact.transferred)
     # One witness for a missing input or an uncovered edit. A local edit
     # remains an independent obstacle if an earlier difference is covered.
     via = dict.fromkeys(impact.changed)
@@ -2046,11 +2053,14 @@ def _check_minimum(impact, prices, targets, outputs, cost, flow, *, edges=None):
     charged = defaultdict(int)
     incoming, outgoing = defaultdict(int), defaultdict(int)
     changes = set(impact.changed)
+    credited = {a for a, _ in impact.transferred}
+    if not credited.isdisjoint(outputs):
+        raise ValueError("verified transfers cannot be charged again")
     parents = {}
     for a, b, amount in flow:
         if b not in parents:
             parents[b] = set(impact.history.nodes[b].needs)
-        if a not in parents[b] or type(amount) is not int or amount <= 0:
+        if b in credited or a not in parents[b] or type(amount) is not int or amount <= 0:
             raise ValueError("invalid flow edge")
         outgoing[a] += amount
         incoming[b] += amount

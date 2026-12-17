@@ -38,7 +38,7 @@ fn analyze(index: &mut Forks, edit: &Edit) -> Result<Impact> {
 enum Query {
     Edit(Edit),
     Offers { offers: Edit },
-    Matches { plan: MatchRequest },
+    Matches { plan: MatchRequest, #[serde(default)] replacements: Vec<(u32, u32)> },
     Singles { singles: SingleMatches },
     Matching { matching: Vec<Matching> },
     Select { select: Vec<Selection> },
@@ -134,7 +134,7 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
                     Ok(counts) => serde_json::to_writer(&mut output, &counts)?,
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": format!("invalid experiments {err:?}")}))?,
                 },
-                Query::Matches { plan } => match table.plan_matches(&plan) {
+                Query::Matches { plan, replacements } => match table.plan_after(&plan, &replacements) {
                     Ok(plan) => serde_json::to_writer(&mut output, &Proposal { plan })?,
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": format!("invalid proposal {err:?}")}))?,
                 },

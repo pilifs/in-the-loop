@@ -112,6 +112,32 @@ fn cheapest_shared_observations_agree_with_all_subsets_and_joins() {
 }
 
 #[test]
+fn remaining_prices_count_only_live_paths_after_checked_transfers() {
+    use itl_engine::dependencies::forks::MatchRequest;
+    // 0 edits both files 1 and 2. They meet at 3, whose file 4 is
+    // another option. An independent match at 1 makes 5 usable at 2.
+    let graph = Graph::new(&[vec![], vec![0], vec![0], vec![1, 2], vec![3],
+                             vec![1], vec![], vec![]]).unwrap();
+    let files = [1, 2, 4, 5, 6, 7].map(|id| (id, [u8::from(id == 7); 32]));
+    let mut index = Forks::new(&graph, &[], &files).unwrap();
+    let mut q = MatchRequest { changed: vec![0], withheld: vec![], protect: vec![4],
+                               costs: vec![(1, 6), (2, 3), (4, 5)] };
+    let paid = index.plan_after(&q, &[(1, 6)]).unwrap().unwrap();
+    assert_eq!((paid.cost, paid.outputs), (3, vec![2]));
+    assert!(paid.flow.iter().all(|&(_, to, _)| to != 1));
+    assert_eq!(index.plan_after(&q, &[(1, 7)]).unwrap().unwrap().cost, 5);
+    assert!(index.plan_after(&q, &[(2, 5)]).is_err());
+    q.costs.clear();
+    let free = index.plan_after(&q, &[(2, 5), (1, 6)]).unwrap().unwrap();
+    assert_eq!((free.cost, free.outputs, free.flow), (0, vec![], vec![]));
+    assert_eq!(index.plan_matches(&q), Ok(None));
+    q.withheld.push(6);
+    assert!(index.plan_after(&q, &[(1, 6)]).is_err());
+    q.withheld = vec![2];
+    assert_eq!(index.plan_after(&q, &[(1, 6)]), Ok(None));
+}
+
+#[test]
 fn the_deciding_order_is_explicit_and_a_missing_candidate_never_loses_by_default() {
     use itl_engine::selection::{Candidate::*, Decision, Order, Selection};
     let states = [Pending, Rejected, Eligible(0), Eligible(1), Eligible(u64::MAX), Missing];
