@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T22:11:31.570Z",
-  "duration_seconds": 26257,
+  "ended": "2026-12-17T22:14:29.168Z",
+  "duration_seconds": 26435,
   "stats": {
     "turns": 14,
-    "api_calls": 2046,
-    "tool_calls": 3669,
+    "api_calls": 2060,
+    "tool_calls": 3698,
     "tool_errors": 31,
     "compactions": 13,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 3795292,
-      "output_tokens": 904153,
-      "cache_read_input_tokens": 382987280,
+      "input_tokens": 3821597,
+      "output_tokens": 910832,
+      "cache_read_input_tokens": 385661795,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1870,
-    "Bash": 1647,
-    "apply_patch": 85,
+    "exec": 1884,
+    "Bash": 1659,
+    "apply_patch": 88,
     "spawn_agent": 44,
     "followup_task": 19,
     "send_message": 4
@@ -264,24 +264,24 @@
     {
       "index": 13,
       "started": "2026-12-17T22:01:01.242Z",
-      "ended": "2026-12-17T22:11:31.570Z",
+      "ended": "2026-12-17T22:14:29.168Z",
       "turns": 1,
-      "api_calls": 55,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 174993,
-        "output_tokens": 24141,
-        "cache_read_input_tokens": 6684154,
+        "input_tokens": 201298,
+        "output_tokens": 30820,
+        "cache_read_input_tokens": 9358669,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 180977
+      "peak_context_tokens": 206604
     }
   ],
   "log": {
-    "sha256": "fa5be24dca0a90f7fc2e16f294eadb19a1f6f495d8abcb160126eb00a3b439ea",
-    "bytes": 29763440,
-    "lines": 16765,
+    "sha256": "29a067674bcca4e3b5088c30cffbcb8c50f59a5bc647016d0cb69a586f5452ac",
+    "bytes": 29963915,
+    "lines": 16889,
     "gzip_bytes": null,
-    "cutId": "582e4b92eefc62a975250aa14f55054c0ef4d5d6b145965ea1ee180b178eae2c",
+    "cutId": "f5fe09510203bca4d39851dd50d3b93065ac130140fea90718455cbf396449b6",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -758,6 +758,14 @@
       "summary": "Check competing returns against the experiments we selected",
       "body": "The Rust fork index checks competing suppliers before crediting any file in the batch. The Python client compares recorded input declarations with the selected procedures, verifies each source and carries earlier returns into subsequent rounds. An offline review can distinguish a missing attempt, declaration mismatch, changed source and different file. The changed selection passed 640 tests. Independent enumeration agreed on 61,378 candidate returns. A private 20-start review recovered eight of the 21 protected pairs in two rounds, with five supported at the start.",
       "log_sha256": "fa5be24dca0a90f7fc2e16f294eadb19a1f6f495d8abcb160126eb00a3b439ea"
+    },
+    {
+      "change_id": "mtrpxnwzknzkysvnwonkrzxrzprloyqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain every file behind a selection, including rejected retries",
+      "body": "SelectionReview.explain traces both file origins, original and proposed rules, candidate eligibility, observed arrivals and declared omissions. Its checks identify missing files and incomplete evidence by candidate. The value trace and existing selection receipts stay unchanged. The changed selection passed 225 tests. On 67 historical project reviews, independently withholding each of 1,300 observations reproduced the traced dependencies of all 25 supported counts that switched supplier, with 209 losses of support across 32,500 comparisons.",
+      "log_sha256": "29a067674bcca4e3b5088c30cffbcb8c50f59a5bc647016d0cb69a586f5452ac"
     }
   ],
   "logs": {
@@ -1289,6 +1297,15 @@
       "lines": 16765,
       "gzip_bytes": null,
       "cutId": "582e4b92eefc62a975250aa14f55054c0ef4d5d6b145965ea1ee180b178eae2c",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "29a067674bcca4e3b5088c30cffbcb8c50f59a5bc647016d0cb69a586f5452ac": {
+      "url": null,
+      "bytes": 29963915,
+      "lines": 16889,
+      "gzip_bytes": null,
+      "cutId": "f5fe09510203bca4d39851dd50d3b93065ac130140fea90718455cbf396449b6",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

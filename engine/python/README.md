@@ -482,6 +482,31 @@ The proposed graph includes each inspected file. An attempt to inspect a file th
 The v4 selection receipt binds the requirements, rankings, waits, exclusions and full comparison.
 This checks a proposed policy on recorded files. Other inputs to a publication decision still need their own evidence.
 
+### Why did a rejected candidate matter?
+
+A consumer of the total may rely on an entirely different file to decide which total to use.
+Ask for the selection evidence even when the total stayed supported.
+
+```python
+trace = narrow.explain("count")
+print(trace.status, trace.decisions["pick"])
+print(trace.original["pick"].order, trace.proposed["pick"].order)
+for check in trace.checks():
+    print(check.candidate, check.output, check.status)
+print([n.id for n in trace.observations])
+```
+
+The retry's details differ, so the rule excluded it. Withhold `details/retry` and the choice becomes unknown.
+`trace.checks()` lists each eligible candidate and required file, including an explicit `missing file`
+when there is no source. Individual comparisons can still succeed when a gap prevents a decision.
+`trace.withheld` lists only the caller's omissions in this claim's evidence.
+
+The proposed candidates include any observed arrivals through the chosen boundary, before file exclusions.
+Inspect `trace.windows` for the receipts and `trace.excluded` for the completed filter.
+`trace.observations` includes both file origins and the decision inputs in inventory order, once each,
+including those behind earlier selections. For just the value delivered to the consumer, use
+`narrow.impact.support("count")`. Both views are derived from the same checked selection receipt.
+
 ## Wait for a pending result
 
 After the [two-terminal example](../cli/README.md#what-if-we-waited), use the same IDs and saved head.

@@ -890,6 +890,11 @@ def check_chained_choices(binary):
         assert new.impact.first == {"P", "Q"}
         assert {n.id for n in new.impact.support("check")} == {
             "B", "bytes/B", "bytes/P", "D", "bytes/D", "bytes/Q", "check"}
+        trace = new.explain("check")
+        assert trace.status == "supported" and set(trace.decisions) == {"P", "Q"}
+        assert set(trace.outputs) == {"bytes/P", "bytes/Q"} and not list(trace.checks())
+        assert {n.id for n in trace.observations} == set(h.nodes) - {"mixed"}
+        assert new.explain("mixed").status == "reopened"
         for result in [old, new]:
             assert h.check(result.receipt(), expected=result.question).receipt() == result.receipt()
         refused(lambda: h.check(old.receipt(), expected=new.question))
@@ -1046,6 +1051,17 @@ def check_matching(binary):
         assert data.excluded == {"pick": {"latest": ("data",)}}
         assert data.outputs["report"].status == "different" and data.outputs["data"].status == "matched"
         assert "config" in data.impact.history.required(["pick"]) and "config" not in h.required(["pick"])
+        trace = data.explain("counts")
+        assert trace.status == "supported" and trace.outputs["counts"].status == "matched"
+        assert trace.original["pick"].order == "earliest" and trace.proposed["pick"].order == "listed"
+        assert trace.excluded == data.excluded
+        assert {n.id for n in trace.observations} == {
+            "counts", "counts/base", "counts/middle", "pick", "base", "middle", "latest",
+            "data/latest", "data/middle", "data/base", "config"}
+        assert [(x.candidate, x.output, x.status) for x in trace.checks()] == [
+            ("latest", "data", "different"), ("middle", "data", "matched"), ("base", "data", "matched")]
+        assert all(x.reference == "data/base" and x.source == "data/" + x.candidate for x in trace.checks())
+        assert list(h.check(data.receipt()).explain("counts").checks()) == list(trace.checks())
         assert h.check(data.receipt(), expected=data.question).excluded == data.excluded
         refused(lambda: h.check(data.receipt(), expected=counts.question))
         refused(lambda: h.check(data.receipt().replace(b'"latest":["data"]', b'"latest":[]')))
@@ -1058,6 +1074,12 @@ def check_matching(binary):
             gap = h.reselect("listed", require_match=["data"], withhold=[k])
             assert not gap.excluded and gap.decisions["pick"].status == "unknown"
             assert gap.impact.status("data") == "unknown" and not gap.impact.transferred
+            trace = gap.explain("counts")
+            assert trace.withheld == (k,) and trace.status == "unknown"
+            assert [x.source for x in trace.checks() if x.status == "incomplete source"] == [
+                k if k != "config" else "data/latest"]
+            if k == "data/base":
+                assert sum(x.status == "unavailable reference" for x in trace.checks()) == 2
             assert h.check(gap.receipt()).decisions == gap.decisions
         # A missing unexamined file cannot exclude a candidate.
         assert h.reselect("listed", require_match=["counts"], withhold=["config"]).decisions == counts.decisions
@@ -1071,7 +1093,12 @@ def check_matching(binary):
         refused(lambda: h.reselect("listed", require_match=["data"]))
     partial = Output("data", "pick", {"base": "data/base", "middle": "data/middle"})
     with history([outputs[0], partial, outputs[2]]) as h:
-        assert h.reselect("listed", require_match=["data", "counts"]).decisions["pick"].status == "unknown"
+        review = h.reselect("listed", require_match=["data", "counts"])
+        assert review.decisions["pick"].status == "unknown"
+        trace = review.explain("report")
+        assert trace.status == "unknown" and not trace.withheld
+        missing, = [x for x in trace.checks() if x.status == "missing file"]
+        assert (missing.choice, missing.candidate, missing.output, missing.source) == ("pick", "latest", "data", None)
     # A different choice can be the reason the guard cannot run.
     other = Choice("other", [("Y", 2), ("X", 1)])
     steps = [Node("X"), Node("Y")] + [replace(n, needs=["other"]) if n.id == "config" else n for n in nodes]
@@ -1079,6 +1106,7 @@ def check_matching(binary):
         unresolved = h.reselect("listed", require_match=["data"])
         assert unresolved.decisions["pick"].status == "unknown" and not unresolved.excluded
         assert unresolved.impact.first == {"other"} and not unresolved.impact.transferred
+        assert next(unresolved.explain("report").checks()).status == "changed source"
 
 
 def check_arrivals(binary):
@@ -1113,7 +1141,14 @@ def check_arrivals(binary):
         assert "done/failed" in {n.id for n in middle.impact.support("review")}
         assert "done/preferred" not in {n.id for n in middle.impact.support("review")}
         assert "done/failed" not in h.required(["review"])
+        trace = middle.explain("read")
+        assert trace.windows == {"cite": w} and trace.decisions.keys() == {"cite"}
+        assert dict(trace.original["cite"].candidates)["middle"] == "pending"
+        assert dict(trace.proposed["cite"].candidates)["middle"] == 7
+        assert {k.id for k in trace.observations if k.id.startswith("done/")} == {"done/failed", "done/middle"}
         guarded = h.reselect(wait_for={"cite": "preferred"}, require_match=["bytes/cite"])
+        assert [(x.candidate, x.status) for x in guarded.explain("read").checks()] == [
+            ("preferred", "different"), ("middle", "matched"), ("first", "matched")]
         assert guarded.excluded == {"cite": {"preferred": ("bytes/cite",)}}
         assert peer.check(guarded.receipt(), expected=guarded.question).decisions["cite"].proposed == "middle"
         assert guarded.impact.status("read") == "supported"

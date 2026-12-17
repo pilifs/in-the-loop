@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections import defaultdict, deque
 from contextlib import nullcontext
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from graphlib import CycleError, TopologicalSorter
 from hashlib import sha256
 import json
@@ -204,6 +204,65 @@ class FileChange:
 
 
 @dataclass(frozen=True)
+class FileCheck:
+    """One eligible candidate's file under a selection requirement."""
+    choice: str
+    candidate: str
+    output: str
+    source: str | None
+    reference: str | None
+    status: str
+
+
+@dataclass(frozen=True)
+class SelectionEvidence:
+    """Evidence needed to explain a claim, including the selection itself."""
+    status: str
+    observations: tuple[Node, ...]
+    decisions: MappingProxyType
+    original: MappingProxyType
+    proposed: MappingProxyType
+    excluded: MappingProxyType
+    outputs: MappingProxyType
+    windows: MappingProxyType
+    withheld: tuple[str, ...]
+    _review: SelectionReview = field(repr=False)
+
+    def checks(self):
+        """Inspect required file comparisons, including holes in sparse rows.
+
+        A single file comparison does not establish the entire decision.
+        Do not materialize the candidate × file matrix for a sparse history.
+        """
+        review = self._review
+        impact = review.impact
+        for name in review.require_match:
+            output = review._inventory.outputs[name]
+            key = output.choice
+            if key not in self.decisions:
+                continue
+            sources = dict(output.sources)
+            reference = sources.get(self.decisions[key].previous)
+            for candidate, rank in self.proposed[key].candidates:
+                if type(rank) is not int:
+                    continue
+                source = sources.get(candidate)
+                if source is None:
+                    status = "missing file"
+                elif source in impact.incomplete:
+                    status = "incomplete source"
+                elif source in impact.affected:
+                    status = "changed source"
+                elif reference is None or reference in impact.incomplete or reference in impact.affected:
+                    status = "unavailable reference"
+                elif impact.history.nodes[source].sha256 == impact.history.nodes[reference].sha256:
+                    status = "matched"
+                else:
+                    status = "different"
+                yield FileCheck(key, candidate, name, source, reference, status)
+
+
+@dataclass(frozen=True)
 class SelectionReview:
     impact: Impact
     decisions: MappingProxyType
@@ -217,6 +276,37 @@ class SelectionReview:
     outputs: MappingProxyType
     require_match: tuple[str, ...]
     excluded: MappingProxyType
+    _inventory: History = field(repr=False)
+    _scenarios: MappingProxyType = field(repr=False)
+
+    def explain(self, claim):
+        """Explain a selection including both file origins and the choice inputs.
+
+        Impact.support follows the effective value. To justify a transfer we
+        also need the old digest, each decision's visible inputs and every
+        proposed source. Walk the union once, including chained transfers.
+        """
+        h = self.impact.history
+        todo = list(h.claims[claim].needs)
+        seen = set()
+        while todo:
+            k = todo.pop()
+            if k in seen:
+                continue
+            seen.add(k)
+            todo.extend(h.nodes[k].needs)
+            if k in self.outputs and self.outputs[k].proposed is not None:
+                todo.append(self.outputs[k].proposed)
+
+        ordered = sorted(seen, key=h._ids.__getitem__)
+
+        def relevant(rows):
+            return MappingProxyType({k: rows[k] for k in ordered if k in rows})
+
+        return SelectionEvidence(self.impact.status(claim), tuple(h.nodes[k] for k in ordered),
+                                 relevant(self.decisions), relevant(self._inventory.choices), relevant(self._scenarios),
+                                 relevant(self.excluded), relevant(self.outputs), relevant(self.windows),
+                                 tuple(k for k in self.withheld if k in seen), self)
 
     def _waits(self):
         return {key: w.until for key, w in self.windows.items() if w.until is not None}
@@ -821,7 +911,7 @@ class History:
         visible = {k: MappingProxyType(rows) for k, rows in excluded.items() if decisions[k].status != "unknown"}
         return SelectionReview(impact, MappingProxyType(decisions), order, edits, withhold,
                                self.pin, MappingProxyType(windows), wait_all, chain, MappingProxyType(results),
-                               required, MappingProxyType(visible))
+                               required, MappingProxyType(visible), self, MappingProxyType(scenarios))
 
     def _selection_impact(self, branch, before, after, withheld, chain):
         changed = [key for key in before if before[key] != after[key] and after[key] != "unknown"]
