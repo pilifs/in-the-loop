@@ -58,3 +58,34 @@ impl Exchange {
         serde_json::to_vec(&(decision, pending)).ok()
     }
 }
+
+// One call per maximal history, independent of the number of earlier
+// cuts. The host supplies only commitments from the authenticated replay.
+use itl_engine::journal::copies::{Cut, Plan as Reconciliation};
+
+pub type Cuts = Vec<(u64, String)>;
+pub struct Copies(Mutex<Option<Reconciliation>>);
+
+fn cuts(rows: Cuts) -> Option<Vec<Cut>> {
+    rows.into_iter().map(|(bytes, pin)| Some(Cut { bytes, sha256: digest(&pin)? })).collect()
+}
+
+impl Copies {
+    pub fn new(rows: Cuts) -> Option<Self> {
+        Some(Self(Mutex::new(Some(Reconciliation::new(cuts(rows)?).ok()?))))
+    }
+
+    pub fn advance(&self, path: Option<(usize, Cuts)>) -> Option<Vec<u8>> {
+        let mut slot = self.0.lock().ok()?;
+        let plan = slot.as_mut()?;
+        if let Some((copy, rows)) = path {
+            if let Err(reason) = plan.accept(copy, &cuts(rows)?) {
+                return serde_json::to_vec(&reason).ok();
+            }
+        }
+        if let Some(copy) = plan.next_copy() {
+            return Some(copy.to_string().into_bytes());
+        }
+        serde_json::to_vec(&slot.take()?.finish().ok()?).ok()
+    }
+}

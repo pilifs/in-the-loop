@@ -569,6 +569,11 @@ With [`--save-series`](llm-dlc/tools/loop_review/proposal.md#reopen-the-review-a
 The follower writes the series after the final checks, including on a verified interruption.
 The [series adapter](llm-dlc/tools/loop_review/series.py) also packs whole files or writes an extension against a pinned base.
 Both readers restore an independently pinned member for review or restart. Only the ordinary verifier can accept the signed exchange.
+For [overlapping copies](llm-dlc/tools/loop_review/proposal.md#reconcile-copies-from-different-readers), the adapter first hashes every file or audits every series member.
+The [Rust planner](engine/src/journal/copies.rs) asks for one replay per maximal copy and matches submitted digests only at verified record boundaries.
+It maps every copy to a position and reports each fork within one authenticated registration.
+The witness adapter distinguishes the signed envelope from the event using its canonical byte span.
+The [review reader](llm-dlc/tools/loop_review/proposal.py) withholds acceptance on any split and releases the comparison only after all paths verify.
 The [browser](llm-dlc/tools/loop_review/page.py) switches between the verified reports and their source diffs.
 The [combined review](llm-dlc/tools/loop_review/combine.md) checks one budget edit and one warning edit on the same observations.
 Its [reader](llm-dlc/tools/loop_review/combination.py) regenerates both rules from their declarations and identifies changed warnings that lose their supporting worker response.

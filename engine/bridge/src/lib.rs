@@ -48,6 +48,7 @@ fn digest(s: &str) -> Option<[u8; 32]> {
 
 enum Prepared {
     Series(series::Cursor),
+    Copies(feed::Copies),
     Handoff(Mutex<Option<Attempt>>),
     Log(Mutex<continuity::Log>),
     Watch(Mutex<itl_engine::turns::Watch>),
@@ -74,6 +75,7 @@ enum Prepared {
 #[derive(Deserialize)]
 enum Prepare<'a> {
     Series,
+    Copies(feed::Cuts),
     Handoff(String, String, Grant, String),
     PromptWatch(#[serde(borrow)] observations::Arrivals<'a>, Vec<observations::Edits>,
                 #[serde(default)] Vec<Option<u32>>, #[serde(default)] Vec<(observations::Link, bool)>),
@@ -119,6 +121,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let table = match serde_json::from_slice(bytes).ok()? {
+            Prepare::Copies(rows) => Prepared::Copies(feed::Copies::new(rows)?),
             Prepare::Series => Prepared::Series(series::Cursor::default()),
             Prepare::Handoff(header, bytes, observed, fresh) => {
                 let record = Record::open(&header, bytes.as_bytes()).ok()?;
@@ -211,6 +214,7 @@ enum Operation<'a> {
     VerifyFirst(u64, evidence::Proof),
     CommonPrefix(u64),
     VerifyBoundary(u64, evidence::Side, evidence::Side),
+    Copies(Option<(usize, feed::Cuts)>),
     Exchange(feed::Command),
     Bindings(Vec<bindings::Record>, Vec<bindings::Record>),
     Follow(#[serde(borrow)] inbox::Command<'a>),
@@ -333,6 +337,9 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
         (Prepared::Prompts(forks), Operation::PromptSurvey) => {
             let lost = forks.survey().ok_or(Error::TooLarge)?;
             return serde_json::to_vec(&lost).map_err(|_| Error::TooLarge);
+        }
+        (Prepared::Copies(plan), Operation::Copies(path)) => {
+            return plan.advance(path).ok_or(Error::Unknown(0));
         }
         (Prepared::Exchange(feed), Operation::Exchange(command)) => {
             return feed.apply(command).ok_or(Error::Unknown(0));

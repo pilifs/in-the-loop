@@ -26,6 +26,10 @@ def arguments(p):
                         help="rebuild a signed review and its separate worker evidence (default Tika)")
     source.add_argument("--follow", action="store_true",
                         help="read signed records on stdin and emit JSON progress until EOF, requires --expect-witness")
+    source.add_argument("--reconcile", type=Path, nargs="+", metavar="COPY",
+                        help="compare signed copies of one review, requires --expect-witness")
+    source.add_argument("--reconcile-series", nargs=2, metavar=("FILE", "SHA256"),
+                        help="compare all copies in a pinned series, requires --expect-witness")
     inputs = p.add_mutually_exclusive_group()
     inputs.add_argument("--basis", nargs=2, type=Path, metavar=("HISTORY", "DEPENDENCIES"),
                         help="restore a reference using these two private inputs")

@@ -167,6 +167,82 @@ class Writer:
                     members=[row.copy() for row in self._members])
 
 
+def _portable(copies, replay):
+    """Reference walk. The caller has audited all file bytes, including duplicates."""
+    known, points, children, tips = {}, [], {}, []
+    for i in sorted(range(len(copies)), key=lambda i: (-copies[i][0], copies[i][1])):
+        if copies[i] in known:
+            continue
+        parent = None
+        path = replay(i)
+        if not path or path[-1] != copies[i]:
+            raise ValueError("replay did not reach the expected boundary")
+        previous = 0
+        for n, cut in enumerate(path, 1):
+            if cut[0] <= previous:
+                raise ValueError("invalid journal boundary")
+            previous = cut[0]
+            if cut in known:
+                if points[known[cut]]["parent"] != parent:
+                    raise ValueError("inconsistent journal parents")
+            else:
+                if parent is None and points:
+                    raise ValueError("different signed registrations")
+                known[cut] = len(points)
+                children.setdefault(parent, []).append(len(points))
+                points.append(dict(parent=parent, copy=i, records=n))
+            parent = known[cut]
+        tips.append(parent)
+    forks = [[p, children[p]] for p in children if len(children[p]) > 1]
+    forks.sort(key=lambda pair: (points[pair[0]]["records"], pair[0]))
+    return dict(points=points, copies=[known[cut] for cut in copies], tips=tips, forks=forks)
+
+
+def histories(copies, verify, *, transport=None):
+    """Audit loose bytes or a series before using the engine's replay plan.
+    verify(index, raw, sha) must check the entire file and return (length,
+    digest) tuples for all verified boundaries, including the last one.
+    """
+    if transport is None:
+        loose = []
+        total = 0
+        for raw in copies:
+            if type(raw) is not bytes or len(raw) > LIMIT or len(loose) >= 65536:
+                raise ValueError("expected up to 65536 immutable copies of at most 64 MiB each")
+            total += len(raw)
+            if total > AUDIT:
+                raise ValueError("copies exceed the audit limit")
+            loose.append(raw)
+        pins = [(len(raw), digest(raw)) for raw in loose]
+        load = loose.__getitem__
+    else:
+        packet = copies
+        # Only audited bytes may be covered by a longer replay. A supplied
+        # header or a matching outer pin alone cannot establish a prefix.
+        pins = [(size, sha) for sha, size, _ in inventory(packet, transport, audit=True)]
+
+        def load(i):
+            return restore(packet, transport, i + 1, pins[i][1])
+
+    if not pins or any(not size for size, _ in pins):
+        raise ValueError("expected nonempty copies of one journal")
+
+    def replay(i):
+        return verify(i, load(i), pins[i][1])
+
+    if not native.library():
+        return _portable(pins, replay)
+    plan = native.Prepared({"Copies": pins})
+    result = plan.query({"Copies": None})
+    while type(result) is int:
+        result = plan.query({"Copies": [result, replay(result)]})
+    if isinstance(result, str):
+        if result == "Root":
+            raise ValueError("different signed registrations")
+        raise ValueError(f"inconsistent journal boundaries ({result})")
+    return result
+
+
 def arguments(parser):
     parser.add_argument("file", type=Path, help="private series, or a new output file with --add")
     mode = parser.add_mutually_exclusive_group(required=True)

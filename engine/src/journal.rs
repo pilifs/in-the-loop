@@ -9,6 +9,7 @@ use std::path::Path;
 mod comparison;
 pub use comparison::Comparison;
 mod conditional;
+pub mod copies;
 pub use conditional::{Conditional, Recovery};
 mod feed;
 pub use feed::{Feed, Link};

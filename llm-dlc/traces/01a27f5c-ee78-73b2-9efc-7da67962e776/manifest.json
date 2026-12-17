@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T12:44:23.153Z",
-  "duration_seconds": 78336,
+  "ended": "2026-12-17T13:05:48.420Z",
+  "duration_seconds": 79621,
   "stats": {
-    "turns": 39,
-    "api_calls": 6296,
-    "tool_calls": 11293,
-    "tool_errors": 150,
-    "compactions": 38,
+    "turns": 40,
+    "api_calls": 6378,
+    "tool_calls": 11435,
+    "tool_errors": 152,
+    "compactions": 39,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 12805871,
-      "output_tokens": 2417986,
-      "cache_read_input_tokens": 1396086521,
+      "input_tokens": 13039349,
+      "output_tokens": 2460278,
+      "cache_read_input_tokens": 1410764380,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5681,
-    "Bash": 5210,
+    "exec": 5752,
+    "Bash": 5277,
     "apply_patch": 149,
-    "spawn_agent": 113,
-    "followup_task": 82,
+    "spawn_agent": 115,
+    "followup_task": 84,
     "send_message": 54,
     "list_agents": 4
   },
@@ -684,24 +684,38 @@
     {
       "index": 38,
       "started": "2026-12-17T12:13:47.229Z",
-      "ended": "2026-12-17T12:44:23.153Z",
+      "ended": "2026-12-17T12:48:39.795Z",
       "turns": 1,
-      "api_calls": 139,
+      "api_calls": 146,
       "usage": {
-        "input_tokens": 300040,
-        "output_tokens": 59823,
-        "cache_read_input_tokens": 30588775,
+        "input_tokens": 303997,
+        "output_tokens": 66718,
+        "cache_read_input_tokens": 32738105,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 305520
+      "peak_context_tokens": 309342
+    },
+    {
+      "index": 39,
+      "started": "2026-12-17T12:48:39.800Z",
+      "ended": "2026-12-17T13:05:48.420Z",
+      "turns": 1,
+      "api_calls": 75,
+      "usage": {
+        "input_tokens": 229521,
+        "output_tokens": 35397,
+        "cache_read_input_tokens": 12528529,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 233631
     }
   ],
   "log": {
-    "sha256": "222e9af16e9d99476c3a387dabe24b107d55684ac2eac827a5d4b348c1c885a7",
-    "bytes": 95682640,
-    "lines": 51066,
+    "sha256": "60d0c89c199e666d052b56af95b6d4b233c73c3ef5c07eec36af2722b7bda64f",
+    "bytes": 97346677,
+    "lines": 51738,
     "gzip_bytes": null,
-    "cutId": "adddbbcc396e09b626047441d8892aeb7ef020da0b562d9c4abf2df25aa5f5bf",
+    "cutId": "db3d6345f09c12a3dba14087573a425ab6af730327e49275a73fda609f4841ea",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1866,6 +1880,14 @@
       "summary": "Reuse verified block prefixes when auditing a version series",
       "body": "Carry one running digest only where the ordered literal identities agree. Every member still has to match its own commitment, and the full expansion still counts against the budget. Checking all 15 signed prefixes including the transport pin fell from 392 to 49 ms. The 44-file audit took 411 ms. All 323 selected tests, debug and release tests, tier lint, 4,944 differential inputs and an independent 43,692-version exercise passed.",
       "log_sha256": "222e9af16e9d99476c3a387dabe24b107d55684ac2eac827a5d4b348c1c885a7"
+    },
+    {
+      "change_id": "muksronquvkzpukrnqpwupxlmorkktom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile overlapping signed reviews and expose every fork",
+      "body": "Let two readers compare the copies they received, even if one stopped mid-attempt. A workflow-independent Rust planner maps every audited file to its verified boundary. The offline review reader replays each maximal history and withholds acceptance even on clock-only forks. Fifteen cuts needed one replay in 834 ms. Three independent reader configurations agreed on the private trial, and a prefix oracle matched 8,764 copy sets. Debug and release tests, cost lint and all 3,243 changed tests passed.",
+      "log_sha256": "60d0c89c199e666d052b56af95b6d4b233c73c3ef5c07eec36af2722b7bda64f"
     }
   ],
   "logs": {
@@ -3171,6 +3193,15 @@
       "lines": 51066,
       "gzip_bytes": null,
       "cutId": "adddbbcc396e09b626047441d8892aeb7ef020da0b562d9c4abf2df25aa5f5bf",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "60d0c89c199e666d052b56af95b6d4b233c73c3ef5c07eec36af2722b7bda64f": {
+      "url": null,
+      "bytes": 97346677,
+      "lines": 51738,
+      "gzip_bytes": null,
+      "cutId": "db3d6345f09c12a3dba14087573a425ab6af730327e49275a73fda609f4841ea",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

@@ -175,6 +175,51 @@ python3 -I "$out/reader.pyz" review "$out/cuts" --series 22 "$transport" \
 cmp "$journal" "$out/copy"
 ```
 
+### Reconcile copies from different readers
+
+Two readers may have stopped at different points. Check that both saw the same signed records up to the shorter copy.
+The [replay planner](../../../engine/README.md#check-overlapping-journals) only skips a replay after authenticating the shorter file's bytes at a verified record boundary.
+It retains every distinct continuation of the same registration, even two reports with identical content and different witness clocks.
+
+Using the files above, try both forms. The first checks all 22 members in a single replay.
+The second gives the reader three files in no particular order. One ends at an outstanding request and the other two are identical.
+
+```sh
+python3 -I "$out/reader.pyz" review --reconcile-series "$out/cuts" "$transport" \
+  --expect-witness "$issuer" --attempt 3 --expect "$final" > "$out/all.json"
+head -n 20 "$journal" > "$out/paused"
+python3 -I "$out/reader.pyz" review --reconcile "$out/copy" "$out/paused" "$journal" \
+  --expect-witness "$issuer" --attempt 3 --expect "$final" > "$out/three.json"
+python3 -I - "$out/all.json" "$out/three.json" <<'PY'
+import json, sys
+from pathlib import Path
+for path in sys.argv[1:]:
+    result = json.loads(Path(path).read_bytes())
+    print(len(result["members"]), "files,", len(result["tips"]), "distinct ends")
+    assert result["ok"] and not result["forks"]
+    print(result["positions"][19]["pendingRequest"])
+PY
+```
+
+Supply the witness fingerprint independently. As in ordinary review, you can also pin a publisher or a question page and selection.
+Use `--expect` to require one particular journal among the maximal copies. A past prefix alone cannot satisfy that pin.
+In a script call `proposal.reconcile(copies, issuer, selected=3, expected=final)` with original byte strings, or pass the series bytes and `transport=transport` instead.
+
+Read the private `factory-review-copies/v1` result as follows.
+
+* `members` lists the complete file digests in input order. Each `positions` entry describes one distinct verified prefix and identifies a one-based `member` containing it.
+  Follow `parent` by `transcriptSha256` to retrace the path. The prefix includes line endings. The individual signed `recordSha256` excludes the LF.
+* At the first entry of `forks`, find the last common position by `after`. Its `next` and possible `pendingRequest` describe the obligation before the split.
+  Look up the immediate `successors` in `positions`. The event digest covers the canonical event alone. Even when `sameEvent` is true, different signed envelopes are a fork.
+* `tips` gives every maximal copy's final attempt counts and separate `matched` and `complete` results. A recorded timeout can be complete.
+  Only `ok` establishes one consistent, complete history matching the requested scope. No ordering, length, signature count or successful result breaks a tie.
+
+An inconsistent, incomplete or unmatched set prints the comparison and exits 1.
+A bad signature, invalid report, different registration, failed pin or limit violation produces no comparison.
+The reader checks up to 65,536 copies of at most 64 MiB each, 1 GiB total expanded and 32 maximal histories. It keeps loose inputs in memory.
+A series must itself fit in 64 MiB. A comparison covers only the supplied files.
+It cannot establish independent execution or rule out omitted attempts or histories.
+
 ### Transfer another file to the same reader
 
 Use `series --add` for whole files, including different branches, older captures, references or reports.

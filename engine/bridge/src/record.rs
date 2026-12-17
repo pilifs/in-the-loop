@@ -19,7 +19,7 @@ pub fn witness(line: &[u8], next: u64, prior: Option<&str>) -> Option<Vec<u8>> {
         Err(canonical::Error::Depth) => return Some(b"null".to_vec()),
         Err(_) => return Some(br#""encoding""#.to_vec()),
     };
-    let [Some(root), Some(body), Some(_), Some(_), Some(schema), Some(seq), Some(prev),
+    let [Some(root), Some(body), Some(_), Some(event), Some(schema), Some(seq), Some(prev),
          Some(clock), Some(_), page, history, inputs] = fields else {
         return Some(br#""fields""#.to_vec());
     };
@@ -37,5 +37,5 @@ pub fn witness(line: &[u8], next: u64, prior: Option<&str>) -> Option<Vec<u8>> {
         (0, Some(p), Some(h), Some(i)) => Some((p.span(), h.span(), i.span())),
         _ => None,
     };
-    serde_json::to_vec(&(body.span(), basis)).ok()
+    serde_json::to_vec(&(body.span(), basis, event.span())).ok()
 }

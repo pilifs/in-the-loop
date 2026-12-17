@@ -65,10 +65,10 @@ def _decode(data, index, prior):
     if (len(data) != len(prefix) + len(signed) + len(suffix) or not data.startswith(prefix)
             or not data.startswith(signed, len(prefix)) or not data.endswith(suffix)):
         raise ValueError("incomplete or noncanonical witness record")
-    return record, (len(prefix), len(prefix) + len(signed)), None
+    return record, (len(prefix), len(prefix) + len(signed)), None, None
 
 
-def _records(lines, fingerprint, schema, project=None):
+def _records(lines, fingerprint, schema, project, committed):
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -84,7 +84,7 @@ def _records(lines, fingerprint, schema, project=None):
             # derive the projector's context from the authenticated start.
             start, end, value = project(json.loads(registration)["body"]["event"], line)
             data = line[:start] + b"null" + line[end:]
-        record, (a, b), spans = _decode(data, index, prior)
+        record, (a, b), spans, event_span = _decode(data, index, prior)
         body = record["body"]
         signature = bundle.unhex(record["signature"], 128)
         if schema is not None and schema != body["schema"]:
@@ -106,6 +106,13 @@ def _records(lines, fingerprint, schema, project=None):
             raise ValueError("invalid witness signature") from None
         parent, prior = prior, digest(line)
         item = body["event"]
+        if committed is not None:
+            event_pin = None
+            if index:
+                # Hash the same canonical event separately from the signed
+                # envelope. The registration is always compared in full.
+                event_pin = digest(memoryview(line)[slice(*event_span)] if event_span else encode(item))
+            committed(prior, event_pin)
         if project:
             if not index:
                 registration = line
@@ -147,15 +154,21 @@ class _Frames:
         return event
 
 
-def open_lines(lines, fingerprint, schema=None, *, project=None):
+def open_lines(lines, fingerprint, schema=None, *, project=None, committed=None):
     """Each input is one complete LF-delimited record with its LF removed.
 
     A trusted projector receives the registration and each later line.
     It must validate one canonical subvalue and return its exact byte span
     and reduction. The returned event pairs its metadata (null in that
     position) with the reduction. Signatures and links cover original bytes.
+
+    With no projector, committed(record_digest, event_digest) observes
+    authenticated boundaries. Registration has no separate event digest.
+    This establishes no application outcome before replay.
     """
-    records = _records(lines, fingerprint, schema, project)
+    if committed is not None and project is not None:
+        raise ValueError("event digests require unprojected records")
+    records = _records(lines, fingerprint, schema, project, committed)
     try:
         kind, signer, first, link, basis = next(records)
     except StopIteration:

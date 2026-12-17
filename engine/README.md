@@ -1342,6 +1342,40 @@ It times audit separately and checks every cut against a full hash outside the t
 cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example series
 ```
 
+### Check overlapping journals
+
+The [copy planner](src/journal/copies.rs) takes the length and SHA-256 of every submitted file, in any order.
+Compute these commitments yourself or audit the entire pinned series first.
+The log must start with a common registration and allow interruption at any whole record.
+Replay each requested copy under the same rules. Give the planner every verified boundary, starting with the registration.
+Each cut commits to the **entire prefix**, including the framing. A digest of the last record alone cannot stand in for it.
+
+```rust
+use itl_engine::{journal::copies::{Cut, Plan}, sha256};
+
+let cut = |b: &[u8]| Cut { bytes: b.len() as u64, sha256: sha256(b) };
+let start = cut(b"open\n");
+let yes = cut(b"open\nyes\n");
+let no = cut(b"open\nno\n");
+let mut plan = Plan::new(vec![start, yes, no, yes]).unwrap();
+// This example already knows the boundaries. A real importer must
+// authenticate every record and check its transition before accept.
+assert_eq!(plan.next_copy(), Some(1));
+plan.accept(1, &[start, yes]).unwrap();
+assert_eq!(plan.next_copy(), Some(2));
+plan.accept(2, &[start, no]).unwrap();
+let tree = plan.finish().unwrap();
+assert_eq!(tree.copies, [0, 1, 2, 1]);
+assert_eq!(tree.forks, [(0, vec![1, 2])]);
+```
+
+The planner visits the largest uncovered copy first. All remaining files are at most as long, so this file cannot be a strict prefix of any of them.
+A duplicate or shorter copy is covered only by a matching verified cut. Every distinct maximal path needs exactly one replay.
+Copies on opposite sides of a split each undergo full replay. Their common positions appear once in the tree.
+Each position references the supplying copy and one-based record count, so an application can project its own observations.
+Neither a failed path check nor a reordered response changes the plan. `finish` refuses while any file remains unresolved.
+The importer still owns signature checks, limits, any per-copy metadata or EOF obligations, and the decision on what to do with a split.
+
 ### Borrow exact fields from canonical records
 
 [canonical::select](src/canonical.rs) checks one compact JSON value and returns views into the original input.

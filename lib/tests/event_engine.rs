@@ -5728,3 +5728,78 @@ fn series_audit_reuses_only_the_same_literal_prefix_and_checks_each_digest() {
         wire[pos] ^= 0x80;
     }
 }
+
+#[test]
+fn reconcile_plays_only_maximal_copies_and_keeps_every_split() {
+    use journal::copies::{Cut, Plan};
+    let copies: &[&[u8]] = &[b"a", b"abc", b"abxy", b"ab", b"abz", b"aq", b"abxy", b"abxv", b"abcde"];
+    let cut = |b: &[u8]| Cut { bytes: b.len() as u64, sha256: sha256(b) };
+    for shift in 0..copies.len() {
+        let mut files = copies.to_vec();
+        files.rotate_left(shift);
+        let mut plan = Plan::new(files.iter().map(|f| cut(f)).collect()).unwrap();
+        let mut requested = Vec::new();
+        while let Some(i) = plan.next_copy() {
+            let file = files[i];
+            requested.push(file);
+            let path: Vec<_> = (1..=file.len()).map(|n| cut(&file[..n])).collect();
+            plan.accept(i, &path).unwrap();
+        }
+        let tree = plan.finish().unwrap();
+        let at = |i: usize| {
+            let p = tree.points[i];
+            &files[p.copy][..p.records]
+        };
+        assert_eq!(files, tree.copies.iter().map(|&i| at(i)).collect::<Vec<_>>());
+        assert_eq!(requested, tree.tips.iter().map(|&i| at(i)).collect::<Vec<_>>());
+        requested.sort();
+        assert_eq!(requested, [b"abcde".as_slice(), b"abxv", b"abxy", b"abz", b"aq"]);
+        assert_eq!(tree.points.len(), 10);
+        let splits = tree.forks.iter().map(|(p, children)| {
+            let mut names: Vec<_> = children.iter().map(|&i| {
+                assert_eq!(tree.points[i].parent, Some(*p));
+                at(i)
+            }).collect();
+            names.sort();
+            (at(*p), names)
+        }).collect::<Vec<_>>();
+        assert_eq!(splits, [
+            (b"a".as_slice(), vec![b"ab".as_slice(), b"aq"]),
+            (b"ab".as_slice(), vec![b"abc".as_slice(), b"abx", b"abz"]),
+            (b"abx".as_slice(), vec![b"abxv".as_slice(), b"abxy"]),
+        ]);
+    }
+}
+
+#[test]
+fn reconcile_checks_framing_and_shared_ancestry_before_admitting_a_copy() {
+    use journal::copies::{Cut, Error, Plan};
+    let c = |n| Cut { bytes: n, sha256: [n as u8; 32] };
+    let other = |n| Cut { bytes: n, sha256: [99; 32] };
+    assert!(matches!(Plan::new(vec![]), Err(Error::Empty)));
+    assert!(matches!(Plan::new(vec![c(0)]), Err(Error::Empty)));
+    assert_eq!(Plan::new(vec![c(1)]).unwrap().finish(), Err(Error::Incomplete));
+    let mut plan = Plan::new(vec![c(5), c(1), other(4), other(2)]).unwrap();
+    assert_eq!(plan.accept(2, &[c(1), other(4)]), Err(Error::Order));
+    assert_eq!(plan.accept(0, &[]), Err(Error::Boundary));
+    assert_eq!(plan.accept(0, &[c(1), c(4)]), Err(Error::Boundary));
+    plan.accept(0, &[c(1), c(2), c(3), c(5)]).unwrap();
+    for (path, reason) in [
+        (vec![c(0), other(4)], Error::Boundary),
+        (vec![c(1), c(2), c(2), other(4)], Error::Boundary),
+        (vec![other(1), other(4)], Error::Root),
+        (vec![c(1), c(3), other(4)], Error::Parent),
+        (vec![c(1), other(2), c(3), other(4)], Error::Parent),
+    ] {
+        assert_eq!(plan.accept(2, &path), Err(reason));
+        assert_eq!(plan.next_copy(), Some(2));
+    }
+    plan.accept(2, &[c(1), other(4)]).unwrap();
+    assert_eq!(plan.next_copy(), Some(3));
+    plan.accept(3, &[c(1), other(2)]).unwrap();
+    assert_eq!(plan.next_copy(), None);
+    assert_eq!(plan.accept(0, &[c(5)]), Err(Error::Order));
+    let tree = plan.finish().unwrap();
+    assert_eq!(tree.copies, [3, 0, 4, 5]);
+    assert_eq!(tree.forks, [(0, vec![1, 4, 5])]);
+}

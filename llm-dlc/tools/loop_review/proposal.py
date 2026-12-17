@@ -320,7 +320,7 @@ def _replay(source, publisher, openings, selected, reproduce, views, single, pag
 
 
 def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=None, publisher=None,
-           openings=(), reproduce=False, page_sha=None, scope=None, save_series=None):
+           openings=(), reproduce=False, page_sha=None, scope=None, save_series=None, committed=None):
     """Emit a provisional projection after each checked record. Only EOF can close the review."""
     import hashlib
 
@@ -400,7 +400,7 @@ def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=No
         if not resuming:
             emit(pending)
 
-    source = witness.open_lines(records(), fingerprint)
+    source = witness.open_lines(records(), fingerprint, committed=committed)
     review = _replay(source, publisher, openings, selected, reproduce, None, False, page_sha, scope, progress)
     sha = head
     if expected is not None and sha != expected:
@@ -417,21 +417,106 @@ def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=No
     return review
 
 
-def _follow(args, offline):
+def reconcile(copies, fingerprint, *, transport=None, expected=None, selected=None,
+              publisher=None, openings=(), page_sha=None, scope=None):
+    """Compare loose signed copies or one pinned series. Never return a partial comparison."""
+    from . import series
+
+    if fingerprint is None:
+        raise ValueError("supply --expect-witness to compare signed copies")
+    bundle.unhex(fingerprint)
+    if expected is not None:
+        bundle.unhex(expected)
+    if selected is not None and (type(selected) is not int or selected < 1):
+        raise ValueError("expected a positive attempt number")
+    openings = tuple(openings)
+    paths = {}
+    ends = {}
+
+    def replay(i, raw, pin):
+        if len(paths) >= 32:
+            raise ValueError("more than 32 distinct maximal review histories")
+        rows, links = [], []
+        follow(io.BytesIO(raw), rows.append, fingerprint=fingerprint, expected=pin,
+               selected=selected, publisher=publisher, openings=openings, page_sha=page_sha, scope=scope,
+               committed=lambda record, event: links.append((record, event)))
+        ends[i] = rows.pop()  # EOF, never an additional signed record
+        paths[i] = rows
+        for row, (record, event) in zip(rows, links, strict=True):
+            row["recordSha256"] = record
+            if event is not None:
+                row["eventSha256"] = event
+        return [(row["bytes"], row["transcriptSha256"]) for row in rows]
+
+    tree = series.histories(copies, replay, transport=transport)
+    return _report_copies(tree, paths, ends, fingerprint, transport, selected, expected)
+
+
+def _report_copies(tree, paths, ends, fingerprint, transport, selected, expected):
+    points = []
+    for node in tree["points"]:
+        i, n = node["copy"], node["records"]
+        row = paths[i][n - 1]
+        point = {key: row[key] for key in ("bytes", "records", "transcriptSha256", "next", "pendingRequest",
+                                           "recordSha256", "eventSha256") if key in row}
+        parent = node["parent"]
+        point.update(member=i + 1, parent=None if parent is None else points[parent]["transcriptSha256"])
+        if parent is not None:
+            attempt = points[parent]["next"]["attempt"]
+            observation = row["attempts"][attempt - 1]
+            point.update(attempt=attempt, status=observation["status"])
+            if "latest" in observation:
+                point["latest"] = observation["latest"]
+        points.append(point)
+    tips = []
+    for pos in tree["tips"]:
+        point = points[pos]
+        end = ends[point["member"] - 1]
+        tips.append(dict(member=point["member"], **{k: end[k] for k in (
+            "transcriptSha256", "records", "complete", "matched", "attempts", "selected")}))
+    if expected is not None and not any(t["transcriptSha256"] == expected for t in tips):
+        raise ValueError("expected journal digest is not a maximal copy")
+    forks = [dict(after=points[p]["transcriptSha256"], records=points[p]["records"],
+                  successors=[points[i]["transcriptSha256"] for i in children],
+                  sameEvent=len({points[i]["eventSha256"] for i in children}) == 1)
+             for p, children in tree["forks"]]
+    return dict(schema="factory-review-copies/v1", fingerprint=fingerprint, seriesSha256=transport,
+                scope=selected or "all", expected=expected, consistent=not forks,
+                ok=not forks and tips[0]["complete"] and tips[0]["matched"],
+                members=[points[i]["transcriptSha256"] for i in tree["copies"]],
+                positions=points, tips=tips, forks=forks)
+
+
+def _stream(args, offline):
     from contextlib import ExitStack
 
     selection_in_series = getattr(args, "series", None)
+    if not args.follow and (args.resume or selection_in_series or args.check_runner
+                            or getattr(args, "save_series", None)):
+        raise ValueError("reconciliation accepts only original journals and offline checks")
     if selection_in_series and not args.resume:
         raise ValueError("with --follow use --series to select a --resume prefix")
     if (args.basis or args.basis_page or getattr(args, "from_git", False)
             or args.save_reference or args.save_page
             or args.save_journal or args.save_basis or args.branch or args.expect_replay or args.html or args.json
             or args.forks or args.map or args.pick or args.expect_pick):
-        raise ValueError("--follow reads signed records and emits JSON progress only")
+        raise ValueError("streaming and reconciliation read signed records and emit JSON only")
     sys.addaudithook(offline)
     selection = bundle.read(args.scope) if args.scope else None
     if args.scope and not isinstance(selection, dict):
         raise ValueError("expected a question selection")
+    options = dict(fingerprint=args.expect_witness, expected=args.expect, selected=args.attempt,
+                   publisher=args.publisher, page_sha=args.expect_page, scope=selection,
+                   openings=[bundle.read(p) for p in args.open or []])
+    if not args.follow:
+        from . import series
+        if args.reconcile_series:
+            path, pin = args.reconcile_series
+            result = reconcile(series.read(path), transport=pin, **options)
+        else:
+            result = reconcile((series.read(p) for p in args.reconcile), **options)
+        print(encode(result).decode())
+        return int(not result["ok"])
     with ExitStack() as stack:
         prefix = None
         if args.resume:
@@ -442,10 +527,8 @@ def _follow(args, offline):
             else:
                 prefix = stack.enter_context(open(path, "rb")), pin
         review = follow(sys.stdin.buffer, lambda row: print(encode(row).decode(), flush=True),
-                        fingerprint=args.expect_witness, expected=args.expect, prefix=prefix,
-                        publisher=args.publisher, selected=args.attempt, reproduce=args.check_runner,
-                        save_series=getattr(args, "save_series", None),
-                        page_sha=args.expect_page, scope=selection, openings=[bundle.read(p) for p in args.open or []])
+                        prefix=prefix, reproduce=args.check_runner, save_series=getattr(args, "save_series", None),
+                        **options)
     return int(not review.summary["ok"])
 
 
@@ -496,8 +579,8 @@ def describe_attempt(a):
 
 def run(args, offline):
     from . import review_reference
-    if args.follow:
-        return _follow(args, offline)
+    if args.follow or args.reconcile or args.reconcile_series:
+        return _stream(args, offline)
     if getattr(args, "save_series", None):
         raise ValueError("--save-series requires --follow")
     if args.resume:

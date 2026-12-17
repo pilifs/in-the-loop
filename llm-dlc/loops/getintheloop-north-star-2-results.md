@@ -4,6 +4,34 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Did two reviewers receive the same answers?
+
+**Fifteen copies of a signed review took 834 ms to reconcile in one fresh process.**
+All fifteen cuts matched the [original signed progress](#what-would-a-teammate-have-known-two-records-earlier).
+The [planner](../../engine/src/journal/copies.rs) required one replay.
+It placed the outstanding warning request at record 13, the reply at 14 and the second confirmed report at 15.
+The Rust checkout, Python reference and a standalone reader in a separate network namespace returned identical 13,832-byte comparisons.
+They kept all 933 changed outcomes open.
+
+Reopening each member with `review --follow --resume` and an empty pipe took 10.67 seconds in one pass across fifteen fresh processes.
+The [combined check](../tools/loop_review/proposal.md#reconcile-copies-from-different-readers) used `review --reconcile-series` and audited all 126,091,112 expanded bytes.
+Both timings include reading the 8,441,728-byte series from warm filesystem caches, startup, pin and signature checks, replay, JSON output and exit.
+Both used the witness, original page, row 6 selection, attempt 2 and the corresponding journal pins.
+The combined time is the median of seven trials after one warmup. Peak child RSS was 166,496 KiB in the combined trials and 158,460 KiB across the individual restarts.
+The measurements used CPU 6 on the shared AMD Ryzen AI Max+ 395 with Python 3.14.4 and rustc 1.99.1 release.
+They exclude import, external dispatch and fresh execution.
+
+A separate local exercise ran the baseline in isolation, then signed synthetic alternative observations with the same temporary key.
+Ten shuffled copies revealed four ends and three forks.
+After records 2 and 6 the witness reported both a timeout and a returned answer for the same request.
+After record 7 only the clock differed. Even the two individually passing reports could not establish a consistent history.
+The independent readers agreed on all ten sets of copies, both loose and packed.
+A broken signature, false report, torn line or reordered input prevented any comparison.
+
+An independent string-prefix scan agreed on all 47,483 replay selections and 25,413 splits across 8,764 generated sets with 176,636 files.
+The [contract tests](../../lib/tests/event_engine.rs) also reject invalid boundaries and impossible parent changes without advancing the planner.
+No comparison can rule out another undisclosed history or authenticate the underlying provider.
+
 ## Does a complete audit have to hash every prefix again?
 
 **Checking the series pin and all 15 member digests together fell from 392 ms to 49 ms.**
@@ -2703,7 +2731,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for versioned review transfer, signed record validation, runner and publisher regression selection, growing prompt comparisons, complete handover threshold surveys, replicated inbox rehearsal, supervisor handoff, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, coordinated prompt edits and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
+The checkout uses the compiled core for reconciling signed histories, versioned review transfer, signed record validation, runner and publisher regression selection, growing prompt comparisons, complete handover threshold surveys, replicated inbox rehearsal, supervisor handoff, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, coordinated prompt edits and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.

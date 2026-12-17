@@ -171,3 +171,114 @@ class Series(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "interrupted"):
                 writer.save(Path(tmp) / "failed")
             self.assertFalse((Path(tmp) / "failed").exists())
+
+
+class ReviewCopies(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from loop_review import encode
+
+        # Re-sign the eight events in the repair's parent with a temporary
+        # witness. Simulate a different return and an envelope-only change.
+        first = json.loads(demo._read("correction").splitlines()[0])
+        parent = first["body"]["event"]["parent"]["review"]
+        frames = [json.loads(line)["body"] for line in parent.splitlines()]
+        key = Ed25519PrivateKey.generate()
+        public = key.public_key().public_bytes_raw()
+        cls.key = digest(public)
+        cls.cuts = [b""]
+
+        def sign(i, **changes):
+            prior = cls.cuts[i].splitlines()[-1] if i else None
+            body = dict(frames[i], witness=public.hex(), previous=digest(prior) if prior else None)
+            body.update(changes)
+            record = dict(body=body, signature=key.sign(encode(body)).hex())
+            return cls.cuts[i] + encode(record) + b"\n"
+
+        for i in range(8):
+            cls.cuts.append(sign(i))
+        cls.success = cls.cuts[-1]
+        cls.late = sign(7, unixNs=frames[7]["unixNs"] + 1)
+        cls.other = sign(0, unixNs=frames[0]["unixNs"] + 1)
+        cls.false = sign(7, event=dict(frames[7]["event"], reportSha256=digest(b"wrong")))
+        failure = dict(status="timeout", exit=None, answers=None, elapsedNs=37)
+        cls.failures = [sign(i, event=failure) for i in (2, 6)]
+        cls.many = [sign(2, event=dict(failure, elapsedNs=i)) for i in range(33)]
+
+    def test_audited_shuffled_copies_need_only_one_replay_and_retain_the_original_obligation(self):
+        copies = [self.cuts[i] for i in (2, 6, 1, 8, 3, 7, 8, 2)]
+        packet = series.MAGIC + b"".join(single(raw)[8:] for raw in copies)
+        with patch.object(proposal, "follow", wraps=proposal.follow) as check:
+            report = proposal.reconcile(packet, self.key, transport=digest(packet), expected=digest(self.success))
+            self.assertEqual(check.call_count, 1)
+        self.assertTrue(report["consistent"] and report["ok"])
+        self.assertEqual(report["members"], list(map(digest, copies)))
+        self.assertEqual([t["member"] for t in report["tips"]], [4])
+        self.assertEqual(report["positions"][1]["pendingRequest"]["recordSha256"],
+                         digest(self.cuts[2].splitlines()[-1]))
+        self.assertEqual(report["positions"][6]["next"]["kind"], "report")
+        self.assertEqual([p["transcriptSha256"] for p in report["positions"]], list(map(digest, self.cuts[1:])))
+        report["seriesSha256"] = None
+        self.assertEqual(report, proposal.reconcile(iter(copies), self.key, expected=digest(self.success)))
+        with self.assertRaisesRegex(ValueError, "maximal"):
+            proposal.reconcile(copies, self.key, expected=digest(self.cuts[2]))
+        incomplete = proposal.reconcile([self.cuts[2], self.cuts[6]], self.key)
+        self.assertTrue(incomplete["consistent"])
+        self.assertFalse(incomplete["ok"] or incomplete["tips"][0]["complete"])
+
+    def test_forks_have_no_winner_even_with_two_matching_terminal_reports(self):
+        cases = [self.success, self.late, *self.failures, self.success]
+        with patch("loop_review.implementation.answer", side_effect=AssertionError("executed an edit")):
+            report = proposal.reconcile(cases, self.key, expected=digest(self.success))
+        with patch.object(native, "library", return_value=None):
+            self.assertEqual(report, proposal.reconcile(cases, self.key, expected=digest(self.success)))
+        self.assertFalse(report["consistent"] or report["ok"])
+        self.assertEqual(sum(t["complete"] for t in report["tips"]), 4)
+        self.assertEqual(sum(t["matched"] for t in report["tips"]), 2)
+        points = {p["transcriptSha256"]: p for p in report["positions"]}
+        self.assertEqual([(f["records"], f["sameEvent"]) for f in report["forks"]],
+                         [(2, False), (6, False), (7, True)])
+        for fork in report["forks"]:
+            self.assertEqual(fork["after"], digest(self.cuts[fork["records"]]))
+            self.assertTrue(all(points[child]["parent"] == fork["after"] for child in fork["successors"]))
+        self.assertEqual({points[k]["latest"]["status"] for k in report["forks"][0]["successors"]},
+                         {"returned", "timeout"})
+        self.assertNotEqual(points[digest(self.success)]["recordSha256"], points[digest(self.late)]["recordSha256"])
+        self.assertFalse(proposal.reconcile(cases[:2], self.key)["ok"])
+        with self.assertRaisesRegex(ValueError, "32"):
+            proposal.reconcile(self.many, self.key)
+
+    def test_no_result_for_an_unauthenticated_copy_or_a_false_covered_prefix(self):
+        for raw in (self.cuts[1][:-1], self.cuts[2][:-1], self.success + b"\n", self.false, self.other,
+                    b"", bytearray(self.success)):
+            with self.assertRaises(ValueError):
+                proposal.reconcile([self.success, self.late, raw], self.key)
+        # A false inner hash could otherwise be skipped as a covered copy.
+        cut = self.cuts[2]
+        packet = single(self.success) + single(cut)[8:-1] + b"!"
+        with patch.object(proposal, "follow", side_effect=AssertionError("replay before audit")):
+            with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                proposal.reconcile(packet, self.key, transport=digest(packet))
+        with self.assertRaises(ValueError):
+            proposal.reconcile([self.success], digest(b"wrong"))
+
+    def test_command_only_prints_after_the_last_sibling_verifies(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "copies"
+            for extra in (self.cuts[1], self.late, self.false):
+                packet = single(self.success) + single(extra)[8:]
+                path.write_bytes(packet)
+                command = ["loop", "review", "--reconcile-series", str(path), digest(packet),
+                           "--expect-witness", self.key]
+                output = StringIO()
+                with patch.object(sys, "argv", command), patch.object(sys, "addaudithook") as offline, \
+                        redirect_stdout(output):
+                    if extra == self.false:
+                        with self.assertRaisesRegex(ValueError, "signed request or report"):
+                            loop.main()
+                        self.assertEqual(output.getvalue(), "")
+                    else:
+                        self.assertEqual(loop.main(), int(extra == self.late))
+                        self.assertEqual(json.loads(output.getvalue())["ok"], extra != self.late)
+                    offline.assert_called_once_with(loop.offline)
