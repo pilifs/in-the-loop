@@ -4,7 +4,7 @@ use itl_engine::dependencies::{forks::{AllocationRequest, Edit, Forks, Impact, I
 use itl_engine::dependencies::closure::isolation;
 use itl_engine::selection::{Arrival, Candidate, Decision, Matching, Order, Selection, Wait, Window};
 use itl_local::Store;
-use itl_standard::{workflow::{Trial, Workflow}, Id};
+use itl_standard::{workflow::{Trial, TrialWindow, Workflow}, Id};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, env, io::{self, BufRead, Read, Write}, path::PathBuf};
 
@@ -542,12 +542,12 @@ pub fn run(args: &[&str]) -> Result<()> {
             "--prepare" if prepare.is_none() => prepare = Some(PathBuf::from(it.next().ok_or(usage)?)),
             "--request-stdin" if requested.is_none() => {
                 let pin = *it.next().ok_or("expected --request-stdin SHA256")?;
-                requested = Some((request::Request::from_stdin(pin)?, pin));
+                requested = Some((request::Experiment::from_stdin(pin)?, pin));
             }
             "--request" if requested.is_none() => {
                 let file = it.next().ok_or(usage)?;
                 let pin = *it.next().ok_or("expected --request FILE SHA256")?;
-                requested = Some((request::Request::read(file.as_ref(), pin)?, pin));
+                requested = Some((request::Experiment::read(file.as_ref(), pin)?, pin));
             }
             "--protect" => protected.push(it.next().ok_or(usage)?.parse()?),
             "--offline" if dir.is_none() => dir = Some(PathBuf::from(it.next().ok_or(usage)?)),
@@ -583,6 +583,11 @@ pub fn run(args: &[&str]) -> Result<()> {
         if !plain || prepare.is_some() || !edits.is_empty() || !protected.is_empty() || !handoffs.is_empty() {
             return Err("use --request FILE SHA256 only with --status, --budget, --offline, --at or --json".into());
         }
+        if matches!(spec, request::Experiment::Supply(_)) && (!status || budget.is_some()) {
+            return Err("use --status for a supply request, then check consequences with its allocation in Python".into());
+        }
+    }
+    if let Some((request::Experiment::Fresh(spec), _)) = &requested {
         fresh.clone_from(&spec.attempts);
         if fresh.is_empty() { return Err("missing requested attempts".into()); }
         edits.clone_from(&spec.changed);
@@ -595,7 +600,7 @@ pub fn run(args: &[&str]) -> Result<()> {
     }
     let explicit = !matches.is_empty();
     let shorthand = !replacements.is_empty();
-    let valid = if !fresh.is_empty() {
+    let valid = if status { true } else if !fresh.is_empty() {
         since.is_some() && !pin && !policy.active() && instructions.is_none() && !shorthand && !explicit
             && (!export || (!json && edits.is_empty()))
     } else if policy.active() {
@@ -652,11 +657,11 @@ pub fn run(args: &[&str]) -> Result<()> {
         return request::prepare(&Workflow::at(&history, head)?, edits, protected, handoffs, &file, json);
     }
     let (mut workflow, trial, evidence) = if let Some(parent) = since {
-        let t = Trial::read_many(&history, parent, head, &replacements).map_err(|e| {
-            if requested.is_some() { format!("{e}. Inspect attempts with --request FILE SHA256 --status") }
-            else { e.to_string() }
-        })?;
-        if let Some((spec, pin)) = requested { spec.verify(&t, pin)?; }
+        let window = TrialWindow::read(&history, parent, head)?;
+        if let Some((request::Experiment::Fresh(spec), pin)) = requested {
+            spec.verify(&history, &window, pin)?;
+        }
+        let t = window.select(&replacements)?;
         let checks = if fresh.is_empty() { vec![] } else { t.fresh_with_inputs(&fresh, &handoffs)? };
         if export && !checks.is_empty() {
             let schema = if t.parent.steps.iter().chain(&t.evidence).any(|s| s.request.is_some()) { "itl-fresh/v3" }

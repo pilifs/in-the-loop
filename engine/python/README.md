@@ -775,6 +775,74 @@ An empty list assumes independent evidence is available outside the affected wor
   try `update.allocate(3, offers=methods)` to check what became possible.
 * The allocation receipt binds these declarations. It contains no commands or execution authority.
 
+### Check a chosen method before launch
+
+A wrong input declaration can make an expensive result unusable. Save a request **before** running either method.
+Try this after [recording your own review](../cli/README.md#record-your-own-review), in the same worktree
+with the same state directory and `itl.py` available. Run it inside that example's subshell.
+
+```sh
+python3 - "$edit" "$draft" "$audit" "$verify" "$folder" <<'PYTHON'
+from itl import History, Supply
+from pathlib import Path
+import subprocess, sys
+
+edit, draft, audit, verify, path = sys.argv[1:]
+folder = Path(path)
+target = "bytes/" + audit
+methods = {"read draft": Supply(target, 1, ["bytes/" + draft]),
+           "rebuild": Supply(target, 3)}
+with History.local() as h:
+    forecasts = {"edit": h.fork([edit]), "audit": h.fork([audit])}
+    plan = h.allocate(forecasts, preserve=[verify], offers=methods, budget=1)
+    request = plan.prepare()
+    for name, data in [("allocation", plan), ("supply", request)]:
+        with (folder / name).open("xb") as f:
+            f.write(data.receipt())
+    print(h.revision, plan.question, request.pin, flush=True)
+    output = folder / "new audit"
+    argv = request.command("read draft", ["sh", "-c", 'wc -c < "$1" > "$2"',
+                           "sh", folder / "draft", output], request=folder / "supply",
+                           files={draft: folder / "draft"}, output=output)
+    subprocess.run(argv, check=True)           # explicit local launch
+    progress = request.progress()
+    print(progress.states, progress.revision)
+    for name, row in progress.review.results.items():
+        print(name, row.statuses, row.after.status(verify))
+PYTHON
+```
+
+The same file restores the check for the audit edit. The edit to shared instructions also reaches the draft.
+The one-unit method reads that draft, so it cannot establish independence under the second edit.
+
+* `prepare()` checks the selected plan again. Use the same saved request and attempt IDs for recovery.
+  To choose the IDs yourself pass `attempts={method: new_id, ...}` covering exactly the selected methods.
+  Each must be unused at the parent. The parent can be an earlier trial with its original set of claims.
+* Pass `instructions={method: digest, ...}` to require an explicit file SHA-256 and
+  `instructions=path` in the corresponding `command`. **The private request then contains those digests.**
+  A fingerprint constrains launch. An edit to particular recorded starts does not model every future use of the same file.
+* Use `bytes/ID` for a file and `ID` for a result. When the start and completion are separate, use
+  `receipt/ID` for the completion. The CLI cannot declare a dependency on just a start.
+  Each launch requires a new output path. Keep all input files stable and output paths exclusive until recording finishes.
+* The CLI checks the [launch declarations](../cli/README.md#check-a-file-experiment).
+  A request gives no permission and contains no executable code. Verify programs, actual inputs and prices separately.
+
+Keep the parent, question pin, request pin and later head independently.
+To check the saved progress with the same private snapshot, use
+
+```python
+with History.local(directory, at=parent) as h:
+    plan = h.check(saved_allocation, expected=question)
+    request = plan.request(saved_request, expected=pin)
+    progress = request.check_progress(saved_progress, at=end)
+    print(progress.outstanding, progress.unconfirmed)
+```
+
+Save `progress.receipt()` for `saved_progress`. Call `request.progress(at=end)` for any intermediate head.
+Until the first start, `progress.review` is `None`. Then it contains the [allocation return](#did-the-selected-experiments-deliver)
+for all recorded attempts. A pending attempt may have run. Check its destination before considering any further work.
+A reservation conflict blocks verification. Inspect `request.status()["starts"]` for the ID.
+
 ### Did the selected experiments deliver?
 
 For a local history, save the allocation receipt and its question pin before starting work.

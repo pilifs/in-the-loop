@@ -1038,3 +1038,30 @@ A synthetic edit leaves one of six protected outcomes supported. Two units could
 The new draft uses different wording. The audit reads the new draft and still cites exactly the same trials.
 One more check regains support. The original reasoning still depends on the drafting turn.
 The pages use three verified journal heads. A saved browser choice can be checked at its own head.
+
+## Could we have caught the wrong dependency before launch?
+
+We repeated the [Commons Pool comparison](#did-the-experiments-deliver-what-we-asked-for) from a private copy
+of the same 17-start journal. The four-unit allocation and seven checks under three edits were unchanged.
+We [pinned both procedures](../../engine/python/README.md#check-a-chosen-method-before-launch) before launch,
+including their attempt IDs and the SHA-256 of the selected script.
+
+The command using the earlier file read 921 primary trials and took 473.22 ms including recording.
+Support rose from five to eleven of 21 pairs. We tried the same incorrect declaration on the second method.
+The guard rejected it in 5.64 ms. Supplying a different file or different instructions also stopped launch.
+The corrected command used the later file, read 4,471 trials and took 1,058.13 ms including recording.
+It restored two more pairs. Repeating the attempt ID with a new destination was refused.
+All four refusals left the journal head unchanged, with no standard output or new output file.
+
+The two commands reproduced all 2,056 bytes. Across the three edits, the states of all 14 original claims
+agreed with the earlier branch after its third command. Eight protected pairs still needed evidence.
+The note on evidence scope applies here too. The declarations cannot establish what ran or which files it read.
+We saved one launch relative to that deliberately mismatched sequence on this host.
+The protected review remains open under all three edits. There was no new JVM or model work.
+
+The request SHA-256 was `6b989ba997349f9b218fdb749d84d526bc1e772ae3ed490590c29861094cbd0b`.
+The ending head was `95d32e8ebfc7469e314d51443f27cde95ee3c771aaeaf820d31fc1bc9aa44bd1`.
+The progress receipt SHA-256 was `db73bce7bff70606024ae50c3deac072e787126a030cee7d0f092b3d4ef53b48`.
+Across 17 warm offline reads, median load took 2.94 ms, the first verified change took another 0.13 ms
+and the full check through all three stages took 42.93 ms including load.
+This excludes the separate comparison to the earlier branch.

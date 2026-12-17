@@ -335,6 +335,13 @@ The v1 allocation return binds the allocation, later head, attempts, observed in
 Successive trials use the Rust window at the preceding head with the client's retained projection.
 Excluded starts and late updates to frozen gaps cannot silently enter that projection.
 An offline history retains its source directory for subsequent local trials. No path is part of the study identity.
+For a selected allocation, Python's `Allocation.prepare` replays the whole proposal and binds the selected methods in name order to new local attempt IDs.
+The [supply request](engine/cli/src/impact/request/supply.rs) carries the allocation digest, parent head, targets, inputs and any required instruction digests.
+For both supply and fresh requests the [launch guard](engine/cli/src/impact/request/guard.rs) checks the reservation under writer exclusion and the declared roles before launch.
+Replay checks each recorded attempt's session, input roles and instruction observations against the pinned request.
+The CLI treats the supply allocation digest as a reference and reports launch status at a chosen boundary.
+Python's `SupplyRequest.progress` checks the recorded starts and recomputes the consequences with the original allocation.
+The v1 supply progress receipt binds the request, head, state per method and any resulting allocation return.
 The [reopening limit solver](engine/src/dependencies/limits.rs) maximizes the number of proposed edits retained under a cap on distinct affected claims.
 The caller defines which edits must travel together. Python excludes groups conflicting with protections, checks the attainable counts independently and replays the selected groups.
 The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the private workflow and accepts a dense graph for repeated read-only comparisons over standard input.

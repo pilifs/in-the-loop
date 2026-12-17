@@ -1512,6 +1512,27 @@ class Isolation:
         return result
 
 
+def _request_status(h, spec, request, at, directory, budget=None):
+    source = ["--request-stdin"] if request is None else ["--request", request]
+    args = [h._binary, "impact", *source, spec.pin, "--status", "--json"]
+    if directory is None:
+        directory = h._directory
+    if directory is not None:
+        args.extend(["--offline", directory])
+    if at is not None:
+        args.extend(["--at", _name(at)])
+    if budget is not None:
+        if type(budget) is not int or not 0 <= budget < 2**64:
+            raise ValueError("expected a nonnegative 64-bit budget")
+        args.extend(["--budget", str(budget)])
+    raw = spec.receipt() if request is None else None
+    data = json.loads(subprocess.check_output(args, input=raw))
+    if (data["request"] != spec.pin or data["parent"] != h.revision
+            or at is not None and data["revision"] != at):
+        raise ValueError("wrong request or journal boundary")
+    return data
+
+
 @dataclass(frozen=True)
 class FreshRequest:
     """A pinned experiment with one new invocation per turn. It grants no authority."""
@@ -1562,22 +1583,8 @@ class FreshRequest:
     def status(self, request=None, *, at=None, directory=None, budget=None):
         """Check a file or this in-memory request against a journal prefix."""
         h = self.plan.original.history
-        source = ["--request-stdin"] if request is None else ["--request", request]
-        args = [h._binary, "impact", *source, self.pin, "--status", "--json"]
-        if directory is None:
-            directory = h._directory
-        if directory is not None:
-            args.extend(["--offline", directory])
-        if at is not None:
-            args.extend(["--at", _name(at)])
-        if budget is not None:
-            if type(budget) is not int or not 0 <= budget < 2**64:
-                raise ValueError("expected a nonnegative 64-bit budget")
-            args.extend(["--budget", str(budget)])
-        raw = self.receipt() if request is None else None
-        data = json.loads(subprocess.check_output(args, input=raw))
-        if (data.get("schema") != "itl-fresh-status/v1" or "interim" not in data or data["request"] != self.pin
-                or data["parent"] != h.revision or at is not None and data["revision"] != at
+        data = _request_status(h, self, request, at, directory, budget)
+        if (data.get("schema") != "itl-fresh-status/v1" or "interim" not in data
                 or sorted((s["turn"], s["attempt"]) for s in data["starts"]) != sorted(self.attempts.items())):
             raise ValueError("wrong request status")
         return data
@@ -1639,7 +1646,10 @@ class FreshRequest:
 
     def observe(self, *, at=None, directory=None):
         """Require this request at every selected start, even for failed attempts."""
-        result = self.plan.observe(self.attempts, at=at, directory=directory)
+        status = self.status(at=at, directory=directory)
+        if any(s["state"] != "recorded" for s in status["starts"]):
+            raise ValueError("expected every planned start under this request")
+        result = self.plan.observe(self.attempts, at=status["revision"], directory=directory)
         pin = self.pin
         if any(s.request != pin for s in result.starts.values()):
             raise ValueError("an attempt was not recorded under this request")
@@ -2773,6 +2783,63 @@ class Allocation:
         """The incomplete count overlaps reopened and unknown pairs."""
         return dict(_coverage(self.forecasts, self.preserve), potential=self.gain)
 
+    def prepare(self, attempts=None, *, instructions=None):
+        """Pin one new invocation per selected method. Optional instruction
+        digests are private. Only the request hash enters the start marker.
+        """
+        from secrets import token_hex
+        h = self.history
+        if (not h._local and h._projection is None) or not self.selected:
+            raise ValueError("prepare a nonempty selection from a local history or trial")
+        with h._using():
+            plan = h.check(self.receipt(), expected=self.question)
+        pairs = ({k: token_hex(16) for k in plan.selected} if attempts is None else dict(attempts))
+        if (pairs.keys() != set(plan.selected) or len(set(pairs.values())) != len(pairs)
+                or not all(re.fullmatch("[0-9a-f]{32}", _name(v)) for v in pairs.values())):
+            raise ValueError("supply one distinct new invocation ID per selected method")
+        pins = {} if instructions is None else dict(instructions)
+        if (not pins.keys() <= pairs.keys()
+                or not all(re.fullmatch("[0-9a-f]{64}", _name(v)) for v in pins.values())):
+            raise ValueError("supply an instruction SHA-256 only for selected methods")
+        for k in plan.selected:
+            offer = plan.offers[k]
+            if len(offer.needs) > 4092:
+                raise ValueError(f"too many dependencies for one start at {k}")
+            for source in offer.needs:
+                # A pick may have seen only a start. --uses refers to the
+                # completion even when the projection names it separately.
+                if "receipt/" + source in h.nodes:
+                    raise ValueError(f"use receipt/{source} to require the completed attempt")
+        req = SupplyRequest(plan, MappingProxyType(pairs), MappingProxyType(pins))
+        if len(req.receipt()) > 1024 * 1024:
+            raise ValueError("request exceeds 1 MiB")
+        # The journal checks all record IDs at the parent, including sessions
+        # and starts outside a narrower trial's projected inventory.
+        status = req.status(at=h.revision)
+        if any(s["state"] != "unrecorded" for s in status["starts"]):
+            raise ValueError("attempt ID already used in the parent journal")
+        return req
+
+    def request(self, raw, *, expected):
+        """Restore a separately pinned request against this allocation."""
+        if len(raw) > 1024 * 1024 or sha256(raw).hexdigest() != expected:
+            raise ValueError("request exceeds 1 MiB or differs from its expected pin")
+        data = json.loads(raw)
+        if (not isinstance(data, dict) or data.get("schema") != "itl-supply-request/v1"
+                or data.get("allocation") != sha256(self.receipt()).hexdigest()
+                or data.get("parent") != self.history.revision):
+            raise ValueError("expected a request for this allocation")
+        try:
+            rows = dict(zip(self.selected, data["attempts"], strict=True))
+            attempts = {k: row["attempt"] for k, row in rows.items()}
+            pins = {k: row["instructions"] for k, row in rows.items() if "instructions" in row}
+            req = self.prepare(attempts, instructions=pins)
+        except (KeyError, TypeError) as exc:
+            raise ValueError("invalid supply request") from exc
+        if req.receipt() != raw:
+            raise ValueError("supply request differs from replay")
+        return req
+
     def observe(self, attempts, *, at=None, directory=None):
         """Check later local invocations by selected experiment name.
 
@@ -3107,3 +3174,114 @@ class AllocationReview:
                                              comparison=sha256(r.after.receipt()).hexdigest())
                                      for k, r in self.results.items()},
                             missed=self.missed, summary=self.summary()))
+
+
+@dataclass(frozen=True)
+class SupplyRequest:
+    """A checked allocation with a stable attempt for every chosen method."""
+    plan: Allocation
+    attempts: MappingProxyType
+    instructions: MappingProxyType
+
+    def _launch(self, method):
+        offer = self.plan.offers[method]
+        row = dict(attempt=self.attempts[method], output=offer.output.removeprefix("bytes/"),
+                   inputs=[k[6:] for k in offer.needs if k.startswith("bytes/")],
+                   uses=sorted(k.removeprefix("receipt/") for k in offer.needs if not k.startswith("bytes/")))
+        if method in self.instructions:
+            row["instructions"] = self.instructions[method]
+        return row
+
+    def receipt(self):
+        # Row order binds the assignment even if two methods use identical
+        # files. Arbitrary method names stay inside the allocation digest.
+        return _encode(dict(schema="itl-supply-request/v1", parent=self.plan.history.revision,
+                            allocation=sha256(self.plan.receipt()).hexdigest(),
+                            attempts=[self._launch(k) for k in self.plan.selected]))
+
+    @property
+    def pin(self):
+        return sha256(self.receipt()).hexdigest()
+
+    def command(self, method, argv, *, request, output, files=None, instructions=None):
+        """Construct argv for the worker. Key files by producer ID."""
+        if method not in self.attempts or isinstance(argv, (str, bytes)) or not (args := list(argv)):
+            raise ValueError("supply a selected method and a nonempty program argument list")
+        launch = self._launch(method)
+        files = {} if files is None else files
+        if set(files) != set(launch["inputs"]):
+            raise ValueError(f"supply files for these producers {launch['inputs']}")
+        if output is None or (instructions is not None) != (method in self.instructions):
+            raise ValueError("supply a new output and exactly the requested instructions")
+        cmd = [self.plan.history._binary, "run", "--request", request, self.pin, "--once", self.attempts[method]]
+        for k in launch["uses"]:
+            cmd.extend(["--uses", k])
+        for k in launch["inputs"]:
+            cmd.extend(["--input", k, files[k]])
+        if instructions is not None:
+            cmd.extend(["--instructions", instructions])
+        return [*cmd, "--output", output, "--", *args]
+
+    def status(self, request=None, *, at=None, directory=None):
+        """Inspect local reservations without attaching results or executing work."""
+        data = _request_status(self.plan.history, self, request, at, directory)
+        if (data.get("schema") != "itl-supply-status/v1"
+                or data["allocation"] != sha256(self.plan.receipt()).hexdigest()):
+            raise ValueError("wrong supply request status")
+        for k, s in zip(self.plan.selected, data["starts"], strict=True):
+            expected = self._launch(k)
+            expected["instructions"] = k in self.instructions
+            if _encode(expected) != _encode({field: s[field] for field in expected}):
+                raise ValueError("attempt declarations differ from the supply request")
+        return data
+
+    def progress(self, request=None, *, at=None, directory=None):
+        """Check all recorded returns against the same pinned parent."""
+        status = self.status(request, at=at, directory=directory)
+        end = status["revision"]
+        rows = dict(zip(self.plan.selected, status["starts"], strict=True))
+        states = {k: s["state"] for k, s in rows.items()}
+        if "conflict" in states.values():
+            raise ValueError("conflicting attempt, inspect request status")
+        pairs = {k: self.attempts[k] for k, state in states.items() if state != "unrecorded"}
+        review = None
+        if pairs:
+            review = self.plan.observe(pairs, at=end, directory=directory)
+            steps = {s["invocation"]: s for s in review.trial.branch._projection["steps"]}
+            pin = self.pin
+            for k, a in review.attempts.items():
+                step = steps[a.id]
+                state = ("pending" if a.outcome == "null" else "incomplete" if a.gap else
+                         "failed" if a.outcome != '{"Exit":0}' else "complete" if a.output else "incomplete")
+                if (step.get("request") != pin or step.get("conversation") is not None
+                        or a.needs != self.plan.offers[k].needs or state != states[k]
+                        or a.outcome != _encode(rows[k]["outcome"]).decode()
+                        or a.gap is not rows[k]["gap"] or a.output is not rows[k]["observed"]):
+                    raise ValueError("attempt status differs from replay")
+        return SupplyProgress(self, end, MappingProxyType(states), review)
+
+    def check_progress(self, raw, request=None, *, at, directory=None):
+        result = self.progress(request, at=_name(at), directory=directory)
+        if result.receipt() != raw:
+            raise ValueError("supply progress differs from replay")
+        return result
+
+
+@dataclass(frozen=True)
+class SupplyProgress:
+    request: SupplyRequest
+    revision: str
+    states: MappingProxyType
+    review: AllocationReview | None
+
+    @property
+    def outstanding(self):
+        return tuple(k for k, state in self.states.items() if state == "unrecorded")
+
+    @property
+    def unconfirmed(self):
+        return tuple(k for k, state in self.states.items() if state == "pending")
+
+    def receipt(self):
+        return _encode(dict(schema="itl-supply-progress/v1", request=self.request.pin, revision=self.revision,
+                            states=dict(self.states), review=sha256(self.review.receipt()).hexdigest() if self.review else None))

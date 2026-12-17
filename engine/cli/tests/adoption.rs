@@ -945,6 +945,15 @@ fn snapshot_refuses_redirected_or_occupied_destinations_and_damaged_sources() {
 }
 
 #[test]
+fn guard_competing_experiments_and_reconcile_every_attempt_at_its_own_head() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let check = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
+    good(command(&repo, "python3").args(["-E", "-s", "-B"]).arg(check)
+        .args(["supplies", env!("CARGO_BIN_EXE_itl")]).output().unwrap());
+}
+
+#[test]
 fn prepared_experiments_check_the_pinned_plan_before_launch_and_on_return() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (_tmp, repo) = dirty();

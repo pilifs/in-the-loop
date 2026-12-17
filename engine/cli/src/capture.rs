@@ -1,6 +1,6 @@
 //! Ordinary capture allows launch on recorder failure. A one-use ID or
 //! an explicit continuation requires a committed start before launch.
-use crate::{impact::request::Request, observed, Result};
+use crate::{impact::request::Experiment, observed, Result};
 use itl_local::{fresh, Store};
 use itl_adapters::{git, harness};
 use itl_engine::sha256;
@@ -14,7 +14,7 @@ use std::{
 #[derive(Default)]
 struct Options {
     once: Option<Id>,
-    request: Option<Request>,
+    request: Option<Experiment>,
     agent: Option<Id>,
     session: Option<Id>,
     instructions: Option<PathBuf>,
@@ -180,7 +180,7 @@ pub fn run(args: &[OsString]) -> Result<i32> {
         match key.to_str() {
             Some("--request") if options.request.is_none() => {
                 let pin = iter.next().and_then(|v| v.to_str()).ok_or("expected --request FILE SHA256")?;
-                options.request = Some(Request::read(value.as_ref(), pin)?);
+                options.request = Some(Experiment::read(value.as_ref(), pin)?);
             }
             Some("--once") if options.once.is_none() =>
                 options.once = Some(value.to_str().ok_or(usage)?.parse()?),

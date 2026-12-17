@@ -269,6 +269,27 @@ A successful comparison here still leaves the original citation open. Neither ci
   Run only a command you chose. The guard checks local declarations and the request pin within [one intact history](#give-an-attempt-a-name-before-launch).
   A new local session cannot establish isolation inside another service.
 
+### Check a file experiment
+
+For alternative methods selected under a shared budget, [prepare a supply request in Python](../python/README.md#check-a-chosen-method-before-launch).
+Use the same commands to inspect progress or run an authorized method.
+
+```sh
+itl impact --request "$file" "$pin" --status
+itl run --request "$file" "$pin" --once "$attempt" --input "$producer" "$input" --output "$new" -- cp "$input" "$new"
+```
+
+The example launch needs a method with one file input. Follow the flags shown for your attempt.
+A wrong dependency, role, file or selected instruction digest stops launch before reservation.
+Use a distinct new output path per attempt and keep it private through completion.
+A prior use of any requested ID outside this request blocks the batch.
+
+Status distinguishes `unrecorded`, `pending`, `failed`, `incomplete`, `complete` and `conflict`.
+Only an unrecorded ID in a conflict-free request can launch. Reconcile any pending work with the destination.
+A complete return has an observed file. Use the original allocation in Python to check which claims it supports.
+The CLI checks launch conditions and the request pin. It treats the allocation digest as an opaque reference.
+The fresh-start planner's `--budget` and `--choice` options apply only to fresh-start requests.
+
 ### What should we run next?
 
 Ask before the first launch and again as results arrive. Give the number of units **left to spend**.

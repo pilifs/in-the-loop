@@ -1,5 +1,5 @@
 //! A synthetic review, including two returns, with no project or child process.
-use super::{save_request, Id, Request, Result, Review, Workflow};
+use super::{save_request, Id, Experiment, Result, Review, Workflow};
 use itl_engine::{journal::{self, simulation::Memory, Journal}, sha256, Event};
 use itl_local::Store;
 use itl_standard::{workflow, Agent, Archive, Client, Fact, Outcome, Record, Source};
@@ -108,7 +108,7 @@ pub(crate) fn generate_demo(dir: &Path) -> Result<()> {
     let request = path.join("request.json");
     let preserve = vec![MEASURE, TOTALS, CITATIONS, AGREE, AXES, REASONING];
     let (pin, _) = save_request(&workflow, vec![EDIT], preserve, vec![], &request)?;
-    let mut spec = Request::read(&request, &pin)?;
+    let Experiment::Fresh(mut spec) = Experiment::read(&request, &pin)? else { return Err("expected fresh demo".into()); };
     let attempts: BTreeMap<_, _> = spec.attempts.iter().copied().collect();
     let digest = sha256(&serde_json::to_vec(&spec)?);
     let draft = attempts[&DRAFT];

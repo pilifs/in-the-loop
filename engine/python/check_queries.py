@@ -169,6 +169,140 @@ def check_isolation(binary):
         assert hidden.handoffs("new") == ("winner",)
 
 
+def check_supplies(binary):
+    """A guarded batch can select two ways to rebuild the same file."""
+    from itl import Supply, _encode
+    from pathlib import Path
+
+    def out(*args):
+        return subprocess.check_output([binary, *args], text=True, stderr=subprocess.PIPE).strip()
+
+    def record(*args):
+        key = out("id")
+        out("run", "--once", key, *args, "--", "true")
+        return key
+
+    def blocked(cmd):
+        before = out("impact", "--head")
+        assert subprocess.run(cmd, capture_output=True).returncode == 2
+        assert not Path("launched").exists() and out("impact", "--head") == before
+
+    # One producer was still running when a pick observed it. A dependency
+    # on the eventual exit is different from a dependency on the start.
+    a = record("--output", "tracked")
+    b = out("id")
+    with subprocess.Popen([binary, "run", "--once", b, "--output", "tracked",
+                           "--", "sh", "-c", "echo ready; read x"], stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, text=True) as child:
+        assert child.stdout.readline().strip() == "ready"
+        pick = out("pick", a, b)
+        child.communicate("done\n")
+        assert child.returncode == 0
+    report = record("--uses", a, "--uses", b, "--output", "tracked")
+    check = record("--input", report, "tracked")
+    human = record("--uses", report)
+    parent = out("impact", "--head")
+    file = "bytes/" + report
+    methods = {"from α": Supply(file, 2, ["bytes/" + a]), "exit": Supply(file, 1, ["receipt/" + b])}
+    with History.local(at=parent, binary=binary) as h:
+        forecasts = {"left": h.fork([a]), "right": h.fork([b]), "either": h.fork([report])}
+        def plan(offers):
+            return h.allocate(forecasts, preserve=[human, check], budget=3, offers=offers)
+        p = plan(methods)
+        assert p.gain == 3 and p.selected == ("exit", "from α")
+        refused(lambda: plan({"bad": Supply(file, 1, [b])}).prepare())
+        refused(lambda: p.prepare(dict.fromkeys(p.selected, out("id"))))
+        refused(lambda: p.prepare(instructions={"exit": "abc"}))
+        refused(lambda: p.prepare(instructions={"other": "a"*64}))
+        session = json.loads(out("impact", "--export"))["workflow"]["steps"][0]["session"]
+        refused(lambda: p.prepare({"exit": out("id"), "from α": session}))
+        assert plan({"pick": Supply(file, 1, [pick, "bytes/" + pick])}).prepare().progress().outstanding == ("pick",)
+        pins = {"from α": sha256(Path("untracked").read_bytes()).hexdigest()}
+        req = p.prepare(instructions=pins)
+        target = Path("supply request")
+        raw = req.receipt()
+        target.write_bytes(raw)
+        assert b"untracked" not in raw and b"exit" not in raw
+        pin = req.pin
+        assert p.request(raw, expected=pin).receipt() == raw
+        refused(lambda: p.request(raw, expected="0"*64))
+        for field, value in (("uses", [a]), ("attempt", b), ("output", a), ("program", "true")):
+            data = json.loads(raw)
+            data["attempts"][0][field] = value
+            altered = _encode(data)
+            refused(lambda: p.request(altered, expected=sha256(altered).hexdigest()))
+        before = req.progress(target, at=parent)
+        assert before.outstanding == p.selected and before.review is None and not before.unconfirmed
+        assert out("impact", "--head") == parent
+        touch = ["touch", "launched"]
+        def first(argv, result="one"):
+            return req.command("from α", argv, request=target, output=result,
+                               files={a: "tracked"}, instructions="untracked")
+        cmd = first(touch)
+        refused(lambda: req.command("from α", touch, request=target, output="one", instructions="untracked"))
+        refused(lambda: req.command("exit", touch, request=target, output="one", instructions="untracked"))
+        i = cmd.index("--input")
+        blocked(cmd[:i] + ["--uses", a] + cmd[i+3:])
+        blocked(cmd[:i] + ["--input", b] + cmd[i+2:])
+        blocked(cmd[:i] + cmd[i:i+3] + cmd[i:])
+        blocked([x if x != "tracked" else "untracked" for x in cmd])
+        blocked([x if x != "untracked" else "tracked" for x in cmd])
+        blocked(first(touch, "tracked"))
+        blocked([binary, "impact", "--request", target, pin, "--budget", "1"])
+        blocked([binary, "impact", "--request", target, pin])
+        second = req.command("exit", touch, request=target, output="two")
+        blocked(["--context-from" if x == "--uses" else x for x in second])
+        # An unfinished attempt does not block an unrelated launch. Replaying
+        # the intermediate head must never borrow the later completion.
+        with subprocess.Popen(first(["sh", "-c", "echo ready; read x; cp tracked one"]), text=True,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE) as pending:
+            assert pending.stdout.readline().strip() == "ready"
+            wait = req.progress()
+            assert wait.unconfirmed == ("from α",) and wait.review.gain == 0
+            blocked(cmd)
+            subprocess.run(req.command("exit", ["cp", "tracked", "two"], request=target, output="two"), check=True)
+            partial = req.progress()
+            assert not partial.outstanding and partial.unconfirmed == ("from α",) and partial.review.gain == 2
+            pending.communicate("done\n")
+            assert pending.returncode == 0
+        end = out("impact", "--head")
+        complete = req.progress(at=end)
+        assert all(v == "complete" for v in complete.states.values()) and complete.review.gain == 3
+        assert complete.review.summary()["reopened"] == 3
+        assert req.check_progress(partial.receipt(), at=partial.revision).review.gain == 2
+        refused(lambda: req.check_progress(partial.receipt(), at=end))
+        refused(lambda: req.check_progress(complete.receipt()+b" ", at=end))
+        blocked(first(touch, "another"))
+        assert req.status(target, at=end) == req.status()
+        # A different question at the same IDs cannot use those reservations.
+        rival = p.prepare(req.attempts)
+        assert rival.pin != pin and {s["state"] for s in rival.status()["starts"]} == {"conflict"}
+        refused(lambda: rival.progress())
+        # Failed launches and unobserved outputs remain spent.
+        loss = p.prepare()
+        target.write_bytes(loss.receipt())
+        subprocess.run(loss.command("exit", ["true"], request=target, output="absent"), check=True)
+        cmd = loss.command("from α", ["false"], request=target, output="absent", files={a: "tracked"})
+        assert subprocess.run(cmd).returncode == 1
+        lost = loss.progress()
+        assert lost.states == {"exit": "incomplete", "from α": "failed"}
+        assert not lost.review.gain and not lost.outstanding
+        # An independent offer without any declared inputs can start from
+        # the narrower trial, preserving the original claim inventory.
+        extra = lost.review.allocate(1, costs={file: 1}).prepare()
+        target.write_bytes(extra.receipt())
+        subprocess.run(extra.command(file, ["cp", "untracked", "extra"], request=target, output="extra"), check=True)
+        different = extra.progress()
+        assert different.states[file] == "complete" and not different.review.gain
+        assert different.review.results["left"].statuses[file] == "different"
+        assert different.review.trial.branch.claims == h.claims
+        archived = out("path")
+    with History.local(archived, at=parent, binary=binary) as h:
+        reopened = h.check(p.receipt(), expected=p.question).request(raw, expected=pin)
+        for step in (before, wait, partial, complete):
+            reopened.check_progress(step.receipt(), at=step.revision)
+
+
 def check_request(binary):
     from pathlib import Path
     from itl import _encode
@@ -1692,6 +1826,8 @@ if __name__ == "__main__":
         check_exported_limits(sys.argv[1])
         check_order_inventory(sys.argv[1])
         check_review_files(sys.argv[1])
+    elif sys.argv[1] == "supplies":
+        check_supplies(*sys.argv[2:])
     elif sys.argv[1] == "request":
         check_request(*sys.argv[2:])
     elif sys.argv[1] == "fresh":

@@ -94,6 +94,11 @@ The request contains no paths, programs or permission. Keep the original request
 The workflow exports the optional `request` as lowercase hex. A marked step selects workflow v5, trial v6
 or fresh comparison v3. Old histories retain their previous formats.
 
+The same topic can bind a [supply request](../cli/src/impact/request/supply.rs).
+Its allocation digest identifies the private proposal. The ordered attempts carry ID and file requirements and optional instruction digests.
+Both request formats require the start to open its session in that group.
+The request reader checks declarations separately from the presence of the marker.
+
 ## Revisit an earlier decision
 
 `Workflow::at` rebuilds the observations visible at a committed group head.
