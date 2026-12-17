@@ -5117,3 +5117,89 @@ fn reduce_regressions_without_moving_a_first_failure_or_losing_a_rare_label() {
     assert!(regression(groups, &[], &[(1, 0), (u32::MAX, 0)]).is_none());
     assert_eq!(regression(vec![], &[], &[]).unwrap().groups, Vec::<u32>::new());
 }
+
+#[test]
+fn competing_sources_retract_their_original_counts_after_contexts_meet() {
+    use bindings::Status::*;
+    use causal::{Attributed, ChoiceError, Origin};
+    let claim = |key, value| Some((key, Some(value)));
+    let references = [
+        (claim(5, 7), true), (claim(5, 7), false), (claim(5, 9), false),
+        (Some((5, None)), true), (None, true), (claim(6, 8), true), (claim(7, 9), false),
+    ];
+    let mut stream = Attributed::new(65, references).unwrap();
+    stream.push(0, &[], &[1], true, &[1], claim(5, 7)).unwrap();
+    stream.push(1, &[], &[2], true, &[64], None).unwrap();
+    stream.push(2, &[2], &[1], true, &[], claim(6, 8)).unwrap();
+    assert_eq!(stream.origins()[..2], [Ok(Origin { offset: 0, supported: true }); 2]);
+    assert_eq!(stream.origins()[2..5], [Err(Conflict), Err(Unreadable), Err(Unbound)]);
+    assert_eq!(stream.origins()[6], Err(Missing));
+    assert_eq!(stream.lost(1), Some((3, 2)));
+    assert_eq!(stream.lost(64), Some((1, 1)));
+    assert_eq!(stream.lost(65), None);
+    let before = stream.origins().to_vec();
+    for (position, choice, error) in [(3, 0, ChoiceError::Control), (4, 1, ChoiceError::Offset),
+                                     (3, 65, ChoiceError::Unknown(65))] {
+        assert_eq!(stream.push(position, &[], &[3], false, &[choice], claim(5, 9)), Err(error));
+        assert_eq!(stream.choices().next_offset(), 3);
+        assert_eq!(stream.origins(), before);
+        assert_eq!(stream.lost(1), Some((3, 2)));
+    }
+    stream.push(3, &[], &[], false, &[], Some((5, None))).unwrap();
+    stream.push(4, &[], &[], true, &[], claim(5, 7)).unwrap();
+    stream.push(5, &[], &[], false, &[1], claim(7, 9)).unwrap();
+    assert_eq!(stream.origins()[..4], [Err(Ambiguous); 4]);
+    assert_eq!(stream.origins()[6], Ok(Origin { offset: 5, supported: false }));
+    assert_eq!((stream.linked(), stream.supported()), (2, 1));
+    assert_eq!(stream.lost(1), Some((1, 1)));
+    assert_eq!(stream.lost(64), Some((1, 1)));
+    assert_eq!(stream.lost(0), Some((0, 0)));
+}
+
+#[test]
+fn growing_reference_inventory_matches_a_fresh_join_at_every_cut() {
+    use causal::Attributed;
+    let refs: Vec<_> = (0..300).map(|n| (n % 18 != 0).then_some((
+        n % 37, (n % 11 != 0).then_some(n % 5),
+    ))).collect();
+    let mut review = Attributed::<usize, _, _>::new(129,
+        refs.iter().copied().enumerate().map(|(i, r)| (r, i % 3 == 1))).unwrap();
+    let mut sources = Vec::new();
+    let mut divergent = vec![[false; 13]; 129];
+    let mut losses = Vec::new();
+    for i in 0..100 {
+        let source = (i % 12 != 0).then_some((i % 38, (i % 7 != 0).then_some(i % 5)));
+        let (read, write) = ((i * 7) % 13, (i * 3) % 13);
+        let changes: Vec<_> = (1..129).filter(|&n| (i + n * 3) % 11 < 4).collect();
+        let available = i % 19 != 4;
+        review.push(i as u64, &[read], &[write], available, &changes, source).unwrap();
+        sources.push(source);
+        losses.push(divergent.iter_mut().enumerate().map(|(n, keys)| {
+            keys[write] |= !available || keys[read] || changes.contains(&n);
+            keys[write]
+        }).collect::<Vec<_>>());
+        let links = bindings::origins(&sources, &refs);
+        let mut counts = [(0, 0); 129];
+        let mut supported = 0;
+        for (j, (&link, &result)) in links.iter().zip(review.origins()).enumerate() {
+            assert_eq!(link, result.map(|r| r.offset as usize));
+            if let Ok(at) = link {
+                assert_eq!(result.unwrap().supported, !losses[at][0]);
+                if !losses[at][0] {
+                    supported += 1;
+                    for (n, totals) in counts.iter_mut().enumerate() {
+                        if losses[at][n] {
+                            totals.0 += 1;
+                            totals.1 += u64::from(j % 3 == 1);
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(review.linked(), links.iter().filter(|s| s.is_ok()).count());
+        assert_eq!(review.supported(), supported);
+        for (i, count) in counts.into_iter().enumerate() {
+            assert_eq!(review.lost(i), Some(count));
+        }
+    }
+}

@@ -18,6 +18,8 @@ pub struct Choice {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ChoiceError {
+    /// An attributed comparison reserves choice zero for the original.
+    Control,
     Offset,
     Unknown(usize),
 }
@@ -61,6 +63,12 @@ impl<K: Copy + Hash + Eq> Alternatives<K> {
     }
 
     pub fn next_offset(&self) -> u64 { self.next }
+
+    pub fn width(&self) -> usize { self.first.len() }
+
+    // The most recent successful push leaves one bit set per alternative
+    // that could not reuse this observation, even when writes was empty.
+    pub(super) fn losses(&self) -> &[u64] { &self.inherited }
 
     /// Whether the next read of this context would inherit a divergence.
     pub fn blocked(&self, choice: usize, key: &K) -> Option<bool> {

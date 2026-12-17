@@ -4,6 +4,8 @@ use crate::{At, Rule};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+mod attributed;
+pub use attributed::{Attributed, Origin};
 mod alternatives;
 pub use alternatives::{Alternatives, Choice, ChoiceError};
 mod ranges;

@@ -63,6 +63,14 @@ pub fn check(expected: &[Record], observed: &[Record]) -> (Vec<Status>, Vec<Stat
     (statuses(expected), statuses(observed))
 }
 
+pub(crate) fn agree<C: Eq>(expected: &Option<C>, observed: &Option<C>) -> Result<(), Status> {
+    match (expected, observed) {
+        (Some(a), Some(b)) if a == b => Ok(()),
+        (Some(_), Some(_)) => Err(Status::Conflict),
+        _ => Err(Status::Unreadable),
+    }
+}
+
 /// Bind any number of downstream observations to each *unique* source
 /// occurrence. None omits a key. A present key with an absent context
 /// still participates in ambiguity checks. Never resolve competing
@@ -80,10 +88,6 @@ pub fn origins<K: Eq + std::hash::Hash, C: Eq>(
     references.iter().map(|reference| {
         let (key, observed) = reference.as_ref().ok_or(Status::Unbound)?;
         let (i, expected) = positions.get(key).ok_or(Status::Missing)?.ok_or(Status::Ambiguous)?;
-        match (expected, observed) {
-            (Some(a), Some(b)) if a == b => Ok(i),
-            (Some(_), Some(_)) => Err(Status::Conflict),
-            _ => Err(Status::Unreadable),
-        }
+        agree(expected, observed).map(|()| i)
     }).collect()
 }

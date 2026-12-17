@@ -184,6 +184,38 @@ The stream keeps one bit per alternative per affected key and counts outcomes in
 It retains no input tape. Keep inputs separately for explanations, a different set of proposals or a restart.
 Run `cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example alternatives` to check 1,024 alternatives across 1,048,576 events with late joins, including every count and first change at 16 cuts.
 
+### Retract links as evidence changes
+
+Use [`causal::Attributed`](src/causal/attributed.rs) when observations refer to the events arriving in a [streaming comparison](#follow-alternatives-as-observations-arrive).
+Register a fixed list of references and tag the subset you want to count separately.
+Choice zero is the original. Each source supplies a coordinate and an optional context commitment in the same namespaces as the references.
+
+```rust
+use itl_engine::{bindings::Status, causal::Attributed};
+
+let link = Some(("reading-3", Some(42)));
+let mut review = Attributed::new(2, [(link, true), (link, false)]).unwrap();
+review.push(0, &[], &[7], true, &[1], None).unwrap();
+review.push(1, &[7], &[], true, &[], link).unwrap();
+assert_eq!(review.lost(1), Some((2, 1)));
+review.push(2, &[], &[], false, &[], Some(("reading-3", None))).unwrap();
+assert_eq!(review.lost(1), Some((0, 0)));
+assert_eq!(review.origins(), &[Err(Status::Ambiguous); 2]);
+```
+
+A unique match needs the same known context on both sides. `linked()` counts these matches.
+Only matches to an observation that the original could reuse count toward `supported()` and potential losses.
+A second source at that coordinate makes every associated reference ambiguous, even after a disagreement or unreadable context.
+The original observation and the comparison keep their place in history. Only the references lose their attribution.
+
+The projection indexes only requested coordinates. Each reference is visited at most twice after registration.
+It keeps one bit per choice at a matched coordinate with losses until ambiguity retires the coordinate.
+Counting and retraction use the same groups of 64 choices. Query `choices().summary(i)` for the event counts.
+Use `origins()` to inspect offsets and gaps in reference order.
+
+Run `cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example attribution`.
+The [example](examples/attribution.rs) checks both kinds of loss after each of 16 updates, including the withdrawal of half the links.
+
 ### Check missing predecessors
 
 [Continuity](src/continuity.rs) checks ordered selections of independently signed occurrences using one-time keys.

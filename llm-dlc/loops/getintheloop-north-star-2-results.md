@@ -4,6 +4,19 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## What if the evidence for a link changes?
+
+The [sensor experiment](../../engine/examples/attribution.rs) matched 131,072 references to readings and then withdrew 65,536 when competing sources arrived.
+The [Rust comparison](../../engine/README.md#retract-links-as-evidence-changes) processed 1,048,576 events across 1,024 edits and an unedited control in **95.96 ms**.
+The loss count for each edit rose from zero to 128 and then fell to 64. Half those references belonged to the tagged subset.
+All counts matched the expected results at 16 cuts.
+
+These are medians of three process medians after one warmup and five measurements each on CPU 6 of the shared AMD Ryzen AI Max+ 395 with rustc 1.99.1 release.
+Registration took a separate 6.42 ms. Replay includes generating each input and reading the loss counts, excluding assertions, signatures, I/O and dispatch.
+Peak process RSS was 33,604 KiB. These were generated readings.
+A scalar implementation agreed on 13,293,433 decisions and 1,038,416 reference checks at 2,173 cuts across 160 generated histories.
+All 93,621 invalid pushes were refused.
+
 ## Can a teammate recover between the two worker exits?
 
 **The simulated and observed deliveries for job 003296 matched at all three cuts.**

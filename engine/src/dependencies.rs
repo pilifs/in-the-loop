@@ -32,6 +32,17 @@ impl<const BITS: usize> Populations<BITS> {
         }
     }
 
+    // Each set bit must retract one earlier, still counted occurrence.
+    pub(crate) fn remove(&mut self, mut mask: u64) {
+        for word in &mut self.0 {
+            if mask == 0 { return; }
+            let borrow = mask & !*word;
+            *word ^= mask;
+            mask = borrow;
+        }
+        assert_eq!(mask, 0, "unmatched retraction");
+    }
+
     pub(crate) fn total(&self, bit: usize) -> u64 {
         self.0.iter().rev().fold(0, |n, word| (n << 1) | ((word >> bit) & 1))
     }

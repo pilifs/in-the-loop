@@ -829,6 +829,9 @@ It shares its counters with [prerequisite replay](engine/src/precedence/rollout.
 For a growing history the [streaming comparison](engine/src/causal/alternatives.rs) carries one bit per alternative on each affected context.
 It joins prior reads and writes before counting active changes, agreements, missing observations and dependent outcomes.
 The caller supplies stable keys across batches and admissible changes. The core retains only counts, first changes and blocked contexts.
+An optional [reference projection](engine/src/causal/attributed.rs) reserves the first alternative for an unedited control.
+It binds downstream observations to unique sources and counts losses only for observations supported by that control.
+A competing source withdraws the earlier link and its original contribution to each count, even after later joins.
 The [prompt rule](engine/src/turns/sweep.rs) accounts for original interruptions, replies and linked submissions, checking sampled results against the same transition on one slot.
 The sweep digest covers the ordered alternatives and their effects. Selecting an alternative checks the counts against ordinary replay before sharing a fork. The fork and its report keep their existing formats.
 On a [growing selection](llm-dlc/tools/loop_review/turns.md#keep-comparing-while-the-run-grows), `SignedTurns.watch` checks the starting comparison against the full sweep.
