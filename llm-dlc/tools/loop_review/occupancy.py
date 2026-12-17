@@ -21,7 +21,10 @@ def reconcile(data, require_source):
     if require_source and data.get("capacityVersions") is None:
         raise ValueError("need a capacity import with runner versions, use capacity --rev COMMIT --save FILE")
     for item in inputs.values():
-        if w := item.get("worker"):
+        w = item.get("worker")
+        if w is not None:
+            if type(w) is not dict or not w:
+                raise ValueError("invalid worker observation")
             if type(w["workers"]) is not int or w["workers"] < 1:
                 raise ValueError("invalid recorded worker count")
             if "capacity" in w and "assignment" not in w:
@@ -36,7 +39,7 @@ def reconcile(data, require_source):
 
 
 def _clocks(fact):
-    return tuple(admission.clock(fact.get(k)) for k in ("admittedAt", "startedAt", "finishedAt"))
+    return tuple(gates.clock(fact.get(k)) for k in ("admittedAt", "startedAt", "finishedAt"))
 
 
 def check_claims(data):
@@ -61,12 +64,13 @@ def check_claims(data):
             known[n] = end or start
 
 
-def _native(facts, inputs, caps):
-    """Intern identity and numeric charge pairs separately from worker order."""
-    groups, charges, records = {}, {}, []
+def _native(facts, inputs, caps, sources, slots, require, allow, tolerance):
+    """Supply one numeric tape. Indices in the answer still name the original inputs."""
+    groups, charges, records, requests = {}, {}, [], []
     names = sorted({w["assignment"]["instance"] for item in inputs.values()
                     if (w := item.get("worker")) and "assignment" in w})
     streams = {key: i for i, key in enumerate(names)}
+    maximum = (1 << 64) - 1
 
     def charge(value):
         return charges.setdefault((value["cpus"], value["memoryBytes"]), len(charges))
@@ -77,43 +81,74 @@ def _native(facts, inputs, caps):
         item = inputs[key]
         w = item.get("worker")
         a = w.get("assignment") if w else None
-        if not a and not f.get("admittedAt"):
+        if not a and f.get("admittedAt") is None:
             records.append(missing)
-            continue
-        group = workers._group(f, w)
-        group = groups.setdefault(group, len(groups)) if group else None
-        if a or group is not None and item.get("attemptNumber") == 1:
-            clocks = tuple(map(gates.tick, _clocks(f)))
+            if slots:
+                requests.append(None)
+                continue
         else:
-            clocks = (gates.tick(admission.clock(f.get("admittedAt"))), None, None)
-            group = None
-        if not a:
-            records.append({"Interval": (group, clocks)})
-            continue
-        if a["sequence"] > (1 << 64) - 1:
-            return None
+            group = workers._group(f, w)
+            group = groups.setdefault(group, len(groups)) if group else None
+            clocks = tuple(map(gates.tick, _clocks(f)))
+            if not a:
+                records.append({"Interval": (group if item.get("attemptNumber") == 1 else None, clocks)})
         cap = caps.get(key)
+        if w:
+            if w["workers"] > maximum:
+                return None
+            budget = None
+            if not slots:
+                if (w["jobCpus"] > 2**53 or w["cpus"] > 2**53
+                        or w["jobMemoryBytes"] > maximum or w["memoryBudgetBytes"] > maximum):
+                    return None
+                snapshot = None
+                if cap:
+                    if (cap["floorBytes"] > maximum or
+                            any(c["cpus"] > 2**53 or c["memoryBytes"] > maximum
+                                or (c.get("availableBytes") or 0) > maximum
+                                for c in (*cap["probes"], *cap["active"]))):
+                        return None
+                    snapshot = cap["floorBytes"], [((c["cpus"], c["memoryBytes"]), c["availableBytes"])
+                                                   for c in cap["probes"]]
+                budget = (w["cpus"], w["memoryBudgetBytes"]), (w["jobCpus"], w["jobMemoryBytes"]), snapshot
+            labels = f.get("status") == "passed", "all" not in allow and f.get("purpose") not in allow
+            requests.append((w["workers"], budget, bool(a and a["early"]),
+                             not require or sources[key] == "matched", labels))
+        else:
+            requests.append(None)
+        if not a:
+            continue
+        if a["sequence"] > maximum:
+            return None
         own = a["sequence"], charge(cap["probes"][0]) if cap else None
         active = ([(c["sequence"], charge(c)) for c in cap["active"]] if cap else
                   [(n, None) for n in a["active"]])
-        claim = dict(group=group, clocks=clocks, own=own, active=active)
-        records.append({"Claim": (streams[a["instance"]], claim)})
-    result = native.query({"Occupancy": records})
-    if "Err" in result:
-        i, issue = result["Err"]
+        records.append({"Claim": (streams[a["instance"]], (group, clocks, own, active))})
+    table = native.Prepared({"Admissions": (tolerance, slots, records, requests, list(charges))})
+    result = table.query("Reservations")
+    if "Ok" in result:
+        return table, result["Ok"]
+    error = result["Err"]
+    if isinstance(error, dict) and "Occupancy" in error:
+        i, issue = error["Occupancy"]
         if issue == "Clocks":
             raise ValueError(f"worker clocks disagree with claim order at {facts[i]['id']}")
         if issue == "TooLarge":
             raise ValueError("too many worker overlaps")
         if issue == "Sequence":
             raise ValueError("two receipts for one worker assignment")
-        # Preserve the v1 row-level diagnostics for contradictory claims.
-        return None
-    return result["Ok"]
+    # A contradictory baseline has no usable native index. Replay the
+    # original reader to preserve each row's diagnostic, also for sums
+    # requiring the originating runtime's rounding or arbitrary integers.
+    return None
 
 
 def _portable(data):
     """Use the original reader's interval sweep and claim diagnostics."""
+    # Reject clocks that the source reader would silently round.
+    for fact in data["history"]["jobs"]:
+        if fact.get("admittedAt") is not None and not (data["inputs"][fact["id"]].get("worker") or {}).get("assignment"):
+            _clocks(fact)
     check_claims(data)
     inputs = data["inputs"]
     facts = {f["id"]: f for f in data["history"]["jobs"]}
@@ -159,7 +194,7 @@ def _reservation(row, w, cap, inputs, seen):
         issues.append("minimum reservation exceeds the recorded budget")
 
 
-def prepare(data, sha, require_source, slots_only, *, scalar=False):
+def prepare(data, sha, require_source, slots_only, *, compile_for=None):
     """Bind each reported reservation to the engine's positions without disclosing names."""
     history, inputs = data["history"], data["inputs"]
     facts, versions = history["jobs"], data.get("capacityVersions")
@@ -170,18 +205,20 @@ def prepare(data, sha, require_source, slots_only, *, scalar=False):
             if w := inputs[key].get("worker"):
                 caps[key] = capacity._check(w)
                 sources[key] = capacity._source(f, w, versions)
-    projection = None if scalar or not native.library() else _native(facts, inputs, caps)
-    if projection is None:
-        projection, issues = _portable(data)
+    compiled = _native(facts, inputs, caps, sources, slots_only, require_source, *compile_for) if compile_for else None
+    if compiled:
+        table, projection = compiled
+        issues = None
     else:
-        issues = defaultdict(list)
+        table = None
+        projection, issues = _portable(data)
     rows, seen = [], {}
-    for f, links in zip(facts, projection["peers"], strict=True):
+    for i, (f, links) in enumerate(zip(facts, projection["peers"], strict=True)):
         key = f["id"]
         w = inputs[key].get("worker")
-        peers = [facts[i]["id"] for i in links] if links else []
+        peers = [facts[j]["id"] for j in links] if links else []
         row = dict(id=key, status=f.get("status"), purpose=f.get("purpose"), admittedAt=f.get("admittedAt"),
-                   peers=peers, violations=issues[key], basis=None, outcome="unknown")
+                   peers=peers, violations=[] if compiled else issues[key], basis=None, outcome="unknown")
         rows.append(row)
         if slots_only:
             row["reason"] = "unreconciled job evidence" if f.get("invalid") else "no comparable worker or admission clock"
@@ -191,22 +228,44 @@ def prepare(data, sha, require_source, slots_only, *, scalar=False):
                     row["assignment"] = a
                 row.update(original=w["workers"], basis="claim" if a else "overlap",
                            occupied=len(a["active"]) if a else len(peers))
+                if compiled:
+                    row["required"] = projection["demand"][i][0][0]
             continue
         row.update(source=sources.get(key), original=None, required=None, proposed=None, exceeded=[],
                    reason="unreconciled job evidence" if f.get("invalid") else "missing local runner receipt")
         if w:
             row.update(original=capacity._limits(w), basis="overlap" if links is not None and not w.get("assignment")
                        else "request")
-            _reservation(row, w, caps[key], inputs, seen)
-            if require_source and (sources[key] != "matched" or not caps[key] and any(sources[p] != "matched" for p in peers)):
+            cap = caps[key]
+            if compiled:
+                (count, rate, size), eligible = projection["demand"][i]
+                # Preserve the v1 JSON representation independently of
+                # charge interning (an integral float is still a float).
+                if cap:
+                    row["basis"] = "claim"
+                    integer = type(cap["probes"][-1]["cpus"]) is int and all(
+                        type(c["cpus"]) is int for c in cap["active"])
+                else:
+                    integer = type(w["jobCpus"]) is int
+                row["required"] = dict(workers=count, cpus=int(rate) if integer else rate, memoryBytes=size)
+            else:
+                _reservation(row, w, cap, inputs, seen)
+                eligible = not require_source or (sources[key] == "matched" and
+                                                   (cap or all(sources[p] == "matched" for p in peers)))
+            if not eligible:
                 row.update(basis=None, reason="runner source or peer charge unverified")
-    ties = []
-    for indices in projection["ties"]:
+    ties, rates = [], []
+    for group in projection["ties"]:
+        indices = group[0] if compiled else group
         members = [rows[i] for i in indices]
         sample = members[0]
         names, peers = [r["id"] for r in members], sample["peers"]
         tie = dict(at=admission.clock(sample["admittedAt"]).isoformat(), members=names, peers=peers)
-        if not slots_only:
+        if compiled and not slots_only:
+            count, rate, size = group[1]
+            rates.append(group[2])
+            tie["required"] = dict(workers=count, cpus=int(rate), memoryBytes=size)
+        elif not slots_only:
             demand = capacity._total(capacity._peers(inputs, peers + names), dict(cpus=0, memoryBytes=0),
                                      len(peers) + len(names))
             if capacity._conflicts(demand, sample["original"]):
@@ -215,12 +274,13 @@ def prepare(data, sha, require_source, slots_only, *, scalar=False):
             if not all(r["basis"] and not r["violations"] for r in members):
                 continue
             tie["required"] = demand
+            rates.append(sum(int(inputs[p]["worker"]["jobCpus"]) for p in peers))
         ties.append(tie)
     result = dict(revision=history["revision"], historySha256=sha, requireSource=require_source, inputs=inputs,
                   rows=[rows[i] for i in projection["order"]], ties=ties)
     if history["sourceGaps"]:
         result["sourceGaps"] = history["sourceGaps"]
-    return result
+    return table, result, rates
 
 
 def slots(context, limit, allow):

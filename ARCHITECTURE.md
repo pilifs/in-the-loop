@@ -618,13 +618,15 @@ The [scoped contract](llm-dlc/tools/loop_review/capacity.md#recognize-a-runner-a
 The [time audit](llm-dlc/tools/loop_review/audit_capture.py) recognizes the complete-clock caller through that same contract and retains the distinct caller and runner digests.
 It validates offline histories, including shared measurements, before counting any match.
 The inventory reader supplies verified source bytes to that check before releasing its cache. A source match still requires the complete runner digest for the receipt’s own revision.
-The [reservation reader](llm-dlc/tools/loop_review/capacity.py) checks recorded charges and constructs the lower bounds from older receipts.
+The [reservation reader](llm-dlc/tools/loop_review/capacity.py) defines the v1 comparison and the independent checks on recorded charges.
 The [Rust occupancy ledger](engine/src/resources/occupancy.rs) follows one stream per slot, retaining active charges and the earliest possible next admission after known releases.
 Its batch projection uses the same transition on ordered claims and a separate strict interval index for observations without sequence numbers.
-The [occupancy adapter](llm-dlc/tools/loop_review/occupancy.py) gives both worker and capacity reports the ledger's peer links, clock checks, tie groups and order.
-It retains the original charging order and source checks. The standalone reader reconstructs overlaps independently.
+The [Rust admission index](engine/src/resources/admissions.rs) uses that projection to bind charges, check both headroom probes against the memory floor and compile the [resource gate](engine/src/resources.rs) in presentation order.
+One preparation returns the baseline evidence and keeps the gate available for further edits. Missing receipts still consume every slot and charge listed in a snapshot.
+The [occupancy adapter](llm-dlc/tools/loop_review/occupancy.py) identifies eligible sources, maps identities to positions and restores the original numeric types.
+The standalone reader reconstructs peers, reservations and group bounds independently. It also supplies the original diagnostics on a contradictory baseline or arithmetic outside the index's range.
 Incomplete imports retain source gaps and any quarantined identities. They support inspection of recorded jobs. They cannot pass a scope or preservation check or issue a counterproposal.
-The [resource adapter](llm-dlc/tools/loop_review/reservations.py) maps these observations to the [Rust gate](engine/src/resources.rs).
+The [resource adapter](llm-dlc/tools/loop_review/reservations.py) exposes one prepared review to the worker and capacity commands and their generated schedules.
 The same test runs on individual journal events and a prepared history. The batch index also computes the largest subset of simultaneous starts that can fit each proposal.
 [Capacity sweeps](llm-dlc/tools/loop_review/capacity.md#compare-hundreds-of-proposals) pin ordered summaries against a fixed history, scope and source requirement.
 The adapter checks the first proposal in each group of 32 against scalar replay. The portable reader uses scalar replay for all proposals.

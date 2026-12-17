@@ -339,3 +339,47 @@ class ReservationTests(TestCase):
         child = comparison.offer(parent)["report"]
         self.assertEqual(child["policy"]["cpus"], 6)
         self.assertTrue(comparison.coverage(child)["ok"])
+
+    def test_absent_and_null_workers_have_the_same_unknown_position(self):
+        data = cohort()
+        for slots in (True, False):
+            data["inputs"]["a"] = {}
+            expected = reservations.Review(data, "pin", [], slots_only=slots).report(workers=2, audit=True)
+            data["inputs"]["a"]["worker"] = None
+            report = reservations.Review(data, "pin", [], slots_only=slots).report(workers=2, audit=True)
+            self.assertEqual(encode(report), encode(expected))
+            self.assertEqual(report["rows"][0]["outcome"], "unknown")
+            for value in (False, 0, [], {}):
+                data["inputs"]["a"]["worker"] = value
+                with self.assertRaisesRegex(ValueError, "worker observation"):
+                    reservations.Review(data, "pin", [], slots_only=slots)
+
+    def test_admission_order_never_relies_on_a_truncated_clock(self):
+        data = cohort()
+        for slots in (True, False):
+            for field in ("admittedAt", "startedAt", "finishedAt"):
+                data = cohort()
+                fact = data["history"]["jobs"][0]
+                fact[field] = fact[field].replace("Z", ".0000001Z")
+                with self.assertRaisesRegex(ValueError, "microsecond"):
+                    reservations.Review(data, "pin", [], slots_only=slots)
+                fact[field] = fact[field].replace("1Z", "0Z")
+                reservations.Review(data, "pin", [], slots_only=slots).view(workers=2, audit=True)
+
+    def test_preparing_a_valid_table_needs_no_python_gate_or_second_projection(self):
+        if not native.library():
+            return
+        data = cohort((1.0, 1, 1.0))
+        for slots in (True, False):
+            with (mock.patch.object(capacity, "compare", side_effect=AssertionError("source gate")),
+                  mock.patch.object(capacity, "_total", side_effect=AssertionError("source sum")),
+                  mock.patch.object(workers, "_decision", side_effect=AssertionError("source slots")),
+                  mock.patch.object(native, "Prepared", wraps=native.Prepared) as prepared):
+                study = reservations.Review(data, "pin", ["test"], slots_only=slots)
+                self.assertIsNotNone(study.table)
+                self.assertEqual(study.view(workers=2)["summary"]["minimum"], 1)
+                self.assertEqual(prepared.call_count, 1)
+                self.assertEqual(list(prepared.call_args.args[0]), ["Admissions"])
+            result = study.view(workers=2, audit=True)
+            if not slots:
+                self.assertEqual(encode(capacity.compare(study.context, result["policy"])), encode(result))

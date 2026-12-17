@@ -3789,3 +3789,99 @@ fn detached_checkpoint_tracks_unsettled_requests_across_exact_nonseekable_suffix
     saved[0] ^= 1;
     assert!(Replica::open(id, rule, Cursor::new(&saved), &pin, tail, &end).is_err());
 }
+
+mod admission_index {
+    use super::resources::{admissions::{compile, Budget, Charge, Error, Request, Snapshot},
+                           occupancy::{Active, Claim, Clocks, Record}, Resources, PRESERVED, RATE, SIZE, SLOTS};
+
+    fn request(snapshot: Option<Snapshot>) -> Option<Request> {
+        Some(Request {
+            slots: 5, eligible: true, reserve: false, labels: [true, false],
+            budget: Some(Budget { limit: Charge(6.0, 60), requested: Charge(1.5, 10), snapshot }),
+        })
+    }
+
+    fn claim(n: u64, active: &[(u64, u32)], own: u32) -> Record {
+        Record::Claim(0, Claim {
+            group: Some(1), clocks: Clocks(Some(n as i64), None, None), own: Active(n, Some(own)),
+            active: active.iter().map(|&(k, index)| Active(k, Some(index))).collect(),
+        })
+    }
+
+    #[test]
+    fn one_admission_index_keeps_missing_charges_and_both_probes_in_order() {
+        let charges = [Charge(1.5, 11), Charge(0.75, 6)];
+        let records = [claim(3, &[(1, 0), (2, 1)], 0), claim(1, &[], 0)];
+        let mut later = request(Some(Snapshot {
+            floor: 8, probes: vec![(charges[0], Some(19)), (Charge(2.5, 20), Some(28))],
+        })).unwrap();
+        later.reserve = true;
+        let mut earlier = request(Some(Snapshot { floor: 0, probes: vec![(charges[0], None)] })).unwrap();
+        earlier.eligible = false;
+        let mut requests = [Some(later), Some(earlier)];
+        let (index, view) = compile(&records, &requests, &charges, false, 0.0, 1).unwrap();
+        assert_eq!(view.order, [1, 0]);
+        assert_eq!(view.peers[0], Some(vec![1]));
+        assert_eq!(view.demand, [Some(((4, 4.75, 37), true)), Some(((1, 1.5, 11), false))]);
+        let cap = Resources { slots: 3, rate: 4.5, size: 36 };
+        let report = index.review(cap).unwrap();
+        assert_eq!(report.decisions, [0, SLOTS | RATE | SIZE]);
+        assert_eq!(report.summary.first, Some(1));
+        assert_eq!(report.summary.changed, [1, 1, 0]);
+        let (_, covered) = index.protect(0, &[cap]).unwrap();
+        assert_eq!(index.review(covered[0].proposal).unwrap().decisions, [0, PRESERVED]);
+        for i in [0, 1] {
+            let snapshot = requests[0].as_mut().unwrap().budget.as_mut().unwrap().snapshot.as_mut().unwrap();
+            let available = snapshot.probes[i].1.take().unwrap();
+            snapshot.probes[i].1 = Some(available - 1);
+            assert_eq!(compile(&records, &requests, &charges, false, 0.0, 1).err(), Some(Error::Floor(0)));
+            let snapshot = requests[0].as_mut().unwrap().budget.as_mut().unwrap().snapshot.as_mut().unwrap();
+            snapshot.probes[i].1 = Some(available);
+        }
+        requests[0].as_mut().unwrap().reserve = false;
+        assert_eq!(compile(&records, &requests, &charges, false, 0.0, 1).err(), Some(Error::Charge(0)));
+    }
+
+    #[test]
+    fn interval_rates_are_lower_bounds_and_depend_on_each_visible_source() {
+        let at = |t| Record::Interval(Some(1), Clocks(Some(t), Some(t), Some(9)));
+        let records = [at(5), at(1), at(5), Record::Interval(None, Clocks::default())];
+        let mut requests = [request(None), request(None), request(None), None];
+        let (index, view) = compile(&records, &requests, &[], false, 0.0, 2).unwrap();
+        assert_eq!(view.order, [1, 0, 2, 3]);
+        assert_eq!(view.demand[0], Some(((2, 2.5, 20), true)));
+        assert_eq!(view.ties, [(vec![0, 2], (3, 3.0, 30), 1)]);
+        let cap = Resources { slots: 2, rate: 3.0, size: 30 };
+        let report = index.review(cap).unwrap();
+        assert_eq!(report.decisions, [0; 4]);
+        assert_eq!(report.ties, [(0, [1, 1, 0])]);
+        requests[1].as_mut().unwrap().eligible = false;
+        let (index, view) = compile(&records, &requests, &[], false, 0.0, 2).unwrap();
+        assert_eq!(view.demand[0], Some(((2, 2.5, 20), false)));
+        assert!(view.ties.is_empty());
+        assert!(index.peaks(0).unwrap().is_none());
+        for r in requests.iter_mut().flatten() {
+            r.budget = None;
+            r.eligible = true;
+        }
+        let (slots, _) = compile(&records, &requests, &[], true, 0.0, 2).unwrap();
+        assert_eq!(slots.review(cap).unwrap().ties, report.ties);
+        assert_eq!(compile(&records, &requests[..3], &[], true, 0.0, 2).err(), Some(Error::Shape));
+    }
+
+    #[test]
+    fn ambiguous_totals_or_dangling_reservations_never_yield_a_gate() {
+        let records = [claim(4, &[(1, 1), (2, 2)], 0)];
+        let requests = [request(Some(Snapshot { floor: 0, probes: vec![(Charge(1.5, 10), None)] }))];
+        let charges = [Charge(1.5, 10), Charge(0.1, 1), Charge(0.2, 1)];
+        assert_eq!(compile(&records, &requests, &charges, false, 0.0, 0).err(), Some(Error::Precision));
+        assert_eq!(compile(&records, &requests, &charges[..2], false, 0.0, 0).err(), Some(Error::Charge(0)));
+        let overflow = [charges[0], Charge(1.0, u64::MAX), Charge(1.0, 1)];
+        assert_eq!(compile(&records, &requests, &overflow, false, 0.0, 0).err(), Some(Error::Precision));
+        let mut unmeasured = claim(2, &[], 0);
+        if let Record::Claim(_, c) = &mut unmeasured { c.own.1 = None; }
+        let more = [claim(3, &[(2, 1)], 0), unmeasured];
+        let requests = [requests.into_iter().next().unwrap(), request(None)];
+        assert_eq!(compile(&more, &requests, &charges, false, 0.0, 1).err(), Some(Error::Charge(0)));
+    }
+}

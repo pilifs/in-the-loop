@@ -4,6 +4,40 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can one admission history drive both resource reviews?
+
+**The [Rust index](../../engine/README.md#compile-a-history-of-admissions) compiled 100,000 reverse-ordered claims and returned all decisions in 19.87 ms.**
+The synthetic [occupancy experiment](../../engine/examples/occupancy.rs) included 699,972 peer links, one exact charge per claim and a reduction on all three limits.
+The first seven claims still fit. The other 99,993 exceeded every proposed limit.
+The release binary ran on CPU 6 of an AMD Ryzen AI Max+ 395. The median covers eleven trials on decoded records.
+Peak resident memory for the whole three-part experiment was 59,256 KiB.
+
+On the [4,031-job history](../tools/loop_review/capacity.md#reproduce-the-comparison) the two commands reproduced the earlier report digests.
+The comparison used the same release library, scope and decoded data with the previous and current adapters.
+The measurements include Python translation and assembly of the full report and exclude Git import, decoding and final JSON serialization.
+
+| Review | Previous preparation and first report | Current preparation and first report | Further report |
+|---|---:|---:|---:|
+| Eight workers | 12.21 ms | 11.71 ms | 0.41 ms |
+| Eight workers, 12 CPUs and 48 GiB with verified sources | 32.84 ms | 29.49 ms | 1.53 ms |
+
+First reports are medians of 31 alternating trials per adapter after warmup. The [warm benchmark](../../engine/review_benchmark.py) used 31 trials on the same CPU.
+The 300 original proposals, 300 paired comparisons and example counterproposal retained their pins.
+A contradictory baseline or arithmetic outside the supported range still uses scalar replay.
+A null worker previously crashed one reader. It now leaves the same unknown position as an absent worker.
+Both readers refuse clocks that would silently lose precision.
+
+[Worker](../tools/loop_review/admissions.md#check-the-bounds-against-generated-schedules), [capacity](../tools/loop_review/capacity.md#check-with-known-release-times) and counterproposal simulations now require the same index when the library is loaded.
+Rust, Python and the standalone reader agreed at seed 42 over 500 schedules per experiment.
+Only the simulation source digests changed. In particular, 364 clock-based adjustments still missed conflicts outside scope.
+Partial-history reports and proposals requiring the whole-rate rounding correction also identify the revised adapter sources.
+
+An independent enumeration at seed 20261217 checked 6,000 reports per reader, 423,048 decisions, 14,294 missing workers and 166,519 subsets across 17,786 simultaneous groups.
+All individual outcomes and all 18,000 minima agreed.
+Another comparison at seeds 42 and 20261217 checked 960 mixed inputs and source requirements including 240 intentional refusals.
+After accounting for the adapter source pins, all 620 previously readable complete comparisons retained their report digests.
+These are checks of recorded demand. No job was reassigned and no live budget changed.
+
 ## How quickly can a writer restart with pending work?
 
 **A fresh process reopened the segmented journal and printed all 256 outstanding sample requests in 7.10 ms.**

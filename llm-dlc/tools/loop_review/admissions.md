@@ -250,7 +250,7 @@ Run it in the checkout, or substitute `reader.pyz` for the tool after extracting
 
 ```sh
 python3 "$tool" simulate --seed 42 --runs 500 \
-  --expect 4fb748297f2adf7aafd240a123545dbbe61ffb23887562ef18360d63837434c4
+  --expect 5ee0681d09905f3cc337ab395a84fc2e13ce96528feb6c685fe07e582d49dc40
 ```
 
 Each schedule admits 80 jobs to a pool of 3 to 16 workers.

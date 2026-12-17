@@ -100,7 +100,11 @@ Both resource commands use the same [occupancy ledger](../../../engine/README.md
 It follows the runner's claim sequence even across missing clocks.
 If a claim disappears, its known finish bounds every later admission, including those after a gap.
 An impossible claim order stops the comparison.
-Python still adds the recorded charges in the runner's order, preserving its rounding.
+The [Rust admission index](../../../engine/README.md#compile-a-history-of-admissions) checks the original charges and the two memory probes for early work before accepting a comparison.
+It adds the current request after the active charges, in the runner's order.
+An inexact active sum or oversized integer uses the source reader's arithmetic.
+A contradictory baseline returns to the same reader for individual violations.
+Both readers reject clock evidence that would lose precision at microsecond resolution.
 Where subtracting the peer CPU charge first could change a whole-number packing decision, it applies the tolerance to the total and commits to that extension in the reader digest.
 For instance, with one CPU occupied and a ceiling of 1.999999999, one of two simultaneous one-CPU starts can still fit.
 Only one is certainly excluded.
@@ -109,7 +113,7 @@ The job's own CPU request must still fit the ceiling strictly.
 ### Read an incomplete import
 
 The comparison keeps each position, including any explicit quarantine row from the importer.
-A quarantined job has no worker evidence and remains unknown.
+A quarantined job has no worker evidence and remains unknown. An absent or null worker also leaves a job unknown.
 An unexplained missing job, duplicate or contradictory binding still stops the comparison.
 The source gap count refers to missing or disputed inputs. Several can concern one job.
 It appears beside the retained cohort and in each summary as `sourceGaps` when positive.
@@ -200,7 +204,7 @@ A missing reservation cannot establish available capacity.
 
 ```sh
 python3 "$tool" simulate --capacity-forks --seed 42 --runs 500 \
-  --expect b6671e209a78ae239745d6d1b73c533febd7f149748205ab20f59df1826da6b5
+  --expect 9d2af82db5dee4ac9f9821d0ef8588ad4f534be771794db25bc2c9ae99739f04
 ```
 
 The calibration now uses the same occupancy and counterproposal adapters as the command.
@@ -283,12 +287,14 @@ The shared assembly budget, disk checks and host policy remain separate.
 
 ```sh
 python3 "$tool" simulate --capacity --seed 42 --runs 500 \
-  --expect 6cb3f216d2cb0bb290c466449925e3fff655e2eac03e62fd834060b654a6d140
+  --expect 34abca3412e89a00fbbc67b6cecee5dcfdd2ff38576141de85be0bdf977bdf17
 ```
 
 The [generator](capacity_simulation.py) tracks CPU quarters, half GiB reservations and hundredths of a second.
 It admits 80 jobs per schedule with early headroom, cold builds, delayed starts, delayed releases and missing receipts.
 The reader sees both the retained claim observations and a version with only whole-second clocks and job limits.
+The experiment uses the same prepared comparison as the historical review.
+With the engine loaded, a generated schedule must compile and every returned report must agree byte for byte with independent scalar replay.
 The exact checks must recover every conflicting resource.
 Every lower bound must hold against known assignments.
 A failure identifies the first schedule and the command to regenerate it.

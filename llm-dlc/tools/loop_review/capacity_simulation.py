@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 import random
 import sys
 
-from . import admission, capacity, digest, encode, files
+from . import capacity, digest, encode, files, reservations
 
 
 def _sample(rng):
@@ -74,8 +74,8 @@ def _sample(rng):
 
 def _check(history, policy, expected, claims, clocks):
     def replay(inputs):
-        data = dict(history=history, inputs=inputs, schema=admission.HISTORY)
-        return capacity.compare(capacity.prepare(data, "simulation"), policy)
+        study = reservations.simulated(history, inputs, policy["allow"])
+        return study.view(**{k: policy[k] for k in ("workers", "cpus", "memoryGiB")}, audit=True)
 
     exact = replay(claims)
     partial = replay(clocks)

@@ -3,7 +3,7 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 use itl_engine::{bindings, budget, causal, continuity, cover, delivery, exchange, precedence, resources, timeout};
 use itl_engine::dependencies::{impact::Output, Error, Graph};
-use itl_engine::resources::ledger;
+use itl_engine::resources::{admissions, ledger, occupancy};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::panic::catch_unwind;
@@ -51,7 +51,8 @@ enum Prepared {
     Follower(inbox::Follower),
     Limits(limits::Limits),
     Graph(Graph),
-    Resources(resources::Index),
+    Resources(resources::Index, Option<Box<admissions::Baseline>>),
+    Rejected(admissions::Error),
     Ledger(Vec<ledger::Index>),
     Budget(budget::Index),
     Policies(budgets::Review),
@@ -70,6 +71,7 @@ enum Prepare {
     Forks(budget::Policy, budget::Policy, Vec<budget::forks::Trial>),
     Graph(Vec<Vec<u32>>),
     Ledger(u64, Vec<Vec<ledger::Entry>>),
+    Admissions(f64, bool, Vec<occupancy::Record>, Vec<Option<admissions::Request>>, Vec<admissions::Charge>),
     Resources(f64, Vec<Option<resources::Observation>>, Vec<resources::Tie>),
     Budget(budget::Policy, budget::Policy, Vec<budget::Observation>),
     Policies(budget::sweep::Terms, Vec<budget::sweep::Row>),
@@ -109,8 +111,14 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
                 let accounts = histories.iter().map(|rows| ledger::Index::new(base, rows));
                 Prepared::Ledger(accounts.collect::<Result<_, _>>().ok()?)
             }
+            Prepare::Admissions(tolerance, slots, records, requests, charges) => {
+                match admissions::compile(&records, &requests, &charges, slots, tolerance, 2_000_000) {
+                    Ok((index, baseline)) => Prepared::Resources(index, Some(Box::new(baseline))),
+                    Err(issue) => Prepared::Rejected(issue),
+                }
+            }
             Prepare::Resources(tolerance, rows, ties) => {
-                Prepared::Resources(resources::Index::new(tolerance, rows, ties).ok()?)
+                Prepared::Resources(resources::Index::new(tolerance, rows, ties).ok()?, None)
             }
             Prepare::Graph(rows) => Prepared::Graph(Graph::new(&rows).ok()?),
             Prepare::ObservedPolicies(base, rows) => Prepared::Policies(budgets::Review::observed(base, rows)?),
@@ -139,7 +147,8 @@ enum Operation<'a> {
     Capture(observations::CaptureOp),
     Violations,
     Decisions(budget::sweep::Proposal),
-    Occupancy(Vec<resources::occupancy::Record>),
+    Occupancy(Vec<occupancy::Record>),
+    Reservations,
     Revisions(#[serde(borrow)] transfer::Pair<'a>),
     Evidence(u64, Vec<u64>),
     VerifyEvidence(evidence::Proof),
@@ -254,15 +263,22 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
             let ranges = accounts.iter().map(|account| account.ranges(through)).collect::<Vec<_>>();
             return serde_json::to_vec(&ranges).map_err(|_| Error::TooLarge);
         }
-        (Prepared::Resources(index), Operation::Review(cap)) => {
+        (Prepared::Rejected(issue), Operation::Reservations) => {
+            return serde_json::to_vec(&Err::<(), _>(issue)).map_err(|_| Error::TooLarge);
+        }
+        (Prepared::Resources(_, Some(view)), Operation::Reservations) => {
+            return serde_json::to_vec(&Ok::<_, ()>(view)).ok().filter(|bytes| bytes.len() <= 32 << 20)
+                .ok_or(Error::TooLarge);
+        }
+        (Prepared::Resources(index, _), Operation::Review(cap)) => {
             let report = index.review(cap).map_err(|_| Error::TooLarge)?;
             return serde_json::to_vec(&report).map_err(|_| Error::TooLarge);
         }
-        (Prepared::Resources(index), Operation::Protect(label, caps)) if caps.len() <= 4096 => {
+        (Prepared::Resources(index, _), Operation::Protect(label, caps)) if caps.len() <= 4096 => {
             let result = index.protect(label, &caps).map_err(|_| Error::TooLarge)?;
             return serde_json::to_vec(&result).map_err(|_| Error::TooLarge);
         }
-        (Prepared::Resources(index), Operation::Sweep(caps)) if caps.len() <= 4096 => {
+        (Prepared::Resources(index, _), Operation::Sweep(caps)) if caps.len() <= 4096 => {
             let results = index.sweep(&caps).map_err(|_| Error::TooLarge)?;
             return serde_json::to_vec(&results).map_err(|_| Error::TooLarge);
         }

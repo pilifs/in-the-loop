@@ -3,15 +3,14 @@ from collections import Counter
 import random
 import sys
 
-from . import admission, capacity, capacity_fork, capacity_simulation, digest, encode, files, occupancy, reservations
+from . import capacity, capacity_fork, capacity_simulation, digest, encode, files, occupancy, reservations
 
 
 def trial(sample):
     history, policy, expected, claims, clocks = sample
 
     def review(inputs):
-        data = dict(history=history, inputs=inputs, schema=admission.HISTORY)
-        return reservations.Review(data, "simulation", policy["allow"])
+        return reservations.simulated(history, inputs, policy["allow"])
 
     limits = {field: policy[field] for _, field, _ in capacity_fork.FIELDS}
     complete, partial = review(claims), review(clocks)

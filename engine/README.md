@@ -568,7 +568,7 @@ The query skips all peers that ended in the intervening delay.
 Equal admission and start ticks with positive duration form simultaneous groups.
 Their presentation order gives no member priority. The bridge limits output to two million peer links and 32 MiB.
 
-Run the two [predecoded experiments](examples/occupancy.rs) with
+Run the [predecoded experiments](examples/occupancy.rs) with
 
 ```sh
 cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example occupancy
@@ -576,9 +576,11 @@ cargo run --release --locked --offline --manifest-path engine/Cargo.toml --examp
 
 Each reports a median over eleven trials on one thread.
 The first checks all 699,972 peer links during timed replay of 100,000 claims.
-The second builds a fresh interval index for 50,000 simultaneous starts and 50,000 delayed starts.
+The second supplies the same claims in reverse order with fixed reservations and a tighter limit on every dimension.
+It times building the admission index and retrieving the first review, then checks every charge and decision outside the timer.
+The third builds a fresh interval index for 50,000 simultaneous starts and 50,000 delayed starts.
 It checks the complete empty overlap lists, order and one tie group after timing.
-Neither includes decoding, storage or dispatch.
+These timings exclude decoding, storage and dispatch.
 
 ### Compare demand with ceilings
 
@@ -611,9 +613,27 @@ It reports the original summary, the returned limits, their summary and how many
 The caller accounts for labelled positions without evidence. No visible demand for the label means no basis for a counterproposal.
 Use `python3 engine/review_benchmark.py --protection jobs.loop` to measure 300 pairs and check all 600 summaries against scalar replay.
 
+### Compile a history of admissions
+
+[admissions::compile](src/resources/admissions.rs) takes occupancy records in stable input order, one optional request per position, an interned charge table, the comparison mode, a rate tolerance and the maximum number of peer links.
+It returns the ready-to-query index and a baseline mapping each request to its visible peers and demand.
+Baseline positions refer to the original input. Read index results in the permutation given by `order`.
+In slots-only mode omit every budget and leave rate and size at least one when comparing limits.
+A missing request occupies an unknown position and requires an ungrouped interval.
+
+A snapshot binds the claim's interned charge to its first probe and checks every visible active charge against its owner's request.
+A second probe can increase the required headroom. Each reported available size must cover that probe and the physical floor.
+A complete snapshot counts active charges even where the corresponding requests are unavailable.
+For a request without a snapshot the gate uses only known peers, rounding their individual rates down and requiring eligible sources for those observations.
+A sequence still determines the full slot count. An unavailable source leaves the demand visible and the outcome unknown.
+
+Size arithmetic is checked. The index requires the active rate sum to be exact and adds the current request separately.
+A precision error lets the caller reproduce the comparison under its own summation semantics.
+A failed compilation returns no usable gate.
+
 The [adapter](../llm-dlc/tools/loop_review/reservations.py) maps these populations to historical passes and jobs outside the declared scope.
 The [occupancy adapter](../llm-dlc/tools/loop_review/occupancy.py) interns groups, streams and charge pairs before calling the ledger.
-The original readers supply the charging rules, source checks and an independent scalar comparison.
+The original readers supply the source checks, v1 report identities and an independent scalar comparison.
 One projection covers both the worker chart and joint resource edits.
 Use `python3 engine/review_benchmark.py --occupancy jobs.loop` on a capacity import to time both reports after decoding.
 The benchmark checks both results against scalar replay. It measures rebuilding the projection and first report separately from querying the prepared index.

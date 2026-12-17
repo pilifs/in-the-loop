@@ -4,11 +4,12 @@ The v1 readers define import, source checks and historical report formats.
 Keep unsupported decisions in position, including source mismatches. The
 engine sees numeric observations and two independent labels per decision.
 """
+from collections import Counter
 from copy import deepcopy
 import math
 import sys
 
-from . import capacity, capacity_fork, digest, encode, files, native, occupancy, workers
+from . import admission, capacity, capacity_fork, digest, encode, files, native, occupancy, workers
 
 MAX = (1 << 64) - 1
 TOLERANCE = 1e-9
@@ -29,10 +30,6 @@ def _limits(workers=None, cpus=None, memoryGiB=None):
 def _supported(values):
     count, rate, size = values
     return count <= MAX and size <= MAX and (type(rate) is float or rate <= 2**53)
-
-
-def _triple(terms):
-    return tuple(terms[k] for k in capacity.GATES)
 
 
 def _ceilings(policy):
@@ -56,9 +53,20 @@ def _covered_policy(policy, peaks, pair):
     return proposal, reasons
 
 
+def simulated(history, inputs, allow, *, slots_only=False):
+    """Synthetic schedules use exact, representable costs and a valid baseline."""
+    data = dict(history=history, inputs=inputs, schema=admission.HISTORY)
+    study = Review(data, "simulation", allow, slots_only=slots_only)
+    if native.library() and not study.table:
+        raise ValueError("generated schedule did not compile to a resource index")
+    return study
+
+
 def _bounded(original, caps):
     # Preserve JSON numeric types on equal ceilings, including int vs float.
-    return {k: min(original[k], cap) for k, cap in zip(capacity.GATES, caps, strict=True)}
+    workers, cpus, size = caps
+    return dict(workers=min(original["workers"], workers), cpus=min(original["cpus"], cpus),
+                memoryBytes=min(original["memoryBytes"], size))
 
 
 class Review:
@@ -76,32 +84,56 @@ class Review:
         self._inputs = data
         self.slots_only = slots_only
         self.source_gaps = data["history"]["sourceGaps"]
-        compiled = native.library()
-        if not compiled and not self.source_gaps and not slots_only:
-            occupancy.check_claims(data)
-            self._context = capacity.prepare(data, sha, require_source)
-        else:
-            self._context = occupancy.prepare(data, sha, require_source, slots_only)
-        self._scalar = None if compiled else self._context
+        plan = (self.allow, TOLERANCE) if native.library() else None
+        self.table, self._context, self.peer_rates = occupancy.prepare(
+            data, sha, require_source, slots_only, compile_for=plan)
+        self._scalar = None if self.table else self._context
         self.ties = self._context["ties"]
-        if slots_only:
+        if self.table:
+            self.base = self._baseline()
+        elif slots_only:
             maximum = max(r.get("original", 1) for r in self._context["rows"])
             self.base = occupancy.slots(self._context, maximum, list(self.allow))
-            bad = {r["id"] for r in self.base["rows"] if r["violations"]}
-            if bad:
-                self.ties = [g for g in self.ties if bad.isdisjoint(g["members"])]
         else:
             self.base = capacity.compare(self._context, self.policy())
         self._coverage(self.base)
         self.rows = self.base["rows"]
         self.positions = {r["id"]: i for i, r in enumerate(self.rows)}
-        self.peer_costs = []
-        if not slots_only:
-            for group in self.ties:
-                charges = capacity._peers(self._context["inputs"], group["peers"])
-                self.peer_costs.append((len(charges), sum(r["cpus"] for r in charges),
-                                        sum(r["memoryBytes"] for r in charges)))
-        self.table = self._compile() if compiled else None
+
+    def _baseline(self):
+        """Render the accepted native baseline. Every eligible row already fit."""
+        context = self._context
+        rows = context["rows"]
+        bases, sources, gaps = Counter(), Counter(), Counter()
+        maximum = 1
+        for row in rows:
+            if self.slots_only:
+                if row["basis"]:
+                    row["proposed"] = row["original"]
+                    maximum = max(maximum, row["original"])
+            else:
+                row["proposed"] = row["original"]
+                if row["source"]:
+                    sources[row["source"]] += 1
+            bases[row["basis"]] += 1
+            if row["basis"]:
+                row.update(outcome="preserved", reason="worker-count gate still admits" if self.slots_only
+                           else "local limits unchanged")
+            else:
+                gaps[row["reason"]] += 1
+        summary = dict(total=len(rows), changed=0, first=None, preserved=len(rows) - bases[None],
+                       unknown=bases[None], intended=0, unexpected=0, violations=0, passes=0,
+                       exact=bases["claim"], bounded=bases["overlap"], gaps=dict(gaps),
+                       minimum=0, minimumPasses=0, extraUnexpected=0)
+        common = dict(revision=context["revision"], historySha256=self.sha, rows=rows, summary=summary, ties=[])
+        if self.slots_only:
+            return dict(common, schema="factory-worker-review/v1", limit=maximum, allow=list(self.allow),
+                        rulesSha256=files.source_digest(workers.slots), readerSha256=files.source_digest(workers))
+        summary.update(requests=bases["request"], requireSource=context["requireSource"], matched=sources["matched"],
+                       sources=dict(sources), byGate=dict.fromkeys(capacity.GATES, 0), multiple=0)
+        return dict(common, schema="factory-capacity-review/v1", policy=self.policy(),
+                    rulesSha256=files.source_digest(capacity.gate), slotsSha256=files.source_digest(capacity.slots),
+                    occupancySha256=files.source_digest(workers), readerSha256=files.source_digest(capacity))
 
     def _coverage(self, report):
         if self.source_gaps:
@@ -113,37 +145,6 @@ class Review:
         if self.slots_only and (workers is None or cpus is not None or memoryGiB is not None):
             raise ValueError("worker comparison needs only a worker ceiling")
         return dict(workers=workers, cpus=cpus, memoryGiB=memoryGiB, allow=list(self.allow))
-
-    def _compile(self):
-        records = []
-        for row in self.rows:
-            original = row.get("original")
-            if original and (original > MAX if self.slots_only else not _supported(_triple(original))):
-                return None
-            if not row["basis"] or row["violations"]:
-                records.append(None)
-                continue
-            if self.slots_only:
-                limit, need = (row["original"], 1, 1), (row["required"], 1, 1)
-                single, exact = 0, int(row["basis"] == "claim")
-            else:
-                worker = self.data["inputs"][row["id"]]["worker"]
-                limit, need = _triple(row["original"]), _triple(row["required"])
-                single = worker["jobCpus"]
-                exact = 7 if row["basis"] == "claim" else int("assignment" in worker)
-            if not (_supported(limit) and _supported(need) and single <= 2**53):
-                return None
-            labels = row["status"] == "passed", "all" not in self.allow and row["purpose"] not in self.allow
-            records.append((limit, need, single, exact, labels))
-        ties = []
-        for group in self.ties:
-            base = len(group["peers"]), 1, 1
-            if not self.slots_only:
-                base = self.peer_costs[len(ties)]
-                if not _supported(_triple(group["required"])):
-                    return None
-            ties.append((base, [self.positions[k] for k in group["members"]]))
-        return native.Prepared({"Resources": (TOLERANCE, records, ties)})
 
     def _summary(self, counts):
         changed, passes, outside = counts["changed"]
@@ -199,7 +200,7 @@ class Review:
         if self.slots_only:
             return {}
         adjustments = {}
-        for i, (_, peer, _) in enumerate(self.peer_costs):
+        for i, peer in enumerate(self.peer_rates):
             if not peer:
                 continue
             key = self.ties[i]["members"][0]
@@ -213,19 +214,16 @@ class Review:
     def _reference(self, policy):
         return self._coverage(self._compare(policy))
 
-    def _compare(self, policy):
-        # Keep the original v1 readers independent of the native projection.
-        # A partial import has no complete v1 equivalent. Rebuild its peer
-        # links with the scalar interval sweep while retaining the gap count.
-        if self.slots_only and not self.source_gaps:
-            return workers.review(self.data, self.sha, policy["workers"], list(self.allow))
+    def _reference_context(self):
+        # Independently rebuild the occupancy, charges and gates even for
+        # partial histories, retaining quarantined jobs at their positions.
         if self._scalar is None:
             require = self._context["requireSource"]
-            if self.source_gaps:
-                self._scalar = occupancy.prepare(self._inputs, self.sha, require, self.slots_only, scalar=True)
-            else:
-                self._scalar = capacity.prepare(self.data, self.sha, require)
-        context = self._scalar
+            _, self._scalar, _ = occupancy.prepare(self._inputs, self.sha, require, self.slots_only)
+        return self._scalar
+
+    def _compare(self, policy):
+        context = self._reference_context()
         if self.slots_only:
             return occupancy.slots(context, policy["workers"], list(self.allow))
         adjustments = self._adjustments(policy)
@@ -277,7 +275,7 @@ class Review:
         """Only complete histories have a v1 context usable outside this adapter."""
         if self.source_gaps or self.slots_only:
             raise ValueError("need a complete capacity review for a v1 context")
-        return self._context
+        return self._reference_context()
 
     def _check(self, report):
         capacity_fork.check_context(self._context, report)
