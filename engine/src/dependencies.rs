@@ -3,6 +3,7 @@
 //! External observations can refer to the same projection in different sets.
 
 pub mod closure;
+pub mod forks;
 pub mod impact;
 pub mod scope;
 
@@ -35,6 +36,7 @@ impl<const BITS: usize> Populations<BITS> {
     }
 
     // Each set bit must retract one earlier, still counted occurrence.
+    #[cfg(feature = "analysis")]
     pub(crate) fn remove(&mut self, mut mask: u64) {
         for word in &mut self.0 {
             if mask == 0 { return; }
@@ -67,6 +69,7 @@ pub struct Frontier<const N: usize> {
 /// A forest needs just the number of remaining children at each vertex.
 /// Its single parent link suffices to advance the queue. This specialization
 /// avoids allocating adjacency lists on the common single-input path.
+#[cfg(feature = "analysis")]
 pub(crate) fn leaves_first(
     len: usize, parent: impl Fn(usize) -> Option<u32>,
 ) -> Result<Vec<u32>, Error> {

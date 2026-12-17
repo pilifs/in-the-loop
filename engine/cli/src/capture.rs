@@ -3,7 +3,7 @@ use crate::{observed, Result};
 use itl_local::{fresh, Store};
 use itl_adapters::{git, harness};
 use itl_engine::sha256;
-use itl_standard::{Agent, Client, Fact, Id, Outcome, Record, Source};
+use itl_standard::{workflow, Agent, Client, Fact, Id, Outcome, Record, Source};
 use std::{
     env, ffi::OsString, fs::File, io::{Read, Write},
     os::unix::{fs::OpenOptionsExt, process::ExitStatusExt},
@@ -15,21 +15,24 @@ struct Options {
     agent: Option<Id>,
     session: Option<Id>,
     instructions: Option<PathBuf>,
+    dependencies: Vec<(Id, Option<PathBuf>)>,
+    output: Option<PathBuf>,
 }
 
 fn fingerprint(path: &Path) -> Result<[u8; 32]> {
     const LIMIT: u64 = 1024 * 1024;
     let file = File::options().read(true).custom_flags(libc::O_NONBLOCK | libc::O_NOFOLLOW).open(path)?;
-    if !file.metadata()?.is_file() { return Err("expected a regular instruction file".into()); }
+    if !file.metadata()?.is_file() { return Err("expected a regular file".into()); }
     let mut bytes = Vec::new();
     file.take(LIMIT + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > LIMIT { return Err("instruction file exceeds 1 MiB".into()); }
+    if bytes.len() as u64 > LIMIT { return Err("file exceeds 1 MiB".into()); }
     Ok(sha256(&bytes))
 }
 
 struct Capture {
     root: PathBuf,
     invocation: Id,
+    output: Option<PathBuf>,
 }
 
 impl Capture {
@@ -65,30 +68,68 @@ impl Capture {
         let invocation = fresh()?;
         rows.push(Record::new(invocation, Source::Harness,
             Fact::Started { session, at_ms, base, instructions }));
+        if !options.dependencies.is_empty() {
+            let prior = if store.count() == 0 { None } else { Some(workflow::Workflow::read(&store.history()?)?) };
+            for (parent, path) in options.dependencies {
+                let producer = prior.as_ref().and_then(|w| w.steps.iter().find(|s| s.invocation == parent));
+                let bytes = match path {
+                    Some(path) => match fingerprint(&path) {
+                        Ok(pin) if producer.is_some_and(|s| s.output == Some(pin)) => Some(pin),
+                        _ => {
+                            let _ = writeln!(std::io::stderr(), "itl: capture gap, input does not match an observed output of {parent}");
+                            gap = true;
+                            continue;
+                        }
+                    },
+                    None => None,
+                };
+                if producer.is_none_or(|s| s.outcome.is_none()) {
+                    let _ = writeln!(std::io::stderr(), "itl: capture gap, no prior completion for {parent}");
+                    gap = true;
+                    continue;
+                }
+                rows.push(workflow::consumes(fresh()?, invocation, parent, bytes));
+            }
+        }
         if gap {
             rows.push(Record::new(fresh()?, Source::Harness, Fact::Gap { invocation }));
         }
         store.append(rows)?;
         let _ = writeln!(std::io::stderr(), "itl: session {session}  invocation {invocation}  agent {}", agent.id);
-        Ok(Self { root, invocation })
+        Ok(Self { root, invocation, output: options.output })
     }
 
     fn finish(self, outcome: Outcome) -> Result<()> {
-        Store::writer(&self.root)?.append(vec![Record::new(fresh()?, Source::Harness,
-            Fact::Finished { invocation: self.invocation, outcome })])
+        let invocation = self.invocation;
+        let mut rows = vec![Record::new(fresh()?, Source::Harness, Fact::Finished { invocation, outcome })];
+        if let (Some(path), Outcome::Exit(0)) = (self.output, outcome) {
+            match fingerprint(&path) {
+                Ok(bytes) => rows.push(workflow::output(fresh()?, invocation, bytes)),
+                Err(_) => {
+                    let _ = writeln!(std::io::stderr(), "itl: capture gap, output fingerprint unavailable");
+                    rows.push(Record::new(fresh()?, Source::Harness, Fact::Gap { invocation }));
+                }
+            }
+        }
+        Store::writer(&self.root)?.append(rows)
     }
 }
 
 pub fn run(args: &[OsString]) -> Result<i32> {
     let mut options = Options::default();
     let mut iter = args.iter();
-    let usage = "expected itl run [--instructions FILE] [--agent ID | --session ID] -- PROGRAM [ARGS...]";
+    let usage = "expected itl run [OPTIONS] -- PROGRAM [ARGS...], see itl help";
     loop {
         let key = iter.next().ok_or(usage)?;
         if key == "--" { break; }
         let value = iter.next().ok_or(usage)?;
         match key.to_str() {
             Some("--instructions") if options.instructions.is_none() => options.instructions = Some(value.into()),
+            Some("--output") if options.output.is_none() => options.output = Some(value.into()),
+            Some(flag @ ("--uses" | "--input")) => {
+                let path = if flag == "--input" { Some(iter.next().ok_or(usage)?.into()) } else { None };
+                options.dependencies.push((value.to_str().ok_or(usage)?.parse()?, path));
+            }
             Some("--session") if options.session.is_none() && options.agent.is_none() =>
                 options.session = Some(value.to_str().ok_or(usage)?.parse()?),
             Some("--agent") if options.session.is_none() && options.agent.is_none() =>

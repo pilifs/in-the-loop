@@ -12,7 +12,7 @@ cargo install --locked --path engine/cli
 ```
 
 With the locked dependencies already cached, add `--offline`.
-Cargo builds the CLI with the journal, standard observations, local storage, Git, jj, command harness and swarm example.
+Cargo builds the CLI with the graph, journal, standard observations, local storage, Git, jj, command harness and swarm example.
 The build uses Cargo's usual cache and installation location. It requires no verifier, Python interpreter, provider SDK or factory.
 For a smaller binary, add `--no-default-features` to omit jj and swarm support.
 
@@ -50,6 +50,45 @@ It reports changes to the selected bytes, initial HEAD, recognized client and ex
 Different fingerprints are a reason to inspect the instructions. A matching fingerprint leaves open which context was loaded, what the model understood and why behavior changed.
 The comparison has no transcript, model configuration or other dirty file contents.
 
+## What would a different setup change?
+
+Try this with a local file you are comfortable fingerprinting.
+The commands below write a scratch file. Run them in one shell from any Git worktree.
+Use the invocation IDs printed by `itl run` for `SETUP` and `OTHER`.
+
+```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+demo=$(mktemp -d "$HOME/.cache/in-the-loop/impact.XXXXXXXX")
+itl run --output "$demo/data" -- sh -c 'echo ready > "$1"' sh "$demo/data"
+# Set SETUP to the invocation ID on the preceding line.
+itl run --input "$SETUP" "$demo/data" -- grep -q ready "$demo/data"
+itl run --uses "$SETUP" -- true
+itl impact "$SETUP"
+itl run --output "$demo/data" -- sh -c 'printf "ready\n" > "$1"' sh "$demo/data"
+# Set OTHER to this last invocation ID.
+itl impact "$SETUP" --replace "$OTHER"
+```
+
+The first comparison reopens setup and both consumers.
+The replacement supplies identical bytes. The check can keep its result under the declared dependency.
+The stand-in reviewer still depends on the original setup context.
+A mixed consumer with both edges also reopens.
+Change the bytes in the replacement to see the check reopen too.
+
+* `--uses ID` declares a dependency on an earlier completed invocation. Session labels never imply an edge.
+* `--output FILE` observes one fingerprint after a successful exit. The file can predate the command.
+* `--input ID FILE` observes those bytes again before launch and declares that only those bytes from that producer matter.
+  Repeat input flags for more dependencies. Keep files stable during execution.
+  The harness cannot prove who wrote or read a file, what else was visible or whether the declaration was complete.
+  A missing or mismatched input records a gap. A recorder outage can leave an entire invocation outside the history.
+
+Use `itl impact A B` for simultaneous edits or `itl impact A --replace B` for one observed alternative.
+Add `--json` for the revision, first changes, affected and incomplete invocations, direct reasons and matching transfers.
+With `--offline DIRECTORY` the same query reads a copied journal without Git.
+`itl impact --export` writes the private invocation projection to standard output.
+Historical queries execute no workers. A matching output can only preserve consumers reached through those bytes.
+An alternative needs its own complete history independent of the proposed change.
+
 ## Connect a session to work
 
 After reviewing the changes, supply the session ID printed by the harness.
@@ -77,7 +116,7 @@ The [local store](../local/README.md) describes what a head check covers and how
 
 By default the journal stores IDs, commit ancestry, client category, start time, exit or signal status, gaps and explicit associations.
 The harness passes arguments and standard streams through. It stores no command text, arguments, environment, paths, file contents, prompts or transcripts.
-The optional file fingerprint is a plain SHA-256. Someone with candidate files can test for a match. Use it only for shareable instructions.
+Every optional file fingerprint is a plain SHA-256. Someone with candidate files can test for a match. Use it only for shareable inputs and outputs.
 A missing or unreadable selected file, symlink, non-regular file or file over 1 MiB leaves a gap.
 A recorder outage prints a warning and lets the child proceed. A missing completion stays unknown.
 The [adapter contract](../adapters/README.md) describes supported Git versions, jj registration and signal delivery.

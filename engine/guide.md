@@ -3,6 +3,7 @@
 | Goal | Start here | What you can leave out |
 |---|---|---|
 | See what changed between sessions | [Install and run the CLI](cli/README.md) | All factory tools, services and accounts |
+| Ask which results need fresh support | [Review a replacement](cli/README.md#what-would-a-different-setup-change) or use [Rust forks](src/dependencies/forks.rs) | Provider SDKs and factory code |
 | Change the report | [Failure counter](local/examples/failures.rs) and [local store](local/README.md) | Git and client processes during replay |
 | Add another provider | [Adapters](adapters/README.md) and [standard records](standard/README.md) | Any particular Git, jj or command adapter |
 | Use another persistence service | [Journal](src/journal.rs) and [conditional writer](src/journal/conditional.rs) | Local filesystem convention |
@@ -26,10 +27,10 @@ Return work requests as data. A replay observer can compare those requests but m
 Only a committed receipt authorizes external work. Reconcile uncertain attempts with the sink before retrying.
 
 The [manifest](Cargo.toml) keeps the original engine API by default.
-Add `journal` for persistence and checked recovery, `series` for related versions and timelines, `delivery` for tracked delivery, or `analysis` for graph and evidence tools.
+Add `graph` for dependency queries, `journal` for persistence and checked recovery, `series` for related versions and timelines, `delivery` for tracked delivery, or `analysis` for graph and evidence tools.
 `factory` includes analysis and adds the existing timeout and prompt rules.
 These are compile-time choices. Keep provider discovery, serialization and dispatch out of the replay loop.
-The [CLI](cli/src/main.rs) selects the journal, standard model, local store and adapters directly.
+The [CLI](cli/src/main.rs) selects the graph, journal, standard model, local store and adapters directly.
 The factory's [Python bridge](bridge/Cargo.toml) explicitly selects its own features.
 Cargo combines features when building several consumers together. Check a single selected package or a separate adopter to see its actual dependencies.
 

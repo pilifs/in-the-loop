@@ -277,10 +277,13 @@ The [architecture test](llm-dlc/tools/test_architecture.py) checks two boundarie
 The run controller, worker view and admission workflow read the same [run record](llm-dlc/tools/run_record.py). Its helpers also read command text and write run messages atomically. The [queue settings](llm-dlc/tools/queue_settings.py) supply entry names and insertion order. The queue controller records a stopped phase’s landing, and the [queue keeper](llm-dlc/tools/queue_keeping.py) reports a settled setup batch once.
 
 The [standalone product](engine/cli/README.md) composes replaceable [Rust packages](engine/guide.md).
-The [CLI](engine/cli/src/main.rs) owns log, run, link, withdraw, why, compare, path, replay and the optional swarm simulation.
+The [CLI](engine/cli/src/main.rs) owns log, run, link, withdraw, why, compare, impact, path, replay and the optional swarm simulation.
 The [local adapters](engine/adapters/README.md) read Git or saved jj revisions and forward explicitly launched commands.
 The [harness](engine/cli/src/capture.rs) records start and outcome separately and runs the foreground command even when recording fails.
 The [standard library](engine/standard/README.md) owns v1 observations, duplicate and conflict handling, and causal references.
+The [workflow projection](engine/standard/src/workflow.rs) resolves explicit context and file dependencies from the same journal groups as the observed starts and finishes.
+The [sparse fork index](engine/src/dependencies/forks.rs) follows dependent occurrences, keeps missing evidence independent of changes and permits transfer at matched bytes-only observations.
+The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the private workflow and accepts a dense graph for repeated read-only comparisons over standard input.
 A committed assertion associates a session with a commit until a matching withdrawal.
 The [private store](engine/local/README.md) owns worktree scoping, writer exclusion, the local head, interrupted append resolution and verified reconstruction.
 The [swarm rule](engine/swarm/README.md) handles simulated acknowledgements and retries through the same public execution API.

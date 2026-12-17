@@ -210,3 +210,46 @@ fn recording_reconciles_an_identical_lost_reply_before_accepting_more_work() {
     assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), after);
     assert_eq!(read(&repo, &["why"]).matches("Operator assertion").count(), 1);
 }
+
+#[test]
+fn replace_an_observed_output_without_reusing_the_old_review() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let run = |args: &[&str]| {
+        let out = itl(&repo, &["run"]).args(args).output().unwrap();
+        assert!(out.status.success());
+        let log = std::str::from_utf8(&out.stderr).unwrap();
+        log.split_whitespace().skip_while(|&s| s != "invocation").nth(1).unwrap().to_string()
+    };
+    let setup = run(&["--output", "artifact", "--", "sh", "-c", "echo bytes > artifact"]);
+    let test = run(&["--input", &setup, "artifact", "--", "test", "-s", "artifact"]);
+    let review = run(&["--uses", &setup, "--uses", &test, "--", "true"]);
+    let other = run(&["--output", "artifact", "--", "sh", "-c", "printf 'bytes\\n' > artifact"]);
+    fs::write(repo.join("artifact"), b"changed").unwrap();
+    let gap = run(&["--input", &setup, "artifact", "--", "true"]);
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let before = snapshot(&dir);
+    let query = |args: &[&str]| {
+        let mut cmd = command(tmp.path(), env!("CARGO_BIN_EXE_itl"));
+        let data = good(cmd.env("PATH", "").args(["impact", "--offline"]).arg(&dir)
+                        .args(["--json", &setup]).args(args).output().unwrap());
+        serde_json::from_str::<serde_json::Value>(&data).unwrap()
+    };
+    let original = query(&[]);
+    let candidate = query(&["--replace", &other]);
+    assert_eq!(original["affected"], serde_json::json!([setup, test, review]));
+    assert_eq!(candidate["affected"], serde_json::json!([setup, review]));
+    assert_eq!(candidate["first"], serde_json::json!([setup]));
+    assert_eq!(candidate["retained"], serde_json::json!([test]));
+    assert_eq!(candidate["dependencies"], serde_json::json!([
+        {"consumer":review, "via":"context", "producer":setup}
+    ]));
+    assert_eq!(candidate["transferred"], serde_json::json!([[setup, other]]));
+    assert_eq!(candidate["incomplete"], serde_json::json!([gap]));
+    assert_eq!(candidate["revision"], original["revision"]);
+    assert_eq!(candidate["total"], 5);
+    assert!(!itl(&repo, &["impact", &setup, "--replace", &review]).output().unwrap().status.success());
+    assert_eq!(before, snapshot(&dir));
+    let saved = read(&repo, &["impact", "--export"]);
+    assert!(!saved.contains("artifact") && !saved.contains("printf"));
+}

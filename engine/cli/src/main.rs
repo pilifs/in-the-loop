@@ -1,5 +1,6 @@
 //! The product composition root. None of these commands are factory commands.
 mod capture;
+mod impact;
 mod report;
 
 use itl_adapters::{git, Commit};
@@ -16,6 +17,13 @@ fn help() {
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
       [--instructions FILE]         Before --, fingerprint one file for comparison
       [--agent ID | --session ID]   Before --, reuse a participant or session
+      [--uses ID]                   Declare reliance on an earlier invocation
+      [--input ID FILE]             Depend only on that invocation's observed bytes
+      [--output FILE]               Fingerprint one output after success
+  itl impact ID... [--replace ID]   Review an edit or substitute observed output
+      [--offline DIRECTORY]         Read a private copy without Git
+      [--json]                      Return the affected and incomplete invocations
+  itl impact --export               Export the local dependency graph as JSON
   itl compare [FROM TO]             Compare two invocation IDs or the latest two
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history
@@ -105,6 +113,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 _ => return Err("unexpected argument".into()),
             }
         }
+        ["impact", rest @ ..] => impact::run(rest)?,
         ["log"] => {
             let root = git::root(&env::current_dir()?)?;
             let commits = git::log(&root, "HEAD", 10)?;

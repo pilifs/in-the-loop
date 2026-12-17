@@ -5,7 +5,11 @@ use itl_standard::{Client, Id, Invocation, Oid, View};
 
 pub fn issues(view: &View) {
     for (offset, id, issue) in view.issues() {
-        println!("incomplete evidence at {offset}  {id}  {issue:?}");
+        if *issue == itl_standard::Decision::Opaque {
+            println!("extension at {offset}  {id}  see itl impact for declared inputs");
+        } else {
+            println!("incomplete evidence at {offset}  {id}  {issue:?}");
+        }
     }
 }
 

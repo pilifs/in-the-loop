@@ -50,3 +50,23 @@ Preserve v1 decoding, field order and rule encoding for existing histories.
 Use a separate revision and reader for an incompatible change.
 An unrecognized encoded variant fails decoding. Use an `Extension` commitment for optional facts that v1 readers can retain.
 Test with `cargo test --manifest-path engine/Cargo.toml --locked -p itl-standard`.
+
+## Explicit dependencies
+
+The [workflow projection](src/workflow.rs) recognizes three optional extension topics.
+The v1 index still treats these as opaque. It can read the same archive without interpreting the declarations.
+The extension cause is the invocation ID. The observation and extension must share a committed group.
+The projection rejects a misplaced declaration, conflicting observations or multiple selected outputs.
+Unrecognized topics stay outside this projection.
+
+| Topic | With | Commitment |
+|---|---|---|
+| `0x49544c01` | Start | SHA-256 of the prefix, then the producer invocation ID |
+| `0x49544c02` | Start | Same input followed by the 32 selected bytes of the producer's output digest |
+| `0x49544c03` | Successful finish | Observed file SHA-256 |
+
+The prefix is ASCII `itl-consumes/v1` followed by a zero byte. IDs are 16 bytes in big-endian order.
+Only earlier committed completions resolve the first two references.
+An unresolved reference leaves the consumer incomplete.
+A consumer can depend on both bytes and context, even across different local sessions.
+There is no implicit context edge, file ownership assertion or proof of consumption.

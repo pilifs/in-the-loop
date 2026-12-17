@@ -1,0 +1,118 @@
+//! Optional facts about explicitly declared dependencies. V1 readers keep
+//! these commitments as opaque extensions. This projection additionally
+//! requires the declaration and its observation in one committed group.
+use crate::{Archive, Decision, Fact, Id, Index, Outcome, Record, Source};
+use itl_engine::{journal::History, sha256, Owner};
+use serde::Serialize;
+use std::collections::{BTreeMap, BTreeSet};
+
+const CONTEXT: u32 = 0x49544c01;
+const BYTES: u32 = 0x49544c02;
+const OUTPUT: u32 = 0x49544c03;
+
+fn key(parent: Id, pin: Option<[u8; 32]>) -> [u8; 32] {
+    let mut data = b"itl-consumes/v1\0".to_vec();
+    data.extend_from_slice(&parent.0.to_be_bytes());
+    if let Some(bytes) = pin { data.extend_from_slice(&bytes); }
+    sha256(&data)
+}
+
+fn extension(id: Id, topic: u32, cause: Id, sha256: [u8; 32]) -> Record {
+    Record::new(id, Source::Extension, Fact::Extension { topic, cause, sha256 })
+}
+
+/// The producer's completion must already be committed. With a digest,
+/// the observer declares that only the selected bytes cross this edge.
+pub fn consumes(id: Id, invocation: Id, parent: Id, bytes: Option<[u8; 32]>) -> Record {
+    extension(id, if bytes.is_some() { BYTES } else { CONTEXT }, invocation, key(parent, bytes))
+}
+
+/// Bind the observed bytes in the same frame as a successful completion.
+pub fn output(id: Id, invocation: Id, bytes: [u8; 32]) -> Record {
+    extension(id, OUTPUT, invocation, bytes)
+}
+
+#[derive(Debug, Serialize)]
+pub struct Step {
+    pub invocation: Id,
+    pub session: Id,
+    pub context: Vec<Id>,
+    pub inputs: Vec<Id>,
+    pub output: Option<[u8; 32]>,
+    pub outcome: Option<Outcome>,
+    pub gap: bool,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Workflow {
+    pub revision: String,
+    pub steps: Vec<Step>,
+    pub opaque: usize,
+}
+
+impl Workflow {
+    pub fn read(history: &History<Archive>) -> Result<Self, &'static str> {
+        let mut index = Owner::new(Index, 1);
+        let mut steps = Vec::new();
+        let mut ids = BTreeMap::new();
+        let mut prior = BTreeMap::new();
+        let mut opaque = 0;
+        for (events, _) in history.groups() {
+            let mut decisions = Vec::with_capacity(events.len());
+            index.replay(index.next_offset(), events, |_, decision, _| decisions.push(decision))
+                .map_err(|_| "invalid observation stream")?;
+            let mut started = BTreeSet::new();
+            let mut finished = BTreeSet::new();
+            for (event, decision) in events.iter().zip(decisions) {
+                let row = &event.input;
+                match decision {
+                    Decision::Duplicate => continue,
+                    Decision::Applied | Decision::Opaque => {}
+                    _ => return Err("conflicting or unsupported observation"),
+                }
+                match row.fact {
+                    Fact::Started { session, .. } => {
+                        started.insert(row.id);
+                        ids.insert(row.id, steps.len());
+                        steps.push(Step { invocation: row.id, session, context: vec![], inputs: vec![],
+                                          output: None, outcome: None, gap: false });
+                    }
+                    Fact::Finished { invocation, outcome } => {
+                        finished.insert(invocation);
+                        steps[ids[&invocation]].outcome = Some(outcome);
+                    }
+                    Fact::Gap { invocation } => steps[ids[&invocation]].gap = true,
+                    Fact::Extension { topic: OUTPUT, cause, sha256 } => {
+                        if !finished.contains(&cause) {
+                            return Err("output must accompany a completion");
+                        }
+                        let step = &mut steps[ids[&cause]];
+                        if step.outcome != Some(Outcome::Exit(0)) || step.output.replace(sha256).is_some() {
+                            return Err("expected one output from a successful invocation");
+                        }
+                    }
+                    Fact::Extension { topic: topic @ (CONTEXT | BYTES), cause, sha256 } => {
+                        if !started.contains(&cause) {
+                            return Err("inputs must accompany a start");
+                        }
+                        let step = &mut steps[ids[&cause]];
+                        match prior.get(&(topic, sha256)) {
+                            Some(&parent) if topic == BYTES => step.inputs.push(parent),
+                            Some(&parent) => step.context.push(parent),
+                            None => step.gap = true,
+                        }
+                    }
+                    Fact::Extension { .. } => opaque += 1,
+                    _ => {}
+                }
+            }
+            for id in finished {
+                prior.insert((CONTEXT, key(id, None)), id);
+                if let Some(pin) = steps[ids[&id]].output {
+                    prior.insert((BYTES, key(id, Some(pin))), id);
+                }
+            }
+        }
+        Ok(Self { revision: history.head().sha256.clone(), steps, opaque })
+    }
+}
