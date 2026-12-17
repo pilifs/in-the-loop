@@ -1,6 +1,7 @@
 """Ordered requests and acknowledgements for a shadow copy of the assembly inbox."""
 from copy import deepcopy
 import json
+from threading import RLock
 
 from . import digest, encode
 
@@ -36,26 +37,45 @@ def _items(rows):
 
 
 class Journal:
-    """One outstanding batch. Only committed requests may reach the sink.
+    """Follow a committed prefix of an externally ordered, numbered review.
 
-    Keep the plan private and retain the exact bytes of each accepted event.
-    Proposals and exported views may be edited independently by the caller.
+    The host supplies only confirmed records to apply(). After a lost
+    reply, resolve() requires a fenced suffix and a fresh sink inventory.
+    All public views are detached from both the plan and the cursor.
     """
 
     def __init__(self, plan, events=(), *, reference=False):
+        from . import native
+
+        # ctypes releases the GIL. Keep a multi-call packet on one cut
+        # even when another thread confirms or resolves an append.
+        self._lock = RLock()
         self._plan = deepcopy(plan)
-        self._events = []
-        self._head = digest(encode([SCHEMA, self._plan["reviewSha256"], self._plan["batch"]]))
-        self._engine = None
-        if not reference:
-            from . import native
-            if native.library():
-                items = _items(self._plan["requests"])
-                self._engine = native.Prepared({"Delivery": [self._plan["batch"], items]})
-        self._pending = []
-        self._delivered = {}
-        for event in events:
-            self.apply(event)
+        self._cursor = None
+        if not reference and native.library():
+            self._cursor = native.Prepared({"Follower": self._plan})
+            self._accepted(self._query({"Accept": list(events)}))
+        else:
+            self._events = []
+            self._head = digest(encode([SCHEMA, self._plan["reviewSha256"], self._plan["batch"]]))
+            self._pending = []
+            self._delivered = {}
+            for event in events:
+                self.apply(event)
+
+    def _query(self, command):
+        return self._cursor.query({"Follow": command})
+
+    @staticmethod
+    def _accepted(answer):
+        if "Ok" in answer:
+            return answer["Ok"]
+        error = answer["Err"]
+        if error == "Outputs":
+            raise ValueError("missing, conflicting or unsolicited inbox output")
+        if error == "Head":
+            raise ValueError("inbox journal differs from the fenced head")
+        raise ValueError(f"unexpected event at inbox position {error['Position']}")
 
     @property
     def plan(self):
@@ -63,40 +83,57 @@ class Journal:
 
     @property
     def events(self):
+        if self._cursor:
+            return self._query("Records")
         return [json.loads(raw) for raw in self._events]
 
     @property
+    def position(self):
+        """Record count and digest for the next fenced read."""
+        if self._cursor:
+            count, head, _, _ = self._query("Position")
+            return count, head
+        return len(self._events), self._head
+
+    @property
     def head(self):
-        return self._head
+        return self.position[1]
 
     @property
     def pending(self):
+        if self._cursor:
+            _, _, start, size = self._query("Position")
+            return deepcopy(self._plan["requests"][start:start + size])
         return deepcopy(self._pending)
 
     @property
     def delivered(self):
+        if self._cursor:
+            return dict(self._query("Delivered"))
         return self._delivered.copy()
 
     @property
     def done(self):
+        if self._cursor:
+            return self._query("Position")[2]
         return len(self._delivered)
 
     def proposal(self, observed=None):
+        if self._cursor:
+            result = self._query({"Propose": observed})
+            if isinstance(result, dict):
+                return result
+            if self.done >= len(self._plan["requests"]):
+                raise ValueError("journal extends beyond the reviewed inbox")
+            if self.pending:
+                raise ValueError("sink differs from committed inbox requests")
+            raise ValueError("cannot acknowledge before a request")
         return deepcopy(self._proposal(observed))
 
     def _proposal(self, observed):
         if self.done >= len(self._plan["requests"]):
             raise ValueError("journal extends beyond the reviewed inbox")
         base = dict(position=len(self._events) + 1, previous=self.head)
-        if self._engine:
-            result = self._engine.query({"Propose": [len(self._events), observed]})
-            if "Err" in result:
-                if self._pending:
-                    raise ValueError("sink differs from committed inbox requests")
-                raise ValueError("cannot acknowledge before a request")
-            if (span := result["Ok"]) is not None:
-                return dict(base, requests=self._plan["requests"][span["start"]:span["end"]])
-            return dict(base, acknowledge=observed.copy())
         if not self._pending:
             if observed is not None:
                 raise ValueError("cannot acknowledge before a request")
@@ -107,10 +144,20 @@ class Journal:
         return dict(base, acknowledge=expected)
 
     def expected(self):
-        return {r["effect"]: digest(encode(r) + b"\n") for r in self._pending}
+        if self._cursor:
+            return dict(self._query("Pending"))
+        return dict(_items(self._pending))
 
     def apply(self, event):
-        # Advance from the private plan after checking the caller's bytes.
+        with self._lock:
+            self._apply(event)
+
+    def _apply(self, event):
+        if self._cursor:
+            self._accepted(self._query({"Accept": [event]}))
+            return
+        if not isinstance(event, dict):
+            raise ValueError("invalid inbox event")
         proposal = self._proposal(event.get("acknowledge"))
         raw = encode(proposal)
         if encode(event) != raw:
@@ -123,21 +170,56 @@ class Journal:
         self._events.append(raw)
         self._head = digest(raw)
 
+    def resolve(self, attempted, suffix, end, inventory):
+        """Check an absent or exact last append. No failure changes the cursor."""
+        with self._lock:
+            return self._resolve(attempted, suffix, end, inventory)
+
+    def _resolve(self, attempted, suffix, end, inventory):
+        count, head = end
+        if type(count) is not int or not 0 <= count < 2**64 or not isinstance(head, str):
+            raise ValueError("invalid fenced journal head")
+        records = list(suffix)
+        if self._cursor:
+            return self._accepted(self._query({"Resolve": [attempted, records, count, head, inventory]}))
+        # Independent reader. Stage everything until the last observation agrees.
+        staged = Journal(self._plan, self.events, reference=True)
+        if attempted is not None:
+            if not isinstance(attempted, dict) or encode(staged.proposal(attempted.get("acknowledge"))) != encode(attempted):
+                raise ValueError("unexpected attempted inbox event")
+        if records:
+            if attempted is None or encode(records) != encode([attempted]):
+                raise ValueError("unexpected event after the verified prefix")
+            staged.apply(attempted)
+        if staged.position != (count, head):
+            raise ValueError("inbox journal differs from the fenced head")
+        staged.reconcile(inventory)
+        self._events, self._head = staged._events, staged._head
+        self._pending, self._delivered = staged._pending, staged._delivered
+        return bool(records)
+
+    def missing(self, inventory):
+        """Only the committed requests still absent from a fully checked sink."""
+        if self._cursor:
+            result = self._query({"Missing": inventory})
+            if "Ok" in result:
+                return deepcopy([self._plan["requests"][i] for i in result["Ok"]])
+        else:
+            visible = self._delivered.copy()
+            visible.update((key, sha) for key, sha in self.expected().items() if key in inventory)
+            if visible == inventory:
+                return deepcopy([r for r in self._pending if r["effect"] not in inventory])
+        raise ValueError("missing, conflicting or unsolicited inbox output")
+
     def reconcile(self, inventory):
-        """Require every acknowledged file. An outstanding batch may be partially visible."""
-        if self._engine:
-            if "Err" in self._engine.query({"Inspect": [len(self._events), inventory]}):
-                raise ValueError("missing, conflicting or unsolicited inbox output")
-            return
-        expected = self._delivered.copy()
-        expected.update((key, sha) for key, sha in self.expected().items() if key in inventory)
-        if expected != inventory:
-            raise ValueError("missing, conflicting or unsolicited inbox output")
+        self.missing(inventory)
 
     def packet(self, inventory):
-        self.reconcile(inventory)
-        return dict(schema=SCHEMA, reviewSha256=self._plan["reviewSha256"], batch=self._plan["batch"],
-                    events=self.events, head=self.head, outputs=inventory.copy())
+        with self._lock:
+            outputs = inventory.copy()
+            self.reconcile(outputs)
+            return dict(schema=SCHEMA, reviewSha256=self._plan["reviewSha256"], batch=self._plan["batch"],
+                        events=self.events, head=self.head, outputs=outputs)
 
 
 def _portable(selected, packet):

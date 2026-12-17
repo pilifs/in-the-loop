@@ -80,30 +80,34 @@ impl Plan {
         Ok(())
     }
 
-    /// Require all acknowledged outputs and permit any matching subset of
-    /// the outstanding batch. An absent output does not prove non-execution.
-    fn reconcile(&self, state: &State, inventory: &Inventory) -> Result<Vec<Status>, Error> {
+    /// Check only the issued prefix. An unsolicited output is detected
+    /// by the count because plan keys and inventory keys are unique.
+    /// A live follower needs no status vector for future requests.
+    fn inventory(
+        &self, state: &State, inventory: &Inventory, mut missing: impl FnMut(usize),
+    ) -> Result<(), Error> {
         self.check(state)?;
         let mut seen = 0;
-        let mut statuses = Vec::with_capacity(self.items.len());
-        for (i, Item(key, digest)) in self.items.iter().enumerate() {
-            statuses.push(if i >= state.issued {
-                Status::Unrequested
-            } else if let Some(found) = inventory.get(key) {
-                if found != digest {
-                    return Err(Error::MissingOrConflictingOutput);
-                }
-                seen += 1;
-                if i < state.acknowledged { Status::Acknowledged } else { Status::Visible }
-            } else if i < state.acknowledged {
-                return Err(Error::MissingOrConflictingOutput);
-            } else {
-                Status::Pending
-            });
+        for (i, Item(key, digest)) in self.items[..state.issued].iter().enumerate() {
+            match inventory.get(key) {
+                Some(found) if found == digest => seen += 1,
+                None if i >= state.acknowledged => missing(i),
+                _ => return Err(Error::MissingOrConflictingOutput),
+            }
         }
         if inventory.len() != seen {
             return Err(Error::UnsolicitedOutput);
         }
+        Ok(())
+    }
+
+    /// Require all acknowledged outputs and permit any matching subset of
+    /// the outstanding batch. An absent output does not prove non-execution.
+    fn reconcile(&self, state: &State, inventory: &Inventory) -> Result<Vec<Status>, Error> {
+        let mut statuses = vec![Status::Visible; self.items.len()];
+        self.inventory(state, inventory, |i| statuses[i] = Status::Pending)?;
+        statuses[..state.acknowledged].fill(Status::Acknowledged);
+        statuses[state.issued..].fill(Status::Unrequested);
         Ok(statuses)
     }
 }
@@ -206,7 +210,7 @@ impl Plan {
     }
 
     pub fn inspect(&self, accepted: usize, inventory: &Inventory) -> Result<(), Error> {
-        self.reconcile(&self.prefix(accepted)?, inventory).map(|_| ())
+        self.inventory(&self.prefix(accepted)?, inventory, |_| {})
     }
 }
 

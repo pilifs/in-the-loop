@@ -29,48 +29,90 @@ public final class Journal {
         return Op.create(path, bytes, OPEN_ACL_UNSAFE, PERSISTENT);
     }
 
-    private static int length(ZooKeeper zk) throws Exception {
+    // One client, one connection. Cache only confirmed immutable positions.
+    // In particular an attempted append needs no preliminary round trip to
+    // the leader after a previously fenced read on the same connection.
+    private record Head(int count, String pin) {}
+    private Head confirmed;
+
+    private static Head fence(ZooKeeper zk) throws Exception {
         // A successful write fences this client's subsequent reads on a follower.
         zk.setData(FENCE, EMPTY, -1);
         Stat head = new Stat();
-        zk.getData(HEAD, false, head);
-        return head.getVersion();
+        byte[] pin = zk.getData(HEAD, false, head);
+        return new Head(head.getVersion(), HexFormat.of().formatHex(pin));
     }
 
-    private static String read(ZooKeeper zk) throws Exception {
-        int end = length(zk);
+    private static String digest(byte[] bytes) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+    }
+
+    private static boolean matches(ZooKeeper zk, int position, String pin) throws Exception {
+        try {
+            return digest(zk.getData(HEAD + "/" + position, false, null)).equals(pin);
+        } catch (KeeperException.NoNodeException missing) {
+            return false;
+        }
+    }
+
+    private String read(ZooKeeper zk, int after, String pin) throws Exception {
+        Head tip = fence(zk);
+        int end = tip.count();
+        // A suffix relies on an already verified prefix of immutable children.
+        // Even an empty suffix must confirm its boundary on this connection.
+        if (after > end || (after > 0 && !matches(zk, after, pin))) return "CONFLICT";
         StringBuilder out = new StringBuilder();
-        for (int n = 0; n < end; n++) {
+        for (int n = after; n < end; n++) {
             byte[] bytes = zk.getData(HEAD + "/" + (n + 1), false, null);
             out.append("EVENT ").append(Base64.getEncoder().encodeToString(bytes)).append('\n');
         }
-        return out.append("END ").append(end).toString();
+        confirmed = tip;
+        return out.append("END ").append(end).append(' ').append(tip.pin()).toString();
     }
 
-    private static String append(ZooKeeper zk, String line) throws Exception {
-        String[] fields = line.split(" ", 4);
-        if (fields.length != 4 || !fields[0].equals("APPEND")) return "CONFLICT";
+    private String command(ZooKeeper zk, String line) throws Exception {
+        if (line.equals("READ")) return read(zk, 0, "-");
+        String[] fields = line.split(" ", 5);
+        if (fields.length < 3 || fields[2].isEmpty()) return "CONFLICT";
         int expected;
-        byte[] bytes;
         try {
             expected = Integer.parseInt(fields[1]);
-            bytes = Base64.getDecoder().decode(fields[3]);
-        } catch (IllegalArgumentException invalid) {
+        } catch (NumberFormatException invalid) {
             return "CONFLICT";
         }
         // ZooKeeper reserves version -1 for unconditional writes.
-        if (expected < 0 || expected == Integer.MAX_VALUE) return "CONFLICT";
-        byte[] digest = MessageDigest.getInstance("SHA-256").digest(bytes);
-        if (!HexFormat.of().formatHex(digest).equals(fields[2])) return "CONFLICT";
+        if (expected < 0 || !Integer.toString(expected).equals(fields[1])) return "CONFLICT";
+        if (fields.length == 3 && fields[0].equals("READ") && expected > 0) {
+            return read(zk, expected, fields[2]);
+        }
+        if (fields.length != 5 || !fields[0].equals("APPEND") || expected == Integer.MAX_VALUE) {
+            return "CONFLICT";
+        }
+        byte[] bytes;
+        try {
+            bytes = Base64.getDecoder().decode(fields[4]);
+        } catch (IllegalArgumentException invalid) {
+            return "CONFLICT";
+        }
+        if (!digest(bytes).equals(fields[3])) return "CONFLICT";
+        // Check the immutable predecessor without requiring an extra write.
+        // The conditional transaction below decides whether the head moved.
+        if (expected == confirmed.count()) {
+            if (!confirmed.pin().equals(fields[2])) return "CONFLICT";
+        } else if (expected > 0 && !matches(zk, expected, fields[2])) {
+            return "CONFLICT";
+        }
 
         int position = expected + 1;
         String path = HEAD + "/" + position;
         try {
             // The head's data version counts transactions, one per immutable child.
-            zk.multi(List.of(Op.setData(HEAD, EMPTY, expected), create(path, bytes)));
+            byte[] pin = HexFormat.of().parseHex(fields[3]);
+            zk.multi(List.of(Op.setData(HEAD, pin, expected), create(path, bytes)));
+            confirmed = new Head(position, fields[3]);
             return "COMMITTED " + position;
         } catch (KeeperException.BadVersionException | KeeperException.NodeExistsException stale) {
-            if (length(zk) >= position && Arrays.equals(bytes, zk.getData(path, false, null))) {
+            if (fence(zk).count() >= position && Arrays.equals(bytes, zk.getData(path, false, null))) {
                 return "DUPLICATE " + position;
             }
             return "CONFLICT";
@@ -92,10 +134,14 @@ public final class Journal {
         });
         try {
             if (!connected.await(8, TimeUnit.SECONDS)) uncertain();
+            var journal = new Journal();
+            byte[] header = HexFormat.of().parseHex(args[1]);
+            if (header.length != 32) throw new IllegalArgumentException("invalid plan digest");
             try {
-                zk.multi(List.of(create(HEAD, EMPTY), create(FENCE, EMPTY)));
+                zk.multi(List.of(create(HEAD, header), create(FENCE, EMPTY)));
+                journal.confirmed = new Head(0, args[1]);
             } catch (KeeperException.NodeExistsException existing) {
-                length(zk);
+                journal.confirmed = fence(zk);
             }
             if (lost.get()) uncertain();
             System.out.println("READY");
@@ -104,7 +150,7 @@ public final class Journal {
             while ((line = input.readLine()) != null && !line.equals("QUIT")) {
                 if (lost.get()) uncertain();
                 // Never mask a successful write when checking loss of quorum.
-                System.out.println(line.equals("READ") ? read(zk) : append(zk, line));
+                System.out.println(journal.command(zk, line));
             }
         } catch (KeeperException failure) {
             // Closing a session is itself a write. Never wait for it after losing quorum.

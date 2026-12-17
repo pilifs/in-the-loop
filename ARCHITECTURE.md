@@ -650,7 +650,10 @@ Its shadow journal owns a private plan and the accepted event bytes. Proposals, 
 The checkout's [Rust delivery rule](engine/src/delivery.rs) proposes the next ordered batch, checks complete acknowledgements and reconciles output inventories.
 For a fixed plan of successful deliveries, the [Rust chain](engine/src/delivery/chain.rs) prepares every expected position under that rule.
 The [format adapter](engine/bridge/src/inbox.rs) binds exact request bytes and distinguishes file hashes with a trailing newline from event hashes without one.
-The host checks each reported prefix and inventory against this sequence. The isolated worker and standalone reader retain the Python transition as an independent check.
+Inside the isolated rehearsal, the [Rust cursor](engine/src/journal/sequence.rs) admits confirmed bytes and resolves a single uncertain append against a fenced suffix, stored head and reconciled inventory.
+ZooKeeper commits the head digest with the record at the expected version. The adapter verifies the prior boundary on reconnect.
+The driver publishes only missing committed files during recovery and syncs the directory before acknowledging the batch.
+Each cold read checks the full prefix and visible files. The Python transition independently replays the restarted peers and serves the standalone reader.
 Reconciliation reports visible but unacknowledged work without dispatching it.
 The [seeded simulation](llm-dlc/tools/loop_review/recovery.md#simulate-worker-interruptions) accepts generated requests or a publisher-pinned review.
 The [engine](engine/src/delivery/experiment.rs) commits each issue and acknowledgement separately, restarts the simulated worker and checks the complete journal against an uninterrupted control.

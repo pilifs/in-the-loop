@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from .. import ROOT, bundle, digest, encode, files, outbox
+from .. import ROOT, bundle, digest, encode, files, native, outbox
 
 HERE = Path(__file__).resolve().parent
 
@@ -53,10 +53,20 @@ def exercise(plan, work, jdk, jars, backup):
     for name, path in jars.items():
         box.extend(["--ro-bind", path, "/jars/" + name])
     for path in (HERE / "Journal.java", HERE / "peers.py", HERE / "driver.py", ROOT / "jobs/immutable.py",
-                 ROOT / "llm-dlc/tools/loop_review/time_v1.py", ROOT / "llm-dlc/tools/loop_review/__init__.py",
+                 ROOT / "llm-dlc/tools/loop_review/native.py", ROOT / "llm-dlc/tools/loop_review/__init__.py",
                  ROOT / "llm-dlc/tools/loop_review/outbox.py"):
         dest = "loop_review/" + path.name if path.parent.name == "loop_review" else path.name
         box.extend(["--ro-bind", path, "/src/llm-dlc/tools/" + dest])
+    # Recheck the exact build inside the namespace. Bind only the inputs
+    # needed for its source fingerprint and the trusted checkout library.
+    if native.library():
+        box.extend(["--setenv", "ITL_ENGINE", "rust"])
+        for rel in ("engine/target/release/libitl_bridge.so", "engine/Cargo.toml", "engine/Cargo.lock",
+                    "engine/src", "engine/bridge/Cargo.toml", "engine/bridge/build.rs", "engine/bridge/src",
+                    "lib/src/digest.rs"):
+            box.extend(["--ro-bind", ROOT / rel, "/src/" + rel])
+    else:
+        box.extend(["--setenv", "ITL_ENGINE", "python"])
     compile_java = ["/jdk/bin/javac", "-J-XX:ActiveProcessorCount=2", "-J-Xmx96m",
                     "-proc:none", "-cp", "/jars/*", "-d", "/work", "/src/llm-dlc/tools/Journal.java"]
     run_driver = ["/usr/bin/python3", "-BS", "/src/llm-dlc/tools/driver.py"]

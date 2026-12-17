@@ -100,7 +100,7 @@ It exercises these boundaries.
 
 1. Pause both followers. Wait for the proposed request bytes in the leader's transaction log, kill the leader, discard both follower processes and restart those two from disk. The prior prefix must be intact. The isolated proposal must be absent.
 2. Restore the third peer. Send the same request and leave the submitter's reply unread. A different peer must now report the committed request through a write fence. Kill the leader. The next leader must retain it, recognize an identical retry and reject different bytes at the same position.
-3. Exit the worker on either side of the selected file's hard link inside [immutable publication](../../../jobs/immutable.py). The second exit leaves the file visible, with acknowledgement outstanding. Reconcile the directory. Only missing outputs may be created. A different digest at an existing name stops recovery.
+3. Exit the worker on either side of the selected file's hard link inside [immutable publication](../../../jobs/immutable.py). The second exit leaves the file visible, with acknowledgement outstanding. Reconcile the directory. Only missing outputs may be created. Sync the directory even when the last link was already visible. A different digest at an existing name stops recovery.
 4. Kill the remaining follower. Wait for the acknowledgement bytes in the lone leader's log. The client must receive no success. Restore a majority, read the committed prefix again and check whether that exact acknowledgement made it. If absent, confirm the existing files before acknowledging them.
 5. Finish the remaining deliveries, kill all three peers and restart from disk. Read back the complete journal through each peer and compare it with the output directory.
 
@@ -125,13 +125,24 @@ The [inbox adapter](outbox.py) takes only supported decisions from the verified 
 In a checkout with the compiled bridge, the [Rust delivery rule](../../../engine/src/delivery.rs) checks request order, acknowledgements and output commitments.
 The [prepared sequence](../../../engine/README.md#verify-several-cuts-of-one-delivery) binds each event to its exact canonical bytes and position.
 The launcher and the two-packet comparison each prepare the review once. They check every supplied prefix independently before comparing the visible files.
-The standalone reader and the isolated experiment use the Python reference.
+Set `ITL_ENGINE=rust` before the rehearsal to require the compiled driver. The launcher mounts the trusted bridge and its build fingerprint inputs read-only.
+The driver checks the build again inside the private namespace and reports the engine used.
+The standalone reader uses the Python reference. The driver also uses it for a separate full replay after restart.
+Use `ITL_ENGINE=python` to exercise the reference throughout.
 Both distinguish a pending request from an output that is visible and still awaiting acknowledgement.
 Missing notifications and open comparisons never become deliveries.
 Requests are ordered by numbered job ID, independently of actual dispatch times.
 The [adapter](quorum/Journal.java) commits one event per ZooKeeper transaction.
-It compares the previous head version and creates a new immutable position atomically.
-A separate write on the reading connection fences each prefix read.
+It checks the predecessor and atomically updates the head digest at the expected version alongside the new immutable position.
+The initial head is the plan header digest. Each client caches the last confirmed head.
+A separate write on the reading connection fences each read.
+The [cursor](../../../engine/README.md#follow-a-conditional-store) can continue on a new connection using just the records after its last verified position.
+The peer checks that position even for an empty suffix and returns the stored head and count.
+The driver gives the cursor this reply, the one outstanding proposal if any and the current directory inventory.
+Any difference leaves its previous position intact. It can retry only the same conditional proposal.
+The counters `fencedReads`, `suffixRecords` and `prefixRecordsSkipped` cover these successful reconnects, excluding cold reads and deliberate refusals.
+Each cold restart checks the full sequence and every visible file. Old logical backup packets retain their v1 format.
+The experiment always creates fresh ZooKeeper namespaces.
 Only a committed request may publish.
 Every batch needs a digest for each file before its acknowledgement can advance the journal.
 

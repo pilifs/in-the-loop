@@ -1105,6 +1105,35 @@ The first timing includes hashing the decoded report, preparing the plan and che
 The median of 31 subsequent checks includes returning all rows. Compare result digests at each batch size.
 Neither timing includes interpreter startup, signature verification or building the independent test journal.
 
+### Follow a conditional store
+
+[Sequence](src/journal/sequence.rs) is for an external log whose successful records are predictable.
+Supply the header, initial projection and each exact record with its projection.
+Use `end()` to bind the preceding digest and position in the next record.
+Call `follow()` to start a cursor at the header. Peeking at a proposal changes nothing.
+`accept` takes confirmed records in order and exposes them together only after checking every byte.
+A caller must establish the commit independently. This interface provides neither consensus nor dispatch.
+
+After losing a reply, obtain a fenced read from the store that checks the cursor's count and digest.
+Pass the attempted bytes, complete suffix, independently observed final head and a projection check to `resolve`.
+Only absence or the exact single attempted record is admissible.
+Without an attempt the suffix must be empty.
+Even with an empty suffix the projection must reconcile.
+The cursor remains usable on rejection. An absence describes the instant of the read.
+A later retry still needs conditional append and duplicate detection.
+
+The [delivery adapter](src/delivery/chain.rs) checks all issued outputs against the current inventory.
+It derives pending and delivered ranges from the cursor and can return the original indices of just the missing items.
+A reconnect checks at most one new record and scans only issued items, with one ordered-map lookup per item.
+Storage includes all predicted records and states. For unpredictable responses use [Feed](src/journal/feed.rs).
+A cold restart still checks every record from the beginning.
+
+The [three-peer exercise](../llm-dlc/tools/loop_review/recovery.md#exercise-the-cluster) uses that cursor inside the isolated driver.
+The `--inbox` benchmark above also reports the median cost of resolving an absent final acknowledgement at the penultimate cut.
+It compares the retained cursor with a complete rebuild from the decoded plan and prefix, both including the inventory check.
+It then supplies the committed acknowledgement and requires exact packet equality.
+These measurements exclude consensus, reading the files and network transfer.
+
 ### Restore a snapshot and check the tail
 
 Call `Journal::snapshot` with a new, empty output at a committed boundary.

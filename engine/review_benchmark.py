@@ -217,6 +217,33 @@ def prompts():
               "survey_sha256", digest(encode(result)))
 
 
+def reconnect(outbox, plan, packet):
+    """Recover a lost final acknowledgement with the complete output inventory."""
+    events, outputs = packet["events"], packet["outputs"]
+    prefix, ack = events[:-1], events[-1]
+    end = len(events), packet["head"]
+    state = outbox.Journal(plan, prefix)
+    previous = state.position
+
+    def unchanged():
+        if state.resolve(ack, [], previous, outputs):
+            raise ValueError("an absent acknowledgement advanced the cursor")
+        return state.position
+
+    def rebuild():
+        fresh = outbox.Journal(plan, prefix)
+        fresh.reconcile(outputs)
+        return fresh.position
+
+    unchanged()
+    rebuild()
+    tip, warm = timed(unchanged, 31)
+    audit, cold = timed(rebuild, 31)
+    if tip != audit or not state.resolve(ack, [ack], end, outputs) or state.packet(outputs) != packet:
+        raise ValueError("reconnected projection differs from the complete journal")
+    print("retained_records", len(prefix), "reconnect_ms", warm, "rebuild_ms", cold)
+
+
 def inbox(path, pin):
     """Compare a complete shadow journal repeatedly on one authenticated import."""
     from loop_review import bundle, outbox
@@ -245,6 +272,7 @@ def inbox(path, pin):
         print("batch", width, "events", first["events"], "outputs", first["outputs"],
               "prepare_and_check_ms", round(cold, 3), "warm_check_ms", latency,
               "result_sha256", digest(encode(first)))
+        reconnect(outbox, replay.plan, packet)
 
 
 def record(mode):

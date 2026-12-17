@@ -2414,6 +2414,89 @@ fn inventory_accounts_for_both_sides_and_never_breaks_ties_in_input_order() {
 }
 
 #[test]
+fn an_external_cursor_exposes_only_exact_confirmed_records_and_retains_its_last_good_cut() {
+    use journal::{sequence::{Mismatch, Sequence}, sha256_hex, Head};
+    // The projection here is just a running sum, with no delivery or
+    // workflow types. A full audit must never move the live cursor.
+    let mut sequence = Sequence::new(b"numbers", 0);
+    let start = sequence.end().clone();
+    let one = format!("1/{}/2", start.sha256).into_bytes();
+    sequence.push(one.clone(), 2);
+    let middle = sequence.end().clone();
+    let two = format!("2/{}/7", middle.sha256).into_bytes();
+    sequence.push(two.clone(), 9);
+    let tip = sequence.end().clone();
+    let mut cursor = sequence.follow();
+    let a = one.as_slice();
+    let b = two.as_slice();
+    assert_eq!(cursor.check([a, b], &tip.sha256), Ok(&9));
+    assert_eq!(cursor.head(), &start);
+    assert_eq!(cursor.preview(), Some(a));
+    assert_eq!(cursor.accept([a, a]), Err(Mismatch::Position(2)));
+    assert_eq!(cursor.state(), &0);
+    assert_eq!(cursor.resolve(Some(a), [], &start, |s| *s == 0), Ok(false));
+    assert_eq!(cursor.resolve(Some(b), [], &start, |_| true), Err(Mismatch::Position(1)));
+    assert_eq!(cursor.resolve(None, [a], &middle, |_| true), Err(Mismatch::Position(1)));
+    assert_eq!(cursor.resolve(Some(a), [b], &middle, |_| true), Err(Mismatch::Position(1)));
+    assert_eq!(cursor.resolve(Some(a), [a, b], &tip, |_| true), Err(Mismatch::Position(2)));
+    for wrong in [start.clone(), tip.clone(), Head { next: 1, sha256: sha256_hex(b"other") },
+                  Head { next: 2, sha256: middle.sha256.clone() }] {
+        assert_eq!(cursor.resolve(Some(a), [a], &wrong, |_| panic!()), Err(Mismatch::Head));
+    }
+    assert_eq!(cursor.resolve(Some(a), [a], &middle, |s| *s == 0), Err(Mismatch::Outputs));
+    assert_eq!(cursor.state(), &0);
+    assert_eq!(cursor.records().len(), 0);
+    assert_eq!(cursor.resolve(Some(a), [a], &middle, |s| *s == 2), Ok(true));
+    assert_eq!(cursor.resolve(None, [], &middle, |s| *s == 2), Ok(false));
+    assert_eq!(cursor.head(), &middle);
+    assert_eq!(cursor.accept([a]), Err(Mismatch::Position(2)));
+    assert_eq!(cursor.records().collect::<Vec<_>>(), [a]);
+    cursor.accept([b]).unwrap();
+    assert_eq!(cursor.head(), &tip);
+    assert_eq!(cursor.preview(), None);
+    assert_eq!(cursor.resolve(Some(b), [], &tip, |_| true), Err(Mismatch::Position(3)));
+    assert_eq!(cursor.records().collect::<Vec<_>>(), [a, b]);
+    assert_eq!(cursor.check([a], &middle.sha256), Ok(&2));
+    assert_eq!(cursor.state(), &9);
+}
+
+#[test]
+fn an_uncertain_delivery_requires_both_a_fenced_position_and_matching_outputs() {
+    use delivery::{chain::{Chain, Mismatch}, Inventory, Item, Plan};
+    use journal::{sha256_hex, Head};
+    let plan = Plan::new(3, vec![
+        Item("z".into(), "1".into()), Item("a".into(), "2".into()), Item("b".into(), "3".into()),
+    ]).unwrap();
+    let mut chain = Chain::new(plan, b"header", |i, previous, _| {
+        Some(format!("{i}/{previous}").into_bytes())
+    }).unwrap();
+    let issue = chain.propose(None).unwrap().to_vec();
+    let first = Head { next: 1, sha256: sha256_hex(&issue) };
+    let mut visible = Inventory::from([("a".to_owned(), "2".to_owned())]);
+    let record = issue.as_slice();
+    assert!(chain.missing(&visible).is_err());
+    assert!(chain.pending().is_empty());
+    assert_eq!(chain.resolve(Some(record), [record], &first, &visible), Ok(true));
+    assert_eq!(chain.missing(&visible), Ok(vec![0, 2]));
+    assert!(chain.propose(Some(&visible)).is_err());
+    let all = Inventory::from_iter(chain.pending().iter().map(|Item(k, v)| (k.clone(), v.clone())));
+    let ack = chain.propose(Some(&all)).unwrap().to_vec();
+    let last = Head { next: 2, sha256: sha256_hex(&ack) };
+    let record = ack.as_slice();
+    assert_eq!(chain.resolve(Some(record), [record], &last, &visible), Err(Mismatch::Outputs));
+    visible.insert("wrong".into(), "3".into());
+    assert_eq!(chain.resolve(Some(record), [], &first, &visible), Err(Mismatch::Outputs));
+    assert_eq!(chain.head(), &first);
+    assert_eq!(chain.pending().len(), 3);
+    assert_eq!(chain.resolve(Some(record), [], &first, &all), Ok(false));
+    assert_eq!(chain.resolve(Some(record), [record], &last, &all), Ok(true));
+    assert_eq!(chain.delivered().len(), 3);
+    assert!(chain.pending().is_empty());
+    assert!(chain.missing(&visible).is_err());
+    assert!(chain.propose(None).is_err());
+}
+
+#[test]
 fn a_prepared_delivery_checks_the_whole_prefix_against_its_original_cut() {
     use delivery::{chain::{Chain, Mismatch, Record}, Inventory, Item, Plan, Status::*};
     use journal::sha256_hex;

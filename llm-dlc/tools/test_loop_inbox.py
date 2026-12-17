@@ -224,3 +224,46 @@ class ReplayInbox(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected event"):
             replay.verify(other)
         self.assertEqual(replay.verify(packet)["acknowledged"], 2)
+
+    def test_fenced_suffix_and_output_errors_never_partially_advance_the_journal(self):
+        from loop_review import outbox
+
+        plan = outbox.plan(outbox._generated(), 3)
+        for reference in (True, False):
+            journal = outbox.Journal(plan, reference=reference)
+            initial = journal.position
+            issue = journal.proposal()
+            first = 1, digest(encode(issue))
+            visible = dict(outbox._items(issue["requests"][1:2]))
+            wrong = dict(issue, position=True)
+            self.assertFalse(journal.resolve(issue, [], initial, {}))
+            for attempt, events, end, outputs in [
+                    (None, [issue], first, visible), (wrong, [], initial, {}),
+                    (issue, [wrong], first, visible), (issue, [issue] * 2, first, visible),
+                    (issue, [issue], (True, first[1]), visible), (issue, [issue], initial, {}),
+                    (issue, [issue], (2, first[1]), visible), (issue, [], first, {}),
+                    (issue, [], initial, visible), (issue, [issue], first, {"extra": "hash"}),
+                    (issue, [issue], (1, initial[1]), visible)]:
+                with self.assertRaises(ValueError):
+                    journal.resolve(attempt, events, end, outputs)
+                self.assertEqual((journal.position, journal.pending, journal.events), (initial, [], []))
+
+            self.assertTrue(journal.resolve(issue, [issue], first, visible))
+            self.assertFalse(journal.resolve(None, [], first, visible))
+            missing = journal.missing(visible)
+            self.assertEqual(missing, issue["requests"][::2])
+            missing[0].clear()
+            self.assertEqual(journal.pending, issue["requests"])
+            batch = journal.expected()
+            ack = journal.proposal(batch)
+            last = 2, digest(encode(ack))
+            prior = journal.packet(visible)
+            with self.assertRaisesRegex(ValueError, "conflicting"):
+                journal.resolve(ack, [ack], last, visible)
+            self.assertEqual(journal.packet(visible), prior)
+            self.assertFalse(journal.resolve(ack, [], first, batch))
+            self.assertEqual(journal.missing(batch), [])
+            self.assertTrue(journal.resolve(ack, [ack], last, batch))
+            self.assertEqual(journal.done, 3)
+            self.assertEqual(journal.events, [issue, ack])
+            self.assertEqual(journal.packet(batch), outbox.Journal(plan, [issue, ack], reference=True).packet(batch))

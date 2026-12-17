@@ -97,3 +97,62 @@ impl Review {
         serde_json::to_vec(&result).ok()
     }
 }
+
+// The fixed plan is private to this handle. No command accepts an event
+// count as proof of past commits. Only exact records can move the cursor.
+pub struct Follower(std::sync::Mutex<Chain>);
+
+#[derive(Deserialize)]
+pub enum Command<'a> {
+    Position,
+    Records,
+    Pending,
+    Delivered,
+    Propose(Option<Inventory>),
+    Accept(#[serde(borrow)] Vec<&'a RawValue>),
+    Missing(Inventory),
+    Resolve(#[serde(borrow)] Option<&'a RawValue>, Vec<&'a RawValue>, u64, String, Inventory),
+}
+
+impl Follower {
+    pub fn new(selection: Selection) -> Option<Self> {
+        Some(Self(std::sync::Mutex::new(Review::prepare(selection)?.chain)))
+    }
+
+    pub fn query(&self, op: Command<'_>) -> Option<Vec<u8>> {
+        let mut chain = self.0.lock().ok()?;
+        match op {
+            Command::Position => serde_json::to_vec(&(
+                chain.head().next, &chain.head().sha256, chain.delivered().len(), chain.pending().len(),
+            )),
+            Command::Records => {
+                // Already canonical and validated. Keep the exact original
+                // spelling, including escapes in non-ASCII job names.
+                let mut bytes = vec![b'['];
+                for record in chain.records() {
+                    if bytes.len() > 1 { bytes.push(b','); }
+                    bytes.extend_from_slice(record);
+                }
+                bytes.push(b']');
+                return Some(bytes);
+            }
+            Command::Pending => serde_json::to_vec(chain.pending()),
+            Command::Delivered => serde_json::to_vec(chain.delivered()),
+            Command::Propose(observed) => match chain.propose(observed.as_ref()) {
+                Ok(raw) => return Some(raw.to_vec()),
+                Err(reason) => serde_json::to_vec(&reason),
+            },
+            Command::Accept(records) => {
+                let rows = records.into_iter().map(|raw| raw.get().as_bytes());
+                serde_json::to_vec(&chain.accept(rows))
+            }
+            Command::Missing(inventory) => serde_json::to_vec(&chain.missing(&inventory)),
+            Command::Resolve(attempt, records, next, sha256, inventory) => {
+                let tip = itl_engine::journal::Head { next, sha256 };
+                let rows = records.into_iter().map(|raw| raw.get().as_bytes());
+                let attempted = attempt.map(|raw| raw.get().as_bytes());
+                serde_json::to_vec(&chain.resolve(attempted, rows, &tip, &inventory))
+            }
+        }.ok()
+    }
+}

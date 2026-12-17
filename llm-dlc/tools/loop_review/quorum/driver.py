@@ -11,7 +11,7 @@ import time
 
 import immutable
 import peers
-from loop_review import digest, encode, outbox
+from loop_review import digest, encode, native, outbox
 
 
 def require(condition, message):
@@ -34,16 +34,18 @@ class Client:
 
     def append(self, event):
         raw = encode(event)
-        print("APPEND", event["position"] - 1, digest(raw), b64encode(raw).decode(),
+        print("APPEND", event["position"] - 1, event["previous"], digest(raw), b64encode(raw).decode(),
               file=self.process.stdin, flush=True)
 
-    def read(self):
-        print("READ", file=self.process.stdin, flush=True)
+    def read(self, after=0, head=None):
+        print(f"READ {after} {head}" if after else "READ", file=self.process.stdin, flush=True)
         events = []
         while True:
             line = self.line()
-            if line == f"END {len(events)}":
-                return events
+            if line.startswith("END "):
+                _, count, pin = line.split()
+                require(count == str(after + len(events)), "incomplete journal read")
+                return events, (int(count), pin)
             require(line.startswith("EVENT "), f"unexpected journal read · {line}")
             raw = b64decode(line[6:], validate=True)
             event = json.loads(raw)
@@ -54,7 +56,8 @@ class Client:
 @contextmanager
 def client(nodes, peer=None):
     with open("client.log", "ab") as log, subprocess.Popen(
-            peers.java + ["Journal", nodes.addresses if peer is None else f"127.0.0.1:{2180 + peer}"], stdin=subprocess.PIPE,
+            peers.java + ["Journal", nodes.addresses if peer is None else f"127.0.0.1:{2180 + peer}",
+                          nodes.header], stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=log, text=True) as process:
         try:
             connection = Client(process)
@@ -71,10 +74,9 @@ def inventory():
     return {p.name: digest(p.read_bytes()) for p in Path("inbox").iterdir() if not p.name.startswith(".partial-")}
 
 
-def deliver_pending(state, *, through=None):
-    require(state.pending, "cannot publish an uncommitted request")
+def publish(requests):
     created, observed = [], {}
-    for request in state.pending[:through]:
+    for request in requests:
         effect = request["effect"]
         path = Path("inbox", effect)
         if immutable.publish(path, encode(request) + b"\n"):
@@ -83,14 +85,30 @@ def deliver_pending(state, *, through=None):
     return created, observed
 
 
+def repair(state):
+    # A worker may have died immediately after linking a file, even the
+    # last one. Sync the directory even if no new link was necessary.
+    missing = state.missing(inventory())
+    created, _ = publish(missing)
+    directory = os.open("inbox", os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+    outputs = inventory()
+    require(not state.missing(outputs), "unrestored pending output")
+    return created, {r["effect"]: outputs[r["effect"]] for r in state.pending}
+
+
 def interrupted_worker(state, through, *, linked):
-    # Leave no return value for the dispatcher. It must inspect the real sink.
+    # Project before forking. The child never enters the shared library.
+    pending = state.pending[:through]
+    target = pending[-1]["effect"]
     pid = os.fork()
     if pid == 0:
         # Exit inside immutable.publish, leaving a complete staging file on
         # either side of the link that makes the last effect visible.
         original = os.link
-        target = state.pending[through - 1]["effect"]
 
         def link(src, dest):
             if Path(dest).name != target:
@@ -100,18 +118,33 @@ def interrupted_worker(state, through, *, linked):
             os._exit(73)
 
         os.link = link
-        deliver_pending(state, through=through)
+        publish(pending)
         os._exit(74)
     require(os.waitpid(pid, 0)[1] == 73 << 8, "unexpected worker exit")
 
 
-def restore(connection, plan, prefix, extra=None):
-    events = connection.read()
-    require(events == prefix or (extra is not None and events == prefix + [extra]),
-            "a committed event was lost or a different event appeared")
-    state = outbox.Journal(plan, events, reference=True)
-    state.reconcile(inventory())
-    return state
+def refresh(connection, state, measurements, attempted=None):
+    count, head = state.position
+    events, end = connection.read(count, head)
+    found = state.resolve(attempted, events, end, inventory())
+    measurements["fencedReads"] += 1
+    measurements["suffixRecords"] += len(events)
+    measurements["prefixRecordsSkipped"] += count
+    return found
+
+
+def audit(connection, plan, expected):
+    # After a cold restart read everything, also checking independently
+    # against the source implementation before returning any packet.
+    events, end = connection.read()
+    recovered = outbox.Journal(plan, events)
+    require(recovered.position == end, "wrong head on cold restart")
+    require(encode(events) == encode(expected), "recovered journal differs")
+    visible = inventory()
+    observed = recovered.packet(visible)
+    reference = outbox.Journal(plan, events, reference=True).packet(visible)
+    require(encode(observed) == encode(reference), "recovery differs from offline replay")
+    return recovered
 
 
 def commit(connection, state, observed=None):
@@ -124,7 +157,7 @@ def commit(connection, state, observed=None):
 def deliver(connection, state):
     start = time.monotonic()
     commit(connection, state)
-    fresh, observed = deliver_pending(state)
+    fresh, observed = publish(state.pending)
     require(len(fresh) == len(state.pending), "duplicate effect during ordinary delivery")
     commit(connection, state, observed)
     return elapsed(start)
@@ -161,9 +194,9 @@ def lose_leader(nodes, leader, session, event):
 
 def rehearse(nodes, plan, cut):
     before = nodes.leader()
-    measurements = dict(firstLeader=before)
+    measurements = dict(firstLeader=before, fencedReads=0, suffixRecords=0, prefixRecordsSkipped=0)
     times = []
-    state = outbox.Journal(plan, reference=True)
+    state = outbox.Journal(plan)
     with client(nodes, before) as session:
         for _ in range(cut // plan["batch"]):
             times.append(deliver(session, state))
@@ -174,7 +207,7 @@ def rehearse(nodes, plan, cut):
     leader = nodes.leader()
     measurements.update(secondLeader=leader, electionMs=elapsed(start))
     with client(nodes, leader) as session:
-        state = restore(session, plan, state.events)
+        require(not refresh(session, state, measurements, next_event), "isolated proposal survived")
         measurements.update(recoveredMs=elapsed(start))
         # Now lose the reply after the write commits. Observe it from the
         # other peer through a fence before killing the leader again.
@@ -184,9 +217,7 @@ def rehearse(nodes, plan, cut):
             session.append(next_event)
             deadline = time.monotonic() + 3
             while True:
-                confirmed = restore(witness, plan, state.events, next_event)
-                if confirmed.pending:
-                    state = confirmed
+                if refresh(witness, state, measurements, next_event):
                     break
                 require(time.monotonic() < deadline, "committed request never became visible")
         start = time.monotonic()
@@ -195,21 +226,28 @@ def rehearse(nodes, plan, cut):
     before, leader = leader, nodes.leader()
     measurements.update(thirdLeader=leader)
     with client(nodes, leader) as session:
-        state = restore(session, plan, state.events)
+        refresh(session, state, measurements)
         measurements.update(lostReplyMs=elapsed(start))
         session.append(next_event)
         require(session.line() == f"DUPLICATE {next_event['position']}", "lost duplicate detection")
-        session.append(dict(next_event, previous="0" * 64))
+        session.append(dict(next_event, requests=[]))
         require(session.line() == "CONFLICT", "accepted a competing writer at the same position")
+        # Even at the current version, a writer on a different history
+        # cannot append. An empty read must check its predecessor too.
+        count, _ = state.position
+        session.append(dict(next_event, position=count + 1, previous="0" * 64))
+        require(session.line() == "CONFLICT", "accepted a different predecessor")
+        print("READ", count, "0" * 64, file=session.process.stdin, flush=True)
+        require(session.line() == "CONFLICT", "accepted a different read boundary")
 
         through = cut - state.done + 1
         interrupted_worker(state, through, linked=False)
-        state = restore(session, plan, state.events)
+        refresh(session, state, measurements)
         require(len(inventory()) == cut, "worker published before the cut")
         interrupted_worker(state, through, linked=True)
-        state = restore(session, plan, state.events)
+        refresh(session, state, measurements)
         Path("interrupted.json").write_bytes(encode(state.packet(inventory())) + b"\n")
-        fresh, observed = deliver_pending(state)
+        fresh, observed = repair(state)
         require(fresh == [r["effect"] for r in state.pending[through:]], "wrong effects after worker restart")
         target = state.pending[through - 1]
         measurements.update(effect=target["effect"], cutJob=target["job"], reused=through, created=len(fresh))
@@ -229,12 +267,11 @@ def rehearse(nodes, plan, cut):
     with client(nodes) as session:
         # Loss of quorum precludes success at the caller. The outstanding
         # transaction can still commit when a majority forms again.
-        state = restore(session, plan, state.events, ack)
-        measurements["uncertainAckFound"] = not state.pending
+        measurements["uncertainAckFound"] = refresh(session, state, measurements, ack)
         if state.pending:
-            fresh, observed = deliver_pending(state)
-            require(not fresh, "lost output during majority recovery")
-            commit(session, state, observed)
+            outputs = inventory()
+            require(not state.missing(outputs), "lost output during majority recovery")
+            commit(session, state, {r["effect"]: outputs[r["effect"]] for r in state.pending})
         measurements.update(restoredMs=elapsed(start))
         nodes.start(follower)
         nodes.leader()
@@ -250,7 +287,7 @@ def rehearse(nodes, plan, cut):
     nodes.leader()
     for peer in peers.IDS:
         with client(nodes, peer) as session:
-            recovered = restore(session, plan, state.events)
+            recovered = audit(session, plan, state.events)
     measurements.update(restartMs=elapsed(start), ordinaryBatches=len(times), ordinaryMs=round(sum(times), 2))
     if times:
         measurements.update(medianBatchMs=statistics.median(times), p95BatchMs=sorted(times)[int(.95 * len(times))])
@@ -261,24 +298,28 @@ def rebuild(nodes, plan, backup):
     """Recreate only the private, deterministic files whose digests the backup reports."""
     start = time.monotonic()
     with client(nodes) as session:
-        require(session.read() == [], "recovery requires an empty journal")
+        state = outbox.Journal(plan)
+        require(session.read() == ([], state.position), "recovery requires an empty journal")
+        observed = None
         for event in backup["events"]:
-            session.append(event)
-            require(session.line() == f"COMMITTED {event['position']}", "cannot restore event")
-            for request in event.get("requests", []):
-                key = request["effect"]
-                if key in backup["outputs"]:
-                    require(immutable.publish(Path("inbox", key), encode(request) + b"\n"), "duplicate backup output")
-        state = restore(session, plan, backup["events"])
-        require(state.packet(inventory()) == backup, "backup restoration differs")
+            require(encode(state.proposal(observed)) == encode(event), "unexpected backup event")
+            commit(session, state, observed)
+            if state.pending:
+                chosen = [r for r in state.pending if r["effect"] in backup["outputs"]]
+                created, observed = publish(chosen)
+                require(len(created) == len(chosen), "duplicate backup output")
+            else:
+                observed = None
+        state = audit(session, plan, backup["events"])
+        require(encode(state.packet(inventory())) == encode(backup), "backup restoration differs")
         metrics = dict(restoredMs=elapsed(start), restoredEvents=len(state.events), restoredOutputs=len(inventory()))
         if state.pending:
-            created, observed = deliver_pending(state)
+            created, observed = repair(state)
             metrics.update(reused=len(observed) - len(created), created=len(created))
             commit(session, state, observed)
         while state.done < len(plan["requests"]):
             deliver(session, state)
-        state = restore(session, plan, state.events)
+        state = audit(session, plan, state.events)
         return state.packet(inventory()), dict(metrics, completedMs=elapsed(start))
 
 
@@ -288,11 +329,13 @@ def main():
     cut = changed[0] if changed else len(plan["requests"]) // 2
     Path("inbox").mkdir()
     with peers.cluster() as nodes:
+        nodes.header = outbox.Journal(plan).head
         if Path("backup.json").exists():
             packet, measurements = rebuild(nodes, plan, json.loads(Path("backup.json").read_bytes()))
         else:
             packet, measurements = rehearse(nodes, plan, cut)
     Path("journal.json").write_bytes(encode(packet) + b"\n")
+    measurements["engine"] = "rust" if native.library() else "python"
     print(json.dumps(measurements, indent=2))
 
 

@@ -48,7 +48,7 @@ enum Prepared {
     Evidence(itl_engine::evidence::Index),
     Disclosure(itl_engine::evidence::Disclosure),
     Inbox(inbox::Review),
-    Delivery(delivery::Plan),
+    Follower(inbox::Follower),
     Limits(limits::Limits),
     Graph(Graph),
     Resources(resources::Index),
@@ -65,7 +65,7 @@ enum Prepare {
     Evidence(Vec<evidence::Pair>),
     Disclosure(evidence::Packets),
     Inbox(inbox::Selection),
-    Delivery(usize, Vec<delivery::Item>),
+    Follower(inbox::Selection),
     Limits(Vec<limits::Row>),
     Forks(budget::Policy, budget::Policy, Vec<budget::forks::Trial>),
     Graph(Vec<Vec<u32>>),
@@ -100,7 +100,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
             Prepare::Disclosure(packets) => Prepared::Disclosure(evidence::disclose(packets)?),
             Prepare::Evidence(rows) => Prepared::Evidence(evidence::prepare(rows)?),
             Prepare::Inbox(selection) => Prepared::Inbox(inbox::Review::prepare(selection)?),
-            Prepare::Delivery(width, items) => Prepared::Delivery(delivery::Plan::new(width, items).ok()?),
+            Prepare::Follower(selection) => Prepared::Follower(inbox::Follower::new(selection)?),
             Prepare::Limits(rows) => Prepared::Limits(limits::prepare(rows)?),
             Prepare::Forks(base, edit, rows) => {
                 Prepared::Forks(budget::forks::Forks::new(base, edit, &rows).ok()?)
@@ -150,8 +150,7 @@ enum Operation<'a> {
     VerifyBoundary(u64, evidence::Side, evidence::Side),
     Exchange((u64, String, String), exchange::Input),
     Bindings(Vec<bindings::Record>, Vec<bindings::Record>),
-    Propose(usize, Option<delivery::Inventory>),
-    Inspect(usize, delivery::Inventory),
+    Follow(#[serde(borrow)] inbox::Command<'a>),
     Failures(usize, Vec<delivery::Item>, usize, u64, usize),
     Limits(limits::Query),
     Resolve(Vec<precedence::Record>, Vec<precedence::Request>),
@@ -231,11 +230,8 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
         (Prepared::Inbox(review), Operation::Inbox(packet)) => {
             return review.check(&packet).ok_or(Error::Unknown(0));
         }
-        (Prepared::Delivery(plan), Operation::Propose(position, outputs)) => {
-            return serde_json::to_vec(&plan.proposal(position, outputs.as_ref())).map_err(|_| Error::TooLarge);
-        }
-        (Prepared::Delivery(plan), Operation::Inspect(position, outputs)) => {
-            return serde_json::to_vec(&plan.inspect(position, &outputs)).map_err(|_| Error::TooLarge);
+        (Prepared::Follower(cursor), Operation::Follow(command)) => {
+            return cursor.query(command).ok_or(Error::Unknown(0));
         }
         (Prepared::Limits(plan), Operation::Limits(op)) => {
             return limits::query(plan, op).ok_or(Error::Unknown(0));

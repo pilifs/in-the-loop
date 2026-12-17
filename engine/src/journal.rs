@@ -12,6 +12,7 @@ mod feed;
 pub use feed::{Feed, Link};
 mod pending;
 pub use pending::{Recovered, SingleFlight};
+pub mod sequence;
 pub mod simulation;
 mod snapshot;
 pub use snapshot::{history_from_snapshot, history_from_tail, recover_from_snapshot, Replica, SnapshotPin};

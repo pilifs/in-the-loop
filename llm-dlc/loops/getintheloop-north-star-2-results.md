@@ -4,6 +4,39 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can the Rust engine follow a replicated delivery through failures?
+
+**Seven reconnects transferred two new records and skipped 88 previously checked records.**
+The [local rehearsal](../tools/loop_review/recovery.md#exercise-the-cluster) used three disposable ZooKeeper peers, the [earlier signed import](#did-the-simulation-predict-the-recovery) and 16 requests per batch.
+The isolated leader lost its proposal. A committed request survived the next leader loss despite a missing reply.
+The worker exited before and after linking job 003296. Fourteen files in that batch were visible and the [cursor](../../engine/src/journal/sequence.rs) identified exactly two to restore.
+With a single peer the acknowledgement could not be confirmed. After majority recovery it was present.
+The peers refused changed bytes at an occupied position, a wrong predecessor at the next position and an incorrect read boundary.
+
+The first version made an additional read before the minority append and the write did not reach the leader log within the test window.
+That prevented the test from establishing whether an in-flight acknowledgement could succeed.
+The revised client uses its last confirmed predecessor and commits the head digest with the immutable record.
+The driver then observed the actual write on the isolated leader before checking that confirmation failed.
+
+Full readback through all three members after disk restart took 1,151 ms including startup.
+Restoring the 13-event interruption on fresh peers and finishing took 2,438 ms.
+The Rust and source rehearsals, fresh restorations, 500-trial simulation and isolated reader reproduced the prior 28-event journal, with 213 acknowledgements and 32 flags.
+These are single-host observations. The original factory inbox was untouched.
+
+The [in-memory benchmark](../../engine/README.md#follow-a-conditional-store) compared an empty suffix with rebuilding the same prefix from the plan.
+Values are medians of 31 trials on CPU 6 including the 213-file digest inventory already in memory.
+The checks exclude consensus, storage and transfer.
+
+| Retained events | Rust reconnect | Rust rebuild | Source rebuild |
+|---:|---:|---:|---:|
+| 425 | 0.100 ms | 1.330 ms | 2.260 ms |
+| 27 | 0.100 ms | 0.999 ms | 0.986 ms |
+| 7 | 0.107 ms | 0.951 ms | 0.878 ms |
+
+Generated comparisons at seeds 20261217 and 42 covered every width from 1 to 64, 8,757 requests and 1,588 snapshots.
+The [regressions](../tools/test_loop_inbox.py) check retyped and extra records, incorrect counts and digests, partial inventories and an invalid last acknowledgement.
+A concurrent export check held the pre-append packet together while another thread confirmed a request.
+
 ## How early can the runner check for a stall?
 
 **At 2×, all five failed crossings remain and no passing step newly crosses on the later December history.**
@@ -1488,7 +1521,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, prompt and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
+The checkout uses the compiled core for replicated inbox rehearsal, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, prompt and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.
