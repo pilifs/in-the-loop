@@ -96,51 +96,67 @@ pub fn fund(requirements: &[Vec<u32>], prices: &[u32], budget: u64) -> Result<Al
     solve(rows, prices, budget, |_| 1)
 }
 
-// Rows are sorted sets. Both callers bound the sum of benefits by u32::MAX,
-// and paying even u32::MAX different u32 prices fits a u64.
 fn solve(
     rows: Vec<Vec<u32>>, prices: &[u32], limit: u64, value: impl Fn(usize) -> u32,
 ) -> Result<Allocation, Error> {
+    let choices = rows.into_iter().map(|row| vec![row]);
+    Ok(alternatives(choices, prices, limit, value)?.0)
+}
+
+/// One outcome can have several sufficient sets of purchases. Choose at
+/// most one set per outcome. The second result reconstructs the purchases
+/// themselves, which can no longer be inferred from the chosen outcomes.
+/// Callers supply sorted sets and bound total benefit and price count by u32.
+pub(super) fn alternatives(
+    choices: impl Iterator<Item = Vec<Vec<u32>>>, prices: &[u32], limit: u64,
+    value: impl Fn(usize) -> u32,
+) -> Result<(Allocation, Vec<u32>), Error> {
     let charge = |id: u32| u64::from(prices[id as usize]);
-    // Positive values make identical footprints inseparable in an
-    // optimum. Preserve the original group positions for reconstruction.
-    let mut blocks = BTreeMap::<Vec<u32>, Vec<u32>>::new();
-    for (i, row) in rows.into_iter().enumerate() {
-        if row.iter().copied().map(charge).sum::<u64>() <= limit {
-            blocks.entry(row).or_default().push(i as u32);
+    // With positive values all outcomes with identical alternatives
+    // travel together. Keep their positions for reconstruction.
+    let mut blocks = BTreeMap::<Vec<Vec<u32>>, Vec<u32>>::new();
+    for (i, mut menu) in choices.enumerate() {
+        menu.retain(|row| row.iter().copied().map(charge).sum::<u64>() <= limit);
+        if !menu.is_empty() {
+            blocks.entry(menu).or_default().push(i as u32);
         }
     }
     let weight = |ids: &[u32]| ids.iter().map(|&k| value(k as usize)).sum::<u32>();
     // Singletons are now disjoint. With one price take the highest
     // values first. With one value take the cheapest items first.
-    let paid = blocks.iter().filter(|(row, _)| !row.is_empty());
+    let paid = blocks.iter().filter(|(menu, _)| !menu[0].is_empty());
     fn uniform<T: Eq>(mut items: impl Iterator<Item = T>) -> bool {
         items.next().is_none_or(|first| items.all(|item| item == first))
     }
-    if blocks.keys().all(|row| row.len() <= 1)
-        && (uniform(paid.clone().map(|(r, _)| charge(r[0])))
+    let mut purchases = Vec::new();
+    if blocks.keys().all(|menu| menu.len() == 1 && menu[0].len() <= 1)
+        && (uniform(paid.clone().map(|(menu, _)| charge(menu[0][0])))
             || uniform(paid.map(|(_, ids)| weight(ids))))
     {
-        let mut selected = blocks.remove(&Vec::new()).unwrap_or_default();
+        let mut selected = blocks.remove(&vec![vec![]]).unwrap_or_default();
         let mut benefit = weight(&selected);
         let mut curve = vec![(0, benefit)];
-        let mut paid = blocks.into_iter().map(|(row, ids)| (charge(row[0]), weight(&ids), ids)).collect::<Vec<_>>();
-        paid.sort_by_key(|&(cost, n, _)| (cost, std::cmp::Reverse(n)));
+        let mut paid = blocks.into_iter().map(|(menu, ids)| {
+            let k = menu[0][0];
+            (charge(k), weight(&ids), k, ids)
+        }).collect::<Vec<_>>();
+        paid.sort_by_key(|&(cost, n, ..)| (cost, std::cmp::Reverse(n)));
         let mut spent = 0;
-        for (price, value, ids) in paid {
+        for (price, value, k, ids) in paid {
             spent += price;
             if spent > limit { break; }
             benefit += value;
             curve.push((spent, benefit));
             selected.extend(ids);
+            purchases.push(k);
         }
         selected.sort_unstable();
-        return Ok(Allocation { selected, curve });
+        return Ok((Allocation { selected, curve }, purchases));
     }
     let blocks = blocks.into_iter().collect::<Vec<_>>();
     let mut last = vec![0; prices.len()];
-    for (i, (row, _)) in blocks.iter().enumerate() {
-        for &k in row { last[k as usize] = i; }
+    for (i, (menu, _)) in blocks.iter().enumerate() {
+        for &k in menu.iter().flatten() { last[k as usize] = i; }
     }
     // Once a cost can no longer recur only its contribution to
     // spent matters. For equal (spent, still relevant hits), all
@@ -149,30 +165,32 @@ fn solve(
     let mut links = Vec::new();
     let mut visits = 200_000usize;
     let mut work = 8_000_000usize;
-    for (i, (row, ids)) in blocks.iter().enumerate() {
+    for (i, (menu, ids)) in blocks.iter().enumerate() {
         let benefit = weight(ids);
         let mut next = BTreeMap::new();
-        visits = visits.checked_sub(states.len()).ok_or(Error::SearchLimit)?;
+        visits = visits.checked_sub(states.len().saturating_mul(menu.len())).ok_or(Error::SearchLimit)?;
         for ((spent, live), (value, tail)) in states {
-            work = work.checked_sub(live.len()).and_then(|n| n.checked_sub(row.len()))
-                .ok_or(Error::SearchLimit)?;
             let keep = |k: &u32| last[*k as usize] > i;
             let skipped = (spent, live.iter().copied().filter(keep).collect::<Vec<_>>());
             if next.get(&skipped).is_none_or(|&(best, _)| best < value) {
                 next.insert(skipped, (value, tail));
             }
-            let mut hits = live.clone();
-            hits.extend_from_slice(row);
-            hits.sort_unstable();
-            hits.dedup();
-            let cost = spent + row.iter().filter(|id| live.binary_search(id).is_err())
-                .copied().map(charge).sum::<u64>();
-            if cost > limit { continue; }
-            hits.retain(keep);
-            let taken = (cost, hits);
-            if next.get(&taken).is_none_or(|&(best, _)| best < value + benefit) {
-                links.push((i, tail));
-                next.insert(taken, (value + benefit, Some(links.len() - 1)));
+            for (option, row) in menu.iter().enumerate() {
+                work = work.checked_sub(live.len()).and_then(|n| n.checked_sub(row.len()))
+                    .ok_or(Error::SearchLimit)?;
+                let cost = spent + row.iter().filter(|id| live.binary_search(id).is_err())
+                    .copied().map(charge).sum::<u64>();
+                if cost > limit { continue; }
+                let mut hits = live.clone();
+                hits.extend_from_slice(row);
+                hits.sort_unstable();
+                hits.dedup();
+                hits.retain(keep);
+                let taken = (cost, hits);
+                if next.get(&taken).is_none_or(|&(best, _)| best < value + benefit) {
+                    links.push((i, option, tail));
+                    next.insert(taken, (value + benefit, Some(links.len() - 1)));
+                }
             }
         }
         // For the same remaining purchases a higher spend must also
@@ -196,10 +214,13 @@ fn solve(
     }
     let mut selected = Vec::new();
     while let Some(link) = path {
-        let (block, prior) = links[link];
+        let (block, option, prior) = links[link];
+        purchases.extend_from_slice(&blocks[block].0[option]);
         selected.extend_from_slice(&blocks[block].1);
         path = prior;
     }
     selected.sort_unstable();
-    Ok(Allocation { selected, curve })
+    purchases.sort_unstable();
+    purchases.dedup();
+    Ok((Allocation { selected, curve }, purchases))
 }

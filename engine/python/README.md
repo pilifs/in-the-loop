@@ -659,6 +659,57 @@ Keep proposed rules separately if that matters. A file edited directly has no re
   Inspect `joint.blocked`, `joint.reason` and `joint.path` on failure. A gap in one proposal can prevent
   a complete joint answer while leaving an experiment useful in another.
 
+### What can we protect with a shared budget?
+
+Suppose two proposals could change a measurement. One has already supplied a matching input.
+Do we spend the next four units on the other input, or wait until we can check the whole report?
+
+```python
+from hashlib import sha256
+from itl import Claim, History, Node
+
+def file(name, *needs, value=None):
+    digest = sha256((value or name).encode()).hexdigest()
+    return Node(name, needs, kind="artifact", sha256=digest)
+
+nodes = [Node("left"), Node("right"), file("x", "left"), file("y", "right"),
+         Node("join", ["x", "y"]), file("report", "join"), file("fresh", value="x")]
+claims = [Claim("publish", ["report"]), Claim("audit", ["report"], context=["join"])]
+with History(nodes, claims, revision="two-inputs/v2") as h:
+    edits = ["left", "right"]
+    rows = {"a": h.fork(edits, replace={"x": "fresh"}), "b": h.fork(edits)}
+    prices = {"x": 3, "y": 4, "report": 5}
+    plan = h.allocate(rows, preserve=h.claims, costs=prices, budget=4)
+    print(plan.outputs, plan.potential)  # y could recover audit and publish in a
+    print(plan.remaining("b", "audit"))  # an uncovered path from left through x
+    print(plan.preview("report"))       # publish in both proposals, above budget
+    print(plan.summary())               # all four pairs stay reopened until evidence arrives
+    h.check(plan.receipt(), expected=plan.question)
+```
+
+The report alone would help both proposals, but neither audit. Seven units could buy both inputs
+and cover every pair. The price of `y` counts once even though both proposals need it.
+If you already have a [study](#compare-experiments-across-proposals), use `study.allocate(4)`.
+After [checking a local return](#combine-observations-at-one-head), ask
+`update.allocate(4, costs=new_offers)`. Recheck its receipt with `trial.branch.check` on the same later inventory.
+Keep the verified update as evidence of how that inventory and its transfers arose.
+
+* Each **price** offers a new, independently supplied match to every proposal. Include a file only if
+  the same experiment can serve all of them. Include a previously mismatching output only for a new offer.
+  Accepted transfers count only in their own proposals. A rejected or unavailable offer stays out of the calculation.
+  To use a previously dependent source after another result comes in, check both observations together again.
+* `plan.curve` gives every improvement in additional supported proposal and claim pairs through the budget,
+  starting at zero. `plan.outputs` is one cheapest set achieving the highest gain. Each label has equal weight.
+  A claim with missing inputs earns nothing. `plan.summary()` counts the selected pairs, with incomplete
+  evidence counted separately even when a claim reopens. See each forecast's `summary()` for the full inventory.
+* `plan.remaining(label, claim)` gives one obstacle after the proposed matches. `(None, ())` means none remains.
+  Use `plan.preview(*outputs)` to try a competing set. It does not enforce the budget.
+* The Rust search can consider alternative sets of upstream and downstream files for each pair.
+  Both readers stop on excessive work. A limit error leaves optimality open. Try fewer offers or a lower budget.
+  For a single proposal where every claim must survive, [price a minimum cut](#choose-the-least-expensive-evidence-to-seek).
+* These are proposals. For a specific set of planned launches with prerequisites use
+  [the request budget](#which-experiments-fit-the-remaining-budget).
+
 ### Check a shared local observation
 
 In an observed project, keep the parent head, the study receipt and the intended question pin before starting work.

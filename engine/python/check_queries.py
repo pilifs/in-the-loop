@@ -715,6 +715,64 @@ def check_study(binary):
         h._send = send
 
 
+def check_allocation(binary):
+    def file(name, *inputs):
+        return Node(name, inputs, kind="artifact", sha256=sha256(name[:1].encode()).hexdigest())
+    nodes = [Node("left"), Node("right"), file("x", "left"), file("y", "right"), file("x2"),
+             Node("join", ["x", "y"]), file("report", "join"), Node("missing", gap="lost")]
+    claims = [Claim("publish", ["report"]), Claim("audit", ["report"], ["join"]),
+              Claim("incomplete", ["report", "missing"]), Claim("empty", [], ["join"])]
+    with History(nodes, claims, revision="after", binary=binary) as h:
+        costs = {"x": 3, "y": 4, "report": 5}
+        rows = {"left": h.fork(["left"]), "right": h.fork(["right"])}
+        def ask(budget, proposals=rows, prices=costs):
+            return h.allocate(proposals, preserve=h.claims, costs=prices, budget=budget)
+        assert ask(0).curve == ((0, 0),)
+        small = ask(5)
+        assert small.outputs == ("x",) and (small.cost, small.gain) == (3, 2)
+        assert small.preview("report") == {"left": ("publish",), "right": ("publish",)}
+        assert small.remaining("right", "audit") == ("uncovered edit", ("right", "y", "join", "report"))
+        assert small.remaining("left", "audit") == (None, ())
+        assert small.remaining("left", "incomplete") == ("lost", ("missing",))
+        assert small.remaining("left", "empty") == ("missing primary evidence", ())
+        # The matching source for x is already accepted on just one row.
+        # In the other row y mismatched and remains a separate offer.
+        returned = {"first": h.fork(["left", "right"], replace={"x": "x2"}),
+                    "second": h.fork(["left", "right"], replace={"y": "x2"}),
+                    "gap": h.fork(["left"], withhold=["y"]),
+                    "still": h.fork(["left"], replace={"x": "x2"})}
+        partial = ask(5, returned)
+        assert partial.curve == ((0, 0), (4, 2))
+        assert partial.potential == {"first": ("audit", "publish"), "second": (), "gap": (), "still": ()}
+        assert partial.summary() == dict(total=16, supported=2, reopened=12, unknown=2, incomplete=10, potential=2)
+        plan = ask(7, returned)
+        assert plan.curve == ((0, 0), (4, 2), (7, 4))
+        assert plan.outputs == ("x", "y") and plan.preview(*plan.outputs) == plan.potential
+        assert plan.remaining("gap", "publish") == ("withheld", ("y", "join", "report"))
+        assert plan.receipt() == ask(7, dict(reversed(list(returned.items())))).receipt()
+        assert h.check(plan.receipt(), expected=plan.question).receipt() == plan.receipt()
+        refused(lambda: h.check(partial.receipt(), expected=plan.question))
+        refused(lambda: h.check(plan.receipt().replace(b'[4,2]', b'[3,2]')))
+        refused(lambda: ask(4, dict(returned, gap=replace(returned["gap"], withheld=()))))
+        refused(lambda: ask(4, {}))
+        refused(lambda: ask(4, dict(rows, direct=h.fork(["report"]))))
+        refused(lambda: ask(4, prices={"x": True}))
+        refused(lambda: ask(4, prices={"left": 1}))
+        for budget in (-1, 2**64, True):
+            refused(lambda: ask(budget))
+        send = h._send
+        for key, fake in [("curve", [[0, 0], [2, 1], [4, 2], [7, 4]]),
+                          ("outputs", [2, 2, 3]), ("outputs", [True, 3]), ("outputs", [6])]:
+            def cheat(packet):
+                result = send(packet)
+                if "allocate" in packet:
+                    result[key] = fake
+                return result
+            h._send = cheat
+            refused(lambda: ask(7, returned))
+        h._send = send
+
+
 def check_choices(binary):
     pin = sha256(b"ok").hexdigest()
     nodes = [Node(k) for k in ("a", "b", "pending", "failed", "other")]
@@ -1168,7 +1226,13 @@ def check_local(binary, archive, parent, head, setup, other, different, contamin
             trial.branch._send = drop
             refused(lambda: paired.observe(trial, replace=offers))
             trial.branch._send = send
+        assert paired.allocate(2).curve == ((0, 0), (1, 2))
+        # The branch is closed. Only one remaining citation could use
+        # another independent report. Its original check remains edited.
+        additional = observed.allocate(1, costs={report: 1})
+        assert additional.potential == {"both": (cite,), "setup": ()}
         with history.trial([other, different], at=head) as trial:
+            assert trial.branch.check(additional.receipt(), expected=additional.question).gain == 1
             assert paired.check(saved, trial=trial, replace=offers).receipt() == saved
         with history.trial(other, at=head) as trial:
             # One observed file may correspond to multiple original outputs.
@@ -1468,6 +1532,7 @@ if __name__ == "__main__":
         check_sessions(sys.argv[1])
         check_plans(sys.argv[1])
         check_study(sys.argv[1])
+        check_allocation(sys.argv[1])
         check_choices(sys.argv[1])
         check_arrivals(sys.argv[1])
         check_outputs(sys.argv[1])

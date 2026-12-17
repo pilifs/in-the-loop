@@ -314,6 +314,12 @@ The study receipt binds every named forecast, the prices, scope and budget. A lo
 For a multi-file update the same index follows both original prerequisites and optional matches, starting only from complete evidence.
 It drops redundant offers but retains a match that another source would otherwise need to justify itself. Python removes each such match in turn to check its necessity.
 The v2 update binds the complete file mapping and the status of each offer under each proposal.
+For a shared budget the [fork index](engine/src/dependencies/forks/allocation.rs) rechecks transfers separately per proposal.
+It derives alternative sufficient file sets for each reopened, complete claim and sends them to the shared cost solver.
+The solver prices a file once across all the claims and proposals it could help. It refuses on search exhaustion.
+Python checks every improvement independently and propagates the selected matches over each forecast.
+The v1 allocation receipt binds the inventory, named edits, omissions, replacements, prices, budget and selected claims.
+Only previously verified transfers carry forward. A hypothetical matching file confers no support.
 An offline history retains its source directory for subsequent local trials. No path is part of the study identity.
 The [reopening limit solver](engine/src/dependencies/limits.rs) maximizes the number of proposed edits retained under a cap on distinct affected claims.
 The caller defines which edits must travel together. Python excludes groups conflicting with protections, checks the attainable counts independently and replays the selected groups.

@@ -1065,6 +1065,47 @@ class History:
                     tuple(sorted(k for k in set(protected) if candidate.status(k) != "supported")),
                     deferred, curve, question)
 
+    def allocate(self, forecasts, *, preserve, costs, budget):
+        """Which matching files would restore the most protected pairs?
+
+        One hypothetical independent supply per priced output. Recheck each
+        proposal's prior transfers on its own before sharing future costs.
+        """
+        if type(budget) is not int or not 0 <= budget < 2**64:
+            raise ValueError("expected a nonnegative 64-bit budget")
+        keys = tuple(sorted(set(_names(preserve))))
+        if not keys or not set(keys) <= self.claims.keys():
+            raise ValueError("select known claims to protect")
+        prices = dict(sorted(costs.items()))
+        rows = {}
+        for name, f in forecasts.items():
+            if not isinstance(f, Impact):
+                raise ValueError("expected a forecast for each proposal")
+            rows[_name(name)] = self.check(f.receipt())
+        if not rows:
+            raise ValueError("supply at least one forecast")
+        rows = dict(sorted(rows.items()))
+        _validate_prices(self, prices, (k for f in rows.values() for k in f.changed))
+        edits = [dict(changed=self._indices(f.changed), withheld=self._indices(f.withheld),
+                      replacements=[self._indices(pair) for pair in f.replacements]) for f in rows.values()]
+        query = dict(forecasts=edits, budget=budget, costs=[(self._ids[k], v) for k, v in prices.items()],
+                     claims=[self._indices(self.claims[k].needs) if self.claims[k].evidence else [] for k in keys])
+        answer = self._send(dict(allocate=query))
+        ids = answer["outputs"]
+        if (any(type(i) is not int or not 0 <= i < len(self._keys) or self._keys[i] not in prices for i in ids)
+                or ids != sorted(set(ids))):
+            raise ValueError("unexpected experiment selection")
+        outputs = tuple(sorted(self._keys[i] for i in ids))
+        choices = (menu for f in rows.values() for menu in _alternatives(f, keys, prices, budget))
+        curve = _alternative_curve(((menu, 1) for menu in choices), budget, prices)
+        if _encode(curve) != _encode(answer["curve"]):
+            raise ValueError("experiment curve differs from independent replay")
+        potential = _preview(rows, keys, prices, outputs)
+        if curve[-1] != (sum(prices[k] for k in outputs), sum(map(len, potential.values()))):
+            raise ValueError("proposed experiments miss the budget optimum")
+        return Allocation(self, MappingProxyType(rows), keys, MappingProxyType(prices), budget,
+                          outputs, curve, MappingProxyType(potential))
+
     def compare(self, forecasts, *, preserve, costs, budget=None):
         """Price one common experiment per output across named proposals.
 
@@ -1110,7 +1151,13 @@ class History:
         data = json.loads(receipt)
         if data["parent"] != self.pin:
             raise ValueError("comparison belongs to another history")
-        if data.get("schema") == "itl-study/v1":
+        if data.get("schema") == "itl-allocation/v1":
+            rows = {k: self.fork(changed, withhold=missing, replace=dict(pairs))
+                    for k, changed, missing, pairs in data["forecasts"]}
+            result = self.allocate(rows, preserve=data["preserve"], costs=data["costs"], budget=data["budget"])
+            if result.receipt() != receipt:
+                raise ValueError("allocation differs from replay")
+        elif data.get("schema") == "itl-study/v1":
             rows = {k: self.fork(changed, withhold=missing) for k, changed, missing in data["forecasts"]}
             result = self.compare(rows, preserve=data["preserve"], costs=data["costs"], budget=data["budget"])
             if result.receipt() != receipt:
@@ -1931,16 +1978,21 @@ def _curve(history, groups, limit):
 
 def _spending_curve(items, limit, prices=None):
     """Independently check each improvement, counting shared costs once."""
+    return _alternative_curve((((row,), value) for row, value in items), limit, prices)
+
+
+def _alternative_curve(items, limit, prices):
     def charge(keys):
         return len(keys) if prices is None else sum(prices[k] for k in keys)
     blocks = defaultdict(int)
-    for row, value in items:
-        if charge(row) <= limit:
-            blocks[row] += value
-    if all(len(row) <= 1 for row in blocks):
-        paid = [(charge(row), -n) for row, n in blocks.items() if row]
+    for menu, value in items:
+        feasible = tuple(row for row in menu if charge(row) <= limit)
+        if feasible:
+            blocks[feasible] += value
+    if all(len(m) == 1 and len(m[0]) <= 1 for m in blocks):
+        paid = [(charge(m[0]), -n) for m, n in blocks.items() if m[0]]
         if len({c for c, _ in paid}) <= 1 or len({n for _, n in paid}) <= 1:
-            spent, value = 0, blocks.get((), 0)
+            spent, value = 0, blocks.get(((),), 0)
             curve = [(spent, value)]
             for price, negative in sorted(paid):
                 spent += price
@@ -1949,19 +2001,20 @@ def _spending_curve(items, limit, prices=None):
                 value -= negative
                 curve.append((spent, value))
             return tuple(curve)
-    last = {claim: row for row in sorted(blocks) for claim in row}
+    last = {key: menu for menu in sorted(blocks) for row in menu for key in row}
     states = {(0, frozenset()): 0}
-    for row, value in sorted(blocks.items()):
+    for menu, value in sorted(blocks.items()):
         new = {}
-        hits = frozenset(row)
-        finished = frozenset(k for k in row if last[k] == row)
+        choices = [frozenset(row) for row in menu]
+        finished = frozenset(k for row in choices for k in row if last[k] == menu)
         for (spent, retained), score in states.items():
             without = spent, retained - finished
             new[without] = max(new.get(without, 0), score)
-            cost = spent + charge(hits - retained)
-            if cost <= limit:
-                taking = cost, (retained | hits) - finished
-                new[taking] = max(new.get(taking, 0), score + value)
+            for hits in choices:
+                cost = spent + charge(hits - retained)
+                if cost <= limit:
+                    taking = cost, (retained | hits) - finished
+                    new[taking] = max(new.get(taking, 0), score + value)
         best = {}
         states = {}
         for key in sorted(new, key=lambda state: state[0]):
@@ -2432,6 +2485,139 @@ def _single_gains(forecast, keys, outputs):
     return counts
 
 
+def _alternatives(f, keys, prices, budget):
+    """Rebuild minimal sufficient sets from the original parent lists.
+    Only traverse complete reopened claims, stopping at each direct edit.
+    """
+    h = f.history
+    claims = [h.claims[k].needs for k in keys if f.status(k) == "reopened"
+              and h.claims[k].evidence and f.incomplete.isdisjoint(h.claims[k].needs)]
+    changes = set(f.changed)
+    todo = [v for roots in claims for v in roots]
+    relevant = set()
+    while todo:
+        key = todo.pop()
+        if key in relevant or key not in f.affected:
+            continue
+        relevant.add(key)
+        if key not in changes:
+            todo.extend(h.nodes[key].needs)
+    options = {}
+    work = 8_000_000
+
+    def together(needs):
+        nonlocal work
+        result = None
+        inputs = (options[k] for k in needs if k in options)
+        for other in sorted(inputs, key=len):
+            if other is result:
+                continue
+            if result is None:
+                result = other
+            elif not other or not result:
+                return ()
+            else:
+                # Keep this independent of the order in which the Rust
+                # index encounters children. Reduce by inclusion after union.
+                work -= sum(map(len, result)) * len(other) + sum(map(len, other)) * len(result)
+                if work < 0:
+                    raise ValueError("too many alternatives for independent replay")
+                merged = set()
+                for left in result:
+                    for right in other:
+                        combined = left | right
+                        if sum(prices[k] for k in combined) <= budget:
+                            merged.add(combined)
+                minimal = []
+                for candidate in sorted(merged, key=len):
+                    work -= len(minimal)
+                    if work < 0:
+                        raise ValueError("too many alternatives for independent replay")
+                    if not any(smaller < candidate for smaller in minimal):
+                        minimal.append(candidate)
+                result = tuple(minimal)
+        return result or ()
+
+    for k in h._order:
+        if k in relevant:
+            required = () if k in changes else together(h.nodes[k].needs)
+            if k in prices and prices[k] <= budget:
+                required += (frozenset([k]),)
+            options[k] = required
+    for roots in claims:
+        if menu := together(roots):
+            yield tuple(sorted(tuple(sorted(option)) for option in menu))
+
+
+def _preview(forecasts, keys, prices, outputs):
+    cuts = set(_names(outputs))
+    if not cuts <= prices.keys():
+        raise ValueError("select only offered experiments")
+    result = {}
+    for name, f in forecasts.items():
+        remaining = set(_unprotected(f, keys, cuts - f.incomplete)[0])
+        result[name] = tuple(k for k in keys if k not in remaining and f.status(k) == "reopened")
+    return result
+
+
+@dataclass(frozen=True)
+class Allocation:
+    """One optimum and every improvement up to the stated budget."""
+    history: History
+    forecasts: MappingProxyType
+    preserve: tuple[str, ...]
+    costs: MappingProxyType
+    budget: int
+    outputs: tuple[str, ...]
+    curve: tuple[tuple[int, int], ...]
+    potential: MappingProxyType
+
+    @property
+    def cost(self):
+        return self.curve[-1][0]
+
+    @property
+    def gain(self):
+        return self.curve[-1][1]
+
+    def preview(self, *outputs):
+        """Check any offered combination, even one above budget."""
+        return _preview(self.forecasts, self.preserve, self.costs, outputs)
+
+    def remaining(self, proposal, claim):
+        """First uncovered path under the proposal if every selected file matches."""
+        if claim not in self.preserve:
+            raise ValueError("select a protected claim")
+        f = self.forecasts[proposal]
+        _, reason, path = _unprotected(f, [claim], set(self.outputs) - f.incomplete)
+        return reason, path
+
+    def summary(self):
+        """The incomplete count overlaps reopened and unknown pairs."""
+        result = dict(total=len(self.forecasts) * len(self.preserve), supported=0,
+                      reopened=0, unknown=0, incomplete=0, potential=self.gain)
+        for f in self.forecasts.values():
+            for k in self.preserve:
+                result[f.status(k)] += 1
+                c = self.history.claims[k]
+                result["incomplete"] += not c.evidence or not f.incomplete.isdisjoint(c.needs)
+        return result
+
+    def _inputs(self):
+        rows = [(k, f.changed, f.withheld, f.replacements) for k, f in self.forecasts.items()]
+        return dict(schema="itl-allocation/v1", parent=self.history.pin, forecasts=rows,
+                    preserve=self.preserve, costs=dict(self.costs), budget=self.budget)
+
+    @property
+    def question(self):
+        return sha256(_encode(self._inputs())).hexdigest()
+
+    def receipt(self):
+        comparisons = {k: sha256(f.receipt()).hexdigest() for k, f in self.forecasts.items()}
+        return _encode(dict(self._inputs(), comparisons=comparisons, curve=self.curve,
+                            outputs=self.outputs, potential=dict(self.potential), summary=self.summary()))
+
+
 @dataclass(frozen=True)
 class Opportunity:
     output: str
@@ -2461,14 +2647,11 @@ class Comparison:
 
     def preview(self, *outputs):
         """Reopened protected claims that would regain support if these outputs matched."""
-        cuts = set(_names(outputs))
-        if not cuts <= self.costs.keys():
-            raise ValueError("select only offered experiments")
-        result = {}
-        for name, f in self.forecasts.items():
-            remaining = set(_unprotected(f, self.preserve, cuts - f.incomplete)[0])
-            result[name] = tuple(k for k in self.preserve if k not in remaining and f.status(k) == "reopened")
-        return result
+        return _preview(self.forecasts, self.preserve, self.costs, outputs)
+
+    def allocate(self, budget):
+        """Maximize gains across the same forecasts under a common budget."""
+        return self.history.allocate(self.forecasts, preserve=self.preserve, costs=self.costs, budget=budget)
 
     def observe(self, trial, *, output=None, replace=None):
         """Offer later outputs to every proposal. Map old files to new invocation IDs."""
@@ -2573,6 +2756,14 @@ class Update:
     trial: Trial
     offers: MappingProxyType
     results: MappingProxyType
+
+    def allocate(self, budget, *, costs):
+        """Price new independent offers, preserving each verified transfer."""
+        from contextlib import nullcontext
+        h = self.trial.branch
+        with nullcontext() if h._worker is not None else h:
+            return h.allocate({k: r.after for k, r in self.results.items()}, preserve=self.study.preserve,
+                              costs=costs, budget=budget)
 
     @property
     def output(self):

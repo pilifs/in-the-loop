@@ -1,6 +1,6 @@
 //! Read-only local review and the streaming interface used by the Python client.
 use crate::Result;
-use itl_engine::dependencies::{forks::{Edit, Forks, Impact, Invalid, MatchPlan, MatchRequest, SingleMatches}, limits, partition, Graph};
+use itl_engine::dependencies::{forks::{AllocationRequest, Edit, Forks, Impact, Invalid, MatchPlan, MatchRequest, SingleMatches}, limits, partition, Graph};
 use itl_engine::dependencies::closure::isolation;
 use itl_engine::selection::{Arrival, Candidate, Decision, Matching, Order, Selection, Wait, Window};
 use itl_local::Store;
@@ -40,6 +40,7 @@ enum Query {
     Offers { offers: Edit },
     Matches { plan: MatchRequest, #[serde(default)] replacements: Vec<(u32, u32)> },
     Singles { singles: SingleMatches },
+    Allocate { allocate: AllocationRequest },
     Matching { matching: Vec<Matching> },
     Select { select: Vec<Selection> },
     Wait { wait: Vec<Wait> },
@@ -128,6 +129,12 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
                     Ok(result) => serde_json::to_writer(&mut output, &result)?,
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({
                         "error": format!("cannot certify this cap ({err:?}), narrow the proposal or reduce the cap")
+                    }))?,
+                },
+                Query::Allocate { allocate } => match table.allocate(&allocate) {
+                    Ok(plan) => serde_json::to_writer(&mut output, &plan)?,
+                    Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({
+                        "error": format!("cannot certify experiment allocation ({err:?})")
                     }))?,
                 },
                 Query::Singles { singles } => match table.single_matches(&singles) {

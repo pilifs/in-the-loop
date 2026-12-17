@@ -577,3 +577,101 @@ fn a_shared_budget_prices_prerequisites_once_and_can_switch_choices() {
     assert_eq!(plan.selected, (16..32).collect::<Vec<_>>());
     assert_eq!(plan.curve.len(), 17);
 }
+
+#[test]
+fn shared_budget_checks_every_combination_after_different_transfers() {
+    use itl_engine::dependencies::forks::AllocationRequest;
+    // Two edits, each with an output. The joined result can also be
+    // supplied independently. A claim reading the join itself needs more.
+    let graph = Graph::new(&[vec![], vec![], vec![0], vec![1], vec![2, 3], vec![4],
+                             vec![], vec![0], vec![5, 7]]).unwrap();
+    let mut index = Forks::new(&graph, &[], &[(2, [1;32]), (3, [2;32]), (5, [3;32]),
+                                             (6, [1;32]), (7, [1;32])]).unwrap();
+    let mut q = AllocationRequest {
+        forecasts: vec![
+            Edit { changed: vec![0, 1], replacements: vec![(2, 6)], ..Edit::default() },
+            Edit { changed: vec![0], ..Edit::default() },
+            Edit { changed: vec![1], replacements: vec![(3, 6)], ..Edit::default() },
+            Edit { changed: vec![0, 4], ..Edit::default() },
+            Edit { changed: vec![0], withheld: vec![3], ..Edit::default() },
+        ],
+        claims: vec![vec![2], vec![3], vec![5], vec![4, 5], vec![8, 5], vec![]],
+        costs: vec![(5, 5), (3, 4), (2, 3), (7, 1)], budget: 0,
+    };
+    // Independent simulation from the edits and fixed facts. The presence
+    // of a claim in several proposals must never duplicate its price.
+    let score = |outputs: &[u32]| {
+        let hit = |a: bool, b: bool, join: bool, gap: bool, cuts: &[u32]| {
+            let x = a && !cuts.contains(&2);
+            let y = b && !cuts.contains(&3);
+            let merged = x || y || join;
+            let file = merged && !cuts.contains(&5);
+            [x, y, !gap && file, !gap && merged, !gap && (file || (a && !cuts.contains(&7)))]
+        };
+        let count = |cuts: &[u32]| {
+            let mut matched = cuts.to_vec();
+            matched.push(2);
+            [hit(true, true, false, false, &matched), hit(true, false, false, false, cuts),
+             hit(false, true, false, false, cuts), hit(true, false, true, false, cuts),
+             hit(true, false, false, true, cuts)].into_iter().flatten().filter(|&v| v).count() as u32
+        };
+        count(&[]) - count(outputs)
+    };
+    let mut curve = vec![];
+    for budget in 0..=13 {
+        q.budget = budget;
+        let best = (0..16).filter_map(|mask| {
+            let mut files = vec![];
+            let mut price = 0u64;
+            for (i, &(id, cost)) in q.costs.iter().enumerate() {
+                if mask & (1 << i) != 0 {
+                    files.push(id);
+                    price += u64::from(cost);
+                }
+            }
+            (price <= budget).then(|| score(&files))
+        }).max().unwrap();
+        if curve.last().is_none_or(|&(_, n)| best > n) { curve.push((budget, best)); }
+        let answer = index.allocate(&q).unwrap();
+        assert_eq!(answer.curve, curve);
+        let paid = q.costs.iter().filter(|(id, _)| answer.outputs.contains(id))
+            .map(|&(_, p)| u64::from(p)).sum::<u64>();
+        assert_eq!((paid, score(&answer.outputs)), *curve.last().unwrap());
+    }
+    q.forecasts[0].replacements = vec![(2, 7)];
+    assert!(index.allocate(&q).is_err()); // 7 depends on the edit
+    q.forecasts[0].replacements.clear();
+    q.costs.push((2, 3));
+    assert!(index.allocate(&q).is_err());
+    q.costs.pop();
+    q.forecasts[2].changed.push(5);
+    assert!(index.allocate(&q).is_err());
+}
+
+#[test]
+fn experiment_search_limits_only_the_requested_paths_and_recovers() {
+    use itl_engine::dependencies::{forks::{AllocationRequest, AllocationError}, limits};
+    // Two choices for each arm of a wide join. Expanding every cut for
+    // that join is expensive. An independent question stays cheap.
+    let mut parents = vec![vec![]];
+    for i in 0..24 {
+        parents.push(vec![0]);
+        parents.push(vec![2*i+1]);
+    }
+    parents.push((1..=24).map(|k| 2*k).collect());
+    let graph = Graph::new(&parents).unwrap();
+    let files: Vec<_> = (1..=48).map(|i| (i, [1;32])).collect();
+    let mut index = Forks::new(&graph, &[], &files).unwrap();
+    let mut q = AllocationRequest {
+        forecasts: vec![Edit { changed: vec![0], ..Edit::default() }],
+        claims: vec![vec![49]], costs: files.iter().map(|&(i, _)| (i, u32::MAX)).collect(),
+        budget: u64::MAX,
+    };
+    assert_eq!(index.allocate(&q), Err(AllocationError::Limit(limits::Error::SearchLimit)));
+    q.claims = vec![vec![1, 3], vec![2, 4]];
+    let paid = index.allocate(&q).unwrap();
+    assert_eq!(paid.outputs, [1, 3]);
+    assert_eq!(paid.curve, [(0, 0), (2*u64::from(u32::MAX), 2)]);
+    q.budget = 0;
+    assert_eq!(index.allocate(&q).unwrap().curve, [(0, 0)]);
+}
