@@ -324,6 +324,13 @@ With named procedures the v2 allocation binds the proposed output, price and inp
 The fork index admits a procedure only where every declared input is already supported.
 Two methods for one file can reach different proposals. A pair covered by both earns credit once.
 The Python reader checks each procedure's scope against the same verified forecast before combining prices.
+For a local allocation return, the client compares each submitted start's direct graph inputs with the chosen procedure.
+The [Rust return comparison](engine/src/dependencies/forks/returns.rs) checks each eligible source against the incoming forecast.
+It prefers the first supported match per file, then recomputes which old and new transfers are still needed.
+Python checks eligibility from the declared inputs and independently replays the resulting graph and conditional gains.
+The v1 allocation return binds the allocation, later head, attempts, observed inputs, outcomes and remaining gaps.
+Successive trials use the Rust window at the preceding head with the client's retained projection.
+Excluded starts and late updates to frozen gaps cannot silently enter that projection.
 An offline history retains its source directory for subsequent local trials. No path is part of the study identity.
 The [reopening limit solver](engine/src/dependencies/limits.rs) maximizes the number of proposed edits retained under a cap on distinct affected claims.
 The caller defines which edits must travel together. Python excludes groups conflicting with protections, checks the attainable counts independently and replays the selected groups.

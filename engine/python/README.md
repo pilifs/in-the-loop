@@ -749,8 +749,41 @@ An empty list assumes independent evidence is available outside the affected wor
   A hoped-for match from another experiment cannot qualify an input. After a verified transfer,
   try `update.allocate(3, offers=methods)` to check what became possible.
 * The allocation receipt binds these declarations. It contains no commands or execution authority.
-  Use the recorded inputs and actual file observations to [check the return](#check-a-shared-local-observation).
-  When testing several producers for the same file, check their returns separately.
+
+### Did the selected experiments deliver?
+
+For a local history, save the allocation receipt and its question pin before starting work.
+Keep a separate mapping of selected procedure names to `itl run --once` invocation IDs.
+After the runs, compare all their returns at one head, even when two procedures target the same file.
+
+```python
+with History.local(directory, at=parent) as h:
+    plan = h.check(saved_plan, expected=question)
+    review = plan.observe(attempts, at=end)
+    print(review.summary())                   # supported, restored, missed and gaps
+    for label, row in review.results.items():
+        print(label, row.statuses, row.restored, review.missed[label])
+    plan.check(review.receipt(), attempts=attempts, at=end)
+    next_plan = review.allocate(2, offers=plan.offers)
+    print(next_plan.selected, next_plan.potential)
+```
+
+* Supply a nonempty subset of `plan.selected` in `attempts`. Use a distinct new invocation ID for each.
+  For `costs=`, the names are the priced file IDs and the procedures expect no inputs from the graph.
+  Missing entries appear as `not submitted`. Check the original plan again with the full mapping when more results arrive.
+* Compare `review.attempts[name].needs` with `plan.offers[name].needs`. An extra or missing dependency, including
+  `--uses` in place of `--input`, gives `input mismatch` even for identical bytes.
+  This checks direct observations in the graph. It does not authenticate the worker, command, instructions,
+  conversation role, actual file reads or spend.
+* A source must already have supported inputs in that proposal before this batch.
+  Several procedures can match. The first qualifying match in name order supplies the file where needed.
+  `row.after.transferred` identifies the sources still necessary. `row.after.support(claim)` follows them.
+  `row.unknown` lists reopened protections now blocked by incomplete evidence alone.
+* `review.missed` lists the hoped-for gains that did not materialize, including any still awaiting submission.
+  `review.allocate` takes a new budget and price assumptions. Call `next_plan.observe` for starts after `end`.
+  A trial preserves the original claims and carries the earlier observations forward. If a new dependency requires
+  a start excluded from that branch or a later completion of a frozen gap, revisit the original selection.
+  Replay each round in order from the original journal copy, using independently chosen question pins, heads and IDs.
 
 ### Check a shared local observation
 

@@ -1296,6 +1296,68 @@ def check_local(binary, archive, parent, head, setup, other, different, contamin
 
 
 
+
+def check_returns(binary, directory, parent, first, last, left, right, report, publish, human,
+                  from_left, different, missing, extra, from_right, later, hidden):
+    from itl import Supply
+    file = "bytes/" + report
+    with History.local(directory, at=parent, binary=binary) as h:
+        forecasts = {"left": h.fork([left]), "right": h.fork([right]), "review": h.fork([report]),
+                     "control": h.fork(), "gap": h.fork([report], withhold=[publish]),
+                     "hidden": h.fork([report], withhold=[file])}
+        methods = {"extract": Supply(file, 1, ["bytes/" + left]), "result": Supply(file, 1, [right])}
+        plan = h.allocate(forecasts, preserve=[publish, human], budget=2, offers=methods)
+        assert plan.selected == ("extract", "result") and plan.gain == 3
+        saved = plan.receipt()
+        joint = {"result": from_right, "extract": from_left}
+        good = plan.observe(joint, at=first)
+        assert good.summary() == dict(total=12, supported=5, reopened=6, unknown=1, incomplete=2,
+                                      restored=3, missed=0)
+        assert good.results["gap"].unknown == (publish,)
+        assert good.results["hidden"].status == "incomplete reference"
+        assert good.results["control"].status == "unaffected"
+        assert good.results["left"].statuses == {"extract": "changed source", "result": "matched"}
+        assert good.results["right"].statuses == {"extract": "matched", "result": "changed source"}
+        assert good.results["review"].status == "matched"
+        assert good.results["review"].after.transferred == ((file, "bytes/" + from_left),)
+        assert good.trial.excluded_starts == 3
+        assert h.fork().verify().status(publish) == "supported"
+    # The allocation and both trial branches can be used outside their with blocks.
+    partial = plan.observe({"extract": from_left}, at=first)
+    assert partial.gain == 2 and partial.missed["left"] == (publish,)
+    assert partial.results["left"].statuses["result"] == "not submitted"
+    assert plan.check(good.receipt(), attempts=joint, at=first).receipt() == good.receipt()
+    refused(lambda: plan.check(partial.receipt(), attempts=joint, at=first))
+    refused(lambda: plan.check(good.receipt(), attempts=joint, at=last))
+    refused(lambda: plan.check(good.receipt().replace(b'"restored":3', b'"restored":2'), attempts=joint, at=first))
+    refused(lambda: plan.observe({}, at=first))
+    refused(lambda: plan.observe({"other": from_left}, at=first))
+    refused(lambda: plan.observe(dict.fromkeys(joint, from_right), at=first))
+    swapped = plan.observe({"extract": from_right, "result": from_left}, at=first)
+    assert not swapped.gain and all(r.status == "input mismatch" for r in swapped.results.values())
+    assert swapped.attempts["extract"].needs == (right,)
+    for supplied, status in [(extra, "input mismatch"), (missing, "missing output"), (different, "different")]:
+        result = plan.observe(dict(joint, result=supplied), at=first)
+        assert result.gain == 2 and result.results["left"].statuses["result"] == status
+    assert result.results["left"].after.different == ((file, "bytes/" + different),)
+    retry = result.allocate(1, costs={file: 1})
+    assert retry.gain == 1 and retry.potential["left"] == (publish,)
+    recovered = retry.observe({file: later}, at=last)
+    assert recovered.gain == 1 and recovered.summary()["supported"] == good.summary()["supported"]
+    assert recovered.results["left"].after.transferred == ((file, "bytes/" + later),)
+    assert recovered.results["right"].after.transferred == ((file, "bytes/" + from_left),)
+    assert not recovered.results["left"].after.different
+    assert recovered.trial.evidence == (later,) and recovered.trial.excluded_starts == 1
+    assert len(recovered.trial.branch.claims) == 5 and missing not in recovered.trial.branch.nodes
+    refused(lambda: retry.observe({file: hidden}, at=last))
+    assert plan.receipt() == saved
+    with History.local(directory, at=parent, binary=binary) as peer:
+        before = peer.check(saved, expected=plan.question)
+        again = before.check(result.receipt(), attempts=dict(joint, result=different), at=first)
+        following = again.allocate(1, costs={file: 1})
+        following.check(recovered.receipt(), attempts={file: later}, at=last)
+
+
 def check_caps(binary):
     # No linear price picks just the small group. It is the unique
     # optimum at a hard limit of one. The two groups share a claim.
@@ -1601,6 +1663,8 @@ if __name__ == "__main__":
         check_fresh(*sys.argv[2:])
     elif sys.argv[1] == "context":
         check_context(*sys.argv[2:])
+    elif sys.argv[1] == "returns":
+        check_returns(*sys.argv[2:])
     elif sys.argv[1] == "pick":
         check_pick(*sys.argv[2:])
     else:

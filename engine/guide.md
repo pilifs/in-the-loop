@@ -23,6 +23,7 @@
 | Choose experiments under a budget | [Find the cheapest matching outputs](python/README.md#choose-the-least-expensive-evidence-to-seek) | Worker dispatch and outcome predictions |
 | Find one experiment that helps several proposals | [Compare experiments](python/README.md#compare-experiments-across-proposals) | Separate funding for each proposal |
 | Choose how to rebuild a file | [Compare methods with different inputs](python/README.md#which-way-of-rebuilding-a-file-would-help) | A project, provider, or recorded journal |
+| Check what the chosen experiments restored | [Review returned files and plan another round](python/README.md#did-the-selected-experiments-deliver) | A custom script to reconcile competing suppliers or earlier returns |
 | Divide a limited budget across proposals | [Price combinations after a return](python/README.md#what-can-we-protect-with-a-shared-budget) | Assuming all proposals have the same evidence |
 | Limit how much work an edit reopens | [Plan under a hard cap](python/README.md#set-a-hard-limit-on-collateral-changes) | A price or time estimate per claim |
 | Compare many proposals and check the answers offline | [Python queries](python/README.md) | Python packages, native bindings and services |

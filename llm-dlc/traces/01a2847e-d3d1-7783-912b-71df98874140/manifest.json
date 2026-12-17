@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T21:58:25.574Z",
-  "duration_seconds": 25471,
+  "ended": "2026-12-17T22:11:31.570Z",
+  "duration_seconds": 26257,
   "stats": {
-    "turns": 13,
-    "api_calls": 1987,
-    "tool_calls": 3568,
+    "turns": 14,
+    "api_calls": 2046,
+    "tool_calls": 3669,
     "tool_errors": 31,
-    "compactions": 12,
+    "compactions": 13,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 3618288,
-      "output_tokens": 874974,
-      "cache_read_input_tokens": 375176484,
+      "input_tokens": 3795292,
+      "output_tokens": 904153,
+      "cache_read_input_tokens": 382987280,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1821,
-    "Bash": 1604,
-    "apply_patch": 81,
-    "spawn_agent": 40,
+    "exec": 1870,
+    "Bash": 1647,
+    "apply_patch": 85,
+    "spawn_agent": 44,
     "followup_task": 19,
-    "send_message": 3
+    "send_message": 4
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -64,6 +64,7 @@
     "engine/src/dependencies.rs",
     "engine/src/dependencies/closure.rs",
     "engine/src/dependencies/forks.rs",
+    "engine/src/dependencies/forks/returns.rs",
     "engine/src/dependencies/limits.rs",
     "engine/src/dependencies/partition.rs",
     "engine/standard/README.md",
@@ -249,24 +250,38 @@
     {
       "index": 12,
       "started": "2026-12-17T21:33:20.358Z",
-      "ended": "2026-12-17T21:58:25.574Z",
+      "ended": "2026-12-17T22:01:01.237Z",
       "turns": 1,
-      "api_calls": 119,
+      "api_calls": 123,
       "usage": {
-        "input_tokens": 276657,
-        "output_tokens": 55352,
-        "cache_read_input_tokens": 21843968,
+        "input_tokens": 278668,
+        "output_tokens": 60390,
+        "cache_read_input_tokens": 22970610,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 280911
+      "peak_context_tokens": 282868
+    },
+    {
+      "index": 13,
+      "started": "2026-12-17T22:01:01.242Z",
+      "ended": "2026-12-17T22:11:31.570Z",
+      "turns": 1,
+      "api_calls": 55,
+      "usage": {
+        "input_tokens": 174993,
+        "output_tokens": 24141,
+        "cache_read_input_tokens": 6684154,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 180977
     }
   ],
   "log": {
-    "sha256": "1d3b1979e2c741b2d2257670c677df32f51e4b50852c32f2ad2ef9d0067c6e01",
-    "bytes": 28480601,
-    "lines": 16295,
+    "sha256": "fa5be24dca0a90f7fc2e16f294eadb19a1f6f495d8abcb160126eb00a3b439ea",
+    "bytes": 29763440,
+    "lines": 16765,
     "gzip_bytes": null,
-    "cutId": "a7008644e182f95798059d005e633bedd1c22edee2177ba11e86f207772a028a",
+    "cutId": "582e4b92eefc62a975250aa14f55054c0ef4d5d6b145965ea1ee180b178eae2c",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -735,6 +750,14 @@
       "summary": "Show how many checks another matching file could protect",
       "body": "Use itl impact --file-budget N before or after a return. The CLI prices original invocation outputs, checks the selected matches in dependency order and keeps actual support separate from additional possibilities. The combined selection passed 666 tests and the CLI agreed with the Python reader on 150 plans. Two private local Commons Pool readbacks produced identical files while restoring support for different sets of checks. The recorded results include the scope, cost assumptions, omissions and timings.",
       "log_sha256": "1d3b1979e2c741b2d2257670c677df32f51e4b50852c32f2ad2ef9d0067c6e01"
+    },
+    {
+      "change_id": "qkrnunrvwwxtymvlrwkoqssxomuptpwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check competing returns against the experiments we selected",
+      "body": "The Rust fork index checks competing suppliers before crediting any file in the batch. The Python client compares recorded input declarations with the selected procedures, verifies each source and carries earlier returns into subsequent rounds. An offline review can distinguish a missing attempt, declaration mismatch, changed source and different file. The changed selection passed 640 tests. Independent enumeration agreed on 61,378 candidate returns. A private 20-start review recovered eight of the 21 protected pairs in two rounds, with five supported at the start.",
+      "log_sha256": "fa5be24dca0a90f7fc2e16f294eadb19a1f6f495d8abcb160126eb00a3b439ea"
     }
   ],
   "logs": {
@@ -1257,6 +1280,15 @@
       "lines": 16295,
       "gzip_bytes": null,
       "cutId": "a7008644e182f95798059d005e633bedd1c22edee2177ba11e86f207772a028a",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "fa5be24dca0a90f7fc2e16f294eadb19a1f6f495d8abcb160126eb00a3b439ea": {
+      "url": null,
+      "bytes": 29763440,
+      "lines": 16765,
+      "gzip_bytes": null,
+      "cutId": "582e4b92eefc62a975250aa14f55054c0ef4d5d6b145965ea1ee180b178eae2c",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

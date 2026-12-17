@@ -6,6 +6,7 @@ A comparison carries no authority to execute a request.
 from __future__ import annotations
 
 from collections import defaultdict, deque
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass, replace
 from graphlib import CycleError, TopologicalSorter
 from hashlib import sha256
@@ -375,6 +376,7 @@ class History:
         self._binary = binary
         self._directory = None
         self._local = False
+        self._projection = None
         self._worker = None
         self._pin = sha256(self.export()).hexdigest()
 
@@ -552,23 +554,46 @@ class History:
         if data["schema"] not in ("itl-trial/v1", "itl-trial/v2", "itl-trial/v3", "itl-trial/v4", "itl-trial/v5",
                                   "itl-trial/v6"):
             raise ValueError("unsupported trial")
-        return self._trial(data["trial"], roots, at)
+        return self._trial(data["trial"], roots, at, directory)
 
-    def _trial(self, t, roots, at):
-        if self._workflow(t["parent"], self._binary).pin != self.pin:
+    def _trial(self, t, roots, at, directory=None):
+        parent = t["parent"]
+        if self._projection is None:
+            prior = self._workflow(parent, self._binary)
+        else:
+            # Rust checked that the previous head precedes every new root.
+            # It saw the whole prefix. Keep our narrower branch, including
+            # frozen gaps. A new dependency on an excluded or since-completed
+            # observation would silently broaden the earlier question.
+            full = {s["invocation"]: s for s in parent["steps"]}
+            parent = self._projection
+            steps = {s["invocation"]: s for s in parent["steps"]}
+            for step in t["evidence"]:
+                for key in step["context"] + step["inputs"]:
+                    if key in full and steps.get(key) != full[key]:
+                        raise ValueError("new evidence needs an excluded or updated start, reopen the original trial")
+            prior = self._workflow(parent, self._binary, subjects=self.claims)
+        if t["parent"]["revision"] != self.revision or prior.pin != self.pin:
             raise ValueError("trial parent differs from this inventory")
         if (t["alternative"], *t.get("additional", ())) != roots or (at is not None and t["revision"] != at):
             raise ValueError("wrong experiment or evidence revision")
         # The verified journal head binds the complete suffix. Project just the
         # new dependency closure and keep *only* the original claim inventory.
         attached = dict(revision=t["revision"], opaque=self.opaque + t["extra_opaque"],
-                        steps=t["parent"]["steps"] + t["evidence"],
-                        arrivals={**t["parent"].get("arrivals", {}), **t.get("arrivals", {})})
+                        steps=parent["steps"] + t["evidence"],
+                        arrivals={**parent.get("arrivals", {}), **t.get("arrivals", {})})
         branch = self._workflow(attached, self._binary, subjects=self.claims)
+        branch._projection = attached
+        if directory is not None:
+            branch._directory = Path(directory).absolute()
         evidence = tuple(step["invocation"] for step in t["evidence"])
         if not set(roots) <= set(evidence):
             raise ValueError("incomplete trial observations")
         return Trial(self, branch, roots[0], evidence, t["excluded_starts"], tuple(t["updated"]), roots[1:])
+
+    def _using(self):
+        """Borrow a running index or briefly reopen one for a checked return."""
+        return nullcontext(self) if self._worker is not None else self
 
     def __enter__(self):
         if self._worker is not None:
@@ -1372,13 +1397,13 @@ class Isolation:
         inputs = tuple((k, v) for k, v in self.inputs if k in pairs)
         args = [arg for k, v in sorted(pairs.items()) for arg in ("--fresh", k, v)]
         args.extend(arg for k, v in inputs for arg in ("--handoff", k, v))
-        data = _local(h._binary, h._directory if directory is None else directory, at,
-                      "--since", h.revision, *args)
+        directory = h._directory if directory is None else directory
+        data = _local(h._binary, directory, at, "--since", h.revision, *args)
         t = data["trial"]
         marked = any("request" in s for s in t["parent"]["steps"] + t["evidence"])
         if data["schema"] != ("itl-fresh/v3" if marked else "itl-fresh/v2" if inputs else "itl-fresh/v1"):
             raise ValueError("unsupported fresh start comparison")
-        with h._trial(data["trial"], roots, at) as trial:
+        with h._trial(data["trial"], roots, at, directory) as trial:
             branch = trial.branch
             before = branch.fork(self.original.changed + self.starts, withhold=self.original.withheld).verify()
             starts = _fresh(data, pairs, before, inputs)
@@ -2182,8 +2207,7 @@ class Impact:
             packet["replacements"] = [h._indices(p) for p in self.replacements]
         # A returned fresh comparison owns a closed trial. Reuse an open
         # index when possible, otherwise reopen just for this question.
-        from contextlib import nullcontext
-        with nullcontext() if h._worker is not None else h:
+        with h._using():
             h.check(forecast)
             raw = h._send(packet)["plan"]
         # An empty primary set is a gap in claim binding, independent of
@@ -2606,6 +2630,16 @@ def _preview(forecasts, keys, offers, selected):
     return result
 
 
+def _coverage(forecasts, preserve):
+    result = dict(total=len(forecasts) * len(preserve), supported=0, reopened=0, unknown=0, incomplete=0)
+    for f in forecasts.values():
+        for k in preserve:
+            result[f.status(k)] += 1
+            c = f.history.claims[k]
+            result["incomplete"] += not c.evidence or not f.incomplete.isdisjoint(c.needs)
+    return result
+
+
 @dataclass(frozen=True)
 class Allocation:
     """One optimum and every improvement up to the stated budget."""
@@ -2647,13 +2681,40 @@ class Allocation:
 
     def summary(self):
         """The incomplete count overlaps reopened and unknown pairs."""
-        result = dict(total=len(self.forecasts) * len(self.preserve), supported=0,
-                      reopened=0, unknown=0, incomplete=0, potential=self.gain)
-        for f in self.forecasts.values():
-            for k in self.preserve:
-                result[f.status(k)] += 1
-                c = self.history.claims[k]
-                result["incomplete"] += not c.evidence or not f.incomplete.isdisjoint(c.needs)
+        return dict(_coverage(self.forecasts, self.preserve), potential=self.gain)
+
+    def observe(self, attempts, *, at=None, directory=None):
+        """Check later local invocations by selected experiment name.
+
+        An omitted attempt earns no credit. Recheck the original allocation
+        at a later head to include outstanding results.
+        """
+        with self.history._using() as h:
+            plan = h.check(self.receipt(), expected=self.question)
+        ids = dict(sorted((_name(k), _name(v)) for k, v in attempts.items()))
+        if not ids or not ids.keys() <= set(plan.selected) or len(set(ids.values())) != len(ids):
+            raise ValueError("supply distinct later invocation IDs for selected experiments")
+        with h.trial(ids.values(), directory, at=at) as trial:
+            branch = trial.branch
+            if branch.claims != h.claims or any(branch.nodes[k] != node for k, node in h.nodes.items()):
+                raise ValueError("experiment changes the original inventory, review the new history")
+            steps = {s["invocation"]: s for s in branch._projection["steps"]}
+            evidence = {}
+            for k, i in ids.items():
+                if i in branch.choices:
+                    raise ValueError("expected an invocation for each experiment")
+                step = steps[i]
+                evidence[k] = Attempt(i, tuple(sorted(branch.nodes[i].needs)),
+                                      _encode(step["outcome"]).decode(), step["gap"],
+                                      step["output"] is not None)
+            results = {k: _returns(plan, k, branch, evidence) for k in plan.forecasts}
+        return AllocationReview(plan, trial, MappingProxyType(evidence), MappingProxyType(results))
+
+    def check(self, receipt, *, attempts, at, directory=None):
+        """Reconstruct a return from a separately selected mapping and head."""
+        result = self.observe(attempts, at=_name(at), directory=directory)
+        if result.receipt() != receipt:
+            raise ValueError("allocation return differs from replay")
         return result
 
     def _inputs(self):
@@ -2770,6 +2831,10 @@ def _observe(branch, before, replacements):
     query = dict(changed=branch._indices(before.changed), withheld=branch._indices(before.withheld),
                  replacements=[branch._indices(p) for p in pairs])
     raw = branch._send(dict(offers=query))
+    return _verify_offers(branch, before, replacements, raw)
+
+
+def _verify_offers(branch, before, replacements, raw):
     used = tuple(sorted((branch._keys[a], branch._keys[b]) for field in ("transferred", "different")
                         for a, b in raw[field]))
     after = branch._impact(raw, before.changed, before.withheld, used).verify()
@@ -2790,7 +2855,8 @@ def _observe(branch, before, replacements):
         else:
             state = "matched" if branch.nodes[old].sha256 == branch.nodes[new].sha256 else "different"
         states[old] = state
-    expected = tuple((a, b) for a, b in replacements.items() if states[a] in ("matched", "different", "supports source"))
+    expected = tuple(sorted((a, b) for a, b in replacements.items()
+                            if states[a] in ("matched", "different", "supports source")))
     if expected != used:
         raise ValueError("experiment offers differ from replay")
     return after, states
@@ -2818,9 +2884,8 @@ class Update:
 
     def allocate(self, budget, *, costs=None, offers=None):
         """Price new offers, preserving each verified transfer."""
-        from contextlib import nullcontext
         h = self.trial.branch
-        with nullcontext() if h._worker is not None else h:
+        with h._using():
             return h.allocate({k: r.after for k, r in self.results.items()}, preserve=self.study.preserve,
                               costs=costs, offers=offers, budget=budget)
 
@@ -2844,3 +2909,111 @@ class Update:
             for k, r in self.results.items():
                 data["results"][k]["statuses"] = dict(r.statuses)
         return _encode(data)
+
+
+@dataclass(frozen=True)
+class Attempt:
+    """Direct observations from a local invocation. The command stays private."""
+    id: str
+    needs: tuple[str, ...]
+    outcome: str
+    gap: bool
+    output: bool
+
+
+def _returns(plan, proposal, branch, evidence):
+    """Independently qualify each method from its declared prerequisites.
+    Rust instead sees the actual source and follows its dependencies.
+    """
+    before = plan.forecasts[proposal]
+    statuses, candidates, winners = {}, {}, {}
+    for k in plan.selected:
+        offer = plan.offers[k]
+        target = offer.output
+        attempt = evidence.get(k)
+        if attempt is None:
+            status = "not submitted"
+        elif attempt.needs != offer.needs:
+            status = "input mismatch"
+        elif attempt.gap or attempt.outcome == "null":
+            status = "incomplete source"
+        elif not attempt.output:
+            status = "missing output"
+        else:
+            source = "bytes/" + attempt.id
+            candidates[k] = (target, source)
+            if target in before.incomplete:
+                status = "incomplete reference"
+            elif target not in before.affected:
+                status = "unaffected"
+            elif not before.incomplete.isdisjoint(offer.needs):
+                status = "incomplete source"
+            elif not before.affected.isdisjoint(offer.needs):
+                status = "changed source"
+            elif branch.nodes[source].sha256 == branch.nodes[target].sha256:
+                status = "matched"
+            else:
+                status = "different"
+        statuses[k] = status
+    for state in ("matched", "different"):
+        for k, (target, source) in candidates.items():
+            if statuses[k] == state:
+                winners.setdefault(target, source)
+    edit = dict(changed=branch._indices(before.changed), withheld=branch._indices(before.withheld),
+                replacements=[branch._indices(p) for p in before.replacements])
+    raw = branch._send(dict(forecast=edit, returns=[branch._indices(p) for p in candidates.values()]))
+    if raw["statuses"] != [statuses[k] for k in candidates]:
+        raise ValueError("experiment eligibility differs from replay")
+    # Validate the surviving witnesses against the original edit. Bringing
+    # in a better source may supersede a difference or an old transfer.
+    original = branch.fork(before.changed, withhold=before.withheld).verify()
+    after, _ = _verify_offers(branch, original, dict(before.replacements) | winners, raw["after"])
+    reopened = [k for k in plan.preserve if before.status(k) == "reopened"]
+    restored = tuple(k for k in reopened if after.status(k) == "supported")
+    unknown = tuple(k for k in reopened if after.status(k) == "unknown")
+    cuts = {a for k, (a, _) in candidates.items() if statuses[k] == "matched"}
+    blocked = set(_unprotected(before, plan.preserve, cuts)[0])
+    if (restored != tuple(k for k in reopened if k not in blocked)
+            or not set(restored) <= set(plan.potential[proposal])
+            or any(after.status(k) != "supported" for k in plan.preserve if before.status(k) == "supported")):
+        raise ValueError("returned support differs from the qualified matches")
+    return Observation(MappingProxyType(statuses), after, restored, unknown)
+
+
+@dataclass(frozen=True)
+class AllocationReview:
+    """Support recovered under the selected procedures, one row per proposal."""
+    plan: Allocation
+    trial: Trial
+    attempts: MappingProxyType
+    results: MappingProxyType
+
+    @property
+    def gain(self):
+        return sum(len(r.restored) for r in self.results.values())
+
+    @property
+    def missed(self):
+        """Protected pairs the selected methods could have restored but didn't."""
+        return {k: tuple(sorted(set(self.plan.potential[k]) - set(r.restored))) for k, r in self.results.items()}
+
+    def summary(self):
+        counts = _coverage({k: r.after for k, r in self.results.items()}, self.plan.preserve)
+        return dict(counts, restored=self.gain, missed=self.plan.gain - self.gain)
+
+    def allocate(self, budget, *, costs=None, offers=None):
+        """Ask a new question with these returns available as evidence."""
+        with self.trial.branch._using() as h:
+            return h.allocate({k: r.after for k, r in self.results.items()}, preserve=self.plan.preserve,
+                              costs=costs, offers=offers, budget=budget)
+
+    def receipt(self):
+        t = self.trial
+        return _encode(dict(schema="itl-allocation-return/v1", allocation=sha256(self.plan.receipt()).hexdigest(),
+                            revision=t.branch.revision, inventory=t.branch.pin, evidence=t.evidence,
+                            updated=t.updated, excluded_starts=t.excluded_starts,
+                            attempts={k: asdict(a) for k, a in self.attempts.items()},
+                            results={k: dict(statuses=dict(r.statuses), restored=r.restored, unknown=r.unknown,
+                                             comparison=sha256(r.after.receipt()).hexdigest())
+                                     for k, r in self.results.items()},
+                            missed=self.missed, summary=self.summary()))

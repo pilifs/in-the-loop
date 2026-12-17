@@ -705,3 +705,33 @@ fn alternative_sources_require_current_evidence_in_each_forecast() {
     q.costs = vec![(1, 1), (4, 1)];
     assert!(index.allocate_from(&q, &[vec![4], vec![]]).unwrap().selected.is_empty());
 }
+
+#[test]
+fn competing_returns_can_use_an_earlier_match_but_cannot_qualify_each_other() {
+    use itl_engine::dependencies::forks::ReturnStatus::*;
+    // 0 edits both files 1 and 2. Source 4 needs file 1. File 8 needs
+    // both files and previously had its own independent replacement.
+    let graph = Graph::new(&[vec![], vec![0], vec![0], vec![], vec![1], vec![],
+                             vec![], vec![], vec![1, 2], vec![8]]).unwrap();
+    let files = (1..=8).map(|i| (i, [if i == 5 { 2 } else { 1 }; 32])).collect::<Vec<_>>();
+    let mut index = Forks::new(&graph, &[7], &files).unwrap();
+    let mut before = Edit { changed: vec![0], withheld: vec![], replacements: vec![(2, 5), (8, 3)] };
+    let first = index.returns(&before, &[(1, 3), (2, 4), (2, 7), (8, 5)]).unwrap();
+    assert_eq!(first.statuses, [Matched, ChangedSource, IncompleteSource, Unaffected]);
+    assert_eq!(first.after.transferred, [(1, 3), (8, 3)]);
+    assert_eq!(first.after.different, [(2, 5)]);
+    before.replacements.push((1, 3));
+    let next = index.returns(&before, &[(2, 5), (2, 4), (2, 6), (2, 5)]).unwrap();
+    assert_eq!(next.statuses, [Different, Matched, Matched, Different]);
+    assert_eq!(next.after.transferred, [(1, 3), (2, 4)]);
+    assert_eq!(next.after.affected, [0]);
+    assert!(next.after.different.is_empty());
+    for bad in [(1, 0), (0, 3), (9, 1), (2, 99)] {
+        assert!(index.returns(&before, &[bad]).is_err());
+    }
+    before.replacements.clear();
+    before.withheld = vec![1];
+    assert_eq!(index.returns(&before, &[(1, 3), (2, 4)]).unwrap().statuses, [IncompleteReference, IncompleteSource]);
+    before.changed.push(2);
+    assert_eq!(index.returns(&before, &[(2, 3)]), Err(Invalid::Unsupported(2)));
+}

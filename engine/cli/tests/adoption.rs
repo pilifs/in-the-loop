@@ -952,3 +952,38 @@ fn prepared_experiments_check_the_pinned_plan_before_launch_and_on_return() {
     good(command(&repo, "python3").args(["-E", "-s", "-B"]).arg(check)
         .args(["request", env!("CARGO_BIN_EXE_itl")]).output().unwrap());
 }
+
+#[test]
+fn check_competing_suppliers_and_carry_partial_results_into_the_next_allocation() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let run = |args: &[&str]| {
+        let id = read(&repo, &["id"]).trim().to_string();
+        good(itl(&repo, &["run", "--once", &id]).args(args).args(["--", "true"]).output().unwrap());
+        id
+    };
+    let file = ["--output", "tracked"];
+    let left = run(&file);
+    let right = run(&file);
+    let report = run(&["--uses", &left, "--uses", &right, "--output", "tracked"]);
+    let publish = run(&["--input", &report, "tracked"]);
+    let human = run(&["--uses", &report]);
+    let parent = read(&repo, &["impact", "--head"]);
+    let from_left = run(&["--input", &left, "tracked", "--output", "tracked"]);
+    let different = run(&["--uses", &right, "--output", "untracked"]);
+    let missing = run(&["--uses", &right]);
+    let extra = run(&["--uses", &right, "--uses", &left, "--output", "tracked"]);
+    let from_right = run(&["--uses", &right, "--output", "tracked"]);
+    let first = read(&repo, &["impact", "--head"]);
+    let later = run(&file);
+    let hidden = run(&["--uses", &missing, "--output", "tracked"]);
+    let last = read(&repo, &["impact", "--head"]);
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let saved = snapshot(&dir);
+    let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
+    good(command(tmp.path(), "python3").args(["-E", "-s", "-B"]).arg(client)
+        .args(["returns", env!("CARGO_BIN_EXE_itl")]).arg(&dir)
+        .args([parent.trim(), first.trim(), last.trim(), &left, &right, &report, &publish, &human,
+               &from_left, &different, &missing, &extra, &from_right, &later, &hidden]).output().unwrap());
+    assert_eq!(snapshot(&dir), saved);
+}

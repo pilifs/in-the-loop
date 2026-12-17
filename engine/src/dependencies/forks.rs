@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 mod allocation;
 pub use allocation::{AllocationError, AllocationRequest, MatchAllocation, SupplyAllocation};
+mod returns;
+pub use returns::{ReturnStatus, Returns};
 mod singles;
 pub use singles::SingleMatches;
 
