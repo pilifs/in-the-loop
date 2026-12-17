@@ -30,6 +30,22 @@ pub(super) struct Change<E> {
     issued: Option<Issued<E>>,
 }
 
+impl<E> Issued<E> {
+    fn requests(&self) -> impl Iterator<Item = (EffectId<'_>, &E)> {
+        requests(&self.batch, At { run: self.run, offset: self.offset }, &self.effects)
+    }
+}
+
+impl<E> Change<E> {
+    pub(super) fn open(&self) -> bool {
+        self.issued.is_some()
+    }
+
+    pub(super) fn requests(&self) -> impl Iterator<Item = (EffectId<'_>, &E)> {
+        self.issued.iter().flat_map(Issued::requests)
+    }
+}
+
 pub(super) struct Pending<E>(BTreeMap<u32, Issued<E>>);
 
 impl<E> Default for Pending<E> {
@@ -59,7 +75,7 @@ impl<E> Pending<E> {
         Self::change::<R>(input, receipt, batch, |run| self.0.contains_key(&run))
     }
 
-    fn change<R: SingleFlight<Effect = E>>(
+    pub(super) fn change<R: SingleFlight<Effect = E>>(
         input: &R::Input, receipt: super::Receipt<R>, batch: impl FnOnce() -> String,
         outstanding: impl FnOnce(u32) -> bool,
     ) -> io::Result<(R::Decision, Option<Change<E>>)> {
@@ -153,8 +169,7 @@ impl<R: SingleFlight, W: AsRef<Owner<R>>> Recovered<R, W> {
 
     /// Original committed positions, including ordinals of visible outputs.
     pub fn requests(&self, run: u32) -> impl Iterator<Item = (EffectId<'_>, &R::Effect)> {
-        self.pending.0.get(&run).into_iter()
-            .flat_map(|row| requests(&row.batch, At { run: row.run, offset: row.offset }, &row.effects))
+        self.pending.0.get(&run).into_iter().flat_map(Issued::requests)
     }
 
     /// Stop tracking requests and recover the underlying writer or feed.

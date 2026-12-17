@@ -266,7 +266,7 @@ impl<'a> Series<'a> {
         &self.entries
     }
 
-    fn pieces(&self, index: usize, mut skip: u32) -> impl Iterator<Item = &'a [u8]> + '_ {
+    pub(crate) fn pieces(&self, index: usize, mut skip: u32) -> impl Iterator<Item = &'a [u8]> + '_ {
         self.runs[index].iter().flat_map(move |run| {
             let n = skip.min(run.count);
             skip -= n;

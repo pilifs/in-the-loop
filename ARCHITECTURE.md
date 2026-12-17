@@ -293,6 +293,9 @@ A [version series](engine/README.md#keep-several-versions-without-replaying-the-
 The [writer](engine/src/series.rs) reuses identical blocks across versions and continues the [digest](lib/src/digest.rs) on suffixes.
 The reader checks the pinned transport, validates every range and restores a requested version directly from literals under its own digest.
 A separate audit checks all member hashes. The journal and witness readers still own sequence, signatures and replay.
+The [journal timeline](engine/README.md#inspect-pending-requests-across-copies) checks a series of binary journals against each member's independent head.
+It uses the same copy planner, frame verifier and settlement rule as the individual readers.
+Its [read-only index](engine/src/journal/timeline.rs) preserves the outstanding requests at each batch on every supplied branch without exposing a writer.
 The [writer handoff](engine/src/journal/handoff.rs) recovers a separate ownership generation even when its last grant reply was lost.
 The host saves one record across restarts and supplies a fenced read and an exclusive conditional swap.
 Only the connection winning that swap can append, subject to the store checking its generation on every write.

@@ -4,6 +4,30 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## What did a worker still owe on each branch?
+
+**Checking 113 copies of a binary journal and listing the outstanding requests at every cut took 46.8 ms.**
+Reopening the copies separately took 1,552 ms.
+Both measurements recovered all 3,072 observations of pending requests with the original slot, batch digest, event offset, ordinal and payload.
+
+The [timeline](../../engine/README.md#inspect-pending-requests-across-copies) streams from the series into the ordinary journal verifier.
+It retains a slot's changes at batch boundaries and checks the supplied journal head for every copy.
+The [example](../../engine/examples/timeline.rs) generated 7,168 exchange events in 64 slots with one initial registration and 112 groups.
+The packet took 2,901,476 bytes for 165,001,246 expanded bytes. Its SHA-256 was `4025034ebad8343466022374cbcc91644d97ac3af30527b2afb8748d890d702a`.
+
+Timings are medians of five in-memory trials after one warmup on CPU 6 of the shared AMD Ryzen AI Max+ 395 with rustc 1.99.1 release.
+Both start at opening the pinned packet. The separate reader restores and checks each file and calls `Conditional::open`.
+The combined reader audits all bytes and replays one maximal path.
+Both collect requests for all versions before stopping the timer and compare them to the live writer afterwards.
+Peak process RSS including generation was 9,196 KiB combined and 11,720 KiB separate.
+Divergent paths each need replay and retain their own change lists.
+
+An independent generated check with seed 20261217 compared 2,048 trees, 37,888 copies and 5,553 forks.
+It derived expected requests directly from the inputs and compared 605,777 observations at 56,355 positions, including 32,021 with no separate file.
+The [simulator](../../engine/src/journal/simulation.rs) interrupted 9,115 groups before persistence and lost 9,122 acknowledgements.
+All 6,144 checks with insufficient budget, a wrong head, or a torn or extended file failed closed.
+These were local simulations. An open request remains uncertain until the external worker can account for it.
+
 ## Did two reviewers receive the same answers?
 
 **Fifteen copies of a signed review took 834 ms to reconcile in one fresh process.**

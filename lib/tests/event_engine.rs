@@ -5803,3 +5803,139 @@ fn reconcile_checks_framing_and_shared_ancestry_before_admitting_a_copy() {
     assert_eq!(tree.copies, [3, 0, 4, 5]);
     assert_eq!(tree.forks, [(0, vec![1, 4, 5])]);
 }
+
+#[test]
+fn one_verified_timeline_keeps_the_original_requests_on_both_sides_of_a_split() {
+    use journal::{simulation::Simulation, timeline};
+    use series::{Series, Writer};
+    let id = Identity { slots: 2, ..ID };
+    let rule = StepProgress::new(1.0, 20.0, 2.0).unwrap();
+    let mut writer = Writer::default();
+    let mut wire = Vec::new();
+    let mut heads = Vec::new();
+    let start = [poll(1, 3.0), poll(0, 2.0)];
+    for received in [true, false] {
+        let initial = Simulation::new(id, rule).unwrap();
+        let (issued, _) = initial.submit(&start, None).unwrap();
+        let n = issued.bytes().len();
+        if received {
+            wire.extend(writer.advance(issued.bytes()).unwrap().1);
+            heads.push(issued.head().clone());
+        }
+        // A reply at the wrong offset is a recorded refusal.
+        let (end, _) = issued.submit(&[sample(1, u64::from(!received), None)], None).unwrap();
+        let (_, part) = if received { writer.advance(&end.bytes()[n..]) } else { writer.push(end.bytes()) }.unwrap();
+        wire.extend(part);
+        heads.push(end.head().clone());
+    }
+    let series = Series::open(&wire, sha256(&wire)).unwrap();
+    let total = series.entries().iter().map(|entry| entry.bytes as u64).sum::<u64>();
+    let audit = timeline::audit(&series, total, id, rule, &heads).unwrap();
+    let tree = audit.tree();
+    assert_eq!(tree.points.len(), 4);
+    assert_eq!(tree.tips.len(), 2);
+    assert_eq!(tree.forks[0].0, tree.copies[0]);
+    assert!(audit.at(4).is_none());
+    let header = audit.at(0).unwrap();
+    assert_eq!(header.head().next, 0);
+    assert_eq!(header.requests(0).count(), 0);
+    for (i, &point) in tree.copies.iter().enumerate() {
+        let view = audit.at(point).unwrap();
+        assert_eq!(view.head(), &heads[i]);
+        assert!(view.slots().eq(0..if i == 1 { 1 } else { 2 }));
+        let (key, effect) = view.requests(0).next().unwrap();
+        assert_eq!((key.batch, key.offset, effect.requested_at), (heads[0].sha256.as_str(), 1, 1));
+        let found = view.requests(1).next();
+        assert_eq!(found.is_some(), i != 1);
+        if let Some((key, effect)) = found {
+            assert_eq!((key.batch, key.offset, effect.requested_at), (heads[0].sha256.as_str(), 0, 0));
+        }
+    }
+    assert!(timeline::audit(&series, total - 1, id, rule, &heads).is_err());
+    assert!(timeline::audit(&series, total, ID, rule, &heads).is_err());
+    assert!(timeline::audit(&series, total, id, rule, &heads[1..]).is_err());
+    for i in 0..heads.len() {
+        let mut wrong = heads.clone();
+        wrong[i] = heads[(i + 1) % heads.len()].clone();
+        assert!(timeline::audit(&series, total, id, rule, &wrong).is_err());
+    }
+    wire[8] ^= 1;
+    let bad = Series::open(&wire, sha256(&wire)).unwrap();
+    assert!(timeline::audit(&bad, total, id, rule, &heads).is_err());
+}
+
+#[test]
+fn timeline_retains_only_the_last_group_per_slot_at_each_atomic_cut() {
+    use journal::{simulation::Memory, timeline};
+    use series::{Series, Writer};
+
+    #[derive(serde::Serialize)]
+    struct Send;
+    #[derive(serde::Serialize)]
+    struct Item(u8);
+    impl Rule for Send {
+        type State = ();
+        type Input = u8;
+        type Decision = ();
+        type Effect = Item;
+        fn transition(&self, _: &mut (), _: At, n: &u8, out: &mut Vec<Item>) {
+            if *n > 0 {
+                out.extend([Item(*n), Item(*n + 1)]);
+            }
+        }
+    }
+    impl journal::SingleFlight for Send {
+        fn settles(n: &u8, _: &()) -> bool { *n == 0 }
+    }
+    for inputs in [vec![1, 0, 3], vec![1, 0], vec![1, 2], vec![0, 2]] {
+        let mut versions = Writer::default();
+        let initial = Journal::create(Memory::default(), ID, Send).unwrap();
+        let mut packet = versions.push(initial.bytes()).unwrap().1;
+        let mut heads = vec![initial.head().clone()];
+        let events: Vec<_> = inputs.iter().copied().map(|input| Event { run: 0, input }).collect();
+        let (end, _) = initial.commit(0, &events).unwrap();
+        packet.extend(versions.push(end.bytes()).unwrap().1);
+        heads.push(end.head().clone());
+        let series = Series::open(&packet, sha256(&packet)).unwrap();
+        let result = timeline::audit(&series, 8192, ID, Send, &heads);
+        if inputs[0] == 0 || inputs[1] != 0 {
+            assert!(result.is_err());
+            continue;
+        }
+        let audit = result.unwrap();
+        let view = audit.at(audit.tree().tips[0]).unwrap();
+        let items: Vec<_> = view.requests(0).map(|(key, value)| {
+            assert_eq!(key.batch, heads[1].sha256);
+            (key.offset, key.ordinal, value.0)
+        }).collect();
+        if inputs.len() == 2 {
+            assert!(items.is_empty());
+        } else {
+            assert_eq!(items, [(2, 0, 3), (2, 1, 4)]);
+        }
+    }
+}
+
+#[test]
+fn timeline_rejects_a_truncated_frame_an_unpinned_tail_or_a_disputed_duplicate() {
+    use journal::{simulation::Simulation, timeline};
+    use series::{Series, Writer};
+    let rule = StepProgress::new(1.0, 20.0, 2.0).unwrap();
+    let initial = Simulation::new(ID, rule).unwrap();
+    let header = initial.head().clone();
+    let (end, _) = initial.submit(&[poll(0, 2.0)], None).unwrap();
+    let correct = end.head().clone();
+    let raw = end.bytes();
+    let verify = |bytes: &[u8], head| {
+        let mut writer = Writer::default();
+        let mut packet = writer.push(raw).unwrap().1;
+        packet.extend(writer.push(bytes).unwrap().1);
+        let series = Series::open(&packet, sha256(&packet)).unwrap();
+        timeline::audit(&series, 8192, ID, rule, &[correct.clone(), head])
+    };
+    let audit = verify(raw, correct.clone()).unwrap();
+    assert_eq!(audit.tree().copies, [1, 1]);
+    assert!(verify(raw, header).is_err());
+    assert!(verify(&raw[..raw.len() - 1], correct.clone()).is_err());
+    assert!(verify(&[raw, &[0]].concat(), correct.clone()).is_err());
+}

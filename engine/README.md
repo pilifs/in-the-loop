@@ -1376,6 +1376,35 @@ Each position references the supplying copy and one-based record count, so an ap
 Neither a failed path check nor a reordered response changes the plan. `finish` refuses while any file remains unresolved.
 The importer still owns signature checks, limits, any per-copy metadata or EOF obligations, and the decision on what to do with a split.
 
+### Inspect pending requests across copies
+
+Use [`journal::timeline::audit`](src/journal/timeline.rs) for a series of v1 binary journals under a [single-flight rule](#recover-pending-effects).
+Supply the expanded byte budget, identity, rule and **one independently retained journal head per member**, including any shorter or duplicate copies.
+The original head binds the event count and final frame. The series pin binds the transport. Audit checks both.
+
+The reader streams each requested member across literal blocks into the regular frame verifier.
+The journal header is the first position. Each subsequent position is a complete commit, which can contain several events.
+The projection applies the writer's settlement checks in event order and saves only the final change for each affected slot per frame.
+A rejected reply leaves the original request outstanding. A valid reply on one side of a fork cannot settle work on the other.
+
+* `audit.tree().copies[i]` gives the point for the input member at zero-based index `i`.
+  `audit.tree().forks` lists split points and their immediate successors even when no file ends at the split.
+* `audit.at(point)` borrows a read-only view. Compare its `head()` and `slots()` on either side of the split.
+  For any slot, `requests(run)` yields original batch digest, offset, ordinal and effect payload as in live tracking.
+  The view never issues a request. An unresolved request can already have reached its destination.
+* A slot lookup uses binary search in that slot's changes. Listing all outstanding slots visits the slots with changes on that path.
+  The budget charges all expanded bytes including duplicates. Each maximal path separately initializes the trusted slot count and retains its heads and changes.
+  Account for repeated shared history on divergent paths when sizing a review.
+
+The [example](examples/timeline.rs) compares every cut with the original writer.
+Pass `separate` to restore and reopen each member independently for comparison.
+
+```sh
+cargo build --release --locked --offline --manifest-path engine/Cargo.toml --example timeline
+taskset -c 6 engine/target/release/examples/timeline
+taskset -c 6 engine/target/release/examples/timeline separate
+```
+
 ### Borrow exact fields from canonical records
 
 [canonical::select](src/canonical.rs) checks one compact JSON value and returns views into the original input.

@@ -10,6 +10,7 @@ mod comparison;
 pub use comparison::Comparison;
 mod conditional;
 pub mod copies;
+pub mod timeline;
 pub use conditional::{Conditional, Recovery};
 mod feed;
 pub use feed::{Feed, Link};
@@ -694,9 +695,20 @@ fn require_end(reader: &mut impl Read) -> io::Result<()> {
 fn scan_prefix<R: JournalRule>(
     reader: &mut impl Read,
     owner: &mut Playback<'_, R, impl Slots<R::State>>,
+    parent: String,
+    pin: Option<&Head>,
+    projection: Option<&mut dyn Projection<R>>,
+) -> io::Result<Head> {
+    scan_frames(reader, owner, parent, pin, projection, |_| {})
+}
+
+fn scan_frames<R: JournalRule, T: Read>(
+    reader: &mut T,
+    owner: &mut Playback<'_, R, impl Slots<R::State>>,
     mut parent: String,
     pin: Option<&Head>,
     mut projection: Option<&mut dyn Projection<R>>,
+    mut boundary: impl FnMut(&T),
 ) -> io::Result<Head> {
     let mut payload = Vec::new();
     let mut batch = Batch::default();
@@ -704,6 +716,7 @@ fn scan_prefix<R: JournalRule>(
         let Some(hash) = read_frame(reader, &mut payload)? else { break };
         batch.project(owner, &parent, &payload, &hash, &mut projection)?;
         parent = hash;
+        boundary(reader);
     }
     let head = Head { next: *owner.next, sha256: parent };
     if pin.is_some_and(|p| *p != head) {
