@@ -1,8 +1,10 @@
 //! Split a tracked v1 append at the durability boundary. A remote store
 //! performs conditional append and fenced reads. It must preserve each
 //! frame verbatim and authenticate both the previous and resulting cuts.
-use super::{invalid, pending::{Change, Pending}, Checked, Event, Head, Identity, Journal,
-            Overlay, Playback, Recovered, Reopen, SingleFlight};
+use super::{checksum, frame_len, invalid, pending::{Change, Pending}, snapshot, Checked,
+            Event, Head, Identity, Journal, Overlay, Playback, Recovered, Reopen,
+            SingleFlight, SnapshotPin, HASH_BYTES};
+use serde::de::DeserializeOwned;
 use std::{collections::BTreeMap, io::{self, Read, Seek}};
 
 /// One candidate in flight. This intentionally does not implement
@@ -21,6 +23,72 @@ struct Stage<R: SingleFlight> {
 }
 
 type Partition<R> = Recovered<R, Journal<R, Conditional<R>>>;
+
+/// Recover one fenced read of an external store, one complete record at
+/// a time. No state, requests or write interface until [Recovery::finish].
+/// An error consumes the reconstruction. Discard it on transport failure.
+pub struct Recovery<R: SingleFlight>(Partition<R>);
+
+impl<R: SingleFlight> Recovery<R> {
+    /// Start before the first batch. The caller verifies the store's
+    /// registration of this exact stream, revision, rule and slot mapping.
+    pub fn new(id: Identity, rule: R) -> io::Result<Self> {
+        Conditional::new(id, rule).map(Self)
+    }
+
+    /// Skip earlier records under an independent pending snapshot pin.
+    /// The store must verify the exact base at the start of its fenced
+    /// read, even when there are no successors. This checks the snapshot
+    /// against that cut. It cannot audit the skipped bytes.
+    pub fn from_snapshot(
+        id: Identity, rule: R, snapshot: impl Read + Seek, pin: &SnapshotPin, base: &Head,
+    ) -> io::Result<Self>
+    where
+        R::State: DeserializeOwned,
+        R::Effect: DeserializeOwned,
+    {
+        let mut pending = Pending::default();
+        let (restored, header) = snapshot::pending_base(id, rule, snapshot, pin, base, &mut pending)?;
+        if restored.owner.next_offset() != base.next || restored.parent != base.sha256 {
+            return Err(invalid("snapshot differs from conditional read boundary"));
+        }
+        let writer = Journal {
+            owner: restored.owner, header_sha256: restored.header, end: restored.end,
+            head: base.clone(), batch: Default::default(), store: Conditional { header, stage: None },
+        };
+        Ok(Self(Recovered::new(writer, pending)))
+    }
+
+    /// Borrow exactly one successor frame. A record may contain a batch
+    /// of events. Neither a split frame nor adjacent frames are accepted.
+    pub fn push(mut self, frame: &[u8]) -> io::Result<Self> {
+        let (len, body) = frame.split_first_chunk::<4>().ok_or_else(|| invalid("missing frame length"))?;
+        let n = frame_len(*len)?;
+        if body.len() != n + HASH_BYTES {
+            return Err(invalid("expected exactly one journal frame"));
+        }
+        let (payload, digest) = body.split_at(n);
+        let hash = checksum(payload, digest)?;
+        let writer = &mut self.0.writer;
+        writer.end = writer.end.checked_add(frame.len() as u64)
+            .ok_or_else(|| invalid("journal length overflow"))?;
+        writer.batch.project(
+            &mut writer.owner.playback(), &writer.head.sha256, payload, &hash, &mut Some(&mut self.0.pending),
+        )?;
+        writer.head = Head { next: writer.owner.next_offset(), sha256: hash };
+        Ok(self)
+    }
+
+    /// Supply the authenticated end of the complete read. As for
+    /// [Conditional::open], fence out earlier writers and resolve prior
+    /// submissions before continuing. Check external effects separately.
+    pub fn finish(self, expected: &Head) -> io::Result<Partition<R>> {
+        if self.0.head() != expected {
+            return Err(invalid("history does not reach the exact pinned head"));
+        }
+        Ok(self.0)
+    }
+}
 
 impl<R: SingleFlight> Conditional<R> {
     /// Prepare an empty partition. The host must establish the exact

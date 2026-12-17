@@ -9,7 +9,7 @@ use std::path::Path;
 mod comparison;
 pub use comparison::Comparison;
 mod conditional;
-pub use conditional::Conditional;
+pub use conditional::{Conditional, Recovery};
 mod feed;
 pub use feed::{Feed, Link};
 mod pending;
@@ -340,19 +340,28 @@ fn read_frame(reader: &mut impl Read, payload: &mut Vec<u8>) -> io::Result<Optio
         return Ok(None);
     }
     reader.read_exact(&mut len[1..])?;
-    let n = u32::from_le_bytes(len) as usize;
-    if n > MAX_BYTES {
-        return Err(invalid("invalid frame length"));
-    }
+    let n = frame_len(len)?;
     payload.resize(n, 0);
     reader.read_exact(payload)?;
     let mut hash = [0; HASH_BYTES];
     reader.read_exact(&mut hash)?;
+    checksum(payload, &hash).map(Some)
+}
+
+fn frame_len(len: [u8; 4]) -> io::Result<usize> {
+    let n = u32::from_le_bytes(len) as usize;
+    if n > MAX_BYTES {
+        return Err(invalid("invalid frame length"));
+    }
+    Ok(n)
+}
+
+fn checksum(payload: &[u8], hash: &[u8]) -> io::Result<String> {
     let actual = digest::sha256_hex(payload);
     if hash != actual.as_bytes() {
         return Err(invalid("corrupt journal frame"));
     }
-    Ok(Some(actual))
+    Ok(actual)
 }
 
 // Bound memory while encoding, including for large states. Avoid building
@@ -691,11 +700,7 @@ fn scan_prefix<R: JournalRule>(
     let mut batch = Batch::default();
     while pin.is_none_or(|p| *owner.next < p.next) {
         let Some(hash) = read_frame(reader, &mut payload)? else { break };
-        let (events, receipts) = batch.verify(owner, &parent, &payload, projection.is_some())?;
-        if let Some(kept) = &mut projection {
-            let head = Head { next: *owner.next, sha256: hash.clone() };
-            kept.retain((events, Committed { head, receipts }))?;
-        }
+        batch.project(owner, &parent, &payload, &hash, &mut projection)?;
         parent = hash;
     }
     let head = Head { next: *owner.next, sha256: parent };
@@ -706,6 +711,18 @@ fn scan_prefix<R: JournalRule>(
 }
 
 impl Batch {
+    fn project<R: JournalRule>(
+        &mut self, owner: &mut Playback<'_, R, impl Slots<R::State>>,
+        parent: &str, payload: &[u8], hash: &str, projection: &mut Option<&mut dyn Projection<R>>,
+    ) -> io::Result<()> {
+        let (events, receipts) = self.verify(owner, parent, payload, projection.is_some())?;
+        if let Some(kept) = projection {
+            let head = Head { next: *owner.next, sha256: hash.to_owned() };
+            kept.retain((events, Committed { head, receipts }))?;
+        }
+        Ok(())
+    }
+
     fn verify<R: JournalRule>(
         &mut self,
         owner: &mut Playback<'_, R, impl Slots<R::State>>,

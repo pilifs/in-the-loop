@@ -4,6 +4,22 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How much journal does a restarting writer need?
+
+**A [conditional writer](../../engine/README.md#restart-a-conditional-writer-from-a-record-stream) recovered 256 outstanding sample requests in 1.35 ms from the penultimate checkpoint.**
+The [clock example](../../engine/examples/pending.rs) checked 204,544 events in 200 frames over 512 slots.
+Replaying all 29,866,498 bytes took 165.12 ms. The alternative used a 74,755-byte snapshot and one 138,467-byte record with 896 events.
+Every pending effect ID, payload, committed byte count and final snapshot pin matched the uninterrupted writer.
+These are medians across five release processes on CPU 6 of the shared AMD Ryzen AI Max+ 395 with rustc 1.99.1.
+Times include reconstruction through a writable partition in memory. They exclude generating the observations, storage, fencing, final comparisons and checking external outputs.
+The host has to trust the checkpoint pin independently. The fast restart cannot detect corruption in skipped records.
+
+On 18 generated ledgers across three seeds, 6,930 restarts preserved 68,275 pending reservations across the comparisons.
+All 6,840 next proposals and confirmations matched synchronous execution.
+The engine rejected 16,416 invalid starting cuts, 23,256 damaged, misplaced or combined records and 6,840 wrong ends.
+In a separate process with a 32 MiB address-space limit, a synchronous writer and streaming reader processed one million inputs over 50,000 groups.
+They retained only the latest store record of a 138,236,853-byte journal. Their final snapshots and next settlement frames agreed.
+
 ## What happens if the first launch never gets a thread?
 
 **Both readers previously rejected a failed start followed by two successful observations numbered 1, 1, 2.**

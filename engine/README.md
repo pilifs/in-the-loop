@@ -963,6 +963,32 @@ Use `Conditional::open(reader, id, rule, &pin)` on a complete fenced journal to 
 Exclude stale writers and resolve any previous append before continuing. Reconcile each request against its sink before acting.
 The store may count transactions or hash whole frames. The engine head counts **events** and hashes the **payload**. Check both positions at the adapter.
 
+### Restart a conditional writer from a record stream
+
+When the store gives you individual records, use [Recovery](src/journal/conditional.rs).
+Keep the pending snapshot, its independently trusted pin and the exact engine and store positions together.
+Start a fenced read after the store position. Check that boundary even when the response has no records.
+
+```rust
+use itl_engine::journal::Recovery;
+
+let mut read = Recovery::from_snapshot(id, rule, snapshot, &snapshot_pin, &base)?;
+for record in successors {
+    read = read.push(&record?)?;
+}
+let writer = read.finish(&end)?;
+```
+
+Here `base` and `end` are authenticated engine heads. The snapshot includes pending effects and must be at exactly `base`.
+For a full read, validate the registration and use `Recovery::new(id, rule)` before the first batch.
+Each call consumes one complete frame with any number of events. The engine borrows the frame and retains only its working buffers, state and outstanding requests.
+Only finish after the store has confirmed the complete read. A truncated response, changed boundary or transport error requires discarding the reconstruction.
+The original offsets, effect IDs and logical byte positions survive restart. The skipped records need a separate full audit.
+As with `Conditional::open`, the host must establish exclusive ownership and reconcile any earlier uncertain submission and sink observations before acting.
+
+Run `cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example pending -- stream` from the checkout.
+The example keeps a simulated store in memory and compares complete recovery with the last checkpoint plus one frame, checking every outstanding request and the final snapshot.
+
 ### Compare whole policies
 
 Use [budget::sweep::Index](src/budget/sweep.rs) to ask about multiple alternatives to the same baseline.

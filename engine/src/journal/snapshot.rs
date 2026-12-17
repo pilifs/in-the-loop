@@ -267,11 +267,11 @@ enum Prefix<'a> {
     Pending(&'a mut dyn RestorePending),
 }
 
-struct Restored<R: JournalRule> {
-    end: u64,
-    owner: Owner<R>,
-    parent: String,
-    header: String,
+pub(super) struct Restored<R: JournalRule> {
+    pub(super) end: u64,
+    pub(super) owner: Owner<R>,
+    pub(super) parent: String,
+    pub(super) header: String,
 }
 
 fn restore<R: JournalRule>(
@@ -410,27 +410,27 @@ where
 fn detached<R: JournalRule>(
     id: Identity, rule: R, mut snapshot: impl Read + Seek, pin: &SnapshotPin,
     expected: &Head, prefix: Prefix<'_>,
-) -> io::Result<Restored<R>>
+) -> io::Result<(Restored<R>, Vec<u8>)>
 where
     R::State: DeserializeOwned,
 {
     let mut frame = super::header(id, &rule)?;
     let header = frame.seal();
     let index = read_index(&mut snapshot, pin, expected, &header, frame.0.len() as u64, &prefix)?;
-    decode(snapshot, pin, index, id.slots, rule, prefix)
+    let restored = decode(snapshot, pin, index, id.slots, rule, prefix)?;
+    Ok((restored, frame.0))
 }
 
-// The active segment starts at the checkpoint's logical byte boundary.
+// Both kinds of writer continue at the checkpoint's logical byte boundary.
 pub(super) fn pending_base<R: SingleFlight>(
     id: Identity, rule: R, snapshot: impl Read + Seek, pin: &SnapshotPin, expected: &Head,
     pending: &mut Pending<R::Effect>,
-) -> io::Result<(Owner<R>, String, String, u64)>
+) -> io::Result<(Restored<R>, Vec<u8>)>
 where
     R::State: DeserializeOwned,
     R::Effect: DeserializeOwned,
 {
-    let restored = detached(id, rule, snapshot, pin, expected, Prefix::Pending(pending))?;
-    Ok((restored.owner, restored.parent, restored.header, restored.end))
+    detached(id, rule, snapshot, pin, expected, Prefix::Pending(pending))
 }
 
 /// Fork a state-only checkpoint with only the successor frames available.
@@ -444,7 +444,7 @@ pub fn history_from_tail<R: JournalRule + Clone>(
 where
     R::State: DeserializeOwned + Clone,
 {
-    let restored = detached(id, rule, snapshot, pin, expected, Prefix::Skip)?;
+    let (restored, _) = detached(id, rule, snapshot, pin, expected, Prefix::Skip)?;
     restored.history(suffix, expected)
 }
 
@@ -486,8 +486,8 @@ where
         suffix: impl Read, expected: &Head,
     ) -> io::Result<Recovered<R, Self>> {
         let mut pending = Pending::default();
-        let Restored { owner, parent, .. } =
-            detached(id, rule, snapshot, pin, expected, Prefix::Pending(&mut pending))?;
+        let (Restored { owner, parent, .. }, _) =
+            pending_base(id, rule, snapshot, pin, expected, &mut pending)?;
         let head = Head { next: owner.next_offset(), sha256: parent };
         Recovered::new(Self { owner, head }, pending).advance(suffix, expected)
     }

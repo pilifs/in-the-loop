@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T07:58:22.356Z",
-  "duration_seconds": 61175,
+  "ended": "2026-12-17T08:10:19.917Z",
+  "duration_seconds": 61893,
   "stats": {
-    "turns": 30,
-    "api_calls": 4976,
-    "tool_calls": 8917,
-    "tool_errors": 123,
-    "compactions": 29,
+    "turns": 31,
+    "api_calls": 5021,
+    "tool_calls": 9001,
+    "tool_errors": 126,
+    "compactions": 30,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 10115117,
-      "output_tokens": 1898303,
-      "cache_read_input_tokens": 1110840838,
+      "input_tokens": 10280074,
+      "output_tokens": 1919862,
+      "cache_read_input_tokens": 1117297365,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4492,
-    "Bash": 4105,
-    "apply_patch": 122,
-    "spawn_agent": 88,
+    "exec": 4532,
+    "Bash": 4141,
+    "apply_patch": 127,
+    "spawn_agent": 90,
     "followup_task": 70,
-    "send_message": 37,
+    "send_message": 38,
     "list_agents": 3
   },
   "files_touched": [
@@ -45,6 +45,7 @@
     "engine/bridge/src/lib.rs",
     "engine/bridge/src/observations.rs",
     "engine/examples/evidence.rs",
+    "engine/examples/pending.rs",
     "engine/examples/storage.rs",
     "engine/examples/timeout.rs",
     "engine/examples/turns.rs",
@@ -54,6 +55,8 @@
     "engine/src/evidence/disclosure.rs",
     "engine/src/evidence/revision.rs",
     "engine/src/journal.rs",
+    "engine/src/journal/conditional.rs",
+    "engine/src/journal/segments.rs",
     "engine/src/journal/snapshot.rs",
     "engine/src/lib.rs",
     "engine/src/timeout.rs",
@@ -544,24 +547,38 @@
     {
       "index": 29,
       "started": "2026-12-17T07:28:30.168Z",
-      "ended": "2026-12-17T07:58:22.356Z",
+      "ended": "2026-12-17T08:01:47.223Z",
       "turns": 1,
-      "api_calls": 147,
+      "api_calls": 152,
       "usage": {
-        "input_tokens": 298493,
-        "output_tokens": 52451,
-        "cache_read_input_tokens": 30529054,
+        "input_tokens": 300204,
+        "output_tokens": 57926,
+        "cache_read_input_tokens": 32047653,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 303137
+      "peak_context_tokens": 304791
+    },
+    {
+      "index": 30,
+      "started": "2026-12-17T08:01:47.228Z",
+      "ended": "2026-12-17T08:10:19.917Z",
+      "turns": 1,
+      "api_calls": 40,
+      "usage": {
+        "input_tokens": 163246,
+        "output_tokens": 16084,
+        "cache_read_input_tokens": 4937928,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 171084
     }
   ],
   "log": {
-    "sha256": "f567adb2833f5375ea01e050e8ed2cf055a291c4f71ac4e5b88c3c1f7ddeedf2",
-    "bytes": 75525859,
-    "lines": 40407,
+    "sha256": "63823c0914a9fbc95e23a914ad4b131bd884561f1ccb93531bf8e8e62bbcec91",
+    "bytes": 76685615,
+    "lines": 40772,
     "gzip_bytes": null,
-    "cutId": "63b9854a6afc1d1023d91cfa1cc8d72ad5bd887c6dfed475769ad0fd1510dc8d",
+    "cutId": "6dba3153d685f2303aef83c7a46db0e5f88089c4f9490cc53848d9d3f19df6e8",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1518,6 +1535,14 @@
       "summary": "Keep signed attempts when the first launch binds no thread",
       "body": "Let turn readers retain a repeated first position only after an unbound start, keeping the failed occurrence and blocking reuse. Require distinct room for missing retries in filtered histories. Both readers matched on 12 stand-in cases and 13,340 generated arrangements. Both cargo profiles, rustdoc, tier lint and all 682 changed tests passed.",
       "log_sha256": "f567adb2833f5375ea01e050e8ed2cf055a291c4f71ac4e5b88c3c1f7ddeedf2"
+    },
+    {
+      "change_id": "tvoqztpllwxpuusntoqmtkyyvpkxrlry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restart conditional writers from a stream of committed records",
+      "body": "Recover slot state and outstanding effects from registration or an exact pinned checkpoint. Check each borrowed frame with the journal verifier and expose no writable state until the final fenced head matches. Debug and release tests passed along with 553 changed tests and 6,930 differential restarts. The clock example recovered 256 outstanding requests from a checkpoint and 896 later events in 1.35 ms in memory.",
+      "log_sha256": "63823c0914a9fbc95e23a914ad4b131bd884561f1ccb93531bf8e8e62bbcec91"
     }
   ],
   "logs": {
@@ -2589,6 +2614,15 @@
       "lines": 40407,
       "gzip_bytes": null,
       "cutId": "63b9854a6afc1d1023d91cfa1cc8d72ad5bd887c6dfed475769ad0fd1510dc8d",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "63823c0914a9fbc95e23a914ad4b131bd884561f1ccb93531bf8e8e62bbcec91": {
+      "url": null,
+      "bytes": 76685615,
+      "lines": 40772,
+      "gzip_bytes": null,
+      "cutId": "6dba3153d685f2303aef83c7a46db0e5f88089c4f9490cc53848d9d3f19df6e8",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

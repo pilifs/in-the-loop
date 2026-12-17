@@ -326,6 +326,8 @@ It checks the prior head, accepts either that exact prefix or its one matching s
 For a store that confirms an append separately, the [conditional writer](engine/src/journal/conditional.rs) builds the identical frame over a sparse copy of the touched slots.
 It checks every issue and settlement in batch order. Confirmation installs all changes together.
 A fenced read can establish that the exact proposal committed. An empty suffix leaves the proposal in flight.
+[Streaming restart](engine/README.md#restart-a-conditional-writer-from-a-record-stream) checks one complete store record at a time, starting at registration or an independently pinned pending snapshot.
+Only the authenticated final head unlocks the recovered writer. The store must also check the requested snapshot boundary and exclude earlier writers. An audit of skipped records requires full replay.
 The host owns conditional storage, writer exclusion and durability. External delivery still needs separate evidence from the sink.
 The [interruption simulator](engine/src/journal/simulation.rs) runs the same writer and recovery checks against an in-memory store that can fail before, during or after a frame write.
 The [turn experiment](engine/examples/turns.rs) compares recovered decisions and request identities with the uninterrupted prompt edit.

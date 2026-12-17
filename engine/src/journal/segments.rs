@@ -288,7 +288,7 @@ where
     let mut pending = Pending::default();
     let (mut checked, resolved) = if let Some((_, pin)) = base.checkpoint {
         let snapshot = File::open(folder(&dir.root, generation.number).join("snapshot"))?;
-        let (owner, parent, header, end) = snapshot::pending_base(
+        let (snapshot::Restored { owner, parent, header, end }, _) = snapshot::pending_base(
             id, rule, io::BufReader::new(snapshot), &pin, expected, &mut pending,
         )?;
         if parent != base.parent || end != base.start {

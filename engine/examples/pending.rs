@@ -1,7 +1,8 @@
 //! Compare peak memory in separate processes. Write one new synthetic
 //! journal, retain its final pin, then compare stdout from all readers.
 use itl_engine::journal::{
-    history, segments, EffectId, Feed, Head, Identity, Journal, Link, Local, Recovered, Replica, SnapshotPin,
+    history, segments, Conditional, EffectId, Feed, Head, Identity, Journal, Link, Local,
+    Recovered, Recovery, Replica, SnapshotPin,
 };
 use itl_engine::timeout::{Input, SampleRequest, StepProgress};
 use itl_engine::{Event, Owner};
@@ -39,6 +40,57 @@ fn group(events: &mut Vec<Event<Input>>, first: u64, round: u32) {
             events.push(Event { run, input });
         }
     }
+}
+
+// The store keeps each group as a separate record. Restart both with
+// and without the penultimate checkpoint, which includes pending samples.
+fn stream(rule: StepProgress) -> io::Result<()> {
+    let mut writer = Conditional::new(ID, rule)?;
+    let mut records = Vec::new();
+    let mut events = Vec::new();
+    let mut append = |writer: &mut Recovered<_, Journal<_, Conditional<_>>>, round| -> io::Result<()> {
+        let first = writer.head().next;
+        group(&mut events, first, round);
+        writer.stage(first, &events)?;
+        let (head, frame) = writer.proposal().unwrap();
+        records.push(frame.to_vec());
+        writer.confirm(&head.clone())?;
+        Ok(())
+    };
+    for round in 0..ROUNDS - 1 {
+        append(&mut writer, round)?;
+    }
+    let mut snapshot = Vec::new();
+    let pin = writer.snapshot(&mut snapshot)?;
+    let base = writer.head().clone();
+    append(&mut writer, ROUNDS - 1)?;
+    let end = writer.head();
+    let expected = writer.snapshot(io::sink())?;
+    println!("{} events, {} frames, {} bytes, {} outstanding slots",
+             end.next, records.len(), writer.committed_bytes(), writer.slots().len());
+    println!("{} snapshot bytes, {} tail bytes, {} tail events",
+             snapshot.len(), records.last().unwrap().len(), end.next - base.next);
+    for checkpoint in [false, true] {
+        let start = Instant::now();
+        let (mut recovery, from) = if checkpoint {
+            let cut = Recovery::from_snapshot(ID, rule, io::Cursor::new(&snapshot), &pin, &base)?;
+            (cut, records.len() - 1)
+        } else {
+            (Recovery::new(ID, rule)?, 0)
+        };
+        for frame in &records[from..] {
+            recovery = recovery.push(frame)?;
+        }
+        let recovered = recovery.finish(end)?;
+        let elapsed = start.elapsed();
+        assert_eq!(recovered.committed_bytes(), writer.committed_bytes());
+        assert_eq!(recovered.snapshot(io::sink())?, expected);
+        for slot in 0..ID.slots {
+            assert!(recovered.requests(slot).eq(writer.requests(slot)));
+        }
+        println!("{} frames in {:.3} ms", records.len() - from, elapsed.as_secs_f64() * 1e3);
+    }
+    Ok(())
 }
 
 // An external store commits one record at a time. Construct the links
@@ -103,6 +155,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let rule = StepProgress::new(1.0, f64::INFINITY, 1.0).unwrap();
     let start = Instant::now();
     match args.as_slice() {
+        [mode] if mode == "stream" => stream(rule)?,
         [mode] if mode == "feed" => feed(rule)?,
         [mode, path] | [mode, path, _] | [mode, path, _, _] if mode == "create" => {
             let mut log = Journal::create(Local::create(path)?, ID, rule)?.track_pending()?;
@@ -203,7 +256,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         _ => return Err(concat!(
-            "usage: pending feed | create NEW_FILE [NEW_SNAPSHOT [NEW_TAIL]] | resume FILE HEAD [SNAPSHOT PIN] ",
+            "usage: pending stream | feed | create NEW_FILE [NEW_SNAPSHOT [NEW_TAIL]] | resume FILE HEAD [SNAPSHOT PIN] ",
             "| replica TAIL HEAD SNAPSHOT PIN | audit FILE HEAD | rotate NEW_DIR ",
             "| reopen DIR HEAD GENERATION | export DIR HEAD GENERATION",
         ).into()),

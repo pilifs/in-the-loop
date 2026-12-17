@@ -4713,3 +4713,77 @@ fn conditional_batches_recover_identical_frames_and_only_confirmed_requests() {
         assert!(cold.requests(slot).eq(replica.requests(slot)));
     }
 }
+
+#[test]
+fn fenced_stream_checks_frame_boundaries_and_restores_a_writable_pending_cut() {
+    use journal::{sha256_hex, Conditional, Recovery};
+    use resources::ledger::{Input::*, Ledger};
+    let id = Identity { slots: 2, ..ID };
+    let rule = Ledger { limit: 20 };
+    let event = |run, input| Event { run, input };
+    let mut live = Conditional::new(id, rule).unwrap();
+    let mut frames = Vec::new();
+    let mut heads = vec![live.head().clone()];
+    let mut cuts = Vec::new();
+    for group in [
+        vec![event(1, Reserve(4)), event(0, Reserve(3))],
+        vec![event(0, Settle { request: 1, charge: 2 }), event(0, Reserve(5))],
+        vec![event(1, Settle { request: 1, charge: 1 })], // refused, original issue survives
+    ] {
+        let mut snapshot = Vec::new();
+        let pin = live.snapshot(&mut snapshot).unwrap();
+        cuts.push((snapshot, pin));
+        live.stage(live.head().next, &group).unwrap();
+        let (head, frame) = live.proposal().unwrap();
+        heads.push(head.clone());
+        frames.push(frame.to_vec());
+        live.confirm(heads.last().unwrap()).unwrap();
+    }
+    let open = |i: usize| {
+        let (bytes, pin) = &cuts[i];
+        Recovery::from_snapshot(id, rule, io::Cursor::new(bytes), pin, &heads[i]).unwrap()
+    };
+    let next = [event(1, Settle { request: 0, charge: 2 })];
+    live.stage(5, &next).unwrap();
+    for (i, mut reading) in [(0, Recovery::new(id, rule).unwrap()), (0, open(0)), (1, open(1)), (2, open(2))] {
+        assert_eq!(open(i).finish(&heads[i]).unwrap().snapshot(Vec::new()).unwrap(), cuts[i].1);
+        for frame in &frames[i..] {
+            reading = reading.push(frame).unwrap();
+        }
+        let mut restored = reading.finish(live.head()).unwrap();
+        assert_eq!(restored.header(), live.header());
+        assert_eq!(restored.committed_bytes(), live.committed_bytes());
+        assert_eq!(restored.snapshot(Vec::new()).unwrap(), live.snapshot(Vec::new()).unwrap());
+        for run in [0, 1] {
+            assert!(restored.requests(run).eq(live.requests(run)));
+        }
+        restored.stage(5, &next).unwrap();
+        assert_eq!(restored.proposal(), live.proposal());
+    }
+
+    let (bytes, pin) = &cuts[1];
+    let restore = |raw: &[u8], base| Recovery::from_snapshot(id, rule, io::Cursor::new(raw), pin, base);
+    let mut damaged = bytes.clone();
+    damaged[0] ^= 1;
+    assert!(restore(&damaged, &heads[1]).is_err());
+    assert!(restore(bytes, &heads[2]).is_err());
+    let mut other = heads[1].clone();
+    other.sha256 = heads[0].sha256.clone();
+    assert!(restore(bytes, &other).is_err());
+    assert!(open(1).finish(&other).is_err());
+    assert!(open(1).finish(live.head()).is_err());
+    assert!(open(1).push(&frames[1]).unwrap().finish(&heads[1]).is_err());
+    assert!(open(1).push(&frames[0]).is_err());
+    assert!(open(1).push(&frames[2]).is_err());
+    assert!(open(1).push(&frames[1..].concat()).is_err());
+    for end in 0..frames[1].len() {
+        assert!(open(1).push(&frames[1][..end]).is_err());
+    }
+    let mut changed = frames[1].clone();
+    let cut = changed.len() - 64;
+    changed[cut - 2] ^= 1;
+    assert!(open(1).push(&changed).is_err());
+    let hash = sha256_hex(&changed[4..cut]);
+    changed[cut..].copy_from_slice(hash.as_bytes());
+    assert!(open(1).push(&changed).is_err());
+}
