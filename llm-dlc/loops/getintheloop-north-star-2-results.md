@@ -4,6 +4,27 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Will the smaller regression still catch the same mistake?
+
+**The [shared reducer](../../engine/README.md#keep-a-regression-small-without-moving-the-first-failure) kept the first difference on Caffeine #1990 when 10,859 publisher calls were reduced to 83.**
+The [return-value-only edit](../tools/loop_review/controls.md#check-an-edit-to-the-publisher) retained an established verdict on question q1 where the complete comparison returned open.
+It failed two reduced checks. The reference passed all 83. The reduction kept seven historical pairs with their omission checks, five separate worker pairs and two simulations.
+Both checkout backends and a network-isolated zip reader generated identical regression files from the two new local exchanges.
+The earlier Tika comparison still generated the original case digest `38b8500876c3af724c969cbdb7e0bb9a8e987496a6ed7887a9eb63cfa4e827e6` and matched all 79 checks.
+These are private experiments. No rule or published verdict changed.
+
+From 4,031 jobs and 213 notifications, the [runner comparison](../tools/loop_review/impact.md) reopened 535 receipts and reproduced the original 35,273-byte case, SHA-256 `aa857958163b633917aa0832720e89c7c47b1083d127ed9b8bb7986b25d7a7ec`.
+It covered 380 budget calls, 72 step calls and 413 warning calls.
+Selection from precomputed call sets, including grouping and counting distinct inputs, took 3.37 ms through Rust and 3.48 ms through the source implementation.
+These are medians of three process medians over 21 alternating pairs after a warmup. The small difference gives little evidence of a speed advantage on this corpus.
+
+Against the preceding selectors both backends matched all 5,098 generated runner reductions and 1,256 publisher selections, including 3,315 first differences on omissions.
+Ten direct tests also distinguished Boolean, integer, floating-point and signed-zero results. The ordinary witness reader already restricts verdicts and side judgments to strings.
+The [Rust example](../../engine/examples/regression.rs) reduced 196,608 groups with 131,072 labels and 1,048,576 witness events in 27.25 ms.
+Every one of the 106,496 retained groups and 32,768 first witness positions matched its expected index.
+This is the median of three process medians after a warmup and five timed reductions each, excluding input construction and assertions. Peak process RSS was 54,908 KiB.
+Both measurements used CPU 6 on the shared AMD Ryzen AI Max+ 395 with rustc 1.99.1 release and Python 3.14.4.
+
 ## How soon does a reviewer learn the effect of the next eight turns?
 
 **A [growing comparison](../tools/loop_review/turns.md#keep-comparing-while-the-run-grows) checked eight new signed receipts and encoded all 256 alternatives in 2.59 ms.**
@@ -2282,7 +2303,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for growing prompt comparisons, complete handover threshold surveys, replicated inbox rehearsal, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, coordinated prompt edits and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
+The checkout uses the compiled core for runner and publisher regression selection, growing prompt comparisons, complete handover threshold surveys, replicated inbox rehearsal, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, coordinated prompt edits and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.

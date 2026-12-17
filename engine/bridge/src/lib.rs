@@ -205,6 +205,7 @@ enum Operation<'a> {
     Timeout(Vec<(f64, f64, Vec<timeout::Trace>)>),
     Polls(f64, f64, Vec<timeout::Trace>, Vec<f64>),
     Cover(Vec<cover::Group>),
+    Regression(Vec<Vec<u32>>, Vec<u32>, Vec<(u32, u32)>),
     Inbox(Box<serde_json::value::RawValue>),
     Continuity(Vec<continuity::Occurrence>),
     TurnContinuity(Vec<continuity::Occurrence>, Option<Vec<u64>>),
@@ -568,6 +569,9 @@ pub unsafe extern "C" fn itl_query_v1(
                     })
                 }).collect();
                 serde_json::to_vec(&results).ok()
+            }
+            Operation::Regression(groups, required, events) => {
+                serde_json::to_vec(&cover::regression(groups, &required, &events)?).ok()
             }
             Operation::Cover(groups) => serde_json::to_vec(&cover::minimum(groups)).ok(),
             Operation::Failures(width, items, focus, seed, runs, external) => {

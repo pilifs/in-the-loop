@@ -3,7 +3,7 @@ from collections import Counter
 import json
 import re
 
-from . import ROOT, capture, digest, encode, engine, files, impact, implementation, rules, timing
+from . import ROOT, capture, corpus, digest, encode, engine, files, impact, implementation, rules, timing
 import layout  # verification/layout.py, via the capture reader
 
 SCHEMA = "factory-runner-case/v1"
@@ -26,26 +26,14 @@ def _inputs(row):
 
 def _cover(rows, required=()):
     """Keep required interactions, then cover the remaining typed inputs, rarest first."""
-    providers = {}
-    for key, items in rows.items():
-        for item in items:
-            providers.setdefault(item, []).append(key)
-    remaining, selected = set(providers), list(required)
-    for key in required:
-        remaining.difference_update(rows[key])
-    for item in sorted(providers, key=lambda k: (len(providers[k]), k)):
-        if item in remaining:
-            key = min(providers[item], key=lambda k: (-len(rows[k] & remaining), k))
-            selected.append(key)
-            remaining.difference_update(rows[key])
-    counts = Counter(call for key in selected for call in rows[key])
-    kept = []
-    for key in reversed(selected):
-        if key not in required and all(counts[c] > 1 for c in rows[key]):
-            counts.subtract(rows[key])
-        else:
-            kept.append(key)
-    return sorted(kept), dict(Counter(json.loads(k)[0] for k in providers))
+    names = sorted(rows)
+    fixed = set(required)
+    if not fixed.issubset(rows):
+        raise ValueError("required runner case is outside the supplied receipts")
+    groups = [rows[k] for k in names]
+    kept, _ = corpus.regression(groups, required=[i for i, name in enumerate(names) if name in fixed])
+    calls = set().union(*groups)
+    return [names[i] for i in kept], dict(Counter(json.loads(k)[0] for k in calls))
 
 
 def _protected(report):

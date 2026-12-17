@@ -406,6 +406,34 @@ The receipt covers every row in order, including the unchanged ones and gaps.
 Increasing the scope, changing a numeric term or the declaration of intent, and reviewing an inbox require a fresh full replay.
 The source-only reader uses full replay throughout.
 
+### Keep a regression small without moving the first failure
+
+A regression can need one example of each distinct input *and* the exact group that produced a particular observation.
+The [reducer](src/cover/regression.rs) takes a table of groups, required group positions and an ordered sequence of witnesses.
+A witness names a group and a category, such as the first disagreement with a particular proposed rule.
+Group and witness positions are zero-based. Coverage labels and witness categories have separate namespaces.
+This script uses canonical bytes to keep integer and floating-point arguments distinct.
+
+```python
+from loop_review import corpus, encode
+
+a, b = encode(["call", 1]), encode(["call", 1.0])
+groups = [[a, b], [a], [b], []]
+failures = [(1, b"omission"), (0, b"omission")]
+assert corpus.regression(groups, required=[3], witnesses=failures) == ([0, 1, 3], [0])
+```
+
+Group 1 stays even though group 0 covers both calls. Group 3 stays even though it covers neither.
+The result includes the first witness position for each category in encounter order.
+Supply complete groups such as a question together with all the probes that depend on it.
+The adapter owns group boundaries, input identity and the definition of a failure.
+
+The engine starts with required groups and the earliest witnesses. It processes uncovered labels by ascending frequency and label,
+preferring the group that covers the most remaining labels and then the earliest group position.
+It decrements each provider's score once when a label becomes covered and removes redundant choices in reverse order.
+Every remaining optional group contributes a unique label. A smaller cover may exist.
+Run `cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example regression` for a generated test checking every selection and witness.
+
 ### Choose a minimum set of changes
 
 The [cover optimizer](src/cover.rs) accepts groups of targets and their costs.

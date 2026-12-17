@@ -3,7 +3,7 @@ from collections import Counter
 import json
 from pathlib import Path
 
-from . import bundle, control_focus, control_source, controls, digest, encode, files, finite_calls
+from . import bundle, control_focus, control_source, controls, corpus, digest, encode, files, finite_calls
 
 SCHEMA = "factory-finite-cases/v1"
 
@@ -25,26 +25,51 @@ def _decision(answer):
 
 def _select(rows, labels, expected, others, target=None):
     """Select by observed behaviour. Always keep the intact call behind a failed omission."""
-    keep, shapes = set(), set()
-    differences = [{} for _ in others]
+    if len(labels) != len(expected) or any(len(other) != len(labels) for other in others):
+        raise ValueError("publisher regression needs an answer for every event")
+    required, events, sources = [], [], []
+    # The signed decoder expands repeated answers by reference. Intern
+    # just their typed verdicts and sides, excluding explanatory prose.
+    values = {}
+
+    def value(answer):
+        key = id(answer)
+        if key not in values:
+            values[key] = encode(_decision(answer))
+        return values[key]
+
     group = -1
     for pos, (kind, detail) in enumerate(labels):
         if kind != "invariant":
             group += 1
-        goal = _decision(expected[pos])
+        elif group < 0:
+            raise ValueError("omission has no original question")
         if kind == "history":
             row = rows[detail]
-            shape = (row["verdict"], row["control"] == row["id"], encode(goal))
-            if detail == target or shape not in shapes:
-                shapes.add(shape)
-                keep.add(group)
+            shape = [row["verdict"], row["control"] == row["id"], _decision(expected[pos])]
+            events.append((group, encode(shape)))
+            sources.append(None)
+            if detail == target:
+                required.append(group)
         elif kind in ("branch", "simulation", "probe"):
-            keep.add(group)
-        for other, found in zip(others, differences, strict=True):
-            if kind not in found and (actual := _decision(other[pos])) != goal:
-                found[kind] = dict(group=group, call=pos, actual=actual, expected=goal)
-                keep.add(group)
-    return keep, differences
+            required.append(group)
+        if not others:
+            continue
+        original = value(expected[pos])
+        for index, other in enumerate(others):
+            if value(other[pos]) != original:
+                events.append((group, encode([index, kind])))
+                sources.append((index, pos))
+
+    keep, first = corpus.regression([()] * (group + 1), required=required, witnesses=events)
+    differences = [{} for _ in others]
+    for offset in first:
+        if sources[offset] is not None:
+            index, pos = sources[offset]
+            differences[index][labels[pos][0]] = dict(group=events[offset][0], call=pos,
+                                                      actual=_decision(others[index][pos]),
+                                                      expected=_decision(expected[pos]))
+    return set(keep), differences
 
 
 def freeze(data, sha, allow, reference, against, focus=None):
@@ -161,7 +186,7 @@ def check(case, source):
         row, test, _ = checks[result["stopped"]]
         raise ValueError(f"candidate stopped at {row['case']} · {row['id']} · {test} · {result['error']}")
     failed = [(row, test, target, _decision(d)) for (row, test, target), d in zip(checks, actual, strict=True)
-              if _decision(d) != target]
+              if encode(_decision(d)) != encode(target)]
     print("Local publisher SHA-256", digest(raw), "· required", ", ".join(case["require"]) or "original rule")
     print(f"{len(checks)-len(failed)}/{len(checks)} regression calls matched · full comparison {case['totalCalls']} calls")
     if failed:

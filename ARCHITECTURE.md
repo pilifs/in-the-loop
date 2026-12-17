@@ -494,6 +494,10 @@ It reconstructs those questions and their effects from saved answers offline.
 A changed step alone can invalidate the recorded worker response.
 With [project evidence](llm-dlc/tools/loop_review/impact.md#check-published-jvm-observations), the source review checks the actual job and step limits along each linked measurement, qualification and setup path.
 The optional check requires all linked requests to match, including requests that the time proposal allowed to change.
+The runner and publisher use one [regression reducer](engine/src/cover/regression.rs) through the [corpus adapter](llm-dlc/tools/loop_review/corpus.py).
+Each supplies indivisible groups, protected positions, interchangeable typed inputs and ordered observations as applicable.
+The engine fixes each category's first witness before covering rare inputs and pruning. It shares the coverage index with the exact optimizer.
+The runner orders groups by job ID. The publisher keeps the complete input behind a failed omission and records its original call position.
 The [regression selector](llm-dlc/tools/loop_review/runner_case.py) reopens a subset of local receipts and requires that they reproduce all three rounds of rule questions before saving a case.
 For [earlier stall checks](llm-dlc/tools/loop_review/impact.md#retain-the-steps-behind-an-earlier-stall-check), that selection also retains every in-scope job newly over the 1× threshold.
 The case reader recomputes the multiplier bounds and checks which measured steps cross with the selected runner.

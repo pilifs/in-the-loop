@@ -541,6 +541,44 @@ class Revisions(unittest.TestCase):
 
 
 class OrderedComparisons(unittest.TestCase):
+    def test_reduction_covers_typed_inputs_and_keeps_the_first_mandatory_witness(self):
+        from loop_review import corpus, runner_case
+
+        calls = [encode(["rule", value]) for value in (0, False, 0.0, -0.0)]
+        a, b, c, d = calls
+        inputs = [{a, b}, {c, a}, {b, d}, {c}, {d}, set()]
+        rows = dict(zip("abcdef", inputs))
+        for backend in (native.library(), None):
+            with patch.object(native, "library", return_value=backend):
+                self.assertEqual(runner_case._cover(rows, iter(["a", "d", "f"])), (list("acdf"), {"rule": 4}))
+                with self.assertRaises(ValueError):
+                    runner_case._cover(rows, ["gone"])
+                events = [(0, a), (5, b), (1, a), (2, b), (0, c)]
+                self.assertEqual(corpus.regression(inputs, required=[3], witnesses=events),
+                                 ([0, 2, 3, 5], [0, 1, 4]))
+                for bad in ([(0, a), (True, a)], [(-1, a)], [(0, a), (6, a)], [(0, 0.0)]):
+                    with self.assertRaises(ValueError):
+                        corpus.regression(inputs, witnesses=bad)
+
+    def test_reduction_keeps_first_differences_per_category_with_their_intact_inputs(self):
+        from loop_review import control_cases
+
+        rows = [dict(id=i, control=7, verdict="established") for i in range(3)]
+        labels = [(kind, i) for i in range(3) for kind in ("history", "invariant")]
+        good = dict(verdict="established", sides={})
+        old = dict(verdict="open", sides={"fix": 1})
+        expected = [good, old] * 3
+        first = [good, old, good, dict(old, sides={"fix": True}), old, good]
+        other = [good, old, good, old, good, dict(old, sides={"fix": 1.0})]
+        keep, (a, b) = control_cases._select(rows, labels, expected, [first, other])
+        self.assertEqual(keep, {0, 1, 2})
+        self.assertEqual([a["invariant"]["call"], a["history"]["call"], b["invariant"]["call"]], [3, 4, 5])
+        self.assertEqual(a["invariant"]["group"], 1)
+        with self.assertRaises(ValueError):
+            control_cases._select(rows, labels, expected, [other[:-1]])
+        with self.assertRaises(ValueError):
+            control_cases._select(rows, labels[1:], expected[1:], [])
+
     def test_separate_readers_find_the_same_first_difference_and_reject_later_openings(self):
         from loop_review import corpus
         basis = digest(b"recovery")

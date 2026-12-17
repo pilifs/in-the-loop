@@ -4960,3 +4960,22 @@ fn growing_prompt_sweeps_keep_the_original_gaps_and_connect_later_sessions() {
         assert!(Watch::new(&rows, &[invalid]).is_none());
     }
 }
+
+#[test]
+fn reduce_regressions_without_moving_a_first_failure_or_losing_a_rare_label() {
+    use cover::{regression, Reduction};
+    // All labels occur twice. AB wins the first tie, but is redundant
+    // once AC and BD have been selected ahead of C and D.
+    let groups = vec![vec![0, 1], vec![2, 0, 2], vec![1, u32::MAX], vec![2], vec![u32::MAX], vec![]];
+    let selected = regression(groups.clone(), &[], &[]).unwrap();
+    assert_eq!(selected, Reduction { groups: vec![1, 2], witnesses: vec![] });
+
+    // The first failing probe is in AB, the first shape in the empty
+    // group. Later observations of either cannot move those witnesses.
+    let events = [(0, 7), (5, u32::MAX), (1, 7), (2, u32::MAX), (0, 0)];
+    let selected = regression(groups.clone(), &[3, 3], &events).unwrap();
+    assert_eq!(selected, Reduction { groups: vec![0, 2, 3, 5], witnesses: vec![0, 1, 4] });
+    assert!(regression(groups.clone(), &[6], &[]).is_none());
+    assert!(regression(groups, &[], &[(1, 0), (u32::MAX, 0)]).is_none());
+    assert_eq!(regression(vec![], &[], &[]).unwrap().groups, Vec::<u32>::new());
+}

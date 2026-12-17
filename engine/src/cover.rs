@@ -1,8 +1,11 @@
-//! Exact minimum set cover over independent choices, with three ordered
-//! costs for overlapping side effects. No assumptions about the identities,
-//! ordering or density of targets and effects.
+//! Reduce repeated observations for replay or find an exact minimum set
+//! cover with three ordered costs for overlapping side effects. Targets
+//! and effects can use sparse identities.
 use serde::Deserialize;
 use std::collections::HashMap;
+
+mod regression;
+pub use regression::{regression, Reduction};
 
 #[derive(Debug, Deserialize)]
 pub struct Group {
@@ -170,6 +173,28 @@ impl Frame {
     }
 }
 
+// Reindex labels in pivot order. The two selection algorithms share this
+// deterministic layout, including duplicate handling and ties on rarity.
+fn incidence<'a>(groups: impl IntoIterator<Item = &'a mut Vec<u32>>) -> Vec<Vec<usize>> {
+    let mut groups: Vec<_> = groups.into_iter().collect();
+    let mut by_target = HashMap::<u32, Vec<usize>>::new();
+    for (i, keys) in groups.iter_mut().enumerate() {
+        keys.sort_unstable();
+        keys.dedup();
+        for key in keys.drain(..) {
+            by_target.entry(key).or_default().push(i);
+        }
+    }
+    let mut providers: Vec<_> = by_target.into_iter().collect();
+    providers.sort_unstable_by_key(|(target, choices)| (choices.len(), *target));
+    providers.into_iter().enumerate().map(|(i, (_, choices))| {
+        for &index in &choices {
+            groups[index].push(i as u32);
+        }
+        choices
+    }).collect()
+}
+
 /// Cover the union of all targets. Minimize, in order, unique primary,
 /// extra and reach effects, summed weight, number of groups, then the
 /// sorted sequence of group IDs. Each effect domain has its own namespace.
@@ -189,14 +214,9 @@ pub fn minimum(mut groups: Vec<Group>) -> Result<Vec<u32>, Error> {
             return Err(Error::Duplicate(pair[0].id));
         }
     }
-    let mut by_target = HashMap::<u32, Vec<usize>>::new();
+    let providers = incidence(groups.iter_mut().map(|g| &mut g.targets));
     let mut effects = [HashMap::new(), HashMap::new(), HashMap::new()];
-    for (i, g) in groups.iter_mut().enumerate() {
-        g.targets.sort_unstable();
-        g.targets.dedup();
-        for target in g.targets.drain(..) {
-            by_target.entry(target).or_default().push(i);
-        }
+    for g in &mut groups {
         for (ids, values) in effects.iter_mut().zip([&mut g.primary, &mut g.extra, &mut g.reach]) {
             for value in values {
                 let next = ids.len() as u32;
@@ -204,22 +224,16 @@ pub fn minimum(mut groups: Vec<Group>) -> Result<Vec<u32>, Error> {
             }
         }
     }
-    if by_target.is_empty() {
+    if providers.is_empty() {
         return Ok(Vec::new());
     }
-    // Use a fixed pivot order, independent of map iteration and traversal.
-    let mut providers: Vec<_> = by_target.into_iter().collect();
-    providers.sort_unstable_by_key(|(target, choices)| (choices.len(), *target));
     let mut width = providers.len().max(groups.len());
     for ids in effects {
         width = width.max(ids.len());
     }
     let mut sets = Sets::new((width - 1) as u32);
     let mut initial = State::default();
-    for (i, (_, choices)) in providers.iter().enumerate() {
-        for &index in choices {
-            groups[index].targets.push(i as u32);
-        }
+    for i in 0..providers.len() {
         initial.remaining = sets.set(initial.remaining, i as u32, true)?;
     }
 
@@ -230,7 +244,7 @@ pub fn minimum(mut groups: Vec<Group>) -> Result<Vec<u32>, Error> {
     let mut returned = None;
     let mut budget = BRANCHES;
     while let Some(frame) = stack.last_mut() {
-        let choices = &providers[frame.pivot].1;
+        let choices = &providers[frame.pivot];
         if let Some(answer) = returned.take() {
             let index = choices[frame.next];
             frame.consider(answer, index, &groups[index], &mut sets)?;

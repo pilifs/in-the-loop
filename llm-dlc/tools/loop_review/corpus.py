@@ -1,5 +1,5 @@
 """Compare ordered observations from a pinned experiment without exporting their contents."""
-from . import digest, encode, merkle
+from . import digest, encode, merkle, native
 
 SCHEMA = "itl-replay-comparison/v1"
 
@@ -67,3 +67,59 @@ def verify(receipt, basis, expected, observed):
 
 def _pin(value):
     return type(value) is str and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+
+def regression(groups, *, required=(), witnesses=()):
+    """Select intact groups, preserving each category's first observed event.
+
+    Each group covers interchangeable labels in canonical byte order. A
+    witness pairs a group index with an independent category in bytes.
+    Return sorted group positions and the original first witness positions.
+    """
+    groups = [keys if isinstance(keys, (set, frozenset)) else set(keys) for keys in groups]
+    required, events = list(required), list(witnesses)
+    labels = set().union(*groups)
+    if (any(type(label) is not bytes for label in labels)
+            or any(type(category) is not bytes for _, category in events)
+            or any(type(i) is not int or not 0 <= i < len(groups) for i in required)
+            or any(type(i) is not int or not 0 <= i < len(groups) for i, _ in events)):
+        raise ValueError("invalid regression label or group")
+    if native.library():
+        keys = {key: i for i, key in enumerate(sorted(labels))}
+        categories = {}
+        rows = [[keys[k] for k in group] for group in groups]
+        seen = [(i, categories.setdefault(label, len(categories))) for i, label in events]
+        result = native.query({"Regression": [rows, required, seen]})
+        return result["groups"], result["witnesses"]
+    return _reference(groups, required, events)
+
+
+def _reference(groups, required, events):
+    """Independent scalar selection for portable replay and differential checks."""
+    from collections import Counter, defaultdict
+
+    fixed, first = set(required), {}
+    for pos, (i, label) in enumerate(events):
+        if label not in first:
+            fixed.add(i)
+            first[label] = pos
+    providers = defaultdict(list)
+    for i, keys in enumerate(groups):
+        for key in keys:
+            providers[key].append(i)
+    remaining, selected = set(providers), list(fixed)
+    for i in fixed:
+        remaining.difference_update(groups[i])
+    for key in sorted(providers, key=lambda k: (len(providers[k]), k)):
+        if key in remaining:
+            group = min(providers[key], key=lambda i: (-len(groups[i] & remaining), i))
+            selected.append(group)
+            remaining.difference_update(groups[group])
+    counts = Counter(label for i in selected for label in groups[i])
+    kept = []
+    for i in reversed(selected):
+        if i not in fixed and all(counts[k] > 1 for k in groups[i]):
+            counts.subtract(groups[i])
+        else:
+            kept.append(i)
+    return sorted(kept), list(first.values())
