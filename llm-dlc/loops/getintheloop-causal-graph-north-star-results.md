@@ -615,3 +615,39 @@ Eleven alternating pairs ran each command in fresh processes. All outputs agreed
 | Protect one outcome, JSON | 97.35 ms | 54.86 ms |
 
 This measured a synthetic local history with warm files and no contention. Each new process still verifies the whole archive.
+
+## Which projects should share a conversation?
+
+The [session comparison](../../engine/python/README.md#compare-the-factory-policies) replays the twelve individual domain effort changes available in one December conversation.
+Each proposal changes one xhigh launch to medium. The six continuations remain on the graph.
+One session exposes **1,242 edit and claim pairs**. An edit reaches a claim once even through several paths.
+The comparison counts 1,021 linked claims over 4,215 nodes, with 41 incomplete and 260 more claims outside the projection.
+It holds the work inventory and non-session dependencies fixed, including each result that prompted a return.
+
+Try both assignments for each repository, removing mirror images and empty groups.
+Of the 31 splits into exactly two sessions, 16 keep the Resilience4j step 17 edit from reaching any of the nine Pulsar citations at step 18.
+The fewest pairs overall still leaves all nine exposed.
+Five additional pairs buy separation with the rule **keep Apache in one conversation and everything else in the other**.
+That rule also reaches fewer claims for two of the last four domain edits than the unrestricted minimum does, but reaches more for the Vert.x and JUnit edits at steps 14 and 16.
+These are conditional dependencies. Neither split establishes anything about a new reviewer's answers.
+
+| One group, with the rest in the other | Future pairs | Step 17 reach | Changed boundaries | Claims reopened by adoption | Jobs reached by adoption |
+|---|---:|---:|---:|---:|---:|
+| Resilience4j | 1,093 | 3 | 4 | 101 | 10 |
+| Resilience4j and JUnit | 712 | 3 | 4 | 114 | 13 |
+| Apache projects | 627 | 3 | 6 | 134 | 14 |
+| Vert.x and JUnit | 622 | 12 | 6 | 134 | 14 |
+
+The first three rows give the lowest exposure at each improving adoption limit while keeping the citations separate.
+Below 101 there is no such split in this search space.
+At 134 the Apache rule replaces the context at positions 7, 10, 14, 15, 16 and 18.
+Position 18 inherits 15 and keeps the returned retry. Adopting this rule would itself require a new citation decision.
+The equal weighting of edits is a sensitivity test. It does not establish a frequency, future cost or saving.
+
+The publication graph pin is `ea723b71b31fea3345da7ddb8829cb9edf32b3bd2e2af66c18001e2ace1cbc60`.
+The session pin is `7d43ba73864ea74a4a438830f7b5099082414fd32c62146286318dd4b87958d3`.
+Both factory readers produced identical files. The [offline reader](../../engine/python/session_review.py) reopens the original publication comparison
+and checks every grouping, including all edit and claim memberships. Returning a different proposal than the selected optimum fails the check.
+Eleven warm reads gave medians of 38.72 ms for opening the private inventory, 2.38 ms to verify the original intervention and a further 157.78 ms for the study and saved result check.
+The median including all three was 198.99 ms. This excludes Git reconstruction, proof rule capture and browser rendering.
+The offline view agreed on all 31 options at widths 320, 390 and 1,190 pixels.

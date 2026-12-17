@@ -109,6 +109,54 @@ def check_partition(binary):
         assert wide.summary()["pairs_after"] == 514 * 2 + 513 * 4
 
 
+def check_sessions(binary):
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from session_review import alternatives, best, compare, digest, encode, replay
+
+    assert len(list(alternatives("abcdef"))) == 31
+    def turn(i, key, run, repo, **kwargs):
+        return dict(id=key, run=run, generation=run, case="verification/projects/" + repo + "/pr",
+                    repository=repo, position=i, **kwargs)
+    def change(run):
+        return dict(proposal=dict(stage="domain", generation=run, effort="medium"))
+    turns = [turn(1, "a", "A", "x/a", branch=change("A")),
+             turn(2, "resume", "A", "x/a", returned="first"),
+             turn(3, "b", "B", "y/b", branch=change("B")),
+             turn(4, "cite", "A", "x/a", returned="retry")]
+    nodes = [Node("a", kind="phase"), Node("job/first", ["a"], kind="job"),
+             Node("resume", ["a", "job/first"], kind="leg"), Node("job/retry", ["resume"], kind="job"),
+             Node("b", ["resume"], kind="phase"), Node("cite", ["b", "job/retry"], kind="leg")]
+    claims = [Claim("published", ["job/retry"], ["cite"])]
+    with History(nodes, claims, revision="trial", binary=binary) as h, TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        session = dict(schema="itl-session/v1", history=h.pin, turns=turns, keep=[], edit="b",
+                       citations={"published": dict(previousJob="first", job="retry", run="A")},
+                       attempts={"job/first": dict(position=1, receiptPosition=2),
+                                 "job/retry": dict(position=3, receiptPosition=4)},
+                       comparison=json.loads(h.fork(["b"]).receipt()))
+        study = compare(h, session)
+        raw = encode(session)
+        (folder / "session.json").write_bytes(raw)
+        (folder / "publication.json").write_bytes(h.export())
+        (folder / "partitions.json").write_bytes(encode(study))
+        def check():
+            return replay(folder, expected=digest(raw), binary=binary)[1]
+        assert best(check())["affected"] == [1, 0]
+        assert best(study, limit=0) is None
+        assert best(compare(h, dict(session, keep=["cite"]))) is None
+        refused(lambda: compare(h, dict(session, citations={})))
+        refused(lambda: compare(h, dict(session, turns=turns[:2] + turns[3:])))
+        refused(lambda: compare(h, dict(session, attempts={})))
+        (folder / "partitions.json").write_bytes(encode(dict(study, policies=[])))
+        refused(check)
+        (folder / "partitions.json").write_bytes(encode(study))
+        session["attempts"]["job/retry"]["receiptPosition"] = 3
+        refused(lambda: compare(h, session))
+        (folder / "session.json").write_bytes(encode(session))
+        refused(check)
+
+
 def check_plans(binary):
     def artifact(key, parent):
         return Node(key, [parent], kind="artifact", sha256="a" * 64)
@@ -950,6 +998,7 @@ if __name__ == "__main__":
     if len(sys.argv) == 2:
         check(sys.argv[1])
         check_partition(sys.argv[1])
+        check_sessions(sys.argv[1])
         check_plans(sys.argv[1])
         check_study(sys.argv[1])
         check_choices(sys.argv[1])

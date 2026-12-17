@@ -490,6 +490,28 @@ It reads pinned local history or reconstructs it from local Git with the recorde
 It checks the proposed rule against all 4,031 jobs, including the jobs without comparable requests as gaps.
 Open `review.html` from the new directory. The page reads no other files and makes no network requests.
 It shows the two surviving measurements behind a reopened citation.
+Expand **Could two conversations keep the Pulsar review separate?** Compare two-session rules for the six repositories.
+Each bar changes one launch from xhigh to medium. The two Pulsar attempts were requested before the Resilience4j edit.
+Separating the projects changes which context reaches the citation decision.
+The historical review below the panel stays open under the edit.
+
+To reproduce all 31 splits, take `publication.json`, `session.json`, `partitions.json` and the [session reader](session_review.py)
+to a directory with `itl.py` and the installed binary on PATH. Save the printed session digest independently as `$pin`.
+
+```sh
+python3 session_review.py . --expect "$pin" --save choice.json
+python3 session_review.py . --expect "$pin" --check choice.json
+python3 session_review.py . --expect "$pin" --limit 114
+python3 session_review.py . --expect "$pin" --allow-exposure
+```
+
+The default minimizes total edit and claim pairs while separating all nine citation paths.
+`--limit` caps the claims reopened by **adoption**. `--allow-exposure` drops the separation requirement.
+The reader checks the intended grouping when accepting a returned receipt.
+The session pin binds the publication graph, historical comparison, twelve effort proposals and reconstructed ordering and citation references.
+The offline reader accepts those references as data. Reconstruct them with the original checkout to check their source.
+The study assigns equal weight to each edit, without estimating frequency, runtime or lost context.
+
 Select **Budget alternatives** to compare five rules.
 Filter for a project or historical refutations, choose a conclusion, then switch rules to follow its support.
 Use **Inspect these conclusions** to see which decisions share the same missing evidence or first change.

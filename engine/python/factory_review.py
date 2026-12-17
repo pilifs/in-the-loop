@@ -54,6 +54,42 @@ def compare(history, report):
     return result
 
 
+def sessions(h, report, result, keys, proof):
+    """Bind the chronological session, coincident inputs and all applicable effort edits."""
+    from loop_review import phase_replay
+    import session_review
+    generation = {"phase/" + row["run"]: "phase/" + previous
+                  for row, previous in phase_replay.chains(proof["launches"]) if previous}
+    turns, keep = [], []
+    for pos, marker in enumerate(proof["session"], 1):
+        run, leg = marker["run"], marker["leg"]
+        key = "phase/" + run if leg == 1 else f"leg/{run}/{leg}"
+        node = report["nodes"][key]
+        if turns and generation.get(key) == turns[-1]["id"]:
+            keep.append(key)
+        row = {k: node[k] for k in ("position", "case", "generation", "commit", "run")}
+        if row["position"] != pos or row["commit"] != marker["commit"]:
+            raise ValueError("out of order session")
+        row.update(id=key, repository="/".join(node["case"].split("/")[2:4]))
+        if leg == 1:
+            replay = proof_fork.review(proof, stage="domain", generation=node["generation"], effort="medium")
+            if ["phase/" + r["run"] for r in replay["rows"] if r["outcome"] == "fresh"] != [key]:
+                raise ValueError("expected exactly one effort change")
+            row.update(branch=replay["branch"], effort=node["effort"])
+        else:
+            row["returned"] = node["returned"]
+        turns.append(row)
+    citations = {q["case"] + "#" + q["id"]: q["publication"] for q in report["questions"]
+                 if q["case"] + "#" + q["id"] in keys}
+    jobs = {"job/" + stamp[k] for stamp in citations.values() for k in ("job", "previousJob")}
+    attempts = {k: report["nodes"][k]["boundary"] for k in jobs}
+    edit, = result.changed
+    session = dict(schema="itl-session/v1", history=h.pin, turns=turns, keep=keep, edit=edit,
+                   citations=citations, attempts=attempts, comparison=json.loads(result.receipt()))
+    study = session_review.compare(h, session)
+    return session, study
+
+
 def publication(*, page=False):
     start = perf_counter()
     facts, sha, data, pin = capture(paths.ROUND_REFERENCE)
@@ -91,8 +127,13 @@ def publication(*, page=False):
             counts = {len(result.reusable(k)) for k in keys}
             if len(counts) != 1 or not all("/apache/pulsar/25988/" in k for k in keys):
                 raise ValueError("reference citation example no longer applies")
-            return factory_page.section(history, [factory_page.snapshot("Shared conversation", result)],
+            session, study = sessions(history, report, result, keys, data["proof"])
+            print("Session inventory SHA-256", study["parent"])
+            view = factory_page.section(history, [factory_page.snapshot("Shared conversation", result)],
                                         report, retained=counts.pop())
+            view["sessions"] = factory_page.sessions(session, study)
+            return view, {"publication.json": history.export(), "session.json": encode(session),
+                          "partitions.json": encode(study)}
 
 
 def prices(pin):
@@ -193,8 +234,11 @@ def narrower(save=None, publication_view=None):
             budgets = factory_page.section(after, views, expanded, total=counts["total"],
                                            plans=counts["plans"], extra=len(protect))
             budgets["limits"], drafts = limits(study, after, changed, groups, refuted, passed)
-            page = factory_page.render(publication_view, budgets)
+            view, publication_files = publication_view
+            page = factory_page.render(view, budgets)
             save.mkdir(mode=0o700)
+            for name, raw in publication_files.items():
+                files.put(save / name, raw)
             files.put(save / "history.json", after.export())
             files.put(save / "proposal.json", answer.receipt())
             files.put(save / "original.json", same.receipt())

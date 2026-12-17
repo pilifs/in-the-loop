@@ -62,6 +62,16 @@ def section(history, choices, report, **stats):
                         for c, q in zip(history.claims.values(), report["questions"], strict=True)])
 
 
+def sessions(session, study):
+    """Only the verified counts and labels needed for the offline view."""
+    labels = [dict(position=r["position"], repo=r["repository"], edited=r["id"] == session["edit"],
+                   phase="branch" in r) for r in session["turns"]]
+    policies = [dict({k: v for k, v in p.items() if k != "comparison"},
+                     digest=sha256(encode(p["comparison"])).hexdigest()) for p in study["policies"]]
+    return dict(before=study["before"], pin=study["parent"], turns=labels, policies=policies,
+                protect=len(session["citations"]))
+
+
 def render(publication, budgets):
     return document.render("Consequence review", BODY, [publication, budgets], STYLE, SCRIPT).encode()
 
@@ -74,6 +84,28 @@ BODY = """
 <button id="rules">Budget alternatives</button><button id="limits">Set a limit</button></nav>
 <section id="intro"><div><div class="kicker" id="label"></div><h1 id="title"></h1><p id="lede"></p></div>
 <div id="visual"></div></section>
+<details id="sessions" hidden>
+<summary>Could two conversations keep the Pulsar review separate?</summary>
+<div class="split">
+<div>
+<div class="kicker">Future workflow · two sessions</div>
+<h2 id="outcome" aria-live="polite"></h2>
+<p id="pairs"></p>
+<label for="pickSplit">Choose a grouping</label>
+<select id="pickSplit"></select>
+<div id="quick" class="row"></div>
+<div id="groups"></div>
+<div class="caution"><strong>Cost of adopting this split</strong><p id="adoption"></p></div>
+</div>
+<div><div class="kicker">Conclusions reached by each effort edit</div>
+<div id="bars"></div>
+<small>Each line changes one launch from xhigh to medium. Light bars show shared context. Dark bars show the proposed grouping.</small>
+</div></div>
+<details><summary>Follow the changed context and check the pins</summary>
+<div id="moves"></div>
+<p>The grouping reconnects each turn to its last predecessor in the same session. Returned job results and other requirements stay in place. The comparison counts each edit and linked claim once, even at a join. It predicts neither answers nor savings.</p>
+<code id="sessionPins"></code></details>
+</details>
 <section id="cap" hidden>
 <div class="tune">
 <div><div class="row"><label for="limit">Reopening limit</label>
@@ -203,6 +235,25 @@ footer p{max-width:110ch}
  nav{display:grid;grid-template-columns:1.2fr 1.2fr 1fr;gap:3px}
  nav button{font-size:13px;text-align:center;padding:10px 0}
 }
+#sessions{margin:0 0 20px;padding:15px 20px;background:white;border:1px solid var(--line);border-radius:12px}
+#sessions>summary{color:var(--teal);font-weight:700}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin:20px 0 10px;color:var(--ink)}
+.split>*{min-width:0}
+.split label{margin-top:16px}
+#quick{margin:9px 0 14px}
+#quick button{font-size:13px;padding:5px 9px;border:1px solid var(--line);border-radius:6px}
+#quick button[aria-pressed=true]{background:var(--teal);color:white}
+#groups{font-size:14px}
+.caution{margin-top:15px;padding:12px 16px;font-size:14px;background:#fff3e6;border-left:3px solid var(--amber)}
+.caution p{margin-bottom:0}
+#bars{margin:12px 0}
+#bars>div{display:grid;grid-template-columns:146px 1fr 74px;gap:8px;align-items:center;font-size:13px;padding:4px 0}
+#bars .focus{font-weight:bold;color:var(--teal)}
+#bars b{text-align:right;font-variant-numeric:tabular-nums}
+#bars i,#bars em{display:block;height:9px;border-radius:0 4px 4px 0;background:#c5d9d4}
+#bars em{background:var(--teal)}
+@media(max-width:900px){.split{grid-template-columns:1fr;gap:20px}}
+@media(max-width:430px){#sessions{padding:12px}#bars>div{grid-template-columns:112px 1fr 65px;gap:4px;font-size:12px}}
 """
 
 SCRIPT = """
@@ -273,7 +324,55 @@ limit.oninput=()=>setCap(Number(limit.value));
 amount.onchange=()=>setCap(Number(amount.value));
 get("limits").hidden=!data[1].limits;
 get("limits").onclick=()=>setCap(7);
+const sessions=data[0].sessions;
+function showSplit(index) {
+  const {policies,turns,before,pin,protect}=sessions;
+  const choice=policies[index];
+  get("pickSplit").value=index;
+  for(const b of get("quick").children)b.setAttribute("aria-pressed",Number(b.value)===index);
+  get("outcome").textContent=choice.exposed?
+    choice.exposed+" of "+protect+" citations would still depend on the edited review":
+    "The Resilience4j edit no longer reaches the "+protect+" citations";
+  get("pairs").textContent=fmt(before.reduce((a,b)=>a+b))+" → "+fmt(choice.pairs)+
+    " edit and claim pairs across "+before.length+" proposals. Compared all "+policies.length+" two-session splits by repository.";
+  const groups=get("groups");groups.replaceChildren();
+  for(const value of ["A","B"]){
+    const line=add(groups,"p");add(line,"strong",value+"  ·  ");
+    line.append(Object.keys(choice.groups).filter(k=>choice.groups[k]===value).map(k=>k.split("/")[1]).join(", "));
+  }
+  get("adoption").textContent=choice.boundaries.length+" turns change context. That reaches "+choice.jobs+
+    " jobs and reopens "+choice.reopened+" historical conclusions. A new Pulsar review is still required.";
+  const bars=get("bars");bars.replaceChildren();
+  const maximum=Math.max(...before);
+  const label=t=>t.position+" · "+t.repo.split("/")[1];
+  turns.filter(t=>t.phase).forEach((t,i)=>{
+    const row=add(bars,"div",null,t.edited?"focus":"");
+    add(row,"span",label(t));
+    const bar=add(row,"i");bar.style.width=100*before[i]/maximum+"%";
+    add(bar,"em").style.width=100*choice.affected[i]/(before[i]||1)+"%";
+    add(row,"b",before[i]+" → "+choice.affected[i]);
+  });
+  const moves=get("moves");moves.replaceChildren();
+  for(const [to,old,next] of choice.boundaries){
+    add(moves,"p",label(turns[to-1])+" follows "+(next?label(turns[next-1]):"a fresh start")+" instead of "+label(turns[old-1]));
+  }
+  get("sessionPins").textContent="Session  "+pin+"\\nProposed partition  "+choice.digest;
+}
+if(sessions){
+  const pick=get("pickSplit"),policies=sessions.policies;
+  const best=policies.findIndex(p=>!p.exposed);
+  const smallest=policies.reduce((a,b)=>!b.exposed&&b.reopened<a.reopened?b:a,policies[best]);
+  for(const [text,index] of [["Keep Pulsar separate",best],["Fewest pairs",0],["Least to reopen",policies.indexOf(smallest)]]){
+    const button=add(get("quick"),"button",text);button.value=index;
+    button.onclick=()=>showSplit(index);
+  }
+  policies.forEach((p,i)=>{
+    add(pick,"option",(i+1)+" · "+fmt(p.pairs)+" pairs · "+p.exposed+" exposed").value=i;
+  });
+  pick.onchange=()=>showSplit(Number(pick.value));showSplit(best);
+}
 function draw(which,choice,keep=false) {
+  get("sessions").hidden=!!which||!sessions;
   const previous=keep?selected:null;
   tab=which;section=data[which?1:0];view=which===2?limitView(choice):section.choices[choice];
   affected=new Set(view.affected);missing=new Set(view.missing);

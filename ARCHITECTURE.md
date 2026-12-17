@@ -338,6 +338,9 @@ The v1 partition receipt binds the ordered grouping, scenarios, original history
 Future reachability conveys no support for the new answers.
 The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.
 Its [private review page](engine/python/factory_page.py) uses the shared offline document renderer to display verified paths, gaps and alternatives.
+The same export pins the publication inventory, session order, candidate effort edits, earlier citation and return positions in `session.json`.
+The [session reader](engine/python/session_review.py) replays the shared comparison and every two-session partition by repository, minimizing exposure within the requested adoption limit and citation constraint.
+The browser filters those checked results. Reconstructing the proposal references from source requires the factory importer.
 For each improvement under a reopening limit the export checks the rule on the full cohort and saves the proposed guard and plan.
 The [standalone limit reader](engine/python/replay_limits.py) pins the inventory and repeats the grouped optimization and graph comparison without executing draft source.
 The [attempt order example](engine/python/review_order.py) builds choices from project reports and checked receipts. It compares elapsed times separately from the output files cited by qualified refutations.
