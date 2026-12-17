@@ -96,7 +96,7 @@ class Submissions(unittest.TestCase):
             launch.update(run=protocol.identity("run", run), leg=2, cycle=n)
             row["before"] = protocol.request_id(row["signer"], row["request"])
             self.jobs.append(dict(id=f"private-name-{n}", run=run, status="passed",
-                                  submissionTurn=dict(leg=2, cycle=n, sessionSha256=digest(b"session")),
+                                  submissionTurn=dict(leg=2, cycle=n, sessionSha256=digest(encode(row["thread"]))),
                                   submissionThreadSha256=row["thread"]))
 
     def review(self, jobs, proposal=None):
@@ -134,6 +134,7 @@ class Submissions(unittest.TestCase):
             row["before"] = protocol.request_id(row["signer"], row["request"])
         self.jobs[3].pop("submissionThreadSha256")
         self.jobs[4]["submissionThreadSha256"] = digest(b"other thread")
+        self.jobs[4]["submissionTurn"]["sessionSha256"] = digest(b"other session")
         self.jobs[5].pop("submissionThreadSha256")
         self.jobs[5].pop("submissionTurn")
         result = self.review(self.jobs)
@@ -152,6 +153,7 @@ class Submissions(unittest.TestCase):
     def test_a_malformed_capture_cannot_become_a_turn_link(self):
         first = self.jobs[0]
         for broken in (dict(run=None), dict(submissionThreadSha256=False),
+                       *(dict(withheld=value) for value in (0, None, "", [], True)),
                        *(dict(submissionTurn=dict(first["submissionTurn"], **edit)) for edit in
                          (dict(cycle=True), dict(leg=2.0), dict(leg=0), dict(sessionSha256=None)))):
             with self.assertRaises(ValueError):
@@ -159,6 +161,10 @@ class Submissions(unittest.TestCase):
         for jobs in ([], [first, first], self.jobs[::-1]):
             with self.assertRaises(ValueError):
                 self.review(jobs)
+        for changed in (dict(submissionThreadSha256=digest(b"other")),
+                        dict(submissionTurn=dict(first["submissionTurn"], sessionSha256=digest(b"other")))):
+            with self.assertRaisesRegex(ValueError, "session and thread"):
+                self.review([first, dict(first, id="second", **changed)])
 
 
 if __name__ == "__main__":

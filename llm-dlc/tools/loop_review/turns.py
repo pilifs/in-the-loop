@@ -295,11 +295,8 @@ class SignedTurns:
         return cls(receipts, interruptions=interruptions), proposal
 
     def compare(self, proposal=None, openings=(), *, survey=False, jobs=None):
-        report = compare(self._rows, self.sha256, proposal, openings, survey=survey, jobs=jobs)
-        # The request is the only mutable part shared with a signed row.
-        for row in report["rows"]:
-            row["request"] = deepcopy(row["request"])
-        return report
+        """Supply local (number, role, text path, opening path) tuples for verification."""
+        return compare(self._rows, self.sha256, proposal, openings, survey=survey, jobs=jobs)
 
     def interruptions(self, since=0):
         if self._log is None:
@@ -344,6 +341,8 @@ def block(row, role, text, opening):
     if role not in ("prompt", "reply"):
         raise ValueError("choose prompt or reply")
     proof = bundle.read(Path(opening))
+    if type(proof) is not dict or "nonce" not in proof:
+        raise ValueError("invalid turn opening")
     expected = dict(schema=protocol.OPENING, signer=row["signer"], role=role, nonce=proof["nonce"])
     if proof != expected:
         raise ValueError("opening belongs to another turn or role")
@@ -355,6 +354,32 @@ def block(row, role, text, opening):
         if not raw.decode().strip() or b"\0" in raw:
             raise ValueError("expected nonempty UTF-8 prompt text")
     return protocol.commit(row["signer"], role, proof["nonce"], raw)
+
+
+def _check_openings(rows, edits, openings):
+    """Only local files can establish a disclosure. Reports contain no paths or nonces."""
+    checked = []
+    seen = set()
+    for item in openings:
+        if type(item) not in (tuple, list) or len(item) != 4:
+            raise ValueError("expected a turn, role, text path and opening path")
+        n, role, text, proof = item
+        if type(n) is not int or not 1 <= n <= len(rows) or role not in ("prompt", "proposal", "reply"):
+            raise ValueError("invalid turn or opening role")
+        if (n, role) in seen:
+            raise ValueError("repeated turn opening")
+        seen.add((n, role))
+        row = rows[n - 1]
+        if role == "proposal":
+            if n not in edits:
+                raise ValueError("no proposal for this turn")
+            actual = edits[n]
+        else:
+            actual = row["request"]["prompt"] if role == "prompt" else row["reply"]
+        if not actual or block(row, "reply" if role == "reply" else "prompt", text, proof) != actual:
+            raise ValueError(f"no matching {role} at turn {n}")
+        checked.append(dict(number=n, role=role))
+    return checked
 
 
 def portable_decisions(tape, blocked=None):
@@ -476,12 +501,14 @@ class Forks:
 
 def compare(rows, sha, proposal=None, openings=(), *, survey=False, jobs=None):
     """Replay independent chains. No observation can satisfy a different request, even on one thread."""
+    proposal = deepcopy(proposal)
     forks = Forks(rows)
     edits, changes = forks._trial(proposal, True)
+    checked = _check_openings(rows, targets(proposal, len(rows)), openings)
     decisions = []
     for i, source in enumerate(rows):
         outcome, prior = changes.get(i, forks._baseline[i])
-        row = dict(source, outcome=outcome, blockedBy=prior,
+        row = dict(source, request=deepcopy(source["request"]), outcome=outcome, blockedBy=prior,
                    historicalReply=source["reply"] if outcome == "recorded" else None,
                    after=None if prior or source["gap"] else edits.get(i, source["before"]))
         if source["gap"] and not prior:
@@ -494,7 +521,7 @@ def compare(rows, sha, proposal=None, openings=(), *, survey=False, jobs=None):
                    interrupted=sum(r["status"] == "interrupted" for r in rows))
     schema = "factory-turn-review/v2" if type(proposal) is list else "factory-turn-review/v1"
     report = dict(schema=schema, historySha256=sha, proposal=proposal,
-                  openings=list(openings), summary=summary, rows=decisions)
+                  openings=checked, summary=summary, rows=decisions)
     if survey:
         report["survey"] = forks.survey()
         losses = report["survey"]["lostReplies"]
@@ -786,23 +813,7 @@ def run(args, offline):
         proposal = _merge(len(selection), proposal, additions)
     edits = targets(proposal, len(selection))
 
-    openings = []
-    for number, role, text, proof in args.open or ():
-        row = selection.turn(int(number))
-        if role == "proposal":
-            if row["number"] not in edits:
-                raise ValueError("no proposal for this turn")
-            expected = block(row, "prompt", text, proof)
-            actual = edits[row["number"]]
-        else:
-            expected = block(row, role, text, proof)
-            actual = row["request"]["prompt"] if role == "prompt" else row["reply"]
-        if expected != actual:
-            raise ValueError(f"no matching {role} at turn {number}")
-        checked = dict(number=row["number"], role=role)
-        if checked in openings:
-            raise ValueError("repeated turn opening")
-        openings.append(checked)
+    openings = [(int(n), role, text, proof) for n, role, text, proof in args.open or ()]
     report = selection.compare(proposal, openings, survey=args.survey, jobs=args.jobs)
     if args.trace or args.save_journal or args.check_journal:
         from . import turn_journal

@@ -362,6 +362,7 @@ The [job reader](llm-dlc/tools/viewer_snapshot/job_history.py) checks typed agre
 For marked jobs with a session, the private capture also computes a thread commitment comparable with a local signed turn.
 The [turn comparison](llm-dlc/tools/loop_review/turns.md#which-jobs-came-from-the-affected-turns) accepts an independently pinned job capture with `turns --jobs HISTORY SHA256`.
 [Lineage](llm-dlc/tools/loop_review/lineage.py) binds work cycles by exact run, leg and cycle, excluding summaries.
+Where both job-session and thread commitments are supplied, each must correspond to just one value of the other across the capture.
 The [Rust matcher](engine/src/bindings.rs) rejects competing source coordinates before comparing thread commitments.
 The [graph](engine/src/dependencies.rs) counts downstream jobs and passes over the same paths as the reply survey, excluding unsupported original replies.
 The report identifies local submission claims by capture position and records missing results separately. Neither the turn signature nor a matching thread authenticates a job.
@@ -782,7 +783,7 @@ The [engine](engine/src/turns/survey.rs) connects the last writer of each sessio
 The [Rust prompt index](engine/src/turns/forks.rs) establishes the unedited decisions and groups connected sessions and runs before replaying replacements.
 A later edit blocked by an earlier one contributes a proposed commitment but no effect or reply. Each complete report checks the sparse result against an unpartitioned replay.
 A [shared fork](llm-dlc/tools/loop_review/turns.md#send-a-fork-without-disclosing-the-prompts) carries the signed frames in order and the reviewer’s proposed commitment under a separate file digest.
-The recipient recomputes the consequences and checks any disclosures locally.
+The recipient recomputes the consequences. The command and script both submit local text and proof paths to the comparison, which checks each disclosure before reporting its position and role.
 Only the [projection](llm-dlc/tools/loop_review/turn_page.py) appears in the browser. No model provider attests to these records.
 [Session review](llm-dlc/tools/loop_review/sessions.md) uses the watcher’s [handover rule](llm-dlc/tools/handover_policy.py) at recorded queue starts.
 New handover records distinguish an already compacted session from an unavailable count with an explicit flag.

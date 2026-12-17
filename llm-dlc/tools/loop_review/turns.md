@@ -46,6 +46,10 @@ PY
 ```
 
 The selection retains the original receipt bytes in memory. Edits and reports do not change them.
+Opening a fork authenticates the original observations. Use `compare` to check whether an edit has the context it needs.
+To verify disclosed text, pass local files in `history.compare(edit, openings=[(2, "proposal", text_path, proof_path)])`.
+Use an integer turn number and the same roles as [the command](#verify-a-selection).
+The result keeps a copy of the edit and lists just the verified numbers and roles. A list copied from an earlier report cannot stand in for the files.
 The lower-level `unpack` checks the transport only. Always verify its receipts before relying on a result.
 For a growing input where only incomplete receipts need to be kept, use the [streaming producer](#produce-updates-as-receipts-arrive).
 
@@ -247,6 +251,8 @@ A link requires a unique signed work cycle in the selection with the exact run c
 Its observed thread must agree with the submitting session under the same thread encoding.
 A summary never competes with a work cycle. Competing work attempts disqualify the coordinate even if one thread matches.
 A missing thread on either side, an older capture without comparable commitments or a different thread leaves the job unlinked.
+In a new capture, the private job-session digest and thread commitment come from the same submitted name.
+The reader rejects conflicting pairs across the capture. It cannot check the name itself or infer an absent commitment from another job.
 The reader never guesses a run alias or uses arrival times.
 These are local claims. A session override, omitted attempt or client that discards the marker can limit attribution.
 The signed frames attest only to the client observation. A match does not attest to a specific command or job execution.
@@ -400,6 +406,8 @@ An adjacent attempt must name the exact previous receipt, and a completed turn m
 A missing parent's digest cannot name another known receipt anywhere in the selection, including a later turn.
 Two different missing predecessors cannot share a digest.
 A repeated signing key, a thread claimed by two sessions or a contradictory parent invalidates the selection before replay.
+If a client fails before binding its first thread, a retry can also be numbered one. Version 1 cannot order both receipts together.
+Keep both observations and report the missing context if you review a smaller selection.
 A change, interruption or missing context blocks later turns in that session and, where reported, that run.
 The reader cannot discover other dependencies such as files shared by independent runs.
 

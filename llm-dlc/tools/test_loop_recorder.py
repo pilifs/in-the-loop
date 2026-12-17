@@ -10,6 +10,44 @@ from loop_review import digest, encode, native, turn_capture, turn_protocol as p
 
 
 class RecorderTests(TestCase):
+    def test_reports_detach_edits_and_check_openings_against_the_actual_selection(self):
+        receipts, edit = turns.example()
+        history = turns.SignedTurns(receipts)
+        proposal = [edit, dict(edit, at=4)]
+        report = history.compare(proposal)
+        before = encode(report)
+        edit["at"] = 1
+        proposal.pop()
+        self.assertEqual(encode(report), before)
+        for bad in (dict(number=1, role="prompt"), dict(number=777, role="reply"),
+                    (True, "prompt", "", ""), (2, "proposal", "", ""), (6, "reply", "", "")):
+            with self.assertRaises(ValueError):
+                history.compare(edit, [bad])
+
+        with TemporaryDirectory() as folder, mock.patch.dict("os.environ", {"FEATURE_LOOP_TURN_RUN": ""}):
+            root = Path(folder)
+            turn = SimpleNamespace(attempt=root / "local.log", cwd=root, session="example")
+            with ExitStack() as stack:
+                turn_capture.Observer(stack, turn, 1, {}, ["absent-example", "original"],
+                                      "gpt-example", "high", Path(__file__))
+            selection = turns.SignedTurns([(root / "local.turn.loop").read_bytes()])
+            original, changed, proof = root / "original", root / "changed", root / "local.prompt.open"
+            original.write_bytes(b"original")
+            changed.write_bytes(b"changed")
+            candidate = dict(at=1, prompt=turns.block(selection.turn(1), "prompt", changed, proof))
+            blocks = [(1, "prompt", original, proof), (1, "proposal", changed, proof)]
+            checked = selection.compare(candidate, blocks)
+            self.assertEqual(checked["openings"], [dict(number=1, role=r) for r in ("prompt", "proposal")])
+            self.assertNotIn(str(root).encode(), encode(checked))
+            with self.assertRaisesRegex(ValueError, "repeated"):
+                selection.compare(candidate, blocks * 2)
+            changed.write_bytes(b"changed\n")
+            with self.assertRaisesRegex(ValueError, "no matching proposal"):
+                selection.compare(candidate, blocks)
+            proof.write_bytes(b"{}\n")
+            with self.assertRaisesRegex(ValueError, "invalid turn opening"):
+                selection.compare(candidate, blocks)
+
     def test_fork_transport_preserves_every_signed_byte_until_authentication(self):
         receipts, a = turns.example()
         # Include a signed start without its second frame.

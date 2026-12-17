@@ -78,7 +78,7 @@ def _submission(job):
     if (type(turn) is not dict or set(turn) != {"leg", "cycle", "sessionSha256"}
             or any(type(turn[k]) is not int or not 1 <= turn[k] <= 999999999 for k in ("leg", "cycle"))
             or not isinstance(run, str) or not JOB_ID.fullmatch(run)
-            or job.get("invalid") or job.get("withheld")):
+            or job.get("invalid", False) is not False or job.get("withheld", False) is not False):
         raise ValueError("invalid job submission turn")
     if turn["sessionSha256"] is not None:
         bundle.unhex(turn["sessionSha256"])
@@ -131,12 +131,20 @@ def submissions(jobs, report, baseline, index):
         return keys.setdefault(key, len(keys)), contexts.setdefault(thread, len(contexts)) if thread else None
 
     sources, claims = [], []
+    sessions, threads = {}, {}
     for row in report["rows"]:
         launch = row["request"]["launch"]
         sources.append(link((launch["run"], launch["leg"], launch["cycle"]), row["thread"])
                        if launch and launch["kind"] == "cycle" else None)
     for fact in facts:
         marker = _submission(fact)
+        if marker and (thread := marker[1]) is not None:
+            # Both names derive from the same submitted session. An older
+            # capture with only one name cannot inherit a thread this way.
+            session = fact["submissionTurn"]["sessionSha256"]
+            if (sessions.setdefault(thread, session) != session
+                    or threads.setdefault(session, thread) != thread):
+                raise ValueError("inconsistent submission session and thread commitments")
         claims.append((link(*marker) if marker else None, fact.get("status") == "passed"))
     survey = report.get("survey")
     if index:

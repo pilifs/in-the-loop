@@ -4,6 +4,19 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Which disclosures did the reviewer check?
+
+The script accepted a claimed reply opening for turn 777 of the eight-turn selection.
+Reusing a proposal dictionary also let an edit at turn 4 overwrite the label of an earlier result computed for turn 2.
+The [comparison](../tools/loop_review/turns.md#review-a-selection-from-a-script) now keeps the proposal it evaluated and verifies local files for each disclosure.
+Both the checkout and the standalone reader accepted a stand-in prompt and its proposed replacement, then refused the replacement with one newline added.
+The original eight-turn report, coordinated fork and recovered journal still matched their pins.
+
+The [job link tests](../tools/test_loop_lineage.py) also reject a numeric zero in the withheld flag and contradictory pairs of private session and thread commitments.
+Four comparisons of a disposable two-job capture agreed across both checkout algorithms and a network-isolated reader.
+An independent stand-in run found a limit before a thread starts. A retry can reuse attempt number one.
+The reader still refuses to order those two receipts together. Establishing continuity would require an observer identity for the failed attempt.
+
 ## How much of a signed turn must Python decode?
 
 **Opening, checking, editing and exporting a 49,000-tool turn took 41 ms**, down from 182 ms with the previous release build.

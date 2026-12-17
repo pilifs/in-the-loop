@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T06:19:22.551Z",
-  "duration_seconds": 55235,
+  "ended": "2026-12-17T06:32:06.204Z",
+  "duration_seconds": 55999,
   "stats": {
-    "turns": 27,
-    "api_calls": 4519,
-    "tool_calls": 8075,
+    "turns": 28,
+    "api_calls": 4571,
+    "tool_calls": 8165,
     "tool_errors": 111,
-    "compactions": 26,
+    "compactions": 27,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 8897880,
-      "output_tokens": 1723403,
-      "cache_read_input_tokens": 1007770499,
+      "input_tokens": 9093499,
+      "output_tokens": 1745949,
+      "cache_read_input_tokens": 1016099247,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4073,
-    "Bash": 3730,
-    "apply_patch": 92,
-    "spawn_agent": 81,
+    "exec": 4117,
+    "Bash": 3768,
+    "apply_patch": 97,
+    "spawn_agent": 83,
     "followup_task": 66,
-    "send_message": 30,
+    "send_message": 31,
     "list_agents": 3
   },
   "files_touched": [
@@ -90,6 +90,7 @@
     "llm-dlc/tools/loop_review/impact.py",
     "llm-dlc/tools/loop_review/implementation.md",
     "llm-dlc/tools/loop_review/implementation.py",
+    "llm-dlc/tools/loop_review/lineage.py",
     "llm-dlc/tools/loop_review/merkle.py",
     "llm-dlc/tools/loop_review/page.py",
     "llm-dlc/tools/loop_review/phases.md",
@@ -123,6 +124,7 @@
     "llm-dlc/tools/test_loop_causal.py",
     "llm-dlc/tools/test_loop_conditional.py",
     "llm-dlc/tools/test_loop_inventory.py",
+    "llm-dlc/tools/test_loop_lineage.py",
     "llm-dlc/tools/test_loop_recorder.py",
     "llm-dlc/tools/test_loop_supply.py",
     "llm-dlc/tools/test_runner_history.py",
@@ -497,24 +499,38 @@
     {
       "index": 26,
       "started": "2026-12-17T05:51:55.563Z",
-      "ended": "2026-12-17T06:19:22.551Z",
+      "ended": "2026-12-17T06:22:57.634Z",
       "turns": 1,
-      "api_calls": 141,
+      "api_calls": 146,
       "usage": {
-        "input_tokens": 295751,
-        "output_tokens": 50999,
-        "cache_read_input_tokens": 30285522,
+        "input_tokens": 297441,
+        "output_tokens": 56977,
+        "cache_read_input_tokens": 31764004,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 295081
+      "peak_context_tokens": 296714
+    },
+    {
+      "index": 27,
+      "started": "2026-12-17T06:22:57.641Z",
+      "ended": "2026-12-17T06:32:06.204Z",
+      "turns": 1,
+      "api_calls": 47,
+      "usage": {
+        "input_tokens": 193929,
+        "output_tokens": 16568,
+        "cache_read_input_tokens": 6850266,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 201709
     }
   ],
   "log": {
-    "sha256": "6e69048118d4a56751e7db07e9e56c78854cab032c1524b96812342fff57b9cd",
-    "bytes": 68301013,
-    "lines": 36734,
+    "sha256": "9a0f6c21e3b8340838db4724f4aaf4b264dcd8e2fa0800952b97e545069b91f0",
+    "bytes": 69725389,
+    "lines": 37126,
     "gzip_bytes": null,
-    "cutId": "47616cfb2d624923ff84439248c6cee640b945512e1619a6e127decb49346ee5",
+    "cutId": "2032d305dc9e924bdda38ac62f50392797b38c55b760cbe5606ff52d506f3f14",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1391,6 +1407,14 @@
       "summary": "Stream signed event arrays through the Rust turn rule",
       "body": "The engine consumes a bounded iterator of projected signals and rejects malformed suffixes. SignedTurns opens, compares and shares original frames without decoding each signal into Python. The witness still authenticates every original body. A 49,000-tool synthetic fork took 41 ms versus 182 ms before. Both readers agreed on 5,444 generated cases. A separate network-isolated reader reproduced a 300,012-event combined fork and rejected altered tool commitments. Debug and release engine tests, cost lint, 27 workflow cases and all 3,156 selected tests passed.",
       "log_sha256": "6e69048118d4a56751e7db07e9e56c78854cab032c1524b96812342fff57b9cd"
+    },
+    {
+      "change_id": "zqmmxzxpzkztpnwltxtllrzttqtlwkqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify turn disclosures before crediting them in script reports",
+      "body": "Check each local opening against the original turn or detached proposal and reject contradictory submission identities and mistyped withheld flags. The checkout and standalone reader agreed on four linked comparisons and refused a one-byte change to an opened edit. Existing prompt and journal pins matched. All 174 changed targets passed with 2,997 tests and the cost inventory lint passed.",
+      "log_sha256": "9a0f6c21e3b8340838db4724f4aaf4b264dcd8e2fa0800952b97e545069b91f0"
     }
   ],
   "logs": {
@@ -2372,6 +2396,15 @@
       "lines": 36734,
       "gzip_bytes": null,
       "cutId": "47616cfb2d624923ff84439248c6cee640b945512e1619a6e127decb49346ee5",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "9a0f6c21e3b8340838db4724f4aaf4b264dcd8e2fa0800952b97e545069b91f0": {
+      "url": null,
+      "bytes": 69725389,
+      "lines": 37126,
+      "gzip_bytes": null,
+      "cutId": "2032d305dc9e924bdda38ac62f50392797b38c55b760cbe5606ff52d506f3f14",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }
