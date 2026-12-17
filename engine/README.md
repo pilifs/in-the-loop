@@ -1397,6 +1397,42 @@ It compares the retained cursor with a complete rebuild from the decoded plan an
 It then supplies the committed acknowledgement and requires exact packet equality.
 These measurements exclude consensus, reading the files and network transfer.
 
+### Reopen a replicated delivery outside the factory
+
+A teammate can replay a [rehearsal export](../llm-dlc/tools/loop_review/recovery.md#check-the-replicated-frames) with the engine crate alone.
+The [delivery example](examples/delivery.rs) asks what the worker could still acknowledge if evidence for one output were missing.
+It accepts a complete delivery journal of up to 64 MiB, its independently verified file digest and the selected effect ID.
+No signature verification, network, publication or new delivery takes place in this example.
+
+Obtain the digest and effect from an independent check of the signed input and both journals.
+For example, in the review directory with the variables from the rehearsal, select the relevant numbered job.
+
+```sh
+python3 reader.pyz verify "$package" "$review" --publisher "$pin" \
+  --inbox-journal "$out/recovered.json" --expect-journal "$end" \
+  --engine-journal "$out/delivery.itl" --job "$job" > "$out/checked.json"
+```
+
+Set `effect` to the supported job’s `shadowDelivery.effect` and `file_sha256` to `engineJournalSha256` in the checked JSON.
+Use these on the machine with the Rust crate. The journal and the two commitments suffice for the following check.
+Keep them private.
+
+```sh
+cargo build --release --locked --offline --manifest-path engine/Cargo.toml --example delivery
+engine/target/release/examples/delivery "$out/delivery.itl" "$file_sha256" "$effect"
+```
+
+The reader checks the exact file before taking the stream name and plan from its header.
+It reproduces every committed event, request, effect position and resulting state and requires a complete delivery.
+It then forks immediately before the acknowledgement of the selected output.
+The child removes just that observation and checks that the rule refuses the acknowledgement without emitting any further work.
+It reconciles the inventory up to that instant. The other files in the group are visible but still pending.
+Later requests on this branch remain unissued. The reader never supplies their historical replies to the changed branch.
+
+The result names both the stable effect ID and its original batch digest, zero-based issue offset and ordinal.
+`refusedAt` is the zero-based offset of the changed acknowledgement. The four counts cover the full plan.
+This simulates missing evidence. A file which was actually lost or an external action with an uncertain outcome needs separate investigation.
+
 ### Restore a snapshot and check the tail
 
 Call `Journal::snapshot` with a new, empty output at a committed boundary.

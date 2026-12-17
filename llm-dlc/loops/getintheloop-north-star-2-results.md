@@ -4,6 +4,23 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## What could a worker acknowledge if one output were missing?
+
+**A [standalone Rust reader](../../engine/README.md#reopen-a-replicated-delivery-outside-the-factory) reopened the journal recovered from three peers and forked it once per delivery.**
+The original journal acknowledged 213 outputs in 14 groups.
+Withholding just the output for job 003296 from the seventh group made the rule refuse the acknowledgement at offset 13.
+The first 96 outputs remained acknowledged. Fifteen others were visible with no acknowledgement, one lacked evidence and 101 later deliveries had no request on this branch.
+The historical replies to those later deliveries were left unused.
+This branch differs from the process interruption during publication, where the worker had written only 14 files in the group.
+
+The same reader checked a second journal for a warning threshold of 1.2 and groups of 64.
+Independent restoration and another 500 simulated interruptions with seed 18 reproduced that second journal, SHA-256 `3f7220bdbcd1295387dd92581107f90d28df0b5418ef09f18f256f2d5b3816e9`.
+Replaying it against the original policy stopped before export.
+Both journals covered 213 effects. Across 426 edits, each refusal identified just the removed output during reconciliation and preserved the state before the edit.
+The reported counts and original effect positions all matched an independent enumeration of the two logical packets.
+The reader rejected 96 incorrect pins, absent effects, truncated or extended files and altered frames, including changes supplied with recomputed digests.
+These are local experiments on recorded requests. The reviewer's independent check of the signed import and its projections supplies the trusted file digest.
+
 ## Can a teammate replay the bytes that survived the loss of a leader?
 
 **Three local peers, a fresh ensemble restored from the interrupted delivery, and 500 simulated interruptions produced the same 122,030-byte engine journal.**
