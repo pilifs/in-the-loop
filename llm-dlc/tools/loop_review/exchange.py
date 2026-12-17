@@ -114,7 +114,11 @@ def journal(path, schema):
                 raise OSError("incomplete witness journal write")
             remaining = remaining[written:]
         os.fsync(stream.fileno())
-        head, sequence = digest(raw), sequence + 1
+        # The protocol can consume the link only after durability. A
+        # failure leaves the last confirmed position and poisons publish.
+        published = digest(raw)
+        publish.link = (sequence, head, published)
+        head, sequence = published, sequence + 1
         ready = True
 
     # A file sync alone cannot make a new directory entry durable. Create
@@ -125,6 +129,7 @@ def journal(path, schema):
         with open(path.name, "xb", buffering=0,
                   opener=lambda name, flags: os.open(name, flags, 0o600, dir_fd=folder)) as stream:
             os.fsync(folder)
+            publish.link = None
             yield pin, publish
     finally:
         os.close(folder)
@@ -169,14 +174,14 @@ def run(args):
     with journal(args.out, witness.FRAME) as (pin, publish):
         publish(dict(challengeSha256=digest(encode(request)), candidates=[item for item, _ in programs]))
         print("Registered", len(programs), "attempts · witness fingerprint", pin, flush=True)
-        protocol = witness.Exchange(len(programs), 1, report=False)
+        protocol = witness.Exchange(len(programs), 1, report=False, stream=publish)
         subject = digest(encode(questions))
         for number, (item, program) in enumerate(programs, 1):
-            protocol.start(number, 1, subject)
             publish(dict(start=number, programSha256=item["programSha256"]))
+            protocol.start(number, 1, subject)
             event = response(program, item, questions)
-            protocol.finish(event, item, questions)
             publish(event)
+            protocol.finish(event, item, questions)
             print(f"Attempt {number} · {event['status']} · {event['elapsedNs']/1e6:.1f} ms", flush=True)
     _, responses = witness.inspect(args.out.read_bytes(), request, pin)
     return int(len(responses) != len(programs))

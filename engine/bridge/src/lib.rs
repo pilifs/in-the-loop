@@ -10,6 +10,7 @@ use std::sync::{Arc, Mutex};
 
 mod budgets;
 mod evidence;
+mod feed;
 mod inbox;
 mod limits;
 mod observations;
@@ -41,6 +42,7 @@ fn digest(s: &str) -> Option<[u8; 32]> {
 }
 
 enum Prepared {
+    Exchange(feed::Exchange),
     Capture(observations::Capture),
     Evidence(itl_engine::evidence::Index),
     Inbox(inbox::Review),
@@ -55,6 +57,7 @@ enum Prepared {
 
 #[derive(Deserialize)]
 enum Prepare {
+    Exchange(exchange::Plan, String),
     Capture(Option<String>),
     Evidence(Vec<evidence::Pair>),
     Inbox(inbox::Selection),
@@ -87,6 +90,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let table = match serde_json::from_slice(bytes).ok()? {
+            Prepare::Exchange(plan, key) => Prepared::Exchange(feed::Exchange::new(plan, &key)?),
             Prepare::Capture(resume) => Prepared::Capture(observations::Capture::new(resume)?),
             Prepare::Evidence(rows) => Prepared::Evidence(evidence::prepare(rows)?),
             Prepare::Inbox(selection) => Prepared::Inbox(inbox::Review::prepare(selection)?),
@@ -133,7 +137,7 @@ enum Operation<'a> {
     VerifyFirst(u64, evidence::Proof),
     CommonPrefix(u64),
     VerifyBoundary(u64, evidence::Side, evidence::Side),
-    Exchange(exchange::Plan, exchange::State, exchange::Input),
+    Exchange((u64, String, String), exchange::Input),
     Bindings(Vec<bindings::Record>, Vec<bindings::Record>),
     Propose(usize, Option<delivery::Inventory>),
     Inspect(usize, delivery::Inventory),
@@ -182,6 +186,9 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
     let table = REGISTRY.lock().map_err(|_| Error::TooLarge)?
         .tables.get(&handle).cloned().ok_or(Error::Unknown(0))?;
     let (graph, op) = match (table.as_ref(), op) {
+        (Prepared::Exchange(feed), Operation::Exchange(link, input)) => {
+            return feed.accept(link, input).ok_or(Error::Unknown(0));
+        }
         (Prepared::Capture(stream), Operation::Capture(op)) => return stream.apply(op).ok_or(Error::Unknown(0)),
         (Prepared::Evidence(index), Operation::CommonPrefix(peer)) => {
             let other = REGISTRY.lock().map_err(|_| Error::TooLarge)?
@@ -304,7 +311,6 @@ pub unsafe extern "C" fn itl_query_v1(
             }
             Operation::VerifyEvidence(proof) => serde_json::to_vec(&evidence::verify(proof, None)?).ok(),
             Operation::VerifyFirst(mask, proof) => serde_json::to_vec(&evidence::verify(proof, Some(mask))?).ok(),
-            Operation::Exchange(plan, state, input) => serde_json::to_vec(&plan.advance(state, input)).ok(),
             Operation::Bindings(expected, observed) => serde_json::to_vec(&bindings::check(&expected, &observed)).ok(),
             Operation::Baseline(rows, uses) => {
                 serde_json::to_vec(&precedence::baseline::project(&rows, &uses).ok()?).ok()

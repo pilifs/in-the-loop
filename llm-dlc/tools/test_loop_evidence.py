@@ -195,10 +195,12 @@ class SignedRecords(unittest.TestCase):
             path = Path(root) / "interrupted"
             with exchange.journal(path, witness.FRAME) as (pin, publish):
                 publish(dict(attempts=1))
+                registered = publish.link
                 with patch.object(os, "fsync", side_effect=OSError("lost acknowledgement")):
                     with self.assertRaisesRegex(OSError, "lost acknowledgement"):
                         publish(dict(start=1))
                 prefix = path.read_bytes()
+                self.assertEqual(publish.link, registered)
                 with self.assertRaisesRegex(ValueError, "uncertain"):
                     publish(dict(completed=True))
                 self.assertEqual(path.read_bytes(), prefix)

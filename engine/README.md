@@ -731,11 +731,21 @@ A recorded failure settles the request and skips the remaining rounds of this at
 The rule supports [pending recovery](#recover-pending-effects) with original effect IDs.
 An out-of-order input, repeated start or wrong answer leaves the position and any outstanding request intact.
 
-The adapter must establish order, authenticity and the meaning of a subject before calling the rule.
+For a separately committed stream, [`journal::Feed`](src/journal/feed.rs) owns the state and outstanding groups for any `SingleFlight` rule.
+Open it with the digest of record zero, the registration. Supply a `Link` and the corresponding typed event to `accept` for each subsequent record.
+The feed checks the offset and prior record digest before applying the event.
+A duplicate, skipped position or conflicting link consumes the view. A rule refusal still occupies its ordered position.
+The issuing record digest serves as the batch ID in `requests(run)`. Always use the original signed record when replaying the stream.
+
+The adapter must establish authenticity, the binding of each event to its record and the meaning of a subject before calling the rule.
+The feed checks the supplied commitments. It never sees signing keys or dispatches work.
 In [factory reviews](../llm-dlc/tools/loop_review/proposal.md#follow-a-review-as-records-arrive) Ed25519 covers each record, including the sequence number and previous record digest.
 The script rebuilds the registered program and checks every request, answer and report against that program and the reviewed inputs.
 The [conditional planner](src/conditional.rs) supplies the three rounds of dependent questions.
 The same exchange rule also drives single-round runner checks without an additional report.
+The [bridge](bridge/src/feed.rs) keeps one cursor per registration.
+The writer supplies a record link only after syncing the exact signed line. The offline reader supplies it after verifying the signature and canonical encoding.
+Each call submits the new link and event. The previous state stays in Rust.
 The original signed JSON lines remain the exchange evidence. No second local journal is required.
 
 Run `ITL_ENGINE=rust python3 engine/review_benchmark.py --follow` with the cached December inputs.

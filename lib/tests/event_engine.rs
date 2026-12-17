@@ -2366,6 +2366,42 @@ fn a_prepared_delivery_checks_the_whole_prefix_against_its_original_cut() {
 }
 
 #[test]
+fn authenticated_frames_keep_the_original_request_through_refusals_and_replay() {
+    use exchange::{Error, Input::*, Plan, Request, State::*};
+    use journal::{Feed, Link};
+    let plan = Plan { attempts: 2, rounds: 1, report: false };
+    let start = || Feed::open(plan, 2, [0; 32]).unwrap();
+    let link = |i: u8| Link { offset: u64::from(i), previous: [i - 1; 32], digest: [i; 32] };
+    let request = Request { attempt: 1, round: 1, subject: [44; 32] };
+    let event = |run, input| Event { run, input };
+    let first = event(0, Start(request));
+    assert!(Feed::open(plan, 0, [0; 32]).is_err());
+    assert!(start().accept(link(1), event(2, Start(request))).is_err());
+    assert!(start().accept(Link { previous: [9; 32], ..link(1) }, first).is_err());
+    assert!(start().accept(Link { offset: 2, ..link(1) }, first).is_err());
+    for _ in 0..2 {
+        let (cursor, result) = start().accept(link(1), first).unwrap();
+        assert_eq!(result, Ok(Pending(request)));
+        let (cursor, _) = cursor.accept(link(2), event(1, Start(request))).unwrap();
+        let (cursor, result) = cursor.accept(link(3), event(0, Finish(Some([9; 32])))).unwrap();
+        assert_eq!(result, Err(Error::WrongSubject));
+        assert_eq!(cursor.head().next, 4);
+        assert!(cursor.slots().eq([0, 1]));
+        for i in 0..2 {
+            let (key, effect) = cursor.requests(i).next().unwrap();
+            assert_eq!(*effect, request);
+            assert_eq!(key.batch, digest_hex([1 + i as u8; 32]));
+            assert_eq!((key.offset, key.ordinal), (u64::from(i + 1), 0));
+        }
+        let (cursor, _) = cursor.accept(link(4), event(1, Finish(None))).unwrap();
+        assert!(cursor.slots().eq([0]));
+        let (cursor, _) = cursor.accept(link(5), event(0, Finish(Some(request.subject)))).unwrap();
+        assert_eq!(cursor.slots().len(), 0);
+        assert!(cursor.accept(link(5), first).is_err());
+    }
+}
+
+#[test]
 fn exchange_obligations_cannot_be_reordered_or_satisfied_by_a_sibling_request() {
     use exchange::{Error, Input::*, Plan, Request, State::*};
     let plan = Plan { attempts: 2, rounds: 2, report: true };

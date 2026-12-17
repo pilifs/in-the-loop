@@ -8,6 +8,8 @@ use std::path::Path;
 
 mod comparison;
 pub use comparison::Comparison;
+mod feed;
+pub use feed::{Feed, Link};
 mod pending;
 pub use pending::{Recovered, SingleFlight};
 pub mod simulation;

@@ -38,23 +38,29 @@ impl<R: SingleFlight> Projection<R> for Pending<R::Effect> {
 }
 
 impl<E> Pending<E> {
+    pub(super) fn observe<R: SingleFlight<Effect = E>>(
+        &mut self, input: &R::Input, receipt: super::Receipt<R>, batch: impl FnOnce() -> String,
+    ) -> io::Result<R::Decision> {
+        let at = receipt.at;
+        if R::settles(input, &receipt.decision) && self.0.remove(&at.run).is_none() {
+            return Err(invalid(format!("unmatched settlement at offset {}", at.offset)));
+        }
+        if !receipt.effects.is_empty() {
+            let issued = Issued {
+                batch: batch(), run: at.run, offset: at.offset, effects: receipt.effects,
+            };
+            if self.0.insert(at.run, issued).is_some() {
+                return Err(invalid(format!("overlapping requests at offset {}", at.offset)));
+            }
+        }
+        Ok(receipt.decision)
+    }
+
     fn apply<R: SingleFlight<Effect = E>>(
         &mut self, events: &[Event<R::Input>], group: Committed<R>, mut record: impl FnMut(R::Decision),
     ) -> io::Result<()> {
         for (event, receipt) in events.iter().zip(group.receipts) {
-            let at = receipt.at;
-            if R::settles(&event.input, &receipt.decision) && self.0.remove(&at.run).is_none() {
-                return Err(invalid(format!("unmatched settlement at offset {}", at.offset)));
-            }
-            if !receipt.effects.is_empty() {
-                let issued = Issued {
-                    batch: group.head.sha256.clone(), run: at.run, offset: at.offset, effects: receipt.effects,
-                };
-                if self.0.insert(at.run, issued).is_some() {
-                    return Err(invalid(format!("overlapping requests at offset {}", at.offset)));
-                }
-            }
-            record(receipt.decision);
+            record(self.observe::<R>(&event.input, receipt, || group.head.sha256.clone())?);
         }
         Ok(())
     }
@@ -68,7 +74,8 @@ impl<E> Pending<E> {
     }
 }
 
-/// The writer stays at the verified head for as long as the view exists.
+/// A local writer stays locked while this view exists. External feeds and
+/// simulations are projections and have no such lock.
 /// No effects are dispatched. Even an unsettled effect may have reached
 /// its sink. Check the independent inventory before deciding what to do.
 pub struct Recovered<R: SingleFlight, W = Journal<R>> {
@@ -96,7 +103,7 @@ impl<R: SingleFlight, W: AsRef<Owner<R>>> Recovered<R, W> {
             .flat_map(|row| requests(&row.batch, At { run: row.run, offset: row.offset }, &row.effects))
     }
 
-    /// Stop tracking pending requests and return to ordinary group commits.
+    /// Stop tracking requests and recover the underlying writer or feed.
     pub fn into_writer(self) -> W {
         self.writer
     }

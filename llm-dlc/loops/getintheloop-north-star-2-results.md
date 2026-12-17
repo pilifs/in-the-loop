@@ -4,6 +4,69 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Which signed request was interrupted?
+
+**A reader resumed a Tika comparison at record 13 with one outstanding request and verified the remaining 3,906 bytes.**
+The [feed](../../engine/src/journal/feed.rs) identifies that request by the digest of the signed start, sequence 12 and ordinal zero.
+The start commits to the program and the exact questions. It does not establish whether a process ran.
+The writer supplies a link after sync. The offline reader verifies the signature before advancing the same Rust rule.
+A missing answer leaves the request open. A recorded failure settles it.
+
+An isolated standalone reader with no network, source checkout or candidate program reproduced the last four progress updates from the trusted prefix and two successor records.
+The [tests](../tools/test_loop_exchange.py) interrupt each of the nine requests in a three-attempt repair separately.
+A fresh signed warning proposal also reproduced across the two readers. Its generated patch passed `git apply --check`.
+
+The [progress stream](../tools/loop_review/proposal.md#follow-a-review-as-records-arrive) now includes `pendingRequest` while an answer is outstanding.
+Removing that field reproduced every earlier progress byte in the repair, Tika and Hop streams.
+The original signed files, final reports and prefix digests retain their identities.
+The new Tika and Hop progress digests are `29766fe8ebd4a066bf98766809a2d183905d05b2dfe4c1923bc616a561fedf14` and `3e4206f69cb4a761675d576be9643066ae02e5ad2c7454d0db762dcdc919ad5b`.
+The [nine-trial benchmark](../../engine/README.md#follow-signed-exchanges) on CPU 6 took a median 585 ms for Tika and 479 ms for Hop, including signature verification and progress encoding.
+The source reader took 957 ms and 736 ms. The journals were in memory. These times exclude startup, receipt transfer and separate worker evidence.
+
+## Can a checkpoint remember the exact work still owed?
+
+At `7da8183d112f` the [tracked writer](../../engine/README.md#recover-pending-effects) saves the original issuing positions and ordered payloads alongside state.
+The synthetic sample journal had 204,544 events across 512 slots in 200 commits and occupied 29,866,498 bytes.
+Its 74,755-byte checkpoint at commit 199 retained 128 open groups.
+The final 896 inputs left those groups open and added 128 more.
+All three readers printed the same 256 IDs and payloads with SHA-256 `4abfa2ea69c419a00a24ff8d4bc952b7bcc4820a340ece6495a6b558da0d4b0a`.
+
+| Writable restart | Median | Peak resident memory across timed trials |
+|---|---:|---:|
+| Project all decisions | 172.51 ms | 3,148 KiB |
+| Authenticate all frames and replay the tail | 83.50 ms | 3,316 KiB |
+
+The [example](../../engine/examples/pending.rs) ran in separate release processes on CPU 6 of the shared Ryzen host.
+Each method had one warmup and five alternating timed trials with cached files, including lock, sync and request formatting.
+The trusted snapshot pin vouches for the earlier projection. Full replay remains necessary to audit those decisions.
+A separate Rust client checked 567 combinations of checkpoint and final head, 531 surviving final appends, 531 absences and 531 wrong attempts.
+It also rejected 13,704 single-bit changes, 1,713 truncations and 300 incomplete successor frames on a small fixture.
+
+## How much of a proposed capacity change can be justified?
+
+At `046a881e4be7` the [paired sweep](../tools/loop_review/capacity.md#compare-each-proposal-with-its-relaxation) compared 300 combinations of worker, CPU and memory limits on 4,031 recorded jobs.
+Covering visible demand outside tests raised a limit on 292 proposals.
+For 8 workers, 12 CPUs and 48 GiB the returned limits were 10 workers, 24 CPUs and 60 GiB.
+The minimum number of conflicts dropped from 127 to 15 and the minimum outside tests from 27 to zero.
+All 3,275 jobs outside tests still lacked enough evidence to establish preservation.
+
+The [benchmark](../../engine/review_benchmark.py) with `--protection` reproduced all 600 summaries and every outside coverage count against scalar comparisons.
+The prepared review took a median 132 ms over seven trials including sampled scalar checks. One timed source-only comparison took 3,325 ms.
+The full Rust-backed CLI took a median 326 ms over five fresh processes including the cached import, pin checks and JSON output.
+All timings used CPU 6. Git reconstruction and physical scheduling are outside the measurement.
+The ordinary report, fork and original sweep still match their pins.
+The [500-schedule calibration](../tools/loop_review/capacity.md#require-evidence-of-preservation) changed only its source inventory.
+It again found 5,211 conflicts hidden by incomplete reservations, with no false claim of preservation.
+
+## What can a fresh worker attachment establish?
+
+At `e7640e2a891f` the [shared step check](../tools/loop_review/observation.py) rejects a Boolean or floating-point zero as a process exit, a Boolean index, invalid wall times and loosely typed stop flags.
+The generic branch, handover check, Tika test counts and Hop measurements all reproduced from their original collector commits.
+The two standalone attachments for Tika and Hop matched their retained bytes. The four Hop observations retained their finite replay digest.
+The [earlier failed job](../tools/loop_review/branch.md#bring-an-attempt-back) still records zero executed tests and one skip.
+Its first blocker was the missing debugger interface in the prepared JDK. A verified debugger-capable JDK in the job's prepared inputs would justify another attempt.
+No failed job was resubmitted.
+
 ## Which poll first needs a new observation?
 
 **A 0.5-second threshold would have requested a stop on poll 6. At 0.72 seconds the same history runs out of evidence on poll 5.**

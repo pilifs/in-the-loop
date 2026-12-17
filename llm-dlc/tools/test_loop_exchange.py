@@ -51,6 +51,71 @@ class SignedProgress(unittest.TestCase):
             proposal.follow(BytesIO(self.raw), portable.append, selected=3, fingerprint=PIN, expected=demo.REVIEW)
         self.assertEqual(encode(portable), encode(updates))
 
+    def test_an_interrupted_request_has_the_same_identity_at_every_resume(self):
+        import json
+
+        updates = []
+        proposal.follow(BytesIO(self.raw), updates.append, selected=3, fingerprint=PIN)
+        outstanding = set()
+        for i, frame in enumerate(self.frames):
+            event = json.loads(frame)["body"]["event"]
+            if "kind" not in event:
+                self.assertNotIn("pendingRequest", updates[i])
+                continue
+            expected = dict(recordSha256=digest(frame[:-1]), sequence=i, ordinal=0,
+                            questionsSha256=event["questionsSha256"])
+            self.assertEqual(updates[i]["pendingRequest"], expected)
+            outstanding.add(expected["recordSha256"])
+            cut = b"".join(self.frames[:i+1])
+            partial = []
+            proposal.follow(BytesIO(cut), partial.append, selected=3, fingerprint=PIN)
+            self.assertEqual(partial[-1]["pendingRequest"], expected)
+            self.assertFalse(partial[-1]["complete"] or partial[-1]["ok"])
+            restored = []
+            proposal.follow(BytesIO(self.raw[len(cut):]), restored.append, selected=3, fingerprint=PIN,
+                            prefix=(BytesIO(cut), digest(cut)))
+            self.assertEqual(restored, updates[i:])
+        self.assertEqual(len(outstanding), 9)
+
+    def test_live_and_replayed_exchanges_follow_the_same_durable_records(self):
+        sha = digest(b"same question")
+        failure = dict(status="timeout", elapsedNs=4, exit=None, answers=None)
+        requests = []
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "live"
+            with exchange.journal(path, witness.FRAME) as (pin, publish):
+                publish(dict(registered=2))
+                protocol = witness.Exchange(2, 1, report=False, stream=publish)
+                for n in (1, 2):
+                    publish(dict(start=n))
+                    protocol.start(n, 1, sha)
+                    requests.append(protocol.pending)
+                    publish(failure)
+                    protocol.finish(failure, {}, {})
+                    self.assertIsNone(protocol.pending)
+                self.assertTrue(protocol.complete)
+            raw = path.read_bytes()
+        self.assertNotEqual(requests[0][0], requests[1][0])
+        for n, (record, offset, ordinal, subject) in enumerate(requests):
+            self.assertEqual((offset, ordinal, subject), (2*n + 1, 0, sha))
+            self.assertEqual(record, digest(raw.splitlines()[offset]))
+        for omit in (False, True):
+            _, _, frames = witness.open_frames(raw, pin)
+            next(frames)
+            protocol = witness.Exchange(2, 1, report=False, stream=frames)
+            next(frames)
+            if omit:
+                next(frames)
+                with self.assertRaises(ValueError):
+                    protocol.start(1, 1, sha)
+                self.assertIsNone(protocol.pending)
+            else:
+                protocol.start(1, 1, sha)
+                self.assertEqual(protocol.pending, requests[0])
+                with self.assertRaises(ValueError):
+                    protocol.finish(failure, {}, {})
+                self.assertEqual(protocol.pending, requests[0])
+
     def test_resume_rechecks_the_old_digest_and_the_link_across_the_cut(self):
         left, right = b"".join(self.frames[:10]), b"".join(self.frames[10:])
         original = []

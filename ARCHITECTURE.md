@@ -458,6 +458,9 @@ The [writer](llm-dlc/tools/loop_review/proposal_writer.py) records the numbered 
 The [reader](llm-dlc/tools/loop_review/proposal.py) rebuilds the program bytes, questions and consequences for every registered attempt without executing incoming code.
 The [exchange rule](engine/src/exchange.rs) advances one request at a time through the registered attempts for both live local comparisons and historical replay.
 The [adapter](llm-dlc/tools/loop_review/witness.py) authenticates the signed chain, binds responses to their programs and projects exact question commitments.
+A [Rust feed](engine/src/journal/feed.rs) owns ordered positions, per-slot exchange state and outstanding effects.
+It consumes one authenticated external record at a time, starting from the registration digest.
+The writer advances after file sync and the reader after signature verification. Both identify an outstanding request by the original signed start, sequence and ordinal.
 [Streaming review](llm-dlc/tools/loop_review/proposal.md#follow-a-review-as-records-arrive) reuses the active comparison and emits provisional progress after each checked frame.
 Acceptance waits for the end of the input, any final file pin and every registered attempt. A new reader can replay a pinned prefix and consume only the new records from its pipe.
 The [browser](llm-dlc/tools/loop_review/page.py) switches between the verified reports and their source diffs.

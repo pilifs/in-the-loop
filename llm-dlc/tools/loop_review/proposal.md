@@ -115,11 +115,14 @@ Each `factory-review-progress/v1` update includes the following fields.
 * `records`, `bytes` and `transcriptSha256` cover the prefix through this record, including all line endings. Retain the digest independently of the input file.
 * `attempts` shows each program digest, latest round and available counts. No source, job rows, arguments or answer values appear in the progress feed.
 * `next` names the expected start, answer, report or end of input. An answer can be missing even when the request was signed.
+* While an answer is outstanding, `pendingRequest` names the exact signed start. Its `recordSha256` covers the entire canonical record without the final LF. Together with the zero-based `sequence` and effect `ordinal` it identifies this request even if two attempts ask identical questions. The registration occupies sequence zero. Each start currently issues one request at ordinal zero.
+* `pendingRequest.questionsSha256` identifies the questions. A signed start leaves execution uncertain. Never retry a request on the strength of a missing completion.
 * `final: false` means provisional. Even after the last report the reader still needs EOF and must check any supplied `--expect` digest. A malformed record, trailing bytes or a pin mismatch stops the stream without a final result.
 * At EOF one additional line has `final: true`. Only that line has `ok`, `matched` and `complete`. A valid but incomplete prefix reports the outstanding obligation and exits 1. Selecting one attempt cannot hide omissions from a later attempt.
 
 Use `--resume FILE SHA256` after losing the reader. A new process authenticates and replays the prior file once.
 It emits one update at the supplied pin before accepting the first new record.
+An outstanding request keeps its original identity across the cut. A verified answer or recorded failure clears it.
 Supply only successor records on stdin. Duplicates, wrong parents and missing records break the chain.
 The stream accepts at most 64 MiB per line. Use ordinary file review for larger registrations, HTML, private attachments or forks.
 A trusted digest identifies one disclosed history. This local protocol cannot establish that no other history exists.

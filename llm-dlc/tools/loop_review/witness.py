@@ -1,5 +1,4 @@
 """Read a signed, bounded series of local runner exchanges without loading candidate code."""
-from itertools import chain
 import json
 
 from . import bundle, digest, encode, implementation, native
@@ -70,10 +69,10 @@ def _records(lines, fingerprint, schema):
             public.verify(signature, signed)
         except InvalidSignature:
             raise ValueError("invalid witness signature") from None
-        prior = digest(line)
+        parent, prior = prior, digest(line)
         event = body["unixNs"], body["event"]
         del line, record, signed, body
-        yield schema, fingerprint, event
+        yield schema, fingerprint, event, (index, parent, prior)
 
 
 def open_frames(raw, fingerprint=None, schema=None):
@@ -81,14 +80,32 @@ def open_frames(raw, fingerprint=None, schema=None):
     return open_lines(_lines(raw), fingerprint, schema)
 
 
+class _Frames:
+    """Keep the authenticated position together with the most recent returned event."""
+
+    def __init__(self, first, records):
+        self._first, self._records = first, records
+        self.link = None
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self._first is None:
+            _, _, event, self.link = next(self._records)
+        else:
+            (event, self.link), self._first = self._first, None
+        return event
+
+
 def open_lines(lines, fingerprint, schema=None):
     """Each input is one complete LF-delimited record with its LF removed."""
     records = _records(lines, fingerprint, schema)
     try:
-        kind, signer, first = next(records)
+        kind, signer, first, link = next(records)
     except StopIteration:
         raise ValueError("missing witness registration") from None
-    return kind, signer, chain((first,), (event for _, _, event in records))
+    return kind, signer, _Frames((first, link), records)
 
 
 def _verify(raw, fingerprint, schema=FRAME):
@@ -117,9 +134,18 @@ def _close(event, candidate, questions):
 class Exchange:
     """Follow one checked registration, including interrupted and failed attempts."""
 
-    def __init__(self, attempts, rounds, *, report):
+    def __init__(self, attempts, rounds, *, report, stream=None):
         self.plan = dict(attempts=attempts, rounds=rounds, report=report)
         self.state = {"Ready": dict(attempt=1, round=1)}
+        self.pending = self._feed = None
+        self._stream = stream
+        if stream is not None:
+            offset, parent, self._head = stream.link
+            if offset != 0 or parent is not None:
+                raise ValueError("expected a signed registration before the first request")
+            self._next = 1
+            if native.library():
+                self._feed = native.Prepared({"Exchange": [self.plan, self._head]})
 
     @property
     def complete(self):
@@ -137,13 +163,25 @@ class Exchange:
         self._apply("Report", number)
 
     def _apply(self, kind, value):
-        if native.library():
-            decision = native.query({"Exchange": [self.plan, self.state, {kind: value}]})
+        if self._stream is None:
+            # The unbound scalar rule can check a proposed transition in
+            # isolation. It has no issuing record and cannot return an ID.
+            self.state = self._portable(kind, value)
+            return
+        link = self._stream.link
+        if self._feed:
+            decision, pending = self._feed.query({"Exchange": [link, {kind: value}]})
             if "Err" in decision:
                 raise ValueError("unexpected exchange event: " + decision["Err"])
             self.state = decision["Ok"]
+            self.pending = pending
         else:
+            offset, previous, record = link
+            if (offset, previous) != (self._next, self._head):
+                raise ValueError("exchange does not follow the verified records")
+            self._next, self._head = offset + 1, record
             self.state = self._portable(kind, value)
+            self.pending = ([record, offset, 0, bytes(value["subject"]).hex()] if kind == "Start" else None)
 
     def _portable(self, kind, value):
         if self.complete:
@@ -176,7 +214,7 @@ def inspect(raw, request, pin, *, previous=None):
     if (set(plan) != {"challengeSha256", "candidates"} or plan["challengeSha256"] != digest(encode(request))
             or not isinstance(plan["candidates"], list) or not 1 <= len(plan["candidates"]) <= MAX_ATTEMPTS):
         raise ValueError("expected a registration for this exact review and challenge")
-    exchange = Exchange(len(plan["candidates"]), 1, report=False)
+    exchange = Exchange(len(plan["candidates"]), 1, report=False, stream=frames)
     subject = digest(encode(request["questions"]))
     attempts, responses = [], {}
     for number, candidate in enumerate(plan["candidates"], 1):

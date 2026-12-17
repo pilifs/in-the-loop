@@ -178,7 +178,7 @@ def evaluate(plan, confirm, respond, selected=None, reproduce=False, views=None)
     return attempts(_single(plan), confirm, respond, selected, reproduce, views)
 
 
-def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None, *, progress=None):
+def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None, *, progress=None, stream=None):
     if selected is not None and not 1 <= selected <= len(cases):
         raise ValueError("attempt outside the registered range")
     if reproduce and selected is None and len(cases) > 1:
@@ -190,11 +190,11 @@ def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None
             raise ValueError("candidate archive does not match its source and the version 1 adapter")
         attempts.append(_attempt(number, candidate))
         programs.append(program)
-    protocol = witness.Exchange(len(cases), len(KINDS), report=True)
+    protocol = witness.Exchange(len(cases), len(KINDS), report=True, stream=confirm if stream is None else stream)
 
     def notify():
         if progress is not None:
-            progress(protocol.state, attempts)
+            progress(protocol.state, protocol.pending, attempts)
 
     notify()
     for attempt, program, (_, compare) in zip(attempts, programs, cases, strict=True):
@@ -295,7 +295,8 @@ def _replay(source, publisher, openings, selected, reproduce, views, single, pag
                                                policy=plan.get("rules"))
         if encode(plan) != encode(combination.registration(plan["parents"], cases)):
             raise ValueError("combined registration differs from the derived programs")
-    summary, displayed = attempts(cases, confirm, lambda *_: take(), selected, reproduce, views, progress=progress)
+    summary, displayed = attempts(cases, confirm, lambda *_: take(), selected, reproduce, views,
+                                  progress=progress, stream=frames)
     if schema != FRAME:
         summary[kinds[schema]] = True
     if next(frames, None) is not None:
@@ -342,7 +343,7 @@ def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=No
             emit(pending)
         yield from lines(stream)
 
-    def progress(state, attempts):
+    def progress(state, outstanding, attempts):
         nonlocal pending
         # Only bounded counters, program identities and commitments leave
         # this process. Even an echoed diff can contain private source.
@@ -368,6 +369,10 @@ def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=No
                 upcoming["round"] = KINDS[data["round"] - 1]
         pending = dict(schema="factory-review-progress/v1", fingerprint=fingerprint, records=count, bytes=size,
                        transcriptSha256=transcript.hexdigest(), attempts=items, next=upcoming, final=False)
+        if outstanding is not None:
+            record, offset, ordinal, subject = outstanding
+            pending["pendingRequest"] = dict(recordSha256=record, sequence=offset, ordinal=ordinal,
+                                             questionsSha256=subject)
         if not resuming:
             emit(pending)
 
