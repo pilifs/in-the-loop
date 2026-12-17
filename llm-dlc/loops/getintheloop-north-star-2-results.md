@@ -4,6 +4,40 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Did an edit become cheaper or did a link disappear?
+
+**When a second client claimed the same work cycle, the count of affected passes fell from two to one. The missing job became ambiguous.**
+A disposable two-cycle feature loop used the stand-in client, submitted two builds and collected two passes in an isolated repository.
+A [growing comparison](../tools/loop_review/turns.md#follow-the-jobs-behind-a-growing-comparison) changed the first prompt and tracked both submissions.
+A separate stand-in supplied the competing signed observation. No live jobs or model requests were created.
+
+| Original receipts in order | Affected passes | Unlinked job | First new request |
+|---|---:|---|---:|
+| First cycle | 1 | 2 absent | 1 |
+| Second cycle | 2 | None | 1 |
+| Summary | 2 | None | 1 |
+| Competing first cycle | 1 | 1 ambiguous | 1 |
+
+All four reports matched full imports with Rust, Python and the standalone reader without network access.
+The four lines together had SHA-256 `3178d5a2134a00f9008abe9466da424c4b4afb48fd330ae3adb826b41edd96f4`.
+Each detailed selection reproduced its trace and survey in the isolated reader. The signatures establish local observations only.
+Both implementations also reproduced 107 pre-change comparison digests across 631 generated signed receipts and up to 4,096 alternatives, rejecting 300 invalid updates apiece.
+An earlier 4,031-job history supplied no turn commitments and all its jobs stayed unlinked.
+
+| [Generated signed review](../../engine/README.md#continue-a-prompt-sweep-across-new-observations) | Rust through Python | Source reader |
+|---|---:|---:|
+| Verify first 4,096 receipts | 872.00 ms | 781.87 ms |
+| Register 4,168 jobs and check 256 alternatives | 121.96 ms | 686.16 ms |
+| Check eight new receipts and encode the comparison | 2.68 ms | 316.42 ms |
+| Rebuild last report from 4,232 receipts | 963.50 ms | 1,220.27 ms |
+
+The last comparison linked 4,088 jobs, including 50 already unsupported. Another 64 were ambiguous and 16 lacked thread evidence.
+Changing all eight prompts affected 518 previously supported submissions, including 414 passes.
+Each column gives medians of three alternating processes on CPU 6 of the shared AMD Ryzen AI Max+ 395, Python 3.14.4 and rustc 1.99.1 release.
+Each update measurement is a median of 17 batches per process. The last report held 120,147 bytes.
+The [benchmark](../../engine/review_benchmark.py) uses `--prompt-updates --jobs`. It excludes synthetic signing, startup, storage and dispatch.
+The counts cover direct submission links within the selected history. They do not predict a replacement agent's work.
+
 ## What if the evidence for a link changes?
 
 The [sensor experiment](../../engine/examples/attribution.rs) matched 131,072 references to readings and then withdrew 65,536 when competing sources arrived.

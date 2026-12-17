@@ -199,7 +199,7 @@ def launches():
               "audit_all_ms", round(full, 3), "survey_sha256", digest(expected))
 
 
-def _signed_turns(count, sessions, *, skip=None, join_after=None):
+def _signed_turns(count, sessions, *, skip=None, join_after=None, launch=None):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from loop_review import turn_protocol, turns
 
@@ -215,7 +215,9 @@ def _signed_turns(count, sessions, *, skip=None, join_after=None):
         public = key.public_key().public_bytes_raw()
         q = dict(request, launch=None, session=digest(encode(["session", session])), parent=previous.get(session),
                  resume=thread if session in previous else None, attempt=1 + i // sessions)
-        if join_after is not None and i >= join_after:
+        if launch:
+            q["launch"] = launch(i)
+        elif join_after is not None and i >= join_after:
             q["launch"] = dict(run=digest(encode(["pair", session // 2])), leg=1, cycle=i + 1, kind="cycle")
         events = [["thread", thread], ["start"], ["message", reply], ["complete"]]
         result = dict(events=events, elapsedNs=7, exit=0, answer=reply, success=True, stream=digest(encode(events)))
@@ -275,13 +277,35 @@ def turn_updates():
           "last_from_scratch_ms", round(full, 3), "last_bytes", len(raw), "matches", report["unconfirmed"])
 
 
-def prompt_updates():
+def _submissions(prefix, sessions, unique):
+    """A fixed private inventory with later contenders for some of its coordinates."""
+    from loop_review import files, turn_protocol
+
+    def run(i):
+        session = i % sessions
+        return f"session-{session}" if i < prefix else f"pair-{session // 2}"
+
+    def launch(i):
+        if i >= unique:
+            i = prefix + i - unique
+        return dict(run=turn_protocol.identity("run", run(i)), leg=1, cycle=i + 1, kind="cycle")
+
+    jobs = [dict(id=f"job-{i:06d}", run=run(i), status="failed" if i % 5 == 0 else "passed",
+                 submissionTurn=dict(leg=1, cycle=i + 1, sessionSha256=digest(encode(["session", i % sessions]))),
+                 submissionThreadSha256=digest(encode(["thread", i % sessions]))) for i in range(unique)]
+    raw = files.frame(dict(schema=files.HISTORY, jobs=jobs, revision="a" * 40, sourceGaps=0))
+    return (files.Embedded(raw), raw[:64].decode()), launch
+
+
+def prompt_updates(*, linked=False):
     """One signed parent, then joins between previously independent sessions."""
     from loop_review import turns
 
     sys.addaudithook(offline)
     width, prefix = 8, 4096
-    receipts = _signed_turns(prefix + 17 * width, 64, skip=256, join_after=prefix)
+    unique = prefix + 9 * width
+    jobs, launch = _submissions(prefix, 64, unique) if linked else (None, None)
+    receipts = _signed_turns(prefix + 17 * width, 64, skip=256, join_after=prefix, launch=launch)
     edits = [dict(at=2 + i * 2, prompt=digest(encode(["replacement", i]))) for i in range(8)]
     proposals = []
     for mask in range(256):
@@ -289,12 +313,12 @@ def prompt_updates():
         proposals.append(group if len(group) > 1 else next(iter(group), None))
 
     def full(end):
-        return encode(turns.SignedTurns(receipts[:end]).sweep(proposals))
+        return encode(turns.SignedTurns(receipts[:end]).sweep(proposals, jobs=jobs))
 
     start_open = perf_counter_ns()
     history = turns.SignedTurns(receipts[:prefix])
     opened = perf_counter_ns()
-    watch = history.watch(proposals)
+    watch = history.watch(proposals, jobs=jobs)
     ready = perf_counter_ns()
     del history
     elapsed = []
@@ -304,8 +328,18 @@ def prompt_updates():
         watch.append(first, receipts[first:end])
         raw = encode(watch.sweep())
         elapsed.append((perf_counter_ns() - start) / 1e6)
-        if first == prefix and raw != full(end):
-            raise ValueError("first update differs from full sweep")
+        if linked:
+            # The first repeated cycle originally had no close. Its
+            # missing thread gives way to ambiguity, never to a match.
+            collisions = max(end - unique, 0)
+            unreadable = 16 if collisions else 17
+            report = json.loads(raw)["jobs"]
+            if (report["summary"]["linked"] != min(end, unique) - collisions - unreadable
+                    or len(report["unlinked"].get("ambiguous cycle", [])) != collisions
+                    or len(report["unlinked"]["missing thread commitment"]) != unreadable):
+                raise ValueError("a missing thread or competing cycle changed the expected counts")
+        if (first == prefix or linked and end == unique) and raw != full(end):
+            raise ValueError("update differs from full sweep")
     start = perf_counter_ns()
     expected = full(len(receipts))
     rebuilt = (perf_counter_ns() - start) / 1e6
@@ -314,6 +348,9 @@ def prompt_updates():
     result = json.loads(raw)
     if result["baseline"]["unconfirmed"] != 17 or result["choices"][-1]["fresh"] != len(edits):
         raise ValueError("missing incomplete observations or fresh requests")
+    if linked:
+        print("submission_counts", result["jobs"]["summary"], "ambiguous", len(result["jobs"]["unlinked"]["ambiguous cycle"]),
+              "last_lost", result["choices"][-1]["lostJobs"], "passes", result["choices"][-1]["lostPasses"])
     print("engine", "rust" if native.library() else "python", "prefix", prefix, "choices", len(proposals),
           "batches", len(elapsed), "width", width, "open_ms", round((opened - start_open) / 1e6, 3),
           "prepare_ms", round((ready - opened) / 1e6, 3), "append_and_encode_ms", round(median(elapsed), 3),
@@ -1017,8 +1054,8 @@ if __name__ == "__main__":
         turn_updates()
     elif sys.argv[1:] == ["--read-turn"]:
         read_turn()
-    elif sys.argv[1:] == ["--prompt-updates"]:
-        prompt_updates()
+    elif sys.argv[1:] in (["--prompt-updates"], ["--prompt-updates", "--jobs"]):
+        prompt_updates(linked="--jobs" in sys.argv)
     elif sys.argv[1:] == ["--prompt-sweep"]:
         prompt_sweep()
     elif sys.argv[1:] == ["--prompt-forks"]:
@@ -1048,4 +1085,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prompt-sweep | --prompt-updates | --prompt-forks | --turn-updates | --read-turn | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN | --handovers STARTS HISTORY RECEIPT]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prompt-sweep | --prompt-updates [--jobs] | --prompt-forks | --turn-updates | --read-turn | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN | --handovers STARTS HISTORY RECEIPT]")

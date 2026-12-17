@@ -5203,3 +5203,38 @@ fn growing_reference_inventory_matches_a_fresh_join_at_every_cut() {
         }
     }
 }
+
+#[test]
+fn signed_alternatives_require_a_complete_projection_before_revising_links() {
+    use bindings::Status;
+    use continuity::Occurrence;
+    use turns::{Observation, Watch};
+    let event = |id, complete: bool| Observation {
+        claim: Occurrence {
+            issuer: [id; 32], receipt: [id + 10; 32], stream: [id + 20; 32],
+            parent: None, resume: None, observed: complete.then_some([id + 30; 32]),
+            position: 1, complete,
+        },
+        launch: Some([80; 32]), before: [id + 40; 32],
+    };
+    let rows = [event(1, true), event(2, true), event(3, false)];
+    let links = vec![(Some((1, Some([31; 32]))), true), (Some((2, Some([32; 32]))), false)];
+    let edits = [vec![(0, [0; 32])]];
+    assert!(Watch::with_references(&rows, &edits, &[], links.clone()).is_none());
+    let mut watch = Watch::with_references(&rows[..1], &edits, &[Some(1)], links).unwrap();
+    let before = watch.summaries();
+    let head = watch.log().index().root().unwrap();
+    assert_eq!((before[1].lost, before[1].tagged), (1, 1));
+    assert!(watch.append(1, &rows[1..]).is_err());
+    assert!(watch.append_with_sources(1, &rows[1..], &[Some(1)]).is_err());
+    assert!(watch.append_with_sources(1, &[event(2, true), event(1, true)], &[Some(1), None]).is_err());
+    assert_eq!(watch.log().index().root().unwrap(), head);
+    assert_eq!(watch.summaries(), before);
+    watch.append_with_sources(1, &rows[1..], &[Some(2), Some(1)]).unwrap();
+    assert_eq!(watch.review().origins()[0], Err(Status::Ambiguous));
+    assert_eq!(watch.review().origins()[1].unwrap().offset, 1);
+    assert_eq!(watch.log().index().select(1, &[]).unwrap().positions, [2]);
+    let after = watch.summaries();
+    assert_eq!((after[1].lost, after[1].tagged), (1, 0));
+    assert_eq!(after[1].dependent, 2);
+}

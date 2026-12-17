@@ -341,6 +341,16 @@ The benchmark checks the first and last updates against full signature verificat
 It times opening the parent, preparing the comparison, the median update through JSON encoding, and rebuilding the last sweep from the start.
 It excludes generation, signing, interpreter startup, disk and dispatch.
 
+To track a fixed set of references, use `Watch::with_references` with a nonempty inventory and one optional coordinate per turn.
+The importer assigns the same integer to the same source coordinate across all batches. Pass `None` for turns outside that inventory.
+Each reference names a coordinate and an optional observed thread commitment, or lacks a coordinate entirely. Tag the subset to count separately.
+Use `append_with_sources` for each subsequent batch. The writer requires a complete coordinate projection and takes the source context from the receipt.
+`review().origins()` exposes each reference's current disposition. `summaries()` includes both loss counts at that same cut.
+
+Add `--jobs` to either benchmark command to include 4,168 synthetic submissions.
+The last 64 turns compete with earlier claims. The benchmark checks all 17 updates for the expected missing threads, ambiguous positions and match counts.
+It also checks a full replay just before the first collision.
+
 ### Replay prerequisites at a recorded instant
 
 The [precedence index](src/precedence.rs) accepts one optional predecessor and one result per occurrence.

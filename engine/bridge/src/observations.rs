@@ -328,10 +328,34 @@ pub fn arrivals(rows: Arrivals<'_>) -> Option<Vec<Observation>> {
     })).collect()
 }
 
-pub fn watch(rows: Arrivals<'_>, choices: Vec<Edits>) -> Option<Watch> {
+pub fn watch(
+    rows: Arrivals<'_>, choices: Vec<Edits>, keys: Vec<Option<u32>>, links: Vec<(Link, bool)>,
+) -> Option<Watch> {
     if !(1..=4096).contains(&choices.len()) { return None; }
     let edits = choices.into_iter().map(requests).collect::<Option<Vec<_>>>()?;
-    Watch::new(&arrivals(rows)?, &edits)
+    let references = links.into_iter().map(|(link, tag)| {
+        let source = match link {
+            Some((key, context)) => Some((key, optional(context.as_deref())?)),
+            None => None,
+        };
+        Some((source, tag))
+    }).collect::<Option<Vec<_>>>()?;
+    Watch::with_references(&arrivals(rows)?, &edits, &keys, references)
+}
+
+pub fn summaries(watch: &Watch) -> Option<Vec<u8>> {
+    let summary = watch.summaries();
+    let review = watch.review();
+    if review.origins().is_empty() {
+        return serde_json::to_vec(&summary).ok();
+    }
+    let mut missing = std::collections::BTreeMap::new();
+    for (i, result) in review.origins().iter().enumerate() {
+        if let Err(status) = result {
+            missing.entry(status).or_insert_with(Vec::new).push(i + 1);
+        }
+    }
+    serde_json::to_vec(&(summary, review.linked(), review.supported(), missing)).ok()
 }
 
 pub fn sweep(forks: &Forks, choices: Vec<Edits>, links: Vec<(usize, bool)>) -> Option<Vec<u8>> {
@@ -378,9 +402,9 @@ pub fn trace(pin: String, rows: Vec<Row>, edits: Targets) -> Option<Vec<u8>> {
     Some(bytes)
 }
 
-/// The adapter interns the occurrence key and the context commitment
-/// separately, in a common namespace for both sides of the join.
-pub type Link = Option<(u32, Option<u32>)>;
+/// The adapter interns only the coordinates named by the fixed inventory.
+/// The context is the thread commitment from the original observation.
+pub type Link = Option<(u32, Option<String>)>;
 
 pub fn origins(
     forks: &Forks, sources: Vec<Link>, references: Vec<(Link, bool)>, survey: bool,

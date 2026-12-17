@@ -520,9 +520,49 @@ A refusal returns `refused: true`, the unchanged count and both digests. Correct
 The pipe accepts no file paths or client commands in an update.
 
 Keep one writer per comparison. Choose all edits on the initial prefix. Each attempt number must fit in an unsigned 64-bit integer.
-Keep the original files to restart, change the menu, link jobs or open a detailed fork at a later cut.
+Keep the original files to restart, change the menu, replace a job capture or open a detailed fork at a later cut.
 For an independent check on that cut, use the full selection with the same proposals and compare the returned sweep digest.
 The adapter signatures cover individual observations. The choice and order of receipts and any omissions remain the supplier's responsibility.
+
+### Follow the jobs behind a growing comparison
+
+Add `--jobs jobs.loop "$job_history_pin"` when starting the pipe, or use `original.watch(proposals, jobs=("jobs.loop", job_history_pin))`.
+The reader checks the [private job capture](#which-jobs-came-from-the-affected-turns) once.
+The first output has a new sweep digest because the capture is part of the comparison.
+Always use the latest output's `sweepSha256` for the next update. The pins in the example above apply only to the comparison without jobs.
+
+Read the submission coverage alongside each alternative's `lostJobs` and `lostPasses`.
+A later signed work cycle can supply a missing link. A competing cycle can also disqualify a previously unique link.
+For example, if two passes would lose context and a competing attempt appears for the first one, only one pass now has a known loss.
+The other job moves to `jobs.unlinked["ambiguous cycle"]`. It has no established submitting turn.
+A lower count here says nothing about improved behaviour. The prompt may still need a fresh response.
+
+To check a cut independently, reopen its complete receipt range with the same menu, capture and sweep pin.
+For example, in the [stand-in directory](#try-the-link-on-the-stand-in), keep the first prompt edit while checking the next two signed turns.
+
+```sh
+PYTHONPATH="$tools" python3 - "$job_history_pin" <<'PY'
+from pathlib import Path
+import sys
+from loop_review import digest, encode, turns
+
+capture = ("jobs.loop", sys.argv[1])
+receipts = [p.read_bytes() for p in sorted(Path(".").glob("*.turn.loop"))]
+first = turns.SignedTurns(receipts[:1])
+opening = next(Path(".").glob("001-*.prompt.open"))
+change = turns.block(first.turn(1), "prompt", Path("edit.txt"), opening)
+menu = [None, dict(at=1, prompt=change)]
+watch = first.watch(menu, jobs=capture)
+for i, receipt in enumerate(receipts[1:], 1):
+    watch.append(i, [receipt])
+    result = watch.sweep()
+    assert result == turns.SignedTurns(receipts[:i+1]).sweep(menu, jobs=capture)
+    print(i+1, result["choices"][1]["lostJobs"], result["jobs"]["unlinked"], digest(encode(result)))
+PY
+```
+
+The second turn links two more jobs. The third links an already unsupported reply. Both cuts show three newly affected jobs.
+The fixed capture still has one legacy job with no turn. A new job or a changed worker result requires a new capture and a new comparison.
 
 ## Verify a selection
 

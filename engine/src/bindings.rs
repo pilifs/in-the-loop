@@ -8,7 +8,7 @@ use std::collections::HashMap;
 #[derive(Debug, Deserialize)]
 pub struct Record(pub String, pub String, pub Option<String>);
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 pub enum Status {
     Matched,
     Missing,

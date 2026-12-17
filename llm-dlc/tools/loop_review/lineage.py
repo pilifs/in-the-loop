@@ -114,84 +114,108 @@ def _portable(sources, claims):
                 yield dict(Ok=i)
 
 
+_REASONS = dict(Unbound="no recorded turn", Missing="cycle absent", Ambiguous="ambiguous cycle",
+                Unreadable="missing thread commitment", Conflict="different thread")
+
+
+class Submissions:
+    """Check the capture once and retain only the projection needed for turn links."""
+
+    def __init__(self, jobs):
+        path, pin = jobs
+        bundle.unhex(pin)
+        history, _ = files.load(path, pin)
+        facts = history["jobs"]
+        if (not facts or type(facts) is not list or digest(encode(history)) != pin
+                or any(type(f.get("id")) is not str or not JOB_ID.fullmatch(f["id"]) for f in facts)
+                or [f["id"] for f in facts] != sorted({f["id"] for f in facts})):
+            raise ValueError("expected a canonical ordered job history")
+
+        self.pin = pin
+        self._keys = {}
+        self.claims = []
+        self._statuses = [f.get("status") for f in facts]
+        self._coverage = dict(total=len(facts), sourceGaps=history["sourceGaps"],
+                              missingResults=sum(not s for s in self._statuses))
+        sessions, threads = {}, {}
+        for fact in facts:
+            marker = _submission(fact)
+            if marker:
+                key, thread = marker
+                if thread is not None:
+                    # Older captures cannot inherit a missing name from another job.
+                    session = fact["submissionTurn"]["sessionSha256"]
+                    if (sessions.setdefault(thread, session) != session
+                            or threads.setdefault(session, thread) != thread):
+                        raise ValueError("inconsistent submission session and thread commitments")
+                marker = self._keys.setdefault(key, len(self._keys)), thread
+            self.claims.append((marker, fact.get("status") == "passed"))
+
+    def coordinates(self, rows):
+        # A summary never competes. Every work attempt at a named
+        # coordinate competes, even when no thread could be observed.
+        return [self._keys.get((launch["run"], launch["leg"], launch["cycle"]))
+                if (launch := row["request"]["launch"]) and launch["kind"] == "cycle" else None
+                for row in rows]
+
+    def sources(self, rows):
+        return [(key, row["thread"]) if key is not None else None
+                for key, row in zip(self.coordinates(rows), rows, strict=True)]
+
+    def coverage(self, linked, retained, missing, *, lost=0, passes=0):
+        summary = dict(self._coverage, linked=linked, retained=retained, lost=lost, lostPasses=passes,
+                       unsupported=linked - retained - lost)
+        return dict(schema="factory-turn-submissions/v1", historySha256=self.pin, summary=summary,
+                    unlinked={_REASONS[reason]: ids for reason, ids in missing.items()})
+
+    def assess(self, sources, baseline, index, report=None):
+        survey = report.get("survey") if report is not None else None
+        if index:
+            matches, totals = index.query({"PromptOrigins": [sources, self.claims, bool(survey)]})
+        else:
+            matches, totals = _portable(sources, self.claims), None
+
+        missing, linked = defaultdict(list), []
+        weights = Counter()
+        passed = Counter()
+        for n, (status, match) in enumerate(zip(self._statuses, matches, strict=True), 1):
+            if "Err" in match:
+                missing[match["Err"]].append(n)
+                continue
+            i = match["Ok"]
+            row = report["rows"][i] if report is not None else None
+            if baseline[i][0] != "recorded":
+                state = "unsupported"
+            else:
+                state = "retained" if row is None or row["outcome"] == "recorded" else "lost"
+                weights[i + 1] += 1
+                passed[i + 1] += status == "passed"
+            linked.append(dict(job=n, status=status, turn=i + 1, context=state,
+                               cause=(row["blockedBy"] or i + 1) if state == "lost" else None))
+        counts = Counter(item["context"] for item in linked)
+        result = self.coverage(len(linked), counts["retained"], missing, lost=counts["lost"],
+                               passes=sum(x["context"] == "lost" and x["status"] == "passed" for x in linked))
+        result["rows"] = linked
+        if survey:
+            # Reconcile the reverse graph projection with the independent
+            # forward reply survey, including multiple jobs on the same turn.
+            losses = survey["lostReplies"]
+
+            def count(i):
+                return [sum(weights[t] for t in losses[i]), sum(passed[t] for t in losses[i])]
+
+            if totals is None:
+                totals = [count(i) for i in range(len(losses))]
+            else:
+                check = {len(losses) - 1, *range(0, len(losses), 32)}
+                check.update(i for i, r in enumerate(report["rows"]) if r["outcome"] == "fresh")
+                if len(totals) != len(losses) or any(totals[i] != count(i) for i in check):
+                    raise ValueError("submitted job counts disagree with the prompt survey")
+            result["survey"] = [dict(lost=n, lostPasses=p) for n, p in totals]
+        return result
+
+
 def submissions(jobs, rows, baseline, index, *, report=None):
     """Link the pinned capture once. Without an edited report, assess original support only."""
-    path, pin = jobs
-    bundle.unhex(pin)
-    history, _ = files.load(path, pin)
-    facts = history["jobs"]
-    if (not facts or type(facts) is not list or digest(encode(history)) != pin
-            or any(type(f.get("id")) is not str or not JOB_ID.fullmatch(f["id"]) for f in facts)
-            or [f["id"] for f in facts] != sorted({f["id"] for f in facts})):
-        raise ValueError("expected a canonical ordered job history")
-
-    keys, contexts = {}, {}
-
-    def link(key, thread):
-        return keys.setdefault(key, len(keys)), contexts.setdefault(thread, len(contexts)) if thread else None
-
-    sources, claims = [], []
-    sessions, threads = {}, {}
-    for row in rows:
-        launch = row["request"]["launch"]
-        sources.append(link((launch["run"], launch["leg"], launch["cycle"]), row["thread"])
-                       if launch and launch["kind"] == "cycle" else None)
-    for fact in facts:
-        marker = _submission(fact)
-        if marker and (thread := marker[1]) is not None:
-            # Both names derive from the same submitted session. An older
-            # capture with only one name cannot inherit a thread this way.
-            session = fact["submissionTurn"]["sessionSha256"]
-            if (sessions.setdefault(thread, session) != session
-                    or threads.setdefault(session, thread) != thread):
-                raise ValueError("inconsistent submission session and thread commitments")
-        claims.append((link(*marker) if marker else None, fact.get("status") == "passed"))
-    survey = report.get("survey") if report is not None else None
-    if index:
-        matches, totals = index.query({"PromptOrigins": [sources, claims, bool(survey)]})
-    else:
-        matches, totals = _portable(sources, claims), None
-
-    reasons = dict(Unbound="no recorded turn", Missing="cycle absent", Ambiguous="ambiguous cycle",
-                   Unreadable="missing thread commitment", Conflict="different thread")
-    missing, linked = defaultdict(list), []
-    weights = Counter()
-    passed = Counter()
-    for n, (job, match) in enumerate(zip(facts, matches, strict=True), 1):
-        if "Err" in match:
-            missing[reasons[match["Err"]]].append(n)
-            continue
-        i = match["Ok"]
-        row = report["rows"][i] if report is not None else None
-        if baseline[i][0] != "recorded":
-            state = "unsupported"
-        else:
-            state = "retained" if row is None or row["outcome"] == "recorded" else "lost"
-            weights[i + 1] += 1
-            passed[i + 1] += job.get("status") == "passed"
-        linked.append(dict(job=n, status=job.get("status"), turn=i + 1, context=state,
-                           cause=(row["blockedBy"] or i + 1) if state == "lost" else None))
-    counts = Counter(item["context"] for item in linked)
-    summary = {key: counts[key] for key in ("retained", "lost", "unsupported")}
-    summary.update(total=len(facts), linked=len(linked), sourceGaps=history["sourceGaps"],
-                   lostPasses=sum(x["context"] == "lost" and x["status"] == "passed" for x in linked),
-                   missingResults=sum(not f.get("status") for f in facts))
-    result = dict(schema="factory-turn-submissions/v1", historySha256=pin, summary=summary,
-                  rows=linked, unlinked=dict(missing))
-    if survey:
-        # Reconcile the reverse graph projection with the independent
-        # forward reply survey, including multiple jobs on the same turn.
-        losses = survey["lostReplies"]
-
-        def count(i):
-            return [sum(weights[t] for t in losses[i]), sum(passed[t] for t in losses[i])]
-
-        if totals is None:
-            totals = [count(i) for i in range(len(losses))]
-        else:
-            check = {len(losses) - 1, *range(0, len(losses), 32)}
-            check.update(i for i, r in enumerate(report["rows"]) if r["outcome"] == "fresh")
-            if len(totals) != len(losses) or any(totals[i] != count(i) for i in check):
-                raise ValueError("submitted job counts disagree with the prompt survey")
-        result["survey"] = [dict(lost=n, lostPasses=p) for n, p in totals]
-    return result
+    inventory = jobs if isinstance(jobs, Submissions) else Submissions(jobs)
+    return inventory.assess(inventory.sources(rows), baseline, index, report)

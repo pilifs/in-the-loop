@@ -351,9 +351,9 @@ class SignedTurns:
         """Compare complete alternatives, each against the same original receipts."""
         return self._sweep(*self._menu(proposals), jobs)
 
-    def watch(self, proposals):
-        """Continue comparing these alternatives as original receipts arrive."""
-        return Watch(self, proposals)
+    def watch(self, proposals, *, jobs=None):
+        """Follow alternatives and optionally a fixed job capture as receipts arrive."""
+        return Watch(self, proposals, jobs=jobs)
 
     def _menu(self, proposals):
         if type(proposals) is not list or not 1 <= len(proposals) <= 4096:
@@ -798,14 +798,21 @@ def _arrivals(rows, links):
 class Watch(Publisher):
     """One writer, a fixed menu on a verified prefix and append-only original receipts."""
 
-    def __init__(self, selection, proposals):
+    def __init__(self, selection, proposals, *, jobs=None):
         groups, trials = selection._menu(proposals)
         rows = selection._rows
         links = list(_links(rows, dense=False))
         if any(link["position"] >= 2**64 for link in links):
             raise ValueError("attempt outside incremental range")
-        table = (native.Prepared({"PromptWatch": [_arrivals(rows, links), trials]})
-                 if native.library() else None)
+        self._jobs = None
+        if jobs is not None:
+            from . import lineage
+            self._jobs = lineage.Submissions(jobs)
+        table = None
+        if native.library():
+            keys = self._jobs.coordinates(rows) if self._jobs else []
+            claims = self._jobs.claims if self._jobs else []
+            table = native.Prepared({"PromptWatch": [_arrivals(rows, links), trials, keys, claims]})
         self._init(table)
         self._groups = groups
         self._status = Counter(r["status"] for r in rows)
@@ -816,13 +823,16 @@ class Watch(Publisher):
             self._trials = trials
             self._links = links
             self._tape = []
+            self._sources = []
             self._remember(rows)
         # This also checks the fixed comparison against full scalar replays.
-        if encode(self.sweep()) != encode(selection._sweep(groups, trials, None)):
+        if encode(self.sweep()) != encode(selection._sweep(groups, trials, self._jobs)):
             raise ValueError("growing comparison differs from the original sweep")
 
     def _remember(self, rows):
         # The standalone reader replays the compact projection from scratch.
+        if self._jobs:
+            self._sources.extend(self._jobs.sources(rows))
         for row in rows:
             q = row["request"]
             launch = q["launch"]
@@ -830,7 +840,8 @@ class Watch(Publisher):
                                row["before"], row["before"], row["reply"]))
 
     def _advance(self, first, rows, links):
-        return self._log.query({"AppendPrompts": [first, _arrivals(rows, links)]})
+        keys = self._jobs.coordinates(rows) if self._jobs else []
+        return self._log.query({"AppendPrompts": [first, _arrivals(rows, links), keys]})
 
     def append(self, first, receipts):
         """Consume one whole authenticated suffix or retain the previous comparison."""
@@ -842,15 +853,24 @@ class Watch(Publisher):
 
     def sweep(self):
         """Return a detached ordinary sweep, including the original history commitment."""
+        report = dict(schema="factory-turn-sweep/v1", historySha256=self.history_sha256)
         if self._log:
             totals = self._log.query({"ReadPrompts": self.count})
+            if self._jobs:
+                totals, linked, retained, missing = totals
+                report["jobs"] = self._jobs.coverage(linked, retained, missing)
         else:
-            totals = _reference_sweep(self._tape, None, [[], *self._trials], [])
+            baseline, links = None, []
+            if self._jobs:
+                baseline = list(portable_decisions(self._tape))
+                jobs = self._jobs.assess(self._sources, baseline, None)
+                links = [(r["turn"] - 1, r["status"] == "passed") for r in jobs.pop("rows")]
+                report["jobs"] = jobs
+            totals = _reference_sweep(self._tape, baseline, [[], *self._trials], links)
         original = totals.pop(0)
         baseline = dict({k: original[k] for k in OUTCOMES}, total=self.count, complete=self._status["complete"],
                         unconfirmed=self._status["unconfirmed"], interrupted=self._status["interrupted"])
-        return dict(schema="factory-turn-sweep/v1", historySha256=self.history_sha256, baseline=baseline,
-                    choices=_choices(self._groups, totals, False))
+        return dict(report, baseline=baseline, choices=_choices(self._groups, totals, self._jobs is not None))
 
 
 def interruptions(receipts, rows, since=0):
@@ -1070,8 +1090,8 @@ def check_choice(sweep, number, report):
 
 def run(args, offline):
     sys.addaudithook(offline)
-    if args.stream_sweep and (not args.sweep or args.select is not None or args.jobs or args.since is not None):
-        raise ValueError("--stream-sweep needs --sweep without a selected alternative, job history or --since")
+    if args.stream_sweep and (not args.sweep or args.select is not None or args.since is not None):
+        raise ValueError("--stream-sweep needs --sweep without a selected alternative or --since")
     if args.sweep:
         if args.follow or args.stream_interruptions:
             raise ValueError("a prompt sweep needs a full turn selection")
@@ -1131,7 +1151,7 @@ def run(args, offline):
     if args.sweep:
         alternatives = _subsets(json.loads(args.sweep.read_bytes()), edits)
         if args.stream_sweep:
-            watch = selection.watch(alternatives)
+            watch = selection.watch(alternatives, jobs=args.jobs)
             del selection
             return stream_sweep(watch, sys.stdin.buffer, sys.stdout.buffer, args.expect_sweep)
         if args.select is None:

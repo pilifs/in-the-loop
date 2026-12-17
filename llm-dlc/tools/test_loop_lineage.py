@@ -171,6 +171,54 @@ class Submissions(unittest.TestCase):
         with self.assertRaises(ValueError):
             history.sweep(choices, jobs=(jobs[0], digest(b"unrelated")))
 
+    def test_late_competitor_retracts_submission_losses_without_rolling_back_the_edit(self):
+        from copy import deepcopy
+        from loop_review import turn_protocol as protocol
+        from io import BytesIO
+
+        rows = deepcopy(self.rows)
+        source = rows[1]["request"]["launch"]
+        rows[3]["request"]["launch"] = dict(source, kind="summary")
+        rows[6]["request"]["launch"] = dict(source)
+        for row in rows:
+            row["before"] = protocol.request_id(row["signer"], row["request"])
+        jobs = [self.jobs[1], dict(self.jobs[1], id="second", status="failed"), dict(id="z", gap="no receipt")]
+        raw = files.frame(dict(schema=files.HISTORY, revision="a" * 40, sourceGaps=0, jobs=jobs))
+        capture = (files.Embedded(raw), raw[:64].decode())
+        menu = [None, self.proposal] * 33
+        # Supply the same verified events as setUp, on controlled launch coordinates.
+        receipts = [str(i).encode() for i in range(len(rows))]
+        for lib in (native.library(), None):
+            with patch.object(native, "library", return_value=lib), patch.object(
+                    turns, "inspect", side_effect=lambda raw: rows[int(raw)]):
+                parent = turns.SignedTurns(receipts[:2])
+                before = parent.sweep(menu, jobs=capture)
+                with patch.object(files, "load", wraps=files.load) as read:
+                    watch = parent.watch(menu, jobs=capture)
+                    watch.sweep()["jobs"]["unlinked"].clear()
+                    self.assertEqual(watch.sweep(), before)
+                    with self.assertRaises(ValueError):
+                        watch.append(2, receipts[2:] + receipts[:1])
+                    self.assertEqual(watch.sweep(), before)
+                    watch.append(2, receipts[2:6])
+                    self.assertEqual(read.call_count, 1)
+                middle = watch.sweep()
+                self.assertEqual(middle, turns.SignedTurns(receipts[:6]).sweep(menu, jobs=capture))
+                self.assertEqual(middle["choices"][1]["lostJobs"], 2)
+                self.assertEqual(middle["choices"][1]["lostPasses"], 1)
+                out = BytesIO()
+                no_jobs = turns.SignedTurns(receipts[:6]).sweep(menu)
+                for expected in (no_jobs, middle):
+                    request = dict(first=6, parentSha256=digest(encode(expected)), receipts=["6", "7"])
+                    self.assertEqual(turns.stream_sweep(watch, BytesIO(encode(request) + b"\n"), out),
+                                     int(expected is no_jobs))
+                after = watch.sweep()
+                self.assertEqual(after, turns.SignedTurns(receipts).sweep(menu, jobs=capture))
+                self.assertEqual(after["jobs"]["unlinked"], {"no recorded turn": [3], "ambiguous cycle": [1, 2]})
+                self.assertEqual(after["choices"][1]["lostJobs"], 0)
+                self.assertEqual(after["choices"][1]["first"], 2)
+                self.assertNotIn(b"private-", out.getvalue())
+
     def test_an_unavailable_engine_is_not_recorded_as_missing_job_evidence(self):
         from loop_review import capture
         with patch.object(native, "library", side_effect=ValueError("stale engine")):

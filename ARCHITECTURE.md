@@ -377,6 +377,9 @@ The [turn comparison](llm-dlc/tools/loop_review/turns.md#which-jobs-came-from-th
 [Lineage](llm-dlc/tools/loop_review/lineage.py) binds work cycles by exact run, leg and cycle, excluding summaries.
 Where both job-session and thread commitments are supplied, each must correspond to just one value of the other across the capture.
 The [Rust matcher](engine/src/bindings.rs) rejects competing source coordinates before comparing thread commitments.
+For a growing selection, `turns --stream-sweep --jobs` holds the same capture fixed. The script assigns coordinates only for cycles named by this capture.
+[Watch](engine/src/turns/watch.rs) binds each coordinate to the thread observed on the admitted receipt. The reference projection revises support, losses and tagged passes as new work attempts arrive.
+The parent sweep pin includes the capture digest and unlinked positions by reason. Restart from the original selection to replace the capture.
 The [graph](engine/src/dependencies.rs) counts downstream jobs and passes over the same paths as the reply survey, excluding unsupported original replies.
 The report identifies local submission claims by capture position and records missing results separately. Neither the turn signature nor a matching thread authenticates a job.
 The public viewer wire format and signed numbered projection omit the turn.
