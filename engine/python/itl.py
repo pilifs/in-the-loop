@@ -446,12 +446,15 @@ class History:
                 todo.extend(self.nodes[v].needs)
         return frozenset(seen)
 
-    def plan(self, changed, *, preserve, group_by, eligible=None, keep=()):
-        """Maximal safe subset of the proposed groups, under exact dependency reuse.
+    def plan(self, changed, *, preserve, group_by, eligible=None, keep=(), max_reopened=None):
+        """Retain the most proposed edits under the supplied grouping and protections.
 
         group_by(Node) must describe an available policy choice on every eligible
-        occurrence. Only the supplied proposal is considered. No transfers here.
+        occurrence. An optional hard cap charges each reopened claim once. A
+        missing premise under preserve is reported separately in unresolved.
         """
+        if max_reopened is not None and (type(max_reopened) is not int or not 0 <= max_reopened < 2**32):
+            raise ValueError("max_reopened must be an unsigned 32-bit integer")
         protected = _names(preserve)
         keep = _names(keep)
         self._indices(keep)
@@ -475,9 +478,33 @@ class History:
                     conflicts[label] = (min(selected - required), min(excluded))
             else:
                 allowed.add(label)
-        candidate = self.fork(k for label in allowed for k in groups[label])
+        deferred, curve = frozenset(), ()
+        if max_reopened is not None:
+            labels = [label for label in groups if label in allowed]
+            choices = [sorted(groups[k]) for k in labels]
+            query = dict(groups=[self._indices(g) for g in choices], limit=max_reopened,
+                         claims=[self._indices(c.needs) for c in self.claims.values()])
+            result = self._send(dict(limit=query))
+            selected = result["selected"]
+            if (any(type(i) is not int or not 0 <= i < len(choices) for i in selected)
+                    or selected != sorted(set(selected))):
+                raise ValueError("invalid selected groups")
+            curve = _curve(self, choices, max_reopened)
+            if _encode(curve) != _encode(result["curve"]):
+                raise ValueError("reopening limits differ from independent replay")
+            chosen = {labels[i] for i in selected}
+            deferred = frozenset(allowed - chosen)
+            allowed = chosen
+        candidate = self.fork(k for label in allowed for k in groups[label]).verify()
+        if curve and curve[-1] != (candidate.summary()["reopened"], len(candidate.changed)):
+            raise ValueError("selected proposal misses the optimum")
+        # Bind the partition induced by the caller's rule, never executable
+        # callbacks or arbitrary display names for equivalent groups.
+        question = sha256(_encode(["itl-plan/v1", self.pin, sorted(proposed), sorted(set(protected)),
+                                   sorted(set(keep)), [sorted(g) for g in groups.values()], max_reopened])).hexdigest()
         return Plan(candidate, frozenset(allowed), MappingProxyType(rejected), MappingProxyType(conflicts),
-                    tuple(k for k in protected if candidate.status(k) != "supported"))
+                    tuple(sorted(k for k in set(protected) if candidate.status(k) != "supported")),
+                    deferred, curve, question)
 
     def check(self, receipt, *, expected=None):
         """Replay a canonical comparison against this independently selected inventory."""
@@ -500,6 +527,61 @@ class History:
         return result
 
 
+def _curve(history, groups, limit):
+    """Independent check from the original graph. No Rust reach sets or argmax.
+
+    Collect the groups reaching each claim in fixed-width batches. For each
+    distinct footprint, compare every feasible union modulo claims no future
+    group can reach. The number already spent continues to include them.
+    """
+    rows = [[] for _ in groups]
+    for start in range(0, len(groups), 256):
+        marks = {k: 1 << i for i, group in enumerate(groups[start:start+256]) for k in group}
+        for k in history._order:
+            bits = marks.get(k, 0)
+            for parent in history.nodes[k].needs:
+                bits |= marks[parent]
+            marks[k] = bits
+        for i, claim in enumerate(history.claims.values()):
+            mask = 0
+            for k in claim.needs:
+                mask |= marks[k]
+            while mask:
+                bit = mask & -mask
+                row = rows[start + bit.bit_length() - 1]
+                if len(row) <= limit:
+                    row.append(i)
+                mask -= bit
+
+    blocks = defaultdict(int)
+    for group, row in zip(groups, rows, strict=True):
+        if len(row) <= limit:
+            blocks[tuple(row)] += len(group)
+    if all(len(row) <= 1 for row in blocks):
+        from itertools import accumulate
+        free = blocks.pop((), 0)
+        return tuple(enumerate(accumulate(sorted(blocks.values(), reverse=True)[:limit], initial=free)))
+    last = {claim: row for row in sorted(blocks) for claim in row}
+    states = {(0, frozenset()): 0}
+    for row, value in sorted(blocks.items()):
+        new = {}
+        hits = frozenset(row)
+        finished = frozenset(k for k in row if last[k] == row)
+        for (spent, retained), score in states.items():
+            without = spent, retained - finished
+            new[without] = max(new.get(without, 0), score)
+            cost = spent + len(hits - retained)
+            if cost <= limit:
+                taking = cost, (retained | hits) - finished
+                new[taking] = max(new.get(taking, 0), score + value)
+        states = new
+    curve = []
+    for (cost, _), benefit in sorted(states.items()):
+        if not curve or curve[-1][1] < benefit:
+            curve.append((cost, benefit))
+    return tuple(curve)
+
+
 @dataclass(frozen=True)
 class Plan:
     candidate: Impact
@@ -507,6 +589,14 @@ class Plan:
     exceptions: MappingProxyType
     conflicts: MappingProxyType
     unresolved: tuple[str, ...]
+    deferred: frozenset
+    curve: tuple[tuple[int, int], ...]
+    question: str
+
+    def receipt(self):
+        """Compare with a fresh plan using independently selected goals and rule inputs."""
+        return _encode(dict(schema="itl-plan/v1", question=self.question, curve=self.curve,
+                            unresolved=self.unresolved, comparison=sha256(self.candidate.receipt()).hexdigest()))
 
 
 @dataclass(frozen=True)

@@ -290,6 +290,8 @@ The impact reader compares the value of each selection under a different order, 
 The [sparse fork index](engine/src/dependencies/forks.rs) follows dependent occurrences, keeps missing evidence independent of changes and permits transfer at matched bytes-only observations.
 For an experiment proposal it uses a [minimum cut](engine/src/dependencies/closure.rs) to price matching outputs once across shared paths.
 The Python client checks coverage and a flow of equal value before reporting a conditional minimum. Only a separate observed match can restore support.
+The [reopening limit solver](engine/src/dependencies/limits.rs) maximizes the number of proposed edits retained under a cap on distinct affected claims.
+The caller defines which edits must travel together. Python excludes groups conflicting with protections, checks the attainable counts independently and replays the selected groups.
 The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the private workflow and accepts a dense graph for repeated read-only comparisons over standard input.
 Its instruction query edits all starts with matching prelaunch bytes at the selected journal head. It counts unobserved starts separately and keeps the fingerprints out of the workflow export.
 Its `--since` comparison counts regained support only for original claims with complete evidence, including indirect consumers.

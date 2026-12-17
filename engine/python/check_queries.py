@@ -218,6 +218,54 @@ def check_local(binary, archive, parent, head, setup, other, different):
 
 
 
+def check_caps(binary):
+    # No linear price picks just the small group. It is the unique
+    # optimum at a hard limit of one. The two groups share a claim.
+    keys = ("small", "b", "c", "d", "free", "outside", "private")
+    nodes = [Node(k) for k in keys] + [Node("review", ["b", "c"]), Node("missing", gap="gap")]
+    claims = [Claim("one", ["small"], ["review"]), Claim("two", ["d"]), Claim("safe", ["private"]),
+              Claim("unknown", ["missing"])]
+    def group(n):
+        return "big" if n.id in ("b", "c", "d") else n.id
+
+    with History(nodes, claims, revision="budget", binary=binary) as h:
+        def search(cap, **kwargs):
+            return h.plan(keys, preserve=["safe"], group_by=group, keep=["outside"],
+                          max_reopened=cap, **kwargs)
+
+        one, two = search(1), search(2)
+        assert one.curve == ((0, 1), (1, 2)) and two.curve == one.curve + ((2, 5),)
+        assert one.allowed == {"small", "free"} and one.deferred == {"big"}
+        assert one.candidate.changed == ("free", "small")
+        assert two.candidate.status("safe") == "supported" and not two.unresolved
+        assert two.candidate.summary()["reopened"] == 2 and two.candidate.summary()["unknown"] == 1
+        assert search(2).receipt() == two.receipt() != search(3).receipt()
+        failed = h.plan([], group_by=group, preserve=["unknown"], max_reopened=0)
+        assert failed.unresolved == ("unknown",) and failed.curve == ((0, 0),)
+        excluded = h.plan(["small", "b"], group_by=group, preserve=[], eligible=keys, max_reopened=2)
+        assert excluded.conflicts["big"] == ("b", "c") and excluded.allowed == {"small"}
+        for cap in (True, -1, 2**32, 1.0):
+            refused(lambda: search(cap))
+
+        # A forged objective or a different feasible group must fail.
+        send = h._send
+        def changed_result(packet):
+            result = send(packet)
+            if "limit" in packet:
+                result.update(tamper)
+            return result
+        h._send = changed_result
+        for tamper in ({"curve": [[0, 1]]}, {"selected": []}, {"selected": [-1]}):
+            refused(lambda: search(1))
+        h._send = send
+
+    keys = [str(i) for i in range(600)]
+    with History([Node(k) for k in keys], [Claim(k, [k]) for k in keys],
+                 revision="many", binary=binary) as h:
+        plan = h.plan(keys, group_by=lambda n: n.id, preserve=[], max_reopened=421)
+        assert plan.curve == tuple((i, i) for i in range(422))
+
+
 def check_sharing(binary):
     from itl import _encode
     from itl_share import Review, read
@@ -307,6 +355,7 @@ if __name__ == "__main__":
         check_plans(sys.argv[1])
         check_choices(sys.argv[1])
         check_sharing(sys.argv[1])
+        check_caps(sys.argv[1])
     elif sys.argv[1] == "pick":
         check_pick(*sys.argv[2:])
     else:

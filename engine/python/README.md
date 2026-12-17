@@ -188,6 +188,41 @@ The default eligible set is just the proposal.
 `plan.unresolved` names promises still lacking evidence after narrowing.
 This is maximal for the supplied groups and dependency requirements. Check the resulting rule against the whole workload before relying on that grouping.
 
+### Set a hard limit on collateral changes
+
+If the team can revisit at most seven conclusions, ask for the largest compatible subset of the edit.
+Keep all protected claims outside the allowance.
+
+```python
+with history:
+    plan = history.plan(changes, preserve=protected, max_reopened=7,
+                        group_by=lambda node: rule_inputs[node.id])
+    print(plan.curve)              # (claims reopened, edits retained)
+    print(plan.candidate.summary())
+    print(plan.unresolved)         # promises that still lack evidence
+```
+
+Each distinct reopened claim costs one, including an incomplete claim reached by an edit.
+A conclusion reached through two groups costs one even if both groups are selected.
+Every retained occurrence contributes one unit of value. Ties favor fewer reopened claims.
+The curve shows each increase in attainable value up to the cap. Its last point describes this proposal.
+The best set at a larger cap can drop an edit chosen under a smaller one.
+`plan.deferred` contains eligible groups omitted to meet the cap. Hard exclusions stay in `plan.exceptions`.
+If `unresolved` is nonempty, the optimization avoided changing those inputs but the preservation goal remains unmet.
+
+The [Rust solver](../src/dependencies/limits.rs) finds the exact maximum over the supplied partition of eligible occurrences,
+with no evidence substitutions. It forgets the identity of a charged claim once no remaining group can reach it.
+The client computes the curve independently, checks the selected count and replays the winning proposal.
+Compare `plan.receipt()` with a plan regenerated using your own constraints and rule inputs.
+This binds the resulting partition, the curve and the selected comparison. It cannot check whether the same inputs will be available tomorrow.
+
+The general search can grow exponentially with overlapping effects.
+Above two million group-to-claim links, 200,000 state visits or eight million claim entries across those visits,
+the solver refuses to certify an answer. Try a smaller proposal or combine occurrences under a coarser rule.
+For the state limits, a smaller cap can also help. Singleton effects have a direct solution after merging identical effects.
+
+### Compare the factory policies
+
 The [factory example](factory_review.py) does that check on the December cohort.
 From the checkout root, use an unused, private directory.
 

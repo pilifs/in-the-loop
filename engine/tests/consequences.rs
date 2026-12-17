@@ -141,3 +141,56 @@ fn the_deciding_order_is_explicit_and_a_missing_candidate_never_loses_by_default
         }
     }
 }
+
+#[test]
+fn reopening_caps_match_every_subset_even_when_the_best_edits_switch() {
+    use itl_engine::dependencies::limits::{Error, Request};
+    let graph = Graph::new(&[vec![], vec![], vec![], vec![], vec![], vec![], vec![1, 2], vec![6, 4]]).unwrap();
+    let groups = vec![vec![0], vec![1, 3], vec![2], vec![4, 5]];
+    // Mix observation and context roots, duplicate links, identical effects
+    // and uncharged changes. Compare every breakpoint with subset enumeration.
+    for seed in 0..128 {
+        let claims: Vec<Vec<_>> = [0, 1, 3, 5, 9, 17].iter().enumerate().map(|(i, k)| {
+            let mask = (seed * k + i * 13) & 255;
+            (0..8).filter(|&v| mask & (1 << v) != 0).collect()
+        }).collect();
+        let score = |ids: &[u32]| {
+            let changed: Vec<_> = ids.iter().flat_map(|&i| groups[i as usize].iter().map(|&v| (v, 1))).collect();
+            let marks = graph.propagate(&changed).unwrap();
+            let cost = claims.iter().filter(|row| row.iter().any(|&v| marks[v as usize] != 0)).count();
+            (cost as u32, changed.len() as u32)
+        };
+        let scores: Vec<_> = (0..16).map(|mask| score(&(0..4).filter(|i| mask & (1 << i) != 0)
+            .collect::<Vec<_>>())).collect();
+        let mut curve = vec![];
+        for limit in 0..=6 {
+            let value = scores.iter().filter(|&&(hits, _)| hits <= limit).map(|&(_, n)| n).max().unwrap();
+            if curve.last().is_none_or(|&(_, best)| best < value) {
+                curve.push((limit, value));
+            }
+            let req = Request { groups: groups.clone(), claims: claims.clone(), limit };
+            let answer = graph.under_limit(&req).unwrap();
+            assert_eq!(answer.curve, curve);
+            assert_eq!(score(&answer.selected), *curve.last().unwrap());
+        }
+    }
+    let query = |groups| graph.under_limit(&Request { groups, claims: vec![], limit: 0 });
+    assert_eq!(query(vec![vec![]]), Err(Error::EmptyGroup));
+    assert_eq!(query(vec![vec![2], vec![2]]), Err(Error::Repeated(2)));
+    assert!(query(vec![vec![8]]).is_err());
+}
+
+#[test]
+fn cap_search_reports_exhaustion_without_claiming_an_optimum() {
+    use itl_engine::dependencies::limits::{Error, Request};
+    // Singleton effects have a direct solution even for a generous cap.
+    let graph = Graph::new(&vec![vec![]; 700]).unwrap();
+    let rows: Vec<_> = (0..700).map(|k| vec![k]).collect();
+    let mut request = Request { groups: rows.clone(), claims: rows, limit: 700 };
+    assert_eq!(graph.under_limit(&request).unwrap().selected.len(), 700);
+    // Unequal costs force a count-state search with too many states.
+    request.claims.push(vec![0, 1]);
+    assert_eq!(graph.under_limit(&request), Err(Error::SearchLimit));
+    request.limit = 2;
+    assert_eq!(graph.under_limit(&request).unwrap().curve, [(0, 0), (1, 1), (2, 2)]);
+}

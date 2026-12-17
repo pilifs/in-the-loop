@@ -1,6 +1,6 @@
 //! Read-only local review and the streaming interface used by the Python client.
 use crate::Result;
-use itl_engine::dependencies::{forks::{Edit, Forks, Impact, Invalid, MatchPlan, MatchRequest}, Graph};
+use itl_engine::dependencies::{forks::{Edit, Forks, Impact, Invalid, MatchPlan, MatchRequest}, limits, Graph};
 use itl_engine::selection::{Decision, Order, Selection};
 use itl_local::Store;
 use itl_standard::{workflow::{Trial, Workflow}, Id};
@@ -16,10 +16,11 @@ struct Inventory {
 }
 
 impl Inventory {
-    fn compile(&self) -> Result<Forks> {
+    fn compile(&self) -> Result<(Graph, Forks)> {
         let graph = Graph::new(&self.needs).map_err(|e| format!("invalid graph {e:?}"))?;
-        Ok(Forks::new(&graph, &self.missing, &self.artifacts)
-            .map_err(|e| format!("invalid observations {e:?}"))?)
+        let forks = Forks::new(&graph, &self.missing, &self.artifacts)
+            .map_err(|e| format!("invalid observations {e:?}"))?;
+        Ok((graph, forks))
     }
 }
 
@@ -33,6 +34,7 @@ enum Query {
     Edit(Edit),
     Matches { plan: MatchRequest },
     Select { select: Vec<Selection> },
+    Limit { limit: limits::Request },
 }
 
 #[derive(Serialize)]
@@ -46,13 +48,13 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
     const LIMIT: u64 = 64 * 1024 * 1024;
     let mut input = input;
     let mut line = Vec::new();
-    let mut index: Option<Forks> = None;
+    let mut index: Option<(Graph, Forks)> = None;
     loop {
         line.clear();
         let size = (&mut input).take(LIMIT + 1).read_until(b'\n', &mut line)?;
         if size == 0 { return Ok(()); }
         if size as u64 > LIMIT || line.last() != Some(&b'\n') { return Err("expected a complete frame up to 64 MiB".into()); }
-        if let Some(table) = &mut index {
+        if let Some((graph, table)) = &mut index {
             match serde_json::from_slice(&line)? {
                 Query::Edit(edit) => match analyze(table, &edit) {
                     Ok(result) => serde_json::to_writer(&mut output, &result)?,
@@ -62,6 +64,12 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
                     let decisions: Vec<_> = select.iter().map(Selection::decide).collect();
                     serde_json::to_writer(&mut output, &decisions)?;
                 }
+                Query::Limit { limit } => match graph.under_limit(&limit) {
+                    Ok(result) => serde_json::to_writer(&mut output, &result)?,
+                    Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({
+                        "error": format!("cannot certify this cap ({err:?}), narrow the proposal or reduce the cap")
+                    }))?,
+                },
                 Query::Matches { plan } => match table.plan_matches(&plan) {
                     Ok(plan) => serde_json::to_writer(&mut output, &Proposal { plan })?,
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": format!("invalid proposal {err:?}")}))?,
@@ -207,7 +215,7 @@ fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option
         edit.changed.push(*calls.get(id).filter(|&&i| (i as usize) < total)
             .ok_or("unknown invocation or pick in this history, see itl replay")?);
     }
-    let mut index = graph.compile()?;
+    let mut index = graph.compile()?.1;
     let names = |ids: &[u32]| ids.iter().filter_map(|&i| w.steps[..total].get(i as usize)
         .map(|s| s.invocation)).collect::<Vec<_>>();
     let forecast = if trial.is_some() { Some(analyze(&mut index, &edit)?) } else { None };
