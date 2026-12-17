@@ -830,6 +830,44 @@ def protection(path):
           "warm_ms", ms, "pairs_sha256", digest(encode(result)))
 
 
+def handovers(path, jobs, receipt):
+    """Check the December branch against every reachable time decision."""
+    from loop_review import files, sessions
+
+    sys.addaudithook(offline)
+    history, _ = files.read(path)
+    options = dict(phase="domain", at=1068, allow=["domain"], jobs=(jobs, receipt))
+    expected = "d25cbf7372d861c829a9d88fc1788994a181206276a0abb762819acbd09b73b8"
+    audited = sessions.ranges(history, 1000, 1_000_000, audit=True, **options)
+    if digest(encode(audited)) != expected:
+        raise ValueError("expected the December handover history and verification warning")
+    checked = {}
+
+    def open_history():
+        forks = sessions.Forks(history, 1000, 1_000_000, **options)
+        if forks.sha256 != expected:
+            raise ValueError("threshold results differ from full replay")
+        return forks
+
+    forks, elapsed = timed(open_history, 5)
+    for n in (57942, 57943):
+        code = forks.select(n, expect_ranges=expected)
+        checked[n] = encode(code)
+        if n == 57943 and digest(checked[n]) != "edea05eaaa4500804425b31f63bac292b3032d88af9412c28af45849060e3b2c":
+            raise ValueError("different selection at the recorded boundary")
+
+    def select():
+        left = encode(forks.select(57942, expect_ranges=expected))
+        right = encode(forks.select(57943, expect_ranges=expected))
+        if left != checked[57942] or right != checked[57943]:
+            raise ValueError("repeated selection differs")
+
+    _, pair = timed(select, 21)
+    print("engine", "rust" if native.library() else "python", "starts", len(history["starts"]),
+          "jobs", audited["ranges"][0]["jobs"]["total"], "ranges", len(audited["ranges"]),
+          "open_ms", elapsed, "pair_ms", pair, "ranges_sha256", expected)
+
+
 def selections(path, index_path, pin):
     """Time disclosure after the complete package check. Audit each query by full scan."""
     from loop_review import bundle, edits, files, selection
@@ -954,9 +992,11 @@ if __name__ == "__main__":
         protection(sys.argv[2])
     elif len(sys.argv) == 4 and sys.argv[1] == "--inbox":
         inbox(*sys.argv[2:])
+    elif len(sys.argv) == 5 and sys.argv[1] == "--handovers":
+        handovers(*sys.argv[2:])
     elif len(sys.argv) == 5 and sys.argv[1] == "--selection":
         selections(*sys.argv[2:])
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prompt-sweep | --prompt-forks | --turn-updates | --read-turn | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prompt-sweep | --prompt-forks | --turn-updates | --read-turn | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN | --handovers STARTS HISTORY RECEIPT]")

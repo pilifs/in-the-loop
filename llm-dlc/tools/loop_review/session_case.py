@@ -18,6 +18,8 @@ def validate(history):
     starts = []
     for item in history["starts"]:
         hand = item["handover"]
+        if type(item.get("override", False)) is not bool:
+            raise ValueError(f"invalid dispatcher override at event {item['sequence']}")
         if item.get("forkOf") and (item["forkOf"] == item["session"] or hand and item.get("override") is not True):
             raise ValueError(f"invalid session fork at event {item['sequence']}")
         if hand and hand.get("compactedSince") is True and hand.get("contextTokens") is not None:

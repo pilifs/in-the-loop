@@ -25,6 +25,90 @@ def history(starts):
 
 
 class CausalReplay(unittest.TestCase):
+    def test_prepared_session_surveys_keep_the_checked_history_and_attachments(self):
+        large = 1 << 80
+        data = history([start(1, "first", "a" * 64, large), start(2, "next", "a" * 64, 4000)])
+        links = dict(groups={"1": [dict(outcome="intended", status="passed")]}, total=1, historySha256="j",
+                     reportSha256="r", unexpected=0, preparation=0, unlinked=0, repeated=0)
+        with patch.object(sessions.downstream, "read_with_gaps", return_value=(links, 0)) as load:
+            forks = sessions.Forks(data, large - 1, large + 2, jobs=("history", "receipt"), audit=True)
+            data["starts"][0]["handover"]["contextTokens"] = 0
+            bands = forks.ranges()
+            self.assertEqual([b["low"] for b in bands["ranges"]], [large - 1, large + 1])
+            self.assertEqual(forks.sha256, digest(encode(bands)))
+            bands["allow"].append("review")
+            before = forks.select(large, expect_ranges=forks.sha256)
+            self.assertEqual(before["jobs"]["available"], 1)
+            before["jobs"]["groups"]["1"]["items"][0]["status"] = "failed"
+            before["rows"][0]["handover"]["contextTokens"] = 2
+            after = forks.select(large + 1)
+            self.assertEqual(after["rows"][0]["handover"]["contextTokens"], large)
+            self.assertEqual(after["jobs"]["openPasses"], 1)
+            self.assertEqual(after["summary"]["unexpected"], 1)
+            self.assertEqual(after["summary"]["dependent"], 1)
+            self.assertEqual(load.call_count, 1)
+            with self.assertRaisesRegex(ValueError, "pin"):
+                forks.select(large, expect_ranges=digest(encode(bands)))
+            with self.assertRaisesRegex(ValueError, "outside"):
+                forks.select(large + 3)
+
+    def test_interval_replay_keeps_a_boundary_even_when_counts_and_first_do_not_move(self):
+        a, b, c = ("a" * 64, "b" * 64, "c" * 64)
+        data = history([start(1, "first", a, 4999), start(3, "next", b, 4000), start(4, "other", c, 4000)])
+        data["starts"][2]["handover"].update(threshold=3000, did="compact-first")
+        result = sessions.ranges(data, 2000, 4999, allow=["review"], audit=True)
+        left, right = result["ranges"]
+        self.assertEqual(left["summary"], right["summary"])
+        self.assertEqual((left["summary"]["first"], left["high"], right["low"]), (1, 4000, 4001))
+        if native.library():
+            # Erase the internal boundary. Both endpoint totals still
+            # match. The independent audit must notice the state swap.
+            query = native.query
+
+            def merge(request):
+                (low, _, first, totals), (_, high, _, _) = query(request)
+                return [(low, high, first, totals)]
+
+            with patch.object(native, "query", merge), self.assertRaisesRegex(ValueError, "independent replay"):
+                sessions.ranges(data, 2000, 4999, allow=["review"], audit=True)
+        for invalid in (True, 1000.0, 999, 5000):
+            with self.assertRaises(ValueError):
+                sessions.ranges(data, invalid, 4999)
+        original = reference.handover_policy.handover_decision
+
+        def strict_once(setting, context, threshold, compacted):
+            return original(setting, context, threshold + int(context == 4999), compacted)
+
+        with patch.object(reference.handover_policy, "handover_decision", strict_once):
+            with self.assertRaisesRegex(ValueError, "inclusive"):
+                sessions.ranges(data, 3000, 6000)
+
+    def test_thresholds_preserve_every_start_and_count_linked_measurements(self):
+        a, b, c = ("a" * 64, "b" * 64, "c" * 64)
+        data = history([start(1, "first", a, 4000), start(3, "next", a, 3000),
+                        start(4, "last", b, None, hand=None), start(6, "fork", c, 2500, override=True, forkOf=b),
+                        start(7, "parent", b, 3500), start(9, "child", c, 4500)])
+        jobs = {str(n): [dict(outcome="intended", status="passed")] for n in (3, 4, 6, 7, 9)}
+        links = dict(groups=jobs, total=9, historySha256="j", reportSha256="r", unexpected=0,
+                     preparation=0, unlinked=3, repeated=1)
+        with patch.object(sessions.downstream, "read_with_gaps", return_value=(links, 3)):
+            survey = sessions.ranges(data, 1000, 6000, jobs=("history", "receipt"), through=8)
+            with patch.object(native, "library", return_value=None):
+                portable = sessions.ranges(data, 1000, 6000, jobs=("history", "receipt"), through=8)
+            self.assertEqual(encode(survey), encode(portable))
+        self.assertEqual(survey["jobs"]["sourceGaps"], 3)
+        self.assertEqual([r["low"] for r in survey["ranges"]], [1000, 3501, 4001])
+        early, middle, late = [r["jobs"] for r in survey["ranges"]]
+        self.assertEqual((early["unassessed"], early["lost"], early["openPasses"]), (2, 2, 2))
+        self.assertEqual((middle["lost"], late["assessed"], late["later"]), (1, 2, 1))
+        data["starts"][1]["handover"]["did"] = "compact-first"
+        with self.assertRaisesRegex(ValueError, "differs at event 3"):
+            sessions.ranges(data, 1000, 1500)
+        for bad in (1, 1.0, "false", [], None):
+            data["starts"][1]["override"] = bad
+            with self.assertRaisesRegex(ValueError, "override"):
+                session_case.validate(data)
+
     def test_compaction_supersedes_a_retained_measurement_without_erasing_it(self):
         data = history([start(1, "a", "a" * 64, 4000)])
         hand = data["starts"][0]["handover"]

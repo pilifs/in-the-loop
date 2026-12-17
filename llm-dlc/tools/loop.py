@@ -230,6 +230,9 @@ def _parser(selected):
         sessions.add_argument("--rev", help="import the queue journal from an exact commit")
         sessions.add_argument("--save", type=Path, help="save the private history imported with --rev")
     sessions.add_argument("--threshold", type=int, help="proposed compaction threshold in tokens")
+    sessions.add_argument("--ranges", nargs=2, type=int, metavar=("LOW", "HIGH"),
+                          help="compare every integer threshold in an inclusive interval, select one with --threshold")
+    sessions.add_argument("--expect-ranges", metavar="SHA256", help="require this digest of all threshold ranges")
     sessions.add_argument("--phase", choices=("review", "domain", "all"), help="which labelled starts to change (default review)")
     sessions.add_argument("--at", type=int, help="first start to apply the change at, by journal position")
     sessions.add_argument("--allow", choices=("review", "domain", "all"), help="which changed handovers are intended")
@@ -239,7 +242,7 @@ def _parser(selected):
     sessions.add_argument("--snapshot", type=Path, help="save replay state through the last processed event")
     sessions.add_argument("--resume", type=Path, help="continue a compatible snapshot")
     sessions.add_argument("--pin", metavar="SHA256", help="trusted snapshot digest for --resume")
-    sessions.add_argument("--audit", action="store_true", help="also replay from the beginning and compare")
+    sessions.add_argument("--audit", action="store_true", help="check a restart or all threshold ranges against full replay")
     sessions.add_argument("--expect", metavar="SHA256", help="require this digest of the complete report")
     sessions.add_argument("--html", type=Path, help="open the branch and alternative thresholds offline")
     sessions.add_argument("--save-case", type=Path, help="save expectations for check-sessions")

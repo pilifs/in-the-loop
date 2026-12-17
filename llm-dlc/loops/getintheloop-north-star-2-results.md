@@ -4,6 +4,46 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Which session settings preserve a worker comparison?
+
+**57,943 tokens was the earliest domain handover threshold that kept the changed verification warning supported from event 1068.**
+The [survey](../tools/loop_review/sessions.md#check-every-threshold) covered 999,001 thresholds from 1,000 through 1,000,000 in 19 decision ranges.
+One more token at the boundary restored access to the recorded start for 13 jobs. The historical pass that prompted the warning was among them.
+
+| Threshold | First change | Preserved handovers | Changed | Dependent starts | Unknown starts | Linked jobs blocked | Historical passes blocked | Lost warning changes |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 57,942 | 1076 | 34 | 6 | 36 | 103 | 38 | 23 | 1 |
+| 57,943 | 1144 | 35 | 6 | 35 | 103 | 25 | 15 | 0 |
+| 310,943 | none | 74 | 0 | 0 | 105 | 0 | 0 | 0 |
+
+The proposal allows domain changes. Even the first passing choice leaves 25 jobs blocked and 77 without comparable handovers.
+Of 4,031 jobs, 127 linked to unique starts, 3,874 had no link, 14 had ambiguous legs and 16 were preparation work.
+The comparison checks direct submission context on the December history at `73efcaffb19e`. It makes no prediction about worker results, costs, changed launch order or other prerequisites.
+
+The Rust checkout, independent source implementation and isolated zip reader produced the same 8,623 bytes including the final newline.
+The survey pin is `d25cbf7372d861c829a9d88fc1788994a181206276a0abb762819acbd09b73b8`.
+The 57,943 selection reproduced the previous complete report digest. Scanning both phases from the beginning produced 23 ranges from 48 possible intervals.
+An independent control merged two ranges with identical totals but different decisions. The full audit caught the missing boundary.
+A separate control changed equality only at one observed count. Both readers rejected that rule.
+The reader now rejects non-Boolean dispatcher overrides that could suppress the baseline check. Snapshots containing a distinct third session bind the revised validator and need a fresh replay.
+
+| December comparison | Rust through Python | Python reference |
+|---|---:|---:|
+| Fresh CLI process with saved session history | 66.51 ms | 90.76 ms |
+| Fresh CLI process with time history and receipt too | 227.12 ms | 289.51 ms |
+| Open a prepared survey including the two job files | 179.09 ms | 231.17 ms |
+| Select and serialize both sides on that survey | 5.03 ms | 4.77 ms |
+
+Fresh-process medians cover complete JSON through exit, seven alternating pairs after one warmup pair with warm filesystem caches.
+The [benchmark](../../engine/review_benchmark.py) uses a decoded session history, five preparations and 21 pairs of full reports. Each pair checks its bytes.
+Run `python3 engine/review_benchmark.py --handovers STARTS HISTORY RECEIPT` with the [three files](../tools/loop_review/sessions.md#follow-the-fork-into-a-worker-decision) in order.
+Both measurements used CPU 6 on the shared AMD Ryzen AI Max+ 395, Python 3.14.4 and rustc 1.99.1 release. They exclude Git capture.
+
+Both implementations agreed with 30,635 scalar comparisons across 3,610 generated histories, including 1,555 starts with three distinct sessions and 303 intervals beyond 64 bits.
+Five adjacent ranges differed despite equal counts and first change. Both readers rejected 41 invalid inputs apiece.
+On 512 generated starts across 64 contexts with 513 distinct ranges, the script took 9.97 ms through Rust and 1,279.03 ms through the reference.
+These are medians over seven alternating pairs after a warmup pair on CPU 11. They include validation and exclude importing the library, generating the inputs and encoding the final response.
+
 ## How many alternatives can a single replay cover?
 
 **The [Rust survey](../../engine/README.md#find-every-threshold-that-changes-a-decision) found and counted 100,001 distinct outcomes of a threshold change over 100,000 events in 18.44 ms.**
@@ -2187,7 +2227,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for replicated inbox rehearsal, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, coordinated prompt edits and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
+The checkout uses the compiled core for complete handover threshold surveys, replicated inbox rehearsal, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, coordinated prompt edits and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.

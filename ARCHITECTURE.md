@@ -827,6 +827,12 @@ It shares propagation with prompt forks and distinguishes contexts a decision on
 For one integer parameter, the [range calculation](engine/README.md#find-every-threshold-that-changes-a-decision) intersects the supported thresholds of every context before applying a test.
 It reports each boundary where any decision changes, even when aggregate counts stay equal. Scalar replay supplies cause paths on a selected branch.
 The adapter checks recorded actions first and consults the watcher's rule on each admissible alternative.
+The same ordered projection drives [all session thresholds](llm-dlc/tools/loop_review/sessions.md#check-every-threshold).
+The adapter checks the inclusive rule at each relevant measurement and attaches the [job counts](llm-dlc/tools/loop_review/downstream.py) for each possible outcome.
+The [engine](engine/src/causal/ranges.rs) computes the intervals and aggregates these weights. The analysis checks dispatcher overrides as Booleans.
+`sessions --ranges LOW HIGH` reports contiguous choices with the same decisions. `--audit` replays every possible cut independently and compares the ranges.
+`--expect-ranges` binds that survey. A selected `--threshold` still needs its own complete replay and retains its ordinary report digest.
+`sessions.Forks` keeps the checked inputs for repeated choices and returns detached reports.
 The [v1 replay](llm-dlc/tools/loop_review/session_replay.py) supplies independent audits, portable replay and fallback if the rule changes.
 The [case reader](llm-dlc/tools/loop_review/session_case.py) accepts a retained measurement after compaction and includes it in the input commitment.
 When the handover considered a session distinct from both fork parent and child, a changed start can affect that prior session too.

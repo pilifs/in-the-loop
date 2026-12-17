@@ -195,6 +195,9 @@ enum Operation<'a> {
     Gates(Vec<precedence::Step>),
     Losses(Vec<precedence::Step>, Vec<[bool; 3]>, Vec<Option<u32>>, Vec<precedence::rollout::Basis>, Vec<Vec<u32>>),
     Cutovers(Vec<precedence::Step>, Vec<[bool; 3]>, usize, Vec<usize>),
+    // Outcomes in Same, Changed, Dependent order. Labels and their
+    // weights are supplied by the caller, including the earliest marker.
+    CausalRanges(u64, u64, Vec<causal::Step>, Vec<[(bool, [u64; 12]); 3]>),
     Causal(u64, u64, Vec<(u32, causal::Cause)>, Vec<causal::Step>, Vec<Option<u64>>),
     Timeout(Vec<(f64, f64, Vec<timeout::Trace>)>),
     Polls(f64, f64, Vec<timeout::Trace>, Vec<f64>),
@@ -506,6 +509,17 @@ pub unsafe extern "C" fn itl_query_v1(
             Operation::Cutovers(steps, labels, dated, cuts) => {
                 let summaries = precedence::rollout::cutovers(&steps, &labels, dated, &cuts)?;
                 serde_json::to_vec(&summaries).ok()
+            }
+            Operation::CausalRanges(first, last, steps, weights) => {
+                use causal::Outcome::*;
+                if weights.len() != steps.len() {
+                    return None;
+                }
+                let result = causal::survey(&steps, first, last, |i, outcome| {
+                    weights[i][match outcome { Same => 0, Changed => 1, Dependent => 2 }]
+                }).ok()?;
+                let rows: Vec<_> = result.iter().map(|r| (r.first, r.last, r.earliest, r.totals)).collect();
+                serde_json::to_vec(&rows).ok()
             }
             Operation::Causal(start, end, saved, steps, bounds) => {
                 let prefix = causal::State::restore(start, saved).ok()?;

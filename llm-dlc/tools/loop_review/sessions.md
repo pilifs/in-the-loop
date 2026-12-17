@@ -198,6 +198,63 @@ The snapshot and downloaded regression case cover only the session decisions.
 Attaching a time review rebuilds its evidence from the two supplied files on each run.
 The private page includes job IDs and historical times.
 
+## Check every threshold
+
+Which thresholds preserve support for the changed time decision?
+Use the four files from [the linked comparison](#follow-the-fork-into-a-worker-decision) in the private directory.
+The following survey checks all 999,001 integer choices between 1,000 and 1,000,000 for domain work from event 1068.
+
+```sh
+pin=d25cbf7372d861c829a9d88fc1788994a181206276a0abb762819acbd09b73b8
+python3 -I -S reader.pyz sessions starts.loop --at 1068 --phase domain --allow domain \
+  --jobs factory.loop time.json --ranges 1000 1000000 --expect-ranges "$pin" --audit
+```
+
+There are 19 ranges. Within a range the first change, individual decisions and their causes stay fixed.
+The threshold itself belongs to the policy, so two reports within a range can have different digests.
+The lowest value passing the declared check is **57,943**. Open that branch by adding `--threshold`.
+
+```sh
+python3 -I -S reader.pyz sessions starts.loop --at 1068 --phase domain --allow domain \
+  --jobs factory.loop time.json --ranges 1000 1000000 --expect-ranges "$pin" \
+  --threshold 57943 --check --expect edea05eaaa4500804425b31f63bac292b3032d88af9412c28af45849060e3b2c
+```
+
+At 57,942 the first change is 1076. Raising the threshold by one restores 13 job comparisons and moves the first change to 1144.
+Another 25 jobs remain blocked, including 15 historical passes. No new job ran.
+Only 127 of 4,031 jobs have an unambiguous direct link. This attachment measures changes to those launches.
+Use [the path review](paths.md) for worker prerequisites and readiness dependencies.
+
+* Both ends are inclusive. Supply a lower bound of at least 1,000. With `--through`, the comparison ends at that journal position. A restart would skip candidate inputs, so `--ranges` requires the original history.
+* With no selection, `--check` requires **every** threshold to pass. With a selection it checks just that decision trace. An unexpected handover, a surprise in the attached time report or a blocked time change fails the check. Missing evidence stays visible and can remain even when the check passes.
+* `--json` without a selection returns the survey. Its digest covers the history, scope, intent, code commitments, interval endpoints, first changes and counts. A job attachment adds its history and complete report digests, source gaps and a breakdown for each range. Obtain the expected digest independently.
+* A selection checks the counts by ordinary replay before returning the full report. It can be saved as a snapshot, case or HTML page like any other single proposal. These outputs cover the selected branch. The survey has its own pin.
+
+The [Rust engine](../../../engine/README.md#find-every-threshold-that-changes-a-decision) constructs ranges in one pass over the contexts.
+The adapter checks the rule on the endpoints and on either side of each applicable measurement.
+It assumes the watcher's inclusive comparison and fixed routing. Counts beyond 64 bits use the order of the boundaries without rounding.
+The portable reader runs the original comparison at every possible cut and coalesces consecutive identical state commitments.
+`--audit` checks the native ranges against that slower calculation. A changed comparator requires a fresh review of the rule.
+
+A script can keep one verified survey for several proposals. Set `PYTHONPATH` to the absolute path of the checkout’s `llm-dlc/tools` and run the example from the directory with the four inputs.
+
+```python
+from loop_review import files, sessions
+
+history, _ = files.read("starts.loop")
+forks = sessions.Forks(history, 1000, 1000000, phase="domain", at=1068,
+                       allow=["domain"], jobs=("factory.loop", "time.json"))
+pin = "d25cbf7372d861c829a9d88fc1788994a181206276a0abb762819acbd09b73b8"
+for threshold in (57942, 57943):
+    report = forks.select(threshold, expect_ranges=pin)
+    print(threshold, report["summary"]["first"], report["jobs"]["lost"])
+```
+
+`forks.ranges()` returns a detached survey. `sessions.ranges(history, low, high, **options)` runs a one-time comparison.
+A prepared instance copies the session history and retains only the checked job attachment. Reopen it to read newer evidence.
+The optional dispatcher override must be a Boolean. An older snapshot whose prefix includes a separate third session now needs replay because it binds the prior validator.
+The original December snapshot and report pins above still apply.
+
 ## Reproduce a response reported by a worker
 
 A [collected test](examples/review-worker.json) returned the whole handover check in the first line of its step log.
