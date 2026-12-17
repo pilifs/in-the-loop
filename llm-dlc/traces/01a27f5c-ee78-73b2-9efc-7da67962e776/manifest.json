@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T00:09:37.458Z",
-  "duration_seconds": 33050,
+  "ended": "2026-12-17T00:20:50.221Z",
+  "duration_seconds": 33723,
   "stats": {
-    "turns": 16,
-    "api_calls": 2783,
-    "tool_calls": 4951,
-    "tool_errors": 64,
-    "compactions": 15,
+    "turns": 17,
+    "api_calls": 2847,
+    "tool_calls": 5053,
+    "tool_errors": 65,
+    "compactions": 16,
     "peak_context_tokens": 374224,
     "usage": {
-      "input_tokens": 4981477,
-      "output_tokens": 1047788,
-      "cache_read_input_tokens": 602607503,
+      "input_tokens": 5170472,
+      "output_tokens": 1069295,
+      "cache_read_input_tokens": 611691180,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2514,
-    "Bash": 2291,
-    "spawn_agent": 50,
-    "followup_task": 40,
-    "apply_patch": 39,
+    "exec": 2563,
+    "Bash": 2334,
+    "spawn_agent": 53,
+    "apply_patch": 44,
+    "followup_task": 42,
     "send_message": 16,
     "list_agents": 1
   },
@@ -41,6 +41,7 @@
     "ARCHITECTURE.md",
     "engine/README.md",
     "engine/bridge/src/lib.rs",
+    "engine/examples/storage.rs",
     "engine/examples/turns.rs",
     "engine/review_benchmark.py",
     "engine/src/causal.rs",
@@ -298,24 +299,38 @@
     {
       "index": 15,
       "started": "2026-12-16T23:30:04.055Z",
-      "ended": "2026-12-17T00:09:37.458Z",
+      "ended": "2026-12-17T00:12:41.394Z",
       "turns": 1,
-      "api_calls": 232,
+      "api_calls": 236,
       "usage": {
-        "input_tokens": 356850,
-        "output_tokens": 80637,
-        "cache_read_input_tokens": 57560415,
+        "input_tokens": 358626,
+        "output_tokens": 86108,
+        "cache_read_input_tokens": 59000076,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 359285
+      "peak_context_tokens": 361007
+    },
+    {
+      "index": 16,
+      "started": "2026-12-17T00:12:41.400Z",
+      "ended": "2026-12-17T00:20:50.221Z",
+      "turns": 1,
+      "api_calls": 60,
+      "usage": {
+        "input_tokens": 187219,
+        "output_tokens": 16036,
+        "cache_read_input_tokens": 7644016,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 190476
     }
   ],
   "log": {
-    "sha256": "3160c29b5bf520f969c297150868b38326dc0e55c85f746fcadb3b765182a7de",
-    "bytes": 40020927,
-    "lines": 22770,
+    "sha256": "1d94ccff188a37d4534dfad33a9a7209c52503964bfb14937645861b3ea81313",
+    "bytes": 41390294,
+    "lines": 23255,
     "gzip_bytes": null,
-    "cutId": "4f9a829d32f847c65f136e998926126822465fce2a3d949a5ca720d9616b6642",
+    "cutId": "b0949b3ed61c1ccb74a554a4125b2a6f1943f5a4a1741663f9f1022a4a4fe871",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -928,6 +943,14 @@
       "summary": "Record first-change reviews, recovered workflows and replay costs",
       "body": "Document the end-to-end sweep, signed exception and restoration from Git. Include the historical recovery defect, the typed comparison controls and the separately measured cost of synthetic replay. The documentation links resolve and the changed selection found no additional tests.",
       "log_sha256": "3160c29b5bf520f969c297150868b38326dc0e55c85f746fcadb3b765182a7de"
+    },
+    {
+      "change_id": "zrmvllnksqotllxslmttkpzlzuuyullx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resume a locked journal from an authenticated snapshot",
+      "body": "Verify every frame and parent link up to the pinned state, then replay only the tail before resuming or resolving a lost acknowledgement. The full audit and pending projection remain available. Debug and release engine suites and all 500 selected tests passed. A separate Rust client refused all 18,832 single-bit mutations of a 2,354-byte journal. Across five 100,000-event trials median locked restart fell from 108.21 ms to 60.69 ms with identical journal bytes.",
+      "log_sha256": "1d94ccff188a37d4534dfad33a9a7209c52503964bfb14937645861b3ea81313"
     }
   ],
   "logs": {
@@ -1612,6 +1635,15 @@
       "lines": 22770,
       "gzip_bytes": null,
       "cutId": "4f9a829d32f847c65f136e998926126822465fce2a3d949a5ca720d9616b6642",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "1d94ccff188a37d4534dfad33a9a7209c52503964bfb14937645861b3ea81313": {
+      "url": null,
+      "bytes": 41390294,
+      "lines": 23255,
+      "gzip_bytes": null,
+      "cutId": "b0949b3ed61c1ccb74a554a4125b2a6f1943f5a4a1741663f9f1022a4a4fe871",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

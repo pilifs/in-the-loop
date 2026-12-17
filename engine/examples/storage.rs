@@ -67,6 +67,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         File::open(&path)?, id, Scheduler, Cursor::new(&snapshot), &snapshot_pin, &pin,
     )?;
     let catch_up = read.elapsed();
+    let read = Instant::now();
+    let full = Journal::resume(&path, id, Scheduler, &pin)?;
+    let resume = read.elapsed();
+    assert_eq!(full.head(), &pin);
+    drop(full);
+    let read = Instant::now();
+    let writer = Journal::resume_from_snapshot(
+        &path, id, Scheduler, Cursor::new(&snapshot), &snapshot_pin, &pin,
+    )?;
+    let restart = read.elapsed();
+    assert_eq!(writer.head(), &pin);
+    assert_eq!(writer.committed_bytes(), std::fs::metadata(&path)?.len());
 
     let mut reference = vec![Run::default(); RUNS];
     for seq in 1..=count as u64 {
@@ -77,6 +89,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for (i, run) in reference.iter().enumerate() {
         assert_eq!(fork.state(i as u32), Some(run));
         assert_eq!(restored.state(i as u32), Some(run));
+        assert_eq!(writer.owner().state(i as u32), Some(run));
         state = state.wrapping_add(run.digest(i));
     }
     assert_eq!(fork.next_offset(), count as u64);
@@ -85,7 +98,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!(
         "local events={count} runs={RUNS} group={group} syncs={} bytes={} events/s={:.0} \
          group_p99_us={} commit_ms={:.2} recover_ms={:.2} fork_us={} \
-         snapshot_bytes={} snapshot_ms={:.2} tail_events={} catch_up_ms={:.2} state={state:016x}",
+         snapshot_bytes={} snapshot_ms={:.2} tail_events={} catch_up_ms={:.2} \
+         resume_ms={:.2} snapshot_resume_ms={:.2} state={state:016x}",
         times.len(),
         std::fs::metadata(&path)?.len(),
         count as f64 / elapsed.as_secs_f64(),
@@ -97,7 +111,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         save.as_secs_f64() * 1e3,
         count - cut,
         catch_up.as_secs_f64() * 1e3,
+        resume.as_secs_f64() * 1e3,
+        restart.as_secs_f64() * 1e3,
     );
+    drop(writer);
     if review {
         let offset = (cut + (count - cut) / 2) as u64;
         compare(&path, id, &snapshot, &snapshot_pin, &pin, offset)?;

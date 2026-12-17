@@ -1,11 +1,13 @@
-//! A snapshot is a cache of state for replay. The journal remains the
-//! authority for committed effects and the only source for writable resume.
+//! A snapshot is a cache of state for replay. A writer must authenticate
+//! every frame, even when a trusted snapshot replaces earlier transitions.
 use super::{
-    check_encoding, check_header, digest::sha256_hex, invalid, scan_tail, Head, History, Identity,
-    Journal, JournalRule, Owner, Payload, HASH_BYTES, MAX_BYTES,
+    check_encoding, check_header, digest::sha256_hex, invalid, read_frame, scan_tail, Checked,
+    Committed, Event, Head, History, Identity, Journal, JournalRule, Local, Owner, Payload,
+    Reopen, HASH_BYTES, MAX_BYTES,
 };
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use std::io::{self, Read, Seek, SeekFrom, Write};
+use std::path::Path;
 
 const FORMAT: &str = "itl-snapshot/v1";
 // Page boundaries never split a state. An individual state can exceed this
@@ -101,7 +103,7 @@ pub fn recover_from_snapshot<R: JournalRule>(
 where
     R::State: DeserializeOwned,
 {
-    let (owner, parent) = restore(&mut journal, id, rule, snapshot, pin, expected)?;
+    let Restored { owner, parent, .. } = restore(&mut journal, id, rule, snapshot, pin, expected, Prefix::Skip)?;
     scan_tail(journal, owner, parent, Some(expected), None)
 }
 
@@ -119,11 +121,74 @@ pub fn history_from_snapshot<R: JournalRule + Clone>(
 where
     R::State: DeserializeOwned + Clone,
 {
-    let (owner, parent) = restore(&mut journal, id, rule, snapshot, pin, expected)?;
+    let Restored { owner, parent, .. } = restore(&mut journal, id, rule, snapshot, pin, expected, Prefix::Skip)?;
     let start = owner.fork();
     let mut groups = Vec::new();
     let (owner, head) = scan_tail(journal, owner, parent, Some(expected), Some(&mut groups))?;
     Ok(History { start, head, owner, groups })
+}
+
+impl<R: JournalRule> Journal<R>
+where
+    R::State: DeserializeOwned,
+{
+    /// Lock an existing local file, authenticate its entire frame chain
+    /// and replay only the tail. Both pins must come from independent
+    /// trusted storage. The snapshot vouches for the earlier transitions
+    /// and their revision. For an audit use [Journal::resume] instead.
+    pub fn resume_from_snapshot(
+        path: impl AsRef<Path>,
+        id: Identity,
+        rule: R,
+        snapshot: impl Read + Seek,
+        pin: &SnapshotPin,
+        expected: &Head,
+    ) -> io::Result<Self> {
+        Self::reopen_at(path, id, rule, snapshot, pin, expected, Reopen::Resume).map(|(w, _)| w)
+    }
+
+    /// Resolve one uncertain append after the last known head. The cut
+    /// must be at or before that head. As for [Journal::resolve], success
+    /// establishes persistence only, never execution of an effect.
+    pub fn resolve_from_snapshot(
+        path: impl AsRef<Path>,
+        id: Identity,
+        rule: R,
+        snapshot: impl Read + Seek,
+        pin: &SnapshotPin,
+        previous: &Head,
+        attempted: &[Event<R::Input>],
+    ) -> io::Result<(Self, Option<Committed<R>>)> {
+        Self::reopen_at(path, id, rule, snapshot, pin, previous, Reopen::Resolve(attempted))
+    }
+
+    fn reopen_at(
+        path: impl AsRef<Path>,
+        id: Identity,
+        rule: R,
+        snapshot: impl Read + Seek,
+        pin: &SnapshotPin,
+        expected: &Head,
+        mode: Reopen<'_, R>,
+    ) -> io::Result<(Self, Option<Committed<R>>)> {
+        let mut file = Local::lock(path)?;
+        let mut reader = io::BufReader::new(&mut file.0);
+        let Restored { owner, parent, header } =
+            restore(&mut reader, id, rule, snapshot, pin, expected, Prefix::Authenticate)?;
+        let (checked, resolved) = Checked::finish(reader, header, owner, parent, expected, mode)?;
+        Ok((file.resume(checked)?, resolved))
+    }
+}
+
+enum Prefix {
+    Skip,
+    Authenticate,
+}
+
+struct Restored<R: JournalRule> {
+    owner: Owner<R>,
+    parent: String,
+    header: String,
 }
 
 fn restore<R: JournalRule>(
@@ -133,7 +198,8 @@ fn restore<R: JournalRule>(
     mut snapshot: impl Read + Seek,
     pin: &SnapshotPin,
     expected: &Head,
-) -> io::Result<(Owner<R>, String)>
+    prefix: Prefix,
+) -> io::Result<Restored<R>>
 where
     R::State: DeserializeOwned,
 {
@@ -149,14 +215,35 @@ where
     if index.format != FORMAT || index.header_sha256 != header {
         return Err(invalid("incompatible snapshot or journal"));
     }
-    if index.head.next > expected.next || index.journal_end < journal.stream_position()? {
+    let start = journal.stream_position()?;
+    if index.head.next > expected.next || index.journal_end < start {
         return Err(invalid("snapshot outside requested history"));
     }
-    let cut = index.journal_end - HASH_BYTES as u64;
-    journal.seek(SeekFrom::Start(cut))?;
-    let mut parent = [0; HASH_BYTES];
-    journal.read_exact(&mut parent)?;
-    if parent != index.head.sha256.as_bytes() {
+    let matches = match prefix {
+        Prefix::Skip => {
+            journal.seek(SeekFrom::Start(index.journal_end - HASH_BYTES as u64))?;
+            let mut parent = [0; HASH_BYTES];
+            journal.read_exact(&mut parent)?;
+            parent == index.head.sha256.as_bytes()
+        }
+        Prefix::Authenticate => {
+            // A valid final digest alone cannot detect damage to an
+            // earlier frame. Verify every payload and v1 parent link up
+            // to the pinned byte boundary, without decoding event data.
+            let mut frames = journal.take(index.journal_end - start);
+            let mut parent = header.clone();
+            while let Some(hash) = read_frame(&mut frames, &mut bytes)? {
+                if !bytes.strip_prefix(b"[\"").and_then(|s| s.strip_prefix(parent.as_bytes()))
+                    .is_some_and(|s| s.starts_with(b"\","))
+                {
+                    return Err(invalid("broken parent link before snapshot"));
+                }
+                parent = hash;
+            }
+            frames.limit() == 0 && parent == index.head.sha256
+        }
+    };
+    if !matches {
         return Err(invalid("journal differs at snapshot boundary"));
     }
 
@@ -189,5 +276,5 @@ where
         next: index.head.next,
         scratch: Vec::with_capacity(1),
     };
-    Ok((owner, index.head.sha256))
+    Ok(Restored { owner, parent: index.head.sha256, header })
 }

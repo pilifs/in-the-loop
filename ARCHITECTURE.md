@@ -281,9 +281,11 @@ A [sparse branch](engine/src/branch.rs) borrows a fixed parent, copies slots on 
 It uses the same input validation and transitions as a full copy. Neither kind of fork can dispatch work.
 The [engine journal](engine/src/journal.rs) releases receipts after group commit, verifies outcomes during recovery and can restore a pinned history for review.
 It retains the original head and effect positions together. Callers borrow the committed head, receipts and requests.
-A [snapshot](engine/src/journal/snapshot.rs) pins the rule, stream, ordered slot states and committed byte position for read-only recovery.
-An independent snapshot pin authorizes skipping the earlier journal bytes.
+A [snapshot](engine/src/journal/snapshot.rs) pins the rule, stream, ordered slot states and committed byte position.
+An independent snapshot pin authorizes a read-only view to skip the earlier journal bytes.
 The reader checks the boundary and every later frame against the requested head.
+For [writable restart](engine/README.md#restart-a-writer-at-a-snapshot), the engine also authenticates every earlier frame and parent link under the file lock.
+It can resolve one uncertain append after the requested head with the same checks as full recovery.
 [Snapshot-backed history](engine/README.md#fork-inside-the-verified-tail) retains that tail for offline edits, with the original batch heads and request offsets.
 [A single edit](engine/src/journal/comparison.rs) keeps the original slots and compares the complete verified suffix, including unchanged decisions and proposed effects.
 It returns an in-memory owner without a store. Only the original receipts have committed request IDs.
@@ -296,7 +298,7 @@ The [first difference check](engine/README.md#verify-the-first-difference) skips
 The [journal example](engine/examples/evidence.rs) checks a prefix across an append and audits the selection against full replay.
 For an edit at a fixed position, the [replay index](engine/src/indexed.rs) rebuilds the affected slot from its initial or snapshot state with original partition offsets.
 The adapter must group all shared context in one slot and keep routing fixed. The [storage comparison](engine/examples/storage.rs) checks these edits against full replay.
-Writable resume, a complete audit and recovery of earlier effects still read the complete journal.
+An audit and recovery of earlier effects still replay the complete journal.
 For rules with one outstanding group per slot, the [pending projection](engine/src/journal/pending.rs) retains the original issuing positions and payloads under the writer lock.
 The clock settles only an accepted sample. Delivery settles only an exact acknowledgement and verifies the whole sink inventory before selecting missing committed requests.
 The [comparison](engine/examples/pending.rs) checks the projected sample requests against a retained history.

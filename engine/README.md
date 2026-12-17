@@ -935,7 +935,23 @@ Failure to create a snapshot leaves the journal usable.
 It checks the index, page contents, header and frame digest at the cut before replaying the remaining frames through EOF.
 It returns an owner for offline queries or forks.
 The pin vouches for the prefix state. Damage inside skipped frames requires a full audit to detect.
-Use full recovery for an audit, `history` for earlier request identities and `resume` to keep writing.
+Use full recovery for an audit and `history` for earlier request identities.
+
+### Restart a writer at a snapshot
+
+`Journal::resume_from_snapshot(path, identity, rule, snapshot, &snapshot_pin, &head)` opens the original file under the writer lock.
+The snapshot reader takes a seekable handle or a cursor over the complete snapshot.
+The writer checks every frame checksum and parent link from the header through the exact byte boundary in the snapshot.
+It requires the recomputed digest there to match the pin's index, restores the slot states and replays the remaining frames.
+As for `resume`, the independently supplied head, EOF and storage sync must all agree before the writer can append.
+
+After losing one append response, use `Journal::resolve_from_snapshot` with the same arguments, the last known head and one final argument holding the attempted inputs.
+The snapshot must precede or equal the last known head. [Resolution](#resolve-an-uncertain-append) checks the whole attempted batch even if its first event was a refusal.
+Both operations leave a damaged file untouched.
+
+The snapshot pin vouches for earlier decisions under the exact code revision and slot mapping that created it.
+Retain that pin independently. Use ordinary `resume` to check an implementation against every earlier decision.
+For outstanding effects use `resume_pending`. A state snapshot alone cannot identify the frame that issued a request.
 
 ### Recheck only the slot an edit can reach
 
@@ -1063,6 +1079,8 @@ Both collect decisions and proposed requests for the edited slot from the change
 Outside the timers it checks those results and all 4,096 final states after each edit.
 
 The same benchmark takes an in-memory snapshot before the last group and verifies every restored slot against scalar execution.
+The two writable restart timers (`resume_ms` and `snapshot_resume_ms`) include reopening, locking, reading the complete journal and syncing.
+They run in that order after the read-only timings, with the journal warm in the filesystem cache.
 Across three runs on CPU 6 on the same host, with 100,000 events in groups of 1,024, median full recovery was 134.47 ms.
 Saving 501,430 bytes took 3.53 ms and restoring them plus 672 later events took 4.58 ms.
 The journal was warm in the filesystem cache. These timings exclude snapshot disk I/O.

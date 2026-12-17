@@ -630,6 +630,81 @@ mod snapshot {
     }
 
     #[test]
+    fn writable_restart_authenticates_every_frame_but_runs_only_the_tail() {
+        let path = super::recovery_path("restore");
+        let calls = Cell::new(0);
+        let rule = Sum { scale: 2, calls: &calls, drift: false };
+        let mut writer = Journal::create(super::Local::create(&path).unwrap(), ID, rule).unwrap();
+        let mut cuts = Vec::new();
+        let mut heads = vec![writer.head().clone()];
+        let event = |n| Event { run: (n % 3) as u32, input: n + 1 };
+        for n in 0..=4 {
+            let mut bytes = Vec::new();
+            let pin = writer.snapshot(&mut bytes).unwrap();
+            cuts.push((bytes, pin, writer.committed_bytes() as usize));
+            if n < 4 {
+                writer = writer.commit(n, &[event(n)]).unwrap().0;
+                heads.push(writer.head().clone());
+            }
+        }
+        let reopen = |n: usize, rule, head: usize| Journal::resume_from_snapshot(
+            &path, ID, rule, Cursor::new(&cuts[n].0), &cuts[n].1, &heads[head],
+        );
+        assert!(reopen(4, rule, 4).is_err()); // writer still owns the file
+        drop(writer);
+        for n in 0..=4 {
+            calls.set(0);
+            let writer = reopen(n, rule, 4).unwrap();
+            assert_eq!(calls.get(), 4 - n);
+            assert_eq!(writer.committed_bytes() as usize, cuts[4].2);
+            assert_eq!(writer.owner().state(0), Some(&10));
+            assert!(Journal::resume(&path, ID, rule, &heads[4]).is_err());
+        }
+        assert!(reopen(2, rule, 3).is_err()); // intact successor beyond pin
+        assert!(reopen(4, rule, 3).is_err());
+        assert!(reopen(3, Sum { drift: true, ..rule }, 4).is_err());
+        let original = std::fs::read(&path).unwrap();
+        // The last frame and its digest remain intact. Re-sealing the
+        // damaged earlier frame still breaks its successor's parent link.
+        let mut damaged = original.clone();
+        let first = cuts[0].2 + 4;
+        let end = cuts[1].2 - 64;
+        damaged[end - 2] ^= 1;
+        std::fs::write(&path, &damaged).unwrap();
+        assert!(reopen(3, rule, 4).is_err());
+        let hash = super::journal::sha256_hex(&damaged[first..end]);
+        damaged[end..end + 64].copy_from_slice(hash.as_bytes());
+        std::fs::write(&path, &damaged).unwrap();
+        let err = reopen(3, rule, 4).err().unwrap();
+        assert_eq!(err.to_string(), "broken parent link before snapshot");
+        assert_eq!(std::fs::read(&path).unwrap(), damaged);
+        std::fs::write(&path, &original).unwrap();
+        let resolve = |n: usize, attempt| Journal::resolve_from_snapshot(
+            &path, ID, rule, Cursor::new(&cuts[2].0), &cuts[2].1, &heads[n], &[event(attempt)],
+        );
+        assert!(resolve(3, 4).is_err());
+        assert!(resolve(2, 2).is_err());
+        let (writer, recovered) = resolve(3, 3).unwrap();
+        let group = recovered.unwrap();
+        let (key, effect) = group.requests().next().unwrap();
+        assert_eq!((key.batch, key.offset, *effect), (heads[4].sha256.as_str(), 3, 3));
+        drop(writer);
+        let (writer, missing) = resolve(4, 4).unwrap();
+        assert!(missing.is_none());
+        let (writer, committed) = writer.commit(4, &[event(4)]).unwrap();
+        let mut bytes = Vec::new();
+        let pin = writer.snapshot(&mut bytes).unwrap();
+        drop(writer);
+        let full = Journal::resume(&path, ID, rule, committed.head()).unwrap();
+        assert_eq!(full.owner().state(1), Some(&14));
+        let mut other = Vec::new();
+        assert_eq!(full.snapshot(&mut other).unwrap(), pin);
+        assert_eq!(bytes, other);
+        drop(full);
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
     fn every_snapshot_fork_preserves_the_entire_tail_and_original_batch_identities() {
         use itl_engine::journal::{history, history_from_snapshot};
 

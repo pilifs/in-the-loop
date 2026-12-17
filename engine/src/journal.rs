@@ -73,6 +73,17 @@ pub trait Store {
 pub struct Local(File);
 
 impl Local {
+    fn lock(path: impl AsRef<Path>) -> io::Result<Self> {
+        let file = File::options().read(true).append(true).open(path)?;
+        file.try_lock()?;
+        Ok(Self(file))
+    }
+
+    fn resume<R: JournalRule>(self, checked: Checked<R>) -> io::Result<Journal<R>> {
+        self.0.sync_data()?;
+        Ok(checked.attach(self))
+    }
+
     pub fn create(path: impl AsRef<Path>) -> io::Result<Self> {
         let path = path.as_ref();
         let mut options = File::options();
@@ -730,11 +741,9 @@ impl<R: JournalRule> Journal<R, Local> {
         pin: &Head,
         mode: Reopen<'_, R>,
     ) -> io::Result<(Self, Option<Committed<R>>)> {
-        let mut file = File::options().read(true).append(true).open(path)?;
-        file.try_lock()?;
-        let (checked, resolved) = Checked::read(&mut file, id, rule, pin, mode)?;
-        file.sync_data()?;
-        Ok((checked.attach(Local(file)), resolved))
+        let mut file = Local::lock(path)?;
+        let (checked, resolved) = Checked::read(io::BufReader::new(&mut file.0), id, rule, pin, mode)?;
+        Ok((file.resume(checked)?, resolved))
     }
 }
 
@@ -765,19 +774,32 @@ impl<R: JournalRule> Checked<R> {
         mode: Reopen<'_, R>,
     ) -> io::Result<(Self, Option<Committed<R>>)> {
         let header_sha256 = check_header(&mut reader, id, &rule)?;
-        let mut owner = Owner::new(rule, id.slots as usize);
+        let owner = Owner::new(rule, id.slots as usize);
+        Self::finish(reader, header_sha256.clone(), owner, header_sha256, pin, mode)
+    }
+
+    fn finish(
+        mut reader: impl Read + Seek,
+        header_sha256: String,
+        mut owner: Owner<R>,
+        parent: String,
+        pin: &Head,
+        mode: Reopen<'_, R>,
+    ) -> io::Result<(Self, Option<Committed<R>>)> {
         let (attempted, projection) = match mode {
             Reopen::Resume => (None, None),
             Reopen::Project(view) => (None, Some(view)),
             Reopen::Resolve(inputs) => (Some(inputs), None),
         };
         let mut head = scan_prefix(
-            &mut reader, &mut owner.playback(), header_sha256.clone(), Some(pin), projection,
+            &mut reader, &mut owner.playback(), parent, Some(pin), projection,
         )?;
         let mut batch = Batch::default();
         let mut resolved = None;
         if let Some(inputs) = attempted {
-            if inputs.iter().any(|event| event.run >= id.slots) || pin.next.checked_add(inputs.len() as u64).is_none() {
+            if inputs.iter().any(|event| event.run as usize >= owner.states.len())
+                || pin.next.checked_add(inputs.len() as u64).is_none()
+            {
                 return Err(invalid("invalid attempted batch"));
             }
             batch.inputs(&pin.sha256, pin.next, inputs)?;
