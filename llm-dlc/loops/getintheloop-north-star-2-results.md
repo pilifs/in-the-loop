@@ -4,6 +4,139 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Which poll first needs a new observation?
+
+**A 0.5-second threshold would have requested a stop on poll 6. At 0.72 seconds the same history runs out of evidence on poll 5.**
+All three jobs passed in a disposable factory repository.
+The [runner](../../jobs/README.md#observe-an-earlier-threshold) used a 0.4-second stall window, a 0.5-second preview and optional poll recording.
+Two steps had an effective live threshold of 300 seconds. The explicit timeout on the third excluded it from preview.
+
+* The quiet step ran for 2.428 seconds. Its preview stopped after two samples at 1.018 seconds. The worker continued to the twelfth poll, at 2.228 seconds.
+* At 0.72 seconds the next measurement would have been at 0.818 seconds.
+  Neither arm measured that poll. The [review](../tools/loop_review/progress.md#open-the-first-missing-measurement) named its exact position and kept the outcome open.
+* The step producing output ran for 1.632 seconds and reached eight polls. Both policies at the original preview setting agreed on continuing.
+  Recording poll times adds no worker measurements. A changed stop or missing request blocks later changed steps of the same job.
+
+The Rust [timeline](../../engine/src/timeout/timeline.rs) at `4cbe0f249c2e` replays both original arms, indexes measurements by occurrence and searches the ordered clock for each subsequent request.
+The [script adapter](../tools/loop_review/stalls.py) at `dabfc071ce37` reports a one-based poll number, elapsed time and sample count.
+A recorded reading with no CPU value still answers a measurement request.
+A short clock can rule out a stall while leaving a particular sample unobserved.
+The complete-clock review identifies that missing request explicitly.
+When a complete clock is unavailable the review keeps its original interval and duration bounds.
+
+**Sharing.** A 4,061-byte signed import covered the three jobs.
+For multipliers 0.01 through 3.00 in steps of 0.01 with a 0.1-second floor, 600 step thresholds changed.
+Of these, 296 still agreed on stopping, 20 requested an earlier stop and 284 needed a fresh observation.
+The native and source readers reproduced the same sweep, selected decisions and HTML.
+A process isolated from the network, checkout and original jobs verified the pinned selection at 0.72× from the trusted reader, public package and policies alone.
+Chromium opened the first missing sample and first earlier stop at widths of 390 and 1,250 pixels with no page errors or horizontal overflow.
+The signature attests to the local import. It cannot establish that the worker disclosed every idle poll.
+
+**Independent checks.** A separate scalar calculation stepped through 1,031 generated histories at seed 741921.
+It checked 12,706 polls, 3,771 observed readings including 739 with missing CPU and 223 clocks continuing after an earlier preview stop.
+It matched all 19,870 threshold trials including 8,416 same decisions, 694 earlier stops, 1,517 continuations at a live stop and 9,243 missing requests.
+The 4,031-job historical sweep, four signed stall comparisons, the earlier tour and both workflow recovery comparisons retained their original digests.
+
+## How quickly can a reviewer explore a long clock?
+
+A separate synthetic job on 16,000 polls used a 2,400-second threshold and an earlier 600-second observer.
+The live rule sampled 27 times and the preview 87 times.
+The same 300 proposals used for [historical timing](../tools/loop_review/README.md#compare-many-time-policies) now exposed 251 unmeasured requests.
+The other 49 agreed on continuing. Both readers produced answer digest `1f7a4d5e7ce2c4db5bbbcac16a2820475aa9efc65aa4e48f0704f44a779fbada`.
+
+| Operation | Elapsed |
+|---|---:|
+| Prepared native sweep including the Python call, median of 31 | 1.98 ms |
+| One scalar source sweep including full report construction and hashing | 2,224 ms |
+| New process reading the cached file, checking the clock, sweeping, auditing six choices and writing JSON, median of seven | 161 ms |
+
+These runs used CPU 6 on the shared Ryzen host during testing.
+The prepared comparison excludes decoding, indexing and scalar checks.
+The full command uses an unsigned synthetic history in the file cache. It excludes Git import, signing and new work.
+
+<details>
+<summary>Reproduce the synthetic clock after building the release engine</summary>
+
+Run from the checkout root.
+
+```sh
+out=$(mktemp -d "$HOME/.cache/in-the-loop/clock.XXXXXXXX")
+PYTHONPATH=llm-dlc/tools ITL_ENGINE=rust python3 - "$out" <<'PY'
+import sys
+from pathlib import Path
+from loop_review import digest, encode, files, rules
+import pipeline
+
+out = Path(sys.argv[1])
+live = pipeline.StepProgress(2400, 3600, 600)
+preview = pipeline.StallPreview(600, 3600, 600, polls=True)
+for i in range(1, 16001):
+    t = i / 5
+    decision = preview.poll(live, t, lambda: (t / 2, i))
+    assert decision is None
+step = dict(index=1, timeout=2400, explicit=None, wall=3200, journal=live.journal(),
+            stoppedFor=None, overranTimeout=live.overran)
+step["preview"] = rules.preview(step, dict(preview.record(), timeout=600), 3600, 600)
+job = dict(id="progress", contextSha256=digest(b"complete polling example"), purpose="test",
+           estimate=600, explicit=None, timeout=2400, ceiling=3600, stall=600, wall=3200,
+           ratio=5.33, warning=True, status="passed", steps=[step])
+files.save(out / "clock.loop", dict(schema=files.HISTORY, revision="0"*40, sourceGaps=0, jobs=[job]))
+(out / "policies.json").write_bytes(encode([dict(multiplier=i / 100, allow=["all"]) for i in range(100, 400)]))
+PY
+ITL_ENGINE=rust taskset -c 6 python3 engine/review_benchmark.py --progress "$out/clock.loop"
+ITL_ENGINE=python taskset -c 6 python3 engine/review_benchmark.py --progress "$out/clock.loop"
+ITL_ENGINE=rust taskset -c 6 python3 llm-dlc/tools/loop.py diff "$out/clock.loop" \
+    --sweep "$out/policies.json" --progress \
+    --expect-sweep 389afa7897a4ff3c2442789417fc8191ada48470cce0fce4d3e17b8fd41ddc92 >"$out/answers.json"
+```
+
+</details>
+
+The separate [decoded lease experiment](../../engine/README.md#measure-replay) ran 10 million uniform events across 262,144 histories on this release build.
+The median of five trials was 512.785 ms on CPU 6 and 114.717 ms with four owners on CPUs 6–9.
+The longest chain had 70 events. Each trial reproduced all 9,707,653 requests and the same final state against scalar execution.
+This timing excludes decoding, persistence and output verification.
+
+## Can a writer restart without replaying every decision?
+
+At `e61a6cfc4e85` the [local writer](../../engine/README.md#restart-a-writer-at-a-snapshot) locks the file and checks every frame hash and parent link up to an independently pinned snapshot.
+It reruns all subsequent transitions, verifies the requested head and end of file, and syncs before resuming.
+The same path can resolve a single uncertain append, retaining the original effect identities.
+Earlier decisions depend on the trusted snapshot. Auditing those decisions or recovering outstanding effects still requires full replay.
+
+On five [storage runs](../../engine/README.md#measure-local-persistence) with 100,000 events, 4,096 slots, 98 batches and 672 events after the cut, median writable restart fell from 108.21 ms to 60.69 ms.
+Both verified the same 21,162,444-byte file. Read-only catch-up from the 501,430-byte snapshot took 4.05 ms and skipped the earlier frame bodies.
+These were release builds on CPU 6 with a warm file cache and the snapshot in memory. All five journal files matched the pre-change SHA-256.
+An independent Rust client compared all five cuts of a 2,354-byte clock journal.
+It reproduced 15 writable restarts, 10 lost responses and 10 absent appends.
+It rejected all 18,832 single-bit changes, 2,353 invalid truncations, four independently resealed earlier frames, a trailing byte and 2,495 snapshot byte mutations.
+This checks local recovery under cooperative file locking. It does not establish durability across power loss or failover between hosts.
+
+## Can an older proposal keep the checked journal?
+
+The [runner policy](../../jobs/timeout_policy.py) at `63c4950c622e` detaches sample rows and validates limits, sample shapes, byte ranges and the final poll before comparing values.
+A Boolean equal to a numeric timestamp could previously pass as that final poll.
+The [source comparison](../tools/loop_review/impact.md#what-the-reader-checks) checked the same 4,031 jobs with both implementations.
+All 3,873 assessed jobs were preserved, including 169 partial assessments.
+There were 158 unknowns, no violations and no differences on 71 generated checks.
+Only the code identity and answer commitment changed in the report.
+The original report starts with `39b256285c82`. The new one starts with `0a4f00e1a15c`.
+
+The [checkout check](../tools/loop_review/scope.md#bring-the-selection-into-the-checkout) first caught the changed report digest.
+It now checks the original report and complete receipt selection independently and compares the local program's three rounds of typed answers.
+It reproduced all 535 baseline receipts. An older Tika draft applied in a disposable checkout retained the new journal and reproduced 834 receipts with five changed requests.
+The shared page verified against the actual local answers. An additional source comment blocked sharing.
+A fresh combination of two proposals reproduced in the standalone reader and passed `git apply --check`.
+A combined review created with the older implementation reproduced byte for byte on the original checkout, the updated checkout and the portable reader.
+The historical runner audit retained digest `511abb332ed8671b9cb882dea60828b2fbcf1ca5bc6921ddd878b74071c15587`.
+A direct witness check still refused the old source identity against the newer module.
+
+**Verification.** The four selected runs passed 500, 502, 3,120 and 2,939 tests respectively. The selections overlap.
+Two JVM fixture tests in the third selection skipped because the checkout had no release `jvmcontract` binary.
+They require that binary for a future run. No new formal proof was attempted.
+All 84 Rust engine tests, the bridge and digest tests and two documentation tests passed in debug and release.
+Both readers passed 214 Python loop tests. The worker oracle matched all 2,873 synthetic events.
+
 ## Can a teammate check just the first change?
 
 **The first changed worker request took 2,696 bytes to share. All 1,949 changed requests together took 974,603 bytes.**
@@ -1164,12 +1297,13 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, prompt and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
+The checkout uses the compiled core for writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, prompt and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.
 The original factory and historical publication policy are unchanged.
 
-The factory remains authoritative for worker scheduling. The occupancy rule checks observed admissions, without forecasting a different queue.
+The factory remains authoritative for worker scheduling, sampling and termination.
+Full poll recording stays off by default and has been exercised on disposable workers. The occupancy rule checks observed admissions, without forecasting a different queue.
 Independent provider witnessing and recovery across separate hosts remain open.
 No new formal proof was attempted.
