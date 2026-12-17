@@ -2,9 +2,41 @@
 //! candidate histories all use the same transition. No dispatcher lives here.
 #![forbid(unsafe_code)]
 
+mod branch;
+mod indexed;
+pub use indexed::{Edited, ReplayIndex};
+pub use branch::{Branch, ComparisonError};
+
+pub mod bindings;
+pub mod budget;
+pub mod canonical;
+pub mod causal;
+pub mod conditional;
+pub mod continuity;
+pub mod cover;
+pub mod delivery;
+pub mod dependencies;
+pub mod evidence;
+pub mod exchange;
 pub mod journal;
+pub mod precedence;
+pub mod resources;
+pub mod revisions;
+pub mod series;
+pub mod stream;
 pub mod timeout;
 pub mod turns;
+
+// Share the repository's offline SHA-256 without linking the JVM verifier.
+#[path = "../../lib/src/digest.rs"]
+#[allow(dead_code)]
+mod digest;
+pub use digest::sha256;
+
+/// Encode an existing commitment without hashing it again.
+pub fn digest_hex(bytes: [u8; 32]) -> String {
+    digest::hex(bytes)
+}
 
 use serde::{Deserialize, Serialize};
 
@@ -110,22 +142,53 @@ impl<R: Rule> Owner<R> {
         events: &[Event<R::Input>],
         mut observe: impl FnMut(At, R::Decision, &[R::Effect]),
     ) -> Result<(), ReplayError> {
-        if first != self.next {
-            return Err(ReplayError::Discontinuity { expected: self.next, found: first });
-        }
-        first.checked_add(events.len() as u64).ok_or(ReplayError::OffsetOverflow)?;
-        if let Some(i) = events.iter().position(|e| e.run as usize >= self.states.len()) {
-            return Err(ReplayError::UnknownRun(At { offset: first + i as u64, run: events[i].run }));
-        }
-
-        for event in events {
-            let at = At { run: event.run, offset: self.next };
-            let state = &mut self.states[event.run as usize];
-            self.scratch.clear();
-            let decision = self.rule.transition(state, at, &event.input, &mut self.scratch);
-            self.next += 1;
-            observe(at, decision, &self.scratch);
-        }
-        Ok(())
+        replay(&self.rule, &mut self.states, &mut self.next, &mut self.scratch,
+               first, events, |at, decision, effects| observe(at, decision, effects))
     }
+}
+
+// The dense owner and a sparse review differ only in slot access. Keep
+// validation, partition order and observable effects on the same path.
+trait Slots<S> {
+    fn len(&self) -> usize;
+    fn slot(&mut self, run: u32) -> &mut S;
+}
+
+impl<S> Slots<S> for Box<[S]> {
+    fn len(&self) -> usize { self.as_ref().len() }
+    fn slot(&mut self, run: u32) -> &mut S { &mut self[run as usize] }
+}
+
+#[inline]
+fn replay<R: Rule>(
+    rule: &R,
+    states: &mut impl Slots<R::State>,
+    next: &mut u64,
+    scratch: &mut Vec<R::Effect>,
+    first: u64,
+    events: &[Event<R::Input>],
+    mut observe: impl FnMut(At, R::Decision, &mut Vec<R::Effect>),
+) -> Result<(), ReplayError> {
+    validate(*next, states.len(), first, events)?;
+    for event in events {
+        let at = At { run: event.run, offset: *next };
+        let state = states.slot(event.run);
+        scratch.clear();
+        let decision = rule.transition(state, at, &event.input, scratch);
+        *next += 1;
+        observe(at, decision, scratch);
+    }
+    Ok(())
+}
+
+#[inline]
+fn validate<I>(next: u64, slots: usize, first: u64, events: &[Event<I>]) -> Result<(), ReplayError> {
+    if first != next {
+        return Err(ReplayError::Discontinuity { expected: next, found: first });
+    }
+    first.checked_add(events.len() as u64).ok_or(ReplayError::OffsetOverflow)?;
+    if let Some(i) = events.iter().position(|e| e.run as usize >= slots) {
+        return Err(ReplayError::UnknownRun(At { offset: first + i as u64, run: events[i].run }));
+    }
+    Ok(())
 }

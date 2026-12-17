@@ -4,17 +4,17 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from . import ROOT, meter, window_example
 
-MODULES = ("__init__", "admission", "admission_page", "admissions", "answer_v1", "audit_runner", "bundle",
+MODULES = ("__init__", "admission", "gates", "admission_page", "admissions", "answer_v1", "audit_runner", "budget_forks", "bundle",
            "call_case", "capacity", "capacity_cli",
            "capacity_calibration", "capacity_fork", "capacity_page", "capacity_simulation", "claims", "claims_page",
-           "combination", "consequences", "consequences_page", "finite_exchange", "finite_forks", "finite_match",
-           "finite_paths", "finite_worker", "finite_answer", "optional_audit", "controls", "control_cases",
-           "control_focus", "control_source", "controls_page", "finite_calls", "finite_v1", "delivery", "downstream",
-           "demo", "edits", "engine", "files", "fork_page", "impact", "implementation", "jvm_comparison", "jvm_replay", "meter", "meter_page", "observation", "outbox", "page",
+           "combination", "conditional", "contrast", "corpus", "consequences", "consequences_page", "finite_exchange", "finite_forks", "finite_match",
+           "finite_paths", "finite_worker", "finite_answer", "optional_audit", "controls", "controls_v1", "control_cases",
+           "control_focus", "control_source", "controls_page", "finite_calls", "finite_calls_v1", "finite_v1", "delivery", "downstream",
+           "demo", "dependencies", "document", "native", "edits", "engine", "files", "fork_page", "impact", "implementation", "journal", "jvm_comparison", "jvm_replay", "lineage", "merkle", "meter", "meter_page", "observation", "occupancy", "outbox", "page",
            "path_graph", "paths", "paths_page", "phase_replay", "prepared_test", "proof_fork", "question_scope", "review_reference", "scope_exchange", "scope_forks", "scope_minimum", "scope_page",
            "precision", "precision_page", "scope_review", "scope_review_page",
-           "progress", "projection", "stall_fit", "stall_transfer", "proposal", "recheck", "repair", "session_case", "session_page", "session_replay", "session_worker", "sessions",
-           "time_v1", "tour", "tour_page", "turn_page", "turn_protocol", "turns", "window", "window_example", "window_page",
+           "progress", "projection", "stalls", "stall_fit", "stall_transfer", "proposal", "recheck", "repair", "reservations", "selection", "series", "session_case", "session_page", "session_replay", "session_worker", "sessions",
+           "rules", "time_v1", "timing", "tour", "tour_page", "turn_journal", "turn_page", "turn_protocol", "turns", "window", "window_example", "window_page",
            "witness", "worker_cli", "worker_page", "worker_simulation", "workers")
 
 
@@ -22,6 +22,7 @@ def reader(runner_time=None, timeout_policy=None):
     tools = ROOT / "llm-dlc/tools"
     inputs = {"__main__.py": tools / "loop.py", "inbox_policy.py": tools / "inbox_policy.py",
               "scheduling.py": ROOT / "jobs/scheduling.py",
+              "loop_review/verification_layout.py": ROOT / "verification/layout.py",
               "runner_time.py": runner_time or ROOT / "jobs/runner_time.py",
               "runner_capacity.py": ROOT / "jobs/runner_capacity.py",
               "worker_slots.py": ROOT / "jobs/worker_slots.py",

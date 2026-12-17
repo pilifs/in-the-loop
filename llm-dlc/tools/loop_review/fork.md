@@ -6,6 +6,37 @@ A later assessment uses the same setup receipt.
 
 [Follow a shared session across projects](rounds.md) to see how a change can reach the final review while leaving its worker requests intact.
 
+## Compare all launches
+
+Which single launch edits would cost the most in lost evidence?
+The survey starts every change at the same checked baseline and lists the eight launches affecting the most previously available question paths.
+Use the printed arguments after `loop.py fork` to trace one change. For a brief edit, supply your own file in place of `FILE`.
+Run the following in a checkout with the December history.
+
+```sh
+tool=llm-dlc/tools/loop.py
+python3 "$tool" fork --survey --expect 9ce616ad327c7f9342d21750467d3a3cb37bc04ce5b1524fee0d22aaff36fe04
+python3 "$tool" fork --rounds --survey --expect 13ee5e525357f2ce2d4c034ee686c766f81f1b37324959065077083d54a01638
+python3 "$tool" fork --rounds --generation 2d106d642ff0730206c74018398b0329ae14f270800977189ece563cca35d67c \
+  --stage generate --effort high --expect 065b3ddba743e30fbc58f023804b949dd7fc372faeeca530c871340bd77fa026
+```
+
+The third command opens one of the largest changes in the second survey.
+Three original Commons Codec #434 jobs passed in 200 recorded seconds altogether. Changing the generating launch blocks reuse of 262 question paths.
+Those observations describe the original work. The new duration and answers remain open.
+
+* Add `--json` for all launches, including those without enough evidence for a distinct edit. Each eligible row names the affected jobs and the zero-based indices of the affected questions in the survey. Each question carries its original verdict and baseline availability. Several launches can reach the same question.
+* `efforts` lists only settings that change the resolved invocation. A setup row with `briefSha256` also covers any changed frozen brief. These alternatives all change the same first input, so the blocked requests are identical. Even with missing settings, a changed brief can establish a blocker.
+* `previouslyAvailable` and `alreadyUnknown` partition the blocked paths. `publicationOnly` counts previously available paths that lose just the final review. An unavailable launch has no result lists. An empty list on an eligible launch means no linked observations were reached.
+* Use `--check` to reject any survey that reaches a linked question. The baseline counts show the limits of coverage. Choose a single fork for `--save` or `--html`. A survey issues no requests and makes no changes to the factory.
+* Share the same [pinned projection and standalone reader](#give-a-teammate-the-fork) as for an individual fork. The recipient can pass `--survey` with `--evidence FILE SHA256` and the expected survey digest. Keep `--rounds` on both commands for the [shared-session cohort](rounds.md).
+
+The [reader](proof_fork.py) checks forward sweeps against the reverse index for every edit.
+It also reproduces one concrete fork for every 32 eligible launches, beginning with the first.
+To compare one full fork for **each** eligible launch on both locally cached projections, run `python3 engine/review_benchmark.py --launches`.
+The audit compares exact worker IDs and question positions as well as the counts.
+[Timings and coverage](../../loops/getintheloop-north-star-2-results.md#comparing-every-eligible-launch)
+
 ## Compare two edits
 
 Run these commands in a checkout with local Git history and Python 3.11 or newer.
@@ -93,6 +124,30 @@ The page includes that comparison in canonical byte segments, so it can bind a l
 The reader independently recomputes the comparison from the original inputs.
 
 [Measured results](../../loops/getintheloop-north-star-results.md#a-brief-edit-without-a-recorded-effort-setting)
+
+## Fork a revision before the study was published
+
+The following commit has the original roster and no cost file. The fork checks the frozen setup brief without assuming later settings or charges.
+Use a fresh private directory for the local edit.
+
+```sh
+tool=llm-dlc/tools/loop.py
+mkdir -p "$HOME/.cache/in-the-loop"
+work=$(mktemp -d "$HOME/.cache/in-the-loop/early-fork.XXXXXXXX")
+rev=953088f091981d2b33151953c059f69953a420e8
+gen=24af2cda2e83f951c30c6fff0c1d345bd192dd0693d562cc68b9aca37ed434cc
+printf 'Check the original task evidence before continuing.\n' > "$work/brief"
+python3 "$tool" fork --rev "$rev" --generation "$gen" --brief "$work/brief" \
+  --save "$work/branch.json" --save-evidence "$work/early.loop" --html "$work/early.html" \
+  --expect bc24877229ca8abd399f8d7dff37477bf3e4a36d802e8b3833d574979b52606d
+```
+
+The five blocked questions already had gaps in their original launch evidence.
+The comparison establishes which requests depend on the edited file. All 31 original invocation settings remain unknown.
+The exported evidence records null for a missing study file and the actual digest for a present one.
+Only the exact pair of [study digests](proof_fork.py) can support the historical charges.
+If the pair matches, any contradiction between the study and the launch records still stops verification.
+Use a reader with this capability to open the earlier revision offline.
 
 ## Give a teammate the fork
 

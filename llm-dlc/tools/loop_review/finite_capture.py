@@ -1,12 +1,12 @@
 """Recover additional finite question links from the same collector history as the signed review."""
 from . import ROOT, capture, claim_capture, digest, encode, impact
-
-CLASSES = {"published test oracle", "configuration check", "packaged resource check", "optional contract audit"}
-FIELDS = ("planSha256", "handoffSha256", "executionSha256", "observationsSha256", "job", "receiptSha256", "tasks")
+from .finite_paths import CLASSES, FIELDS
 
 
 def _receipts(tree, history, jobs):
     facts = {r["id"]: r for r in history["jobs"]}
+    if not jobs <= facts.keys():
+        raise ValueError("supplemental worker absent from job history")
     sources = {key: claim_capture._single([s for s in facts[key]["sources"] if s["path"].endswith("/result.json")])
                for key in jobs}
     records = claim_capture._read(tree, {s["path"] for s in sources.values()})
@@ -30,7 +30,10 @@ def collect(history, rows):
     """Check each additional public observation against its own plan, execution and setup jobs."""
     if digest(encode(history)) != impact.HISTORY:
         raise ValueError("expected the December factory history")
-    tree = capture.LocalTree(ROOT, impact.REVISION)
+    return _links(capture.LocalTree(ROOT, impact.REVISION), history, rows)
+
+
+def _links(tree, history, rows):
     added = [(i, r) for i, r in enumerate(rows) if not r["gap"] and r["evidenceClass"] in CLASSES]
     cases = {r["case"] for _, r in added}
     records = claim_capture._read(tree, {case + "/review.json" for case in cases}
@@ -55,3 +58,21 @@ def collect(history, rows):
             raise ValueError(f"measurement or setup differs at {case}")
         results.append(dict(index=index, **{k: link[k] for k in FIELDS}))
     return results
+
+
+def expand(history, inputs):
+    """Capture the publisher inputs at the worker revision. Keep the original fork pin intact."""
+    from . import controls, finite_paths, path_graph
+
+    revision = history["revision"]
+    if (inputs["schema"] != path_graph.ORIGINAL or inputs["proof"]["revision"] != revision
+            or inputs["proof"]["historySha256"] != digest(encode(history))):
+        raise ValueError("expected original dependencies for this history")
+    data = controls._capture(revision)
+    publisher = digest(encode(data))
+    rows = controls.compare(data, publisher, set(), set())["rows"]
+    links = _links(capture.LocalTree(ROOT, revision), history, rows)
+    evidence = finite_paths.registrations(data, rows, links, publisher)
+    graph, _ = path_graph.graph(history, inputs["proof"]["historySha256"], inputs, None)
+    finite_paths.join(dict(graph, revision=revision), revision, rows, evidence)
+    return dict(inputs, schema=path_graph.EXPANDED, finite=evidence)

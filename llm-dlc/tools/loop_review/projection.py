@@ -3,6 +3,20 @@ import re
 
 from . import engine, rules
 
+STATUSES = ("passed", "failed", "error", "timeout", "out-of-memory", "cancelled")
+JOB_TIMES = ("estimate", "explicit", "timeout", "ceiling", "stall", "wall", "ratio")
+STEP_TIMES = ("timeout", "explicit", "wall")
+
+
+def check_result(fact):
+    """A job without a receipt contributes neither a status nor a measured duration."""
+    gap, status, wall = fact.get("gap"), fact.get("status"), fact.get("wall")
+    if gap is not None:
+        if not isinstance(gap, str) or not gap or status is not None or wall is not None:
+            raise ValueError("invalid worker evidence gap")
+    elif status not in STATUSES or wall is not None and not engine.number(wall):
+        raise ValueError("invalid worker status or duration")
+
 
 def alias(index):
     # Fixed width preserves the order checked by engine.review.
@@ -22,43 +36,36 @@ def remap(policy, ids):
     return mapped
 
 
-def _times(row, *fields):
-    values = {key: row[key] for key in fields}
-    if any(n is not None and not engine.number(n) for n in values.values()):
-        raise ValueError("invalid time observation")
-    return values
+def _check_times(row, fields):
+    for key in fields:
+        value = row.get(key)
+        if value is not None and not engine.number(value):
+            raise ValueError(f"invalid time observation for {key}")
+
+
+def checked_steps(fact):
+    """Validate normalized observations before any rule can coerce a value.
+
+    Capture has already parsed durations. Keep absent measurements and
+    exact integer or float representations for the pinned reader.
+    """
+    check_result(fact)
+    if ("invalid" in fact and (type(fact["invalid"]) is not bool or not fact.get("gap"))
+            or fact.get("warning") is not None and type(fact["warning"]) is not bool):
+        raise ValueError("invalid worker evidence flag")
+    _check_times(fact, JOB_TIMES)
+    for step in rules.ordered_steps(fact.get("steps", [])):
+        _check_times(step, STEP_TIMES)
+        yield step
 
 
 def _steps(fact):
-    if not isinstance(fact["steps"], list):
-        raise ValueError("invalid step list")
-    previous = 0
-    for step in fact["steps"]:
-        index = step["index"]
-        if type(index) is not int or index <= previous:
-            raise ValueError("invalid step order")
-        previous = index
-        out = dict(index=index, **_times(step, "timeout", "explicit", "wall"))
-        trace = step.get("journal")
-        if trace is not None:
-            if trace["truncated"] is True:
-                out["journal"] = {"truncated": True}
-            else:
-                samples = trace["samples"]
-                if (not isinstance(samples, list) or len(samples) > 512
-                        or any(not isinstance(sample, list) or len(sample) != 3 for sample in samples)
-                        or step["stoppedFor"] not in (None, "ceiling", "stalled")
-                        or type(step["overranTimeout"]) is not bool):
-                    raise ValueError("invalid progress journal")
-                # The runner checks each sample's time, CPU and output size, including
-                # whether a sample was requested. Keep no other journal fields.
-                journal = dict(schema=trace["schema"], truncated=trace["truncated"],
-                               samples=samples, **_times(trace, "lastPoll"))
-                rules.replay(out["timeout"], fact["ceiling"], fact["stall"], journal)
-                out.update(journal=journal, stoppedFor=step["stoppedFor"], overranTimeout=step["overranTimeout"])
+    for step in checked_steps(fact):
+        out = dict(index=step["index"], **{k: step[k] for k in STEP_TIMES})
+        if step.get("journal") is not None:
+            out.update(rules.recording(step))
         if "preview" in step:
-            from . import progress
-            out["preview"] = progress.project(out, step["preview"], fact["ceiling"], fact["stall"])
+            out["preview"] = rules.preview(out, step["preview"], fact["ceiling"], fact["stall"])
         yield out
 
 
@@ -72,15 +79,16 @@ def project(fact, index, commitment):
             raise ValueError("unknown purpose")
         out["purpose"] = fact["purpose"]
     if "gap" in fact:
+        check_result(fact)
         if not isinstance(fact["gap"], str) or not fact["gap"] or type(fact.get("invalid", False)) is not bool:
             raise ValueError("invalid evidence gap")
         if fact.get("invalid"):
             return dict(out, invalid=True, gap="invalid time evidence")
         return dict(out, gap="missing receipt" if fact["gap"] == "missing receipt" else "missing evidence")
-    if ("purpose" not in out or "invalid" in fact
-            or fact["status"] not in ("passed", "failed", "error", "timeout", "out-of-memory", "cancelled")
-            or (fact["warning"] is not None and type(fact["warning"]) is not bool)
+    if ("purpose" not in out or "steps" not in fact
             or not isinstance(fact["contextSha256"], str) or not re.fullmatch("[0-9a-f]{64}", fact["contextSha256"])):
         raise ValueError("invalid recorded job")
-    out.update(_times(fact, "estimate", "explicit", "timeout", "ceiling", "stall", "wall", "ratio"))
-    return dict(out, status=fact["status"], warning=fact["warning"], steps=list(_steps(fact)))
+    out.update({k: fact[k] for k in JOB_TIMES})
+    steps = list(_steps(fact))
+    rules.check_recordings((s, fact["ceiling"], fact["stall"]) for s in steps)
+    return dict(out, status=fact["status"], warning=fact["warning"], steps=steps)

@@ -14,6 +14,11 @@ def registration(case, review, plan, job, attempt):
     if not sep or retained and published:
         raise ValueError(f"ambiguous retained assessment at {case}")
     link = retained or published
+    # The registration names one attempt. Siblings use their own outputs,
+    # unless they too claim retention and so need a matching registration.
+    claimed = attempt.get("retainedFrom")
+    if link["job"] != job and claimed is None:
+        return None
     path = retained["plan"] if retained else published["originalRegistration"]
     revision = retained["revision"] if retained else published["planRevision"]
     pattern = r"/assessments/([a-zA-Z0-9][a-zA-Z0-9_.-]*)/plan-revisions/([1-9][0-9]*)\.plan\.json"
@@ -24,7 +29,7 @@ def registration(case, review, plan, job, attempt):
     source = path.partition("/plan-revisions/")[0]
     expected = dict(assessment=match[1], revision=revision, planSha256=link["planSha256"])
     if (source == case or retained and retained["assessment"] != match[1]
-            or (retained or attempt.get("retainedFrom")) and attempt.get("retainedFrom") != expected):
+            or (retained or claimed is not None) and encode(claimed) != encode(expected)):
         raise ValueError(f"retained attempt differs at {case}")
     return dict(case=source, path=path, **expected)
 

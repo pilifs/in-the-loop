@@ -37,10 +37,48 @@ A peer can [return a proposal](sharing.md#open-one-record-and-return-the-change-
 The HTML lets you select an added job, inspect which earlier proposal crossed a threshold, and draft another exception.
 Use the saved receipt on the second history as the parent when applying its downloaded proposal.
 
+## Transfer just the changed evidence
+
+A reader who already has `before.loop` can reconstruct the later input from a private update.
+Run the [comparison above](#repeat-the-comparison) first. The owner creates one update for both policies.
+
+```sh
+python3 "$tool" recheck "$work/before.loop" "$ex/seven-jobs.json" "$work/after.loop" \
+  --save-update "$work/later.update"
+python3 "$tool" reader "$work/reader.pyz"
+```
+
+The recipient needs the earlier capture and receipt, the update, trusted reader code and the independently obtained **target history** digest.
+This example checks the purpose rule even though the update was exported during the named-job comparison.
+
+```sh
+target=ab848359caa081aa2b141839c4ac8627619205ff726a496146321381c06725d7
+python3 "$work/reader.pyz" recheck "$work/before.loop" "$ex/resolution-group.json" "$work/later.update" \
+  --from-update --expect "$target" --restore "$work/restored.loop" --save "$work/repeated.json" --check
+cmp "$work/repeated.json" "$ex/keep-resolution.json"
+```
+
+The owner can also compare `restored.loop` byte for byte with `after.loop`.
+A history update is unsigned and contains real identifiers and private facts.
+It carries evidence only. There is no instruction to execute and no permission to publish.
+
+The [ordered comparison](../../../engine/src/revisions.rs) retains the union of both inventories.
+The [bridge](../../../engine/bridge/src/transfer.rs) compares canonical bytes and inspects individual fields only for unequal retained records.
+The [adapter](recheck.py) also serves the stall threshold search, portable example builder and transfer to later dependencies.
+
+* `factory-time-update/v1` uses the same digest and LF framing as a capture. It binds both history digests and the complete target header outside `jobs`.
+* `rows` holds additions, changed inputs and replaced requests in target order. `absent` lists removals in ID order.
+  For a reference change, `references` replaces the complete pair of optional fields `sources` and `lineage` for that job, retaining the distinction between missing and null.
+  Attribution alone may change this way only for a matching, bound context.
+* The reader verifies the original receipt, reconstructs every target position and checks the full target digest and ordinary input rules.
+  Unchanged records share the earlier read-only objects. Every target decision is replayed.
+  Rebuilding the canonical update detects duplicate, overlapping, redundant or misclassified edits before any result is returned.
+  Changes to the type of a numeric decision now count even when the two numbers compare equal in Python.
+
 ## Reading the comparison
 
 * The reader verifies the saved review before replaying its policy and any parent policy on the entire second capture. Each job contributes once per capture. Neither admission order nor a prefix of the first history is assumed.
-* The ID union distinguishes additions, absent jobs, identical records, changes confined to source references, replacements with a different recorded context, and other revisions. A missing job is never a restored outcome. For a named exception the original facts must still match apart from source references and the job must have a request context. Otherwise the command refuses the transfer.
+* The ID union distinguishes additions, absent jobs, identical records, changes confined to source references, replacements with a different recorded context, and other revisions. A missing job is never a restored outcome. For a named exception the original facts must still match apart from source references and derived queue lineage, and the job must have a request context. Otherwise the command refuses the transfer.
 * `--json` emits the two receipts, input categories by ID and the coverage, decision and crossing changes. `--save` writes the ordinary receipt for the second history, usable with `verify`, `diff`, `pack` or a later `recheck`. Use `--expect SHA256` to require the target history digest. The earlier digest comes from its receipt.
 * Baseline violations on either capture fail the command. With `--check`, an unexpected difference in the second review, a disappearance, newly lost coverage, an increase in source audit gaps or a newly crossing historical pass also returns 1. Unknown new jobs remain in the counts. A successful check makes no claim that every outcome is known.
 

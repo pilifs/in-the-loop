@@ -1,32 +1,17 @@
 """Explore the control policies already compared by the offline reader."""
-from base64 import b64encode
-from hashlib import sha256
 
-from . import encode
-from .page import STYLE
+from . import document
 
 
 def render(report, pin):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
-    style = STYLE + EXTRA
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
+    style = document.STYLE + EXTRA
     can_draft = False
     if report.get("focus") and report.get("implementation"):
         from . import control_focus, digest
         can_draft = (report["evidenceSha256"] == control_focus.INVENTORY and
                      report["implementation"]["sourceSha256"] == digest(control_focus.draft(report["focus"])))
-    payload = encode(dict(report, originalSha256=pin, localDraft=can_draft)).decode().replace("<", r"\u003c")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Control rules · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Offline review <code id="revision"></code></div></header>
-<noscript>This offline review needs JavaScript to compare the policies.</noscript>
-<main class="wrap">
+    data = dict(report, originalSha256=pin, localDraft=can_draft)
+    body = """<main class="wrap">
 <div class="headline"><h1>Which verdicts would reopen?</h1><span id="coverage"></span></div>
 <div class="line" id="intro"><p id="allow"></p><button id="reset">Restore original choice</button></div>
 <div id="guards" role="group" aria-label="Require these control checks"></div>
@@ -67,7 +52,11 @@ def render(report, pin):
   The records describe the original review. No JVM ran here and no policy was installed.</p>
   <div id="pins"></div>
 </details>
-</main><script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+</main>"""
+    return document.review("Control rules", body, data, style, SCRIPT,
+                           label="Offline review",
+                           revision="revision",
+                           notice="This offline review needs JavaScript to compare the policies.")
 
 
 EXTRA = """

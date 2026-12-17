@@ -1,8 +1,10 @@
 """Project the pinned eight-turn stand-in into dense keys and request/reply digests."""
 import json
+import os
 from pathlib import Path
 import sys
 
+os.environ["ITL_ENGINE"] = "python"  # Keep the example independent of the native implementation.
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "llm-dlc/tools"))
 from loop import offline  # noqa: E402
@@ -16,7 +18,7 @@ def expected(decision):
 
 def projection():
     receipts, proposal = turns.example()  # Checks the file against turns.EXAMPLE.
-    rows, digest = turns._history(receipts)  # Verifies signatures, stream and parent links.
+    rows, digest = turns.history(receipts)  # Verifies signatures, stream and parent links.
     baseline = turns.compare(rows, digest)["rows"]
     proposed = turns.compare(rows, digest, proposal)["rows"]
     keys = {}

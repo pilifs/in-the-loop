@@ -1,30 +1,18 @@
 """Display precomputed prerequisite checks on the recorded admission timeline."""
-from base64 import b64encode
-from hashlib import sha256
-import json
 
-from .page import STYLE
+from . import document
 
 
 def render(context, variants, focus=None):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
-    style = STYLE + EXTRA
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
+    style = document.STYLE + EXTRA
     view = dict(context, variants=variants, focus=focus)
-    payload = json.dumps(view, sort_keys=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Job admission · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="rev"></code></div></header>
-<noscript>This local file needs JavaScript to display the comparisons.</noscript>
-<main class="wrap">
+    warning = ""
+    if gaps := context.get("sourceGaps"):
+        warning = (f'<p role="alert" class="notice alert">Partial import · {gaps:d} source gaps. '
+                   'Affected admissions cannot establish preservation.</p>')
+    body = f"""<main class="wrap">
 <div class="headline"><h1>Job admission</h1><span id="coverage"></span></div>
-<section id="edit" aria-label="Compare prerequisite rules">
+{warning}<section id="edit" aria-label="Compare prerequisite rules">
   <div class="line"><strong>Prerequisite rule</strong><div id="choices" class="actions"></div></div>
   <p id="scope" role="status"></p>
   <div id="exceptions" class="actions"></div>
@@ -52,7 +40,8 @@ def render(context, variants, focus=None):
      A changed worker request leaves its result open. A delayed admission leaves the next start time,
      queue order and outcome open. No work runs here.</p>
 </details></main>
-<script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+"""
+    return document.review("Job admission", body, view, style, SCRIPT)
 
 
 EXTRA = """
@@ -93,7 +82,7 @@ article .source {font-size:12px}
 SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id);
-const {revision,historySha256,schedulerSha256,timeReportSha256,timeUnexpected,total,promotion,evidence,variants,focus}=JSON.parse(el("report").textContent);
+const {revision,historySha256,schedulerSha256,timeReportSha256,timeUnexpected,total,promotion,evidence,variants,focus,incomplete=[]}=JSON.parse(el("report").textContent);
 const labels={total:"All jobs",preserved:"Preserved",intended:"Intended",unexpected:"Unexpected",dependent:"Dependent",unknown:"Unknown"};
 const box=el("job"), num=n=>n.toLocaleString("en-US");
 const statusOf=id=>evidence[id]?.status ?? "unknown";
@@ -165,6 +154,7 @@ function timing(f,r){
 }
 function records(f){
   add(box,"h3","Original run");
+  if(incomplete.includes(f.id))add(box,"p","Incomplete result evidence. This job cannot supply a pass.","notice alert");
   const w=f.worker;
   fields(box,{"Brief":f.lineage?.brief ?? "No linked brief","Run":f.run,
     "Admission":f.admittedAt ?? "Unknown","Start":f.startedAt,"Finish":f.finishedAt,

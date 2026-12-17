@@ -8,6 +8,83 @@ from . import bundle, digest, encode, files, session_replay as engine
 CASE = "factory-session-case/v1"
 
 
+def validate(history):
+    """Check later watcher records that retain the count preceding compaction.
+
+    The v1 rule ignores a count after compaction. Its original validator
+    expected the field to be empty. Project just that validation view, keeping
+    the original inputs for replay, measurement counts and every commitment.
+    """
+    starts = []
+    for item in history["starts"]:
+        hand = item["handover"]
+        if type(item.get("override", False)) is not bool:
+            raise ValueError(f"invalid dispatcher override at event {item['sequence']}")
+        if item.get("forkOf") and (item["forkOf"] == item["session"] or hand and item.get("override") is not True):
+            raise ValueError(f"invalid session fork at event {item['sequence']}")
+        if hand and hand.get("compactedSince") is True and hand.get("contextTokens") is not None:
+            count = hand["contextTokens"]
+            if type(count) is not int or count < 0:
+                raise ValueError(f"invalid handover at event {item['sequence']}")
+            item = dict(item, handover=dict(hand, contextTokens=None))
+        starts.append(item)
+    engine.validate(dict(history, starts=starts))
+
+
+def separate_prior(item):
+    """A proving session can start from a different parent's fork after handover."""
+    hand, fork = item["handover"], item.get("forkOf")
+    return bool(fork and hand and hand["session"] not in (fork, item["session"]))
+
+
+def bind_code(history, through, code, adapter):
+    if any(separate_prior(s) for s in history["starts"] if s["sequence"] <= through):
+        # A previous reader did not propagate uncertainty to this third
+        # context. Its snapshots cannot authorize skipping such an event.
+        return dict(code, engine=digest(encode(["session-context/v2", code["engine"], adapter()])))
+    return code
+
+
+def version(history, through):
+    return bind_code(history, through, engine.version(), lambda: files.source_digest(sys.modules[__name__]))
+
+
+def restore(history, checkpoint, policy, through):
+    if checkpoint is None:
+        return 0, dict(blocked={}, decisions=[])
+    pos = checkpoint["through"]
+    if type(pos) is not int or not 0 < pos <= through:
+        raise ValueError("invalid session snapshot position")
+    _, state = engine.restore(history, checkpoint, policy, through, version(history, pos))
+    positions = {s["sequence"] for s in history["starts"] if s["sequence"] <= pos}
+    for cause in state["blocked"].values():
+        if (not isinstance(cause, list) or len(cause) != 2
+                or any(type(n) is not int or n not in positions for n in cause) or cause[0] > cause[1]):
+            raise ValueError("invalid session snapshot cause")
+    return pos, state
+
+
+def replay(history, policy, through, checkpoint=None):
+    """Reference for the complete prefix, including a distinct prior session."""
+    if type(through) is not int or not 0 < through <= len(history["eventSha256"]):
+        raise ValueError("choose a position in the journal")
+    if checkpoint is None and not any(separate_prior(s) for s in history["starts"] if s["sequence"] <= through):
+        return engine.replay(history, policy, through, checkpoint)
+    engine.check_policy(policy, history["starts"], through)
+    pos, state = restore(history, checkpoint, policy, through)
+    starts = [s for s in history["starts"] if pos < s["sequence"] <= through]
+    for item in starts:
+        engine.baseline(item)
+    for item in starts:
+        engine.transition(state, item, policy)
+        if separate_prior(item):
+            cause = state["blocked"].get("session/" + item["session"])
+            if cause:
+                state["blocked"]["session/" + item["handover"]["session"]] = cause
+    return dict(schema=engine.SNAPSHOT, through=through, prefixSha256=engine.prefix(history, through),
+                code=version(history, through), policy=policy, state=state, stateSha256=digest(encode(state)))
+
+
 def observations(report):
     # The input pin already commits to each historical decision. Only the exceptions
     # need individual expectations. Rebuild preserved and missing decisions on demand.
@@ -29,11 +106,11 @@ def compare(case, history):
     if (case["schema"] != CASE or type(through) is not int or not 0 < through <= len(history["eventSha256"])
             or case["prefixSha256"] != engine.prefix(history, through)):
         raise ValueError("historical session inputs differ or the journal is too short")
-    engine.validate(history)
+    validate(history)
     if (set(case["policy"]) != set(engine.BASE) or set(case["code"]) != {"engine", "rule"}
             or any(not engine.SHA.fullmatch(sha) for sha in case["code"].values())):
         raise ValueError("unknown session policy or code version")
-    snapshot = engine.replay(history, case["policy"], through)
+    snapshot = replay(history, case["policy"], through)
     report = engine.report(history, digest(encode(history)), snapshot)
     expected = {row["sequence"]: row for row in case["observations"]}
     differences = []

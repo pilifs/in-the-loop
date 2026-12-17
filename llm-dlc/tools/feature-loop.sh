@@ -70,6 +70,7 @@
 # the script as it was), and their names are refused below.
 
 set -uo pipefail
+unset ITL_JOB_TURN  # a nested invocation must never inherit an earlier cycle
 
 # Run from a private copy. bash reads a script as it runs it, and between two cycles a watcher may land a
 # workspace into this checkout, which can rewrite this file under the loop.
@@ -484,6 +485,14 @@ run_claude() {
     # (2026-11-17). The first and the last prefix are those of two retired workflows, whose variables an old
     # shell may still hold.
     unset "${!RUN_STREAMS_@}" "${!FEATURE_LOOP_@}" "${!LOOP_WATCH_@}" "${!PROVE_LOOP_@}" "${!ITL_VIEWER_LIVE_@}" LOOP_CONDUCTOR
+    # Passive attribution only. The job writer requires the same systemd
+    # scope and checkout. No watcher address, setting or session is passed.
+    if [[ ${3:-turn} == cycle && $leg =~ ^[1-9][0-9]{0,8}$ && $cycle =~ ^[1-9][0-9]{0,8}$ ]]; then
+      local scope_pin
+      if scope_pin=$(printf '%s\0%s' "$PROMPT" "$ROOT" | sha256sum); then
+        export ITL_JOB_TURN="${scope_pin%% *}:$leg:$cycle"
+      fi
+    fi
     if [[ "$CLIENT" == codex || "$CLIENT" == agy ]]; then
       # The wrapper rechecks the selected binding for every turn and strips this variable from the child.
       [[ -z "$expected_thread" ]] || export FEATURE_LOOP_REQUIRE_RESUME="$expected_thread"

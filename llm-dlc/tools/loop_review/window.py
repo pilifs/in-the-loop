@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 
-from . import PORTABLE, digest, encode, engine, files, progress, recheck, rules, window_example
+from . import PORTABLE, digest, encode, engine, files, progress, recheck, rules, timing, window_example
 
 START, END = 1000, 4000
 SCHEMA = "factory-stall-window/v1"
@@ -20,10 +20,11 @@ def policy(tick, allowed):
 
 
 def cohort(start, *, stalls=False):
-    """Index only transitions away from the 1× review. All test inputs stay fixed."""
+    """Independent source reader for the portable app and comparison tests."""
     summary = start["summary"]
     lower, upper = START, END
-    jobs = []
+    hits = []
+    targets = 0
     closed, restored = Counter(), Counter()
     missing_clocks = missing_windows = 0
 
@@ -42,23 +43,24 @@ def cohort(start, *, stalls=False):
         tick = START + bisect_left(range(START, END + 1), True, key=out_of_scope)
         if not START < tick <= END:
             raise ValueError("expected a strict change at 1× and recovery by 4×")
-        return tick, threshold(tick - 1), threshold(tick)
+        # Cache only the position. Equal numbers can have distinct
+        # JSON types in the original receipts.
+        return tick
 
-    for row in start["rows"]:
+    for position, row in enumerate(start["rows"]):
         if not row["open"]:
             continue
         fact = row["evidence"]
         if fact["explicit"] is not None or row["after"]["timeout"] >= fact["timeout"]:
             raise ValueError("expected an earlier threshold without a job override")
         args = fact["estimate"], fact["ceiling"]
-        closed[first_excluded(*args, None, fact["timeout"])[0]] += 1
+        closed[first_excluded(*args, None, fact["timeout"])] += 1
         steps = []
-        for step, recorded in zip(row["steps"], fact["steps"], strict=True):
+        for i, (step, recorded) in enumerate(zip(row["steps"], fact["steps"], strict=True)):
             if step["after"] == step["before"]:
                 continue
             cap = recorded["explicit"]
-            restored[first_excluded(*args, cap, step["before"])[0]] += 1
-            extra = {}
+            restored[first_excluded(*args, cap, step["before"])] += 1
             if stalls:
                 end = progress.clock(recorded, fact["ceiling"])
                 stall = fact.get("stall")
@@ -66,24 +68,20 @@ def cohort(start, *, stalls=False):
                 missing_windows += not engine.number(stall)
                 if end is None or not engine.number(stall) or not progress.room(step["after"], end, stall):
                     continue
-                trace = recorded.get("journal") or {}
-                extra = dict(estimate=args[0], ceiling=args[1], explicit=cap, end=end, stall=stall,
-                             lastPoll=trace.get("lastPoll"))
-                excluded, last, following = first_excluded(*args, cap, step["before"], end, stall)
+                excluded = first_excluded(*args, cap, step["before"], end, stall)
             elif step["crossed"]:
-                excluded, last, following = first_excluded(*args, cap, step["wall"])
+                excluded = first_excluded(*args, cap, step["wall"])
             else:
                 continue
-            steps.append(dict(index=step["index"], before=step["before"], wall=step["wall"],
-                              until=excluded - 1, atStart=step["after"], atLast=last, atNext=following, **extra))
+            steps.append((i, excluded - 1))
         if steps:
-            until = max(s["until"] for s in steps)
-            status = fact["status"]
-            if status == "passed":
+            until = max(last for _, last in steps)
+            if fact["status"] == "passed":
                 lower = max(lower, until + 1)
-            if status == "failed":
+            if fact["status"] == "failed":
                 upper = min(upper, until)
-            jobs.append(dict(id=row["id"], purpose=row["purpose"], status=status, until=until, steps=steps))
+                targets += 1
+            hits.append((position, steps))
 
     pending, changed = summary["open"], summary["changedSteps"]
     events = []
@@ -93,18 +91,77 @@ def cohort(start, *, stalls=False):
         events.append(dict(tick=tick, open=pending, changedSteps=changed))
     if pending or changed:
         raise ValueError("incomplete return to the recorded thresholds")
+    return _render(start, stalls, dict(hits=hits, events=events, lower=lower, upper=upper, targets=targets,
+                                       missingClocks=missing_clocks, missingWindows=missing_windows))
+
+
+def _render(start, stalls, result):
+    """Attach original evidence and audit both sides of each reported boundary."""
+    summary = start["summary"]
+    events = result["events"]
+    if (events[0]["tick"] != START or any(events[0][k] != summary[k] or events[-1][k]
+                                         for k in ("open", "changedSteps"))):
+        raise ValueError("window counts differ from baseline")
+    jobs = []
+    for position, hits in result["hits"]:
+        row = start["rows"][position]
+        fact = row["evidence"]
+        steps = []
+        for i, until in hits:
+            change, recorded = row["steps"][i], fact["steps"][i]
+            cap = recorded["explicit"]
+
+            # The v1 report commits to JSON number representations, even
+            # when an integer and float describe the same threshold.
+            def threshold(tick):
+                limit = rules.job_limit(fact["estimate"], {}, fact["ceiling"], multiplier=tick / 1000)
+                return rules.step_limit(limit, {"timeout": cap})
+
+            last, following = threshold(until), threshold(until + 1)
+            extra = {}
+            if stalls:
+                end = progress.clock(recorded, fact["ceiling"])
+                stall = fact["stall"]
+                boundary = (last < change["before"] and progress.room(last, end, stall)
+                            and (following >= change["before"] or not progress.room(following, end, stall)))
+                extra = dict(estimate=fact["estimate"], ceiling=fact["ceiling"], explicit=cap,
+                             end=end, stall=stall, lastPoll=(recorded.get("journal") or {}).get("lastPoll"))
+            else:
+                boundary = last < change["wall"] <= min(change["before"], following)
+            if not START <= until < END or not boundary:
+                raise ValueError("threshold boundary differs from the recorded step")
+            steps.append(dict(index=change["index"], before=change["before"], wall=change["wall"],
+                              until=until, atStart=change["after"], atLast=last, atNext=following, **extra))
+        jobs.append(dict(id=row["id"], purpose=row["purpose"], status=fact["status"],
+                         until=max(s["until"] for s in steps), steps=steps))
     coverage = {k: summary[k] for k in ("total", "assessed", "unknown", "gaps", "violations",
                                         "sourceGaps", "missingStepTimes")}
     if stalls:
-        coverage.update(criterion="stall", missingClocks=missing_clocks, missingWindows=missing_windows)
+        coverage.update(criterion="stall", missingClocks=result["missingClocks"], missingWindows=result["missingWindows"])
     return dict(revision=start["revision"], historySha256=start["historySha256"], **coverage,
-                lower=lower, upper=upper, targets=sum(j["status"] == "failed" for j in jobs),
-                jobs=jobs, events=events)
+                lower=result["lower"], upper=result["upper"], targets=result["targets"], jobs=jobs, events=events)
+
+
+def boundaries(reader, start, stalls):
+    """Index the 1× comparison on the reader that produced it."""
+    if reader.index is None:
+        return cohort(start, stalls=stalls)
+    targets = [i for i, r in enumerate(start["rows"]) if r["evidence"].get("status") == "failed"]
+    protect = timing.trial(start["policy"], reader.positions)[1]
+    result = reader.index.query({"Window": [[START, END, 1000], protect, targets]})
+    return _render(start, stalls, result)
+
+
+def _study(original, allowed, stalls):
+    reader = timing.Review(*original, progress=stalls)
+    start = files.complete(reader.history, reader.review(policy(START, allowed)))
+    group = boundaries(reader, start, stalls)
+    return reader, start, group
 
 
 def binding(first, allowed):
     shape = dict(schema=SCHEMA, allowed=allowed, first=first,
-                 engineSha256=files.source_digest(engine), rulesSha256=files.source_digest(rules))
+                 engineSha256=files.source_digest(engine), rulesSha256=files.source_digest(rules.time_v1))
     if first.get("criterion") == "stall":
         shape.update(criterion="stall", progressSha256=files.source_digest(progress))
     return dict(schema="factory-stall-choice/v1", windowSha256=digest(encode(shape)))
@@ -151,10 +208,10 @@ def continuity(start, current):
     before = {row["id"]: row for row in start["rows"]}
     after = {row["id"]: row for row in current["rows"]}
     added = after.keys() - before.keys()
+    changes = recheck.changes((r["evidence"] for r in start["rows"]), (r["evidence"] for r in current["rows"]))
     disrupted = []
     for key, row in before.items():
-        if key not in after or (row["outcome"] != "unknown" and recheck._change(
-                row["evidence"], after[key]["evidence"]) not in ("identical", "references")):
+        if changes[key] == "absent" or (row["outcome"] != "unknown" and changes[key] not in ("identical", "references")):
             disrupted.append(key)
     return dict(added=len(added), addedAssessed=sum(after[k]["outcome"] != "unknown" for k in added),
                 disrupted=disrupted)
@@ -251,22 +308,20 @@ def inputs(args, offline):
 
 def compare(original, later, names, *, allowed, example, choice=None, multiplier=None, stalls=False):
     """Choose from the first cohort before looking for new constraints in the second."""
-    start = files.review(*original, policy(START, allowed))
-    group = cohort(start, stalls=stalls)
+    reader, start, group = _study(original, allowed, stalls)
     first = window_example.identify(group, names) if names else group
     token = binding(first, allowed)
     tick = select(first, token, choice, multiplier)
     chosen = policy(tick, allowed)
-    report = files.review(*original, chosen) if tick != START else start
+    report = files.complete(reader.history, reader.review(chosen)) if tick != START else start
     validate(group, report, tick)
     followup = None
     data = dict(schema=SCHEMA, first=first, later=None, selection=token, tick=tick, allowed=allowed)
     if stalls:
         data.update(criterion="stall", progressSha256=files.source_digest(progress))
     if later:
-        current = files.review(*later, policy(START, allowed))
-        group = cohort(current, stalls=stalls)
-        followup = files.review(*later, chosen) if tick != START else current
+        reader, current, group = _study(later, allowed, stalls)
+        followup = files.complete(reader.history, reader.review(chosen)) if tick != START else current
         validate(group, followup, tick)
         second = window_example.identify(group, names) if names else group
         data.update(later=second, transfer=continuity(start, current))

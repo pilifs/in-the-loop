@@ -1,5 +1,6 @@
 //! Pipe engine/turn_oracle.py into this example with a new journal path.
 use itl_engine::journal::{history, Identity, Journal, Local};
+use itl_engine::journal::simulation::{Cut, Simulation};
 use itl_engine::turns::{Digest, Outcome, Review, Turn};
 use itl_engine::Event;
 use std::fs::File;
@@ -51,8 +52,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let id = Identity { stream: "stand-in-turns", revision: "turn-review/v1", slots: 1 };
     let log = Journal::create(Local::create(&path)?, id, Review)?;
-    let (log, committed) = log.commit(0, &events)?;
-    for receipt in &committed.receipts {
+    // Lose the response to the write. Only the pre-submit head and inputs
+    // survive at the caller. Recover the receipts without a second append.
+    let prior = log.head().clone();
+    drop(log.commit(prior.next, &events)?);
+    let (log, committed) = Journal::resolve(&path, id, Review, &prior, &events)?;
+    let committed = committed.ok_or("missing turn batch")?;
+    for receipt in committed.receipts() {
         let i = receipt.at.offset as usize;
         check(i, receipt.decision, &receipt.effects, &rows[i].6, events[i].input.before);
     }
@@ -64,8 +70,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Use an unchanged prefix only after the entire baseline checked out.
     let cut = rows.iter().position(|row| row.3 != row.4).ok_or("missing proposal")?;
     let prefix = verified.prefix(cut as u64)?;
-    let mut branch = prefix.fork();
+    let mut branch = prefix.branch();
     let mut events = verified.groups().flat_map(|(events, _)| events).copied().collect::<Vec<_>>();
+    let mut original = prefix.branch();
+    original.replay(cut as u64, &events[cut..], |at, decision, effects| {
+        let i = at.offset as usize;
+        check(i, decision, effects, &rows[i].6, events[i].input.before);
+    })?;
+    assert_eq!(original.state(0), verified.owner().state(0));
     for (event, row) in events[cut..].iter_mut().zip(&rows[cut..]) {
         event.input.requested = digest(&row.4);
     }
@@ -79,6 +91,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         println!();
     })?;
+    let mut changed = 0;
+    original.compare(&branch, |_, before, after| {
+        changed += usize::from(before != after);
+    })?;
+    assert_eq!(changed, 1);
     // Keep a cold replay control for the prefix optimization.
     let mut cold = verified.prefix(0)?;
     cold.replay(0, &events, |at, decision, effects| {
@@ -87,5 +104,31 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     })?;
     assert_eq!(cold.state(0), branch.state(0));
     assert_eq!(verified.owner().state(0), log.owner().state(0));
+
+    // Journal the *candidate* requests in disposable memory. Every cut
+    // must keep exactly the same unsupported replies and effect keys.
+    let mut control = Simulation::new(id, Review)?;
+    let mut groups = Vec::new();
+    for event in &events {
+        let (next, group) = control.submit(std::slice::from_ref(event), None)?;
+        control = next;
+        groups.push(group);
+    }
+    for target in 0..events.len() {
+        for loss in [Cut::Before, Cut::LostReply] {
+            let mut sim = Simulation::new(id, Review)?;
+            for (i, event) in events.iter().enumerate() {
+                let (next, group) = sim.submit(std::slice::from_ref(event), (i == target).then_some(loss))?;
+                let receipt = &group.receipts()[0];
+                check(i, receipt.decision, &receipt.effects, &rows[i].7, event.input.requested);
+                assert!(group.requests().eq(groups[i].requests()));
+                sim = next;
+            }
+            assert_eq!(sim.bytes(), control.bytes());
+            assert_eq!(sim.restart()?.owner().state(0), branch.state(0));
+        }
+    }
+    println!("{} simulated interruptions matched the edited history at {}",
+             events.len() * 2, control.head().sha256);
     Ok(())
 }

@@ -1,5 +1,7 @@
 """Opt-in Codex wrapper observer. No transcript access, provider calls or signing keys on disk."""
+from functools import lru_cache
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -9,20 +11,46 @@ import stat
 import sys
 import time
 
-from . import digest, encode, exchange, files, turn_protocol as protocol
+from . import digest, encode, exchange, files, native, turn_protocol as protocol
 from .turn_protocol import identity
 
 STEPS = {"turn.started": "start", "turn.completed": "complete", "turn.failed": "failed", "error": "error"}
 
 
-def _hash_file(path, limit):
+def _identity(info):
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+@lru_cache(maxsize=8)
+def _executable(path, identity):
+    # Only stable successful reads enter this process-local cache. Reopen
+    # the path for every lookup. Parent receipts always use a fresh digest.
+    with _open(path) as source:
+        return _stable_digest(source, identity)
+
+
+def _open(path):
+    return open(path, "rb", opener=lambda p, f: os.open(p, f | os.O_NONBLOCK | os.O_NOFOLLOW))
+
+
+def _stable_digest(source, identity):
+    if _identity(os.fstat(source.fileno())) != identity:
+        raise OSError("changed observation input")
+    result = hashlib.file_digest(source, "sha256").hexdigest()
+    if _identity(os.fstat(source.fileno())) != identity:
+        raise OSError("changed observation input")
+    return result
+
+
+def _hash_file(path, limit, *, executable=False):
     if not path:
         return None
     try:
-        with open(path, "rb", opener=lambda p, f: os.open(p, f | os.O_NONBLOCK | os.O_NOFOLLOW)) as source:
+        with _open(path) as source:
             info = os.fstat(source.fileno())
             if stat.S_ISREG(info.st_mode) and 0 < info.st_size <= limit:
-                return hashlib.file_digest(source, "sha256").hexdigest()
+                identity = _identity(info)
+                return _executable(path, identity) if executable else _stable_digest(source, identity)
     except OSError:
         pass
     return None
@@ -37,33 +65,98 @@ def _parent(attempt, before):
 
 def _launch():
     run = os.environ.get("FEATURE_LOOP_TURN_RUN")
-    if run and os.environ["FEATURE_LOOP_TURN_LEG"] != "0":
+    leg = os.environ.get("FEATURE_LOOP_TURN_LEG")
+    if run and leg and leg != "0":
         return dict(run=identity("run", run), kind=os.environ["FEATURE_LOOP_TURN_KIND"],
-                    leg=int(os.environ["FEATURE_LOOP_TURN_LEG"]), cycle=int(os.environ["FEATURE_LOOP_TURN_CYCLE"]))
+                    leg=int(leg), cycle=int(os.environ["FEATURE_LOOP_TURN_CYCLE"]))
+
+
+class Recorder:
+    """Send only commitments to a one-use stream. The signed projection stays private until close."""
+
+    def __init__(self, resume):
+        self.resume = resume
+        self.table = native.Prepared({"Capture": resume}) if native.library() else None
+        self.pending, self.sent, self.last = [], 0, None
+        self.closed = False
+
+    def _flush(self):
+        if self.pending:
+            count = self.table.query({"Capture": {"Append": [self.sent, self.pending]}})
+            if count != self.sent + len(self.pending):
+                raise ValueError("incomplete capture batch")
+            self.sent = count
+            self.pending.clear()
+
+    @property
+    def overflowed(self):
+        return self.sent > protocol.LIMIT
+
+    def push(self, signal):
+        if self.closed:
+            raise ValueError("turn already closed")
+        if self.overflowed:
+            return
+        if self.table:
+            self.pending.append(tuple(signal))
+            if len(self.pending) >= 256:
+                self._flush()
+        elif len(self.pending) >= protocol.LIMIT:
+            if self.last is not None:
+                self.pending[self.last] = ["item"]
+            self.pending[-1] = ["invalid"]
+            self.sent = protocol.LIMIT + 1
+        else:
+            if signal[0] == "message":
+                if self.last is not None:
+                    self.pending[self.last] = ["item"]
+                self.last = len(self.pending)
+            self.pending.append(list(signal))
+
+    def finish(self, result):
+        """Return canonical event bytes plus the same assessment as offline replay."""
+        if self.closed:
+            raise ValueError("turn already closed")
+        self.closed = True
+        protocol.validate_result(result)
+        if not self.table:
+            checked = protocol.assess(dict(resume=self.resume), dict(result, events=self.pending))
+            return encode(self.pending), checked
+        self._flush()
+        success = result["exit"] == 0 and result["success"]
+        close = {"Finish": [self.sent, success, result["answer"]]}
+        raw = self.table.query({"Capture": close}, binary=True)
+        separator = raw.index(b"\n")
+        decision = json.loads(raw[:separator])["Closed"]
+        events = memoryview(raw)[separator + 1:]
+        return events, protocol.closed(decision, min(self.sent, protocol.LIMIT), result["elapsedNs"])
 
 
 class Observer:
     def __init__(self, stack, turn, number, before, argv, model, effort, adapter):
         self.attempt = turn.attempt
-        self.events = []
-        self.last_message = None
         self.stream = hashlib.sha256(secrets.token_bytes(32))
         self.signer, self.publish = stack.enter_context(exchange.journal(self.attempt.with_suffix(".turn.loop"), protocol.FRAME))
         prompt, self.reply = secrets.token_hex(32), secrets.token_hex(32)
         search = os.pathsep.join(str(turn.cwd / entry) for entry in os.get_exec_path())
         program = shutil.which(argv[0], path=search)
         executable = Path(program).resolve() if program and Path(program).is_absolute() else None
+        protocol_id = files.source_digest(protocol)
+        if lib := native.library():
+            protocol_id = digest(encode(["turn-engine/v1", protocol_id, files.source_digest(native),
+                                         lib.itl_sources_v1().decode()]))
         self.request = dict(session=identity("session", turn.session), attempt=number,
                             parent=_parent(self.attempt, before), resume=identity("thread", before.get("thread")),
                             manualCompaction=identity("compaction", before.get("compacted")),
                             forkOf=identity("session", (before.get("forkOf") or {}).get("session")),
                             model=model, effort=effort, launch=_launch(),
                             adapter=digest(adapter.read_bytes()), observer=files.source_digest(sys.modules[__name__]),
-                            protocol=files.source_digest(protocol), executable=_hash_file(executable, 256 << 20),
+                            protocol=protocol_id, executable=_hash_file(executable, 256 << 20, executable=True),
                             invocation=digest(encode([str(turn.cwd), argv[:-1]])),
                             prompt=protocol.commit(self.signer, "prompt", prompt, argv[-1].encode()),
                             promptKey=digest(bytes.fromhex(prompt)))
         protocol.validate(self.request)
+        self.recorder = Recorder(self.request["resume"])
         self.opening("prompt", prompt)
         self.started = time.monotonic_ns()
         self.publish(dict(request=self.request, before=protocol.request_id(self.signer, self.request)))
@@ -78,51 +171,48 @@ class Observer:
     def project(self, event):
         kind = event["type"]
         if kind == "thread.started" and event.get("thread_id"):
-            return ["thread", identity("thread", event["thread_id"])]
+            return ("thread", identity("thread", event["thread_id"]))
         if kind in STEPS:
-            return [STEPS[kind]]
+            return (STEPS[kind],)
         if kind in ("item.started", "item.updated", "item.completed"):
             item = event["item"]
             what = item["type"]
             if what == "error":
-                return ["error"]
+                return ("error",)
             if what == "agent_message" and kind == "item.completed":
                 if not item["text"].strip():
-                    return ["invalid"]
-                # Only the final message may be opened. A reply opening must not
-                # allow guesses at earlier messages, even in the same turn.
-                if self.last_message is not None:
-                    self.events[self.last_message] = ["item"]
-                self.last_message = len(self.events)
-                return ["message", self.message(item["text"])]
+                    return ("invalid",)
+                return ("message", self.message(item["text"]))
             if what in ("command_execution", "mcp_tool_call", "collab_tool_call", "web_search") and kind != "item.updated":
                 if not item.get("id"):
-                    return ["invalid"]
-                return ["begin" if kind == "item.started" else "end", identity("tool", [what, item["id"]])]
+                    return ("invalid",)
+                return ("begin" if kind == "item.started" else "end", identity("tool", [what, item["id"]]))
             if what in ("agent_message", "reasoning", "todo_list", "context_compaction"):
-                return ["item"]
+                return ("item",)
             if what == "file_change" and kind == "item.completed":
-                return ["item"]
-        return ["invalid"]
+                return ("item",)
+        return ("invalid",)
 
     def see(self, line, event):
         try:
             self.stream.update(line.encode())
-            if len(self.events) == protocol.LIMIT:
-                self.events[-1] = ["invalid"]
-            else:
-                self.events.append(self.project(event))
+            if self.recorder.overflowed:
+                return
+            signal = self.project(event)
         except (TypeError, ValueError, AttributeError, KeyError, IndexError):
-            self.events.append(["invalid"])
+            signal = ["invalid"]
+        # A recorder error must leave the signed start incomplete. It is
+        # different from an invalid client event in a complete capture.
+        self.recorder.push(signal)
 
     def close(self, code, result):
         try:
             success = result["subtype"] == "success" and not result["is_error"]
-            end = dict(events=self.events, stream=self.stream.hexdigest(), exit=code, success=success,
+            end = dict(stream=self.stream.hexdigest(), exit=code, success=success,
                        answer=self.message(result["result"]) if success else None,
                        elapsedNs=time.monotonic_ns() - self.started)
-            checked = protocol.assess(self.request, end)
-            self.publish(dict(result=end, assessment=checked))
+            events, checked = self.recorder.finish(end)
+            self.publish(dict(assessment=checked), result=files.object_bytes(end, events=events))
             if checked["reply"]:
                 self.opening("reply", self.reply)
         except Exception:

@@ -28,6 +28,12 @@ Select **Protect refutations** and then **Protect all linked**.
 The selected observation stays in view.
 **Save receipt** returns an ordinary [time review](README.md#change-a-rule).
 The [reader](claims.py) evaluates all four choices before rendering the page.
+It verifies the parent and shares unchanged rows across eligible forks.
+The [dependency index](dependencies.py) uses the same [Rust projection](../../../engine/src/dependencies/impact.rs) as [paths](paths.md).
+Here the inventory covers only cited setup tasks, qualifying jobs and any earlier measuring jobs.
+Use `paths` for upstream prerequisites, preparation and launch context.
+A changed original measurement counts against every dependent question even if the qualifying job stays unchanged.
+A missing request by itself leaves support unknown. A known change on the same path still blocks reuse.
 
 | Choice | Result |
 |---|---|

@@ -14,17 +14,26 @@ FOCUSED = "5728b23de9513063de96b9e9dd5dbd32cfb4060c86437cd098905e45063d9f73"
 INPUTS = "dba18777ae908083d729198125c11979304e01bf17b778444968d3d4b6c69cb7"
 
 
-def inventory(case):
-    """Read only the original public paths. Later assessments never expand this regression."""
+def inventory(case, evidence=None):
+    """Select the pinned subset from a verified inventory or one local Git batch."""
     paths = case["observations"]
-    if digest(encode(paths)) != OBSERVATIONS:
+    if case.get("revision") != impact.REVISION or digest(encode(paths)) != OBSERVATIONS:
         raise ValueError("publisher regression needs the reference observation list")
     reviews = [p.rsplit("/runs/", 1)[0] + "/review.json" for p in paths]
+    if evidence is None:
+        from . import capture
 
-    def read(names):
-        return {name: (ROOT / name).read_bytes().decode() for name in names}
-
-    return dict(schema=controls.INPUTS, revision=impact.REVISION, reviews=read(reviews), observations=read(paths))
+        tree = capture.LocalTree(ROOT, impact.REVISION)
+        names = reviews + paths
+        raw = tree.read_many(names)
+        if tree.sha != impact.REVISION or raw.keys() != set(names):
+            raise ValueError("incomplete pinned publisher evidence")
+        reviews_at_pin = observations_at_pin = {name: data.decode() for name, data in raw.items()}
+    else:
+        reviews_at_pin, observations_at_pin = evidence["reviews"], evidence["observations"]
+    return dict(schema=controls.INPUTS, revision=impact.REVISION,
+                reviews={p: reviews_at_pin[p] for p in reviews},
+                observations={p: observations_at_pin[p] for p in paths})
 
 
 def freeze(data, report, choice, inputs):
@@ -55,8 +64,7 @@ def freeze(data, report, choice, inputs):
                 reopened=dict(reopened), primary=primary, **extra)
 
 
-def _calls(case):
-    data = inventory(case)
+def _calls(case, data):
     calls = {}
     require = set() if "focus" in case else set(case["require"])
     if not require <= set(controls.NAMES):
@@ -71,7 +79,7 @@ def _calls(case):
     inputs, labels = control_focus.questions(data, report, calls)
     if encode(freeze(data, report, choice, inputs)) != encode(case):
         raise ValueError("checkout regression differs from the declared publisher changes")
-    return data, report, choice, inputs, labels
+    return report, choice, inputs, labels
 
 
 def _decisions(qualify, report, choice, inputs, labels):
@@ -142,8 +150,10 @@ def _publication(data, case, rows, summarize):
     return differences
 
 
-def replay(case, qualify, summarize):
-    data, report, choice, inputs, labels = _calls(case)
+def replay(case, qualify, summarize, *, data=None):
+    if data is None:
+        data = inventory(case)
+    report, choice, inputs, labels = _calls(case, data)
     _decisions(qualify, report, choice, inputs, labels)
     changes = _publication(data, case, report["rows"], summarize)
     return dict(require=case["require"], assessments=report["assessments"], calls=len(labels),

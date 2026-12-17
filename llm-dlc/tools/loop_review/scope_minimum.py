@@ -2,13 +2,30 @@
 from collections import Counter, defaultdict
 from functools import cache
 
-from . import path_graph, stall_fit
+from . import native, path_graph, stall_fit
 
 SCHEMA = "factory-question-scope/v2"
 OBJECTIVES = ("questions", "stalls")
 
 
 def cover(choices, weights, *, extra=None, outcomes=None, reach=None):
+    """Select each group at most once. Every effect is charged once per domain."""
+    if not native.library():
+        return _portable(choices, weights, extra=extra, outcomes=outcomes, reach=reach)
+    groups = [[i, weights[i], sorted(targets), sorted(outcomes[i]) if outcomes else [],
+               sorted(extra[i]) if extra else [], sorted(reach[i]) if reach else []]
+              for i, targets in choices.items() if targets]
+    if not groups:
+        return ()
+    result = native.query({"Cover": groups})
+    if result.get("Err") == "Budget":
+        raise ValueError("minimum search exceeded 100,000 branches, narrow the question target")
+    if "Err" in result:
+        raise ValueError("minimum search exceeded its working space, narrow the question target")
+    return tuple(result["Ok"])
+
+
+def _portable(choices, weights, *, extra=None, outcomes=None, reach=None):
     """Minimum weight set cover. Costs add because the job groups are disjoint.
 
     Branch on a question with the fewest alternatives. Every solution needs
@@ -108,7 +125,7 @@ def expansion(scope, nodes, ordered, wide):
                 request=dict(target=sorted(reached), minimize=minimum["objective"]))
 
 
-def select(scope, nodes, ordered, original, wide, objective):
+def select(scope, nodes, ordered, original, wide, objective, *, clocks=None):
     """Keep phase edits fixed. Protect exposed passes and all their known inputs.
 
     Each required failed job belongs to exactly one estimate group. Force
@@ -118,7 +135,7 @@ def select(scope, nodes, ordered, original, wide, objective):
     """
     if objective not in OBJECTIVES:
         raise ValueError("unknown minimum objective")
-    _, windows, at_risk, _ = stall_fit.clocks(original)
+    _, windows, at_risk, _ = clocks if clocks is not None else stall_fit.clocks(original)
     passes = ["job/" + k for k in at_risk]
     failures = {"job/" + k for k in windows} if objective == "stalls" else set()
     if objective == "stalls" and not failures:

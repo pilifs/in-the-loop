@@ -26,12 +26,14 @@ def project(job, receipt):
         if "assignment" in runner:
             row["worker"]["assignment"] = worker_slots.checked(runner["assignment"])
         if "capacity" in runner:
+            if "assignment" not in runner:
+                raise ValueError("runner capacity has no corresponding worker assignment")
             row["worker"]["capacity"] = runner_capacity.checked(runner["capacity"], row["worker"]["assignment"])
     row["attemptNumber"] = (receipt.get("attempt") or {}).get("number")
     return row
 
 
-def at(revision, promotion=None):
+def at(revision, promotion=None, *, include_capacity=False):
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("supply an exact factory commit")
     tree = capture.LocalTree(ROOT, revision)
@@ -43,15 +45,26 @@ def at(revision, promotion=None):
         inputs[job["id"]] = project(job, receipt)
 
     history = capture.capture(tree, observe=observe)
-    return dict(schema=HISTORY, history=history, inputs=inputs, versions=runner_versions(tree, history, inputs),
+    data = dict(schema=HISTORY, history=history, inputs=inputs,
                 promotion=published.attest(history, promotion) if promotion else None)
+    if include_capacity:
+        from . import capacity_versions
+        # One pass through runner revisions supplies both projections. Keep
+        # the narrower original set of admission keys in the signed input.
+        commits = sorted({f["runnerCommit"] for f in history["jobs"] if f.get("runnerCommit")})
+        index = capacity_versions.inventories(tree, commits, sources=(worker_version.SCHEDULER,))
+        data["capacityVersions"] = {k: index[k][1] if k in index else capacity_versions.project(None) for k in commits}
+        data["versions"] = {k: worker_version.project(index[k][0] if k in index else None)
+                            for k in _consumers(history, inputs)}
+    else:
+        data["versions"] = runner_versions(tree, history, inputs)
+    return data
+
+
+def _consumers(history, inputs):
+    return (f["runnerCommit"] for f in history["jobs"]
+            if f.get("runnerCommit") and f.get("admittedAt") and inputs[f["id"]]["needs"])
 
 
 def runner_versions(tree, history, inputs):
-    # Bind each timed admission to the scheduler at the commit the worker named.
-    versions = {}
-    for fact in history["jobs"]:
-        commit = fact.get("runnerCommit")
-        if commit and fact.get("admittedAt") and inputs[fact["id"]]["needs"] and commit not in versions:
-            versions[commit] = worker_version.read(tree, commit)
-    return versions
+    return worker_version.read_many(tree, _consumers(history, inputs))

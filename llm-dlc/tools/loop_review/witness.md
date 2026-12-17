@@ -46,6 +46,9 @@ The first command checks **every** registered attempt and returns 1 for the incl
 Open the page and switch between the two attempts.
 The second command checks the strict proposal alone and still displays both results.
 A missing completion invalidates either success claim.
+In a JSON summary, `matched` reports whether the selected comparisons passed.
+Acceptance (`ok`) also requires the registration to be complete.
+The witness distinguishes an absent answer file from an invalid one, including a file over 1 MiB.
 
 ```sh
 python3 -I "$out/baseline.pyz" verify "$package" "$out/warn.json" --publisher "$pin" \
@@ -94,6 +97,25 @@ To cover omissions, issue a fresh challenge against the same proposal.
 * A `factory-runner-challenge/v1` binds the [normalized questions](implementation.md#keep-the-baseline-reader-separate), reviewed report SHA-256 and signed manifest SHA-256 or null. The [canonical encoding](sharing.md#what-is-bound) applies throughout.
 * [The witness](exchange.py) reads each pinned ZIP once, checks the digests of its unique `runner_time.py` and `timeout_policy.py` entries and holds those exact program bytes for launch. A fresh Ed25519 key remains only in the parent process. The fingerprint hashes the raw public key.
 * Each line contains a canonical JSON object with `body` and a hex Ed25519 signature over that body. The body holds the schema `factory-runner-witness/v1`, raw public key in hex, zero-based sequence, previous signed record SHA-256 or null, local Unix time in nanoseconds and event. The record digest excludes the LF. Registration binds the full challenge digest and all programs and module digests in order.
-* Each one-based attempt has a signed start identifying the program and one terminal event. The writer flushes and syncs each record before proceeding. A fresh process runs `/usr/bin/python3 -I -S /candidate.pyz answer /questions.json --out /out/answers.json` with a private network namespace, read-only inputs, system files under `/usr` and an empty output directory. The history and signing key stay outside.
+* Each one-based attempt has a signed start identifying the program and one terminal event. The writer syncs the directory after creating the file and syncs each record before proceeding.
+  It appends the exact body bytes signed. An uncertain write or sync stops further appends.
+  A readable last record after such a failure still requires verification. A start alone cannot establish that a process ran. A fresh process runs `/usr/bin/python3 -I -S /candidate.pyz answer /questions.json --out /out/answers.json` with a private network namespace, read-only inputs, system files under `/usr` and an empty output directory. The history and signing key stay outside.
 * A completion covers elapsed nanoseconds, exit code when available, status and the canonical typed answer or null. Only a zero exit with a complete matching answer file of at most 1 MiB yields `returned`. The other states are `timeout`, `failed`, `missing` and `invalid`. Diagnostics and invalid bytes stay out of the exchange. A returned answer can disagree with the review.
 * [Verification](witness.py) distinguishes missing whole records at the end from a malformed final line, a sequence gap or an invalid signature. A valid prefix leaves work open and returns 1. A missing or damaged registration cannot establish the range. The journal digest in the JSON report covers all file bytes including line endings.
+
+## Verify a signed journal in a script
+
+Use `witness.open_frames(raw, fingerprint, schema)` for a complete byte buffer.
+The reader freezes a mutable input once. Extending the buffer afterward cannot extend the verified prefix.
+For an ongoing stream use `witness.open_lines(lines, fingerprint, schema)` with the LF removed from each record.
+Consume the iterator to the end. The returned position covers only the last successfully verified record.
+The protocol for the registered schema determines whether those events form a complete exchange.
+
+The [native reader](../../../engine/README.md#borrow-exact-fields-from-canonical-records) checks the envelope and returns the offsets of the original signed body.
+A trusted turn projector can consume an entire canonical signal array separately. The signature still covers every byte of the original body.
+The script checks the key, schema and signature before it supplies the event to the application.
+The source-only reader checks the same format by re-encoding. A record beyond the native nesting limit goes through that full check, subject to the host decoder’s limits.
+
+For a source comparison, `proposal.verify(raw, expected=journal_sha, fingerprint=key, selected=1, keep_bytes=True)` retains the exact JSON bytes used for the selected report digest.
+The reader returns `None` for `report_bytes` if the selected attempt has no confirmed report.
+A confirmed report can describe a failed check, or a later attempt can still be open. Check `summary["ok"]` before treating the review as a pass.

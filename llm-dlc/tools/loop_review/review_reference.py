@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import PORTABLE, bundle, digest, encode, files, impact, paths, scope_review
+from . import PORTABLE, bundle, digest, document, encode, files, impact, native, paths, scope_exchange, scope_review
 
 SCHEMA = "factory-question-reference/v1"
 JOURNAL = "b8048171b0a902c162ee3d07ad2eada91fd11adef9c24b5ab8c44f6badf27f94"
@@ -24,15 +24,26 @@ def arguments(p):
     source.add_argument("file", type=Path, nargs="?", help="signed source journal or a question review reference")
     source.add_argument("--example", nargs="?", const="tika", choices=tuple(EXAMPLES),
                         help="rebuild a signed review and its separate worker evidence (default Tika)")
+    source.add_argument("--follow", action="store_true",
+                        help="read signed records on stdin and emit JSON progress until EOF, requires --expect-witness")
+    source.add_argument("--reconcile", type=Path, nargs="+", metavar="COPY",
+                        help="compare signed copies of one review, requires --expect-witness")
+    source.add_argument("--reconcile-series", nargs=2, metavar=("FILE", "SHA256"),
+                        help="compare all copies in a pinned series, requires --expect-witness")
     inputs = p.add_mutually_exclusive_group()
     inputs.add_argument("--basis", nargs=2, type=Path, metavar=("HISTORY", "DEPENDENCIES"),
                         help="restore a reference using these two private inputs")
+    inputs.add_argument("--basis-page", type=Path,
+                        help="use the original private page as both inputs, requires --expect-page")
+    inputs.add_argument("--series", nargs=2, metavar=("NUMBER", "SHA256"),
+                        help="open this member of a pinned series, with --expect JOURNAL_SHA256 or --resume")
     if not PORTABLE:
+        p.add_argument("--save-series", type=Path, help="with --follow save a private cut at each signed record")
         inputs.add_argument("--from-git", action="store_true",
                             help="restore a December reference using local Git and recorded source digests")
     p.add_argument("--save-reference", type=Path, help="save a question review without the two shared inputs")
     p.add_argument("--save-page", type=Path, help="recover the private starting page for a new implementation review")
-    p.add_argument("--save-journal", type=Path, help="write the complete private journal from a verified reference")
+    p.add_argument("--save-journal", type=Path, help="write the complete private journal from a verified reference or series")
     p.add_argument("--save-basis", nargs=2, type=Path, metavar=("HISTORY", "DEPENDENCIES"),
                    help="save the two private inputs for other reviews of the same history")
 
@@ -58,7 +69,8 @@ def _header(raw):
     registration = header["registration"]
     body = registration["body"]
     page = body["event"]["page"]
-    if body["schema"] != scope_review.FRAME or set(page) != {"schema", "scope", "answers"}:
+    scope_exchange.check_header(page, embedded=False)
+    if body["schema"] != scope_review.FRAME:
         raise ValueError("unexpected reference registration")
     return registration, tail
 
@@ -68,10 +80,62 @@ def restore(raw, basis, expected):
     registration, tail = _header(raw)
     page = registration["body"]["event"]["page"]
     scope = page["scope"]
-    history, _ = files.load(basis[0], scope["historySha256"])
-    data, _ = files.read(basis[1], scope["evidenceSha256"])
-    page.update(history=history, inputs=data)
-    journal = encode(registration) + b"\n" + tail
+    # Embed exactly the bytes committed by the reference. Decode each fragment
+    # independently to forbid breaking out of its field. Full canonicality, the
+    # two inner digests and the signature are checked again by the reader.
+    history, _ = files.payload(files.content(basis[0]), scope["historySha256"])
+    inputs, _ = files.payload(files.content(basis[1]), scope["evidenceSha256"])
+    files.check_history(native.header(history))
+    native.header(inputs)
+    return _assemble(registration, tail, files.object_bytes(page, history=history, inputs=inputs), expected)
+
+
+def restore_page(raw, embedded, page_sha, expected):
+    """The caller pins the exact page. The signed reader regenerates it from the restored journal."""
+    registration, tail = _header(raw)
+    event = registration["body"]["event"]
+    if event["pageSha256"] != page_sha:
+        raise ValueError("reference names a different private page")
+    if isinstance(embedded, bytes) and native.library():
+        # Only the two detached values can come from the page. Compare
+        # every surrounding byte to the canonical reference, including
+        # field order, delimiters and the complete selected scope.
+        payload = document.recover(embedded)
+        (a, b), (c, d) = native.read(payload, "Basis")
+        view = memoryview(payload)
+        if files.object_bytes(event["page"], history=view[a:b], inputs=view[c:d]) != payload:
+            raise ValueError("reference names a different private page")
+    else:
+        page = json.loads(embedded) if isinstance(embedded, bytes) else embedded
+        if (not isinstance(page, dict) or not isinstance(page.get("history"), dict)
+                or not isinstance(page.get("inputs"), dict)):
+            raise ValueError("expected two embedded objects")
+        header = {k: v for k, v in page.items() if k not in ("history", "inputs")}
+        if encode(event["page"]) != encode(header):
+            raise ValueError("reference names a different private page")
+        payload = encode(page)
+        if isinstance(embedded, bytes) and document.inert(payload) != embedded:
+            raise ValueError("noncanonical embedded JSON")
+    # As with separate basis files, the witness reader still verifies
+    # the signature, both inner digests, recordings and full page replay.
+    return _assemble(registration, tail, payload, expected)
+
+
+def restore_peer(raw, page, shared, expected):
+    """Fill only the two absent fields from a previously verified page."""
+    registration, tail = _header(raw)
+    event = registration["body"]["event"]
+    header = {k: v for k, v in page.items() if k not in ("history", "inputs")}
+    if event["pageSha256"] != shared.page_sha or encode(event["page"]) != encode(header):
+        raise ValueError("reference names a different private page")
+    return _assemble(registration, tail, shared.payload, expected)
+
+
+def _assemble(registration, tail, page_bytes, expected):
+    body = registration["body"]
+    event = files.object_bytes(body["event"], page=page_bytes)
+    record = files.object_bytes(registration, body=files.object_bytes(body, event=event))
+    journal = b"".join((record, b"\n", tail))
     if digest(journal) != expected:
         raise ValueError("restored review differs from the supplied journal digest")
     return journal
@@ -79,26 +143,10 @@ def restore(raw, basis, expected):
 
 def _december(raw):
     """Import only the reader's named cohort. No address or arbitrary revision comes from the reference."""
-    import immutable
     scope = _header(raw)[0]["body"]["event"]["page"]["scope"]
-    pin = scope["evidenceSha256"]
-    if scope["historySha256"] != impact.HISTORY or pin not in (paths.ROUND_REFERENCE, paths.REFERENCE):
+    if scope["historySha256"] != impact.HISTORY:
         raise ValueError("supply --basis for a review outside the reference cohort")
-    # Keep a separate cache from the full source import. Both yield identical bytes.
-    root = Path.home() / ".cache/in-the-loop/loop-review/december"
-    basis = [root / (sha + ".loop") for sha in (impact.HISTORY, pin)]
-    count = 19 if pin == paths.ROUND_REFERENCE else 10
-    print(f"December inputs · local Git or pinned cache · recorded source matches for {count} commits "
-          "outside this history", file=sys.stderr)
-    if not all(p.exists() for p in basis):
-        from . import path_capture
-        history, data = path_capture.at(impact.REVISION, rounds=pin == paths.ROUND_REFERENCE, recorded=True)
-        for path, sha, doc in zip(basis, (impact.HISTORY, pin), (history, data), strict=True):
-            raw = encode(doc)
-            if digest(raw) != sha:
-                raise ValueError("local reconstruction differs from the reference inputs")
-            immutable.publish(path, sha.encode() + b"\n" + raw + b"\n")
-    return basis
+    return paths.reference_inputs(scope["evidenceSha256"], recorded=True)
 
 
 def _example(name):
@@ -107,6 +155,11 @@ def _example(name):
 
 def read(args):
     """Resolve any explicitly requested Git inputs before installing the offline replay guard."""
+    if getattr(args, "series", None):
+        from . import series
+        if not args.file or not args.expect:
+            raise ValueError("--series needs FILE and --expect JOURNAL_SHA256")
+        return series.member(args.file, args.series, args.expect)
     if args.example:
         journal, witness, _, number = EXAMPLES[args.example]
         if (args.attempt not in (None, number) or (args.branch and not args.pick) or args.expect not in (None, journal)
@@ -116,22 +169,27 @@ def read(args):
         raw = _example(args.example + "-review.ref")
     else:
         raw = args.file.read_bytes()
-    if args.example or args.basis or getattr(args, "from_git", False):
+    if args.example or args.basis or args.basis_page or getattr(args, "from_git", False):
         if not args.expect:
             raise ValueError("pin the complete original journal with --expect")
-        bundle._hex(args.expect)
+        bundle.unhex(args.expect)
+        if args.basis_page:
+            if not args.expect_page:
+                raise ValueError("pin the original private page with --expect-page")
+            _, embedded = scope_exchange.extract(args.basis_page, args.expect_page)
+            return restore_page(raw, embedded, args.expect_page, args.expect)
         if not args.basis and PORTABLE:
-            raise ValueError("the standalone example needs --basis HISTORY DEPENDENCIES")
+            raise ValueError("the standalone example needs --basis HISTORY DEPENDENCIES or --basis-page with --expect-page")
         return restore(raw, args.basis or _december(raw), args.expect)
     if args.save_journal or raw.startswith(b'{"registration":'):
-        raise ValueError("restore a reference with --basis or use --from-git in a checkout")
+        raise ValueError("restore a reference with --basis, --basis-page, or --from-git in a checkout")
     return raw
 
 
 def branch(args):
     if args.example:
         return files.unpack(_example(args.example + "-test.loop"), EXAMPLES[args.example][2])
-    bundle._hex(args.branch[1])
+    bundle.unhex(args.branch[1])
     return files.read(*args.branch)
 
 

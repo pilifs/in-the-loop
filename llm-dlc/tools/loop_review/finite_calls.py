@@ -1,72 +1,47 @@
-"""Entry point for a finite rule candidate. Restore the publisher's self-control alias per call."""
-import hashlib
-import json
-from pathlib import Path
-import sys
+"""Admit only calls on which the v1 candidate and the typed reader agree.
+
+The signed program contains finite_calls_v1 verbatim. It must still cover
+the exact bytes reconstructed here, including key order and omission probes.
+"""
+from . import controls_v1, encode, finite_calls_v1 as v1
+from .finite_calls_v1 import omissions
 
 
 def agrees(expected, actual):
-    # public_comparison.agrees, on predictions checked by the reader.
-    if "contains" in expected:
-        return (isinstance(actual.get("return"), str) and all(part in actual["return"] for part in expected["contains"])
-                and all(actual.get(k) == v for k, v in expected.items() if k != "contains"))
-    return actual == expected
+    """Compare typed JSON, requiring every named effect even when its value is null."""
+    return (controls_v1._agrees(expected, actual)
+            and all(key in actual for key in expected if key != "contains"))
 
 
-def omissions(same):
-    yield "Without the control", None
-    for key in ("domain", "falsifier"):
-        yield "Without the " + key, (0, key)
-    for i, name in enumerate(("question",) if same else ("question", "control")):
-        for side in ("parent", "fix"):
-            yield f"Without the {side} {name} reading", (i, "sides", side)
-            yield f"Without the {side} {name} receipt", (i, "sides", side, "receipt")
+def admit(claim, control):
+    """Refuse type ambiguities before accepting an old grade or invoking a candidate."""
+    if claim["id"] == control["id"] and claim is not control and v1.inputs(claim) != v1.inputs(control):
+        raise ValueError("different inputs for a self-controlled finite question")
+    # The pinned rule itself checks stability before comparing the claim.
+    expected = control["expected"]
+    if (expected["parent"] == expected["fix"]
+            and encode(expected["parent"]) != encode(expected["fix"])):
+        raise ValueError("ambiguous control prediction types for the v1 publisher")
+    for item in (claim, control):
+        for side, row in item["sides"].items():
+            if "observation" not in row:
+                continue
+            prediction, actual = item["expected"][side], row["observation"]
+            if agrees(prediction, actual) != v1.agrees(prediction, actual):
+                raise ValueError(f"ambiguous {side} observation for the v1 publisher")
 
 
-def _encode(value):
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("ascii")
+def _checked(groups):
+    # Complete the check before the first call, even for a single-pass input.
+    groups = tuple(groups)
+    for (claim, control), _ in groups:
+        admit(claim, control)
+    return groups
 
 
-def inputs(value):
-    # The candidate can observe iteration order. Retain it from the original
-    # UTF-8 registration, including through the per-call copy below.
-    return json.dumps(value, separators=(",", ":"), allow_nan=False).encode("ascii")
+def inputs(groups):
+    return v1.inputs(_checked(groups))
 
 
 def answer(groups, qualify):
-    # Intern identical results so thousands of fail-closed checks fit in the bounded reply.
-    unique, order = {}, []
-    for pair, challenge in groups:
-        same = pair[0]["id"] == pair[1]["id"]
-        original = inputs(pair)
-        tests = list(omissions(same)) if challenge else []
-        for _, path in [("", ()), *tests]:
-            args = json.loads(original)
-            if same:
-                args[1] = args[0]
-            if path is None:
-                args[1] = None
-            elif path:
-                target = args
-                for key in path[:-1]:
-                    target = target[key]
-                del target[path[-1]]
-            try:
-                decision = qualify(*args, agrees)
-                result = dict(verdict=decision.verdict, sides=decision.sides, reason=decision.reason)
-                raw = _encode(result)
-            except Exception as exc:
-                # Stop at the first unsupported call. Neither private exception details
-                # nor successful answers for an incomplete prefix cross the boundary.
-                return dict(stopped=len(order), error=type(exc).__name__)
-            order.append(unique.setdefault(raw, len(unique)))
-    return dict(decisions=[json.loads(raw) for raw in unique], order=order)
-
-
-if __name__ == "__main__":
-    import finite_review
-
-    _, _, questions, _, out = sys.argv
-    raw = Path(questions).read_bytes()
-    result = answer(json.loads(raw), finite_review.qualify)
-    Path(out).write_bytes(_encode(dict(result, inputsSha256=hashlib.sha256(raw).hexdigest())) + b"\n")
+    return v1.answer(_checked(groups), qualify)

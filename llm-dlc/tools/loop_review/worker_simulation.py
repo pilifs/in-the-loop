@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 import random
 import sys
 
-from . import admission, digest, encode, files, workers
+from . import digest, encode, files, reservations, workers
 
 
 def _sample(rng):
@@ -55,8 +55,8 @@ def experiment(seed, runs):
         history, limit, expected, claims, clocks = _sample(rng)
 
         def replay(inputs):
-            data = dict(history=history, inputs=inputs, schema=admission.HISTORY)
-            report = workers.review(data, "simulation", limit, ["test"])
+            study = reservations.simulated(history, inputs, ["test"], slots_only=True)
+            report = study.view(workers=limit, audit=True)
             changed = {r["id"] for r in report["rows"] if r["outcome"] in ("intended", "unexpected")}
             return report, changed
 

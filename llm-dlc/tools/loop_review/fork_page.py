@@ -1,9 +1,6 @@
 """Browse the reader's checked phase forks and download a selected proposal offline."""
-from base64 import b64encode
-from hashlib import sha256
 
-from . import digest, encode
-from .page import STYLE
+from . import digest, document, encode
 
 
 def _view(report, sha):
@@ -55,25 +52,12 @@ def _editor(evidence, generation):
 
 
 def render(report, sha, alternatives=(), *, evidence=None):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
-    style = STYLE + EXTRA
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
+    style = document.STYLE + EXTRA
     data = _view(report, sha)
     data["alternatives"] = [_delta(report, r) for r in alternatives]
     if evidence is not None and report["generation"]:
         data["editor"] = _editor(evidence, report["generation"])
-    payload = encode(data).decode().replace("<", r"\u003c")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Proof run fork · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="rev"></code></div></header>
-<noscript>This local file needs JavaScript to display the comparison.</noscript>
-<main class="wrap">
+    body = """<main class="wrap">
 <div class="headline"><h1 id="title">Fork a proof run</h1><span id="coverage"></span></div>
 <section id="edit" aria-label="Review a fork">
   <div class="line"><strong id="scope"></strong><div class="actions">
@@ -114,7 +98,9 @@ Saving a fork does not launch a run.</p>
 <p>The reader compares phase inputs. It cannot reconstruct a full conversation or authenticate a provider reply.
 The original charges are historical observations. The cost and outcome of new work are unknown.</p>
 </details></main>
-<script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+"""
+    return document.review("Proof run fork", body, data, style, SCRIPT,
+                           notice="This local file needs JavaScript to display the comparison.")
 
 
 EXTRA = """
@@ -531,6 +517,8 @@ if(rounds){
   el("basis").textContent=num(rounds.recorded)+" recorded choices · "+num(rounds.reconstructed)+
     " requests inferred from queue rules and round records · "+num(rows.length-rounds.recorded-rounds.reconstructed)+" unavailable. "+
     "Original charges cover "+num(c.blockedPhases+rounds.blockedPhases)+" of "+count(affected,"affected phase")+".";
+}else if(c.gap){
+  card("charge","Watcher charges unavailable",c.gap,"",null);
 }else{
   card("charge",affected&&!c.blockedPhases?"No linked charge":usd(c.blockedCents)+" in original charges",
     num(c.blockedPhases)+" of "+count(affected,"affected phase")+" priced · "+usd(c.reportedCents)+" total reported",

@@ -68,6 +68,7 @@
           "properties": {
             "multiplier": {"type": "number", "exclusiveMinimum": 0},
             "floor": {"type": "number", "exclusiveMinimum": 0},
+            "polls": {"type": "boolean"},
             "purposes": {"type": "array", "minItems": 1,
               "items": {"enum": ["legacy", "build", "resolve", "test", "verify", "maintenance"]}}
           }
@@ -187,6 +188,10 @@
               "schema": {"const": "stall-preview/v1"},
               "timeoutSeconds": {"type": "number", "minimum": 0},
               "journal": {"$ref": "#/properties/steps/items/properties/timeoutJournal"},
+              "polls": {
+                "description": "All live poll times in elapsed seconds, including polls after an earlier preview stop. Null if omitted for size.",
+                "type": ["array", "null"], "maxItems": 16384, "items": {"type": "number", "minimum": 0}
+              },
               "stoppedFor": {"enum": ["stalled", "ceiling", null]},
               "overranTimeout": {"type": "boolean"}
             }

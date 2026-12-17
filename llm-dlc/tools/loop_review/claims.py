@@ -1,9 +1,11 @@
 """Trace a worker policy change to published JVM observations and their setup jobs."""
 from collections import Counter
+import json
 from pathlib import Path
 import sys
 
-from . import PORTABLE, bundle, digest, encode, files
+from . import PORTABLE, budget_forks, bundle, digest, encode, files, projection
+from .dependencies import Index, Projection, STATES
 
 EVIDENCE = "factory-question-links/v1"
 REUSE = "factory-question-origins/v1"
@@ -47,11 +49,12 @@ def _check_origin(row, schema):
             if row["measured"]["job"] == row["job"]:
                 raise ValueError("a job cannot reuse itself")
             for k in ("key", "runtimeSha256", "executionSha256"):
-                bundle._hex(row["measured"][k])
+                bundle.unhex(row["measured"][k])
         else:
             origin = row["registration"]
-            bundle._hex(origin["planSha256"])
-            if origin["path"] != f"{origin['case']}/plan-revisions/{origin['revision']}.plan.json":
+            bundle.unhex(origin["planSha256"])
+            if (type(origin["revision"]) is not int or origin["revision"] < 1
+                    or origin["path"] != f"{origin['case']}/plan-revisions/{origin['revision']}.plan.json"):
                 raise ValueError("inconsistent original registration")
 
 
@@ -67,20 +70,22 @@ def _bind(evidence, original):
     jobs = {}
     rows = iter(evidence["rows"])
     for item in inventory:
-        bundle._hex(item["sha256"])
+        bundle.unhex(item["sha256"])
         if len(item["ids"]) != len(set(item["ids"])):
             raise ValueError("duplicate question in one review")
         for key in item["ids"]:
             row = next(rows, None)
             if not row or (row["case"], row["reviewSha256"], row["id"]) != (item["case"], item["sha256"], key):
                 raise ValueError("question differs from review inventory")
-            if row["gap"]:
+            if row["gap"] is not None:
+                if not isinstance(row["gap"], str) or not row["gap"]:
+                    raise ValueError("invalid question evidence gap")
                 continue
-            if (row["gap"] is not None or row["evidenceClass"] != "finite original JVM" or not row["tasks"]
+            if (row["evidenceClass"] != "finite original JVM" or not row["tasks"]
                     or any(set(row[k]) != {"parent", "fix"} for k in ("revisions", "expected", "sides"))):
                 raise ValueError("unsupported question evidence")
             for k in ("planSha256", "handoffSha256", "observationsSha256", "executionSha256"):
-                bundle._hex(row[k])
+                bundle.unhex(row[k])
             outcomes = {s["outcome"] for s in row["sides"].values()}
             if (not outcomes <= {"matched", "unexpected difference"}
                     or row["verdict"] != ("refuted" if "unexpected difference" in outcomes else "established")):
@@ -88,9 +93,12 @@ def _bind(evidence, original):
             _check_origin(row, evidence["schema"])
             for link in _links(row):
                 job = link["job"]
+                if not isinstance(job, str) or job not in time:
+                    raise ValueError(f"question {key} cites an unknown job in this history: {job}")
                 decision = time[job]
                 fact = decision["evidence"]
-                sources = fact["sources"]
+                projection.check_result(fact)
+                sources = fact.get("sources") or ()
                 paths = {s["path"] for s in sources if s["path"].endswith("/result.json")
                          and s["sha256"] == link["receiptSha256"]}
                 if (not paths or not any(s["path"].endswith("/index.json") for s in sources)
@@ -105,48 +113,69 @@ def _bind(evidence, original):
     return jobs
 
 
-def _availability(rows, report):
-    decisions = {r["id"]: r for r in report["rows"]}
-    states = []
-    refuted = indirect = earlier = 0
-    for row in rows:
-        state = "unknown"
-        if not row["gap"]:
-            cited = [decisions[j] for j in _dependencies(row)]
-            if any(d["open"] for d in cited):
-                state = "blocked"
-                refuted += row["verdict"] == "refuted"
-                donor = row.get("measured")
-                new_measurement = donor and decisions[donor["job"]]["open"]
-                if new_measurement:
-                    earlier += 1
-                elif not decisions[row["job"]]["open"]:
-                    indirect += 1
-            elif all(d.get("recordedRequest") and d["recordedRequest"] == d["candidateRequest"] for d in cited):
-                state = "available"
-        states.append(state)
-    counts = Counter(states)
-    summary = dict(available=counts["available"], blocked=counts["blocked"], unknown=counts["unknown"],
-                   blockedRefutations=refuted, setupOnly=indirect, openJobs=report["summary"]["open"],
-                   unexpected=report["summary"]["unexpected"])
-    if any("measured" in row for row in rows):
-        summary["changedMeasurements"] = earlier
-    return states, summary
+class _Study:
+    """Job names are strings. Each integer is one question occurrence in inventory order."""
+
+    def __init__(self, jobs, rows):
+        self.jobs = tuple(jobs)
+        gaps = [i for i, row in enumerate(rows) if row["gap"]]
+        nodes = {job: dict(needs=[]) for job in jobs}
+        for i, row in enumerate(rows):
+            nodes[i] = dict(needs=[] if row["gap"] else sorted(_dependencies(row)))
+        self.index = Index(nodes)
+        self.refuted, self.measured, outputs = [], [], []
+        for i, row in enumerate(rows):
+            primary = []
+            if not row["gap"]:
+                primary.append(row["job"])
+                if "measured" in row:
+                    donor = row["measured"]["job"]
+                    self.measured.append(donor)
+                    primary.append(donor)
+                if row["verdict"] == "refuted":
+                    self.refuted.append(i)
+            # Reachability includes the full setup. Only the qualification
+            # and its original measurement count as direct worker changes.
+            outputs.append((self.index.indices(primary), [self.index.ids[i]], row.get("verdict") == "refuted"))
+
+        self.projection = Projection(self.index, outputs, gaps)
+
+    def protection(self, changed):
+        return (self.index.required(range(self.projection.count)) & changed,
+                self.index.required(self.refuted) & changed)
+
+    def availability(self, report):
+        decisions = {row["id"]: row for row in report["rows"]}
+        changed, missing = set(), []
+        for job in self.jobs:
+            row = decisions.get(job)
+            if row and row["open"]:
+                changed.add(job)
+            elif not row or not row.get("recordedRequest") or row["recordedRequest"] != row.get("candidateRequest"):
+                missing.append(job)
+        _, result = self.projection.trial(changed, missing)
+        codes, counts = result["states"], result["counts"]
+        summary = dict(available=codes.count("A"), blocked=codes.count("B"), unknown=codes.count("U"),
+                       blockedRefutations=counts["tagged"], setupOnly=counts["indirect"],
+                       openJobs=report["summary"]["open"], unexpected=report["summary"]["unexpected"])
+        if self.measured:
+            summary["changedMeasurements"] = sum(job in changed for job in self.measured)
+        return list(map(STATES.__getitem__, codes)), summary
 
 
-def _choice(rows, report, changed):
-    states, summary = _availability(rows, report)
+def _choice(study, report, changed, receipt):
+    states, summary = study.availability(report)
     restored = sorted(r["id"] for r in report["rows"] if r["id"] in changed and r.get("recordedRequest")
                       and r["recordedRequest"] == r["candidateRequest"])
     return dict(states=states, restored=restored, summary=dict(summary, restoredJobs=len(restored)),
-                receipt=files.receipt(report))
+                receipt=receipt)
 
 
 def consequences(report, evidence):
     """Use the source comparison's effective worker requests, including the individual step limits."""
     jobs = _bind(evidence, report)
     rows = evidence["rows"]
-    states, summary = _availability(rows, report)
+    states, summary = _Study(jobs, rows).availability(report)
     paths = []
     for row, state in zip(rows, states, strict=True):
         if row["gap"]:
@@ -177,31 +206,39 @@ def describe_impact(result):
 
 def compare(history, original, evidence, selected):
     """Each recorded observation requires its own job AND every setup task in the bound handoff."""
+    return compare_receipt(history, original["historySha256"], files.receipt(original), evidence, selected)
+
+
+def compare_receipt(history, sha, saved, evidence, selected):
+    """Verify the parent once and share its compiled requests and row bytes across all restrictions."""
+    by_id = {r["id"]: r.get("purpose") for r in history["jobs"]}
+    for job in saved["policy"]["keepJobs"]:
+        if not isinstance(job, str) or job not in by_id:
+            raise ValueError(f"cannot keep an unknown job in this history: {job}")
+    forks = budget_forks.Forks(history, sha, saved)
+    original = forks.parent
     if original["summary"]["violations"]:
         raise ValueError("worker baseline has violations")
     jobs = _bind(evidence, original)
     rows = evidence["rows"]
-    changed = {r["id"]: r["purpose"] for r in original["rows"] if r["open"]}
-    protect = set()
-    counterexamples = set()
-    for row in rows:
-        if not row["gap"]:
-            needed = _dependencies(row) & changed.keys()
-            protect.update(needed)
-            if row["verdict"] == "refuted":
-                counterexamples.update(needed)
+    changed = {r["id"] for r in original["rows"] if r["open"]}
+    study = _Study(jobs, rows)
+    protect, counterexamples = study.protection(changed)
     policy = original["policy"]
-    choices = {"original": _choice(rows, original, changed)}
+    choices = {"original": _choice(study, original, changed, saved)}
     for name, required in (("refuted", counterexamples), ("all", protect), ("purposes", protect)):
         names = set(policy["keepJobs"]) | required
         if name == "purposes":
-            by_id = {r["id"]: r["purpose"] for r in original["rows"]}
+            if any(by_id[j] is None for j in names):
+                raise ValueError("cannot protect a purpose without a recorded worker purpose")
             proposed = dict(policy, keep=sorted(set(policy["keep"]) | {by_id[j] for j in names}), keepJobs=[])
         else:
             proposed = dict(policy, keepJobs=sorted(names))
-        # Reproduce the entire worker receipt, including the effects outside the linked project cohort.
-        fork = original if proposed == policy else files.review(history, original["historySha256"], proposed, original)
-        choices[name] = _choice(rows, fork, changed)
+        if proposed == policy:
+            choices[name] = choices["original"]
+        else:
+            fork, receipt = forks(proposed)
+            choices[name] = _choice(study, fork, changed, receipt)
     return dict(schema="factory-question-review/v1", revision=original["revision"],
                 historySha256=original["historySha256"], evidenceSha256=digest(encode(evidence)),
                 reviews=len(evidence["inventory"]), withQuestions=sum(bool(r["ids"]) for r in evidence["inventory"]),
@@ -243,7 +280,7 @@ def describe(report, sha):
 def run(args, offline):
     history, sha = files.load(args.history)
     if args.evidence:
-        bundle._hex(args.evidence[1])
+        bundle.unhex(args.evidence[1])
     follow = getattr(args, "follow_reuse", False)
     if follow and not args.against_git:
         raise ValueError("--follow-reuse requires --against-git at import")
@@ -259,7 +296,7 @@ def run(args, offline):
     sys.addaudithook(offline)
     if args.evidence and digest(encode(evidence)) != args.evidence[1]:
         raise ValueError("question evidence has a noncanonical digest")
-    report = compare(history, files.verify(args.receipt, history, sha), evidence, args.protect)
+    report = compare_receipt(history, sha, json.loads(args.receipt.read_bytes()), evidence, args.protect)
     pin = digest(encode(report))
     if args.expect is not None and pin != args.expect:
         raise ValueError("question report differs from supplied pin")

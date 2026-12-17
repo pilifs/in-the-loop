@@ -5,6 +5,87 @@ The [test proposal](examples/tika-detector.json) would start checking for stalls
 The original duration of every affected test fits inside the proposed limit.
 A new request still needs its own result.
 
+## Find the tradeoffs before choosing a target
+
+How much of a timeout change can we keep if reopening a published result is expensive?
+Give each retained worker change one point and subtract a price for each distinct linked question blocked.
+The [planner](../../../engine/README.md#price-a-shared-consequence-once) finds every choice that wins at some nonnegative price, including fractions.
+At equality it keeps the larger set of changes. A strict cap on blocked questions can have a different optimum.
+
+```sh
+tool=llm-dlc/tools/loop.py
+intent=llm-dlc/tools/loop_review/examples/earlier-stall-checks.json
+batch=d37bf625f50c391949e02aaa556a60c9d7f8e9737a40e1bdd19f32cec7e2c1b2
+python3 "$tool" paths --rounds --finite --intent "$intent" --tradeoffs rule --expect-sweep "$batch"
+```
+
+**Through** is the inclusive upper price in worker changes per blocked question.
+At price 2, choice 6 retains 933 requests and blocks 33 questions. Choice 7 keeps 927 and blocks 30.
+Both score 867. Just above 2 the latter wins.
+At price 10, choice 10 keeps 759 changes and blocks three questions. Eight passing jobs crossed a tighter deadline.
+Choice 11 blocks no linked questions. Two passing jobs still crossed a tighter deadline.
+Each changed request needs its own result. The remaining 222 unlinked questions stay unknown.
+
+Use a private directory with fresh file names to reproduce choice 10, inspect its dependencies and check the returned scope.
+`--select` always runs ordinary scope replay before saving a draft or proposal.
+
+```sh
+out=$(mktemp -d "$HOME/.cache/in-the-loop/prices.XXXXXXXX")
+report=82a2787023efab50f7396ce562c5d272a92ab4e4fd1199c0a4179736a9bed871
+python3 "$tool" paths --rounds --finite --intent "$intent" --tradeoffs rule --expect-sweep "$batch" \
+  --select 10 --check --expect "$report" --save-scope "$out/scope.json" --draft-rule "$out/runner_time.py" \
+  --save-history "$out/factory.loop" --save-evidence "$out/inputs.loop" --html "$out/prices.html"
+python3 "$tool" paths --rounds --finite --scope "$out/scope.json" --check --expect "$report"
+```
+
+* `rule` groups changes with the same purpose and estimate. A protected job at that estimate prevents changing its peers.
+  Use `--tradeoffs scoped` for a separate schedule based on job identities. Only an estimate rule can produce a draft.
+* Changes outside the declared purposes are ineligible. A fixed `--branch` applies throughout.
+  Every blocked linked question counts, including one with a pre-existing gap. A fixed loss is charged once even if an optional change also reaches it.
+  Jobs without links can still change and count toward the objective. Missing links give no assurance about their impact.
+* `--check` on the entire schedule requires no blocked questions on any row.
+  With `--select` it checks the selected exact scope. A match says nothing about the acceptability of the price or the historical crossings.
+* In `--json`, `factory-question-prices/v1` binds the history, dependency inputs, original proposal and branch.
+  Start with `reached` in linked question order. After each row remove its `restoreAfter` indices to get the next target. Only `fixed` remains at the end.
+  The sweep digest covers every field except itself. Each row also binds the sorted changed job keys and the ordinary v1 scope.
+  The reader checks the complete output inventory forward at each price. Selection checks the exact requests, scope, question counts and crossings against full review.
+* On the [signed review pipe](forks.md) ask for `{"tradeoffs":"rule"}`. Use the chosen indices in a subsequent `{"target":[...],"audit":true}` request.
+  The proposed rule and historical preview are local calculations. The witness covered the original comparison.
+
+### Try another choice offline
+
+The chart on **prices.html** compares retained changes with blocked questions.
+Choose **Inspect 3** on choice 10 to open the three questions that leave the blocked set at choice 11.
+Select another row to replace the target, inspect its evidence, then choose **Save scope**.
+Manual edits stay available. The chart clears its highlight when you leave its set of choices.
+
+To send the inputs with the chart, use the variables above and a fresh path. Read the [privacy guidance](#send-one-private-file) before sharing.
+Have the recipient verify the page against an independent digest with a trusted reader before opening it.
+
+```sh
+python3 "$tool" paths --rounds --finite --intent "$intent" --tradeoffs rule --expect-sweep "$batch" \
+  --select 10 --expect "$report" --share "$out/review.html"
+python3 "$tool" reader "$out/reader.pyz"
+page=3d6e2caceb8f386bced46570f6fa5f4235e19515cfbca8d69ff2877b6873edaa
+python3 -I -S "$out/reader.pyz" paths --page "$out/review.html" "$page" --check
+```
+
+Select row 6 and save its scope as `six.json` beside the page. Check the exact returned target.
+
+```sh
+python3 -I -S "$out/reader.pyz" paths --page "$out/review.html" "$page" --scope "$out/six.json" --check \
+  --expect a6a8bc1c1181f4a0a88c9dda32764d2f134eb717425df1dc9bd2859c369f5200
+```
+
+This choice changes 933 worker requests. Its 33 blocked questions include a refutation.
+Ten passing jobs crossed a tighter step deadline. The calculation predicts no fresh outcome.
+The recipient can return the scope alone for a [local implementation check](#compare-implementations-with-a-local-witness).
+With a [detached reference](reference.md#use-the-original-review-page) they can verify the signed result against this same page.
+
+The shared chart uses `factory-question-page/v2`. Its replay inputs add the comparison digest to the ordinary initial selection and disallow implementation answers.
+The reader recomputes the price schedule, checks the original selection belongs to it and regenerates the full page before applying a returned scope.
+A new share of that counterproposal is an ordinary scope page. Existing v1 page and scope digests stay unchanged.
+
 ## Send one private file
 
 Use a trusted checkout, Python 3.11 or newer and local Git history for the first import.
@@ -177,7 +258,13 @@ python3 "$tool" paths --source --checkout --share after.html
 ```
 
 * **Ordinary test.** The [case](scope_case.py) retains every changed request, every job upstream of a linked question and enough additional receipts to repeat the complete typed calls. It keeps the exact estimate guards when selecting [crossing evidence](impact.md#retain-the-steps-behind-an-earlier-stall-check). It checks each changed request by digest and looks up its affected questions on the frozen graph. A different edit that reaches the same questions can still fail. This test allows source refactoring that preserves the checked answers.
-* **Full comparison.** The second command reopens the pinned history, rebuilds the graph, executes the trusted checkout's own time sources in isolation and regenerates the complete case. Even a source-only difference fails the digest check. The command uses the original or a `factory-question-case/v1` regression from this procedure. No signed file or browser download is needed. The resulting private page includes the new local answers. Keep the original signed journal to verify the earlier witness.
+* **Full comparison.** The second command reopens the pinned history, rebuilds the graph, executes the trusted checkout's own time sources in isolation and regenerates the complete case. The command uses the original or a `factory-question-case/v1` regression from this procedure. No signed file or browser download is needed. The resulting private page includes the new local answers. Keep the original signed journal to verify the earlier witness.
+
+For a case recorded with the original timeout module, the checked journal changes the local program digest.
+The command reruns the original module with the same checkout budget and warning source.
+It requires the entire original report and case by digest, and identical typed questions and answers across all three rounds apart from that one module identity.
+It reports both digests and uses the checked program's actual answers in the page.
+Other source changes still fail the digest check.
 
 Only a matching checkout can write a shared page with this command. Use `--html` to inspect a difference.
 The page itself checks the local rule decisions. Verify the checkout separately to establish that its case was reproduced.
@@ -240,6 +327,35 @@ python3 "$tool" reader "$out/reader.pyz"
 The reader checks three rounds of [worker decisions](impact.md) and tests the exact estimate values, their floating-point neighbors, explicit limits and ceilings.
 A changed implementation is assessed on its own answers. A recorded answer packet is unsigned.
 Only the local source check executes the trusted candidate. No command installs it.
+
+## Sign a comparison covering the additional measurements
+
+Use the test budget in `$out/change.json` above. The [expanded graph](paths.md#check-the-other-finite-measurements) adds the Tika registry and control to the original five JVM questions.
+The minimum still changes five requests. The starting page and declaration cover seven questions and carry new digests.
+
+```sh
+python3 "$tool" paths --finite --rounds --intent "$out/change.json" --reopen 'apache/tika#3543' \
+  --protect rule --minimize questions --save-scope "$out/seven.json" --share "$out/seven.html" --check \
+  --expect 92960d6d5fcc612f13e8317c58a7cfc68dd9bc0ae9ab14629ece98b694b0b9eb
+page=c392af5dbb406f7460ab673f9d8f3c0e6110e65d210031bd08103a7c92f3f48f
+python3 "$tool" propose --page "$out/seven.html" "$page" --scope "$out/seven.json" \
+  --candidate jobs/runner_time.py jobs/timeout_policy.py --include-draft --out "$out/seven.loop"
+```
+
+The first candidate preserves the original requests. The second implements the declared change.
+Use the witness fingerprint and review digest printed by that invocation for `key` and `sha`. Keep all files private.
+
+```sh
+python3 "$tool" review "$out/seven.loop" --expect "$sha" --expect-witness "$key" \
+  --expect-page "$page" --scope "$out/seven.json" --attempt 2 --save-reference "$out/seven.ref"
+python3 "$tool" review "$out/seven.ref" --from-git --expect "$sha" --expect-witness "$key" \
+  --attempt 2 --save-journal "$out/restored.loop"
+cmp "$out/seven.loop" "$out/restored.loop"
+```
+
+The checkout rebuilds the dependency projection under the original input digest.
+A peer without Git can use [the two private inputs](reference.md#share-the-history-once).
+The witness covers these local exchanges. The resulting worker requests remain open.
 
 ## Change the conversation too
 

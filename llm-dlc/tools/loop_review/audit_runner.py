@@ -3,7 +3,7 @@ from collections import Counter
 from pathlib import Path
 import sys
 
-from . import PORTABLE, ROOT, digest, encode, engine, files, implementation, proposal, rules
+from . import PORTABLE, ROOT, bundle, digest, encode, engine, files, implementation, proposal, rules
 
 SCHEMA = "factory-runner-collection/v1"
 # Normalized arguments, direct handling of a zero-duration string and Runner.finish.
@@ -37,6 +37,8 @@ def _catalog(report):
             limit = after["timeout"]
             seen.setdefault(encode(implementation.budget_input(fact)), (row["id"], limit))
             for s, effect in zip(fact["steps"], row["steps"], strict=True):
+                if not rules.calls_step(s["explicit"]):
+                    continue  # The runner handled this ceiling before calling a rule.
                 key = encode(("step", limit, s["explicit"]))
                 seen.setdefault(key, (row["id"], effect["after"]))
         if type(after.get("warning")) is bool:
@@ -87,7 +89,10 @@ def _decisions(fact, evidence, terms, seen, row):
             if earlier and encode(earlier[1]) != encode(actual):
                 check["reviewAnswer"] = earlier[1]
                 return False
-        return actual == expected
+            return implementation.agrees(call[0], expected, actual)
+        if isinstance(expected, dict):
+            return encode(actual) == encode(expected)
+        return rules.same_limit(actual, expected)  # A fixed step bypasses the rule.
 
     if not evidence["completed"]:
         return "unknown", "runner preparation or interpretation incomplete"
@@ -100,7 +105,7 @@ def _decisions(fact, evidence, terms, seen, row):
     target = engine.limit(fact, budget)
     if not compare("budget", limit, target, implementation.budget_input(fact)):
         return "conflict", "budget differs"
-    if limit != engine.limit(fact, engine.DEFAULT) and not _allowed(budget, fact):
+    if not rules.same_limit(limit, engine.limit(fact, engine.DEFAULT)) and not _allowed(budget, fact):
         return "conflict", "new budget change outside declared purposes"
     if not evidence["positions"] or evidence["skipped"] or not fact["steps"]:
         return "unknown", "unfinished or skipped steps"
@@ -110,8 +115,8 @@ def _decisions(fact, evidence, terms, seen, row):
             return "unknown", f"missing step {index} limit"
         # In this caller a nonempty duration string parsing to zero bypasses the
         # step rule. A raw numeric zero was projected as no override.
-        call = None if override == 0 else ("step", limit, override)
-        target = 0 if override == 0 else rules.step_limit(limit, engine._resources(s))
+        call = ("step", limit, override) if rules.calls_step(override) else None
+        target = rules.step_limit(limit, engine._resources(s))
         if not compare(f"step {index}", s["timeout"], target, call):
             return "conflict", f"step {index} limit differs"
         journal = s.get("journal")
@@ -153,7 +158,8 @@ def _check(fact, version, evidence, code, terms, seen, row):
         return "unknown", "runner source unavailable"
     if version.get("legacy"):
         return "outside", "earlier runner without purpose rules"
-    if version["caller"] not in (CALLER, PREVIEW_CALLER):
+    if (version["caller"] not in (CALLER, PREVIEW_CALLER)
+            and version.get("contractSha256") != rules.CLOCK_CONTRACT):
         return "unknown", "unrecognized caller"
     if version["digest"] != fact["runnerDigest"]:
         return "conflict", "runner inventory differs from reported digest"
@@ -164,8 +170,28 @@ def _check(fact, version, evidence, code, terms, seen, row):
     return _decisions(fact, evidence, terms, seen, row)
 
 
+def _validate_detail(fact, detail):
+    """An offline collection carries the same typed claims as audit_capture._fields."""
+    flags = ("spec", "completed", "roles", "positions", "skippedClean", "ratioPresent")
+    if (type(detail) is not dict or set(detail) != {*flags, "skipped", "warnings"}
+            or any(type(detail[k]) is not bool for k in flags)
+            or type(detail["skipped"]) is not int or detail["skipped"] < 0
+            or type(detail["warnings"]) is not list):
+        raise ValueError("invalid runner receipt detail")
+    for pin in detail["warnings"]:
+        bundle.unhex(pin)
+    # Capture omits skipped steps. Checked positions increase strictly
+    # from one, so gaps in that sequence must fit the reported skip count.
+    steps = fact.get("steps", [])
+    if detail["positions"] and steps and steps[-1]["index"] > len(steps) + detail["skipped"]:
+        raise ValueError("worker step positions contradict the reported skip count")
+
+
 def audit(collection, summary, report):
     history = collection["history"]
+    # A pinned collection may arrive without a Git import. Check clocks,
+    # shared samples and JSON decision types before counting a match.
+    files.validate_history(history)
     ids = [f["id"] for f in history["jobs"]]
     if (collection["schema"] != SCHEMA or history["schema"] != files.HISTORY
             or not ids or ids != sorted(set(ids))):
@@ -177,6 +203,8 @@ def audit(collection, summary, report):
         key = fact["id"]
         version = collection["versions"].get(fact.get("runnerCommit"))
         row = dict(id=key, evidence=fact, version=version, detail=collection["evidence"].get(key), checks=[])
+        if row["detail"] is not None:
+            _validate_detail(fact, row["detail"])
         state, reason = _check(fact, version, row["detail"], code, terms, seen, row)
         rows.append(dict(row, state=state, reason=reason))
     states = Counter(r["state"] for r in rows)
@@ -189,6 +217,10 @@ def audit(collection, summary, report):
     n = summary["selected"]
     # Retain the exact evidence of earlier audits, including the pins in saved repairs.
     callers = [CALLER, PREVIEW_CALLER] if any((r["version"] or {}).get("caller") == PREVIEW_CALLER for r in rows) else None
+    contracts = {r["version"]["caller"] for r in rows
+                 if (r["version"] or {}).get("contractSha256") == rules.CLOCK_CONTRACT}
+    if contracts:
+        callers = [CALLER, PREVIEW_CALLER, *sorted(contracts)]
     return dict(schema="factory-runner-audit/v1", revision=history["revision"], code=code, caller=CALLER,
                 **({"recognizedCallers": callers} if callers else {}),
                 reviewSha256=summary["transcriptSha256"], attempt=n,

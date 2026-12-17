@@ -35,20 +35,25 @@ def observe(program: bytes, inputs: bytes) -> tuple[str, int | None, bytes | Non
             return "failed", None, None
         if code:
             return "failed", code, None
-        # The process namespace has exited. Never follow a link or wait for a FIFO.
-        try:
-            fd = os.open(out / "answers.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-            try:
-                info = os.fstat(fd)
-                if stat.S_ISREG(info.st_mode) and info.st_size <= MAX_ANSWER:
-                    raw = os.read(fd, info.st_size)
-                    if len(raw) == info.st_size:
-                        return "returned", 0, raw
-            finally:
-                os.close(fd)
-        except OSError:
-            pass
+        return _answer(out / "answers.json")
+
+
+def _answer(path):
+    """The process namespace has exited. Never follow a link or wait for a FIFO."""
+    try:
+        with open(path, "rb", opener=lambda p, flags: os.open(p, flags | os.O_NOFOLLOW | os.O_NONBLOCK)) as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_ANSWER:
+                return "invalid", 0, None
+            # Buffered reads consume short reads. Check for growth and early EOF.
+            raw = stream.read(MAX_ANSWER + 1)
+            if len(raw) != info.st_size:
+                return "invalid", 0, None
+            return "returned", 0, raw
+    except FileNotFoundError:
         return "missing", 0, None
+    except OSError:
+        return "invalid", 0, None
 
 
 def _candidate(path, expected):
@@ -79,28 +84,63 @@ def sources(raw):
 
 @contextmanager
 def journal(path, schema):
-    """One signing key per file. Each start is durable before launching its process."""
+    """One signing key per file. A failed write leaves an uncertain tail for inspection."""
     import time
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-    from . import digest, encode
+    from . import digest, encode, files
 
     key = Ed25519PrivateKey.generate()
     public = key.public_key().public_bytes_raw()
     pin = digest(public)
-    head, sequence = None, 0
+    head, sequence, ready = None, 0, True
 
-    def publish(event):
-        nonlocal head, sequence
-        body = dict(schema=schema, witness=public.hex(), previous=head, sequence=sequence,
-                    unixNs=time.time_ns(), event=event)
-        raw = encode(dict(body=body, signature=key.sign(encode(body)).hex()))
-        stream.write(raw + b"\n")
-        stream.flush()
+    def publish(event, *, prepare=None, **encoded):
+        """Optional fragments must be canonical JSON from the trusted local encoder."""
+        nonlocal head, sequence, ready
+        if not ready or stream.closed:
+            raise ValueError("witness journal closed or previous append uncertain")
+        ready = False
+        envelope = dict(schema=schema, witness=public.hex(), previous=head, sequence=sequence, unixNs=time.time_ns())
+        if encoded:
+            body = files.object_bytes(envelope, event=files.object_bytes(event, **encoded))
+        else:
+            body = encode(dict(envelope, event=event))
+        # Append the exact signed bytes even for a large registration.
+        raw = files.object_bytes(dict(signature=key.sign(body).hex()), body=body)
+        published = digest(raw)
+        link = sequence, head, published
+        # A pure admission failure occurs before the first write. After
+        # that point any error, including a failed sync, fences this writer.
+        try:
+            commit = prepare(link) if prepare is not None else None
+        except Exception:
+            ready = True
+            raise
+        remaining = memoryview(raw + b"\n")
+        while remaining:
+            written = stream.write(remaining)
+            if not written:
+                raise OSError("incomplete witness journal write")
+            remaining = remaining[written:]
         os.fsync(stream.fileno())
-        head, sequence = digest(raw), sequence + 1
+        if commit is not None:
+            commit(link)
+        publish.link = link
+        head, sequence = published, sequence + 1
+        ready = True
 
-    with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
-        yield pin, publish
+    # A file sync alone cannot make a new directory entry durable. Create
+    # relative to the same open directory that we sync before the first start.
+    path = Path(path)
+    folder = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        with open(path.name, "xb", buffering=0,
+                  opener=lambda name, flags: os.open(name, flags, 0o600, dir_fd=folder)) as stream:
+            os.fsync(folder)
+            publish.link = None
+            yield pin, publish
+    finally:
+        os.close(folder)
 
 
 def response(program, item, questions):
@@ -142,10 +182,12 @@ def run(args):
     with journal(args.out, witness.FRAME) as (pin, publish):
         publish(dict(challengeSha256=digest(encode(request)), candidates=[item for item, _ in programs]))
         print("Registered", len(programs), "attempts · witness fingerprint", pin, flush=True)
+        protocol = witness.Exchange(len(programs), 1, report=False, publish=publish)
+        subject = digest(encode(questions))
         for number, (item, program) in enumerate(programs, 1):
-            publish(dict(start=number, programSha256=item["programSha256"]))
+            protocol.start(number, 1, subject, program=item["programSha256"])
             event = response(program, item, questions)
-            publish(event)
+            protocol.finish(event, item, questions)
             print(f"Attempt {number} · {event['status']} · {event['elapsedNs']/1e6:.1f} ms", flush=True)
     _, responses = witness.inspect(args.out.read_bytes(), request, pin)
     return int(len(responses) != len(programs))

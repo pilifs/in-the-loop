@@ -8,46 +8,114 @@ import subprocess
 import sys
 import time
 
-from loop_review import PORTABLE, bundle, digest, edits, encode, engine, files
+from loop_review import PORTABLE, bundle, digest, edits, encode, engine, files, timing
 
 
 def parser():
-    from loop_review import audit_runner, capacity_cli, claims, consequences, control_cases, controls, impact, meter, paths, proof_fork, proposal as source_review, tour, turns, window
+    """Build all command parsers for scripts and interactive help."""
+    return _parser(None)
 
+
+def _parser(selected):
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = cli.add_subparsers(dest="command", required=True)
+
+    def requested(name):
+        # Keep the full list for argparse's diagnostics. Only an exact
+        # command at argv[1] can use the shorter path. Imports stay static.
+        if selected is None or name == selected:
+            return name
+        commands.add_parser(name, allow_abbrev=False)
+        return None
+
+    def bind(command, handler):
+        # The public parser returns plain script arguments as before.
+        if selected is not None:
+            command.set_defaults(handler=handler)
+
+    def register(name, adapter, *, direct=False):
+        command = commands.add_parser(name, help=adapter.__doc__, allow_abbrev=False)
+        adapter.arguments(command)
+        bind(command, adapter.run if direct else lambda args: adapter.run(args, offline))
+        return command
+
+    if name := requested("series"):
+        from loop_review import series
+        register(name, series)
+    if name := requested("select"):
+        from loop_review import selection
+        register(name, selection, direct=True)
     demo = commands.add_parser("demo", help="follow a runner fix across eight recorded fixture jobs", allow_abbrev=False)
     demo.add_argument("--html", type=Path, help="write an interactive offline walkthrough to a new file")
-    tour.arguments(commands.add_parser("tour", help=tour.__doc__, allow_abbrev=False))
-    window.arguments(commands.add_parser("window", help=window.__doc__, allow_abbrev=False))
-    meter.arguments(commands.add_parser("model-budget", help=meter.__doc__, allow_abbrev=False))
-    paths.arguments(commands.add_parser("paths", help=paths.__doc__, allow_abbrev=False))
-    proof_fork.arguments(commands.add_parser("fork", help=proof_fork.__doc__, allow_abbrev=False))
-    consequences.arguments(commands.add_parser("consequences", help=consequences.__doc__, allow_abbrev=False))
-    control = commands.add_parser("controls", help=controls.__doc__, allow_abbrev=False)
-    controls.arguments(control)
-    control.add_argument("--focus", type=Path, help="review a one-question fork. With --record alone, run the locally generated rule")
-    control_cases.arguments(commands.add_parser("control-cases", help=control_cases.__doc__, allow_abbrev=False))
-    claims.arguments(commands.add_parser("claims", help=claims.__doc__, allow_abbrev=False))
-    turns.arguments(commands.add_parser("turns", help=turns.__doc__, allow_abbrev=False))
-    impact.arguments(commands.add_parser("impact", help=impact.__doc__, allow_abbrev=False))
-    source_review.arguments(commands.add_parser("review", help=source_review.__doc__, allow_abbrev=False))
-    audit_runner.arguments(commands.add_parser("audit-runner", help=audit_runner.__doc__, allow_abbrev=False))
+    if name := requested("tour"):
+        from loop_review import tour
+        register(name, tour)
+    if name := requested("window"):
+        from loop_review import window
+        register(name, window)
+    if name := requested("model-budget"):
+        from loop_review import meter
+        register(name, meter)
+    if name := requested("paths"):
+        from loop_review import paths
+        register(name, paths)
+    if name := requested("fork"):
+        from loop_review import proof_fork
+        register(name, proof_fork)
+    if name := requested("consequences"):
+        from loop_review import consequences
+        register(name, consequences)
+    if name := requested("controls"):
+        from loop_review import controls
+        control = register(name, controls)
+        control.add_argument("--focus", type=Path, help="review a one-question fork. With --record alone, run the locally generated rule")
+    if name := requested("control-cases"):
+        from loop_review import control_cases
+        register(name, control_cases)
+    if name := requested("claims"):
+        from loop_review import claims
+        register(name, claims)
+    if name := requested("turns"):
+        from loop_review import turns
+        register(name, turns)
+    if name := requested("impact"):
+        from loop_review import impact
+        register(name, impact)
+    if name := requested("review"):
+        from loop_review import proposal
+        register(name, proposal)
+    if name := requested("audit-runner"):
+        from loop_review import audit_runner
+        register(name, audit_runner)
     call = commands.add_parser("check-call", help="repeat a runner or publisher regression", allow_abbrev=False)
     call.add_argument("case", type=Path, help="regression from audit-runner --save-call or control-cases")
     call.add_argument("--expect", required=True, help="trusted digest of the saved call")
     if not PORTABLE:
         call.add_argument("--source", type=Path, help="run a trusted local finite_review.py on the saved publisher cases")
-        from loop_review import control_patch, proposal_writer, review_patch
-        proposal_writer.arguments(commands.add_parser("propose", help=proposal_writer.__doc__, allow_abbrev=False))
-        proposal_writer.repair_arguments(commands.add_parser(
-            "repair", help="test corrections against a signed review and later worker discrepancies", allow_abbrev=False))
-        proposal_writer.combine_arguments(commands.add_parser(
-            "combine", help="check two witnessed rules together and recover unsupported warnings", allow_abbrev=False))
-        control_patch.arguments(commands.add_parser("publisher", help=control_patch.__doc__, allow_abbrev=False))
-        review_patch.arguments(commands.add_parser("draft-patch", help=review_patch.__doc__, allow_abbrev=False))
-        from loop_review.quorum import rehearse
-        rehearse.arguments(commands.add_parser("rehearse-inbox", help=rehearse.__doc__, allow_abbrev=False))
+        if name := requested("propose"):
+            from loop_review import proposal_writer
+            register(name, proposal_writer, direct=True)
+        if name := requested("repair"):
+            from loop_review import proposal_writer
+            repair = commands.add_parser(name, allow_abbrev=False,
+                                         help="test corrections against a signed review and later worker discrepancies")
+            proposal_writer.repair_arguments(repair)
+            bind(repair, proposal_writer.repair_run)
+        if name := requested("combine"):
+            from loop_review import proposal_writer
+            combine = commands.add_parser(name, allow_abbrev=False,
+                                          help="check two witnessed rules together and recover unsupported warnings")
+            proposal_writer.combine_arguments(combine)
+            bind(combine, proposal_writer.combine)
+        if name := requested("publisher"):
+            from loop_review import control_patch
+            register(name, control_patch)
+        if name := requested("draft-patch"):
+            from loop_review import review_patch
+            register(name, review_patch, direct=True)
+        if name := requested("rehearse-inbox"):
+            from loop_review.quorum import rehearse
+            register(name, rehearse, direct=True)
         witness = commands.add_parser("witness", help="observe local runner answers under a fresh signing key", allow_abbrev=False)
         witness.add_argument("challenge", type=Path)
         witness.add_argument("--candidate", nargs=2, action="append", required=True, metavar=("PYZ", "SHA256"),
@@ -59,6 +127,7 @@ def parser():
         capture = commands.add_parser("capture", help="import committed specifications and collector receipts")
         capture.add_argument("history", type=Path)
         capture.add_argument("--rev", help="commit or branch (defaults to the committed workspace parent)")
+        capture.add_argument("--inbox-audit", type=Path, help="account for every notification in a separate private JSON file")
         phases = commands.add_parser("phases", help="fork a recorded proof phase at an input change", allow_abbrev=False)
         phases.add_argument("--rev", required=True, help="exact commit carrying proof phase events")
         phases.add_argument("--stage", choices=["generate", "setup", "domain"], help="stage for the effort change")
@@ -89,19 +158,36 @@ def parser():
         pack.add_argument("receipt", type=Path)
         pack.add_argument("package", type=Path)
         pack.add_argument("--private", type=Path, required=True, help="separate, private file for later openings")
+        pack.add_argument("--index", type=Path, help="also sign a separate index for selective disclosure")
         pack.add_argument("--promotion", help="compare against the local promotion tag at this exact commit")
     answer = commands.add_parser("answer", help="apply this runner's time rules to projected inputs", allow_abbrev=False)
     answer.add_argument("questions", type=Path)
     answer.add_argument("--out", type=Path, required=True, help="write the answers for a separate baseline reader")
-    sim = commands.add_parser("simulate", help="check worker decisions with missing and delayed receipts", allow_abbrev=False)
+    sim = commands.add_parser("simulate", help="check worker decisions and recovery", allow_abbrev=False)
     mode = sim.add_mutually_exclusive_group()
+    if not PORTABLE:
+        mode.add_argument("--workflows", action="store_true", help="replay the isolated workflow corpus and watcher exits")
+        sim.add_argument("--recovery", action="store_true", help="only the five setup cases with --workflows")
+        mode.add_argument("--failures", action="store_true", help="exercise interrupted delivery in the Rust engine")
+        sim.add_argument("--every-batch", action="store_true",
+                         help="interrupt the worker and its replacement in every batch with --failures")
+        sim.add_argument("--inbox", type=Path, help="use a signed review for --failures instead of generated observations")
+        sim.add_argument("--publisher", help="required publisher fingerprint for --inbox")
+        sim.add_argument("--engine-journal", type=Path, help="require all simulated deliveries to reproduce these frames")
+        sim.add_argument("--receipt", type=Path, help="use a reviewed proposal for the signed inbox")
+        sim.add_argument("--batch", type=int, help="requests in each delivery batch for --failures (default 16)")
+        sim.add_argument("--save-cut", type=Path, help="save the selected interruption of the signed inbox")
+        sim.add_argument("--save-repair", type=Path, help="save the first repair of that issue with --every-batch")
+        sim.add_argument("--out", type=Path, help="save the recovered simulated inbox journal")
     mode.add_argument("--capacity-forks", action="store_true", help="test counterproposals against hidden reservations")
     mode.add_argument("--capacity", action="store_true", help="include CPU, memory and early reservations")
-    sim.add_argument("--seed", type=int, default=42)
-    sim.add_argument("--runs", type=int, default=500, help="number of generated schedules of 80 starts")
+    sim.add_argument("--seed", type=int, help="seed for generated cases (default 42)")
+    sim.add_argument("--runs", type=int, help="number of generated schedules or interruptions (default 500)")
     sim.add_argument("--expect", metavar="SHA256", help="require this simulation report digest")
     sim.add_argument("--json", action="store_true", help="print simulation counts and source digests")
-    capacity_cli.arguments(commands.add_parser("capacity", help=capacity_cli.__doc__, allow_abbrev=False))
+    if name := requested("capacity"):
+        from loop_review import capacity_cli
+        register(name, capacity_cli)
     workers = commands.add_parser("workers", help="check a worker ceiling at recorded admissions", allow_abbrev=False)
     workers.add_argument("history", type=Path, help="private history from admissions --save")
     workers.add_argument("--limit", required=True, type=int, help="proposed maximum concurrent workers")
@@ -123,12 +209,14 @@ def parser():
     gate.add_argument("--collect-before", choices=("all", *engine.PURPOSES), help="require collected passes for these consumers")
     gate.add_argument("--allow", action="append", choices=("all", *engine.PURPOSES), help="intended changed consumer purposes")
     gate.add_argument("--at", metavar="JOB", help="apply the gate from this job's admission second")
+    gate.add_argument("--cutovers", action="store_true", help="compare every distinct recorded admission as a start time")
+    gate.add_argument("--losses", choices=("result", "index"), help="simulate losing one result or shared index at a time")
     gate.add_argument("--keep-job", action="append", metavar="JOB", help="keep the original gate for this consumer")
     gate.add_argument("--time-review", type=Path, help="also evaluate the effects of this time review on the same jobs")
     gate.add_argument("--protect-time", action="store_true", help="derive gate exceptions needed to retain time changes")
     gate.add_argument("--expect", metavar="SHA256", help="require this admission report digest")
     gate.add_argument("--html", type=Path, help="save an interactive comparison with alternative gates")
-    gate.add_argument("--focus", metavar="JOB", help="open the browser review on this consumer or provider")
+    gate.add_argument("--focus", metavar="JOB", help="open a job in the browser or inspect a --losses source")
     gate.add_argument("--json", action="store_true", help="print the report with its evidence")
     gate.add_argument("--check", action="store_true", help="fail on surprises or unsupported time changes")
     case = commands.add_parser("check-sessions", help="check recorded expectations against this reader", allow_abbrev=False)
@@ -148,6 +236,9 @@ def parser():
         sessions.add_argument("--rev", help="import the queue journal from an exact commit")
         sessions.add_argument("--save", type=Path, help="save the private history imported with --rev")
     sessions.add_argument("--threshold", type=int, help="proposed compaction threshold in tokens")
+    sessions.add_argument("--ranges", nargs=2, type=int, metavar=("LOW", "HIGH"),
+                          help="compare every integer threshold in an inclusive interval, select one with --threshold")
+    sessions.add_argument("--expect-ranges", metavar="SHA256", help="require this digest of all threshold ranges")
     sessions.add_argument("--phase", choices=("review", "domain", "all"), help="which labelled starts to change (default review)")
     sessions.add_argument("--at", type=int, help="first start to apply the change at, by journal position")
     sessions.add_argument("--allow", choices=("review", "domain", "all"), help="which changed handovers are intended")
@@ -157,7 +248,7 @@ def parser():
     sessions.add_argument("--snapshot", type=Path, help="save replay state through the last processed event")
     sessions.add_argument("--resume", type=Path, help="continue a compatible snapshot")
     sessions.add_argument("--pin", metavar="SHA256", help="trusted snapshot digest for --resume")
-    sessions.add_argument("--audit", action="store_true", help="also replay from the beginning and compare")
+    sessions.add_argument("--audit", action="store_true", help="check a restart or all threshold ranges against full replay")
     sessions.add_argument("--expect", metavar="SHA256", help="require this digest of the complete report")
     sessions.add_argument("--html", type=Path, help="open the branch and alternative thresholds offline")
     sessions.add_argument("--save-case", type=Path, help="save expectations for check-sessions")
@@ -175,12 +266,16 @@ def parser():
     recheck.add_argument("receipt", type=Path, help="saved review on the original history")
     recheck.add_argument("after", type=Path, help="new private history")
     recheck.add_argument("--expect", metavar="SHA256", help="require this digest for the new history")
+    transfer = recheck.add_mutually_exclusive_group()
+    transfer.add_argument("--save-update", type=Path, help="save only changed history inputs for another reader")
+    transfer.add_argument("--from-update", action="store_true", help="the last input is an update, requires --expect")
+    recheck.add_argument("--restore", type=Path, help="write the full target history after checking an update")
     recheck.add_argument("--json", action="store_true", help="show both receipts and changes by ID")
     recheck.add_argument("--save", type=Path, help="write the review on the new history")
     recheck.add_argument("--html", type=Path, help="open the changes on the new history in a standalone report")
     recheck.add_argument("--check", action="store_true",
                          help="fail on surprises, missing jobs, lost coverage or new passing crossings")
-    for command, help_text in (("replay", "check recorded decisions against the live rules"),
+    for command, help_text in (("replay", "check recorded decisions against the pinned time rules"),
                                ("diff", "compare a proposed rule with reproduced decisions"),
                                ("verify", "reproduce a saved review or a signed package")):
         p = commands.add_parser(command, help=help_text, allow_abbrev=False)
@@ -205,6 +300,7 @@ def parser():
             p.add_argument("--check-runner", action="store_true", help="compute answers with this reader’s own runner code")
             p.add_argument("--expect-answers", metavar="SHA256", help="require this digest of the answer file")
             p.add_argument("--inbox-journal", type=Path, help="replay shadow inbox deliveries on a numbered review")
+            p.add_argument("--engine-journal", type=Path, help="also check the native frames for these inbox events")
             p.add_argument("--from-journal", type=Path, help="also require this earlier prefix and all its outputs")
             p.add_argument("--expect-journal", metavar="SHA256", help="require this digest of the inbox journal")
             p.add_argument("--branch", type=Path, help="attach a separately executed test observation")
@@ -222,6 +318,11 @@ def parser():
             p.add_argument("--check", action="store_true", help="also exit 1 for unexpected differences or a failed test branch")
         if command == "diff":
             p.add_argument("--from-review", type=Path, help="verify and inherit an earlier proposal")
+            p.add_argument("--sweep", type=Path, help="compare a JSON array of time policies on the same parent")
+            p.add_argument("--expect-sweep", metavar="SHA256", help="require this digest of all policy comparisons")
+            p.add_argument("--select", type=int, help="open one alternative by its one-based position in --sweep")
+            p.add_argument("--reset", action="append", choices=("keep", "keep-job", "allow"),
+                           help="clear this inherited list before applying edits (repeatable)")
             p.add_argument("--multiplier", type=float, help="multiple of the duration estimate (default 4)")
             p.add_argument("--floor", type=float, help="minimum default timeout in seconds (default 300)")
             p.add_argument("--warning", type=float, help="warn above this ratio to estimate (default 2)")
@@ -232,21 +333,35 @@ def parser():
             p.add_argument("--allow", action="append", choices=(*engine.PURPOSES, "all"),
                            help="declare intended changes by purpose (repeatable, default none)")
             p.add_argument("--by-purpose", action="store_true", help="extend named exceptions to their recorded purposes")
-            p.add_argument("--patch", type=Path, help="apply exceptions downloaded from the parent HTML review")
+            p.add_argument("--patch", type=Path, help="apply exceptions from the parent review or selection")
+            p.add_argument("--expect-patch", metavar="SHA256", help="require this digest of the complete patch file")
     return cli
 
 
-def proposal(args, history, sha, parent=None):
+def proposal(args, history, sha, parent=None, *, package=None):
+    if args.expect_patch is not None and not args.patch:
+        raise ValueError("--expect-patch requires --patch")
     if args.from_review:
         parent = files.verify(args.from_review, history, sha)
+    changes = args.reset or any(getattr(args, k) is not None for k in engine.DEFAULT)
+    if args.sweep:
+        from loop_review import budget_forks
+        if args.by_purpose or args.patch or changes:
+            raise ValueError("put each edit in the sweep including any exception and intent lists")
+        if args.select is None and (args.job or args.html or args.save or args.draft_preview or args.open):
+            raise ValueError("use --select N for a full review, openings, a draft or a saved receipt")
+        return budget_forks.choose(history, sha, parent, args.sweep, args.select, args.expect_sweep, progress=args.progress)
+    if args.select is not None or args.expect_sweep is not None:
+        raise ValueError("--select and --expect-sweep require --sweep")
     if args.by_purpose:
-        if not parent or args.patch or any(getattr(args, k) is not None for k in engine.DEFAULT):
+        if not parent or args.patch or changes:
             raise ValueError("--by-purpose needs a parent review and no other policy edits")
         return files.review(history, sha, edits.by_purpose(parent), parent)
     if args.patch:
-        if not parent or any(getattr(args, k) is not None for k in engine.DEFAULT):
+        if not parent or changes:
             raise ValueError("a patch needs its parent package or --from-review and no other policy edits")
-        policy, preview = edits.read(args.patch, parent)
+        policy, preview = edits.read(args.patch, parent, package=package, publisher=args.publisher,
+                                     pin=args.expect_patch)
         if policy == parent["policy"]:
             raise ValueError("empty exception proposal")
         report = files.review(history, sha, policy, parent)
@@ -254,8 +369,11 @@ def proposal(args, history, sha, parent=None):
         return report
     previous = parent["policy"] if parent else engine.DEFAULT
     result = {}
+    clear = {"keepJobs" if key == "keep-job" else key for key in args.reset or ()}
     for k, old in previous.items():
         new = getattr(args, k)
+        if k in clear:
+            old = []
         if k in ("keep", "keepJobs"):
             result[k] = sorted(set(old + (new or [])))
         elif k == "allow":
@@ -288,6 +406,9 @@ def describe(report, evidence=None):
         print(f"{s['linkedBriefs']:,} jobs linked to a brief.")
     print(f"Assessed {s['assessed']:,}/{s['total']:,} jobs · {s['preserved']:,} preserved · {s['intended']:,} intended · "
           f"{s['unexpected']:,} unexpected · {s['unknown']:,} unknown · {s['violations']:,} baseline violations")
+    partial = [row for row in report["rows"] if row.get("warningGap") and row["outcome"] != "unknown"]
+    if partial:
+        print(f"  {len(partial):,} assessed job budgets lack warning evidence · first {partial[0]['id']}")
     for reason, count in sorted(s["gaps"].items()):
         print(f"  {count:,} {reason}")
     if s["sourceGaps"]:
@@ -327,11 +448,11 @@ def offline(event, args):
 
 
 def source(revision, promotion=None):
-    from loop_review import capture, delivery, published
+    from loop_review import inbox_capture, published
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("expected an exact source commit")
-    history = capture.at(revision)
-    inbox = delivery.capture(history)
+    history, inbox, coverage = inbox_capture.at(revision)
+    inbox_capture.describe(coverage)
     record = published.attest(history, promotion) if promotion else None
     return history, inbox, record
 
@@ -339,16 +460,20 @@ def source(revision, promotion=None):
 def pack(args):
     if args.private.resolve() == args.package.resolve():
         raise ValueError("the private file must be separate from the package")
+    if args.index and args.index.resolve() in (args.private.resolve(), args.package.resolve()):
+        raise ValueError("the index needs its own file")
     history, sha = files.load(args.history)
     original, inbox, record = source(history["revision"], args.promotion)
     if digest(encode(original)) != sha:
         raise ValueError("history differs from pinned Git tree")
     sys.addaudithook(offline)
-    report = files.verify(args.receipt, original, sha)
-    package, private = bundle.seal(original, report, inbox, record)
+    receipt = json.loads(args.receipt.read_bytes())
+    package, private, index = bundle.seal_receipt(original, receipt, inbox, record, indexed=bool(args.index))
     shared, evidence = bundle.inspect(package)
     files.put(args.private, encode(private) + b"\n")
     files.put(args.package, encode(package) + b"\n")
+    if args.index:
+        files.put(args.index, encode(index) + b"\n")
     print(f"Signed {len(shared['rows']):,} jobs. Publisher fingerprint {evidence['publisher']}")
     print("Keep the private file and original history separate. Anyone with the source revision can recover "
           "every job name in order. Timings can also identify jobs.")
@@ -366,7 +491,7 @@ def signed_review(args, package, receipt):
     sys.addaudithook(offline)
     signed, evidence = bundle.inspect(package, [bundle.read(p) for p in args.open or []], args.publisher)
     if args.command == "diff":
-        report = proposal(args, history, sha, signed)
+        report = proposal(args, history, sha, signed, package=package)
     elif receipt:
         report = files.verify(receipt, history, sha)
     else:
@@ -444,79 +569,28 @@ def evaluate(args):
             if args.against_git:
                 sys.addaudithook(offline)
     else:
-        report = proposal(args, history, sha) if args.command == "diff" else engine.review(history, sha, engine.DEFAULT)
+        report = proposal(args, history, sha) if args.command == "diff" else timing.review(history, sha, engine.DEFAULT)
     return report, None, packet
 
 
 def main():
     started = time.perf_counter()
-    args = parser().parse_args()
-    if args.command == "tour":
-        from loop_review import tour
-        return tour.run(args, offline)
-    if args.command == "window":
-        from loop_review import window
-        return window.run(args, offline)
-    if args.command == "model-budget":
-        from loop_review import meter
-        return meter.run(args, offline)
-    if args.command == "paths":
-        from loop_review import paths
-        return paths.run(args, offline)
-    if args.command == "fork":
-        from loop_review import proof_fork
-        return proof_fork.run(args, offline)
-    if args.command == "consequences":
-        from loop_review import consequences
-        return consequences.run(args, offline)
-    if args.command == "controls":
-        if args.focus:
-            from loop_review import control_focus
-            return control_focus.run(args, offline)
-        from loop_review import controls
-        return controls.run(args, offline)
-    if args.command == "control-cases":
-        from loop_review import control_cases
-        return control_cases.run(args, offline)
-    if args.command == "claims":
-        from loop_review import claims
-        return claims.run(args, offline)
-    if args.command == "turns":
-        from loop_review import turns
-        return turns.run(args, offline)
+    selected = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else None
+    args = _parser(selected).parse_args()
+    handler = vars(args).pop("handler", None)
+    if args.command == "controls" and args.focus:
+        from loop_review import control_focus
+        return control_focus.run(args, offline)
+    if args.command == "select":
+        sys.addaudithook(offline)
+    if handler is not None:
+        return handler(args)
     if args.command == "demo":
         from loop_review import demo
         return demo.run(args, offline)
-    if args.command == "review":
-        from loop_review import proposal as source_review
-        return source_review.run(args, offline)
-    if args.command == "audit-runner":
-        from loop_review import audit_runner
-        return audit_runner.run(args, offline)
     if args.command == "check-call":
         from loop_review import call_case
         return call_case.run(args, offline)
-    if args.command == "propose":
-        from loop_review import proposal_writer
-        return proposal_writer.run(args)
-    if args.command == "repair":
-        from loop_review import proposal_writer
-        return proposal_writer.repair_run(args)
-    if args.command == "combine":
-        from loop_review import proposal_writer
-        return proposal_writer.combine(args)
-    if args.command == "publisher":
-        from loop_review import control_patch
-        return control_patch.run(args, offline)
-    if args.command == "draft-patch":
-        from loop_review import review_patch
-        return review_patch.run(args)
-    if args.command == "impact":
-        from loop_review import impact
-        return impact.run(args, offline)
-    if args.command == "rehearse-inbox":
-        from loop_review.quorum import rehearse
-        return rehearse.run(args)
     if args.command == "witness":
         from loop_review import exchange
         return exchange.run(args)
@@ -541,11 +615,46 @@ def main():
         return recheck.run(args, describe)
     if args.command == "capture":
         from loop_review import capture
-        history = capture.at(args.rev)
+        if args.inbox_audit:
+            from loop_review import inbox_capture
+            if args.inbox_audit.resolve() == args.history.resolve():
+                raise ValueError("use separate paths for the private audit and history")
+            history, _, coverage = inbox_capture.at(args.rev)
+            files.put(args.inbox_audit, encode(coverage) + b"\n")
+            inbox_capture.describe(coverage)
+        else:
+            history = capture.at(args.rev)
         sha = files.save(args.history, history)
         print(f"Captured {len(history['jobs']):,} jobs at {history['revision']} · SHA-256 {sha}")
         return 0
     if args.command == "simulate":
+        if not PORTABLE and args.recovery and not args.workflows:
+            raise ValueError("--recovery requires --workflows")
+        if not PORTABLE and args.workflows and (args.runs is not None or args.seed is not None):
+            raise ValueError("the replay corpus is fixed and takes neither --runs nor --seed")
+        if args.seed is None:
+            args.seed = 42
+        if args.runs is None:
+            args.runs = 500
+        if not PORTABLE:
+            if args.failures:
+                from loop_review import outbox
+                sys.addaudithook(offline)
+                return outbox.run(args)
+            if args.every_batch or any(value is not None for value in (
+                    args.inbox, args.publisher, args.receipt, args.batch, args.save_cut, args.save_repair,
+                    args.out, args.engine_journal)):
+                raise ValueError("delivery simulation options require --failures")
+            if args.workflows:
+                from loop_review import ROOT
+                command = [sys.executable, str(ROOT / "verification/replay/replay_workflows.py")]
+                if args.recovery:
+                    command.append("--recovery")
+                if args.json:
+                    command.append("--json")
+                if args.expect is not None:
+                    command.extend(["--expect", args.expect])
+                return subprocess.run(command).returncode
         if args.capacity_forks:
             from loop_review import capacity_calibration
             return capacity_calibration.run(args, offline)
@@ -554,9 +663,6 @@ def main():
             return capacity_simulation.run(args, offline)
         from loop_review import worker_simulation
         return worker_simulation.run(args, offline)
-    if args.command == "capacity":
-        from loop_review import capacity_cli
-        return capacity_cli.run(args, offline)
     if args.command == "workers":
         from loop_review import worker_cli
         return worker_cli.run(args, offline)
@@ -589,10 +695,16 @@ def main():
     if args.command == "verify" and args.expect_answers is not None and not (args.answers or args.check_runner):
         raise ValueError("--expect-answers needs --answers or --check-runner")
     report, evidence, packet = evaluate(args)
+    if args.command == "diff" and args.sweep and args.select is None:
+        if evidence:
+            print("Signed import ·", evidence["publisher"], "·", "pinned" if evidence["pinned"] else "key not pinned",
+                  file=sys.stderr)
+        sys.stdout.buffer.write(encode(report) + b"\n")
+        return int(bool(report["coverage"]["violations"] or args.check and any(r["unexpected"] for r in report["choices"])))
     observed = None
     if getattr(args, "progress", False) or getattr(args, "draft_preview", None):
-        from loop_review import progress
-        observed = progress.compare(report)
+        from loop_review import progress, stalls
+        observed = stalls.compare(report)
         if args.draft_preview:
             files.put(args.draft_preview, progress.settings(report))
             print("Observer settings only · no runner settings changed", file=sys.stderr)
@@ -611,13 +723,14 @@ def main():
                 request = witness.challenge(report, evidence)
                 files.put(args.challenge, encode(request) + b"\n")
                 print("Runner challenge · SHA-256", digest(encode(request)), file=sys.stderr)
-        if (args.from_journal or args.expect_journal is not None) and not args.inbox_journal:
-            raise ValueError("--from-journal and --expect-journal need --inbox-journal")
+        if (args.engine_journal or args.from_journal or args.expect_journal is not None) and not args.inbox_journal:
+            raise ValueError("--engine-journal, --from-journal and --expect-journal need --inbox-journal")
         if args.inbox_journal:
             from loop_review import outbox
             if not evidence or args.answers or args.check_runner:
                 raise ValueError("check an inbox journal against a numbered review without implementation answers")
-            journal = outbox.compare(report, args.inbox_journal, args.from_journal, args.expect_journal)
+            journal = outbox.compare(report, args.inbox_journal, args.from_journal, args.expect_journal,
+                                     engine_journal=args.engine_journal)
         if args.questions or args.draft_rule or args.answers or args.check_runner:
             from loop_review import implementation
             if packet or args.job:
@@ -664,6 +777,8 @@ def main():
         if journal:
             item = next((r for r in journal["rows"] if r["job"] == args.job), None)
             row = dict(row, shadowDelivery=item, journalSha256=journal["journalSha256"])
+            if "engineJournalSha256" in journal:
+                row["engineJournalSha256"] = journal["engineJournalSha256"]
         if observed:
             row = dict(row, progress=next((r["steps"] for r in observed["rows"] if r["id"] == args.job), []))
         print(json.dumps(row, indent=2, sort_keys=True))
@@ -685,7 +800,7 @@ def main():
     else:
         describe(report, evidence)
         if observed:
-            progress.describe(observed)
+            stalls.describe(observed)
         if exchanges:
             witness.describe(exchanges)
         if journal:

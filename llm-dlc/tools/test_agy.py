@@ -295,12 +295,14 @@ class AgySafetyAndHooksTests(unittest.TestCase):
             root = Path(tmp)
             subprocess.run(["git", "init", "-q", str(root)], check=True)
             (root / ".gitignore").write_text("ignored-dir/\n")
-            for name in ("briefs", "examples", "itl", "jobs", "lib", "llm-dlc", "verification", ".hidden", "ignored-dir", "runtime-stray"):
+            for name in ("briefs", "engine", "examples", "itl", "jobs", "lib", "llm-dlc", "verification",
+                         ".hidden", "ignored-dir", "runtime-stray", "engine-output"):
                 (root / name).mkdir()
             (root / "itl" / "changes").mkdir()
             warnings = check_cmd.stray_root_folders(root)
-            self.assertEqual(len(warnings), 1)
-            self.assertIn("`runtime-stray/`", warnings[0])
+            self.assertEqual(len(warnings), 2)
+            self.assertIn("`engine-output/`", warnings[0])
+            self.assertIn("`runtime-stray/`", warnings[1])
             self.assertNotIn("ignored-dir", warnings[0])
             self.assertNotIn(".hidden", warnings[0])
 

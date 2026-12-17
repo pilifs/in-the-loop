@@ -64,13 +64,18 @@ def schedule(authority, event):
             result = json.loads(raw)
             if result.get("id") != job:
                 raise ValueError("collector path and receipt identify different jobs")
+            spec = (result.get("job") or {}).get("spec", {})
+            labels = spec.get("labels") or {}
+            # A policy fork reruns the pinned worker, including its original
+            # output layout. Its receipt belongs to the experiment alone.
+            capabilities = labels.get("capability") if isinstance(labels, dict) else None
+            if isinstance(capabilities, list) and "factory-policy-review" in capabilities:
+                continue
             cases = {
                 name.split("/runs/")[0]
                 for out in result.get("outputs", ())
                 if (name := out.get("path", "")).startswith("verification/projects/") and "/runs/" in name
             }
-            spec = (result.get("job") or {}).get("spec", {})
-            labels = spec.get("labels") or {}
             declared = labels.get("proof-case", []) if isinstance(labels, dict) else []
             for name in [declared] if isinstance(declared, str) else declared:
                 if isinstance(name, str) and name.startswith("verification/projects/"):

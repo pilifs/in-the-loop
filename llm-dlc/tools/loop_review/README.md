@@ -42,6 +42,13 @@ A matching signed comparison can become a patch with its regression and the expe
 
 ## Reproduce a change and its worker test
 
+[Compare two signed implementations](proposal.md#compare-signed-implementations) at the first different answer, worker request and affected question.
+The reader can check references returned by two different witnesses against one verified page.
+
+[Restart at a signed request](proposal.md#reopen-the-review-at-a-signed-request) and check the same outstanding work from a compact series of earlier versions.
+A recipient can reopen one pinned review or audit every original file offline.
+[Compare copies from several observers](proposal.md#reconcile-copies-from-different-readers) and find the first conflicting signed record, even if every implementation passed.
+
 ```sh
 python3 llm-dlc/tools/loop.py review --example --html tika.html
 ```
@@ -107,7 +114,7 @@ Follow a changed resolution job to the prepared inputs of a test, then to the pr
 
 [Follow a shared session across projects](rounds.md) to see how a change can reach the final review while leaving its worker requests intact.
 
-[Compare two effort changes on jsoup #2615](fork.md).
+[Compare all eligible launch edits](fork.md#compare-all-launches) or [compare two effort changes on jsoup #2615](fork.md).
 Follow one shared setup receipt through two generations and see which historical jobs, watcher charges and published JVM observations each change reaches.
 
 [Edit the setup brief for Jackson Core #1825 offline](fork.md#edit-a-brief-when-the-effort-setting-is-missing) and follow its tasks into eight later assessments.
@@ -242,13 +249,21 @@ Carry the missed input into the checkout regression alongside the corrected sour
 
 [Witness both implementations](witness.md) to record the exact question, program, order and response for each attempt under a separate signing key.
 
+[Send only the crossing jobs](sharing.md#review-only-the-crossing-jobs) and verify a compact selection against the signed import.
+The reviewer can return an exception proposal without receiving the other job records.
+
 [Fork a review with a teammate](sharing.md) to inspect a watcher decision without exposing every job name, return a proposal from the browser and check it against the source tree.
 
-[Recover the changed notification](recovery.md) after losing a leader and interrupting delivery, then check the journal and restored files offline.
+[Replay the queue, controller and trace commands](../../../verification/replay/README.md#check-the-first-difference) in a disposable worker with `python3 llm-dlc/tools/loop.py simulate --workflows --json`.
+The checkout driver can identify the first changed command or recovery poll without shipping the complete worker output.
+[Simulate delivery failures](recovery.md#simulate-worker-interruptions) with a reproducible seed, or [recover the changed notification](recovery.md) after losing a leader and interrupting delivery.
+Check both journals offline.
 
 [Fork a session handover](sessions.md) to trace a compaction change across briefs, save the branch and restart from a checked snapshot.
 
 [Check a prompt change with the text withheld](turns.md) using `python3 llm-dlc/tools/loop.py turns --example --html turns.html`. Trace two lost replies to a changed prompt and a third to an interrupted stream.
+
+[Find the jobs linked to lost replies](turns.md#which-jobs-came-from-the-affected-turns) with `turns --jobs HISTORY SHA256`. Compare a coordinated change with each prompt edited alone.
 
 [Change an instruction or model effort](phases.md) to see which recorded phase would need new work and which later decisions depend on it.
 
@@ -306,7 +321,8 @@ python3 "$tool" verify "$out/factory.loop" "$out/fork.json"
 
 A parent review must reproduce before its policy can be inherited.
 Use `--keep-job ID` to restore a single decision, `--keep PURPOSE` for a group, or change the proposed `--multiplier`, `--floor` (seconds) or `--warning` (ratio).
-Exceptions accumulate. A new `--allow` selection replaces the previous declaration of intent.
+Exceptions accumulate. Use `--reset keep-job` or `--reset keep` to clear inherited exceptions before adding any new ones.
+A new `--allow` selection replaces the previous declaration of intent. Use `--reset allow` to clear the list.
 It classifies differences by job purpose and grants no authority.
 A fork records its immediate parent’s policy and the digest of its decisions.
 The JSON report lists restored jobs, covered crossings and new crossings by ID.
@@ -337,6 +353,32 @@ Any violation causes a nonzero exit.
 `diff --check` also fails on unexpected differences.
 An unknown job contributes to the gap count even on a successful check.
 
+## Compare many time policies
+
+Use the captured `factory.loop` from [Change a rule](#change-a-rule) to find the first multiplier where no historical pass newly crosses its threshold.
+Keep the history and the trial order fixed when sharing this comparison.
+
+```sh
+python3 -c 'import json; print(json.dumps([dict(multiplier=i/100, allow=["all"]) for i in range(100,400)]))' > "$out/policies.json"
+batch=39d85395e3a312e04a07292cde63aef4f38485c484a60a588bfef2a9c7de24c8
+python3 "$tool" diff "$out/factory.loop" --sweep "$out/policies.json" --expect-sweep "$batch" > "$out/comparison.json"
+python3 -c 'import json,sys; print(next(r for r in json.load(sys.stdin)["choices"] if not r["crossingPasses"]))' < "$out/comparison.json"
+python3 "$tool" diff "$out/factory.loop" --sweep "$out/policies.json" --expect-sweep "$batch" \
+    --select 52 --save "$out/choice.json" --html "$out/choice.html"
+python3 "$tool" verify "$out/factory.loop" "$out/choice.json"
+```
+
+Choice 52 sets the multiplier to 1.51. Five jobs still cross and 1,949 worker requests differ.
+No conclusion about a fresh run follows from avoiding crossings.
+Add [`--progress`](progress.md#compare-stops-across-many-proposals) to check how many changed steps could have stopped earlier.
+This adds the stall comparisons to the sweep digest.
+
+* Supply a JSON array of 1 to 4,096 objects. Each starts from the same policy, the original by default or the reproduced policy from a signed package or `--from-review`.
+* Each object may replace `multiplier`, `floor`, `warning`, `keep`, `keepJobs` or `allow`. Omitted fields carry over. Lists replace the entire previous list and must be sorted and unique. An empty list clears that field. An empty object measures the unchanged parent policy.
+* Each choice compares with the recorded baseline. `unknown` counts unassessed jobs. `open` counts changed requests whose outcomes cannot be carried over. `linkedChanges` and `linkedOpen` count changed and unresolved inbox decisions. The three first differences follow job ID order.
+* The JSON output carries the history pin, parent report pin when present, coverage, effective policies, counts and `sweepSha256` over the result without that last field. `--expect` still checks the history. Use `--publisher` separately for signed inputs.
+* The native reader cross-checks the first, last and every 64th choice by full replay through the Python reference. The standalone reader replays every choice. Both recheck `--select N` through the ordinary review and receipt path. `--check` covers all choices unless one is selected. Only a selected review can write receipts, open job identities or render HTML.
+
 ## What the comparison establishes
 
 * [Capture](capture.py) uses the viewer’s [reconciliation](../viewer_snapshot/job_history.py) at a single commit.
@@ -347,8 +389,13 @@ An unknown job contributes to the gap count even on a successful check.
 * [Queue context](lineage.py) requires an explicit submitted run, unique owner and admission.
   It follows ordering and definition events up to the first matching launch.
   A later job can belong to a resumed leg.
+  For a [recorded work cycle](../../../jobs/README.md#which-turn-submitted-a-job), the private history also carries `submissionTurn` with the leg, cycle and a digest of the submitting client session when known.
+  The first launch alone cannot establish this position. Numbered review packages omit it.
   Missing clocks stay unknown. Collection and the committed index establish local availability only.
-* [Replay](engine.py) calls the [version 1 rules](time_v1.py) preserved from [the runner](../../../jobs/timeout_policy.py) on recorded estimates, explicit overrides, ceilings and requested steps.
+* [Replay](timing.py) checks recorded estimates, explicit overrides, ceilings and requested steps using the [budget index](../../../engine/src/budget/sweep.rs).
+  The [Python reference](engine.py) and [version 1 rules](time_v1.py) retain the original source pins in receipts.
+  Those pins identify the reproducible comparison contract. The checkout [checks the compiled bridge](native.py) against local source separately.
+  The portable reader uses the reference throughout. The checkout also uses it for inputs such as negative zero and integers outside the exact projection range.
   The duration warning is checked separately against the runner’s attention entry.
   The comparison holds admission fixed for each job. It does not simulate cascading scheduler changes.
   A step threshold starts stall checks. Only the separate runner ceiling stops work regardless of progress.
@@ -361,7 +408,7 @@ An unknown job contributes to the gap count even on a successful check.
   Neither a cancellation nor the cost of running the branch follows from a crossing.
 * [The CLI](../loop.py) installs a Python audit hook during historical replay to reject process and socket operations.
   The reader has no dispatch adapter. The hook guards against accidental calls in this program.
-  Git capture and explicit source verification are separate operations.
+  Git capture, explicit source verification and the isolated workflow experiment are separate operations.
 
 ## Share and verify
 

@@ -1,28 +1,12 @@
 """A private, offline comparison of precomputed worker ceilings."""
-from base64 import b64encode
-from hashlib import sha256
-import json
 
-from .page import STYLE
+from . import document
 
 
 def render(views, evidence, limit):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
-    style = STYLE + EXTRA
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
-    payload = json.dumps(dict(views=views, evidence=evidence, limit=limit), sort_keys=True,
-                         allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Worker capacity · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="rev"></code></div></header>
-<noscript>This local file needs JavaScript to display the comparisons.</noscript>
-<main class="wrap">
+    style = document.STYLE + EXTRA
+    data = dict(views=views, evidence=evidence, limit=limit)
+    body = """<main class="wrap">
 <div class="headline"><h1>Worker capacity</h1><span id="coverage"></span></div>
 <div class="line"><strong>Choose a worker ceiling</strong><small>Minimum conflicts · <b>Minimum historical passes</b></small></div>
 <div id="choices" role="group" aria-label="Worker ceiling"></div>
@@ -47,7 +31,8 @@ def render(views, evidence, limit):
 <details><summary>Reproduce the selected comparison offline</summary>
 <p>Run the command with the reader and history. Check the report against the selected digest.</p>
 <code class="source" id="command" tabindex="0"></code><div id="pins"></div></details></main>
-<script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+"""
+    return document.review("Worker capacity", body, data, style, SCRIPT)
 
 
 EXTRA = """
@@ -180,7 +165,8 @@ function choose(v,tracked=null){
   el("scope").textContent=num(s.changed)+" identified ("+num(s.intended)+" intended, "+num(s.unexpected)+" outside scope) · "+
     num(v.ties.length)+" unresolved groups · "+num(s.preserved)+" preserved. Allowed purposes · "+(v.allow.join(", ") || "none")+". "+
     "Each comparison holds other jobs on their recorded schedule. Later outcomes remain open.";
-  el("risk").textContent=[s.violations?num(s.violations)+" baseline violations":"",s.extraUnexpected?
+  el("risk").textContent=[s.sourceGaps?"Partial import · "+num(s.sourceGaps)+" source gaps · only the retained jobs were compared":"",
+    s.violations?num(s.violations)+" baseline violations":"",s.extraUnexpected?
     "At least "+num(s.extraUnexpected)+" additional conflicts outside scope in tied groups":""].filter(Boolean).join(" · ");
   el("unknown").textContent=num(s.unknown)+" individually unknown · What limits this comparison?";
   el("gaps").replaceChildren();
@@ -227,17 +213,17 @@ choose(views.find(v=>v.limit===limit));
 """
 
 
-def chart(data, report):
-    """Precompute complete comparisons in Python. The browser only selects one."""
-    from . import digest, encode, workers
-    limit, allow, sha = report["limit"], report["allow"], report["historySha256"]
+def chart(comparison, report):
+    """Reuse the verified projection across all ceilings. The browser only selects one."""
+    from . import digest, encode
+    data, limit, allow = comparison.data, report["limit"], report["allow"]
     maximum = max((row.get("original", 1) for row in report["rows"]), default=1)
     # Keep very wide pools readable. Include the selected ceiling even if above the pool.
     values = {1, maximum, limit}
     values.update(range(1, maximum, max(1, (maximum + 15) // 16)))
     views, evidence, observations = [], {}, {}
     for n in sorted(values):
-        alt = report if n == limit else workers.review(data, sha, n, allow)
+        alt = report if n == limit else comparison.view(workers=n)
         pin = digest(encode(alt))
         command = [f"python3 -I -S reader.pyz workers jobs.loop --limit {n}"]
         command.extend("--allow " + p for p in allow)
@@ -253,7 +239,7 @@ def chart(data, report):
         views.append(dict(alt, command=" ".join(command), reportSha256=pin, rows=rows))
     for fact in data["history"]["jobs"]:
         key = fact["id"]
-        worker = data["inputs"][key].get("worker")
+        worker = data["inputs"].get(key, {}).get("worker")
         if worker and (key in observations or worker.get("assignment") or fact.get("admittedAt")):
             evidence[key] = dict(group=worker["group"], assignment=worker.get("assignment"),
                                  **observations.get(key, {}),

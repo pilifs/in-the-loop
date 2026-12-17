@@ -1,18 +1,10 @@
 """A private comparison of the worker proposal, evidence and finite control rule."""
-from base64 import b64encode
-from hashlib import sha256
 
-from . import encode
-from .page import STYLE
+from . import document, encode
 
 
 def render(report, pin, menu, *, shared=False):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
-    style = STYLE + EXTRA
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
+    style = document.STYLE + EXTRA
     files = {"pick.json": report["worker"]["pick"], "focus.json": report["publisher"]["focus"],
              "scope.json": report.get("expansion") or report["worker"].get("scope")}
     for priority, pick in report.get("plans", {}).items():
@@ -21,15 +13,7 @@ def render(report, pin, menu, *, shared=False):
     data = dict(report, reportSha256=pin, files=downloads, menu=menu)
     if shared:
         data["shared"] = True
-    payload = encode(data).decode().replace("<", r"\u003c")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Worker and publisher · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="revision"></code></div></header>
-<noscript>Enable JavaScript to explore this offline review.</noscript>
-<main class="wrap">
+    body = """<main class="wrap">
 <div class="headline"><h1 id="title"></h1><span id="coverage"></span></div>
 <div id="changes"></div>
 <div id="impact" hidden></div>
@@ -52,7 +36,10 @@ Worker reports and project reviews are imports. No job starts and no verdict is 
 <div id="save" class="actions"></div><code id="command" class="source"></code>
 <div id="pins"></div>
 </details>
-</main><script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+</main>"""
+    return document.review("Worker and publisher", body, data, style, SCRIPT,
+                           revision="revision",
+                           notice="Enable JavaScript to explore this offline review.")
 
 
 EXTRA = """

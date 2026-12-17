@@ -1,28 +1,12 @@
 """Select a complete, precomputed capacity review and follow a job through the alternatives."""
-from base64 import b64encode
-from hashlib import sha256
-import json
 
-from .page import STYLE
+from . import document
 
 
 def render(views, evidence, variants, initial):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
-    style = STYLE + EXTRA
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
-    payload = json.dumps(dict(views=views, evidence=evidence, variants=variants, initial=initial), sort_keys=True,
-                         allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Runner capacity · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="rev"></code></div></header>
-<noscript>This local file needs JavaScript to display the comparisons.</noscript>
-<main class="wrap">
+    style = document.STYLE + EXTRA
+    data = dict(views=views, evidence=evidence, variants=variants, initial=initial)
+    body = """<main class="wrap">
   <div class="headline"><h1>Runner capacity</h1><span id="coverage"></span></div>
   <div class="line"><strong>Compare ceilings</strong><small>— keeps the original limit · Both counts are minimums</small></div>
   <div id="choices" role="group" aria-label="Ceiling alternatives">
@@ -60,7 +44,8 @@ def render(views, evidence, variants, initial):
     <p>Use a trusted reader, the private history and a report digest obtained separately.</p>
     <code class="source" id="command" tabindex="0"></code><div id="pins"></div>
   </details>
-</main><script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+</main>"""
+    return document.review("Runner capacity", body, data, style, SCRIPT)
 
 
 EXTRA = """
@@ -291,11 +276,12 @@ function choose(v,tracked){
      "Where source is unconfirmed, conflicts assume the reported limits and charging rule.")+
     (v.label==="Observed peaks"?" These are lower bounds. Unrecorded work can require more capacity.":"")+
     " No later execution is predicted.";
-  el("risk").textContent=[s.violations?plural(s.violations,"baseline violation"):"",s.extraUnexpected?
+  el("risk").textContent=[s.sourceGaps?"Partial import · "+num(s.sourceGaps)+" source gaps · only the retained jobs were compared":"",
+    s.violations?plural(s.violations,"baseline violation"):"",s.extraUnexpected?
     "At least "+plural(s.extraUnexpected,"additional conflict")+" outside scope in tied groups":""].filter(Boolean).join(" · ");
   const keep=v.coverage;
   el("preservation").hidden=!keep.total;
-  el("protected").textContent="Outside scope · "+num(keep.preserved)+" of "+num(keep.total)+
+  el("protected").textContent=(s.sourceGaps?"Retained jobs outside scope · ":"Outside scope · ")+num(keep.preserved)+" of "+num(keep.total)+
     " preserved · "+num(keep.unknown)+" individually unknown";
   el("unconfirmed").hidden=!keep.firstUnknown;
   el("unconfirmed").onclick=()=>jump(v.jobs.get(keep.firstUnknown));

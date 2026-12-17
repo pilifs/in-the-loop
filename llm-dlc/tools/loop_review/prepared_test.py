@@ -79,6 +79,7 @@ def _test(step, clock, job, index):
     for key in ("executed", "skipped", "errors", "failed", "reports", "minimum"):
         if type(step[key]) is not int or step[key] < 0:
             raise ValueError("invalid worker test counts")
+    observation.check_step(step, clock, index)
     bundle._hex(step["revision"], 40)
     bundle._hex(step["logSha256"])
     if (not step["reports"] or not step["minimum"] or step["failed"] + step["errors"] > step["executed"]
@@ -86,10 +87,7 @@ def _test(step, clock, job, index):
             or not re.fullmatch(r"[a-z0-9-]+", step["name"])
             or not re.fullmatch(r"verification/results/(?:[0-9]{4}/[0-9]{2}/[0-9]{2}/)?" + re.escape(job)
                                 + fr"/logs/{index}-[a-z0-9-]+\.log", step["logPath"])
-            or step["network"] != "none" or step["door"] != "closed"
-            or type(step["exit"]) is not int or type(step["overran"]) is not bool or step["stoppedFor"] is not None
-            or step["overran"] != clock.get("overranTimeout", step["overran"]) or clock.get("stoppedFor")
-            or clock["index"] != index or not engine.number(clock["wall"])):
+            or step["door"] != "closed"):
         raise ValueError("invalid worker test evidence")
     passed = (step["exit"] == 0 and step["executed"] >= step["minimum"] and not step["failed"] and not step["errors"])
     if step["status"] != ("passed" if passed else "failed"):
@@ -108,7 +106,7 @@ def verify(packet, target, *, expected_replay=None):
             or fact["purpose"] != "test" or not observation.ID.fullmatch(key) or key == old["id"]
             or not fact["collectedAt"] or not re.fullmatch(re.escape(key) + r"\.[0-9]+\.[a-f0-9]+", fact["attempt"])
             or fact["sourceCommit"] != old["sourceCommit"] or fact["estimate"] != old["estimate"]
-            or fact["timeout"] != row["after"]["timeout"] or fact["explicit"] != fact["timeout"]
+            or fact["timeout"] != row["after"]["timeout"]
             or not engine.number(fact["wall"]) or not row["steps"]):
         raise ValueError("prepared test belongs to a different request or context")
     bundle._hex(packet["revision"], 40)
@@ -116,9 +114,7 @@ def verify(packet, target, *, expected_replay=None):
     bundle._hex(fact["runnerCommit"], 40)
     for pin in (packet["receiptSha256"], packet["indexSha256"], fact["specSha256"], fact["runnerDigest"]):
         bundle._hex(pin)
-    gap, _, violations, _ = engine.baseline(fact)
-    if gap or violations:
-        raise ValueError("worker clocks do not reproduce the explicit budget")
+    observation.check_budget(fact)
     if packet["schema"] == target.jvm:
         comparison = jvm_comparison.compare(packet, target.graph, row)
         if expected_replay is not None and comparison["replaySha256"] != expected_replay:

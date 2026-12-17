@@ -210,7 +210,8 @@ class Review:
             probe = self.menu.probe(jobs)
             if probe is None:
                 return []
-            rows, requests, _ = finite_paths.trace(probe.paths, self.joined, self.planner.study.ordered, probe.time["rows"])
+            rows, requests, _ = finite_paths.trace(probe.paths, self.joined, self.planner.study.ordered, probe.time["rows"],
+                                                   projection=self.menu.projection)
             worker = finite_worker.target(self.review, probe, rows, requests)
             matches, answers = self._match(worker, rows, requests)
             if any(case["status"] == "blocked" and case["candidateRequest"] and
@@ -245,7 +246,8 @@ class Review:
         target = prepared_test.Target(self.review, selection)
         graph, summary = target.graph, self.review.summary
         choice = graph["choices"][graph["selected"]]
-        rows, requests, additional = finite_paths.trace(graph, self.joined, self.planner.study.ordered, target.rows)
+        rows, requests, additional = finite_paths.trace(graph, self.joined, self.planner.study.ordered, target.rows,
+                                                         projection=self.menu.projection)
         if complete:
             if (pick["reached"] != [i for i, row in enumerate(rows) if row["state"] == "blocked"]
                     or any(rows[i]["state"] != "available" for i in pick["keep"])):

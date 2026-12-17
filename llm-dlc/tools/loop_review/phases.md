@@ -64,7 +64,7 @@ An unsupported selection or an inconsistent binding fails the comparison.
 
 * The [reader](phases.py) scans the [assembly events](../proof_line.py) at one local commit. It checks event identity, stage order and the producer, profile and tool revision of a matching finish. It treats each generation separately, in case path, generation and phase order.
 * It replays [the client planner](../agent_client.py) against the requested client, model and effort in a [launch decision](../merge_intake.py). It checks the wave, merge observation, revision pair and routing digest. For setup and domain it checks the frozen brief and finds the matching plan bytes within that comparison, including retained revisions.
-* Domain decisions bind the handoff and its exact task receipts. When the current handoff differs, the reader looks at up to 32 local Git history entries for that path and requires a byte match. A shallow checkout can leave a gap. The [job reader](../viewer_snapshot/job_history.py) reconciles each referenced result. A passing job alone establishes no claim about the original JVM.
+* Domain decisions bind the handoff and its exact task receipts. When the current handoff differs, the [local reader](pinned.py) checks the full available history at that literal path in batches. It tries Git's ordinary path order first, then searches merged history for an exact SHA-256 match. A shallow checkout can leave a gap. The [job reader](../viewer_snapshot/job_history.py) reconciles each referenced result. A passing job alone establishes no claim about the original JVM.
 * The `before` and `after` digests bind the recorded start, resolved invocation and frozen brief input. The `finish` field locates the original phase record. Only unchanged decisions can carry that locator into `historicalFinish`. A later dependent row has no proposed request. A case report alone cannot establish which generation finished.
 
 This checkout-only comparison checks phase decisions at the factory boundary.
@@ -80,7 +80,7 @@ It records those three requested identifiers, the result of the client planner a
 The record describes an acknowledged queue choice. A provider response, prompt text, session identifier and later continuations are outside its scope.
 
 If the controller was already running and the queue lost its acknowledgement, another pass keeps the original event.
-A launch without that evidence stays unknown. The importer searches for the recorded plan in retained revisions and up to 32 earlier changes to the plan file.
+A launch without that evidence stays unknown. The importer searches for the recorded plan in retained revisions and earlier changes to the plan file at the pinned commit.
 A missing plan leaves a gap. A different resolved invocation fails the check.
 
 A verified setup can supply the original deployment without a new setup session.

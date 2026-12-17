@@ -3,31 +3,31 @@ import re
 
 from brief_lifecycle import _date
 from viewer_snapshot import watcher_history
-from viewer_snapshot.snapshot_inventory import Audit
 from . import ROOT, digest, encode
 from .capture import LocalTree
 from .session_replay import HISTORY
 
 
-def _identity(value):
+def identity(value):
     if not isinstance(value, str) or not value.strip():
         raise ValueError("session identity missing")
     return digest(encode(["session/v1", value]))
 
 
-def _start(seq, row, source):
+def _start(record):
+    seq, row = record.sequence, record.row
     ran = row.get("ranWith") or {}
     phase = ran.get("phase")
     if ran and ran["entry"] != row["name"]:
         raise ValueError(f"event {seq} names another entry")
     event = dict(sequence=seq, brief=row["name"], run=row["run"], time=_date(row["time"]),
-                 session=_identity(row["session"]), phase=phase, locator=source["locator"],
-                 sha256=source["sha256"], handover=None)
+                 session=identity(row["session"]), phase=phase, locator=record.locator,
+                 sha256=record.sha256, handover=None)
     if fork := row.get("forkOf"):
-        event["forkOf"] = _identity(fork)
+        event["forkOf"] = identity(fork)
     if "handover" in row:
         hand = row["handover"]
-        prior = _identity(hand["session"])
+        prior = identity(hand["session"])
         # Older logs express this observation only in the basis. Never infer it
         # from the decision or its explanation, which are outputs of the rule.
         compacted = hand.get("compactedSince", hand.get("basis") == "compacted after its last model call")
@@ -47,31 +47,20 @@ def _start(seq, row, source):
     return event
 
 
-class JournalTree(LocalTree):
-    def read_many(self, paths):
-        rows = super().read_many(paths)
-        if list(rows) != list(paths):
-            raise ValueError("missing or out-of-order queue journal files")
-        return rows
-
-
 def capture(revision):
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("supply an exact factory commit")
-    return _project(JournalTree(ROOT, revision), revision)
+    return project(LocalTree(ROOT, revision), revision)
 
 
-def _project(tree, revision, through=None):
-    audit = Audit()
-    rows, problems = watcher_history._journal(tree, audit)
-    if problems:
-        raise ValueError("incomplete queue journal or invalid event digest")
-    sources = [s for s in audit.inputs.values() if s["format"] in ("frozen-event", "journal-event")]
+def project(tree, revision, through=None):
+    records = watcher_history.journal(tree)
     if through is not None:
-        rows, sources = rows[:through], sources[:through]
-    starts = [_start(seq, row, source) for seq, (row, source) in enumerate(zip(rows, sources, strict=True), 1)
-              if row["action"] == "start"]
-    return dict(schema=HISTORY, revision=revision, eventSha256=[s["sha256"] for s in sources], starts=starts)
+        if type(through) is not int or not 1 <= through <= len(records):
+            raise ValueError("requested prefix outside the queue journal")
+        records = records[:through]
+    starts = [_start(record) for record in records if record.row["action"] == "start"]
+    return dict(schema=HISTORY, revision=revision, eventSha256=[r.sha256 for r in records], starts=starts)
 
 
 class ExportedJournal:
@@ -104,4 +93,4 @@ class ExportedJournal:
 def checkout(revision, through):
     if type(through) is not int or through < 1:
         raise ValueError("expected a positive journal position")
-    return _project(ExportedJournal(through), revision, through)
+    return project(ExportedJournal(through), revision, through)

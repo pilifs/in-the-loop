@@ -15,7 +15,7 @@ def choices(request, stage):
 
 def _launches(git):
     groups, blobs, plans, handoffs, receipts = phases.read(git, all_handoffs=True)
-    costs = phase_costs.read(git, groups)
+    costs, pins = phase_costs.read(git, groups)
     rows = []
     for (case, gen), group in sorted(groups.items()):
         for stage in phases.STAGES:
@@ -37,7 +37,7 @@ def _launches(git):
             if "invocation" in row:
                 row["choices"] = choices(row["requested"], stage)
             rows.append(row)
-    return rows
+    return rows, pins
 
 
 def _attempts(tree, audit, scopes):
@@ -91,7 +91,7 @@ def at(revision, *, rounds=False):
 def collect(tree, observe=None):
     """Collect phase inputs and optional worker dependencies from exactly the same reconciliation."""
     revision = tree.sha
-    launches = _launches(tree)
+    launches, study = _launches(tree)
     audit, scopes, uncollected = Audit(), {}, {}
 
     def remember(job, result):
@@ -119,8 +119,7 @@ def collect(tree, observe=None):
         needed.update(pins)
     projection = dict(
         schema="factory-proof-inputs/v1", revision=revision, historySha256=sha,
-        questionEvidenceSha256=checked["evidenceSha256"], costsSha256=phase_costs.SHA256,
-        rosterSha256=phase_costs.ROSTER_SHA256, jobsTotal=len(history["jobs"]),
+        questionEvidenceSha256=checked["evidenceSha256"], **study, jobsTotal=len(history["jobs"]),
         questionsTotal=len(evidence["rows"]), launches=launches,
         jobs=list(_jobs(tree, history, audit, scopes, needed, uncollected)), questions=checked["paths"])
     return history, projection

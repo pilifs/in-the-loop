@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from loop_review import implementation, outbox, page, session_worker
-from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, phases, recheck, rules
+from loop_review import implementation, outbox, page, path_graph, session_worker
+from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, recheck, rules
 from loop_review import admission, admissions, downstream, session_capture, session_case, session_replay as sessions, workers
 from test_viewer_snapshot_jobs import fixture
 
@@ -47,7 +47,7 @@ class Review(unittest.TestCase):
                   dict(reading, id="detector", linked=0, proposed="open")]
         job = dict(id="base", before=dict(timeout=40), after=dict(timeout=20),
                    recordedRequest="old", candidateRequest="new")
-        rows, requests, extra = finite_paths.trace(graph, joined, list(nodes), [job])
+        rows, requests, extra = finite_paths.trace(graph, joined, path_graph.order(nodes), [job])
         self.assertEqual((requests[0]["users"], extra), ([0, 1], [0]))
         worker = dict(pathsSha256="b"*64, additional=extra)
         rule = dict(comparisonSha256="c"*64)
@@ -185,11 +185,12 @@ class Review(unittest.TestCase):
         with mock.patch.object(scope_minimum.stall_fit, "clocks", return_value=clocks):
             # a is cheaper by tie-break, but would invalidate an upstream input to a protected pass.
             # The phase edit already reaches question 1, so b is needed only for its failure window.
-            self.assertEqual(scope_minimum.select(scope, graph, list(graph), {}, wide, "questions"), {"test": [2]})
-            self.assertEqual(scope_minimum.select(scope, graph, list(graph), {}, wide, "stalls"), {"test": [1, 2]})
+            self.assertEqual(scope_minimum.select(scope, graph, path_graph.order(graph), {}, wide, "questions"), {"test": [2]})
+            self.assertEqual(scope_minimum.select(scope, graph, path_graph.order(graph), {}, wide, "stalls"), {"test": [1, 2]})
             self.assertTrue(scope["minimum"]["exact"])
+            graph["phase/p"] = dict(needs=[])
             graph["job/pass"]["needs"].append("phase/p")
-            scope_minimum.select(scope, graph, list(graph), {}, wide, "stalls")
+            scope_minimum.select(scope, graph, path_graph.order(graph), {}, wide, "stalls")
             self.assertFalse(scope["minimum"]["exact"])
 
     def test_witnessed_rule_can_match_every_call_and_miss_a_question(self):
@@ -220,7 +221,6 @@ class Review(unittest.TestCase):
                 def respond(program, attempt, q):
                     answers = dict(implementation.answer(q), code=attempt["code"])
                     result = dict(status="returned", exit=0, answers=answers, elapsedNs=1)
-                    publish(result)
                     return result
 
                 with mock.patch("runner_time.budget", original_budget), mock.patch("runner_time.warning", lambda _, p, r: rules.warn(r)):
@@ -241,8 +241,12 @@ class Review(unittest.TestCase):
                 review_reference.restore(ref.splitlines(keepends=True)[0], basis, digest(raw))
             with self.assertRaisesRegex(ValueError, "supplied pin"):
                 review_reference.restore(ref, basis[::-1], digest(raw))
-            summary, _, _ = proposal.inspect(rebuilt, fingerprint=pin, page_sha=digest(page), scope=scope)
+            summary, shown, _ = proposal.inspect(rebuilt, fingerprint=pin, page_sha=digest(page), scope=scope)
             attempt, = summary["attempts"]
+            self.assertEqual(attempt["reportSha256"], digest(encode(shown)))
+            self.assertEqual(attempt["pathsSha256"], digest(encode(shown["paths"])))
+            source = {k: v for k, v in shown.items() if k != "paths"}
+            self.assertEqual(shown["paths"]["sourceReportSha256"], digest(encode(source)))
             self.assertEqual((attempt["controls"], attempt["drift"], attempt["missedQuestions"]), (0, 0, 1))
             self.assertFalse(summary["ok"])
             from loop_review import scope_forks
@@ -575,16 +579,14 @@ class Review(unittest.TestCase):
     def test_collected_rule_uses_the_runner_revision_and_stops_at_a_bad_budget(self):
         from loop_review import audit_capture, audit_runner, call_case
 
-        # The collector and the original runner can have different source bytes.
-        runner = mock.Mock(sha="1" * 40)
-        blobs = {"jobs/pipeline.py": b"caller", "jobs/timeout_policy.py": b"rules", "jobs/runner_time.py": b"edit"}
-        runner.read_many.return_value = blobs
-        layout = [(path, (None, len(raw))) for path, raw in sorted(blobs.items())]
-        collector = mock.Mock(sha="2" * 40)
-        with (mock.patch.object(capture, "LocalTree", return_value=runner) as open_tree,
-              mock.patch.object(audit_capture.capacity_versions, "_layout", return_value=layout)):
-            version = audit_capture._version(collector, runner.sha)
-            open_tree.assert_called_once_with(collector.repo_root, runner.sha)
+        # The audit uses the reported runner commit, independent of the collector.
+        runner, collector = "1" * 40, mock.Mock(sha="2" * 40)
+        files_at_runner = {"jobs/pipeline.py": digest(b"caller"), "jobs/timeout_policy.py": digest(b"rules"),
+                           "jobs/runner_time.py": digest(b"edit")}
+        inventory = mock.Mock(expanded=digest(b"inventory"), files=files_at_runner)
+        with mock.patch.object(audit_capture.capacity_versions, "inventories", return_value={runner: (inventory, {})}) as read:
+            version = audit_capture.runner_versions(collector, [runner])[runner]
+            self.assertEqual(list(read.call_args.args[1]), [runner])
             self.assertEqual(version["code"]["choices"], digest(b"edit"))
             collector.read_many.assert_not_called()
 
@@ -662,11 +664,10 @@ class Review(unittest.TestCase):
                             estimate, explicit, ceiling = args
                             resources = {} if explicit is None else {"timeout": explicit}
                             calls.append(301.0 if attempt["number"] == 1 else rules.job_limit(estimate, resources, ceiling))
-                    steps = [rules.step_limit(limit, {"timeout": explicit}) for limit, explicit in q["steps"]]
+                    steps = [rules.time_v1.step_limit(limit, {"timeout": explicit}) for limit, explicit in q["steps"]]
                     answers = dict(schema=implementation.ANSWERS, code=attempt["code"],
                                    calls=calls, steps=steps, questionsSha256=digest(encode(q)))
                     event = dict(status="returned", exit=0, answers=answers, elapsedNs=1)
-                    publish(event)
                     return event
 
                 proposal.evaluate(plan, publish, respond)
@@ -752,6 +753,16 @@ class Review(unittest.TestCase):
                   mock.patch.object(exchange, "observe", side_effect=[("returned", 0, raw), ("timeout", None, None)])):
                 self.assertEqual(exchange.run(args), 1)
             data = args.out.read_bytes()
+            args.out.write_bytes(b"".join(data.splitlines(keepends=True)[:-1]))
+            options = SimpleNamespace(witness=args.out, attempt=1, expect_program=None,
+                                      expect_witness=digest(bytes.fromhex(json.loads(data.splitlines()[0])["body"]["witness"])),
+                                      check=False, check_runner=False)
+            with mock.patch.object(implementation, "compare", return_value=dict(
+                    summary=dict(differences=0, unasked=0, unaskedControls=0, violations=0, matched=1, unknown=0),
+                    controls=[])):
+                selected, _ = witness.check(report, None, options)
+            self.assertTrue(selected["matched"])
+            self.assertFalse(selected["ok"])
         frames = data.splitlines(keepends=True)
         pin = digest(bytes.fromhex(json.loads(frames[0])["body"]["witness"]))
         complete, replies = witness.inspect(data, request, pin)
@@ -984,83 +995,6 @@ class Review(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs at event 4"):
             sessions.replay(history, policy, 5)
 
-    def test_changed_phase_never_inherits_the_finish_or_later_launch(self):
-        request = dict(client="codex", model="gpt-example", effort="high")
-        inputs = [dict(generation=g, stage=s, run=g + s, finish="done", invocation=request,
-                       requested=request, briefSha256="old", contextSha256=g + s)
-                  for g in ("one", "two") for s in phases.STAGES]
-        for effort, brief in ((None, "edited"), ("medium", None)):
-            rows, summary = phases.compare(inputs, "setup", effort, "one", brief)
-            self.assertEqual(summary["counts"], dict(preserved=4, fresh=1, dependent=1))
-            self.assertEqual([r["historicalFinish"] for r in rows], ["done", None, None, "done", "done", "done"])
-            self.assertEqual(rows[2]["blockedBy"], "onesetup")
-            self.assertNotIn("after", rows[2])
-        _, same = phases.compare(inputs, "setup", None, "one", "old")
-        self.assertEqual(same["finishes"], 6)
-
-        # Losing the settings doesn't erase the bytes frozen for setup.
-        missing = [dict(generation=r["generation"], stage=r["stage"], run=r["run"],
-                        briefSha256="old", gap="no recorded invocation") for r in inputs[:3]]
-        for replacement, expected in (("old", ["unknown"] * 3), ("edited", ["unknown", "fresh", "dependent"])):
-            rows, counts = phases.compare(missing, "setup", None, "one", replacement)
-            self.assertEqual([r["outcome"] for r in rows], expected)
-            self.assertEqual((counts["finishes"], counts["invocations"]), (0, 0))
-            self.assertNotIn("after", rows[1])
-        self.assertEqual(rows[2]["blockedBy"], "onesetup")
-
-    def test_shared_session_can_lose_a_publication_but_keep_its_worker(self):
-        from loop_review import path_graph, proof_fork
-
-        # A submits an observation, B starts, A returns to cite it. The two
-        # reviews share context even though their generation digests differ.
-        session = [dict(run=k, leg=i, commit="c", path="event") for k, i in (("a", 1), ("b", 1), ("a", 2))]
-        rows = [dict(run="a", outcome="preserved", historicalFinish="done", after="same"),
-                dict(run="b", outcome="fresh")]
-        proof_fork._session(rows, session)
-        self.assertEqual((rows[0]["sessionBlock"]["leg"], rows[0]["blockedBy"]), (2, "b"))
-        self.assertIsNone(rows[0]["historicalFinish"])
-        self.assertNotIn("after", rows[0])
-
-        nodes = {"phase/"+k: dict(kind="phase", case=k, generation=k, stage="domain", needs=[], gap=None)
-                 for k in ("a", "b")}
-        path_graph._context(nodes, session)
-        nodes["job/test"] = dict(kind="job", needs=["phase/a"], gap=None, wall=3, status="passed")
-        nodes["leg/a/2"]["needs"].append("job/test")
-        q = dict(needs=["job/test", "leg/a/2"], verdict="established")
-        base = dict(nodes=nodes, questions=[q], questionsTotal=1, reconstructed=2)
-        order = path_graph.order(nodes)
-        changed = path_graph.consequences(base, order, {"phase/b": {}})
-        self.assertEqual(changed["blocked"], ["leg/a/2", "phase/b"])
-        self.assertEqual(changed["summary"]["questions"]["publicationOnly"], 1)
-        worker = path_graph.consequences(base, order, {"job/test": {}})
-        self.assertEqual(worker["blocked"], ["job/test", "leg/a/2"])
-        self.assertEqual(worker["summary"]["questions"]["publicationOnly"], 0)
-
-    def test_shared_setup_blocks_another_generation_even_without_its_invocation(self):
-        from loop_review import proof_fork
-
-        sha = "a"*64
-        workers, jobs, rows = [], [], []
-        # The consumer sorts first and has no recorded effort, but cites an exact setup receipt.
-        for key, stage, role in (("a", "domain", "measurement"), ("z", "setup", "setup · test")):
-            scope = dict(producer=key, generation=key, case=key)
-            jobs.append(dict(id=key, scope=scope, gap=None, status="passed", wall=3, specSha256=sha,
-                             manifestSha256=sha, receiptSha256=sha, sourceCommit="b"*40))
-            workers.append(dict(job=key, role=role, receiptSha256=sha))
-            rows.append(dict(run=key, stage=stage, generation=key, case=key, historicalFinish=None))
-        rows[0].update(outcome="unknown", gap="missing", tasks=[dict(job="z", sha256=sha)])
-        rows[1].update(outcome="fresh")
-        q = dict(case="a", id="same", reviewSha256=sha, workers=workers, verdict="refuted")
-        evidence = dict(jobs=jobs, jobsTotal=2, questions=[q], questionsTotal=1)
-        summary = {}
-        path, = proof_fork._work(evidence, rows, summary)
-        self.assertEqual((rows[0]["blockedBy"], rows[0]["gap"]), ("z", "missing"))
-        self.assertEqual((path["state"], summary["questions"]["alreadyUnknown"]), ("blocked", 1))
-        self.assertEqual(summary["jobs"]["blockedPasses"], 2)
-        rows[0]["tasks"][0]["sha256"] = "c"*64
-        with self.assertRaisesRegex(ValueError, "unmatched collected pass"):
-            proof_fork._work(evidence, rows, {})
-
     def test_fresh_branch_keeps_the_command_and_has_no_output_patch(self):
         h = history()
         job, = h["jobs"]
@@ -1091,6 +1025,20 @@ class Review(unittest.TestCase):
                         dict(test=dict(packet["test"], executed=0, skipped=1))):
             with self.assertRaises(ValueError):
                 observation.check(dict(packet, **changed), saved, row)
+        for changes in (dict(exit=False), dict(exit=0.0), dict(exit=None), dict(stoppedFor=False)):
+            with self.subTest(worker=changes), self.assertRaises(ValueError):
+                observation.check(dict(packet, worker=dict(packet["worker"], **changes)), saved, row)
+        for changes in (dict(index=True), dict(overranTimeout=0), dict(wall=-1),
+                        dict(journal={"truncated": 1}), dict(preview={})):
+            altered = dict(fresh, steps=[dict(fresh["steps"][0], **changes)])
+            with self.subTest(clock=changes), self.assertRaises(ValueError):
+                observation.check(dict(packet, fact=altered), saved, row)
+        with self.assertRaises(ValueError):
+            observation.check(dict(packet, test=dict(packet["test"], unmet=[])), saved, row)
+        interrupted = dict(packet, fact=dict(fresh, status="timeout"),
+                           worker=dict(packet["worker"], status="timeout", exit=None, stoppedFor="stalled",
+                                       fulfillment="unfulfilled"))
+        observation.check(interrupted, saved, row)
         self.assertTrue(row["open"])
 
     def test_jvm_comparison_requires_both_revisions_and_typed_execution_evidence(self):
@@ -1203,6 +1151,11 @@ class Review(unittest.TestCase):
         claims = jvm_replay._registration(publication, questions, "pins")
         gate = publication["environmentAdmission"]
         fresh = jvm_comparison._execution(packet["after"], packet["fact"], publication)
+        clock, = packet["fact"]["steps"]
+        for change in (dict(stoppedFor=False), dict(overranTimeout=int(packet["after"]["step"]["overran"]))):
+            with self.assertRaisesRegex(ValueError, "step clock"):
+                jvm_comparison._execution(packet["after"], dict(packet["fact"], steps=[dict(clock, **change)]),
+                                          publication)
 
         def assess():
             return jvm_replay._assess(questions, jvm_replay._grade(claims, fresh, gate, baseline=False))
@@ -1223,7 +1176,14 @@ class Review(unittest.TestCase):
             assess()
 
     def test_prepared_test_requires_matching_junit_and_task_counts_at_the_requested_revision(self):
-        from loop_review import prepared_logs
+        from loop_review import prepared_logs, prepared_test, review_reference
+
+        packet, _ = files.unpack(review_reference._example("tika-test.loop"), review_reference.TEST)
+        clock, worker = packet["fact"]["steps"][0], packet["after"][0]
+        prepared_test._test(worker, clock, packet["fact"]["id"], 1)
+        for change in (dict(index=True), dict(stoppedFor=False), dict(overranTimeout=int(worker["overran"]))):
+            with self.assertRaisesRegex(ValueError, "step clock"):
+                prepared_test._test(worker, dict(clock, **change), packet["fact"]["id"], 1)
 
         revision = "a" * 40
         spec = dict(name="fix", run=f"CASE_FIX={revision} bash task.sh",
@@ -1234,6 +1194,9 @@ class Review(unittest.TestCase):
         record = dict(case="reader", step="fix", revision=revision, buildExit=0, reports=2,
                       tests=8, skipped=1, failures=0, errors=0)
         self.assertEqual(prepared_logs._counts({}, spec, step, encode(record))["executed"], 7)
+        for expected in ([False], [0.0]):
+            with self.assertRaises(ValueError):
+                prepared_logs._counts({}, spec, dict(step, expectExit=expected), encode(record))
         for changed in (dict(tests=7), dict(skipped=0), dict(revision="b" * 40), dict(buildExit=1)):
             with self.assertRaises(ValueError):
                 prepared_logs._counts({}, spec, step, encode(dict(record, **changed)))

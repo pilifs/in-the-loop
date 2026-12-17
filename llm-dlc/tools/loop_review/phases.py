@@ -6,23 +6,11 @@ import sys
 import agent_client
 from proof_line import STAGES, digest as event_key
 from . import ROOT, digest, encode, phase_replay
-from .capture import LocalTree
+from .pinned import LocalTree
 from viewer_snapshot import job_history
 from viewer_snapshot.snapshot_inventory import Audit
 
 EVENT = re.compile(r"(verification/projects/.+)/assembly/([0-9a-f]{64})/([0-9a-f]{64})\.json")
-
-
-def _bytes_at(git, path, current, expected):
-    """Setup or domain work can replace a handoff or plan after launch. Require exact bytes at this path."""
-    if current and digest(current) == expected:
-        return git.sha, current
-    revisions = git._git_text("--literal-pathspecs", "log", "-32", "--format=%H", git.sha, "--", path)
-    for rev in revisions.splitlines():
-        prior = LocalTree(ROOT, rev).read_many([path]).get(path)
-        if prior and digest(prior) == expected:
-            return rev, prior
-    return None
 
 
 def read(git, *, all_handoffs=False):
@@ -82,7 +70,7 @@ def read(git, *, all_handoffs=False):
             expected = (began[1].get("launchChoice") or {}).get("planSha256")
             if expected and (case, expected) not in plans:
                 path = f"{case}/plan.json"
-                earlier = _bytes_at(git, path, blobs.get(path), expected)
+                earlier = git.version(path, expected, current=blobs.get(path))
                 if earlier:
                     revision, raw = earlier
                     plans[case, expected] = revision, path
@@ -91,7 +79,8 @@ def read(git, *, all_handoffs=False):
         if not domain or not (all_handoffs or domain[1].get("intakeEffortSha256") or domain[1].get("launchChoice")):
             continue
         path = f"{case}/handoff.json"
-        found = _bytes_at(git, path, blobs.get(path), domain[1]["handoffSha256"])
+        expected = domain[1].get("handoffSha256")
+        found = git.version(path, expected, current=blobs.get(path)) if expected is not None else None
         if found:
             revision, raw = found
             bound = json.loads(raw)
@@ -202,7 +191,7 @@ def baseline(case, generation, group, stage, blobs, plans, handoffs, receipts, *
             row["planRevision"], plan = plan
         row.update(plan=plan, planSha256=evidence["plan"])
     if stage == "domain":
-        if start["handoffSha256"] != evidence["handoff"]:
+        if start.get("handoffSha256") != evidence["handoff"]:
             raise ValueError(f"handoff digest differs at {path}")
         row.update(setup_tasks(generation, start, pair, handoffs, receipts, path))
         if row.get("gap"):

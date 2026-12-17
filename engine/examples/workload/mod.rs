@@ -30,7 +30,7 @@ pub fn generate(seq: u64, runs: usize, hot: usize) -> Tick {
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq, serde::Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Run {
     last: u64,
     lease: u64,

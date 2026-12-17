@@ -2,18 +2,14 @@
 import re
 
 from brief_lifecycle import _date as date
-from viewer_export.readers import GitPinned
 from viewer_snapshot import job_history
 from viewer_snapshot.snapshot_inventory import Audit
-from . import ROOT, digest, encode, lineage, rules
+from . import ROOT, digest, encode, lineage, native, projection, rules
 from .engine import PURPOSES, number
 from .files import HISTORY
-
-
-class LocalTree(GitPinned):
-    """Source verification requires a local tree, even in a partial clone."""
-    def _env(self):
-        return {**super()._env(), "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""}
+from .pinned import LocalTree
+from .lineage import JOB_ID
+from .turn_protocol import identity
 
 
 def _seconds(value):
@@ -46,9 +42,11 @@ def _observations(job, receipt):
     previous = 0
     for step in receipt["steps"]:
         index = step["index"]
+        if type(index) is not int or index < 0:
+            raise ValueError("invalid step position")
         if index == 0 or step["status"] == "skipped":
             continue  # runner preparation or no worker call
-        if type(index) is not int or not previous < index <= len(job["steps"]):
+        if not previous < index <= len(job["steps"]):
             raise ValueError("ambiguous step")
         previous = index
         spec = job["steps"][index - 1]
@@ -60,24 +58,21 @@ def _observations(job, receipt):
             trace = step["timeoutJournal"]
             # Never carry arbitrary strings or extra fields from a worker diagnostic.
             if (trace["schema"] != rules.JOURNAL or type(trace["truncated"]) is not bool
-                    or not isinstance(trace["samples"], list) or len(trace["samples"]) > 512
-                    or type(step["overranTimeout"]) is not bool
-                    or step["stoppedFor"] not in ("ceiling", "stalled", None)):
+                    or not isinstance(trace["samples"], list) or len(trace["samples"]) > 512):
                 raise ValueError("unknown timeout journal")
-            row.update(journal=dict(schema=rules.JOURNAL, truncated=trace["truncated"],
-                                    lastPoll=_time(trace["lastPoll"]), samples=trace["samples"]),
-                       stoppedFor=step["stoppedFor"], overranTimeout=step["overranTimeout"])
-            if not trace["truncated"]:
-                rules.replay(row["timeout"], receipt["runner"]["maxTimeoutSeconds"],
-                             receipt["runner"]["stallWindowSeconds"], row["journal"])
-            else:
-                row["journal"] = {"truncated": True}
+            observed = dict(row, journal=trace, stoppedFor=step["stoppedFor"],
+                            overranTimeout=step["overranTimeout"])
+            row.update(rules.recording(observed))
+            if trace["truncated"]:
+                # The private capture retains the reported outcome separately
+                # even though this journal cannot establish it.
+                _time(trace["lastPoll"])
+                row.update(stoppedFor=step["stoppedFor"], overranTimeout=step["overranTimeout"])
         if "stallPreview" in step:
-            from . import progress
-
             preview = step["stallPreview"]
             config = receipt["runner"]["stallPreview"]
-            if (preview["schema"] != "stall-preview/v1" or "timeout" in resources
+            if (type(config.get("polls", False)) is not bool or ("polls" in preview) != config.get("polls", False)
+                    or preview["schema"] != "stall-preview/v1" or "timeout" in resources
                     or (job.get("purpose") or "legacy") not in config["purposes"]
                     or not all(number(config[k]) and config[k] > 0 for k in ("multiplier", "floor"))):
                 raise ValueError("unexpected stall preview")
@@ -85,9 +80,11 @@ def _observations(job, receipt):
             expected = rules.job_limit(estimate, {}, ceiling, multiplier=config["multiplier"], floor=config["floor"])
             if preview["timeoutSeconds"] != expected:
                 raise ValueError("preview differs from observer settings")
-            row["preview"] = progress.project(row, dict(preview, timeout=preview["timeoutSeconds"]),
-                                               ceiling, receipt["runner"]["stallWindowSeconds"])
+            row["preview"] = rules.preview(row, dict(preview, timeout=preview["timeoutSeconds"]),
+                                           ceiling, receipt["runner"]["stallWindowSeconds"])
         steps.append(row)
+    runner = receipt.get("runner") or {}
+    rules.check_recordings((s, runner.get("maxTimeoutSeconds"), runner.get("stallWindowSeconds")) for s in steps)
     return dict(estimate=estimate, timeout=_time(receipt["limits"]["timeoutSeconds"]),
                 explicit=_seconds(resources["timeout"]) if "timeout" in resources else None,
                 steps=steps)
@@ -101,6 +98,12 @@ def project(job, receipt, runs, sources):
         raise ValueError("unsupported job purpose")
     row = dict(id=job["id"], purpose=purpose, run=run,
                lineage=runs.get(run), sources=sources)
+    if turn := job_history.submission_turn(job):
+        row["submissionTurn"] = turn
+        # The wrapper observes the client's thread. Its logical --session
+        # and the audit reader's job-session digest have different meanings.
+        if submitted.get("session"):
+            row["submissionThreadSha256"] = identity("thread", submitted["session"])
     if not receipt:
         return dict(row, gap="missing receipt")
     runner = receipt.get("runner") or {}
@@ -112,7 +115,7 @@ def project(job, receipt, runs, sources):
     context = {k: receipt.get(k) for k in ("sourceCommit", "runner", "runnerRoles", "environment",
                                            "attempt", "readiness", "limits", "startedAt")}
     context["spec"] = receipt["job"]["sha256"]
-    if receipt["status"] not in ("passed", "failed", "error", "timeout", "out-of-memory", "cancelled"):
+    if receipt["status"] not in projection.STATUSES:
         raise ValueError("unknown worker status")
     row.update(status=receipt["status"], sourceCommit=_identifier(receipt.get("sourceCommit"), "[0-9a-f]{40}"),
                attempt=_identifier(attempt.get("id"), r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,200}"),
@@ -130,9 +133,14 @@ def project(job, receipt, runs, sources):
     return row
 
 
-def capture(git, *, observe=None, audit=None):
+def capture(git, *, observe=None, audit=None, project_batch=None):
+    """Project optional evidence while the reconciled source batch is still available."""
+    # A stale engine is a reader failure, never a gap in every job with
+    # a recorded clock. Check it outside the per-job validation boundary.
+    native.library()
     runs, audit, rows = lineage.by_run(git), audit or Audit(), []
     for batch, refs in job_history.reconciled(git, audit):
+        start = len(rows)
         for key, (job, receipt) in batch.items():
             if observe:
                 observe(job, receipt)
@@ -142,20 +150,26 @@ def capture(git, *, observe=None, audit=None):
                 rows.append(project(job, receipt, runs, sources))
             except (KeyError, TypeError, IndexError, AttributeError, ValueError, OverflowError):
                 rows.append(dict(id=key, sources=sources, gap="invalid time evidence", invalid=True))
+        if project_batch:
+            project_batch(batch, refs, rows[start:])
     for key, reason in audit.details["jobs"]["conflicts"].items():
         rows.append(dict(id=key, gap=reason, invalid=True, sources=[]))
     if not rows:
         raise ValueError("no factory jobs in the selected tree")
-    if any(not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,159}", row["id"]) for row in rows):
+    if any(not JOB_ID.fullmatch(row["id"]) for row in rows):
         raise ValueError("unsupported job identifier in cohort")
     return dict(schema=HISTORY, revision=git.sha, jobs=sorted(rows, key=lambda row: row["id"]),
                 sourceGaps=len(audit.gaps["job"]))
 
 
-def at(revision=None):
+def tree(revision=None):
     if revision is None:
         from records import head
         revision = head(ROOT)
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_./~-]*", revision):
         raise ValueError("expected a commit or branch")
-    return capture(LocalTree(ROOT, revision))
+    return LocalTree(ROOT, revision)
+
+
+def at(revision=None):
+    return capture(tree(revision))

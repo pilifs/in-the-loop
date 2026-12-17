@@ -77,6 +77,20 @@ The combined review retains 12 blocked questions. A worker exception cannot rest
 Add `--check` to reject the combined proposal on that basis.
 To recheck either projection from source, use its checkout command with `--evidence FILE SHA256` and `--rev 73efcaffb19e9e7c4bdada73914ec6077f4510e9`.
 
+## Check the dependency behind a change
+
+The [launch adapter](phase_replay.py) assigns a vertex to every start, continuation and worker.
+A continuation requires the previous session context and its returned result.
+A domain start requires its predecessor and its setup receipts, including receipts from other generations.
+The [combined worker comparison](path_graph.py) extends those same edges with prerequisite and prepared input evidence.
+The two views still have different coverage for unowned workers.
+
+At a join, the earlier session context takes precedence over the generation and the generation over the list of tasks.
+Within the task list, the first affected receipt wins.
+The [graph](../../../engine/src/dependencies.rs) records both the source and the first affected session leg.
+Changing a job requested before that leg and changing only the later publication are distinct edits.
+The [regression tests](../test_loop_phases.py) cover both, an earlier setup on a later-sorting case and launch records that try to supply their own review outcomes.
+
 ## What the reconstruction assumes
 
 * **One reviewed cohort.** The [importer](round_capture.py) starts with the ordinary [phase inputs](fork_capture.py).

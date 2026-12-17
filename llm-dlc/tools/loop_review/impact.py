@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import PORTABLE, bundle, delivery, digest, encode, engine, files, implementation, rules
+from . import PORTABLE, bundle, conditional, delivery, digest, encode, engine, files, implementation, rules, timing
 
 SCHEMA = "factory-runner-impact/v1"
 OBSERVATION = "factory-runner-observation/v1"
@@ -41,15 +41,15 @@ def arguments(parser):
 
 def _example():
     """The cache is disposable. Its two pins come from this reader, never from the cache."""
-    from . import capture
+    from . import inbox_capture
     import immutable
 
     root = Path.home() / ".cache/in-the-loop/loop-review"
     doc, notices = root / (HISTORY + ".loop"), root / (INBOX + ".json")
     if not doc.exists() or not notices.exists():
         print(f"Importing {REVISION} from local Git for first use…", file=sys.stderr)
-        history = capture.at(REVISION)
-        inbox = delivery.capture(history)
+        history, inbox, coverage = inbox_capture.at(REVISION)
+        inbox_capture.describe(coverage)
         data, extra = encode(history), encode(inbox)
         if digest(data) != HISTORY or digest(extra) != INBOX:
             raise ValueError("the local Git import differs from the reference corpus")
@@ -103,28 +103,94 @@ def _inputs(args):
     return history, sha, None, inbox
 
 
-def check_scope(candidate):
-    """Detect edits outside the normalized calls, such as a different poll or parser."""
+# One reviewed change to the observation protocol. Signatures and every
+# other fixed statement still have to match v1. The three bodies must
+# match together, including control flow, types, operators and literals.
+_CHECKED_JOURNAL = "08e44c424636a616830f06e95edcad72b6f48d2f75dd3137003be08f0a14b50c"
+
+
+def _journal_bodies(tree):
     import ast
 
-    def outside(raw):
-        try:
-            tree = ast.parse(raw)
-        except SyntaxError as exc:
-            raise ValueError(f"invalid time rule source at line {exc.lineno}") from None
-        fixed = []
-        for node in tree.body:
-            if isinstance(node, ast.FunctionDef) and node.name in {"job_limit", "step_limit", "warn"}:
-                continue
-            if (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
-                    and node.targets[0].id in {"DEFAULT_MULTIPLIER", "DEFAULT_FLOOR", "DEFAULT_WARNING"}
-                    and isinstance(node.value, ast.Constant) and engine.number(node.value.value)):
-                continue
-            fixed.append(ast.dump(node))
-        return fixed
+    return [node for item in tree.body
+            for node in (item.body if isinstance(item, ast.ClassDef) and item.name == "StepProgress" else [item])
+            if isinstance(node, ast.FunctionDef) and node.name in {"journal", "_seconds", "replay"}]
 
-    if outside(candidate) != outside(rules.__loader__.get_data(rules.__file__)):
+
+def _journal_contract(bodies):
+    import ast
+
+    def syntax(value):
+        # ast.dump's treatment of empty fields varies by Python version.
+        if isinstance(value, ast.AST):
+            return [type(value).__name__, {k: syntax(v) for k, v in ast.iter_fields(value)}]
+        if isinstance(value, list):
+            return [syntax(v) for v in value]
+        return repr(value)
+
+    return digest(encode([[n.name, syntax(n.body)] for n in bodies]))
+
+
+def check_scope(candidate):
+    """Check trusted source without executing it. Return whether it preserves checked journals."""
+    import ast
+
+    calls = {"job_limit", "step_limit", "warn"}
+    defaults = {"DEFAULT_MULTIPLIER", "DEFAULT_FLOOR", "DEFAULT_WARNING"}
+    original = ast.parse(rules.time_v1.__loader__.get_data(rules.time_v1.__file__))
+    protected = {n.id for n in ast.walk(original) if isinstance(n, ast.Name)}
+    protected.update(n.name for n in original.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)))
+
+    def helper(node):
+        # A fresh private binding cannot shadow a reference in the fixed
+        # policy. Its definition must not run expressions during import.
+        if (not node.name.startswith("_") or node.name.startswith("__") or node.name in protected
+                or node.decorator_list or getattr(node, "type_params", ()) or node.returns):
+            return False
+        args = node.args
+        return (not any(a.annotation for a in ast.walk(args) if isinstance(a, ast.arg))
+                and all(d is None or isinstance(d, ast.Constant) for d in (*args.defaults, *args.kw_defaults)))
+
+    def outside(tree):
+        # Only leading literal strings are documentation. Retain strings
+        # used as values, journal keys, stop reasons and parsing patterns.
+        for node in ast.walk(tree):
+            if (isinstance(node, (ast.Module, ast.FunctionDef, ast.ClassDef))
+                    and ast.get_docstring(node, clean=False) is not None):
+                del node.body[0]
+        checked = False
+        if tree is not original:
+            methods = _journal_bodies(tree)
+            checked = _journal_contract(methods) == _CHECKED_JOURNAL
+            if checked:
+                for method, prior in zip(methods, _journal_bodies(original), strict=True):
+                    method.body = prior.body
+        fixed, added = [], set()
+        for node in tree.body:
+            if isinstance(node, ast.FunctionDef):
+                if node.name in calls:
+                    # Keep cardinality, order, decorators, parameters and defaults.
+                    node.body = []
+                elif node.name not in added and helper(node):
+                    added.add(node.name)
+                    continue
+            if (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+                    and node.targets[0].id in defaults and isinstance(node.value, ast.Constant)):
+                conditional.effective(node.value.value)
+                fixed.append(("numeric", node.targets[0].id))
+            else:
+                fixed.append(ast.dump(node))
+        return fixed, checked
+
+    try:
+        proposed = ast.parse(candidate)
+    except SyntaxError as exc:
+        raise ValueError(f"invalid time rule source at line {exc.lineno}") from None
+    reference, _ = outside(original)
+    actual, checked = outside(proposed)
+    if actual != reference:
         raise ValueError("unsupported timeout_policy.py change outside job_limit, step_limit, warn or their numeric defaults")
+    return checked
 
 
 def _candidate(args):
@@ -148,48 +214,60 @@ def _candidate(args):
     return ask
 
 
-def _request(fact, limit, steps):
-    # A step-only change also invalidates the result, even at an unchanged job limit.
-    return digest(encode(["timed-worker/v1", fact["id"], fact["contextSha256"], float(limit), steps]))
+def worker_request(fact, limit, steps):
+    """Bind the occurrence, context and every effective limit in recorded step order."""
+    limits = []
+    previous = 0
+    for index, value in steps:
+        if type(index) is not int or index <= previous:
+            raise ValueError("expected increasing positive worker step indices")
+        limits.append([index, conditional.effective(value)])
+        previous = index
+    return digest(encode(["timed-worker/v1", fact["id"], fact["contextSha256"], conditional.effective(limit), limits]))
 
 
-def _limits(row, policy, budgets, steps):
+# Older finite replay adapters include their own source digest in v1 reports.
+_request = worker_request
+
+
+def _limits(row, policy, actual, parts):
     fact = row["evidence"]
-    actual = budgets[encode(implementation.budget_input(fact))]
     expected = engine.limit(fact, policy)
     if actual > fact["ceiling"]:
         row["violations"].append("job timeout exceeds runner ceiling")
     if fact["explicit"] is not None and actual > fact["explicit"]:
         row["violations"].append("job timeout exceeds explicit limit")
-    if actual != expected:
+    if not rules.same_limit(actual, expected):
         row["drift"].append(dict(rule="budget", expected=expected, actual=actual))
     row["before"]["timeout"], row["after"]["timeout"] = fact["timeout"], actual
     for step in fact["steps"]:
         index, old, wall = step["index"], step["timeout"], step["wall"]
-        new = steps[encode((actual, step["explicit"]))]
-        target = rules.step_limit(expected, engine._resources(step))
+        new = next(parts, None)
+        if new is None:
+            raise ValueError("missing worker step answer")
+        target = rules.step_limit(expected, {"timeout": step["explicit"]})
         if new > actual:
             row["violations"].append(f"step {index} timeout exceeds job limit")
         if step["explicit"] and new > step["explicit"]:
             row["violations"].append(f"step {index} timeout exceeds explicit limit")
-        if new != target:
+        if not rules.same_limit(new, target):
             row["drift"].append(dict(rule="step", index=index, expected=target, actual=new))
         row["steps"].append(dict(index=index, before=old, after=new, wall=wall,
                                  crossed=engine.number(wall) and new < wall <= old))
-    for side, field in (("before", "recordedRequest"), ("after", "candidateRequest")):
-        limits = [[s["index"], float(s[side])] for s in row["steps"]]
-        row[field] = _request(fact, row[side]["timeout"], limits)
+    row["candidateRequest"] = worker_request(fact, actual, ((s["index"], s["after"]) for s in row["steps"]))
     row["open"] = row["candidateRequest"] != row["recordedRequest"]
 
 
-def _decide(row, policy, warnings, notice):
+def _decide(row, policy, warning, notice):
     fact, before, after = row["evidence"], row["before"], row["after"]
     if not row["warningGap"]:
         before["warning"] = fact["warning"]
         if row["open"]:
             after["warning"] = None
         else:
-            actual = after["warning"] = warnings[encode(implementation.warning_input(fact))]
+            if type(warning) is not bool:
+                raise ValueError("missing admitted warning")
+            actual = after["warning"] = warning
             expected = rules.warn(fact["ratio"], policy["warning"])
             if actual != expected:
                 row["drift"].append(dict(rule="warning", expected=expected, actual=actual))
@@ -219,7 +297,7 @@ def _summary(rows, history):
     changed = [r for r in rows if r["outcome"] in ("intended", "unexpected")]
     return dict(summary, total=len(rows), assessed=len(rows) - counts["unknown"],
                 plans=sum("timeout" in r["after"] for r in rows),
-                steps=len(steps), changedSteps=sum(s["before"] != s["after"] for s in steps),
+                steps=len(steps), changedSteps=sum(not rules.same_limit(s["before"], s["after"]) for s in steps),
                 warnings=sum(r["after"].get("warning") is not None for r in rows),
                 open=sum(r["open"] for r in rows), violations=sum(bool(r["violations"]) for r in rows),
                 journals=sum(r["checkedJournals"] for r in rows),
@@ -236,7 +314,7 @@ def compare(history, sha, intent, inbox, answer):
 
 
 def prepare(history, sha, intent, inbox):
-    """Validate the shared history and intent once. Each candidate gets its own decisions."""
+    """Borrow immutable inputs. Reports share evidence, each candidate gets its own decisions."""
     policy = engine.DEFAULT
     if intent is not None:
         policy = files.reproduce(intent, history, sha)["policy"]
@@ -245,7 +323,7 @@ def prepare(history, sha, intent, inbox):
 
 def bind_policy(history, sha, intent, inbox, policy):
     """Bind a reproduced policy to checked baseline rows, never to another program's answers."""
-    return partial(_apply, history, sha, intent, inbox, policy, baseline(history))
+    return partial(apply, history, sha, intent, inbox, policy, baseline(history))
 
 
 def baseline(history):
@@ -254,76 +332,75 @@ def baseline(history):
     if not keys or keys != sorted(set(keys)):
         raise ValueError("empty, unordered or repeated job history")
     rows = []
-    for fact in facts:
-        plan, warning, errors, checked = engine.baseline(fact)
+    for fact, (plan, warning, errors, checked) in zip(facts, timing.baselines(facts), strict=True):
         if errors:
             raise ValueError(f"baseline violation for {fact['id']} · {errors[0]}")
-        rows.append(dict(id=fact["id"], purpose=fact.get("purpose"), evidence=fact, checkedJournals=checked,
-                         planGap=plan, warningGap=warning))
+        row = dict(id=fact["id"], purpose=fact.get("purpose"), evidence=fact, checkedJournals=checked,
+                   planGap=plan, warningGap=warning)
+        if not plan:
+            steps = ((s.get("index"), s["timeout"]) for s in fact["steps"])
+            row["recordedRequest"] = worker_request(fact, fact["timeout"], steps)
+        rows.append(row)
     if all(r["planGap"] and r["warningGap"] for r in rows):
         raise ValueError("no supported observations")
-    return rows
+    return conditional.prepare(rows)
 
 
-def _apply(history, sha, intent, inbox, policy, baseline, answer, *, joint=None, repair=None):
+def apply(history, sha, intent, inbox, policy, baseline, answer, *, joint=None, repair=None):
+    """Apply one candidate to the same checked inputs as the baseline."""
     rows = [dict(row, outcome="unknown", reason=None, open=False, before={}, after={}, steps=[],
-                 violations=[], drift=[]) for row in baseline]
+                 violations=[], drift=[]) for row in baseline.rows]
     responses = []
-
-    def ask(kind, calls=(), steps=()):
-        if repair:
-            extra = repair.questions(kind)
-            if kind == "step":
-                steps = [*steps, *extra]
-            else:
-                calls = [*calls, *extra]
-        q = dict(schema=implementation.QUESTIONS, kind="budget" if kind == "step" else kind,
-                 calls=implementation.unique(calls), steps=implementation.unique(steps))
-        implementation.validate_questions(q)
-        reply = answer(q)
-        result = implementation.validate(q, reply)
-        if responses and reply["code"] != responses[0]["code"]:
-            raise ValueError("candidate changed between rounds")
-        responses.append(reply)
-        if repair:
-            repair.record(kind, result[1 if kind == "step" else 0])
-        return result
 
     controls = joint.controls() if joint else implementation.controls(policy)
     samples = {encode(k): (k, v) for k, v in controls}.values()
-    plans = [r for r in rows if not r["planGap"]]
-    probes = [k for k, _ in samples if k[0] == "budget"]
-    budgets, _ = ask("budget", [*probes, *(implementation.budget_input(r["evidence"]) for r in plans)])
     boundaries = [(600, None), (600, 600), (600, 601), (600, 599), (600, 0)]
-    limits = []
-    for row in plans:
-        limit = budgets[encode(implementation.budget_input(row["evidence"]))]
-        limits.extend((limit, s["explicit"]) for s in row["evidence"]["steps"])
-    _, steps = ask("step", steps=boundaries + limits)
+    answers = {}
+
+    def ask(kind, calls):
+        probes = boundaries if kind == "step" else [k for k, _ in samples if k[0] == kind]
+        extra = repair.questions(kind) if repair else ()
+        unique = implementation.unique([*probes, *calls, *extra])
+        q = dict(schema=implementation.QUESTIONS, kind="budget" if kind == "step" else kind,
+                 calls=[] if kind == "step" else unique, steps=unique if kind == "step" else [])
+        implementation.validate_questions(q)
+        reply = answer(q)
+        try:
+            result = implementation.validate(q, reply)[1 if kind == "step" else 0]
+        except OverflowError:
+            raise ValueError("time decision exceeds binary64 range") from None
+        if responses and reply["code"] != responses[0]["code"]:
+            raise ValueError("candidate changed between rounds")
+        responses.append(reply)
+        answers[kind] = result
+        if repair:
+            repair.record(kind, result)
+        return result
 
     def terms(r, *, warning=False):
+        if r["planGap"] and r["warningGap"]:
+            return engine.DEFAULT
         if joint:
             return joint.terms(r["evidence"], warning=warning)
         return engine.DEFAULT if r["id"] in policy["keepJobs"] or r["purpose"] in policy["keep"] else policy
 
-    for row in plans:
-        _limits(row, terms(row), budgets, steps)
-    probes = [k for k, _ in samples if k[0] == "warning"]
-    supported = [implementation.warning_input(r["evidence"]) for r in rows if not r["warningGap"] and not r["open"]]
-    warnings, _ = ask("warning", [*probes, *supported])
-    for row in rows:
-        _decide(row, terms(row, warning=not row["open"]), warnings, inbox.get(row["id"]))
+    def project(row, actual, parts):
+        _limits(row, terms(row), actual, parts)
 
-    actual = {**budgets, **warnings}
+    warnings = baseline.replay(rows, ask, project)
+    for row, warning in zip(rows, warnings, strict=True):
+        _decide(row, terms(row, warning=not row["open"]), warning, inbox.get(row["id"]))
+
+    actual = {**answers["budget"], **answers["warning"]}
     missed = [dict(rule=k[0], purpose=k[1], input=k[2:], reviewed=v, implemented=actual[encode(k)])
-              for k, v in samples if v != actual[encode(k)]]
+              for k, v in samples if not implementation.agrees(k[0], v, actual[encode(k)])]
     for limit, explicit in boundaries:
-        expected = rules.step_limit(limit, {"timeout": explicit})
-        observed = steps[encode((limit, explicit))]
-        if expected != observed:
+        expected = rules.time_v1.step_limit(limit, {"timeout": explicit})
+        observed = answers["step"][encode((limit, explicit))]
+        if not rules.same_limit(expected, observed):
             missed.append(dict(rule="step", purpose="all", input=[limit, explicit], reviewed=expected, implemented=observed))
     impact = dict(code=responses[0]["code"], intentSha256=digest(encode(intent)) if intent else None,
-                  rulesSha256=files.source_digest(rules), engineSha256=files.source_digest(engine),
+                  rulesSha256=files.source_digest(rules.time_v1), engineSha256=files.source_digest(engine),
                   answersSha256=digest(encode(responses)), questionsSha256=digest(encode([a["questionsSha256"] for a in responses])),
                   partial=sum(bool(r["planGap"]) != bool(r["warningGap"]) for r in rows),
                   withheldWarnings=sum(r["open"] and not r["warningGap"] for r in rows),
@@ -371,10 +448,10 @@ def _describe(report, replay, *, witnessed=False):
 
 def fit(history, sha, intent, rule, *, inbox=None):
     """Ask every candidate about the same rule, with follow-up inputs from its own answers."""
-    apply = bind_policy(history, sha, intent, inbox or history.get("inbox", {}), rule.policy)
+    bound = bind_policy(history, sha, intent, inbox or history.get("inbox", {}), rule.policy)
 
     def compare(answer):
-        report, rounds = apply(answer, joint=rule)
+        report, rounds = bound(answer, joint=rule)
         report.update(schema="factory-fitted-impact/v1", bands=rule.bands)
         return report, rounds
 

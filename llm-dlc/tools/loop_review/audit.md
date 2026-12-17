@@ -64,6 +64,8 @@ Use the reported **collection SHA-256** from a trusted source.
 A [standalone reader](README.md#share-and-verify) supports the same checks with networking disabled.
 Keep the collection private. It contains real job IDs, evidence locations and times.
 An offline match establishes consistency with the pinned import.
+Missing receipt detail leaves a job unknown. If present, the detail must contain Boolean flags, a nonnegative integer skip count and a list of warning digests.
+When the receipt claims ordered positions, each gap up to the last retained step must fit within that count.
 Use both `--collection` and `--rev` in the checkout to check its contents against local Git.
 
 ```sh

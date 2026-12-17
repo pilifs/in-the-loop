@@ -72,6 +72,92 @@ Use `--job ID` for the underlying measurements or `--json` for every row.
 The page shows the fixed policy that supplied the thresholds.
 Use a new diff to test a different proposal.
 
+## Open the first missing measurement
+
+For new observations the runner can [keep every poll](../../../jobs/README.md#observe-an-earlier-threshold) of a previewed step.
+Run the same `diff` or `verify` with `--progress`. Add `--job ID` for that job's individual decisions.
+Use `--json` for the full account. The ordinary budget review keeps changed worker outcomes open.
+
+Suppose the worker polled at 295, 315, 320 and 345 seconds.
+The original threshold was 400 seconds. A preview at 300 seconds measured the worker at 315 and 345 seconds, observing a stall at the second sample.
+
+| Proposed threshold | Supported observations |
+|---|---|
+| 295 s | The first poll equals the threshold. Both samples apply, giving a stop at poll 4. |
+| 315 s | The first request moves to poll 3 at 320 s. Neither arm measured it. |
+| 320 s | The first request occurs at 345 s. This is the first observation for the proposed rule, so it cannot establish a stall. |
+
+The [engine](../../../engine/README.md#replay-a-complete-clock) checks both original decisions on the common clock.
+It reports the number of samples reused, counting a measurement with missing CPU as a sample.
+Poll numbers in the report start at one. `missingPoll` and `missingAt` identify the first measurement that needs new evidence.
+`stopPoll` and `at` identify a proposed stop. A changed stop or a missing request blocks later changes within that job.
+Other jobs continue independently. The offline reader repeats each poll directly.
+
+A complete clock can expose a missing measurement even on a step too short to stall.
+Without a complete clock, the reader uses the earlier interval and duration bounds.
+It never promotes a list of sample times to a complete clock.
+A truncated sample journal still cannot establish a complete observation.
+The producer reports the clock. Checking consistency cannot establish that it disclosed every idle poll.
+Poll times are shared with the timing evidence when packing a numbered review.
+
+## Compare stops across many proposals
+
+Use the [300 policies](README.md#compare-many-time-policies) and the same capture.
+Keep `--progress` when opening a choice. The digest includes the additional observations in each row of `factory-stall-sweep/v1`.
+A digest from a budget-only sweep checks only that earlier format. Use it without `--progress` and verify the selected receipt with `--progress` separately.
+
+```sh
+pin=d146e53908a4b6f1a9d0fe13510c4f5bddf9140ca47e97099fc98bff5129d541
+python3 "$tool" diff "$out/factory.loop" --sweep "$out/policies.json" --progress \
+    --expect-sweep "$pin" > "$out/stalls.json"
+python3 "$tool" diff "$out/factory.loop" --sweep "$out/policies.json" --progress \
+    --expect-sweep "$pin" --select 101 --html "$out/spring.html"
+```
+
+Compare the `progress` rows at choices 101 and 102. Both have five crossings.
+At 2× one step lacks measurements and blocks a later step.
+At 2.01× the recorded clocks exclude an earlier stall on all 3,398 changed steps.
+The outer `open` count still includes 1,949 changed job requests in each comparison.
+
+The six counts `short`, `same`, `stop`, `later`, `open` and `blocked` account for every changed step.
+`firstOpen` and `firstStop` name the first job with each outcome.
+`matched` counts comparisons supported by a complete preview. When present, `equivalent` counts the matches at a different threshold.
+An earlier preview and the original journal are checked together even behind a blocker.
+A comparison against a new threshold reads the shared observations only within the interval supported by the first sample.
+
+To see a measured stop, use the signed eight-job experiment from this page.
+The four proposals share a parent and all have three crossings.
+
+```sh
+key=85605f8a178c6898b914ff14b4a326863627b49bd9701e9e2f18fcf62418ef8a
+printf '%s\n' '[{},{"multiplier":1.203},{"multiplier":1.1},{"multiplier":1.202308}]' > "$out/previews.json"
+python3 "$tool" diff llm-dlc/tools/loop_review/examples/stall-preview.json --publisher "$key" \
+    --sweep "$out/previews.json" --progress \
+    --expect-sweep 70603f04e6e4f7fc6ee2917ba006b0278d29108ae7ca6e79edeef24991467567
+```
+
+Choices 1 and 3 retain all six previews including the request to stop job 4.
+Choice 4 sets the threshold exactly at the first sample of that step.
+It loses the observation and leaves the following step dependent.
+Choice 2 loses a second observation.
+An omitted poll can also rule out reuse below the preview threshold.
+
+## Check the original clock
+
+Raw histories, Git imports and signed projections use the [same recording checks](rules.py).
+A complete journal has Boolean truncation and overrun flags, a stop reason or explicit null, bounded typed samples and a final poll or null.
+A sample cannot follow the final poll. When the step wall time is known, the final poll may exceed it by at most one millisecond for rounding.
+The reader rejects a malformed raw record before comparison.
+Receipt replay and embedded question pages also check the entire recording, including previews that the selected policy would never consult.
+Recorded step indices must be positive integers in strictly increasing order. Skipped steps can leave gaps.
+A matching digest binds the bytes. The reader still checks the meaning and type of each recorded decision.
+A contradictory but well-formed stop decision on a standalone journal is a baseline violation.
+A missing, null or truncated journal contributes zero checked journals. The recorded budget can still be compared.
+
+The importer copies sample rows. Standalone journals are replayed in batches of at most 128 steps.
+A raw reader checks all supplied recordings before selecting a policy, even when a missing estimate rules out a budget comparison.
+A complete preview and live journal are checked on their shared clock. A truncated preview still leaves the complete live journal to be checked separately.
+
 ## Collect the missing observations
 
 The draft is a TOML example for an operator to inspect.

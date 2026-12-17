@@ -3,7 +3,7 @@ from collections import Counter
 import json
 import re
 
-from . import ROOT, capture, digest, encode, engine, files, impact, implementation
+from . import ROOT, capture, corpus, digest, encode, engine, files, impact, implementation, rules, timing
 import layout  # verification/layout.py, via the capture reader
 
 SCHEMA = "factory-runner-case/v1"
@@ -18,33 +18,22 @@ def _inputs(row):
     if "timeout" in after:
         yield encode(implementation.budget_input(fact))
         for step in fact["steps"]:
-            yield encode(("step", after["timeout"], step["explicit"]))
+            if rules.calls_step(step["explicit"]):
+                yield encode(("step", after["timeout"], step["explicit"]))
     if type(after.get("warning")) is bool:
         yield encode(implementation.warning_input(fact))
 
 
 def _cover(rows, required=()):
     """Keep required interactions, then cover the remaining typed inputs, rarest first."""
-    providers = {}
-    for key, items in rows.items():
-        for item in items:
-            providers.setdefault(item, []).append(key)
-    remaining, selected = set(providers), list(required)
-    for key in required:
-        remaining.difference_update(rows[key])
-    for item in sorted(providers, key=lambda k: (len(providers[k]), k)):
-        if item in remaining:
-            key = min(providers[item], key=lambda k: (-len(rows[k] & remaining), k))
-            selected.append(key)
-            remaining.difference_update(rows[key])
-    counts = Counter(call for key in selected for call in rows[key])
-    kept = []
-    for key in reversed(selected):
-        if key not in required and all(counts[c] > 1 for c in rows[key]):
-            counts.subtract(rows[key])
-        else:
-            kept.append(key)
-    return sorted(kept), dict(Counter(json.loads(k)[0] for k in providers))
+    names = sorted(rows)
+    fixed = set(required)
+    if not fixed.issubset(rows):
+        raise ValueError("required runner case is outside the supplied receipts")
+    groups = [rows[k] for k in names]
+    kept, _ = corpus.regression(groups, required=[i for i, name in enumerate(names) if name in fixed])
+    calls = set().union(*groups)
+    return [names[i] for i in kept], dict(Counter(json.loads(k)[0] for k in calls))
 
 
 def _protected(report):
@@ -72,7 +61,7 @@ def _stall_evidence(report):
         rule = ExactRule(policy, report["bands"])
         exempt = [f["id"] for f in facts if not f.get("gap") and rule.terms(f) is engine.DEFAULT]
     start = dict(engine.DEFAULT, multiplier=1.0, keep=policy["keep"], keepJobs=exempt, allow=policy["allow"])
-    group = window.cohort(engine.review(history, report["historySha256"], start))
+    group = window.cohort(timing.review(history, report["historySha256"], start))
     if not group["jobs"]:
         return None
     crossings = {row["id"]: [s["index"] for s in row["steps"] if s["crossed"]] for row in report["rows"]

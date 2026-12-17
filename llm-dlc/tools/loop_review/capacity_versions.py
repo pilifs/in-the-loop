@@ -1,9 +1,9 @@
 """Rebuild the versions behind local resource admissions without running historical code."""
+import ast
 import hashlib
-import re
-import subprocess
 
-from .worker_version import _CORE, _EXTRA, _VERIFY
+from . import runner_inventory
+from .rules import CLOCK_CONTRACT
 
 
 # The combinations of jobs/pipeline.py and all workload modules at the runner
@@ -46,81 +46,175 @@ _RECORDED = {
 }
 
 
-def _layout(tree, commit):
-    listing = tree._git_bytes("ls-tree", "-rlz", commit, "--", "jobs", "verification/schema", *_VERIFY, *_EXTRA)
-    files = {}
-    for row in filter(None, listing.split(b"\0")):
-        meta, name = row.split(b"\t", 1)
-        path = name.decode()
-        if path not in _VERIFY + _EXTRA and (not _CORE.fullmatch(path) or path.rsplit("/", 1)[1].startswith("test_")):
+def project(inventory):
+    if inventory is None:
+        return dict(digests=[], gate=None)
+    if inventory.recorded in _RECORDED:
+        return dict(digests=[inventory.expanded], gate="recorded")
+    if inventory.gate in _LEGACY_CORE:
+        return dict(digests=[inventory.core], gate="legacy")
+    if inventory.gate in _LEGACY_EXPANDED:
+        return dict(digests=[inventory.expanded], gate="legacy")
+    return dict(digests=inventory.digests, gate=None)
+
+
+# The scoped contract retains the entire admission program and every
+# workload byte. These separate commands do not run during local admission.
+# Check ordinary, inert definitions before excluding them. No decorators,
+# default expressions, annotations or new top-level statements can hide here.
+_SEPARATE = {"cmd_collect", "collect_locked", "write_index", "cmd_resolve",
+             "keeper_scope", "keeper_inventory", "result_indexes"}
+
+
+def _option(prior, statement):
+    """Only plain CLI declarations with literal arguments in another command."""
+    match prior:
+        case ast.Assign(targets=[ast.Name(id="p")], value=ast.Call(
+                func=ast.Attribute(value=ast.Name(id="sub"), attr="add_parser"),
+                args=[ast.Constant(value="resolve" | "collect")])):
+            command = prior.value.args[0].value
+        case _:
+            return False
+    if not isinstance(statement, ast.Expr) or not isinstance(statement.value, ast.Call):
+        return False
+    call = statement.value
+    if not (isinstance(call.func, ast.Attribute) and call.func.attr == "add_argument"
+            and isinstance(call.func.value, ast.Name) and call.func.value.id == "p"
+            and len(call.args) == 1 and isinstance(call.args[0], ast.Constant)
+            and call.args[0].value == "--keeper"):
+        return False
+    if not all(isinstance(k.value, ast.Constant) and isinstance(k.value.value, str) for k in call.keywords):
+        return False
+    options = {k.arg: k.value.value for k in call.keywords}
+    if len(options) != len(call.keywords):
+        return False
+    options.pop("help", None)
+    return options == ({"action": "store_true"} if command == "collect" else {"metavar": "DIGEST"})
+
+
+def _help(statement):
+    """Only these two strings vary. The calls, options and other arguments stay pinned."""
+    match statement:
+        case ast.Expr(value=ast.Call(
+                func=ast.Attribute(value=ast.Name(id="p"), attr="add_argument"),
+                args=[ast.Constant(value="--session" | "--from-file")],
+                keywords=[ast.keyword(arg="help", value=ast.Constant(value=str()) as text)])):
+            return text
+
+
+def _program(raw, program, *, exclude_submission=False):
+    """Mask unrelated statements using syntax boundaries, preserving all other bytes."""
+    lines = raw.split(b"\n")
+    omit, seen = set(), set()
+    for node in program.body:
+        if not isinstance(node, ast.FunctionDef):
             continue
-        mode, kind, oid, size = meta.split()
-        if kind != b"blob" or mode not in (b"100644", b"100755") or "\n" in path or path in files:
-            raise ValueError("unexpected runner source entry")
-        files[path] = oid, int(size)
-    if "jobs/pipeline.py" not in files or sum(size for _, size in files.values()) > 8 << 20:
-        raise ValueError("missing or oversized runner inventory")
-    return tuple(sorted(files.items()))
+        if exclude_submission and node.name in {"submitted_by", "submitting_run", "setup_submission"}:
+            # Preserve every byte up to and including the function header.
+            # These bodies run when producing requests, never when deciding
+            # which recorded requests fit or when a step should time out.
+            first = node.body[0].lineno
+            if first <= node.lineno or node.name in seen or node.decorator_list:
+                return None
+            seen.add(node.name)
+            omit.update(range(first - 1, node.end_lineno))
+        elif node.name in _SEPARATE or exclude_submission and node.name == "submission_turn":
+            arguments = node.args
+            if (node.name in seen or node.decorator_list or node.returns or getattr(node, "type_params", ())
+                    or arguments.defaults or arguments.kwonlyargs or arguments.posonlyargs or arguments.vararg
+                    or arguments.kwarg or any(a.annotation for a in arguments.args)
+                    or len({a.arg for a in arguments.args}) != len(arguments.args)):
+                return None
+            seen.add(node.name)
+            end = node.end_lineno
+            while end < len(lines) and lines[end] == b"":
+                end += 1
+            omit.update(range(node.lineno - 1, end))
+        elif node.name == "main":
+            for prior, statement in zip(node.body, node.body[1:]):
+                if exclude_submission and (text := _help(statement)) and text.lineno == text.end_lineno:
+                    line = lines[text.lineno - 1]
+                    lines[text.lineno - 1] = line[:text.col_offset] + b'""' + line[text.end_col_offset:]
+                if not _option(prior, statement):
+                    continue
+                # The declaration occupies a whole line immediately after
+                # selecting a parser. Preserve that selection in the digest.
+                line = lines[statement.lineno - 1]
+                if (statement.lineno == statement.end_lineno == prior.end_lineno + 1
+                        and statement.col_offset == 4 and statement.end_col_offset == len(line)):
+                    omit.add(statement.lineno - 1)
+    if not {"cmd_collect", "collect_locked", "cmd_resolve", "write_index"} <= seen:
+        return None
+    return b"\n".join(line for i, line in enumerate(lines) if i not in omit)
 
 
-def _version(tree, layout, blobs):
-    if sum(map(len, blobs.values())) > 32 << 20:
-        blobs.clear()
-    needed = sorted({oid for _, (oid, _) in layout} - blobs.keys())
-    if needed:
-        raw = tree._git_bytes("cat-file", "--batch", input_bytes=b"\n".join(needed) + b"\n")
-        pos = 0
-        for oid in needed:
-            start = raw.index(b"\n", pos) + 1
-            given, kind, size = raw[pos:start].split()
-            pos = start + int(size) + 1
-            if given != oid or kind != b"blob" or raw[pos-1:pos] != b"\n":
-                raise ValueError("incomplete runner source")
-            blobs[oid] = raw[start:pos-1]
-    core, expanded, gate = hashlib.sha256(), hashlib.sha256(), hashlib.sha256()
-    recorded = hashlib.sha256()
-    for path, (oid, size) in layout:
-        data = blobs[oid]
-        if len(data) != size:
-            raise ValueError("runner source length mismatch")
-        entry = f"{path}\0{size}\0".encode() + data
-        expanded.update(entry)
-        if path not in _EXTRA:
-            core.update(entry)
-        if path == "jobs/pipeline.py" or path.startswith("jobs/workloads/"):
-            gate.update(entry)
-            recorded.update(entry)
-        elif path in ("jobs/runner_capacity.py", "jobs/worker_slots.py"):
-            recorded.update(entry)
-    if recorded.hexdigest() in _RECORDED:
-        return dict(digests=[expanded.hexdigest()], gate="recorded")
-    if gate.hexdigest() in _LEGACY_CORE:
-        return dict(digests=[core.hexdigest()], gate="legacy")
-    if gate.hexdigest() in _LEGACY_EXPANDED:
-        return dict(digests=[expanded.hexdigest()], gate="legacy")
-    return dict(digests=sorted({core.hexdigest(), expanded.hexdigest()}), gate=None)
+def _signature(files, program):
+    if program is None:
+        return None
+    h = hashlib.sha256(b"itl-local-admission/v1\0")
+    for path in sorted(files):
+        if path == "jobs/pipeline.py":
+            source = program
+        elif path.startswith("jobs/workloads/") or path in ("jobs/worker_slots.py", "jobs/runner_capacity.py"):
+            source = files[path]
+        else:
+            continue
+        h.update(f"{path}\0{len(source)}\0".encode())
+        h.update(source)
+    return h.hexdigest()
+
+
+# The reviewed programs at c5298419bd6a and 0f2fbeba6f18 respectively.
+# Exact historical inventories keep their original wire representation.
+_CONTRACTS = {
+    CLOCK_CONTRACT: "recorded",
+    "ea8c63af48c4c93859f467c8f52a819f74a238e83196db6c19971ce08dbc5890": "legacy",
+    "8d2eb88da701bc1bae894d61163886c888b236d08e54d7ed121e25c6a89ec10b": "recorded",
+}
+
+
+# The CLOCK_CONTRACT program, with only submitter metadata factored out.
+# This recognizes the same review interface across job provenance changes.
+_CLOCK_SCOPE = "f3db8225ceaa3ec739d83fe00d6759335f1069d7da98a17b5baf89c896bfa8b9"
+
+
+def _contract(files):
+    raw = files["jobs/pipeline.py"]
+    if len(raw) > 1 << 20 or b"\r" in raw:
+        return None
+    try:
+        program = ast.parse(raw.decode("utf-8"))
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+    original = _signature(files, _program(raw, program))
+    if original is None or original in _CONTRACTS:
+        return original
+    if _signature(files, _program(raw, program, exclude_submission=True)) == _CLOCK_SCOPE:
+        return CLOCK_CONTRACT
+    return original
+
+
+def inventories(tree, commits, *, sources=(), marker=None):
+    """Keep the exact code digest independent of local rule recognition."""
+    checked = {}
+
+    def identify(inventory, files):
+        version = project(inventory)
+        if version["gate"] is None:
+            key = inventory.recorded
+            if key not in checked:
+                checked[key] = _contract(files)
+            pin = checked[key]
+            if pin in _CONTRACTS:
+                version = dict(gate=_CONTRACTS[pin], digests=[inventory.expanded],
+                               contract="itl-local-admission/v1", contractSha256=pin)
+        return inventory, version
+
+    return runner_inventory.read(tree, commits, sources=sources, marker=marker, project=identify)
 
 
 def read(tree, commits):
-    """Use capture.LocalTree for local-only Git reads. A missing tree leaves just its own gap."""
-    results = {c: dict(digests=[], gate=None) for c in commits if isinstance(c, str)}
-    candidates = [c for c in results if re.fullmatch("[0-9a-f]{40}", c)]
-    if not candidates:
-        return results
-    try:
-        rows = tree._git_bytes("cat-file", "--batch-check=%(objectname) %(objecttype)",
-                               input_bytes="".join(c + "\n" for c in candidates).encode())
-    except (OSError, subprocess.CalledProcessError):
-        return results
-    versions, blobs = {}, {}
-    for commit, row in zip(candidates, rows.splitlines()):
-        if row != (commit + " commit").encode():
-            continue
-        try:
-            layout = _layout(tree, commit)
-            if layout not in versions:
-                versions[layout] = _version(tree, layout, blobs)
-            results[commit] = versions[layout]
-        except (ValueError, OSError, subprocess.CalledProcessError):
-            continue
-    return results
+    """A missing tree leaves just its own gap."""
+    keys = dict.fromkeys(c for c in commits if isinstance(c, str))
+    index = inventories(tree, keys)
+    return {key: index[key][1] if key in index else project(None) for key in keys}

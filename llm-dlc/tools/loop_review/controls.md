@@ -206,8 +206,16 @@ Changing the proposal in the browser compares the **same answers** to another se
 The original registration stays visible.
 
 The [checkout](control_source.py) registers the proposal, source, program digest and ordered input digest under a fresh local key before starting a [separate process](exchange.py) without the checkout or network.
-The [adapter](finite_calls.py) restores input key order and passes one object twice for a self-control.
-It uses the public caller’s equality and substring semantics.
+The [original process adapter](finite_calls_v1.py) restores input key order and passes one object twice for a self-control.
+The [admission check](finite_calls.py) compares each original prediction and reading by JSON type, including nested effects.
+A fragment prediction requires all its named effects. A missing effect cannot satisfy a prediction of null.
+Python considers `true`, `1` and `1.0` equal. A comparison stops if that equality could change a match or conceal a changed control prediction.
+A self-control must also describe the same input in both positions.
+The same checks apply to unsigned comparisons, generated calls, fresh readings and saved regressions.
+
+The original report's `readerSha256` identifies the [v1 decision reader](controls_v1.py).
+The program and regression pins still identify the original adapter.
+Admission can withhold a comparison. It cannot change a previously signed decision or attest to how arbitrary candidate code compares its own values.
 The rule must be deterministic and leave arguments alone. This exchange checks only the returned verdict and per-side decisions used by the publisher.
 The diagnostic reason stays visible. A local signature attests to the reported exchange. It gives no independent assurance about the host or the imported jobs.
 
@@ -272,8 +280,9 @@ It checks the qualified questions, primary outcomes and observed findings.
 One question in Commons Codec #434, `RT.5`, has to stay open at this point.
 A later finite-domain qualifier supplies its published verdict.
 
-This check requires no Git access, signature keys or saved private comparison.
-The original source bytes in `verification/projects` are pinned. A replacement or removal of a file in the case needs the original input retained for this test.
+The default check reads the 234 original files in one local Git batch at the [reference commit](impact.py) before offline replay.
+It disables lazy fetching and requires the original objects locally. Later changes to the same review paths leave the regression intact.
+With a signed review and `--evidence`, the reader takes the same subset from the verified inventory.
 New assessments do not enter the case automatically.
 
 ### Draft a reviewed change

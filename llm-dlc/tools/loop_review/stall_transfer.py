@@ -10,22 +10,13 @@ def origins(nodes, questions, changed, added):
     Include changes below another change. Restoring the upstream input alone
     still leaves a different downstream request.
     """
-    masks = {}
-
-    def inputs(row):
-        mask = 0
-        for parent in row["needs"]:
-            mask |= masks[parent]
-        return mask
-
-    for key in path_graph.order(nodes):
-        mask = inputs(nodes[key])
-        if key in changed:
-            mask |= 2 if nodes[key]["id"] in added else 1
-        masks[key] = mask
+    new = {key for key in changed if nodes[key]["id"] in added}
+    masks = dict(path_graph.order(nodes).propagate(set(changed) - new, new))
     groups = dict(oldOnly=[], newOnly=[], both=[])
     for index, q in enumerate(questions):
-        mask = inputs(q)
+        mask = 0
+        for key in q["needs"]:
+            mask |= masks[key] & 3
         if mask:
             groups[("oldOnly", "newOnly", "both")[mask - 1]].append(index)
     return groups
@@ -68,7 +59,7 @@ def compare(plan, first, prior, history, report):
     """Keep both input inventories visible. Losing or rewriting evidence fails the check."""
     before = {f["id"]: f for f in first["jobs"]}
     after = {f["id"]: f for f in history["jobs"]}
-    kinds = {k: recheck._change(before.get(k), after.get(k)) for k in sorted(before.keys() | after.keys())}
+    kinds = recheck.changes(first["jobs"], history["jobs"])
     added = after.keys() - before.keys()
     lost = [key for key, kind in kinds.items() if kind in ("absent", "replaced", "revised")]
     # Even a byte-identical collector record can lose a previously known

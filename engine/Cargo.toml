@@ -15,3 +15,8 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 [[test]]
 name = "event_engine"
 path = "../lib/tests/event_engine.rs"
+
+[workspace]
+members = ["bridge"]
+default-members = [".", "bridge"]
+resolver = "2"

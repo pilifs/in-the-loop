@@ -1,7 +1,7 @@
 """Compare fresh JVM readings with the values committed by the original project review."""
 import json
 
-from . import bundle, digest, encode, engine, jvm_replay
+from . import bundle, digest, encode, engine, jvm_replay, observation
 
 SCHEMA = "factory-jvm-comparison/v1"
 FINITE = "factory-jvm-comparison/v3"
@@ -54,15 +54,12 @@ def _execution(evidence, fact, publication):
     values = readings(execution, observations, runtime, pins["runtime.json"], fact["id"])
     step, = fact["steps"]
     log = evidence["step"]
+    observation.check_step(log, step, 1)
     bundle._hex(log["logSha256"])
     bundle._hex(evidence["jdkTreeSha256"])
     if (execution["revisions"] != publication["revisions"] or execution["url"] != publication["url"]
             or execution["planSha256"] != publication["planSha256"] or fact["status"] != "passed"
-            or type(step["index"]) is not int or step["index"] != 1 or step["explicit"] is not None or not engine.number(step["wall"])
-            or log["network"] != "none" or log["door"] != "closed" or log["status"] != "passed"
-            or type(log["exit"]) is not int or log["exit"] or log["stoppedFor"] is not None
-            or type(log["overran"]) is not bool or log["overran"] != step.get("overranTimeout", log["overran"])
-            or step.get("stoppedFor")):
+            or step["explicit"] is not None or log["door"] != "closed" or log["status"] != "passed" or log["exit"]):
         raise ValueError("different registration or incomplete JVM comparison")
     name, = observations["deployments"]
     meta = dict(executionSha256=pins["execution.json"], observationsSha256=pins["observations.json"],

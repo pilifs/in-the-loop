@@ -21,8 +21,9 @@ def _versions(tree, history, inputs, recorded):
         return admission_capture.runner_versions(tree, history, inputs)
     ordinary = [fact for fact in history["jobs"] if fact.get("runnerCommit") not in recorded]
     versions = admission_capture.runner_versions(tree, {"jobs": ordinary}, inputs)
+    by_ancestor = worker_version.read_many(tree, (source["ancestor"] for source in recorded.values()))
     for commit, source in recorded.items():
-        version = worker_version.read(tree, source["ancestor"])
+        version = by_ancestor[source["ancestor"]]
         if digest(encode(version)) != source["versionSha256"]:
             raise ValueError(f"recorded runner sources differ for {commit}")
         versions[commit] = version

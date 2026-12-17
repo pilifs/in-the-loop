@@ -2,14 +2,12 @@
 from collections import Counter
 import json
 
-from . import ROOT, digest
-from .capture import LocalTree
+from . import ROOT, digest, proof_fork
+from .pinned import LocalTree
 
 FIRST = "verification/experiments/java-pr-proof-transfer-20/first"
 ROSTER = FIRST + "/ordinary.json"
-ROSTER_SHA256 = "e7da8947806eaa8a7202e314b1a6b27b18690747b981b7d214eae0c6669f5004"
 COSTS = FIRST + "/ordinary-costs.json"
-SHA256 = "10e5b6a79f4aa83aecbc6d877e207f4106d1af939df30865852d4e8e52518360"
 
 
 def _base(case, start, stage, info, published):
@@ -36,9 +34,10 @@ def _base(case, start, stage, info, published):
 def read(git, groups):
     """Read one frozen cohort. Its whole-session meters and private prompt files stay out of the join."""
     files = git.read_many([ROSTER, COSTS])
-    for path, pin in ((ROSTER, ROSTER_SHA256), (COSTS, SHA256)):
-        if path not in files or digest(files[path]) != pin:
-            raise ValueError(f"missing or changed transfer study evidence at {path}")
+    pins = dict(rosterSha256=digest(files[ROSTER]) if ROSTER in files else None,
+                costsSha256=digest(files[COSTS]) if COSTS in files else None)
+    if proof_fork.study_gap(pins):
+        return {}, pins
     roster = json.loads(files[ROSTER])["rows"]
     costs = json.loads(files[COSTS])
     if costs["costUnit"] != "USD cents as reported by the watcher":
@@ -77,4 +76,4 @@ def read(git, groups):
             info.update(position=row["position"], legs=len(legs))
             _base(case, group[stage, "start"][1], stage, info, comparisons[path])
             by_stage[stage] = info
-    return result
+    return result, pins

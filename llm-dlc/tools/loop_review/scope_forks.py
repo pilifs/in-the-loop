@@ -1,34 +1,71 @@
 """Explore question targets on one verified registration without reusing any candidate answers."""
 import json
 
-from . import digest, encode, engine, paths, question_scope, scope_minimum
+from .timing import representable, terms
+from . import digest, encode, engine, native, paths, question_scope, scope_minimum, stall_fit, timing
 
 SCHEMA = "factory-question-fork/v1"
 CHECK_INTERVAL = 32
 
 
-def _exposure(study, rule):
+def _prepare(study):
+    """Bind exact input classes to a checked baseline and a single broad policy."""
+    if not native.library():
+        return None
+    rows, facts, classes = [], [], {}
+    policy = study.original["policy"]
+
+    if not all(map(representable, terms(policy))):
+        return None
+    for row in study.original["rows"]:
+        if row["planGap"]:
+            continue
+        fact = row["evidence"]
+        estimate, override = fact["estimate"], fact["explicit"]
+        before, allowed = row["before"]["timeout"], row["after"]["timeout"] if row["open"] else None
+        # Keep arbitrary precision, negative zero and legacy spellings on the
+        # reference path. Never collapse two distinct input classes to f64.
+        if any(v is not None and not representable(v) for v in (estimate, override, fact["ceiling"], before, allowed)):
+            return None
+        key = fact["purpose"], estimate
+        rows.append((classes.setdefault(key, len(classes)), estimate, override, fact["ceiling"], before, allowed))
+        facts.append(fact)
+    index = native.Budget({"Budget": [terms(engine.DEFAULT), terms(policy), rows]})
+
+    def selected(rule):
+        if type(rule) is not question_scope.ExactRule or terms(rule.policy) != terms(policy):
+            raise ValueError("budget selection differs from the indexed policy")
+        ids = [classes[purpose, v] for purpose, values in rule.bands.items() for v in values]
+        return [facts[i] for i in index.select(ids)]
+
+    return selected
+
+
+def _exposure(study, rule, selected=None):
     """Only requests changed by the broad proposal can survive a narrower estimate guard.
 
     Inspect every supported limit. Re-run the original time engine on the retained edits
     alone. This projection feeds the graph and stall checks and is never a time receipt.
     """
-    jobs = []
-    for row in study.original["rows"]:
-        if row["planGap"]:
-            continue
-        fact = row["evidence"]
-        terms = rule.terms(fact)
-        before = row["before"]["timeout"]
-        after = engine.limit(fact, terms)
-        if float(after) == float(before):
-            continue
-        if terms is not rule.policy or not row["open"] or after != row["after"]["timeout"]:
-            raise ValueError("guard would introduce a new worker request")
-        jobs.append(fact)
+    if selected:
+        jobs = selected(rule)
+    else:
+        jobs = []
+        for row in study.original["rows"]:
+            if row["planGap"]:
+                continue
+            fact = row["evidence"]
+            terms = rule.terms(fact)
+            before = row["before"]["timeout"]
+            after = engine.limit(fact, terms)
+            if float(after) == float(before):
+                continue
+            if terms is not rule.policy or not row["open"] or after != row["after"]["timeout"]:
+                raise ValueError("guard would introduce a new worker request")
+            jobs.append(fact)
     if not jobs:
         return dict(rows=[], summary=dict(open=0, crossings=0, crossingPasses=0, unexpected=0, violations=0))
-    time = engine.review(dict(study.history, jobs=jobs), None, rule.policy)
+    time = timing.review(dict(study.history, jobs=jobs), None, rule.policy)
     if time["summary"]["open"] != len(jobs) or time["summary"]["violations"]:
         raise ValueError("retained requests differ from their replay")
     return time
@@ -46,15 +83,19 @@ def _check(fork, full):
 class Trials:
     def __init__(self, comparison):
         study = self.study = comparison.study
+        self.resolve = question_scope.selectors_for(study.start["questions"])
+        self.clocks = stall_fit.clocks(study.original)
         self.index = question_scope.index(study.start, study.ordered, study.original, [])
         # Zero can compare equal with opposite signs. The full engine hashes
         # the signed float in the request, so keep that rare case on its path.
         self.full_only = any(row["before"].get("timeout") == 0 and
                              engine.request(row["evidence"], float(engine.limit(row["evidence"], engine.DEFAULT)))
                              != row["recordedRequest"] for row in study.original["rows"])
+        self.selected = None if self.full_only else _prepare(study)
         self.jobs = {"job/" + row["id"]: row for row in study.original["rows"]}
         all_targets = range(len(study.start["questions"]))
-        _, self.all_rules = question_scope.narrow(dict(self.index, target=all_targets), study.original["policy"])
+        self.choices = question_scope.Choices(self.index)
+        _, self.all_rules = self.choices.narrow(all_targets, study.original["policy"])
         # The signed registration already went through ordinary full replay.
         initial = comparison.target
         scope = initial["scope"]["proposal"]
@@ -68,9 +109,10 @@ class Trials:
             return study._compare(target, "rule", objective=objective, implementing=True)
         report = dict(study.start, selected="rule", scope=dict(self.index, target=target))
         scope = report["scope"]
-        _, _, rule = question_scope.rules(scope, report["nodes"], study.ordered, study.original, objective)
-        time = _exposure(study, rule)
-        choice = paths._choice(report, study.ordered, study.launches, study.original, time, None)
+        _, _, rule = question_scope.rules(scope, report["nodes"], study.ordered, study.original, objective,
+                                         clocks=self.clocks, choices=self.choices)
+        time = _exposure(study, rule, self.selected)
+        choice = paths._choice(study.ordered, study.launches, study.original, time, None)
         if minimum := scope.get("minimum"):
             choice["protection"] = scope_minimum.protection(minimum, choice, time)
         report["choices"] = {"rule": choice}
@@ -103,6 +145,8 @@ class Trials:
             return dict(kind="questions", questions=[dict(index=i, case=q["case"], id=q["id"], verdict=q["verdict"],
                                                            state=self.index["baseline"][i])
                                                      for i, q in enumerate(questions)])
+        if set(data) == {"tradeoffs"}:
+            return dict(kind="tradeoffs", prices=question_scope.tradeoffs(study, data["tradeoffs"], choices=self.choices))
         objective = data.get("minimize")
         audit = data.get("audit", False)
         suggest = data.get("suggest", False)
@@ -116,7 +160,7 @@ class Trials:
             selectors = data["reopen"]
             if not isinstance(selectors, list) or not selectors or not all(isinstance(k, str) for k in selectors):
                 raise ValueError("expected a nonempty list of question selectors")
-            target = question_scope.select(questions, selectors)
+            target = self.resolve(selectors)
         else:
             target = data["target"]
             if (not isinstance(target, list) or any(type(i) is not int or not 0 <= i < len(questions) for i in target)
@@ -126,7 +170,7 @@ class Trials:
         self.count += 1
         pin = None
         if audit or self.count % CHECK_INTERVAL == 0:
-            full, _ = study._compare(target, "rule", objective=objective)
+            full, _ = study._compare(target, "rule", objective=objective, audit=True)
             _check(fork, full)
             pin = digest(encode(full))
         scope = fork["scope"]["proposal"]
@@ -151,7 +195,7 @@ class Trials:
                     protection=choice.get("protection"), changed=choice["changed"], shadowed=choice["shadowed"])
 
 
-def serve(review, branch, source, output):
+def serve(review, branch, source, output, *, compare_peer=None):
     """One local pipe, no external requests. A malformed request cannot edit the next fork."""
     trials = Trials(review.cases[0][1])
     study = trials.study
@@ -174,7 +218,19 @@ def serve(review, branch, source, output):
     for i, line in enumerate(source, 1):
         try:
             data = json.loads(line)
-            if isinstance(data, dict) and set(data) in ({"compare"}, {"pick"}):
+            if isinstance(data, dict) and set(data) == {"review"}:
+                item = data["review"]
+                if compare_peer is None:
+                    raise ValueError("select --attempt to compare signed reviews")
+                if (not isinstance(item, dict) or set(item) != {"reference", "sha256", "attempt"} or not isinstance(item["reference"], str)
+                        or not item["reference"].startswith('{"registration":')):
+                    raise ValueError("supply an inline signed reference, journal sha256 and attempt")
+                try:
+                    pair = compare_peer(item["reference"].encode("ascii"), item["sha256"], item["attempt"])
+                except (KeyError, TypeError, AttributeError, IndexError, OverflowError) as exc:
+                    raise ValueError("invalid signed review") from exc
+                result = dict(kind="reviewComparison", comparison=pair)
+            elif isinstance(data, dict) and set(data) in ({"compare"}, {"pick"}):
                 from . import precision
                 if planner is None:
                     planner = precision.Planner(review)

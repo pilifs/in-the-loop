@@ -49,7 +49,7 @@ def _counts(job, spec, step, raw):
         raise ValueError("task summary differs from the requested revision")
     unmet = evidence.kept(promise, tests)
     code = step["exitCode"]
-    if (type(code) is not int or type(summary["buildExit"]) is not int or step["expectExit"] != [0]
+    if (type(code) is not int or type(summary["buildExit"]) is not int or encode(step["expectExit"]) != b"[0]"
             or tests["unmet"] != unmet or step.get("unmet", []) != unmet
             or step["status"] != ("failed" if code or unmet else "passed")
             or not code and summary["buildExit"] != 0):
@@ -72,10 +72,11 @@ def collect(git, job, result, refs, *, comparison=False):
     prepared, = result["readiness"]
     steps = []
     for i, (spec, step) in enumerate(zip(job["steps"], result["steps"], strict=True), 1):
-        if (step["index"] != i or step["name"] != spec["name"] or step["run"] != spec["run"]
+        if (type(step["index"]) is not int or step["index"] != i or type(step["exitCode"]) is not int
+                or step["name"] != spec["name"] or step["run"] != spec["run"]
                 or step["cwd"] != spec.get("cwd", ".") or step.get("phase") != ("other" if comparison else "test")
                 or step["status"] not in ("passed", "failed") or step["stoppedFor"] is not None
-                or type(step["overranTimeout"]) is not bool or step["cancelled"] or step["timedOut"]):
+                or type(step["overranTimeout"]) is not bool or step["cancelled"] is not False or step["timedOut"] is not False):
             raise ValueError("branch test step missing, stopped or different")
         network = step["network"]
         door = network.get("door", {})
@@ -88,7 +89,7 @@ def collect(git, job, result, refs, *, comparison=False):
             raise ValueError("expected the full log for this step")
         path = receipt.removesuffix("result.json") + log["path"]
         raw = git.read_many([path]).get(path)
-        if raw is None or len(raw) != log["bytes"] or digest(raw) != log["sha256"]:
+        if raw is None or type(log["bytes"]) is not int or len(raw) != log["bytes"] or digest(raw) != log["sha256"]:
             raise ValueError("branch step log digest mismatch")
         if comparison and (step["exitCode"] != 0 or step["status"] != "passed"):
             raise ValueError("the public JVM comparison did not finish successfully")

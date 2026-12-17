@@ -69,7 +69,18 @@ Treat all outputs including the HTML and answers as private.
 The [reference](time_v1.py) preserves the exact original runner bytes named by version 1 receipts.
 Historical replay uses this revision even in an edited checkout.
 The [comparison](impact.py) accepts trusted Python source, including a separate `--timeout-policy FILE`.
-It checks for changes outside the three normalized functions and their numeric defaults in that file.
+A candidate may change the bodies of `job_limit`, `step_limit` and `warn`, plus the three module defaults.
+Each default must remain a nonnegative literal exactly representable as a finite binary64 value.
+The scope check preserves the order, number, decorators and signatures of the rule definitions.
+It recognizes two versions of journal export and replay.
+The original version remains available to reconstruct signed programs.
+The checked version detaches sample rows, validates clock and byte ranges and rejects incomplete or malformed observations before comparing a final poll.
+The checker matches the parsed bodies of `StepProgress.journal`, `_seconds` and `replay` together.
+Mixing their versions or editing the poll or sampling logic fails the scope check.
+Use `--timeout-policy llm-dlc/tools/loop_review/time_v1.py` to repeat the original source comparison.
+It ignores docstrings and permits new private helper functions beginning with a single underscore.
+Use new names, no decorators, annotations or type parameters, and only literal constants as argument defaults.
+The comparison uses the parsed structure for scope alone. Even a documentation edit changes the bytes committed by the program and answer digests.
 Parsing, poll decisions, sampling and arbitrary pipeline changes need their own review.
 This check assumes pure, deterministic functions and normalized inputs.
 The [live step adapter](../../../jobs/pipeline.py) passes only the job limit and parsed override.
@@ -87,7 +98,10 @@ A change to either limit leaves the worker response open.
 Only then does the third process receive supported warning inputs and generated controls.
 A warning with a missing budget is checked in isolation and cannot supply an inbox prediction.
 An integer and a floating-point input with the same numeric value are distinct calls.
-The effective limits compare as seconds.
+The [conditional planner](../../../engine/README.md#replay-conditional-calls) groups exact arguments across jobs within a candidate.
+The worker request binds the effective limits as binary64 seconds, including the sign of zero.
+The reader rejects integers that would lose precision in this representation and requires increasing positive step indices.
+If two jobs have the same duration ratio and only one changes a step limit, the unchanged job may still use the warning. The changed job's warning remains open.
 
 Each response binds the questions and identifies both rule files.
 The reader checks argument types, count, ordering, question digests, consistent code identities and all three replies.
@@ -120,6 +134,8 @@ Review the new policy and its consequences together.
 The command writes a new file. An intentional change can include its reviewed case alongside the runner source.
 The test accepts refactors with the same answers. The full report digest records provenance for later comparison.
 To verify that provenance, regenerate the case at the original edit and compare bytes.
+If a receipt is withdrawn, regenerate with `--save-case` against the permitted replacement history and review the changed selection and coverage.
+Keep the old digest tied to its original evidence. A missing input can prevent the old question set from being reproduced.
 
 The [selector](runner_case.py) considers distinct typed calls, starting with the least common.
 It prefers a receipt covering many remaining calls, then prunes redundant selections.

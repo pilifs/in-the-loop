@@ -9,13 +9,15 @@ PORTABLE = isinstance(__loader__, zipimporter)
 ROOT = None if PORTABLE else Path(__file__).resolve().parents[3]
 if not PORTABLE:
     sys.path.insert(0, str(ROOT / "jobs"))
-# V1 receipts bind the original jobs/timeout_policy.py byte for byte. Never
-# import a working-tree candidate while reconstructing its expected answers.
-from . import time_v1 as rules  # noqa: E402
+
+
+# Reuse the immutable configuration. JSONEncoder creates the per-document
+# cycle check and output buffers inside encode, including on concurrent calls.
+_canonical = json.JSONEncoder(sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
 def encode(value):
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("ascii")
+    return _canonical.encode(value).encode("ascii")
 
 
 def digest(raw):

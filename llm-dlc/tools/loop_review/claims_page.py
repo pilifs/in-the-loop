@@ -1,16 +1,10 @@
 """Follow a published question through precomputed alternatives without running any rule in the browser."""
-from base64 import b64encode
-from hashlib import sha256
 import json
 
-from . import encode
-from .page import STYLE
+from . import document, encode
 
 
 def render(report, sha):
-    def integrity(text):
-        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
-
     def display(row):
         if row["gap"]:
             return row
@@ -22,18 +16,8 @@ def render(report, sha):
 
     choices = {k: dict(v, receipt=encode(v["receipt"]).decode() + "\n") for k, v in report["choices"].items()}
     data = dict(report, rows=[display(r) for r in report["rows"]], choices=choices, reportSha256=sha)
-    payload = encode(data).decode().replace("<", r"\u003c")
-    style = STYLE + EXTRA
-    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
-              f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Claim evidence · In the Loop</title><style>{style}</style></head>
-<body><header><div class="wrap bar"><strong>In the Loop</strong> Private review <code id="revision"></code></div></header>
-<noscript>This offline comparison requires JavaScript.</noscript>
-<main class="wrap">
+    style = document.STYLE + EXTRA
+    body = """<main class="wrap">
 <div class="headline"><h1>Can we reuse the evidence?</h1><span id="coverage"></span></div>
 <p>Changing a worker request leaves the result open even when the recorded step finished within both limits.
 Other inputs stay fixed. Verdicts describe the original runs only.</p>
@@ -62,7 +46,10 @@ Use the report digest separately to check the links to published questions.</p>
 <code id="verify" class="source"></code><div id="pins"></div>
 <p>The comparison follows the cited finite JVM observations and their handoffs. It neither rechecks a claim nor predicts a cancellation.
 Other evidence and missing links stay unknown.</p><div id="gaps"></div></details>
-</main><script id="report" type="application/json">{payload}</script><script>{SCRIPT}</script></body></html>"""
+</main>"""
+    return document.review("Claim evidence", body, data, style, SCRIPT,
+                           revision="revision",
+                           notice="This offline comparison requires JavaScript.")
 
 
 EXTRA = """

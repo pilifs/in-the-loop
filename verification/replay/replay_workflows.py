@@ -19,6 +19,17 @@ from unittest.mock import patch
 import interrupted_start
 
 HERE = Path(__file__).resolve().parent
+if HERE != Path("/replay"):
+    # Always use the trusted driver's engine. The candidate runs only inside the worker.
+    sys.path.insert(0, str(HERE.parents[1] / "llm-dlc/tools"))
+    from loop_review import corpus, digest, encode
+
+
+def contains(found, fields):
+    """The worker checks the recorded fields before it returns the full observation."""
+    return (isinstance(found, dict) and fields.keys() <= found.keys()
+            and json.dumps({k: found[k] for k in fields}, sort_keys=True, allow_nan=False)
+            == json.dumps(fields, sort_keys=True, allow_nan=False))
 
 
 def invoke(program, argv, call):
@@ -37,7 +48,8 @@ def worker(recovery):
     import brief_queue as queue
     import sync
 
-    if hasattr(queue, "queue_state") and hasattr(queue.queue_state, "QUEUE_FORMAT"):
+    version = getattr(queue.queue_state, "QUEUE_FORMAT", 0)
+    if version == 1:
         serial = itertools.count(1)
         queue.queue_state.audit_id = lambda: f"{next(serial):032x}"
         queue.queue_state.audit_time = lambda: "2026-12-01T00:00:00Z"
@@ -51,7 +63,7 @@ def worker(recovery):
             for outcome in interrupted_start.CASES}
 
     if recovery:
-        print(json.dumps(setup_cases(), sort_keys=True))
+        print(json.dumps([version, setup_cases()], sort_keys=True, allow_nan=False))
         return
     result = {}
     for case in corpus["queue"]:
@@ -76,7 +88,7 @@ def worker(recovery):
                 observed = invoke("brief_queue.py", args, lambda: queue.main(args, root=store))
             events = [json.loads(line) for line in queue.queue_state.journal_lines(store)]
             historical = [event for event in events if event["action"] != "transition"]
-            if occurred and (not historical or any(historical[-1].get(k) != v for k, v in occurred.items())):
+            if occurred and (not historical or not contains(historical[-1], occurred)):
                 raise ValueError(f"{case['name']}: emitted event disagrees with journal line {step['line']}: {events[-1:]}")
             declarations = {str(p.relative_to(store)): json.loads(p.read_bytes()) for p in sorted(store.glob("llm-dlc/loops/rounds/*/*/declaration.json"))}
             steps.append({**observed, **({"declarations": declarations} if declarations else {}), "state": json.loads(state.read_bytes()), "journal": events, "effects": effects})
@@ -184,7 +196,14 @@ def worker(recovery):
         sha = manifest["log"]["sha256"]
         actual_sha = hashlib.sha256(gzip.decompress(sync.log_path("replay", sha).read_bytes())).hexdigest()
         result[f"sync-manifest-{label}"] = {**obs, "manifest": manifest, "storedLogSha256": actual_sha}
-    print(json.dumps(result, sort_keys=True))
+    print(json.dumps([version, result], sort_keys=True, allow_nan=False))
+
+
+def unique(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("repeated field in workflow observations")
+    return result
 
 
 def replay(checkout, recovery=False):
@@ -209,7 +228,10 @@ def replay(checkout, recovery=False):
     ran = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
     if ran.returncode:
         raise SystemExit(ran.stderr or f"replay worker exited {ran.returncode}")
-    return json.loads(ran.stdout)
+    version, actual = json.loads(ran.stdout, object_pairs_hook=unique)
+    if type(version) is not int or version not in (0, 1) or type(actual) is not dict:
+        raise SystemExit("invalid workflow observations or unsupported queue format")
+    return version, actual
 
 
 def verify_sources(checkout):
@@ -220,15 +242,15 @@ def verify_sources(checkout):
         return subprocess.check_output(["git", "show", f"{rev}:{path}"], cwd=checkout)
     journal = blob(corpus["journal"]).splitlines()
     for row in [corpus["addedSetupBrief"], corpus["start"], *(step for case in corpus["queue"] for step in case["steps"] if "event" in step)]:
-        if json.loads(journal[row["line"] - 1]) != row["event"]:
+        if encode(json.loads(journal[row["line"] - 1])) != encode(row["event"]):
             raise SystemExit(f"journal line {row['line']} differs at {rev}")
     landing = corpus["landing"]
     event = json.loads(journal[landing["line"] - 1])
-    if any(event[k] != landing[k] for k in ("name", "action", "time")) or any(
-            event["blocker"][k] != landing[k] for k in ("stage", "step")):
+    if (not contains(event, {k: landing[k] for k in ("name", "action", "time")})
+            or not contains(event["blocker"], {k: landing[k] for k in ("stage", "step")})):
         raise SystemExit("historical landing refusal differs")
     for case in corpus["queue"]:
-        if "source" in case and json.loads(blob(case["source"])) != case["files"]["round.json"]:
+        if "source" in case and encode(json.loads(blob(case["source"]))) != encode(case["files"]["round.json"]):
             raise SystemExit(f"{case['source']} differs at {rev}")
     trace = corpus["trace"]
     message = subprocess.check_output(["git", "show", "-s", "--format=%B", trace["commit"]], cwd=checkout, text=True)
@@ -237,9 +259,99 @@ def verify_sources(checkout):
     for session, projection in trace["manifests"].items():
         original = json.loads(blob(f"llm-dlc/traces/{session}/manifest.json"))
         if original["title"] != projection["title"] or any(
-                original["logs"][sha].get(k) != v for sha, info in projection["logs"].items() for k, v in info.items()):
+                not contains(original["logs"][sha], info) for sha, info in projection["logs"].items()):
             raise SystemExit(f"manifest projection differs for {session}")
     print(f"corpus sources verified at {rev[:12]}")
+
+
+def load_baseline(version):
+    expected = json.loads((HERE / "workflow-baseline.json").read_bytes())
+    if version:
+        # Apply only reviewed differences to the original golden observations.
+        for change in json.loads((HERE / "workflow-v1.json").read_bytes()):
+            parent = expected
+            for key in change["path"][:-1]:
+                parent = parent[key]
+            parent[change["path"][-1]] = change["value"]
+    return expected
+
+
+def checkpoints(cases):
+    """Keep sequence order within a case and a fixed order across independent cases."""
+    for name in sorted(cases):
+        value = cases[name]
+        if not name or "/" in name:
+            raise ValueError("invalid case name")
+        if isinstance(value, list):
+            yield name, "sequence"
+            for i, observed in enumerate(value, 1):
+                yield f"{name}/{i}", observed
+        elif name.startswith("setup-start-") and isinstance(value, dict):
+            yield name, "recovery"
+            for key in interrupted_start.CHECKPOINTS:
+                if key in value:
+                    yield f"{name}/{key}", value[key]
+            extra = set(value).difference(interrupted_start.CHECKPOINTS)
+            if extra:
+                yield f"{name}/extra", {k: value[k] for k in extra}
+        else:
+            yield name, ["case", value]
+
+
+def before_repair(cases, prior, basis):
+    """Compare just the fields preserved by the two original broken experiments."""
+    changes = {}
+    for key in ("setup-start-running", "setup-start-stopped"):
+        old = prior[key]
+        fields = old["atInterruption"]
+
+        def original(disk):
+            return {k: disk[k] for k in fields}
+
+        current = dict(cases[key])
+        current["atInterruption"] = original(current["atInterruption"])
+        for label in ("firstPoll", "secondPoll"):
+            current[label] = dict(current[label], disk=original(current[label]["disk"]))
+        ref = digest(encode([basis, "before-repair", key]))
+
+        def tape(case):
+            return corpus.Tape(ref, [(k, case[k]) for k in interrupted_start.CHECKPOINTS])
+
+        changes[key] = tape(old).compare(tape(current))
+    return changes
+
+
+def audit(actual, baseline, version, recovery):
+    """Compare the complete case inventory and return an independently reproducible receipt."""
+    expected = {k: v for k, v in baseline.items() if not recovery and not k.startswith("setup-start-")}
+    expected.update(interrupted_start.expected_cases(baseline))
+    driver = ["workflow-corpus.json", "workflow-baseline.json", "replay_workflows.py", "interrupted_start.py"]
+    if version:
+        driver.append("workflow-v1.json")
+    sources = {name: digest((HERE / name).read_bytes()) for name in driver}
+    sources["standin"] = digest((HERE.parents[1] / "llm-dlc/tools/test_wave_operations.py").read_bytes())
+    inputs = dict(format=version, recovery=recovery, sources=sources)
+    schema = "factory-workflow-replay/v1"
+    basis = digest(encode([schema, inputs]))
+    reference = corpus.Tape(basis, checkpoints(expected))
+    candidate = corpus.Tape(basis, checkpoints(actual))
+    comparison = reference.compare(candidate)
+    matched = reference.root == candidate.root
+    report = dict(schema=schema, inputs=inputs, expectedCases=len(expected), observedCases=len(actual),
+                  matched=matched, comparison=comparison)
+    if matched:
+        report["beforeRepair"] = before_repair(actual, baseline, basis)
+    return report, expected
+
+
+def differences(expected, actual):
+    for name in sorted(actual.keys() | expected.keys()):
+        if name not in actual or name not in expected:
+            print(f"{name}: " + ("missing case" if name not in actual else "unexpected case"))
+        elif encode(actual[name]) != encode(expected[name]):
+            before = json.dumps(expected[name], indent=2, sort_keys=True).splitlines()
+            after = json.dumps(actual[name], indent=2, sort_keys=True).splitlines()
+            print("\n".join(difflib.unified_diff(before, after, f"recorded/{name}", f"replayed/{name}", lineterm="")))
 
 
 def main():
@@ -249,48 +361,36 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkout", type=Path, default=HERE.parents[1], help="source checkout to exercise")
     parser.add_argument("--recovery", action="store_true", help="compare interrupted setup launches to an uninterrupted launch")
-    parser.add_argument("--observed", action="store_true", help="print observations for manual comparison with a historical baseline")
-    parser.add_argument("--verify-sources", action="store_true", help="verify the recorded projections against git history")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--observed", action="store_true", help="print observations for manual comparison with a historical baseline")
+    mode.add_argument("--verify-sources", action="store_true", help="verify the recorded projections against git history")
+    mode.add_argument("--json", action="store_true", help="emit comparison roots and first differences")
+    parser.add_argument("--expect", help="require this SHA-256 of the replay report")
     args = parser.parse_args()
+    if args.expect and (args.observed or args.verify_sources):
+        parser.error("--expect requires a comparison")
     if args.verify_sources:
         verify_sources(args.checkout)
         return 0
-    actual = replay(args.checkout.resolve(), args.recovery)
+    version, actual = replay(args.checkout.resolve(), args.recovery)
     if args.observed:
         print(json.dumps(actual, indent=2, sort_keys=True))
         return 0
-    expected = json.loads((HERE / "workflow-baseline.json").read_text())
-    store = args.checkout / "llm-dlc/tools/queue_state.py"
-    if store.exists() and "QUEUE_FORMAT = 1" in store.read_text():
-        # Apply only the reviewed, intentional format and audit differences to the original golden observations.
-        for change in json.loads((HERE / "workflow-v1.json").read_bytes()):
-            parent = expected
-            for key in change["path"][:-1]:
-                parent = parent[key]
-            parent[change["path"][-1]] = change["value"]
-    # The old interrupted cases document a defect. Check the new cuts against the uninterrupted
-    # control and keep that control pinned to the recorded projection.
-    count = len(actual)
-    cases = {k: actual.pop(k) for k in list(actual) if k.startswith("setup-start-")}
-    prior = {k: expected.pop(k) for k in list(expected) if k.startswith("setup-start-")}
-    failures = interrupted_start.assess(cases, prior, show=args.recovery)
-    for failure in failures:
-        print(failure, file=sys.stderr)
-    if args.recovery:
-        return int(bool(failures))
-
-    if actual != expected:
-        for name in sorted(actual.keys() | expected.keys()):
-            if name not in actual or name not in expected:
-                print(f"{name}: " + ("missing case" if name not in actual else "unexpected case"))
-            elif actual[name] != expected[name]:
-                before = json.dumps(expected[name], indent=2, sort_keys=True).splitlines()
-                after = json.dumps(actual[name], indent=2, sort_keys=True).splitlines()
-                print("\n".join(difflib.unified_diff(before, after, f"recorded/{name}", f"replayed/{name}", lineterm="")))
+    baseline = load_baseline(version)
+    report, expected = audit(actual, baseline, version, args.recovery)
+    pin = digest(encode(report))
+    if args.expect is not None and args.expect != pin:
+        raise SystemExit("workflow comparison differs from the supplied digest")
+    if args.json:
+        sys.stdout.buffer.write(encode(dict(report, reportSha256=pin)) + b"\n")
+    elif args.recovery:
+        interrupted_start.show(actual, baseline)
+    if not report["matched"]:
+        if not args.json:
+            differences(expected, actual)
         return 1
-    if failures:
-        return 1
-    print(f"{count} workflow cases matched")
+    if not args.json and not args.recovery:
+        print(f"{len(actual)} workflow cases matched")
     return 0
 
 

@@ -63,6 +63,68 @@ Only the checkout can compare the source trees again with `--rev`.
 The package is unsigned.
 An edited package with replacement pins cannot establish its own authenticity.
 
+## Compare hundreds of proposals
+
+Use the same saved history to review a range of ceilings.
+For example, the following grid contains 300 combinations.
+The [engine](../../../engine/README.md#compare-resource-limits) checks 1,209,300 individual positions and the simultaneous groups.
+All proposals share one source requirement and one declaration of intent.
+
+```sh
+python3 - <<'PY' > "$out/ceilings.json"
+import json
+print(json.dumps([dict(workers=w, cpus=c, memoryGiB=g)
+                  for w in range(4, 14) for c in range(8, 28, 2) for g in (32, 48, 64)]))
+PY
+python3 "$tool" capacity "$out/jobs.loop" --require-source --allow test \
+  --sweep "$out/ceilings.json" \
+  --expect e5411a4e467eb4d939d8e5e6bec0754e8bb8386f5567b84f5b130df59fdac490 > "$out/trials.json"
+```
+
+Each input is an object with any subset of `workers`, `cpus` and `memoryGiB`.
+Omitted or null ceilings retain the original limits. An empty object checks the baseline.
+Use a positive integer for workers and positive finite numbers for the other limits.
+The output contains an ordered `trials` array, each with the input ceilings and a complete summary.
+The `sweepSha256` field pins the canonical JSON of the other fields, including the history digest, revision, scope, source requirement and trials.
+Use a pin from an independent source when checking another copy.
+With `--check`, even one established out-of-scope change in any trial fails the command.
+A baseline violation always fails. The summary still reports all gaps.
+An invalid proposal or incomplete calculation produces no comparison.
+
+Eight combinations in this example have no established change outside tests.
+That leaves many decisions open. Use the ordinary single-policy command above for the rows, the HTML, a counterproposal or `--require-preserved`.
+Use the same input with the standalone reader to check the results independently.
+
+The [script adapter](reservations.py) retains the v1 reference readers for the original receipts.
+Both resource commands use the same [occupancy ledger](../../../engine/README.md#establish-which-reservations-overlapped).
+It follows the runner's claim sequence even across missing clocks.
+If a claim disappears, its known finish bounds every later admission, including those after a gap.
+An impossible claim order stops the comparison.
+The [Rust admission index](../../../engine/README.md#compile-a-history-of-admissions) checks the original charges and the two memory probes for early work before accepting a comparison.
+It adds the current request after the active charges, in the runner's order.
+An inexact active sum or oversized integer uses the source reader's arithmetic.
+A contradictory baseline returns to the same reader for individual violations.
+Both readers reject clock evidence that would lose precision at microsecond resolution.
+Where subtracting the peer CPU charge first could change a whole-number packing decision, it applies the tolerance to the total and commits to that extension in the reader digest.
+For instance, with one CPU occupied and a ceiling of 1.999999999, one of two simultaneous one-CPU starts can still fit.
+Only one is certainly excluded.
+The job's own CPU request must still fit the ceiling strictly.
+
+### Read an incomplete import
+
+The comparison keeps each position, including any explicit quarantine row from the importer.
+A quarantined job has no worker evidence and remains unknown. An absent or null worker also leaves a job unknown.
+An unexplained missing job, duplicate or contradictory binding still stops the comparison.
+The source gap count refers to missing or disputed inputs. Several can concern one job.
+It appears beside the retained cohort and in each summary as `sourceGaps` when positive.
+The report then includes `subsetSha256`, the digest of the projection code.
+The history digest covers the entire original import.
+
+Use `--json`, `--job`, `--html` or `--sweep` to inspect the supported comparisons.
+On an incomplete import, `--check` and `--require-preserved` return failure even if all visible decisions still fit.
+Only a complete import can produce or verify a counterproposal.
+These resource checks apply to observed occupancy. A missing prerequisite specification can change which replacements exist, so the separate admissions command still requires its complete cohort.
+
 ## Return a counterproposal
 
 In the example, the author expected only test jobs to change.
@@ -84,7 +146,8 @@ python3 "$tool" capacity "$out/jobs.loop" --require-source --workers 8 --cpus 12
 
 Replace `--fork FILE` with `--protect-others --save-fork "$out/returned.json"` to produce the same bytes from the terminal.
 Use the original `--rev` in place of the history to verify the returned change directly from Git.
-The [reader](capacity_fork.py) replays both plans, reselects the jobs that explain each raised limit and compares the canonical bytes, including the preview.
+The [reader](capacity_fork.py) checks that the parent matches the selected history, revision, source requirement and scope before computing a counterproposal.
+It replays both plans, reselects the jobs that explain each raised limit and compares the canonical bytes, including the preview.
 The returned file cannot change the original declaration, grant permissions or raise a runner’s live limits.
 
 The calculation leaves unspecified ceilings alone.
@@ -93,6 +156,29 @@ A protected job might have been the last to start in its second, so its group co
 For incomplete histories this covers **lower bounds**.
 An unknown decision can remain unknown even when the scope check succeeds.
 No alternative appears for a missing or unrestricted scope, a contradictory baseline or when the available evidence needs no relaxation.
+
+## Compare each proposal with its relaxation
+
+Use the same grid and history as in [the original sweep](#compare-hundreds-of-proposals).
+Add `--protect-others` to check what it takes to cover the visible demand of every job outside the test scope.
+
+```sh
+python3 "$tool" capacity "$out/jobs.loop" --require-source --allow test \
+  --sweep "$out/ceilings.json" --protect-others --check \
+  --expect f4e92c4a7b92427b03bfa41a6d0495198b977899b7f20243629e50c97f057225 > "$out/paired.json"
+```
+
+The `factory-capacity-protection/v1` document keeps one trial per input in order.
+Each trial shows the original ceilings and summary alongside `covered`, which holds the returned ceilings, changed resource names and new summary.
+Unspecified ceilings appear as null. An unchanged proposal has an empty `raised` list.
+The three `witnesses` identify the first observation establishing each peak and any simultaneous group needed to explain it.
+Keep this file private. Like the original sweep, the digest covers every field except `sweepSha256`.
+
+Here 292 of 300 plans change. None of the resulting plans has an established conflict outside scope.
+Every plan still has 3,275 unknown decisions outside scope and zero confirmed preserved there.
+`--check` checks the returned plans. Adding `--require-preserved` fails if even one of them leaves preservation open.
+The review needs a consistent complete import, a restricted scope and at least one supported outside observation.
+Use the single-plan command with a trial's original ceilings to produce a returnable fork when a ceiling changed.
 
 ## Require evidence of preservation
 
@@ -118,8 +204,17 @@ A missing reservation cannot establish available capacity.
 
 ```sh
 python3 "$tool" simulate --capacity-forks --seed 42 --runs 500 \
-  --expect f71b30b915457aa973018242472ccd964f6866924f51b7848975031238addc3c
+  --expect 9d2af82db5dee4ac9f9821d0ef8588ad4f534be771794db25bc2c9ae99739f04
 ```
+
+The calibration now uses the same occupancy and counterproposal adapters as the command.
+The earlier result at `7da8183d112f` was `6e1fc6d5f6fc932385b44cd9404e0d943c68490dd992da529032869c9d42f7ba`.
+Only the source inventory changed. It adds the occupancy and reservation adapters and identifies the revised calibration and fork reader.
+All six counts agree across both versions and the standalone reader.
+
+The earlier calibration at `804ef262844e` used `f71b30b915457aa973018242472ccd964f6866924f51b7848975031238addc3c`.
+Only the counterproposal reader's source digest changed in the experiment.
+Every count reproduced, including 5,211 hidden conflicts across 364 adjusted plans.
 
 The reader derives a counterproposal twice, first with the reservations and then with only the older observations.
 It checks each relaxed limit on the complete input and tries one smaller increment on the generator’s grid.
@@ -127,12 +222,43 @@ Finally it applies the clock-based alternative to the retained reservation obser
 A preservation check that passed despite a hidden out-of-scope conflict would stop the experiment on that schedule.
 [Results and first unconfirmed admission](../../loops/getintheloop-north-star-results.md#what-the-counterproposal-cannot-establish)
 
+## Recognize a runner after a collector change
+
+The original recognized inventories keep their exact v1 encoding.
+For another source tree the [version reader](capacity_versions.py) can also check `itl-local-admission/v1`.
+It binds the admission program, all workload modules and both shared gates when present.
+It uses Python syntax boundaries to exclude ordinary top-level definitions for collection, writing the index and submitting resolutions.
+It also excludes a literal `--keeper` declaration directly after creating the collection or resolution parser.
+Decorators, executable defaults, annotations, duplicate definitions and changes to the runner path stay outside that exception.
+The importer never executes the program it reads.
+
+The contract pins derive from the legacy admission code at `c5298419bd6a` and the recording code at `0f2fbeba6f18`.
+A match by this route adds `contract` and `contractSha256` to the version entry.
+The worker must still report the exact expanded digest of its own revision.
+A second projection recognizes the existing clock and reservation rules across changes to job attribution.
+Its reference is the same program at `82e11cf38f12` with the bodies of `submitted_by`, `submitting_run` and `setup_submission` excluded.
+Their headers and all admission logic remain in scope.
+The projection also permits the plain `submission_turn` helper and changes to the literal help text of `--session` and `--from-file`.
+These exclusions apply only to recognition of the rules. The exact inventory still covers the job writer and its schemas.
+A loadable workload whose module name starts with `test_` leaves that revision unverified because the runner excludes those files from its digest.
+An unsupported combination remains unverified. A detached reader can repeat the decisions but cannot check the source tree.
+
+To check the seven later observations on the landed history, run
+
+```sh
+python3 "$tool" capacity --rev 0f2fbeba6f1805649048ad736df0a88d78c3f20c \
+  --workers 8 --cpus 12 --memory-gib 48 --require-source --allow test \
+  --expect 4cfd713d9a5898c53008a264df999a34b45e7374f0653b8b2cfa79c6b376c2b1
+```
+
+All seven have a matching source and only clock evidence. The tighter ceilings leave all seven decisions open.
+
 ## Evidence for an admission
 
-* The [version importer](capacity_versions.py) reconstructs the code inventory at the commit each worker named.
+* The [version importer](capacity_versions.py) checks the recorded gate signatures against the [source inventory](runner_inventory.py) at the commit each worker named.
   It reuses Git blobs and identical inventories and never executes historical code.
   It recognizes the runner and workload files examined for the example, and the first runner with capacity observations.
-  A new combination needs a review of its planner, reservation and admission rules before adding its digest.
+  A new admission contract needs a review of its planner, reservation and admission rules.
   With `--require-source`, unrecognized rules, missing versions and mismatched digests leave the decision open.
   An [admissions history](admissions.md) without the additional version inventory can still be used without this option.
   Such comparisons assume the reported limits and charging rule.
@@ -166,12 +292,14 @@ The shared assembly budget, disk checks and host policy remain separate.
 
 ```sh
 python3 "$tool" simulate --capacity --seed 42 --runs 500 \
-  --expect 6cb3f216d2cb0bb290c466449925e3fff655e2eac03e62fd834060b654a6d140
+  --expect 34abca3412e89a00fbbc67b6cecee5dcfdd2ff38576141de85be0bdf977bdf17
 ```
 
 The [generator](capacity_simulation.py) tracks CPU quarters, half GiB reservations and hundredths of a second.
 It admits 80 jobs per schedule with early headroom, cold builds, delayed starts, delayed releases and missing receipts.
 The reader sees both the retained claim observations and a version with only whole-second clocks and job limits.
+The experiment uses the same prepared comparison as the historical review.
+With the engine loaded, a generated schedule must compile and every returned report must agree byte for byte with independent scalar replay.
 The exact checks must recover every conflicting resource.
 Every lower bound must hold against known assignments.
 A failure identifies the first schedule and the command to regenerate it.

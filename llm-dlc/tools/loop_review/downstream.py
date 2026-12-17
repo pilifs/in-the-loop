@@ -1,22 +1,34 @@
 """Which job decisions still have their original upstream handover evidence?"""
 from collections import Counter, defaultdict
 from datetime import datetime
+import json
 
 from . import digest, encode, files
 
 
-def read(paths, history):
+def read_with_gaps(paths, history):
     jobs, sha = files.load(paths[0])
     if jobs["revision"] != history["revision"]:
         raise ValueError("use the same Git revision for both histories")
-    report = files.verify(paths[1], jobs, sha)
+    saved = json.loads(files.content(paths[1]))
+    # Reproduction checks the full report commitment. Reuse it rather
+    # than encoding the entire time history again for the launch join.
+    report = files.reproduce(saved, jobs, sha)
     if report["summary"]["violations"]:
         raise ValueError("the worker baseline has violations")
-    return join(history, report)
+    return _join(history, report, saved["reportSha256"]), jobs["sourceGaps"]
+
+
+def read(paths, history):
+    return read_with_gaps(paths, history)[0]
 
 
 def join(history, report):
     """Validate launch references once. A run name alone cannot identify a resumed leg."""
+    return _join(history, report, digest(encode(report)))
+
+
+def _join(history, report, pin):
     hashes = history["eventSha256"]
     starts = {r["sequence"]: r for r in history["starts"]}
     runs = Counter(r["run"] for r in starts.values())
@@ -59,8 +71,25 @@ def join(history, report):
                                        reason=row["reason"], open=row["open"], before=row["before"],
                                        after=row["after"], ratio=fact.get("ratio"), wall=fact.get("wall")))
     return dict(schema="factory-session-jobs/v1", total=len(report["rows"]), **gaps, groups=dict(groups),
-                historySha256=report["historySha256"], reportSha256=digest(encode(report)), policy=report["policy"],
+                historySha256=report["historySha256"], reportSha256=pin, policy=report["policy"],
                 unexpected=report["summary"]["unexpected"])
+
+
+MEASURES = ("available", "blocked", "unassessed", "assessed", "lost", "openPasses")
+
+
+def measures(items, result):
+    """A launch contributes these same observations to a single fork and a range."""
+    outcome = {"preserved": "available", "unknown": "unassessed"}.get(result, "blocked")
+    changed = sum(i["outcome"] in ("intended", "unexpected") for i in items)
+    counts = Counter(linked=len(items), changed=changed)
+    counts[outcome] = len(items)
+    if outcome == "blocked":
+        counts["lost"] = changed
+        counts["openPasses"] = sum(i["status"] == "passed" for i in items)
+    if outcome == "available":
+        counts["assessed"] = sum(i["outcome"] != "unknown" for i in items)
+    return outcome, counts
 
 
 def assess(links, report):
@@ -70,22 +99,13 @@ def assess(links, report):
         key = str(row["sequence"])
         if not (items := links["groups"].get(key)):
             continue
-        outcome = {"preserved": "available", "unknown": "unassessed"}.get(row["outcome"], "blocked")
+        outcome, contribution = measures(items, row["outcome"])
         groups[key] = dict(outcome=outcome, items=items)
-        counts[outcome] += len(items)
-        counts["linked"] += len(items)
-        changed = sum(i["outcome"] in ("intended", "unexpected") for i in items)
-        counts["changed"] += changed
-        if outcome == "blocked":
-            counts["lost"] += changed
-            counts["openPasses"] += sum(i["status"] == "passed" for i in items)
-        if outcome == "available":
-            counts["assessed"] += sum(i["outcome"] != "unknown" for i in items)
+        counts.update(contribution)
     later = sum(len(v) for k, v in links["groups"].items() if k not in groups)
     if counts["linked"] + later + sum(links[k] for k in ("unlinked", "repeated", "preparation")) != links["total"]:
         raise ValueError("job comparison lost an input")
-    totals = {k: counts[k] for k in ("linked", "blocked", "unassessed", "available", "changed",
-                                     "lost", "openPasses", "assessed")}
+    totals = {k: counts[k] for k in ("linked", "changed", *MEASURES)}
     return dict(links, **totals, groups=groups, later=later)
 
 

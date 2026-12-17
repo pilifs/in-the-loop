@@ -8,6 +8,12 @@
 use crate::{At, Rule};
 use serde::{Deserialize, Serialize};
 
+mod history;
+mod timeline;
+pub mod comparison;
+pub use history::{shared, Reading, Trace};
+pub use timeline::{Timeline, Trial};
+
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Input {
     /// Monotonic elapsed seconds since the step began.
@@ -20,20 +26,22 @@ pub enum Input {
     },
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SampleRequest {
     pub requested_at: u64,
     pub elapsed: f64,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Stop {
     Ceiling,
     Stalled,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Invalid {
+    DecisionMismatch,
+    ConflictingSample,
     BadLimits,
     BadTime,
     BadCpu,
@@ -42,7 +50,7 @@ pub enum Invalid {
     AfterStop,
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct State {
     pub last_poll: Option<f64>,
     pub overran: bool,
@@ -71,6 +79,11 @@ pub struct StepProgress {
 }
 
 impl StepProgress {
+    fn needs_sample(&self, state: &State, elapsed: f64) -> bool {
+        elapsed > self.timeout && (state.progress.is_none()
+            || elapsed - state.checked >= self.stall_window.min(30.0))
+    }
+
     /// Limits in seconds. The runner allows an unbounded ceiling.
     pub fn new(timeout: f64, ceiling: f64, stall_window: f64) -> Result<Self, Invalid> {
         if !timeout.is_finite()
@@ -117,9 +130,7 @@ impl Rule for StepProgress {
                     state.stopped = Some(Stop::Ceiling);
                 } else if elapsed > self.timeout {
                     state.overran = true;
-                    if state.progress.is_none()
-                        || elapsed - state.checked >= self.stall_window.min(30.0)
-                    {
+                    if self.needs_sample(state, elapsed) {
                         state.checked = elapsed;
                         state.pending = Some(at.offset);
                         effects.push(SampleRequest {
@@ -155,5 +166,11 @@ impl Rule for StepProgress {
             }
         }
         Ok(state.stopped)
+    }
+}
+
+impl crate::journal::SingleFlight for StepProgress {
+    fn settles(input: &Input, decision: &Self::Decision) -> bool {
+        matches!(input, Input::Sample { .. }) && decision.is_ok()
     }
 }
