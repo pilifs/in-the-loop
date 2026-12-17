@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T16:18:04.428Z",
-  "duration_seconds": 5050,
+  "ended": "2026-12-17T16:26:25.959Z",
+  "duration_seconds": 5551,
   "stats": {
     "turns": 3,
-    "api_calls": 411,
-    "tool_calls": 749,
+    "api_calls": 447,
+    "tool_calls": 811,
     "tool_errors": 12,
     "compactions": 2,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 760265,
-      "output_tokens": 161960,
-      "cache_read_input_tokens": 80458276,
+      "input_tokens": 799566,
+      "output_tokens": 181122,
+      "cache_read_input_tokens": 86523316,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 384,
-    "Bash": 339,
+    "exec": 418,
+    "Bash": 366,
     "apply_patch": 16,
     "spawn_agent": 7,
-    "followup_task": 3
+    "followup_task": 4
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -81,24 +81,24 @@
     {
       "index": 2,
       "started": "2026-12-17T16:09:13.257Z",
-      "ended": "2026-12-17T16:18:04.428Z",
+      "ended": "2026-12-17T16:26:25.959Z",
       "turns": 1,
-      "api_calls": 51,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 145777,
-        "output_tokens": 17971,
-        "cache_read_input_tokens": 5140895,
+        "input_tokens": 185078,
+        "output_tokens": 37133,
+        "cache_read_input_tokens": 11205935,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 150787
+      "peak_context_tokens": 188674
     }
   ],
   "log": {
-    "sha256": "4c1542fbaeb343f56ffd2a6bfdb7944d12c8f5509a687b8298b63ca844373422",
-    "bytes": 6249516,
-    "lines": 3326,
+    "sha256": "7ff10676c35b618aabbccd88f2317e422142b25d42e494aeec1fa44006740d6a",
+    "bytes": 6572282,
+    "lines": 3615,
     "gzip_bytes": null,
-    "cutId": "6013a3224e0c9f09fdae1abc8efdc6f636bd2e825d17f2f830fae710118d73b0",
+    "cutId": "695831d4f11c8938c98ed69a60323ae15b23b837f60d71d61eea5cd0d2b329f1",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -191,6 +191,14 @@
       "summary": "Reproduce capacity coverage with pinned runner inventories",
       "body": "Record complete matching source layouts and verify the reachable files before using an absent runner's mapping. Keep direct, attested and unavailable sources separate while preserving the original report digest. On an isolated repository the 4,038-job minimum went from 87 to the original 127 conflicts and the private import matched the direct one byte for byte. The offline reader repeated the report. All 538 selected tests passed.",
       "log_sha256": "4c1542fbaeb343f56ffd2a6bfdb7944d12c8f5509a687b8298b63ca844373422"
+    },
+    {
+      "change_id": "znmswvvmqzmpsxsutmzmorznmzmplvsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record and revisit a choice among visible results",
+      "body": "Commit the full candidate list, prefix, rule and selection atomically. Reconcile a stable decision ID after late completions. Compare earliest and listed successes, separating selection consumers from matching file consumers. All 499 selected tests passed, including 7,776 lists under two policies, malformed groups, a concurrent late result with a missing output and offline replay.",
+      "log_sha256": "7ff10676c35b618aabbccd88f2317e422142b25d42e494aeec1fa44006740d6a"
     }
   ],
   "logs": {
@@ -290,6 +298,15 @@
       "lines": 3326,
       "gzip_bytes": null,
       "cutId": "6013a3224e0c9f09fdae1abc8efdc6f636bd2e825d17f2f830fae710118d73b0",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "7ff10676c35b618aabbccd88f2317e422142b25d42e494aeec1fa44006740d6a": {
+      "url": null,
+      "bytes": 6572282,
+      "lines": 3615,
+      "gzip_bytes": null,
+      "cutId": "695831d4f11c8938c98ed69a60323ae15b23b837f60d71d61eea5cd0d2b329f1",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

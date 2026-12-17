@@ -53,7 +53,7 @@ Test with `cargo test --manifest-path engine/Cargo.toml --locked -p itl-standard
 
 ## Explicit dependencies
 
-The [workflow projection](src/workflow.rs) recognizes three optional extension topics.
+The [workflow projection](src/workflow.rs) recognizes three optional invocation extension topics.
 The v1 index still treats these as opaque. It can read the same archive without interpreting the declarations.
 The extension cause is the invocation ID. The observation and extension must share a committed group.
 The projection rejects a misplaced declaration, conflicting observations or multiple selected outputs.
@@ -79,3 +79,21 @@ It returns the parent and only those later starts needed by the selected alterna
 It reports later updates to previously incomplete invocations separately. A new prerequisite cannot use such an update.
 The projection refuses a later gap on a completed parent invocation.
 The caller still checks independence, missing inputs and output equality before reusing any observation.
+
+## Decisions over a visible set
+
+The [choice projection](src/workflow/pick.rs) recognizes one complete pick per committed group.
+Each entry has topic `0x49544c04` and names a candidate start as its cause, in declaration order.
+The seal has topic `0x49544c05` for earliest committed success or `0x49544c06` for first listed success.
+Its cause is the first candidate and its record ID names the choice.
+All entries and the seal carry SHA-256 of ASCII `itl-pick/v1`, a zero byte and compact serde JSON of the [Pick](src/workflow/pick.rs) in declaration order.
+This includes the preceding journal head, the exact outcomes, zero-based finish group numbers, gaps and the selection.
+A missing finish is pending at that boundary. Exit zero qualifies. A tie at the earliest rank stays unresolved.
+The decision lists zero-based candidate positions. A gap affects support even if the exit code is known.
+
+Use `Workflow::pick` under writer exclusion. Commit its `records` together before returning a decision.
+Only already started invocations are candidates. Duplicate terminal deliveries retain their original rank.
+A step now has an optional session. A pick step has no session or process outcome, and its context lists all the candidates.
+The step's invocation field identifies the pick itself. Its output is the winning invocation's selected digest when available.
+A consumer may use the selection value or just these bytes.
+Earlier journal records keep their v1 encoding. Workflows and trials with choices export as v2 so an older analysis cannot silently miss a decision.

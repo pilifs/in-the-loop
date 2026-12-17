@@ -277,12 +277,16 @@ The [architecture test](llm-dlc/tools/test_architecture.py) checks two boundarie
 The run controller, worker view and admission workflow read the same [run record](llm-dlc/tools/run_record.py). Its helpers also read command text and write run messages atomically. The [queue settings](llm-dlc/tools/queue_settings.py) supply entry names and insertion order. The queue controller records a stopped phase’s landing, and the [queue keeper](llm-dlc/tools/queue_keeping.py) reports a settled setup batch once.
 
 The [standalone product](engine/cli/README.md) composes replaceable [Rust packages](engine/guide.md).
-The [CLI](engine/cli/src/main.rs) owns log, run, link, withdraw, why, compare, impact, path, replay and the optional swarm simulation.
+The [CLI](engine/cli/src/main.rs) owns log, run, pick, link, withdraw, why, compare, impact, path, replay and the optional swarm simulation.
 The [local adapters](engine/adapters/README.md) read Git or saved jj revisions and forward explicitly launched commands.
 The [harness](engine/cli/src/capture.rs) records start and outcome separately and runs the foreground command even when recording fails.
 The [standard library](engine/standard/README.md) owns v1 observations, duplicate and conflict handling, and causal references.
 The [workflow projection](engine/standard/src/workflow.rs) resolves explicit context and file dependencies from the same journal groups as the observed starts and finishes.
 It reconstructs a trial at two committed heads, keeping the original outcomes separate from a later alternative and its new prerequisites.
+The [selection rule](engine/src/selection.rs) decides by earliest rank or declared list priority, retaining ties, pending candidates and missing observations.
+The [standard projection](engine/standard/src/workflow/pick.rs) binds the candidates, rule, visible journal prefix and decision to one group.
+The [pick command](engine/cli/src/pick.rs) holds the writer lock through selection and append. A stable ID reconciles retries against the original decision.
+The impact reader compares the value of each selection under a different order, transferring bytes only from an independent observed winner.
 The [sparse fork index](engine/src/dependencies/forks.rs) follows dependent occurrences, keeps missing evidence independent of changes and permits transfer at matched bytes-only observations.
 For an experiment proposal it uses a [minimum cut](engine/src/dependencies/closure.rs) to price matching outputs once across shared paths.
 The Python client checks coverage and a flow of equal value before reporting a conditional minimum. Only a separate observed match can restore support.

@@ -308,3 +308,61 @@ fn later_evidence_restores_only_supported_parent_outcomes() {
         .args([parent.trim(), head.trim(), &setup, &other, &different]).output().unwrap());
     assert_eq!(snapshot(&dir), snapshot_before);
 }
+
+#[test]
+fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let run = |args: &[&str]| {
+        let out = itl(&repo, &["run"]).args(args).output().unwrap();
+        assert!(out.status.success());
+        let log = std::str::from_utf8(&out.stderr).unwrap();
+        log.split_whitespace().skip_while(|&s| s != "invocation").nth(1).unwrap().to_string()
+    };
+    let mut late = itl(&repo, &["run", "--output", "absent", "--", "sh", "-c", "read x"])
+        .stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut note = String::new();
+    let mut stderr = BufReader::new(late.stderr.take().unwrap());
+    stderr.read_line(&mut note).unwrap();
+    let waiting = note.split_whitespace().nth(4).unwrap();
+    let first = run(&["--output", "tracked", "--", "true"]);
+    let second = run(&["--output", "tracked", "--", "true"]);
+    let stable = "0123456789abcdef0123456789abcdef";
+    let pick = ["pick", waiting, &second, &first, "--id", stable, "--json"];
+    let original = read(&repo, &pick);
+    let chosen: serde_json::Value = serde_json::from_str(&original).unwrap();
+    assert_eq!(chosen["winner"], first);
+    assert_eq!(chosen["pick"]["id"], stable);
+    assert!(chosen["pick"]["candidates"][0]["outcome"].is_null());
+    let check = run(&["--input", stable, "tracked", "--", "true"]);
+    let review = run(&["--uses", stable, "--", "true"]);
+    let pending = read(&repo, &["impact", "--head"]);
+    late.stdin.take().unwrap().write_all(b"done\n").unwrap();
+    assert!(late.wait().unwrap().success());
+    let end = read(&repo, &["impact", "--head"]);
+    assert_eq!(read(&repo, &pick), original);
+    assert!(!itl(&repo, &["pick", &first, &second, "--id", stable]).output().unwrap().status.success());
+    assert_eq!(read(&repo, &["impact", "--head"]), end);
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let frozen = snapshot(&dir);
+    let query = |at: &str, args: &[&str]| {
+        let out = command(tmp.path(), env!("CARGO_BIN_EXE_itl")).env("PATH", "")
+            .args(["impact", "--offline"]).arg(&dir).args(["--at", at.trim(), "--json"])
+            .args(args).output().unwrap();
+        serde_json::from_str::<serde_json::Value>(&good(out)).unwrap()
+    };
+    for at in [&pending, &end] {
+        let answer = query(at, &["--order", "listed"]);
+        assert_eq!(answer["total"], 6);
+        assert_eq!(answer["first"], serde_json::json!([stable]));
+        assert_eq!(answer["affected"], serde_json::json!([stable, review]));
+        assert_eq!(answer["incomplete"], serde_json::json!([waiting]));
+        assert_eq!(answer["retained"], serde_json::json!([check]));
+        assert_eq!(answer["transferred"], serde_json::json!([[stable, second]]));
+        assert_eq!(answer["picks"][0]["proposed"], second);
+        let changed = query(at, &[waiting]);
+        assert_eq!(changed["affected"], serde_json::json!([waiting, stable, check, review]));
+        assert_eq!(query(at, &["--order", "earliest"])["affected"], serde_json::json!([]));
+    }
+    assert_eq!(snapshot(&dir), frozen);
+}

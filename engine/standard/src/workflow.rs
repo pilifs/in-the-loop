@@ -6,6 +6,9 @@ use itl_engine::{journal::History, sha256, Owner};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
+mod pick;
+pub use pick::{Pick, Visible};
+
 const CONTEXT: u32 = 0x49544c01;
 const BYTES: u32 = 0x49544c02;
 const OUTPUT: u32 = 0x49544c03;
@@ -34,8 +37,14 @@ pub fn output(id: Id, invocation: Id, bytes: [u8; 32]) -> Record {
 
 #[derive(Debug, Eq, PartialEq, Serialize)]
 pub struct Step {
+    /// Handle of the start or pick. Only invocations have a session.
     pub invocation: Id,
-    pub session: Id,
+    pub session: Option<Id>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pick: Option<Pick>,
+    #[serde(skip)]
+    finished: Option<u64>,
+    /// For picks, every candidate in declared order, including pending starts.
     pub context: Vec<Id>,
     pub inputs: Vec<Id>,
     pub output: Option<[u8; 32]>,
@@ -51,6 +60,8 @@ pub struct Workflow {
 }
 
 impl Workflow {
+    pub fn has_picks(&self) -> bool { self.steps.iter().any(|s| s.pick.is_some()) }
+
     pub fn read(history: &History<Archive>) -> Result<Self, &'static str> {
         Self::at(history, &history.head().sha256)
     }
@@ -68,10 +79,31 @@ impl Workflow {
         let mut ids = BTreeMap::new();
         let mut prior = BTreeMap::new();
         let mut opaque = 0;
-        for (events, _) in history.groups().take(count) {
+        let mut before = "";
+        for (group, (events, commit)) in history.groups().take(count).enumerate() {
+            let parent = before;
+            before = &commit.head().sha256;
             let mut decisions = Vec::with_capacity(events.len());
             index.replay(index.next_offset(), events, |_, decision, _| decisions.push(decision))
                 .map_err(|_| "invalid observation stream")?;
+            if events.iter().any(|e| matches!(e.input.fact,
+                Fact::Extension { topic: pick::ENTRY | pick::FIRST | pick::LISTED, .. }))
+            {
+                if decisions.iter().all(|d| *d == Decision::Duplicate) { continue; }
+                if !decisions.iter().all(|d| *d == Decision::Opaque) {
+                    return Err("expected one complete pick per group");
+                }
+                let rows = events.iter().map(|e| &e.input).collect::<Vec<_>>();
+                let step = pick::replay(&rows, parent, &steps, &ids)?;
+                let id = step.invocation;
+                prior.insert((CONTEXT, key(id, None)), id);
+                if let Some(pin) = step.output {
+                    prior.insert((BYTES, key(id, Some(pin))), id);
+                }
+                ids.insert(id, steps.len());
+                steps.push(step);
+                continue;
+            }
             let mut started = BTreeSet::new();
             let mut finished = BTreeSet::new();
             for (event, decision) in events.iter().zip(decisions) {
@@ -85,12 +117,15 @@ impl Workflow {
                     Fact::Started { session, .. } => {
                         started.insert(row.id);
                         ids.insert(row.id, steps.len());
-                        steps.push(Step { invocation: row.id, session, context: vec![], inputs: vec![],
+                        steps.push(Step { invocation: row.id, session: Some(session), pick: None, finished: None,
+                                          context: vec![], inputs: vec![],
                                           output: None, outcome: None, gap: false });
                     }
                     Fact::Finished { invocation, outcome } => {
                         finished.insert(invocation);
-                        steps[ids[&invocation]].outcome = Some(outcome);
+                        let step = &mut steps[ids[&invocation]];
+                        step.outcome = Some(outcome);
+                        step.finished = Some(group as u64);
                     }
                     Fact::Gap { invocation } => steps[ids[&invocation]].gap = true,
                     Fact::Extension { topic: OUTPUT, cause, sha256 } => {
@@ -172,8 +207,8 @@ impl Trial {
         }
         let mut wanted = BTreeSet::from([alternative]);
         let mut evidence = Vec::new();
-        let starts = later.steps.len() - n;
-        // A prerequisite was complete before its consumer started. A single
+        let starts = later.steps[n..].iter().filter(|s| s.pick.is_none()).count();
+        // A prerequisite was recorded before its consumer started. A single
         // backward pass visits the whole selected suffix, in dependency order.
         for step in later.steps.into_iter().skip(n).rev() {
             if wanted.remove(&step.invocation) {
@@ -187,7 +222,7 @@ impl Trial {
         }
         evidence.reverse();
         Ok(Self {
-            excluded_starts: starts - evidence.len(), extra_opaque: later.opaque - parent.opaque,
+            excluded_starts: starts - evidence.iter().filter(|s| s.pick.is_none()).count(), extra_opaque: later.opaque - parent.opaque,
             parent, revision: later.revision, alternative, evidence, updated,
         })
     }

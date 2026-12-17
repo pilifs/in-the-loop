@@ -83,7 +83,7 @@ impl Capture {
                     },
                     None => None,
                 };
-                if producer.is_none_or(|s| s.outcome.is_none()) {
+                if producer.is_none_or(|s| s.outcome.is_none() && s.pick.is_none()) {
                     let _ = writeln!(std::io::stderr(), "itl: capture gap, no prior completion for {parent}");
                     gap = true;
                     continue;

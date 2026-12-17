@@ -110,3 +110,34 @@ fn cheapest_shared_observations_agree_with_all_subsets_and_joins() {
         assert!(index.plan_matches(&query).is_err());
     }
 }
+
+#[test]
+fn the_deciding_order_is_explicit_and_a_missing_candidate_never_loses_by_default() {
+    use itl_engine::selection::{Candidate::*, Decision, Order, Selection};
+    let states = [Pending, Rejected, Eligible(0), Eligible(1), Eligible(u64::MAX), Missing];
+    for mut mask in 0..states.len().pow(5) {
+        let candidates: Vec<_> = (0..5).map(|_| {
+            let state = states[mask % states.len()];
+            mask /= states.len();
+            state
+        }).collect();
+        let mut eligible = candidates.iter().enumerate().filter_map(|(i, c)| match c {
+            Eligible(key) => Some((key, i)), _ => None,
+        }).collect::<Vec<_>>();
+        let mut listed = eligible.first().map_or(Decision::Empty, |&(_, i)| Decision::Winner(i));
+        eligible.sort();
+        let mut earliest = match eligible.as_slice() {
+            [] => Decision::Empty,
+            [(a, _), (b, _), ..] if a == b => Decision::Tie(eligible.iter()
+                .take_while(|(k, _)| k == a).map(|&(_, i)| i).collect()),
+            [(_, i), ..] => Decision::Winner(*i),
+        };
+        if candidates.contains(&Missing) {
+            listed = Decision::Unknown;
+            earliest = Decision::Unknown;
+        }
+        for (order, expected) in [(Order::Earliest, earliest), (Order::Listed, listed)] {
+            assert_eq!(Selection { order, candidates: candidates.clone() }.decide(), expected);
+        }
+    }
+}

@@ -77,7 +77,7 @@ The comparison counts the original three outcomes. The new setup supplies eviden
 A mixed consumer with both edges also reopens.
 Change the bytes in the replacement to see the check reopen too.
 
-* `--uses ID` declares a dependency on an earlier completed invocation. Session labels never imply an edge.
+* `--uses ID` declares a dependency on an earlier completed invocation or a pick’s selection value. Session labels never imply an edge.
 * `--output FILE` observes one fingerprint after a successful exit. The file can predate the command.
 * `--input ID FILE` observes those bytes again before launch and declares that only those bytes from that producer matter.
   Repeat input flags for more dependencies. Keep files stable during execution.
@@ -91,6 +91,44 @@ With `--offline DIRECTORY` the same query reads a copied journal without Git.
 Historical queries execute no workers. A matching output can only preserve consumers reached through those bytes.
 An alternative needs its own complete history independent of the proposed change.
 For repeated forks, protections and offline comparison receipts, use the [Python client](../python/README.md).
+
+## Which result would we have chosen?
+
+Suppose two checks reported success. One finished first, the other has priority.
+Run these commands after the two setups above, with both producing identical bytes.
+
+```sh
+PICK=$(itl pick "$OTHER" "$SETUP")
+itl run --uses "$PICK" -- true
+itl run --input "$PICK" "$demo/data" -- grep -q ready "$demo/data"
+itl impact --order listed
+```
+
+The default `earliest` rule selects the first successful completion visible in the journal, here `SETUP`.
+The pick ID on standard output names that decision. Standard error shows the selected invocation.
+The two consumers declare different promises. The first relies on which invocation won.
+The second relies only on the file bytes.
+The proposed `listed` rule prefers `OTHER` because it occurs first in the list.
+The choice and the first consumer reopen. With matching bytes the file check keeps its support.
+Try `itl impact "$OTHER"` to see why even an unselected candidate can matter.
+
+* `itl pick A B ... [--order earliest|listed]` records a decision among up to 4,095 distinct earlier starts.
+  Only observed exit zero qualifies. A pending invocation is visible as pending even if it completes a moment later.
+  Co-committed successes tie under `earliest`. Empty and tied decisions are recorded and exit 1.
+  This rule orders local observations. It cannot tell which worker actually finished first.
+* Use `--json` for the decision ID, visible prefix, ordered candidates, statuses and winner.
+  For a retry choose a fresh 32-digit lowercase hex `--id ID` on the first call and keep it.
+  The same list and rule return the original decision even after more work arrives.
+  A new ID makes a new decision. No pick launches a command.
+* `--uses PICK` covers the selection value, including the identity of the winner.
+  If your program also reads policy metadata, name the pick itself as an edit with `itl impact "$PICK"`.
+  Matching selection values cannot establish reuse of the entire JSON record.
+  `--input PICK FILE` requires the winner’s observed output.
+* `itl impact --order earliest|listed` changes the rule for every recorded choice while holding the visible inputs fixed.
+  It reports a later choice as unresolved if an earlier change reaches its inputs.
+  Automatic byte transfers are limited to independently decidable changes before any other transfers.
+  A later matching file may still need a separate comparison.
+  Picks count as outcomes alongside invocations. The reader reports capture gaps independently of changes.
 
 ## Return to an earlier question
 
