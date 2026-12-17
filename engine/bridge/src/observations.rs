@@ -239,3 +239,23 @@ pub fn trace(pin: String, rows: Vec<Row>, edits: Targets) -> Option<Vec<u8>> {
     bytes.extend(trace.journal);
     Some(bytes)
 }
+
+/// The adapter interns the occurrence key and the context commitment
+/// separately, in a common namespace for both sides of the join.
+pub type Link = Option<(u32, Option<u32>)>;
+
+pub fn origins(
+    forks: &Forks, sources: Vec<Link>, references: Vec<(Link, bool)>, survey: bool,
+) -> Option<Vec<u8>> {
+    if sources.len() != forks.baseline().len() || survey && sources.len() > 2048 {
+        return None;
+    }
+    let (keys, tagged): (Vec<_>, Vec<_>) = references.into_iter().unzip();
+    let origins = itl_engine::bindings::origins(&sources, &keys);
+    let counts = if survey {
+        let links: Vec<_> = origins.iter().zip(tagged)
+            .filter_map(|(&link, tag)| link.ok().map(|i| (i, tag))).collect();
+        Some(forks.exposure(&links)?)
+    } else { None };
+    serde_json::to_vec(&(origins, counts)).ok()
+}

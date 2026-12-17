@@ -31,6 +31,8 @@ def arguments(p):
                    help="change a prompt in this proposal (repeatable, one-based turn)")
     p.add_argument("--share", type=Path, help="export the selected receipts and proposal without openings")
     p.add_argument("receipts", type=Path, nargs="*", help="one or more signed .turn.loop files in review order")
+    p.add_argument("--jobs", nargs=2, metavar=("HISTORY", "SHA256"),
+                   help="link a private job capture to the work cycles in this selection")
     p.add_argument("--pin", help="require this digest of the ordered original receipts")
     p.add_argument("--survey", action="store_true",
                    help="show replies lost by changing each supported original prompt independently")
@@ -44,7 +46,7 @@ def arguments(p):
     p.add_argument("--open", action="append", nargs=4, metavar=("TURN", "ROLE", "TEXT", "OPENING"),
                    help="check prompt, reply or proposal bytes against the commitment (repeatable)")
     p.add_argument("--expect", help="require this digest of the complete comparison")
-    p.add_argument("--check", action="store_true", help="require a supported reply at every selected turn")
+    p.add_argument("--check", action="store_true", help="require all replies and, with --jobs, complete coverage of submissions and results")
     p.add_argument("--json", action="store_true", help="show all signatures' fingerprints, coverage and decisions")
     p.add_argument("--html", type=Path, help="write a private interactive report without prompt or reply text")
 
@@ -358,7 +360,7 @@ class Forks:
         return prompt_survey(self._original)
 
 
-def compare(rows, sha, proposal=None, openings=(), *, survey=False):
+def compare(rows, sha, proposal=None, openings=(), *, survey=False, jobs=None):
     """Replay independent chains. No observation can satisfy a different request, even on one thread."""
     forks = Forks(rows)
     edits, changes = forks._trial(proposal, True)
@@ -387,6 +389,9 @@ def compare(rows, sha, proposal=None, openings=(), *, survey=False):
         expected = {n for i in edits if decisions[i]["outcome"] == "fresh" for n in losses[i]}
         if report["survey"]["supported"] != summary["recorded"] + len(actual) or actual != sorted(expected):
             raise ValueError("prompt survey differs from the selected replay")
+    if jobs is not None:
+        from . import lineage
+        report["jobs"] = lineage.submissions(jobs, report, forks._baseline, forks._index)
     return report
 
 
@@ -623,6 +628,8 @@ def _follow(args):
 
 def run(args, offline):
     sys.addaudithook(offline)
+    if args.jobs and (args.follow or args.stream_interruptions):
+        raise ValueError("job links need a full turn selection")
     if args.stream_interruptions:
         if (args.receipts or args.share or args.pin is not None or args.open or args.at is not None or args.prompt
                 or args.survey or args.edit or args.combine or args.check or args.trace or args.save_journal
@@ -693,7 +700,7 @@ def run(args, offline):
         if checked in openings:
             raise ValueError("repeated turn opening")
         openings.append(checked)
-    report = compare(rows, sha, proposal, openings, survey=args.survey)
+    report = compare(rows, sha, proposal, openings, survey=args.survey, jobs=args.jobs)
     if args.trace or args.save_journal or args.check_journal:
         from . import turn_journal
         report["journal"], raw_journal = journal(report)
@@ -741,11 +748,27 @@ def run(args, offline):
             print(f"Independent prompt changes · {report['survey']['supported']} original replies supported")
             for number, lost in enumerate(report["survey"]["lostReplies"], 1):
                 if lost:
-                    print(f"  Change turn {number} · lose {len(lost)} · replies", ", ".join(map(str, lost)))
+                    jobs = report.get("jobs")
+                    detail = f" · {jobs['survey'][number - 1]['lost']} linked jobs" if jobs else ""
+                    print(f"  Change turn {number} · lose {len(lost)} · replies", ", ".join(map(str, lost)) + detail)
                 else:
                     message = ("signed reply lacks supporting context" if rows[number - 1]["reply"]
                                else "no supported reply in the original receipt")
                     print(f"  Turn {number} · {message}")
+        if jobs := report.get("jobs"):
+            linked = jobs["summary"]
+            print(f"Submitting turns · {linked['linked']}/{linked['total']} jobs linked · "
+                  f"{linked['retained']} retained · {linked['lost']} lost ({linked['lostPasses']} historical passes)"
+                  f" · {linked['unsupported']} already unsupported")
+            print(f"Job history · {linked['sourceGaps']} source gaps · {linked['missingResults']} missing results")
+            for reason, positions in jobs["unlinked"].items():
+                print(f"  {len(positions)} unlinked · {reason}")
+            for job in jobs["rows"]:
+                if job["context"] == "lost":
+                    print(f"  Job {job['job']} · {job['status'] or 'no result'} · submitted at turn {job['turn']}"
+                          f" · context lost at turn {job['cause']}")
+            print("These are local attribution claims. A lost reply cannot predict a different job result.")
+            print("Job history SHA-256", jobs["historySha256"])
         if trace := report.get("journal"):
             changed = [n for n, (a, b) in enumerate(trace["receipts"], 1) if a != b]
             print("Changed decisions or requests · turns", ", ".join(map(str, changed)) or "none")
@@ -755,4 +778,8 @@ def run(args, offline):
         print("Signers report local CLI activity only. Provider, full context and omitted attempts remain unverified.")
         print("History SHA-256", sha)
         print("Report SHA-256", pin)
+    if args.check and (jobs := report.get("jobs")):
+        linked = jobs["summary"]
+        if linked["sourceGaps"] or linked["missingResults"] or linked["retained"] != linked["total"]:
+            return 1
     return int(args.check and s["recorded"] != s["total"])

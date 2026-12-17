@@ -183,7 +183,8 @@ do
     env -i PATH=/usr/bin HOME="$work" TMPDIR="$work" AGENT_CLIENT_HOOKS=off \
       CODEX_HOME="$work/home" AGENT_CLIENT_STATE="$work/state" CODEX_STANDIN_STATE="$work/fake" \
       AGENT_CLIENT_CODEX="$tools/codex_standin.py" CODEX_STANDIN_MODES=ok,ok,truncated \
-      FEATURE_LOOP_TURN_RECEIPTS=1 python3 "$tools/agent_client.py" run --client codex \
+      FEATURE_LOOP_TURN_RUN=single-example FEATURE_LOOP_TURN_LEG=1 FEATURE_LOOP_TURN_KIND=cycle \
+      FEATURE_LOOP_TURN_CYCLE="$turn" FEATURE_LOOP_TURN_RECEIPTS=1 python3 "$tools/agent_client.py" run --client codex \
       --session "$session" --model gpt-6.3-astra --effort high --sandbox read-only - \
       < original.txt > "$turn.out" || break
 done
@@ -197,6 +198,62 @@ The baseline retains two replies and leaves the third unknown.
 Open **Blocked** in the edited comparison and follow the second turn back to the first.
 Try `original.txt` in place of `edit.txt` to recover the baseline decisions.
 The browser contains only projections. It never asks a client to try the new prompt.
+
+## Which jobs came from the affected turns?
+
+Given an ordered turn selection and a private job capture, find the jobs linked to replies lost by a prompt change.
+A changed reply leaves those submissions open. The comparison cannot predict what the new agent would submit or how the worker would respond.
+
+```sh
+python3 llm-dlc/tools/loop.py capture jobs.loop --rev "$revision"
+python3 llm-dlc/tools/loop.py turns --fork proposed.loop "$fork_pin" \
+  --jobs jobs.loop "$job_history_pin" --trace --survey --html impact.html
+```
+
+Use the capture's history digest as `job_history_pin`. A recipient should check both pins through a trusted channel.
+The same `--jobs HISTORY SHA256` works with individual signed receipts or with the standalone reader.
+A shared prompt fork and the engine journal contain no job history. Keep the capture private.
+The optional `jobs` section of the report uses one-based job positions in that exact capture.
+No job name, source path or submitting session is copied from the capture to the report.
+
+A link requires a unique signed work cycle in the selection with the exact run commitment, leg and cycle.
+Its observed thread must agree with the submitting session under the same thread encoding.
+A summary never competes with a work cycle. Competing work attempts disqualify the coordinate even if one thread matches.
+A missing thread on either side, an older capture without comparable commitments or a different thread leaves the job unlinked.
+The reader never guesses a run alias or uses arrival times.
+These are local claims. A session override, omitted attempt or client that discards the marker can limit attribution.
+The signed frames attest only to the client observation. A match does not attest to a specific command or job execution.
+
+* `jobs.rows` lists each linked job's observed status and submitting turn. Its `context` is `retained`, `lost` or already `unsupported` in the original replay. For a loss, `cause` identifies the earlier prompt to inspect.
+* `jobs.unlinked` lists the other positions by reason. The summary counts missing results and import gaps separately. `--check` additionally requires a result and a retained submitting turn for every job, with no source gaps. A recorded failure still counts as a result.
+* With `--survey`, `jobs.survey` gives the number of jobs and historical passes linked to newly lost replies for each original prompt edited alone. Several jobs can belong to the same reply. The coordinated comparison counts each job once.
+
+### Try the link on the stand-in
+
+Continue in the [stand-in directory](#try-it-without-a-model). This example assigns **synthetic** jobs and statuses to the observed cycles, without running a worker.
+It includes two jobs on the second turn and an older submission with no turn.
+
+```sh
+job_history_pin=$(PYTHONPATH="$tools" python3 - <<'PY'
+from pathlib import Path
+from loop_review import digest, files, turns
+
+rows, _ = turns.read(sorted(Path(".").glob("*.turn.loop")))
+jobs = []
+for n, cycle in enumerate([1, 2, 2, 3], 1):
+    jobs.append(dict(id=f"example-{n}", run="single-example", status="failed" if n == 3 else "passed",
+                     submissionTurn=dict(leg=1, cycle=cycle, sessionSha256=digest(b"example")),
+                     submissionThreadSha256=rows[0]["thread"]))
+jobs.append(dict(id="legacy", gap="missing receipt"))
+print(files.save("jobs.loop", dict(schema=files.HISTORY, revision="a"*40, sourceGaps=0, jobs=jobs)))
+PY
+)
+python3 reader.pyz turns *.turn.loop --at 1 --prompt edit.txt 001-*.prompt.open \
+  --jobs jobs.loop "$job_history_pin" --survey --html jobs.html
+```
+
+The edit loses the replies behind three submissions, including two synthetic passes.
+The broken third stream was already unsupported. The legacy job stays unlinked.
 
 ## Send a fork without disclosing the prompts
 

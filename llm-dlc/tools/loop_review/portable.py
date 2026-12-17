@@ -10,7 +10,7 @@ MODULES = ("__init__", "admission", "gates", "admission_page", "admissions", "an
            "combination", "conditional", "corpus", "consequences", "consequences_page", "finite_exchange", "finite_forks", "finite_match",
            "finite_paths", "finite_worker", "finite_answer", "optional_audit", "controls", "controls_v1", "control_cases",
            "control_focus", "control_source", "controls_page", "finite_calls", "finite_calls_v1", "finite_v1", "delivery", "downstream",
-           "demo", "dependencies", "native", "edits", "engine", "files", "fork_page", "impact", "implementation", "jvm_comparison", "jvm_replay", "merkle", "meter", "meter_page", "observation", "occupancy", "outbox", "page",
+           "demo", "dependencies", "native", "edits", "engine", "files", "fork_page", "impact", "implementation", "jvm_comparison", "jvm_replay", "lineage", "merkle", "meter", "meter_page", "observation", "occupancy", "outbox", "page",
            "path_graph", "paths", "paths_page", "phase_replay", "prepared_test", "proof_fork", "question_scope", "review_reference", "scope_exchange", "scope_forks", "scope_minimum", "scope_page",
            "precision", "precision_page", "scope_review", "scope_review_page",
            "progress", "projection", "stalls", "stall_fit", "stall_transfer", "proposal", "recheck", "repair", "reservations", "selection", "session_case", "session_page", "session_replay", "session_worker", "sessions",

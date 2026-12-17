@@ -2666,6 +2666,44 @@ fn inventory_accounts_for_both_sides_and_never_breaks_ties_in_input_order() {
 }
 
 #[test]
+fn many_references_can_share_a_source_but_a_context_cannot_break_a_tie() {
+    use bindings::{origins, Status::*};
+
+    let a = Some((1, Some(11)));
+    let b = Some((2, Some(12)));
+    let c = Some((3, None));
+    let references = [a, b, a, c, None, Some((1, None)), Some((1, Some(12))), Some((4, Some(11)))];
+    for pair in [[b, Some((2, None))], [Some((2, None)), b], [b, b]] {
+        let sources = [None, a, pair[0], c, pair[1]];
+        assert_eq!(origins(&sources, &references), [
+            Ok(1), Err(Ambiguous), Ok(1), Err(Unreadable), Err(Unbound),
+            Err(Unreadable), Err(Conflict), Err(Missing),
+        ]);
+    }
+}
+
+#[test]
+fn reverse_job_counts_match_forward_replay_across_joins_and_blocked_replies() {
+    let g = dependencies::Graph::new(&[vec![1, 2], vec![3], vec![3], vec![], vec![]]).unwrap();
+    assert_eq!(g.reach_counts([(0, true), (1, true), (0, false)]).unwrap(),
+               [(2, 1), (3, 2), (2, 1), (3, 2), (0, 0)]);
+    assert_eq!(g.reach_counts([(5, false)]), Err(dependencies::Error::Unknown(5)));
+
+    let mut rows: Vec<_> = (0..197).map(|i| turn(i % 19, i % 13 + 19, 1).input).collect();
+    rows[152].gap = true;
+    rows[125].reply = None;
+    let index = turns::Forks::new(rows).unwrap();
+    let links: Vec<_> = (0..450).map(|i| (i % 197, i % 5 != 0)).collect();
+    let counts = index.exposure(&links).unwrap();
+    for (i, lost) in index.survey().unwrap().iter().enumerate() {
+        let matched = links.iter().filter(|(j, _)| lost.contains(&(*j as u32)));
+        assert_eq!(counts[i], (matched.clone().count(), matched.filter(|(_, tag)| *tag).count()));
+    }
+    assert_eq!(counts[125], (0, 0));
+    assert_eq!(index.exposure(&[(197, true)]), None);
+}
+
+#[test]
 fn an_external_cursor_exposes_only_exact_confirmed_records_and_retains_its_last_good_cut() {
     use journal::{sequence::{Mismatch, Sequence}, sha256_hex, Head};
     // The projection here is just a running sum, with no delivery or

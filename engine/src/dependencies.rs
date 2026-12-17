@@ -273,6 +273,33 @@ impl Graph {
         Ok(())
     }
 
+    /// Count downstream references and a tagged subset at every vertex.
+    /// Count each occurrence once even at joins. Multiple references to
+    /// the same vertex add weight without adding paths or matrix columns.
+    pub fn reach_counts(
+        &self, links: impl IntoIterator<Item = (u32, bool)>,
+    ) -> Result<Vec<(usize, usize)>, Error> {
+        let mut weights = vec![(0usize, 0usize); self.order.len()];
+        let mut targets = Vec::new();
+        for (id, tag) in links {
+            let weight = &mut weights[self.index(id)?];
+            if weight.0 == 0 {
+                targets.push(id);
+            }
+            weight.0 += 1;
+            weight.1 += usize::from(tag);
+        }
+        let mut counts = vec![(0, 0); self.order.len()];
+        self.invert(&targets, &self.order, |&id| std::iter::once(id), |source, target| {
+            let (count, tagged) = weights[targets[target as usize] as usize];
+            let result = &mut counts[self.order[source as usize] as usize];
+            result.0 += count;
+            result.1 += tagged;
+            Ok(())
+        })?;
+        Ok(counts)
+    }
+
     /// Evaluate alternative edits in parallel bits of a machine word. Each
     /// candidate is a set of changed vertices. Report only reached outputs,
     /// in ascending order per candidate. An empty set has no effects.

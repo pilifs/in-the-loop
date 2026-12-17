@@ -256,6 +256,8 @@ Check both journals offline.
 
 [Check a prompt change with the text withheld](turns.md) using `python3 llm-dlc/tools/loop.py turns --example --html turns.html`. Trace two lost replies to a changed prompt and a third to an interrupted stream.
 
+[Find the jobs linked to lost replies](turns.md#which-jobs-came-from-the-affected-turns) with `turns --jobs HISTORY SHA256`. Compare a coordinated change with each prompt edited alone.
+
 [Change an instruction or model effort](phases.md) to see which recorded phase would need new work and which later decisions depend on it.
 
 [Follow a session change into a worker decision](sessions.md#follow-the-fork-into-a-worker-decision) to see why one warning depends on an earlier brief.

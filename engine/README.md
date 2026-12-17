@@ -118,6 +118,20 @@ Add `--finite` to include the supplemental publisher measurements. A second meas
 The first rebuilds the output bindings each time. The second retains them. Both include the script adapter and summary construction after the same time decisions.
 [Open a selected edit](../llm-dlc/tools/loop_review/paths.md#compare-many-time-policies) to see its causes and possible exceptions.
 
+### Count observations linked to each decision
+
+Use [`bindings::origins`](src/bindings.rs) when many observations can name a single source.
+The adapter supplies an optional pair of a source coordinate and a context commitment on each side.
+Two source occurrences at a coordinate make every reference there ambiguous, even when one of the contexts is missing.
+A complete reference matches exactly one source with the same context. The result preserves every reference position and gives the source offset or the reason no link was established.
+
+[`Graph::reach_counts`](src/dependencies.rs) accepts one vertex and tag bit per linked observation.
+It aggregates repeated links before walking back from up to 64 distinct targets at once.
+Every vertex gets the number of observations and the tagged subset reachable through its dependents, including direct links.
+Two paths to the same target count the target once. The temporary storage is linear in the vertex count.
+[`Forks::exposure`](src/turns/survey.rs) filters out unsupported original replies before this walk.
+For a [turn review](../llm-dlc/tools/loop_review/turns.md#which-jobs-came-from-the-affected-turns), the adapter checks the counts against the forward survey at the first, every 32nd offset thereafter, the last and the edited requests needing fresh work.
+
 ### Check missing predecessors
 
 [Continuity](src/continuity.rs) checks ordered selections of independently signed occurrences using one-time keys.

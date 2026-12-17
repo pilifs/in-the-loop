@@ -26,6 +26,7 @@ def render(report, sha):
 <p>The local adapter signed these observations. The provider and the full conversation remain unverified.
 Prompt and reply text stay out of this page.</p>
 <p id="scope"></p>
+<section id="submissions" class="survey" aria-label="Job links" hidden></section>
 <div id="totals" role="group" aria-label="Filter turns"></div>
 <div class="toolbar"><small id="count" role="status"></small><button id="first"></button></div>
 <div class="review">
@@ -40,6 +41,7 @@ Prompt and reply text stay out of this page.</p>
 <p>Recheck the same ordered receipts, proposal and openings with the offline reader.
 Compare the report SHA-256 with a pin from a trusted source.</p>
 <code class="source" id="report-pin"></code>
+<div id="job-history"></div>
 <p>A signature checks integrity under the supplied key. It cannot establish who holds that key,
 whether other attempts exist or what a new call would return. This page displays a saved comparison.
 No client runs here.</p></details></main>
@@ -63,12 +65,19 @@ h3 {font-size:14px;margin:0}
 .survey {background:#f3f6f6;border-left:3px solid var(--teal);margin:14px 0;padding:12px}
 .survey p {margin:6px 0}
 .survey div {display:flex;flex-wrap:wrap;gap:6px;max-height:12rem;overflow:auto;margin-top:6px}
+@media(min-width:781px){#totals {grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
+#submissions button {float:right}
+#submissions {display:flow-root}
+#submissions[hidden] {display:none}
+#job-history .source {display:block;overflow-wrap:anywhere}
+.survey div span {width:100%}
 article button {color:var(--teal)}
 article .source {font-size:12px;user-select:all}
 article details small {display:block;margin-top:10px}
 @media(max-width:780px){
   .bar {min-height:46px;font-size:12px}
   #coverage {font-size:13px}
+  #submissions button {float:none;margin-bottom:6px}
   #job {grid-row:1}
   .pair section {padding:9px}
   dl {grid-template-columns:92px 1fr}
@@ -80,7 +89,7 @@ article details small {display:block;margin-top:10px}
 SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id);
-const {rows,summary,proposal,openings,reportSha256,survey,journal}=JSON.parse(el("report").textContent);
+const {rows,summary,proposal,openings,reportSha256,survey,journal,jobs}=JSON.parse(el("report").textContent);
 const edits=new Map((Array.isArray(proposal) ? proposal : proposal ? [proposal] : []).map(p=>[p.at,p.prompt]));
 const labels={total:"All turns",recorded:"Retained",fresh:"New work",dependent:"Blocked",unknown:"Unknown"};
 function differs(n){
@@ -126,7 +135,30 @@ if(survey){
 }
 if(journal){
   el("scope").append(" Recovered "+journal.head.next+" turns from journal "+short(journal.head.sha256)+
-    ". "+journal.requests.length+" proposed requests. No dispatch.");
+    ". "+journal.requests.length+(journal.requests.length===1 ? " proposed request." : " proposed requests.")+" No dispatch.");
+}
+const linked=new Map();
+const passes=n=>n+(n===1 ? " historical pass" : " historical passes");
+if(jobs){
+  const panel=el("submissions"), j=jobs.summary;
+  panel.hidden=false;
+  for(const item of jobs.rows){
+    if(!linked.has(item.turn))linked.set(item.turn,[]);
+    linked.get(item.turn).push(item);
+  }
+  const lost=jobs.rows.find(item=>item.context==="lost");
+  if(lost){
+    const b=add(panel,"button","Inspect job "+lost.job+" at turn "+lost.turn+" →");
+    b.onclick=()=>jump(lost.turn);
+  }
+  add(panel,"h3",j.linked+" of "+j.total+" jobs linked to submitting turns");
+  add(panel,"p","Jobs linked to replies · "+j.lost+" lost ("+passes(j.lostPasses)+") · "+j.retained+
+    " retained · "+j.unsupported+" already unsupported");
+  const gaps=Object.entries(jobs.unlinked).map(([why,ids])=>ids.length+" "+why);
+  add(panel,"p",[...gaps,j.sourceGaps+" source gaps",j.missingResults+" missing results"].join(" · "));
+  add(panel,"small","Local attribution only. Job numbers refer to the pinned capture. No job result is predicted.");
+  add(el("job-history"),"p","Job history SHA-256");
+  add(el("job-history"),"code",jobs.historySha256,"source");
 }
 function inspect(row){
   box.replaceChildren();
@@ -151,6 +183,16 @@ function inspect(row){
     b.id="blocker";
     b.onclick=()=>jump(blockedBy);
   }
+  if(linked.has(number)){
+    const panel=add(box,"section",null,"survey");
+    add(panel,"h3","Jobs linked to this work cycle");
+    const entries=add(panel,"div");
+    for(const item of linked.get(number)){
+      const detail=item.cause ? "reply lost at turn "+item.cause :
+        item.context==="retained" ? "reply retained" : "original reply unsupported";
+      add(entries,"span","Job "+item.job+" · "+(item.status ?? "no result")+" · "+detail);
+    }
+  }
   if(survey){
     const lost=survey.lostReplies[number-1], panel=add(box,"section",null,"survey");
     add(panel,"h3","Change only the original prompt at turn "+number);
@@ -161,6 +203,10 @@ function inspect(row){
     }else{
       add(panel,"p",(survey.supported-lost.length)+" of "+survey.supported+
           " supported replies would remain. A fresh reply would be needed here.");
+      if(jobs){
+        const affected=jobs.survey[number-1];
+        add(panel,"p","Jobs linked to those lost replies · "+affected.lost+" ("+passes(affected.lostPasses)+")");
+      }
       if(lost.length>1){
         add(panel,"small","Later replies that would lose their context");
         const links=add(panel,"div");
@@ -244,6 +290,10 @@ function list(pick){
         row.outcome==="fresh" ? "Proposed prompt · needs a reply" : "Proposed prompt · unchanged");
     }
     add(b,"small",short(q.session)+" · attempt "+q.attempt+" · "+row.status);
+    if(linked.has(row.number)){
+      const count=linked.get(row.number).length;
+      add(b,"small",count+(count===1 ? " linked job" : " linked jobs"));
+    }
     if(survey){
       const lost=survey.lostReplies[row.number-1].length;
       add(b,"small",lost ? "Edit alone loses "+lost+(lost===1 ? " reply" : " replies") : "No supported original reply");

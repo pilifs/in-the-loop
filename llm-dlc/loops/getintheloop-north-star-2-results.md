@@ -4,6 +4,29 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## What work was submitted in the turns a prompt edit reaches?
+
+**Editing the first of two work prompts lost the context behind two passing job submissions.**
+A [private review](../tools/loop_review/turns.md#which-jobs-came-from-the-affected-turns) now links a signed work cycle to jobs recorded with the same run, leg, cycle and observed thread.
+Reviewers can inspect each job by position in the pinned capture, then follow a lost reply to the first changed prompt.
+The result describes recorded work. It makes no prediction about the worker under a new prompt.
+
+In a network-isolated disposable checkout, a stand-in Codex client submitted a job on each of two work cycles.
+Both jobs ran and were collected. A third signed turn summarized the work using cycle two's number.
+Both original replies supported the job links. Changing the first prompt called for one fresh reply and blocked the second.
+Including or omitting the summary preserved both job links.
+The checkout's Rust and Python readers and a separate isolated reader agreed on all four comparisons and the recovered journal.
+The [browser](../tools/loop_review/turn_page.py) exposed the lost submissions and the earlier blocker at desktop and phone widths.
+
+Two generated studies exercised 10,959 projected turns and 21,776 job references.
+Both implementations linked 10,340 references, counted 2,097 new losses under the selected edits and kept 586 references to ambiguous work cycles unlinked.
+The counts agreed with the forward reply survey. The [regression](../tools/test_loop_lineage.py) covers several jobs per turn, a summary reusing a work coordinate, conflicting threads, a missing result and a reply already unsupported on the baseline.
+
+The 4,031-job December capture reproduced its original digest and supplied zero turn markers.
+The review reported all 4,031 jobs unlinked and 158 results missing.
+During the stand-in exercise a stale native library made recorded clocks appear invalid. Capture now checks the local build before classifying any job.
+No live turn capture was enabled and no historical job was assigned to a turn by inference.
+
 ## How long before a teammate can see the next interruption?
 
 **Adding eight signed turns and emitting the updated proof took 1.59 ms** on a prepared 4,096-turn selection.

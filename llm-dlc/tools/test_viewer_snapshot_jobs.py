@@ -54,7 +54,7 @@ class JobHistory(unittest.TestCase):
         self.assertEqual(len(audit.provenance["job"][name]), 3)
 
     def test_turns_stay_in_private_metadata_and_require_exact_receipt_types(self):
-        from loop_review import capture
+        from loop_review import capture, turn_protocol
         from viewer_export import wire
         submitted = dict(session="submitter", run="single-owner", turn=dict(leg=2, cycle=1))
         tree = fixture(spec=dict(submitted=submitted))
@@ -67,6 +67,10 @@ class JobHistory(unittest.TestCase):
         job = json.loads(tree[key])
         fact = capture.project(job, None, {}, [])
         self.assertEqual(fact["submissionTurn"], expected)
+        self.assertEqual(fact["submissionThreadSha256"], turn_protocol.identity("thread", "submitter"))
+        self.assertNotIn("submissionThreadSha256", rows["one"])
+        self.assertNotIn("submissionThreadSha256",
+                         capture.project(dict(job, submitted=dict(submitted, session=None)), None, {}, []))
         self.assertNotIn("submitter", json.dumps(fact))
         self.assertNotIn("submissionTurn", capture.project({"id": "old"}, None, {}, []))
         path = "verification/results/one/result.json"

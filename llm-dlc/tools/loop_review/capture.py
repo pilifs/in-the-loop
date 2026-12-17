@@ -4,13 +4,12 @@ import re
 from brief_lifecycle import _date as date
 from viewer_snapshot import job_history
 from viewer_snapshot.snapshot_inventory import Audit
-from . import ROOT, digest, encode, lineage, projection, rules
+from . import ROOT, digest, encode, lineage, native, projection, rules
 from .engine import PURPOSES, number
 from .files import HISTORY
 from .pinned import LocalTree
-
-
-JOB_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,159}")
+from .lineage import JOB_ID
+from .turn_protocol import identity
 
 
 def _seconds(value):
@@ -101,6 +100,10 @@ def project(job, receipt, runs, sources):
                lineage=runs.get(run), sources=sources)
     if turn := job_history.submission_turn(job):
         row["submissionTurn"] = turn
+        # The wrapper observes the client's thread. Its logical --session
+        # and the audit reader's job-session digest have different meanings.
+        if submitted.get("session"):
+            row["submissionThreadSha256"] = identity("thread", submitted["session"])
     if not receipt:
         return dict(row, gap="missing receipt")
     runner = receipt.get("runner") or {}
@@ -132,6 +135,9 @@ def project(job, receipt, runs, sources):
 
 def capture(git, *, observe=None, audit=None, project_batch=None):
     """Project optional evidence while the reconciled source batch is still available."""
+    # A stale engine is a reader failure, never a gap in every job with
+    # a recorded clock. Check it outside the per-job validation boundary.
+    native.library()
     runs, audit, rows = lineage.by_run(git), audit or Audit(), []
     for batch, refs in job_history.reconciled(git, audit):
         start = len(rows)

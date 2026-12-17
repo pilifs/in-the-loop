@@ -62,3 +62,28 @@ pub fn check(expected: &[Record], observed: &[Record]) -> (Vec<Status>, Vec<Stat
     let statuses = |rows: &[Record]| rows.iter().map(|r| classify(&r.0)).collect();
     (statuses(expected), statuses(observed))
 }
+
+/// Bind any number of downstream observations to each *unique* source
+/// occurrence. None omits a key. A present key with an absent context
+/// still participates in ambiguity checks. Never resolve competing
+/// sources by selecting whichever one agrees with a consumer.
+pub fn origins<K: Eq + std::hash::Hash, C: Eq>(
+    sources: &[Option<(K, Option<C>)>],
+    references: &[Option<(K, Option<C>)>],
+) -> Vec<Result<usize, Status>> {
+    let mut positions = HashMap::with_capacity(sources.len());
+    for (i, source) in sources.iter().enumerate() {
+        if let Some((key, context)) = source {
+            positions.entry(key).and_modify(|v| *v = None).or_insert(Some((i, context)));
+        }
+    }
+    references.iter().map(|reference| {
+        let (key, observed) = reference.as_ref().ok_or(Status::Unbound)?;
+        let (i, expected) = positions.get(key).ok_or(Status::Missing)?.ok_or(Status::Ambiguous)?;
+        match (expected, observed) {
+            (Some(a), Some(b)) if a == b => Ok(i),
+            (Some(_), Some(_)) => Err(Status::Conflict),
+            _ => Err(Status::Unreadable),
+        }
+    }).collect()
+}

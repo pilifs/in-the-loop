@@ -359,6 +359,12 @@ The pipeline checks the scope and checkout before recording the leg and cycle in
 The [family gate](jobs/family_gate.py) discards a turn when changing its run.
 The [version reader](llm-dlc/tools/loop_review/capacity.md#recognize-a-runner-after-a-collector-change) can recognize the same admission and clock rules across changes to submission metadata while retaining each exact code digest.
 The [job reader](llm-dlc/tools/viewer_snapshot/job_history.py) checks typed agreement with the embedded spec and shares the turn projection between private inventory and time capture.
+For marked jobs with a session, the private capture also computes a thread commitment comparable with a local signed turn.
+The [turn comparison](llm-dlc/tools/loop_review/turns.md#which-jobs-came-from-the-affected-turns) accepts an independently pinned job capture with `turns --jobs HISTORY SHA256`.
+[Lineage](llm-dlc/tools/loop_review/lineage.py) binds work cycles by exact run, leg and cycle, excluding summaries.
+The [Rust matcher](engine/src/bindings.rs) rejects competing source coordinates before comparing thread commitments.
+The [graph](engine/src/dependencies.rs) counts downstream jobs and passes over the same paths as the reply survey, excluding unsupported original replies.
+The report identifies local submission claims by capture position and records missing results separately. Neither the turn signature nor a matching thread authenticates a job.
 The public viewer wire format and signed numbered projection omit the turn.
 The [journal reader](llm-dlc/tools/viewer_snapshot/watcher_history.py) binds each event to its position, source locator and exact byte digest before projecting job lineage, session starts and round launches.
 The viewer reports partial evidence when a listed file is missing or malformed.

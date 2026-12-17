@@ -201,6 +201,7 @@ enum Operation<'a> {
     PromptBaseline,
     PromptChanges(Vec<(u64, String)>, bool),
     PromptSurvey,
+    PromptOrigins(Vec<observations::Link>, Vec<(observations::Link, bool)>, bool),
     Turns(Vec<observations::Row>),
     Graph(Query),
     Project(Vec<u32>, Vec<u32>),
@@ -247,6 +248,9 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
         }
         (Prepared::Prompts(forks), Operation::PromptChanges(edits, audit)) => {
             return observations::changes(forks, edits, audit).ok_or(Error::Unknown(0));
+        }
+        (Prepared::Prompts(forks), Operation::PromptOrigins(sources, references, survey)) => {
+            return observations::origins(forks, sources, references, survey).ok_or(Error::Unknown(0));
         }
         (Prepared::Prompts(forks), Operation::PromptSurvey) => {
             let lost = forks.survey().ok_or(Error::TooLarge)?;

@@ -50,4 +50,20 @@ impl Forks {
         }
         Some(lost)
     }
+
+    /// Count linked observations and a tagged subset that lose their
+    /// original support for each independent edit. Collapse repeated links
+    /// before traversing the same graph as the reply survey. No output
+    /// matrix, even if every change reaches every observation.
+    pub fn exposure(&self, links: &[(usize, bool)]) -> Option<Vec<(usize, usize)>> {
+        if links.iter().any(|&(i, _)| i >= self.baseline.len()) {
+            return None;
+        }
+        // A supported reply can only have supported ancestors. Earlier
+        // interruptions therefore earn no new loss in this projection.
+        let supported = links.iter().filter_map(|&(i, tag)| {
+            matches!(self.baseline[i], Outcome::Recorded(_)).then_some((i as u32, tag))
+        });
+        self.graph.reach_counts(supported).ok()
+    }
 }

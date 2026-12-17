@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 
-from loop_review import digest, lineage, round_capture, session_capture
+from loop_review import digest, encode, files, lineage, native, round_capture, session_capture, turns
 import queue_state
 from viewer_snapshot import watcher_history
 from viewer_snapshot.snapshot_inventory import Audit
@@ -78,6 +78,87 @@ class QueueLineage(unittest.TestCase):
         with patch.object(self.tree, "list_paths", return_value=[*self.tree, self.path]):
             with self.assertRaisesRegex(ValueError, "duplicate journal path"):
                 lineage.by_run(self.tree)
+
+
+class Submissions(unittest.TestCase):
+    def setUp(self):
+        from loop_review import turn_protocol as protocol
+
+        receipts, self.proposal = turns.example()
+        self.rows, self.pin = turns.history(receipts)
+        self.jobs = []
+        # Use the verified stream outcomes on synthetic launch coordinates.
+        # Preserve which runs are shared, including across sessions.
+        runs = {}
+        for n, row in enumerate(self.rows, 1):
+            launch = row["request"]["launch"]
+            run = runs.setdefault(launch["run"], f"private-run-{n}")
+            launch.update(run=protocol.identity("run", run), leg=2, cycle=n)
+            row["before"] = protocol.request_id(row["signer"], row["request"])
+            self.jobs.append(dict(id=f"private-name-{n}", run=run, status="passed",
+                                  submissionTurn=dict(leg=2, cycle=n, sessionSha256=digest(b"session")),
+                                  submissionThreadSha256=row["thread"]))
+
+    def review(self, jobs, proposal=None):
+        raw = files.frame(dict(schema=files.HISTORY, revision="a" * 40, sourceGaps=1, jobs=jobs))
+        return turns.compare(self.rows, self.pin, proposal, survey=True,
+                             jobs=(files.Embedded(raw), raw[:64].decode()))["jobs"]
+
+    def test_lost_submitting_context_is_counted_once_per_job_and_only_from_a_supported_baseline(self):
+        self.jobs.append(dict(self.jobs[1], id="private-name-9", status="failed"))
+        self.jobs[0].pop("status")
+        self.jobs[0]["gap"] = "missing receipt"
+        proposal = [self.proposal, dict(at=5, prompt=digest(b"shadowed"))]
+        result = self.review(self.jobs, proposal)
+        self.assertEqual(result["summary"], dict(total=9, retained=3, unsupported=2, lost=4, lostPasses=3,
+                                                linked=9, missingResults=1, sourceGaps=1))
+        self.assertEqual(result["unlinked"], {})
+        self.assertEqual([r["job"] for r in result["rows"] if r["cause"] == 2], [2, 3, 5, 9])
+        self.assertEqual(result["survey"][1], dict(lost=4, lostPasses=3))
+        self.assertEqual(result["survey"][5], dict(lost=0, lostPasses=0))
+        self.assertNotIn(b"private-", encode(result))
+        with patch.object(native, "library", return_value=None):
+            self.assertEqual(self.review(self.jobs, proposal), result)
+        for n, expected in enumerate(result["survey"], 1):
+            if expected["lost"]:
+                single = self.review(self.jobs, dict(at=n, prompt=digest(b"change")))["summary"]
+                self.assertEqual({k: single[k] for k in expected}, expected)
+
+    def test_a_summary_cannot_submit_and_no_conflicting_or_unconfirmed_identity_can_link(self):
+        from loop_review import turn_protocol as protocol
+
+        first, second, third = self.rows[:3]
+        second["request"]["launch"] = dict(first["request"]["launch"])
+        third["request"]["launch"]["kind"] = "summary"
+        for row in (second, third):
+            row["before"] = protocol.request_id(row["signer"], row["request"])
+        self.jobs[3].pop("submissionThreadSha256")
+        self.jobs[4]["submissionThreadSha256"] = digest(b"other thread")
+        self.jobs[5].pop("submissionThreadSha256")
+        self.jobs[5].pop("submissionTurn")
+        result = self.review(self.jobs)
+        self.assertEqual(result["unlinked"], {"ambiguous cycle": [1], "cycle absent": [2, 3],
+                                              "missing thread commitment": [4], "different thread": [5],
+                                              "no recorded turn": [6]})
+        with patch.object(native, "library", return_value=None):
+            self.assertEqual(self.review(self.jobs), result)
+
+    def test_an_unavailable_engine_is_not_recorded_as_missing_job_evidence(self):
+        from loop_review import capture
+        with patch.object(native, "library", side_effect=ValueError("stale engine")):
+            with self.assertRaisesRegex(ValueError, "stale engine"):
+                capture.capture(Tree())
+
+    def test_a_malformed_capture_cannot_become_a_turn_link(self):
+        first = self.jobs[0]
+        for broken in (dict(run=None), dict(submissionThreadSha256=False),
+                       *(dict(submissionTurn=dict(first["submissionTurn"], **edit)) for edit in
+                         (dict(cycle=True), dict(leg=2.0), dict(leg=0), dict(sessionSha256=None)))):
+            with self.assertRaises(ValueError):
+                self.review([dict(first, **broken)])
+        for jobs in ([], [first, first], self.jobs[::-1]):
+            with self.assertRaises(ValueError):
+                self.review(jobs)
 
 
 if __name__ == "__main__":
