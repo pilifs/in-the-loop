@@ -9,6 +9,8 @@ use std::{
     path::{Component, Path, PathBuf}, time::{Duration, Instant},
 };
 
+mod snapshot;
+
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 /// Allocate a new record or participant ID. Keep it on transport retries.

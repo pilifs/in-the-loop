@@ -183,7 +183,7 @@ with History.local() as history:
     history.check(after.receipt())
 ```
 
-Use `History.local(directory)` for an offline journal copy.
+Use `History.local(directory)` for a [private snapshot](../cli/README.md#replay-privacy-and-removal).
 A step with an unknown completion, mismatched input or capture gap leaves dependent observations incomplete.
 `history.opaque` counts unrecognized extensions separately.
 The journal does not observe undeclared inputs or command arguments.
@@ -774,7 +774,8 @@ For an ordinary full-history check, keep `proposal.question` separately when mak
 Pass `expected=question` to `history.check(receipt, expected=question)` to reject a valid answer for a different edit,
 replacement, omission, rule or ordering scenario on the same inventory.
 
-For a smaller review, copy [itl_share.py](itl_share.py) alongside `itl.py`.
+For a smaller review, run `itl python --share .` alongside `itl.py` to add [itl_share.py](itl_share.py).
+Both modules come from the same binary. This command writes only the module. It exports no local data.
 Choose which claims to protect and which observations to disclose.
 The sender keeps the names, inventory and private record.
 This example shares one publication decision without disclosing its measurement.

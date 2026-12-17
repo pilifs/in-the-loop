@@ -5,6 +5,7 @@ It has no CLI or provider dependency. Use it from a separate Rust program with t
 
 - `Store::read(root)` verifies a worktree's history and exposes `view()` without creating files.
 - `Store::offline(directory)` opens an existing recording using the directory name as stream ID.
+- `Store::snapshot(root, destination, expected)` returns the private copy's directory and journal head. Pass `Some(head)` to require that exact current head, or `None` to take the latest one.
 - `Store::read_history(root)` and `Store::offline_history(directory)` verify the archive in one pass and release the lock before returning. Start here for a custom projection.
 - `store.history()` reads the file again and verifies it at the same head. Use it for an explicit recheck.
 - `Store::writer(root)` serializes local appends. Pass a canonical Git worktree root. Create record IDs with `fresh()`. Use `append` once per group and release the handle before executing external work.
@@ -33,5 +34,15 @@ Only the next writer resolves a pending intent. It checks the exact prior head a
 A committed observation cannot launch a child on recovery.
 Readers refuse pending intents. A torn frame, missing head (including an interrupted first initialization) or divergent tail stops automatic recording. Preserve both files for inspection.
 A tip beside the journal detects mismatches between them. Rolling back both together requires an independently retained head to detect.
+
+## Private copies
+
+[Saving a snapshot](../cli/README.md#replay-privacy-and-removal) copies the full journal under the source lock, then releases it before checking the copy against the captured head.
+An unfinished append blocks copying. A committed start without a completion stays incomplete.
+Only the event file and a clean tip are included. The destination must be an existing, trusted owner-only directory outside the project and the local product folders.
+Keep the path stable while copying. Symlink components are refused.
+Linux `RENAME_NOREPLACE` publishes the verified directory under its stream ID without overwriting a prior copy.
+An interruption can leave a private staging directory. A failure syncing the destination after publication can leave a visible copy.
+In either case use the stream ID and the separately retained head to check a published copy before relying on it.
 
 The [product tests](../cli/tests/adoption.rs) exercise recovery, overlapping sessions, private state, removal and replay with no executable search path.

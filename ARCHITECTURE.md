@@ -277,7 +277,9 @@ The [architecture test](llm-dlc/tools/test_architecture.py) checks two boundarie
 The run controller, worker view and admission workflow read the same [run record](llm-dlc/tools/run_record.py). Its helpers also read command text and write run messages atomically. The [queue settings](llm-dlc/tools/queue_settings.py) supply entry names and insertion order. The queue controller records a stopped phase’s landing, and the [queue keeper](llm-dlc/tools/queue_keeping.py) reports a settled setup batch once.
 
 The [standalone product](engine/cli/README.md) composes replaceable [Rust packages](engine/guide.md).
-The [CLI](engine/cli/src/main.rs) owns log, id, run, pick, link, withdraw, why, compare, impact, path, replay and the optional swarm simulation.
+The [CLI](engine/cli/src/main.rs) owns log, id, run, pick, link, withdraw, why, compare, impact, path, snapshot, replay and the optional swarm simulation.
+For `itl snapshot DIRECTORY` the [local store](engine/local/src/snapshot.rs) copies the full private journal under the directory lock.
+An optional `--at HEAD` requires an exact current head. The store verifies the copy before publishing a new stream directory for offline replay.
 The [local adapters](engine/adapters/README.md) read Git or saved jj revisions and forward explicitly launched commands.
 The [harness](engine/cli/src/capture.rs) records start and outcome separately and by default runs the foreground command even when recording fails.
 `itl id` supplies a fresh candidate handle. With `run --once ID`, the local writer checks for prior use and commits a new start under the same lock before launch.
@@ -322,7 +324,8 @@ For explicit `--match PRODUCER OTHER` pairs it resolves the edits, instruction m
 It attaches the union of prerequisites for distinct later sources, then checks all proposed file transfers on the same branch.
 Its `--since` comparison counts regained support only for original claims with complete evidence, including indirect consumers.
 The [Python client](engine/python/README.md) binds names and claim roles to that inventory, proposes exceptions over caller-defined groups and checks comparison receipts by full topological replay.
-The CLI embeds this one module. `itl python DIRECTORY` creates a new `itl.py` there without importing Python, reading a project or overwriting files.
+The CLI embeds the client and optional scoped reader. `itl python DIRECTORY` creates a new `itl.py` there.
+`itl python --share DIRECTORY` adds only `itl_share.py`. Neither command imports Python, reads a project or overwrites files.
 An optional question pin requires the intended intervention on that inventory.
 The [scoped reader](engine/python/itl_share.py) rechecks a numbered projection of selected claims, including the ancestry of replacement sources.
 It binds the graph and proposal independently of each opening. The recipient checks the selected commitments and treats hidden observations as gaps.

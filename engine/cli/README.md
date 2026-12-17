@@ -435,7 +435,27 @@ History retains the original full object ID after a rebase.
 `itl replay` rebuilds the view from verified local frames. It runs no commands.
 `itl path` prints the private directory for this worktree.
 `itl replay DIRECTORY` works outside a repository, including on a private copy retaining the original directory name and permissions.
-Copy the entire directory with no active writers.
+Use `itl snapshot` to save a complete private copy even while other commands are running.
+Choose an existing owner-only directory outside the project and local state, with no symlinks in the path.
+
+```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+folder=$(mktemp -d "$HOME/.cache/in-the-loop/review.XXXXXXXX")
+head=$(itl impact --head)
+copy=$(itl snapshot "$folder" --at "$head")
+itl replay "$copy"
+itl impact --head --offline "$copy"
+```
+
+The last command should print the saved head. Keep that value separately.
+The snapshot prints its path on standard output and its head on standard error.
+Here `--at` **requires the current head**. If the journal advanced, the command refuses to copy the extra observations.
+Omit it to take the latest complete journal. A running command can still lack an outcome.
+Use a fresh destination for each copy. To review an earlier question, pass its original `--since` and `--at` pins to
+`itl impact` with `--offline "$copy"`.
+
+**Keep the copy private.** It contains every recorded session, including unrelated observations and file fingerprints.
+For a narrower disclosure, run `itl python --share .` beside `itl.py` and [share one question](../python/README.md#send-one-question-without-sending-your-history).
 The [local store](../local/README.md) describes what a head check covers and how interrupted recordings behave.
 
 By default the journal stores IDs, commit ancestry, client category, start time, exit or signal status, gaps and explicit associations.

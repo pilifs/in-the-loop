@@ -44,11 +44,13 @@ fn help() {
   itl impact --export               Export the local dependency graph as JSON
   itl impact --head                 Save this journal revision before an experiment
   itl python DIRECTORY              Write the matching itl.py client beside a script
+  itl python --share DIRECTORY      Add itl_share.py for limited disclosure
   itl compare [FROM TO]             Compare two invocation IDs or the latest two
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history
   itl why [REV]                     Show evidence for one commit
   itl replay [DIRECTORY]            Verify and rebuild history without running commands
+  itl snapshot DIRECTORY [--at HEAD]  Copy the full current history for private replay
   itl path                          Locate this worktree's private history");
     #[cfg(feature = "jj")]
     println!("  Use jj:@- or jj:ID for a saved revision in a colocated checkout.");
@@ -107,20 +109,26 @@ fn withdraw(root: &Path, assertion: Id) -> Result<()> {
 
 fn dispatch(args: &[OsString]) -> Result<i32> {
     if args.first().is_some_and(|a| a == "run") { return capture::run(&args[1..]); }
+    if args.first().is_some_and(|a| a == "python") {
+        use std::io::{ErrorKind, Write};
+        let (directory, name, bytes): (_, _, &[u8]) = match args {
+            [_, dir] => (dir, "itl.py", include_bytes!("../../python/itl.py")),
+            [_, flag, dir] if flag == "--share" => (dir, "itl_share.py", include_bytes!("../../python/itl_share.py")),
+            _ => return Err("expected itl python [--share] DIRECTORY".into()),
+        };
+        let path = Path::new(directory).join(name);
+        let mut file = match std::fs::File::create_new(&path) {
+            Ok(file) => file,
+            Err(e) if e.kind() == ErrorKind::AlreadyExists =>
+                return Err(format!("{name} already exists, choose a different directory").into()),
+            Err(e) => return Err(format!("cannot create {} ({e})", path.display()).into()),
+        };
+        file.write_all(bytes)?;
+        let hint = if name == "itl.py" { "from itl import History" } else { "use with itl.py · from itl_share import Review" };
+        println!("Wrote {} · Python 3.11+ · {hint}", path.display());
+        return Ok(0);
+    }
     if let [cmd, directory] = args {
-        if cmd == "python" {
-            use std::io::{ErrorKind, Write};
-            let path = Path::new(directory).join("itl.py");
-            let mut file = match std::fs::File::create_new(&path) {
-                Ok(file) => file,
-                Err(e) if e.kind() == ErrorKind::AlreadyExists =>
-                    return Err("itl.py already exists, choose a different directory".into()),
-                Err(e) => return Err(format!("cannot create {} ({e})", path.display()).into()),
-            };
-            file.write_all(include_bytes!("../../python/itl.py"))?;
-            println!("Wrote {} · Python 3.11+ · from itl import History", path.display());
-            return Ok(0);
-        }
         if cmd == "replay" {
             report::replay(&Store::offline(PathBuf::from(directory))?);
             return Ok(0);
@@ -136,13 +144,18 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let parts = params.get(1).map(|s| s.parse()).transpose()?.unwrap_or(itl_swarm::DEFAULT_PARTITIONS.min(agents));
             println!("local simulation  {}", itl_swarm::demo(agents, parts)?);
         }
-        ["replay" | "compare" | "path", ..] => {
+        ["replay" | "compare" | "path" | "snapshot", ..] => {
             let cwd = env::current_dir()?;
             let root = cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?;
             match words.as_slice() {
                 ["compare", ids @ ..] => report::compare(Store::read(root)?.view(), ids)?,
                 ["replay"] => report::replay(&Store::read(root)?),
                 ["path"] => println!("{}", Store::location(root)?.display()),
+                ["snapshot", directory] | ["snapshot", directory, "--at", _] => {
+                    let (path, head) = Store::snapshot(root, Path::new(directory), words.get(3).copied())?;
+                    eprintln!("Full private history · keep this head separately · {}", head.sha256);
+                    println!("{}", path.display());
+                }
                 _ => return Err("unexpected argument".into()),
             }
         }

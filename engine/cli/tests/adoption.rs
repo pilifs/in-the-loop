@@ -1,7 +1,7 @@
 //! An ordinary project outside this checkout. No live agents or user Git config.
 use std::{
     collections::BTreeMap, fs, io::{BufRead, BufReader, Write},
-    os::unix::{fs::{symlink, PermissionsExt}, process::ExitStatusExt},
+    os::unix::{fs::{symlink, DirBuilderExt, PermissionsExt}, process::ExitStatusExt},
     path::{Path, PathBuf}, process::{Command, Output, Stdio},
 };
 use tempfile::TempDir;
@@ -212,6 +212,11 @@ fn recording_reconciles_an_identical_lost_reply_before_accepting_more_work() {
     fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
     assert!(!itl(&repo, &["replay"]).output().unwrap().status.success());
     assert!(!itl(&repo, &["impact", "--head"]).output().unwrap().status.success());
+    let destination = repo.parent().unwrap().join("private copy");
+    fs::DirBuilder::new().mode(0o700).create(&destination).unwrap();
+    assert!(!itl(&repo, &["snapshot"]).arg(&destination).output().unwrap().status.success());
+    assert_eq!(fs::read_dir(&destination).unwrap().count(), 0);
+    assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), intent);
     assert!(read(&repo, &["link", &session_id]).contains("existing assertion"));
     assert_eq!(read(&repo, &["impact", "--head"]).trim(), pin.sha256);
     assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), after);
@@ -764,4 +769,90 @@ fn fresh_starts_check_actual_inputs_before_using_equal_files() {
         .args([parent, before.trim(), &edit, &data, &a, &b, &first, &second, &good_a, &good_b, &diff_b,
                &bad_a, &bad_b, &stale_b, &gap_b, &continued, &failed]).output().unwrap());
     assert_eq!(before, read(&repo, &["impact", "--head"]));
+}
+
+#[test]
+fn snapshot_preserves_one_private_trial_without_collecting_other_files() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let before = snapshot(&repo);
+    let destination = tmp.path().join("private copy");
+    fs::DirBuilder::new().mode(0o700).create(&destination).unwrap();
+    let setup = read(&repo, &["id"]);
+    let alternative = read(&repo, &["id"]);
+    let capture = |id: &str| {
+        read(&repo, &["run", "--once", id.trim(), "--output", "tracked", "--", "true"]);
+    };
+    capture(&setup);
+    read(&repo, &["run", "--input", setup.trim(), "tracked", "--", "true"]);
+    let parent = read(&repo, &["impact", "--head"]);
+    capture(&alternative);
+    let head = read(&repo, &["impact", "--head"]);
+    let query = ["impact", setup.trim(), "--replace", alternative.trim(), "--since", parent.trim(), "--json"];
+    let trial = read(&repo, &query);
+    let original = PathBuf::from(read(&repo, &["path"]).trim());
+    fs::write(original.join("unrelated"), "leave this behind").unwrap();
+    let archive = snapshot(&original);
+    let save = |pin: &str| itl(&repo, &["snapshot"]).arg(&destination).args(["--at", pin.trim()])
+        .env("PATH", "").output().unwrap();
+    assert!(!save(&parent).status.success());
+    assert_eq!(fs::read_dir(&destination).unwrap().count(), 0);
+    let saved = save(&head);
+    assert!(String::from_utf8_lossy(&saved.stderr).contains(head.trim()));
+    let copy = PathBuf::from(good(saved).trim());
+    assert_eq!(copy, destination.join(original.file_name().unwrap()));
+    assert_eq!(fs::read_dir(&destination).unwrap().count(), 1);
+    assert_eq!(fs::read_dir(&copy).unwrap().count(), 2);
+    assert_eq!(copy.metadata().unwrap().permissions().mode() & 0o077, 0);
+    for name in ["events", "tip"] {
+        let file = copy.join(name);
+        assert_eq!(file.metadata().unwrap().permissions().mode() & 0o077, 0);
+        assert_eq!(fs::read(file).unwrap(), fs::read(original.join(name)).unwrap());
+    }
+    assert_eq!(snapshot(&original), archive);
+    read(&repo, &["run", "--", "true"]);
+    let offline = |args: &[&str]| good(itl(tmp.path(), args).arg("--offline").arg(&copy)
+        .env("PATH", "").output().unwrap());
+    assert_eq!(offline(&["impact", "--head"]), head);
+    assert_eq!(offline(&query), trial);
+    assert_eq!(snapshot(&repo), before);
+}
+
+#[test]
+fn snapshot_refuses_redirected_or_occupied_destinations_and_damaged_sources() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let destination = tmp.path().join("copy");
+    fs::DirBuilder::new().mode(0o700).create(&destination).unwrap();
+    let save = |path: &Path| itl(&repo, &["snapshot"]).arg(path).output().unwrap();
+    assert!(!save(&destination).status.success());
+    read(&repo, &["run", "--", "true"]);
+    let original = PathBuf::from(read(&repo, &["path"]).trim());
+    let inside = repo.join("private");
+    fs::DirBuilder::new().mode(0o700).create(&inside).unwrap();
+    let alias = tmp.path().join("alias");
+    symlink(tmp.path(), &alias).unwrap();
+    let open = tmp.path().join("open");
+    fs::create_dir(&open).unwrap();
+    fs::set_permissions(&open, fs::Permissions::from_mode(0o755)).unwrap();
+    for path in [&inside, &alias.join("copy"), &open, &original, &tmp.path().join("missing")] {
+        assert!(!save(path).status.success());
+    }
+    let target = destination.join(original.file_name().unwrap());
+    fs::create_dir(&target).unwrap();
+    assert!(!save(&destination).status.success());
+    assert_eq!(fs::read_dir(&target).unwrap().count(), 0);
+    fs::remove_dir(&target).unwrap();
+    symlink(&inside, &target).unwrap();
+    assert!(!save(&destination).status.success());
+    assert!(target.is_symlink());
+    assert_eq!(fs::read_dir(&inside).unwrap().count(), 0);
+    fs::remove_file(&target).unwrap();
+    let events = original.join("events");
+    let mut bytes = fs::read(&events).unwrap();
+    bytes.pop();
+    fs::write(&events, &bytes).unwrap();
+    assert!(!save(&destination).status.success());
+    assert_eq!(fs::read(&events).unwrap(), bytes);
+    assert_eq!(fs::read_dir(&destination).unwrap().count(), 0);
 }

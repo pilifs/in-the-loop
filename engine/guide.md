@@ -19,6 +19,7 @@
 | Find one experiment that helps several proposals | [Compare experiments](python/README.md#compare-experiments-across-proposals) | Separate funding for each proposal |
 | Limit how much work an edit reopens | [Plan under a hard cap](python/README.md#set-a-hard-limit-on-collateral-changes) | A price or time estimate per claim |
 | Compare many proposals and check the answers offline | [Python queries](python/README.md) | Python packages, native bindings and services |
+| Replay your full history offline | [Save a private snapshot](cli/README.md#replay-privacy-and-removal) | Pausing all active sessions or copying unrelated files |
 | Share a conclusion with limited evidence | [Send one question](python/README.md#send-one-question-without-sending-your-history) | The original history, names and undisclosed observations |
 | Change the report | [Failure counter](local/examples/failures.rs) and [local store](local/README.md) | Git and client processes during replay |
 | Add another provider | [Adapters](adapters/README.md) and [standard records](standard/README.md) | Any particular Git, jj or command adapter |
