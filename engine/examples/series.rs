@@ -45,20 +45,22 @@ fn main() {
         let restored = reader.restore(i, entry.sha256, input.len()).unwrap();
         let read = start.elapsed();
         assert_eq!(restored, input[..entry.bytes]);
+        let start = Instant::now();
+        reader.audit(expanded as u64).unwrap();
+        let audit = start.elapsed();
         if trial == 0 {
             assert_eq!(reader.entries().len(), records.len());
             for (record, entry) in records.iter().zip(reader.entries()) {
                 assert_eq!(entry.sha256, sha256(&input[..entry.bytes]));
                 assert!(input[..entry.bytes].ends_with(record));
             }
-            reader.audit(expanded as u64).unwrap();
             println!("cuts={} original={} expanded={} series={} selected={} sha256={}",
                      records.len(), input.len(), expanded, wire.len(), entry.bytes, digest_hex(pin));
         } else {
-            samples.push([written, indexed, read]);
+            samples.push([written, indexed, read, audit]);
         }
     }
-    for (i, label) in ["write + pin", "open + verify pin", "restore + verify member"].iter().enumerate() {
+    for (i, label) in ["write + pin", "open + verify pin", "restore + verify member", "audit all"].iter().enumerate() {
         samples.sort_unstable_by_key(|r| r[i]);
         println!("{} median {:?}", label, samples[3][i]);
     }

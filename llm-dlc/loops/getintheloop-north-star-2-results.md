@@ -4,6 +4,34 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Does a complete audit have to hash every prefix again?
+
+**Checking the series pin and all 15 member digests together fell from 392 ms to 49 ms.**
+The [Rust audit](../../engine/src/series.rs) looks ahead one member and carries the SHA-256 state only through identical literal positions in order.
+It finishes each file on a copy of that state. Cutting back to a shorter prefix can require a fresh scan.
+The expanded byte budget, format and standalone reader are unchanged.
+
+| [Inputs](#what-would-a-teammate-have-known-two-records-earlier) | Original audit | With prefix reuse |
+|---|---:|---:|
+| All 15 signed prefixes | 392.21 ms | 49.06 ms |
+| Four separate signed journals | 116.81 ms | 116.88 ms |
+| 44 mixed files | 730.89 ms | 411.13 ms |
+
+The paired measurement compared `a05d5cae4bd6` and this change with two resident release executables on CPU 6 of the shared AMD Ryzen AI Max+ 395, rustc 1.99.1.
+Each median covers eleven alternating trials after one warmup. Both processes opened the same in-memory series under its digest and audited every member with a 1 GiB expanded byte limit.
+This measures byte verification. It excludes storage, signatures and application replay.
+
+A generated comparison covered 43,692 versions with reordered, repeated and shortened block sequences and detected each edited digest.
+The [contract tests](../../lib/tests/event_engine.rs) alter each commitment in a mixed sequence independently, including empty files and partial hash blocks.
+The optimized audit also matched the independent reader on all 4,944 earlier cases.
+
+A separate local exercise recorded one version for the initial journal header and one for each group of 64 events.
+It reopened all 113 versions as writable journals under independent heads.
+After 7,168 events across 64 histories, all 3,072 outstanding requests observed across the cuts retained their original identities and payloads.
+Every earlier restored writer reproduced its next complete file byte for byte.
+The series took 2,901,476 bytes for 165,001,246 bytes of full versions.
+These were generated exchanges on a single machine with no external dispatch.
+
 ## What would a teammate have known two records earlier?
 
 **The recipient restarted the second implementation check from record 13. The warning request was still pending, even though the same file held its answer.**

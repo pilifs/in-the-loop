@@ -5682,3 +5682,49 @@ fn series_refuses_torn_members_and_impossible_block_ranges_even_when_repinned() 
     wire[cut + 1] ^= 1;
     assert!(matches!(Series::open(&wire, sha256(&wire)).unwrap().resume(), Err(Error::Member(1))));
 }
+
+#[test]
+fn series_audit_reuses_only_the_same_literal_prefix_and_checks_each_digest() {
+    use series::{Error, Series, Writer};
+    let mut writer = Writer::default();
+    let mut wire = Vec::new();
+    let mut offsets = Vec::new();
+    // Arbitrary short literals can be referenced by later runs. Mix a
+    // partial hash block with full blocks, including a shorter next prefix.
+    let blocks = [vec![0u8; 53], vec![1; 11], vec![2; 64], vec![3; 63], vec![4; 7]];
+    for block in &blocks {
+        offsets.push(wire.len().max(8));
+        wire.extend(writer.advance(block).unwrap().1);
+    }
+    let mut total = Series::open(&wire, sha256(&wire)).unwrap().entries().iter()
+        .map(|e| e.bytes as u64).sum::<u64>();
+    for runs in [
+        vec![(0, 4), (2, 1)], vec![(0, 4), (2, 2)], vec![(0, 4), (2, 3)],
+        vec![(0, 4), (2, 3)], vec![(0, 2)], vec![(0, 1), (3, 2), (2, 2)],
+        vec![(0, 1), (3, 2), (2, 1)], vec![], vec![(1, 4)], vec![(1, 3), (0, 1)],
+    ] {
+        let mut file = Vec::new();
+        for &(first, count) in &runs {
+            for block in &blocks[first..first + count] {
+                file.extend_from_slice(block);
+            }
+        }
+        offsets.push(wire.len());
+        total += file.len() as u64;
+        wire.extend(sha256(&file));
+        wire.extend((file.len() as u64).to_le_bytes());
+        for (first, count) in runs {
+            wire.extend((0x8000_0000 | count as u32).to_le_bytes());
+            wire.extend((first as u32).to_le_bytes());
+        }
+    }
+    let all = Series::open(&wire, sha256(&wire)).unwrap();
+    assert_eq!(all.audit(total), Ok(()));
+    assert_eq!(all.audit(total - 1), Err(Error::Limit));
+    for (i, pos) in offsets.into_iter().enumerate() {
+        wire[pos] ^= 0x80;
+        let edited = Series::open(&wire, sha256(&wire)).unwrap();
+        assert_eq!(edited.audit(total), Err(Error::Member(i)));
+        wire[pos] ^= 0x80;
+    }
+}

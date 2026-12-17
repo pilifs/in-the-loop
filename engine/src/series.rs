@@ -266,9 +266,26 @@ impl<'a> Series<'a> {
         &self.entries
     }
 
-    fn pieces(&self, index: usize) -> impl Iterator<Item = &'a [u8]> + '_ {
-        self.runs[index].iter().flat_map(|r| &self.blocks[r.first as usize..r.end() as usize])
-            .map(|b| b.raw)
+    fn pieces(&self, index: usize, mut skip: u32) -> impl Iterator<Item = &'a [u8]> + '_ {
+        self.runs[index].iter().flat_map(move |run| {
+            let n = skip.min(run.count);
+            skip -= n;
+            &self.blocks[(run.first + n) as usize..run.end() as usize]
+        }).map(|b| b.raw)
+    }
+
+    // Count only a common prefix of exact literal identities. Even a
+    // reorder of equal-sized blocks ends reuse. At most MAX_BYTES blocks
+    // can occur in one member since every literal is nonempty.
+    fn shared(&self, index: usize) -> u32 {
+        let Some(next) = self.runs.get(index + 1) else { return 0 };
+        let mut n = 0;
+        for (a, b) in self.runs[index].iter().zip(next) {
+            if a.first != b.first { break; }
+            n += a.count.min(b.count);
+            if a.count != b.count { break; }
+        }
+        n
     }
 
     /// Check both pins before releasing the bytes. The caller chooses
@@ -282,7 +299,7 @@ impl<'a> Series<'a> {
             return Err(Error::Member(index));
         }
         let mut bytes = Vec::with_capacity(entry.bytes);
-        for piece in self.pieces(index) {
+        for piece in self.pieces(index, 0) {
             bytes.extend_from_slice(piece);
         }
         if sha256(&bytes) != expected {
@@ -291,9 +308,10 @@ impl<'a> Series<'a> {
         Ok(bytes)
     }
 
-    fn check(&self, index: usize) -> Result<Sha256, Error> {
-        let mut hash = Sha256::default();
-        for piece in self.pieces(index) {
+    fn check(
+        &self, index: usize, mut hash: Sha256, suffix: impl Iterator<Item = &'a [u8]>,
+    ) -> Result<Sha256, Error> {
+        for piece in suffix {
             hash.update(piece);
         }
         if hash.finish() != self.entries[index].sha256 {
@@ -304,9 +322,26 @@ impl<'a> Series<'a> {
 
     /// Verify all versions in order without allocating their expanded bytes.
     pub fn audit(&self, mut budget: u64) -> Result<(), Error> {
+        let mut prefix = Sha256::default();
+        let mut retained = 0;
         for (i, entry) in self.entries.iter().enumerate() {
             budget = budget.checked_sub(entry.bytes as u64).ok_or(Error::Limit)?;
-            self.check(i)?;
+            let common = self.shared(i);
+            let mut pieces = self.pieces(i, retained);
+            // Look ahead one member. Keep the digest state at the split,
+            // then finish this file on a copy (including its partial block).
+            for piece in pieces.by_ref().take(common.saturating_sub(retained) as usize) {
+                prefix.update(piece);
+            }
+            self.check(i, prefix.clone(), pieces)?;
+            // A shorter common prefix would require rewinding the hash.
+            // Instead hash that next member from its first literal.
+            if common < retained {
+                prefix = Sha256::default();
+                retained = 0;
+            } else {
+                retained = common;
+            }
         }
         Ok(())
     }
@@ -317,7 +352,7 @@ impl<'a> Series<'a> {
     pub fn resume(&self) -> Result<Writer, Error> {
         let index = self.entries.len() - 1;
         let entry = self.entries[index];
-        let hash = self.check(index)?;
+        let hash = self.check(index, Sha256::default(), self.pieces(index, 0))?;
         let mut ids = HashMap::with_capacity(self.blocks.len());
         for (i, block) in self.blocks.iter().enumerate() {
             if !ids.contains_key(block.raw) {

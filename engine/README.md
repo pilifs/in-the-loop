@@ -1317,6 +1317,9 @@ Never infer a committed boundary from EOF. A shorter series can itself be well f
 Opening checks the entire transport hash and framing, with work proportional to the encoded size.
 Restoring checks the position, size limit and requested member digest. It walks literal slices directly.
 Audit checks all recorded digests in order and charges each member's expanded length against the caller's byte budget.
+To audit growing files efficiently the reader looks ahead one member.
+It retains the running hash at the last identical block of the common prefix and finishes the current member on a copy.
+A changed or reordered block ends reuse. When the next common prefix ends before the retained position, the reader starts that next member from scratch.
 The series has no filenames, permissions, issuer, chronology or disclosure policy. Share only when every member may travel together.
 
 #### ITLSER01 format
@@ -1333,7 +1336,7 @@ The series has no filenames, permissions, issuer, chronology or disclosure polic
 
 The chunker only affects transfer size. Readers need no chunking heuristics to verify any writer's bytes.
 The [example](examples/series.rs) measures 128 generated cuts or one cut per LF in an optional small local input.
-It checks every cut against a separate full hash and audits all members outside the timed section.
+It times audit separately and checks every cut against a full hash outside the timed section.
 
 ```sh
 cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example series
