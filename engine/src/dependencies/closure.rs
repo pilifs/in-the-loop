@@ -3,6 +3,8 @@
 //! cost on vertices, so even a consequence with many causes is paid once.
 //! Arbitrary directed graphs, including cycles, are valid.
 
+pub mod isolation;
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum Error {
     TooLarge,

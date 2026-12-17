@@ -693,6 +693,16 @@ fn a_declared_conversation_survives_a_pick_a_split_and_a_later_trial() {
     let value = serde_json::from_str::<serde_json::Value>(&data).unwrap();
     assert_eq!(value["protection"]["outcomes"][0]["changes"][0]["via"],
                serde_json::json!(["conversation", "conversation+uses"]));
+    let isolate = |target: &str| {
+        let json = read(&repo, &["impact", &b, "--at", parent.trim(), "--protect", target, "--json"]);
+        serde_json::from_str::<serde_json::Value>(&json).unwrap()["protection"]["isolation"].clone()
+    };
+    let plan = isolate(&c);
+    assert_eq!(plan["minimum"], serde_json::json!([c]));
+    assert_eq!(plan["adoption"], serde_json::json!([c]));
+    assert_eq!(plan["exposed"], serde_json::json!([b, mixed, file]));
+    assert_eq!(isolate(&file)["bypass"]["via"], serde_json::json!(["bytes"]));
+    assert_eq!(isolate(&mixed)["bypass"]["via"], serde_json::json!(["conversation+uses"]));
     let data = read(&repo, &["impact", "--protect", &mixed, "--json"]);
     let value = serde_json::from_str::<serde_json::Value>(&data).unwrap();
     assert_eq!(value["protection"]["evidence"][2]["conversation"],

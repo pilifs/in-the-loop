@@ -154,6 +154,23 @@ To check the effect of putting the middle turn in another conversation, use the
 * Several commands can branch from the same previous turn. Each names its own predecessor, regardless of session labels or intervening work.
   This is a declaration. It starts no provider session and gives no evidence of what a model actually saw.
 
+### Find the fewest fresh starts
+
+In a history with declared conversation links, `itl impact EDIT --protect ID` also checks where to start fresh in future runs.
+In the example above, starting fresh for the citation removes the path from the middle turn.
+The separate request input stays. Adding `--uses "$other"` to the citation would make separation impossible.
+
+This recommendation prices each allowed fresh start at one. Every name is a turn whose conversation input would be removed.
+The tool counts how many recorded outcomes need fresh support to adopt that change.
+When no set works, it traces a dependency that survives **every** allowed fresh start.
+File matches answer a separate question about support on the historical workflow.
+
+For ID and instruction edits without replacements, the JSON field `protection.isolation` gives `minimum` and `adoption`.
+Both are null on failure. An empty minimum means no change is needed.
+`exposed` lists the outcomes reachable after the minimum, or after every allowed start on failure.
+The original `incomplete` list still applies. A break in a conversation cannot fill a gap in evidence.
+See [unequal costs and returned receipts](../python/README.md#where-should-we-start-fresh).
+
 ## What would a different setup change?
 
 Try this with a local file you are comfortable fingerprinting.

@@ -109,6 +109,48 @@ def check_partition(binary):
         assert wide.summary()["pairs_after"] == 514 * 2 + 513 * 4
 
 
+def check_isolation(binary):
+    from itl import Continuation, _encode
+    turns = [Node("edit"), Node("common", ["edit"]), Node("left", ["common"]),
+             Node("right", ["common"]), Node("join", ["left", "right"]),
+             Node("review", ["common"]), Node("lost", gap="missing report")]
+    roles = [Continuation(n.id, n.needs[0], also_used=n.id == "review")
+             for n in turns if len(n.needs) == 1]
+    claims = [Claim("publication", ["join"]), Claim("manual", ["review"]),
+              Claim("gap", ["lost"], ["right"]), Claim("unbound", [])]
+    with History(turns, claims, continuations=roles, revision="shared", binary=binary) as h:
+        def protect(**options):
+            return h.isolate(["edit"], preserve=["publication"], **options)
+        basic = protect()
+        assert basic.starts == ("common",) and basic.cost == 1
+        assert not basic.exposed and basic.incomplete == {"unbound", "gap"}
+        assert basic.migration.status("manual") == "reopened"
+        prices = {"common": 3, "left": 1, "right": 1}
+        split = protect(costs=prices, withhold=["edit"])
+        assert split.starts == ("left", "right") and split.cost == 2
+        assert split.exposed == {"manual"} and split.incomplete == set(h.claims)
+        assert split.migration.status("manual") == "unknown"
+        assert h.check(split.receipt(), expected=split.question).cost == 2
+        refused(lambda: h.check(basic.receipt(), expected=split.question))
+        refused(lambda: h.check(_encode(dict(json.loads(split.receipt()), cost=1))))
+        refused(lambda: protect(costs={"review": 1}))
+        refused(lambda: protect(costs={"common": True}))
+        refused(lambda: protect(costs={"common": 2**32}))
+        empty = h.isolate(["review"], preserve=["publication"])
+        assert empty.cost == 0 and empty.starts == () and not empty.migration.affected
+        blocked = h.isolate(["common"], preserve=["manual"])
+        assert blocked.bypass == ("common", "review") and blocked.migration is None
+        assert blocked.cost is None and blocked.exposed == {"manual"}
+        assert h.check(blocked.receipt()).bypass == blocked.bypass
+        assert protect(costs={}).cost is None
+        # Splitting a false certificate across repeated arcs must still
+        # respect the price of the one common edge.
+        refused(lambda: _check_minimum(basic.original, {"common": 1, "left": 2}, {"join"},
+                                      ("left",), 2, [("edit", "common", 1)] * 2
+                                      + [("common", "left", 2), ("left", "join", 2)],
+                                      edges={"common": "edit", "left": "common"}))
+
+
 def check_context(binary, directory, parent, a, b, c, mixed, file, trial):
     from itl import _encode
     from itl_share import Review
@@ -128,6 +170,10 @@ def check_context(binary, directory, parent, a, b, c, mixed, file, trial):
         assert change.path(c, "result") == (receipt, c)
         assert not change.exposed("result").intersection(h.choices)
         assert change.migration.status(c) == "reopened"
+        assert h.isolate([receipt], preserve=[b]).starts == (b,)
+        assert h.isolate([b], preserve=[c]).exposed == {b, mixed, file}
+        assert h.isolate([b], preserve=[file]).bypass == (b, "bytes/" + b, file)
+        refused(lambda: h.isolate([b], preserve=[mixed], costs={mixed: 1}))
         assert split(file).path(file, "B") == (b, "bytes/" + b, file)
         both = split(mixed)
         assert both.keep == (mixed,) and both.path(mixed, "B") == (b, mixed)
@@ -1034,6 +1080,7 @@ if __name__ == "__main__":
     if len(sys.argv) == 2:
         check(sys.argv[1])
         check_partition(sys.argv[1])
+        check_isolation(sys.argv[1])
         check_sessions(sys.argv[1])
         check_plans(sys.argv[1])
         check_study(sys.argv[1])

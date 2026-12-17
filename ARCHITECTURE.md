@@ -343,6 +343,11 @@ The Rust graph assigns each turn its last earlier input in the proposed group an
 Python checks all pairs independently, preserving original gaps and measuring adoption separately as an ordinary fork at the changed turns.
 The v1 partition receipt binds the ordered grouping, scenarios, original history, withheld inputs, migration comparison and both matrices.
 Future reachability conveys no support for the new answers.
+For declared conversations, the [isolation solver](engine/src/dependencies/closure/isolation.rs) minimizes the cost of removing individual predecessor edges.
+It returns a flow on original dependencies or an unavoidable path after removing every offer.
+The focused CLI prices each separable context once for direct edit forecasts.
+Python's `isolate` accepts a restricted set and prices, verifies the lower bound and future reach independently, and checks adoption on the parent.
+The v1 isolation receipt binds this question and the outcome, including historical gaps.
 The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.
 Its [private review page](engine/python/factory_page.py) uses the shared offline document renderer to display verified paths, gaps and alternatives.
 The same export pins the publication inventory, session order, candidate effort edits, earlier citation and return positions in `session.json`.

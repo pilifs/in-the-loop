@@ -831,6 +831,59 @@ class History:
                              and b in ready and (key,) in ready))
         return branch._impact(raw, forecast.changed, forecast.withheld, pairs).verify()
 
+    def isolate(self, changed, *, preserve, costs=None, withhold=()):
+        """Minimize the price of dropping declared conversation links.
+
+        Unpriced links stay in place. By default every separable link
+        costs one unit. This is a structural question about future edits.
+        A fresh start itself reopens historical decisions.
+        """
+        edits = tuple(sorted(set(_names(changed))))
+        keys = tuple(sorted(set(_names(preserve))))
+        if not edits or not keys or not set(keys) <= self.claims.keys():
+            raise ValueError("supply edits and known claims to protect")
+        sources = {k: c.receipt or c.previous for k, c in self.continuations.items() if not c.also_used}
+        prices = dict.fromkeys(sources, 1) if costs is None else dict(costs.items())
+        for key, price in prices.items():
+            if key not in sources or type(price) is not int or not 0 < price < 2**32:
+                raise ValueError("price only separable conversation links in positive 32-bit units")
+        offers = tuple(sorted(prices.items()))
+        targets = {v for k in keys for v in self.claims[k].needs}
+        original = self.fork(edits, withhold=withhold).verify()
+        query = dict(changed=self._indices(edits), protect=self._indices(sorted(targets)),
+                     costs=[[self._ids[sources[k]], self._ids[k], price] for k, price in offers])
+        answer = self._send(dict(isolate=query))
+        plan = answer["minimum"]
+        def name(i):
+            if type(i) is not int or not 0 <= i < len(self._keys):
+                raise ValueError("invalid isolation observation")
+            return self._keys[i]
+        cut = tuple(map(name, plan["starts"])) if plan is not None else tuple(sorted(prices))
+        cost = plan["cost"] if plan is not None else None
+        if plan is not None:
+            flow = [(name(a), name(b), value) for a, b, value in plan["flow"]]
+            _check_minimum(original, prices, targets, cut, cost, flow, edges=sources)
+        # Recompute forward exposure, including every independent role and
+        # every claim outside the protection request.
+        removed = {k: sources[k] for k in cut}
+        reached = set(edits)
+        for k in self._order:
+            if any(p in reached and p != removed.get(k) for p in self.nodes[k].needs):
+                reached.add(k)
+        if [k for k in self.nodes if k in reached] != list(map(name, answer["exposed"])):
+            raise ValueError("isolation differs from replay")
+        bypass = tuple(map(name, answer["bypass"]))
+        if plan is None:
+            if (not bypass or bypass[0] not in edits or bypass[-1] not in targets
+                    or any(a not in self.nodes[b].needs or removed.get(b) == a for a, b in zip(bypass, bypass[1:]))):
+                raise ValueError("expected an unavoidable path")
+        elif bypass or not reached.isdisjoint(targets):
+            raise ValueError("an edit still reaches the protection set")
+        exposed = frozenset(k for k, c in self.claims.items() if not reached.isdisjoint(c.needs))
+        migration = self.fork(cut, withhold=original.withheld).verify() if plan is not None else None
+        return Isolation(original, keys, offers, cut if plan is not None else (), cost,
+                         migration, exposed, bypass)
+
     def conversation(self, tip):
         """Return the declared lineage to this turn, oldest first."""
         if _name(tip) not in self.continuations and not any(c.previous == tip for c in self.continuations.values()):
@@ -1031,6 +1084,11 @@ class History:
             result = self.compare(rows, preserve=data["preserve"], costs=data["costs"], budget=data["budget"])
             if result.receipt() != receipt:
                 raise ValueError("study differs from replay")
+        elif data.get("schema") == "itl-isolation/v1":
+            result = self.isolate(data["changed"], preserve=data["preserve"], costs=dict(data["costs"]),
+                                  withhold=data["withheld"])
+            if result.receipt() != receipt:
+                raise ValueError("isolation differs from replay")
         elif data.get("schema") == "itl-partition/v1":
             groups = dict(data["turns"])
             result = self.partition(groups, group_by=lambda n: groups[n.id], edits=data["edits"],
@@ -1086,6 +1144,37 @@ def _exposure(h, scenarios, inputs, words):
 
 
 @dataclass(frozen=True)
+class Isolation:
+    """Reach after the chosen starts, or all allowed starts if impossible."""
+    original: Impact
+    preserve: tuple[str, ...]
+    costs: tuple[tuple[str, int], ...]
+    starts: tuple[str, ...]
+    cost: int | None
+    migration: Impact | None
+    exposed: frozenset[str]
+    bypass: tuple[str, ...]
+
+    @property
+    def incomplete(self):
+        return self.original.incomplete_claims
+
+    def _inputs(self):
+        return dict(schema="itl-isolation/v1", parent=self.original.history.pin,
+                    changed=self.original.changed, withheld=self.original.withheld,
+                    preserve=self.preserve, costs=self.costs)
+
+    @property
+    def question(self):
+        return sha256(_encode(self._inputs())).hexdigest()
+
+    def receipt(self):
+        adoption = sha256(self.migration.receipt()).hexdigest() if self.migration is not None else None
+        return _encode(dict(self._inputs(), starts=self.starts, cost=self.cost, migration=adoption,
+                            exposed=sorted(self.exposed), incomplete=sorted(self.incomplete), bypass=self.bypass))
+
+
+@dataclass(frozen=True)
 class Partition:
     """Adoption on the recorded graph and reach on two proposed readings.
 
@@ -1113,8 +1202,7 @@ class Partition:
 
     @property
     def incomplete(self):
-        return frozenset(c.id for c in self.migration.history.claims.values()
-                         if not c.evidence or not self.migration.incomplete.isdisjoint(c.needs))
+        return self.migration.incomplete_claims
 
     def summary(self):
         return dict(groups=len({group for _, group in self.turns}), boundaries=len(self.boundaries),
@@ -1274,6 +1362,11 @@ class Impact:
     def question(self):
         return sha256(_encode(["itl-comparison/v1", self.history.pin, self.changed,
                                self.withheld, self.replacements])).hexdigest()
+
+    @property
+    def incomplete_claims(self):
+        return frozenset(c.id for c in self.history.claims.values()
+                         if not c.evidence or not self.incomplete.isdisjoint(c.needs))
 
     def status(self, claim):
         needed = self.history.claims[claim].needs
@@ -1518,15 +1611,17 @@ def _unprotected(impact, keys, cuts):
     return blocked, reason, tuple(reversed(path))
 
 
-def _check_minimum(impact, prices, targets, outputs, cost, flow):
+def _check_minimum(impact, prices, targets, outputs, cost, flow, *, edges=None):
     """Check the lower bound without solving another optimization problem.
 
     Any successful set must intercept every unit of flow from edits to
-    protected inputs. No priced observation carries more than its price.
+    protected inputs. Each price limits flow through a vertex or a single
+    incoming edge when an edge source is supplied for each priced vertex.
     """
     if (type(cost) is not int or len(set(outputs)) != len(outputs) or not set(outputs) <= prices.keys()
             or sum(prices[k] for k in outputs) != cost):
-        raise ValueError("incorrect output cost")
+        raise ValueError("incorrect cut cost")
+    charged = defaultdict(int)
     incoming, outgoing = defaultdict(int), defaultdict(int)
     changes = set(impact.changed)
     parents = {}
@@ -1537,10 +1632,12 @@ def _check_minimum(impact, prices, targets, outputs, cost, flow):
             raise ValueError("invalid flow edge")
         outgoing[a] += amount
         incoming[b] += amount
+        if b in prices and (edges is None or edges[b] == a):
+            charged[b] += amount
     value = 0
     for k in incoming.keys() | outgoing.keys():
-        if k in prices and incoming[k] > prices[k]:
-            raise ValueError("flow exceeds experiment cost")
+        if k in prices and charged[k] > prices[k]:
+            raise ValueError("flow exceeds the offered price")
         balance = outgoing[k] - incoming[k]
         if (balance > 0 and k not in changes) or (balance < 0 and k not in targets):
             raise ValueError("flow does not connect edits to protected inputs")

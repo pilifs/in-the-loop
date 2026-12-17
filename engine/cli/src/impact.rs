@@ -1,6 +1,7 @@
 //! Read-only local review and the streaming interface used by the Python client.
 use crate::Result;
 use itl_engine::dependencies::{forks::{Edit, Forks, Impact, Invalid, MatchPlan, MatchRequest, SingleMatches}, limits, partition, Graph};
+use itl_engine::dependencies::closure::isolation;
 use itl_engine::selection::{Arrival, Candidate, Decision, Matching, Order, Selection, Wait, Window};
 use itl_local::Store;
 use itl_standard::{workflow::{Trial, Workflow}, Id};
@@ -41,6 +42,7 @@ enum Query {
     Select { select: Vec<Selection> },
     Wait { wait: Vec<Wait> },
     Limit { limit: limits::Request },
+    Isolate { isolate: isolation::Request },
     Partition { partition: partition::Request, #[serde(default)] receipts: Vec<(u32, u32)> },
     Choices { choices: Offers },
 }
@@ -101,6 +103,12 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
                     let decisions: Vec<_> = select.iter().map(Selection::decide).collect();
                     serde_json::to_writer(&mut output, &decisions)?;
                 }
+                Query::Isolate { isolate } => match graph.isolate(&isolate) {
+                    Ok(result) => serde_json::to_writer(&mut output, &result)?,
+                    Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({
+                        "error": format!("invalid isolation request ({err:?})")
+                    }))?,
+                },
                 Query::Partition { partition, receipts } => match graph.partition_with_receipts(&partition, &receipts) {
                     Ok(result) => serde_json::to_writer(&mut output, &result)?,
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({
@@ -328,7 +336,7 @@ fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<Tr
             }
         }
     }
-    let mut index = graph.compile()?.1;
+    let (dependencies, mut index) = graph.compile()?;
     let names = |ids: &[u32]| ids.iter().filter_map(|&i| w.steps[..total].get(i as usize)
         .map(|s| s.invocation)).collect::<Vec<_>>();
     let forecast = if trial.is_some() { Some(analyze(&mut index, &edit)?) } else { None };
@@ -353,7 +361,8 @@ fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<Tr
         _ => format!("unsupported comparison {error:?}"),
     })?;
     let protection = if selected.is_empty() { None } else {
-        let view = protect::View { workflow: &w, graph: &graph, receipts: &receipts, files: &files, total,
+        let view = protect::View { workflow: &w, graph: &graph, dependencies: &dependencies,
+            receipts: &receipts, files: &files, total,
             explain: edits.is_empty() && !policy.active() };
         Some(protect::review(view, selected, &edit, &result, !edits.is_empty() && matches.is_empty() && !policy.active(), &mut index)?)
     };

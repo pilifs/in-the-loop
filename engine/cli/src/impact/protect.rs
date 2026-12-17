@@ -10,6 +10,20 @@ pub(super) struct Focus {
     evidence: Vec<Evidence>,
     #[serde(skip_serializing_if = "Option::is_none")]
     experiments: Option<Experiments>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    isolation: Option<Isolation>,
+}
+
+#[derive(Serialize)]
+struct Isolation {
+    /// Starting fresh removes only a declared conversation link.
+    minimum: Option<Vec<Id>>,
+    adoption: Option<Vec<Id>>,
+    /// After the minimum, or after all offers when isolation is impossible.
+    exposed: Vec<Id>,
+    offered: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    bypass: Option<Path>,
 }
 
 #[derive(Serialize)]
@@ -49,6 +63,26 @@ struct Paths<'a> {
 }
 
 impl Paths<'_> {
+    fn path(&self, nodes: impl IntoIterator<Item = u32>) -> Path {
+        let mut ids = vec![];
+        let mut via = vec![];
+        let mut prior = None;
+        for id in nodes {
+            let name = self.names[id as usize];
+            if let Some(parent) = prior {
+                let origin = self.names[parent as usize];
+                if origin != name {
+                    via.push(if self.files.contains(&parent) { "bytes" }
+                        else if let Some(step) = self.steps.get(id as usize) { step.context_role(origin) }
+                        else { "context" });
+                }
+            }
+            if ids.last() != Some(&name) { ids.push(name); }
+            prior = Some(id);
+        }
+        Path { ids, via }
+    }
+
     fn trace(&self, target: u32, roots: &BTreeSet<u32>, allowed: &BTreeSet<u32>, stop: Option<&BTreeSet<u32>>) -> Vec<Path> {
         if !allowed.contains(&target) { return vec![]; }
         let mut via = BTreeMap::from([(target, None)]);
@@ -56,23 +90,7 @@ impl Paths<'_> {
         let mut paths = vec![];
         while let Some(k) = queue.pop_front() {
             if roots.contains(&k) {
-                let mut ids = vec![];
-                let mut links = vec![];
-                let mut current = Some(k);
-                while let Some(id) = current {
-                    let name = self.names[id as usize];
-                    if ids.last() != Some(&name) { ids.push(name); }
-                    current = via[&id];
-                    if let Some(next) = current {
-                        let consumer = self.names[next as usize];
-                        if name != consumer {
-                            links.push(if self.files.contains(&id) { "bytes" }
-                                else if let Some(step) = self.steps.get(next as usize) { step.context_role(name) }
-                                else { "context" });
-                        }
-                    }
-                }
-                paths.push(Path { ids, via: links });
+                paths.push(self.path(std::iter::successors(Some(k), |id| via[id])));
                 if stop.is_some() { break; }
             }
             for &parent in &self.graph.needs[k as usize] {
@@ -89,6 +107,7 @@ impl Paths<'_> {
 pub(super) struct View<'a> {
     pub workflow: &'a Workflow,
     pub graph: &'a Inventory,
+    pub dependencies: &'a super::Graph,
     pub receipts: &'a BTreeMap<Id, u32>,
     pub files: &'a BTreeMap<Id, u32>,
     pub total: usize,
@@ -98,7 +117,7 @@ pub(super) struct View<'a> {
 pub(super) fn review(
     view: View<'_>, selected: &[Id], edit: &super::Edit, impact: &Impact, price: bool, index: &mut Forks,
 ) -> Result<Focus> {
-    let View { workflow: w, graph, receipts, files, total, explain } = view;
+    let View { workflow: w, graph, dependencies, receipts, files, total, explain } = view;
     let mut names: Vec<_> = w.steps.iter().map(|s| s.invocation).collect();
     names.resize(graph.needs.len(), *selected.first().ok_or("select at least one outcome")?);
     for (&id, &i) in receipts.iter().chain(files) { names[i as usize] = id; }
@@ -134,6 +153,23 @@ pub(super) fn review(
             } else { None },
         });
     }
+    let isolation = if price && w.steps.iter().any(|s| s.conversation.is_some()) {
+        let costs: Vec<_> = w.steps.iter().enumerate().filter_map(|(i, s)| {
+            let role = s.conversation.filter(|c| !c.also_used)?;
+            Some((receipts[&role.previous], i as u32, 1))
+        }).collect();
+        let offered = costs.len();
+        let proposal = dependencies.isolate(&super::isolation::Request {
+            changed: edit.changed.clone(), protect: protect.clone(), costs,
+        }).map_err(|e| format!("invalid conversation proposal {e:?}"))?;
+        let names = |ids: &[u32]| ids.iter().filter_map(|&k| w.steps.get(k as usize).map(|s| s.invocation)).collect();
+        let minimum = proposal.minimum.as_ref().map(|plan| names(&plan.starts));
+        let adoption = if let Some(plan) = proposal.minimum {
+            Some(names(&super::analyze(index, &super::Edit { changed: plan.starts, ..Default::default() })?.affected))
+        } else { None };
+        let bypass = (!proposal.bypass.is_empty()).then(|| paths.path(proposal.bypass));
+        Some(Isolation { minimum, offered, adoption, bypass, exposed: names(&proposal.exposed) })
+    } else { None };
     let experiments = if price {
         let outputs = offers.keys().copied().collect::<Vec<_>>();
         let counts = index.single_matches(&SingleMatches {
@@ -150,7 +186,7 @@ pub(super) fn review(
         let minimum = plan.map(|p| p.outputs.iter().map(|k| offers[k]).collect());
         Some(Experiments { gains, minimum, offered: outputs.len() })
     } else { None };
-    Ok(Focus { outcomes, experiments, evidence: if explain { evidence(w, selected) } else { vec![] } })
+    Ok(Focus { outcomes, experiments, isolation, evidence: if explain { evidence(w, selected) } else { vec![] } })
 }
 
 fn show(path: &Path) -> String {
@@ -175,6 +211,20 @@ impl Focus {
         if !self.evidence.is_empty() {
             println!("Recorded support · {} steps in start order", self.evidence.len());
             for step in &self.evidence { step.print(); }
+        }
+        if let Some(proposal) = &self.isolation {
+            if let (Some(starts), Some(reopen)) = (&proposal.minimum, &proposal.adoption) {
+                if !starts.is_empty() {
+                    println!("Future runs · fewest fresh starts to separate the selected outcomes from this edit · {}", starts.len());
+                    for id in starts { println!("  start fresh at  {id}"); }
+                    println!("  Outcomes reopened at adoption · {} · outcomes still exposed to the edit · {}",
+                             reopen.len(), proposal.exposed.len());
+                    println!("  Only declared conversation links change. Missing evidence stays missing.");
+                }
+            } else if let Some(path) = &proposal.bypass {
+                println!("Starting fresh cannot isolate all selected outcomes. A path remains even after every allowed split.");
+                println!("  {}", show(path));
+            }
         }
         if let Some(e) = &self.experiments {
             match &e.minimum {

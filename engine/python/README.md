@@ -99,6 +99,38 @@ For a distinct completion, supply `receipt="done"` and have the consumer depend 
 The v5 inventory pins these roles. An older inventory without declarations still accepts a caller-supplied chain and `keep`.
 For a mixed journal, select the older revision with `at` to replay an earlier manual study.
 
+### Where should we start fresh?
+
+A shared conversation can branch. Starting fresh before a fork can isolate several conclusions at once.
+In this example losing the shared preparation costs more than restarting both reviewers.
+
+```python
+from itl import Claim, Continuation, History, Node
+
+steps = [Node("edit"), Node("prep", ["edit"]), Node("A", ["prep"]), Node("B", ["prep"])]
+links = [Continuation(step.id, step.needs[0]) for step in steps[1:]]
+with History(steps, [Claim("report", ["A", "B"])], revision="team", continuations=links) as h:
+    print(h.isolate(["edit"], preserve=["report"]).starts)   # ('prep',)
+    plan = h.isolate(["edit"], preserve=["report"], costs={"prep": 3, "A": 1, "B": 1})
+    print(plan.starts, plan.cost)                            # ('A', 'B') 2
+    print(plan.exposed, plan.incomplete)                     # frozenset() frozenset()
+    print(plan.migration.status("report"))                   # reopened
+    h.check(plan.receipt(), expected=plan.question)
+```
+
+The default offers each declared conversation edge at unit cost, excluding those also used independently.
+Supplying `costs` offers only the listed consumers. Prices must be positive 32-bit integers.
+A fresh start removes just the previous conversation input. No inputs are added. This differs from resuming an earlier turn with `partition`.
+Supply all edits to insulate against at once, including those downstream of other edits.
+
+Rust minimizes total price over all subsets of these individual links. Python verifies the lower bound from a flow
+on the original dependencies and checks exposure independently by forward replay.
+`plan.cost == 0` means no edit reached a protected input. `plan.cost is None` means separation failed.
+In that case `plan.bypass` traces one remaining path, `plan.migration` is absent and `plan.exposed` assumes every offer was taken.
+Check `plan.incomplete` separately for missing evidence, including `withhold` omissions.
+Only the graph structure is being compared. A new turn needs fresh support and may discover different work.
+Before deploying a rule, check that it selects these boundaries using facts available before each launch.
+
 ## Explore real evidence
 
 Use the [local setup example](../cli/README.md#what-would-a-different-setup-change) first.

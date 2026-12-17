@@ -473,3 +473,45 @@ fn a_split_redirects_the_completion_without_confusing_it_with_a_pending_start() 
         assert!(g.partition_with_receipts(&q, &pairs).is_err());
     }
 }
+
+#[test]
+fn fresh_starts_minimize_edge_cost_across_branches_and_certify_a_bypass() {
+    use itl_engine::dependencies::closure::isolation::{Error, Request};
+    // The two leaves share their first continuation. Prices can make two
+    // starts cheaper than one. Every hard input to the join still matters.
+    let rows = [vec![], vec![0], vec![1], vec![1], vec![2, 3]];
+    let g = Graph::new(&rows).unwrap();
+    let mut q = Request { changed: vec![0], protect: vec![4],
+        costs: vec![(0, 1, 1), (1, 2, 1), (1, 3, 1)] };
+    let first = g.isolate(&q).unwrap();
+    assert_eq!(first.minimum.unwrap().starts, [1]);
+    assert_eq!(first.exposed, [0]);
+    q.costs[0].2 = 3;
+    let both = g.isolate(&q).unwrap();
+    let cut = both.minimum.unwrap();
+    assert_eq!(cut.starts, [2, 3]);
+    assert_eq!(cut.cost, 2);
+    assert!(cut.flow.contains(&(0, 1, 2)));
+    assert_eq!(both.exposed, [0, 1]);
+    q.costs[0].2 = 1;
+    q.changed.push(1);
+    assert_eq!(g.isolate(&q).unwrap().minimum.unwrap().starts, [2, 3]);
+    q.protect = vec![1];
+    assert_eq!(g.isolate(&q).unwrap().bypass, [1]);
+    q.changed = vec![3];
+    assert_eq!(g.isolate(&q).unwrap().minimum.unwrap().cost, 0);
+    q.changed = vec![0];
+    q.protect = vec![4];
+    let hard = Graph::new(&[vec![], vec![0], vec![1, 5], vec![1], vec![2, 3], vec![0]]).unwrap();
+    let blocked = hard.isolate(&q).unwrap();
+    assert!(blocked.minimum.is_none());
+    assert_eq!(blocked.bypass, [0, 5, 2, 4]);
+    assert_eq!(blocked.exposed, [0, 2, 4, 5]);
+    for bad in [(0, 2, 1), (1, 2, 0), (1, 2, 1), (0, 5, 1)] {
+        q.costs.push(bad);
+        assert!(g.isolate(&q).is_err());
+        q.costs.pop();
+    }
+    let double = Graph::new(&[vec![], vec![0, 0], vec![1], vec![1], vec![2, 3]]).unwrap();
+    assert_eq!(double.isolate(&q), Err(Error::InvalidOffer(1)));
+}
