@@ -317,6 +317,9 @@ Given a complete poll sequence, the [timeline](engine/src/timeout/timeline.rs) c
 For a changed threshold or sampling window it skips idle polls and stops at the first unmeasured request or proposed stop.
 The [script adapter](llm-dlc/tools/loop_review/rules.py) checks projected input types and applies the same transition to live and preview observations on their shared clock.
 [Raw imports, capture and disclosure](llm-dlc/tools/loop_review/progress.md#check-the-original-clock) share its checks on recorded decisions and poll bounds.
+[Receipt replay](llm-dlc/tools/loop_review/files.py) also checks the recordings inside a gate review.
+[Embedded pages](llm-dlc/tools/loop_review/scope_exchange.py) check their full time history before opening the question selection.
+The script adapter requires distinct positive integer positions in recorded order, allowing gaps for skipped steps.
 Capture and disclosure batch the standalone journals of each job. Complete previews cover both arms together.
 With [optional poll recording](jobs/README.md#observe-an-earlier-threshold), the worker keeps the common clock even after a preview stops.
 The [time review](llm-dlc/tools/loop_review/progress.md#open-the-first-missing-measurement) reports the first unsupported request and blocks later changed steps of that job.

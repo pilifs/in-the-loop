@@ -116,6 +116,18 @@ def replay(timeout, ceiling, stall_window, journal):
     return replay_many([(ceiling, stall_window, [(timeout, journal)])])[0][0]
 
 
+def ordered_steps(steps):
+    """A receipt can omit skipped positions but cannot alias or reorder a recorded step."""
+    if not isinstance(steps, list):
+        raise ValueError("invalid step list")
+    previous = 0
+    for step in steps:
+        if not isinstance(step, dict) or type(step.get("index")) is not int or step["index"] <= previous:
+            raise ValueError("invalid step order")
+        previous = step["index"]
+        yield step
+
+
 def validate_recording(step):
     """Validate the worker's claims before v1 can compare them by value.
 

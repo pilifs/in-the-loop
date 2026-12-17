@@ -211,6 +211,45 @@ class Progress(unittest.TestCase):
                 with patch.object(native, "library", return_value=None), self.assertRaises(ValueError):
                     read()
 
+    def test_rehashed_receipts_and_embedded_pages_cannot_hide_malformed_evidence(self):
+        from loop_review import gates, scope_exchange
+
+        for damage in ("decision", "preview", "clock"):
+            h = self.recorded()
+            h["jobs"] = h["jobs"][:1]
+            step = h["jobs"][0]["steps"][0]
+            if damage == "decision":
+                step["overranTimeout"] = 0
+            elif damage == "preview":
+                step["preview"] = dict(step["preview"], overranTimeout=1)
+            else:
+                step["preview"] = dict(step["preview"], polls=[310., 315., 345.])
+            sha = digest(encode(h))
+            # V1 itself compares by value, and a time-only review need
+            # never consult the preview. Give the importer matching pins.
+            saved = files.receipt(engine.review(h, sha, engine.DEFAULT))
+            self.assertFalse(saved["summary"]["violations"])
+            inputs = dict(proof=dict(historySha256=sha))
+            page = dict(schema=scope_exchange.SCHEMA, history=h, inputs=inputs, answers=None,
+                        scope=dict(evidenceSha256=digest(encode(inputs))))
+            for read in (lambda: files.validate_history(h), lambda: files.reproduce(saved, h, sha, split=True),
+                         lambda: gates._time(saved, h), lambda: scope_exchange.checked_page(page)):
+                with self.subTest(damage=damage), self.assertRaises(ValueError):
+                    read()
+                with patch.object(native, "library", return_value=None), self.assertRaises(ValueError):
+                    read()
+
+    def test_step_positions_stay_distinct_even_without_clock_evidence(self):
+        from loop_review import projection
+
+        h = self.recorded()
+        job = h["jobs"][2]
+        for positions in ([True], [1.0], [0], [-1], [2, 2], [6, 5]):
+            job["steps"] = [dict(job["steps"][0], index=i) for i in positions]
+            for read in (lambda: files.validate_history(h), lambda: projection.project(job, 1, digest(b"opaque"))):
+                with self.subTest(positions=positions), self.assertRaisesRegex(ValueError, "step order"):
+                    read()
+
     def test_audit_cannot_bypass_an_unmeasured_request_or_extra_live_fields(self):
         from loop_review import audit_runner
 

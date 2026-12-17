@@ -30,15 +30,8 @@ def _times(row, *fields):
 
 
 def _steps(fact):
-    if not isinstance(fact["steps"], list):
-        raise ValueError("invalid step list")
-    previous = 0
-    for step in fact["steps"]:
-        index = step["index"]
-        if type(index) is not int or index <= previous:
-            raise ValueError("invalid step order")
-        previous = index
-        out = dict(index=index, **_times(step, "timeout", "explicit", "wall"))
+    for step in rules.ordered_steps(fact["steps"]):
+        out = dict(index=step["index"], **_times(step, "timeout", "explicit", "wall"))
         if step.get("journal") is not None:
             out.update(rules.recording(step))
         if "preview" in step:

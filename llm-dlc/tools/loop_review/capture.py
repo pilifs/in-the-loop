@@ -43,9 +43,11 @@ def _observations(job, receipt):
     previous = 0
     for step in receipt["steps"]:
         index = step["index"]
+        if type(index) is not int or index < 0:
+            raise ValueError("invalid step position")
         if index == 0 or step["status"] == "skipped":
             continue  # runner preparation or no worker call
-        if type(index) is not int or not previous < index <= len(job["steps"]):
+        if not previous < index <= len(job["steps"]):
             raise ValueError("ambiguous step")
         previous = index
         spec = job["steps"][index - 1]

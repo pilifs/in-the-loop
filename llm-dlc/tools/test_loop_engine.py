@@ -426,6 +426,9 @@ class ReviewEngine(unittest.TestCase):
                        ratio=181.2, warning=True, contextSha256=digest(b"context"))
             shared = projection.project(job, 1, digest(b"commitment"))
             self.assertEqual(batch.call_count, 2)
+        for invalid in (False, 0., True, 1., -1):
+            with self.assertRaisesRegex(ValueError, "position"):
+                capture._observations(spec, dict(receipt, steps=[dict(steps[0], index=invalid)]))
         trace["samples"][0][1] = 42
         captured["steps"][0]["journal"]["samples"].clear()
         self.assertEqual(captured["steps"][1]["journal"]["samples"], [[301, 7, 12]])

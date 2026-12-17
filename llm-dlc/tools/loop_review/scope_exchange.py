@@ -57,11 +57,11 @@ def checked_page(data):
 def _checked(data):
     history, inputs = data["history"], data["inputs"]
     if (set(data) != {"schema", "history", "inputs", "scope", "answers"}
-            or data["schema"] != SCHEMA or history["schema"] != files.HISTORY):
+            or data["schema"] != SCHEMA):
         raise ValueError("unsupported review data")
-    bundle._hex(history["revision"], 40)
     h, i = encode(history), encode(inputs)
     sha, pin = digest(h), digest(i)
     if sha != inputs["proof"]["historySha256"] or pin != data["scope"]["evidenceSha256"]:
         raise ValueError("embedded evidence differs from the selected history")
+    files.validate_history(history)
     return sha, pin, h, i

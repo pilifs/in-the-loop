@@ -93,7 +93,7 @@ def validate_history(doc):
 
 def _raw_steps(doc):
     for job in doc["jobs"]:
-        for step in job.get("steps", ()):
+        for step in rules.ordered_steps(job.get("steps", [])):
             if step.get("journal") is None:
                 if "preview" in step:
                     raise ValueError("stall preview without a live journal")
@@ -192,6 +192,10 @@ def reproduce(saved, history, sha, *, split=False):
     """Check a receipt. Optionally retain the very row bytes used for that check."""
     if saved["schema"] != RECEIPT or saved["historySha256"] != sha:
         raise ValueError("review belongs to another history or format")
+    # Receipts can arrive embedded in a gate review, bypassing load().
+    # A matching digest alone cannot establish the types of decision
+    # flags or the consistency of an unselected preview arm.
+    rules.check_recordings(_raw_steps(history))
     reader = timing.Review(history, sha)
     parent = complete(history, reader.review(saved["fork"]["policy"])) if saved.get("fork") else None
     report = complete(history, reader.review(saved["policy"]), parent)

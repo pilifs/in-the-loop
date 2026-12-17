@@ -4,6 +4,17 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can an embedded history bypass the recording checks?
+
+The previous receipt and page readers accepted three malformed histories after their digests were recomputed.
+One supplied a numeric live flag, one supplied a numeric preview flag and one inserted a poll that should have elicited a missing measurement.
+Both backends now [reject all three](../tools/test_loop_budget_sweep.py) through raw import, receipt replay, admission replay and embedded page validation.
+Projected step positions also have to be distinct positive integers in order. Omissions for skipped steps remain valid.
+
+A new import from the December Git revision with its recorded source bindings matched the full time and shared-session pins, covering 4,031 jobs and 6,178 recorded steps.
+The four admission and cutover comparisons kept their prior digests in Rust, Python and the standalone reader.
+Across both engine settings the 227 loop tests and eight runner and publisher history tests passed.
+
 ## How low can a planner budget go?
 
 **225,704 tokens kept all 17 observed decisions. At 225,703 the revised planner would have stopped at request 14.**

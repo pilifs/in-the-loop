@@ -148,6 +148,9 @@ Raw histories, Git imports and signed projections use the [same recording checks
 A complete journal has Boolean truncation and overrun flags, a stop reason or explicit null, bounded typed samples and a final poll or null.
 A sample cannot follow the final poll. When the step wall time is known, the final poll may exceed it by at most one millisecond for rounding.
 The reader rejects a malformed raw record before comparison.
+Receipt replay and embedded question pages also check the entire recording, including previews that the selected policy would never consult.
+Recorded step indices must be positive integers in strictly increasing order. Skipped steps can leave gaps.
+A matching digest binds the bytes. The reader still checks the meaning and type of each recorded decision.
 A contradictory but well-formed stop decision on a standalone journal is a baseline violation.
 A missing, null or truncated journal contributes zero checked journals. The recorded budget can still be compared.
 
