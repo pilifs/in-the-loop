@@ -1,5 +1,7 @@
 # in-the-loop
 
+Explore [applications built with itl](loops/README.md), from Java review evidence to the Pelican Swarm Benchmark.
+
 **What a change to Java code does to its callers, stated as claims and answered by a checker or the original JVM.**
 
 Maintainers can submit a public Java PR URL, check its pinned revisions and reopen its review from the same checkout. [Proof Workflow quickstart](llm-dlc/project-proof.md)

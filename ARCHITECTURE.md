@@ -1,5 +1,13 @@
 # Architecture of in-the-loop
 
+[Applications](loops/README.md) own domain questions and evidence.
+[Java protection](loops/java-formal-verification/README.md) compares pinned budget and attempt citations by question identity.
+[Pelican](loops/pelican-swarm-benchmark/README.md) uses the public client for cover selection and prepares a separate offline contestant packet.
+Neither application registers a dispatcher or changes who publishes results.
+The [Java packet reader](loops/java-formal-verification/job_packet.py) verifies explicitly shared Git inputs and collected evidence per question under a separate manifest pin.
+A checked reconstruction cannot replace original source identity.
+[The loop checks](loops/README.md#check-a-change) include a disposable submission and offline recipient.
+
 [Generation admission](llm-dlc/tools/proof_line.py) and [the forecast](llm-dlc/tools/upcoming_work.py) group cases by upstream repository from the pinned comparison, with a path resolver for older cases.
 A held poll leaves the high and low watermark state unchanged.
 [Single-job submission](jobs/pipeline.py) validates the assembled request and checks ID conflicts before writing readiness operations and then the job under the submission lock.
