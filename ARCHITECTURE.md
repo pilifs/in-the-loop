@@ -342,6 +342,11 @@ Replay checks each recorded attempt's session, input roles and instruction obser
 The CLI treats the supply allocation digest as a reference and reports launch status at a chosen boundary.
 Python's `SupplyRequest.progress` checks the recorded starts and recomputes the consequences with the original allocation.
 The v1 supply progress receipt binds the request, head, state per method and any resulting allocation return.
+For a local journal review, Python records each earlier parent head, inventory digest and selected trial roots.
+`History.replay` reads a caller-selected snapshot at those boundaries and checks the resulting inventory and question against an independent question pin.
+The v1 supply review wraps a journal review of the allocation, its request and one progress receipt.
+`SupplyProgress.replay` requires an independent request pin and later head before checking that receipt and rebuilding the returned branch.
+These packets describe how to recover the question and evidence without choosing a path or an executable for the reader.
 The [reopening limit solver](engine/src/dependencies/limits.rs) maximizes the number of proposed edits retained under a cap on distinct affected claims.
 The caller defines which edits must travel together. Python excludes groups conflicting with protections, checks the attainable counts independently and replays the selected groups.
 The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the private workflow and accepts a dense graph for repeated read-only comparisons over standard input.

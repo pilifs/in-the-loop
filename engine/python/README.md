@@ -843,6 +843,70 @@ Until the first start, `progress.review` is `None`. Then it contains the [alloca
 for all recorded attempts. A pending attempt may have run. Check its destination before considering any further work.
 A reservation conflict blocks verification. Inspect `request.status()["starts"]` for the ID.
 
+### Send a checked review and get another proposal back
+
+A journal head alone can include work the author deliberately left out of a comparison.
+Keep the original claims and every trial boundary by sending one review file alongside
+the [private journal snapshot](../cli/README.md#replay-privacy-and-removal).
+
+```python
+with open("progress.json", "xb") as f:     # in a private directory
+    f.write(progress.export())
+print(progress.request.pin, progress.revision)
+```
+
+Give the recipient the request pin and the later journal head independently.
+With the matching `itl`, `itl.py` and snapshot, they can check the result without the author's script.
+
+```python
+from pathlib import Path
+from itl import SupplyProgress
+
+step = SupplyProgress.replay(Path("progress.json").read_bytes(), directory=journal,
+                             expected=request_pin, at=head)
+print(step.states)
+if step.review:
+    print(step.review.summary())
+    for name, row in step.review.results.items():
+        print(name, row.restored, step.review.missed[name])
+```
+
+Here `journal` is the snapshot's stream directory. Keep its original basename.
+For a competing proposal after the first return, try combining all the edits with no substitutions.
+
+```python
+with step.review.trial.branch as h:
+    edits = {key for row in step.request.plan.forecasts.values() for key in row.changed}
+    proposal = h.fork(edits).verify()
+    with open("proposal.json", "xb") as f:
+        f.write(h.pack(proposal.receipt()))
+    print(proposal.question)
+```
+
+The original author can open the reply against their own copy. Agree on the proposed question pin separately.
+
+```python
+from itl import History
+
+history, checked = History.replay(Path("proposal.json").read_bytes(),
+                                  directory=journal, expected=question)
+print(checked.summary())
+with history:
+    print(history.fork().verify().summary())
+```
+
+`History.pack` accepts receipts that `history.check` can replay on that local history, including
+selections, partitions, allocations and ordinary forks. Each trial records its parent head, parent inventory
+pin and selected observations. Replay checks every prefix before checking the resulting inventory and question.
+The question identifies the resulting comparison. Different ways of reconstructing the same inventory can answer it.
+Use a separate file digest if the exact route also matters.
+
+The progress export carries the checked allocation, private request including any instruction digests,
+and progress receipt. It does not certify earlier authorizations or previous experiment plans.
+The reader reconstructs the earlier observations and tests the proposed transfers against them.
+No paths or commands are needed from the packet. Neither format authenticates a person.
+For a recipient without access to the full journal, [share a limited question](#send-one-question-without-sending-your-history) instead.
+
 ### Did the selected experiments deliver?
 
 For a local history, save the allocation receipt and its question pin before starting work.

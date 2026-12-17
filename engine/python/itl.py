@@ -466,6 +466,7 @@ class History:
         self._binary = binary
         self._directory = None
         self._local = False
+        self._trials = ()
         self._projection = None
         self._worker = None
         self._pin = sha256(self.export()).hexdigest()
@@ -552,6 +553,59 @@ class History:
         if history.export() != raw:
             raise ValueError("expected a canonical history")
         return history
+
+    def _packet(self, result):
+        # Heads and roots are a recipe for rebuilding a projection. The
+        # question separately binds the resulting inventory and intervention.
+        return dict(schema="itl-journal-review/v1", trials=self._trials, head=self.revision,
+                    question=result.question, result=json.loads(result.receipt()))
+
+    def pack(self, receipt):
+        """Save a checked question with its local journal boundaries.
+        The recipient supplies their own journal, binary and question pin.
+        """
+        if not self._local and self._projection is None:
+            raise ValueError("pack a local history or trial, use export for a custom inventory")
+        with self._using():
+            return _encode(self._packet(self.check(receipt)))
+
+    @classmethod
+    def _unpack(cls, data, directory, expected, binary):
+        if (directory is None or not isinstance(data, dict) or data.get("schema") != "itl-journal-review/v1"
+                or not re.fullmatch("[0-9a-f]{64}", _name(expected)) or expected != data["question"]):
+            raise ValueError("expected a journal review for this question and a private snapshot")
+        # Validate all command operands before delegating any reads. No
+        # path, program name, option or script comes from the packet.
+        trials = data["trials"]
+        if not isinstance(trials, list):
+            raise ValueError("invalid trial list")
+        heads = [row["parent"] for row in trials] + [data["head"]]
+        if len(set(heads)) != len(heads) or not all(re.fullmatch("[0-9a-f]{64}", _name(v)) for v in heads):
+            raise ValueError("expected distinct journal heads")
+        for row in trials:
+            ids = row["roots"]
+            if (not isinstance(ids, list) or not ids or not all(re.fullmatch("[0-9a-f]{32}", _name(v)) for v in ids)
+                    or ids != sorted(set(ids))):
+                raise ValueError("invalid trial roots")
+        h = cls.local(directory, at=heads[0], binary=binary)
+        for row, head in zip(trials, heads[1:]):
+            if h.pin != row["inventory"]:
+                raise ValueError("intermediate inventory differs from replay")
+            h = h.trial(row["roots"], at=head).branch
+        with h:
+            result = h.check(_encode(data["result"]), expected=expected)
+        return h, result
+
+    @classmethod
+    def replay(cls, raw, *, directory, expected, binary="itl"):
+        """Rebuild each trial, returning the history and checked result."""
+        try:
+            h, result = cls._unpack(json.loads(raw), directory, expected, binary)
+        except (KeyError, TypeError, AttributeError, RecursionError, subprocess.CalledProcessError) as exc:
+            raise ValueError("invalid review or missing journal evidence") from exc
+        if _encode(h._packet(result)) != raw:
+            raise ValueError("journal review differs from replay")
+        return h, result
 
     @classmethod
     def local(cls, directory=None, *, at=None, binary="itl"):
@@ -674,6 +728,7 @@ class History:
                         arrivals={**parent.get("arrivals", {}), **t.get("arrivals", {})})
         branch = self._workflow(attached, self._binary, subjects=self.claims)
         branch._projection = attached
+        branch._trials = (*self._trials, dict(parent=self.revision, inventory=self.pin, roots=roots))
         if directory is not None:
             branch._directory = Path(directory).absolute()
         evidence = tuple(step["invocation"] for step in t["evidence"])
@@ -3285,3 +3340,32 @@ class SupplyProgress:
     def receipt(self):
         return _encode(dict(schema="itl-supply-progress/v1", request=self.request.pin, revision=self.revision,
                             states=dict(self.states), review=sha256(self.review.receipt()).hexdigest() if self.review else None))
+
+    def export(self):
+        """Private review data for independent replay alongside a snapshot."""
+        plan = self.request.plan
+        return _encode(dict(schema="itl-supply-review/v1", allocation=plan.history._packet(plan),
+                            request=json.loads(self.request.receipt()), progress=json.loads(self.receipt())))
+
+    @classmethod
+    def replay(cls, raw, *, directory, expected, at, binary="itl"):
+        """Check this review against the prelaunch request pin and later journal head."""
+        try:
+            data = json.loads(raw)
+            if (not isinstance(data, dict) or data.get("schema") != "itl-supply-review/v1"
+                    or not re.fullmatch("[0-9a-f]{64}", _name(at)) or data["progress"]["revision"] != at
+                    or data["progress"]["request"] != expected
+                    or sha256(_encode(data["request"])).hexdigest() != expected
+                    or sha256(_encode(data["allocation"]["result"])).hexdigest() != data["request"]["allocation"]):
+                raise ValueError("expected a review for this request and revision")
+            a = data["allocation"]
+            _, plan = History._unpack(a, directory, a["question"], binary)
+            if not isinstance(plan, Allocation):
+                raise ValueError("expected a file allocation")
+            request = plan.request(_encode(data["request"]), expected=expected)
+            result = request.check_progress(_encode(data["progress"]), at=at)
+        except (KeyError, TypeError, AttributeError, RecursionError, subprocess.CalledProcessError) as exc:
+            raise ValueError("invalid supply review or missing journal evidence") from exc
+        if result.export() != raw:
+            raise ValueError("supply review differs from replay")
+        return result

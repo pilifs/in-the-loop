@@ -1065,3 +1065,28 @@ The progress receipt SHA-256 was `db73bce7bff70606024ae50c3deac072e787126a030cee
 Across 17 warm offline reads, median load took 2.94 ms, the first verified change took another 0.13 ms
 and the full check through all three stages took 42.93 ms including load.
 This excludes the separate comparison to the earlier branch.
+
+## Can another reader propose a narrower change?
+
+A separate directory contained the private journal, the installed reader, the matching Python client
+and a [3,694-byte review](../../engine/python/README.md#send-a-checked-review-and-get-another-proposal-back).
+The challenger used the request pin and later head above. It had no assessment files or scripts from the author.
+It found a check using two files, the comparison and a summary that also depended on the later extract.
+
+Keep the notebook edit. How many extraction edits can we add and still defend that joint check?
+We tried four edit sets and all twelve combinations of transfers previously used under at least one proposal.
+We counted support for the same seven checks. The objective favored the joint check, then the most support.
+
+| Additional edits | Joint check | Supported of seven |
+|---|---|---:|
+| Neither | Supported | 6 |
+| Earlier extraction | Supported | 4 |
+| Later extraction | Reopened | 1 |
+| Both extractions | Reopened | 0 |
+
+The reader kept the earlier edit and deferred the later one. Withholding just the later file in that alternative
+left all seven incomplete. An independent ancestry check agreed on 20 admissible and 40 refused mappings
+across the five questions. That check used the independence of the sources from the targets in this inventory.
+The private journal and the two returned proposals replayed on the same host.
+The alternative's question was `8c3c4564ad2fe13662f0972660e91cc3d23f2305e13f0bd8d7883d75f07a73db`.
+The omission's question was `5b4d7c63401f98fe4e75e5c3ae0beef900960b6b679c028db6f43f4127510c5d`.

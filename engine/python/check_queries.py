@@ -302,6 +302,61 @@ def check_supplies(binary):
         for step in (before, wait, partial, complete):
             reopened.check_progress(step.receipt(), at=step.revision)
 
+        from itl import SupplyProgress
+
+        def check_packet(step):
+            packet = step.export()
+            args = dict(expected=step.request.pin, at=step.revision, directory=archived, binary=binary)
+            other = SupplyProgress.replay(packet, **args)
+            assert other.receipt() == step.receipt() and other.export() == packet
+            if other.review:
+                assert other.review.receipt() == step.review.receipt()
+            return packet, args
+        for step in (before, wait, partial, complete, lost):
+            check_packet(step)
+        packet, args = check_packet(different)
+        assert str(archived).encode() not in packet and str(binary).encode() not in packet
+        refused(lambda: SupplyProgress.replay(packet, **dict(args, expected=pin)))
+        refused(lambda: SupplyProgress.replay(packet, **dict(args, at=parent)))
+        for name in ("result", "trials", "request", "progress"):
+            data = json.loads(packet)
+            if name == "result":
+                data["allocation"]["result"]["budget"] += 1
+            elif name == "trials":
+                data["allocation"]["trials"].clear()
+            elif name == "request":
+                data[name]["attempts"][0]["attempt"] = report
+            else:
+                data[name]["review"] = "0"*64
+            refused(lambda: SupplyProgress.replay(_encode(data), **args))
+
+        # Reply with a fork on just these observations. Opening the full
+        # journal at the same head would include unrelated starts.
+        branch = different.review.trial.branch
+        with branch:
+            change = branch.fork([report], withhold=[a])
+            reply = branch.pack(change.receipt())
+            refused(lambda: branch.pack(p.receipt()))
+        assert len(json.loads(reply)["trials"]) == 2
+        def receive(raw):
+            return History.replay(raw, directory=archived, expected=change.question, binary=binary)
+        rebuilt, actual = receive(reply)
+        assert actual.receipt() == change.receipt() and rebuilt.export() == branch.export()
+        assert rebuilt.pin != History.local(archived, at=branch.revision, binary=binary).pin
+        assert rebuilt.pack(actual.receipt()) == reply
+        refused(lambda: receive(reply+b" "))
+        refused(lambda: History.replay(reply, directory=archived, expected=p.question, binary=binary))
+        for field, value in [("inventory", "0"*64), ("roots", []), ("roots", ["--offline"]), ("parent", branch.revision)]:
+            data = json.loads(reply)
+            data["trials"][0][field] = value
+            refused(lambda: receive(_encode(data)))
+        refused(lambda: History.restore(h.export(), expected=h.pin, binary=binary).pack(p.receipt()))
+        for r in (p, h.fork([a]), h.reselect("listed")):
+            data = h.pack(r.receipt())
+            assert not json.loads(data)["trials"]
+            same, checked = History.replay(data, directory=archived, expected=r.question, binary=binary)
+            assert same.pin == h.pin and checked.receipt() == r.receipt()
+
 
 def check_request(binary):
     from pathlib import Path
