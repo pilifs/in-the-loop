@@ -53,23 +53,38 @@ pub struct Review {
     chain: Chain,
 }
 
-impl Review {
-    pub fn prepare(selection: Selection) -> Option<Self> {
-        let Selection { review_sha256, batch, requests } = selection;
-        if !(1..=64).contains(&batch) {
-            return None;
-        }
-        let header = serde_json::to_vec(&(SCHEMA, &review_sha256, batch)).ok()?;
-        let mut items = Vec::with_capacity(requests.len());
+impl Selection {
+    // Both wire formats commit to exactly the same numbered output
+    // files, including the final LF and the script's original escapes.
+    fn items(&self) -> Option<Vec<Item>> {
+        if !(1..=64).contains(&self.batch) { return None; }
+        let mut items = Vec::with_capacity(self.requests.len());
         let mut line = Vec::new();
-        for raw in &requests {
+        for raw in &self.requests {
             let request: Request = serde_json::from_str(raw.get()).ok()?;
             line.clear();
             line.extend_from_slice(raw.get().as_bytes());
             line.push(b'\n');
             items.push(Item(request.effect, sha256_hex(&line)));
         }
-        let plan = Plan::new(batch, items).ok()?;
+        Some(items)
+    }
+
+    pub fn into_replica(self) -> Option<(String, Plan)> {
+        super::digest(&self.review_sha256)?;
+        let items = self.items()?;
+        for item in &items {
+            super::digest(&item.0)?;
+        }
+        Some((self.review_sha256, Plan::new(self.batch, items).ok()?))
+    }
+}
+
+impl Review {
+    pub fn prepare(selection: Selection) -> Option<Self> {
+        let plan = Plan::new(selection.batch, selection.items()?).ok()?;
+        let Selection { review_sha256, batch, requests } = selection;
+        let header = serde_json::to_vec(&(SCHEMA, &review_sha256, batch)).ok()?;
         let chain = Chain::new(plan, &header, |position, previous, row| {
             match row {
                 Record::Issue(range) => serde_json::to_vec(&Issue {

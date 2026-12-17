@@ -12,36 +12,37 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T08:10:19.917Z",
-  "duration_seconds": 61893,
+  "ended": "2026-12-17T08:20:30.591Z",
+  "duration_seconds": 62503,
   "stats": {
     "turns": 31,
-    "api_calls": 5021,
-    "tool_calls": 9001,
+    "api_calls": 5076,
+    "tool_calls": 9099,
     "tool_errors": 126,
     "compactions": 30,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 10280074,
-      "output_tokens": 1919862,
-      "cache_read_input_tokens": 1117297365,
+      "input_tokens": 10342975,
+      "output_tokens": 1937987,
+      "cache_read_input_tokens": 1128306101,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4532,
-    "Bash": 4141,
-    "apply_patch": 127,
-    "spawn_agent": 90,
-    "followup_task": 70,
-    "send_message": 38,
-    "list_agents": 3
+    "exec": 4578,
+    "Bash": 4181,
+    "apply_patch": 133,
+    "spawn_agent": 91,
+    "followup_task": 71,
+    "send_message": 41,
+    "list_agents": 4
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "engine/README.md",
     "engine/bridge/src/budgets.rs",
     "engine/bridge/src/evidence.rs",
+    "engine/bridge/src/inbox.rs",
     "engine/bridge/src/lib.rs",
     "engine/bridge/src/observations.rs",
     "engine/examples/evidence.rs",
@@ -51,6 +52,7 @@
     "engine/examples/turns.rs",
     "engine/review_benchmark.py",
     "engine/src/causal.rs",
+    "engine/src/delivery.rs",
     "engine/src/evidence.rs",
     "engine/src/evidence/disclosure.rs",
     "engine/src/evidence/revision.rs",
@@ -105,6 +107,9 @@
     "llm-dlc/tools/loop_review/proposal.md",
     "llm-dlc/tools/loop_review/proposal.py",
     "llm-dlc/tools/loop_review/proposal_writer.py",
+    "llm-dlc/tools/loop_review/quorum/driver.py",
+    "llm-dlc/tools/loop_review/quorum/partition.py",
+    "llm-dlc/tools/loop_review/quorum/peers.py",
     "llm-dlc/tools/loop_review/recheck.py",
     "llm-dlc/tools/loop_review/recovery.md",
     "llm-dlc/tools/loop_review/repair.py",
@@ -561,24 +566,24 @@
     {
       "index": 30,
       "started": "2026-12-17T08:01:47.228Z",
-      "ended": "2026-12-17T08:10:19.917Z",
+      "ended": "2026-12-17T08:20:30.591Z",
       "turns": 1,
-      "api_calls": 40,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 163246,
-        "output_tokens": 16084,
-        "cache_read_input_tokens": 4937928,
+        "input_tokens": 226147,
+        "output_tokens": 34209,
+        "cache_read_input_tokens": 15946664,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 171084
+      "peak_context_tokens": 231018
     }
   ],
   "log": {
-    "sha256": "63823c0914a9fbc95e23a914ad4b131bd884561f1ccb93531bf8e8e62bbcec91",
-    "bytes": 76685615,
-    "lines": 40772,
+    "sha256": "21ab2f11874215edb743719b51cf7933754ec4272e8453aa3f682a1f62a7bbd2",
+    "bytes": 77191882,
+    "lines": 41223,
     "gzip_bytes": null,
-    "cutId": "6dba3153d685f2303aef83c7a46db0e5f88089c4f9490cc53848d9d3f19df6e8",
+    "cutId": "b51b0dfd1101c0de094bb07dff65c497c6befe7d1380eb47bfde51c2bedd8527",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1543,6 +1548,14 @@
       "summary": "Restart conditional writers from a stream of committed records",
       "body": "Recover slot state and outstanding effects from registration or an exact pinned checkpoint. Check each borrowed frame with the journal verifier and expose no writable state until the final fenced head matches. Debug and release tests passed along with 553 changed tests and 6,930 differential restarts. The clock example recovered 256 outstanding requests from a checkpoint and 896 later events in 1.35 ms in memory.",
       "log_sha256": "63823c0914a9fbc95e23a914ad4b131bd884561f1ccb93531bf8e8e62bbcec91"
+    },
+    {
+      "change_id": "wsywmyqytuwstvkqtxqpmltytlxmvyxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover a replicated inbox from a checkpoint and fenced stream",
+      "body": "Feed peer records directly into Rust and share the numbered output encoder with the logical inbox. A replacement process restored a pinned pending issue and created only two missing outputs. The restarted writer checked the one successor and all 213 deliveries matched full replay. Both backends reproduced 970 generated checkpoint restarts each and rejected 8,360 invalid cases each. The 602 changed tests, debug and release suites, portable reader and two 500-trial simulations passed.",
+      "log_sha256": "21ab2f11874215edb743719b51cf7933754ec4272e8453aa3f682a1f62a7bbd2"
     }
   ],
   "logs": {
@@ -2623,6 +2636,15 @@
       "lines": 40772,
       "gzip_bytes": null,
       "cutId": "6dba3153d685f2303aef83c7a46db0e5f88089c4f9490cc53848d9d3f19df6e8",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "21ab2f11874215edb743719b51cf7933754ec4272e8453aa3f682a1f62a7bbd2": {
+      "url": null,
+      "bytes": 77191882,
+      "lines": 41223,
+      "gzip_bytes": null,
+      "cutId": "b51b0dfd1101c0de094bb07dff65c497c6befe7d1380eb47bfde51c2bedd8527",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

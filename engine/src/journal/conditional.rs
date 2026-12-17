@@ -36,6 +36,12 @@ impl<R: SingleFlight> Recovery<R> {
         Conditional::new(id, rule).map(Self)
     }
 
+    /// The registration derived from the supplied identity and rule.
+    /// It is independent of all incoming records.
+    pub fn header(&self) -> &[u8] {
+        self.0.header()
+    }
+
     /// Skip earlier records under an independent pending snapshot pin.
     /// The store must verify the exact base at the start of its fenced
     /// read, even when there are no successors. This checks the snapshot

@@ -7,11 +7,13 @@ from pathlib import Path
 import signal
 import statistics
 import subprocess
+import sys
 import time
+from types import SimpleNamespace
 
 import immutable
 import peers
-from loop_review import digest, encode, native
+from loop_review import digest, encode, native, outbox
 from partition import Partition
 
 
@@ -39,16 +41,22 @@ class Client:
               file=self.process.stdin, flush=True)
 
     def read(self, after=0, head=None):
-        print(f"READ {after} {head}" if after else "READ", file=self.process.stdin, flush=True)
         events = []
+        end = self.stream(after, head, events.append)
+        return events, end
+
+    def stream(self, after, head, accept):
+        print(f"READ {after} {head}" if after else "READ", file=self.process.stdin, flush=True)
+        position = after
         while True:
             line = self.line()
             if line.startswith("END "):
                 _, count, pin = line.split()
-                require(count == str(after + len(events)), "incomplete journal read")
-                return events, (int(count), pin)
+                require(count == str(position), "incomplete journal read")
+                return position, pin
             require(line.startswith("EVENT "), f"unexpected journal read · {line}")
-            events.append(b64decode(line[6:], validate=True))
+            accept(b64decode(line[6:], validate=True))
+            position += 1
 
 
 @contextmanager
@@ -122,6 +130,23 @@ def interrupted_worker(state, through, *, linked):
     require(os.waitpid(pid, 0)[1] == 73 << 8, "unexpected worker exit")
 
 
+def replacement(plan, pin, peer):
+    """A fresh interpreter has no copy of the old writer or its pending list."""
+    peers.require_isolation()
+    require(peer in peers.IDS, "unknown replacement peer")
+    nodes = SimpleNamespace(header=digest(outbox.header(plan)))
+    start = time.monotonic()
+    with client(nodes, peer) as session:
+        state = Partition.restart(plan, session.stream, inventory,
+                                  checkpoint=Path("pending.itl").read_bytes(), pin=pin)
+    # No other writer runs during repair. Do not publish against a newer
+    # position even if the intervening frames are individually valid.
+    require(digest(state.checkpoint()) == pin, "delivery advanced before repair")
+    ready = elapsed(start)
+    fresh, observed = repair(state)
+    print(json.dumps([ready, fresh, observed]))
+
+
 def refresh(connection, state, measurements, attempted=None):
     count, head = state.position
     events, end = connection.read(count, head)
@@ -133,17 +158,29 @@ def refresh(connection, state, measurements, attempted=None):
 
 
 def audit(connection, plan, expected):
-    events, end = connection.read()
-    require(end == expected, "wrong head on cold restart")
-    recovered = Partition.recover(plan, events, end, inventory())
-    # These are the exact remote bytes. The reviewed plan supplies the
-    # header whose digest the peers retain as their immutable position zero.
+    # The independent reader regenerates every expected frame from the
+    # reviewed plan. Check the peers against it while streaming the export.
     path = Path("delivery.itl")
-    raw = b"".join([recovered.header, *events])
+    with Path("audit.itl").open("w+b") as copy:
+        copy.write(outbox.header(plan))
+
+        def stream(after, head, accept):
+            def record(raw):
+                accept(raw)
+                copy.write(raw)
+            end = connection.stream(after, head, record)
+            require(end == expected, "wrong head on cold restart")
+            return end
+
+        recovered = Partition.restart(plan, stream, inventory)
+        packet = recovered.packet(inventory())
+        copy.seek(0)
+        outbox.check_frames(copy, plan, packet["events"])
     if path.exists():
-        require(path.read_bytes() == raw, "peers returned different journal bytes")
+        with path.open("rb") as previous:
+            outbox.check_frames(previous, plan, packet["events"])
     elif recovered.done == len(plan["requests"]):
-        path.write_bytes(raw)
+        Path("audit.itl").rename(path)
     return recovered
 
 
@@ -226,8 +263,7 @@ def rehearse(nodes, plan, cut):
         with client(nodes, before) as witness:
             # Another reader saw no new record. Retain that cut to
             # exercise a retry which loses the race to the first write.
-            records, end = witness.read()
-            lagging = Partition.recover(plan, records, end, inventory())
+            lagging = Partition.restart(plan, witness.stream, inventory)
             delayed = lagging.proposal()
             require(delayed == next_event, "restart proposed different bytes")
             session.append(next_event)
@@ -257,6 +293,10 @@ def rehearse(nodes, plan, cut):
         print("READ", count, "0" * 64, file=session.process.stdin, flush=True)
         require(session.line() == "CONFLICT", "accepted a different read boundary")
 
+        checkpoint = state.checkpoint()
+        pin = digest(checkpoint)
+        immutable.publish(Path("pending.itl"), checkpoint)
+        measurements.update(checkpointPosition=count, checkpointBytes=len(checkpoint), checkpointSha256=pin)
         through = cut - state.done + 1
         interrupted_worker(state, through, linked=False)
         refresh(session, state, measurements)
@@ -264,8 +304,14 @@ def rehearse(nodes, plan, cut):
         interrupted_worker(state, through, linked=True)
         refresh(session, state, measurements)
         Path("interrupted.json").write_bytes(encode(state.packet(inventory())) + b"\n")
-        fresh, observed = repair(state)
+        # Keep the expected checkpoint digest outside the worker's files.
+        # Only the new process may repair the interrupted batch.
+        reply = subprocess.check_output([sys.executable, "-BS", __file__, "replace", pin, str(leader)],
+                                        timeout=12)
+        ready, fresh, observed = json.loads(reply)
+        measurements.update(replacementMs=ready)
         require(fresh == [r["effect"] for r in state.pending[through:]], "wrong effects after worker restart")
+        require(not state.missing(inventory()), "replacement left missing effects")
         target = state.pending[through - 1]
         measurements.update(effect=target["effect"], cutJob=target["job"], reused=through, created=len(fresh))
         # Take the other follower away. No acknowledgement may be observed with a lone leader.
@@ -290,6 +336,17 @@ def rehearse(nodes, plan, cut):
             require(not state.missing(outputs), "lost output during majority recovery")
             retry(session, state, ack, measurements)
         measurements.update(restoredMs=elapsed(start))
+        # The uncertain acknowledgement is now settled. Drop the active
+        # writer and recover the same state from the earlier issue and
+        # the one committed successor before proposing any more work.
+        expected = state.checkpoint()
+        del state
+        start = time.monotonic()
+        state = Partition.restart(plan, session.stream, inventory,
+                                  checkpoint=Path("pending.itl").read_bytes(), pin=pin)
+        measurements.update(catchUpMs=elapsed(start), catchUpRecords=state.position[0] - count)
+        require(state.checkpoint() == expected and state.position[0] == count + 1,
+                "checkpoint restart differs after acknowledgement")
         nodes.start(follower)
         nodes.leader()
         while state.done < len(plan["requests"]):
@@ -348,6 +405,9 @@ def rebuild(nodes, plan, backup):
 
 def main():
     plan = json.loads(Path("plan.json").read_bytes())
+    if len(sys.argv) == 4 and sys.argv[1] == "replace":
+        replacement(plan, sys.argv[2], int(sys.argv[3]))
+        return
     changed = [i for i, r in enumerate(plan["requests"]) if r["before"] != r["flagged"]]
     cut = changed[0] if changed else len(plan["requests"]) // 2
     Path("inbox").mkdir()

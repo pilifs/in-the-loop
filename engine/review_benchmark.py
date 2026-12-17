@@ -398,6 +398,43 @@ def reconnect(outbox, plan, packet):
     print("retained_records", len(prefix), "reconnect_ms", warm, "rebuild_ms", cold)
 
 
+def restart_inbox(outbox, plan, packet):
+    """Compare a complete fenced read with resuming just before the final acknowledgement."""
+    from loop_review.quorum.partition import Partition
+
+    outputs = packet["outputs"]
+    header, *records = outbox.frames(plan, packet["events"])
+    end = len(records), digest(records[-1])
+    writer = Partition.recover(plan, records[:-1], (len(records) - 1, digest(records[-2])), outputs)
+    checkpoint = writer.checkpoint()
+    cuts = [(0, digest(header)), writer.position]
+    sources = [{}, dict(checkpoint=checkpoint, pin=digest(checkpoint))]
+    times = [[], []]
+    expected = None
+    for pair in range(12):
+        for i in [pair % 2, 1 - pair % 2]:
+            def stream(count, sha, accept):
+                if (count, sha) != cuts[i]:
+                    raise ValueError("wrong checkpoint boundary")
+                for n in range(count, len(records)):
+                    accept(records[n])
+                return end
+
+            start = perf_counter_ns()
+            recovered = Partition.restart(plan, stream, lambda: outputs, **sources[i])
+            elapsed = perf_counter_ns() - start
+            if pair:
+                times[i].append(elapsed / 1e6)
+            snapshot = recovered.checkpoint()
+            if expected is None:
+                expected = snapshot
+            if recovered.packet(outputs) != packet or expected != snapshot:
+                raise ValueError("recovered delivery differs from independent replay")
+            del recovered
+    print("full_stream_ms", round(median(times[0]), 3), "checkpoint_ms", round(median(times[1]), 3),
+          "checkpoint_bytes", len(checkpoint), "suffix_bytes", len(records[-1]), "snapshot_sha256", digest(expected))
+
+
 def inbox(path, pin):
     """Compare a complete shadow journal repeatedly on one authenticated import."""
     from loop_review import bundle, outbox
@@ -427,6 +464,7 @@ def inbox(path, pin):
               "prepare_and_check_ms", round(cold, 3), "warm_check_ms", latency,
               "result_sha256", digest(encode(first)))
         reconnect(outbox, replay.plan, packet)
+        restart_inbox(outbox, replay.plan, packet)
 
 
 def read_turn():

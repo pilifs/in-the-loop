@@ -705,7 +705,9 @@ ZooKeeper records the initial header digest at registration and commits the whol
 Clients check the registration on reconnect and the predecessor on every conditional write, including a duplicate of the first record.
 The engine separately checks each payload commitment and the position of each delivery.
 The driver publishes only missing committed files during recovery and syncs the directory before acknowledging the batch.
-Each cold read checks the full prefix and visible files. The Python transition independently replays the restarted peers and serves the standalone reader.
+A [checkpoint](llm-dlc/tools/loop_review/recovery.md#restart-from-an-outstanding-issue) binds a committed store position and engine payload digest to the pending snapshot.
+The driver supplies its pin separately to a fresh worker. The adapter streams fenced successors through Rust and checks the current output inventory before releasing the partition.
+The full restart audit checks every frame from each peer against a separate Python reconstruction, which also serves the standalone reader.
 The [source codec](llm-dlc/tools/loop_review/journal.py) also frames offline turn histories. For deliveries it rebuilds each checked group from the original logical packet.
 [Rehearsal export](llm-dlc/tools/loop_review/recovery.md#check-the-replicated-frames) with `--save-engine` retains the header and exact replicated children.
 With `--engine-journal`, `verify` checks those bytes against the numbered inbox and `simulate --failures` requires a complete synchronous control to reproduce them before interrupting the worker.

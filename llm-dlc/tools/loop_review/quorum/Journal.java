@@ -63,13 +63,14 @@ public final class Journal {
         // A suffix relies on an already verified prefix of immutable children.
         // Even an empty suffix must confirm its boundary on this connection.
         if (after > end || (after > 0 && !matches(zk, after, pin))) return "CONFLICT";
-        StringBuilder out = new StringBuilder();
+        // END is the commit boundary at the reader. If the connection fails,
+        // the reader must discard any records already written to the pipe.
         for (int n = after; n < end; n++) {
             byte[] bytes = zk.getData(HEAD + "/" + (n + 1), false, null);
-            out.append("EVENT ").append(Base64.getEncoder().encodeToString(bytes)).append('\n');
+            System.out.println("EVENT " + Base64.getEncoder().encodeToString(bytes));
         }
         confirmed = tip;
-        return out.append("END ").append(end).append(' ').append(tip.pin()).toString();
+        return "END " + end + " " + tip.pin();
     }
 
     private String command(ZooKeeper zk, String line) throws Exception {

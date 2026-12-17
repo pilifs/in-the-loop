@@ -77,10 +77,14 @@ class _Peers:
             time.sleep(0.05)
 
 
-@contextmanager
-def cluster():
+def require_isolation():
     if Path.cwd() != Path("/work") or [name for _, name in socket.if_nameindex()] != ["lo"]:
         raise RuntimeError("start the quorum replay inside its loopback-only sandbox in /work")
+
+
+@contextmanager
+def cluster():
+    require_isolation()
     nodes = _Peers()
     try:
         for number in IDS:

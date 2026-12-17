@@ -1,8 +1,10 @@
 """Single-owner adapter between the delivery rule and an opaque conditional store."""
 from copy import deepcopy
+from functools import cached_property
+import json
 from typing import NamedTuple
 
-from loop_review import digest, encode, native, outbox
+from loop_review import digest, encode, journal, native, outbox
 
 
 class Append(NamedTuple):
@@ -12,6 +14,8 @@ class Append(NamedTuple):
 
 
 def _tip(end):
+    if not isinstance(end, tuple) or len(end) != 2:
+        raise ValueError("invalid delivery cut")
     count, pin = end
     if type(count) is not int or count < 0 or type(pin) is not str:
         raise ValueError("invalid delivery cut")
@@ -34,18 +38,21 @@ class Partition:
         self._attempt = None
         self._engine = None
         if native.library():
-            self._engine = native.Prepared({"Replica": [
-                plan["reviewSha256"], plan["batch"], outbox.items(plan["requests"])]})
-            self.header = self._query("Header", binary=True)
+            self._engine = native.Prepared({"Replica": self._plan})
         else:
-            self._reader = outbox.Journal(plan, reference=True)
-            self.header = outbox.header(plan)
+            self._reader = outbox.Journal(self._plan, reference=True)
+            self._size = 0
             self._update(self.header)
+
+    @cached_property
+    def header(self):
+        return self._query("Header", binary=True) if self._engine else outbox.header(self._plan)
 
     def _query(self, command, **options):
         return self._engine.query({"Replicate": command}, **options)
 
     def _update(self, raw):
+        self._size += len(raw)
         self._pin, self._parent = digest(raw), raw[-64:].decode("ascii")
 
     @property
@@ -117,28 +124,99 @@ class Partition:
             self._attempt = None
         return found
 
+    def checkpoint(self):
+        """Save the returned bytes durably and keep their digest separately."""
+        if self._attempt is not None:
+            raise ValueError("unresolved conditional append")
+        if self._engine:
+            return self._query("Checkpoint", binary=True)
+        return journal.delivery_checkpoint(self.header, self._size, self.position, self._parent,
+                                           self.done, outbox.items(self.pending))
+
+    def _advance(self, frame=None):
+        """The independent source reader reconstructs each expected record in order."""
+        event = self._reader.proposal(self._reader.expected() if self.pending else None)
+        expected = outbox.frame(self._parent, event, self.done)
+        if frame is not None and frame != expected:
+            raise ValueError("delivery frame differs from independent replay")
+        self._reader.apply(event)
+        self._update(expected)
+
+    @classmethod
+    def restart(cls, plan, stream, inventory, *, checkpoint=b"", pin=None):
+        """Read a complete fenced suffix, then inspect the sink.
+
+        stream(count, sha256, accept) must verify the predecessor on
+        the registered store, call accept once per complete child, then
+        return the fenced (count, sha256). Any transport error must raise.
+        Supply checkpoint bytes only with an independent trusted pin.
+        """
+        state = cls(plan)
+        if type(checkpoint) is not bytes or (pin is None and checkpoint) or (
+                pin is not None and type(pin) is not str):
+            raise ValueError("expected a pinned delivery checkpoint")
+        if state._engine:
+            start = state._engine.read(checkpoint, "Delivery", {"Begin": pin})
+            base = start["next"], start["sha256"]
+        else:
+            if pin is not None:
+                if not checkpoint or digest(checkpoint) != pin:
+                    raise ValueError("wrong delivery checkpoint pin")
+                try:
+                    _, remote, _, _ = json.loads(checkpoint.partition(b"\n")[0])
+                    count = remote["next"]
+                except (KeyError, TypeError, ValueError) as exc:
+                    raise ValueError("invalid delivery checkpoint") from exc
+                if type(count) is not int or not 0 <= count <= 2 * len(plan["requests"]):
+                    raise ValueError("invalid checkpoint position")
+                for _ in range(count):
+                    state._advance()
+                if state.checkpoint() != checkpoint:
+                    raise ValueError("delivery checkpoint differs from independent replay")
+            base = state.position
+
+        # No retained callback may advance the returned writer. A rejected
+        # record invalidates the read even if the transport masks the error.
+        reading = True
+
+        def accept(raw):
+            nonlocal reading
+            if not reading:
+                raise ValueError("closed delivery stream")
+            reading = False
+            if type(raw) is not bytes:
+                raise ValueError("expected a delivery frame")
+            if state._engine:
+                state._engine.read(raw, "Delivery", "Frame")
+            else:
+                state._advance(raw)
+            reading = True
+
+        try:
+            end = stream(*base, accept)
+            if not reading:
+                raise ValueError("invalid delivery stream")
+        finally:
+            reading = False
+        tip = _tip(end)
+        outputs = inventory()
+        if state._engine:
+            state._engine.read(b"", "Delivery", {"Finish": [tip, outputs]})
+        else:
+            if state.position != end:
+                raise ValueError("wrong delivery cut")
+            state._reader.reconcile(outputs)
+        return state
+
     @classmethod
     def recover(cls, plan, records, end, inventory):
-        """Reopen all committed children and check the independent source reconstruction."""
-        state = cls(plan)
-        count, pin = end
-        tip = _tip(end)
-        if count != len(records) or pin != digest(records[-1] if records else state.header):
-            raise ValueError("wrong delivery cut")
-        if state._engine:
-            state._engine.read(b"".join([state.header, *records]), "Delivery",
-                               {"Recover": [tip, list(map(len, records)), inventory]})
-        reader = _reference(plan, count)
-        if [state.header, *records] != list(outbox.frames(plan, reader.events)):
-            raise ValueError("delivery frames differ from independent replay")
-        reader.reconcile(inventory)
-        if state._engine:
-            if state.done != reader.done or state.pending != reader.pending or state.position != end:
-                raise ValueError("recovered deliveries differ from independent replay")
-        else:
-            state._reader = reader
-            state._update(records[-1] if records else state.header)
-        return state
+        """Replay a complete sequence of committed records, including one-shot iterators."""
+        def stream(after, head, accept):
+            for raw in records:
+                accept(raw)
+            return end
+
+        return cls.restart(plan, stream, lambda: inventory)
 
     def packet(self, inventory):
         self.missing(inventory)

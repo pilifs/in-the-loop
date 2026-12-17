@@ -1,12 +1,13 @@
 //! Transport one native delivery event per conditional store record.
 //! The remote pin covers the entire frame. Journal heads cover the payload.
-use itl_engine::{Event, delivery::{Inventory, Item, Plan}, journal::{
-    sha256_hex, Conditional, Head, Identity, Journal, Recovered,
+use itl_engine::{Event, delivery::{Inventory, Plan}, journal::{
+    sha256_hex, Conditional, Head, Identity, Journal, Recovered, Recovery, SnapshotPin,
 }};
 use serde::Deserialize;
 use std::{io::Cursor, sync::Mutex};
 
 type Partition = Recovered<Plan, Journal<Plan, Conditional<Plan>>>;
+const FORMAT: &str = "itl-delivery-checkpoint/v1";
 
 pub struct Replica(Mutex<Driver>);
 
@@ -17,47 +18,115 @@ pub enum Command {
     Stage(Option<Inventory>),
     Confirm(Head),
     Missing(Inventory),
+    Checkpoint,
 }
 
 #[derive(Deserialize)]
 pub enum Read {
     Resolve(Head, Inventory),
-    Recover(Head, Vec<usize>, Inventory),
+    Begin(Option<String>),
+    Frame,
+    Finish(Head, Inventory),
 }
 
 fn identity(review: &str) -> Identity<'_> {
     Identity { stream: review, revision: "delivery/v1", slots: 1 }
 }
 
+struct Incoming {
+    read: Recovery<Plan>,
+    remote: Head,
+    payload: String,
+}
+
+fn payload(bytes: &[u8]) -> Option<String> {
+    std::str::from_utf8(bytes.get(bytes.len().checked_sub(64)?..)?).ok().map(str::to_owned)
+}
+
+impl Incoming {
+    fn begin(id: Identity, plan: Plan, bytes: &[u8], trusted: Option<String>) -> Option<Self> {
+        let Some(trusted) = trusted else {
+            if !bytes.is_empty() { return None; }
+            let read = Recovery::new(id, plan).ok()?;
+            let remote = Head { next: 0, sha256: sha256_hex(read.header()) };
+            return Some(Self { payload: payload(read.header())?, read, remote });
+        };
+        if sha256_hex(bytes) != trusted { return None; }
+        let mut parts = bytes.splitn(2, |&b| b == b'\n');
+        let header = parts.next()?;
+        let (format, remote, hash, pin): (&str, Head, String, SnapshotPin) =
+            serde_json::from_slice(header).ok()?;
+        if format != FORMAT || header != serde_json::to_vec(&(format, &remote, &hash, &pin)).ok()? {
+            return None;
+        }
+        super::digest(&remote.sha256)?;
+        let base = Head { next: remote.next, sha256: hash };
+        let snapshot = Cursor::new(parts.next()?);
+        let read = Recovery::from_snapshot(id, plan, snapshot, &pin, &base).ok()?;
+        if remote.next == 0 && remote.sha256 != sha256_hex(read.header()) { return None; }
+        Some(Self { read, remote, payload: base.sha256 })
+    }
+
+    fn push(self, bytes: &[u8]) -> Option<Self> {
+        let read = self.read.push(bytes).ok()?;
+        let remote = Head { next: self.remote.next.checked_add(1)?, sha256: sha256_hex(bytes) };
+        Some(Self { read, remote, payload: payload(bytes)? })
+    }
+
+    fn finish(self, end: Head, outputs: &Inventory) -> Option<Mode> {
+        if self.remote != end { return None; }
+        // Since frames cannot be empty, equal child and event counts
+        // establish one event per child. A refused event cannot advance
+        // the delivery state to the required position.
+        let writer = self.read.finish(&Head { next: end.next, sha256: self.payload }).ok()?;
+        writer.owner().delivery_position(end.next.try_into().ok()?).ok()?;
+        writer.missing(0, outputs).ok()?;
+        Some(Mode::Active(writer, end))
+    }
+}
+
+enum Mode {
+    New,
+    Active(Partition, Head),
+    Reading(Option<Incoming>),
+}
+
 struct Driver {
     review: String,
     plan: Plan,
-    writer: Partition,
-    remote: Head,
+    mode: Mode,
 }
 
 impl Replica {
-    pub fn new(review: String, width: usize, items: Vec<Item>) -> Option<Self> {
-        super::digest(&review)?;
-        if !(1..=64).contains(&width)
-            || items.iter().any(|i| super::digest(&i.0).is_none() || super::digest(&i.1).is_none()) {
-            return None;
-        }
-        let plan = Plan::new(width, items).ok()?;
-        let writer = Conditional::new(identity(&review), plan.clone()).ok()?;
-        let remote = Head { next: 0, sha256: sha256_hex(writer.header()) };
-        Some(Self(Mutex::new(Driver { review, plan, writer, remote })))
+    pub fn new(selection: super::inbox::Selection) -> Option<Self> {
+        let (review, plan) = selection.into_replica()?;
+        Some(Self(Mutex::new(Driver { review, plan, mode: Mode::New })))
     }
 
     pub fn query(&self, command: Command) -> Option<Vec<u8>> {
         let mut driver = self.0.lock().ok()?;
-        let Driver { writer, remote, .. } = &mut *driver;
+        let Driver { review, plan, mode } = &mut *driver;
+        if matches!(mode, Mode::New) {
+            let writer = Conditional::new(identity(review), plan.clone()).ok()?;
+            let remote = Head { next: 0, sha256: sha256_hex(writer.header()) };
+            *mode = Mode::Active(writer, remote);
+        }
+        let Mode::Active(writer, remote) = mode else { return None };
         let position = usize::try_from(remote.next).ok()?;
         match command {
             Command::Header => Some(writer.header().to_vec()),
             Command::Position => {
                 let (done, issued) = writer.owner().delivery_position(position).ok()?;
                 serde_json::to_vec(&(&*remote, writer.head(), done, issued)).ok()
+            }
+            Command::Checkpoint => {
+                if writer.proposal().is_some() { return None; }
+                let mut snapshot = Vec::new();
+                let pin = writer.snapshot(&mut snapshot).ok()?;
+                let mut data = serde_json::to_vec(&(FORMAT, remote, &writer.head().sha256, pin)).ok()?;
+                data.push(b'\n');
+                data.extend_from_slice(&snapshot);
+                Some(data)
             }
             Command::Stage(observed) => {
                 let input = writer.owner().delivery_input(0, observed).ok()?;
@@ -83,9 +152,10 @@ impl Replica {
 
     pub fn read(&self, bytes: &[u8], command: Read) -> Option<Vec<u8>> {
         let mut driver = self.0.lock().ok()?;
-        let Driver { review, plan, writer, remote } = &mut *driver;
+        let Driver { review, plan, mode } = &mut *driver;
         match command {
             Read::Resolve(end, outputs) => {
+                let Mode::Active(writer, remote) = mode else { return None };
                 plan.inspect(end.next.try_into().ok()?, &outputs).ok()?;
                 if bytes.is_empty() {
                     if *remote != end { return None; }
@@ -97,32 +167,24 @@ impl Replica {
                 writer.resolve(bytes, &head).ok()??;
                 *remote = end;
             }
-            Read::Recover(end, sizes, outputs) => {
-                // A fresh handle only. Never replace an in-flight proposal
-                // or roll a checked history back to an earlier prefix.
-                if remote.next != 0 || writer.proposal().is_some() || end.next != sizes.len() as u64 {
-                    return None;
-                }
-                // Each child must contain one whole frame. Reopening
-                // verifies every checksum and parent, all transitions
-                // and the final offset. Since a frame is never empty,
-                // equal child and event counts imply one event per child.
-                let mut last = writer.header();
-                let mut rest = bytes.strip_prefix(last)?;
-                for size in &sizes {
-                    (last, rest) = rest.split_at_checked(*size)?;
-                    let payload = u32::from_le_bytes(last.get(..4)?.try_into().ok()?) as usize;
-                    if payload.checked_add(4 + 64)? != *size { return None; }
-                }
-                if !rest.is_empty() || sha256_hex(last) != end.sha256 { return None; }
-                let pin = Head {
-                    next: end.next, sha256: std::str::from_utf8(&last[last.len() - 64..]).ok()?.to_owned(),
-                };
-                let cold = Conditional::open(Cursor::new(bytes), identity(review), plan.clone(), &pin).ok()?;
-                cold.owner().delivery_position(sizes.len()).ok()?;
-                cold.missing(0, &outputs).ok()?;
-                *writer = cold;
-                *remote = end;
+            Read::Begin(pin) => {
+                // A read cannot replace an active writer or retry a failed
+                // reconstruction. Only a new handle accepts the first cut.
+                if !matches!(mode, Mode::New) { return None; }
+                let read = Incoming::begin(identity(review), plan.clone(), bytes, pin)?;
+                let start = serde_json::to_vec(&read.remote).ok()?;
+                *mode = Mode::Reading(Some(read));
+                return Some(start);
+            }
+            Read::Frame => {
+                let Mode::Reading(read) = mode else { return None };
+                *read = Some(read.take()?.push(bytes)?);
+            }
+            Read::Finish(end, outputs) => {
+                let Mode::Reading(read) = mode else { return None };
+                let incoming = read.take()?;
+                if !bytes.is_empty() { return None; }
+                *mode = incoming.finish(end, &outputs)?;
             }
         }
         Some(b"true".to_vec())

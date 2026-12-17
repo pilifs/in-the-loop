@@ -105,6 +105,36 @@ It exercises these boundaries.
 4. Kill the remaining follower. Wait for the acknowledgement bytes in the lone leader's log. The client must receive no success. Restore a majority, read the committed prefix again and check whether that exact acknowledgement made it. If absent, confirm the existing files before acknowledging them.
 5. Finish the remaining deliveries, kill all three peers and restart from disk. Read back the complete journal through each peer and compare it with the output directory.
 
+## Restart from an outstanding issue
+
+The rehearsal checkpoints the committed issue before interrupting the worker.
+A fresh interpreter receives the checkpoint digest from the driver. It reads the checkpoint from disk, opens a new peer connection and checks the committed boundary and current output directory before publishing any missing files.
+The driver keeps the writer idle during this repair. Any later position stops the replacement.
+After resolving the uncertain acknowledgement the driver discards the writer and opens a new one from the same issue and exactly one successor record.
+It compares the entire new checkpoint with the one made before discarding the writer.
+
+The local checkpoint starts with the compact JSON array
+`["itl-delivery-checkpoint/v1",{"next":count,"sha256":frame},payload,{"index_offset":offset,"sha256":index}]`
+followed by one LF and the [pending snapshot](../../../engine/README.md#recover-pending-effects).
+Here `frame` is the whole-frame digest and `payload` is the engine digest at the same cut.
+The index offset is relative to the start of the snapshot. The independent SHA-256 covers the entire file.
+A trusted checkpoint vouches for prior state. It cannot authenticate a skipped record that has since been damaged.
+The final peer audits still start at registration and compare every byte with independent replay.
+
+The [script](quorum/partition.py) accepts a synchronous transport and a fresh inventory function.
+Only use an independently retained checkpoint pin and a store that verifies the registration and predecessor at the requested position.
+
+```python
+state = Partition.restart(plan, connection.stream, inventory,
+                          checkpoint=path.read_bytes(), pin=trusted_sha256)
+missing = state.missing(inventory())
+```
+
+The transport calls `accept(frame)` for each complete child and returns the fenced count and whole-frame digest only after a complete read.
+The Rust implementation streams those records through [Recovery](../../../engine/README.md#restart-a-conditional-writer-from-a-record-stream).
+The Python reference rebuilds the earlier checkpoint from the plan and checks it byte for byte before admitting further records.
+Neither path issues a request during recovery. The script rejects a checkpoint while an append remains unresolved.
+
 ## Check the replicated frames
 
 `--save-engine` writes a private binary journal. Each peer stores the digest of its header at position zero.
@@ -176,7 +206,7 @@ The [driver](quorum/partition.py) can continue from its last verified position. 
 The writer checks the exact attempted bytes, final head and observed inventory before advancing on a lost reply.
 An empty suffix can race the first write. A retry sends only the same proposal and checks a new fenced read even when the store reports a duplicate.
 The counters `fencedReads`, `suffixRecords` and `prefixRecordsSkipped` cover these successful reconnects, excluding cold reads and deliberate refusals.
-Each cold restart checks the full sequence and every visible file. Old logical backup packets retain their v1 format.
+Each full audit checks the entire sequence and every visible file. Old logical backup packets retain their v1 format.
 The experiment always creates fresh ZooKeeper namespaces.
 Only a committed request may publish.
 Every batch needs a digest for each file before its acknowledgement can advance the journal.

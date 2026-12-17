@@ -1446,6 +1446,11 @@ It compares the retained cursor with a complete rebuild from the decoded plan an
 It then supplies the committed acknowledgement and requires exact packet equality.
 These measurements exclude consensus, reading the files and network transfer.
 
+The same command times two fresh [partition restarts](../llm-dlc/tools/loop_review/recovery.md#restart-from-an-outstanding-issue).
+One checks the entire record stream. The other reads the pending snapshot and just the final acknowledgement.
+Each median covers 11 alternating trials after one warmup pair, including preparing the plan and checking the in-memory output inventory.
+Every resulting checkpoint must match and every recovered packet must agree with the independent reader. The comparisons are outside the timer.
+
 ### Reopen a replicated delivery outside the factory
 
 A teammate can replay a [rehearsal export](../llm-dlc/tools/loop_review/recovery.md#check-the-replicated-frames) with the engine crate alone.

@@ -4,6 +4,33 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Could a fresh worker finish just the missing deliveries?
+
+**A fresh interpreter used a 3,006-byte [checkpoint](../tools/loop_review/recovery.md#restart-from-an-outstanding-issue) at record 13 to recover the interrupted notification for job 003296.**
+It reused 14 visible outputs and created the two missing files. The acknowledgement became uncertain after majority loss.
+After the majority returned, the driver verified that acknowledgement, discarded its writer and recovered from the checkpoint plus just that one record.
+The new writer reproduced the original checkpoint at position 14 and finished all 213 supported notifications on the 4,031-job import.
+All three restarted ZooKeeper peers, fresh peers restored from the logical backup, the source reader and the 500-trial simulation reproduced the same 122,030-byte journal, SHA-256 `6ca8970692bd0010a59db5b037a2351198807d4210a5cc35c562131faa85a3ad`.
+These are local processes in an isolated network namespace. No production inbox or remote host took part.
+
+| Group width | Records | Rust full stream | Rust checkpoint and final acknowledgement | Python full stream |
+|---:|---:|---:|---:|---:|
+| 1 | 426 | 3.877 ms | 0.724 ms | 9.813 ms |
+| 16 | 28 | 1.547 ms | 0.719 ms | 3.825 ms |
+| 64 | 8 | 1.418 ms | 0.756 ms | 3.338 ms |
+
+These [inbox benchmark](../../engine/README.md#follow-a-conditional-store) medians use a later checkpoint immediately before the final acknowledgement.
+Eleven alternating pairs after a warmup on CPU 6 include importing the decoded plan and checking every output commitment in memory.
+They exclude interpreter startup, storage, network, inventory collection and the independent comparisons of every result.
+The reference reader reconstructs even a checkpoint from the beginning.
+On a separate generated plan with 4,031 **supported** requests in groups of 16, the native adapter took 29.18 ms in full and 12.18 ms from the checkpoint.
+Those are medians of three process medians on CPU 9, with one warmup and nine alternating pairs per process.
+Both experiments used Python 3.14.4 and rustc 1.99.1 release on the shared AMD Ryzen AI Max+ 395.
+
+Across 36 generated plans and 278 cuts each reader reproduced 970 checkpoint restarts, 278 full reads and 1,068 continuations.
+They exchanged checkpoints byte for byte and each rejected 8,360 invalid cases including incorrect inventories and resealed frame edits.
+The [regression tests](../tools/test_loop_inbox.py) also check masked transport errors and callbacks retained past the fence.
+
 ## How much journal does a restarting writer need?
 
 **A [conditional writer](../../engine/README.md#restart-a-conditional-writer-from-a-record-stream) recovered 256 outstanding sample requests in 1.35 ms from the penultimate checkpoint.**

@@ -287,14 +287,15 @@ impl<W: AsRef<crate::Owner<Plan>>> crate::journal::Recovered<Plan, W> {
         -> Result<Vec<(crate::journal::EffectId<'_>, &Item)>, Error>
     {
         let owner = self.owner();
-        let statuses = owner.reconcile(run, inventory)?;
         let state = owner.state(run).ok_or(Error::InvalidState)?;
+        owner.rule.inventory(state, inventory, |_| {})?;
         let range = state.acknowledged..state.issued;
-        if !self.requests(run).map(|(_, item)| item).eq(&owner.rule.items[range.clone()]) {
+        if !self.requests(run).map(|(_, item)| item).eq(&owner.rule.items[range]) {
             return Err(Error::InvalidState);
         }
-        Ok(self.requests(run).zip(&statuses[range])
-            .filter_map(|(pair, status)| (*status == Status::Pending).then_some(pair))
+        // Materialize only the holes. A small in-flight batch should
+        // not allocate a status vector for the entire future plan.
+        Ok(self.requests(run).filter(|(_, item)| !inventory.contains_key(&item.0))
             .collect())
     }
 }

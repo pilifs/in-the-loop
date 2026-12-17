@@ -75,7 +75,7 @@ enum Prepare {
     Disclosure(evidence::Packets),
     Inbox(inbox::Selection),
     Follower(inbox::Selection),
-    Replica(String, usize, Vec<delivery::Item>),
+    Replica(inbox::Selection),
     Limits(Vec<limits::Row>),
     Forks(budget::Policy, budget::Policy, Vec<budget::forks::Trial>),
     Graph(Vec<Vec<u32>>),
@@ -116,7 +116,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
             Prepare::Evidence(rows) => Prepared::Evidence(evidence::prepare(rows)?),
             Prepare::Inbox(selection) => Prepared::Inbox(inbox::Review::prepare(selection)?),
             Prepare::Follower(selection) => Prepared::Follower(inbox::Follower::new(selection)?),
-            Prepare::Replica(review, width, items) => Prepared::Replica(replica::Replica::new(review, width, items)?),
+            Prepare::Replica(selection) => Prepared::Replica(replica::Replica::new(selection)?),
             Prepare::Limits(rows) => Prepared::Limits(limits::prepare(rows)?),
             Prepare::Forks(base, edit, rows) => {
                 Prepared::Forks(budget::forks::Forks::new(base, edit, &rows).ok()?)

@@ -365,3 +365,99 @@ class ReplayInbox(unittest.TestCase):
                 source.open.side_effect = lambda mode: BytesIO(raw[:-1])
                 with self.assertRaisesRegex(ValueError, "delivery control"):
                     outbox.simulate(report, 42, 1, width, engine_journal=source)
+
+    def test_pending_checkpoint_recovers_only_after_the_fence_and_fresh_inventory(self):
+        from loop_review import journal, outbox
+        from loop_review.quorum.partition import Partition
+
+        plan = outbox.plan(outbox._generated(), 3)
+        live = Partition(plan)
+        size = len(live.header)
+        outputs = {}
+
+        def commit(observed=None):
+            nonlocal size
+            event = live.proposal(observed)
+            with self.assertRaises(ValueError):
+                live.checkpoint()
+            live.confirm(event)
+            size += len(event.frame)
+            return event.frame
+
+        commit()
+        outputs.update(outbox.items(live.pending))
+        commit(outputs)
+        issue = commit()
+        partial = outputs | dict(outbox.items(live.pending[1:]))
+        cut = live.position
+        snapshot = live.checkpoint()
+        args = dict(checkpoint=snapshot, pin=digest(snapshot))
+        self.assertEqual(snapshot, journal.delivery_checkpoint(
+            live.header, size, cut, issue[-64:].decode(), 3, outbox.items(live.pending)))
+
+        def stream(*frames, end=cut):
+            def read(after, head, accept):
+                self.assertEqual((after, head), cut)
+                for frame in frames:
+                    accept(frame)
+                return end
+            return read
+
+        resumed = Partition.restart(plan, stream(), lambda: partial, **args)
+        self.assertEqual(resumed.missing(partial), live.pending[:1])
+        self.assertEqual(resumed.checkpoint(), snapshot)
+        observed = dict(outbox.items(live.pending))
+        outputs.update(observed)
+        ack = commit(observed)
+        self.assertEqual(resumed.proposal(observed).frame, ack)
+        later = commit()
+        end = live.position
+        after = Partition.restart(plan, stream(ack, later, end=end), lambda: outputs, **args)
+        self.assertEqual(after.checkpoint(), live.checkpoint())
+        self.assertEqual(after.packet(outputs), live.packet(outputs))
+        for read, inventory in (
+                (stream(), {}), (stream(), partial | {"other": "wrong"}),
+                (stream(end=(3, end[1])), partial), (stream(end=end), outputs),
+                (stream(ack, later, end=end), partial), (stream(ack, end=end), outputs),
+                (stream(ack, later), outputs), (stream(ack + later, end=end), outputs),
+                (stream(ack[:-1], ack[-1:] + later, end=end), outputs)):
+            with self.assertRaises(ValueError):
+                Partition.restart(plan, read, lambda: inventory, **args)
+        for wrong, pin in [(snapshot, None), (snapshot, digest(ack)), (snapshot[:-1], digest(snapshot))]:
+            with self.assertRaises(ValueError):
+                Partition.restart(plan, stream(), lambda: partial, checkpoint=wrong, pin=pin)
+        with self.assertRaises(ValueError):
+            Partition.restart(dict(plan, batch=2), stream(), lambda: partial, **args)
+
+    def test_an_interrupted_or_retained_frame_callback_cannot_release_or_advance_a_writer(self):
+        from loop_review import outbox
+        from loop_review.quorum.partition import Partition
+
+        plan = outbox.plan(outbox._generated(), 2)
+        frame = Partition(plan).proposal().frame
+        callbacks = []
+
+        def read(after, head, accept):
+            callbacks.append(accept)
+            return after, head
+
+        state = Partition.restart(plan, read, dict)
+        with self.assertRaises(ValueError):
+            callbacks.pop()(frame)
+        self.assertEqual(state.pending, [])
+        self.assertEqual(state.position[0], 0)
+
+        def stopped(after, head, accept):
+            accept(frame)
+            raise OSError("missing end of read")
+
+        with self.assertRaises(OSError):
+            Partition.restart(plan, stopped, lambda: self.fail("checked inventory before fence"))
+
+        def masked(after, head, accept):
+            with self.assertRaises(ValueError):
+                accept(b"broken")
+            return after, head
+
+        with self.assertRaises(ValueError):
+            Partition.restart(plan, masked, dict)
