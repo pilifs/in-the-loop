@@ -21,6 +21,93 @@ fn runner() -> Owner<StepProgress> {
 }
 
 #[test]
+fn ledger_rejects_charges_against_the_wrong_reservation() {
+    use resources::ledger::{Account, Decision, Input::*, Invalid, Ledger};
+    let gate = Ledger { limit: u64::MAX };
+    let mut state = Account::default();
+    assert_eq!(gate.apply(&mut state, 3, Reserve(u64::MAX)), Ok(Decision::Admit));
+    let bytes = serde_json::to_vec(&state).unwrap();
+    let mut restored: Account = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(gate.apply(&mut restored, 4, Reserve(0)), Err(Invalid::Pending));
+    assert_eq!(gate.apply(&mut restored, 5, Settle { request: 1, charge: 0 }), Err(Invalid::WrongRequest));
+    assert_eq!(restored, state);
+    assert_eq!(gate.apply(&mut restored, 6, Settle { request: 3, charge: 2 }), Ok(Decision::Settled));
+    assert_eq!(gate.apply(&mut restored, 7, Reserve(3)), Ok(Decision::Admit));
+    assert_eq!(gate.apply(&mut restored, 8, Settle { request: 7, charge: 4 }), Err(Invalid::Overdrawn));
+    assert_eq!(restored.pending, Some((7, 3)));
+    assert_eq!(gate.apply(&mut restored, 9, Settle { request: 7, charge: 0 }), Ok(Decision::Settled));
+    assert_eq!(restored.spent, 2);
+    assert_eq!(gate.apply(&mut restored, 10, Reserve(u64::MAX)), Ok(Decision::Refuse));
+    assert_eq!(gate.apply(&mut restored, 11, Reserve(0)), Err(Invalid::Closed));
+}
+
+#[test]
+fn lost_reservation_and_settlement_replies_never_duplicate_a_charge() {
+    use journal::simulation::{Cut, Simulation};
+    use resources::ledger::{Input::*, Ledger};
+    let id = Identity { stream: "balances", revision: "ledger/v1", slots: 2 };
+    let owner = Simulation::new(id, Ledger { limit: 10 }).unwrap();
+    let at = |run, input| Event { run, input };
+    let issues = [at(1, Reserve(10)), at(0, Reserve(4))];
+    let (owner, original) = owner.submit(&issues, Some(Cut::LostReply)).unwrap();
+    let invalid = [at(1, Settle { request: 1, charge: 4 }), at(0, Settle { request: 1, charge: 5 })];
+    let (owner, _) = owner.submit(&invalid, None).unwrap();
+    let recovered = owner.restart_pending().unwrap();
+    assert!(recovered.slots().eq([0, 1]));
+    for (run, amount, offset) in [(0, 4, 1), (1, 10, 0)] {
+        let (key, payload) = recovered.requests(run).next().unwrap();
+        assert_eq!((key.batch, key.offset, key.ordinal, payload.amount),
+                   (original.head().sha256.as_str(), offset, 0, amount));
+    }
+    let settle = [at(0, Settle { request: 1, charge: 3 })];
+    let (owner, _) = recovered.into_writer().submit(&settle, Some(Cut::LostReply)).unwrap();
+    let (owner, _) = owner.submit(&settle, None).unwrap();
+    let recovered = owner.restart_pending().unwrap();
+    assert!(recovered.slots().eq([1]));
+    assert_eq!(recovered.owner().state(0).unwrap().spent, 3);
+    assert_eq!(recovered.owner().state(1).unwrap().spent, 0);
+}
+
+#[test]
+fn ledger_ranges_skip_unreachable_minima_and_keep_equality_and_terminal_refusals() {
+    use resources::ledger::{Change::*, Entry, Index, Invalid, Prefix};
+    let entries = [Entry(0, Some(0)), Entry(8, Some(1)), Entry(2, Some(1)), Entry(6, Some(1)),
+                   Entry(7, Some(3)), Entry(8, None)];
+    let index = Index::new(10, &entries).unwrap();
+    let ranges = index.ranges(u64::MAX);
+    assert_eq!(ranges.iter().map(|r| (r.start, r.end, r.prefix.kept)).collect::<Vec<_>>(),
+               [(0, 7, 1), (8, 9, 4), (10, 13, 6), (14, u64::MAX, 5)]);
+    for limit in 0..=20 {
+        let mut kept = 0;
+        let mut retained = 0;
+        let mut change = None;
+        for Entry(reserve, charge) in entries {
+            let fits = reserve <= limit - retained;
+            if fits != charge.is_some() {
+                change = Some(if fits { Fresh } else { Stopped });
+                break;
+            }
+            retained += charge.unwrap_or(0);
+            kept += 1;
+        }
+        let expected = Prefix { kept, retained, change };
+        assert_eq!(index.compare(limit, None), Ok(expected));
+        assert_eq!(index.ranges(limit).last().unwrap().prefix, expected);
+        assert_eq!(ranges.iter().find(|r| r.end >= limit).unwrap().prefix, expected);
+    }
+    assert_eq!(index.compare(0, Some(1)), Ok(Prefix { kept: 1, retained: 0, change: Some(Unmeasured) }));
+    assert_eq!(index.compare(0, Some(2)), Err(Invalid::Unavailable));
+    assert_eq!(index.compare(20, Some(5)), Err(Invalid::Unavailable));
+    assert_eq!(Index::new(0, &[]).unwrap().ranges(0)[0].prefix.kept, 0);
+    let overflow = Index::new(1, &[Entry(1, Some(1)), Entry(u64::MAX, None)]).unwrap();
+    assert_eq!(overflow.compare(u64::MAX, None).unwrap().kept, 2);
+    for (bad, at) in [(vec![Entry(1, None)], 0), (vec![Entry(2, Some(0))], 0),
+                      (vec![Entry(0, Some(1))], 0), (vec![Entry(2, None), Entry(1, Some(0))], 1)] {
+        assert_eq!(Index::new(1, &bad).err(), Some(Invalid::Baseline(at)));
+    }
+}
+
+#[test]
 fn reject_gaps_repeats_and_unknown_slots_before_mutating_a_batch() {
     let mut owner = runner();
     let batch = [poll(0, 2.0), poll(2, 2.0)];

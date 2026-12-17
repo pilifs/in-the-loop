@@ -19,6 +19,25 @@ Select **225,703**. Now the first change moves to request 14.
 The historical charge for 14 drops out of the branch and the next measurement depends on a request that would never have run.
 At **225,704** the last payable request fits again.
 
+## Compare every ceiling
+
+**From 225,704 through 252,236 tokens, all 17 recorded gate decisions stay the same.**
+The two intake reports have no measured gate. They remain unmetered for every proposal.
+
+```sh
+python3 llm-dlc/tools/loop.py model-budget --ranges --verify-source --expect 12d5991fe5b64c27d3074c599734324196e2547fa682234036af9127b28e456a
+```
+
+The report covers every integer from zero through 9,007,199,254,740,991 in 17 intervals.
+Each row identifies the first changed request per account and how many charged tokens remain supported.
+A lower ceiling can stop an earlier request. A higher ceiling can require a fresh call.
+The reader never counts the charge for an unsupported request or any later one in that history.
+Retained charges are historical evidence. Future costs are unknown.
+
+Use `--json` for the inclusive endpoints and a commitment to the full original report.
+Use `--tokens N` separately to inspect a particular boundary or edit a prompt.
+A standalone reader can reproduce the entire range comparison with the same pin. Omit `--verify-source` there.
+
 ## Fork a prompt instead
 
 Choose **250,000 · example edit**.

@@ -690,6 +690,9 @@ The reader replays the fork independently and can compare the edited file with i
 The [offline phase view](llm-dlc/tools/loop_review/phase_page.py) presents those decisions in order alongside the original evidence.
 [Model budget review](llm-dlc/tools/loop_review/model-budget.md) checks four frozen native planner reports alongside their original profiles.
 The [reader](llm-dlc/tools/loop_review/meter.py) reproduces token reservations and charges before changing the ceiling.
+The [Rust ledger](engine/src/resources/ledger.rs) admits one reservation per account and binds its settlement to the issuing event.
+It can recover outstanding reservations from the journal. The historical index uses that transition to check the original account, then finds the first change for a proposed ceiling.
+`model-budget --ranges` merges the exact intervals across accounts and checks them against independent replay.
 A prompt edit stops at the missing context measurement. A newly admitted request has no supported charge or reply.
 The [browser](llm-dlc/tools/loop_review/meter_page.py) shows each side of the admission boundary.
 [Turn review](llm-dlc/tools/loop_review/turns.md) follows an exact prompt change through signed local Codex observations.

@@ -3,6 +3,7 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 use itl_engine::{bindings, budget, causal, continuity, cover, delivery, exchange, precedence, resources, timeout};
 use itl_engine::dependencies::{impact::Output, Error, Graph};
+use itl_engine::resources::ledger;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::panic::catch_unwind;
@@ -50,6 +51,7 @@ enum Prepared {
     Limits(limits::Limits),
     Graph(Graph),
     Resources(resources::Index),
+    Ledger(Vec<ledger::Index>),
     Budget(budget::Index),
     Policies(budgets::Review),
     Forks(budget::forks::Forks),
@@ -65,6 +67,7 @@ enum Prepare {
     Limits(Vec<limits::Row>),
     Forks(budget::Policy, budget::Policy, Vec<budget::forks::Trial>),
     Graph(Vec<Vec<u32>>),
+    Ledger(u64, Vec<Vec<ledger::Entry>>),
     Resources(f64, Vec<Option<resources::Observation>>, Vec<resources::Tie>),
     Budget(budget::Policy, budget::Policy, Vec<budget::Observation>),
     Policies(budget::sweep::Terms, Vec<budget::sweep::Row>),
@@ -98,6 +101,10 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
             Prepare::Limits(rows) => Prepared::Limits(limits::prepare(rows)?),
             Prepare::Forks(base, edit, rows) => {
                 Prepared::Forks(budget::forks::Forks::new(base, edit, &rows).ok()?)
+            }
+            Prepare::Ledger(base, histories) => {
+                let accounts = histories.iter().map(|rows| ledger::Index::new(base, rows));
+                Prepared::Ledger(accounts.collect::<Result<_, _>>().ok()?)
             }
             Prepare::Resources(tolerance, rows, ties) => {
                 Prepared::Resources(resources::Index::new(tolerance, rows, ties).ok()?)
@@ -160,6 +167,8 @@ enum Operation<'a> {
     TurnTrace(String, Vec<observations::Row>, Option<usize>),
     Turns(Vec<observations::Row>),
     Graph(Query),
+    Balance(u64, Option<(usize, usize)>),
+    Ranges(u64),
     Review(resources::Resources),
     Sweep(Vec<resources::Resources>),
     Protect(usize, Vec<resources::Resources>),
@@ -217,6 +226,23 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
             return limits::query(plan, op).ok_or(Error::Unknown(0));
         }
         (Prepared::Graph(graph), Operation::Graph(op)) => (graph, op),
+        (Prepared::Ledger(accounts), Operation::Balance(limit, edit)) => {
+            if edit.is_some_and(|(i, _)| i >= accounts.len()) { return Err(Error::Unknown(0)); }
+            let mut prefixes = Vec::with_capacity(accounts.len());
+            for (i, account) in accounts.iter().enumerate() {
+                let changed = edit.filter(|&(j, _)| i == j).map(|(_, at)| at);
+                match account.compare(limit, changed) {
+                    Ok(prefix) => prefixes.push(prefix),
+                    Err(ledger::Invalid::Unavailable) => return Ok(b"null".to_vec()),
+                    Err(_) => return Err(Error::Unknown(0)),
+                }
+            }
+            return serde_json::to_vec(&prefixes).map_err(|_| Error::TooLarge);
+        }
+        (Prepared::Ledger(accounts), Operation::Ranges(through)) => {
+            let ranges = accounts.iter().map(|account| account.ranges(through)).collect::<Vec<_>>();
+            return serde_json::to_vec(&ranges).map_err(|_| Error::TooLarge);
+        }
         (Prepared::Resources(index), Operation::Review(cap)) => {
             let report = index.review(cap).map_err(|_| Error::TooLarge)?;
             return serde_json::to_vec(&report).map_err(|_| Error::TooLarge);

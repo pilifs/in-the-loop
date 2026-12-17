@@ -4,6 +4,27 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How low can a planner budget go?
+
+**225,704 tokens kept all 17 observed decisions. At 225,703 the revised planner would have stopped at request 14.**
+At 252,237 it would have admitted request 15. That request has no observed answer or charge.
+The two accounts with measured requests retained 68,333 charged tokens in the unchanged interval.
+The other two reports stopped before any measurement.
+
+The [interval report](../tools/loop_review/model-budget.md#compare-every-ceiling) covers all exact integer ceilings below 2⁵³.
+The checkout verified operator sources, reports, seals and attachments.
+The Rust adapter and an isolated standalone reader reproduced the same 17 intervals and all three existing review digests.
+Across both boundaries of every interval, with unchanged and changed prompts at each measured position, the previous reader agreed on 710 complete reports and 412 refusals to edit an unreachable prompt.
+
+The [ledger](../../engine/src/resources/ledger.rs) uses one transition for journal events and the historical index.
+A simulated lost reply left both reservations recoverable with the original amounts and IDs.
+A stale charge and an excessive charge left them open. A duplicated settlement after another lost reply charged once.
+A separate comparison checked 27,602 queries across 500 generated accounts at seed 191217.
+
+On CPU 6 the [release example](../../engine/examples/ledger.rs) built an index of 200,001 synthetic observations in 0.684 ms.
+For 300 proposals, scalar replay took 18.907 ms and indexed lookup 0.013 ms.
+Enumerating 28,574 distinct intervals took 0.192 ms. These are medians of eleven in-memory trials, excluding storage, import, output verification and process startup.
+
 ## Which published questions would lose their evidence?
 
 **A change to resolver deadlines produced zero new crossings and still blocked all 1,021 linked questions.**

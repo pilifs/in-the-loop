@@ -489,6 +489,39 @@ Use `--audit` on restart to check the whole original prefix and the final state 
 
 ## Compare resource limits
 
+### Find the first unaffordable request
+
+[Ledger](src/resources/ledger.rs) is the rule for sequential integer reservations.
+Use one slot per independent account. `Reserve(amount)` emits one reservation on admission.
+Only a `Settle` naming that partition offset can close the reservation.
+A charge cannot exceed the amount reserved. A failed settlement leaves it pending.
+An unaffordable reservation ends the observed sequence. Equality fits, including zero.
+The [tracked writer](#recover-pending-effects) recovers the original amount and effect ID after interruption.
+The ID identifies a reservation. Reconcile any outside operation separately before deciding whether to issue new work.
+
+For completed observations, `Index::new` replays the same rule.
+An `Entry` gives the reservation and the eventual charge, or `None` for a recorded refusal.
+Keep any unresolved request on the journal side.
+The index stores prior spend and each strictly increasing maximum of prior spend plus reservation.
+Only those maxima can become the first refusal under a lower ceiling.
+A higher ceiling can make a historical refusal affordable, at which point there is no evidence for a charge.
+
+* `compare` uses binary search over the maxima and returns the number of preserved gates, retained charge and first change.
+  A changed input at that position invalidates the measurement itself. An edit beyond a divergence is unavailable.
+* `ranges` emits maximal inclusive intervals in order, in time proportional to the number returned.
+  Even if prior spend plus the refused amount exceeds `u64::MAX`, every representable ceiling still has an answer.
+
+The [script adapter](../llm-dlc/tools/loop_review/model-budget.md#compare-every-ceiling) supplies the operator measurements and checks the exact ranges against a separate ordered scan.
+To [compare the index with scalar replay](examples/ledger.rs) on 200,001 synthetic observations, run
+
+```sh
+cargo run --locked --offline --release --manifest-path engine/Cargo.toml --example ledger -j 2
+```
+
+The example times construction, 300 independent scalar and indexed comparisons, and listing all intervals separately.
+It compares every proposal and both endpoints of every interval outside the timed sections.
+No storage, prompt processing or external work enters these measurements.
+
 ### Establish which reservations overlapped
 
 Give each sequence of claims its own slot in the [occupancy ledger](src/resources/occupancy.rs).
