@@ -134,14 +134,21 @@ def _close(event, candidate, questions):
 class Exchange:
     """Follow one checked registration, including interrupted and failed attempts."""
 
-    def __init__(self, attempts, rounds, *, report, stream=None):
+    def __init__(self, attempts, rounds, *, report, stream=None, publish=None, expect=None):
+        if (stream is not None and publish is not None) or (expect is not None and stream is None):
+            raise ValueError("choose replay or publication")
+        if (type(report) is not bool or type(attempts) is not int or not 1 <= attempts < 2**32
+                or type(rounds) is not int or not 1 <= rounds < 2**32):
+            raise ValueError("invalid exchange plan")
         self.plan = dict(attempts=attempts, rounds=rounds, report=report)
         self.state = {"Ready": dict(attempt=1, round=1)}
         self.pending = self._feed = None
-        self._stream = stream
+        self._publish, self._expect = publish, expect
+        self._stream = stream = publish if publish is not None else stream
         if stream is not None:
             offset, parent, self._head = stream.link
-            if offset != 0 or parent is not None:
+            bundle.unhex(self._head)
+            if type(offset) is not int or offset != 0 or parent is not None:
                 raise ValueError("expected a signed registration before the first request")
             self._next = 1
             if native.library():
@@ -151,37 +158,77 @@ class Exchange:
     def complete(self):
         return self.state == "Complete"
 
-    def start(self, number, step, sha):
-        self._apply("Start", dict(attempt=number, round=step, subject=list(bundle._hex(sha))))
+    def start(self, number, step, sha, *, program=None, kind=None):
+        if type(number) is not int or type(step) is not int:
+            raise ValueError("invalid attempt or round")
+        record = None
+        if program is not None:
+            bundle.unhex(program)
+            if self.plan["report"]:
+                if not isinstance(kind, str) or not kind:
+                    raise ValueError("missing question kind")
+                record = dict(attempt=number, kind=kind, questionsSha256=sha, programSha256=program)
+            else:
+                record = dict(start=number, programSha256=program)
+        self._apply("Start", dict(attempt=number, round=step, subject=list(bundle.unhex(sha))), record)
 
     def finish(self, event, candidate, questions):
         _close(event, candidate, questions)
         answer = event["answers"]
-        self._apply("Finish", list(bundle._hex(answer["questionsSha256"])) if answer is not None else None)
+        self._apply("Finish", list(bundle.unhex(answer["questionsSha256"])) if answer is not None else None, event)
 
-    def report(self, number):
-        self._apply("Report", number)
+    def report(self, number, sha=None):
+        if type(number) is not int:
+            raise ValueError("invalid attempt")
+        if sha is not None:
+            bundle.unhex(sha)
+        self._apply("Report", number, dict(attempt=number, reportSha256=sha) if sha is not None else None)
 
-    def _apply(self, kind, value):
-        if self._stream is None:
-            # The unbound scalar rule can check a proposed transition in
-            # isolation. It has no issuing record and cannot return an ID.
+    def _apply(self, kind, value, record):
+        if record is None and (self._publish is not None or self._expect is not None):
+            raise ValueError("missing signed exchange event")
+        if self._expect is not None and kind != "Finish":
+            # The response adapter already obtained the signed Finish.
+            self._expect(record)
+        if self._publish is not None:
+            self._publish(record, prepare=lambda link: self._stage(link, kind, value))
+        elif self._stream is None:
+            # An isolated transition has no issuing record or effect ID.
             self.state = self._portable(kind, value)
-            return
-        link = self._stream.link
-        if self._feed:
-            decision, pending = self._feed.query({"Exchange": [link, {kind: value}]})
-            if "Err" in decision:
-                raise ValueError("unexpected exchange event: " + decision["Err"])
-            self.state = decision["Ok"]
-            self.pending = pending
+        elif self._feed:
+            self.state, self.pending = self._checked({"Replay": [self._stream.link, {kind: value}]})
         else:
-            offset, previous, record = link
-            if (offset, previous) != (self._next, self._head):
-                raise ValueError("exchange does not follow the verified records")
+            link = self._stream.link
+            self._stage(link, kind, value)(link)
+
+    def _checked(self, operation):
+        decision, pending = self._feed.query({"Exchange": operation})
+        if "Err" in decision:
+            raise ValueError("unexpected exchange event: " + decision["Err"])
+        return decision["Ok"], pending
+
+    def _stage(self, link, kind, value):
+        """Return a confirmation callback. No state or request is visible before sync."""
+        if self._feed:
+            self._checked({"Stage": [link, {kind: value}]})
+
+            def confirm(actual):
+                self.state, self.pending = self._checked({"Confirm": actual})
+            return confirm
+
+        offset, previous, record = link
+        bundle.unhex(record)
+        if type(offset) is not int or (offset, previous) != (self._next, self._head):
+            raise ValueError("exchange does not follow the verified records")
+        state = self._portable(kind, value)
+        pending = [record, offset, 0, bytes(value["subject"]).hex()] if kind == "Start" else None
+
+        def apply(actual):
+            if actual != link or (self._next, self._head) != (offset, previous):
+                raise ValueError("confirmation differs from staged exchange event")
             self._next, self._head = offset + 1, record
-            self.state = self._portable(kind, value)
-            self.pending = ([record, offset, 0, bytes(value["subject"]).hex()] if kind == "Start" else None)
+            self.state, self.pending = state, pending
+        return apply
 
     def _portable(self, kind, value):
         if self.complete:

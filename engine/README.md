@@ -843,6 +843,17 @@ The feed checks the offset and prior record digest before applying the event.
 A duplicate, skipped position or conflicting link consumes the view. A rule refusal still occupies its ordered position.
 The issuing record digest serves as the batch ID in `requests(run)`. Always use the original signed record when replaying the stream.
 
+For a conditional write use `stage(link, event, admit)` on the recovered feed.
+It checks the chain, clones one slot and computes its proposed state and change to the outstanding group.
+The admission predicate can exclude a refusal from the external stream. Admit every decision when reproducing a stream that includes refusals.
+The state clone must be independent and admission must have no side effects.
+Until confirmation, `owner()`, `head()`, `slots()` and `requests(run)` still describe the last committed prefix.
+A second stage fails. The host can read `staged()` to locate the unresolved link.
+
+* After a durable acknowledgement or fenced read of the matching record, call `confirm(link)` to install that exact transition and return its decision. The rule runs only once.
+* For a proposal never submitted, or one the host has definitively fenced out, call `cancel(link)`. A mismatched confirmation or cancellation preserves the outstanding stage.
+* A lost reply leaves the proposal uncertain. Establish the store's actual head before proceeding. After losing the in-memory feed, rebuild it by replay of authenticated committed records from registration.
+
 The adapter must establish authenticity, the binding of each event to its record and the meaning of a subject before calling the rule.
 The feed checks the supplied commitments. It never sees signing keys or dispatches work.
 In [factory reviews](../llm-dlc/tools/loop_review/proposal.md#follow-a-review-as-records-arrive) Ed25519 covers each record, including the sequence number and previous record digest.
@@ -850,9 +861,14 @@ The script rebuilds the registered program and checks every request, answer and 
 The [conditional planner](src/conditional.rs) supplies the three rounds of dependent questions.
 The same exchange rule also drives single-round runner checks without an additional report.
 The [bridge](bridge/src/feed.rs) keeps one cursor per registration.
-The writer supplies a record link only after syncing the exact signed line. The offline reader supplies it after verifying the signature and canonical encoding.
-Each call submits the new link and event. The previous state stays in Rust.
+The writer stages the signed line before writing and confirms the link after sync. An uncertain write prevents further publication on this file.
+The offline reader supplies the link after verifying the signature and canonical encoding.
+The bridge stages and confirms each replayed record under one lock. An unexpected position or refused transition leaves the previous state and outstanding requests intact.
 The original signed JSON lines remain the exchange evidence. No second local journal is required.
+
+Run `cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example pending -- feed` to compare both paths.
+The experiment prepares 204,544 hash-linked clock events over 512 slots. Each pair compares every decision, final slot and the original IDs and contents of all outstanding requests.
+After one warmup it times eleven pairs in alternating order. These times include collecting the decisions. Link construction, persistence, authentication and final comparisons are outside the measurement.
 
 Run `ITL_ENGINE=rust python3 engine/review_benchmark.py --follow` with the cached December inputs.
 Repeat with `ITL_ENGINE=python` to use the independent adapter.
@@ -1018,6 +1034,9 @@ Replay refuses a second outstanding group or a settlement with no corresponding 
 Rules with overlapping groups or partial acknowledgements need their own accounting over the full history.
 
 `Journal::resume_pending` holds the exclusive writer lock and checks the full journal through the exact external head and EOF.
+For an uncertain final group, `Journal::resolve_pending` takes the previous pin and the exact attempted events.
+It returns the locked view and either the decisions of that single matching successor or `None` for an absent append.
+Recovery checks the complete file once. Any other tail fails. The original effects still need separate reconciliation.
 After sync, `slots()` lists every slot with outstanding work.
 `requests(run)` borrows the original committed effects with their issuing frame digest, offset and ordinal.
 The projection retains one group per outstanding slot plus temporary space for the frame being checked.

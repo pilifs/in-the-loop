@@ -116,6 +116,82 @@ class SignedProgress(unittest.TestCase):
                     protocol.finish(failure, {}, {})
                 self.assertEqual(protocol.pending, requests[0])
 
+                # An early read must not consume the cursor or its
+                # outstanding request. The actual next record still works.
+                next(frames)
+                protocol.finish(failure, {}, {})
+                self.assertIsNone(protocol.pending)
+                next(frames)
+                protocol.start(2, 1, sha)
+                self.assertEqual(protocol.pending, requests[1])
+
+    def test_refused_live_events_never_enter_the_signed_history(self):
+        sha = digest(b"questions")
+        program = digest(b"reader")
+        failure = dict(status="timeout", elapsedNs=4, exit=None, answers=None)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "signed"
+            with exchange.journal(path, witness.FRAME) as (pin, publish):
+                publish(dict(registered=1))
+                protocol = witness.Exchange(1, 1, report=False, publish=publish)
+                prior = path.read_bytes()
+                for n in (True, 1.0, 2):
+                    with self.assertRaises(ValueError):
+                        protocol.start(n, 1, sha, program=program)
+                    self.assertIsNone(protocol.pending)
+                    self.assertEqual(path.read_bytes(), prior)
+                protocol.start(1, 1, sha, program=program)
+                request = protocol.pending
+                issued = path.read_bytes()
+                with self.assertRaises(ValueError):
+                    protocol.start(1, 1, sha, program=program)
+                with self.assertRaises(ValueError):
+                    protocol.finish(dict(failure, elapsedNs=True), {}, {})
+                self.assertEqual(path.read_bytes(), issued)
+                self.assertEqual(protocol.pending, request)
+                protocol.finish(failure, {}, {})
+                self.assertTrue(protocol.complete)
+            _, _, frames = witness.open_frames(path.read_bytes(), pin)
+            self.assertEqual([event for _, event in frames], [
+                dict(registered=1), dict(start=1, programSha256=program), failure])
+
+    def test_an_uncertain_sync_releases_neither_a_request_nor_a_settlement(self):
+        sha = digest(b"questions")
+        program = digest(b"reader")
+        failure = dict(status="timeout", elapsedNs=4, exit=None, answers=None)
+        for completing in (False, True):
+            with self.subTest(completing=completing), TemporaryDirectory() as folder:
+                path = Path(folder) / "signed"
+                with exchange.journal(path, witness.FRAME) as (pin, publish):
+                    publish(dict(registered=1))
+                    protocol = witness.Exchange(1, 1, report=False, publish=publish)
+                    if completing:
+                        protocol.start(1, 1, sha, program=program)
+                    before = publish.link, protocol.state, protocol.pending
+
+                    def fail(_):
+                        self.assertEqual((publish.link, protocol.state, protocol.pending), before)
+                        raise OSError("sync interrupted")
+
+                    with patch.object(exchange.os, "fsync", fail), self.assertRaises(OSError):
+                        if completing:
+                            protocol.finish(failure, {}, {})
+                        else:
+                            protocol.start(1, 1, sha, program=program)
+                    self.assertEqual((publish.link, protocol.state, protocol.pending), before)
+                    with self.assertRaisesRegex(ValueError, "uncertain"):
+                        publish(failure)
+                # The bytes can be visible even when no reply was released.
+                _, _, frames = witness.open_frames(path.read_bytes(), pin)
+                next(frames)
+                restored = witness.Exchange(1, 1, report=False, stream=frames)
+                next(frames)
+                restored.start(1, 1, sha)
+                if completing:
+                    self.assertEqual(restored.pending, before[2])
+                    restored.finish(next(frames)[1], {}, {})
+                self.assertEqual(restored.complete, completing)
+
     def test_resume_rechecks_the_old_digest_and_the_link_across_the_cut(self):
         left, right = b"".join(self.frames[:10]), b"".join(self.frames[10:])
         original = []

@@ -96,15 +96,14 @@ class NoResponse(Exception):
     """The signed completion reports an unsuccessful process."""
 
 
-def _compare(compare, attempt, program, confirm, respond, reproduce, protocol, notify):
+def _compare(compare, attempt, program, respond, reproduce, protocol, notify):
     """The writer and reader take the same path through the three conditional requests."""
     number = attempt["number"]
 
     def ask(q):
         n = len(attempt["rounds"])
         sha = digest(encode(q))
-        confirm(dict(attempt=number, kind=KINDS[n], questionsSha256=sha, programSha256=attempt["programSha256"]))
-        protocol.start(number, n + 1, sha)
+        protocol.start(number, n + 1, sha, program=attempt["programSha256"], kind=KINDS[n])
         attempt.update(status="unconfirmed")
         row = dict(kind=KINDS[n], questionsSha256=sha, inputs=len(q["calls"]) + len(q["steps"]), status="unconfirmed")
         attempt["rounds"].append(row)
@@ -139,8 +138,7 @@ def _compare(compare, attempt, program, confirm, respond, reproduce, protocol, n
     else:
         report, _ = compare(ask)
         sha = digest(encode(report))
-    confirm(dict(attempt=number, reportSha256=sha))
-    protocol.report(number)
+    protocol.report(number, sha)
     s, i = report["summary"], report["impact"]
     attempt.update(status="returned", reportSha256=sha, drift=i["drift"], controls=len(i["controls"]),
                    violations=s["violations"], unexpected=s["unexpected"], changed=s["intended"] + s["unexpected"],
@@ -174,11 +172,12 @@ def _single(plan, signed=None):
     return [(candidate, compare) for candidate in candidates]
 
 
-def evaluate(plan, confirm, respond, selected=None, reproduce=False, views=None):
-    return attempts(_single(plan), confirm, respond, selected, reproduce, views)
+def evaluate(plan, publish, respond, selected=None, reproduce=False, views=None):
+    return attempts(_single(plan), publish, respond, selected, reproduce, views)
 
 
-def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None, *, progress=None, stream=None):
+def attempts(cases, publish, respond, selected=None, reproduce=False, views=None, *,
+             progress=None, stream=None, expect=None):
     if selected is not None and not 1 <= selected <= len(cases):
         raise ValueError("attempt outside the registered range")
     if reproduce and selected is None and len(cases) > 1:
@@ -190,7 +189,9 @@ def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None
             raise ValueError("candidate archive does not match its source and the version 1 adapter")
         attempts.append(_attempt(number, candidate))
         programs.append(program)
-    protocol = witness.Exchange(len(cases), len(KINDS), report=True, stream=confirm if stream is None else stream)
+    # In a live exchange the protocol owns publication of all three
+    # record types. A replay instead reads each authenticated link.
+    protocol = witness.Exchange(len(cases), len(KINDS), report=True, stream=stream, publish=publish, expect=expect)
 
     def notify():
         if progress is not None:
@@ -200,7 +201,7 @@ def attempts(cases, confirm, respond, selected=None, reproduce=False, views=None
     for attempt, program, (_, compare) in zip(attempts, programs, cases, strict=True):
         number = attempt["number"]
         try:
-            report = _compare(compare, attempt, program, confirm, respond, reproduce and selected in (None, number),
+            report = _compare(compare, attempt, program, respond, reproduce and selected in (None, number),
                               protocol, notify)
         except MissingFrame:
             break
@@ -295,8 +296,8 @@ def _replay(source, publisher, openings, selected, reproduce, views, single, pag
                                                policy=plan.get("rules"))
         if encode(plan) != encode(combination.registration(plan["parents"], cases)):
             raise ValueError("combined registration differs from the derived programs")
-    summary, displayed = attempts(cases, confirm, lambda *_: take(), selected, reproduce, views,
-                                  progress=progress, stream=frames)
+    summary, displayed = attempts(cases, None, lambda *_: take(), selected, reproduce, views,
+                                  progress=progress, stream=frames, expect=confirm)
     if schema != FRAME:
         summary[kinds[schema]] = True
     if next(frames, None) is not None:

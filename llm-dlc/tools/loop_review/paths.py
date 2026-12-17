@@ -99,22 +99,35 @@ def _inputs(args):
     reference = ROUND_REFERENCE if args.rounds else REFERENCE
     if args.finite:
         reference = FINITE_ROUNDS if args.rounds else FINITE_REFERENCE
-    job_path, inputs = _cached(impact.REVISION, impact.HISTORY, reference)
+    job_path, inputs = reference_inputs(reference)
     history, sha = files.load(args.history or job_path, impact.HISTORY)
     return history, sha, files.read(inputs, reference)[0], reference
 
 
-def _cached(revision, history_pin, inputs_pin):
+def reference_inputs(pin, *, recorded=False):
+    """Only known dependency inventories may select a local Git reconstruction."""
+    if pin not in (REFERENCE, ROUND_REFERENCE, *FINITE_BASE):
+        raise ValueError("supply --basis for a review outside the reference cohort")
+    if recorded:
+        count = 19 if FINITE_BASE.get(pin, pin) == ROUND_REFERENCE else 10
+        print(f"December inputs · local Git or pinned cache · recorded source matches for {count} commits "
+              "outside this history", file=sys.stderr)
+    return _cached(impact.REVISION, impact.HISTORY, pin, recorded=recorded)
+
+
+def _cached(revision, history_pin, inputs_pin, *, recorded=False):
     import immutable
     bundle._hex(revision, 40)
     bundle._hex(history_pin)
     bundle._hex(inputs_pin)
     root = Path.home() / ".cache/in-the-loop/loop-review"
+    if recorded:
+        root = root / "december"
     job_path, inputs = (root / (pin + ".loop") for pin in (history_pin, inputs_pin))
     if inputs_pin in FINITE_BASE and not (inputs.exists() and job_path.exists()):
         from . import finite_capture
         base = FINITE_BASE[inputs_pin]
-        job_path, earlier = _cached(revision, history_pin, base)
+        job_path, earlier = _cached(revision, history_pin, base, recorded=recorded)
         history, _ = files.load(job_path, history_pin)
         raw = files.frame(finite_capture.expand(history, files.read(earlier, base)[0]))
         if raw[:64].decode() != inputs_pin:
@@ -124,7 +137,7 @@ def _cached(revision, history_pin, inputs_pin):
     elif not inputs.exists() or not job_path.exists():
         from . import path_capture
         print(f"Importing dependencies at {revision} from local Git…", file=sys.stderr)
-        history, data = path_capture.at(revision, rounds=inputs_pin == ROUND_REFERENCE)
+        history, data = path_capture.at(revision, rounds=inputs_pin == ROUND_REFERENCE, recorded=recorded)
         for path, pin, doc in ((job_path, history_pin, history), (inputs, inputs_pin, data)):
             raw = encode(doc)
             if digest(raw) != pin:

@@ -89,26 +89,10 @@ def restore(raw, basis, expected):
 
 def _december(raw):
     """Import only the reader's named cohort. No address or arbitrary revision comes from the reference."""
-    import immutable
     scope = _header(raw)[0]["body"]["event"]["page"]["scope"]
-    pin = scope["evidenceSha256"]
-    if scope["historySha256"] != impact.HISTORY or pin not in (paths.ROUND_REFERENCE, paths.REFERENCE):
+    if scope["historySha256"] != impact.HISTORY:
         raise ValueError("supply --basis for a review outside the reference cohort")
-    # Keep a separate cache from the full source import. Both yield identical bytes.
-    root = Path.home() / ".cache/in-the-loop/loop-review/december"
-    basis = [root / (sha + ".loop") for sha in (impact.HISTORY, pin)]
-    count = 19 if pin == paths.ROUND_REFERENCE else 10
-    print(f"December inputs · local Git or pinned cache · recorded source matches for {count} commits "
-          "outside this history", file=sys.stderr)
-    if not all(p.exists() for p in basis):
-        from . import path_capture
-        history, data = path_capture.at(impact.REVISION, rounds=pin == paths.ROUND_REFERENCE, recorded=True)
-        for path, sha, doc in zip(basis, (impact.HISTORY, pin), (history, data), strict=True):
-            raw = encode(doc)
-            if digest(raw) != sha:
-                raise ValueError("local reconstruction differs from the reference inputs")
-            immutable.publish(path, sha.encode() + b"\n" + raw + b"\n")
-    return basis
+    return paths.reference_inputs(scope["evidenceSha256"], recorded=True)
 
 
 def _example(name):

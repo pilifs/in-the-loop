@@ -460,7 +460,7 @@ def paths(*, finite=False):
     from loop_review import engine, files, impact, path_graph, paths
 
     expected = paths.FINITE_ROUNDS if finite else paths.ROUND_REFERENCE
-    source, evidence = paths._cached(impact.REVISION, impact.HISTORY, expected)
+    source, evidence = paths.reference_inputs(expected)
     sys.addaudithook(offline)
     history, sha = files.load(source, impact.HISTORY)
     data, pin = files.read(evidence, expected)

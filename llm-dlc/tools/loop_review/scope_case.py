@@ -111,7 +111,7 @@ def checkout(args):
         pin = scope["evidenceSha256"]
     else:
         raise ValueError("expected the original case or a question regression from draft-patch")
-    job_path, inputs = paths._cached(impact.REVISION, impact.HISTORY, pin)
+    job_path, inputs = paths.reference_inputs(pin)
     data = files.read(inputs, pin)[0]
     if scope is None:
         (history, sha), inbox = impact._example()

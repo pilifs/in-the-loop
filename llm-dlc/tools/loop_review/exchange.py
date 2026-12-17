@@ -94,7 +94,7 @@ def journal(path, schema):
     pin = digest(public)
     head, sequence, ready = None, 0, True
 
-    def publish(event, **encoded):
+    def publish(event, *, prepare=None, **encoded):
         """Optional fragments must be canonical JSON from the trusted local encoder."""
         nonlocal head, sequence, ready
         if not ready or stream.closed:
@@ -107,6 +107,15 @@ def journal(path, schema):
             body = encode(dict(envelope, event=event))
         # Append the exact signed bytes even for a large registration.
         raw = files.object_bytes(dict(signature=key.sign(body).hex()), body=body)
+        published = digest(raw)
+        link = sequence, head, published
+        # A pure admission failure occurs before the first write. After
+        # that point any error, including a failed sync, fences this writer.
+        try:
+            commit = prepare(link) if prepare is not None else None
+        except Exception:
+            ready = True
+            raise
         remaining = memoryview(raw + b"\n")
         while remaining:
             written = stream.write(remaining)
@@ -114,10 +123,9 @@ def journal(path, schema):
                 raise OSError("incomplete witness journal write")
             remaining = remaining[written:]
         os.fsync(stream.fileno())
-        # The protocol can consume the link only after durability. A
-        # failure leaves the last confirmed position and poisons publish.
-        published = digest(raw)
-        publish.link = (sequence, head, published)
+        if commit is not None:
+            commit(link)
+        publish.link = link
         head, sequence = published, sequence + 1
         ready = True
 
@@ -174,13 +182,11 @@ def run(args):
     with journal(args.out, witness.FRAME) as (pin, publish):
         publish(dict(challengeSha256=digest(encode(request)), candidates=[item for item, _ in programs]))
         print("Registered", len(programs), "attempts · witness fingerprint", pin, flush=True)
-        protocol = witness.Exchange(len(programs), 1, report=False, stream=publish)
+        protocol = witness.Exchange(len(programs), 1, report=False, publish=publish)
         subject = digest(encode(questions))
         for number, (item, program) in enumerate(programs, 1):
-            publish(dict(start=number, programSha256=item["programSha256"]))
-            protocol.start(number, 1, subject)
+            protocol.start(number, 1, subject, program=item["programSha256"])
             event = response(program, item, questions)
-            publish(event)
             protocol.finish(event, item, questions)
             print(f"Attempt {number} · {event['status']} · {event['elapsedNs']/1e6:.1f} ms", flush=True)
     _, responses = witness.inspect(args.out.read_bytes(), request, pin)

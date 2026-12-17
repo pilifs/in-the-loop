@@ -69,6 +69,11 @@ The original scope of the command's verdict stays visible.
 The reader verifies every returned report, even when checking just one.
 An incomplete registration cannot pass either check.
 
+Before appending a start, completion or report, the [local writer](exchange.py) stages the signed record with the [exchange rule](../../../engine/README.md#follow-signed-exchanges).
+A refused transition writes no bytes. A new request becomes available only after sync, and the same applies to clearing it.
+An interrupted write or failed sync stops further appends even if the file appears complete.
+Treat the last record as uncertain until its durability is established. A visible start alone cannot justify retrying the process.
+
 `--expect-witness KEY` can replace or accompany the file pin.
 It lets a reader examine a signed prefix when recording stopped.
 `--publisher KEY` also requires an independently supplied import key.

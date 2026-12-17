@@ -23,6 +23,13 @@ struct Issued<E> {
     effects: Vec<E>,
 }
 
+// An empty change retains any existing request. A settlement can also
+// issue the next group, replacing the old one under its new identity.
+pub(super) struct Change<E> {
+    run: u32,
+    issued: Option<Issued<E>>,
+}
+
 pub(super) struct Pending<E>(BTreeMap<u32, Issued<E>>);
 
 impl<E> Default for Pending<E> {
@@ -41,19 +48,37 @@ impl<E> Pending<E> {
     pub(super) fn observe<R: SingleFlight<Effect = E>>(
         &mut self, input: &R::Input, receipt: super::Receipt<R>, batch: impl FnOnce() -> String,
     ) -> io::Result<R::Decision> {
-        let at = receipt.at;
-        if R::settles(input, &receipt.decision) && self.0.remove(&at.run).is_none() {
-            return Err(invalid(format!("unmatched settlement at offset {}", at.offset)));
+        let (decision, change) = self.prepare::<R>(input, receipt, batch)?;
+        self.install(change);
+        Ok(decision)
+    }
+
+    pub(super) fn prepare<R: SingleFlight<Effect = E>>(
+        &self, input: &R::Input, receipt: super::Receipt<R>, batch: impl FnOnce() -> String,
+    ) -> io::Result<(R::Decision, Option<Change<E>>)> {
+        let super::Receipt { at, decision, effects } = receipt;
+        let settles = R::settles(input, &decision);
+        if !settles && effects.is_empty() {
+            return Ok((decision, None));
         }
-        if !receipt.effects.is_empty() {
-            let issued = Issued {
-                batch: batch(), run: at.run, offset: at.offset, effects: receipt.effects,
-            };
-            if self.0.insert(at.run, issued).is_some() {
-                return Err(invalid(format!("overlapping requests at offset {}", at.offset)));
+        if self.0.contains_key(&at.run) != settles {
+            let why = if settles { "unmatched settlement" } else { "overlapping requests" };
+            return Err(invalid(format!("{why} at offset {}", at.offset)));
+        }
+        let issued = (!effects.is_empty()).then(|| Issued {
+            batch: batch(), run: at.run, offset: at.offset, effects,
+        });
+        Ok((decision, Some(Change { run: at.run, issued })))
+    }
+
+    pub(super) fn install(&mut self, change: Option<Change<E>>) {
+        if let Some(Change { run, issued }) = change {
+            if let Some(row) = issued {
+                self.0.insert(run, row);
+            } else {
+                self.0.remove(&run);
             }
         }
-        Ok(receipt.decision)
     }
 
     fn apply<R: SingleFlight<Effect = E>>(
@@ -124,6 +149,20 @@ impl<R: SingleFlight> Journal<R> {
         let mut pending = Pending::default();
         let (writer, _) = Self::reopen(path, id, rule, pin, Reopen::Project(&mut pending, None))?;
         Ok(Recovered::new(writer, pending))
+    }
+
+    /// Resolve at most one uncertain group while rebuilding outstanding
+    /// requests in the same pass. As in [Self::resolve], the caller must
+    /// supply the prior commitment and the exact attempted inputs. Only
+    /// unsettled effects survive. The returned writer holds the file lock.
+    pub fn resolve_pending(
+        path: impl AsRef<Path>, id: Identity, rule: R, previous: &Head, attempted: &[Event<R::Input>],
+    ) -> io::Result<(Recovered<R>, Option<Vec<R::Decision>>)> {
+        let mut pending = Pending::default();
+        let mode = Reopen::Project(&mut pending, Some(attempted));
+        let (writer, group) = Self::reopen(path, id, rule, previous, mode)?;
+        let decisions = group.map(|g| pending.advance(attempted, g)).transpose()?;
+        Ok((Recovered::new(writer, pending), decisions))
     }
 }
 

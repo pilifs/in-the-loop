@@ -4,6 +4,32 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can a reader recover the same requests after an interrupted exchange?
+
+**All 15 resume points reproduced the same remaining updates and final decision in both readers.**
+The [expanded Tika comparison](../tools/loop_review/scope.md#sign-a-comparison-covering-the-additional-measurements) registered two implementations before asking each three rounds of questions.
+The unchanged checkout missed all seven targets. The generated rule changed five requests, reached the seven targets and matched all 76 generated controls.
+Another 1,052 linked questions retained support and 222 lacked worker links.
+The six outstanding request IDs matched the exact signed start records. No intermediate update reported final success.
+
+A separate network-isolated reader reproduced the review. A 36,566-byte reference and the locally reconstructed December inputs reproduced all 8,412,485 original bytes.
+In a disposable checkout copy, the resulting patch reproduced the selected comparison and all 848 regression receipts.
+An additional source edit failed the checkout comparison and prevented sharing.
+These local signatures cover the source comparisons. The five changed worker requests still need separate evidence. The live runner and published verdicts are unchanged.
+
+The [conditional feed](../../engine/README.md#follow-signed-exchanges) checks an event and its settlement before the writer appends the signed line.
+An early completion read previously consumed the native cursor. The next correct record now works.
+Injected sync errors released neither a new request nor a settlement and prevented further appends.
+An independent Rust client used seeds 42 and 20261217 on 256 synthetic streams.
+It compared 33,780 confirmed records with direct replay and checked 11,381 cancellations and 641,820 invalid operations.
+A separate rule checked multiple effects, overlapping issues and settlement with reissue.
+
+On CPU 6, the [clock experiment](../../engine/examples/pending.rs) staged and confirmed 204,544 predecoded records over 512 slots in **12.84 ms**.
+Direct acceptance took 15.79 ms. These are medians of eleven alternating pairs in a release build.
+All decisions, final states and 256 outstanding requests agreed. The host supplied synthetic confirmations.
+The measurement excludes hashing, signatures, storage and external work.
+Separate file tests recovered tracked requests after an uncertain final group, rejected conflicting and extra events and retained exclusive write ownership.
+
 ## Can a policy review miss dependent measurements?
 
 **The two [Tika requests](../tools/loop_review/examples/tika-prepared.json) affect three questions.** The JVM import counted only the detector.

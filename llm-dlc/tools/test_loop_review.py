@@ -221,7 +221,6 @@ class Review(unittest.TestCase):
                 def respond(program, attempt, q):
                     answers = dict(implementation.answer(q), code=attempt["code"])
                     result = dict(status="returned", exit=0, answers=answers, elapsedNs=1)
-                    publish(result)
                     return result
 
                 with mock.patch("runner_time.budget", original_budget), mock.patch("runner_time.warning", lambda _, p, r: rules.warn(r)):
@@ -669,7 +668,6 @@ class Review(unittest.TestCase):
                     answers = dict(schema=implementation.ANSWERS, code=attempt["code"],
                                    calls=calls, steps=steps, questionsSha256=digest(encode(q)))
                     event = dict(status="returned", exit=0, answers=answers, elapsedNs=1)
-                    publish(event)
                     return event
 
                 proposal.evaluate(plan, publish, respond)

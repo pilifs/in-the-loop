@@ -3994,3 +3994,73 @@ fn retained_projections_share_topology_but_isolate_output_order_gaps_and_reverse
     assert_eq!(small.trial([4], []).unwrap().states, [Blocked]);
     assert_eq!(wide.trial([0, 1], []).unwrap().counts.incomplete, 128);
 }
+
+#[test]
+fn external_proposals_wait_for_their_own_confirmation_and_preserve_committed_requests() {
+    use exchange::{Input::*, Plan, Request, State::*};
+    use journal::{Feed, Link};
+    let plan = Plan { attempts: 1, rounds: 1, report: false };
+    let mut view = Feed::open(plan, 2, [0; 32]).unwrap();
+    let first = Link { previous: [0; 32], offset: 1, digest: [1; 32] };
+    let sibling = Link { digest: [9; 32], ..first };
+    let request = Request { attempt: 1, round: 1, subject: [3; 32] };
+    let start = Event { run: 1, input: Start(request) };
+    let initial = view.head();
+    assert!(view.stage(first, start, |_| false).is_err());
+    assert_eq!(view.staged(), None);
+    view.stage(first, start, Result::is_ok).unwrap();
+    assert!(view.stage(sibling, start, Result::is_ok).is_err());
+    assert!(view.confirm(sibling).is_err());
+    assert!(view.cancel(sibling).is_err());
+    assert_eq!(view.head(), initial);
+    assert_eq!(view.slots().len(), 0);
+    assert_eq!(view.owner().state(1), Some(&Ready { attempt: 1, round: 1 }));
+    assert_eq!(view.staged(), Some(first));
+    view.cancel(first).unwrap();
+    assert!(view.confirm(first).is_err());
+    view.stage(sibling, start, Result::is_ok).unwrap();
+    assert_eq!(view.confirm(sibling).unwrap(), Ok(Pending(request)));
+    assert!(view.confirm(sibling).is_err());
+    let close = Link { previous: sibling.digest, offset: 2, digest: [2; 32] };
+    let finish = Event { run: 1, input: Finish(Some(request.subject)) };
+    assert!(view.stage(first, finish, |_| panic!()).is_err());
+    assert!(view.stage(close, start, Result::is_ok).is_err());
+    view.stage(close, finish, Result::is_ok).unwrap();
+    assert!(view.confirm(Link { previous: first.digest, ..close }).is_err());
+    let (id, item) = view.requests(1).next().unwrap();
+    assert_eq!((id.batch, id.offset, id.ordinal, *item), (digest_hex(sibling.digest).as_str(), 1, 0, request));
+    assert_eq!(view.confirm(close).unwrap(), Ok(Complete));
+    assert_eq!(view.slots().len(), 0);
+    assert_eq!(view.head().next, 3);
+}
+
+#[test]
+fn tracked_file_resolution_folds_the_successor_once_under_the_original_lock() {
+    use exchange::{Input::*, Plan, Request};
+    let path = recovery_path("resolve-tracked");
+    let plan = Plan { attempts: 2, rounds: 1, report: false };
+    let start = |n| Event { run: 0, input: Start(Request { attempt: n, round: 1, subject: [n as u8; 32] }) };
+    let finish = Event { run: 0, input: Finish(None) };
+    let proposed = [finish, start(2)];
+    let journal = Journal::create(Local::create(&path).unwrap(), ID, plan).unwrap();
+    let (tracked, _) = journal.track_pending().unwrap().commit(0, &[start(1)]).unwrap();
+    let previous = tracked.head().clone();
+    let resolve = || Journal::resolve_pending(&path, ID, plan, &previous, &proposed);
+    assert!(resolve().is_err());
+    drop(tracked);
+    let (tracked, found) = resolve().unwrap();
+    assert!(found.is_none());
+    assert_eq!(tracked.requests(0).next().unwrap().0.batch, previous.sha256);
+    let (tracked, expected) = tracked.commit(1, &proposed).unwrap();
+    let head = tracked.head().clone();
+    drop(tracked);
+    assert!(Journal::resolve_pending(&path, ID, plan, &previous, &[finish]).is_err());
+    let (tracked, found) = resolve().unwrap();
+    assert_eq!(found, Some(expected));
+    let (id, request) = tracked.requests(0).next().unwrap();
+    assert_eq!((id.batch, id.offset, request.attempt), (head.sha256.as_str(), 2, 2));
+    assert!(resolve().is_err());
+    drop(tracked.commit(3, &[finish]).unwrap());
+    assert!(resolve().is_err());
+    std::fs::remove_file(path).unwrap();
+}

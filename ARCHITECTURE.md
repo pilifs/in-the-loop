@@ -315,6 +315,7 @@ The clock settles only an accepted sample. Delivery settles only an exact acknow
 The [comparison](engine/examples/pending.rs) checks the projected sample requests against a retained history.
 After a lost append acknowledgement, the writer can [resolve a single batch](engine/README.md#resolve-an-uncertain-append) under its file lock.
 It checks the prior head, accepts either that exact prefix or its one matching successor and syncs before releasing receipts.
+[Tracked file recovery](engine/src/journal/pending.rs) can resolve the same uncertainty while reconstructing pending requests in one pass under the same lock.
 External delivery still needs separate evidence from the sink.
 The [interruption simulator](engine/src/journal/simulation.rs) runs the same writer and recovery checks against an in-memory store that can fail before, during or after a frame write.
 The [turn experiment](engine/examples/turns.rs) compares recovered decisions and request identities with the uninterrupted prompt edit.
@@ -430,7 +431,7 @@ A [question review reference](llm-dlc/tools/loop_review/reference.md) separates 
 The [reader](llm-dlc/tools/loop_review/review_reference.py) restores the complete journal under its original digest before checking any witness claims.
 The [bridge](engine/bridge/src/lib.rs) reads the envelope of each pinned input without building a second object tree.
 The verifier still decodes the entire assembled registration and checks canonical encoding, both inner digests and the signature.
-The checkout example can rebuild the December inputs from local Git and [recorded matches](llm-dlc/tools/loop_review/examples/december-sources.json) for files from other lines.
+The [shared input reader](llm-dlc/tools/loop_review/paths.py) can rebuild the original or expanded December inputs from local Git and [recorded matches](llm-dlc/tools/loop_review/examples/december-sources.json) for files from other lines.
 The [importer](llm-dlc/tools/loop_review/path_capture.py) confines those matches to the pinned December projections and checks the resulting digests.
 Ordinary capture still uses the original commits. The example’s test counts come from a separately pinned worker observation.
 [Interactive forks](llm-dlc/tools/loop_review/forks.md) keep the verified history, time proposal and phase fork fixed while accepting new question targets.
@@ -487,7 +488,11 @@ The [exchange rule](engine/src/exchange.rs) advances one request at a time throu
 The [adapter](llm-dlc/tools/loop_review/witness.py) authenticates the signed chain, binds responses to their programs and projects exact question commitments.
 A [Rust feed](engine/src/journal/feed.rs) owns ordered positions, per-slot exchange state and outstanding effects.
 It consumes one authenticated external record at a time, starting from the registration digest.
-The writer advances after file sync and the reader after signature verification. Both identify an outstanding request by the original signed start, sequence and ordinal.
+For external conditional writes, the feed stages one successor privately. It checks the parent, offset, decision and settlement before exposing any new request.
+The [exchange writer](llm-dlc/tools/loop_review/exchange.py) binds the exact signed line to this stage before writing and confirms that link after file sync.
+An uncertain write fences further appends. Only the host can establish durable acknowledgement or definitive absence.
+The offline reader validates each signature and event before staging and confirming them together. A rejected exchange input preserves the committed cursor.
+Both paths identify an outstanding request by the original signed start, sequence and ordinal.
 [Streaming review](llm-dlc/tools/loop_review/proposal.md#follow-a-review-as-records-arrive) reuses the active comparison and emits provisional progress after each checked frame.
 Acceptance waits for the end of the input, any final file pin and every registered attempt. A new reader can replay a pinned prefix and consume only the new records from its pipe.
 The [browser](llm-dlc/tools/loop_review/page.py) switches between the verified reports and their source diffs.

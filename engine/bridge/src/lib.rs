@@ -169,7 +169,7 @@ enum Operation<'a> {
     VerifyFirst(u64, evidence::Proof),
     CommonPrefix(u64),
     VerifyBoundary(u64, evidence::Side, evidence::Side),
-    Exchange((u64, String, String), exchange::Input),
+    Exchange(feed::Command),
     Bindings(Vec<bindings::Record>, Vec<bindings::Record>),
     Follow(#[serde(borrow)] inbox::Command<'a>),
     Failures(usize, Vec<delivery::Item>, usize, u64, usize),
@@ -224,8 +224,8 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
     let table = REGISTRY.lock().map_err(|_| Error::TooLarge)?
         .tables.get(&handle).cloned().ok_or(Error::Unknown(0))?;
     let (graph, op) = match (table.as_ref(), op) {
-        (Prepared::Exchange(feed), Operation::Exchange(link, input)) => {
-            return feed.accept(link, input).ok_or(Error::Unknown(0));
+        (Prepared::Exchange(feed), Operation::Exchange(command)) => {
+            return feed.apply(command).ok_or(Error::Unknown(0));
         }
         (Prepared::Capture(stream), Operation::Capture(op)) => return stream.apply(op).ok_or(Error::Unknown(0)),
         (Prepared::Evidence(index), Operation::CommonPrefix(peer)) => {

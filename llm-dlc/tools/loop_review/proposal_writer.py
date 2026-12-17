@@ -144,12 +144,7 @@ def _record(path, schema, plan, count, evaluate, check):
         publish(plan)
         print("Registered", count, "attempt ·" if count == 1 else "attempts ·", "witness fingerprint", pin, flush=True)
 
-        def respond(program, attempt, q):
-            event = exchange.response(program, attempt, q)
-            publish(event)
-            return event
-
-        summary, report = evaluate(publish, respond)
+        summary, report = evaluate(publish, exchange.response)
     for a in summary["attempts"]:
         print("Attempt", a["number"], "·", a["status"], "·", a.get("reportSha256", "no report"))
         print(" ", proposal.describe_attempt(a))

@@ -11,7 +11,8 @@ python3 "$tool" review --example --html "$work/tika.html" --save-journal "$work/
 ```
 
 Open **tika.html**. Attempt 1 changes 45 requests when five suffice.
-Both edits reach the five questions on Apache Tika #3543.
+Both edits reach the five JVM questions on Apache Tika #3543.
+The original signed review keeps that scope. The [expanded example](scope.md#sign-a-comparison-covering-the-additional-measurements) also follows the registry and control on the same worker.
 **Attempt 2** matches the minimum and shows the fresh worker test on the fix and parent.
 Select **Original job** to see why four other budgets change with this one.
 The local witness signed both source comparisons. The worker counts are a separately pinned import.
@@ -68,6 +69,8 @@ The [recorded matches](examples/december-sources.json) bind ten worker version i
 These include seven prior setup receipt checks by path, content and passed status.
 The reader reopens the corresponding files and keeps the original commit identities.
 It relies on the recorded matches for the link to those original commits. It makes no claim about other files on either tree.
+For a December reference created with `paths --finite`, the checkout also reconstructs the supplemental publisher registrations from the same revision before restoring the original journal.
+The signed selection pins the expanded inputs. A narrower inventory cannot replace them.
 Both final projection digests must still match. No alternate source is used by the ordinary Git capture.
 
 With all the original commits, compare against that full capture independently.

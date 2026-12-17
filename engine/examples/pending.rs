@@ -1,6 +1,8 @@
 //! Compare peak memory in separate processes. Write one new synthetic
 //! journal, retain its final pin, then compare stdout from all readers.
-use itl_engine::journal::{history, segments, EffectId, Head, Identity, Journal, Local, Recovered, Replica, SnapshotPin};
+use itl_engine::journal::{
+    history, segments, EffectId, Feed, Head, Identity, Journal, Link, Local, Recovered, Replica, SnapshotPin,
+};
 use itl_engine::timeout::{Input, SampleRequest, StepProgress};
 use itl_engine::{Event, Owner};
 use std::fs::File;
@@ -39,11 +41,69 @@ fn group(events: &mut Vec<Event<Input>>, first: u64, round: u32) {
     }
 }
 
+// An external store commits one record at a time. Construct the links
+// before timing, then compare every decision and outstanding effect.
+fn feed(rule: StepProgress) -> io::Result<()> {
+    let registration = itl_engine::sha256(&serde_json::to_vec(&(ID, rule))?);
+    let mut previous = registration;
+    let mut rows = Vec::new();
+    let mut events = Vec::new();
+    for round in 0..ROUNDS {
+        group(&mut events, rows.len() as u64 + 1, round);
+        for &event in &events {
+            let offset = rows.len() as u64 + 1;
+            let digest = itl_engine::sha256(&serde_json::to_vec(&(previous, offset, event))?);
+            rows.push((Link { offset, previous, digest }, event));
+            previous = digest;
+        }
+    }
+    let mut times = [Vec::new(), Vec::new()];
+    for pair in 0..12 {
+        let mut results = Vec::new();
+        for i in [pair % 2, 1 - pair % 2] {
+            let mut view = Feed::open(rule, ID.slots, registration)?;
+            let mut answers = Vec::with_capacity(rows.len());
+            let start = Instant::now();
+            for &(link, event) in &rows {
+                let decision = if i == 0 {
+                    let (accepted, decision) = view.accept(link, event)?;
+                    view = accepted;
+                    decision
+                } else {
+                    // A recorded refusal also occupies its position.
+                    view.stage(link, event, |_| true)?;
+                    view.confirm(link)?
+                };
+                answers.push(decision);
+            }
+            if pair != 0 { times[i].push(start.elapsed()); }
+            results.push((view, answers));
+        }
+        let (a, left) = &results[0];
+        let (b, right) = &results[1];
+        assert_eq!(left, right);
+        assert_eq!(a.head(), b.head());
+        assert_eq!(a.slots().len(), 256);
+        for slot in 0..ID.slots {
+            assert_eq!(a.owner().state(slot), b.owner().state(slot));
+            assert!(a.requests(slot).eq(b.requests(slot)));
+        }
+    }
+    for (name, mut samples) in ["accepted", "staged"].into_iter().zip(times) {
+        samples.sort();
+        let elapsed = samples[samples.len() / 2].as_secs_f64();
+        println!("{name} {} records, {:.3} ms, {:.2} million/s", rows.len(), elapsed * 1e3,
+                 rows.len() as f64 / elapsed / 1e6);
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let rule = StepProgress::new(1.0, f64::INFINITY, 1.0).unwrap();
     let start = Instant::now();
     match args.as_slice() {
+        [mode] if mode == "feed" => feed(rule)?,
         [mode, path] | [mode, path, _] | [mode, path, _, _] if mode == "create" => {
             let mut log = Journal::create(Local::create(path)?, ID, rule)?.track_pending()?;
             let mut events = Vec::new();
@@ -143,7 +203,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         _ => return Err(concat!(
-            "usage: pending create NEW_FILE [NEW_SNAPSHOT [NEW_TAIL]] | resume FILE HEAD [SNAPSHOT PIN] ",
+            "usage: pending feed | create NEW_FILE [NEW_SNAPSHOT [NEW_TAIL]] | resume FILE HEAD [SNAPSHOT PIN] ",
             "| replica TAIL HEAD SNAPSHOT PIN | audit FILE HEAD | rotate NEW_DIR ",
             "| reopen DIR HEAD GENERATION | export DIR HEAD GENERATION",
         ).into()),

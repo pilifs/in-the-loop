@@ -247,6 +247,35 @@ The reader checks three rounds of [worker decisions](impact.md) and tests the ex
 A changed implementation is assessed on its own answers. A recorded answer packet is unsigned.
 Only the local source check executes the trusted candidate. No command installs it.
 
+## Sign a comparison covering the additional measurements
+
+Use the test budget in `$out/change.json` above. The [expanded graph](paths.md#check-the-other-finite-measurements) adds the Tika registry and control to the original five JVM questions.
+The minimum still changes five requests. The starting page and declaration cover seven questions and carry new digests.
+
+```sh
+python3 "$tool" paths --finite --rounds --intent "$out/change.json" --reopen 'apache/tika#3543' \
+  --protect rule --minimize questions --save-scope "$out/seven.json" --share "$out/seven.html" --check \
+  --expect 92960d6d5fcc612f13e8317c58a7cfc68dd9bc0ae9ab14629ece98b694b0b9eb
+page=c392af5dbb406f7460ab673f9d8f3c0e6110e65d210031bd08103a7c92f3f48f
+python3 "$tool" propose --page "$out/seven.html" "$page" --scope "$out/seven.json" \
+  --candidate jobs/runner_time.py jobs/timeout_policy.py --include-draft --out "$out/seven.loop"
+```
+
+The first candidate preserves the original requests. The second implements the declared change.
+Use the witness fingerprint and review digest printed by that invocation for `key` and `sha`. Keep all files private.
+
+```sh
+python3 "$tool" review "$out/seven.loop" --expect "$sha" --expect-witness "$key" \
+  --expect-page "$page" --scope "$out/seven.json" --attempt 2 --save-reference "$out/seven.ref"
+python3 "$tool" review "$out/seven.ref" --from-git --expect "$sha" --expect-witness "$key" \
+  --attempt 2 --save-journal "$out/restored.loop"
+cmp "$out/seven.loop" "$out/restored.loop"
+```
+
+The checkout rebuilds the dependency projection under the original input digest.
+A peer without Git can use [the two private inputs](reference.md#share-the-history-once).
+The witness covers these local exchanges. The resulting worker requests remain open.
+
 ## Change the conversation too
 
 Under **Try an assessment**, select Resilience4j #2506. A budget change can reach just these three questions.
