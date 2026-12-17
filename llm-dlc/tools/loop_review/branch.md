@@ -45,6 +45,11 @@ The test reported no JDK with the debugger interface.
 The checkout reconciles the original history, proposed rule, job declaration, collected attempt and result index.
 It checks the command, source, requested resources, effective threshold, reported network isolation and absence of an output patch.
 It requires the complete step log, checks its hash and applies the pipeline’s test reader again.
+The [step reader](observation.py) requires an integer index, a finite nonnegative wall time and a Boolean overrun flag.
+For a pass it also requires an integer zero exit and no stop reason.
+An older clock can omit the stop and overrun fields. If present they must agree with the worker in value and type.
+An interrupted generic test can report a missing exit or a stop at the ceiling or stall limit. It cannot supply a pass.
+The same checks apply to prepared JUnit and JVM comparisons, which require a completed process for every step.
 A checked log establishes what it reports. It cannot authenticate the worker.
 
 For a private offline review take the original history, its receipt, the new observation and a trusted [reader](README.md#share-and-verify).

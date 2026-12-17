@@ -508,6 +508,8 @@ The [private export](llm-dlc/tools/loop_review/admissions.py) includes the same 
 [Branching a changed request](llm-dlc/tools/loop_review/branch.md) rebuilds a review from Git and drafts one independently submitted test with its original script, pinned source, proposed threshold and a new job ID.
 [The branch reader](llm-dlc/tools/loop_review/branch.py) checks the job against that selection and rebuilds the test count from a digest-matched, collected step log.
 [The portable observation](llm-dlc/tools/loop_review/observation.py) binds a separate attempt to a changed request and leaves the original outcome open.
+Its step check validates isolated network mode, index, wall time, process exit and stop evidence for generic, prepared JUnit, JVM and session checks.
+Fresh branch clocks must reproduce the explicit job budget. Only a generic nonpassing attempt can report an interrupted step here.
 The reader can verify the attachment offline against a pin or reimport both histories from Git.
 For a [signed question selection](llm-dlc/tools/loop_review/branch.md#return-a-prepared-test-to-a-signed-review), the [draft](llm-dlc/tools/loop_review/scope_branch.py) follows the selected question to a prepared test in the original Git tree.
 It pins the requested budget on a separate job and checks the collector's preparation, source and runner identities.

@@ -1027,6 +1027,20 @@ class Review(unittest.TestCase):
                         dict(test=dict(packet["test"], executed=0, skipped=1))):
             with self.assertRaises(ValueError):
                 observation.check(dict(packet, **changed), saved, row)
+        for changes in (dict(exit=False), dict(exit=0.0), dict(exit=None), dict(stoppedFor=False)):
+            with self.subTest(worker=changes), self.assertRaises(ValueError):
+                observation.check(dict(packet, worker=dict(packet["worker"], **changes)), saved, row)
+        for changes in (dict(index=True), dict(overranTimeout=0), dict(wall=-1),
+                        dict(journal={"truncated": 1}), dict(preview={})):
+            altered = dict(fresh, steps=[dict(fresh["steps"][0], **changes)])
+            with self.subTest(clock=changes), self.assertRaises(ValueError):
+                observation.check(dict(packet, fact=altered), saved, row)
+        with self.assertRaises(ValueError):
+            observation.check(dict(packet, test=dict(packet["test"], unmet=[])), saved, row)
+        interrupted = dict(packet, fact=dict(fresh, status="timeout"),
+                           worker=dict(packet["worker"], status="timeout", exit=None, stoppedFor="stalled",
+                                       fulfillment="unfulfilled"))
+        observation.check(interrupted, saved, row)
         self.assertTrue(row["open"])
 
     def test_jvm_comparison_requires_both_revisions_and_typed_execution_evidence(self):
@@ -1139,6 +1153,11 @@ class Review(unittest.TestCase):
         claims = jvm_replay._registration(publication, questions, "pins")
         gate = publication["environmentAdmission"]
         fresh = jvm_comparison._execution(packet["after"], packet["fact"], publication)
+        clock, = packet["fact"]["steps"]
+        for change in (dict(stoppedFor=False), dict(overranTimeout=int(packet["after"]["step"]["overran"]))):
+            with self.assertRaisesRegex(ValueError, "step clock"):
+                jvm_comparison._execution(packet["after"], dict(packet["fact"], steps=[dict(clock, **change)]),
+                                          publication)
 
         def assess():
             return jvm_replay._assess(questions, jvm_replay._grade(claims, fresh, gate, baseline=False))
@@ -1159,7 +1178,14 @@ class Review(unittest.TestCase):
             assess()
 
     def test_prepared_test_requires_matching_junit_and_task_counts_at_the_requested_revision(self):
-        from loop_review import prepared_logs
+        from loop_review import prepared_logs, prepared_test, review_reference
+
+        packet, _ = files.unpack(review_reference._example("tika-test.loop"), review_reference.TEST)
+        clock, worker = packet["fact"]["steps"][0], packet["after"][0]
+        prepared_test._test(worker, clock, packet["fact"]["id"], 1)
+        for change in (dict(index=True), dict(stoppedFor=False), dict(overranTimeout=int(worker["overran"]))):
+            with self.assertRaisesRegex(ValueError, "step clock"):
+                prepared_test._test(worker, dict(clock, **change), packet["fact"]["id"], 1)
 
         revision = "a" * 40
         spec = dict(name="fix", run=f"CASE_FIX={revision} bash task.sh",
@@ -1170,6 +1196,9 @@ class Review(unittest.TestCase):
         record = dict(case="reader", step="fix", revision=revision, buildExit=0, reports=2,
                       tests=8, skipped=1, failures=0, errors=0)
         self.assertEqual(prepared_logs._counts({}, spec, step, encode(record))["executed"], 7)
+        for expected in ([False], [0.0]):
+            with self.assertRaises(ValueError):
+                prepared_logs._counts({}, spec, dict(step, expectExit=expected), encode(record))
         for changed in (dict(tests=7), dict(skipped=0), dict(revision="b" * 40), dict(buildExit=1)):
             with self.assertRaises(ValueError):
                 prepared_logs._counts({}, spec, step, encode(dict(record, **changed)))

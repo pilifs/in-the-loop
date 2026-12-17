@@ -16,7 +16,7 @@ CODE = {"engine": "llm-dlc/tools/loop_review/session_replay.py", "rule": "llm-dl
 
 
 def collect(case, key, revision):
-    from . import branch, session_capture, session_case, worker_version
+    from . import branch, observation, session_capture, session_case, worker_version
     from .capture import LocalTree
 
     class WorkerTree(LocalTree):
@@ -49,8 +49,11 @@ def collect(case, key, revision):
         raise ValueError("expected a pinned session case and a companion test")
     refs, fact, log_path, raw, tests = branch.test_step(git, job, result, refs)
     step, = result["steps"]
-    if (step["run"] != spec["run"] or step["index"] != 1 or step["status"] != "passed"
-            or step["exitCode"] != 0 or step["stoppedFor"] or result["status"] != "passed"
+    clock, = fact["steps"]
+    observation.check_step(dict(network=step["network"]["mode"], exit=step["exitCode"],
+                                stoppedFor=step["stoppedFor"], overran=step["overranTimeout"]), clock, 1)
+    if (step["run"] != spec["run"] or step["status"] != "passed"
+            or step["exitCode"] != 0 or result["status"] != "passed"
             or result["fulfillment"]["state"] != "fulfilled" or not fact["collectedAt"]
             or tests["unmet"] or tests["source"] != "log: unittest" or tests["failed"] or tests["errors"]):
         raise ValueError("a successful check and executed companion test are required")

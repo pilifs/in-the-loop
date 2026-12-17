@@ -1,10 +1,36 @@
 """Bind one separately executed test to a proposed request without amending the review."""
 import re
 
-from . import engine
+from . import engine, rules
 
 SCHEMA = "loop-test-observation/v1"
 ID = re.compile(r"\d{8}-\d{6}-loop-test-[a-f0-9]{20}")
+
+
+def check_step(worker, clock, index, *, allow_interruption=False):
+    """Check an isolated worker step against its time record, including older clocks without stop fields."""
+    code, stop, overran = worker["exit"], worker["stoppedFor"], worker["overran"]
+    if (worker["network"] != "none" or type(clock["index"]) is not int or clock["index"] != index
+            or not engine.number(clock["wall"]) or type(overran) is not bool
+            or clock.get("overranTimeout", overran) is not overran
+            or stop not in (None, "stalled", "ceiling") or clock.get("stoppedFor", stop) != stop
+            or code is not None and type(code) is not int
+            or not allow_interruption and (code is None or stop is not None)):
+        raise ValueError("invalid worker exit, isolation or step clock")
+
+
+def check_budget(fact):
+    """A separate attempt always pins its job timeout, even on an older worker."""
+    if not engine.number(fact["explicit"]) or fact["explicit"] != fact["timeout"]:
+        raise ValueError("worker did not pin the requested budget")
+    for step in fact["steps"]:
+        if step.get("journal") is not None:
+            rules.validate_recording(step)
+        if "preview" in step:
+            raise ValueError("unexpected stall preview on an explicit budget")
+    gap, _, violations, _ = engine.baseline(fact)
+    if gap or violations:
+        raise ValueError("worker clocks do not reproduce the explicit budget")
 
 
 def check(packet, receipt, row):
@@ -23,19 +49,14 @@ def check(packet, receipt, row):
             or len(fact["steps"]) != 1 or len(row["steps"]) != 1
             or fact["steps"][0]["timeout"] != row["steps"][0]["after"]):
         raise ValueError("receipt does not establish a separate attempt at the proposed threshold")
-    gap, _, violations, _ = engine.baseline(fact)
-    step, = fact["steps"]
-    if (gap or violations or worker["network"] != "none" or step["index"] != 1
-            or fact["explicit"] != fact["timeout"] or type(worker["overran"]) is not bool
-            or step.get("stoppedFor", worker["stoppedFor"]) != worker["stoppedFor"]
-            or step.get("overranTimeout", worker["overran"]) != worker["overran"]):
-        raise ValueError("fresh worker decisions disagree with the recorded inputs")
+    check_step(worker, fact["steps"][0], 1, allow_interruption=fact["status"] != "passed")
+    check_budget(fact)
     if (any(type(test[k]) is not int or test[k] < 0 for k in ("executed", "skipped", "errors", "failed", "minimum"))
-            or test["minimum"] < 1):
+            or test["minimum"] < 1 or type(test["unmet"]) is not bool):
         raise ValueError("invalid test counts")
     if fact["status"] == "passed" and (worker["status"] != "passed" or test["unmet"]
             or test["executed"] < test["minimum"] or test["failed"] or test["errors"]
-            or worker["exit"] != 0 or worker["stoppedFor"] or worker["fulfillment"] != "fulfilled"):
+            or worker["exit"] != 0 or worker["fulfillment"] != "fulfilled"):
         raise ValueError("branch pass unsupported by the worker evidence")
 
 
