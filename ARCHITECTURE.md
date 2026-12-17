@@ -299,6 +299,9 @@ A [selection](engine/README.md#check-a-selection-against-a-growing-journal) auth
 The [first difference check](engine/README.md#verify-the-first-difference) skips equal aligned subtrees, then reconstructs both preceding prefixes from two membership paths.
 [Ordered comparisons](llm-dlc/tools/loop_review/corpus.py) bind exact JSON observations to an experiment and checkpoint names. The reader checks both paths against separately supplied roots.
 The [journal example](engine/examples/evidence.rs) checks a prefix across an append and audits the selection against full replay.
+[Incremental disclosure](engine/src/evidence/disclosure.rs) checks the earlier and latest roots together and requires every newly matching label.
+It retains earlier openings and rejects a changed prefix before updating the sparse view.
+The [bridge](engine/bridge/src/evidence.rs) locks one such view per cursor and checks the previous count on updates.
 For an edit at a fixed position, the [replay index](engine/src/indexed.rs) rebuilds the affected slot from its initial or snapshot state with original partition offsets.
 The adapter must group all shared context in one slot and keep routing fixed. The [storage comparison](engine/examples/storage.rs) checks these edits against full replay.
 An audit of earlier decisions still replays the complete journal.
@@ -727,6 +730,9 @@ The [shared rule](llm-dlc/tools/loop_review/turn_protocol.py) checks completion 
 The [offline reader](llm-dlc/tools/loop_review/turns.py) verifies each signature and interns receipt, session and thread identities.
 The [continuity check](engine/src/continuity.rs) checks issuer uniqueness, resumed context, attempt order and parent commitments before replay.
 An omitted predecessor leaves a gap. A contradictory parent stops the review, even across a gap.
+The [interruption reader](llm-dlc/tools/loop_review/turns.md#follow-interruptions-without-the-full-selection) exports original signed receipts lacking a supported close with a separately pinned projection of the ordered selection.
+The receiver checks each disclosed stream, the disclosed links and the complete label selection at each update.
+The local signatures cover individual frames. The party supplying each root is responsible for the order and the hidden labels.
 [A prompt trace](llm-dlc/tools/loop_review/turns.md#check-a-recovered-prompt-edit) binds the ordered selection to an engine journal of its original commitments.
 The [Rust reader](engine/src/turns/trace.rs) recovers that baseline and compares one edit, restoring a snapshot before a later group and checking its final state against the full baseline.
 The [script adapter](llm-dlc/tools/loop_review/turn_journal.py) compares each proposed receipt to cold replay and checks a supplied journal byte for byte.

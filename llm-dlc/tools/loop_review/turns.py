@@ -16,6 +16,10 @@ def arguments(p):
     source.add_argument("--fork", nargs=2, metavar=("FILE", "SHA256"),
                         help="open a private fork with its independent digest")
     source.add_argument("--example", action="store_true", help="open eight linked stand-in observations")
+    source.add_argument("--follow", nargs=2, action="append", metavar=("FILE", "SHA256"),
+                        help="check an interruption selection or update against its independent root pin (repeatable)")
+    p.add_argument("--interruptions", type=Path, help="export only original receipts without a supported close")
+    p.add_argument("--since", type=int, help="with --interruptions, send only matches after this many original turns")
     p.add_argument("--share", type=Path, help="export the selected receipts and proposal without openings")
     p.add_argument("receipts", type=Path, nargs="*", help="one or more signed .turn.loop files in review order")
     p.add_argument("--pin", help="require this digest of the ordered original receipts")
@@ -288,8 +292,132 @@ def journal(report):
     return turn_journal.rebuild(report, list(project(report["rows"], report["proposal"])), portable_decisions)
 
 
+# A separate, independently pinned projection of original receipt bytes.
+# The signer of a turn does not attest to this ordering or to the other turns.
+INTERRUPTIONS = "factory-turn-interruptions/v1"
+
+
+def _cut(root):
+    return digest(encode([INTERRUPTIONS, root]))
+
+
+def _record(row):
+    return [int(row["status"] != "complete"), row["receiptSha256"]]
+
+
+def interruptions(receipts, rows, since=0):
+    """After full verification, release only receipts without a supported close."""
+    from . import merkle
+    if len(receipts) != len(rows) or type(since) is not int or not 0 <= since <= len(rows):
+        raise ValueError("choose an earlier turn count in this selection")
+    table = merkle.Index([_record(r) for r in rows])
+    root, ids, hidden = table.since(since, 1) if since else table.select(1, [])
+    selected = []
+    for i in ids:
+        # Bind what leaves the process to the verified occurrence even
+        # when a script supplies receipts and the projection separately.
+        raw = receipts[i]
+        if digest(raw) != rows[i]["receiptSha256"] or inspect(raw)["status"] != rows[i]["status"]:
+            raise ValueError("interruption differs from the verified selection")
+        selected.append([i, [json.loads(line) for line in raw.splitlines()]])
+    return dict(schema=INTERRUPTIONS, root=root, since=since, selected=selected, hidden=hidden)
+
+
+def _path(packet, pin, cut):
+    def pair(node):
+        if type(node) is not list or len(node) != 2 or type(node[0]) is not int or node[0] not in (0, 1):
+            raise ValueError("invalid interruption label")
+        bundle.unhex(node[1])
+
+    if (type(packet) is not dict or set(packet) != {"schema", "root", "since", "selected", "hidden"}
+            or packet["schema"] != INTERRUPTIONS or type(packet["since"]) is not int or packet["since"] != cut
+            or type(packet["root"]) is not list or len(packet["root"]) != 2 or _cut(packet["root"]) != pin):
+        raise ValueError("interruption packet differs from the expected cut or pin")
+    root, selected, hidden = packet["root"], packet["selected"], packet["hidden"]
+    count, node = root
+    if (type(count) is not int or not 0 < count < 2**64 or count < cut
+            or type(selected) is not list or type(hidden) is not list
+            or len(selected) > count - cut or len(hidden) + len(selected) > count):
+        raise ValueError("invalid interruption range")
+    pair(node)
+    for sibling in hidden:
+        pair(sibling)
+    shown, rows = [], []
+    for opening in selected:
+        if type(opening) is not list or len(opening) != 2:
+            raise ValueError("invalid interruption opening")
+        i, frames = opening
+        if (type(i) is not int or not cut <= i < count or shown and i <= shown[-1][0]
+                or type(frames) is not list or not 1 <= len(frames) <= 2):
+            raise ValueError("invalid interruption position or frame count")
+        row = inspect(b"".join(encode(frame) + b"\n" for frame in frames))
+        if row["status"] == "complete":
+            raise ValueError("unexpected complete turn in interruption selection")
+        shown.append([i, *_record(row)])
+        rows.append(dict(row, number=i + 1))
+    return root, shown, hidden, rows
+
+
+def follow(packets):
+    """Verify a first selection and any successive updates, keeping no undisclosed frame."""
+    from . import merkle
+    view = None
+    rows, selected = [], []
+    for packet, pin in packets:
+        root, shown, hidden, additions = _path(packet, pin, view.root[0] if view else 0)
+        if view is None:
+            view = merkle.Disclosure(root, [(shown, hidden)])
+            if view.bounds([1])[0][0]:
+                raise ValueError("missing interruption in initial selection")
+        else:
+            view.advance(root, 1, shown, hidden)
+        rows.extend(additions)
+        selected.extend(packet["selected"])
+    if view is None:
+        raise ValueError("missing interruption selection")
+    # Check contradictions among visible signers and predecessors. Even a
+    # complete match for this label leaves the omitted context unverified.
+    gaps = _continuity(list(_links(rows))) if rows else []
+    root, positions, hidden = view.select(1, [])
+    if positions != [i for i, _ in selected]:
+        raise ValueError("missing receipt for a selected interruption")
+    items = [dict(number=r["number"], signer=r["signer"], receiptSha256=r["receiptSha256"],
+                  status=r["status"], reason=r["reason"], gap=gap) for r, gap in zip(rows, gaps, strict=True)]
+    report = dict(schema=INTERRUPTIONS, rootSha256=_cut(root), total=root[0], withheld=root[0] - len(items),
+                  interrupted=sum(r["status"] == "interrupted" for r in rows),
+                  unconfirmed=sum(r["status"] == "unconfirmed" for r in rows), rows=items)
+    return report, dict(schema=INTERRUPTIONS, root=root, since=0, selected=selected, hidden=hidden)
+
+
+def _follow(args):
+    if (args.receipts or args.share or args.pin or args.open or args.at is not None or args.prompt or args.survey
+            or args.check or args.trace or args.save_journal or args.check_journal or args.html or args.since is not None):
+        raise ValueError("use --follow with independent pins, --json, --expect or --interruptions only")
+    report, packet = follow((bundle.read(Path(path)), pin) for path, pin in args.follow)
+    pin = digest(encode(report))
+    if args.expect is not None and args.expect != pin:
+        raise ValueError("interruption report differs from the supplied pin")
+    if args.interruptions:
+        files.put(args.interruptions, encode(packet) + b"\n")
+    if args.json:
+        print(encode(report).decode())
+    else:
+        print(f"{report['interrupted']} interrupted · {report['unconfirmed']} without a signed close · "
+              f"{report['withheld']} withheld of {report['total']} turns")
+        for row in report["rows"]:
+            print(f"  {row['number']} · {row['reason']} · local signer {row['signer']}")
+        print("Adapter signatures cover disclosed frames only. Hidden labels, context and provider remain unverified.")
+        print("Interruption root SHA-256", report["rootSha256"])
+        print("Report SHA-256", pin)
+    return 0
+
+
 def run(args, offline):
     sys.addaudithook(offline)
+    if args.follow:
+        return _follow(args)
+    if args.since is not None and not args.interruptions:
+        raise ValueError("--since needs --interruptions")
     if args.fork or args.example:
         if args.receipts or args.at is not None or args.prompt or args.share:
             raise ValueError("a saved fork already selects its own receipt range and proposal")
@@ -337,6 +465,10 @@ def run(args, offline):
     pin = digest(encode(report))
     if args.expect is not None and args.expect != pin:
         raise ValueError("turn report differs from the supplied pin")
+    if args.interruptions:
+        packet = interruptions(receipts, rows, args.since or 0)
+        files.put(args.interruptions, encode(packet) + b"\n")
+        print("Interruption root SHA-256", _cut(packet["root"]), file=sys.stderr)
     if args.save_journal:
         files.put(args.save_journal, raw_journal)
     if args.share:

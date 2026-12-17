@@ -936,6 +936,32 @@ An omitted subtree reveals its combined labels, sometimes down to a single recor
 Applications must choose suitable labels and use private random nonces for guessable material.
 A selection can check coverage under the published labels. Checking whether the issuer classified every record correctly requires a full audit.
 
+### Follow only new matches
+
+Start with a verified `Disclosure` for the first nonempty cut.
+The producer's `Index::since(previous_count, mask)` returns a selection with only matching positions in the new suffix.
+Send those position and record pairs in order, together with the selection's hidden nodes.
+As with a full selection, authenticate the new root, application schema and stream independently of this response.
+
+Call `Disclosure::advance(next, mask, &shown, &hidden)` on the recipient.
+The path must establish that the old cut is unchanged and that every new record with any requested bit has been disclosed.
+The mask can change between queries. A missed match from a previous cut remains withheld until a separate opening covers it.
+Use `select` on the resulting view to obtain the canonical proof across the entire history or to identify the first missing span.
+A repeated cut accepts an empty answer and one unchanged root node. A rollback, changed prefix, missing match or trailing node leaves all previous answers intact.
+
+**Path format.** Split each range crossing the old boundary by the ordinary tree rule.
+Emit a single node for each maximal block wholly before the boundary.
+For each block wholly after the boundary emit the ordinary selection for the requested labels at their original offsets.
+Read both kinds of block left to right. Folding the prefix blocks from right to left reproduces the old root.
+Folding the entire tree reproduces the new root. With a zero mask the result is the standard consistency proof.
+Only after both checks does the receiver move its earlier branches into the new tree and collapse fully hidden ranges.
+The work depends on the new paths and the depth of the boundary. No scan or copy of earlier openings is required.
+
+The [evidence experiment](examples/evidence.rs) times selection of the new matches, gathering their commitments and acceptance on a prepared peer.
+It compares the resulting full selection to direct extraction after every trial.
+The [turn adapter](../llm-dlc/tools/loop_review/turns.md#follow-interruptions-without-the-full-selection) uses this path for original receipts lacking a supported close.
+It verifies signatures outside the engine and retains the bodies of disclosed receipts separately.
+
 ### Combine sparse evidence
 
 Start a [`Disclosure`](src/evidence/disclosure.rs) with an independently authenticated `Root`.

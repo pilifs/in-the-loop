@@ -1,6 +1,6 @@
 //! Reconstruct only the paths a peer has supplied. A hidden node at
 //! height zero still withholds its record, even when its labels are known.
-use super::{check, split, Error, Index, Node, Record, Root, Selection};
+use super::{check, fold_cut, join, rebuild, split, Error, Index, Node, Record, Root, Selection};
 
 pub(super) enum Detail<T> {
     Hidden,
@@ -45,7 +45,7 @@ impl Branch {
     }
 }
 
-/// A sparse index under one independently authenticated root. It keeps
+/// A sparse index under the latest independently authenticated root. It keeps
 /// commitments, never record bodies. Each accepted proof can only increase
 /// coverage. Space depends on the union of disclosed paths.
 pub struct Disclosure {
@@ -146,4 +146,93 @@ impl View for &Branch {
             Detail::Children(a, b) => Detail::Children(a, b),
         }
     }
+}
+
+impl Index {
+    /// Open every match in the suffix after an earlier nonempty cut. The
+    /// path authenticates the old root as well as the selected new records.
+    /// With a zero mask it is exactly [Index::consistency].
+    pub fn since(&self, count: u64, mask: u64) -> Result<Selection, Error> {
+        let mut update = Selection::default();
+        fold_cut(self.count(), count, &mut |start, len| {
+            let node = self.subtree(start, len);
+            if start < count || node.labels & mask == 0 {
+                update.hidden.push(node);
+            } else {
+                self.visit(start, len, mask, &[], false, &mut update)?;
+            }
+            Ok(node)
+        })?;
+        Ok(update)
+    }
+}
+
+impl Disclosure {
+    /// Authenticate a whole suffix before advancing this sparse view.
+    /// Only the specified labels in the suffix must be complete. Unopened
+    /// earlier matches remain withheld. Retain all previous openings.
+    pub fn advance(
+        &mut self, next: Root, mask: u64, shown: &[(u64, Record)], hidden: &[Node],
+    ) -> Result<(), Error> {
+        let cut = self.count;
+        check(next.count, shown.iter().map(|r| r.0))?;
+        if shown.iter().any(|(i, r)| *i < cut || r.labels & mask == 0) {
+            return Err(Error::Position);
+        }
+        // Reconstruct only the disjoint blocks on either side of the
+        // cut. An unchanged block contributes one commitment to both
+        // roots, regardless of the reader's existing disclosure.
+        let mut rest = hidden.iter().copied();
+        let mut rows = shown;
+        let mut blocks = Vec::new();
+        let pair = fold_cut(next.count, cut, &mut |start, len| {
+            let n = rows.partition_point(|r| r.0 < start + len);
+            let (prefix, tail) = rows.split_at(n);
+            rows = tail;
+            let (node, omitted, tree) = rebuild(start, len, prefix, &mut rest, &mut |node, detail| {
+                Box::new(Branch { node, detail })
+            })?;
+            if start >= cut && omitted & mask != 0 {
+                return Err(Error::Mismatch);
+            }
+            blocks.push(tree);
+            Ok(node)
+        })?;
+        if rest.next().is_some() || !rows.is_empty() { return Err(Error::Shape); }
+        if pair != (self.tree.node, next.node) { return Err(Error::Mismatch); }
+
+        // No more fallible reads. Move old branches across the new right
+        // spine. Collapse wholly hidden joins to bound a quiet subscription.
+        let old = std::mem::replace(&mut self.tree, Branch { node: next.node, detail: Detail::Hidden });
+        self.tree = *graft(next.count, cut, Some(Box::new(old)), &mut blocks.into_iter());
+        self.count = next.count;
+        Ok(())
+    }
+}
+
+fn graft(
+    len: u64, cut: u64, previous: Option<Box<Branch>>, blocks: &mut impl Iterator<Item = Box<Branch>>,
+) -> Box<Branch> {
+    if cut == 0 || cut == len {
+        let block = blocks.next().expect("one verified block per cut boundary");
+        return previous.unwrap_or(block);
+    }
+    let left = split(len);
+    let (a, b) = if cut <= left {
+        (previous, None)
+    } else {
+        match previous.map(|old| old.detail) {
+            Some(Detail::Children(a, b)) => (Some(a), Some(b)),
+            _ => (None, None),
+        }
+    };
+    let first = graft(left, left.min(cut), a, blocks);
+    let last = graft(len - left, cut.saturating_sub(left), b, blocks);
+    let node = join(first.node, last.node);
+    let detail = if matches!((&first.detail, &last.detail), (Detail::Hidden, Detail::Hidden)) {
+        Detail::Hidden
+    } else {
+        Detail::Children(first, last)
+    };
+    Box::new(Branch { node, detail })
 }

@@ -32,7 +32,7 @@ pub fn select(index: &Index, mask: u64, positions: Option<&[u64]>) -> Option<Vec
     encode(root, selection)
 }
 
-fn encode(root: Root, selection: Selection) -> Option<Vec<u8>> {
+pub fn encode(root: Root, selection: Selection) -> Option<Vec<u8>> {
     let hidden: Vec<_> = selection.hidden.into_iter().map(pair).collect();
     serde_json::to_vec(&((root.count, pair(root.node)), selection.positions, hidden)).ok()
 }
@@ -64,6 +64,12 @@ pub fn narrow(view: &Disclosure, mask: u64, positions: Option<&[u64]>) -> Option
         Err(Error::Withheld { start, len }) => serde_json::to_vec(&[start, len]).ok(),
         Err(_) => None,
     }
+}
+
+pub fn advance(view: &mut Disclosure, mask: u64, ((count, head), records, proof): Proof) -> Option<()> {
+    let root = Root { count, node: decode(head)? };
+    let (shown, hidden) = path(records, proof)?;
+    view.advance(root, mask, &shown, &hidden).ok()
 }
 
 pub fn verify(((count, head), records, proof): Proof, first: Option<u64>) -> Option<u64> {

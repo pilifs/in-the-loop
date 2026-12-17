@@ -2,7 +2,7 @@
 //! against a direct scan and the earlier cut without resending its body.
 mod workload;
 
-use itl_engine::evidence::{Index, Record};
+use itl_engine::evidence::{Disclosure, Index, Record};
 use itl_engine::journal::{history, simulation::Simulation, History, Identity};
 use itl_engine::{sha256, Event};
 use std::io;
@@ -56,8 +56,22 @@ fn main() -> io::Result<()> {
         }).collect();
         assert!(!expected.is_empty());
         let mut timings = Vec::new();
+        let mut updates = Vec::new();
         let mut hidden = 0;
+        let mut added = (0, 0);
+        let previous: Index = all[..CUT].iter().copied().collect();
+        assert_eq!(previous.root(), Ok(prefix));
+        let old = previous.select(RETRY, &[]).unwrap();
+        let prior: Vec<_> = old.positions.iter().map(|&p| (p, all[p as usize])).collect();
         for _ in 0..31 {
+            let mut peer = Disclosure::new(prefix).unwrap();
+            peer.include(&prior, &old.hidden).unwrap();
+            let now = Instant::now();
+            let update = index.since(prefix.count, RETRY).unwrap();
+            let fresh: Vec<_> = update.positions.iter().map(|&p| (p, all[p as usize])).collect();
+            peer.advance(root, RETRY, &fresh, &update.hidden).unwrap();
+            updates.push(now.elapsed());
+            added = (fresh.len(), update.hidden.len());
             let now = Instant::now();
             let selection = index.select(RETRY, &[]).unwrap();
             let shown: Vec<_> = selection.positions.iter().map(|&p| (p, all[p as usize])).collect();
@@ -65,8 +79,12 @@ fn main() -> io::Result<()> {
             timings.push(now.elapsed());
             assert_eq!(omitted & RETRY, 0);
             assert_eq!(selection.positions, expected);
+            assert_eq!(peer.select(RETRY, &[]).unwrap(), selection);
             hidden = selection.hidden.len();
         }
+        updates.sort_unstable();
+        println!("new_matches={} update_nodes={} since_advance_us={:.3}",
+                 added.0, added.1, updates[15].as_secs_f64() * 1e6);
         timings.sort_unstable();
         println!("matches={} hidden_nodes={hidden} consistency_nodes={} select_verify_us={:.3}",
                  expected.len(), proof.len(), timings[15].as_secs_f64() * 1e6);

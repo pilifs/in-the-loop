@@ -4,6 +4,34 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can a teammate follow new interruptions privately?
+
+**One signed interruption and its proof took 2,535 bytes. The original eight-turn stand-in fork took 20,275 bytes.**
+The [offline reader](../tools/loop_review/turns.md#follow-interruptions-without-the-full-selection) identified turn 6 and withheld the other seven receipts.
+The disclosed frames identify the local signer and establish an unreadable or unsupported event.
+The projection pin covers ordering and the supplied labels. Verifying the hidden classifications still requires a full import.
+No provider authenticated these observations.
+
+The producer verified the first three turns and then the prefixes ending at turns 5, 6, 7 and 8.
+The five packets took 231, 444, 2,464, 373 and 444 bytes respectively. Only the third contained signed frames.
+The Rust and source adapters emitted identical bytes. A separate network-isolated process received the standalone reader and the five packets with their root pins.
+It reconstructed the direct selection and report exactly and rejected a missing prefix and a wrong report pin.
+The original prompt, survey and recovered journal pins also reproduced.
+A later close cannot replace an already committed unconfirmed start in this projection.
+
+In the [synthetic lease journal](../../engine/README.md#follow-only-new-matches) the reader held 24 selected retries at event 98,304.
+Of 1,699 further events, one matched. The update needed 13 hidden nodes. The full selection at 100,003 events needed 280.
+Producing and accepting the update took **12.27 µs** against **115.36 µs** to select and verify all 25 retries.
+These are medians of 31 release trials on CPU 6, starting with prepared commitments.
+They exclude transfer, journal verification, record hashing and authentication of the two root pins.
+Each updated view returned the same canonical proof as the complete index.
+
+An independent Rust client at seeds 20261217 and 42 checked 2,994 growing and 590 repeated cuts across 128 streams.
+It rejected 40,895 malformed or stale updates and checked 123,917 answers against fresh selections, first matches and hidden bounds.
+A synthetic path ending at position `u64::MAX - 1` worked without a table of that size.
+Cross-reader comparisons exposed a stale hidden node counted twice after a silent update.
+Both readers now collapse fully hidden ranges. The [regressions](../tools/test_loop_selection.py) cover that boundary and retyped, omitted and substituted evidence.
+
 ## Can one admission history drive both resource reviews?
 
 **The [Rust index](../../engine/README.md#compile-a-history-of-admissions) compiled 100,000 reverse-ordered claims and returned all decisions in 19.87 ms.**

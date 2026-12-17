@@ -22,6 +22,56 @@ Turn 7 leads to the broken stream at turn 6.
 Its reply has a valid local completion on the original session but the reader cannot establish the prior context.
 Select **Retained** for the three observations that remain available.
 
+## Follow interruptions without the full selection
+
+An operator can disclose just the original receipts whose local adapter reported an interruption or supplied no signed close.
+The eight-turn example discloses turn 6. The proposed edit and the seven other receipts stay out of the packet.
+
+```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/interruptions.XXXXXXXX")
+tool=llm-dlc/tools/loop.py
+python3 "$tool" turns --example --interruptions "$out/first.loop"
+python3 "$tool" reader "$out/reader.pyz"
+root=b43812f624783e7619701b05428f6f7ac831efbdee9ff9633f71c945eebbf0d6
+python3 "$out/reader.pyz" turns --follow "$out/first.loop" "$root" \
+  --expect 90e65e47de599faaf28d5a419db15bb9062f81649a7ed7c8ba90228483a515af
+```
+
+For your own private receipts, use the same ordered input list as an ordinary turn review.
+The producer prints the interruption root pin on standard error. Give it to the recipient over a trusted channel.
+With additional receipts, pass the whole extended list and add `--since N`, where N is the **total** turn count in the previous cut.
+The producer checks the full list again. Only new matches and a short path covering both cuts travel.
+Even an update with no matches needs a new pin if the history grew.
+
+A recipient with an initial packet, an update and both independent root pins can combine them offline.
+
+```sh
+python3 reader.pyz turns --follow first.loop "$first_root" --follow update.loop "$next_root" \
+  --interruptions combined.loop --json
+python3 reader.pyz turns --follow combined.loop "$next_root"
+```
+
+Repeat `--follow` in order for several updates. The combined packet can replace the earlier packets for this review.
+The reader checks every disclosed signature and projected stream, predecessor consistency among the visible turns and the [append proof](../../../engine/README.md#follow-only-new-matches).
+An unconfirmed start says only that no signed close was supplied.
+A later close changes the bytes of that receipt. Start a new selection if a previously included start acquires a close.
+Appending a newly signed attempt instead preserves the original record.
+
+**Scope and privacy.** A root commits to the selected range and its labels. The exporter may misclassify hidden turns or omit whole attempts.
+A recipient needs the full selection to audit that classification.
+The report gives one-based turn numbers, statuses, reasons, receipt digests, local signer fingerprints and visible context gaps.
+It supplies no historical answers for replay. The signatures establish neither provider identity nor completeness of the underlying session.
+Treat even a single disclosed receipt as private. It can reveal linkable commitments, request metadata, times and tool activity.
+No prompt, reply text or opening file is needed.
+
+**Format.** A canonical `factory-turn-interruptions/v1` packet holds `schema`, `root`, `since`, `selected` and `hidden`.
+Each original record commits to the SHA-256 of the exact LF-terminated signed receipt bytes, with label 0 for complete or 1 otherwise.
+The root pin is SHA-256 of the canonical JSON array containing the schema string and the root, without a final newline.
+Each selected entry contains the zero-based position and the original array of signed frames.
+A first packet has `since=0` and an ordinary selection proof. Later packets use the previous count and a suffix proof for bit 1.
+The report pin from `--expect` covers the reconstructed result and is independent of the number of updates.
+
 ## Check a recovered prompt edit
 
 Use the original signed selection to rebuild an [engine journal](../../../engine/README.md#fork-a-prompt).

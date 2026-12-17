@@ -48,12 +48,23 @@ class Index:
     def select(self, mask, positions):
         if self.table:
             return self.table.query({"Evidence": [mask, positions]})
+        return self._select(mask, positions, 0)
+
+    def since(self, count, mask):
+        """Only new matches plus the commitments needed to authenticate both cuts."""
+        if type(count) is not int or not 0 < count <= self.count:
+            raise ValueError("invalid evidence prefix")
+        if self.table:
+            return self.table.query({"EvidenceSince": [count, mask]})
+        return self._select(mask, (), count)
+
+    def _select(self, mask, positions, cut):
         selected, hidden = [], []
 
         def visit(start, end):
             n = (end - start - 1).bit_length()
             node = self.levels[n][start >> n]
-            if not mask & node[0]:
+            if end <= cut or start >= cut and not mask & node[0]:
                 i = bisect_left(positions, start)
                 if i == len(positions) or positions[i] >= end:
                     hidden.append(node)
@@ -92,7 +103,9 @@ def verify(root, shown, hidden):
     return _verify(root, shown, hidden)
 
 
-def _verify(root, shown, hidden, store=None):
+def _verify(root, shown, hidden, store=None, prior=None):
+    cut = prior[0] if prior else 0
+    frontier = []
     entries, siblings = iter(shown), iter(hidden)
     current = next(entries, None)
     omitted = 0
@@ -100,11 +113,14 @@ def _verify(root, shown, hidden, store=None):
     def rebuild(start, end):
         nonlocal current, omitted
         revealed = current is not None and current[0] < end
-        if not revealed:
+        if not revealed and not start < cut < end:
             node = next(siblings, None)
             if node is None:
                 raise ValueError("missing evidence node")
-            omitted |= node[0]
+            if end <= cut:
+                frontier.append(node)
+            else:
+                omitted |= node[0]
         elif end - start == 1:
             if current[0] != start:
                 raise ValueError("unordered or repeated evidence")
@@ -119,6 +135,12 @@ def _verify(root, shown, hidden, store=None):
 
     if not 0 < root[0] < 2**64 or rebuild(0, root[0]) != root[1] or current is not None or next(siblings, None) is not None:
         raise ValueError("selection differs from the evidence root")
+    if prior:
+        prefix = frontier.pop()
+        while frontier:
+            prefix = _join(frontier.pop(), prefix)
+        if prefix != prior[1]:
+            raise ValueError("extension rewrites an earlier record")
     return omitted
 
 
@@ -129,13 +151,15 @@ class Withheld(ValueError):
 
 
 class Disclosure:
-    """Checked sparse paths at one cut. No state indexed by the claimed history size."""
+    """One owner per sparse view. No state indexed by the claimed history size."""
 
     def __init__(self, root, packets):
+        if type(root[0]) is not int or not 0 < root[0] < 2**64:
+            raise ValueError("invalid evidence count")
         self.root = root
         self.table = native.Prepared({"Disclosure": [root, packets]}) if native.library() else None
         if not self.table:
-            self.nodes, self.expanded = {}, set()
+            self.nodes, self.expanded = {(0, root[0]): root[1]}, set()
 
             def retain(start, end, node, revealed):
                 self.nodes[start, end] = node
@@ -144,6 +168,49 @@ class Disclosure:
 
             for shown, hidden in packets:
                 _verify(root, shown, hidden, retain)
+
+    def advance(self, root, mask, shown, hidden):
+        """Accept an exact suffix under a new authenticated root or retain the entire old view."""
+        cut = self.root[0]
+        if (type(root[0]) is not int or not cut <= root[0] < 2**64
+                or any(type(i) is not int or i < cut or not labels & mask for i, labels, _ in shown)):
+            raise ValueError("unexpected record in evidence extension")
+        if self.table:
+            self.table.query({"AdvanceEvidence": [cut, mask, [root, shown, hidden]]})
+        else:
+            nodes, expanded, replaced = {}, set(), []
+
+            def retain(start, end, node, revealed):
+                span = start, end
+                nodes[span] = node
+                if end <= cut:
+                    replaced.append(span)
+                    revealed = span in self.expanded
+                elif start < cut:
+                    # A boundary can be split solely to check the old
+                    # root. Keep its children only for actual openings.
+                    mid = _split(start, end)
+                    revealed = (start, mid) in expanded or (mid, end) in expanded
+                    if not revealed:
+                        del nodes[start, mid], nodes[mid, end]
+                if revealed:
+                    expanded.add(span)
+
+            if _verify(root, shown, hidden, retain, self.root) & mask:
+                raise ValueError("missing matching evidence in extension")
+            if cut < root[0]:
+                # Remove opaque siblings absorbed by a larger hidden span,
+                # and the former right spine. Verified subtrees stay intact.
+                for span in replaced:
+                    self.nodes.pop(span, None)
+                start = 0
+                while (cut - start).bit_count() > 1:
+                    self.nodes.pop((start, cut), None)
+                    self.expanded.discard((start, cut))
+                    start = _split(start, cut)
+                self.nodes.update(nodes)
+                self.expanded.update(expanded)
+        self.root = root
 
     def bounds(self, masks):
         if self.table:

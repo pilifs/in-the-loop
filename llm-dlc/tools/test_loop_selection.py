@@ -363,3 +363,95 @@ class OrderedComparisons(unittest.TestCase):
         check()
         with patch.object(native, "library", return_value=None):
             check()
+
+
+class TurnUpdates(unittest.TestCase):
+    def test_only_new_interruptions_travel_and_the_last_packet_reproduces_direct_extraction(self):
+        from loop_review import turns
+        receipts, _ = turns.example()
+        rows, _ = turns._history(receipts)
+        packets, start = [], 0
+        for end in (3, 5, 6, 7, 8):
+            packet = turns.interruptions(receipts[:end], rows[:end], start)
+            self.assertEqual(len(packet["selected"]), int(end == 6))
+            if end != 6:
+                self.assertNotIn(b'"signature"', encode(packet))
+            packets.append((packet, turns._cut(packet["root"])))
+            report, combined = turns.follow(packets)
+            self.assertEqual(combined, turns.interruptions(receipts[:end], rows[:end]))
+            self.assertEqual(report["withheld"], end - int(end >= 6))
+            with patch.object(native, "library", return_value=None):
+                self.assertEqual(packet, turns.interruptions(receipts[:end], rows[:end], start))
+                self.assertEqual((report, combined), turns.follow(packets))
+            start = end
+        self.assertEqual(report["rows"][0]["number"], 6)
+        self.assertEqual(digest(encode(report)), "90e65e47de599faaf28d5a419db15bb9062f81649a7ed7c8ba90228483a515af")
+        with self.assertRaises(ValueError):
+            turns.follow(packets[1:])
+        with self.assertRaises(ValueError):
+            turns.follow(packets[:1] + packets[2:])
+
+    def test_a_rewritten_prefix_a_hidden_interruption_and_a_retyped_node_are_rejected(self):
+        from loop_review import turns
+        receipts, _ = turns.example()
+        rows, _ = turns._history(receipts)
+        first = turns.interruptions(receipts[:3], rows[:3])
+        old = first, turns._cut(first["root"])
+        events = turns.interruptions(receipts, rows, 3)
+        pin = turns._cut(events["root"])
+        _, _, opaque = merkle.Index([turns._record(row) for row in rows]).since(3, 0)
+        edited = deepcopy(events)
+        edited["selected"][0][1][0]["body"]["unixNs"] += 1
+        retyped = deepcopy(events)
+        retyped["hidden"][0][0] = False
+        wrong = turns.interruptions(receipts[1:4], rows[1:4])
+        with self.assertRaisesRegex(ValueError, "verified selection"):
+            turns.interruptions(receipts[::-1], rows)
+        with self.assertRaisesRegex(ValueError, "verified selection"):
+            turns.interruptions(receipts, [dict(rows[0], status="unconfirmed"), *rows[1:]])
+        for before, packet, expected in (
+                ((wrong, turns._cut(wrong["root"])), events, pin), (old, events, old[1]),
+                (old, edited, pin), (old, retyped, pin), (old, events | dict(since=True), pin),
+                (old, events | dict(selected=[], hidden=opaque), pin),
+                (old, events | dict(hidden=events["hidden"] + events["hidden"][:1]), pin)):
+            with self.assertRaises(ValueError):
+                turns.follow([before, (packet, expected)])
+            with patch.object(native, "library", return_value=None), self.assertRaises(ValueError):
+                turns.follow([before, (packet, expected)])
+
+    def test_unconfirmed_start_is_visible_and_a_later_close_cannot_silently_replace_it(self):
+        from loop_review import turns
+        receipts, _ = turns.example()
+        start = receipts[0].splitlines(keepends=True)[0]
+        first = turns.interruptions([start], [turns.inspect(start)])
+        old = first, turns._cut(first["root"])
+        report, _ = turns.follow([old])
+        self.assertEqual((report["unconfirmed"], report["interrupted"]), (1, 0))
+        rows, _ = turns._history(receipts)
+        other = turns.interruptions(receipts, rows, 1)
+        with self.assertRaises(ValueError):
+            turns.follow([old, (other, turns._cut(other["root"]))])
+
+    def test_a_failed_extension_preserves_queries_and_hidden_counts(self):
+        records = [[i % 2, digest(bytes([i]))] for i in range(30)]
+        for library in (native.library(), None):
+            with patch.object(native, "library", return_value=library):
+                prior = merkle.Index(records[:1]).select(1, [])[0]
+                # A silent update can absorb an older hidden boundary.
+                quiet = merkle.Disclosure(merkle.Index(records[1:2]).select(1, [])[0], [])
+                root, _, hidden = merkle.Index(records[1:6]).since(1, 0)
+                quiet.advance(root, 0, [], hidden)
+                self.assertEqual(quiet.bounds([1]), [[1, 5]])
+                view = merkle.Disclosure(prior, [])
+                for n in (5, 6, 13, 16, 29, 30):
+                    old = view.root
+                    tree = merkle.Index(records[:n])
+                    root, indices, hidden = tree.since(old[0], 1)
+                    shown = [[i, *records[i]] for i in indices]
+                    before = view.bounds([1])
+                    with self.assertRaises(ValueError):
+                        view.advance(root, 1, [], tree.since(old[0], 0)[2])
+                    self.assertEqual((view.root, view.bounds([1])), (old, before))
+                    view.advance(root, 1, shown, hidden)
+                    self.assertEqual(view.bounds([1]), [[0, 0]])
+                    self.assertEqual(view.select(1, []), tree.select(1, []))

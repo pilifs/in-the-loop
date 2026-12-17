@@ -1,4 +1,4 @@
-//! Narrow synchronous ABI for trusted local adapters. Indexes are immutable.
+//! Narrow synchronous ABI for trusted local adapters. Selection indexes are immutable.
 //! A capture has a single append cursor and a consuming close.
 #![deny(unsafe_op_in_unsafe_fn)]
 use itl_engine::{bindings, budget, causal, continuity, cover, delivery, exchange, precedence, resources, timeout};
@@ -46,7 +46,7 @@ enum Prepared {
     Exchange(feed::Exchange),
     Capture(observations::Capture),
     Evidence(itl_engine::evidence::Index),
-    Disclosure(itl_engine::evidence::Disclosure),
+    Disclosure(Mutex<itl_engine::evidence::Disclosure>),
     Inbox(inbox::Review),
     Follower(inbox::Follower),
     Limits(limits::Limits),
@@ -99,7 +99,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
         let table = match serde_json::from_slice(bytes).ok()? {
             Prepare::Exchange(plan, key) => Prepared::Exchange(feed::Exchange::new(plan, &key)?),
             Prepare::Capture(resume) => Prepared::Capture(observations::Capture::new(resume)?),
-            Prepare::Disclosure(packets) => Prepared::Disclosure(evidence::disclose(packets)?),
+            Prepare::Disclosure(packets) => Prepared::Disclosure(Mutex::new(evidence::disclose(packets)?)),
             Prepare::Evidence(rows) => Prepared::Evidence(evidence::prepare(rows)?),
             Prepare::Inbox(selection) => Prepared::Inbox(inbox::Review::prepare(selection)?),
             Prepare::Follower(selection) => Prepared::Follower(inbox::Follower::new(selection)?),
@@ -153,6 +153,8 @@ enum Operation<'a> {
     Evidence(u64, Vec<u64>),
     VerifyEvidence(evidence::Proof),
     FirstEvidence(u64),
+    EvidenceSince(u64, u64),
+    AdvanceEvidence(u64, u64, evidence::Proof),
     HiddenBounds(Vec<u64>),
     VerifyFirst(u64, evidence::Proof),
     CommonPrefix(u64),
@@ -220,15 +222,29 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
             let Prepared::Evidence(other) = other.as_ref() else { return Err(Error::Unknown(0)) };
             return serde_json::to_vec(&index.common_prefix(other)).map_err(|_| Error::TooLarge);
         }
+        (Prepared::Evidence(index), Operation::EvidenceSince(count, mask)) => {
+            let update = index.since(count, mask).map_err(|_| Error::Unknown(0))?;
+            return evidence::encode(index.root().map_err(|_| Error::Unknown(0))?, update)
+                .ok_or(Error::Unknown(0));
+        }
+        (Prepared::Disclosure(view), Operation::AdvanceEvidence(cut, mask, proof)) => {
+            let mut view = view.lock().map_err(|_| Error::Unknown(0))?;
+            if view.root().count != cut { return Err(Error::Unknown(0)); }
+            evidence::advance(&mut view, mask, proof).ok_or(Error::Unknown(0))?;
+            return Ok(b"true".to_vec());
+        }
         (Prepared::Disclosure(view), Operation::HiddenBounds(masks)) => {
+            let view = view.lock().map_err(|_| Error::Unknown(0))?;
             let bounds: Vec<_> = masks.into_iter().map(|mask| view.bounds(mask)).collect();
             return serde_json::to_vec(&bounds).map_err(|_| Error::TooLarge);
         }
         (Prepared::Disclosure(view), Operation::Evidence(mask, positions)) => {
-            return evidence::narrow(view, mask, Some(&positions)).ok_or(Error::Unknown(0));
+            let view = view.lock().map_err(|_| Error::Unknown(0))?;
+            return evidence::narrow(&view, mask, Some(&positions)).ok_or(Error::Unknown(0));
         }
         (Prepared::Disclosure(view), Operation::FirstEvidence(mask)) => {
-            return evidence::narrow(view, mask, None).ok_or(Error::Unknown(0));
+            let view = view.lock().map_err(|_| Error::Unknown(0))?;
+            return evidence::narrow(&view, mask, None).ok_or(Error::Unknown(0));
         }
         (Prepared::Evidence(index), Operation::Evidence(mask, positions)) => {
             return evidence::select(index, mask, Some(&positions)).ok_or(Error::Unknown(0));

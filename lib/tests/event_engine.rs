@@ -3885,3 +3885,86 @@ mod admission_index {
         assert_eq!(compile(&more, &requests, &charges, false, 0.0, 1).err(), Some(Error::Charge(0)));
     }
 }
+
+#[test]
+fn a_sparse_reader_advances_over_ragged_cuts_without_reopening_the_prefix() {
+    use evidence::{Disclosure, Error, Index, Record};
+    let mut index = Index::default();
+    let mut records = Vec::new();
+    let mut known = Vec::new();
+    let mut view = None;
+    for n in [1u64, 3, 7, 8, 8, 14, 17, 29, 32, 33, 65, 73] {
+        let old = index.count();
+        for i in old..n {
+            let r = Record { labels: 1 << (i % 4), digest: [i as u8; 32] };
+            records.push(r);
+            index.push(r);
+        }
+        let root = index.root().unwrap();
+        let mask = 1 << (n % 4);
+        let packet = if old == 0 {
+            view = Some(Disclosure::new(root).unwrap());
+            index.select(mask, &[]).unwrap()
+        } else {
+            assert_eq!(index.since(old, 0).unwrap().hidden, index.consistency(old).unwrap());
+            index.since(old, mask).unwrap()
+        };
+        let shown: Vec<_> = packet.positions.iter().map(|&p| (p, records[p as usize])).collect();
+        assert_eq!(packet.positions, (old..n).filter(|&i| records[i as usize].labels & mask != 0).collect::<Vec<_>>());
+        let reader = view.as_mut().unwrap();
+        if old == 0 {
+            reader.include(&shown, &packet.hidden).unwrap();
+        } else {
+            let prior = reader.root();
+            let before = reader.select(0, &known).unwrap();
+            let mut extra = packet.hidden.clone();
+            extra.push(root.node);
+            assert_eq!(reader.advance(root, mask, &shown, &extra), Err(Error::Shape));
+            extra.pop();
+            extra[0].labels ^= 2;
+            assert_eq!(reader.advance(root, mask, &shown, &extra), Err(Error::Mismatch));
+            if !shown.is_empty() {
+                let none = index.since(old, 0).unwrap();
+                assert_eq!(reader.advance(root, mask, &[], &none.hidden), Err(Error::Mismatch));
+                assert_eq!(reader.advance(root, 0, &shown, &packet.hidden), Err(Error::Position));
+            }
+            assert_eq!(reader.root(), prior);
+            assert_eq!(reader.select(0, &known).unwrap(), before);
+            reader.advance(root, mask, &shown, &packet.hidden).unwrap();
+            if old != n {
+                assert_eq!(reader.advance(prior, mask, &[], &[]), Err(Error::Position));
+            }
+        }
+        known.extend(&packet.positions);
+        assert_eq!(reader.select(0, &known).unwrap(), index.select(0, &known).unwrap());
+        assert_eq!(reader.root(), root);
+        for label in 1..16 {
+            let whole = index.select(label, &[]).unwrap();
+            let missing = whole.positions.iter().filter(|i| !known.contains(i)).count() as u64;
+            let (low, high) = reader.bounds(label);
+            assert!(low <= missing && missing <= high);
+            assert_eq!(reader.select(label, &[]).ok(), (missing == 0).then_some(whole));
+        }
+    }
+}
+
+#[test]
+fn a_valid_selection_from_a_different_history_cannot_replace_a_sparse_prefix() {
+    use evidence::{Disclosure, Error, Index, Record};
+    let r = Record { labels: 1, digest: [1; 32] };
+    let prior: Index = [r; 3].into_iter().collect();
+    let mut view = Disclosure::new(prior.root().unwrap()).unwrap();
+    let mut changed = [r; 5];
+    changed[2].digest[5] ^= 1;
+    let later: Index = changed.into_iter().collect();
+    let proof = later.since(3, 1).unwrap();
+    assert_eq!(view.advance(later.root().unwrap(), 1, &[(3, r), (4, r)], &proof.hidden), Err(Error::Mismatch));
+    assert_eq!(view.root(), prior.root().unwrap());
+    assert_eq!(view.bounds(1), (1, 3));
+    let valid: Index = [r; 5].into_iter().collect();
+    view.advance(valid.root().unwrap(), 1, &[(3, r), (4, r)], &valid.since(3, 1).unwrap().hidden).unwrap();
+    assert!(matches!(view.first(1), Err(Error::Withheld { .. })));
+    let open = valid.select(0, &[0]).unwrap();
+    view.include(&[(0, r)], &open.hidden).unwrap();
+    assert_eq!(view.first(1).unwrap(), open);
+}
