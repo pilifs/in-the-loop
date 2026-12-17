@@ -70,3 +70,12 @@ Only earlier committed completions resolve the first two references.
 An unresolved reference leaves the consumer incomplete.
 A consumer can depend on both bytes and context, even across different local sessions.
 There is no implicit context edge, file ownership assertion or proof of consumption.
+
+## Revisit an earlier decision
+
+`Workflow::at` rebuilds the observations visible at a committed group head.
+`Trial::read` verifies the parent and later boundary against the same checked history.
+It returns the parent and only those later starts needed by the selected alternative, in start order.
+It reports later updates to previously incomplete invocations separately. A new prerequisite cannot use such an update.
+The projection refuses a later gap on a completed parent invocation.
+The caller still checks independence, missing inputs and output equality before reusing any observation.

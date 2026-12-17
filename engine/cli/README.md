@@ -63,15 +63,17 @@ itl run --output "$demo/data" -- sh -c 'echo ready > "$1"' sh "$demo/data"
 # Set SETUP to the invocation ID on the preceding line.
 itl run --input "$SETUP" "$demo/data" -- grep -q ready "$demo/data"
 itl run --uses "$SETUP" -- true
-itl impact "$SETUP"
+parent=$(itl impact --head)
+itl impact "$SETUP" --at "$parent"
 itl run --output "$demo/data" -- sh -c 'printf "ready\n" > "$1"' sh "$demo/data"
 # Set OTHER to this last invocation ID.
-itl impact "$SETUP" --replace "$OTHER"
+itl impact "$SETUP" --replace "$OTHER" --since "$parent"
 ```
 
 The first comparison reopens setup and both consumers.
 The replacement supplies identical bytes. The check can keep its result under the declared dependency.
 The stand-in reviewer still depends on the original setup context.
+The comparison counts the original three outcomes. The new setup supplies evidence for them.
 A mixed consumer with both edges also reopens.
 Change the bytes in the replacement to see the check reopen too.
 
@@ -89,6 +91,26 @@ With `--offline DIRECTORY` the same query reads a copied journal without Git.
 Historical queries execute no workers. A matching output can only preserve consumers reached through those bytes.
 An alternative needs its own complete history independent of the proposed change.
 For repeated forks, protections and offline comparison receipts, use the [Python client](../python/README.md).
+
+## Return to an earlier question
+
+Save `itl impact --head` before running an experiment. Keep this pin independently of the journal.
+`--at HEAD` reads exactly that revision, including commands that were still running.
+`--since PARENT` with `--replace` asks how a later observation changes support for the original outcomes.
+It follows the new invocation's declared dependencies, leaving unrelated new work and late completions out of the comparison.
+Both pins must be full journal heads in one verified history. A replacement must have started after the parent.
+To reproduce a trial after more work arrives, use both pins.
+
+```sh
+end=$(itl impact --head)
+itl impact "$SETUP" --replace "$OTHER" --since "$parent" --at "$end" --json
+```
+
+`trial.before` lists the original reopened outcomes. `trial.restored` lists every one that now has support, including indirect consumers.
+A reopened outcome that becomes unknown still lacks evidence. It never counts as restored.
+A later gap in a previously completed step, dependence on a late completion or dependence on the edited invocation prevents transfer.
+The choice of which experiment to compare is yours. The journal establishes the order of observations and the captured bytes.
+It cannot attest that the command implemented your proposed change.
 
 ## Connect a session to work
 

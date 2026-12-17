@@ -32,7 +32,7 @@ pub fn output(id: Id, invocation: Id, bytes: [u8; 32]) -> Record {
     extension(id, OUTPUT, invocation, bytes)
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Eq, PartialEq, Serialize)]
 pub struct Step {
     pub invocation: Id,
     pub session: Id,
@@ -52,12 +52,23 @@ pub struct Workflow {
 
 impl Workflow {
     pub fn read(history: &History<Archive>) -> Result<Self, &'static str> {
+        Self::at(history, &history.head().sha256)
+    }
+
+    /// Reconstruct a committed prefix. A late completion must never be
+    /// visible in a projection of the prefix that predates it.
+    pub fn at(history: &History<Archive>, revision: &str) -> Result<Self, &'static str> {
+        let count = boundary(history, revision)?;
+        Self::through(history, count, revision)
+    }
+
+    fn through(history: &History<Archive>, count: usize, revision: &str) -> Result<Self, &'static str> {
         let mut index = Owner::new(Index, 1);
         let mut steps = Vec::new();
         let mut ids = BTreeMap::new();
         let mut prior = BTreeMap::new();
         let mut opaque = 0;
-        for (events, _) in history.groups() {
+        for (events, _) in history.groups().take(count) {
             let mut decisions = Vec::with_capacity(events.len());
             index.replay(index.next_offset(), events, |_, decision, _| decisions.push(decision))
                 .map_err(|_| "invalid observation stream")?;
@@ -113,6 +124,71 @@ impl Workflow {
                 }
             }
         }
-        Ok(Self { revision: history.head().sha256.clone(), steps, opaque })
+        Ok(Self { revision: revision.to_owned(), steps, opaque })
+    }
+}
+
+fn boundary(history: &History<Archive>, revision: &str) -> Result<usize, &'static str> {
+    if revision == history.head().sha256 {
+        return Ok(history.groups().len());
+    }
+    history.groups().position(|(_, group)| group.head().sha256 == revision)
+        .map(|index| index + 1).ok_or("revision is not a committed head of this journal")
+}
+
+/// One later observation and its new prerequisites. Earlier invocations
+/// keep exactly the outcomes and gaps visible at the parent boundary.
+#[derive(Debug, Serialize)]
+pub struct Trial {
+    pub parent: Workflow,
+    pub revision: String,
+    pub alternative: Id,
+    pub evidence: Vec<Step>,
+    pub excluded_starts: usize,
+    pub updated: Vec<Id>,
+    pub extra_opaque: usize,
+}
+
+impl Trial {
+    pub fn read(
+        history: &History<Archive>, parent: &str, revision: &str, alternative: Id,
+    ) -> Result<Self, &'static str> {
+        let start = boundary(history, parent)?;
+        let end = boundary(history, revision)?;
+        if start >= end { return Err("expected an earlier parent head"); }
+        let parent = Workflow::through(history, start, parent)?;
+        let later = Workflow::through(history, end, revision)?;
+        // Invocation order is start order. Completions and gaps may have
+        // changed old rows. Never graft one of those changes onto the parent.
+        let n = parent.steps.len();
+        let mut updated = Vec::new();
+        for (a, b) in parent.steps.iter().zip(&later.steps) {
+            if a != b {
+                if a.outcome.is_some() {
+                    return Err("later gap in a previously completed invocation, review the new history");
+                }
+                updated.push(a.invocation);
+            }
+        }
+        let mut wanted = BTreeSet::from([alternative]);
+        let mut evidence = Vec::new();
+        let starts = later.steps.len() - n;
+        // A prerequisite was complete before its consumer started. A single
+        // backward pass visits the whole selected suffix, in dependency order.
+        for step in later.steps.into_iter().skip(n).rev() {
+            if wanted.remove(&step.invocation) {
+                wanted.extend(step.context.iter().chain(&step.inputs).copied());
+                evidence.push(step);
+            }
+        }
+        if evidence.is_empty() { return Err("alternative must start after the parent head"); }
+        if updated.iter().any(|id| wanted.contains(id)) {
+            return Err("alternative relies on a later update to an earlier invocation");
+        }
+        evidence.reverse();
+        Ok(Self {
+            excluded_starts: starts - evidence.len(), extra_opaque: later.opaque - parent.opaque,
+            parent, revision: later.revision, alternative, evidence, updated,
+        })
     }
 }

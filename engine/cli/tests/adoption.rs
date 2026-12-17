@@ -253,3 +253,52 @@ fn replace_an_observed_output_without_reusing_the_old_review() {
     let saved = read(&repo, &["impact", "--export"]);
     assert!(!saved.contains("artifact") && !saved.contains("printf"));
 }
+
+#[test]
+fn later_evidence_restores_only_supported_parent_outcomes() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let run = |args: &[&str]| {
+        let out = itl(&repo, &["run"]).args(args).output().unwrap();
+        assert!(out.status.success());
+        let log = std::str::from_utf8(&out.stderr).unwrap();
+        log.split_whitespace().skip_while(|&s| s != "invocation").nth(1).unwrap().to_string()
+    };
+    let setup = run(&["--output", "tracked", "--", "true"]);
+    let test = run(&["--input", &setup, "tracked", "--", "true"]);
+    let citation = run(&["--uses", &test, "--", "true"]);
+    let review = run(&["--uses", &setup, "--", "true"]);
+    let gap = run(&["--instructions", "missing", "--uses", &test, "--", "true"]);
+    let parent = read(&repo, &["impact", "--head"]);
+    let before = read(&repo, &["impact", &setup, "--json"]);
+    let different = run(&["--output", "untracked", "--", "true"]);
+    let contaminated = run(&["--uses", &review, "--output", "tracked", "--", "true"]);
+    let helper = run(&["--", "true"]);
+    let other = run(&["--uses", &helper, "--output", "tracked", "--", "true"]);
+    let head = read(&repo, &["impact", "--head"]);
+    let query = ["impact", &setup, "--replace", &other, "--since", parent.trim(), "--json"];
+    let answer = read(&repo, &query);
+    let trial: serde_json::Value = serde_json::from_str(&answer).unwrap();
+    assert_eq!(trial["revision"], head.trim());
+    assert_eq!(trial["total"], 5);
+    assert_eq!(trial["trial"]["before"], serde_json::json!([setup, test, citation, review, gap]));
+    assert_eq!(trial["trial"]["restored"], serde_json::json!([test, citation]));
+    assert_eq!(trial["trial"]["evidence"], serde_json::json!([helper, other]));
+    assert_eq!(trial["trial"]["excluded_starts"], 2);
+    assert_eq!(trial["affected"], serde_json::json!([setup, review]));
+    assert_eq!(trial["incomplete"], serde_json::json!([gap]));
+    let mismatch = read(&repo, &["impact", &setup, "--replace", &different, "--since", parent.trim()]);
+    assert!(mismatch.contains("0 of 5") && mismatch.contains("different output"));
+    for alt in [&contaminated, &setup, &helper] {
+        assert!(!itl(&repo, &["impact", &setup, "--replace", alt, "--since", parent.trim()])
+            .output().unwrap().status.success());
+    }
+    run(&["--uses", &other, "--", "true"]);
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let snapshot_before = snapshot(&dir);
+    let replay = |args: &[&str], at: &str| good(command(tmp.path(), env!("CARGO_BIN_EXE_itl"))
+        .env("PATH", "").args(args).args(["--at", at, "--offline"]).arg(&dir).output().unwrap());
+    assert_eq!(replay(&["impact", &setup, "--json"], parent.trim()), before);
+    assert_eq!(replay(&query, head.trim()), answer);
+    assert_eq!(snapshot(&dir), snapshot_before);
+}

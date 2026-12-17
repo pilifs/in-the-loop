@@ -1,8 +1,8 @@
 //! Read-only local review and the streaming interface used by the Python client.
 use crate::Result;
-use itl_engine::dependencies::{forks::{Edit, Forks, Impact}, Graph};
+use itl_engine::dependencies::{forks::{Edit, Forks, Impact, Invalid}, Graph};
 use itl_local::Store;
-use itl_standard::{workflow::Workflow, Id};
+use itl_standard::{workflow::{Trial, Workflow}, Id};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, env, io::{self, BufRead, Read, Write}, path::PathBuf};
 
@@ -73,20 +73,34 @@ struct Answer {
     opaque: usize,
     dependencies: Vec<Dependency>,
     retained: Vec<Id>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    trial: Option<TrialReview>,
 }
 
-fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>) -> Result<Answer> {
+#[derive(Serialize)]
+struct TrialReview {
+    parent: String,
+    evidence: Vec<Id>,
+    updated: Vec<Id>,
+    excluded_starts: usize,
+    extra_opaque: usize,
+    before: Vec<Id>,
+    restored: Vec<Id>,
+}
+
+fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option<TrialReview>) -> Result<Answer> {
     let mut graph = Inventory::default();
     let mut calls = BTreeMap::new();
     let mut files = BTreeMap::new();
-    let total = w.steps.len();
-    if total > u32::MAX as usize / 2 { return Err("too many invocations".into()); }
+    let count = w.steps.len();
+    let total = count - trial.as_ref().map_or(0, |t| t.evidence.len());
+    if count > u32::MAX as usize / 2 { return Err("too many invocations".into()); }
     for (i, s) in w.steps.iter().enumerate() {
         let id = i as u32;
         calls.insert(s.invocation, id);
         if s.gap || s.outcome.is_none() { graph.missing.push(id); }
         if let Some(pin) = s.output {
-            let file = (total + files.len()) as u32;
+            let file = (count + files.len()) as u32;
             files.insert(s.invocation, file);
             graph.artifacts.push((file, pin));
         }
@@ -99,18 +113,31 @@ fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>) -> Result<Answer>
     }
     let mut edit = Edit::default();
     for id in edits {
-        edit.changed.push(*calls.get(id).ok_or("unknown invocation, see itl replay")?);
+        edit.changed.push(*calls.get(id).filter(|&&i| (i as usize) < total)
+            .ok_or("unknown invocation in this history, see itl replay")?);
     }
+    let mut index = graph.compile()?;
+    let names = |ids: &[u32]| ids.iter().filter_map(|&i| w.steps[..total].get(i as usize)
+        .map(|s| s.invocation)).collect::<Vec<_>>();
+    let forecast = if trial.is_some() { Some(analyze(&mut index, &edit)?) } else { None };
     if let Some(other) = replacement {
         let artifact = |id: &Id| files.get(id).copied().ok_or("both invocations need a successful --output observation");
         edit.replacements.push((artifact(&edits[0])?, artifact(&other)?));
     }
-    let result = analyze(&mut graph.compile()?, &edit)?;
-    let names = |ids: Vec<u32>| ids.into_iter().filter_map(|i| w.steps.get(i as usize).map(|s| s.invocation)).collect();
+    let result = index.analyze(&edit).map_err(|error| match error {
+        Invalid::Unsupported(_) => "replacement needs independent, complete evidence for both outputs".to_string(),
+        _ => format!("unsupported comparison {error:?}"),
+    })?;
+    if let (Some(t), Some(earlier)) = (&mut trial, forecast) {
+        t.before = names(&earlier.affected);
+        t.restored = names(&earlier.affected.iter().copied().filter(|i|
+            result.affected.binary_search(i).is_err() && result.incomplete.binary_search(i).is_err()
+        ).collect::<Vec<_>>());
+    }
     let mut dependencies = vec![];
     let mut retained = vec![];
     let affected = |i| result.affected.binary_search(&i).is_ok();
-    for (i, step) in w.steps.iter().enumerate() {
+    for (i, step) in w.steps[..total].iter().enumerate() {
         let consumer = step.invocation;
         if affected(i as u32) {
             for &producer in &step.context {
@@ -132,9 +159,9 @@ fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>) -> Result<Answer>
     let pair = |pairs: Vec<(u32, u32)>| replacement.filter(|_| !pairs.is_empty())
         .map(|other| (edits[0], other)).into_iter().collect();
     Ok(Answer {
-        dependencies, retained,
-        revision: w.revision, total, opaque: w.opaque, first: names(result.first),
-        affected: names(result.affected), incomplete: names(result.incomplete),
+        dependencies, retained, trial,
+        revision: w.revision, total, opaque: w.opaque, first: names(&result.first),
+        affected: names(&result.affected), incomplete: names(&result.incomplete),
         transferred: pair(result.transferred), different: pair(result.different),
     })
 }
@@ -144,21 +171,34 @@ pub fn run(args: &[&str]) -> Result<()> {
         return stream(io::stdin().lock(), io::stdout().lock());
     }
     let (mut dir, mut replacement) = (None, None);
-    let (mut json, mut export) = (false, false);
+    let (mut at, mut since) = (None, None);
+    let (mut json, mut export, mut pin) = (false, false, false);
     let mut edits = vec![];
     let mut it = args.iter();
-    let usage = "expected itl impact INVOCATION... [--replace OTHER] [--json] [--offline DIRECTORY]";
+    let usage = "expected itl impact INVOCATION... [--replace OTHER [--since PARENT]] [--at HEAD] [--json] [--offline DIRECTORY]";
     while let Some(&word) = it.next() {
         match word {
             "--offline" if dir.is_none() => dir = Some(PathBuf::from(it.next().ok_or(usage)?)),
+            "--at" if at.is_none() => at = Some(*it.next().ok_or(usage)?),
+            "--since" if since.is_none() => since = Some(*it.next().ok_or(usage)?),
             "--replace" if replacement.is_none() => replacement = Some(it.next().ok_or(usage)?.parse()?),
             "--json" if !json => json = true,
             "--export" if !export => export = true,
+            "--head" if !pin => pin = true,
             _ if !word.starts_with('-') => edits.push(word.parse()?),
             _ => return Err(usage.into()),
         }
     }
-    if export != edits.is_empty() || replacement.is_some() && edits.len() != 1 || export && json {
+    let valid = if pin {
+        !export && !json && edits.is_empty() && replacement.is_none() && at.is_none() && since.is_none()
+    } else if export {
+        !json && edits.is_empty() && since.is_some() == replacement.is_some()
+    } else if replacement.is_some() {
+        edits.len() == 1
+    } else {
+        !edits.is_empty() && since.is_none()
+    };
+    if !valid {
         return Err(usage.into());
     }
     let store = match dir {
@@ -170,15 +210,43 @@ pub fn run(args: &[&str]) -> Result<()> {
     };
     let history = store.history()?;
     drop(store);
-    let workflow = Workflow::read(&history)?;
-    if export {
-        println!("{}", serde_json::json!({"schema":"itl-workflow/v1", "workflow":workflow}));
+    if pin {
+        println!("{}", history.head().sha256);
         return Ok(());
     }
-    let a = compare(workflow, &edits, replacement)?;
+    let head = at.unwrap_or(&history.head().sha256);
+    let a = if let (Some(parent), Some(other)) = (since, replacement) {
+        let mut t = Trial::read(&history, parent, head, other)?;
+        if export {
+            println!("{}", serde_json::json!({"schema":"itl-trial/v1", "trial":t}));
+            return Ok(());
+        }
+        let review = TrialReview {
+            parent: t.parent.revision, evidence: t.evidence.iter().map(|s| s.invocation).collect(),
+            updated: t.updated, excluded_starts: t.excluded_starts, extra_opaque: t.extra_opaque,
+            before: vec![], restored: vec![],
+        };
+        t.parent.revision = t.revision;
+        t.parent.steps.extend(t.evidence);
+        compare(t.parent, &edits, replacement, Some(review))?
+    } else {
+        let workflow = Workflow::at(&history, head)?;
+        if export {
+            println!("{}", serde_json::json!({"schema":"itl-workflow/v1", "workflow":workflow}));
+            return Ok(());
+        }
+        compare(workflow, &edits, replacement, None)?
+    };
     if json {
         println!("{}", serde_json::to_string(&a)?);
     } else {
+        if let Some(trial) = a.trial {
+            println!("{} of {} reopened outcomes regained support", trial.restored.len(), trial.before.len());
+            for id in trial.restored { println!("  restored  {id}"); }
+            println!("  New observations {} · other starts excluded {} · earlier updates held aside {} · other new extensions {}",
+                trial.evidence.len(), trial.excluded_starts, trial.updated.len(), trial.extra_opaque);
+            println!("  parent  {}", trial.parent);
+        }
         println!("{} of {} invocation outcomes need fresh support · {} incomplete (may overlap)",
                  a.affected.len(), a.total, a.incomplete.len());
         for (id, source) in a.transferred {

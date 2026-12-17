@@ -282,8 +282,10 @@ The [local adapters](engine/adapters/README.md) read Git or saved jj revisions a
 The [harness](engine/cli/src/capture.rs) records start and outcome separately and runs the foreground command even when recording fails.
 The [standard library](engine/standard/README.md) owns v1 observations, duplicate and conflict handling, and causal references.
 The [workflow projection](engine/standard/src/workflow.rs) resolves explicit context and file dependencies from the same journal groups as the observed starts and finishes.
+It reconstructs a trial at two committed heads, keeping the original outcomes separate from a later alternative and its new prerequisites.
 The [sparse fork index](engine/src/dependencies/forks.rs) follows dependent occurrences, keeps missing evidence independent of changes and permits transfer at matched bytes-only observations.
 The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the private workflow and accepts a dense graph for repeated read-only comparisons over standard input.
+Its `--since` comparison counts regained support only for original claims with complete evidence, including indirect consumers.
 The [Python client](engine/python/README.md) binds names and claim roles to that inventory, proposes exceptions over caller-defined groups and checks comparison receipts by full topological replay.
 The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.
 Its [private review page](engine/python/factory_page.py) uses the shared offline document renderer to display verified paths, gaps and alternatives.

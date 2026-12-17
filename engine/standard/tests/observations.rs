@@ -162,3 +162,49 @@ fn a_pinned_archive_supports_independent_views_and_detects_an_edit() {
     bytes[changed] = b'c';
     assert!(history(&bytes[..], id, Archive, last.head()).is_err());
 }
+
+#[test]
+fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
+    use itl_standard::workflow::{consumes, Trial, Workflow};
+    let start = |id| row(id, Harness, Started {
+        session: Id(1), at_ms: 1, base: None, instructions: None,
+    });
+    let finish = |id, invocation| row(id, Harness, Finished {
+        invocation: Id(invocation), outcome: Outcome::Exit(0),
+    });
+    let uses = |id, invocation, parent| Event {
+        run: 0, input: consumes(Id(id), Id(invocation), Id(parent), None),
+    };
+    let mut bytes = Vec::new();
+    let id = Archive::identity("overlap");
+    let mut writer = Journal::create(Memory(&mut bytes), id, Archive).unwrap();
+    let mut heads = vec![];
+    for group in [
+        vec![session(1, 1, Client::Other), start(2), start(3), finish(4, 3)],
+        vec![finish(5, 2)],
+        vec![start(6), uses(7, 6, 2), finish(8, 6)],
+        vec![start(9), uses(10, 9, 3), finish(11, 9)],
+        vec![start(12), uses(13, 12, 9), finish(14, 12)],
+        vec![row(15, Harness, Gap { invocation: Id(3) })],
+    ] {
+        let offset = writer.head().next;
+        let (next, batch) = writer.commit(offset, &group).unwrap();
+        heads.push(batch.head().clone());
+        writer = next;
+    }
+    drop(writer);
+    let saved = history(&bytes[..], id, Archive, heads.last().unwrap()).unwrap();
+    let pin = |i: usize| heads[i].sha256.as_str();
+    let trial = Trial::read(&saved, pin(0), pin(4), Id(12)).unwrap();
+    assert_eq!(trial.updated, [Id(2)]);
+    assert_eq!(trial.evidence.iter().map(|s| s.invocation).collect::<Vec<_>>(), [Id(9), Id(12)]);
+    assert_eq!(trial.excluded_starts, 1);
+    assert!(trial.parent.steps[0].outcome.is_none());
+    assert!(!trial.parent.steps[1].gap);
+    assert!(Workflow::read(&saved).unwrap().steps[1].gap);
+    assert!(Workflow::at(&saved, "absent").is_err());
+    assert!(Trial::read(&saved, pin(0), pin(4), Id(6)).is_err());
+    assert!(Trial::read(&saved, pin(0), pin(4), Id(2)).is_err());
+    assert!(Trial::read(&saved, pin(0), pin(5), Id(12)).is_err());
+    assert!(Trial::read(&saved, pin(4), pin(0), Id(12)).is_err());
+}

@@ -115,3 +115,19 @@ The [Rust bridge](../../engine/bridge/src/lib.rs) rejects null inputs, absent ca
 Explicit Rust mode can load an operator-selected Cargo target and still checks the build fingerprint.
 These measures assume trusted local code and valid host allocations.
 The product client uses the installed binary directly and needs no shared library.
+
+## What did a second observation settle?
+
+A [pinned local trial](../../engine/cli/README.md#return-to-an-earlier-question) froze five invocation outcomes before taking the second observation.
+The first setup ran the external review's eleven controls with the portable reader.
+A check read the resulting file. One stand-in depended on that check alone, another on both the check and setup context.
+A fifth invocation depended on the check but had an unavailable instruction file.
+The proposed setup change reopened all five, one already incomplete.
+
+A separate run of the eleven controls through the Rust bridge produced the same file after omitting the reader label.
+The observed file SHA-256 on each side was `55231a97a948b0edc1fce211b2e5872558ec750a6c777c597059eae0f7a0b621`.
+The file check and its indirect consumer regained support. Setup and the context consumer remained open.
+The fifth became unknown. Counting every outcome no longer reached by the edit would have credited three recoveries instead of two.
+Keeping the reader label changed the bytes and restored none.
+Each trial selected one later start and excluded two others from the five-outcome denominator.
+These are local observations of a declared file interface. They establish no model behaviour or factory authorization.

@@ -21,9 +21,12 @@ fn help() {
       [--input ID FILE]             Depend only on that invocation's observed bytes
       [--output FILE]               Fingerprint one output after success
   itl impact ID... [--replace ID]   Review an edit or substitute observed output
+      [--since PARENT]              Apply a later replacement to the original outcomes
+      [--at HEAD]                   Stop at a verified revision of this journal
       [--offline DIRECTORY]         Read a private copy without Git
       [--json]                      Return the affected and incomplete invocations
   itl impact --export               Export the local dependency graph as JSON
+  itl impact --head                 Save this journal revision before an experiment
   itl compare [FROM TO]             Compare two invocation IDs or the latest two
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history
