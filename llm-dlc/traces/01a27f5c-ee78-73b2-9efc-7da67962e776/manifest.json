@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T11:56:38.494Z",
-  "duration_seconds": 75471,
+  "ended": "2026-12-17T12:09:24.117Z",
+  "duration_seconds": 76237,
   "stats": {
     "turns": 38,
-    "api_calls": 6072,
-    "tool_calls": 10869,
+    "api_calls": 6152,
+    "tool_calls": 11018,
     "tool_errors": 148,
     "compactions": 37,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 12410574,
-      "output_tokens": 2329998,
-      "cache_read_input_tokens": 1344358021,
+      "input_tokens": 12503166,
+      "output_tokens": 2351045,
+      "cache_read_input_tokens": 1364051519,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5471,
-    "Bash": 5006,
-    "apply_patch": 144,
+    "exec": 5545,
+    "Bash": 5074,
+    "apply_patch": 149,
     "spawn_agent": 111,
-    "followup_task": 79,
+    "followup_task": 81,
     "send_message": 54,
     "list_agents": 4
   },
@@ -119,6 +119,7 @@
     "llm-dlc/tools/loop_review/review_reference.py",
     "llm-dlc/tools/loop_review/scope.md",
     "llm-dlc/tools/loop_review/scope_exchange.py",
+    "llm-dlc/tools/loop_review/scope_review.py",
     "llm-dlc/tools/loop_review/selection.py",
     "llm-dlc/tools/loop_review/session_case.py",
     "llm-dlc/tools/loop_review/session_worker.py",
@@ -131,6 +132,7 @@
     "llm-dlc/tools/loop_review/turn_protocol.py",
     "llm-dlc/tools/loop_review/turns.md",
     "llm-dlc/tools/loop_review/turns.py",
+    "llm-dlc/tools/loop_review/witness.py",
     "llm-dlc/tools/sync_commands/check.py",
     "llm-dlc/tools/test_agy.py",
     "llm-dlc/tools/test_loop_budget_sweep.py",
@@ -668,24 +670,24 @@
     {
       "index": 37,
       "started": "2026-12-17T11:46:47.503Z",
-      "ended": "2026-12-17T11:56:38.494Z",
+      "ended": "2026-12-17T12:09:24.117Z",
       "turns": 1,
-      "api_calls": 57,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 194117,
-        "output_tokens": 19724,
-        "cache_read_input_tokens": 8222147,
+        "input_tokens": 286709,
+        "output_tokens": 40771,
+        "cache_read_input_tokens": 27915645,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 199166
+      "peak_context_tokens": 288192
     }
   ],
   "log": {
-    "sha256": "a4ce19dc813262341df399f547f6409a535856b3b9b347fa58fecf6321e2b3ca",
-    "bytes": 92685766,
-    "lines": 49231,
+    "sha256": "3d196bf55a651e241d1a910cdeec2545009a7939c66e0bb58d3e0b31b9d60f44",
+    "bytes": 93451846,
+    "lines": 49872,
     "gzip_bytes": null,
-    "cutId": "cd06e0cd544f0ed7093cc07fe54898bf3a9a27fbb68b65d42c2c4077de366971",
+    "cutId": "38ea0b3d6c12730e1a8f7be17078f42ac1de420c75fadfa93ebd1d97f8ab1e8f",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1818,6 +1820,14 @@
       "summary": "Borrow exact event fields while checking canonical JSON in Rust",
       "body": "Validate complete compact JSON before returning views of selected object paths. Keep integer and float spellings distinct, compare decoded keys in order and bound nested input. The generated 8.8 MB example took 11.68 ms. Python agreed on 1,466,464 in-range cases. Both Rust profiles, documentation, tier lint and all 582 changed tests passed.",
       "log_sha256": "a4ce19dc813262341df399f547f6409a535856b3b9b347fa58fecf6321e2b3ca"
+    },
+    {
+      "change_id": "nkrtlutnpnyytzuxtqyxuwmvnunknspr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin signed review bytes and verify event envelopes in Rust",
+      "body": "Freeze mutable journals before hashing and isolate projected events from edits to a returned registration. Rust checks canonical record structure, sequence and parent links. The script authenticates the original signed body and reuses its exact page inputs and selected report bytes. A full comparison dropped from 887 to 733 ms with identical JSON. All 3,184 selected tests passed. Two local policy candidates reproduced offline and both readers resumed the same review at all 15 record boundaries.",
+      "log_sha256": "3d196bf55a651e241d1a910cdeec2545009a7939c66e0bb58d3e0b31b9d60f44"
     }
   ],
   "logs": {
@@ -3087,6 +3097,15 @@
       "lines": 49231,
       "gzip_bytes": null,
       "cutId": "cd06e0cd544f0ed7093cc07fe54898bf3a9a27fbb68b65d42c2c4077de366971",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "3d196bf55a651e241d1a910cdeec2545009a7939c66e0bb58d3e0b31b9d60f44": {
+      "url": null,
+      "bytes": 93451846,
+      "lines": 49872,
+      "gzip_bytes": null,
+      "cutId": "38ea0b3d6c12730e1a8f7be17078f42ac1de420c75fadfa93ebd1d97f8ab1e8f",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

@@ -21,6 +21,15 @@ def check_candidate(candidate):
         bundle._hex(sha)
 
 
+def snapshot(raw):
+    """Hash, decode and iterate a single version of the input."""
+    if type(raw) is bytes:
+        return raw
+    if isinstance(raw, (bytearray, memoryview, bytes)):
+        return memoryview(raw).tobytes()
+    raise ValueError("expected witness bytes")
+
+
 def _lines(raw):
     offset = 0
     while offset < len(raw):
@@ -31,6 +40,34 @@ def _lines(raw):
         offset = end + 1
 
 
+def _decode(data, index, prior):
+    """Return the decoded envelope and byte ranges in this exact immutable line."""
+    spans = native.read(data, {"Witness": [index, prior]}) if native.library() else None
+    if isinstance(spans, str):
+        raise ValueError(f"invalid witness {spans}")
+    record = json.loads(data)
+    if spans is not None:
+        return record, *spans
+
+    # Independent source reader, also used beyond the engine's nesting bound.
+    if not isinstance(record, dict) or set(record) != {"body", "signature"}:
+        raise ValueError("incomplete or noncanonical witness record")
+    body = record["body"]
+    if (not isinstance(body, dict)
+            or set(body) != {"schema", "witness", "previous", "sequence", "unixNs", "event"}
+            or not isinstance(body["schema"], str) or body["previous"] != prior
+            or type(body["sequence"]) is not int or body["sequence"] != index
+            or type(body["unixNs"]) is not int or body["unixNs"] < 0):
+        raise ValueError("broken witness sequence or previous digest")
+    signed = encode(body)
+    prefix = b'{"body":'
+    suffix = b',"signature":' + encode(record["signature"]) + b'}'
+    if (len(data) != len(prefix) + len(signed) + len(suffix) or not data.startswith(prefix)
+            or not data.startswith(signed, len(prefix)) or not data.endswith(suffix)):
+        raise ValueError("incomplete or noncanonical witness record")
+    return record, (len(prefix), len(prefix) + len(signed)), None
+
+
 def _records(lines, fingerprint, schema, project=None):
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
@@ -38,23 +75,19 @@ def _records(lines, fingerprint, schema, project=None):
     prior = None
     public = None
     for index, line in enumerate(lines):
-        # A trusted codec can consume one complete canonical JSON value
-        # within a later event. Check the remaining document independently.
-        # No projected decision leaves this reader until verification.
+        # A trusted projector verifies the omitted value's exact spelling.
+        # Validate everything around it and authenticate the original bytes.
+        line = snapshot(line)
         data = line
         if project and index:
-            start, end, value = project(registration, line)
+            # The caller may have edited its decoded registration. Always
+            # derive the projector's context from the authenticated start.
+            start, end, value = project(json.loads(registration)["body"]["event"], line)
             data = line[:start] + b"null" + line[end:]
-        record = json.loads(data)
-        if not isinstance(record, dict) or set(record) != {"body", "signature"}:
-            raise ValueError("incomplete or noncanonical witness record")
+        record, (a, b), spans = _decode(data, index, prior)
         body = record["body"]
         signature = bundle.unhex(record["signature"], 128)
-        if (not isinstance(body, dict)
-                or set(body) != {"schema", "witness", "previous", "sequence", "unixNs", "event"}
-                or not isinstance(body["schema"], str) or schema is not None and body["schema"] != schema
-                or body["previous"] != prior or type(body["sequence"]) is not int or body["sequence"] != index
-                or type(body["unixNs"]) is not int or body["unixNs"] < 0):
+        if schema is not None and schema != body["schema"]:
             raise ValueError("broken witness sequence or previous digest")
         key = bundle.unhex(body["witness"])
         if public is None:
@@ -63,38 +96,31 @@ def _records(lines, fingerprint, schema, project=None):
             public = Ed25519PublicKey.from_public_bytes(key)
         if digest(key) != fingerprint:
             raise ValueError("witness fingerprint differs from the supplied pin")
-
-        # Check canonical spelling across both sides of any projection.
-        # Only the original, complete body goes to Ed25519.
-        signed = encode(body)
-        suffix = b',"signature":"' + record["signature"].encode("ascii") + b'"}'
-        prefix = b'{"body":'
-        if (len(data) != len(prefix) + len(signed) + len(suffix) or not data.startswith(prefix)
-                or not data.startswith(signed, len(prefix)) or not data.endswith(suffix)):
-            raise ValueError("incomplete or noncanonical witness record")
         if project and index:
-            if not len(prefix) <= start < end <= len(line) - len(suffix):
+            b += len(line) - len(data)
+            if not a <= start < end <= b:
                 raise ValueError("projection outside the signed body")
-            signed = memoryview(line)[len(prefix):-len(suffix)]
         try:
-            public.verify(signature, signed)
+            public.verify(signature, memoryview(line)[a:b])
         except InvalidSignature:
             raise ValueError("invalid witness signature") from None
         parent, prior = prior, digest(line)
         item = body["event"]
         if project:
             if not index:
-                registration = item
+                registration = line
             else:
                 item = item, value
         event = body["unixNs"], item
-        del line, data, record, signed, body, item
-        yield schema, fingerprint, event, (index, parent, prior)
+        basis = tuple(memoryview(line)[i:j] for i, j in spans) if spans else None
+        del line, data, record, body, item
+        yield schema, fingerprint, event, (index, parent, prior), basis
+        del basis
 
 
 def open_frames(raw, fingerprint=None, schema=None, *, project=None):
     """Read the signed registration once. With no pin this identifies only the file's own signer."""
-    return open_lines(_lines(raw), fingerprint, schema, project=project)
+    return open_lines(_lines(snapshot(raw)), fingerprint, schema, project=project)
 
 
 class _Frames:
@@ -107,11 +133,17 @@ class _Frames:
     def __iter__(self):
         return self
 
-    def __next__(self):
+    def registration(self):
+        """Consume the first event and any signed page spans together, once."""
         if self._first is None:
-            _, _, event, self.link = next(self._records)
-        else:
-            (event, self.link), self._first = self._first, None
+            raise ValueError("expected a fresh witness registration")
+        (event, self.link, basis), self._first = self._first, None
+        return event, basis
+
+    def __next__(self):
+        if self._first is not None:
+            return self.registration()[0]
+        _, _, event, self.link, _ = next(self._records)
         return event
 
 
@@ -125,10 +157,10 @@ def open_lines(lines, fingerprint, schema=None, *, project=None):
     """
     records = _records(lines, fingerprint, schema, project)
     try:
-        kind, signer, first, link = next(records)
+        kind, signer, first, link, basis = next(records)
     except StopIteration:
         raise ValueError("missing witness registration") from None
-    return kind, signer, _Frames((first, link), records)
+    return kind, signer, _Frames((first, link, basis), records)
 
 
 def _verify(raw, fingerprint, schema=FRAME):
@@ -277,6 +309,7 @@ def inspect(raw, request, pin, *, previous=None):
     """A signed prefix can show a launch without a completion. Never turn it into a pass."""
     if not pin:
         raise ValueError("supply the witness key fingerprint with --expect-witness")
+    raw = snapshot(raw)
     frames = _verify(raw, pin)
     registered, plan = next(frames, (None, {}))
     if previous and plan.get("challengeSha256") != digest(encode(request)):

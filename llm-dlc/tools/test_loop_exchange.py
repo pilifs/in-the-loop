@@ -254,3 +254,131 @@ class SignedProgress(unittest.TestCase):
         self.assertTrue(protocol.complete)
         with self.assertRaises(ValueError):
             protocol.report(2)
+
+    def test_a_valid_signature_cannot_legitimize_ambiguous_or_unlinked_bytes(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        key = Ed25519PrivateKey.generate()
+        public = key.public_key().public_bytes_raw()
+
+        def signed(body):
+            return b'{"body":' + body + b',"signature":"' + key.sign(body).hex().encode() + b'"}'
+
+        body = dict(event=None, schema="example", witness=public.hex(), sequence=0, previous=None, unixNs=2**80)
+        first = signed(encode(body))
+        event = {"n": 2208810334574436.2, "values": [-0.0, 1e-5, "\ud800", "☃"]}
+        last = dict(body, sequence=1, previous=digest(first), event=event)
+        raw = encode(last)
+        for backend in (native.library(), None):
+            with patch.object(native, "library", return_value=backend):
+                for bad in [dict(last, previous=None), dict(last, sequence=True), dict(last, unixNs=1.0),
+                            dict(last, extra=None), dict(last, sequence=1.0),
+                            raw.replace(b'4436.2', b'4436.3'), raw.replace(b'1e-05', b'0.00001'),
+                            raw.replace(b'"n":', b'"n":0,"n":'), raw.replace(b'"n"', br'"\u006e"'),
+                            raw.replace(b'"values"', b' "values"')]:
+                    line = signed(bad if isinstance(bad, bytes) else encode(bad))
+                    _, _, frames = witness.open_lines([first, line], digest(public))
+                    self.assertEqual(next(frames), (2**80, None))
+                    with self.assertRaises(ValueError):
+                        next(frames)
+                    self.assertEqual(frames.link, (0, None, digest(first)))
+                _, _, frames = witness.open_lines([first, signed(raw)], digest(public))
+                self.assertEqual(list(frames), [(2**80, None), (2**80, event)])
+
+    def test_registration_spans_are_single_use_and_only_cover_authenticated_inputs(self):
+        from loop_review import scope_exchange
+
+        history = dict(schema="factory-time-history/v1", revision="a" * 40, jobs=[], sourceGaps=0)
+        inputs = dict(proof=dict(historySha256=digest(encode(history))))
+        page = dict(schema=scope_exchange.SCHEMA, history=history, inputs=inputs, answers=None,
+                    scope=dict(evidenceSha256=digest(encode(inputs))))
+        event = dict(page=page, nested=dict(page=dict(inputs={}, history={})))
+        with TemporaryDirectory() as folder:
+            def read(name, registration):
+                path = Path(folder) / name
+                with exchange.journal(path, "example") as (pin, publish):
+                    publish(registration)
+                return witness.open_frames(path.read_bytes(), pin)[2]
+
+            for n, backend in enumerate((native.library(), None)):
+                with patch.object(native, "library", return_value=backend):
+                    frames = read(f"page-{n}", event)
+                    self.assertEqual(scope_exchange.registration(frames), (
+                        event, (digest(encode(history)), digest(encode(inputs)), encode(page))))
+                    with self.assertRaises(ValueError):
+                        frames.registration()
+                    if backend:
+                        frames = read("borrowed", event)
+                        _, fragments = frames.registration()
+                        for view, expected in zip(fragments, [page, history, inputs], strict=True):
+                            self.assertTrue(view.readonly)
+                            self.assertIs(view.obj, fragments[0].obj)
+                            self.assertEqual(view, encode(expected))
+                    for field in ("history", "inputs"):
+                        changed = dict(event, page=dict(page, **{field: dict(page[field], extra=0)}))
+                        frames = read(f"{field}-{n}", changed)
+                        with self.assertRaisesRegex(ValueError, "embedded evidence"):
+                            scope_exchange.registration(frames)
+
+    def test_deep_registration_checks_the_complete_record_on_the_source_path(self):
+        branch = [1.0]
+        for _ in range(150):
+            branch = [branch]
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "deep"
+            with exchange.journal(path, "example") as (pin, publish):
+                publish(dict(event=branch))
+            raw = path.read_bytes()
+        frames = witness.open_frames(raw, pin)[2]
+        self.assertEqual(next(frames)[1], dict(event=branch))
+        with self.assertRaises(ValueError):
+            witness.open_frames(raw.replace(b'1.0]', b'1.00]'), pin)
+
+    def test_a_growing_buffer_cannot_close_a_pinned_prefix(self):
+        prefix = b"".join(self.frames[:2])
+        source = bytearray(prefix)
+        _, _, stream = witness.open_frames(source, PIN)
+        source.extend(self.raw[len(source):])
+        self.assertEqual(len(list(stream)), 2)
+
+        read = witness.open_frames
+
+        def extend(raw, *args):
+            source.extend(self.raw[len(source):])
+            return read(raw, *args)
+
+        source = bytearray(prefix)
+        with patch.object(witness, "open_frames", side_effect=extend):
+            result = proposal.verify(source, selected=3, expected=digest(prefix), fingerprint=PIN)
+        self.assertEqual(result.summary["transcriptSha256"], digest(prefix))
+        self.assertFalse(result.summary["complete"] or result.summary["ok"])
+
+    def test_projections_use_the_signed_registration_even_if_the_caller_edits_its_copy(self):
+        def project(start, line):
+            self.assertEqual(start, dict(context=[1]))
+            start["context"].clear()
+            begin = line.index(b'"events":[1]') + len(b'"events":')
+            return begin, begin + 3, 1
+
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "stream"
+            with exchange.journal(path, "example") as (pin, publish):
+                publish(dict(context=[1]))
+                publish(dict(events=[1]))
+                publish(dict(events=[1]))
+            frames = witness.open_frames(path.read_bytes(), pin, project=project)[2]
+            next(frames)[1]["context"].append(2)
+            self.assertEqual([item for _, item in frames], [(dict(events=None), 1)] * 2)
+
+    def test_export_uses_the_selected_report_bytes_only_after_confirmation(self):
+        for selected in (None, 1, 2, 3):
+            review = proposal.verify(self.raw, fingerprint=PIN, selected=selected, keep_bytes=True)
+            index = review.summary["selected"] - 1
+            self.assertEqual(review.report_bytes, encode(review.report))
+            self.assertEqual(digest(review.report_bytes), review.summary["attempts"][index]["reportSha256"])
+        partial = proposal.verify(b"".join(self.frames[:-1]), fingerprint=PIN, selected=3, keep_bytes=True)
+        self.assertIsNone(partial.report_bytes)
+        self.assertIsNone(partial.report)
+        with self.assertRaises(ValueError):
+            proposal.verify(self.raw + self.frames[0], selected=1, fingerprint=PIN, keep_bytes=True)
+        self.assertIsNone(proposal.verify(self.raw, fingerprint=PIN).report_bytes)

@@ -136,10 +136,11 @@ def _compare(compare, attempt, program, respond, reproduce, protocol, notify):
     from . import scope_review
     paths_pin = None
     if isinstance(compare, scope_review.Comparison):
-        report, sha, paths_pin = compare.witnessed(ask)
+        report, raw, paths_pin = compare.encoded(ask)
     else:
         report, _ = compare(ask)
-        sha = digest(encode(report))
+        raw = encode(report)
+    sha = digest(raw)
     protocol.report(number, sha)
     s, i = report["summary"], report["impact"]
     attempt.update(status="returned", reportSha256=sha, drift=i["drift"], controls=len(i["controls"]),
@@ -153,7 +154,7 @@ def _compare(compare, attempt, program, respond, reproduce, protocol, notify):
     if paths := report.get("paths"):
         attempt.update(scope_review.outcome(paths, pin=paths_pin))
     notify()
-    return report
+    return report, raw
 
 
 def _single(plan, signed=None):
@@ -180,11 +181,19 @@ def evaluate(plan, publish, respond, selected=None, reproduce=False, views=None)
 
 def attempts(cases, publish, respond, selected=None, reproduce=False, views=None, *,
              progress=None, stream=None, expect=None):
+    summary, displayed, _ = _attempts(cases, publish, respond, selected, reproduce, views,
+                                      progress=progress, stream=stream, expect=expect)
+    return summary, displayed
+
+
+def _attempts(cases, publish, respond, selected, reproduce, views, *,
+              progress, stream, expect, keep_bytes=False):
     if selected is not None and not 1 <= selected <= len(cases):
         raise ValueError("attempt outside the registered range")
     if reproduce and selected is None and len(cases) > 1:
         raise ValueError("choose --attempt when reproducing one of several candidates")
     attempts, programs, displayed, viewing = [], [], None, selected
+    encoded = None
     for number, (candidate, _) in enumerate(cases, 1):
         rebuilt, program = build(candidate["sources"])
         if rebuilt != candidate:
@@ -203,8 +212,8 @@ def attempts(cases, publish, respond, selected=None, reproduce=False, views=None
     for attempt, program, (_, compare) in zip(attempts, programs, cases, strict=True):
         number = attempt["number"]
         try:
-            report = _compare(compare, attempt, program, respond, reproduce and selected in (None, number),
-                              protocol, notify)
+            report, raw = _compare(compare, attempt, program, respond, reproduce and selected in (None, number),
+                                   protocol, notify)
         except MissingFrame:
             break
         except NoResponse:
@@ -215,6 +224,9 @@ def attempts(cases, publish, respond, selected=None, reproduce=False, views=None
             if number == selected or selected is None and displayed is None:
                 displayed = report
                 viewing = number
+                if keep_bytes:
+                    encoded = raw
+            del raw
     checked = [attempts[selected - 1]] if selected else attempts
     passed = all(a["status"] == "returned" and not (a["drift"] or a["controls"] or a["violations"]
                                                    or a["unexpected"] or a.get("failed") or a.get("lostWarnings")
@@ -224,7 +236,7 @@ def attempts(cases, publish, respond, selected=None, reproduce=False, views=None
                  for a in checked)
     summary = dict(attempts=attempts, complete=protocol.complete, matched=passed, ok=protocol.complete and passed,
                    scope=selected or "all", selected=viewing, reproduced=bool(reproduce and displayed))
-    return summary, displayed
+    return summary, displayed, encoded
 
 
 @dataclass(frozen=True)
@@ -235,6 +247,8 @@ class Inspection:
     evidence: dict
     plan: dict
     cases: list
+    # Retain only the selected report's original commitment input, on request.
+    report_bytes: bytes | None = None
 
 
 def inspect(raw, **options):
@@ -243,7 +257,8 @@ def inspect(raw, **options):
 
 
 def verify(raw, *, expected=None, fingerprint=None, publisher=None, openings=(), selected=None, reproduce=False,
-           views=None, single=False, page_sha=None, scope=None):
+           views=None, single=False, page_sha=None, scope=None, keep_bytes=False):
+    raw = witness.snapshot(raw)
     sha = digest(raw)
     if expected is not None and sha != expected:
         raise ValueError("source review differs from supplied digest")
@@ -252,12 +267,14 @@ def verify(raw, *, expected=None, fingerprint=None, publisher=None, openings=(),
     if fingerprint is not None:
         bundle._hex(fingerprint)
     source = witness.open_frames(raw, fingerprint)
-    review = _replay(source, publisher, openings, selected, reproduce, views, single, page_sha, scope)
+    review = _replay(source, publisher, openings, selected, reproduce, views, single, page_sha, scope,
+                     keep_bytes=keep_bytes)
     review.summary.update(transcriptSha256=sha, pinned=fingerprint is not None, filePinned=expected is not None)
     return review
 
 
-def _replay(source, publisher, openings, selected, reproduce, views, single, page_sha, scope, progress=None):
+def _replay(source, publisher, openings, selected, reproduce, views, single, page_sha, scope, progress=None,
+            *, keep_bytes=False):
     schema, key, frames = source
     from . import combination, repair, scope_review
     kinds = {repair.FRAME: "repair", combination.FRAME: "combined", scope_review.FRAME: "scoped"}
@@ -276,36 +293,30 @@ def _replay(source, publisher, openings, selected, reproduce, views, single, pag
         if encode(take()) != encode(expected):
             raise ValueError("signed request or report differs from the reconstructed review")
 
-    try:
-        plan = take()
-    except MissingFrame:
-        raise ValueError("missing source review registration") from None
-    if schema == FRAME:
-        signed, evidence = bundle.inspect(plan["package"], openings, publisher)
-        cases = _single(plan, signed)
-    elif schema == scope_review.FRAME:
+    if schema == scope_review.FRAME:
         if publisher is not None or openings:
             raise ValueError("the private page contains an unsigned history without openings")
-        if page_sha is not None and plan["pageSha256"] != page_sha:
-            raise ValueError("question review starts from another page")
-        if scope is not None and encode(scope) != encode(plan["scope"]):
-            raise ValueError("question review uses another selection")
-        cases, evidence = scope_review.prepare(plan)
-    elif schema == repair.FRAME:
-        cases, evidence = repair.prepare(plan, publisher=publisher, openings=openings)
+        plan, cases, evidence = scope_review.start(frames, page_sha, scope)
     else:
-        cases, evidence = combination.prepare(plan["parents"], publisher=publisher, openings=openings,
-                                               policy=plan.get("rules"))
-        if encode(plan) != encode(combination.registration(plan["parents"], cases)):
-            raise ValueError("combined registration differs from the derived programs")
-    summary, displayed = attempts(cases, None, lambda *_: take(), selected, reproduce, views,
-                                  progress=progress, stream=frames, expect=confirm)
+        plan = take()
+        if schema == FRAME:
+            signed, evidence = bundle.inspect(plan["package"], openings, publisher)
+            cases = _single(plan, signed)
+        elif schema == repair.FRAME:
+            cases, evidence = repair.prepare(plan, publisher=publisher, openings=openings)
+        else:
+            cases, evidence = combination.prepare(plan["parents"], publisher=publisher, openings=openings,
+                                                   policy=plan.get("rules"))
+            if encode(plan) != encode(combination.registration(plan["parents"], cases)):
+                raise ValueError("combined registration differs from the derived programs")
+    summary, displayed, encoded = _attempts(cases, None, lambda *_: take(), selected, reproduce, views,
+                                            progress=progress, stream=frames, expect=confirm, keep_bytes=keep_bytes)
     if schema != FRAME:
         summary[kinds[schema]] = True
     if next(frames, None) is not None:
         raise ValueError("unexpected frame after the registered attempts")
     summary["fingerprint"] = key
-    return Inspection(summary, displayed, evidence, plan, cases)
+    return Inspection(summary, displayed, evidence, plan, cases, encoded)
 
 
 def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=None, publisher=None,
@@ -329,6 +340,7 @@ def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=No
         nonlocal size, count
         limit = 64 << 20
         while raw := source.readline(limit + 1):
+            raw = witness.snapshot(raw)
             if len(raw) > limit or not raw.endswith(b"\n"):
                 raise ValueError("incomplete witness record or line over 64 MiB")
             transcript.update(raw)
@@ -482,7 +494,7 @@ def run(args, offline):
     review = verify(raw, expected=args.expect, fingerprint=args.expect_witness,
                     publisher=args.publisher, selected=args.attempt, reproduce=args.check_runner,
                     page_sha=args.expect_page, scope=selection,
-                    openings=[bundle.read(p) for p in args.open or []], views=views)
+                    openings=[bundle.read(p) for p in args.open or []], views=views, keep_bytes=args.json)
     summary, report, evidence = review.summary, review.report, review.evidence
     branch = comparison = None
     if args.example or (args.branch and not args.pick):
@@ -521,7 +533,8 @@ def run(args, offline):
         data = dict(proposal=summary, report=report, evidence=evidence)
         if branch:
             data["branch"] = branch
-        sys.stdout.buffer.write(encode(data) + b"\n")
+        parts = files.object_parts(data, report=review.report_bytes or b"null")
+        sys.stdout.buffer.writelines([*parts, b"\n"])
     else:
         if summary.get("scoped"):
             print("Original page · unsigned history · SHA-256", evidence["pageSha256"])

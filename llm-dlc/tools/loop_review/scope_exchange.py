@@ -76,10 +76,24 @@ def checked_page(data):
     return sha, pin, files.object_bytes(data, history=history, inputs=inputs)
 
 
-def _checked(data):
+def registration(frames):
+    """Keep the decoded registration paired with its own authenticated bytes."""
+    (_, plan), basis = frames.registration()
+    if not isinstance(plan, dict) or "page" not in plan:
+        raise ValueError("unexpected question review registration")
+    page = plan["page"]
+    if basis is None:
+        return plan, checked_page(page)
+    payload, history, inputs = basis
+    # Both inner digests, the history checks and page replay still apply.
+    sha, pin, _, _ = _checked(page, (history, inputs))
+    return plan, (sha, pin, bytes(payload))
+
+
+def _checked(data, basis=None):
     history, inputs = data["history"], data["inputs"]
     check_header(data, embedded=True)
-    h, i = encode(history), encode(inputs)
+    h, i = basis if basis is not None else (encode(history), encode(inputs))
     sha, pin = digest(h), digest(i)
     if sha != inputs["proof"]["historySha256"] or pin != data["scope"]["evidenceSha256"]:
         raise ValueError("embedded evidence differs from the selected history")

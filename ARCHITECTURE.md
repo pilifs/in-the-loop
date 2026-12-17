@@ -538,7 +538,12 @@ A warning checked without a worker plan cannot support a claim about the inbox. 
 When [an earlier exchange](llm-dlc/tools/loop_review/witness.md#older-exchanges) omitted the required argument type, the reader withholds the comparison and any dependent warning or inbox decision.
 The checkout’s [local witness](llm-dlc/tools/loop_review/exchange.py) signs the requested candidate order, starts and responses under a separate ephemeral key.
 The [offline verifier](llm-dlc/tools/loop_review/witness.py) checks the [exchange journal](llm-dlc/tools/loop_review/witness.md) against the exact review and leaves interrupted attempts unresolved.
-The reader verifies each record against the same canonical body bytes used for its signature.
+The [Rust bridge](engine/bridge/src/record.rs) checks the record shape, unsigned timestamp, exact sequence and previous digest with the [canonical reader](engine/src/canonical.rs).
+The host freezes mutable buffers before pinning and authenticates the original signed byte range with Ed25519.
+For projected turns the stream codec checks the omitted array and the projector receives a separate copy of the authenticated registration.
+The standalone reader and records deeper than 128 containers use the Python encoding check.
+The [question review reader](llm-dlc/tools/loop_review/scope_exchange.py) consumes the signed registration and its page and input spans together.
+It hashes the original values, validates the history and regenerates the page. For JSON output the [replay adapter](llm-dlc/tools/loop_review/proposal.py) keeps the selected confirmed report bytes until the last record has been checked.
 It reports the selected match separately from acceptance, which requires a complete registration.
 An absent answer and an oversized or malformed one have distinct outcomes.
 This is a local observation without independent host or provider attribution.

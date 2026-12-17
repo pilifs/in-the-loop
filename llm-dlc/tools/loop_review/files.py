@@ -63,6 +63,11 @@ def unpack(raw, expected=None):
 
 def object_bytes(fields, **encoded):
     """Join canonical JSON fragments by field, never by replacing marker text in a document."""
+    return b"".join(object_parts(fields, **encoded))
+
+
+def object_parts(fields, **encoded):
+    """Finish encoding all fields before returning parts for a single write or hash."""
     values = {key: encode(value) for key, value in fields.items() if key not in encoded}
     values.update(encoded)
     # Large pre-encoded arrays can be views of a bridge response. Copy
@@ -73,7 +78,7 @@ def object_bytes(fields, **encoded):
             parts.append(b",")
         parts.extend((encode(key), b":", values[key]))
     parts.append(b"}")
-    return b"".join(parts)
+    return parts
 
 
 def load(path, expected=None):

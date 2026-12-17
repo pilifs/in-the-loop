@@ -19,6 +19,10 @@ class Comparison:
         return dict(source, paths=result), rounds
 
     def witnessed(self, answer):
+        report, raw, paths_pin = self.encoded(answer)
+        return report, digest(raw), paths_pin
+
+    def encoded(self, answer):
         """The same verified rows occur in both the source and enclosing report."""
         source, _ = self.apply(answer)
         rows = encode(source["rows"])
@@ -26,7 +30,7 @@ class Comparison:
         paths_raw = encode(result)
         report = dict(source, paths=result)
         raw = files.object_bytes(report, rows=rows, paths=paths_raw)
-        return report, digest(raw), digest(paths_raw)
+        return report, raw, digest(paths_raw)
 
 
 def original(study, page, page_sha, *, payload=None):
@@ -42,9 +46,13 @@ def original(study, page, page_sha, *, payload=None):
 
 def bind(page, page_sha, scope):
     """Reproduce the actual starting page, then the possibly different selection returned by its reader."""
+    return _bind(page, page_sha, scope, scope_exchange.checked_page(page))
+
+
+def _bind(page, page_sha, scope, checked):
     if page["answers"] is not None:
         raise ValueError("start from a proposal page without implementation answers")
-    sha, pin, payload = scope_exchange.checked_page(page)
+    sha, pin, payload = checked
     parent, history, inputs = page["scope"], page["history"], page["inputs"]
     study = paths.Scope(history, sha, inputs, pin, parent["intent"], parent["branch"])
     initial, rule, _ = original(study, page, page_sha, payload=payload)
@@ -57,12 +65,27 @@ def bind(page, page_sha, scope):
 
 
 def prepare(plan):
-    if set(plan) != {"page", "pageSha256", "scope", "candidates"}:
+    return _prepare(plan, None)
+
+
+def start(frames, page_sha, scope):
+    plan, checked = scope_exchange.registration(frames)
+    if page_sha is not None and plan["pageSha256"] != page_sha:
+        raise ValueError("question review starts from another page")
+    if scope is not None and encode(scope) != encode(plan["scope"]):
+        raise ValueError("question review uses another selection")
+    return plan, *_prepare(plan, checked)
+
+
+def _prepare(plan, checked):
+    if not isinstance(plan, dict) or set(plan) != {"page", "pageSha256", "scope", "candidates"}:
         raise ValueError("unexpected question review registration")
     candidates = plan["candidates"]
     if not isinstance(candidates, list) or not 1 <= len(candidates) <= witness.MAX_ATTEMPTS:
         raise ValueError(f"register between one and {witness.MAX_ATTEMPTS} candidates")
-    _, compare = bind(plan["page"], plan["pageSha256"], plan["scope"])
+    if checked is None:
+        checked = scope_exchange.checked_page(plan["page"])
+    _, compare = _bind(plan["page"], plan["pageSha256"], plan["scope"], checked)
     evidence = dict(pageSha256=plan["pageSha256"], scopeSha256=digest(encode(plan["scope"])))
     return [(candidate, compare) for candidate in candidates], evidence
 

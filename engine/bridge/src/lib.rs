@@ -16,6 +16,7 @@ mod feed;
 mod inbox;
 mod limits;
 mod observations;
+mod record;
 mod replica;
 mod transfer;
 
@@ -666,12 +667,14 @@ pub unsafe extern "C" fn itl_read_v1(
             Stream(Option<&'a str>),
             Groups,
             Basis,
+            Witness(u64, Option<&'a str>),
             Delivery(u64, replica::Read),
         }
         let data = match serde_json::from_slice(op).ok()? {
             Read::Stream(resume) => observations::project(line, resume),
             Read::Groups => observations::groups(line),
             Read::Basis => observations::basis(line),
+            Read::Witness(next, prior) => record::witness(line, next, prior),
             Read::Delivery(handle, command) => {
                 let table = REGISTRY.lock().ok()?.tables.get(&handle)?.clone();
                 let Prepared::Replica(driver) = table.as_ref() else { return None };

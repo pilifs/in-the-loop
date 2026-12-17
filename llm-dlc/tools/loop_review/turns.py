@@ -59,8 +59,7 @@ def arguments(p):
 
 def inspect(raw):
     """A valid start on its own says nothing about dispatch or completion."""
-    if isinstance(raw, bytearray):
-        raw = bytes(raw)
+    raw = witness.snapshot(raw)
     project = protocol.project if native.library() else None
     _, signer, frames = witness.open_frames(raw, schema=protocol.FRAME, project=project)
     started, start = next(frames)
