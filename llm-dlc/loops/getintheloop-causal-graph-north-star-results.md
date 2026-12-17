@@ -175,3 +175,23 @@ A one-job control used a recorded limit of negative zero, a ceiling of positive 
 The legacy comparison counted the request as both preserved and open.
 The assessment checks the effective baseline request separately and rejects that contradiction.
 With matching signs the consistency check passes. The signed input control also rejects projected fields without their package and any change to the signed evidence.
+
+## Why did the capacity review lose forty conflicts?
+
+The [eight-worker comparison](../tools/loop_review/capacity.md#reproduce-the-source-coverage-on-another-checkout) on `0f2fbeba6f18` includes 4,038 jobs.
+Runner commits outside its ancestry account for all 408 additional unavailable versions on a second checkout.
+The [pinned map](../tools/loop_review/examples/capacity-runners.json) groups those 118 revisions by 23 identical source inventories.
+The other 181 named revisions were available directly.
+
+| Import | Matched | Mismatch | Unavailable | No local receipt | Identified conflicts | Minimum including ties |
+|---|---:|---:|---:|---:|---:|---:|
+| Direct sources on the selected ancestry | 717 | 24 | 3,139 | 158 | 52 | 87 |
+| Same objects with an explicit mapping | 1,121 | 28 | 2,731 | 158 | 83 | 127 |
+| Direct check with all original sources | 1,121 | 28 | 2,731 | 158 | 83 | 127 |
+
+A separate local Git repository contained the 8,544 ancestral commits and only the required trees and blobs.
+It used an empty home, no alternates, no remotes, no private refs and the Python reader.
+Direct capture reproduced `1dfd5632aebeb14710f498e68e5d9c70034eaece0e772e0255165a4587ad6214`.
+With the map, its imported history was byte-identical to the complete checkout's direct import.
+Both and a detached zipapp reproduced report `4cfd713d9a5898c53008a264df999a34b45e7374f0653b8b2cfa79c6b376c2b1`.
+The missing originals' equality is attested. No new reservations or execution outcomes were observed.

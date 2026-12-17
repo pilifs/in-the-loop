@@ -10,6 +10,11 @@ def arguments(cmd):
     cmd.add_argument("history", type=Path, nargs=None if PORTABLE else "?", help="a private admissions or capacity history")
     if not PORTABLE:
         cmd.add_argument("--rev", help="import this exact commit with its runner versions")
+        maps = cmd.add_mutually_exclusive_group()
+        maps.add_argument("--runner-map", type=Path, help="permit pinned ancestor inventories for absent runner commits")
+        maps.add_argument("--write-runner-map", type=Path, help="record equal runner inventories from complete local sources")
+        cmd.add_argument("--expect-map", metavar="SHA256", help="required independent digest of --runner-map")
+        cmd.add_argument("--source-report", type=Path, help="save direct, attested and unavailable runner revisions")
         cmd.add_argument("--save", type=Path, help="save the private import with version checks")
         cmd.add_argument("--package", type=Path, help="save the private history, reader and comparison as a ZIP")
     cmd.add_argument("--sweep", type=Path, help="compare a JSON array of local ceilings on one history")
@@ -82,7 +87,7 @@ def _views(comparison, report, fork=None):
     return views
 
 
-def _page(data, comparison, report, export, html, fork, selected):
+def _page(data, comparison, report, export, html, fork, selected, sources=None, mapping=None):
     from . import capacity_page
     views = _views(comparison, report, fork)
     # Share observations across plans. The browser selects the reader's
@@ -92,7 +97,8 @@ def _page(data, comparison, report, export, html, fork, selected):
     for row in report["rows"]:
         k = row["id"]
         fact, worker = facts[k], data["inputs"].get(k, {}).get("worker") or {}
-        evidence[k] = dict(source=row["source"],
+        origin = (sources["revisions"].get(fact.get("runnerCommit")) or {}) if sources else {}
+        evidence[k] = dict(source=row["source"], origin=origin.get("basis"), ancestor=origin.get("ancestor"),
                            **{field: fact.get(field) for field in ("id", "admittedAt", "startedAt", "finishedAt",
                                                                    "runnerCommit", "runnerDigest", "status", "purpose")},
                            **{field: worker.get(field) for field in ("jobCpus", "jobMemoryBytes", "assignment", "capacity")})
@@ -108,7 +114,12 @@ def _page(data, comparison, report, export, html, fork, selected):
                 variants.append(change)
             indices.append(index)
         v["indices"] = indices
-    page = capacity_page.render(views, evidence, variants, selected).encode()
+    basis = "Detached inventory. The source of each version entry is unchecked."
+    if sources:
+        count = sum(r["jobs"] for r in sources["revisions"].values() if r["basis"] == "attested")
+        basis = (f"{count:,} jobs rely on an attested mapping to ancestor files." if count else
+                 "Available inventories were checked directly at their named revisions.")
+    page = capacity_page.render(views, evidence, variants, selected, basis).encode()
     if html:
         files.put(html, page)
     if export:
@@ -119,7 +130,17 @@ def _page(data, comparison, report, export, html, fork, selected):
                 "Other reservations are held fixed. The observed peaks can underestimate what a job needs.", ""]
         for v in views:
             text.extend([v["label"], v["command"], ""])
-        raw = portable.archive({"reader.pyz": portable.reader(), "review.html": page,
+        provenance = {}
+        if sources:
+            provenance["sources.json"] = encode(sources) + b"\n"
+            text.extend(["Source basis for each original runner is in sources.json.",
+                         "Attested entries assume the equality in runner-map.json. Recheck with the source checkout."])
+            if mapping:
+                from . import runner_map
+                provenance["runner-map.json"] = runner_map.render(mapping)
+        else:
+            text.append("Detached version inventory. The origin of each source match is unknown.")
+        raw = portable.archive({**provenance, "reader.pyz": portable.reader(), "review.html": page,
                                 "jobs.loop": report["historySha256"].encode() + b"\n" + encode(data) + b"\n",
                                 "README.txt": "\n".join(text).encode()})
         files.put(export, raw)
@@ -192,12 +213,36 @@ def run(args, offline):
     revision, save, export = (getattr(args, k, None) for k in ("rev", "save", "package"))
     if bool(revision) == bool(args.history) or save and not revision:
         raise ValueError("supply a history or --rev with optional --save")
+    load, expected, write, output = (getattr(args, k, None) for k in
+                                     ("runner_map", "expect_map", "write_runner_map", "source_report"))
+    if (load is None) != (expected is None):
+        raise ValueError("use --runner-map with --expect-map SHA256")
+    if not revision and (load or write or output):
+        raise ValueError("runner source checks need --rev")
+    sources = mapping = None
     if revision:
-        from . import admission_capture
-        data = admission_capture.at(revision, include_capacity=True)
-        sha = digest(encode(data))
+        from . import admission_capture, runner_map
+        data, sources, mapping = admission_capture.capacity_at(
+            revision, mapping=runner_map.load(load, expected) if load else None, record=bool(write))
+        sha = sources["historySha256"]
+        rows = sources["revisions"]
+        for kind in ("direct", "attested", "unavailable"):
+            keys = sorted(k for k in rows if rows[k]["basis"] == kind)
+            if keys:
+                jobs = sum(rows[k]["jobs"] for k in keys)
+                print(f"Runner inventories · {len(keys)} {kind} for {jobs} jobs", file=sys.stderr)
+                if kind == "unavailable":
+                    print("First unavailable revision ·", keys[0],
+                          "· see --source-report for all revisions", file=sys.stderr)
+        if mapping:
+            print("Runner map SHA-256", sources["mapSha256"], file=sys.stderr)
+        if write:
+            files.put(write, runner_map.render(mapping))
+        if output:
+            files.put(output, encode(sources) + b"\n")
     sys.addaudithook(offline)
     if not revision:
+        print("Detached version inventory · original runner sources unchecked", file=sys.stderr)
         data, sha = files.read(args.history)
         if digest(encode(data)) != sha:
             raise ValueError("expected a canonical capacity history")
@@ -260,7 +305,7 @@ def run(args, offline):
     if save:
         files.save(save, data)
     if args.html or export:
-        _page(data, comparison, parent, export, args.html, fork, selected)
+        _page(data, comparison, parent, export, args.html, fork, selected, sources, mapping)
     if args.require_preserved and not coverage["ok"]:
         print("Preservation unconfirmed ·", coverage["preserved"], "of", coverage["total"],
               "outside scope established ·", s["violations"], "baseline violations", file=sys.stderr)

@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T16:06:45.072Z",
-  "duration_seconds": 4370,
+  "ended": "2026-12-17T16:18:04.428Z",
+  "duration_seconds": 5050,
   "stats": {
-    "turns": 2,
-    "api_calls": 358,
-    "tool_calls": 669,
-    "tool_errors": 10,
-    "compactions": 1,
+    "turns": 3,
+    "api_calls": 411,
+    "tool_calls": 749,
+    "tool_errors": 12,
+    "compactions": 2,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 612808,
-      "output_tokens": 140354,
-      "cache_read_input_tokens": 74786976,
+      "input_tokens": 760265,
+      "output_tokens": 161960,
+      "cache_read_input_tokens": 80458276,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 342,
-    "Bash": 304,
+    "exec": 384,
+    "Bash": 339,
     "apply_patch": 16,
-    "spawn_agent": 4,
+    "spawn_agent": 7,
     "followup_task": 3
   },
   "files_touched": [
@@ -67,24 +67,38 @@
     {
       "index": 1,
       "started": "2026-12-17T15:33:57.280Z",
-      "ended": "2026-12-17T16:06:45.072Z",
+      "ended": "2026-12-17T16:09:13.248Z",
       "turns": 1,
-      "api_calls": 167,
+      "api_calls": 169,
       "usage": {
-        "input_tokens": 259650,
-        "output_tokens": 60900,
-        "cache_read_input_tokens": 27947109,
+        "input_tokens": 261330,
+        "output_tokens": 64535,
+        "cache_read_input_tokens": 28477514,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 264636
+      "peak_context_tokens": 266297
+    },
+    {
+      "index": 2,
+      "started": "2026-12-17T16:09:13.257Z",
+      "ended": "2026-12-17T16:18:04.428Z",
+      "turns": 1,
+      "api_calls": 51,
+      "usage": {
+        "input_tokens": 145777,
+        "output_tokens": 17971,
+        "cache_read_input_tokens": 5140895,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 150787
     }
   ],
   "log": {
-    "sha256": "af2cdd873e17afcf494e8c1cfd52e8804488ddb38c3d5b6a85eb974b47e63bb7",
-    "bytes": 5082623,
-    "lines": 2925,
+    "sha256": "4c1542fbaeb343f56ffd2a6bfdb7944d12c8f5509a687b8298b63ca844373422",
+    "bytes": 6249516,
+    "lines": 3326,
     "gzip_bytes": null,
-    "cutId": "c16837797bb93c525db0ace52a00b24419df087f9e093c41c806908a353cbc7d",
+    "cutId": "6013a3224e0c9f09fdae1abc8efdc6f636bd2e825d17f2f830fae710118d73b0",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -169,6 +183,14 @@
       "summary": "Bind time assessments to the reader and separate review requirements",
       "body": "Keep v1 receipts readable and add an optional reassessment of both original histories and signed packages. Verify the time policy by scalar replay and bind the interpretation sources. Check consistency, intended scope, baseline coverage, settled outcomes and preservation separately. Reject a worker request identity mismatch even where legacy comparison treats opposite signs of zero as equal.\n\nThe 419 selected tests passed. Forced Rust and Python runs each passed 83 focused tests, the external guards and the historical graph check. Both readers and an isolated zipapp produced identical assessments of 4,031 jobs and a signed control. The original proposal was in scope with 1,949 worker outcomes open and 306 missing budgets. A changed assessment pin, altered signed inputs and the request for settled outcomes were refused.",
       "log_sha256": "af2cdd873e17afcf494e8c1cfd52e8804488ddb38c3d5b6a85eb974b47e63bb7"
+    },
+    {
+      "change_id": "zwostuyqrskqwwlsxwyvlvslwyktnpxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reproduce capacity coverage with pinned runner inventories",
+      "body": "Record complete matching source layouts and verify the reachable files before using an absent runner's mapping. Keep direct, attested and unavailable sources separate while preserving the original report digest. On an isolated repository the 4,038-job minimum went from 87 to the original 127 conflicts and the private import matched the direct one byte for byte. The offline reader repeated the report. All 538 selected tests passed.",
+      "log_sha256": "4c1542fbaeb343f56ffd2a6bfdb7944d12c8f5509a687b8298b63ca844373422"
     }
   ],
   "logs": {
@@ -259,6 +281,15 @@
       "lines": 2925,
       "gzip_bytes": null,
       "cutId": "c16837797bb93c525db0ace52a00b24419df087f9e093c41c806908a353cbc7d",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "4c1542fbaeb343f56ffd2a6bfdb7944d12c8f5509a687b8298b63ca844373422": {
+      "url": null,
+      "bytes": 6249516,
+      "lines": 3326,
+      "gzip_bytes": null,
+      "cutId": "6013a3224e0c9f09fdae1abc8efdc6f636bd2e825d17f2f830fae710118d73b0",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

@@ -33,7 +33,7 @@ def project(job, receipt):
     return row
 
 
-def at(revision, promotion=None, *, include_capacity=False):
+def _capture(revision, promotion):
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("supply an exact factory commit")
     tree = capture.LocalTree(ROOT, revision)
@@ -47,18 +47,39 @@ def at(revision, promotion=None, *, include_capacity=False):
     history = capture.capture(tree, observe=observe)
     data = dict(schema=HISTORY, history=history, inputs=inputs,
                 promotion=published.attest(history, promotion) if promotion else None)
+    return tree, data
+
+
+def at(revision, promotion=None, *, include_capacity=False):
     if include_capacity:
-        from . import capacity_versions
-        # One pass through runner revisions supplies both projections. Keep
-        # the narrower original set of admission keys in the signed input.
-        commits = sorted({f["runnerCommit"] for f in history["jobs"] if f.get("runnerCommit")})
-        index = capacity_versions.inventories(tree, commits, sources=(worker_version.SCHEDULER,))
-        data["capacityVersions"] = {k: index[k][1] if k in index else capacity_versions.project(None) for k in commits}
-        data["versions"] = {k: worker_version.project(index[k][0] if k in index else None)
-                            for k in _consumers(history, inputs)}
-    else:
-        data["versions"] = runner_versions(tree, history, inputs)
+        return capacity_at(revision, promotion)[0]
+    tree, data = _capture(revision, promotion)
+    data["versions"] = runner_versions(tree, data["history"], data["inputs"])
     return data
+
+
+def capacity_at(revision, promotion=None, *, mapping=None, record=False):
+    from . import capacity_versions, runner_map
+    tree, data = _capture(revision, promotion)
+    history = data["history"]
+    # Both projections retain the original commit keys and v1 encoding.
+    commits = sorted({f["runnerCommit"] for f in history["jobs"] if f.get("runnerCommit")})
+    index = capacity_versions.inventories(tree, commits, sources=(worker_version.SCHEDULER,))
+    mapped = {}
+    if mapping is not None:
+        mapped = runner_map.resolve(tree, commits, index, mapping)
+        index.update({key: item for key, (_, item) in mapped.items()})
+    data["capacityVersions"] = {k: index[k][1] if k in index else capacity_versions.project(None) for k in commits}
+    data["versions"] = {k: worker_version.project(index[k][0] if k in index else None)
+                        for k in _consumers(history, data["inputs"])}
+    pin = digest(encode(data))
+    if mapping is not None and pin != mapping["historySha256"]:
+        raise ValueError("reconstructed history differs from the runner map")
+    if record:
+        if mapping is not None:
+            raise ValueError("record only from direct runner sources")
+        mapping = runner_map.build(tree, commits, index, pin)
+    return data, runner_map.report(data, pin, index, mapped, mapping), mapping
 
 
 def _consumers(history, inputs):

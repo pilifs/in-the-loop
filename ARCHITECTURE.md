@@ -749,6 +749,9 @@ The [worker CLI](llm-dlc/tools/loop_review/worker_cli.py) exports the reader, hi
 `loop.py simulate` [generates schedules](llm-dlc/tools/loop_review/worker_simulation.py) to check the reader with delayed releases and missing evidence against known occupancy.
 [Capacity review](llm-dlc/tools/loop_review/capacity.md) combines all three local limits and the runner’s original physical memory checks.
 The [capacity version reader](llm-dlc/tools/loop_review/capacity_versions.py) identifies recognized gate implementations from the same source inventory used for admissions, without loading old code.
+The [runner map](llm-dlc/tools/loop_review/runner_map.py) records identical inventories on reachable ancestors for runner commits outside the selected revision's ancestry.
+An explicit map and digest allow a missing original to use those sources. The importer checks both code inventories and the final history digest, retaining the named revision.
+The separate source report distinguishes direct checks, attested mappings and unavailable inventories. A detached v1 history alone cannot identify that basis.
 The [scoped contract](llm-dlc/tools/loop_review/capacity.md#recognize-a-runner-after-a-collector-change) can recognize the admission path across separate collector and resolver edits.
 The [time audit](llm-dlc/tools/loop_review/audit_capture.py) recognizes the complete-clock caller through that same contract and retains the distinct caller and runner digests.
 It validates offline histories, including shared measurements, before counting any match.

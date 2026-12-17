@@ -243,15 +243,38 @@ These exclusions apply only to recognition of the rules. The exact inventory sti
 A loadable workload whose module name starts with `test_` leaves that revision unverified because the runner excludes those files from its digest.
 An unsupported combination remains unverified. A detached reader can repeat the decisions but cannot check the source tree.
 
-To check the seven later observations on the landed history, run
+## Reproduce the source coverage on another checkout
+
+Of 299 runner commits named at this revision, 118 are outside its ancestry.
+The [runner map](examples/capacity-runners.json) identifies 23 matching inventories on that ancestry.
+Accept the recorded equality for missing originals by using both map arguments below.
+Omit both for a direct check only. The import reports absent revisions before checking the report digest.
+Use an unused path with `--source-report FILE` for the full list and the job counts by original revision.
+
+To check the seven later observations from the repository root, run
 
 ```sh
 python3 "$tool" capacity --rev 0f2fbeba6f1805649048ad736df0a88d78c3f20c \
   --workers 8 --cpus 12 --memory-gib 48 --require-source --allow test \
+  --runner-map llm-dlc/tools/loop_review/examples/capacity-runners.json \
+  --expect-map 2f2702c4af9d421458427896725b33a520eba46591dc505fd07944bbe2e77371 \
   --expect 4cfd713d9a5898c53008a264df999a34b45e7374f0653b8b2cfa79c6b376c2b1
 ```
 
 All seven have a matching source and only clock evidence. The tighter ceilings leave all seven decisions open.
+
+A checkout with every original can generate its own map with `--write-runner-map FILE` in place of both map arguments.
+The [builder](runner_map.py) compares the complete lists of source names, blob IDs and lengths.
+Any original present during import must pass its own checks, even with a map.
+Each mapped tree must remain reachable, with both core and expanded inventories matching the recorded SHA-256 values.
+The mapping covers precisely the out-of-ancestry runner revisions and pins the complete resulting history.
+The receipt must still name a matching runner digest and recognized gate to qualify under `--require-source`.
+The link from a missing revision to its ancestor remains an assumption.
+
+The original v1 history and report keep their digests.
+Keep the source report separately when saving an import with `--save`.
+A package built during import includes the report in `sources.json` and any map in `runner-map.json`.
+Check the package digest independently. A detached comparison repeats the projected calculation without checking Git.
 
 ## Evidence for an admission
 
