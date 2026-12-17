@@ -688,3 +688,28 @@ Ten subsequent attempts offered three different file contents, some with earlier
 Across 300 selections the CLI and the Python trial agreed on 244 accepted comparisons, including 132 with multiple pairs.
 Both refused the other 56. Accepted results agreed on first edits, affected outcomes, transferred and different bytes, and regained support.
 Both clients use the Rust index. Python independently checks each accepted comparison by topological replay.
+
+## How much separation is enough?
+
+The [programmable search](../../engine/python/README.md#can-we-isolate-all-ten-edits-outside-pulsar) asks a stricter question on the same verified session.
+The 627-pair solution leaves the nine Pulsar citations exposed to positions 1, 3, 6, 10, 11 and 13.
+Positions 3 and 11 are Pulsar itself. Require isolation from every other repository and the answer changes.
+
+| Sessions | Distinct partitions | Separate all ten non-Pulsar edits | Fewest pairs under that requirement |
+|---:|---:|---:|---:|
+| 1 | 1 | 0 | Infeasible |
+| 2 | 31 | 1 | 904 |
+| 3 | 90 | 15 | 471 |
+| 4 | 65 | 25 | 344 |
+| 5 | 15 | 10 | 286 |
+| 6 | 1 | 1 | 266 |
+
+All 52 feasible partitions separate Pulsar, reopen 168 linked claims at adoption and retain support for all six linked refutations.
+A minimum with three sessions places Commons Pool, Hadoop and Resilience4j together, Vert.x and JUnit together, and Pulsar alone.
+This search holds each repository in one conversation across both rounds and assumes equal weight per launch.
+It leaves the price of another conversation and the quality of the new answers open.
+
+An independent reverse traversal checked all 2,487,156 memberships across 203 partitions, 12 edits and 1,021 linked claims.
+Withholding the retry leaves the nine links incomplete. Protecting against position 11 itself is infeasible.
+One unavoidable path passes through the earlier Pulsar job, the return on leg 2 and the replacement job.
+No rearrangement of conversation edges removes those worker inputs.

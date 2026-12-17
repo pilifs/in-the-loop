@@ -542,6 +542,58 @@ Keep the page private. It includes case names, historical statements, dependency
 Rebuild it with the trusted local script to check its presentation against the original evidence.
 The [results](../../llm-dlc/loops/getintheloop-causal-graph-north-star-results.md) include coverage and the independent history pin.
 
+### Can we isolate all ten edits outside Pulsar?
+
+The proposed Apache split still exposes the nine Pulsar citations to changes in Commons Pool and Hadoop.
+What grouping would insulate the nine from **every** effort edit on another repository?
+Try a wider question on the same publication inventory.
+Use the files from [the session comparison](#compare-the-factory-policies) with `itl.py`, `session_review.py` and the installed binary.
+Pass the independent session digest as `PIN` in the environment. No additional factory inputs are needed.
+
+```python
+import os
+from collections import Counter
+from pathlib import Path
+from itl import History
+from session_review import replay
+
+session, _ = replay(Path("."), expected=os.environ["PIN"])
+turns = {t["id"]: t["repository"] for t in session["turns"]}
+edits = {t["id"]: [t["id"]] for t in session["turns"] if "branch" in t}
+outside = [k for k in edits if turns[k] != "apache/pulsar"]
+citations = set(session["citations"])
+
+def assignments(repos, labels=()):
+    # A new group takes the next unused label. This visits each partition once.
+    if len(labels) == len(repos):
+        yield dict(zip(repos, labels))
+    else:
+        for i in range(len(set(labels)) + 1):
+            yield from assignments(repos, labels + (str(i),))
+
+with History.restore(Path("publication.json").read_bytes(), expected=session["history"]) as h:
+    tested, feasible, best = Counter(), Counter(), {}
+    for groups in assignments(sorted(set(turns.values()))):
+        split = h.partition(turns, group_by=lambda n: groups[turns[n.id]],
+                            keep=session["keep"], edits=edits)
+        count = len(set(groups.values()))
+        tested[count] += 1
+        if citations & split.incomplete or any(citations & split.exposed(k) for k in outside):
+            continue
+        feasible[count] += 1
+        summary = split.summary()
+        pairs = summary["pairs_after"]
+        if count not in best or pairs < best[count][0]:
+            best[count] = pairs, summary["migration"]["reopened"], groups
+    for count in sorted(tested):
+        print(count, tested[count], feasible[count], best.get(count))
+```
+
+One conversation cannot meet this requirement. The only feasible two-session split gives Pulsar its own conversation.
+A third session allows fifteen groupings. The best of those has 471 edit and claim pairs, with the same 168 historical claims reopened at adoption.
+The search gives no price to another session. To test an omission, pass `withhold=["job/" + next(iter(session["citations"].values()))["job"]]` to `partition`.
+The missing retry prevents any design from passing the completeness check.
+
 ### Draft the citations with the final review held back
 
 To include the historical files, add `--handoff` to the factory export. This needs the local Git objects.
