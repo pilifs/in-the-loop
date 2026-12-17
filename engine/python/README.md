@@ -91,7 +91,22 @@ The journal supplies the order and eligible observations. You can inspect `h.cho
 For custom histories, `pass_bytes=True` creates a file observation named `bytes/CHOICE` from the selected `bytes/CANDIDATE` artifact.
 Those artifacts must depend on their respective candidates.
 When the choice changes, independently observed matching bytes can preserve file consumers.
-A transfer needing another transfer first stays outside this comparison.
+Suppose two setups produce identical bytes. Two checkers consume those bytes and each produces the same summary.
+Changing both picks preserves the final summary check when each selection can be recomputed from supported inputs.
+If either checker also relies on which setup won, that later decision stays open.
+
+The engine follows chains in dependency order. A transfer must have its own source and all the evidence for choosing that source.
+No set of matching hashes can establish a circular dependency. A changed source without matching evidence leaves the path open.
+Use `review.impact.transferred` to inspect each equality and `review.impact.support(claim)` to trace the resulting file inputs.
+Keep the full selection receipt to check the decisions that made those transfers possible.
+For histories with several choices passing bytes, v3 selection receipts check chained transfers by default.
+Use `h.reselect("listed", chain=False)` to ask the original, more conservative question that only compares independently available outputs.
+Earlier v1 and v2 receipts still use their original rule.
+
+Explicit `h.fork(..., replace=...)` proposals may also use a source restored by another match.
+Every proposed comparison must still have a changed input after the other transfers.
+For example, if `bytes/check` relies only on a now restored setup, it no longer needs replacement.
+Remove that redundant pair. Missing evidence on either side of a proposed transfer still prevents it.
 
 ## Wait for a pending result
 

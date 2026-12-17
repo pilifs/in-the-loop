@@ -402,3 +402,22 @@ The updated inventory has SHA-256 `60424b50c8b9958fc422ebbf97620750ca9de51f6a9f9
 The waiting comparisons have SHA-256 `f7002226138eeef4e45c4bc0ce616bb252baa1d726292fdb52f9cc71fc052059`.
 In eleven local repetitions the median capture and open was 113.24 ms, first checked ordering proposal 0.90 ms and the four waiting scenarios with replay 39.06 ms.
 A separate replay of the entire saved comparison from a pinned inventory took 47.93 ms. The timings exclude rendering and worker execution.
+
+## How far can a matching output propagate?
+
+A [chain of choices](../../engine/python/README.md#which-candidate-could-change-the-decision) changed winners at each of 4,000 stages.
+Both candidates at every later stage read just the preceding selected bytes. At each stage the two observations had the same digest.
+The earlier comparison kept one file check and reopened 7,999 outcomes.
+Checking the inputs again under the observed matches kept all 4,000 file checks.
+All 4,000 identity consumers still needed fresh support. The original independent-only receipt replayed unchanged on a three-stage control.
+
+A release run took 136 ms to prepare and open the 4,000-stage inventory from typed records.
+The complete checked comparison took 139 ms and generating and replaying its receipt took 155 ms more.
+The two graph readers agreed with a separate forward calculation on 40 generated graphs of 150 choices each.
+Across their 12,000 claims, 11,406 reopened, 586 retained support and eight were unknown.
+There were 7,832 incomplete claims including overlaps, 360 matching transfers and 78 known mismatches.
+The exercise included file and context joins, failed observations and unrelated inputs. No worker ran.
+
+The [CLI test](../../engine/cli/tests/adoption.rs) rechecked two selections on a copied history.
+The [recipient test](../../engine/python/check_queries.py) hid an observation behind two transfers. Both became unverified.
+Opening the missing observation restored both. Circular replacements and transfers based on a still-open choice were refused.

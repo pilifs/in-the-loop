@@ -158,6 +158,70 @@ def check_choices(binary):
             assert restored.check(tied.receipt(), expected=tied.question).question == tied.question
 
 
+def check_chained_choices(binary):
+    from itl_share import Review, read
+    def artifact(key, needs, pin="a"):
+        return Node("bytes/" + key, needs, kind="artifact", sha256=pin * 64)
+    nodes = [Node("A"), Node("B"), artifact("A", ["A"]), artifact("B", ["B"]),
+             Node("C", ["bytes/P"]), Node("D", ["bytes/P"]), artifact("C", ["C"]), artifact("D", ["D"]),
+             Node("check", ["bytes/Q"]), Node("mixed", ["Q", "bytes/Q"])]
+    picks = [Choice("Q", [("D", 2), ("C", 1)], pass_bytes=True),
+             Choice("P", [("B", 2), ("A", 1)], pass_bytes=True)]
+    claims = [Claim(k, [k]) for k in ("check", "mixed")]
+    def history(inputs):
+        return History(inputs, claims, choices=picks, revision="chain", binary=binary)
+    with history(nodes) as h:
+        old = h.reselect("listed", chain=False)
+        new = h.reselect("listed")
+        assert old.impact.status("check") == "reopened"
+        assert new.impact.status("check") == "supported"
+        assert new.impact.status("mixed") == "reopened"
+        assert new.impact.transferred == (("bytes/P", "bytes/B"), ("bytes/Q", "bytes/D"))
+        assert new.impact.first == {"P", "Q"}
+        assert {n.id for n in new.impact.support("check")} == {
+            "B", "bytes/B", "bytes/P", "D", "bytes/D", "bytes/Q", "check"}
+        for result in [old, new]:
+            assert h.check(result.receipt(), expected=result.question).receipt() == result.receipt()
+        refused(lambda: h.check(old.receipt(), expected=new.question))
+        assert not h.reselect("listed", withhold=["B"]).impact.transferred
+        assert not h.reselect("listed", withhold=["bytes/B"]).impact.transferred
+        assert h.reselect("listed", withhold=["D"]).impact.transferred == (("bytes/P", "bytes/B"),)
+        assert new.impact.receipt() == h.fork(["P", "Q"], replace=dict(new.impact.transferred)).receipt()
+        refused(lambda: h.fork(["P", "Q"], replace={"bytes/P": "bytes/D", "bytes/Q": "bytes/B"}))
+        refused(lambda: replace(new.impact, replacements=(("bytes/P", "bytes/D"),)).verify())
+        # A bad optimization that misses a restorable file must fail even
+        # when its own (more conservative) graph is internally consistent.
+        send = h._send
+        def conservative(packet):
+            data = send(packet)
+            if "choices" in packet:
+                data["transferred"].pop()
+            return data
+        h._send = conservative
+        refused(lambda: h.reselect("listed"))
+        h._send = send
+    changed = [replace(n, needs=("P",)) if n.id == "D" else n for n in nodes]
+    with history(changed) as mixed:
+        review = mixed.reselect("listed")
+        assert review.decisions["Q"].status == "unknown"
+        assert review.impact.status("check") == "reopened"
+    # The second transfer introduces the first target as a prerequisite
+    # outside the protected claim's original ancestry.
+    nodes = [Node("edit"), Node("other"), artifact("x", ["edit"]), artifact("y", ["other"]),
+             artifact("a", ["bytes/y"]), Node("observation"), artifact("b", ["observation"])]
+    with History(nodes, [Claim("file", ["bytes/x"])], revision="branch", binary=binary) as h:
+        impact = h.fork(["edit", "other"], replace={"bytes/x": "bytes/a", "bytes/y": "bytes/b"}).verify()
+        shared = Review(impact, protect=["file"])
+        assert set(shared.slots) == h.nodes.keys()
+        raw = shared.export(reveal=shared.slots.keys() - {"observation"})
+        with read(raw, expected=shared.pin, binary=binary) as v:
+            assert len(v.unverified) == 2
+            assert "c0" in v.history.claims and v.impact.status("c0") == "reopened"
+            assert v.summary()["selected"]["incomplete"] == 1
+        with read(raw, expected=shared.pin, disclosures=[shared.disclose(["observation"])], binary=binary) as v:
+            assert not v.unverified and v.impact.status("c0") == "supported"
+
+
 def check_arrivals(binary):
     names = ("preferred", "middle", "failed", "never", "first")
     nodes = [Node(k) for k in names] + [Node("done/" + k, [k]) for k in names[:-1]]
@@ -526,6 +590,7 @@ if __name__ == "__main__":
         check_plans(sys.argv[1])
         check_choices(sys.argv[1])
         check_arrivals(sys.argv[1])
+        check_chained_choices(sys.argv[1])
         check_sharing(sys.argv[1])
         check_caps(sys.argv[1])
         check_exported_limits(sys.argv[1])

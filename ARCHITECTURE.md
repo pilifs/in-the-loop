@@ -295,6 +295,9 @@ An unobserved boundary leaves the choice unresolved. The v3 projection records l
 Python checks each window independently, adds receipt edges to a separate graph and binds the windows and the comparison to the original inventory.
 The scenario holds observed completions fixed and makes no scheduling prediction.
 The [sparse fork index](engine/src/dependencies/forks.rs) follows dependent occurrences, keeps missing evidence independent of changes and permits transfer at matched bytes-only observations.
+For dependent replacements the index follows the proposed sources in dependency order, requiring a path to complete evidence outside the changes.
+An automatic match also requires all inputs of its deciding choice. Python checks the restored graph independently, retaining the earlier independent-only rule for selection receipts v1 and v2.
+A scoped review follows nested sources and propagates missing openings across proposed replacements.
 For an experiment proposal it uses a [minimum cut](engine/src/dependencies/closure.rs) to price matching outputs once across shared paths.
 The Python client checks coverage and a flow of equal value before reporting a conditional minimum. Only a separate observed match can restore support.
 The [reopening limit solver](engine/src/dependencies/limits.rs) maximizes the number of proposed edits retained under a cap on distinct affected claims.

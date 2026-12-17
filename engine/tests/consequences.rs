@@ -228,3 +228,39 @@ fn delaying_a_choice_includes_the_whole_group_and_preserves_a_missing_boundary()
     query.arrivals[4] = success(11);
     assert!(query.evaluate().is_err());
 }
+
+#[test]
+fn chained_transfers_need_a_grounded_source_and_every_selection_input() {
+    // First selection 0 exposes 1. A subsequent candidate 2 reads 1 and
+    // supplies 3. A second decision 4 exposes 5. Consumer 6 reads 5.
+    let graph = Graph::new(&[vec![], vec![0], vec![1], vec![2], vec![2, 7],
+        vec![4], vec![5], vec![], vec![]]).unwrap();
+    let files = [(1, [1;32]), (3, [2;32]), (5, [2;32]), (8, [1;32])];
+    let mut index = Forks::new(&graph, &[], &files).unwrap();
+    let offers = [(4, 5, 3), (0, 1, 8)];
+    let chained = index.choices(&[0, 4], &[], &offers).unwrap();
+    assert_eq!(chained.transferred, [(1, 8), (5, 3)]);
+    assert_eq!(chained.affected, [0, 4]);
+    assert_eq!(chained.first, [0, 4]);
+    let mut edit = Edit { changed: vec![0, 4], withheld: vec![], replacements: vec![(5, 3), (1, 8)] };
+    assert_eq!(index.analyze(&edit).unwrap(), chained);
+    for id in [1, 2, 3, 4, 5, 7, 8] {
+        let gap = index.choices(&[0, 4], &[id], &offers).unwrap();
+        assert!(!gap.transferred.contains(&(5, 3)));
+        assert!(gap.affected.contains(&6));
+    }
+    let mixed = index.choices(&[0, 4, 7], &[], &offers).unwrap();
+    assert_eq!(mixed.transferred, [(1, 8)]);
+    assert_eq!(mixed.affected, [0, 4, 5, 6, 7]);
+    for invalid in [vec![(0, 1, 8); 2], vec![(4, 1, 8)], vec![(0, 1, 90)], vec![(0, 1, 7)]] {
+        assert!(index.choices(&[0, 4], &[], &invalid).is_err());
+    }
+    let same = files.map(|(i, _)| (i, [1;32]));
+    let mut index = Forks::new(&graph, &[], &same).unwrap();
+    for circular in [vec![(1, 3)], vec![(1, 5), (5, 3)], vec![(5, 1), (1, 5)]] {
+        edit.replacements = circular;
+        assert!(matches!(index.analyze(&edit), Err(Invalid::Unsupported(_))));
+    }
+    assert!(index.choices(&[0, 4], &[], &[(0, 1, 5), (4, 5, 3)]).unwrap().transferred.is_empty());
+    assert_eq!(index.choices(&[0, 4], &[], &offers).unwrap(), chained);
+}

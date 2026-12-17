@@ -6,6 +6,7 @@ descriptive fields. Never send a private record or key to a recipient.
 """
 from __future__ import annotations
 
+from collections import defaultdict
 from dataclasses import dataclass
 from hashlib import sha256
 import hmac
@@ -31,13 +32,16 @@ def _load(raw):
 def _closure(h, protect, replacements):
     # Both sides of a transfer need their own complete reference history.
     # A claim's post-transfer support alone omits the old producer.
-    required = set(h.required(protect))
-    todo = [b for a, b in replacements if a in required]
+    sources = dict(replacements)
+    required = set()
+    todo = [k for name in protect for k in h.claims[name].needs]
     while todo:
         k = todo.pop()
         if k not in required:
             required.add(k)
             todo.extend(h.nodes[k].needs)
+            if k in sources:
+                todo.append(sources[k])
     return required
 
 
@@ -247,9 +251,7 @@ class View:
                                   opening["gap"], opening["sha256"]))
         claims = [Claim(slot, **row, verdict="undisclosed") for slot, row in scope["claims"].items()]
         self.history = History(nodes, claims, revision=self.pin, opaque=scope["opaque"], binary=binary)
-        required = self.history.required(self.history.claims)
-        if (not self._pairs.keys() <= required or
-                _closure(self.history, self.history.claims, self._pairs.items()) != self.history.nodes.keys()):
+        if _closure(self.history, self.history.claims, self._pairs.items()) != self.history.nodes.keys():
             raise ValueError("expected only the protected ancestry and replacement evidence")
 
     def __enter__(self):
@@ -258,7 +260,22 @@ class View:
             result = h.fork(self._edit, withhold=self._withheld).verify()
             # A hidden replacement source must never give its target credit.
             # Its unverified transfer also leaves a visible gap at that target.
-            blocked = {a for a, b in self._pairs.items() if a in result.incomplete or b in result.incomplete}
+            # Follow missing facts through every proposed substitution as
+            # well as the original edges, including nested source chains.
+            children = defaultdict(list)
+            for key, n in h.nodes.items():
+                for parent in n.needs:
+                    children[parent].append(key)
+            for old, source in self._pairs.items():
+                children[source].append(old)
+            missing = set(result.incomplete)
+            todo = list(missing)
+            while todo:
+                for child in children[todo.pop()]:
+                    if child not in missing:
+                        missing.add(child)
+                        todo.append(child)
+            blocked = self._pairs.keys() & missing
             if blocked:
                 result = h.fork(self._edit, withhold=(*self._withheld, *blocked)).verify()
             valid = {a: b for a, b in self._pairs.items() if a not in result.incomplete and b not in result.incomplete}

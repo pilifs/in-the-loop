@@ -181,8 +181,8 @@ Try `itl impact "$OTHER"` to see why even an unselected candidate can matter.
   `--input PICK FILE` requires the winner’s observed output.
 * `itl impact --order earliest|listed` changes the rule for every recorded choice while holding the visible inputs fixed.
   It reports a later choice as unresolved if an earlier change reaches its inputs.
-  Automatic byte transfers are limited to independently decidable changes before any other transfers.
-  A later matching file may still need a separate comparison.
+  A matching file can restore the inputs to another choice. The reader follows these matches through subsequent choices.
+  Any dependency on a changed selection identity still requires fresh support, including a mixed file and identity input.
   Picks count as outcomes alongside invocations. The reader reports capture gaps independently of changes.
 
 ## What if we waited?

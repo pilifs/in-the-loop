@@ -36,6 +36,15 @@ enum Query {
     Select { select: Vec<Selection> },
     Wait { wait: Vec<Wait> },
     Limit { limit: limits::Request },
+    Choices { choices: Offers },
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Offers {
+    changed: Vec<u32>,
+    withheld: Vec<u32>,
+    outputs: Vec<(u32, u32, u32)>,
 }
 
 #[derive(Serialize)]
@@ -64,6 +73,12 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
                 Query::Wait { wait } => match wait.iter().map(Wait::evaluate).collect::<std::result::Result<Vec<_>, _>>() {
                     Ok(windows) => serde_json::to_writer(&mut output, &windows)?,
                     Err(error) => serde_json::to_writer(&mut output, &serde_json::json!({"error": error}))?,
+                },
+                Query::Choices { choices } => match table.choices(&choices.changed, &choices.withheld, &choices.outputs) {
+                    Ok(result) => serde_json::to_writer(&mut output, &result)?,
+                    Err(error) => serde_json::to_writer(&mut output, &serde_json::json!({
+                        "error": format!("invalid selection outputs {error:?}")
+                    }))?,
                 },
                 Query::Select { select } => {
                     let decisions: Vec<_> = select.iter().map(Selection::decide).collect();
@@ -292,20 +307,14 @@ fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option
         let artifact = |id: &Id| files.get(id).copied().ok_or("both invocations need a successful --output observation");
         edit.replacements.push((artifact(&edits[0])?, artifact(&other)?));
     }
-    if !picks.is_empty() {
-        let raw = analyze(&mut index, &edit)?;
-        // A different winner can supply its own independently observed
-        // bytes. A decision downstream of an open input cannot do this.
-        for p in &picks {
-            let id = calls[&p.id];
-            if raw.first.binary_search(&id).is_ok() && raw.incomplete.binary_search(&id).is_err() {
-                if let (Some(&old), Some(&new)) = (files.get(&p.id), p.proposed.and_then(|k| files.get(&k))) {
-                    edit.replacements.push((old, new));
-                }
-            }
-        }
-    }
-    let result = index.analyze(&edit).map_err(|error| match error {
+    let result = if picks.is_empty() {
+        index.analyze(&edit)
+    } else {
+        let outputs: Vec<_> = picks.iter().filter(|p| p.status == "changed").filter_map(|p| {
+            Some((calls[&p.id], *files.get(&p.id)?, *files.get(&p.proposed?)?))
+        }).collect();
+        index.choices(&edit.changed, &edit.withheld, &outputs)
+    }.map_err(|error| match error {
         Invalid::Unsupported(_) => "replacement needs independent, complete evidence for both outputs".to_string(),
         _ => format!("unsupported comparison {error:?}"),
     })?;

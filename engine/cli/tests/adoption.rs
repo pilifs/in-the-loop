@@ -369,6 +369,20 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
         .args(["pick", env!("CARGO_BIN_EXE_itl")]).arg(&dir)
         .args([stable, waiting, pending.trim(), end.trim()]).output().unwrap());
     assert_eq!(snapshot(&dir), frozen);
+
+    // Both candidates for the next decision relied on the first
+    // selection's bytes. Matching those bytes enables a second match.
+    let a = run(&["--input", stable, "tracked", "--output", "tracked", "--", "true"]);
+    let b = run(&["--input", stable, "tracked", "--output", "tracked", "--", "true"]);
+    let next = read(&repo, &["pick", &b, &a]);
+    let consumer = run(&["--input", next.trim(), "tracked", "--", "true"]);
+    let open = run(&["--uses", next.trim(), "--", "true"]);
+    let head = read(&repo, &["impact", "--head"]);
+    let chained = query(&head, &["--order", "listed"]);
+    assert_eq!(chained["affected"], serde_json::json!([stable, review, next.trim(), open]));
+    assert_eq!(chained["retained"], serde_json::json!([check, a, b, consumer]));
+    assert_eq!(chained["transferred"].as_array().unwrap().len(), 2);
+    assert_eq!(chained["picks"][1]["proposed"], b);
 }
 
 #[test]

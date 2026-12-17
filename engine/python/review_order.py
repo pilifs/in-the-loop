@@ -300,7 +300,9 @@ def waits(history, source, *, withhold=(), binary="itl"):
             if choices:
                 with History(nodes, claims, choices=choices, arrivals=arrivals, revision=history.pin,
                              omitted=len(cases) - len(choices), binary=binary) as h:
-                    proposal = h.reselect(wait_all=True)
+                    # Keep first-completion/v1 reproducible. Assessments
+                    # here never consume another assessment's selection.
+                    proposal = h.reselect(wait_all=True, chain=False)
                     h.check(proposal.receipt(), expected=proposal.question)
                     check = json.loads(proposal.receipt())
                     for key, result in proposal.decisions.items():

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections import defaultdict, deque
 from dataclasses import asdict, dataclass, replace
-from graphlib import TopologicalSorter
+from graphlib import CycleError, TopologicalSorter
 from hashlib import sha256
 import json
 import re
@@ -179,14 +179,16 @@ class SelectionReview:
     parent: str
     windows: MappingProxyType
     wait_all: bool
+    chain: bool
 
     def _waits(self):
         return {key: w.until for key, w in self.windows.items() if w.until is not None}
 
     @property
     def question(self):
-        if self.wait_all or self.windows:
-            return sha256(_encode(["itl-selection/v2", self.parent, self.order, self.ranks, self.withheld,
+        if self.wait_all or self.windows or self.chain:
+            schema = "itl-selection/v3" if self.chain else "itl-selection/v2"
+            return sha256(_encode([schema, self.parent, self.order, self.ranks, self.withheld,
                                    self.wait_all, self._waits()])).hexdigest()
         return sha256(_encode(["itl-selection/v1", self.impact.history.pin, self.order,
                                self.ranks, self.withheld])).hexdigest()
@@ -195,8 +197,8 @@ class SelectionReview:
         data = dict(schema="itl-selection/v1", parent=self.parent, order=self.order, ranks=self.ranks,
                     withheld=self.withheld, decisions={k: asdict(v) for k, v in self.decisions.items()},
                     comparison=sha256(self.impact.receipt()).hexdigest())
-        if self.wait_all or self.windows:
-            data.update(schema="itl-selection/v2", wait_all=self.wait_all, wait_for=self._waits(),
+        if self.wait_all or self.windows or self.chain:
+            data.update(schema="itl-selection/v3" if self.chain else "itl-selection/v2", wait_all=self.wait_all, wait_for=self._waits(),
                         windows={k: asdict(v) for k, v in self.windows.items()})
         return _encode(data)
 
@@ -479,6 +481,9 @@ class History:
         pairs = tuple(sorted((_name(a), _name(b)) for a, b in (replace or {}).items()))
         response = self._send(dict(changed=self._indices(changed), withheld=self._indices(withheld),
                                    replacements=[self._indices(p) for p in pairs]))
+        return self._impact(response, changed, withheld, pairs)
+
+    def _impact(self, response, changed, withheld, pairs):
         def names(field):
             return frozenset(self._keys[i] for i in response[field])
         def links(field):
@@ -519,7 +524,7 @@ class History:
                          omitted=self.omitted, opaque=self.opaque)
         return windows, branch
 
-    def reselect(self, order=None, *, ranks=None, withhold=(), wait_for=None, wait_all=False):
+    def reselect(self, order=None, *, ranks=None, withhold=(), wait_for=None, wait_all=False, chain=True):
         """Recompute choices under list priority, rank order or explicit scenarios.
 
         A rank edit is an assumption about an already observed candidate.
@@ -529,6 +534,10 @@ class History:
         """
         if not self.choices:
             raise ValueError("no recorded choices")
+        if type(chain) is not bool:
+            raise ValueError("expected a Boolean transfer option")
+        # One selected output cannot enable a second transfer by itself.
+        chain = chain and sum(c.pass_bytes for c in self.choices.values()) > 1
         ranks = {} if ranks is None else dict(ranks.items())
         if not ranks.keys() <= self.choices.keys():
             raise ValueError("unknown choice")
@@ -563,10 +572,10 @@ class History:
             if window.through is None:
                 after[key] = "unknown"
         if branch is self:
-            impact = self._selection_impact(branch, before, after, withhold)
+            impact = self._selection_impact(branch, before, after, withhold, chain)
         else:
             with branch:
-                impact = self._selection_impact(branch, before, after, withhold)
+                impact = self._selection_impact(branch, before, after, withhold, chain)
         decisions = {}
         for key, choice in self.choices.items():
             prior, result = before[key], after[key]
@@ -577,24 +586,44 @@ class History:
                                        status, tied)
         edits = tuple(sorted((k, tuple(sorted(v.items()))) for k, v in ranks.items()))
         return SelectionReview(impact, MappingProxyType(decisions), order, edits, withhold,
-                               self.pin, MappingProxyType(windows), wait_all)
+                               self.pin, MappingProxyType(windows), wait_all, chain)
 
-    def _selection_impact(self, branch, before, after, withheld):
+    def _selection_impact(self, branch, before, after, withheld, chain):
         changed = [key for key in before if before[key] != after[key] and after[key] != "unknown"]
         # The parent node already holds any pre-existing tie or gap.
         gaps = [k for k, result in after.items() if "tie" in result or result == "unknown"]
         forecast = branch.fork(changed, withhold=(*withheld, *gaps)).verify()
-        transfers = {}
-        for key in forecast.first - forecast.incomplete:
+        offers = []
+        for key in changed:
             choice = self.choices[key]
             winner = choice._winner(after[key])
             if choice.pass_bytes and winner and "bytes/" + winner in self.nodes:
                 a, b = "bytes/" + key, "bytes/" + winner
-                if (a not in forecast.incomplete and b not in forecast.incomplete and b not in forecast.affected
-                        and self.nodes[b].kind == "artifact" and winner in self.nodes[b].needs):
-                    transfers[a] = b
-        return (branch.fork(changed, withhold=forecast.withheld, replace=transfers).verify()
-                if transfers else forecast)
+                if self.nodes[b].kind == "artifact" and winner in self.nodes[b].needs and self.nodes[b].sha256:
+                    offers.append((key, a, b))
+        if not offers:
+            return forecast
+        if not chain:
+            transfers = {a: b for key, a, b in offers if key in forecast.first and b not in forecast.affected
+                         and forecast.incomplete.isdisjoint((a, b))}
+            return (branch.fork(changed, withhold=forecast.withheld, replace=transfers).verify()
+                    if transfers else forecast)
+
+        raw = branch._send(dict(choices=dict(changed=branch._indices(changed),
+                                             withheld=branch._indices(forecast.withheld),
+                                             outputs=[branch._indices(row) for row in offers])))
+        # Full independent replay. Each equality requires both a valid
+        # source and all inputs to the new selection. Cycles and their
+        # dependents are unavailable, even if every digest matches.
+        nodes = branch.nodes
+        proposed = {k: n.needs for k, n in nodes.items()}
+        for key, old, new in offers:
+            if nodes[old].sha256 == nodes[new].sha256:
+                proposed[old] = (new,) + nodes[key].needs
+        ready = _supported(proposed, forecast.incomplete.union(changed))
+        pairs = tuple(sorted((a, b) for key, a, b in offers if a not in forecast.incomplete
+                             and b in ready and ready.issuperset(nodes[key].needs)))
+        return branch._impact(raw, forecast.changed, forecast.withheld, pairs).verify()
 
     def required(self, claims):
         """All upstream observations, including edits hidden by earlier ones."""
@@ -672,9 +701,10 @@ class History:
         data = json.loads(receipt)
         if data["parent"] != self.pin:
             raise ValueError("comparison belongs to another history")
-        if data.get("schema") in ("itl-selection/v1", "itl-selection/v2"):
+        if data.get("schema") in ("itl-selection/v1", "itl-selection/v2", "itl-selection/v3"):
             review = self.reselect(data["order"], ranks={k: dict(v) for k, v in data["ranks"]},
                                    wait_all=data.get("wait_all", False), wait_for=data.get("wait_for"),
+                                   chain=data["schema"] == "itl-selection/v3",
                                    withhold=data["withheld"])
             if review.receipt() != receipt:
                 raise ValueError("selection differs from replay")
@@ -687,6 +717,21 @@ class History:
         if expected is not None and expected != result.question:
             raise ValueError("comparison answers a different question")
         return result
+
+
+def _supported(needs, blocked):
+    graph = TopologicalSorter(needs)
+    try:
+        graph.prepare()
+    except CycleError:
+        # graphlib still exposes the largest acyclic prefix.
+        pass
+    ready = set()
+    while graph.is_active():
+        batch = graph.get_ready()
+        ready.update(k for k in batch if k not in blocked and ready.issuperset(needs[k]))
+        graph.done(*batch)
+    return ready
 
 
 def _curve(history, groups, limit):
@@ -927,10 +972,10 @@ class Impact:
     def verify(self):
         """Independent full topological replay of the supplied graph, including gaps."""
         nodes = self.history.nodes
+        changes = set(self.changed)
         def replay(cut):
             affected, first = set(), set()
             missing = set(self.withheld)
-            changes = set(self.changed)
             for key in self.history._order:
                 row = nodes[key]
                 if row.gap or not missing.isdisjoint(row.needs):
@@ -946,10 +991,18 @@ class Impact:
         same, different = [], []
         for a, b in self.replacements:
             if (nodes[a].kind != "artifact" or nodes[b].kind != "artifact"
-                    or a not in affected or a in self.changed or b in affected
+                    or a not in affected or a in changes or b in changes
                     or a in missing or b in missing):
                 raise ValueError("unjustified transfer")
             (same if nodes[a].sha256 == nodes[b].sha256 else different).append((a, b))
+        if any(b in affected for _, b in self.replacements):
+            # A matching source may itself need a transfer. Replacing
+            # prerequisites must leave an acyclic chain to actual evidence.
+            needs = {k: n.needs for k, n in nodes.items()}
+            needs.update({a: (b,) for a, b in same})
+            ready = _supported(needs, missing.union(self.changed))
+            if any(b not in ready for _, b in self.replacements):
+                raise ValueError("replacement evidence is affected or circular")
         if same:
             affected, first, missing = replay(dict(same))
         if any(affected.isdisjoint(nodes[k].needs) for k, _ in self.replacements):
