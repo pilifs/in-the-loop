@@ -19,6 +19,29 @@ For a smaller binary, add `--no-default-features` to omit jj and swarm support.
 There is no project initialization step. No hook, service, telemetry, network request, Git or agent configuration change is needed.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
 
+## Use the same binary from Python
+
+In a directory where you want to keep a script, run `itl python .` once.
+It writes one new file, `itl.py`, and refuses to overwrite an existing path.
+Python 3.11 or later and this binary on `PATH` are enough. You can leave the checkout after installation.
+Try this in that directory, even without a Git project.
+
+```sh
+itl python .
+python3 - <<'PY'
+from itl import History, Node, Claim
+
+with History([Node("test"), Node("prompt")],
+             [Claim("finding", ["test"], ["prompt"])], revision="local") as h:
+    change = h.fork(["prompt"]).verify()
+    print(change.status("finding"), change.reusable("finding"))
+PY
+```
+
+The finding reopens. The test remains usable. See [Python queries](../python/README.md) to follow the path, try a different selection or check a proposal offline.
+For an actual project, record a first invocation there with `itl run -- true` before using `History.local()`.
+The client opens the project in the process's working directory. The script and its module can live elsewhere.
+
 ## What would changing these instructions disturb?
 
 In an existing Git project, choose a file you are comfortable fingerprinting.

@@ -1,8 +1,9 @@
 # Ask what a change would disturb
 
-Install [one binary](../cli/README.md#install-one-binary).
-From this checkout use Python 3.11 or later with `PYTHONPATH=engine/python`.
-The [client](itl.py) is a single standard-library module. You can copy it beside your own script.
+Install [one binary](../cli/README.md#install-one-binary). In your script directory run `itl python .`.
+This creates the matching [client](itl.py) using just the installed binary and refuses to overwrite an existing file.
+Use Python 3.11 or later and keep `itl` on `PATH`. No third-party packages are required.
+From this checkout you can also set `PYTHONPATH=engine/python` to use the examples and optional sharing module.
 
 ## Try a review without a project or provider
 
@@ -31,6 +32,7 @@ The same claim is now both reopened and incomplete.
 ## Explore real evidence
 
 Use the [local setup example](../cli/README.md#what-would-a-different-setup-change) first.
+An empty worktree has no history to open until the first captured invocation.
 Pass the two invocation IDs as arguments to this script from the observed project.
 
 ```python

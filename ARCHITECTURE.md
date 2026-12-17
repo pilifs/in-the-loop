@@ -317,6 +317,7 @@ For plain ID and instruction edits it offers complete affected invocation output
 Its instruction query edits all starts with matching prelaunch bytes at the selected journal head. It counts unobserved starts separately and keeps the fingerprints out of the workflow export.
 Its `--since` comparison counts regained support only for original claims with complete evidence, including indirect consumers.
 The [Python client](engine/python/README.md) binds names and claim roles to that inventory, proposes exceptions over caller-defined groups and checks comparison receipts by full topological replay.
+The CLI embeds this one module. `itl python DIRECTORY` creates a new `itl.py` there without importing Python, reading a project or overwriting files.
 An optional question pin requires the intended intervention on that inventory.
 The [scoped reader](engine/python/itl_share.py) rechecks a numbered projection of selected claims, including the ancestry of replacement sources.
 It binds the graph and proposal independently of each opening. The recipient checks the selected commitments and treats hidden observations as gaps.

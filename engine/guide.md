@@ -3,6 +3,7 @@
 | Goal | Start here | What you can leave out |
 |---|---|---|
 | See what changed between sessions | [Install and run the CLI](cli/README.md) | All factory tools, services and accounts |
+| Write a first query outside the checkout | [Run `itl python .` beside your script](cli/README.md#use-the-same-binary-from-python) | A package installer, project or recorded session |
 | Check who might rely on a file before editing it | [Ask about recorded instruction bytes](cli/README.md#what-would-changing-these-instructions-disturb) | File paths in the journal or a list of invocation IDs |
 | Identify work before launching it | [Reserve a local attempt](cli/README.md#give-an-attempt-a-name-before-launch) | Stderr parsing or guessing which invocation finished last |
 | Ask which results need fresh support | [Review a replacement](cli/README.md#what-would-a-different-setup-change) or use [Rust forks](src/dependencies/forks.rs) | Provider SDKs and factory code |

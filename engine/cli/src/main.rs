@@ -40,6 +40,7 @@ fn help() {
       [--json]                      Return affected and incomplete outcomes
   itl impact --export               Export the local dependency graph as JSON
   itl impact --head                 Save this journal revision before an experiment
+  itl python DIRECTORY              Write the matching itl.py client beside a script
   itl compare [FROM TO]             Compare two invocation IDs or the latest two
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history
@@ -104,6 +105,19 @@ fn withdraw(root: &Path, assertion: Id) -> Result<()> {
 fn dispatch(args: &[OsString]) -> Result<i32> {
     if args.first().is_some_and(|a| a == "run") { return capture::run(&args[1..]); }
     if let [cmd, directory] = args {
+        if cmd == "python" {
+            use std::io::{ErrorKind, Write};
+            let path = Path::new(directory).join("itl.py");
+            let mut file = match std::fs::File::create_new(&path) {
+                Ok(file) => file,
+                Err(e) if e.kind() == ErrorKind::AlreadyExists =>
+                    return Err("itl.py already exists, choose a different directory".into()),
+                Err(e) => return Err(format!("cannot create {} ({e})", path.display()).into()),
+            };
+            file.write_all(include_bytes!("../../python/itl.py"))?;
+            println!("Wrote {} · Python 3.11+ · from itl import History", path.display());
+            return Ok(0);
+        }
         if cmd == "replay" {
             report::replay(&Store::offline(PathBuf::from(directory))?);
             return Ok(0);
