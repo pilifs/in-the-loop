@@ -82,6 +82,15 @@ class Claim:
         return self.evidence + self.context
 
 
+def _local(binary, directory, at, *options):
+    argv = [binary, "impact", "--export", *options]
+    if directory is not None:
+        argv.extend(["--offline", directory])
+    if at is not None:
+        argv.extend(["--at", _name(at)])
+    return json.loads(subprocess.check_output(argv))
+
+
 class History:
     """A fixed inventory. The caller establishes the origin of its facts."""
 
@@ -136,15 +145,17 @@ class History:
         return history
 
     @classmethod
-    def local(cls, directory=None, *, binary="itl"):
+    def local(cls, directory=None, *, at=None, binary="itl"):
         """Read a verified local journal. A session alone implies no edge."""
-        argv = [binary, "impact", "--export"]
-        if directory is not None:
-            argv.extend(["--offline", directory])
-        data = json.loads(subprocess.check_output(argv))
+        data = _local(binary, directory, at)
         if data["schema"] != "itl-workflow/v1":
             raise ValueError("unsupported workflow")
-        w = data["workflow"]
+        if at is not None and data["workflow"]["revision"] != at:
+            raise ValueError("wrong journal revision")
+        return cls._workflow(data["workflow"], binary)
+
+    @classmethod
+    def _workflow(cls, w, binary, *, subjects=None):
         nodes, claims = [], []
         for step in w["steps"]:
             key = step["invocation"]
@@ -155,8 +166,29 @@ class History:
             if step["output"] is not None:
                 nodes.append(Node("bytes/" + key, [key], kind="artifact", basis="observed",
                                   sha256=bytes(step["output"]).hex()))
-            claims.append(Claim(key, [key], verdict=_encode(step["outcome"]).decode()))
+            if subjects is None:
+                claims.append(Claim(key, [key], verdict=_encode(step["outcome"]).decode()))
+        if subjects is not None:
+            claims = subjects
         return cls(nodes, claims, revision=w["revision"], opaque=w["opaque"], binary=binary)
+
+    def trial(self, alternative, directory=None, *, at=None):
+        """Attach a later local observation without revising the original claims."""
+        data = _local(self._binary, directory, at, "--since", self.revision, "--replace", _name(alternative))
+        if data["schema"] != "itl-trial/v1":
+            raise ValueError("unsupported trial")
+        t = data["trial"]
+        if self._workflow(t["parent"], self._binary).pin != self.pin:
+            raise ValueError("trial parent differs from this inventory")
+        if t["alternative"] != alternative or (at is not None and t["revision"] != at):
+            raise ValueError("wrong experiment or evidence revision")
+        # The verified journal head binds the complete suffix. Project just the
+        # new dependency closure and keep *only* the original claim inventory.
+        attached = dict(revision=t["revision"], opaque=self.opaque + t["extra_opaque"],
+                        steps=t["parent"]["steps"] + t["evidence"])
+        branch = self._workflow(attached, self._binary, subjects=self.claims.values())
+        evidence = tuple(step["invocation"] for step in t["evidence"])
+        return Trial(self, branch, alternative, evidence, t["excluded_starts"], tuple(t["updated"]))
 
     def __enter__(self):
         if self._worker is not None:
@@ -419,3 +451,72 @@ class Impact:
                 or tuple(same) != self.transferred or tuple(different) != self.different):
             raise ValueError("incremental comparison differs from full replay")
         return self
+
+
+@dataclass(frozen=True)
+class Trial:
+    """A verified later journal observation that can inform several proposals."""
+    parent: History
+    branch: History
+    alternative: str
+    evidence: tuple[str, ...]
+    excluded_starts: int
+    updated: tuple[str, ...]
+
+    def __enter__(self):
+        self.branch.__enter__()
+        return self
+
+    def __exit__(self, *_):
+        self.branch.close()
+
+    def evaluate(self, forecast, *, replace):
+        """Check an output against a prior proposal, preserving every other edit."""
+        if forecast.history.pin != self.parent.pin:
+            raise ValueError("forecast belongs to a different parent")
+        before = self.parent.check(forecast.receipt())
+        pairs = dict(before.replacements)
+        old, new = "bytes/" + _name(replace), "bytes/" + self.alternative
+        if old in pairs:
+            raise ValueError("forecast already replaces that output")
+        if old not in self.parent.nodes or new not in self.branch.nodes:
+            raise ValueError("both invocations need a successful --output observation")
+        pairs[old] = new
+        after = self.branch.fork(before.changed, withhold=before.withheld, replace=pairs).verify()
+        restored, unknown = [], []
+        for key in self.parent.claims:
+            if before.status(key) != "reopened":
+                continue
+            if after.status(key) == "supported":
+                restored.append(key)
+            elif after.status(key) == "unknown":
+                unknown.append(key)
+        return Finding(self, replace, before, after, tuple(restored), tuple(unknown))
+
+    def check(self, raw, *, forecast, replace):
+        """Verify the independently chosen proposal, experiment and output."""
+        finding = self.evaluate(forecast, replace=replace)
+        if raw != finding.receipt():
+            raise ValueError("trial differs from replay")
+        return finding
+
+
+@dataclass(frozen=True)
+class Finding:
+    trial: Trial
+    producer: str
+    before: Impact
+    after: Impact
+    restored: tuple[str, ...]
+    unknown: tuple[str, ...]
+
+    def receipt(self):
+        """A compact commitment. Replay requires the journal and original forecast."""
+        return _encode(dict(schema="itl-finding/v1", parent=self.trial.parent.pin,
+                            revision=self.trial.branch.revision, inventory=self.trial.branch.pin,
+                            producer=self.producer, alternative=self.trial.alternative,
+                            evidence=self.trial.evidence, updated=self.trial.updated,
+                            excluded_starts=self.trial.excluded_starts,
+                            forecast=sha256(self.before.receipt()).hexdigest(),
+                            result=sha256(self.after.receipt()).hexdigest(),
+                            restored=self.restored, unknown=self.unknown))

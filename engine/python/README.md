@@ -53,6 +53,37 @@ A step with an unknown completion, mismatched input or capture gap leaves depend
 The journal does not observe undeclared inputs or command arguments.
 A local outcome is an observation of a command exit. It cannot establish why an agent acted.
 
+## Learn from one later observation
+
+In an observed project, save `parent = History.local().revision` before an experiment.
+Keep the forecast receipt with it to record exactly what you asked.
+When an explicitly launched alternative has produced a new output, the same experiment can inform several plans.
+
+```python
+from itl import History
+
+with History.local(at=parent) as h, h.trial(alternative) as trial:
+    forecast = h.fork([setup])
+    result = trial.evaluate(forecast, replace=setup)
+    print(result.restored, result.unknown, result.after.summary())
+    print(trial.branch.revision, trial.evidence, trial.excluded_starts)
+    for claim in result.restored:
+        print(claim, [n.id for n in result.after.support(claim)])
+    trial.check(result.receipt(), forecast=forecast, replace=setup)
+```
+
+Here `setup` and `alternative` are invocation IDs with observed outputs.
+`restored` counts reopened claims that regained support. `unknown` lists reopened claims now held open by missing evidence alone.
+Use `result.after.different` for mismatched bytes and `result.after.explain(claim)` to inspect remaining work.
+Try another forecast inside the same block. Changing the checker too can eliminate the benefit of matching the setup.
+
+The compact receipt binds both comparisons, the parent inventory, trial head and output choice.
+To check it later, keep the parent and trial heads, original forecast, producer and alternative independently.
+Use `History.local(directory, at=parent)` and `h.trial(alternative, directory, at=end)` on a private journal copy.
+Pass `h.check(saved_forecast)` as the expected forecast.
+Verification replays both Rust comparisons and walks both inventories in Python.
+The comparison records what was observed. It grants no authority to act.
+
 ## Plan with constraints
 
 ```python

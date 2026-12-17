@@ -83,7 +83,9 @@ fn dirty_project_adopts_compares_replays_and_removes_without_a_trace() {
     script(&executable, r#"printf '%s' "$1"; cat; echo output-note >&2; exit 17"#);
     let binary = tmp.path().join("itl");
     let before = snapshot(&repo);
-    fs::copy(env!("CARGO_BIN_EXE_itl"), &binary).unwrap();
+    // A concurrent test can fork while fs::copy holds a writable file
+    // and briefly inherit it, preventing our first exec (ETXTBSY).
+    good(command(&repo, "cp").arg(env!("CARGO_BIN_EXE_itl")).arg(&binary).output().unwrap());
     let cli = |args: &[&str]| good(command(&repo, binary.to_str().unwrap()).args(args).output().unwrap());
     assert!(cli(&["log"]).contains("no session evidence"));
     assert!(!tmp.path().join("state").exists());
@@ -300,5 +302,9 @@ fn later_evidence_restores_only_supported_parent_outcomes() {
         .env("PATH", "").args(args).args(["--at", at, "--offline"]).arg(&dir).output().unwrap());
     assert_eq!(replay(&["impact", &setup, "--json"], parent.trim()), before);
     assert_eq!(replay(&query, head.trim()), answer);
+    let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
+    good(command(tmp.path(), "python3").args(["-E", "-s", "-B"]).arg(client)
+        .arg(env!("CARGO_BIN_EXE_itl")).arg(&dir)
+        .args([parent.trim(), head.trim(), &setup, &other, &different]).output().unwrap());
     assert_eq!(snapshot(&dir), snapshot_before);
 }
