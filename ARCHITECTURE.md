@@ -347,6 +347,12 @@ For a local journal review, Python records each earlier parent head, inventory d
 The v1 supply review wraps a journal review of the allocation, its request and one progress receipt.
 `SupplyProgress.replay` requires an independent request pin and later head before checking that receipt and rebuilding the returned branch.
 These packets describe how to recover the question and evidence without choosing a path or an executable for the reader.
+For another intervention, `Forks::reuse` accepts several permitted matching sources per file.
+It follows original inputs and alternatives to a fixed point, retaining the first supplier that justified each restored value.
+The [dependency check](engine/src/dependencies/forks/grounding.rs) tests whether dropping a transfer would leave circular evidence, revisiting just its ancestors.
+Python checks every selected substitution and rejects any remaining permitted pair that could extend support.
+The v1 reuse receipt binds all offered pairs, the edit, omissions and the resulting witness.
+`AllocationReview.reuse` offers the union of transfers used in its incoming and returned comparisons.
 The [reopening limit solver](engine/src/dependencies/limits.rs) maximizes the number of proposed edits retained under a cap on distinct affected claims.
 The caller defines which edits must travel together. Python excludes groups conflicting with protections, checks the attainable counts independently and replays the selected groups.
 The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the private workflow and accepts a dense graph for repeated read-only comparisons over standard input.

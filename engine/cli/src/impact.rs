@@ -39,6 +39,7 @@ fn analyze(index: &mut Forks, edit: &Edit) -> Result<Impact> {
 enum Query {
     Edit(Edit),
     Offers { offers: Edit },
+    Reuse { reuse: Edit },
     Returns { forecast: Edit, returns: Vec<(u32, u32)> },
     Matches { plan: MatchRequest, #[serde(default)] replacements: Vec<(u32, u32)> },
     Singles { singles: SingleMatches },
@@ -88,6 +89,10 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
                 Query::Offers { offers } => match table.offers(&offers) {
                     Ok(answer) => serde_json::to_writer(&mut output, &answer)?,
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": format!("invalid evidence {err:?}")}))?,
+                },
+                Query::Reuse { reuse } => match table.reuse(&reuse) {
+                    Ok(answer) => serde_json::to_writer(&mut output, &answer)?,
+                    Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": format!("invalid reuse {err:?}")}))?,
                 },
                 Query::Returns { forecast, returns } => match table.returns(&forecast, &returns) {
                     Ok(answer) => serde_json::to_writer(&mut output, &answer)?,

@@ -1090,3 +1090,30 @@ across the five questions. That check used the independence of the sources from 
 The private journal and the two returned proposals replayed on the same host.
 The alternative's question was `8c3c4564ad2fe13662f0972660e91cc3d23f2305e13f0bd8d7883d75f07a73db`.
 The omission's question was `5b4d7c63401f98fe4e75e5c3ae0beef900960b6b679c028db6f43f4127510c5d`.
+
+## How many of those alternatives do we need to try?
+
+[One query](../../engine/python/README.md#can-we-combine-the-edits) now checks the four permitted matches
+together. It gave byte-identical comparison receipts for the narrower edit and omission above.
+The new question additionally binds both unused sources. We checked all eight edit combinations
+with no omission and then each of 31 observations withheld individually. Across 256 comparisons, 488
+of the 1,792 protected pairs had support. Enumerating twelve assignments per comparison gave 595
+admissible and 2,477 refused mappings. The new result covered every supported observation in every
+admissible mapping, with identical gaps.
+
+In a separate directory with an empty search path, the median of 19 warm checks took 18.02 ms to verify
+the received packet, 18.93 ms through the first changed question, 19.59 ms through all eight edits
+without omissions and 27.14 ms through saving the final proposal in memory and checking the reply.
+These times include rebuilding the history. No project reader or worker ran.
+
+An independent enumerator checked 7,104 questions on 84 small graphs, including 5,656 with incomplete
+observations. It tried 51,700 assignments. Every returned witness had maximal support and no unnecessary
+transfer. The previous and current readers also agreed byte for byte on 50,000 earlier-style queries
+including 24,862 refusals.
+
+Many short cycles made checking one transfer at a time expensive. For 256 independent groups, the first
+implementation took 232 ms per checked query. Restricting those checks to the relevant ancestors brought
+that to 2.78 ms. For 4,096 groups with 20,481 observations, 12,288 claims and 12,288 proposed pairs,
+loading took 108.97 ms, the first verified difference took 6.59 ms more and a checked reuse query took
+54.02 ms. That query used 7,560 transfers. Query times are medians of five local trials on synthetic
+graphs. Overlapping ancestor sets can still require repeated visits.

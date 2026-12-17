@@ -269,6 +269,16 @@ def check_supplies(binary):
         complete = req.progress(at=end)
         assert all(v == "complete" for v in complete.states.values()) and complete.review.gain == 3
         assert complete.review.summary()["reopened"] == 3
+        assert len(complete.review.transfers) == 2
+        both = complete.review.reuse([a, b])
+        assert both.impact.status(check) == "reopened"
+        assert {why for _, _, why in both.reasons()} == {"changed source"}
+        one = complete.review.reuse([a], withhold=[b])
+        assert one.impact.status(check) == "reopened" and check in one.impact.incomplete_claims
+        branch = complete.review.trial.branch
+        packet = branch.pack(both.receipt())
+        _, checked = History.replay(packet, directory=out("path"), expected=both.question, binary=binary)
+        assert checked.receipt() == both.receipt()
         assert req.check_progress(partial.receipt(), at=partial.revision).review.gain == 2
         refused(lambda: req.check_progress(partial.receipt(), at=end))
         refused(lambda: req.check_progress(complete.receipt()+b" ", at=end))
@@ -901,6 +911,45 @@ def check_study(binary):
             return answer
         h._send = cheat
         refused(compare)
+        h._send = send
+
+
+def check_reuse(binary):
+    def file(key, needs=()):
+        return Node(key, needs, kind="artifact", sha256="0"*64)
+
+    steps = [Node("edit"), file("draft", ["edit"]), file("copy", ["draft"]), file("independent"),
+             file("left", ["copy"]), file("right", ["copy"]), Node("human", ["edit", "draft"]),
+             Node("different", kind="artifact", sha256="1"*64)]
+    matches = [("copy", "independent"), ("draft", "right"), ("draft", "left")]
+    with History(steps, [Claim("checked", ["draft"]), Claim("read", ["human"])], revision="test", binary=binary) as h:
+        result = h.reuse(["edit"], matches=matches)
+        assert result.impact.status("checked") == "supported" and result.impact.status("read") == "reopened"
+        assert list(result.reasons()) == [("copy", "independent", "used"), ("draft", "left", "used"),
+                                          ("draft", "right", "unneeded")]
+        assert h.check(result.receipt(), expected=result.question).receipt() == result.receipt()
+        assert h.reuse(["edit"], matches=reversed(matches)).receipt() == result.receipt()
+        r = result.impact
+        refused(lambda: replace(r, replacements=r.replacements * 2, transferred=r.transferred * 2).verify())
+        less = h.reuse(["edit"], matches=matches[:-2]+matches[-1:])
+        assert less.impact == result.impact and less.question != result.question
+        refused(lambda: h.check(less.receipt(), expected=result.question))
+        other = h.reuse(["edit"], matches=matches, withhold=["left"])
+        assert other.impact.transferred == (("copy", "independent"), ("draft", "right"))
+        assert ("draft", "left", "incomplete source") in other.reasons()
+        for key in ("independent", "copy", "draft"):
+            blocked = h.reuse(["edit"], matches=matches, withhold=[key])
+            assert not blocked.impact.transferred and blocked.impact.status("checked") == "reopened"
+        for pair in [("draft", "different"), ("copy", "independent"), ("copy", "absent"), ("copy", "edit")]:
+            refused(lambda: h.reuse(["edit"], matches=matches+[pair]))
+
+        # A valid, narrower answer still fails the maximality check.
+        send = h._send
+        def missing(packet):
+            packet["reuse"]["replacements"] = []
+            return send(packet)
+        h._send = missing
+        refused(lambda: h.reuse(["edit"], matches=matches))
         h._send = send
 
 
@@ -1870,6 +1919,7 @@ if __name__ == "__main__":
         check_plans(sys.argv[1])
         check_study(sys.argv[1])
         check_allocation(sys.argv[1])
+        check_reuse(sys.argv[1])
         check_supply(sys.argv[1])
         check_choices(sys.argv[1])
         check_arrivals(sys.argv[1])

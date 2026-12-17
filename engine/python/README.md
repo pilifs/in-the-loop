@@ -907,6 +907,61 @@ The reader reconstructs the earlier observations and tests the proposed transfer
 No paths or commands are needed from the packet. Neither format authenticates a person.
 For a recipient without access to the full journal, [share a limited question](#send-one-question-without-sending-your-history) instead.
 
+### Can we combine the edits?
+
+A matching file can have two independent sources. Each may survive one edit and fail under the other.
+Try this after [checking a returned review](#send-a-checked-review-and-get-another-proposal-back).
+
+```python
+review = step.review
+with review.trial.branch as h:
+    changes = {k for row in review.plan.forecasts.values() for k in row.changed}
+    result = review.reuse(changes)
+    for target, source, reason in result.reasons():
+        print(target, source, reason)
+    for key in review.plan.preserve:
+        print(key, result.impact.status(key))
+    packet = h.pack(result.receipt())
+    print(result.question)
+```
+
+This asks a new question on the returned branch. `review.transfers` contains every file pair used
+by at least one forecast before or after the returns. It excludes unused candidates and mismatches.
+`reuse` tests these pairs against the new edits. State any omissions again with `withhold=[...]`.
+Withholding a source can shift support to a different one. Withholding a required reference leaves a gap.
+To restrict or extend the permitted pairs, call `h.reuse(changes, matches=pairs, withhold=...)` directly.
+
+For a first example with no journal, try two proposed sources for a report.
+
+```python
+from itl import Claim, History, Node
+
+def file(name, *inputs):
+    return Node(name, inputs, kind="artifact", sha256="0" * 64)  # one illustrative digest
+
+nodes = [Node("editor"), Node("records"), file("report", "editor"),
+         file("copy", "records"), file("backup")]
+pairs = [("report", "copy"), ("report", "backup")]
+with History(nodes, [Claim("publish", ["report"])], revision="files/v1") as h:
+    review = h.reuse(["editor", "records"], matches=pairs)
+    print(review.impact.transferred)       # (('report', 'backup'),)
+    lost = h.reuse(["editor", "records"], matches=pairs, withhold=["backup"])
+    print(lost.impact.status("publish"))   # reopened
+    h.check(review.receipt(), expected=review.question)
+```
+
+Supply only permitted substitutions between distinct files with known equal digests.
+A source can itself depend on a restored value. Every transfer needs a chain to complete observations
+outside the edit. A cycle alone cannot establish support. An edit to a file itself cannot be bypassed.
+The graph retains gaps, whole-invocation dependencies and any independent contextual inputs.
+
+The [Rust index](../src/dependencies/forks.rs) finds the full set of observations supportable under these
+assumptions. When several suppliers work, the first to justify the target in graph traversal wins.
+The reader removes unnecessary transfers. It makes no minimum-cost or minimum-count claim for that witness.
+Python checks that the chosen transfers are grounded and that no permitted pair can extend support.
+The receipt records **all** offered pairs and the actual witness. Use `h.fork(..., replace=...)` when a specific
+mapping must work in full. Neither question establishes who may substitute a file or change a decision rule.
+
 ### Did the selected experiments deliver?
 
 For a local history, save the allocation receipt and its question pin before starting work.

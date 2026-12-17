@@ -788,6 +788,39 @@ class History:
                                    replacements=[self._indices(p) for p in pairs]))
         return self._impact(response, changed, withheld, pairs)
 
+    def reuse(self, changed, *, matches, withhold=()):
+        """Requalify permitted file matches together under a new edit.
+
+        A target may have several alternatives. Keep original inputs when
+        possible and require a finite explanation for every used match.
+        """
+        pairs = set()
+        for pair in matches:
+            old, new = _names(pair)
+            if (old == new or (old, new) in pairs
+                    or any(k not in self.nodes or self.nodes[k].kind != "artifact" for k in (old, new))
+                    or not self.nodes[old].sha256 or self.nodes[old].sha256 != self.nodes[new].sha256):
+                raise ValueError("supply distinct pairs of different files with known equal bytes")
+            pairs.add((old, new))
+        ordered = tuple(sorted(pairs))
+        changed = tuple(sorted(set(_names(changed))))
+        withheld = tuple(sorted(set(_names(withhold))))
+        raw = self._send(dict(reuse=dict(changed=self._indices(changed), withheld=self._indices(withheld),
+                                         replacements=[self._indices(p) for p in ordered])))
+        used = tuple(sorted((self._keys[i], self._keys[j]) for i, j in raw["transferred"]))
+        if not set(used) <= pairs or len(dict(used)) != len(used):
+            raise ValueError("unexpected transfer")
+        impact = self._impact(raw, changed, withheld, used).verify()
+        # Full replay proved every selected match is grounded. Maximality
+        # needs one additional check: no available edge can extend support.
+        # Otherwise the first extra observation in a derivation would have
+        # a supported source and a still affected, complete target.
+        blocked = impact.incomplete.union(changed)
+        for a, b in ordered:
+            if a not in blocked and a in impact.affected and b not in impact.incomplete and b not in impact.affected:
+                raise ValueError("replay missed a supported alternative")
+        return Reuse(impact, ordered)
+
     def _impact(self, response, changed, withheld, pairs):
         def names(field):
             return frozenset(self._keys[i] for i in response[field])
@@ -1343,6 +1376,10 @@ class History:
             result = self.allocate(rows, preserve=data["preserve"], budget=data["budget"], **supply)
             if result.receipt() != receipt:
                 raise ValueError("allocation differs from replay")
+        elif data.get("schema") == "itl-reuse/v1":
+            result = self.reuse(data["changed"], withhold=data["withheld"], matches=data["matches"])
+            if result.receipt() != receipt:
+                raise ValueError("reuse comparison differs from replay")
         elif data.get("schema") == "itl-study/v1":
             rows = {k: self.fork(changed, withhold=missing) for k, changed, missing in data["forecasts"]}
             result = self.compare(rows, preserve=data["preserve"], costs=data["costs"], budget=data["budget"])
@@ -2428,6 +2465,8 @@ class Impact:
             return affected, first, missing
 
         affected, first, missing = replay(set())
+        if len(dict(self.replacements)) != len(self.replacements):
+            raise ValueError("provide only one replacement per target")
         same, different = [], []
         for a, b in self.replacements:
             if (nodes[a].kind != "artifact" or nodes[b].kind != "artifact"
@@ -2443,23 +2482,70 @@ class Impact:
             ready = _supported(needs, missing.union(self.changed))
             if any(b not in ready for _, b in self.replacements):
                 raise ValueError("replacement evidence is affected or circular")
-        if same:
-            affected, first, missing = replay(dict(same))
-        for k, source in self.replacements:
+        supplies = dict(same)
+        if supplies:
+            affected, first, missing = replay(supplies)
+        for k, _ in self.replacements:
             if not affected.isdisjoint(nodes[k].needs):
                 continue
-            # A later match may supply an earlier replacement. Reverting
-            # just that later edge must then break its own justification.
-            if (k, source) in same:
-                without = {i: row.needs for i, row in nodes.items()}
-                without.update({a: (b,) for a, b in same if a != k})
-                if k not in _supported(without, missing.union(self.changed)):
-                    continue
-            raise ValueError("no remaining path to replacement")
+            # Every original prerequisite here is supported. Reinstating
+            # just those edges can lose that support only by creating a
+            # cycle back to k in the already grounded witness.
+            if k not in supplies:
+                raise ValueError("no remaining path to replacement")
+            todo, seen = list(nodes[k].needs), set()
+            while todo:
+                key = todo.pop()
+                if key == k:
+                    break
+                if key not in seen:
+                    seen.add(key)
+                    todo.extend((supplies[key],) if key in supplies else nodes[key].needs)
+            else:
+                raise ValueError("no remaining path to replacement")
         if (affected != self.affected or first != self.first or missing != self.incomplete
                 or tuple(same) != self.transferred or tuple(different) != self.different):
             raise ValueError("incremental comparison differs from full replay")
         return self
+
+
+@dataclass(frozen=True)
+class Reuse:
+    """A checked fork with a declared set of permitted file substitutions."""
+    impact: Impact
+    matches: tuple[tuple[str, str], ...]
+
+    def _inputs(self):
+        r = self.impact
+        return dict(schema="itl-reuse/v1", parent=r.history.pin, changed=r.changed,
+                    withheld=r.withheld, matches=self.matches)
+
+    @property
+    def question(self):
+        return sha256(_encode(self._inputs())).hexdigest()
+
+    def receipt(self):
+        return _encode(dict(self._inputs(), transferred=self.impact.transferred,
+                            comparison=sha256(self.impact.receipt()).hexdigest()))
+
+    def reasons(self):
+        """Report each alternative against the final supported observations."""
+        r = self.impact
+        used, edited = set(r.transferred), set(r.changed)
+        for a, b in self.matches:
+            if (a, b) in used:
+                state = "used"
+            elif a in r.incomplete:
+                state = "incomplete reference"
+            elif a in edited:
+                state = "direct edit"
+            elif b in r.incomplete:
+                state = "incomplete source"
+            elif b in r.affected:
+                state = "changed source"
+            else:
+                state = "unneeded"
+            yield a, b, state
 
 
 @dataclass(frozen=True)
@@ -3212,6 +3298,18 @@ class AllocationReview:
     def summary(self):
         counts = _coverage({k: r.after for k, r in self.results.items()}, self.plan.preserve)
         return dict(counts, restored=self.gain, missed=self.plan.gain - self.gain)
+
+    @property
+    def transfers(self):
+        """Every substitution used before or after these returns."""
+        pairs = {p for row in self.results.values() for p in row.after.transferred}
+        pairs.update(p for row in self.plan.forecasts.values() for p in row.transferred)
+        return tuple(sorted(pairs))
+
+    def reuse(self, changed, *, withhold=()):
+        """Which of these file transfers could we make under another edit?"""
+        with self.trial.branch._using() as h:
+            return h.reuse(changed, matches=self.transfers, withhold=withhold)
 
     def allocate(self, budget, *, costs=None, offers=None):
         """Ask a new question with these returns available as evidence."""

@@ -735,3 +735,34 @@ fn competing_returns_can_use_an_earlier_match_but_cannot_qualify_each_other() {
     before.changed.push(2);
     assert_eq!(index.returns(&before, &[(2, 3)]), Err(Invalid::Unsupported(2)));
 }
+
+#[test]
+fn requalify_competing_equalities_without_assuming_an_order_or_circular_evidence() {
+    // Two sources for 1 both require 2. One independent observation of
+    // 2 suffices. Restoring 1 makes 2 appear redundant, but losing 2
+    // would take away both sources for 1.
+    let graph = Graph::new(&[vec![], vec![0], vec![1], vec![2], vec![2], vec![], vec![], vec![1, 2]]).unwrap();
+    let mut files: Vec<_> = (1..=5).map(|k| (k, [0; 32])).collect();
+    files.push((6, [1; 32]));
+    let mut index = Forks::new(&graph, &[], &files).unwrap();
+    let mut edit = Edit { changed: vec![0], withheld: vec![], replacements: vec![(1, 4), (2, 5), (1, 3), (2, 4)] };
+    let answer = index.reuse(&edit).unwrap();
+    assert_eq!(answer.affected, [0]);
+    assert_eq!(answer.transferred, [(1, 3), (2, 5)]);
+    edit.replacements.reverse();
+    assert_eq!(answer, index.reuse(&edit).unwrap());
+    edit.withheld = vec![3];
+    assert_eq!(index.reuse(&edit).unwrap().transferred, [(1, 4), (2, 5)]);
+    edit.withheld = vec![5];
+    assert!(index.reuse(&edit).unwrap().transferred.is_empty());
+    edit.withheld.clear();
+    edit.changed.push(2);
+    assert!(index.reuse(&edit).unwrap().transferred.is_empty());
+    edit.changed.pop();
+    for pair in [(1, 3), (2, 2), (1, 6), (1, 7), (1, 8)] {
+        edit.replacements.push(pair);
+        assert!(index.reuse(&edit).is_err());
+        edit.replacements.pop();
+        assert_eq!(index.reuse(&edit).unwrap(), answer);
+    }
+}
