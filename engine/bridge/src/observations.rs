@@ -1,10 +1,11 @@
 //! Bind the script's v1 wire representation to typed inputs. The caller
 //! verifies signatures and context before asking to reuse any response.
-use itl_engine::stream::{Recorder, Signal, Stream};
+use itl_engine::stream::{Decision, ReadError, Recorder, Signal, Stream};
 use itl_engine::turns::{Digest, Forks, Outcome, Review, Turn};
-use itl_engine::{At, Event, Owner, Rule};
+use itl_engine::{Event, Owner};
 use serde::{Deserialize, Deserializer};
 use serde::de::{self, SeqAccess, Visitor};
+use serde_json::value::RawValue;
 use std::fmt;
 
 const LIMIT: usize = 100_000;
@@ -12,17 +13,16 @@ const LIMIT: usize = 100_000;
 pub type Row = (u32, Option<u32>, bool, String, String, Option<String>);
 
 #[derive(Deserialize)]
-pub struct Close {
-    resume: Option<String>,
-    #[serde(deserialize_with = "signals")]
-    events: Vec<Signal>,
+pub struct Close<'a> {
+    resume: Option<&'a str>,
+    events: &'a RawValue,
     success: bool,
-    answer: Option<String>,
+    answer: Option<&'a str>,
 }
 
 use super::digest;
 
-// Convert the variable-width projection straight into the owner's tape.
+// Decode the same typed signal for capture and replay.
 // Only the adapter knows these labels. Neither an untrusted event nor a
 // malformed suffix can supply a close, choose a slot or release a result.
 struct Projected(Signal);
@@ -91,17 +91,143 @@ fn optional(s: Option<&str>) -> Option<Option<Digest>> {
     s.map_or(Some(None), |v| digest(v).map(Some))
 }
 
-pub fn assess(close: Close) -> Option<Vec<u8>> {
-    let stream = Stream { resume: optional(close.resume.as_deref())? };
-    let mut state = itl_engine::stream::State::default();
-    let mut effects = Vec::new();
-    let at = |i| At { run: 0, offset: i as u64 };
-    for (i, signal) in close.events.iter().enumerate() {
-        stream.transition(&mut state, at(i), signal, &mut effects);
+// Only the bridge knows this path in the witness format. The caller
+// validates all other fields and authenticates the original body bytes.
+#[derive(Deserialize)]
+struct Frame<'a> {
+    #[serde(borrow)]
+    body: Body<'a>,
+}
+
+#[derive(Deserialize)]
+struct Body<'a> {
+    #[serde(borrow)]
+    event: EventBody<'a>,
+}
+
+#[derive(Deserialize)]
+struct EventBody<'a> {
+    #[serde(borrow)]
+    result: ResultBody<'a>,
+}
+
+#[derive(Deserialize)]
+struct ResultBody<'a> {
+    #[serde(borrow)]
+    events: &'a RawValue,
+    exit: &'a RawValue,
+    answer: Option<&'a str>,
+    success: bool,
+}
+
+struct Replay {
+    stream: Stream,
+    success: bool,
+    answer: Option<Digest>,
+}
+
+impl<'de> Visitor<'de> for Replay {
+    type Value = (u64, Decision);
+
+    fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        f.write_str("a complete response projection")
     }
-    let end = Signal::Close { success: close.success, answer: optional(close.answer.as_deref())? };
-    let decision = stream.transition(&mut state, at(close.events.len()), &end, &mut effects);
+
+    fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
+        let inputs = std::iter::from_fn(|| seq.next_element::<Projected>().transpose())
+            .map(|item| item.map(|p| p.0));
+        self.stream.read(inputs, LIMIT as u64, self.success, self.answer).map_err(|err| match err {
+            ReadError::Input(e) => e,
+            ReadError::EarlyClose | ReadError::TooLong => de::Error::custom("invalid projection"),
+        })
+    }
+}
+
+fn replay(
+    events: &RawValue, resume: Option<&str>, success: bool, answer: Option<&str>,
+) -> Option<(u64, Decision)> {
+    let input = events.get();
+    // Every accepted element consists solely of arrays and borrowed
+    // ASCII label/digest strings. Borrowing excludes JSON escapes. With
+    // whitespace excluded there is exactly one spelling for each array.
+    if input.as_bytes().iter().any(|&b| b <= b' ') {
+        return None;
+    }
+    let visitor = Replay {
+        stream: Stream { resume: optional(resume)? },
+        success,
+        answer: optional(answer)?,
+    };
+    let mut decoder = serde_json::Deserializer::from_str(input);
+    let result = decoder.deserialize_seq(visitor).ok()?;
+    decoder.end().ok()?;
+    Some(result)
+}
+
+pub fn assess(close: Close<'_>) -> Option<Vec<u8>> {
+    let (_, decision) = replay(close.events, close.resume, close.success, close.answer)?;
     serde_json::to_vec(&decision).ok()
+}
+
+/// Return the byte span of the complete canonical array, plus its
+/// provisional result. The span is derived from the borrowed input alone.
+fn project(line: &[u8], resume: Option<&str>) -> Option<Vec<u8>> {
+    let frame: Frame<'_> = serde_json::from_slice(line).ok()?;
+    let result = frame.body.event.result;
+    // The host checks the exact integer type, including wide nonzero
+    // exit codes. Canonical JSON spells an integer zero only as 0.
+    let success = result.success && result.exit.get() == "0";
+    let (count, decision) = replay(result.events, resume, success, result.answer)?;
+    let (start, end) = span(line, result.events)?;
+    serde_json::to_vec(&(start, end, count, decision)).ok()
+}
+
+/// Extract intact records from the unsigned transport. Delimiters and
+/// metadata are checked by the host when it reassembles the packet. Each
+/// frame still requires canonical decoding and signature verification.
+#[derive(Deserialize)]
+struct Packet<'a> {
+    proposal: &'a RawValue,
+    #[serde(borrow)]
+    receipts: Vec<Pair<'a>>,
+}
+
+// Require a registration and at most one close as each group decodes.
+// The outer envelope check also distinguishes an explicit null from absence.
+#[derive(Deserialize)]
+struct Pair<'a>(#[serde(borrow)] &'a RawValue, #[serde(default)] Option<&'a RawValue>);
+
+fn span(input: &[u8], value: &RawValue) -> Option<(usize, usize)> {
+    let raw = value.get().as_bytes();
+    let start = (raw.as_ptr() as usize).checked_sub(input.as_ptr() as usize)?;
+    let end = start.checked_add(raw.len()).filter(|&end| end <= input.len())?;
+    Some((start, end))
+}
+
+fn groups(input: &[u8]) -> Option<Vec<u8>> {
+    let doc: Packet<'_> = serde_json::from_slice(input).ok()?;
+    let mut records = Vec::with_capacity(doc.receipts.len());
+    for Pair(first, last) in doc.receipts {
+        let end = match last {
+            Some(frame) => Some(span(input, frame)?),
+            None => None,
+        };
+        records.push((span(input, first)?, end));
+    }
+    serde_json::to_vec(&(span(input, doc.proposal)?, records)).ok()
+}
+
+#[derive(Deserialize)]
+enum Projection<'a> {
+    Stream(Option<&'a str>),
+    Groups,
+}
+
+pub fn read(input: &[u8], op: &[u8]) -> Option<Vec<u8>> {
+    match serde_json::from_slice(op).ok()? {
+        Projection::Stream(resume) => project(input, resume),
+        Projection::Groups => groups(input),
+    }
 }
 
 /// A recorder is single use. Keep its lock local to the stream and never

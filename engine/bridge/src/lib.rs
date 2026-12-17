@@ -195,7 +195,7 @@ enum Operation<'a> {
     Continuity(Vec<continuity::Occurrence>),
     AppendLog(usize, #[serde(borrow)] evidence::Entries<'a>),
     ReadLog(u64, u64, u64),
-    Stream(observations::Close),
+    Stream(#[serde(borrow)] observations::Close<'a>),
     TurnSurvey(Vec<observations::Row>),
     TurnTrace(String, Vec<observations::Row>, observations::Targets),
     PromptBaseline,
@@ -538,6 +538,25 @@ pub unsafe extern "C" fn itl_query_v1(
             false
         }
     }).unwrap_or(false)
+}
+
+/// Borrow a packet or a complete stream without copying it into a second
+/// bridge request. The caller must still authenticate each frame.
+///
+/// # Safety
+/// Both inputs must remain readable and immutable until return. The
+/// callback must copy its argument before returning and may not unwind.
+#[no_mangle]
+pub unsafe extern "C" fn itl_read_v1(
+    line: *const u8, len: usize, op: *const u8, size: usize, emit: Emit,
+) -> bool {
+    catch_unwind(|| {
+        let line = unsafe { std::slice::from_raw_parts(line, len) };
+        let op = unsafe { std::slice::from_raw_parts(op, size) };
+        let data = observations::read(line, op)?;
+        emit(data.as_ptr(), data.len());
+        Some(())
+    }).ok().flatten().is_some()
 }
 
 /// Validate that a pinned fragment is one complete object before embedding

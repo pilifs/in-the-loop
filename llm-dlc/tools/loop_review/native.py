@@ -47,7 +47,22 @@ def library():
     lib.itl_query_v1.restype = c.c_bool
     lib.itl_header_v1.argtypes = [c.c_char_p, c.c_size_t, lib.emit]
     lib.itl_header_v1.restype = c.c_bool
+    lib.itl_read_v1.argtypes = [c.c_char_p, c.c_size_t, c.c_char_p, c.c_size_t, lib.emit]
+    lib.itl_read_v1.restype = c.c_bool
     return lib
+
+
+def read(raw, op):
+    """Borrow original bytes separately from the small trusted operation."""
+    import ctypes as c
+
+    lib = library()
+    request = encode(op)
+    response = []
+    emit = lib.emit(lambda data, size: response.append(c.string_at(data, size)))
+    if not lib.itl_read_v1(raw, len(raw), request, len(request), emit) or not response:
+        raise ValueError("invalid turn projection")
+    return json.loads(response[0])
 
 
 def header(raw):

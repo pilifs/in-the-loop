@@ -31,25 +31,32 @@ def _lines(raw):
         offset = end + 1
 
 
-def _records(lines, fingerprint, schema):
+def _records(lines, fingerprint, schema, project=None):
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
     prior = None
     public = None
     for index, line in enumerate(lines):
-        record = json.loads(line)
+        # A trusted codec can consume one complete canonical JSON value
+        # within a later event. Check the remaining document independently.
+        # No projected decision leaves this reader until verification.
+        data = line
+        if project and index:
+            start, end, value = project(registration, line)
+            data = line[:start] + b"null" + line[end:]
+        record = json.loads(data)
         if not isinstance(record, dict) or set(record) != {"body", "signature"}:
             raise ValueError("incomplete or noncanonical witness record")
         body = record["body"]
-        signature = bundle._hex(record["signature"], 128)
+        signature = bundle.unhex(record["signature"], 128)
         if (not isinstance(body, dict)
                 or set(body) != {"schema", "witness", "previous", "sequence", "unixNs", "event"}
                 or not isinstance(body["schema"], str) or schema is not None and body["schema"] != schema
                 or body["previous"] != prior or type(body["sequence"]) is not int or body["sequence"] != index
                 or type(body["unixNs"]) is not int or body["unixNs"] < 0):
             raise ValueError("broken witness sequence or previous digest")
-        key = bundle._hex(body["witness"])
+        key = bundle.unhex(body["witness"])
         if public is None:
             schema = body["schema"]
             fingerprint = digest(key) if fingerprint is None else fingerprint
@@ -57,27 +64,37 @@ def _records(lines, fingerprint, schema):
         if digest(key) != fingerprint:
             raise ValueError("witness fingerprint differs from the supplied pin")
 
-        # The exact bytes consumed by Ed25519 must also be the body of the
-        # canonical record. This covers duplicate keys and alternative numbers.
+        # Check canonical spelling across both sides of any projection.
+        # Only the original, complete body goes to Ed25519.
         signed = encode(body)
         suffix = b',"signature":"' + record["signature"].encode("ascii") + b'"}'
         prefix = b'{"body":'
-        if (len(line) != len(prefix) + len(signed) + len(suffix) or not line.startswith(prefix)
-                or not line.startswith(signed, len(prefix)) or not line.endswith(suffix)):
+        if (len(data) != len(prefix) + len(signed) + len(suffix) or not data.startswith(prefix)
+                or not data.startswith(signed, len(prefix)) or not data.endswith(suffix)):
             raise ValueError("incomplete or noncanonical witness record")
+        if project and index:
+            if not len(prefix) <= start < end <= len(line) - len(suffix):
+                raise ValueError("projection outside the signed body")
+            signed = memoryview(line)[len(prefix):-len(suffix)]
         try:
             public.verify(signature, signed)
         except InvalidSignature:
             raise ValueError("invalid witness signature") from None
         parent, prior = prior, digest(line)
-        event = body["unixNs"], body["event"]
-        del line, record, signed, body
+        item = body["event"]
+        if project:
+            if not index:
+                registration = item
+            else:
+                item = item, value
+        event = body["unixNs"], item
+        del line, data, record, signed, body, item
         yield schema, fingerprint, event, (index, parent, prior)
 
 
-def open_frames(raw, fingerprint=None, schema=None):
+def open_frames(raw, fingerprint=None, schema=None, *, project=None):
     """Read the signed registration once. With no pin this identifies only the file's own signer."""
-    return open_lines(_lines(raw), fingerprint, schema)
+    return open_lines(_lines(raw), fingerprint, schema, project=project)
 
 
 class _Frames:
@@ -98,9 +115,15 @@ class _Frames:
         return event
 
 
-def open_lines(lines, fingerprint, schema=None):
-    """Each input is one complete LF-delimited record with its LF removed."""
-    records = _records(lines, fingerprint, schema)
+def open_lines(lines, fingerprint, schema=None, *, project=None):
+    """Each input is one complete LF-delimited record with its LF removed.
+
+    A trusted projector receives the registration and each later line.
+    It must validate one canonical subvalue and return its exact byte span
+    and reduction. The returned event pairs its metadata (null in that
+    position) with the reduction. Signatures and links cover original bytes.
+    """
+    records = _records(lines, fingerprint, schema, project)
     try:
         kind, signer, first, link = next(records)
     except StopIteration:

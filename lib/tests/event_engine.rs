@@ -4313,3 +4313,27 @@ fn sparse_revisions_match_rebuilding_every_subset_without_changing_the_parent() 
     assert_eq!(parent.revise(&[(1, original[0])], &[0]), Err(Error::Mismatch));
     assert_eq!(parent.revise(&[(0, original[1])], &[7]), Err(Error::Mismatch));
 }
+
+#[test]
+fn streamed_observations_need_a_complete_bounded_projection_before_close() {
+    use stream::{Decision, Interruption, ReadError, Signal::*, Stream};
+    let key = [1; 32];
+    let rule = Stream { resume: Some(key) };
+    let close = Close { success: true, answer: Some(key) };
+    let tape = [Bind(key), Start, Begin(key), End(key), Message(key), Complete];
+    let rows = || tape.into_iter().map(Ok::<_, &str>);
+    assert_eq!(rule.read(rows(), 6, true, Some(key)), Ok((6, Decision::Closed {
+        thread: Some(key), tools: 1, interruption: None, reply: Some(key),
+    })));
+    assert_eq!(rule.read(rows(), 5, true, Some(key)), Err(ReadError::TooLong));
+    assert_eq!(rule.read(rows().chain([Ok(close)]), 7, true, Some(key)), Err(ReadError::EarlyClose));
+    for cut in 0..=tape.len() {
+        let inputs = rows().take(cut).chain([Err("broken")]).chain(rows().skip(cut));
+        assert_eq!(rule.read(inputs, 7, true, Some(key)), Err(ReadError::Input("broken")));
+    }
+    let late = rows().chain([Ok(Failed), Err("late")]);
+    assert_eq!(rule.read(late, 8, true, Some(key)), Err(ReadError::Input("late")));
+    assert_eq!(rule.read(rows().chain([Ok(Failed)]), 7, true, Some(key)), Ok((7, Decision::Closed {
+        thread: Some(key), tools: 1, interruption: Some(Interruption::Failed), reply: None,
+    })));
+}

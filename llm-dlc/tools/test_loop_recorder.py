@@ -10,6 +10,106 @@ from loop_review import digest, encode, native, turn_capture, turn_protocol as p
 
 
 class RecorderTests(TestCase):
+    def test_fork_transport_preserves_every_signed_byte_until_authentication(self):
+        receipts, a = turns.example()
+        # Include a signed start without its second frame.
+        receipts[-1] = receipts[-1].partition(b"\n")[0] + b"\n"
+        for proposal in (None, a, [a, dict(a, at=4)]):
+            raw = turns.pack(receipts, proposal)
+            self.assertEqual(turns.unpack(raw, digest(raw)), (receipts, proposal))
+            source = bytearray(raw)
+            selection, edits = turns.SignedTurns.open(source, digest(source), interruptions=True)
+            source.clear()
+            self.assertEqual(edits, proposal)
+            self.assertEqual(selection.share(edits), raw)
+            before = selection.compare(edits)
+            before["rows"][0]["request"].clear()
+            self.assertEqual(selection.compare(edits), turns.compare(*turns.history(receipts), edits))
+            self.assertEqual(selection.interruptions()["selected"][-1][0], 7)
+        self.assertEqual(turns.inspect(bytearray(receipts[0])), turns.inspect(receipts[0]))
+        other = turns.pack(receipts, a)
+        with mock.patch.object(turns, "inspect", wraps=turns.inspect) as read:
+            selection, merged = turns.SignedTurns.open(other, digest(other), [(raw, digest(raw))])
+            self.assertEqual(read.call_count, len(receipts))
+            self.assertEqual(selection.share(merged), raw)
+            self.assertEqual(selection.turn(8)["status"], "unconfirmed")
+            for bad in (True, 0, 9):
+                with self.assertRaises(ValueError):
+                    selection.turn(bad)
+            with self.assertRaises(ValueError):
+                selection.interruptions()
+
+        def verified(data):
+            return turns.SignedTurns.open(data, digest(data))[0].sha256
+
+        self.assertEqual(verified(raw), turns.history(receipts)[1])
+        for corrupt in (
+                raw[:-1], raw + b"\n", raw.replace(b'[[{', b'[[ {', 1),
+                raw.replace(b'"sequence":0', b'"sequence":0,"sequence":0', 1),
+                raw.replace(b'"receipts":', b'"receipts":[],"receipts":', 1),
+                raw.replace(b'"events":[', b'"events": [', 1),
+                raw.replace(b'"signature":', b'"signature":\n', 1),
+                raw.replace(b'"at":4', b'"at":4.0', 1),
+                raw.replace(b'"receipts":[', b'"receipts":[[],', 1)):
+            with self.assertRaises(ValueError):
+                verified(corrupt)
+        with self.assertRaises(ValueError):
+            turns.pack([receipts[0].replace(b'"events":[', b'"events": [', 1)], None)
+        with self.assertRaises(ValueError):
+            turns.SignedTurns.open(raw, digest(b"unrelated"))
+
+    def test_signed_array_requires_canonical_signals_and_the_original_signature(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        key = Ed25519PrivateKey.generate()
+        public = key.public_key().public_bytes_raw()
+        signer = digest(public)
+        template = turns.example()[0][0].splitlines()[0]
+        request = dict(json.loads(template)["body"]["event"]["request"], resume=None, attempt=1,
+                       parent=None, forkOf=None)
+        header = dict(schema=protocol.FRAME, witness=public.hex(), unixNs=2**80)
+
+        def frame(raw):
+            return b'{"body":' + raw + b',"signature":"' + key.sign(raw).hex().encode() + b'"}\n'
+
+        event = dict(request=request, before=protocol.request_id(signer, request))
+        first = frame(encode(dict(header, previous=None, sequence=0, event=event)))
+        thread, reply, tool = map(digest, (b"thread", b"reply", b"tool"))
+        events = [["thread", thread], ["start"], ["begin", tool], ["end", tool]]
+        events += [["item"]] * 1024 + [["message", reply], ["complete"]]
+        result = dict(events=events, answer=reply, elapsedNs=2**80, stream=digest(b"stream"), exit=0, success=True)
+        close = dict(result=result, assessment=protocol._portable(request, result))
+        body = encode(dict(header, previous=digest(first[:-1]), sequence=1, event=close))
+        signed = first + frame(body)
+        bad = [signed.replace(tool.encode(), reply.encode())]  # Still a balanced tool pair.
+        bad.extend(first + frame(encode(dict(header, previous=digest(first[:-1]), sequence=1, event=item)))
+                   for item in ({}, dict(close, result=None), dict(close, result=dict(result, events=[[[]]]))))
+        for original, replacement in (
+                (b'["item"]', b'[ "item"]'), (b'["item"]', br'["\u0069tem"]'),
+                (b'["item"]', b'["item",null]'), (b'["complete"]', b'["close"]'),
+                (b'"exit":0', b'"exit":false'), (b'"tools":1', b'"tools":true'),
+                (b'"events":[', b'"events":[],"events":['), (b'"result":', b'"result":null,"result":'),
+                (b'"sequence":1', b'"sequence":1,"sequence":1'), (b'"exit":0', b'"exit":-0')):
+            self.assertIn(original, body)
+            bad.append(first + frame(body.replace(original, replacement, 1)))
+        for lib in (native.library(), None):
+            with mock.patch.object(native, "library", return_value=lib):
+                self.assertEqual(turns.inspect(signed)["reply"], reply)
+                for altered in bad:
+                    with self.assertRaises(ValueError):
+                        turns.inspect(altered)
+        if native.library():
+            # Python still checks the complete signed header and closing
+            # claims, but should never materialize this array.
+            read = json.loads
+
+            def metadata(raw):
+                self.assertLess(len(raw), 4096)
+                return read(raw)
+
+            with mock.patch.object(json, "loads", side_effect=metadata):
+                self.assertEqual(turns.inspect(signed)["events"], len(events))
+
     def test_append_and_close_require_the_exact_cursor_and_no_embedded_close(self):
         if not native.library():
             return

@@ -152,3 +152,43 @@ impl Rule for Stream {
         Decision::Pending
     }
 }
+
+/// A framing error makes the entire observation unusable. A well-formed
+/// report of a failed or interrupted exchange instead has a decision.
+#[derive(Debug, PartialEq, Eq)]
+pub enum ReadError<E> {
+    Input(E),
+    TooLong,
+    EarlyClose,
+}
+
+impl Stream {
+    /// Replay an untrusted projection as it decodes. Keep only transition
+    /// state, including the identities needed to detect duplicate requests.
+    /// Consume the entire projection even after an interruption. Neither a
+    /// prefix nor an embedded close can release a decision.
+    pub fn read<E>(
+        &self,
+        signals: impl IntoIterator<Item = Result<Signal, E>>,
+        limit: u64,
+        success: bool,
+        answer: Option<Commitment>,
+    ) -> Result<(u64, Decision), ReadError<E>> {
+        let mut state = State::default();
+        let mut at = At { run: 0, offset: 0 };
+        let mut effects = Vec::new();
+        for input in signals {
+            let signal = input.map_err(ReadError::Input)?;
+            if at.offset == limit {
+                return Err(ReadError::TooLong);
+            }
+            if matches!(signal, Signal::Close { .. }) {
+                return Err(ReadError::EarlyClose);
+            }
+            self.transition(&mut state, at, &signal, &mut effects);
+            at.offset += 1;
+        }
+        let close = Signal::Close { success, answer };
+        Ok((at.offset, self.transition(&mut state, at, &close, &mut effects)))
+    }
+}

@@ -382,6 +382,65 @@ def inbox(path, pin):
         reconnect(outbox, replay.plan, packet)
 
 
+def read_turn():
+    """Verify two signed frames, including the entire stream, on the checkout or portable algorithm."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from loop_review import files, turn_protocol, turns
+
+    sys.addaudithook(offline)
+    key = Ed25519PrivateKey.generate()
+    public = key.public_key().public_bytes_raw()
+    template = json.loads(turns.example()[0][0].splitlines()[0])
+    request = dict(template["body"]["event"]["request"], attempt=1, parent=None, resume=None, forkOf=None)
+    thread, reply = digest(b"thread"), digest(b"message")
+    before = turn_protocol.request_id(digest(public), request)
+
+    def signed(event, previous=None):
+        body = files.object_bytes(dict(schema=turn_protocol.FRAME, witness=public.hex(), unixNs=7,
+                                       previous=previous, sequence=int(previous is not None)), event=event)
+        return files.object_bytes(dict(signature=key.sign(body).hex()), body=body) + b"\n"
+
+    start = signed(encode(dict(request=request, before=before)))
+    for tools in (0, 49_000):
+        events = bytearray(b'[' + encode(["thread", thread]) + b',["start"],')
+        if tools:
+            for i in range(tools):
+                token = digest(str(i).encode())
+                events.extend(encode(["begin", token]) + b"," + encode(["end", token]) + b",")
+        else:
+            events.extend(b'["item"],' * 98_000)
+        events.extend(encode(["message", reply]) + b',["complete"]]')
+        result = dict(stream=digest(b"stream"), exit=0, answer=reply, success=True, elapsedNs=100)
+        expected = dict(status="complete", reason=None, thread=thread, reply=reply,
+                        events=98_004, tools=tools, elapsedNs=100)
+        event = files.object_bytes(dict(assessment=expected), result=files.object_bytes(result, events=events))
+        raw = start + signed(event, digest(start[:-1]))
+        expected.update(request=request, signer=digest(public), started=7, finished=7, before=before, receiptSha256=digest(raw))
+        del events, event
+
+        def check():
+            if turns.inspect(raw) != expected:
+                raise ValueError("signed turn differs from the generated observation")
+
+        check()
+        _, ms = timed(check, 7)
+        parent = turns.pack([raw], None)
+        pin = digest(parent)
+        edit = dict(at=1, prompt=digest(b"replacement"))
+        child = turns.pack([raw], edit)
+
+        def fork():
+            signed_turns, original = turns.SignedTurns.open(parent, pin)
+            report = signed_turns.compare(edit)
+            if original or report["summary"]["fresh"] != 1 or signed_turns.share(edit) != child:
+                raise ValueError("changed prompt reused a reply or failed to preserve the signed frames")
+
+        fork()
+        _, branch = timed(fork, 7)
+        print("engine", "rust" if native.library() else "python", "events", expected["events"],
+              "tools", tools, "signed_bytes", len(raw), "verify_ms", ms, "fork_ms", branch)
+
+
 def record(mode):
     """Measure generating and closing the same projected stream two ways."""
     import gc
@@ -768,6 +827,8 @@ if __name__ == "__main__":
         journal()
     elif sys.argv[1:] == ["--turn-updates"]:
         turn_updates()
+    elif sys.argv[1:] == ["--read-turn"]:
+        read_turn()
     elif sys.argv[1:] == ["--prompt-forks"]:
         prompt_forks()
     elif sys.argv[1:] == ["--prompts"]:
@@ -793,4 +854,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prompt-forks | --turn-updates | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prompt-forks | --turn-updates | --read-turn | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")

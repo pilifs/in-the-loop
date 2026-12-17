@@ -2,7 +2,7 @@
 import re
 
 from . import digest, encode, native
-from .bundle import _hex
+from .bundle import unhex
 
 FRAME = "factory-codex-turn/v1"
 OPENING = "factory-turn-opening/v1"
@@ -17,31 +17,32 @@ def identity(kind, value):
 
 def commit(signer, role, nonce, raw):
     """The two independently openable blocks are the exact UTF-8 texts at the adapter."""
-    _hex(nonce)
+    unhex(nonce)
     return digest(encode([OPENING, signer, role, nonce, digest(raw)]))
 
 
 def validate(request):
     fixed = {"session", "adapter", "observer", "protocol", "prompt", "promptKey", "invocation"}
     optional = {"parent", "resume", "forkOf", "executable", "manualCompaction"}
-    if set(request) != fixed | optional | {"attempt", "model", "effort", "launch"}:
+    if type(request) is not dict or set(request) != fixed | optional | {"attempt", "model", "effort", "launch"}:
         raise ValueError("unexpected turn request fields")
     for name in fixed | optional:
         if name in fixed or request[name] is not None:
-            _hex(request[name])
+            unhex(request[name])
     n = request["attempt"]
     if (type(n) is not int or n < 1 or (n > 1 and not request["resume"])
             or (request["parent"] and n == 1)
             or (request["forkOf"] and not request["resume"])
-            or not re.fullmatch(r"gpt-[a-zA-Z0-9_.-]{1,80}", request["model"])
+            or not isinstance(request["model"], str) or not re.fullmatch(r"gpt-[a-zA-Z0-9_.-]{1,80}", request["model"])
             or request["effort"] not in ("low", "medium", "high", "xhigh", "max", "ultra")):
         raise ValueError("inconsistent client request")
     launch = request["launch"]
     if launch is not None:
-        if (set(launch) != {"run", "leg", "cycle", "kind"} or launch["kind"] not in ("cycle", "summary")
+        if (type(launch) is not dict or set(launch) != {"run", "leg", "cycle", "kind"}
+                or launch["kind"] not in ("cycle", "summary")
                 or any(type(launch[k]) is not int or launch[k] < 1 for k in ("leg", "cycle"))):
             raise ValueError("invalid factory launch reference")
-        _hex(launch["run"])
+        unhex(launch["run"])
 
 
 def request_id(signer, request):
@@ -69,9 +70,24 @@ def validate_result(result):
             or type(result["exit"]) is not int or type(result["success"]) is not bool
             or type(result["elapsedNs"]) is not int or result["elapsedNs"] < 0):
         raise ValueError("invalid turn result")
-    _hex(result["stream"])
+    unhex(result["stream"])
     if result["answer"] is not None:
-        _hex(result["answer"])
+        unhex(result["answer"])
+
+
+def project(start, line):
+    """Consume only the result's event array, using the signed starting context."""
+    begin, end, count, decision = native.read(line, {"Stream": start["request"]["resume"]})
+    return begin, end, (count, decision["Closed"])
+
+
+def projected(result, reduction):
+    """The frame reader has authenticated the original bytes of this projection."""
+    if result["events"] is not None:
+        raise ValueError("expected a projected event array")
+    validate_result({k: v for k, v in result.items() if k != "events"})
+    count, decision = reduction
+    return closed(decision, count, result["elapsedNs"])
 
 
 def assess(request, result):
@@ -105,12 +121,12 @@ def _portable(request, result):
     tools = 0
     phase = "waiting"
     for item in events:
-        if (not isinstance(item, list) or not item or item[0] not in LABELS
+        if (not isinstance(item, list) or not item or type(item[0]) is not str or item[0] not in LABELS
                 or len(item) != (2 if item[0] in WITH_ID else 1)):
             raise ValueError("invalid projected stream event")
         kind = item[0]
         if kind in WITH_ID:
-            _hex(item[1])
+            unhex(item[1])
         if kind in ("failed", "invalid", "error"):
             reason = reason or {"failed": "Client reported failure", "invalid": "Unreadable or unsupported event",
                                 "error": "Client reported an error"}[kind]

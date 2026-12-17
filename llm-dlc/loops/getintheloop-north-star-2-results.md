@@ -4,6 +4,32 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How much of a signed turn must Python decode?
+
+**Opening, checking, editing and exporting a 49,000-tool turn took 41 ms**, down from 182 ms with the previous release build.
+The [script](../tools/loop_review/turns.md#review-a-selection-from-a-script) now keeps the original signed frames while the [Rust reader](../../engine/src/stream.rs) consumes projected events as they decode.
+For a separate 100,000-event turn with paired calls, Python decoded 2,419 bytes of JSON and encoded 3,224. Previously it decoded 7,602,271 and encoded 15,203,086.
+The verifier still checks the entire signed body and the original assessment. No caller may use a partial stream as a completed response.
+
+| Synthetic signed turn, 98,004 events | Previous checkout | Streaming checkout | Source-only algorithm |
+|---|---:|---:|---:|
+| Verify 884,274 bytes of ordinary activity | 26.60 ms | 4.98 ms | 25.98 ms |
+| Open, verify, edit and export that turn | 56.91 ms | 6.40 ms | 46.21 ms |
+| Verify 7,450,278 bytes including paired tool calls | 83.95 ms | 33.53 ms | 134.08 ms |
+| Open, verify, edit and export that turn | 182.12 ms | 40.99 ms | 197.06 ms |
+
+Run [the benchmark](../../engine/README.md#check-a-long-turn-stream) with `--read-turn`.
+The table gives medians of three alternating runs per reader, seven warm trials per process on CPU 6 of the shared AMD Ryzen AI Max+ 395, Python 3.14.4 and rustc 1.99.1.
+The baseline used the code at `fcc6dfb28aff` with its original unpack, history, compare and pack functions.
+Each fork required a fresh reply and had to reproduce the expected child bytes.
+The comparison starts in memory and excludes key generation, signing, process startup, disk and actual tool or model calls.
+For many short turns the cost barely changed. In three alternating `--turn-updates` trials, importing 4,096 turns and selecting interruptions took 829 ms before and 823 ms after. Adding eight took 1.63 and 1.62 ms.
+
+The native and standalone algorithms agreed on 474 accepted and 1,061 rejected generated turn cases, including correctly signed noncanonical inputs, overflow, 127-bit clocks and all eleven interruption reasons.
+They also agreed on 3,909 fork cases, including 3,884 refusals. Changing a valid proposal commitment can produce a new fork. Altering a signed observation requires a new signature.
+The [regressions](../tools/test_loop_recorder.py) exercise both layers. An isolated reader reproduced the eight-turn journal and the coordinated report beginning `4b2cbfe048ab`.
+These signatures identify local observations only.
+
 ## When can a signed answer reuse a warning?
 
 **A candidate changed one limit from positive to negative zero and passed the implementation check.**

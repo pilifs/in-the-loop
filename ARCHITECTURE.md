@@ -760,7 +760,10 @@ The observer translates client events to commitments. The [Rust recorder](engine
 The [bridge](engine/bridge/src/observations.rs) exports canonical event bytes only at close. The [local signer](llm-dlc/tools/loop_review/exchange.py) binds those bytes into the same two-frame receipt.
 The source-only observer retains the independent Python implementation. A cached executable digest is local to the process and requires the same file identity, size, modification and change times. Parent receipts are always hashed again.
 The [shared rule](llm-dlc/tools/loop_review/turn_protocol.py) checks completion and message agreement.
-The [offline reader](llm-dlc/tools/loop_review/turns.py) verifies each signature and interns receipt, session and thread identities.
+The [offline reader](llm-dlc/tools/loop_review/turns.py) opens a selection with `SignedTurns` and interns receipt, session and thread identities.
+For a fork the [bridge](engine/bridge/src/observations.rs) locates the original frames. The reader checks the pinned envelope and exact agreement of any combined selections.
+The bridge lends each canonical signal array to [stream replay](engine/src/stream.rs), which keeps the transition state and consumes the full array before returning a decision.
+The [witness reader](llm-dlc/tools/loop_review/witness.py) checks the remaining canonical fields, parent links and Ed25519 signature over the original complete body. The adapter compares the signed assessment before using the decision.
 The [continuity check](engine/src/continuity.rs) checks issuer uniqueness, resumed context, attempt order and parent commitments before replay.
 An omitted predecessor leaves a gap. A contradictory parent stops the review, even across a gap.
 The [interruption reader](llm-dlc/tools/loop_review/turns.md#follow-interruptions-without-the-full-selection) exports original signed receipts lacking a supported close with a separately pinned projection of the ordered selection.

@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T06:04:10.174Z",
-  "duration_seconds": 54323,
+  "ended": "2026-12-17T06:19:22.551Z",
+  "duration_seconds": 55235,
   "stats": {
     "turns": 27,
-    "api_calls": 4438,
-    "tool_calls": 7928,
-    "tool_errors": 108,
+    "api_calls": 4519,
+    "tool_calls": 8075,
+    "tool_errors": 111,
     "compactions": 26,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 8818280,
-      "output_tokens": 1696679,
-      "cache_read_input_tokens": 986789466,
+      "input_tokens": 8897880,
+      "output_tokens": 1723403,
+      "cache_read_input_tokens": 1007770499,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3996,
-    "Bash": 3672,
-    "apply_patch": 81,
+    "exec": 4073,
+    "Bash": 3730,
+    "apply_patch": 92,
     "spawn_agent": 81,
-    "followup_task": 65,
+    "followup_task": 66,
     "send_message": 30,
     "list_agents": 3
   },
@@ -43,6 +43,7 @@
     "engine/bridge/src/budgets.rs",
     "engine/bridge/src/evidence.rs",
     "engine/bridge/src/lib.rs",
+    "engine/bridge/src/observations.rs",
     "engine/examples/evidence.rs",
     "engine/examples/storage.rs",
     "engine/examples/timeout.rs",
@@ -113,13 +114,16 @@
     "llm-dlc/tools/loop_review/stalls.py",
     "llm-dlc/tools/loop_review/supply_capture.py",
     "llm-dlc/tools/loop_review/turn_capture.py",
+    "llm-dlc/tools/loop_review/turn_protocol.py",
     "llm-dlc/tools/loop_review/turns.md",
+    "llm-dlc/tools/loop_review/turns.py",
     "llm-dlc/tools/sync_commands/check.py",
     "llm-dlc/tools/test_agy.py",
     "llm-dlc/tools/test_loop_budget_sweep.py",
     "llm-dlc/tools/test_loop_causal.py",
     "llm-dlc/tools/test_loop_conditional.py",
     "llm-dlc/tools/test_loop_inventory.py",
+    "llm-dlc/tools/test_loop_recorder.py",
     "llm-dlc/tools/test_loop_supply.py",
     "llm-dlc/tools/test_runner_history.py",
     "llm-dlc/tools/viewer_snapshot/README.md",
@@ -493,24 +497,24 @@
     {
       "index": 26,
       "started": "2026-12-17T05:51:55.563Z",
-      "ended": "2026-12-17T06:04:10.174Z",
+      "ended": "2026-12-17T06:19:22.551Z",
       "turns": 1,
-      "api_calls": 60,
+      "api_calls": 141,
       "usage": {
-        "input_tokens": 216151,
-        "output_tokens": 24275,
-        "cache_read_input_tokens": 9304489,
+        "input_tokens": 295751,
+        "output_tokens": 50999,
+        "cache_read_input_tokens": 30285522,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 218189
+      "peak_context_tokens": 295081
     }
   ],
   "log": {
-    "sha256": "b01bf1e1b6346cbb838ae421cffaf5d49a456a28dec062613820e07e3cdf4fa2",
-    "bytes": 67680951,
-    "lines": 36029,
+    "sha256": "6e69048118d4a56751e7db07e9e56c78854cab032c1524b96812342fff57b9cd",
+    "bytes": 68301013,
+    "lines": 36734,
     "gzip_bytes": null,
-    "cutId": "6d6228df4577a4ac5f5d73ad46dd5126749ac757f5293241d55a73fca707293e",
+    "cutId": "47616cfb2d624923ff84439248c6cee640b945512e1619a6e127decb49346ee5",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1379,6 +1383,14 @@
       "summary": "Check worker request identity before accepting signed answers",
       "body": "Compare job and step answers using the same binary64 identity as the Rust planner. A change in the sign of zero now blocks dependent warning and flag claims. Check portable audit flags and step gaps before crediting a result. Both backends rejected synthetic signed mismatches and reproduced the repair audit pins and the pinned 4,031-job source review. Cost lint passed and all 2,994 selected tests passed.",
       "log_sha256": "b01bf1e1b6346cbb838ae421cffaf5d49a456a28dec062613820e07e3cdf4fa2"
+    },
+    {
+      "change_id": "vswotyrmlmpmzxlluvpyvnkruzrpmsrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stream signed event arrays through the Rust turn rule",
+      "body": "The engine consumes a bounded iterator of projected signals and rejects malformed suffixes. SignedTurns opens, compares and shares original frames without decoding each signal into Python. The witness still authenticates every original body. A 49,000-tool synthetic fork took 41 ms versus 182 ms before. Both readers agreed on 5,444 generated cases. A separate network-isolated reader reproduced a 300,012-event combined fork and rejected altered tool commitments. Debug and release engine tests, cost lint, 27 workflow cases and all 3,156 selected tests passed.",
+      "log_sha256": "6e69048118d4a56751e7db07e9e56c78854cab032c1524b96812342fff57b9cd"
     }
   ],
   "logs": {
@@ -2351,6 +2363,15 @@
       "lines": 36029,
       "gzip_bytes": null,
       "cutId": "6d6228df4577a4ac5f5d73ad46dd5126749ac757f5293241d55a73fca707293e",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "6e69048118d4a56751e7db07e9e56c78854cab032c1524b96812342fff57b9cd": {
+      "url": null,
+      "bytes": 68301013,
+      "lines": 36734,
+      "gzip_bytes": null,
+      "cutId": "47616cfb2d624923ff84439248c6cee640b945512e1619a6e127decb49346ee5",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

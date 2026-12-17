@@ -53,21 +53,31 @@ def arguments(p):
 
 def inspect(raw):
     """A valid start on its own says nothing about dispatch or completion."""
-    _, signer, frames = witness.open_frames(raw, schema=protocol.FRAME)
+    if isinstance(raw, bytearray):
+        raw = bytes(raw)
+    project = protocol.project if native.library() else None
+    _, signer, frames = witness.open_frames(raw, schema=protocol.FRAME, project=project)
     started, start = next(frames)
+    if type(start) is not dict or set(start) != {"request", "before"}:
+        raise ValueError("invalid turn registration")
     q = start["request"]
     protocol.validate(q)
     before = protocol.request_id(signer, q)
-    if set(start) != {"request", "before"} or start["before"] != before:
+    if start["before"] != before:
         raise ValueError("inconsistent turn request commitment")
     finished, close = next(frames, (None, None))
     if finished is None:
         assessment = dict(status="unconfirmed", reason="No signed completion", thread=None,
                           reply=None, events=0, tools=0, elapsedNs=None)
     else:
-        assessment = protocol.assess(q, close["result"])
-        if (set(close) != {"result", "assessment"} or encode(close["assessment"]) != encode(assessment)
-                or next(frames, None) is not None):
+        if project:
+            close, reduction = close
+        if (type(close) is not dict or set(close) != {"result", "assessment"}
+                or type(close["result"]) is not dict):
+            raise ValueError("invalid signed turn completion")
+        assessment = (protocol.projected(close["result"], reduction) if project
+                      else protocol.assess(q, close["result"]))
+        if encode(close["assessment"]) != encode(assessment) or next(frames, None) is not None:
             raise ValueError("turn assessment differs from its signed stream or has trailing records")
     return dict(receiptSha256=digest(raw), signer=signer, started=started, finished=finished,
                 request=q, before=before, **assessment)
@@ -186,10 +196,8 @@ def _schema(proposal):
 
 
 def pack(receipts, proposal):
-    """Preserve the original signed frames. No claims about local checks travel with them."""
-    frames = [[json.loads(line) for line in raw.splitlines()] for raw in receipts]
-    targets(proposal, len(frames))
-    return encode(dict(schema=_schema(proposal), receipts=frames, proposal=proposal)) + b"\n"
+    """Check the selection before embedding its exact bytes, as the CLI does."""
+    return SignedTurns(receipts).share(proposal)
 
 
 def unpack(raw, pin):
@@ -208,13 +216,115 @@ def unpack(raw, pin):
     return receipts, proposal
 
 
+def _packet(receipts, proposal):
+    """Embed the original canonical lines. Never evaluate incoming text here."""
+    targets(proposal, len(receipts))
+    parts = [b'{"proposal":', encode(proposal), b',"receipts":[']
+    for i, raw in enumerate(receipts):
+        end = raw.index(b"\n")
+        if i:
+            parts.append(b",")
+        view = memoryview(raw)
+        parts.extend((b"[", view[:end]))
+        if end + 1 < len(raw):
+            parts.extend((b",", view[end + 1:-1]))
+        parts.append(b"]")
+    parts.extend((b'],"schema":', encode(_schema(proposal)), b"}\n"))
+    return b"".join(parts)
+
+
+def _incoming(raw, pin):
+    """Open the transport only. The caller must verify all original frames.
+
+    Combining identical packets needs one signature pass. Preserve even
+    noncanonical bytes inside a frame so inspect() can reject them.
+    """
+    if isinstance(raw, bytearray):
+        raw = bytes(raw)
+    if not native.library():
+        return unpack(raw, pin)
+    if digest(raw) != pin:
+        raise ValueError("turn fork differs from the supplied digest")
+    (start, end), groups = native.read(raw, "Groups")
+    proposal = json.loads(raw[start:end])
+    frames = []
+    view = memoryview(raw)
+    for first, last in groups:
+        lines = [view[slice(*first)], b"\n"]
+        if last is not None:
+            lines.extend((view[slice(*last)], b"\n"))
+        frames.append(b"".join(lines))
+    if raw.count(b"\n") != 1 or _packet(frames, proposal) != raw:
+        raise ValueError("invalid turn fork")
+    return frames, proposal
+
+
+class SignedTurns:
+    """Check a selection once. A shared fork always embeds the original bytes."""
+
+    def __init__(self, receipts, *, interruptions=False):
+        self._receipts = tuple(bytes(r) if isinstance(r, bytearray) else r for r in receipts)
+        if not all(type(r) is bytes for r in self._receipts):
+            raise ValueError("expected turn receipt bytes")
+        if interruptions:
+            self._log = Publisher()
+            self._rows = self._log._append(0, self._receipts, whole=True)
+            self._sha256 = self._log.history_sha256
+        else:
+            self._log = None
+            self._rows, self._sha256 = history(self._receipts)
+
+    @property
+    def sha256(self):
+        return self._sha256
+
+    def __len__(self):
+        return len(self._rows)
+
+    def turn(self, number):
+        """Return a detached, one-based observation for inspection or opening."""
+        if type(number) is not int or not 1 <= number <= len(self):
+            raise ValueError("turn outside the supplied range")
+        return deepcopy(self._rows[number - 1])
+
+    @classmethod
+    def open(cls, raw, pin, others=(), *, interruptions=False):
+        """Return the verified selection and proposed edits, checking common frames once."""
+        receipts, proposal = _incoming(raw, pin)
+        proposal = combine(receipts, proposal, (_incoming(data, key) for data, key in others))
+        return cls(receipts, interruptions=interruptions), proposal
+
+    def compare(self, proposal=None, openings=(), *, survey=False, jobs=None):
+        report = compare(self._rows, self.sha256, proposal, openings, survey=survey, jobs=jobs)
+        # The request is the only mutable part shared with a signed row.
+        for row in report["rows"]:
+            row["request"] = deepcopy(row["request"])
+        return report
+
+    def interruptions(self, since=0):
+        if self._log is None:
+            raise ValueError("open with interruptions=True to index incomplete replies")
+        return self._log.interruptions(since)
+
+    def share(self, proposal):
+        return _packet(self._receipts, proposal)
+
+
 def combine(receipts, proposal, others):
     """Union compatible proposals. The caller authenticates the common frames once."""
-    edits = targets(proposal, len(receipts))
-    for frames, suggested in others:
-        if frames != receipts:
-            raise ValueError("turn forks require the same ordered receipts")
-        for at, prompt in targets(suggested, len(receipts)).items():
+    def proposals():
+        for frames, suggested in others:
+            if frames != receipts:
+                raise ValueError("turn forks require the same ordered receipts")
+            yield suggested
+
+    return _merge(len(receipts), proposal, proposals())
+
+
+def _merge(count, proposal, others):
+    edits = targets(proposal, count)
+    for suggested in others:
+        for at, prompt in targets(suggested, count).items():
             if edits.setdefault(at, prompt) != prompt:
                 raise ValueError(f"conflicting proposals at turn {at}")
     ordered = [dict(at=n, prompt=edits[n]) for n in sorted(edits)]
@@ -222,8 +332,12 @@ def combine(receipts, proposal, others):
 
 
 def example():
+    return unpack(_example_bytes(), EXAMPLE)
+
+
+def _example_bytes():
     path = Path(__file__).parent / "examples" / "turns.loop"
-    return unpack(__loader__.get_data(str(path)), EXAMPLE)
+    return __loader__.get_data(str(path))
 
 
 def block(row, role, text, opening):
@@ -644,27 +758,16 @@ def run(args, offline):
     if args.fork or args.example:
         if args.receipts or args.at is not None or args.prompt or (args.share and not (args.combine or args.edit)):
             raise ValueError("a saved fork already selects its own receipt range and proposal")
-        receipts, proposal = example() if args.example else unpack(Path(args.fork[0]).read_bytes(), args.fork[1])
+        data, pin = (_example_bytes(), EXAMPLE) if args.example else (Path(args.fork[0]).read_bytes(), args.fork[1])
+        others = ((Path(f).read_bytes(), key) for f, key in args.combine or ())
+        selection, proposal = SignedTurns.open(data, pin, others, interruptions=bool(args.interruptions))
     else:
-        receipts = [path.read_bytes() for path in args.receipts]
-        proposal = None
-    if args.combine:
-        if not (args.fork or args.example):
+        if args.combine:
             raise ValueError("--combine needs --fork or --example")
-        proposal = combine(receipts, proposal, (unpack(Path(f).read_bytes(), key) for f, key in args.combine))
-    if args.interruptions:
-        log = Publisher()
-        rows = log._append(0, receipts, whole=True)
-        sha = log.history_sha256
-    else:
-        rows, sha = history(receipts)
-    if args.pin is not None and args.pin != sha:
+        selection = SignedTurns((path.read_bytes() for path in args.receipts), interruptions=bool(args.interruptions))
+        proposal = None
+    if args.pin is not None and args.pin != selection.sha256:
         raise ValueError("turn selection differs from the supplied pin")
-
-    def select(n):
-        if not 1 <= n <= len(rows):
-            raise ValueError("turn outside the supplied range")
-        return rows[n - 1]
 
     if (args.at is None) != (args.prompt is None):
         raise ValueError("a prompt comparison requires --at and --prompt")
@@ -679,13 +782,13 @@ def run(args, offline):
             if n in positions:
                 raise ValueError(f"repeated prompt edit at turn {n}")
             positions.add(n)
-            additions.append((receipts, dict(at=n, prompt=block(select(n), "prompt", text, opening))))
-        proposal = combine(receipts, proposal, additions)
-    edits = targets(proposal, len(rows))
+            additions.append(dict(at=n, prompt=block(selection.turn(n), "prompt", text, opening)))
+        proposal = _merge(len(selection), proposal, additions)
+    edits = targets(proposal, len(selection))
 
     openings = []
     for number, role, text, proof in args.open or ():
-        row = select(int(number))
+        row = selection.turn(int(number))
         if role == "proposal":
             if row["number"] not in edits:
                 raise ValueError("no proposal for this turn")
@@ -700,7 +803,7 @@ def run(args, offline):
         if checked in openings:
             raise ValueError("repeated turn opening")
         openings.append(checked)
-    report = compare(rows, sha, proposal, openings, survey=args.survey, jobs=args.jobs)
+    report = selection.compare(proposal, openings, survey=args.survey, jobs=args.jobs)
     if args.trace or args.save_journal or args.check_journal:
         from . import turn_journal
         report["journal"], raw_journal = journal(report)
@@ -710,13 +813,13 @@ def run(args, offline):
     if args.expect is not None and args.expect != pin:
         raise ValueError("turn report differs from the supplied pin")
     if args.interruptions:
-        packet = log.interruptions(args.since or 0)
+        packet = selection.interruptions(args.since or 0)
         files.put(args.interruptions, encode(packet) + b"\n")
         print("Interruption root SHA-256", _cut(packet["root"]), file=sys.stderr)
     if args.save_journal:
         files.put(args.save_journal, raw_journal)
     if args.share:
-        raw = pack(receipts, proposal)
+        raw = selection.share(proposal)
         files.put(args.share, raw)
         print("Private turn fork SHA-256", digest(raw), file=sys.stderr)
     if args.html:
@@ -752,7 +855,7 @@ def run(args, offline):
                     detail = f" · {jobs['survey'][number - 1]['lost']} linked jobs" if jobs else ""
                     print(f"  Change turn {number} · lose {len(lost)} · replies", ", ".join(map(str, lost)) + detail)
                 else:
-                    message = ("signed reply lacks supporting context" if rows[number - 1]["reply"]
+                    message = ("signed reply lacks supporting context" if report["rows"][number - 1]["reply"]
                                else "no supported reply in the original receipt")
                     print(f"  Turn {number} · {message}")
         if jobs := report.get("jobs"):
@@ -776,7 +879,7 @@ def run(args, offline):
             print("Journal head", trace["head"]["sha256"])
             print("Journal SHA-256", trace["sha256"])
         print("Signers report local CLI activity only. Provider, full context and omitted attempts remain unverified.")
-        print("History SHA-256", sha)
+        print("History SHA-256", selection.sha256)
         print("Report SHA-256", pin)
     if args.check and (jobs := report.get("jobs")):
         linked = jobs["summary"]

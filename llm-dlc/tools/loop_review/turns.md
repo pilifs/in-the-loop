@@ -22,6 +22,33 @@ Turn 7 leads to the broken stream at turn 6.
 Its reply has a valid local completion on the original session but the reader cannot establish the prior context.
 Select **Retained** for the three observations that remain available.
 
+## Review a selection from a script
+
+Use `SignedTurns.open(packet, pin)` with bytes from a teammate and an independently obtained SHA-256.
+It checks the entire ordered selection before returning it. An optional third argument supplies other `(packet, pin)` pairs for the same selection.
+For a local sequence of original receipts, use `SignedTurns(receipts)`.
+This example reopens the stand-in selection and verifies that sharing the same edit preserves every byte.
+
+```sh
+PYTHONPATH=llm-dlc/tools python3 - <<'PY'
+from loop_review import digest, turns
+
+receipts, proposal = turns.example()
+packet = turns.pack(receipts, proposal)
+assert digest(packet) == turns.EXAMPLE
+history, edit = turns.SignedTurns.open(packet, turns.EXAMPLE, interruptions=True)
+assert history.share(edit) == packet
+print(history.sha256, history.turn(2)["status"])
+print(history.compare()["summary"])
+print(history.compare(edit, survey=True)["summary"])
+print(len(history.interruptions()["selected"]))
+PY
+```
+
+The selection retains the original receipt bytes in memory. Edits and reports do not change them.
+The lower-level `unpack` checks the transport only. Always verify its receipts before relying on a result.
+For a growing input where only incomplete receipts need to be kept, use the [streaming producer](#produce-updates-as-receipts-arrive).
+
 ## Follow interruptions without the full selection
 
 An operator can disclose just the original receipts whose local adapter reported an interruption or supplied no signed close.

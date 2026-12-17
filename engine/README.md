@@ -522,10 +522,29 @@ Seven trials measure generation through encoding and the portion after the last 
 The maximum resident size includes the interpreter and imports. Linux reports it in KiB.
 The times exclude signing, disk and model or tool execution.
 
-During offline replay the bridge decodes the projected signals directly into the rule's input array.
-It validates event names, exact field counts and lowercase 32-byte commitments.
-The bridge applies the only close after decoding the whole array, up to 100,000 projected signals.
-The signatures, raw source data and tool activities stay outside the engine.
+During offline replay [`Stream::read`](src/stream.rs) consumes a fallible iterator of typed signals.
+It keeps the current state, including identifiers of active and completed tools. It allocates no event tape.
+The caller supplies a bound and the only close. An embedded close, decoding failure or overflow invalidates the reading.
+An interrupted exchange still needs a well-formed suffix.
+
+The [bridge](bridge/src/observations.rs) borrows the original bytes of a closing frame.
+It checks up to 100,000 signals using the same label, arity and lowercase digest decoder as live capture.
+Borrowed ASCII strings exclude escapes, and the array may contain no whitespace.
+The host checks canonical metadata around that exact byte span and verifies the signature over the **whole original body**.
+Only after that check can the reader compare the result to the signed assessment.
+Neither frame transport nor local signature verification establishes provider identity.
+
+Measure signature verification through a complete prompt edit and export with
+
+```sh
+ITL_ENGINE=rust python3 engine/review_benchmark.py --read-turn
+ITL_ENGINE=python python3 engine/review_benchmark.py --read-turn
+```
+
+Each process signs two synthetic turns with 98,004 signals apiece. One contains ordinary activity and the other 49,000 tool calls with paired results.
+The first median measures an individual receipt, including both signatures. The second starts with a pinned parent packet, verifies the original turns, checks that a new prompt needs a fresh reply and compares every byte of the exported fork.
+Both use one warm-up and seven trials, excluding signing, startup, file I/O and any real inference.
+See the [measured comparison](../llm-dlc/loops/getintheloop-north-star-2-results.md#how-much-of-a-signed-turn-must-python-decode).
 
 Use this synthetic stream to measure conversion, validation, tool tracking and return of the assessment.
 It contains 49,000 tool calls with distinct commitments and paired results.
