@@ -1,7 +1,7 @@
 """Read-only display of already checked factory comparisons."""
 from hashlib import sha256
 
-from loop_review import document
+from loop_review import document, encode
 
 
 def snapshot(name, result, crossings=None):
@@ -29,6 +29,32 @@ def snapshot(name, result, crossings=None):
                 counts=result.summary(), pin=sha256(result.receipt()).hexdigest())
 
 
+def pack_limits(history, views, protected):
+    """Keep paths only once across the checked policies. Reuse the budget
+    section's node and claim inventory and the common baseline gaps.
+    """
+    # Match the browser’s UTF-16 sort, including supplementary characters.
+    keys = sorted(history.nodes, key=lambda k: k.encode("utf-16-be"))
+    index = {k: i for i, k in enumerate(keys)}
+    paths, locations = [], {}
+
+    def store(row):
+        key = encode(row)
+        if key not in locations:
+            locations[key] = len(paths)
+            paths.append(row)
+        return locations[key]
+
+    rows = []
+    for v in views:
+        if v["missing"] != views[0]["missing"]:
+            raise ValueError("policy changed the evidence gaps")
+        rows.append(dict(v, paths={i: store(p) for i, p in v["paths"].items()},
+                         states="".join(s[0] for s in v["states"]), missing=None,
+                         affected=[index[k] for k in v["affected"]]))
+    return dict(rows=rows, paths=paths, protected=protected, missing=views[0]["missing"])
+
+
 def section(history, choices, report, **stats):
     return dict(history=history.pin, choices=choices, stats=stats,
                 nodes={n.id: [n.kind, n.basis, n.sha256] for n in history.nodes.values()},
@@ -45,9 +71,31 @@ BODY = """
 <small>Private · December 2026</small></div></header>
 <main class="wrap">
 <nav aria-label="Study"><button id="publication">Shared conversation</button>
-<button id="rules">Budget alternatives</button></nav>
+<button id="rules">Budget alternatives</button><button id="limits">Set a limit</button></nav>
 <section id="intro"><div><div class="kicker" id="label"></div><h1 id="title"></h1><p id="lede"></p></div>
 <div id="visual"></div></section>
+<section id="cap" hidden>
+<div class="tune">
+<div><div class="row"><label for="limit">Reopening limit</label>
+<input id="amount" type="number" min="0" aria-label="Maximum conclusions to reopen"></div>
+<input id="limit" type="range" min="0" step="1">
+<div id="preset" class="row"></div>
+<p id="change" aria-live="polite"></p></div>
+<div><div class="kicker">Most edits allowed at each limit</div>
+<svg viewBox="0 0 460 145" role="img" aria-label="Step chart of maximum retained edits against reopened conclusions">
+<path id="line" fill="none" stroke="#086c61" stroke-width="2.6"/>
+<path id="guide" fill="none" stroke="#a54315" stroke-dasharray="4,3"/>
+<circle id="point" r="5" fill="#a54315"/>
+<text id="top" x="43" y="20" text-anchor="end"></text>
+<text id="base" x="43" y="116" text-anchor="end"></text>
+<text x="56" y="137">0</text>
+<text x="250" y="137" text-anchor="middle">Reopened conclusions</text>
+<text id="right" x="450" y="137" text-anchor="end"></text></svg></div>
+</div>
+<details><summary>Inspect the proposed budget rule</summary>
+<p>Apply the shorter limit only for these purposes and exact estimates in seconds. The saved drafts in limits.json use the smallest limit that selects each policy. Other inputs keep the recorded rule.</p>
+<code id="bands"></code></details>
+</section>
 <div id="options"></div>
 <div id="versus"></div>
 <div id="coverage" aria-live="polite"></div>
@@ -138,6 +186,23 @@ footer p{max-width:110ch}
  .bar small{display:none}nav{gap:15px;font-size:14px}
  .stat strong{font-size:17px}
 }
+#cap{border:1px solid var(--line);border-radius:14px;background:white;padding:18px 22px;margin:0 0 14px}
+.tune{display:grid;grid-template-columns:1fr 1fr;gap:4%;align-items:center}
+.tune .row{justify-content:space-between;flex-wrap:wrap;gap:5px}
+#amount{width:80px;margin:0;font-size:17px;font-weight:600;text-align:right}
+#limit{margin:12px 0;accent-color:var(--teal);padding:0;cursor:pointer}
+#preset{justify-content:start}
+#preset button{border:1px solid var(--line);border-radius:6px;padding:5px 11px;font-size:13px}
+#preset button[aria-pressed=true]{background:var(--ink);color:white}
+#change{font-size:14px;margin-top:10px}
+.tune svg{width:100%;font-size:13px;fill:var(--muted);display:block}
+#cap details{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+@media(max-width:760px){
+ .tune{grid-template-columns:1fr;gap:14px}
+ #cap{padding:12px}nav{flex-wrap:wrap;gap:0 13px}
+ nav{display:grid;grid-template-columns:1.2fr 1.2fr 1fr;gap:3px}
+ nav button{font-size:13px;text-align:center;padding:10px 0}
+}
 """
 
 SCRIPT = """
@@ -157,18 +222,76 @@ function name(id) {
   return parts[3]+" #"+parts[4]+" · "+q;
 }
 let tab,section,view,chosen,affected,missing,selected;
+const limit=get("limit"),amount=get("amount");
+const nodeKeys=Object.keys(data[1].nodes).sort();
+let capChoice=0,oldHits=null;
+function limitView(index) {
+  const v=section.limits.rows[index], keys=nodeKeys;
+  const expand={s:"supported",r:"reopened",c:"context",u:"unknown"};
+  return {...v,affected:v.affected.map(i=>keys[i]),missing:section.limits.missing,
+          states:Array.from(v.states,x=>expand[x]),
+          paths:Object.fromEntries(Object.entries(v.paths).map(([i,j])=>[i,section.limits.paths[j]]))};
+}
+function updateCap() {
+  const rows=section.limits.rows,last=rows.at(-1),max=last.counts.reopened;
+  const n=view.counts.reopened, prior=rows[capChoice-1];
+  oldHits=prior?prior.states:null;
+  const x=k=>56+394*k/(max||1), y=k=>112-96*(k-rows[0].edits)/(last.edits-rows[0].edits||1);
+  get("line").setAttribute("d","M56,112"+rows.map(v=>"H"+x(v.counts.reopened)+"V"+y(v.edits)).join(""));
+  get("point").setAttribute("cx",x(n));get("point").setAttribute("cy",y(view.edits));
+  get("guide").setAttribute("d","M56,"+y(view.edits)+"H"+x(n)+"V112");
+  get("top").textContent=last.edits;get("base").textContent=rows[0].edits;get("right").textContent=max;
+  get("preset").replaceChildren();
+  for(const k of new Set([0,6,7,100,max].filter(k=>k<=max))){
+    const b=add(get("preset"),"button",k===max?"Max "+fmt(k):fmt(k));
+    b.setAttribute("aria-pressed",Number(limit.value)===k);
+    b.onclick=()=>setCap(k);
+  }
+  let change="This rule uses "+fmt(n)+" of "+fmt(Number(limit.value))+" allowed reopenings.";
+  if(prior){
+    const changed=(s,i)=>"rc".includes(s[0])&&!"rc".includes(prior.states[i]);
+    const added=view.states.filter(changed).length;
+    const back=added-n+prior.counts.reopened;
+    change+=" Compared with a limit of "+fmt(prior.counts.reopened)+", it retains "+fmt(view.edits-prior.edits)+
+            " more edits, reopens "+fmt(added)+" new conclusions and restores "+fmt(back)+".";
+  }
+  get("change").textContent=change;
+  get("bands").textContent="Limit "+n+String.fromCharCode(10)+Object.entries(view.bands)
+    .map(([purpose,seconds])=>purpose+"  "+seconds.join(", ")).join(String.fromCharCode(10));
+}
+function setCap(k) {
+  const focus=get("preset").contains(document.activeElement);
+  const rows=data[1].limits.rows;
+  limit.max=amount.max=rows.at(-1).counts.reopened;
+  if(!Number.isFinite(k))k=0;
+  limit.value=amount.value=Math.min(Number(limit.max),Math.max(0,Math.trunc(k)));
+  capChoice=rows.findLastIndex(v=>v.counts.reopened<=Number(limit.value));
+  draw(2,capChoice);
+  if(focus)get("preset").querySelector('[aria-pressed="true"]')?.focus();
+}
+limit.oninput=()=>setCap(Number(limit.value));
+amount.onchange=()=>setCap(Number(amount.value));
+get("limits").hidden=!data[1].limits;
+get("limits").onclick=()=>setCap(7);
 function draw(which,choice,keep=false) {
   const previous=keep?selected:null;
-  tab=which;section=data[which];view=section.choices[choice];
+  tab=which;section=data[which?1:0];view=which===2?limitView(choice):section.choices[choice];
   affected=new Set(view.affected);missing=new Set(view.missing);
   const s=view.counts;
   get("publication").setAttribute("aria-pressed",!tab);
-  get("rules").setAttribute("aria-pressed",!!tab);
+  get("rules").setAttribute("aria-pressed",tab===1);
+  get("limits").setAttribute("aria-pressed",tab===2);
+  get("cap").hidden=tab!==2;
   get("label").textContent=tab?"Runner policy · "+fmt(section.stats.total)+" jobs":"Resilience4j #2506 → Pulsar #25988";
   get("title").textContent=tab?fmt(view.edits)+" edits retain support for "+fmt(s.supported)+" conclusions":
     "Why "+s.context_only+" Pulsar citations need a new review";
   get("lede").textContent=tab?"Following shared conversations reveals "+fmt(section.stats.extra)+" more losses under the original edits. Each option protects more evidence by keeping whole groups of jobs on their old budgets. The rule can see only purpose and estimated duration.":
     "Both tests had already been requested. Reducing effort on Resilience4j changes the shared conversation before Pulsar resumes. The measurements still apply. The choice of which one to cite needs fresh support.";
+  if(tab===2){
+    get("title").textContent=fmt(view.edits)+" of "+fmt(section.choices[0].edits)+" edits fit this limit";
+    get("lede").textContent="Keep all "+section.limits.protected+" linked refutations and avoid every known pass crossing. The rule uses job purpose and estimated duration. Each conclusion counts once. Try limits 6 and 7.";
+    updateCap();
+  }
   const visual=get("visual");visual.replaceChildren();
   const stats=tab?[["Request changes",fmt(view.edits)],["Historical pass crossings",view.crossings],["Conclusions reopened",s.reopened]]:
     [["Measurements retained per citation",section.stats.retained],["Only the citation needs support",s.context_only],["Other conclusions reopened",s.reopened-s.context_only]];
@@ -176,7 +299,7 @@ function draw(which,choice,keep=false) {
     const r=add(visual,"div",null,"stat");add(r,"span",label);add(r,"strong",value);
   }
   const options=get("options");options.replaceChildren();
-  if(tab)section.choices.forEach((opt,i)=>{
+  if(tab===1)section.choices.forEach((opt,i)=>{
     const b=add(options,"button",opt.name);b.setAttribute("aria-pressed",choice===i);
     add(b,"b",fmt(opt.edits)+" edits");add(b,"small",fmt(opt.counts.reopened)+" reopened");
     b.onclick=()=>draw(tab,i,true);
@@ -187,7 +310,14 @@ function draw(which,choice,keep=false) {
     const cell=add(coverage,"span");add(cell,"b",fmt(s[field]));cell.append(" "+title);
   }
   get("pins").textContent="History  "+section.history+"\\nComparison  "+view.pin;
+  if(tab===2)get("pins").textContent+="\\nPlan  "+view.plan+"\\nRule  "+view.rule;
   const filter=get("filter");filter.replaceChildren();
+  if(tab===2&&oldHits){
+    for(const [key,title] of [["new","Newly reopened"],["back","Restored"]]){
+      const opt=add(filter,"option",title+" since limit "+section.limits.rows[capChoice-1].counts.reopened);
+      opt.value=key;
+    }
+  }
   for(const [key,title] of [["all","All linked conclusions"],["context","Citation only"],["reopened","All reopened"],["refuted","Historical refutations"],["supported","Supported"],["unknown","Incomplete"]]) {
     if(key==="context"&&!s.context_only)continue;
     const option=add(filter,"option",title);option.value=key;
@@ -214,8 +344,12 @@ function list(previous=null) {
   const rows=[];
   section.claims.forEach(([id,verdict],i)=>{
     const state=view.states[i];
+    if(filter==="new"||filter==="back"){
+      const is="rc".includes(state[0]),was="rc".includes(oldHits[i]);
+      if(is===was||is!==(filter==="new"))return;
+    }
     if(filter==="shared"&&!view.experiment.rows.includes(i))return;
-    if(filter!=="all" && filter!=="shared" && state!==filter && !(filter==="refuted" && verdict==="refuted") &&
+    if(!["all","shared","new","back"].includes(filter) && state!==filter && !(filter==="refuted" && verdict==="refuted") &&
       !(filter==="reopened" && state==="context"))return;
     if(!(name(id)+" "+id).toLowerCase().includes(term))return;
     rows.push(i);

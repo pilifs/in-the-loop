@@ -57,6 +57,8 @@ The histories use recorded source matches for ten or nineteen commits outside th
 Replaying the private comparison in a separate process outside the checkout required only the installed binary, the Python module and the data.
 The independent topological pass checks graph semantics. It does not authenticate the capture.
 
+The following files describe the initial export. The later [limit comparison](#which-seven-conclusions-would-we-reconsider) adds a view and changes the page digest.
+
 | File | SHA-256 |
 |---|---|
 | `review.html` | `04bc7c6a9bcf00fc6c3a058019c09a8f4d4f283a8b49a06fdead4547882f14ce` |
@@ -261,3 +263,70 @@ The other run retained its link.
 The growing Rust index agreed with full replay and with Python before and after the arrival.
 A rejected suffix containing the same observation followed by a duplicate changed no answer.
 These checks used generated observations and controlled launch labels. They activated no live collection.
+
+## How much of a question must a teammate see?
+
+The [scoped reader](../../engine/python/README.md#send-one-question-without-sending-your-history) kept the nine Pulsar links and their 62 required observations from the December publication history.
+It left out 4,153 unrelated observations and 1,012 other linked claims. Another 260 questions lacked links in the original inventory.
+The packet exposed the dependency graph, edit and roles, with numbered positions in place of names.
+One measurement remained hidden. Its metadata and hash were absent from the packet.
+The 17,783-byte packet and a separate question pin sufficed to identify all nine reopenings through context.
+All nine were also incomplete. Keeping the original effort left nine unknown.
+A 319-byte opening restored the second measurement. Now the original effort supported all nine.
+The proposed effort change still reopened all nine through context alone.
+
+The complete publication inventory occupied 1,439,313 bytes. A separate 274-byte reply identified the exception and the disclosed view.
+Over eleven local repetitions the median time to prepare and check the projection was 4.85 ms.
+Opening the limited view and checking the proposal took 1.69 ms, computing the exception 0.09 ms and checking it against both inventories 2.47 ms.
+The full history was already open. These checks authenticate openings relative to the chosen pin.
+They cannot establish the original capture, completeness of the declared graph, or anonymity from topology and metadata.
+
+## Why two first changes need four exceptions
+
+The original budget proposal changed 1,376 requests and reopened two of six linked refutations.
+A separate 6,216-byte review contained all 17 observations required by the six.
+Keeping the two first requests unchanged uncovered two later edits. Both refutations still needed support.
+Keeping all four unchanged restored them. Replaying the returned exceptions against the full parent left 1,372 changed requests and 435 reopened conclusions.
+
+A future rule using only purpose and estimated duration cannot distinguish those four from 351 other edits.
+Keeping three entire groups on their original budgets left 1,021 changes and 375 reopened conclusions.
+Ten known passing jobs still crossed tighter deadlines.
+Protecting those passes as well left 890 changes and the same 375 reopenings.
+These occurrence-level exceptions and rule-level checks use the 1,949 eligible changed requests of the original time proposal.
+Only the 1,376 selected for this comparison may change.
+
+## Which seven conclusions would we reconsider?
+
+Open **Set a limit** in the [factory export](../../engine/python/README.md#compare-the-factory-policies).
+Hold the six refutations and the passing-job protections fixed. Vary the maximum number of distinct linked conclusions that the edit may reopen.
+The [solver](../../engine/src/dependencies/limits.rs) maximizes edited requests over whole groups, breaking ties toward fewer reopened claims.
+Retaining more edits can move all the affected work to other projects.
+
+| Limit | Changed requests | Linked conclusions reopened | Linked conclusions supported |
+|---:|---:|---:|---:|
+| 0 | 656 | 0 | 1,059 |
+| 6 | 685 | 6 | 1,053 |
+| 7 | 724 | 7 | 1,052 |
+| 100 | 814 | 92 | 967 |
+| 375 | 890 | 375 | 684 |
+
+At six, three Commons CLI #443 and three JUnit #6046 questions reopened.
+At seven, the best rule restored those six and reopened seven Tika #3543 questions.
+It stopped changing build jobs estimated at 720 seconds and tests estimated at 120 seconds.
+It started changing resolution and test jobs estimated at 5,400 seconds. The net increase was 39 edits.
+The optimum at six cannot win at any linear price per reopened claim.
+It would need a price no higher than 2 to beat the point at three and at least 39 to beat the point at seven.
+
+The December export checked all 58 improving choices against 4,031 historical jobs and all linked questions.
+A separate execution of locally regenerated guards matched 216,050 comparable budget inputs across those choices and 18,281 additional controls.
+The two factory readers wrote identical exports. The [offline reader](../../engine/python/replay_limits.py) checked the graph against policy inventory `37df17e2dda557444103fe2fed64f3259d5339bcfb524526192834311d7dd528`.
+It treated all received source as data.
+The export still has 306 jobs without comparable budgets and 222 unlinked questions.
+Every changed request awaits a new outcome. No time savings, proof, or permission to act follows from the optimization.
+
+On a prepared local export, median restore and open over eleven repetitions took 38.86 ms.
+The first verified proposal took 1.38 ms and the checked seven-claim plan including receipt comparison another 6.24 ms.
+A separate replay of all 58 points including restore took 420 ms.
+For 10,000 independent groups and claims, opening took 43 ms and the median of five plans with a cap of 6,000 including receipt generation took 99 ms.
+The graph-only Rust tests compared all subsets for 128 small inputs at seven limits. A separate generated comparison checked 800 proposals against all group subsets.
+These measurements exclude installation, Git reconstruction, page generation and worker execution.

@@ -266,6 +266,35 @@ def check_caps(binary):
         assert plan.curve == tuple((i, i) for i in range(422))
 
 
+def check_exported_limits(binary):
+    from itl import _encode
+    from pathlib import Path
+    from replay_limits import check
+    from tempfile import TemporaryDirectory
+    steps = [Node(k) for k in ("a", "b", "c")]
+    claims = [Claim("protected", ["b"], verdict="refuted"), Claim("effect", ["c"])]
+    with History(steps, claims, revision="trial", binary=binary) as h, TemporaryDirectory() as temp:
+        folder = Path(temp)
+        (folder / "history.json").write_bytes(h.export())
+        rules = []
+        for limit in [0, 1]:
+            plan = h.plan(h.nodes, preserve=["protected"], group_by=lambda n: n.id, max_reopened=limit)
+            rules.append(dict(limit=limit, source="raise AssertionError()", plan=json.loads(plan.receipt())))
+        doc = dict(schema="factory-limits/v1", parent=h.pin, proposed=list(h.nodes), preserve=["protected"],
+                   eligible=[[k, k, 1] for k in h.nodes], keep=[], rules=rules)
+        def replay(data, cap=None):
+            raw = _encode(data)
+            (folder / "limits.json").write_bytes(raw)
+            return check(folder, expected=sha256(raw).hexdigest(), limit=cap, binary=binary)[0]
+        assert replay(doc).candidate.changed == ("a", "c")
+        assert replay(doc, 0).candidate.changed == ("a",)
+        refused(lambda: check(folder, expected=h.pin, binary=binary))
+        refused(lambda: replay(dict(doc, rules=rules[:1])))
+        refused(lambda: replay(dict(doc, preserve=[])))
+        rules[1]["plan"] = rules[0]["plan"]
+        refused(lambda: replay(doc))
+
+
 def check_sharing(binary):
     from itl import _encode
     from itl_share import Review, read
@@ -356,6 +385,7 @@ if __name__ == "__main__":
         check_choices(sys.argv[1])
         check_sharing(sys.argv[1])
         check_caps(sys.argv[1])
+        check_exported_limits(sys.argv[1])
     elif sys.argv[1] == "pick":
         check_pick(*sys.argv[2:])
     else:

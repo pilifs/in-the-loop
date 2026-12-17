@@ -239,7 +239,27 @@ Filter for a project or historical refutations, choose a conclusion, then switch
 Use **Inspect these conclusions** to see which decisions share the same missing evidence or first change.
 The counts indicate exposure. An experiment can produce new work or leave other obstacles in place.
 
-The directory also contains the inventory, two receipts and a draft policy. No worker is dispatched.
+Choose **Set a limit** and compare 6 with 7. Both rules protect all six linked refutations
+and avoid every observed passing step crossing a shorter deadline.
+At 7, choose **Restored since limit 6** in the filter. Six conclusions regain support.
+Choose **Newly reopened since limit 6** to see which seven take their place.
+The chart shows the largest number of edits retained under each allowance.
+Each point uses a single purpose-and-estimate rule checked on the complete cohort.
+The protection covers historical measurements and known dependencies. New worker outcomes remain open.
+
+The directory also contains the inventory, two receipts, the most protective draft policy
+and `limits.json` with the eligible groups, goals, receipts and draft source for each improvement.
+Keep the printed policy inventory SHA-256 independently. To verify a selected point on another machine,
+take just `history.json`, `limits.json`, the installed binary and trusted copies of `itl.py` and [replay_limits.py](replay_limits.py).
+
+```sh
+python3 replay_limits.py DIRECTORY EXPECTED_POLICY_INVENTORY_SHA256 --limit 7
+```
+
+Omit `--limit` to check the full set. The reader recomputes the grouping and graph consequences from the supplied
+inputs. It prints the digest of the matching draft without executing any received code.
+The checkout export separately checks each rule against historical worker inputs and the factory graph.
+No worker is dispatched.
 Keep the page private. It includes case names, historical statements, dependency paths and receipt digests.
 Rebuild it with the trusted local script to check its presentation against the original evidence.
 The [results](../../llm-dlc/loops/getintheloop-causal-graph-north-star-results.md) include coverage and the independent history pin.

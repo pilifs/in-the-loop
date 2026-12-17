@@ -4,6 +4,7 @@ From the checkout root, put the installed itl on PATH and run this script.
 Only the adapter knows the factory rules or the selected historical edits.
 """
 from argparse import ArgumentParser
+import json
 from collections import defaultdict
 from pathlib import Path
 from statistics import median
@@ -102,6 +103,52 @@ def prices(pin):
     return study, report
 
 
+def check_rule(study, plan, *, avoid_crossings):
+    """Replay a purpose-and-estimate guard over every recorded worker plan."""
+    if plan.unresolved:
+        raise ValueError("a protected claim lacks evidence")
+    answer = plan.candidate.verify()
+    estimates = defaultdict(list)
+    for purpose, estimate in sorted(plan.allowed):
+        estimates[purpose].append(estimate)
+    rule = question_scope.ExactRule(dict(study.original["policy"], keepJobs=[]), dict(estimates))
+    replay = rule.project(study.history, study.sha, study.original)
+    actual = {"job/" + r["id"] for r in replay["rows"] if r["open"]}
+    if (actual != set(answer.changed) or replay["summary"]["violations"]
+            or avoid_crossings and replay["summary"]["crossingPasses"]):
+        raise ValueError("no matching rule on the full cohort")
+    _, oracle = study.ordered.projection.trial(actual)
+    codes = {"supported": "A", "unknown": "U", "reopened": "B"}
+    if "".join(codes[answer.status(k)] for k in answer.history.claims) != oracle["states"]:
+        raise ValueError("narrower rule differs from full factory projection")
+    return rule, replay["summary"]["crossingPasses"]
+
+
+def limits(study, h, changed, groups, refuted, passed):
+    """Check one deployable guard at every attainable improvement."""
+    def solve(cap):
+        return h.plan(changed, preserve=refuted, eligible=groups, keep=passed,
+                      group_by=lambda n: groups[n.id], max_reopened=cap)
+
+    curve = solve(len(h.claims)).curve
+    rules = []
+    views = []
+    for i, (cost, value) in enumerate(curve):
+        plan = solve(cost)
+        if plan.curve != curve[:i + 1] or len(plan.candidate.changed) != value:
+            raise ValueError("inconsistent result at a tighter limit")
+        rule, crossings = check_rule(study, plan, avoid_crossings=True)
+        view = factory_page.snapshot(str(cost), plan.candidate, crossings)
+        view.update(bands=rule.bands, rule=digest(rule.source()), plan=digest(plan.receipt()))
+        views.append(view)
+        rules.append(dict(limit=cost, source=rule.source().decode(), plan=json.loads(plan.receipt())))
+    print(f"Verified {len(views)} policy choices · {len(refuted)} protected refutations · "
+          f"{curve[0][1]} to {curve[-1][1]} changed requests")
+    return factory_page.pack_limits(h, views, len(refuted)), encode(dict(
+        schema="factory-limits/v1", parent=h.pin, proposed=sorted(changed),
+        eligible=[[k, *groups[k]] for k in sorted(groups)], preserve=refuted, keep=sorted(passed), rules=rules))
+
+
 def narrower(save=None, publication_view=None):
     _, original = prices(paths.FINITE_REFERENCE)
     study, expanded = prices(paths.FINITE_ROUNDS)
@@ -126,30 +173,14 @@ def narrower(save=None, publication_view=None):
                                       ("Avoid pass crossings", protect + refuted, passed),
                                       ("Keep all linked claims", after.claims, passed)]:
             plan = after.plan(changed, preserve=promised, group_by=lambda n: groups[n.id], keep=keep)
-            if plan.unresolved:
-                raise ValueError("a protected claim lacks evidence")
-            answer = plan.candidate.verify()
-            # Run the actual rule over the complete job cohort, including
-            # unchanged requests and peers of the proposed exceptions.
-            estimates = defaultdict(list)
-            for purpose, estimate in sorted(plan.allowed):
-                estimates[purpose].append(estimate)
-            rule = question_scope.ExactRule(dict(study.original["policy"], keepJobs=[]), dict(estimates))
-            replay = rule.project(study.history, study.sha, study.original)
-            actual = {"job/" + r["id"] for r in replay["rows"] if r["open"]}
-            if (actual != set(answer.changed) or replay["summary"]["violations"]
-                    or keep and replay["summary"]["crossingPasses"]):
-                raise ValueError("no matching rule on the full cohort")
-            _, oracle = study.ordered.projection.trial(actual)
-            codes = {"supported": "A", "unknown": "U", "reopened": "B"}
-            if "".join(codes[answer.status(k)] for k in after.claims) != oracle["states"]:
-                raise ValueError("narrower rule differs from full factory projection")
+            answer = plan.candidate
+            rule, crossings = check_rule(study, plan, avoid_crossings=bool(keep))
             print(name, "· individually necessary exceptions", sum(map(len, plan.exceptions.values())),
-                  "· grouped exceptions", len(plan.exceptions), "· remaining edits", len(actual),
-                  "· historical pass crossings", replay["summary"]["crossingPasses"], answer.summary())
+                  "· grouped exceptions", len(plan.exceptions), "· remaining edits", len(answer.changed),
+                  "· historical pass crossings", crossings, answer.summary())
             print("Rule", digest(rule.source()), "comparison", digest(answer.receipt()))
             if save is not None:
-                views.append(factory_page.snapshot(name, answer, replay["summary"]["crossingPasses"]))
+                views.append(factory_page.snapshot(name, answer, crossings))
             if plan.conflicts:
                 label, pair = next(iter(plan.conflicts.items()))
                 print("One inseparable pair", label, *pair)
@@ -161,14 +192,17 @@ def narrower(save=None, publication_view=None):
             counts = study.original["summary"]
             budgets = factory_page.section(after, views, expanded, total=counts["total"],
                                            plans=counts["plans"], extra=len(protect))
+            budgets["limits"], drafts = limits(study, after, changed, groups, refuted, passed)
             page = factory_page.render(publication_view, budgets)
             save.mkdir(mode=0o700)
             files.put(save / "history.json", after.export())
             files.put(save / "proposal.json", answer.receipt())
             files.put(save / "original.json", same.receipt())
             files.put(save / "runner_time.py", rule.source())
+            files.put(save / "limits.json", drafts)
             files.put(save / "review.html", page)
             print("Open", save / "review.html")
+            print("Policy inventory SHA-256", digest(drafts))
             print("Private comparison · history SHA-256", after.pin)
         first, full = [], []
         for _ in range(11):
