@@ -28,6 +28,9 @@ python3 "$tool" reader "$out/peer/reader.pyz"
 
 Every output needs a fresh path.
 The publisher rebuilds the Git history, checks the source receipt and compares the original decisions with their numbered equivalents.
+The [signing API](bundle.py) replays the complete receipt before creating private openings, including for an in-memory report from a script.
+The owner checks a returned child on its complete numbered history before translating exceptions back to private identities.
+A numeric zero in a Boolean field, a changed representation of a step time or a different parent invalidates that comparison.
 The output under `peer/` contains a signed data file and an offline Python reader.
 The reader is built from an explicit set of source files in this checkout.
 Use a trusted build of the reader, or verify its digest independently before running it.

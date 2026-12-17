@@ -28,6 +28,54 @@ def fixture(warning=False):
 
 
 class Selection(unittest.TestCase):
+    def test_source_signing_requires_an_exact_replay_before_allocating_openings(self):
+        history, package, _, _, pin = fixture()
+        sha = digest(encode(history))
+        policy = dict(engine.DEFAULT, multiplier=1)
+        original = files.review(history, sha, policy)
+        for mutate in (
+            lambda r: r["rows"][0].update(open=1),
+            lambda r: r["rows"][0]["steps"][0].update(wall=360.0),
+            lambda r: r["rows"][0].update(checkedJournals=False),
+            lambda r: r["rows"][1].update(id="source-a"),
+            lambda r: r["summary"].update(violations=0),
+        ):
+            altered = deepcopy(original)
+            mutate(altered)
+            with patch.object(bundle.secrets, "token_hex", side_effect=AssertionError):
+                with self.assertRaisesRegex(ValueError, "differs from replay"):
+                    bundle.seal(history, altered, {})
+                with self.assertRaisesRegex(ValueError, "differs from replay"):
+                    bundle.seal_indexed(history, altered, {})
+
+        bundle.check_decisions(original, deepcopy(original), numbered=False)
+        with self.assertRaisesRegex(ValueError, "position 1"):
+            bundle.check_decisions(original, original)
+        projected, _ = bundle.inspect(package, publisher=pin)
+        with self.assertRaisesRegex(ValueError, "time decision"):
+            bundle.check_decisions(projected, dict(projected, rows=[
+                dict(projected["rows"][0], open=1), *projected["rows"][1:]]))
+
+    def test_source_check_replays_the_returned_child_before_restoring_private_ids(self):
+        history, package, private, _, pin = fixture()
+        signed, evidence = bundle.inspect(package, publisher=pin)
+        child = files.review(package["history"], signed["historySha256"],
+                             dict(signed["policy"], keepJobs=["job-000001"]), signed)
+        inbox = private["inbox"]
+        for mutate in (
+            lambda r: r["rows"][0].update(open=0),
+            lambda r: r["fork"].update(decisionsSha256="a" * 64),
+            lambda r: r["inbox"].update(linked=0),
+        ):
+            altered = deepcopy(child)
+            mutate(altered)
+            with self.assertRaisesRegex(ValueError, "differs from replay"):
+                bundle.reconcile(package, evidence, altered, history, inbox, None)
+            self.assertFalse(evidence["sourceChecked"])
+        restored = bundle.reconcile(package, evidence, child, history, inbox, None)
+        self.assertEqual(restored["policy"]["keepJobs"], ["source-a"])
+        self.assertTrue(evidence["sourceChecked"])
+
     def test_crossings_with_earlier_exceptions_replay_and_restore_a_full_patch(self):
         history, package, private, index, pin = fixture()
         parent, _ = bundle.inspect(package, publisher=pin)

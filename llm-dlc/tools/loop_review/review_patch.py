@@ -219,7 +219,7 @@ def run(args):
             provenance = ""
     if report["impact"]["answersSha256"] != shared["impact"]["answersSha256"]:
         raise ValueError("local responses differ from the selected witnessed answers")
-    bundle._same_decisions(report, shared)
+    bundle.check_decisions(report, shared, numbered="paths" not in shared)
     case = runner_case.freeze(report, rounds)
     after = {"jobs/" + name: sources[key] for key, name in proposal.NAMES.items()}
     after[CASE] = _case_bytes(case)

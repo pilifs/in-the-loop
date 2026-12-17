@@ -617,7 +617,9 @@ The [seeded simulation](llm-dlc/tools/loop_review/recovery.md#simulate-worker-in
 The [engine](engine/src/delivery/experiment.rs) commits each issue and acknowledgement separately, restarts the simulated worker and checks the complete journal against an uninterrupted control.
 The script reproduces the event tape independently before exporting the first interruption and recovered state as ordinary shadow journals.
 These files alone cannot establish which experiment produced them or whether any external action occurred.
-The [package writer](llm-dlc/tools/loop_review/bundle.py) signs a numbered import with individual commitments to the original evidence.
+The [package writer](llm-dlc/tools/loop_review/bundle.py) reproduces the complete original receipt before creating private openings and signing a numbered import.
+The same check applies to script calls and `loop.py pack`. A returned child must reproduce on the numbered evidence before the owner can restore its original job IDs.
+The package and [patch writer](llm-dlc/tools/loop_review/review_patch.py) compare decisions by exact JSON type and position. A witnessed question scope retains its original IDs.
 With `pack --index`, the same import key also signs a [selection index](llm-dlc/tools/loop_review/sharing.md#index-and-selection-format).
 The [adapter](llm-dlc/tools/loop_review/selection.py) uses the [Rust index](engine/src/evidence.rs) or [source reader](llm-dlc/tools/loop_review/merkle.py) to check disclosed rows and the labels reported for hidden ranges.
 The [select command](llm-dlc/tools/loop_review/sharing.md#review-only-the-crossing-jobs) replays each disclosed decision and can return named exceptions for the full [proposal check](llm-dlc/tools/loop_review/edits.py).

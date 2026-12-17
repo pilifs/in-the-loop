@@ -114,27 +114,28 @@ def _replay(history, sha, report, translate):
 
 
 def seal(history, report, inbox, promotion=None):
-    package, private, _ = _seal(history, report, inbox, promotion, False)
+    package, private, _ = seal_receipt(history, files.receipt(report), inbox, promotion)
     return package, private
 
 
 def seal_indexed(history, report, inbox, promotion=None):
     """Also sign the sparse index before discarding this import's key."""
-    return _seal(history, report, inbox, promotion, True)
+    return seal_receipt(history, files.receipt(report), inbox, promotion, indexed=True)
 
 
-def _seal(history, report, inbox, promotion, indexed):
+def seal_receipt(history, receipt, inbox, promotion=None, *, indexed=False):
+    """Reproduce the source before making any private openings or signing a projection."""
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-    sha = report["historySha256"]
-    _check(digest(encode(history)), sha, "source history")
+    sha = digest(encode(history))
+    report = files.reproduce(receipt, history, sha)
     nonces = [secrets.token_hex(32) for _ in history["jobs"]]
     commitments = [_commit(sha, i, nonce, fact, inbox.get(fact["id"]))
                    for i, (nonce, fact) in enumerate(zip(nonces, history["jobs"]), 1)]
     projected, ids = _project(history, sha, commitments, inbox, promotion)
     shared = _replay(projected, digest(encode(projected)), report, lambda p: projection.remap(p, ids))
-    _same_decisions(report, shared)
-    body = dict(schema=PACKAGE, review=files.receipt(shared), originalReceiptSha256=digest(encode(files.receipt(report))))
+    check_decisions(report, shared)
+    body = dict(schema=PACKAGE, review=files.receipt(shared), originalReceiptSha256=digest(encode(receipt)))
     key = Ed25519PrivateKey.generate()
     body["publisher"] = key.public_key().public_bytes_raw().hex()
     signature = key.sign(encode(body)).hex()
@@ -148,12 +149,16 @@ def _seal(history, report, inbox, promotion, indexed):
     return package, private, index
 
 
-def _same_decisions(original, shared):
-    # The two request digests differ by design. Check decisions and equivalence, including gaps.
-    fields = ("before", "after", "open", "outcome", "steps", "checkedJournals")
-    for a, b in zip(original["rows"], shared["rows"], strict=True):
-        if (any(a[k] != b[k] for k in fields) or bool(a["violations"]) != bool(b["violations"])):
-            raise ValueError(f"projection changed a time decision at {b['id']}")
+def check_decisions(original, shared, *, numbered=True):
+    """Compare typed decisions in order. A scoped patch retains the original job IDs."""
+    def decision(row):
+        return encode([row["before"], row["after"], row["open"], row["outcome"],
+                       row["steps"], row["checkedJournals"], bool(row["violations"])])
+
+    for i, (a, b) in enumerate(zip(original["rows"], shared["rows"], strict=True), 1):
+        expected = projection.alias(i) if numbered else a["id"]
+        if b["id"] != expected or decision(a) != decision(b):
+            raise ValueError(f"projection changed a time decision at position {i}")
 
 
 def disclose(package, private, history, job):
@@ -232,7 +237,14 @@ def reconcile(package, evidence, report, original, inbox, promotion):
     signed = package["body"]["review"]
     base = _replay(original, sha, signed, restore)
     _check(digest(encode(files.receipt(base))), package["body"]["originalReceiptSha256"], "original receipt")
-    translated = base if files.receipt(report) == signed else _replay(original, sha, report, restore)
-    _same_decisions(translated, report)
+    saved = files.receipt(report)
+    if encode(saved) == encode(signed):
+        translated = base
+    else:
+        # A direct caller can supply a child without going through the CLI.
+        # Check the complete numbered comparison, including its parent and inbox.
+        checked = files.reproduce(saved, history, signed["historySha256"])
+        translated = _replay(original, sha, checked, restore)
+    check_decisions(translated, report)
     evidence["sourceChecked"] = True
     return translated

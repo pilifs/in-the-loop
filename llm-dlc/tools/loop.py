@@ -386,11 +386,8 @@ def pack(args):
     if digest(encode(original)) != sha:
         raise ValueError("history differs from pinned Git tree")
     sys.addaudithook(offline)
-    report = files.verify(args.receipt, original, sha)
-    if args.index:
-        package, private, index = bundle.seal_indexed(original, report, inbox, record)
-    else:
-        package, private = bundle.seal(original, report, inbox, record)
+    receipt = json.loads(args.receipt.read_bytes())
+    package, private, index = bundle.seal_receipt(original, receipt, inbox, record, indexed=bool(args.index))
     shared, evidence = bundle.inspect(package)
     files.put(args.private, encode(private) + b"\n")
     files.put(args.package, encode(package) + b"\n")
