@@ -4,6 +4,23 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can a teammate inspect the whole threshold survey offline?
+
+The [handover page](../tools/loop_review/sessions.md#check-every-threshold) now shows the 19 ranges alongside five detailed choices, including both sides of the changed worker comparison.
+The original page for this selection was 515,953 bytes with ten individual choices and no range preview.
+With five details, the complete range summaries and only one copy of the shared job observations, the page is 207,030 bytes.
+The checkout and the standalone reader generated identical files, SHA-256 `4d5d5c0e667a35331ab74eda1f05f17aee48d3f731cda4aea34d7f55cb9883c5`.
+
+Offline Chromium at widths of 390 and 1,250 pixels traversed all ranges in both directions, rejected 38 invalid entries across the two widths and made no additional requests.
+The isolated reader checked the 57 distinct commands for endpoints and interior values against the summaries. All four detailed proposal pins matched.
+Both layouts exported the original 443,240-token regression case byte for byte from the ordinary review.
+They also exported a generated choice above 2⁸⁰ without losing the one-token difference. The standalone reader reproduced that case.
+
+At a later revision, `2bf542a84cc1`, 22 more journal events and seven more jobs left the 57,943 boundary unchanged.
+All 23 original ranges across both phases reproduced through the earlier position. The saved event 2099 snapshot resumed through event 2533 and matched a complete replay.
+The new jobs increased the count linked to unique starts from 127 to 134. All seven lacked a comparable handover, raising the unassessed count to 84.
+The later domain comparison from event 1068 matched across readers with digest `0e52e68f007bdd4b8d628ab24b6d034d4f6ca4cfde7b941ef5be1621500afe57`.
+
 ## Which session settings preserve a worker comparison?
 
 **57,943 tokens was the earliest domain handover threshold that kept the changed verification warning supported from event 1068.**

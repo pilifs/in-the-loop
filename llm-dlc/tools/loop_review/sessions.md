@@ -230,6 +230,15 @@ Use [the path review](paths.md) for worker prerequisites and readiness dependenc
 * `--json` without a selection returns the survey. Its digest covers the history, scope, intent, code commitments, interval endpoints, first changes and counts. A job attachment adds its history and complete report digests, source gaps and a breakdown for each range. Obtain the expected digest independently.
 * A selection checks the counts by ordinary replay before returning the full report. It can be saved as a snapshot, case or HTML page like any other single proposal. These outputs cover the selected branch. The survey has its own pin.
 
+Add `--html choices.html` to the selection command. Open **Explore 19 decision ranges** and try **Previous range**.
+The preview moves to 57,942. It shows the blocked warning change while leaving the current detailed report and its case in place.
+Choose **Open detailed comparison** to switch the report, then **Open affected start** to inspect the missing support.
+
+A page made with `--ranges` includes every range summary. The browser can look up any exact threshold and give you the reader command with the survey pin.
+Detailed comparisons include the original settings, the selection, its range endpoints, their immediate neighbors within the survey and the lowest passing choice if one exists.
+For any other count, run the displayed command to obtain the full comparison. Replace `--json` with `--html another.html` to build the page around it.
+Only the reader runs the rule. A saved case always belongs to the active detailed comparison.
+
 The [Rust engine](../../../engine/README.md#find-every-threshold-that-changes-a-decision) constructs ranges in one pass over the contexts.
 The adapter checks the rule on the endpoints and on either side of each applicable measurement.
 It assumes the watcher's inclusive comparison and fixed routing. Counts beyond 64 bits use the order of the boundaries without rounding.

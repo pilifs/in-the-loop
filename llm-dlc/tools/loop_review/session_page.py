@@ -7,7 +7,7 @@ from . import digest, encode
 from .page import STYLE
 
 
-def render(report, sha, case, alternatives):
+def render(report, sha, case, alternatives, *, survey=None):
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
@@ -15,8 +15,30 @@ def render(report, sha, case, alternatives):
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
     data = dict(report, reportSha256=sha, case=case, alternatives=[dict(v) for v in alternatives])
+    data["rows"] = [
+        dict(row, handover=dict(hand, threshold=str(hand["threshold"]),
+                                contextTokens=None if hand["contextTokens"] is None else str(hand["contextTokens"])))
+        if (hand := row["handover"]) else row for row in report["rows"]]
+    if survey:
+        # Decimal strings preserve exact bounds beyond the browser's integer range.
+        data["survey"] = dict(pin=digest(encode(survey)), gaps=(survey.get("jobs") or {}).get("sourceGaps"), ranges=[
+            dict(b, low=str(b["low"]), high=str(b["high"])) for b in survey["ranges"]])
+    for variant in data["alternatives"]:
+        if "jobs" in variant:
+            # The same verified jobs are attached to every choice. Store
+            # only the changing availability at each position after replay.
+            groups = variant["jobs"]["groups"]
+            original = report["jobs"]["groups"]
+            if groups.keys() != original.keys() or any(
+                    row["items"] is not original[k]["items"] and encode(row["items"]) != encode(original[k]["items"])
+                    for k, row in groups.items()):
+                raise ValueError("different job evidence in a session alternative")
+            variant["jobs"] = dict(variant["jobs"], groups={
+                k: dict(outcome=row["outcome"]) for k, row in groups.items()})
     # Keep exact bytes and pins from Python. A browser selects a complete check.
     for variant in (data, *data["alternatives"]):
+        if (threshold := variant["policy"]["threshold"]) is not None:
+            variant["policy"] = dict(variant["policy"], threshold=str(threshold))
         raw = encode(variant.pop("case"))
         variant.update(caseText=raw.decode("ascii"), caseSha256=digest(raw))
     payload = json.dumps(data, sort_keys=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
@@ -32,6 +54,17 @@ def render(report, sha, case, alternatives):
 <section id="edit" aria-label="Compare policies">
   <div class="line"><strong>Compaction threshold</strong><div id="choices" class="actions"></div></div>
   <p id="scope" role="status"></p>
+  <details hidden id="ranges">
+    <summary id="rangeTitle"></summary>
+    <div class="actions">
+      <label>Preview threshold <input id="bound" inputmode="numeric" autocomplete="off" aria-controls="rangeResult"></label>
+      <button id="lower">← Previous range</button><button id="higher">Next range →</button>
+    </div>
+    <div id="rangeResult" role="status"></div>
+    <button id="openBound" hidden>Open detailed comparison ↓</button>
+    <p>Previewing keeps the report below unchanged. To reproduce any choice, run this command beside the inputs and reader.</p>
+    <code class="source" id="rangeCommand" tabindex="0"></code>
+  </details>
 </section>
 <div id="totals" role="group" aria-label="Filter starts"></div>
 <section id="linked" aria-label="Jobs linked to a single start" hidden></section>
@@ -62,6 +95,16 @@ EXTRA = """
 .bar code {margin-left:auto}
 #choices button[aria-pressed=true] {color:white;background:#006d65;border-color:#006d65}
 #choices {max-width:100%}
+#choices button,#rangeTitle,#rangeResult {overflow-wrap:anywhere;max-width:100%}
+#ranges {margin-top:10px;border-top:1px solid #c7e3da;padding-top:10px}
+#ranges .actions {align-items:center;margin-top:10px}
+#ranges label {max-width:100%;font-size:14px}
+#bound {width:10em;max-width:100%;font-variant-numeric:tabular-nums}
+#bound[aria-invalid=true] {border-color:#ab3814}
+#rangeResult {background:white;border-radius:7px;margin:10px 0;padding:10px 12px}
+#rangeResult strong {color:var(--teal)}
+#rangeCommand[hidden] {display:none}
+#openBound {background:var(--teal);color:white}
 #totals {grid-template-columns:repeat(6,minmax(0,1fr))}
 #totals button {padding:9px 12px}
 .dependent {--tone:#60429a;--tint:#f1ebfb}
@@ -111,10 +154,15 @@ SCRIPT = r"""
 const el=id=>document.getElementById(id);
 const base=JSON.parse(el("report").textContent);
 const variants=[base,...base.alternatives];
+for(const variant of base.alternatives) {
+  for(const [sequence,group] of Object.entries(variant.jobs?.groups ?? {})) {
+    group.items=base.jobs.groups[sequence].items;
+  }
+}
 const labels={total:"All starts",preserved:"Preserved",intended:"Intended",unexpected:"Unexpected",dependent:"Dependent",unknown:"Unknown"};
 const names={review:"Review",domain:"Domain",all:"Domain and review"};
 const action={"nothing":"No action","compact-first":"Compact first","new-session":"Start a new session"};
-const num=n=>n.toLocaleString("en-US");
+const num=n=>(typeof n==="string" ? BigInt(n) : n).toLocaleString("en-US");
 const event=r=>"#"+r.sequence+" · "+(r.phase ?? "unlabelled");
 const changed=r=>r.outcome==="intended" || r.outcome==="unexpected";
 const box=el("job");
@@ -281,6 +329,64 @@ function jump(sequence) {
   show(sequence);
   box.focus();
 }
+// Look up a precomputed range. Keep summary navigation separate from
+// the detailed report and the case a reviewer can actually download.
+function command(p, threshold) {
+  return "python3 -I -S reader.pyz sessions starts.loop --through "+base.through+
+    (threshold==null ? "" : " --threshold "+threshold+" --phase "+p.phase+" --at "+p.at+
+      p.allow.map(k=>" --allow "+k).join(""))+(base.jobs ? " --jobs factory.loop time.json" : "");
+}
+function preview(n) {
+  const {ranges,pin}=base.survey;
+  const low=ranges[0].low, high=ranges.at(-1).high;
+  const input=el("bound"), result=el("rangeResult");
+  input.value=n;
+  const valid=/^[1-9][0-9]*$/.test(n) && n.length<=high.length &&
+    BigInt(n)>=BigInt(low) && BigInt(n)<=BigInt(high);
+  input.setAttribute("aria-invalid",!valid);
+  el("rangeCommand").hidden=!valid;
+  el("openBound").hidden=true;
+  if(!valid) {
+    el("lower").disabled=el("higher").disabled=true;
+    el("rangeCommand").textContent="";
+    result.textContent="Enter a whole token count from "+num(low)+" to "+num(high)+" without separators.";
+    return;
+  }
+  let i=0,j=ranges.length-1;
+  while(i<j) {
+    const mid=Math.floor((i+j)/2);
+    if(BigInt(ranges[mid].high)<BigInt(n))i=mid+1;
+    else j=mid;
+  }
+  const band=ranges[i], s=band.summary, jobs=band.jobs;
+  el("lower").disabled=i===0;
+  el("higher").disabled=i===ranges.length-1;
+  el("lower").onclick=()=>preview(ranges[i-1].high);
+  el("higher").onclick=()=>preview(ranges[i+1].low);
+  result.replaceChildren();
+  add(result,"strong",num(band.low)+"–"+num(band.high)+" tokens");
+  result.append(" · Range "+num(i+1)+" of "+num(ranges.length)+
+    (s.first==null ? " · No changed handover" : " · First change #"+s.first));
+  add(result,"p",num(s.preserved)+" preserved · "+num(s.intended)+" intended · "+num(s.unexpected)+
+    " unexpected · "+num(s.dependent)+" dependent · "+num(s.unknown)+" unknown");
+  if(jobs)add(result,"p",num(jobs.linked)+" of "+num(jobs.total)+" jobs linked · "+num(jobs.available)+
+    " available · "+num(jobs.blocked)+" blocked · "+num(jobs.unassessed)+" unassessed · "+
+    "blocked time changes "+num(jobs.lost)+" of "+num(jobs.changed)+" · source gaps "+num(base.survey.gaps));
+  const variant=variants.find(v=>v.policy.threshold===n);
+  el("rangeCommand").textContent=command(base.policy,n)+" --ranges "+low+" "+high+
+    " --expect-ranges "+pin+(variant ? " --expect "+variant.reportSha256 : "")+" --json";
+  if(variant) {
+    el("openBound").hidden=false;
+    el("openBound").onclick=()=>{choose(variant);el("job").focus();};
+  }
+}
+if(base.survey) {
+  const ranges=base.survey.ranges;
+  el("ranges").hidden=false;
+  el("rangeTitle").textContent="Explore "+num(ranges.length)+" decision "+(ranges.length===1?"range":"ranges")+
+    " from "+num(ranges[0].low)+" to "+num(ranges.at(-1).high)+" tokens";
+  el("bound").oninput=e=>preview(e.target.value);
+}
 function choose(variant) {
   const {policy:p,reportSha256}=variant;
   summary=variant.summary;
@@ -294,10 +400,8 @@ function choose(variant) {
   el("coverage").textContent=num(summary.matched)+" handovers reproduced through event #"+base.through;
   el("first").disabled=!summary.first;
   for(const b of el("totals").children)b.querySelector("strong").textContent=num(summary[b.className]);
-  const proposal=p.threshold==null ? "" : " --threshold "+p.threshold+" --phase "+p.phase+" --at "+p.at+
-    p.allow.map(k=>" --allow "+k).join("");
-  el("command").textContent="python3 -I -S reader.pyz sessions starts.loop --through "+base.through+proposal+
-    (jobs ? " --jobs factory.loop time.json" : "")+" --expect "+reportSha256;
+  if(base.survey)preview(p.threshold??base.policy.threshold);
+  el("command").textContent=command(p,p.threshold)+" --expect "+reportSha256;
   const filename="handover-"+variant.caseSha256.slice(0,12)+".json";
   el("caseCommand").textContent="python3 -I -S reader.pyz check-sessions "+filename+
     " --history starts.loop --expect "+variant.caseSha256;

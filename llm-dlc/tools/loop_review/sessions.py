@@ -376,14 +376,13 @@ def describe(report, sha):
     print("Report SHA-256", sha)
 
 
-def alternatives(history, sha, report, links=None):
-    """Offer thresholds on either side of the recorded action boundary, with a pin per report."""
+def _examples(report, base, links):
+    """Legacy examples for a single report with no interval requested."""
     current = report["policy"]
-    base = current if current["threshold"] else dict(engine.BASE, threshold=400000, allow=["review"])
     hands = [row["handover"] for row in report["rows"] if row["handover"] and not row["handover"]["compactedSince"]
              and not row.get("override") and engine.selected(row, base)]
     if not hands:
-        return []
+        return set()
     values = {400000, 450000, 550000}
     for action, edge in (("nothing", max), ("compact-first", min), ("new-session", min)):
         counts = [h["contextTokens"] for h in hands if h["did"] == action and h["contextTokens"] is not None]
@@ -403,13 +402,32 @@ def alternatives(history, sha, report, links=None):
                     and any(j["outcome"] in ("intended", "unexpected") for j in linked)):
                 values.update((count, count + 1))
                 break
+    return values
+
+
+def alternatives(history, sha, report, links=None, survey=None):
+    """Keep complete traces around the selection and summarize all other intervals."""
+    current = report["policy"]
+    base = current if current["threshold"] else dict(engine.BASE, threshold=400000, allow=["review"])
+    if survey:
+        bands = survey["ranges"]
+        chosen = next(b for b in bands if b["low"] <= current["threshold"] <= b["high"])
+        values = {chosen["low"], chosen["high"]}
+        if chosen["low"] > bands[0]["low"]:
+            values.add(chosen["low"] - 1)
+        if chosen["high"] < bands[-1]["high"]:
+            values.add(chosen["high"] + 1)
+        if first := next((b["low"] for b in bands if _passes(b)), None):
+            values.add(first)
+    else:
+        values = _examples(report, base, links)
+        if not values:
+            return []
     variants = []
     candidates = [engine.BASE, *(dict(base, threshold=n) for n in sorted(values))]
     for snapshot in _replays(history, [p for p in candidates if p != current], report["through"]):
         policy = snapshot["policy"]
-        other = engine.report(history, sha, snapshot)
-        if links:
-            other["jobs"] = downstream.assess(links, other)
+        other = _report(history, sha, snapshot, links, survey if policy["threshold"] else None)
         changes = [d for r, d in zip(report["rows"], snapshot["state"]["decisions"], strict=True)
                    if any(r[k] != v for k, v in d.items())]
         variants.append(dict(policy=policy, changes=changes, summary=other["summary"],
@@ -489,7 +507,8 @@ def run(args, offline):
         print("Case SHA-256", digest(encode(case)), file=sys.stderr)
     if args.html:
         from . import session_page
-        page = session_page.render(report, report_sha, case, alternatives(history, sha, report, links))
+        variants = alternatives(history, sha, report, links, survey)
+        page = session_page.render(report, report_sha, case, variants, survey=survey)
         files.put(args.html, page.encode())
     if save:
         print("History SHA-256", files.save(save, history), file=sys.stderr)

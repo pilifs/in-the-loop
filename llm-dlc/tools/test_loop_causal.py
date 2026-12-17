@@ -25,6 +25,42 @@ def history(starts):
 
 
 class CausalReplay(unittest.TestCase):
+    def test_threshold_page_shares_job_evidence_and_preserves_exact_policy_text(self):
+        import json
+        from loop_review import session_page
+
+        boundary = (1 << 63) + 25
+        data = history([start(1, "first", "a" * 64, boundary), start(2, "next", "a" * 64, 4000)])
+        links = dict(groups={"1": [dict(id="only-job", outcome="intended", status="passed")]},
+                     total=1, historySha256="j", reportSha256="r", unexpected=0, preparation=0, unlinked=0, repeated=0)
+        with patch.object(sessions.downstream, "read_with_gaps", return_value=(links, 2)):
+            forks = sessions.Forks(data, boundary - 1, boundary + 2, jobs=("history", "receipt"))
+        survey = forks.ranges()
+        report = forks.select(boundary)
+        variants = sessions.alternatives(data, survey["historySha256"], report, links, survey)
+        snapshot = sessions.replay(data, report["policy"], 2)
+        case = session_case.freeze(report, snapshot)
+        before = encode([report, variants, case, survey])
+
+        def render():
+            return session_page.render(report, digest(encode(report)), case, variants, survey=survey)
+
+        page = render()
+        self.assertEqual(encode([report, variants, case, survey]), before)
+        self.assertEqual(page.count("only-job"), 1)
+        view = json.loads(page.split('id="report" type="application/json">')[1].split("</script>")[0])
+        self.assertEqual(view["survey"]["pin"], forks.sha256)
+        self.assertEqual(view["survey"]["ranges"][1]["low"], str(boundary + 1))
+        self.assertEqual(view["policy"]["threshold"], str(boundary))
+        self.assertEqual(view["rows"][0]["handover"]["contextTokens"], str(boundary))
+        alt = next(v for v in view["alternatives"] if v["policy"]["threshold"] == str(boundary + 1))
+        self.assertEqual(alt["reportSha256"], digest(encode(forks.select(boundary + 1))))
+        self.assertEqual(alt["jobs"]["groups"], {"1": dict(outcome="blocked")})
+        self.assertEqual(json.loads(alt["caseText"])["policy"]["threshold"], boundary + 1)
+        variants[0]["jobs"]["groups"]["1"]["items"] = []
+        with self.assertRaisesRegex(ValueError, "different job evidence"):
+            render()
+
     def test_prepared_session_surveys_keep_the_checked_history_and_attachments(self):
         large = 1 << 80
         data = history([start(1, "first", "a" * 64, large), start(2, "next", "a" * 64, 4000)])

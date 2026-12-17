@@ -833,6 +833,8 @@ The [engine](engine/src/causal/ranges.rs) computes the intervals and aggregates 
 `sessions --ranges LOW HIGH` reports contiguous choices with the same decisions. `--audit` replays every possible cut independently and compares the ranges.
 `--expect-ranges` binds that survey. A selected `--threshold` still needs its own complete replay and retains its ordinary report digest.
 `sessions.Forks` keeps the checked inputs for repeated choices and returns detached reports.
+With a range and a selection the [session page](llm-dlc/tools/loop_review/session_page.py) carries the complete survey, the selected trace, recorded settings and a few nearby comparisons.
+The page stores shared job observations once. It searches the computed intervals and offers a pinned command for a fresh replay of any choice.
 The [v1 replay](llm-dlc/tools/loop_review/session_replay.py) supplies independent audits, portable replay and fallback if the rule changes.
 The [case reader](llm-dlc/tools/loop_review/session_case.py) accepts a retained measurement after compaction and includes it in the input commitment.
 When the handover considered a session distinct from both fork parent and child, a changed start can affect that prior session too.
