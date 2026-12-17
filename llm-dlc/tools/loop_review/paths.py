@@ -16,7 +16,7 @@ def arguments(p):
     p.add_argument("history", type=Path, nargs="?", help="private time history (required with --evidence offline)")
     inputs = p.add_mutually_exclusive_group(required=PORTABLE)
     inputs.add_argument("--evidence", nargs=2, metavar=("FILE", "SHA256"),
-                        help="use this independently pinned projection of the dependencies")
+                        help="use pinned dependencies, including all measurements and round links in a v2 import")
     inputs.add_argument("--page", nargs=2, metavar=("FILE", "SHA256"),
                         help="verify a private page before opening it, optionally replay a returned --scope")
     p.add_argument("--share", type=Path, help="write a scoped HTML review with the complete private replay inputs")
@@ -69,14 +69,31 @@ def arguments(p):
     p.add_argument("--json", action="store_true", help="show the entire review")
 
 
+def _inventory(data, *, finite, rounds):
+    """Use all publisher and launch evidence in a pinned v2 file. Enforce explicit requests."""
+    if (not isinstance(data, dict) or data.get("schema") not in (path_graph.ORIGINAL, path_graph.EXPANDED)
+            or not isinstance(data.get("proof"), dict)):
+        raise ValueError("unsupported path inventory")
+    expanded = data["schema"] == path_graph.EXPANDED
+    shared = "session" in data["proof"]
+    if finite and not expanded:
+        raise ValueError("--finite requires the expanded path projection")
+    # The original round import requires explicit opt-in on both sides.
+    if (rounds and not shared) or (shared and not rounds and not expanded):
+        raise ValueError("--rounds requires the matching round projection and vice versa")
+    return expanded, shared
+
+
 def _inputs(args):
     revision = getattr(args, "rev", None)
+    finite, rounds = args.finite, args.rounds
     if args.evidence:
         path, pin = args.evidence
         bundle._hex(pin)
         data, _ = files.read(path, pin)
         if digest(encode(data)) != pin:
             raise ValueError("noncanonical path inputs")
+        finite, rounds = _inventory(data, finite=finite, rounds=rounds)
         if not revision:
             if not args.history:
                 raise ValueError("supply the original time history with --evidence")
@@ -85,8 +102,8 @@ def _inputs(args):
     if revision:
         from . import path_capture
         bundle._hex(revision, 40)
-        history, imported = path_capture.at(revision, rounds=args.rounds)
-        if args.finite:
+        history, imported = path_capture.at(revision, rounds=rounds)
+        if finite:
             from . import finite_capture
             imported = finite_capture.expand(history, imported)
         sha, imported_pin = digest(encode(history)), digest(encode(imported))
@@ -536,10 +553,8 @@ def run(args, offline):
         args.from_cohort = _cached(receipt["revision"], receipt["historySha256"], plan["evidenceSha256"])
     if not (args.page or checkout):
         history, sha, data, inputs_pin = _inputs(args)
-        if args.finite != (data["schema"] == path_graph.EXPANDED):
-            raise ValueError("--finite requires the expanded path projection and vice versa")
-        if args.rounds != ("session" in data["proof"]):
-            raise ValueError("--rounds requires the matching round projection and vice versa")
+        if not args.evidence:
+            _inventory(data, finite=args.finite, rounds=args.rounds)
     if not live:
         sys.addaudithook(offline)
     intent = plan["intent"] if args.plan else bundle.read(args.intent) if args.intent else None

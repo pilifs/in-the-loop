@@ -13,6 +13,10 @@ Another 1,052 linked questions retained support and 222 lacked worker links.
 The six outstanding request IDs matched the exact signed start records. No intermediate update reported final success.
 
 A separate network-isolated reader reproduced the review. A 36,566-byte reference and the locally reconstructed December inputs reproduced all 8,412,485 original bytes.
+With an empty home directory and no cached inputs, reconstruction and comparison from local Git took 10.65 s.
+An offline browser at widths 390 and 1,250 pixels showed all seven Tika questions and returned identical selections.
+The evidence pin in the page’s replay command now selects the expanded input automatically.
+The standalone reader reproduced the report using that exact command with networking disabled.
 In a disposable checkout copy, the resulting patch reproduced the selected comparison and all 848 regression receipts.
 An additional source edit failed the checkout comparison and prevented sharing.
 These local signatures cover the source comparisons. The five changed worker requests still need separate evidence. The live runner and published verdicts are unchanged.
@@ -52,6 +56,8 @@ These observations now remain unknown. All 192,210 generated claim results agree
 
 The [warm benchmark](../../engine/README.md#connect-changes-to-downstream-observations) evaluated 1,209,300 job comparisons in **213.27 ms** with the release library, including sampled independent audits.
 The source-only reader took 11.76 s in one run. Both reproduced the same sweep digest.
+With the release library a fresh Python process took **557 ms** from invocation through reading the entire JSON result.
+That is the median of seven processes after one warmup. All used cached inputs and reproduced the same bytes.
 For the resolver proposal alone, reusing the [Rust projection](../../engine/src/dependencies/impact.rs) reduced median dependency comparison time from 2.48 to 1.58 ms over 31 alternating pairs.
 The experiment ran on CPU 6 after import and preparation. The sweep timing is the median of seven runs. It excludes serialization of the final report.
 

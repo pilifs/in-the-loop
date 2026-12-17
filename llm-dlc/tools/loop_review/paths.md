@@ -115,6 +115,9 @@ The whole base assessment can reopen by job. The estimate guard misses all three
 Policy 98 requires 142 upstream exceptions to keep all 1,059 linked paths.
 
 For offline replay supply `--finite --rounds --evidence "$out/finite.loop" 7d1a1d13235749f99a0962c1cc4909562ca4a2ed7402f25b29c56fd6b5ca8946` and the time history.
+The version 2 file digest already pins the expanded question inventory and its launch evidence.
+The command shown in an offline page can therefore omit `--finite` and `--rounds` when supplying this file.
+Explicit flags still reject files missing the requested evidence. Original version 1 round inputs still require `--rounds`.
 A shared page carries its own inventory. Check it with `paths --page FILE SHA256` and an independently obtained page digest.
 
 The version 2 inputs keep the original launch projection intact and append the additional worker registrations in publisher order.

@@ -77,6 +77,36 @@ class ReviewEngine(unittest.TestCase):
         with self.assertRaises(ValueError):
             finite_paths.supplement(base, dict(evidence, records=records[1:]))
 
+    def test_page_command_opens_all_pinned_paths_without_weakening_explicit_requirements(self):
+        from argparse import ArgumentParser
+        from loop_review import files, paths
+
+        parser = ArgumentParser()
+        paths.arguments(parser)
+        history = dict(revision="b"*40, schema=files.HISTORY, jobs=[], sourceGaps=0)
+        sha = digest(encode(history))
+
+        def load(schema, shared, *flags):
+            proof = dict(historySha256=sha)
+            if shared:
+                proof["session"] = []
+            data = dict(schema=schema, proof=proof)
+            args = parser.parse_args(["jobs", "--evidence", "paths", digest(encode(data)), *flags])
+            args.evidence[0] = files.Embedded(files.frame(data))
+            args.history = files.Embedded(files.frame(history))
+            self.assertEqual(paths._inputs(args), (history, sha, data, digest(encode(data))))
+
+        load(path_graph.EXPANDED, True, "--rounds")
+        load(path_graph.EXPANDED, True)
+        load(path_graph.EXPANDED, False)
+        load(path_graph.ORIGINAL, True, "--rounds")
+        with self.assertRaisesRegex(ValueError, "--finite"):
+            load(path_graph.ORIGINAL, False, "--finite")
+        with self.assertRaisesRegex(ValueError, "--rounds"):
+            load(path_graph.EXPANDED, False, "--rounds")
+        with self.assertRaisesRegex(ValueError, "--rounds"):
+            load(path_graph.ORIGINAL, True)
+
     def test_generated_edits_match_forward_reverse_and_scalar_replay(self):
         random = Random(410)
         keys = list(range(94))
