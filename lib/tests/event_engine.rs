@@ -1683,6 +1683,70 @@ fn shared_contexts_propagate_a_cause_without_overwriting_a_fork_parent() {
 }
 
 #[test]
+fn all_thresholds_replay_only_reachable_comparisons_across_shared_contexts() {
+    use causal::{regions, Decision, Invalid, Outcome::*, Review, State, Step, Test::{self, AtLeast}};
+    let steps = [
+        Step { position: 1, reads: vec![], writes: vec![u32::MAX], test: AtLeast(1, false) },
+        Step { position: 3, reads: vec![], writes: vec![4], test: AtLeast(5, true) },
+        Step { position: 4, reads: vec![4], writes: vec![u32::MAX], test: AtLeast(3, true) },
+        Step { position: 7, reads: vec![u32::MAX], writes: vec![5], test: AtLeast(0, false) },
+        Step { position: 9, reads: vec![4], writes: vec![4], test: Test::Same },
+        Step { position: 10, reads: vec![], writes: vec![6], test: AtLeast(u64::MAX, false) },
+        Step { position: u64::MAX, reads: vec![6], writes: vec![], test: AtLeast(2, true) },
+    ];
+    let bands = regions(&steps, 0, u64::MAX).unwrap();
+    assert_eq!(bands.iter().map(|b| (b.first, b.last)).collect::<Vec<_>>(),
+               [(0, 1), (2, 3), (4, 5), (6, u64::MAX)]);
+    assert_eq!(bands[0].changes, [(0, Changed), (1, Same), (2, Dependent), (3, Dependent),
+                                  (4, Same), (5, Changed), (6, Dependent)]);
+    assert_eq!(bands[1].changes, [(0, Same), (2, Same), (3, Same)]);
+    assert_eq!(bands[2].changes, [(2, Changed), (3, Dependent)]);
+    assert_eq!(bands[3].changes, [(1, Changed), (2, Dependent), (4, Dependent)]);
+    let mut current = vec![Dependent; steps.len()];
+    for region in &bands {
+        for &(i, outcome) in &region.changes {
+            current[i] = outcome;
+        }
+        for n in [region.first, region.last] {
+            let mut state = State::default();
+            let all = Review { bound: Some(n) }.replay(&mut state, u64::MAX, &steps).unwrap();
+            assert!(current.iter().zip(all).all(|(&a, b)| matches!((a, b),
+                (Same, Decision::Same) | (Changed, Decision::Changed) | (Dependent, Decision::Dependent(_)))));
+        }
+    }
+    assert_eq!(regions(&steps, 3, 3).unwrap()[0].changes.len(), steps.len());
+    assert_eq!(regions(&[], 0, u64::MAX).unwrap()[0].changes, []);
+    assert_eq!(regions(&steps, 1, 0), Err(Invalid::Order));
+    for position in [0, 1] {
+        let mut bad = steps.clone();
+        bad[1].position = position;
+        assert_eq!(regions(&bad, 0, 1), Err(Invalid::Order));
+    }
+}
+
+#[test]
+fn equal_totals_can_hide_different_evidence_at_a_single_boundary() {
+    use causal::{survey, Invalid, Outcome, Step, Test};
+    let steps = [
+        Step { position: 7, reads: vec![], writes: vec![0], test: Test::Changed },
+        Step { position: 8, reads: vec![], writes: vec![1], test: Test::AtLeast(u64::MAX - 1, true) },
+        Step { position: 9, reads: vec![], writes: vec![2], test: Test::AtLeast(u64::MAX - 1, false) },
+    ];
+    let all = survey(&steps, 0, u64::MAX, |i, outcome| {
+        let changed = outcome == Outcome::Changed;
+        (changed, [changed as u64, if changed && i != 0 { u64::MAX } else { 0 }])
+    }).unwrap();
+    assert_eq!(all.len(), 2);
+    assert_eq!(all[0].last, u64::MAX - 1);
+    assert_eq!(all[1].first, u64::MAX);
+    assert!(all.iter().all(|s| s.earliest == Some(7) && s.totals == [2, u64::MAX]));
+    assert_eq!(survey(&steps, 0, 0, |_, _| (false, [u64::MAX])), Err(Invalid::Overflow));
+    let empty = survey(&[], 0, 0, |_, _| (true, [8])).unwrap();
+    assert_eq!(empty[0].totals, [0]);
+    assert_eq!(empty[0].earliest, None);
+}
+
+#[test]
 fn invalid_causal_ranges_leave_the_previous_prefix_intact() {
     use causal::{Cause, Invalid, State, Step, Test};
     for cause in [Cause(0, 1), Cause(4, 3), Cause(2, 6)] {

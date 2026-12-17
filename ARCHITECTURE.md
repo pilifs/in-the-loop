@@ -824,6 +824,8 @@ For older records without the flag the importer recognizes only the watcher's or
 [The importer](llm-dlc/tools/loop_review/session_capture.py) hashes session identifiers and preserves the order of the committed journal without reading conversation files.
 The [session adapter](llm-dlc/tools/loop_review/sessions.py) sends ordered starts and alternative thresholds to the [causal rule](engine/src/causal.rs).
 It shares propagation with prompt forks and distinguishes contexts a decision only reads from those it can change.
+For one integer parameter, the [range calculation](engine/README.md#find-every-threshold-that-changes-a-decision) intersects the supported thresholds of every context before applying a test.
+It reports each boundary where any decision changes, even when aggregate counts stay equal. Scalar replay supplies cause paths on a selected branch.
 The adapter checks recorded actions first and consults the watcher's rule on each admissible alternative.
 The [v1 replay](llm-dlc/tools/loop_review/session_replay.py) supplies independent audits, portable replay and fallback if the rule changes.
 The [case reader](llm-dlc/tools/loop_review/session_case.py) accepts a retained measurement after compaction and includes it in the input commitment.

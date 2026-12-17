@@ -4,6 +4,9 @@ use crate::{At, Rule};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+mod ranges;
+pub use ranges::{regions, survey, Outcome, Region, Summary};
+
 /// Original divergence and last propagation along this context. At a join
 /// prefer the earliest cause, breaking ties by the earlier incoming edge.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -38,6 +41,7 @@ pub enum Decision {
 pub enum Invalid {
     State,
     Order,
+    Overflow,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
@@ -88,7 +92,19 @@ pub(crate) fn propagate<T: Copy + Ord, D>(
     writes: impl Iterator<Item = u32> + Clone,
     decide: impl FnOnce(Option<T>) -> (D, Option<T>),
 ) -> D {
-    let prior = reads.chain(writes.clone()).filter_map(|key| blocked.get(&key).copied()).min();
+    join(blocked, reads, writes, T::min, decide)
+}
+
+// Scalar replay joins by earliest cause. Symbolic replay intersects the
+// sets of bounds still supported by every context. Both read before writing.
+fn join<T: Copy, D>(
+    blocked: &mut BTreeMap<u32, T>,
+    reads: impl Iterator<Item = u32>,
+    writes: impl Iterator<Item = u32> + Clone,
+    combine: impl FnMut(T, T) -> T,
+    decide: impl FnOnce(Option<T>) -> (D, Option<T>),
+) -> D {
+    let prior = reads.chain(writes.clone()).filter_map(|key| blocked.get(&key).copied()).reduce(combine);
     let (decision, next) = decide(prior);
     if let Some(cause) = next {
         for key in writes {
@@ -152,11 +168,7 @@ impl Review {
                 if let Some(cause) = prior {
                     return (Decision::Dependent(cause), Some(Cause(cause.0, pos)));
                 }
-                let changed = self.bound.is_some_and(|bound| match step.test {
-                    Test::Same => false,
-                    Test::Changed => true,
-                    Test::AtLeast(value, recorded) => (value >= bound) != recorded,
-                });
+                let changed = self.bound.is_some_and(|bound| !step.test.agrees(bound));
                 if changed {
                     (Decision::Changed, Some(Cause(pos, pos)))
                 } else {

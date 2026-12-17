@@ -651,6 +651,52 @@ The [session adapter](../llm-dlc/tools/loop_review/sessions.md) compares several
 It checks the actual decision rule on supported inputs and replays a branch with the reference if the two disagree.
 Use `--audit` on restart to check the whole original prefix and the final state with the source-only replay.
 
+### Find every threshold that changes a decision
+
+Use [`causal::regions`](src/causal/ranges.rs) for a pure comparison with one unsigned integer parameter.
+Give each step the contexts it reads and writes and its original predicate result.
+`Test::AtLeast(value, recorded)` asks if `value >= bound` still equals `recorded`.
+`Same` and `Changed` denote unconditional agreement and divergence on supported inputs.
+Check the historical branch and the meaning of the predicate separately before using the result.
+
+```rust
+use itl_engine::causal::{survey, Outcome, Step, Test};
+
+let steps = [
+    Step { position: 2, reads: vec![], writes: vec![5], test: Test::AtLeast(100, false) },
+    Step { position: 7, reads: vec![5], writes: vec![9], test: Test::AtLeast(50, false) },
+];
+let ranges = survey(&steps, 0, u64::MAX, |_, outcome| {
+    let changed = outcome == Outcome::Changed;
+    (changed, [changed as u64, (outcome == Outcome::Dependent) as u64])
+}).unwrap();
+assert_eq!(ranges.len(), 2);
+assert_eq!((ranges[0].last, ranges[0].earliest, ranges[0].totals), (100, Some(2), [1, 1]));
+assert_eq!((ranges[1].first, ranges[1].totals), (101, [0, 0]));
+```
+
+The second comparison would distinguish 50 from 51, but the first has already blocked those inputs.
+Each context carries the interval where its inputs still agree. A join intersects all incoming intervals before updating any contexts.
+On that intersection a test can switch at most once. Outside it the outcome is always dependent.
+The whole domain therefore needs at most four entries per step, including its initial outcome.
+All changes at one threshold apply together. Sparse context identifiers, gaps and read-only parents work exactly as in scalar replay.
+
+`regions` returns the initial outcomes and ordered replacements at subsequent boundaries.
+`survey` also sums the adapter's unsigned weights and tracks the earliest marked journal position.
+The adapter may mark any outcome. Overflow invalidates the survey.
+Two neighboring ranges can have the same counts and earliest marker but affect different occurrences.
+For a detailed cause path, call `Review::replay` with any bound inside the selected range.
+These operations assume that the candidate changes only the comparison, leaving context routing and historical order fixed.
+
+Run the [threshold example](examples/thresholds.rs) with
+
+```sh
+cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example thresholds
+```
+
+It checks every range against an analytic result and seven against complete replay.
+The measurement covers the survey in memory on predecoded inputs. It excludes the checks and dropping the result.
+
 ## Compare resource limits
 
 ### Find the first unaffordable request

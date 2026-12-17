@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T08:26:17.706Z",
-  "duration_seconds": 62851,
+  "ended": "2026-12-17T08:39:45.584Z",
+  "duration_seconds": 63658,
   "stats": {
-    "turns": 31,
-    "api_calls": 5109,
-    "tool_calls": 9158,
-    "tool_errors": 126,
-    "compactions": 30,
+    "turns": 32,
+    "api_calls": 5164,
+    "tool_calls": 9247,
+    "tool_errors": 128,
+    "compactions": 31,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 10372392,
-      "output_tokens": 1945359,
-      "cache_read_input_tokens": 1136451603,
+      "input_tokens": 10557374,
+      "output_tokens": 1970177,
+      "cache_read_input_tokens": 1144754099,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4611,
-    "Bash": 4206,
-    "apply_patch": 134,
-    "spawn_agent": 91,
+    "exec": 4654,
+    "Bash": 4247,
+    "apply_patch": 135,
+    "spawn_agent": 94,
     "followup_task": 71,
-    "send_message": 41,
+    "send_message": 42,
     "list_agents": 4
   },
   "files_touched": [
@@ -566,24 +566,38 @@
     {
       "index": 30,
       "started": "2026-12-17T08:01:47.228Z",
-      "ended": "2026-12-17T08:26:17.706Z",
+      "ended": "2026-12-17T08:29:49.116Z",
       "turns": 1,
-      "api_calls": 128,
+      "api_calls": 132,
       "usage": {
-        "input_tokens": 255564,
-        "output_tokens": 41581,
-        "cache_read_input_tokens": 24092166,
+        "input_tokens": 257726,
+        "output_tokens": 47425,
+        "cache_read_input_tokens": 25134901,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 259819
+      "peak_context_tokens": 261927
+    },
+    {
+      "index": 31,
+      "started": "2026-12-17T08:29:49.124Z",
+      "ended": "2026-12-17T08:39:45.584Z",
+      "turns": 1,
+      "api_calls": 51,
+      "usage": {
+        "input_tokens": 182820,
+        "output_tokens": 18974,
+        "cache_read_input_tokens": 7259761,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 187367
     }
   ],
   "log": {
-    "sha256": "fab5922dd6ec50026f38252a0ed55e3378cf4990d476413f8e235e1a606f86c6",
-    "bytes": 77434964,
-    "lines": 41499,
+    "sha256": "5ef24613cbb5eca47abee2606880e4a27af2ec1474800bb94d52df5382ef508d",
+    "bytes": 78711114,
+    "lines": 41923,
     "gzip_bytes": null,
-    "cutId": "0e1f12457fb1f720debad44dbf6b190594621f772841df95e60470c165398d62",
+    "cutId": "6aa741f36e1f573115c7f97e7923c10290da959bce6261f37664b33348d44550",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1564,6 +1578,14 @@
       "summary": "Fence a replaced writer at the same replicated journal position",
       "body": "The rehearsal supervisor replaces a specific writer generation. The three peers check that grant on every conditional append, separately from the predecessor. The old writer was refused at positions 0, 2 and 12. Without the generation check it committed record 13 and the control stopped. Both historical journals matched after recovery, 426 withheld-output comparisons agreed and all 263 selected tests passed.",
       "log_sha256": "fab5922dd6ec50026f38252a0ed55e3378cf4990d476413f8e235e1a606f86c6"
+    },
+    {
+      "change_id": "koznrrvquwnlkxquyuyzulnlkxxtnovv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compute every threshold range across shared contexts in one pass",
+      "body": "Intersect supported inputs before testing each candidate condition. Return sparse outcome changes and weighted counts while retaining boundaries that exchange supporting observations. Debug and release tests, documentation and 557 changed tests passed. All 183,277 generated ranges matched scalar replay. The 100,000-event release example took a median 18.44 ms including counts.",
+      "log_sha256": "5ef24613cbb5eca47abee2606880e4a27af2ec1474800bb94d52df5382ef508d"
     }
   ],
   "logs": {
@@ -2662,6 +2684,15 @@
       "lines": 41499,
       "gzip_bytes": null,
       "cutId": "0e1f12457fb1f720debad44dbf6b190594621f772841df95e60470c165398d62",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "5ef24613cbb5eca47abee2606880e4a27af2ec1474800bb94d52df5382ef508d": {
+      "url": null,
+      "bytes": 78711114,
+      "lines": 41923,
+      "gzip_bytes": null,
+      "cutId": "6aa741f36e1f573115c7f97e7923c10290da959bce6261f37664b33348d44550",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

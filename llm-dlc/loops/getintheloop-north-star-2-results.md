@@ -4,6 +4,22 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How many alternatives can a single replay cover?
+
+**The [Rust survey](../../engine/README.md#find-every-threshold-that-changes-a-decision) found and counted 100,001 distinct outcomes of a threshold change over 100,000 events in 18.44 ms.**
+The [example](../../engine/examples/thresholds.rs) interleaves 100 independent chains of 1,000 events each. Every new limit in a chain is stricter than its predecessor.
+Every range matched its analytic counts and first change. Seven also matched full replay.
+The time is the median of three process medians on CPU 6 of the shared AMD Ryzen AI Max+ 395, rustc 1.99.1 release, one warmup and five timed trials per process.
+It includes building the ranges and projecting two counts and a marker in memory. It excludes input construction, serialization and the comparisons.
+
+A separate differential test compared 74,088 short histories and 6,000 generated histories with scalar replay and an independent set of changed contexts.
+All 183,277 ranges and 660,788 outcome entries agreed across 452,114 scalar comparisons.
+Earlier changes hid 44,506 possible boundaries. Keeping only distinct aggregate counts would also hide real decisions when two occurrences exchange outcomes.
+A larger test with 100,000 six-step histories including forks and joins produced 300,001 ranges and 1,400,000 entries.
+The median was 150.01 ms for the ranges alone and 191.97 ms including four counts and the first marked position, with peak process RSS of 174,620 KiB.
+Those runs used CPU 9 on the same host, seven processes after a warmup. Each measured the ranges first and checked them before measuring the complete survey.
+These are synthetic comparisons of one integer predicate on fixed inputs. They make no predictions about newly requested work.
+
 ## Can the previous writer commit at the current position?
 
 **The previous writer reread the current position and submitted the correct next record. The [three-peer store](../tools/loop_review/recovery.md#hand-off-a-writer) refused it.**
