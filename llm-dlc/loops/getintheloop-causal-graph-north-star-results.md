@@ -870,3 +870,250 @@ After load, median time to the first verified difference was 0.093 ms, request r
 and the returned comparison took 3.620 ms. Median total was 6.872 ms. These were separate processes on one warm host.
 The earlier assessments were historical. No model call, new JVM search, formal proof or live factory change occurred.
 The request binds local declarations. Commands, file authorship and provider behavior require separate evidence.
+
+## What would we still run after a comparison changed?
+
+A new 14-command history used the same Commons Pool evidence. Three measurements fed a notebook and three drafts.
+Seven checks asked about the drafts, individually and together. Editing the notebook reopened eleven outcomes.
+A separate request priced a fresh summary at two units, a fresh comparison at three and a diagnostic audit at one.
+These are assumptions about effort. The audit needs the new comparison as an input.
+
+The [budget question](../../engine/cli/README.md#what-should-we-run-next) kept all seven checks in scope.
+The original summary invocation was an explicit input to one of them. Even six units and every matching file
+could recover only the other six. The best sets need not grow by adding a turn.
+
+| Units available | Proposed starts | Cost | Checks that could recover |
+|---:|---|---:|---:|
+| 0 or 1 | None | 0 | 0 |
+| 2 or 3 | Summary | 2 | 2 |
+| 4 | Comparison and audit | 4 | 3 |
+| 5 | Summary and comparison | 5 | 4 |
+| 6 | All three | 6 | 6 |
+
+The four-unit proposal could restore the check of the comparison, the audit check and the check relating both.
+The alternate [reviewer choice](../../engine/python/README.md#return-a-different-proposal) asked only for the audit check.
+It required the same work. Only the audit file had to match for that narrower goal.
+
+The new comparison included a note identifying the handoff of the earlier measurements.
+Removing that field for inspection gave the original data. The recorded bytes differed.
+The direct comparison check and every joint check needing that file stayed open.
+The one remaining unit could still pay for the audit. It used the new comparison and the earlier diagnostics.
+All 731 audit bytes matched, restoring the check of the earlier sighting. Two separately budgeted units
+then bought a matching summary. Its two file checks recovered and the check of invocation identity remained open.
+
+| Return | Additional protected checks restored | Protected supported of seven | All supported of fourteen | Local time with recording |
+|---|---:|---:|---:|---:|
+| Comparison | 0 | 0 | 3 | 74.36 ms |
+| Audit | 1 | 1 | 4 | 68.77 ms |
+| Summary | 2 | 3 | 6 | 65.38 ms |
+
+Eight original outcomes stayed open. None was missing or excluded. This measured local commands on historical inputs.
+It provides no new JVM or model results and establishes no savings in a live factory.
+
+The request SHA-256 was `71555d0e8255b3a176d3a094ffba43a3e5238954ff26954825027049911cedc9`.
+The before-launch four-unit proposal was `98d08f682b082b2610112ce8aff294fb1932fc3849afee43e82f5ee69a29cd80`.
+The full return was `a5da6759d15521eeef94dac19cd0689d7ba9dcc18af7a1a9c10fa2a859961dbf`.
+With a disposable installation on the same warm host, 17 offline checks of the private 17-start copy had
+median times of 2.584 ms for load, 0.086 ms to the first verified difference after load,
+2.072 ms for request verification and 1.917 ms for the first budget comparison.
+The median total through all four proposals and the full return was 27.092 ms.
+The browser returned four choices, including a disjoint summary proposal and an audit-only request.
+The CLI and Python checked each against the selected request, head and budget.
+A separate exhaustive comparison agreed with the shared cost solver at 49,034 price points across 15,389 budgets
+on 1,206 small instances. The solver refuses to certify an answer if it exhausts its search limits.
+
+## When is the same file worth more?
+
+Two new commands reproduced all 2,056 bytes of the original Commons Pool comparison.
+One of them restored three more conclusions across our proposals. The other restored eight.
+The difference was which evidence each command still needed.
+
+We asked about three separate edits to the [recorded workflow](../../engine/python/README.md#what-can-we-protect-with-a-shared-budget).
+One changed the notebook. The others changed the procedures for extracting the earlier or later measurements.
+The measurements in the worker records stayed fixed. Each proposal had the same seven protected checks.
+All 21 proposal and check pairs reopened at the original head. The count includes each check once per edit.
+Each of the 14 original outcomes remains inspectable in each proposal.
+
+Five hypothetical file matches cost one for the audit, two for the summary, three for the comparison,
+four for the earlier extraction and five for the later one. Each offered file counted once across all proposals.
+Three units first favored a summary and audit, which together could have protected nine pairs.
+Checking the previous three returns supplied five pairs. The summary was usable under two edits.
+The audit matched but required both extractions. Only the notebook edit could use it.
+The comparison had different bytes. At this point the best use of three additional units switched
+to the comparison alone, provided we could supply it independently.
+
+| Way to reproduce the comparison | Notebook edit | Earlier extraction edit | Later extraction edit | Total supported of 21 including the previous five | Local command and recording |
+|---|---:|---:|---:|---:|---:|
+| Read the two old extracts | +3 | 0 | 0 | 8 | 91.16 ms |
+| Read the retained worker records | +3 | +2 | +3 | 13 | 1,444.73 ms |
+
+The two rows are alternatives against the same earlier five, so their gains cannot be added.
+Each comparison attached four later observations, including the old comparison used by the audit.
+The second excluded the first alternative start. The direct readback checked 5,392 historical primary trials,
+the registered scenario and output digests, and all twelve assessment verdicts including three refutations.
+It reused the extraction and drafting code. The question held these functions and the underlying assessments fixed
+while intervening on specific invocations. Neither matching bytes nor launch declarations establish independence from a change to shared code.
+
+The [named procedures](../../engine/python/README.md#which-way-of-rebuilding-a-file-would-help) were modeled after these runs.
+Replaying the earlier head with prices of one for reading the extracts and three for reading records
+gave exactly the two observed sets of additional checks. This was a retrospective test of the input declarations.
+The prices are assumptions. Times are single local observations. No launch savings are claimed.
+Withholding the diagnostic in just the notebook proposal left seven pairs incomplete.
+The previous five supported pairs fell to two and the three-unit offer could help only five more.
+All 21 remained visible.
+
+The three-unit question SHA-256 was `6dffa3d53cda9ea0af6ece0b30389e9ab11b38eec689d459e23dfc354f70ecd7`.
+The two return SHA-256 values were `c9fb4f9e0a85a35de191b376efca06dff80c52b9e166701732e054ab716978d7`
+and `574c4344721eb3b8dcc7688e0b3d8937c2bda2e82ad4707653235b940945aaea`.
+The [CLI file budget](../../engine/cli/README.md#what-could-one-more-matching-file-protect) and Python agreed on all
+150 comparisons of the original claims and two narrower sets at five budgets across seven joint edits and three returns.
+A separate exhaustive reader checked 34,160 combinations of independent files and 86,069 combinations of named procedures
+on small graphs. Both the selected set and every improvement agreed at 8,529 budgets.
+
+Across 17 warm reads of the 19-start copy, median load was 2.22 ms and first verified difference took 0.073 ms more.
+The full offline comparison through both alternatives and the omission took 24.79 ms including load.
+A separate synthetic history had 12,930 observations, 1,024 offered files and 10,242 claims per proposal.
+Two proposals had 20,484 pairs, including two incomplete. One proposal already had 512 matching files and 128 different files.
+With 600 additional matches the curve reached 11,120 potential gains. Initial load took 73.78 ms and the first verified
+difference 6.16 ms more. Seven warm comparisons gave medians of 86.60 ms for allocation and 150.92 ms for receipt replay.
+All measurements used the same machine. No new model or JVM work, factory policy or publishing decision was involved.
+
+## Did the experiments deliver what we asked for?
+
+Two commands could reproduce one comparison. Each retained a different extract and reconstructed the other
+from the Commons Pool worker records. We priced each at two units, both old extracts together at one and
+a full reconstruction at five. The original assessment and shared code stayed fixed.
+The [four-unit proposal](../../engine/python/README.md#did-the-selected-experiments-deliver) named both commands.
+Before launch we saved its question, the allocation and two distinct attempt IDs. The three edits and
+seven protected checks were the same as above. Five of the 21 pairs already had support.
+The two procedures could jointly recover eight more, including three that either could restore.
+
+| Local return | Primary trials read again | Additional pairs restored | Supported of 21 | Command and recording |
+|---|---:|---:|---:|---:|
+| Keep the earlier extract as a file | 921 | 6 | 11 | 490.66 ms |
+| Declare the later invocation as a dependency | 4,471 | 0 | 11 | 1,068.74 ms |
+| Keep the later extract as a file | 4,471 | 2 | 13 | 1,112.74 ms |
+
+All three commands reproduced the same 2,056 bytes. We deliberately declared `--uses` on the second
+attempt where the plan called for `--input`. The second return failed that input comparison.
+A new two-unit allocation chose only the procedure retaining the later file.
+It restored the check of verdict changes and the consistency check under the earlier extraction edit.
+Eight pairs still needed support, including the reviewer under all three edits.
+Withholding the notebook diagnostic at the second return left seven pairs incomplete. All 21 stayed visible.
+
+Could we have used the second return after all? A separate proposal accepted the dependency on the whole
+invocation. The same two commands then supported 13 pairs. We checked this competing question after seeing
+the returns. Its support states agreed with the three-command run on all 14 original claims under each edit.
+That cannot certify the original plan. No declaration proves which files a command read.
+
+The original question was `8d46fff583932be280ca32c7961ec18d516f63b6966089b9688b14c43366959e`.
+The competing question was `446b5013d315cdca51e09ec55c7df9418e7a3425c3b31bd8dfc47149e6bfc67b`.
+The full follow-up receipt was `3e0fff032e867363bfba718dcdfbb0c772ec6300249c551fbc935c15f13b6c04`.
+The private 20-start copy branched from the 17-start prefix. All timing and replay checks used one host.
+Across 17 warm checks of the extracted copy, median load took 2.58 ms. The first verified change took another
+0.10 ms. The complete comparison through the three observations took 32.15 ms including load, or 41.47 ms
+with the competing proposal. A separate enumerator checked 61,378 returned file pairs in 6,489 forecasts
+over 136 small graphs. All outcomes, source classifications and retained transfers agreed with the Rust index.
+
+## Why did we need the file we rejected?
+
+The Commons Text #770 assessment had three eligible attempts. We preferred the last attempt with the same
+normalized rows as the first. The last attempt differed. The second matched. Its counts remained usable.
+Removing just the rejected attempt's rows left the choice and counts unknown. We could still see both
+matching files but could no longer justify excluding the third.
+
+The [selection explanation](../../engine/python/README.md#why-did-a-rejected-candidate-matter) lists the ten
+observations behind that count, including the comparison with the third file.
+The value itself traces to three observations. The broader question was
+`08c4a465ad87079cb766c0655badeaf81b6e82e926ca762ab66f7052bc3bb34a`.
+Of 67 historical assessments, 25 switched and retained counts, 37 kept the same selection and five
+remained unknown. Withholding each of the 1,300 observations individually gave 32,500 comparisons
+on the 25 switched counts. The selection explanation identified all 209 losses of support and no others.
+This correspondence holds for this inventory. Other explanations can contain redundant evidence.
+
+## Try a comparison without a project
+
+[Run the demo](../../engine/cli/README.md#try-a-review-in-your-browser) in a new directory.
+A synthetic edit leaves one of six protected outcomes supported. Two units could recover three more.
+The new draft uses different wording. The audit reads the new draft and still cites exactly the same trials.
+One more check regains support. The original reasoning still depends on the drafting turn.
+The pages use three verified journal heads. A saved browser choice can be checked at its own head.
+
+## Could we have caught the wrong dependency before launch?
+
+We repeated the [Commons Pool comparison](#did-the-experiments-deliver-what-we-asked-for) from a private copy
+of the same 17-start journal. The four-unit allocation and seven checks under three edits were unchanged.
+We [pinned both procedures](../../engine/python/README.md#check-a-chosen-method-before-launch) before launch,
+including their attempt IDs and the SHA-256 of the selected script.
+
+The command using the earlier file read 921 primary trials and took 473.22 ms including recording.
+Support rose from five to eleven of 21 pairs. We tried the same incorrect declaration on the second method.
+The guard rejected it in 5.64 ms. Supplying a different file or different instructions also stopped launch.
+The corrected command used the later file, read 4,471 trials and took 1,058.13 ms including recording.
+It restored two more pairs. Repeating the attempt ID with a new destination was refused.
+All four refusals left the journal head unchanged, with no standard output or new output file.
+
+The two commands reproduced all 2,056 bytes. Across the three edits, the states of all 14 original claims
+agreed with the earlier branch after its third command. Eight protected pairs still needed evidence.
+The note on evidence scope applies here too. The declarations cannot establish what ran or which files it read.
+We saved one launch relative to that deliberately mismatched sequence on this host.
+The protected review remains open under all three edits. There was no new JVM or model work.
+
+The request SHA-256 was `6b989ba997349f9b218fdb749d84d526bc1e772ae3ed490590c29861094cbd0b`.
+The ending head was `95d32e8ebfc7469e314d51443f27cde95ee3c771aaeaf820d31fc1bc9aa44bd1`.
+The progress receipt SHA-256 was `db73bce7bff70606024ae50c3deac072e787126a030cee7d0f092b3d4ef53b48`.
+Across 17 warm offline reads, median load took 2.94 ms, the first verified change took another 0.13 ms
+and the full check through all three stages took 42.93 ms including load.
+This excludes the separate comparison to the earlier branch.
+
+## Can another reader propose a narrower change?
+
+A separate directory contained the private journal, the installed reader, the matching Python client
+and a [3,694-byte review](../../engine/python/README.md#send-a-checked-review-and-get-another-proposal-back).
+The challenger used the request pin and later head above. It had no assessment files or scripts from the author.
+It found a check using two files, the comparison and a summary that also depended on the later extract.
+
+Keep the notebook edit. How many extraction edits can we add and still defend that joint check?
+We tried four edit sets and all twelve combinations of transfers previously used under at least one proposal.
+We counted support for the same seven checks. The objective favored the joint check, then the most support.
+
+| Additional edits | Joint check | Supported of seven |
+|---|---|---:|
+| Neither | Supported | 6 |
+| Earlier extraction | Supported | 4 |
+| Later extraction | Reopened | 1 |
+| Both extractions | Reopened | 0 |
+
+The reader kept the earlier edit and deferred the later one. Withholding just the later file in that alternative
+left all seven incomplete. An independent ancestry check agreed on 20 admissible and 40 refused mappings
+across the five questions. That check used the independence of the sources from the targets in this inventory.
+The private journal and the two returned proposals replayed on the same host.
+The alternative's question was `8c3c4564ad2fe13662f0972660e91cc3d23f2305e13f0bd8d7883d75f07a73db`.
+The omission's question was `5b4d7c63401f98fe4e75e5c3ae0beef900960b6b679c028db6f43f4127510c5d`.
+
+## How many of those alternatives do we need to try?
+
+[One query](../../engine/python/README.md#can-we-combine-the-edits) now checks the four permitted matches
+together. It gave byte-identical comparison receipts for the narrower edit and omission above.
+The new question additionally binds both unused sources. We checked all eight edit combinations
+with no omission and then each of 31 observations withheld individually. Across 256 comparisons, 488
+of the 1,792 protected pairs had support. Enumerating twelve assignments per comparison gave 595
+admissible and 2,477 refused mappings. The new result covered every supported observation in every
+admissible mapping, with identical gaps.
+
+In a separate directory with an empty search path, the median of 19 warm checks took 18.02 ms to verify
+the received packet, 18.93 ms through the first changed question, 19.59 ms through all eight edits
+without omissions and 27.14 ms through saving the final proposal in memory and checking the reply.
+These times include rebuilding the history. No project reader or worker ran.
+
+An independent enumerator checked 7,104 questions on 84 small graphs, including 5,656 with incomplete
+observations. It tried 51,700 assignments. Every returned witness had maximal support and no unnecessary
+transfer. The previous and current readers also agreed byte for byte on 50,000 earlier-style queries
+including 24,862 refusals.
+
+Many short cycles made checking one transfer at a time expensive. For 256 independent groups, the first
+implementation took 232 ms per checked query. Restricting those checks to the relevant ancestors brought
+that to 2.78 ms. For 4,096 groups with 20,481 observations, 12,288 claims and 12,288 proposed pairs,
+loading took 108.97 ms, the first verified difference took 6.59 ms more and a checked reuse query took
+54.02 ms. That query used 7,560 transfers. Query times are medians of five local trials on synthetic
+graphs. Overlapping ancestor sets can still require repeated visits.

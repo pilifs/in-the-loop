@@ -29,6 +29,9 @@ The historical verdict stays refuted. How a new reviewer would answer remains un
 Try withholding the measurement too with `history.fork(["prompt"], withhold=["test"])`.
 The same claim is now both reopened and incomplete.
 
+To decide what to try next, [compare two ways to rebuild a report](#which-way-of-rebuilding-a-file-would-help)
+when the cheaper one relies on the input under review.
+
 ## Should two projects share a conversation?
 
 An editor can test a different grouping before starting another review.
@@ -235,7 +238,10 @@ A recorded attempt is spent, including a failed launch.
 Preparation needs a nonempty minimum on a local history. Use invocation or pick IDs as edits.
 Withheld inputs, incomplete selected starts or protections, and retained inputs that depend on a change outside the remapping block preparation.
 Each launch allows 4,092 dependency declarations. The request is limited to 1 MiB. The host also limits command argument sizes.
-Use `plan.prepare(attempts)` to supply your own distinct new IDs. Changing which proposal a recorded attempt belongs to is refused.
+Use `plan.prepare(attempts)` to supply your own distinct new IDs. Preparation checks the pinned parent for every occupied record ID,
+including session and completion IDs outside the graph. A later reservation can still prevent launch.
+Changing which proposal a recorded attempt belongs to is refused.
+The request path is optional for `status`, `progress` and `check_progress`. Omit it to check the in-memory proposal.
 
 On return, give the reviewer the updated snapshot, the end head and `result.receipt()`.
 Open the new snapshot at the original parent, load the request against the original pin, then call
@@ -263,6 +269,71 @@ Read `progress.starts` for the declarations, outcomes and output comparisons of 
 The comparison keeps the entire intervention and original claim set while attaching just their available evidence.
 If any ID belongs to other work, inspect `request.status` to see the conflict.
 The progress receipt has a separate format, even after all attempts have returned. Use `request.check` for the full review.
+
+### Which experiments fit the remaining budget?
+
+Assume the prices you assigned to fresh starts also describe what each new attempt costs.
+With a default request each attempt costs one. Pass **only the budget still available**.
+
+```python
+with History.local(snapshot, at=parent) as h:
+    request = h.request(request_path.read_bytes(), expected=pin)
+    offer = request.plan_next(4, at=checkpoint)
+    print(offer.progress.after.summary())        # observed, including incomplete evidence
+    print(offer.cost, offer.potential)           # conditional on the required matches
+    for turn in offer.ready:
+        print(turn, request.attempts[turn])
+    for claim, need in offer.needs.items():
+        print(claim, need.starts, need.matches, need.blocked)
+    print(offer.curve)
+    request.check_next(offer.receipt(), budget=4, at=checkpoint)
+```
+
+The proposal maximizes the number of **additional protected outcomes** that would regain support,
+then minimizes spend. The search is over subsets of unrecorded attempts from this request.
+The comparison always keeps the full intervention, even if you can afford only part of the work.
+`minimum_for_gain` is the cheapest possible improvement, or `None` if no remaining starts can help.
+`curve` pairs each improving spend with the best additional count through the supplied budget.
+The selected sets at adjacent points can differ. To see another set, call `plan_next` at that price.
+
+For each outcome, `need.starts` includes every new prerequisite. Only `need.matches` must reproduce the old bytes.
+For example, an audit might need a fresh comparison as input. A change in that file can block a check of the
+comparison while the new audit still produces identical bytes. A check requiring both files loses that option.
+Look at `need.blocked` for the original turn IDs and reasons. An empty requirement with no blocker means the outcome already has support.
+
+`selected` contains the proposed work in original start order. `ready` contains the subset without pending prerequisites.
+These are original turn IDs throughout. The caller still chooses the command and decides whether to run it.
+An unconfirmed attempt needs reconciliation. A recorded failure stays spent.
+No elapsed time, likely success or actual cost is inferred. A different price schedule requires a different request.
+On a search limit the optimizer refuses to certify an answer. Reduce the budget or focus a new request on fewer outcomes.
+
+The receipt binds the exact progress, budget, prerequisites, barriers and selected work.
+Check it against the same request, observed head and budget. After another result arrives, ask again at the new head.
+
+### Return a different proposal
+
+Choose the checks you want to recover. The engine can recommend a different set under the same budget.
+Start from the verified `offer` above and the ID of a protected outcome that still needs work.
+
+```python
+choice = offer.choose(check_id)
+print(choice.cost, choice.ready, choice.matches)
+print(choice.potential, choice.extra)
+saved = choice.receipt()
+
+# The author opens their own copy of the request and journal
+checked = request.plan_next(4, at=checkpoint).check_choice(saved)
+```
+
+`choose(*goals)` requires a nonempty set of distinct, unblocked outcomes with outstanding work and refuses overspending.
+`selected` includes all new prerequisites. `ready` identifies which of them could start first.
+Only `matches` must reproduce the corresponding old bytes. Those matches could restore all of `potential`,
+including equivalent requirements on unselected outcomes. The same launches could help `extra` if additional files also match.
+
+The [browser and CLI](../cli/README.md#check-a-returned-proposal) exchange the same canonical bytes.
+Read the browser download with `Path("experiment-choice.json").read_bytes()`. Supply your own expected head and budget.
+Verification replays a proposed selection. A different, internally consistent set of goals is a different proposal.
+Establish authorship and approval separately.
 
 ## Explore real evidence
 
@@ -411,6 +482,31 @@ The proposed graph includes each inspected file. An attempt to inspect a file th
 The v4 selection receipt binds the requirements, rankings, waits, exclusions and full comparison.
 This checks a proposed policy on recorded files. Other inputs to a publication decision still need their own evidence.
 
+### Why did a rejected candidate matter?
+
+A consumer of the total may rely on an entirely different file to decide which total to use.
+Ask for the selection evidence even when the total stayed supported.
+
+```python
+trace = narrow.explain("count")
+print(trace.status, trace.decisions["pick"])
+print(trace.original["pick"].order, trace.proposed["pick"].order)
+for check in trace.checks():
+    print(check.candidate, check.output, check.status)
+print([n.id for n in trace.observations])
+```
+
+The retry's details differ, so the rule excluded it. Withhold `details/retry` and the choice becomes unknown.
+`trace.checks()` lists each eligible candidate and required file, including an explicit `missing file`
+when there is no source. Individual comparisons can still succeed when a gap prevents a decision.
+`trace.withheld` lists only the caller's omissions in this claim's evidence.
+
+The proposed candidates include any observed arrivals through the chosen boundary, before file exclusions.
+Inspect `trace.windows` for the receipts and `trace.excluded` for the completed filter.
+`trace.observations` includes both file origins and the decision inputs in inventory order, once each,
+including those behind earlier selections. For just the value delivered to the consumer, use
+`narrow.impact.support("count")`. Both views are derived from the same checked selection receipt.
+
 ## Wait for a pending result
 
 After the [two-terminal example](../cli/README.md#what-if-we-waited), use the same IDs and saved head.
@@ -517,7 +613,7 @@ If no set suffices, `cost` is `None`. Inspect `blocked` and the first blocked cl
 
 Each price is a positive 32-bit integer in your units for obtaining **one independent matching output**.
 Only price feasible experiments on byte observations with complete reference evidence. Leave other outputs unpriced.
-Use `"bytes/" + invocation` as the key on local histories. Start from a forecast without replacements.
+Use `"bytes/" + invocation` as the key on local histories.
 The Rust solver finds a minimum cut through the priced observations. Python checks that the selected matches would cover all paths,
 and verifies a flow of equal cost from edits to protected inputs. Each unit must pass a selected observation, which can carry at most its price.
 This lower bound establishes the minimum over the offered observations and additive prices, even with shared paths.
@@ -527,6 +623,24 @@ It gives no execution authority or prediction of a match. An experiment can fail
 Use an [observed trial](#learn-from-one-later-observation) to check an actual result.
 
 To reproduce a proposal, compare its `plan.receipt()` with one generated from the same independently selected forecast, protected claims, prices and budget.
+
+### What is still worth matching?
+
+Ask the same question on a checked return. For example, add an independent copy of the left report to the inventory above.
+
+```python
+copy = Node("copy", kind="artifact", sha256=sha256(b"left report").hexdigest())
+with History([*steps, copy], claims, revision="prices/v2") as h:
+    after = h.fork(["setup"], replace={"left report": "copy"})
+    remaining = after.plan_matches(preserve=["a", "b"], costs=prices)
+    print(remaining.outputs, remaining.cost, remaining.potential)  # ('right report',) 4 ('b',)
+```
+
+The left report already matches. Four units for the other report now beat five for a shared input.
+Use `result.after.plan_matches(...)` on a returned trial or `progress.after.plan_matches(...)` between returns.
+Prices apply to **new independent supplies**. A previous mismatch earns no credit.
+Leave the output unpriced if no further independent source exists. This calculation assumes no launch prerequisites.
+Keep the trial or progress receipt alongside the proposal to check how the matches were observed.
 
 ## Compare experiments across proposals
 
@@ -572,6 +686,316 @@ Keep proposed rules separately if that matters. A file edited directly has no re
   Every edited path in the union occurs in a proposal, since the graph and targets stay fixed.
   Inspect `joint.blocked`, `joint.reason` and `joint.path` on failure. A gap in one proposal can prevent
   a complete joint answer while leaving an experiment useful in another.
+
+### What can we protect with a shared budget?
+
+Suppose two proposals could change a measurement. One has already supplied a matching input.
+Do we spend the next four units on the other input, or wait until we can check the whole report?
+
+```python
+from hashlib import sha256
+from itl import Claim, History, Node
+
+def file(name, *needs, value=None):
+    digest = sha256((value or name).encode()).hexdigest()
+    return Node(name, needs, kind="artifact", sha256=digest)
+
+nodes = [Node("left"), Node("right"), file("x", "left"), file("y", "right"),
+         Node("join", ["x", "y"]), file("report", "join"), file("fresh", value="x")]
+claims = [Claim("publish", ["report"]), Claim("audit", ["report"], context=["join"])]
+with History(nodes, claims, revision="two-inputs/v2") as h:
+    edits = ["left", "right"]
+    rows = {"a": h.fork(edits, replace={"x": "fresh"}), "b": h.fork(edits)}
+    prices = {"x": 3, "y": 4, "report": 5}
+    plan = h.allocate(rows, preserve=h.claims, costs=prices, budget=4)
+    print(plan.outputs, plan.potential)  # y could recover audit and publish in a
+    print(plan.remaining("b", "audit"))  # an uncovered path from left through x
+    print(plan.preview("report"))       # publish in both proposals, above budget
+    print(plan.summary())               # all four pairs stay reopened until evidence arrives
+    h.check(plan.receipt(), expected=plan.question)
+```
+
+The report alone would help both proposals, but neither audit. Seven units could buy both inputs
+and cover every pair. The price of `y` counts once even though both proposals need it.
+If you already have a [study](#compare-experiments-across-proposals), use `study.allocate(4)`.
+After [checking a local return](#combine-observations-at-one-head), ask
+`update.allocate(4, costs=new_offers)`. Recheck its receipt with `trial.branch.check` on the same later inventory.
+Keep the verified update as evidence of how that inventory and its transfers arose.
+
+* Each **price** offers a new, independently supplied match to every proposal. Include a file only if
+  the same experiment can serve all of them. Include a previously mismatching output only for a new offer.
+  Accepted transfers count only in their own proposals. A rejected or unavailable offer stays out of the calculation.
+  To use a previously dependent source after another result comes in, check both observations together again.
+* `plan.curve` gives every improvement in additional supported proposal and claim pairs through the budget,
+  starting at zero. `plan.outputs` is one cheapest set achieving the highest gain. Each label has equal weight.
+  A claim with missing inputs earns nothing. `plan.summary()` counts the selected pairs, with incomplete
+  evidence counted separately even when a claim reopens. See each forecast's `summary()` for the full inventory.
+* `plan.remaining(label, claim)` gives one obstacle after the proposed matches. `(None, ())` means none remains.
+  Use `plan.preview(*outputs)` to try a competing set. It does not enforce the budget.
+* The Rust search can consider alternative sets of upstream and downstream files for each pair.
+  Both readers stop on excessive work. A limit error leaves optimality open. Try fewer offers or a lower budget.
+  For a single proposal where every claim must survive, [price a minimum cut](#choose-the-least-expensive-evidence-to-seek).
+* These are proposals. For a specific set of planned launches with prerequisites use
+  [the request budget](#which-experiments-fit-the-remaining-budget).
+
+### Which way of rebuilding a file would help?
+
+A team can regenerate a report from an earlier extract or reconstruct it from original records.
+Changing extraction makes the shortcut depend on the very step under review.
+Changing only the editor leaves that shortcut available.
+
+```python
+from hashlib import sha256
+from itl import Claim, History, Node, Supply
+
+steps = [Node("extract"), Node("editor", ["extract"]),
+         Node("report", ["editor"], kind="artifact", sha256=sha256(b"ready").hexdigest())]
+methods = {"reuse extract": Supply("report", 1, needs=["extract"]),
+           "read records": Supply("report", 3)}
+with History(steps, [Claim("publish", ["report"])], revision="files/v1") as h:
+    rows = {k: h.fork([k]) for k in ("extract", "editor")}
+    plan = h.allocate(rows, preserve=["publish"], offers=methods, budget=3)
+    print(plan.curve)                      # ((0, 0), (1, 1), (3, 2))
+    print(plan.selected)                   # ('read records',)
+    print(plan.preview("reuse extract"))   # only the editor proposal benefits
+    print(methods["reuse extract"].blocked_by(rows["extract"]))  # ('extract',)
+    h.check(plan.receipt(), expected=plan.question)
+```
+
+Each `Supply` names an original byte observation, a positive integer cost and the observations required to
+supply those bytes again. List **every** input the experiment needs from the graph. For a recorded invocation
+use `bytes/ID` for a file-only input and its result observation for a dependency on the invocation.
+An empty list assumes independent evidence is available outside the affected work. Check that assumption separately.
+
+* Use `offers=` instead of `costs=` to give each experiment a name. `plan.selected` lists experiment names.
+  `plan.outputs` lists distinct files. Two procedures for the same file can both be worth choosing when they help
+  different proposals. Where either one would suffice, the pair earns credit once.
+* Only already supported inputs qualify. `blocked_by(forecast)` names the changed or incomplete inputs.
+  A hoped-for match from another experiment cannot qualify an input. After a verified transfer,
+  try `update.allocate(3, offers=methods)` to check what became possible.
+* The allocation receipt binds these declarations. It contains no commands or execution authority.
+
+### Check a chosen method before launch
+
+A wrong input declaration can make an expensive result unusable. Save a request **before** running either method.
+Try this after [recording your own review](../cli/README.md#record-your-own-review), in the same worktree
+with the same state directory and `itl.py` available. Run it inside that example's subshell.
+
+```sh
+python3 - "$edit" "$draft" "$audit" "$verify" "$folder" <<'PYTHON'
+from itl import History, Supply
+from pathlib import Path
+import subprocess, sys
+
+edit, draft, audit, verify, path = sys.argv[1:]
+folder = Path(path)
+target = "bytes/" + audit
+methods = {"read draft": Supply(target, 1, ["bytes/" + draft]),
+           "rebuild": Supply(target, 3)}
+with History.local() as h:
+    forecasts = {"edit": h.fork([edit]), "audit": h.fork([audit])}
+    plan = h.allocate(forecasts, preserve=[verify], offers=methods, budget=1)
+    request = plan.prepare()
+    for name, data in [("allocation", plan), ("supply", request)]:
+        with (folder / name).open("xb") as f:
+            f.write(data.receipt())
+    print(h.revision, plan.question, request.pin, flush=True)
+    output = folder / "new audit"
+    argv = request.command("read draft", ["sh", "-c", 'wc -c < "$1" > "$2"',
+                           "sh", folder / "draft", output], request=folder / "supply",
+                           files={draft: folder / "draft"}, output=output)
+    subprocess.run(argv, check=True)           # explicit local launch
+    progress = request.progress()
+    print(progress.states, progress.revision)
+    for name, row in progress.review.results.items():
+        print(name, row.statuses, row.after.status(verify))
+PYTHON
+```
+
+The same file restores the check for the audit edit. The edit to shared instructions also reaches the draft.
+The one-unit method reads that draft, so it cannot establish independence under the second edit.
+
+* `prepare()` checks the selected plan again. Use the same saved request and attempt IDs for recovery.
+  To choose the IDs yourself pass `attempts={method: new_id, ...}` covering exactly the selected methods.
+  Each must be unused at the parent. The parent can be an earlier trial with its original set of claims.
+* Pass `instructions={method: digest, ...}` to require an explicit file SHA-256 and
+  `instructions=path` in the corresponding `command`. **The private request then contains those digests.**
+  A fingerprint constrains launch. An edit to particular recorded starts does not model every future use of the same file.
+* Use `bytes/ID` for a file and `ID` for a result. When the start and completion are separate, use
+  `receipt/ID` for the completion. The CLI cannot declare a dependency on just a start.
+  Each launch requires a new output path. Keep all input files stable and output paths exclusive until recording finishes.
+* The CLI checks the [launch declarations](../cli/README.md#check-a-file-experiment).
+  A request gives no permission and contains no executable code. Verify programs, actual inputs and prices separately.
+
+Keep the parent, question pin, request pin and later head independently.
+To check the saved progress with the same private snapshot, use
+
+```python
+with History.local(directory, at=parent) as h:
+    plan = h.check(saved_allocation, expected=question)
+    request = plan.request(saved_request, expected=pin)
+    progress = request.check_progress(saved_progress, at=end)
+    print(progress.outstanding, progress.unconfirmed)
+```
+
+Save `progress.receipt()` for `saved_progress`. Call `request.progress(at=end)` for any intermediate head.
+Until the first start, `progress.review` is `None`. Then it contains the [allocation return](#did-the-selected-experiments-deliver)
+for all recorded attempts. A pending attempt may have run. Check its destination before considering any further work.
+A reservation conflict blocks verification. Inspect `request.status()["starts"]` for the ID.
+
+### Send a checked review and get another proposal back
+
+A journal head alone can include work the author deliberately left out of a comparison.
+Keep the original claims and every trial boundary by sending one review file alongside
+the [private journal snapshot](../cli/README.md#replay-privacy-and-removal).
+
+```python
+with open("progress.json", "xb") as f:     # in a private directory
+    f.write(progress.export())
+print(progress.request.pin, progress.revision)
+```
+
+Give the recipient the request pin and the later journal head independently.
+With the matching `itl`, `itl.py` and snapshot, they can check the result without the author's script.
+
+```python
+from pathlib import Path
+from itl import SupplyProgress
+
+step = SupplyProgress.replay(Path("progress.json").read_bytes(), directory=journal,
+                             expected=request_pin, at=head)
+print(step.states)
+if step.review:
+    print(step.review.summary())
+    for name, row in step.review.results.items():
+        print(name, row.restored, step.review.missed[name])
+```
+
+Here `journal` is the snapshot's stream directory. Keep its original basename.
+For a competing proposal after the first return, try combining all the edits with no substitutions.
+
+```python
+with step.review.trial.branch as h:
+    edits = {key for row in step.request.plan.forecasts.values() for key in row.changed}
+    proposal = h.fork(edits).verify()
+    with open("proposal.json", "xb") as f:
+        f.write(h.pack(proposal.receipt()))
+    print(proposal.question)
+```
+
+The original author can open the reply against their own copy. Agree on the proposed question pin separately.
+
+```python
+from itl import History
+
+history, checked = History.replay(Path("proposal.json").read_bytes(),
+                                  directory=journal, expected=question)
+print(checked.summary())
+with history:
+    print(history.fork().verify().summary())
+```
+
+`History.pack` accepts receipts that `history.check` can replay on that local history, including
+selections, partitions, allocations and ordinary forks. Each trial records its parent head, parent inventory
+pin and selected observations. Replay checks every prefix before checking the resulting inventory and question.
+The question identifies the resulting comparison. Different ways of reconstructing the same inventory can answer it.
+Use a separate file digest if the exact route also matters.
+
+The progress export carries the checked allocation, private request including any instruction digests,
+and progress receipt. It does not certify earlier authorizations or previous experiment plans.
+The reader reconstructs the earlier observations and tests the proposed transfers against them.
+No paths or commands are needed from the packet. Neither format authenticates a person.
+For a recipient without access to the full journal, [share a limited question](#send-one-question-without-sending-your-history) instead.
+
+### Can we combine the edits?
+
+A matching file can have two independent sources. Each may survive one edit and fail under the other.
+Try this after [checking a returned review](#send-a-checked-review-and-get-another-proposal-back).
+
+```python
+review = step.review
+with review.trial.branch as h:
+    changes = {k for row in review.plan.forecasts.values() for k in row.changed}
+    result = review.reuse(changes)
+    for target, source, reason in result.reasons():
+        print(target, source, reason)
+    for key in review.plan.preserve:
+        print(key, result.impact.status(key))
+    packet = h.pack(result.receipt())
+    print(result.question)
+```
+
+This asks a new question on the returned branch. `review.transfers` contains every file pair used
+by at least one forecast before or after the returns. It excludes unused candidates and mismatches.
+`reuse` tests these pairs against the new edits. State any omissions again with `withhold=[...]`.
+Withholding a source can shift support to a different one. Withholding a required reference leaves a gap.
+To restrict or extend the permitted pairs, call `h.reuse(changes, matches=pairs, withhold=...)` directly.
+
+For a first example with no journal, try two proposed sources for a report.
+
+```python
+from itl import Claim, History, Node
+
+def file(name, *inputs):
+    return Node(name, inputs, kind="artifact", sha256="0" * 64)  # one illustrative digest
+
+nodes = [Node("editor"), Node("records"), file("report", "editor"),
+         file("copy", "records"), file("backup")]
+pairs = [("report", "copy"), ("report", "backup")]
+with History(nodes, [Claim("publish", ["report"])], revision="files/v1") as h:
+    review = h.reuse(["editor", "records"], matches=pairs)
+    print(review.impact.transferred)       # (('report', 'backup'),)
+    lost = h.reuse(["editor", "records"], matches=pairs, withhold=["backup"])
+    print(lost.impact.status("publish"))   # reopened
+    h.check(review.receipt(), expected=review.question)
+```
+
+Supply only permitted substitutions between distinct files with known equal digests.
+A source can itself depend on a restored value. Every transfer needs a chain to complete observations
+outside the edit. A cycle alone cannot establish support. An edit to a file itself cannot be bypassed.
+The graph retains gaps, whole-invocation dependencies and any independent contextual inputs.
+
+The [Rust index](../src/dependencies/forks.rs) finds the full set of observations supportable under these
+assumptions. When several suppliers work, the first to justify the target in graph traversal wins.
+The reader removes unnecessary transfers. It makes no minimum-cost or minimum-count claim for that witness.
+Python checks that the chosen transfers are grounded and that no permitted pair can extend support.
+The receipt records **all** offered pairs and the actual witness. Use `h.fork(..., replace=...)` when a specific
+mapping must work in full. Neither question establishes who may substitute a file or change a decision rule.
+
+### Did the selected experiments deliver?
+
+For a local history, save the allocation receipt and its question pin before starting work.
+Keep a separate mapping of selected procedure names to `itl run --once` invocation IDs.
+After the runs, compare all their returns at one head, even when two procedures target the same file.
+
+```python
+with History.local(directory, at=parent) as h:
+    plan = h.check(saved_plan, expected=question)
+    review = plan.observe(attempts, at=end)
+    print(review.summary())                   # supported, restored, missed and gaps
+    for label, row in review.results.items():
+        print(label, row.statuses, row.restored, review.missed[label])
+    plan.check(review.receipt(), attempts=attempts, at=end)
+    next_plan = review.allocate(2, offers=plan.offers)
+    print(next_plan.selected, next_plan.potential)
+```
+
+* Supply a nonempty subset of `plan.selected` in `attempts`. Use a distinct new invocation ID for each.
+  For `costs=`, the names are the priced file IDs and the procedures expect no inputs from the graph.
+  Missing entries appear as `not submitted`. Check the original plan again with the full mapping when more results arrive.
+* Compare `review.attempts[name].needs` with `plan.offers[name].needs`. An extra or missing dependency, including
+  `--uses` in place of `--input`, gives `input mismatch` even for identical bytes.
+  This checks direct observations in the graph. It does not authenticate the worker, command, instructions,
+  conversation role, actual file reads or spend.
+* A source must already have supported inputs in that proposal before this batch.
+  Several procedures can match. The first qualifying match in name order supplies the file where needed.
+  `row.after.transferred` identifies the sources still necessary. `row.after.support(claim)` follows them.
+  `row.unknown` lists reopened protections now blocked by incomplete evidence alone.
+* `review.missed` lists the hoped-for gains that did not materialize, including any still awaiting submission.
+  `review.allocate` takes a new budget and price assumptions. Call `next_plan.observe` for starts after `end`.
+  A trial preserves the original claims and carries the earlier observations forward. If a new dependency requires
+  a start excluded from that branch or a later completion of a frozen gap, revisit the original selection.
+  Replay each round in order from the original journal copy, using independently chosen question pins, heads and IDs.
 
 ### Check a shared local observation
 

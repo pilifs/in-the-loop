@@ -1,14 +1,15 @@
 # Start with one question
 
-What would changing our instructions disturb? Which session contributed to this commit?
-`itl` is a Linux foreground command. Try it in an existing Git worktree, including one with staged or uncommitted edits.
+What would changing our instructions disturb? Which conclusions could we keep?
+`itl` is a Linux foreground command. Try a review offline or record work in an existing Git worktree.
 
 ## Install one binary
 
-From this checkout with Rust 1.89+ and Git supporting `--no-lazy-fetch`, run
+From this checkout with Rust 1.89+, run
 
 ```sh
 cargo install --locked --path engine/cli
+itl demo first-review
 ```
 
 With the locked dependencies already cached, add `--offline`.
@@ -18,6 +19,56 @@ For a smaller binary, add `--no-default-features` to omit jj and swarm support.
 
 There is no project initialization step. No hook, service, telemetry, network request, Git or agent configuration change is needed.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
+
+## Try a review in your browser
+
+Open the printed `review.html` path. The demo runs outside a project with no Git, Python, service or account.
+Give it a new folder name. It creates only that private folder and its contents.
+
+1. Under **Plan**, choose **Clear** and select **Check citations**. The audit needs the draft to run.
+   Only the audit file must match. Add the chart to see what exceeds the budget.
+2. Under **Draft**, the summary still says 14 seconds but its bytes changed. Decide where to spend the last unit.
+3. Under **Audit**, the citation check recovered. The original reasoning remains open.
+
+The pages follow a fixed synthetic run. Your selections change the proposal on that page.
+Use **Save proposal** and **Verify your proposal** to check a choice at that exact stage.
+In the demo folder, `itl replay history` verifies the full journal and `itl impact --offline history --export`
+exports the workflow. The same [Python client](../python/README.md) can open `History.local("history")`.
+Keep the `history` name when moving the example. Remove the demo folder when finished.
+
+### Record your own review
+
+For a real recording use Git supporting `--no-lazy-fetch`. Try this in a Bash shell in any Git worktree.
+The subshell uses a separate history. The example writes only to a new private folder.
+
+```sh
+(
+  set -eu
+  mkdir -p "$HOME/.cache/in-the-loop"
+  folder=$(mktemp -d "$HOME/.cache/in-the-loop/first-review.XXXXXXXX")
+  export XDG_STATE_HOME="$folder/state"
+  edit=$(itl id)
+  draft=$(itl id)
+  audit=$(itl id)
+  check=$(itl id)
+  verify=$(itl id)
+  itl run --once "$edit" -- true
+  itl run --once "$draft" --context-from "$edit" --output "$folder/draft" -- sh -c 'echo ready > "$1"' sh "$folder/draft"
+  itl run --once "$audit" --context-from "$edit" --input "$draft" "$folder/draft" --output "$folder/audit" -- sh -c 'wc -c < "$1" > "$2"' sh "$folder/draft" "$folder/audit"
+  itl run --once "$check" --input "$draft" "$folder/draft" -- grep -q ready "$folder/draft"
+  itl run --once "$verify" --input "$audit" "$folder/audit" -- test -s "$folder/audit"
+  file=$folder/request.json
+  itl impact "$edit" --protect "$check" --protect "$verify" --prepare "$file"
+  pin=$(sha256sum "$file" | cut -d' ' -f1)
+  echo "{\"$edit\":\"Shared context\",\"$draft\":\"Draft\",\"$audit\":\"Audit\",\"$check\":\"Check the draft\",\"$verify\":\"Check the audit\"}" > "$folder/names.json"
+  itl impact --request "$file" "$pin" --budget 2 --html "$folder/review.html" --labels "$folder/names.json"
+)
+```
+
+Open the printed HTML path. Clear the selection and choose **Check the audit**.
+The audit still needs a fresh draft as input. Only the audit file must match to recover that check.
+If the draft also matches, its own check could recover too. Choose **Check the draft** alone to see what one unit buys.
+The page works offline. **Save proposal** downloads a choice for [independent replay](#check-a-returned-proposal).
 
 ## Use the same binary from Python
 
@@ -209,12 +260,82 @@ A successful comparison here still leaves the original citation open. Neither ci
   The interim counts include every proposed split, even before the first launch.
   A returned match can restore a check while other work is still pending. JSON `interim` contains the original total
   and IDs of reopened, incomplete and restored outcomes. It is null on a conflicting attempt.
+* To check request bytes from a pipe, use `itl impact --request-stdin "$pin" --status < "$file"`.
+  Send the exact bytes, without an extra newline. A launch still requires a separate request file.
 * Use a separate new output path per attempt. Existing paths, including dangling links, are refused.
   A successful command that omits the promised file leaves a gap. Stable, trusted paths are required throughout.
   An instruction fingerprint and input checks cannot establish what a command read or who wrote a file.
 * The request contains IDs, the parent head and prices. It carries no command, arguments, paths or permission to act.
   Run only a command you chose. The guard checks local declarations and the request pin within [one intact history](#give-an-attempt-a-name-before-launch).
   A new local session cannot establish isolation inside another service.
+
+### Check a file experiment
+
+For alternative methods selected under a shared budget, [prepare a supply request in Python](../python/README.md#check-a-chosen-method-before-launch).
+Use the same commands to inspect progress or run an authorized method.
+
+```sh
+itl impact --request "$file" "$pin" --status
+itl run --request "$file" "$pin" --once "$attempt" --input "$producer" "$input" --output "$new" -- cp "$input" "$new"
+```
+
+The example launch needs a method with one file input. Follow the flags shown for your attempt.
+A wrong dependency, role, file or selected instruction digest stops launch before reservation.
+Use a distinct new output path per attempt and keep it private through completion.
+A prior use of any requested ID outside this request blocks the batch.
+
+Status distinguishes `unrecorded`, `pending`, `failed`, `incomplete`, `complete` and `conflict`.
+Only an unrecorded ID in a conflict-free request can launch. Reconcile any pending work with the destination.
+A complete return has an observed file. Use the original allocation in Python to check which claims it supports.
+The CLI checks launch conditions and the request pin. It treats the allocation digest as an opaque reference.
+The fresh-start planner's `--budget` and `--choice` options apply only to fresh-start requests.
+
+### What should we run next?
+
+Ask before the first launch and again as results arrive. Give the number of units **left to spend**.
+Each new attempt uses its original price, one unit for a request prepared in the CLI.
+
+```sh
+itl impact --request "$file" "$pin" --budget 2
+itl impact --request "$file" "$pin" --budget 2 --status --json
+```
+
+The first line of the review counts what has support today. The proposal then shows how many more
+protected outcomes could regain support if the required files match. A direct use of a decision,
+like the citation above, remains open even with an unlimited budget. A file-only check can recover.
+
+* **Consider next** lists selected attempts whose prerequisites have returned. **After prerequisites**
+  lists the remaining selected work. Check the inputs with `--status` and decide separately whether to run anything.
+* A prerequisite counts once across all checks. Its file may differ if a later check needs only the downstream output to match.
+  A missing required file or an unconfirmed attempt blocks that path. Never repeat a recorded attempt.
+* JSON `proposal` uses original turn IDs. Look up the corresponding invocation IDs in `starts`.
+  The [Python client](../python/README.md#which-experiments-fit-the-remaining-budget) can verify the proposal and each price point offline.
+  A conflicting ID leaves both `interim` and `proposal` null.
+
+### Check a returned proposal
+
+Use a request and pin you already trust. Record the head, choose a budget, and keep all three values independently of the recipient.
+
+```sh
+head=$(itl impact --head)
+itl impact --request "$file" "$pin" --at "$head" --budget 4 --html review.html
+# After the reviewer saves a proposal in the browser
+itl impact --request "$file" "$pin" --at "$head" --budget 4 --choice experiment-choice.json
+```
+
+Add `--offline DIRECTORY` to read a saved journal. Use `--json` for both the checked `choice` and the original best `proposal`.
+An older choice belongs to its original head. Check the latest status before considering any launch.
+
+The HTML file is created privately and must have a new name. It contains protected outcome IDs, edits,
+planned turns and attempt IDs, dependencies needed for the comparison, prices, aggregate counts and pins.
+Optional `--labels FILE` takes a JSON object mapping original turn, edit or protected IDs to display names
+of up to 120 printable characters. Those names appear in the HTML. Keep the page private.
+The page carries no commands, local file paths, handoff files or journal. It displays a projection.
+Independent verification requires the original pinned request and access to the journal.
+
+The returned JSON contains the chosen goals, costs, IDs, remaining budget and pins.
+The author checks the inputs, eligibility, shared prices, required matches and possible gains again.
+Neither the page nor the return identifies the sender or grants permission.
 
 ### Did the fresh start keep the required inputs?
 
@@ -373,6 +494,33 @@ Use `--json` for the full impact plus `protection.outcomes`. When present, `prot
 is a list of producer IDs, empty if support holds already and null when no set suffices.
 `gains` pairs each helpful producer with the number of selected outcomes its matching output alone could restore.
 For unequal prices and [several proposals](../python/README.md#compare-experiments-across-proposals), use the Python client.
+
+### What could one more matching file protect?
+
+Use the setup and check above, or any recorded edit. Try the same question before and after a return.
+
+```sh
+itl impact "$SETUP" --at "$parent" --file-budget 1
+itl impact "$SETUP" --replace "$OTHER" --since "$parent" --file-budget 1
+```
+
+Before the return, matching the setup file could restore the check. The separate review uses the invocation
+itself and stays open. Once the replacement supplies matching bytes, the check has support.
+The same allowance then buys no additional support for these three outcomes.
+
+The search considers every original outcome by default. Repeat `--protect ID` to focus on selected outcomes.
+Each affected, complete invocation output is one possible experiment priced at one, including another
+independent source for a file that differed. A pick has no separate file to offer.
+The first lines show what has support today and the most additional outcomes that could recover
+if the selected files matched. The search can recommend two files that help only in combination.
+Failure to fit the search limits yields no certified answer. Try fewer protected outcomes or a lower cap.
+
+With `--json`, `file_plan.outputs` names the original producers. `file_plan.potential` lists possible
+additional recoveries and `curve` gives each improvement as a pair of file count and possible gain.
+Missing observations stay incomplete. No files are read from the project to check output equality.
+
+Use [named procedures](../python/README.md#which-way-of-rebuilding-a-file-would-help) when prices or required inputs differ.
+To plan actual outstanding starts on a pinned request, [set the remaining launch budget](#what-should-we-run-next).
 
 ## Which result would we have chosen?
 

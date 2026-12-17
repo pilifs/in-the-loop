@@ -307,6 +307,30 @@ fn later_evidence_restores_only_supported_parent_outcomes() {
     let helper = run(&["--", "true"]);
     let other = run(&["--uses", &helper, "--output", "tracked", "--", "true"]);
     let head = read(&repo, &["impact", "--head"]);
+    // A matching file can recover the citation. The identity of the
+    // setup and the missing instructions remain independent obstacles.
+    let price = |args: &[&str]| {
+        let out = itl(&repo, &["impact", &setup, "--json"]).args(args).output().unwrap();
+        serde_json::from_str::<serde_json::Value>(&good(out)).unwrap()["file_plan"].clone()
+    };
+    let first = price(&["--at", parent.trim(), "--file-budget", "1"]);
+    assert_eq!(first, serde_json::json!({"budget":1, "total":5, "incomplete":1, "supported":0,
+        "offered":2, "outputs":[setup], "potential":[test, citation], "curve":[[0,0],[1,2]]}));
+    assert_eq!(price(&["--at", parent.trim(), "--file-budget", "0"])["curve"], serde_json::json!([[0,0]]));
+    let partial = price(&["--since", parent.trim(), "--match", &test, &other,
+                         "--file-budget", "1", "--protect", &citation, "--protect", &test, "--protect", &gap]);
+    assert_eq!(partial, serde_json::json!({"budget":1, "total":3, "incomplete":1, "supported":1,
+        "offered":1, "outputs":[setup], "potential":[test], "curve":[[0,0],[1,1]]}));
+    let done = price(&["--since", parent.trim(), "--replace", &other, "--file-budget", "1"]);
+    assert_eq!(done["potential"], serde_json::json!([]));
+    assert_eq!(done["supported"], 2);
+    let diff = price(&["--since", parent.trim(), "--replace", &different, "--file-budget", "1"]);
+    assert_eq!(diff, first);
+    for bad in [vec!["--file-budget", "1"], vec!["--file-budget", "1", "--protect", &test],
+                vec![&setup, "--file-budget", "-1"], vec![&setup, "--file-budget", "1", "--file-budget", "2"],
+                vec!["--file-budget", "1", "--head"], vec!["--file-budget", "1", "--export"]] {
+        assert!(!itl(&repo, &["impact"]).args(bad).output().unwrap().status.success());
+    }
     let query = ["impact", &setup, "--replace", &other, "--since", parent.trim(), "--json"];
     let mut focus = query.to_vec();
     focus.extend(["--protect", &citation]);
@@ -357,6 +381,8 @@ fn later_evidence_restores_only_supported_parent_outcomes() {
     assert_eq!(replay(&["impact", &setup, "--json"], parent.trim()), before);
     assert_eq!(serde_json::from_str::<serde_json::Value>(&replay(&match_file, head.trim())).unwrap(), later);
     assert_eq!(replay(&query, head.trim()), answer);
+    let offline = replay(&["impact", &setup, "--file-budget", "1", "--json"], parent.trim());
+    assert_eq!(serde_json::from_str::<serde_json::Value>(&offline).unwrap()["file_plan"], first);
     let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
     good(command(tmp.path(), "python3").args(["-E", "-s", "-B"]).arg(client)
         .arg(env!("CARGO_BIN_EXE_itl")).arg(&dir)
@@ -427,6 +453,9 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
         assert_eq!(answer["retained"], serde_json::json!([check]));
         assert_eq!(answer["transferred"], serde_json::json!([[stable, second]]));
         assert_eq!(answer["picks"][0]["proposed"], second);
+        let budget = query(at, &["--order", "listed", "--file-budget", "1"]);
+        assert_eq!(budget["file_plan"], serde_json::json!({"total":6, "supported":3, "incomplete":1,
+            "budget":1, "outputs":[], "offered":0, "potential":[], "curve":[[0,0]]}));
         let changed = query(at, &[waiting]);
         assert_eq!(changed["affected"], serde_json::json!([waiting, stable, check, review]));
         assert_eq!(query(at, &["--order", "earliest"])["affected"], serde_json::json!([]));
@@ -538,6 +567,8 @@ fn one_instruction_edit_finds_all_matching_starts_at_the_selected_head() {
     assert_eq!(goals[0]["bypass"], serde_json::json!({"ids":[second, pick.trim(), review],"via":["candidate","context"]}));
     assert_eq!(focused["protection"]["experiments"]["gains"], serde_json::json!([[first, 1]]));
     assert!(read(&repo, &query).contains("matched 2 of 6 starts"));
+    let limited = read(&repo, &["impact", "--instructions-of", &first, "--file-budget", "1"]);
+    assert!(limited.contains("Up to 1 more") && limited.contains(&format!("could recover    {check}")));
     assert!(!read(&repo, &["impact", "--export"]).contains("instructions"));
     fs::write(&file, "different").unwrap();
     assert!(read(&repo, &query).contains("No matching edit"));
@@ -914,10 +945,117 @@ fn snapshot_refuses_redirected_or_occupied_destinations_and_damaged_sources() {
 }
 
 #[test]
+fn guard_competing_experiments_and_reconcile_every_attempt_at_its_own_head() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let check = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
+    good(command(&repo, "python3").args(["-E", "-s", "-B"]).arg(check)
+        .args(["supplies", env!("CARGO_BIN_EXE_itl")]).output().unwrap());
+}
+
+#[test]
 fn prepared_experiments_check_the_pinned_plan_before_launch_and_on_return() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (_tmp, repo) = dirty();
     let check = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
     good(command(&repo, "python3").args(["-E", "-s", "-B"]).arg(check)
         .args(["request", env!("CARGO_BIN_EXE_itl")]).output().unwrap());
+}
+
+#[test]
+fn check_competing_suppliers_and_carry_partial_results_into_the_next_allocation() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let run = |args: &[&str]| {
+        let id = read(&repo, &["id"]).trim().to_string();
+        good(itl(&repo, &["run", "--once", &id]).args(args).args(["--", "true"]).output().unwrap());
+        id
+    };
+    let file = ["--output", "tracked"];
+    let left = run(&file);
+    let right = run(&file);
+    let report = run(&["--uses", &left, "--uses", &right, "--output", "tracked"]);
+    let publish = run(&["--input", &report, "tracked"]);
+    let human = run(&["--uses", &report]);
+    let parent = read(&repo, &["impact", "--head"]);
+    let from_left = run(&["--input", &left, "tracked", "--output", "tracked"]);
+    let different = run(&["--uses", &right, "--output", "untracked"]);
+    let missing = run(&["--uses", &right]);
+    let extra = run(&["--uses", &right, "--uses", &left, "--output", "tracked"]);
+    let from_right = run(&["--uses", &right, "--output", "tracked"]);
+    let first = read(&repo, &["impact", "--head"]);
+    let later = run(&file);
+    let hidden = run(&["--uses", &missing, "--output", "tracked"]);
+    let last = read(&repo, &["impact", "--head"]);
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let saved = snapshot(&dir);
+    let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
+    good(command(tmp.path(), "python3").args(["-E", "-s", "-B"]).arg(client)
+        .args(["returns", env!("CARGO_BIN_EXE_itl")]).arg(&dir)
+        .args([parent.trim(), first.trim(), last.trim(), &left, &right, &report, &publish, &human,
+               &from_left, &different, &missing, &extra, &from_right, &later, &hidden]).output().unwrap());
+    assert_eq!(snapshot(&dir), saved);
+}
+
+#[test]
+fn demo_replays_every_stage_outside_a_project_without_a_search_path() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("first review");
+    let invoke = |root: &Path, args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_itl")).env_clear().env("PATH", "")
+            .current_dir(root).args(args).output().unwrap()
+    };
+    let run = |args: &[&str]| invoke(tmp.path(), args);
+    let demo = ["demo", "first review"];
+    let out = good(run(&demo));
+    assert!(out.contains("Synthetic history") && out.contains("review.html"));
+    assert_eq!(fs::read_dir(tmp.path()).unwrap().count(), 1);
+    let saved = snapshot(&dir);
+    assert_eq!(saved.len(), 8); // seven files and their history directory
+    assert!(saved.values().all(|(mode, _)| *mode & 0o077 == 0));
+    let id = |n: u8| format!("{n:032x}");
+    let pin = itl_engine::journal::sha256_hex(&fs::read(dir.join("request.json")).unwrap());
+    let mut revisions = std::collections::BTreeSet::new();
+    for (index, name) in ["review", "draft", "audit"].iter().enumerate() {
+        use serde_json::{json, Value};
+        let page = fs::read_to_string(dir.join(format!("{name}.html"))).unwrap();
+        let raw = page.split_once("id=\"facts\">").unwrap().1.split_once("</script>").unwrap().0;
+        let facts: Value = serde_json::from_str(raw).unwrap();
+        assert_eq!(facts["lesson"], index);
+        assert_eq!(facts["request"], pin);
+        let at = facts["revision"].as_str().unwrap();
+        assert!(revisions.insert(at.to_owned()));
+        let budget = (2 - index).to_string();
+        let args = ["impact", "--offline", "history", "--request", "request.json", &pin, "--at", at,
+                    "--budget", &budget, "--json"];
+        let answer: Value = serde_json::from_str(&good(invoke(&dir, &args))).unwrap();
+        assert_eq!(answer["interim"]["total"], 10);
+        assert_eq!(answer["interim"]["incomplete"], json!([]));
+        assert_eq!(answer["proposal"]["needs"], facts["needs"]);
+        assert_eq!(answer["proposal"]["potential"], facts["best"]);
+        assert_eq!(answer["proposal"]["curve"], facts["curve"]);
+        assert_eq!(facts["recovered"], if index == 2 { json!([id(7)]) } else { json!([]) });
+        match index {
+            0 => {
+                assert!(out.contains(at) && out.contains(&pin));
+                assert_eq!(facts["best"], json!([id(6), id(7), id(8)]));
+                assert_eq!(facts["needs"][id(7)]["starts"], json!([id(3), id(4)]));
+                assert_eq!(facts["needs"][id(7)]["matches"], json!([id(4)]));
+                assert_eq!(facts["needs"][id(10)]["blocked"], json!([[id(3), "direct dependency"]]));
+            }
+            1 => {
+                assert_eq!(facts["needs"][id(6)]["blocked"], json!([[id(3), "different output"]]));
+                assert_eq!(facts["needs"][id(7)]["starts"], json!([id(4)]));
+                assert_eq!(facts["best"].as_array().unwrap().len(), 1);
+            }
+            _ => assert_eq!(facts["best"], json!([])),
+        }
+    }
+    good(invoke(&dir, &["replay", "history"]));
+    assert!(!run(&demo).status.success());
+    assert_eq!(snapshot(&dir), saved);
+    symlink(&dir, tmp.path().join("redirect")).unwrap();
+    assert!(!run(&["demo", "redirect/new"]).status.success());
+    assert!(!dir.join("new").exists());
 }

@@ -1,6 +1,6 @@
 //! Ordinary capture allows launch on recorder failure. A one-use ID or
 //! an explicit continuation requires a committed start before launch.
-use crate::{impact::request::Request, observed, Result};
+use crate::{impact::request::Experiment, observed, Result};
 use itl_local::{fresh, Store};
 use itl_adapters::{git, harness};
 use itl_engine::sha256;
@@ -14,7 +14,7 @@ use std::{
 #[derive(Default)]
 struct Options {
     once: Option<Id>,
-    request: Option<Request>,
+    request: Option<Experiment>,
     agent: Option<Id>,
     session: Option<Id>,
     instructions: Option<PathBuf>,
@@ -30,11 +30,15 @@ pub(crate) fn fingerprint(path: &Path) -> Result<[u8; 32]> {
 }
 
 pub(crate) fn read_file(path: &Path) -> Result<Vec<u8>> {
+    read_bounded(path, LIMIT)
+}
+
+pub(crate) fn read_bounded(path: &Path, limit: u64) -> Result<Vec<u8>> {
     let file = File::options().read(true).custom_flags(libc::O_NONBLOCK | libc::O_NOFOLLOW).open(path)?;
     if !file.metadata()?.is_file() { return Err("expected a regular file".into()); }
     let mut bytes = Vec::new();
-    file.take(LIMIT + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > LIMIT { return Err("file exceeds 1 MiB".into()); }
+    file.take(limit + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > limit { return Err(format!("file exceeds {} MiB", limit / LIMIT).into()); }
     Ok(bytes)
 }
 
@@ -176,7 +180,7 @@ pub fn run(args: &[OsString]) -> Result<i32> {
         match key.to_str() {
             Some("--request") if options.request.is_none() => {
                 let pin = iter.next().and_then(|v| v.to_str()).ok_or("expected --request FILE SHA256")?;
-                options.request = Some(Request::read(value.as_ref(), pin)?);
+                options.request = Some(Experiment::read(value.as_ref(), pin)?);
             }
             Some("--once") if options.once.is_none() =>
                 options.once = Some(value.to_str().ok_or(usage)?.parse()?),

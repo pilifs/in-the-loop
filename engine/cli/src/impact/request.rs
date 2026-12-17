@@ -3,9 +3,25 @@
 use super::{analyze, fresh, isolation, local_graph, BTreeMap, Deserialize, Edit, Id, LocalGraph, Result, Serialize, Workflow};
 use itl_engine::{journal::{sha256_hex, History}, sha256};
 use itl_standard::{workflow::{FreshInputs, TrialWindow}, Archive, Outcome};
-use std::{collections::BTreeSet, fs::File, io::Write, os::unix::fs::OpenOptionsExt, path::Path};
+use std::{collections::BTreeSet, fs::File, io::Write, os::unix::fs::OpenOptionsExt, path::{Path, PathBuf}};
+
+mod budget;
+mod demo;
+mod guard;
+mod supply;
+pub(crate) use guard::Experiment;
+pub(crate) use demo::generate_demo;
 
 const SCHEMA: &str = "itl-fresh-request/v1";
+
+pub(super) struct Display {
+    pub json: bool,
+    pub budget: Option<u64>,
+    pub show_starts: bool,
+    pub html: Option<PathBuf>,
+    pub labels: Option<PathBuf>,
+    pub choice: Option<PathBuf>,
+}
 
 // Field order is the canonical JSON order shared with the Python client.
 #[derive(Serialize, Deserialize)]
@@ -58,17 +74,13 @@ struct Interim {
     restored: Vec<Id>,
 }
 
-impl Request {
-    pub fn read(path: &Path, pin: &str) -> Result<Self> {
-        let bytes = crate::capture::read_file(path)?;
-        if sha256_hex(&bytes) != pin { return Err("experiment request differs from the expected SHA-256".into()); }
-        let spec: Self = serde_json::from_slice(&bytes).map_err(|_| "invalid experiment request")?;
-        if spec.schema != SCHEMA || serde_json::to_vec(&spec)? != bytes {
-            return Err("expected a canonical v1 fresh request".into());
-        }
-        Ok(spec)
-    }
+struct Review {
+    starts: Vec<Progress>,
+    interim: Option<Interim>,
+    proposal: Option<budget::Proposal>,
+}
 
+impl Request {
     /// Solve the pinned question. Only preparation may allocate IDs.
     fn solve(&mut self, w: &Workflow, allocate: bool) -> Result<Vec<Launch>> {
         if self.parent != w.revision || self.changed.is_empty() || self.preserve.is_empty()
@@ -148,37 +160,28 @@ impl Request {
     ) -> Result<Vec<Progress>> {
         let launches = self.solve(parent, false)?;
         let attempts: BTreeSet<_> = launches.iter().map(|l| l.attempt).collect();
-        let mut seen = BTreeSet::new();
-        let mut found = false;
-        for (rows, group) in history.groups() {
-            seen.extend(rows.iter().map(|e| e.input.id).filter(|id| attempts.contains(id)));
-            found |= group.head().sha256 == self.parent;
-            if group.head().sha256 == current.revision { break; }
-        }
-        if !found { return Err("status head precedes the requested parent".into()); }
-        if parent.steps.iter().zip(&current.steps).any(|(a,b)| a.outcome.is_some() && a != b) {
-            return Err("a parent outcome changed, review the new history".into());
-        }
-        let later: BTreeMap<_, _> = current.steps[parent.steps.len()..].iter().map(|s| (s.invocation, s)).collect();
+        let booked = guard::Reservations::read(history, parent, current, &attempts)?;
+        let instructions: BTreeMap<_, _> = parent.steps.iter().map(|s| (s.invocation, s.instructions)).collect();
+        let mut available = BTreeMap::new();
         let mut progress = Vec::new();
         for launch in launches {
             let mut waiting_for = BTreeSet::new();
             for (file, required) in [(false, &launch.required.uses), (true, &launch.required.inputs)] {
                 for id in required {
-                    if attempts.contains(id) && !later.get(id).is_some_and(|s|
-                        s.request.as_deref() == Some(pin) && s.can_continue() && !s.gap && (!file || s.output.is_some()))
-                    {
+                    if attempts.contains(id) && !available.get(id).is_some_and(|&output| !file || output) {
                         waiting_for.insert(*id);
                     }
                 }
             }
-            let step = later.get(&launch.attempt);
-            let state = if !seen.contains(&launch.attempt) {
-                "unrecorded"
-            } else if step.and_then(|s| s.request.as_deref()) != Some(pin) {
-                "conflict"
-            } else { "recorded" };
-            let ours = step.filter(|_| state == "recorded");
+            let recorded = booked.get(launch.attempt, pin, &launch.required.uses, &launch.required.inputs, launch.output);
+            let (state, ours) = match recorded {
+                Ok(None) => ("unrecorded", None),
+                Ok(Some(s)) if waiting_for.is_empty() && s.instructions == instructions[&launch.turn] => {
+                    if s.can_continue() && !s.gap { available.insert(launch.attempt, s.output.is_some()); }
+                    ("recorded", Some(s))
+                }
+                _ => ("conflict", None),
+            };
             progress.push(Progress { launch, state, waiting_for, outcome: ours.and_then(|s| s.outcome),
                 gap: ours.is_some_and(|s| s.gap) });
         }
@@ -188,8 +191,10 @@ impl Request {
     // Leave every proposed cut in the intervention, even if the
     // corresponding attempt has not started. Only returned evidence can
     // close a path. This is never a receipt for the entire experiment.
-    fn interim(&self, window: TrialWindow, starts: &[Progress]) -> Result<Option<Interim>> {
-        if starts.iter().any(|s| s.state == "conflict") { return Ok(None); }
+    fn interim(
+        &self, window: TrialWindow, starts: &[Progress], budget: Option<u64>,
+    ) -> Result<(Option<Interim>, Option<budget::Proposal>)> {
+        if starts.iter().any(|s| s.state == "conflict") { return Ok((None, None)); }
         let mut changed = self.changed.clone();
         changed.extend(self.attempts.iter().map(|&(turn, _)| turn));
         let recorded: BTreeMap<_, _> = starts.iter().filter(|s| s.state == "recorded")
@@ -204,20 +209,42 @@ impl Request {
             super::attach(t, checks)
         };
         w.steps.extend(evidence);
-        let result = super::compare(w, &changed, &[], trial, &super::Policy::default(), &[])?;
-        Ok(Some(Interim { total: result.total, reopened: result.affected, incomplete: result.incomplete,
-            restored: result.trial.map(|t| t.restored).unwrap_or_default() }))
+        let result = super::compare(&w, &changed, &[], trial, &super::Policy::default(), &[], None)?;
+        let proposal = budget.map(|n| self.allocate(&w, starts, &result, n)).transpose()?;
+        Ok((Some(Interim { total: result.total, reopened: result.affected, incomplete: result.incomplete,
+            restored: result.trial.map(|t| t.restored).unwrap_or_default() }), proposal))
+    }
+
+    fn review(&mut self, history: &History<Archive>, head: &str, pin: &str, budget: Option<u64>) -> Result<Review> {
+        let window = TrialWindow::read(history, &self.parent, head)?;
+        let starts = self.progress(history, window.parent(), window.later(), pin)?;
+        let (interim, proposal) = self.interim(window, &starts, budget)?;
+        Ok(Review { starts, interim, proposal })
     }
 
     pub(super) fn status(
-        mut self, history: &History<Archive>, head: &str, pin: &str, json: bool,
+        mut self, history: &History<Archive>, head: &str, pin: &str, display: Display,
     ) -> Result<()> {
-        let window = TrialWindow::read(history, &self.parent, head)?;
-        let starts = self.progress(history, window.parent(), window.later(), pin)?;
-        let interim = self.interim(window, &starts)?;
+        let Display { json, budget, show_starts, html, labels, choice } = display;
+        let Review { starts, interim, proposal } = self.review(history, head, pin, budget)?;
+        let alternative = match choice {
+            Some(path) => Some(proposal.as_ref().ok_or("conflicting attempt, choice unavailable")?
+                .check_choice(&self, &starts, head, pin, &path)?),
+            None => None,
+        };
+        if let Some(path) = html {
+            let (Some(plan), Some(review)) = (&proposal, &interim) else {
+                return Err("conflicting attempt, inspect --status before saving a review".into());
+            };
+            plan.save(&self, &starts, review, head, pin, &path, labels.as_deref(), None)?;
+            if !json { println!("Private review saved to {}", path.display()); }
+        }
         if json {
-            println!("{}", serde_json::json!({"schema":"itl-fresh-status/v1", "request":pin,
-                "parent":self.parent, "revision":head, "starts":starts, "interim":interim}));
+            let mut data = serde_json::json!({"schema":"itl-fresh-status/v1", "request":pin,
+                "parent":self.parent, "revision":head, "starts":starts, "interim":interim});
+            if budget.is_some() { data["proposal"] = serde_json::to_value(proposal)?; }
+            if let Some(other) = alternative { data["choice"] = serde_json::to_value(other)?; }
+            println!("{data}");
         } else {
             println!("Experiment {pin} · observed at {head}");
             if let Some(review) = interim {
@@ -229,6 +256,17 @@ impl Request {
                 for id in review.restored { println!("  restored  {id}"); }
             } else {
                 println!("Conflicting attempt · interim comparison unavailable");
+            }
+            if let Some(plan) = proposal {
+                if let Some(other) = alternative {
+                    other.print(&starts, plan.best_gain());
+                } else {
+                    plan.print(&starts, &self.costs);
+                }
+                if !show_starts {
+                    println!("No commands ran. Add --status to inspect every attempt and its inputs.");
+                    return Ok(());
+                }
             }
             for s in starts {
                 let outcome = match (s.state, s.outcome) {
@@ -246,58 +284,17 @@ impl Request {
         Ok(())
     }
 
-    /// Under the same lock as the start, reject conflicting IDs even on
-    /// parallel branches. Only an actual prerequisite has to finish first.
-    pub fn guard(
-        mut self, history: &History<Archive>, current: &Workflow, attempt: Id,
-        instructions: Option<[u8; 32]>, deps: &[(Id, Option<std::path::PathBuf>)], output: Option<&Path>,
-    ) -> Result<[u8; 32]> {
-        let parent = Workflow::at(history, &self.parent)?;
-        let encoded = serde_json::to_vec(&self)?;
-        let starts = self.progress(history, &parent, current, &sha256_hex(&encoded))?;
-        if let Some(row) = starts.iter().find(|s| s.state == "conflict") {
-            return Err(format!("attempt {} already belongs to other work", row.launch.attempt).into());
-        }
-        let row = starts.iter().find(|s| s.launch.attempt == attempt).ok_or("--once ID is outside the request")?;
-        if let Some(id) = row.waiting_for.first() {
-            return Err(format!("need a completed attempt {id} for this request").into());
-        }
-        let launch = &row.launch;
-        let original = parent.steps.iter().find(|s| s.invocation == launch.turn).unwrap();
-        if original.instructions != instructions { return Err("instruction observation differs from the original turn".into()); }
-        for (file, required) in [(false, &launch.required.uses), (true, &launch.required.inputs)] {
-            let mut expected = required.clone();
-            expected.sort_unstable();
-            let mut declared: Vec<_> = deps.iter().filter(|(_, path)| path.is_some() == file).map(|(id, _)| *id).collect();
-            declared.sort_unstable();
-            if declared != expected {
-                let flag = if file { "--input" } else { "--uses" };
-                return Err(format!("{flag} declarations differ from the request for {}", launch.turn).into());
-            }
-        }
-        match (launch.output, output) {
-            (true, Some(path)) => match path.symlink_metadata() {
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-                _ => return Err("choose a new --output path for the experiment".into()),
-            },
-            (false, None) => {}
-            _ => return Err("supply --output exactly when the original turn produced a file".into()),
-        }
-        Ok(sha256(&encoded))
-    }
-
-    pub(super) fn verify(mut self, trial: &super::Trial, pin: &str) -> Result<()> {
-        self.solve(&trial.parent, false)?;
-        let recorded: BTreeMap<_, _> = trial.evidence.iter().map(|s| (s.invocation, s.request.as_deref())).collect();
-        if self.attempts.iter().any(|(_, id)| recorded.get(id) != Some(&Some(pin))) {
-            return Err("a selected attempt was not started under this request".into());
+    pub(super) fn verify(mut self, history: &History<Archive>, window: &TrialWindow, pin: &str) -> Result<()> {
+        let rows = self.progress(history, window.parent(), window.later(), pin)?;
+        if rows.iter().any(|s| s.state != "recorded") {
+            return Err("a selected attempt was not started under this request. Inspect attempts with --request FILE SHA256 --status".into());
         }
         Ok(())
     }
 }
 
-pub(super) fn prepare(w: &Workflow, mut changed: Vec<Id>, mut preserve: Vec<Id>, mut inputs: Vec<(Id, Id)>,
-                      file: &Path, json: bool) -> Result<()> {
+fn save_request(w: &Workflow, mut changed: Vec<Id>, mut preserve: Vec<Id>, mut inputs: Vec<(Id, Id)>,
+                file: &Path) -> Result<(String, Vec<Launch>)> {
     let mut costs: Vec<_> = w.steps.iter().filter(|s| s.conversation.is_some_and(|c| !c.also_used))
         .map(|s| (s.invocation, 1)).collect();
     costs.sort_unstable();
@@ -313,8 +310,14 @@ pub(super) fn prepare(w: &Workflow, mut changed: Vec<Id>, mut preserve: Vec<Id>,
     let mut target = File::options().write(true).create_new(true).mode(0o600).open(file)?;
     target.write_all(&bytes)?;
     target.sync_all()?;
+    Ok((pin, starts))
+}
+
+pub(super) fn prepare(w: &Workflow, changed: Vec<Id>, preserve: Vec<Id>, inputs: Vec<(Id, Id)>,
+                      file: &Path, json: bool) -> Result<()> {
+    let (pin, starts) = save_request(w, changed, preserve, inputs, file)?;
     if json {
-        println!("{}", serde_json::json!({"request":pin, "parent":spec.parent, "starts":starts}));
+        println!("{}", serde_json::json!({"request":pin, "parent":w.revision, "starts":starts}));
     } else {
         println!("Prepared {} fresh start(s) · no commands ran\nRequest SHA-256  {pin}", starts.len());
         for start in starts { start.print(); }

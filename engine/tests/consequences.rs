@@ -112,6 +112,32 @@ fn cheapest_shared_observations_agree_with_all_subsets_and_joins() {
 }
 
 #[test]
+fn remaining_prices_count_only_live_paths_after_checked_transfers() {
+    use itl_engine::dependencies::forks::MatchRequest;
+    // 0 edits both files 1 and 2. They meet at 3, whose file 4 is
+    // another option. An independent match at 1 makes 5 usable at 2.
+    let graph = Graph::new(&[vec![], vec![0], vec![0], vec![1, 2], vec![3],
+                             vec![1], vec![], vec![]]).unwrap();
+    let files = [1, 2, 4, 5, 6, 7].map(|id| (id, [u8::from(id == 7); 32]));
+    let mut index = Forks::new(&graph, &[], &files).unwrap();
+    let mut q = MatchRequest { changed: vec![0], withheld: vec![], protect: vec![4],
+                               costs: vec![(1, 6), (2, 3), (4, 5)] };
+    let paid = index.plan_after(&q, &[(1, 6)]).unwrap().unwrap();
+    assert_eq!((paid.cost, paid.outputs), (3, vec![2]));
+    assert!(paid.flow.iter().all(|&(_, to, _)| to != 1));
+    assert_eq!(index.plan_after(&q, &[(1, 7)]).unwrap().unwrap().cost, 5);
+    assert!(index.plan_after(&q, &[(2, 5)]).is_err());
+    q.costs.clear();
+    let free = index.plan_after(&q, &[(2, 5), (1, 6)]).unwrap().unwrap();
+    assert_eq!((free.cost, free.outputs, free.flow), (0, vec![], vec![]));
+    assert_eq!(index.plan_matches(&q), Ok(None));
+    q.withheld.push(6);
+    assert!(index.plan_after(&q, &[(1, 6)]).is_err());
+    q.withheld = vec![2];
+    assert_eq!(index.plan_after(&q, &[(1, 6)]), Ok(None));
+}
+
+#[test]
 fn the_deciding_order_is_explicit_and_a_missing_candidate_never_loses_by_default() {
     use itl_engine::selection::{Candidate::*, Decision, Order, Selection};
     let states = [Pending, Rejected, Eligible(0), Eligible(1), Eligible(u64::MAX), Missing];
@@ -514,4 +540,229 @@ fn fresh_starts_minimize_edge_cost_across_branches_and_certify_a_bypass() {
     }
     let double = Graph::new(&[vec![], vec![0, 0], vec![1], vec![1], vec![2, 3]]).unwrap();
     assert_eq!(double.isolate(&q), Err(Error::InvalidOffer(1)));
+}
+
+#[test]
+fn a_shared_budget_prices_prerequisites_once_and_can_switch_choices() {
+    use itl_engine::dependencies::limits::{fund, Error};
+    let rows = vec![vec![0], vec![0], vec![1], vec![1, 2], vec![2, 1, 1], vec![0, 1], vec![]];
+    for prices in [[2, 3, 1], [1, 1, 1], [u32::MAX, 3, u32::MAX], [5, 5, 8]] {
+        // Enumerate purchases, independently of the solver's outcome groups.
+        let mut options = (0..8).map(|mask| {
+            let paid = |k: u32| mask & (1 << k) != 0;
+            let cost = (0..3u32).filter(|&k| paid(k)).map(|k| u64::from(prices[k as usize])).sum::<u64>();
+            let claims = rows.iter().enumerate().filter(|(_, r)| r.iter().all(|&k| paid(k)))
+                .map(|(i, _)| i as u32).collect::<Vec<_>>();
+            (cost, claims)
+        }).collect::<Vec<_>>();
+        options.sort_by_key(|(n, c)| (*n, std::cmp::Reverse(c.len())));
+        let mut curve = vec![];
+        for (limit, goals) in &options {
+            if curve.last().is_none_or(|&(_, n)| goals.len() as u32 > n) {
+                curve.push((*limit, goals.len() as u32));
+            }
+            let plan = fund(&rows, &prices, *limit).unwrap();
+            assert_eq!(plan.curve, curve);
+            assert!(options.contains(&(curve.last().unwrap().0, plan.selected)));
+        }
+    }
+    assert_eq!(fund(&rows, &[2, 3, 1], 2).unwrap().selected, [0, 1, 6]);
+    assert_eq!(fund(&rows, &[2, 3, 1], 4).unwrap().selected, [2, 3, 4, 6]);
+    assert_eq!(fund(&[], &[], u64::MAX).unwrap().curve, [(0, 0)]);
+    assert_eq!(fund(&rows, &[1, 0, 2], 10), Err(Error::ZeroPrice));
+    assert!(fund(&rows, &[1, 2], 0).is_err());
+    let prices = (0..32).rev().map(|i| 1 << i).collect::<Vec<_>>();
+    let separate = (0..32).map(|i| vec![i]).collect::<Vec<_>>();
+    let plan = fund(&separate, &prices, 65_535).unwrap();
+    assert_eq!(plan.selected, (16..32).collect::<Vec<_>>());
+    assert_eq!(plan.curve.len(), 17);
+}
+
+#[test]
+fn shared_budget_checks_every_combination_after_different_transfers() {
+    use itl_engine::dependencies::forks::AllocationRequest;
+    // Two edits, each with an output. The joined result can also be
+    // supplied independently. A claim reading the join itself needs more.
+    let graph = Graph::new(&[vec![], vec![], vec![0], vec![1], vec![2, 3], vec![4],
+                             vec![], vec![0], vec![5, 7]]).unwrap();
+    let mut index = Forks::new(&graph, &[], &[(2, [1;32]), (3, [2;32]), (5, [3;32]),
+                                             (6, [1;32]), (7, [1;32])]).unwrap();
+    let mut q = AllocationRequest {
+        forecasts: vec![
+            Edit { changed: vec![0, 1], replacements: vec![(2, 6)], ..Edit::default() },
+            Edit { changed: vec![0], ..Edit::default() },
+            Edit { changed: vec![1], replacements: vec![(3, 6)], ..Edit::default() },
+            Edit { changed: vec![0, 4], ..Edit::default() },
+            Edit { changed: vec![0], withheld: vec![3], ..Edit::default() },
+        ],
+        claims: vec![vec![2], vec![3], vec![5], vec![4, 5], vec![8, 5], vec![]],
+        costs: vec![(5, 5), (3, 4), (2, 3), (7, 1)], budget: 0,
+    };
+    // Independent simulation from the edits and fixed facts. The presence
+    // of a claim in several proposals must never duplicate its price.
+    let score = |outputs: &[u32]| {
+        let hit = |a: bool, b: bool, join: bool, gap: bool, cuts: &[u32]| {
+            let x = a && !cuts.contains(&2);
+            let y = b && !cuts.contains(&3);
+            let merged = x || y || join;
+            let file = merged && !cuts.contains(&5);
+            [x, y, !gap && file, !gap && merged, !gap && (file || (a && !cuts.contains(&7)))]
+        };
+        let count = |cuts: &[u32]| {
+            let mut matched = cuts.to_vec();
+            matched.push(2);
+            [hit(true, true, false, false, &matched), hit(true, false, false, false, cuts),
+             hit(false, true, false, false, cuts), hit(true, false, true, false, cuts),
+             hit(true, false, false, true, cuts)].into_iter().flatten().filter(|&v| v).count() as u32
+        };
+        count(&[]) - count(outputs)
+    };
+    let mut curve = vec![];
+    for budget in 0..=13 {
+        q.budget = budget;
+        let best = (0..16).filter_map(|mask| {
+            let mut files = vec![];
+            let mut price = 0u64;
+            for (i, &(id, cost)) in q.costs.iter().enumerate() {
+                if mask & (1 << i) != 0 {
+                    files.push(id);
+                    price += u64::from(cost);
+                }
+            }
+            (price <= budget).then(|| score(&files))
+        }).max().unwrap();
+        if curve.last().is_none_or(|&(_, n)| best > n) { curve.push((budget, best)); }
+        let answer = index.allocate(&q).unwrap();
+        assert_eq!(answer.curve, curve);
+        let paid = q.costs.iter().filter(|(id, _)| answer.outputs.contains(id))
+            .map(|&(_, p)| u64::from(p)).sum::<u64>();
+        assert_eq!((paid, score(&answer.outputs)), *curve.last().unwrap());
+    }
+    q.forecasts[0].replacements = vec![(2, 7)];
+    assert!(index.allocate(&q).is_err()); // 7 depends on the edit
+    q.forecasts[0].replacements.clear();
+    q.costs.push((2, 3));
+    assert!(index.allocate(&q).is_err());
+    q.costs.pop();
+    q.forecasts[2].changed.push(5);
+    assert!(index.allocate(&q).is_err());
+}
+
+#[test]
+fn experiment_search_limits_only_the_requested_paths_and_recovers() {
+    use itl_engine::dependencies::{forks::{AllocationRequest, AllocationError}, limits};
+    // Two choices for each arm of a wide join. Expanding every cut for
+    // that join is expensive. An independent question stays cheap.
+    let mut parents = vec![vec![]];
+    for i in 0..24 {
+        parents.push(vec![0]);
+        parents.push(vec![2*i+1]);
+    }
+    parents.push((1..=24).map(|k| 2*k).collect());
+    let graph = Graph::new(&parents).unwrap();
+    let files: Vec<_> = (1..=48).map(|i| (i, [1;32])).collect();
+    let mut index = Forks::new(&graph, &[], &files).unwrap();
+    let mut q = AllocationRequest {
+        forecasts: vec![Edit { changed: vec![0], ..Edit::default() }],
+        claims: vec![vec![49]], costs: files.iter().map(|&(i, _)| (i, u32::MAX)).collect(),
+        budget: u64::MAX,
+    };
+    assert_eq!(index.allocate(&q), Err(AllocationError::Limit(limits::Error::SearchLimit)));
+    q.claims = vec![vec![1, 3], vec![2, 4]];
+    let paid = index.allocate(&q).unwrap();
+    assert_eq!(paid.outputs, [1, 3]);
+    assert_eq!(paid.curve, [(0, 0), (2*u64::from(u32::MAX), 2)]);
+    q.budget = 0;
+    assert_eq!(index.allocate(&q).unwrap().curve, [(0, 0)]);
+}
+
+#[test]
+fn alternative_sources_require_current_evidence_in_each_forecast() {
+    use itl_engine::dependencies::forks::{AllocationRequest, SupplyAllocation};
+    let graph = Graph::new(&[vec![], vec![0], vec![], vec![], vec![2], vec![3], vec![]]).unwrap();
+    let mut index = Forks::new(&graph, &[], &[(1, [1;32]), (4, [2;32]), (6, [2;32])]).unwrap();
+    let mut q = AllocationRequest {
+        forecasts: vec![
+            Edit { changed: vec![0, 2], ..Edit::default() },
+            Edit { changed: vec![0, 3], ..Edit::default() },
+            Edit { changed: vec![0], ..Edit::default() },
+            Edit { changed: vec![0], withheld: vec![2], ..Edit::default() },
+            Edit { changed: vec![0, 2], replacements: vec![(4, 6)], ..Edit::default() },
+        ],
+        claims: vec![vec![1]], costs: vec![(1, 2), (1, 3), (1, 6)], budget: 6,
+    };
+    // The two partial sources overlap on the unchanged and restored
+    // inputs. A file can be supplied twice but each gain counts once.
+    let requirements = [vec![4], vec![5], vec![]];
+    let answer = index.allocate_from(&q, &requirements).unwrap();
+    assert_eq!(answer, SupplyAllocation { selected: vec![0, 1], curve: vec![(0, 0), (2, 3), (3, 4), (5, 5)] });
+    q.costs[2].1 = 4;
+    assert_eq!(index.allocate_from(&q, &requirements).unwrap().selected, [2]);
+    assert!(index.allocate_from(&q, &[vec![4], vec![5]]).is_err());
+    assert!(index.allocate_from(&q, &[vec![4], vec![5, 5], vec![]]).is_err());
+    assert!(index.allocate_from(&q, &[vec![4], vec![5], vec![7]]).is_err());
+    q.forecasts.truncate(1);
+    q.costs = vec![(1, 1), (4, 1)];
+    assert!(index.allocate_from(&q, &[vec![4], vec![]]).unwrap().selected.is_empty());
+}
+
+#[test]
+fn competing_returns_can_use_an_earlier_match_but_cannot_qualify_each_other() {
+    use itl_engine::dependencies::forks::ReturnStatus::*;
+    // 0 edits both files 1 and 2. Source 4 needs file 1. File 8 needs
+    // both files and previously had its own independent replacement.
+    let graph = Graph::new(&[vec![], vec![0], vec![0], vec![], vec![1], vec![],
+                             vec![], vec![], vec![1, 2], vec![8]]).unwrap();
+    let files = (1..=8).map(|i| (i, [if i == 5 { 2 } else { 1 }; 32])).collect::<Vec<_>>();
+    let mut index = Forks::new(&graph, &[7], &files).unwrap();
+    let mut before = Edit { changed: vec![0], withheld: vec![], replacements: vec![(2, 5), (8, 3)] };
+    let first = index.returns(&before, &[(1, 3), (2, 4), (2, 7), (8, 5)]).unwrap();
+    assert_eq!(first.statuses, [Matched, ChangedSource, IncompleteSource, Unaffected]);
+    assert_eq!(first.after.transferred, [(1, 3), (8, 3)]);
+    assert_eq!(first.after.different, [(2, 5)]);
+    before.replacements.push((1, 3));
+    let next = index.returns(&before, &[(2, 5), (2, 4), (2, 6), (2, 5)]).unwrap();
+    assert_eq!(next.statuses, [Different, Matched, Matched, Different]);
+    assert_eq!(next.after.transferred, [(1, 3), (2, 4)]);
+    assert_eq!(next.after.affected, [0]);
+    assert!(next.after.different.is_empty());
+    for bad in [(1, 0), (0, 3), (9, 1), (2, 99)] {
+        assert!(index.returns(&before, &[bad]).is_err());
+    }
+    before.replacements.clear();
+    before.withheld = vec![1];
+    assert_eq!(index.returns(&before, &[(1, 3), (2, 4)]).unwrap().statuses, [IncompleteReference, IncompleteSource]);
+    before.changed.push(2);
+    assert_eq!(index.returns(&before, &[(2, 3)]), Err(Invalid::Unsupported(2)));
+}
+
+#[test]
+fn requalify_competing_equalities_without_assuming_an_order_or_circular_evidence() {
+    // Two sources for 1 both require 2. One independent observation of
+    // 2 suffices. Restoring 1 makes 2 appear redundant, but losing 2
+    // would take away both sources for 1.
+    let graph = Graph::new(&[vec![], vec![0], vec![1], vec![2], vec![2], vec![], vec![], vec![1, 2]]).unwrap();
+    let mut files: Vec<_> = (1..=5).map(|k| (k, [0; 32])).collect();
+    files.push((6, [1; 32]));
+    let mut index = Forks::new(&graph, &[], &files).unwrap();
+    let mut edit = Edit { changed: vec![0], withheld: vec![], replacements: vec![(1, 4), (2, 5), (1, 3), (2, 4)] };
+    let answer = index.reuse(&edit).unwrap();
+    assert_eq!(answer.affected, [0]);
+    assert_eq!(answer.transferred, [(1, 3), (2, 5)]);
+    edit.replacements.reverse();
+    assert_eq!(answer, index.reuse(&edit).unwrap());
+    edit.withheld = vec![3];
+    assert_eq!(index.reuse(&edit).unwrap().transferred, [(1, 4), (2, 5)]);
+    edit.withheld = vec![5];
+    assert!(index.reuse(&edit).unwrap().transferred.is_empty());
+    edit.withheld.clear();
+    edit.changed.push(2);
+    assert!(index.reuse(&edit).unwrap().transferred.is_empty());
+    edit.changed.pop();
+    for pair in [(1, 3), (2, 2), (1, 6), (1, 7), (1, 8)] {
+        edit.replacements.push(pair);
+        assert!(index.reuse(&edit).is_err());
+        edit.replacements.pop();
+        assert_eq!(index.reuse(&edit).unwrap(), answer);
+    }
 }

@@ -4,6 +4,12 @@
 use super::{Error, Graph};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
+mod allocation;
+mod grounding;
+use grounding::Grounding;
+pub use allocation::{AllocationError, AllocationRequest, MatchAllocation, SupplyAllocation};
+mod returns;
+pub use returns::{ReturnStatus, Returns};
 mod singles;
 pub use singles::SingleMatches;
 
@@ -138,6 +144,11 @@ impl Forks {
     /// needed to decide its selection again. A circular chain has no first
     /// witness, so none of its members can become ready.
     fn supported(&self, matches: &[(u32, u32)], guards: &[(u32, u32)], offers: &[(u32, u32)]) -> Vec<bool> {
+        self.resolve(matches, guards, offers, |_| {})
+    }
+
+    fn resolve(&self, matches: &[(u32, u32)], guards: &[(u32, u32)], offers: &[(u32, u32)],
+               mut chosen: impl FnMut((u32, u32))) -> Vec<bool> {
         let n = self.children.len();
         let mut replaced = vec![false; n];
         for &(old, _) in matches { replaced[old as usize] = true; }
@@ -194,6 +205,7 @@ impl Forks {
                 for &id in ids {
                     let k = id as usize;
                     if degree[k] != 0 {
+                        chosen((id, i as u32));
                         degree[k] = 0;
                         queue.push(k);
                     }
@@ -260,6 +272,33 @@ impl Forks {
         self.analyze(&edit)
     }
 
+    /// Reassess an explicit set of permitted byte equalities under a
+    /// different intervention. Several suppliers can compete for one file.
+    /// Capture just the edge that first grounded each value. Its source was
+    /// ready strictly earlier, so these choices cannot form a cycle. The
+    /// ordinary offer check can then discard any unnecessary witnesses.
+    pub fn reuse(&mut self, edit: &Edit) -> Result<Impact, Invalid> {
+        let mut chosen = Edit { changed: edit.changed.clone(), withheld: edit.withheld.clone(), replacements: vec![] };
+        let initial = self.analyze(&chosen)?;
+        let pin = |id: u32| self.bytes.get(id as usize).ok_or(Invalid::Graph(Error::Unknown(id)))?
+            .ok_or(Invalid::NotBytes(id));
+        let mut pairs = edit.replacements.clone();
+        pairs.sort_unstable();
+        for (i, &(old, new)) in pairs.iter().enumerate() {
+            if pin(old)? != pin(new)? || old == new { return Err(Invalid::Unsupported(old)); }
+            if i > 0 && pairs[i - 1] == (old, new) { return Err(Invalid::Duplicate(old)); }
+        }
+        let valid = |id: u32| self.marks[id as usize] & (BASE | GAP | EDIT) == 0;
+        pairs.retain(|&(old, new)| valid(old) && valid(new) && self.marks[old as usize] & INHERITED != 0);
+        if pairs.is_empty() { return Ok(initial); }
+        let ready = self.resolve(&[], &[], &pairs, |pair| chosen.replacements.push(pair));
+        if chosen.replacements.is_empty() { return Ok(initial); }
+        // The first supplier of each value suffices to realize this same
+        // closure. Removing unused alternatives cannot change readiness.
+        let equal = chosen.replacements.clone();
+        self.prune(chosen, equal, &ready)
+    }
+
     /// Offer several later observations together. Keep the original
     /// prerequisites whenever they become sufficient. A match can also
     /// restore a prerequisite of a different experiment. Neither a gap nor
@@ -283,13 +322,18 @@ impl Forks {
         }
         if pairs.is_empty() { return Ok(initial); }
         let ready = self.supported(&[], &[], &equal);
+        accepted.replacements = pairs;
+        self.prune(accepted, equal, &ready)
+    }
+
+    fn prune(&mut self, mut accepted: Edit, equal: Vec<(u32, u32)>, ready: &[bool]) -> Result<Impact, Invalid> {
         let mut hit = vec![false; ready.len()];
         for (i, children) in self.children.iter().enumerate() {
             if !ready[i] {
                 for &child in children { hit[child as usize] = true; }
             }
         }
-        accepted.replacements = pairs.into_iter().filter(|&(old, new)| hit[old as usize] && ready[new as usize]).collect();
+        accepted.replacements.retain(|&(old, new)| hit[old as usize] && ready[new as usize]);
         // A downstream match can be the only reason an earlier source
         // became available. Dropping every apparently redundant match at
         // once would then leave circular evidence. Only in that case,
@@ -301,16 +345,11 @@ impl Forks {
             let direct = self.supported(&live, &[], &[]);
             if live.iter().any(|&(_, b)| !direct[b as usize]) {
                 grounded.sort_unstable();
-                let mut i = 0;
-                while i < grounded.len() {
-                    let (old, new) = grounded[i];
-                    if !hit[old as usize] {
-                        grounded.remove(i);
-                        if self.supported(&[], &[], &grounded)[old as usize] { continue; }
-                        grounded.insert(i, (old, new));
+                let mut check = Grounding::new(self, &grounded);
+                for (old, new) in grounded {
+                    if !hit[old as usize] && !check.without(old, true) {
                         accepted.replacements.push((old, new));
                     }
-                    i += 1;
                 }
             }
         }
@@ -363,11 +402,12 @@ impl Forks {
             self.spread(&edit.changed, EDIT, INHERITED)?;
             // A match must intercept a live path or be indispensable
             // evidence for a source that would otherwise be circular.
+            let mut check = None;
             for (id, _) in &edit.replacements {
                 if self.marks[*id as usize] & (HIT | INHERITED) == 0 {
                     if self.marks[*id as usize] & MATCH != 0 {
-                        let without: Vec<_> = transferred.iter().copied().filter(|(a, _)| a != id).collect();
-                        if !self.supported(&without, &[], &[])[*id as usize] { continue; }
+                        let check = check.get_or_insert_with(|| Grounding::new(self, &transferred));
+                        if !check.without(*id, false) { continue; }
                     }
                     return Err(Invalid::Unaffected(*id));
                 }
@@ -422,9 +462,25 @@ impl Forks {
     /// Cover every path from an edit to a protected observation. Failure
     /// to cover a path, or incomplete protected input, returns None.
     pub fn plan_matches(&mut self, query: &MatchRequest) -> Result<Option<MatchPlan>, Invalid> {
-        self.reset();
-        self.spread(&query.withheld, GAP, GAP)?;
-        self.spread(&query.changed, EDIT, INHERITED)?;
+        self.plan_after(query, &[])
+    }
+
+    /// Price *additional* independent evidence. Recheck the whole branch
+    /// before crediting any transfer. An unequal observation earns nothing.
+    /// A price on that output offers another, independently supplied file.
+    pub fn plan_after(
+        &mut self, query: &MatchRequest, replacements: &[(u32, u32)],
+    ) -> Result<Option<MatchPlan>, Invalid> {
+        if replacements.is_empty() {
+            self.reset();
+            self.spread(&query.withheld, GAP, GAP)?;
+            self.spread(&query.changed, EDIT, INHERITED)?;
+        } else {
+            self.analyze(&Edit {
+                changed: query.changed.clone(), withheld: query.withheld.clone(),
+                replacements: replacements.to_vec(),
+            })?;
+        }
         let mut prices = vec![None; self.children.len()];
         for &(id, cost) in &query.costs {
             let pin = self.bytes.get(id as usize).ok_or(Invalid::Graph(Error::Unknown(id)))?;
@@ -442,6 +498,12 @@ impl Forks {
             missing |= mask & (BASE | GAP) != 0;
         }
         if missing { return Ok(None); }
+        // Every verified equality already stops the edit for all file
+        // consumers. Zero capacity also excludes those paths from the
+        // lower-bound flow, including when their source needed a transfer.
+        for &id in &self.touched {
+            if self.marks[id as usize] & MATCH != 0 { prices[id as usize] = Some(0); }
+        }
         Ok(super::closure::least_cost(&self.children, &query.changed, &query.protect, &prices))
     }
 }

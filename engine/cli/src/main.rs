@@ -14,11 +14,12 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 fn help() {
     println!("itl  ·  local agent history
 
+  itl demo DIRECTORY                Try an offline review in a new folder, no project needed
   itl log                           Look for sessions linked to recent Git commits
   itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
       [--once ID]                   Before --, launch only on a new recorded start
-      [--request FILE SHA256]       Require this fresh experiment and its inputs before launch
+      [--request FILE SHA256]       Check a planned experiment and its inputs before launch
       [--instructions FILE]         Before --, fingerprint one file for comparison
       [--agent ID | --session ID]   Before --, reuse a participant or session
       [--context-from ID]           Declare a previous turn, require recording before launch
@@ -39,10 +40,16 @@ fn help() {
       [--fresh TURN ATTEMPT]        Check a fresh start and its output with --since
       [--handoff TURN PRODUCER]     Require an earlier file in that fresh start
       [--protect ID]                Explain one outcome and look for matching files
+      [--file-budget N]             What could N more matching files protect?
       [--since PARENT]              Apply a later replacement to the original outcomes
       [--prepare FILE]              Save a fresh request for the edit and --protect IDs
   itl impact --request FILE SHA256  Check the selected starts against their original request
+  itl impact --request-stdin SHA256  Read the same request from standard input
       [--status]                    Show recorded attempts and outstanding prerequisites
+      [--budget N]                  Price the next experiments with N remaining units
+      [--html FILE]                 Save a private interactive budget review
+      [--labels FILE]               Add display names from a JSON object keyed by ID
+      [--choice FILE]               Check a returned choice against this budget and head
       [--at HEAD]                   Stop at a verified revision of this journal
       [--offline DIRECTORY]         Read a private copy without Git
       [--json]                      Return affected and incomplete outcomes
@@ -134,6 +141,10 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         return Ok(0);
     }
     if let [cmd, directory] = args {
+        if cmd == "demo" {
+            impact::request::generate_demo(Path::new(directory))?;
+            return Ok(0);
+        }
         if cmd == "replay" {
             report::replay(&Store::offline(PathBuf::from(directory))?);
             return Ok(0);

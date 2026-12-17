@@ -6,7 +6,8 @@ A comparison carries no authority to execute a request.
 from __future__ import annotations
 
 from collections import defaultdict, deque
-from dataclasses import asdict, dataclass, replace
+from contextlib import nullcontext
+from dataclasses import asdict, dataclass, field, replace
 from graphlib import CycleError, TopologicalSorter
 from hashlib import sha256
 import json
@@ -203,6 +204,65 @@ class FileChange:
 
 
 @dataclass(frozen=True)
+class FileCheck:
+    """One eligible candidate's file under a selection requirement."""
+    choice: str
+    candidate: str
+    output: str
+    source: str | None
+    reference: str | None
+    status: str
+
+
+@dataclass(frozen=True)
+class SelectionEvidence:
+    """Evidence needed to explain a claim, including the selection itself."""
+    status: str
+    observations: tuple[Node, ...]
+    decisions: MappingProxyType
+    original: MappingProxyType
+    proposed: MappingProxyType
+    excluded: MappingProxyType
+    outputs: MappingProxyType
+    windows: MappingProxyType
+    withheld: tuple[str, ...]
+    _review: SelectionReview = field(repr=False)
+
+    def checks(self):
+        """Inspect required file comparisons, including holes in sparse rows.
+
+        A single file comparison does not establish the entire decision.
+        Do not materialize the candidate × file matrix for a sparse history.
+        """
+        review = self._review
+        impact = review.impact
+        for name in review.require_match:
+            output = review._inventory.outputs[name]
+            key = output.choice
+            if key not in self.decisions:
+                continue
+            sources = dict(output.sources)
+            reference = sources.get(self.decisions[key].previous)
+            for candidate, rank in self.proposed[key].candidates:
+                if type(rank) is not int:
+                    continue
+                source = sources.get(candidate)
+                if source is None:
+                    status = "missing file"
+                elif source in impact.incomplete:
+                    status = "incomplete source"
+                elif source in impact.affected:
+                    status = "changed source"
+                elif reference is None or reference in impact.incomplete or reference in impact.affected:
+                    status = "unavailable reference"
+                elif impact.history.nodes[source].sha256 == impact.history.nodes[reference].sha256:
+                    status = "matched"
+                else:
+                    status = "different"
+                yield FileCheck(key, candidate, name, source, reference, status)
+
+
+@dataclass(frozen=True)
 class SelectionReview:
     impact: Impact
     decisions: MappingProxyType
@@ -216,6 +276,37 @@ class SelectionReview:
     outputs: MappingProxyType
     require_match: tuple[str, ...]
     excluded: MappingProxyType
+    _inventory: History = field(repr=False)
+    _scenarios: MappingProxyType = field(repr=False)
+
+    def explain(self, claim):
+        """Explain a selection including both file origins and the choice inputs.
+
+        Impact.support follows the effective value. To justify a transfer we
+        also need the old digest, each decision's visible inputs and every
+        proposed source. Walk the union once, including chained transfers.
+        """
+        h = self.impact.history
+        todo = list(h.claims[claim].needs)
+        seen = set()
+        while todo:
+            k = todo.pop()
+            if k in seen:
+                continue
+            seen.add(k)
+            todo.extend(h.nodes[k].needs)
+            if k in self.outputs and self.outputs[k].proposed is not None:
+                todo.append(self.outputs[k].proposed)
+
+        ordered = sorted(seen, key=h._ids.__getitem__)
+
+        def relevant(rows):
+            return MappingProxyType({k: rows[k] for k in ordered if k in rows})
+
+        return SelectionEvidence(self.impact.status(claim), tuple(h.nodes[k] for k in ordered),
+                                 relevant(self.decisions), relevant(self._inventory.choices), relevant(self._scenarios),
+                                 relevant(self.excluded), relevant(self.outputs), relevant(self.windows),
+                                 tuple(k for k in self.withheld if k in seen), self)
 
     def _waits(self):
         return {key: w.until for key, w in self.windows.items() if w.until is not None}
@@ -375,6 +466,8 @@ class History:
         self._binary = binary
         self._directory = None
         self._local = False
+        self._trials = ()
+        self._projection = None
         self._worker = None
         self._pin = sha256(self.export()).hexdigest()
 
@@ -460,6 +553,59 @@ class History:
         if history.export() != raw:
             raise ValueError("expected a canonical history")
         return history
+
+    def _packet(self, result):
+        # Heads and roots are a recipe for rebuilding a projection. The
+        # question separately binds the resulting inventory and intervention.
+        return dict(schema="itl-journal-review/v1", trials=self._trials, head=self.revision,
+                    question=result.question, result=json.loads(result.receipt()))
+
+    def pack(self, receipt):
+        """Save a checked question with its local journal boundaries.
+        The recipient supplies their own journal, binary and question pin.
+        """
+        if not self._local and self._projection is None:
+            raise ValueError("pack a local history or trial, use export for a custom inventory")
+        with self._using():
+            return _encode(self._packet(self.check(receipt)))
+
+    @classmethod
+    def _unpack(cls, data, directory, expected, binary):
+        if (directory is None or not isinstance(data, dict) or data.get("schema") != "itl-journal-review/v1"
+                or not re.fullmatch("[0-9a-f]{64}", _name(expected)) or expected != data["question"]):
+            raise ValueError("expected a journal review for this question and a private snapshot")
+        # Validate all command operands before delegating any reads. No
+        # path, program name, option or script comes from the packet.
+        trials = data["trials"]
+        if not isinstance(trials, list):
+            raise ValueError("invalid trial list")
+        heads = [row["parent"] for row in trials] + [data["head"]]
+        if len(set(heads)) != len(heads) or not all(re.fullmatch("[0-9a-f]{64}", _name(v)) for v in heads):
+            raise ValueError("expected distinct journal heads")
+        for row in trials:
+            ids = row["roots"]
+            if (not isinstance(ids, list) or not ids or not all(re.fullmatch("[0-9a-f]{32}", _name(v)) for v in ids)
+                    or ids != sorted(set(ids))):
+                raise ValueError("invalid trial roots")
+        h = cls.local(directory, at=heads[0], binary=binary)
+        for row, head in zip(trials, heads[1:]):
+            if h.pin != row["inventory"]:
+                raise ValueError("intermediate inventory differs from replay")
+            h = h.trial(row["roots"], at=head).branch
+        with h:
+            result = h.check(_encode(data["result"]), expected=expected)
+        return h, result
+
+    @classmethod
+    def replay(cls, raw, *, directory, expected, binary="itl"):
+        """Rebuild each trial, returning the history and checked result."""
+        try:
+            h, result = cls._unpack(json.loads(raw), directory, expected, binary)
+        except (KeyError, TypeError, AttributeError, RecursionError, subprocess.CalledProcessError) as exc:
+            raise ValueError("invalid review or missing journal evidence") from exc
+        if _encode(h._packet(result)) != raw:
+            raise ValueError("journal review differs from replay")
+        return h, result
 
     @classmethod
     def local(cls, directory=None, *, at=None, binary="itl"):
@@ -552,23 +698,47 @@ class History:
         if data["schema"] not in ("itl-trial/v1", "itl-trial/v2", "itl-trial/v3", "itl-trial/v4", "itl-trial/v5",
                                   "itl-trial/v6"):
             raise ValueError("unsupported trial")
-        return self._trial(data["trial"], roots, at)
+        return self._trial(data["trial"], roots, at, directory)
 
-    def _trial(self, t, roots, at):
-        if self._workflow(t["parent"], self._binary).pin != self.pin:
+    def _trial(self, t, roots, at, directory=None):
+        parent = t["parent"]
+        if self._projection is None:
+            prior = self._workflow(parent, self._binary)
+        else:
+            # Rust checked that the previous head precedes every new root.
+            # It saw the whole prefix. Keep our narrower branch, including
+            # frozen gaps. A new dependency on an excluded or since-completed
+            # observation would silently broaden the earlier question.
+            full = {s["invocation"]: s for s in parent["steps"]}
+            parent = self._projection
+            steps = {s["invocation"]: s for s in parent["steps"]}
+            for step in t["evidence"]:
+                for key in step["context"] + step["inputs"]:
+                    if key in full and steps.get(key) != full[key]:
+                        raise ValueError("new evidence needs an excluded or updated start, reopen the original trial")
+            prior = self._workflow(parent, self._binary, subjects=self.claims)
+        if t["parent"]["revision"] != self.revision or prior.pin != self.pin:
             raise ValueError("trial parent differs from this inventory")
         if (t["alternative"], *t.get("additional", ())) != roots or (at is not None and t["revision"] != at):
             raise ValueError("wrong experiment or evidence revision")
         # The verified journal head binds the complete suffix. Project just the
         # new dependency closure and keep *only* the original claim inventory.
         attached = dict(revision=t["revision"], opaque=self.opaque + t["extra_opaque"],
-                        steps=t["parent"]["steps"] + t["evidence"],
-                        arrivals={**t["parent"].get("arrivals", {}), **t.get("arrivals", {})})
+                        steps=parent["steps"] + t["evidence"],
+                        arrivals={**parent.get("arrivals", {}), **t.get("arrivals", {})})
         branch = self._workflow(attached, self._binary, subjects=self.claims)
+        branch._projection = attached
+        branch._trials = (*self._trials, dict(parent=self.revision, inventory=self.pin, roots=roots))
+        if directory is not None:
+            branch._directory = Path(directory).absolute()
         evidence = tuple(step["invocation"] for step in t["evidence"])
         if not set(roots) <= set(evidence):
             raise ValueError("incomplete trial observations")
         return Trial(self, branch, roots[0], evidence, t["excluded_starts"], tuple(t["updated"]), roots[1:])
+
+    def _using(self):
+        """Borrow a running index or briefly reopen one for a checked return."""
+        return nullcontext(self) if self._worker is not None else self
 
     def __enter__(self):
         if self._worker is not None:
@@ -617,6 +787,39 @@ class History:
         response = self._send(dict(changed=self._indices(changed), withheld=self._indices(withheld),
                                    replacements=[self._indices(p) for p in pairs]))
         return self._impact(response, changed, withheld, pairs)
+
+    def reuse(self, changed, *, matches, withhold=()):
+        """Requalify permitted file matches together under a new edit.
+
+        A target may have several alternatives. Keep original inputs when
+        possible and require a finite explanation for every used match.
+        """
+        pairs = set()
+        for pair in matches:
+            old, new = _names(pair)
+            if (old == new or (old, new) in pairs
+                    or any(k not in self.nodes or self.nodes[k].kind != "artifact" for k in (old, new))
+                    or not self.nodes[old].sha256 or self.nodes[old].sha256 != self.nodes[new].sha256):
+                raise ValueError("supply distinct pairs of different files with known equal bytes")
+            pairs.add((old, new))
+        ordered = tuple(sorted(pairs))
+        changed = tuple(sorted(set(_names(changed))))
+        withheld = tuple(sorted(set(_names(withhold))))
+        raw = self._send(dict(reuse=dict(changed=self._indices(changed), withheld=self._indices(withheld),
+                                         replacements=[self._indices(p) for p in ordered])))
+        used = tuple(sorted((self._keys[i], self._keys[j]) for i, j in raw["transferred"]))
+        if not set(used) <= pairs or len(dict(used)) != len(used):
+            raise ValueError("unexpected transfer")
+        impact = self._impact(raw, changed, withheld, used).verify()
+        # Full replay proved every selected match is grounded. Maximality
+        # needs one additional check: no available edge can extend support.
+        # Otherwise the first extra observation in a derivation would have
+        # a supported source and a still affected, complete target.
+        blocked = impact.incomplete.union(changed)
+        for a, b in ordered:
+            if a not in blocked and a in impact.affected and b not in impact.incomplete and b not in impact.affected:
+                raise ValueError("replay missed a supported alternative")
+        return Reuse(impact, ordered)
 
     def _impact(self, response, changed, withheld, pairs):
         def names(field):
@@ -796,7 +999,7 @@ class History:
         visible = {k: MappingProxyType(rows) for k, rows in excluded.items() if decisions[k].status != "unknown"}
         return SelectionReview(impact, MappingProxyType(decisions), order, edits, withhold,
                                self.pin, MappingProxyType(windows), wait_all, chain, MappingProxyType(results),
-                               required, MappingProxyType(visible))
+                               required, MappingProxyType(visible), self, MappingProxyType(scenarios))
 
     def _selection_impact(self, branch, before, after, withheld, chain):
         changed = [key for key in before if before[key] != after[key] and after[key] != "unknown"]
@@ -1065,20 +1268,73 @@ class History:
                     tuple(sorted(k for k in set(protected) if candidate.status(k) != "supported")),
                     deferred, curve, question)
 
+    def _forecasts(self, forecasts, *, plain=False):
+        rows = {}
+        for name, forecast in forecasts.items():
+            if not isinstance(forecast, Impact):
+                raise ValueError("expected a forecast for each proposal")
+            if plain and forecast.replacements:
+                raise ValueError("compare forks before selecting replacements")
+            rows[_name(name)] = self.check(forecast.receipt())
+        if not rows:
+            raise ValueError("supply at least one forecast")
+        return dict(sorted(rows.items()))
+
+    def allocate(self, forecasts, *, preserve, budget, costs=None, offers=None):
+        """Which matching files would restore the most protected pairs?
+
+        Supply independent prices with costs, or name specific ways to
+        supply each file with offers. Only inputs already supported in a
+        forecast can qualify a procedure for that forecast.
+        """
+        if type(budget) is not int or not 0 <= budget < 2**64:
+            raise ValueError("expected a nonnegative 64-bit budget")
+        keys = tuple(sorted(set(_names(preserve))))
+        if not keys or not set(keys) <= self.claims.keys():
+            raise ValueError("select known claims to protect")
+        rows = self._forecasts(forecasts)
+        if (costs is None) == (offers is None):
+            raise ValueError("specify independent costs or named offers")
+        named = offers is not None
+        if named:
+            if not all(isinstance(o, Supply) for o in offers.values()):
+                raise ValueError("expected a Supply for each offer")
+            offers = dict(sorted((_name(k), o) for k, o in offers.items()))
+        else:
+            offers = {k: Supply(k, v) for k, v in sorted(costs.items())}
+        prices = {k: o.cost for k, o in offers.items()}
+        _validate_prices(self, {o.output: o.cost for o in offers.values()}, (k for f in rows.values() for k in f.changed))
+        edits = [dict(changed=self._indices(f.changed), withheld=self._indices(f.withheld),
+                      replacements=[self._indices(pair) for pair in f.replacements]) for f in rows.values()]
+        query = dict(forecasts=edits, budget=budget, costs=[(self._ids[o.output], o.cost) for o in offers.values()],
+                     claims=[self._indices(self.claims[k].needs) if self.claims[k].evidence else [] for k in keys])
+        packet = dict(allocate=query)
+        if named:
+            packet["requires"] = [self._indices(o.needs) for o in offers.values()]
+        answer = self._send(packet)
+        ids = answer["selected" if named else "outputs"]
+        names = tuple(offers) if named else self._keys
+        if (any(type(i) is not int or not 0 <= i < len(names) or names[i] not in prices for i in ids)
+                or ids != sorted(set(ids))):
+            raise ValueError("unexpected experiment selection")
+        selected = tuple(sorted(names[i] for i in ids))
+        choices = (menu for f in rows.values() for menu in _alternatives(f, keys, prices, offers, budget))
+        curve = _alternative_curve(((menu, 1) for menu in choices), budget, prices)
+        if _encode(curve) != _encode(answer["curve"]):
+            raise ValueError("experiment curve differs from independent replay")
+        potential = _preview(rows, keys, offers, selected)
+        if curve[-1] != (sum(prices[k] for k in selected), sum(map(len, potential.values()))):
+            raise ValueError("proposed experiments miss the budget optimum")
+        return Allocation(self, MappingProxyType(rows), keys, MappingProxyType(prices), budget,
+                          selected, curve, MappingProxyType(potential), MappingProxyType(offers), named)
+
     def compare(self, forecasts, *, preserve, costs, budget=None):
         """Price one common experiment per output across named proposals.
 
         A price offers the same independent supply of matching bytes to every
         proposal. Neither the policy names nor a hoped-for match are evidence.
         """
-        rows = {}
-        for label, forecast in forecasts.items():
-            if not isinstance(forecast, Impact) or forecast.replacements:
-                raise ValueError("compare forks before selecting replacements")
-            rows[_name(label)] = self.check(forecast.receipt())
-        if not rows:
-            raise ValueError("supply at least one forecast")
-        rows = dict(sorted(rows.items()))
+        rows = self._forecasts(forecasts, plain=True)
         keys = tuple(sorted(set(_names(preserve))))
         prices = dict(sorted(costs.items()))
         union = self.fork({k for f in rows.values() for k in f.changed},
@@ -1110,7 +1366,21 @@ class History:
         data = json.loads(receipt)
         if data["parent"] != self.pin:
             raise ValueError("comparison belongs to another history")
-        if data.get("schema") == "itl-study/v1":
+        if data.get("schema") in ("itl-allocation/v1", "itl-allocation/v2"):
+            rows = {k: self.fork(changed, withhold=missing, replace=dict(pairs))
+                    for k, changed, missing, pairs in data["forecasts"]}
+            if data["schema"] == "itl-allocation/v2":
+                supply = dict(offers={k: Supply(**v) for k, v in data["offers"].items()})
+            else:
+                supply = dict(costs=data["costs"])
+            result = self.allocate(rows, preserve=data["preserve"], budget=data["budget"], **supply)
+            if result.receipt() != receipt:
+                raise ValueError("allocation differs from replay")
+        elif data.get("schema") == "itl-reuse/v1":
+            result = self.reuse(data["changed"], withhold=data["withheld"], matches=data["matches"])
+            if result.receipt() != receipt:
+                raise ValueError("reuse comparison differs from replay")
+        elif data.get("schema") == "itl-study/v1":
             rows = {k: self.fork(changed, withhold=missing) for k, changed, missing in data["forecasts"]}
             result = self.compare(rows, preserve=data["preserve"], costs=data["costs"], budget=data["budget"])
             if result.receipt() != receipt:
@@ -1277,6 +1547,11 @@ class Isolation:
         request = FreshRequest(plan, MappingProxyType(pairs))
         if len(request.receipt()) > 1024 * 1024:
             raise ValueError("request exceeds 1 MiB")
+        # The projection intentionally omits most record IDs. The journal
+        # owns the whole namespace, including sessions, finishes and links.
+        parent = request.status(at=h.revision)
+        if any(row["state"] != "unrecorded" for row in parent["starts"]):
+            raise ValueError("attempt ID already used in the parent journal")
         return request
 
     def _retained(self, turn):
@@ -1304,13 +1579,13 @@ class Isolation:
         inputs = tuple((k, v) for k, v in self.inputs if k in pairs)
         args = [arg for k, v in sorted(pairs.items()) for arg in ("--fresh", k, v)]
         args.extend(arg for k, v in inputs for arg in ("--handoff", k, v))
-        data = _local(h._binary, h._directory if directory is None else directory, at,
-                      "--since", h.revision, *args)
+        directory = h._directory if directory is None else directory
+        data = _local(h._binary, directory, at, "--since", h.revision, *args)
         t = data["trial"]
         marked = any("request" in s for s in t["parent"]["steps"] + t["evidence"])
         if data["schema"] != ("itl-fresh/v3" if marked else "itl-fresh/v2" if inputs else "itl-fresh/v1"):
             raise ValueError("unsupported fresh start comparison")
-        with h._trial(data["trial"], roots, at) as trial:
+        with h._trial(data["trial"], roots, at, directory) as trial:
             branch = trial.branch
             before = branch.fork(self.original.changed + self.starts, withhold=self.original.withheld).verify()
             starts = _fresh(data, pairs, before, inputs)
@@ -1327,6 +1602,27 @@ class Isolation:
         if result.receipt() != raw:
             raise ValueError("fresh start review differs from replay")
         return result
+
+
+def _request_status(h, spec, request, at, directory, budget=None):
+    source = ["--request-stdin"] if request is None else ["--request", request]
+    args = [h._binary, "impact", *source, spec.pin, "--status", "--json"]
+    if directory is None:
+        directory = h._directory
+    if directory is not None:
+        args.extend(["--offline", directory])
+    if at is not None:
+        args.extend(["--at", _name(at)])
+    if budget is not None:
+        if type(budget) is not int or not 0 <= budget < 2**64:
+            raise ValueError("expected a nonnegative 64-bit budget")
+        args.extend(["--budget", str(budget)])
+    raw = spec.receipt() if request is None else None
+    data = json.loads(subprocess.check_output(args, input=raw))
+    if (data["request"] != spec.pin or data["parent"] != h.revision
+            or at is not None and data["revision"] != at):
+        raise ValueError("wrong request or journal boundary")
+    return data
 
 
 @dataclass(frozen=True)
@@ -1376,28 +1672,23 @@ class FreshRequest:
             cmd.extend(["--output", output])
         return [*cmd, "--", *args]
 
-    def status(self, request, *, at=None, directory=None):
-        """Inspect the selected prefix, including unconfirmed starts. Never launches work."""
+    def status(self, request=None, *, at=None, directory=None, budget=None):
+        """Check a file or this in-memory request against a journal prefix."""
         h = self.plan.original.history
-        args = [h._binary, "impact", "--request", request, self.pin, "--status", "--json"]
-        if directory is None:
-            directory = h._directory
-        if directory is not None:
-            args.extend(["--offline", directory])
-        if at is not None:
-            args.extend(["--at", _name(at)])
-        data = json.loads(subprocess.check_output(args))
-        if (data["schema"] != "itl-fresh-status/v1" or data["request"] != self.pin
-                or data["parent"] != h.revision or at is not None and data["revision"] != at
+        data = _request_status(h, self, request, at, directory, budget)
+        if (data.get("schema") != "itl-fresh-status/v1" or "interim" not in data
                 or sorted((s["turn"], s["attempt"]) for s in data["starts"]) != sorted(self.attempts.items())):
             raise ValueError("wrong request status")
         return data
 
-    def progress(self, request, *, at=None, directory=None):
+    def progress(self, request=None, *, at=None, directory=None):
         """Recheck the entire proposal with just the attempts recorded so far."""
+        status = self.status(request, at=at, directory=directory)
+        return self._progress(status, directory)
+
+    def _progress(self, status, directory):
         h = self.plan.original.history
         plan = h.check(self.plan.receipt(), expected=self.plan.question)
-        status = self.status(request, at=at, directory=directory)
         rows = status["starts"]
         end = status["revision"]
         if any(row["state"] == "conflict" for row in rows):
@@ -1423,15 +1714,34 @@ class FreshRequest:
             raise ValueError("interim consequences differ from replay")
         return FreshProgress(self.pin, end, outstanding, unconfirmed, starts, before, after, restored)
 
-    def check_progress(self, raw, request, *, at, directory=None):
+    def check_progress(self, raw, request=None, *, at, directory=None):
         result = self.progress(request, at=_name(at), directory=directory)
         if result.receipt() != raw:
             raise ValueError("experiment progress differs from replay")
         return result
 
+    def plan_next(self, budget, *, at=None, directory=None):
+        """Maximize the number of additional protected outcomes under a
+        remaining budget. Assume the selected inputs and matches succeed.
+        """
+        if budget is None:
+            raise ValueError("supply a remaining budget")
+        status = self.status(at=at, directory=directory, budget=budget)
+        progress = self._progress(status, directory)
+        return _next_experiments(self.plan, progress, budget, status["proposal"])
+
+    def check_next(self, raw, *, budget, at, directory=None):
+        result = self.plan_next(budget, at=_name(at), directory=directory)
+        if result.receipt() != raw:
+            raise ValueError("experiment proposal differs from replay")
+        return result
+
     def observe(self, *, at=None, directory=None):
         """Require this request at every selected start, even for failed attempts."""
-        result = self.plan.observe(self.attempts, at=at, directory=directory)
+        status = self.status(at=at, directory=directory)
+        if any(s["state"] != "recorded" for s in status["starts"]):
+            raise ValueError("expected every planned start under this request")
+        result = self.plan.observe(self.attempts, at=status["revision"], directory=directory)
         pin = self.pin
         if any(s.request != pin for s in result.starts.values()):
             raise ValueError("an attempt was not recorded under this request")
@@ -1482,6 +1792,187 @@ class FreshProgress:
                             starts=[asdict(s) for s in self.starts.values()], restored=self.restored,
                             before=sha256(self.before.receipt()).hexdigest(),
                             after=sha256(self.after.receipt()).hexdigest()))
+
+
+@dataclass(frozen=True)
+class Requirements:
+    """All new starts, the narrower set of required matches, and any barriers."""
+    starts: tuple[str, ...]
+    matches: tuple[str, ...]
+    blocked: tuple[tuple[str, str], ...]
+
+
+@dataclass(frozen=True)
+class NextExperiments:
+    """One conditional optimum, using original turn IDs throughout."""
+    progress: FreshProgress
+    budget: int
+    cost: int
+    minimum_for_gain: int | None
+    curve: tuple[tuple[int, int], ...]
+    selected: tuple[str, ...]
+    ready: tuple[str, ...]
+    potential: tuple[str, ...]
+    needs: MappingProxyType
+    plan: Isolation
+
+    def _proposal(self):
+        return dict(budget=self.budget, cost=self.cost, minimum_for_gain=self.minimum_for_gain,
+                    curve=self.curve, selected=self.selected, ready=self.ready,
+                    potential=self.potential, needs={k: asdict(v) for k, v in self.needs.items()})
+
+    def receipt(self):
+        return _encode(dict(schema="itl-next-experiments/v1", request=self.progress.request,
+                            revision=self.progress.revision, progress=sha256(self.progress.receipt()).hexdigest(),
+                            **self._proposal()))
+
+    def choose(self, *goals):
+        """Price a competing set of protected outcomes from this same head."""
+        requested = tuple(sorted(_names(goals)))
+        eligible = {k: row for k, row in self.needs.items() if row.starts and not row.blocked}
+        if not requested or len(set(requested)) != len(requested) or not set(requested) <= eligible.keys():
+            raise ValueError("choose distinct outcomes that still need work and have no blockers")
+        selected = {t for k in requested for t in eligible[k].starts}
+        matches = {t for k in requested for t in eligible[k].matches}
+        prices = dict(self.plan.costs)
+        cost = sum(prices[t] for t in selected)
+        if cost > self.budget:
+            raise ValueError(f"these outcomes require {cost} units, budget is {self.budget}")
+        pending = set(self.progress.outstanding)
+        ready = tuple(sorted(t for t in selected if all(
+            key.removeprefix("bytes/").removeprefix("receipt/") not in pending for key in self.plan._retained(t))))
+        covered = tuple(sorted(k for k, row in eligible.items() if matches.issuperset(row.matches)))
+        extra = tuple(sorted(k for k, row in eligible.items()
+                             if selected.issuperset(row.starts) and not matches.issuperset(row.matches)))
+        return ExperimentChoice(self.progress.request, self.progress.revision, self.budget, cost,
+                                requested, tuple(sorted(selected)), ready, tuple(sorted(matches)), covered, extra)
+
+    def check_choice(self, raw):
+        """Rebuild a peer's proposal against this independently checked offer."""
+        data = json.loads(raw)
+        if not isinstance(data, dict) or not isinstance(data.get("goals"), list):
+            raise ValueError("expected a list of requested outcomes")
+        choice = self.choose(*data["goals"])
+        if choice.receipt() != raw:
+            raise ValueError("returned choice differs from replay")
+        return choice
+
+
+@dataclass(frozen=True)
+class ExperimentChoice:
+    """Conditional on the listed matches. Extra gains require additional equalities."""
+    request: str
+    revision: str
+    budget: int
+    cost: int
+    goals: tuple[str, ...]
+    selected: tuple[str, ...]
+    ready: tuple[str, ...]
+    matches: tuple[str, ...]
+    potential: tuple[str, ...]
+    extra: tuple[str, ...]
+
+    def receipt(self):
+        # Preserve the full integer range when exchanging files with a browser.
+        return _encode(dict(asdict(self), schema="itl-experiment-choice/v1",
+                            cost=str(self.cost), budget=str(self.budget)))
+
+
+def _next_experiments(plan, progress, budget, proposal):
+    """Reconstruct the work from the returned comparison, independently
+    of the planner's launch graph, claimed gains and prerequisite lists.
+    """
+    h = plan.original.history
+    changed = set(progress.after.changed)
+    pending = set(progress.outstanding)
+    starts = set(plan.starts)
+    files = {"bytes/" + k: k for k in starts}
+    # Collapse single paths and joins that lead back to the same source.
+    # Thousands of protected checks in one chain then share the traversal.
+    source, joins = {}, {}
+    for key in h._order:
+        if key not in progress.after.affected:
+            continue
+        if key in changed or key in files:
+            source[key] = key
+            continue
+        causes = {source[p] for p in h.nodes[key].needs if p in source}
+        if len(causes) == 1:
+            source[key] = causes.pop()
+        else:
+            source[key] = key
+            joins[key] = causes
+    deps = {k: tuple((p, key.startswith("bytes/")) for key in plan._retained(k)
+                     if (p := key.removeprefix("bytes/").removeprefix("receipt/")) in starts)
+            for k in pending}
+
+    def trace(claim):
+        matches, required, blocked = set(), set(), set()
+
+        def returned(turn, *, match=False, file=False):
+            row = progress.starts[turn]
+            if row.outcome == "null":
+                blocked.add((turn, "unconfirmed attempt"))
+            elif row.support != "independent":
+                blocked.add((turn, row.support))
+            elif (match or file) and row.output not in ("same", "different"):
+                blocked.add((turn, "missing output"))
+            elif match and row.output == "different":
+                blocked.add((turn, "different output"))
+
+        # Follow only unresolved paths. Each planned producer is a
+        # direct edit, so every encountered file is independently needed.
+        todo = [source[k] for k in h.claims[claim].needs if k in source]
+        seen = set()
+        while todo:
+            key = todo.pop()
+            if key in seen:
+                continue
+            seen.add(key)
+            if key in changed:
+                blocked.add((key, "direct dependency"))
+            elif key in files:
+                turn = files[key]
+                if turn in pending:
+                    matches.add(turn)
+                else:
+                    returned(turn, match=True)
+            else:
+                todo.extend(joins[key])
+        # Paying for a producer does not require its file to match
+        # when only a downstream comparison uses the new file.
+        todo = list(matches)
+        while todo:
+            turn = todo.pop()
+            if turn in required:
+                continue
+            required.add(turn)
+            for prior, file in deps[turn]:
+                if prior in pending:
+                    todo.append(prior)
+                else:
+                    returned(prior, file=file)
+        return Requirements(tuple(sorted(required)), tuple(sorted(matches)), tuple(sorted(blocked)))
+
+    needs = {k: trace(k) for k in plan.preserve}
+    prices = dict(plan.costs)
+    eligible = {k: row.starts for k, row in needs.items() if row.starts and not row.blocked}
+    minimum = min((sum(prices[k] for k in row) for row in eligible.values()), default=None)
+    curve = _spending_curve(((row, 1) for row in eligible.values()), budget, prices)
+    chosen = set(proposal["selected"])
+    if not chosen <= pending:
+        raise ValueError("a proposed experiment already has a recorded attempt")
+    potential = tuple(k for k, row in eligible.items() if chosen.issuperset(row))
+    actions = {t for k in potential for t in needs[k].starts}
+    cost = sum(prices[k] for k in actions)
+    if actions != chosen or curve[-1] != (cost, len(potential)):
+        raise ValueError("proposed starts miss the budget optimum")
+    selected = tuple(k for k in plan.starts if k in actions)
+    ready = tuple(k for k in selected if all(p not in pending for p, _ in deps[k]))
+    result = NextExperiments(progress, budget, cost, minimum, curve, selected, ready, potential, MappingProxyType(needs), plan)
+    if _encode(result._proposal()) != _encode(proposal):
+        raise ValueError("experiment budget differs from replay")
+    return result
 
 
 @dataclass(frozen=True)
@@ -1715,28 +2206,53 @@ def _curve(history, groups, limit):
                     row.append(i)
                 mask -= bit
 
+    return _spending_curve(((tuple(row), len(group)) for group, row in zip(groups, rows, strict=True)), limit)
+
+
+def _spending_curve(items, limit, prices=None):
+    """Independently check each improvement, counting shared costs once."""
+    return _alternative_curve((((row,), value) for row, value in items), limit, prices)
+
+
+def _alternative_curve(items, limit, prices):
+    def charge(keys):
+        return len(keys) if prices is None else sum(prices[k] for k in keys)
     blocks = defaultdict(int)
-    for group, row in zip(groups, rows, strict=True):
-        if len(row) <= limit:
-            blocks[tuple(row)] += len(group)
-    if all(len(row) <= 1 for row in blocks):
-        from itertools import accumulate
-        free = blocks.pop((), 0)
-        return tuple(enumerate(accumulate(sorted(blocks.values(), reverse=True)[:limit], initial=free)))
-    last = {claim: row for row in sorted(blocks) for claim in row}
+    for menu, value in items:
+        feasible = tuple(row for row in menu if charge(row) <= limit)
+        if feasible:
+            blocks[feasible] += value
+    if all(len(m) == 1 and len(m[0]) <= 1 for m in blocks):
+        paid = [(charge(m[0]), -n) for m, n in blocks.items() if m[0]]
+        if len({c for c, _ in paid}) <= 1 or len({n for _, n in paid}) <= 1:
+            spent, value = 0, blocks.get(((),), 0)
+            curve = [(spent, value)]
+            for price, negative in sorted(paid):
+                spent += price
+                if spent > limit:
+                    break
+                value -= negative
+                curve.append((spent, value))
+            return tuple(curve)
+    last = {key: menu for menu in sorted(blocks) for row in menu for key in row}
     states = {(0, frozenset()): 0}
-    for row, value in sorted(blocks.items()):
+    for menu, value in sorted(blocks.items()):
         new = {}
-        hits = frozenset(row)
-        finished = frozenset(k for k in row if last[k] == row)
+        choices = [frozenset(row) for row in menu]
+        finished = frozenset(k for row in choices for k in row if last[k] == menu)
         for (spent, retained), score in states.items():
             without = spent, retained - finished
             new[without] = max(new.get(without, 0), score)
-            cost = spent + len(hits - retained)
-            if cost <= limit:
-                taking = cost, (retained | hits) - finished
-                new[taking] = max(new.get(taking, 0), score + value)
-        states = new
+            for hits in choices:
+                cost = spent + charge(hits - retained)
+                if cost <= limit:
+                    taking = cost, (retained | hits) - finished
+                    new[taking] = max(new.get(taking, 0), score + value)
+        best = {}
+        states = {}
+        for key in sorted(new, key=lambda state: state[0]):
+            if new[key] > best.get(key[1], -1):
+                states[key] = best[key[1]] = new[key]
     curve = []
     for (cost, _), benefit in sorted(states.items()):
         if not curve or curve[-1][1] < benefit:
@@ -1858,10 +2374,9 @@ class Impact:
         """Cheapest set of independently matching outputs that could protect every claim.
 
         Prices are positive integer units. This asks what to observe, never
-        predicts success and never grants support. Use a forecast without transfers.
+        predicts success and never grants support. Already verified transfers
+        need no further work. Prices offer new independent observations.
         """
-        if self.replacements:
-            raise ValueError("plan on a forecast before selecting replacements")
         if budget is not None and (type(budget) is not int or budget < 0):
             raise ValueError("budget must be a nonnegative integer")
         h = self.history
@@ -1875,12 +2390,18 @@ class Impact:
             if key in self.incomplete:
                 raise ValueError(f"output {key} lacks reusable reference bytes")
         forecast = self.receipt()
-        h.check(forecast)
         assumption = sha256(forecast).hexdigest(), tuple(sorted(prices.items()))
         query = dict(changed=h._indices(self.changed), withheld=h._indices(self.withheld),
                      costs=[[h._ids[k], price] for k, price in assumption[1]],
                      protect=h._indices(sorted(targets)))
-        raw = h._send(dict(plan=query))["plan"]
+        packet = dict(plan=query)
+        if self.replacements:
+            packet["replacements"] = [h._indices(p) for p in self.replacements]
+        # A returned fresh comparison owns a closed trial. Reuse an open
+        # index when possible, otherwise reopen just for this question.
+        with h._using():
+            h.check(forecast)
+            raw = h._send(packet)["plan"]
         # An empty primary set is a gap in claim binding, independent of
         # whether every context path can be covered.
         if raw is None or any(not h.claims[k].evidence for k in keys):
@@ -1944,6 +2465,8 @@ class Impact:
             return affected, first, missing
 
         affected, first, missing = replay(set())
+        if len(dict(self.replacements)) != len(self.replacements):
+            raise ValueError("provide only one replacement per target")
         same, different = [], []
         for a, b in self.replacements:
             if (nodes[a].kind != "artifact" or nodes[b].kind != "artifact"
@@ -1959,23 +2482,70 @@ class Impact:
             ready = _supported(needs, missing.union(self.changed))
             if any(b not in ready for _, b in self.replacements):
                 raise ValueError("replacement evidence is affected or circular")
-        if same:
-            affected, first, missing = replay(dict(same))
-        for k, source in self.replacements:
+        supplies = dict(same)
+        if supplies:
+            affected, first, missing = replay(supplies)
+        for k, _ in self.replacements:
             if not affected.isdisjoint(nodes[k].needs):
                 continue
-            # A later match may supply an earlier replacement. Reverting
-            # just that later edge must then break its own justification.
-            if (k, source) in same:
-                without = {i: row.needs for i, row in nodes.items()}
-                without.update({a: (b,) for a, b in same if a != k})
-                if k not in _supported(without, missing.union(self.changed)):
-                    continue
-            raise ValueError("no remaining path to replacement")
+            # Every original prerequisite here is supported. Reinstating
+            # just those edges can lose that support only by creating a
+            # cycle back to k in the already grounded witness.
+            if k not in supplies:
+                raise ValueError("no remaining path to replacement")
+            todo, seen = list(nodes[k].needs), set()
+            while todo:
+                key = todo.pop()
+                if key == k:
+                    break
+                if key not in seen:
+                    seen.add(key)
+                    todo.extend((supplies[key],) if key in supplies else nodes[key].needs)
+            else:
+                raise ValueError("no remaining path to replacement")
         if (affected != self.affected or first != self.first or missing != self.incomplete
                 or tuple(same) != self.transferred or tuple(different) != self.different):
             raise ValueError("incremental comparison differs from full replay")
         return self
+
+
+@dataclass(frozen=True)
+class Reuse:
+    """A checked fork with a declared set of permitted file substitutions."""
+    impact: Impact
+    matches: tuple[tuple[str, str], ...]
+
+    def _inputs(self):
+        r = self.impact
+        return dict(schema="itl-reuse/v1", parent=r.history.pin, changed=r.changed,
+                    withheld=r.withheld, matches=self.matches)
+
+    @property
+    def question(self):
+        return sha256(_encode(self._inputs())).hexdigest()
+
+    def receipt(self):
+        return _encode(dict(self._inputs(), transferred=self.impact.transferred,
+                            comparison=sha256(self.impact.receipt()).hexdigest()))
+
+    def reasons(self):
+        """Report each alternative against the final supported observations."""
+        r = self.impact
+        used, edited = set(r.transferred), set(r.changed)
+        for a, b in self.matches:
+            if (a, b) in used:
+                state = "used"
+            elif a in r.incomplete:
+                state = "incomplete reference"
+            elif a in edited:
+                state = "direct edit"
+            elif b in r.incomplete:
+                state = "incomplete source"
+            elif b in r.affected:
+                state = "changed source"
+            else:
+                state = "unneeded"
+            yield a, b, state
 
 
 @dataclass(frozen=True)
@@ -2004,6 +2574,7 @@ class MatchPlan:
 def _unprotected(impact, keys, cuts):
     """Conditional propagation, kept separate from all observation receipts."""
     h = impact.history
+    cuts = set(cuts).union(a for a, _ in impact.transferred)
     # One witness for a missing input or an uncovered edit. A local edit
     # remains an independent obstacle if an earlier difference is covered.
     via = dict.fromkeys(impact.changed)
@@ -2046,11 +2617,14 @@ def _check_minimum(impact, prices, targets, outputs, cost, flow, *, edges=None):
     charged = defaultdict(int)
     incoming, outgoing = defaultdict(int), defaultdict(int)
     changes = set(impact.changed)
+    credited = {a for a, _ in impact.transferred}
+    if not credited.isdisjoint(outputs):
+        raise ValueError("verified transfers cannot be charged again")
     parents = {}
     for a, b, amount in flow:
         if b not in parents:
             parents[b] = set(impact.history.nodes[b].needs)
-        if a not in parents[b] or type(amount) is not int or amount <= 0:
+        if b in credited or a not in parents[b] or type(amount) is not int or amount <= 0:
             raise ValueError("invalid flow edge")
         outgoing[a] += amount
         incoming[b] += amount
@@ -2193,6 +2767,276 @@ def _single_gains(forecast, keys, outputs):
 
 
 @dataclass(frozen=True)
+class Supply:
+    """An experiment to reproduce one file from already supported inputs."""
+    output: str
+    cost: int
+    needs: tuple[str, ...] = ()
+
+    def __post_init__(self):
+        _name(self.output)
+        if type(self.cost) is not int or not 0 < self.cost < 2**32:
+            raise ValueError("use positive 32-bit integer costs")
+        inputs = tuple(sorted(_names(self.needs)))
+        if len(set(inputs)) != len(inputs):
+            raise ValueError("list each required input once")
+        object.__setattr__(self, "needs", inputs)
+
+    def blocked_by(self, forecast):
+        """Edited or incomplete observations that would disqualify this source."""
+        forecast.history._indices(self.needs)
+        return tuple(k for k in self.needs if k in forecast.affected or k in forecast.incomplete)
+
+
+def _provisions(forecast, offers, selected):
+    return {offers[k].output for k in selected if not offers[k].blocked_by(forecast)} - forecast.incomplete
+
+
+def _alternatives(f, keys, prices, offers, budget):
+    """Rebuild minimal sufficient sets from the original parent lists.
+    Only traverse complete reopened claims, stopping at each direct edit.
+    """
+    h = f.history
+    claims = [h.claims[k].needs for k in keys if f.status(k) == "reopened"
+              and h.claims[k].evidence and f.incomplete.isdisjoint(h.claims[k].needs)]
+    changes = set(f.changed)
+    todo = [v for roots in claims for v in roots]
+    relevant = set()
+    while todo:
+        key = todo.pop()
+        if key in relevant or key not in f.affected:
+            continue
+        relevant.add(key)
+        if key not in changes:
+            todo.extend(h.nodes[key].needs)
+    available = defaultdict(list)
+    for name, procedure in offers.items():
+        if procedure.cost <= budget and not procedure.blocked_by(f):
+            available[procedure.output].append(frozenset([name]))
+    options = {}
+    work = 8_000_000
+
+    def together(needs):
+        nonlocal work
+        result = None
+        inputs = (options[k] for k in needs if k in options)
+        for other in sorted(inputs, key=len):
+            if other is result:
+                continue
+            if result is None:
+                result = other
+            elif not other or not result:
+                return ()
+            else:
+                # Keep this independent of the order in which the Rust
+                # index encounters children. Reduce by inclusion after union.
+                work -= sum(map(len, result)) * len(other) + sum(map(len, other)) * len(result)
+                if work < 0:
+                    raise ValueError("too many alternatives for independent replay")
+                merged = set()
+                for left in result:
+                    for right in other:
+                        combined = left | right
+                        if sum(prices[k] for k in combined) <= budget:
+                            merged.add(combined)
+                minimal = []
+                for candidate in sorted(merged, key=len):
+                    work -= len(minimal)
+                    if work < 0:
+                        raise ValueError("too many alternatives for independent replay")
+                    if not any(smaller < candidate for smaller in minimal):
+                        minimal.append(candidate)
+                result = tuple(minimal)
+        return result or ()
+
+    for k in h._order:
+        if k in relevant:
+            required = () if k in changes else together(h.nodes[k].needs)
+            if k in available:
+                required += tuple(available[k])
+            options[k] = required
+    for roots in claims:
+        if menu := together(roots):
+            yield tuple(sorted(tuple(sorted(option)) for option in menu))
+
+
+def _preview(forecasts, keys, offers, selected):
+    selected = set(_names(selected))
+    if not selected <= offers.keys():
+        raise ValueError("select only offered experiments")
+    result = {}
+    for name, f in forecasts.items():
+        remaining = set(_unprotected(f, keys, _provisions(f, offers, selected))[0])
+        result[name] = tuple(k for k in keys if k not in remaining and f.status(k) == "reopened")
+    return result
+
+
+def _coverage(forecasts, preserve):
+    result = dict(total=len(forecasts) * len(preserve), supported=0, reopened=0, unknown=0, incomplete=0)
+    for f in forecasts.values():
+        for k in preserve:
+            result[f.status(k)] += 1
+            c = f.history.claims[k]
+            result["incomplete"] += not c.evidence or not f.incomplete.isdisjoint(c.needs)
+    return result
+
+
+@dataclass(frozen=True)
+class Allocation:
+    """One optimum and every improvement up to the stated budget."""
+    history: History
+    forecasts: MappingProxyType
+    preserve: tuple[str, ...]
+    costs: MappingProxyType
+    budget: int
+    selected: tuple[str, ...]
+    curve: tuple[tuple[int, int], ...]
+    potential: MappingProxyType
+    offers: MappingProxyType
+    _named: bool
+
+    @property
+    def outputs(self):
+        """Unique target files of the selected experiments."""
+        return tuple(sorted({self.offers[k].output for k in self.selected}))
+
+    @property
+    def cost(self):
+        return self.curve[-1][0]
+
+    @property
+    def gain(self):
+        return self.curve[-1][1]
+
+    def preview(self, *selected):
+        """Check any offered combination by name, even one above budget."""
+        return _preview(self.forecasts, self.preserve, self.offers, selected)
+
+    def remaining(self, proposal, claim):
+        """First uncovered path under the proposal if every selected file matches."""
+        if claim not in self.preserve:
+            raise ValueError("select a protected claim")
+        f = self.forecasts[proposal]
+        _, reason, path = _unprotected(f, [claim], _provisions(f, self.offers, self.selected))
+        return reason, path
+
+    def summary(self):
+        """The incomplete count overlaps reopened and unknown pairs."""
+        return dict(_coverage(self.forecasts, self.preserve), potential=self.gain)
+
+    def prepare(self, attempts=None, *, instructions=None):
+        """Pin one new invocation per selected method. Optional instruction
+        digests are private. Only the request hash enters the start marker.
+        """
+        from secrets import token_hex
+        h = self.history
+        if (not h._local and h._projection is None) or not self.selected:
+            raise ValueError("prepare a nonempty selection from a local history or trial")
+        with h._using():
+            plan = h.check(self.receipt(), expected=self.question)
+        pairs = ({k: token_hex(16) for k in plan.selected} if attempts is None else dict(attempts))
+        if (pairs.keys() != set(plan.selected) or len(set(pairs.values())) != len(pairs)
+                or not all(re.fullmatch("[0-9a-f]{32}", _name(v)) for v in pairs.values())):
+            raise ValueError("supply one distinct new invocation ID per selected method")
+        pins = {} if instructions is None else dict(instructions)
+        if (not pins.keys() <= pairs.keys()
+                or not all(re.fullmatch("[0-9a-f]{64}", _name(v)) for v in pins.values())):
+            raise ValueError("supply an instruction SHA-256 only for selected methods")
+        for k in plan.selected:
+            offer = plan.offers[k]
+            if len(offer.needs) > 4092:
+                raise ValueError(f"too many dependencies for one start at {k}")
+            for source in offer.needs:
+                # A pick may have seen only a start. --uses refers to the
+                # completion even when the projection names it separately.
+                if "receipt/" + source in h.nodes:
+                    raise ValueError(f"use receipt/{source} to require the completed attempt")
+        req = SupplyRequest(plan, MappingProxyType(pairs), MappingProxyType(pins))
+        if len(req.receipt()) > 1024 * 1024:
+            raise ValueError("request exceeds 1 MiB")
+        # The journal checks all record IDs at the parent, including sessions
+        # and starts outside a narrower trial's projected inventory.
+        status = req.status(at=h.revision)
+        if any(s["state"] != "unrecorded" for s in status["starts"]):
+            raise ValueError("attempt ID already used in the parent journal")
+        return req
+
+    def request(self, raw, *, expected):
+        """Restore a separately pinned request against this allocation."""
+        if len(raw) > 1024 * 1024 or sha256(raw).hexdigest() != expected:
+            raise ValueError("request exceeds 1 MiB or differs from its expected pin")
+        data = json.loads(raw)
+        if (not isinstance(data, dict) or data.get("schema") != "itl-supply-request/v1"
+                or data.get("allocation") != sha256(self.receipt()).hexdigest()
+                or data.get("parent") != self.history.revision):
+            raise ValueError("expected a request for this allocation")
+        try:
+            rows = dict(zip(self.selected, data["attempts"], strict=True))
+            attempts = {k: row["attempt"] for k, row in rows.items()}
+            pins = {k: row["instructions"] for k, row in rows.items() if "instructions" in row}
+            req = self.prepare(attempts, instructions=pins)
+        except (KeyError, TypeError) as exc:
+            raise ValueError("invalid supply request") from exc
+        if req.receipt() != raw:
+            raise ValueError("supply request differs from replay")
+        return req
+
+    def observe(self, attempts, *, at=None, directory=None):
+        """Check later local invocations by selected experiment name.
+
+        An omitted attempt earns no credit. Recheck the original allocation
+        at a later head to include outstanding results.
+        """
+        with self.history._using() as h:
+            plan = h.check(self.receipt(), expected=self.question)
+        ids = dict(sorted((_name(k), _name(v)) for k, v in attempts.items()))
+        if not ids or not ids.keys() <= set(plan.selected) or len(set(ids.values())) != len(ids):
+            raise ValueError("supply distinct later invocation IDs for selected experiments")
+        with h.trial(ids.values(), directory, at=at) as trial:
+            branch = trial.branch
+            if branch.claims != h.claims or any(branch.nodes[k] != node for k, node in h.nodes.items()):
+                raise ValueError("experiment changes the original inventory, review the new history")
+            steps = {s["invocation"]: s for s in branch._projection["steps"]}
+            evidence = {}
+            for k, i in ids.items():
+                if i in branch.choices:
+                    raise ValueError("expected an invocation for each experiment")
+                step = steps[i]
+                evidence[k] = Attempt(i, tuple(sorted(branch.nodes[i].needs)),
+                                      _encode(step["outcome"]).decode(), step["gap"],
+                                      step["output"] is not None)
+            results = {k: _returns(plan, k, branch, evidence) for k in plan.forecasts}
+        return AllocationReview(plan, trial, MappingProxyType(evidence), MappingProxyType(results))
+
+    def check(self, receipt, *, attempts, at, directory=None):
+        """Reconstruct a return from a separately selected mapping and head."""
+        result = self.observe(attempts, at=_name(at), directory=directory)
+        if result.receipt() != receipt:
+            raise ValueError("allocation return differs from replay")
+        return result
+
+    def _inputs(self):
+        rows = [(k, f.changed, f.withheld, f.replacements) for k, f in self.forecasts.items()]
+        if self._named:
+            return dict(schema="itl-allocation/v2", parent=self.history.pin, forecasts=rows, preserve=self.preserve,
+                        offers={k: asdict(v) for k, v in self.offers.items()}, budget=self.budget)
+        return dict(schema="itl-allocation/v1", parent=self.history.pin, forecasts=rows,
+                    preserve=self.preserve, costs=dict(self.costs), budget=self.budget)
+
+    @property
+    def question(self):
+        return sha256(_encode(self._inputs())).hexdigest()
+
+    def receipt(self):
+        comparisons = {k: sha256(f.receipt()).hexdigest() for k, f in self.forecasts.items()}
+        data = self._inputs()
+        if self._named:
+            data["selected"] = self.selected
+        return _encode(dict(data, comparisons=comparisons, curve=self.curve,
+                            outputs=self.outputs, potential=dict(self.potential), summary=self.summary()))
+
+
+@dataclass(frozen=True)
 class Opportunity:
     output: str
     cost: int
@@ -2221,14 +3065,11 @@ class Comparison:
 
     def preview(self, *outputs):
         """Reopened protected claims that would regain support if these outputs matched."""
-        cuts = set(_names(outputs))
-        if not cuts <= self.costs.keys():
-            raise ValueError("select only offered experiments")
-        result = {}
-        for name, f in self.forecasts.items():
-            remaining = set(_unprotected(f, self.preserve, cuts - f.incomplete)[0])
-            result[name] = tuple(k for k in self.preserve if k not in remaining and f.status(k) == "reopened")
-        return result
+        return _preview(self.forecasts, self.preserve, {k: Supply(k, v) for k, v in self.costs.items()}, outputs)
+
+    def allocate(self, budget):
+        """Maximize gains across the same forecasts under a common budget."""
+        return self.history.allocate(self.forecasts, preserve=self.preserve, costs=self.costs, budget=budget)
 
     def observe(self, trial, *, output=None, replace=None):
         """Offer later outputs to every proposal. Map old files to new invocation IDs."""
@@ -2288,6 +3129,10 @@ def _observe(branch, before, replacements):
     query = dict(changed=branch._indices(before.changed), withheld=branch._indices(before.withheld),
                  replacements=[branch._indices(p) for p in pairs])
     raw = branch._send(dict(offers=query))
+    return _verify_offers(branch, before, replacements, raw)
+
+
+def _verify_offers(branch, before, replacements, raw):
     used = tuple(sorted((branch._keys[a], branch._keys[b]) for field in ("transferred", "different")
                         for a, b in raw[field]))
     after = branch._impact(raw, before.changed, before.withheld, used).verify()
@@ -2308,7 +3153,8 @@ def _observe(branch, before, replacements):
         else:
             state = "matched" if branch.nodes[old].sha256 == branch.nodes[new].sha256 else "different"
         states[old] = state
-    expected = tuple((a, b) for a, b in replacements.items() if states[a] in ("matched", "different", "supports source"))
+    expected = tuple(sorted((a, b) for a, b in replacements.items()
+                            if states[a] in ("matched", "different", "supports source")))
     if expected != used:
         raise ValueError("experiment offers differ from replay")
     return after, states
@@ -2334,6 +3180,13 @@ class Update:
     offers: MappingProxyType
     results: MappingProxyType
 
+    def allocate(self, budget, *, costs=None, offers=None):
+        """Price new offers, preserving each verified transfer."""
+        h = self.trial.branch
+        with h._using():
+            return h.allocate({k: r.after for k, r in self.results.items()}, preserve=self.study.preserve,
+                              costs=costs, offers=offers, budget=budget)
+
     @property
     def output(self):
         return next(iter(self.offers)) if len(self.offers) == 1 else None
@@ -2354,3 +3207,263 @@ class Update:
             for k, r in self.results.items():
                 data["results"][k]["statuses"] = dict(r.statuses)
         return _encode(data)
+
+
+@dataclass(frozen=True)
+class Attempt:
+    """Direct observations from a local invocation. The command stays private."""
+    id: str
+    needs: tuple[str, ...]
+    outcome: str
+    gap: bool
+    output: bool
+
+
+def _returns(plan, proposal, branch, evidence):
+    """Independently qualify each method from its declared prerequisites.
+    Rust instead sees the actual source and follows its dependencies.
+    """
+    before = plan.forecasts[proposal]
+    statuses, candidates, winners = {}, {}, {}
+    for k in plan.selected:
+        offer = plan.offers[k]
+        target = offer.output
+        attempt = evidence.get(k)
+        if attempt is None:
+            status = "not submitted"
+        elif attempt.needs != offer.needs:
+            status = "input mismatch"
+        elif attempt.gap or attempt.outcome == "null":
+            status = "incomplete source"
+        elif not attempt.output:
+            status = "missing output"
+        else:
+            source = "bytes/" + attempt.id
+            candidates[k] = (target, source)
+            if target in before.incomplete:
+                status = "incomplete reference"
+            elif target not in before.affected:
+                status = "unaffected"
+            elif not before.incomplete.isdisjoint(offer.needs):
+                status = "incomplete source"
+            elif not before.affected.isdisjoint(offer.needs):
+                status = "changed source"
+            elif branch.nodes[source].sha256 == branch.nodes[target].sha256:
+                status = "matched"
+            else:
+                status = "different"
+        statuses[k] = status
+    for state in ("matched", "different"):
+        for k, (target, source) in candidates.items():
+            if statuses[k] == state:
+                winners.setdefault(target, source)
+    edit = dict(changed=branch._indices(before.changed), withheld=branch._indices(before.withheld),
+                replacements=[branch._indices(p) for p in before.replacements])
+    raw = branch._send(dict(forecast=edit, returns=[branch._indices(p) for p in candidates.values()]))
+    if raw["statuses"] != [statuses[k] for k in candidates]:
+        raise ValueError("experiment eligibility differs from replay")
+    # Validate the surviving witnesses against the original edit. Bringing
+    # in a better source may supersede a difference or an old transfer.
+    original = branch.fork(before.changed, withhold=before.withheld).verify()
+    after, _ = _verify_offers(branch, original, dict(before.replacements) | winners, raw["after"])
+    reopened = [k for k in plan.preserve if before.status(k) == "reopened"]
+    restored = tuple(k for k in reopened if after.status(k) == "supported")
+    unknown = tuple(k for k in reopened if after.status(k) == "unknown")
+    cuts = {a for k, (a, _) in candidates.items() if statuses[k] == "matched"}
+    blocked = set(_unprotected(before, plan.preserve, cuts)[0])
+    if (restored != tuple(k for k in reopened if k not in blocked)
+            or not set(restored) <= set(plan.potential[proposal])
+            or any(after.status(k) != "supported" for k in plan.preserve if before.status(k) == "supported")):
+        raise ValueError("returned support differs from the qualified matches")
+    return Observation(MappingProxyType(statuses), after, restored, unknown)
+
+
+@dataclass(frozen=True)
+class AllocationReview:
+    """Support recovered under the selected procedures, one row per proposal."""
+    plan: Allocation
+    trial: Trial
+    attempts: MappingProxyType
+    results: MappingProxyType
+
+    @property
+    def gain(self):
+        return sum(len(r.restored) for r in self.results.values())
+
+    @property
+    def missed(self):
+        """Protected pairs the selected methods could have restored but didn't."""
+        return {k: tuple(sorted(set(self.plan.potential[k]) - set(r.restored))) for k, r in self.results.items()}
+
+    def summary(self):
+        counts = _coverage({k: r.after for k, r in self.results.items()}, self.plan.preserve)
+        return dict(counts, restored=self.gain, missed=self.plan.gain - self.gain)
+
+    @property
+    def transfers(self):
+        """Every substitution used before or after these returns."""
+        pairs = {p for row in self.results.values() for p in row.after.transferred}
+        pairs.update(p for row in self.plan.forecasts.values() for p in row.transferred)
+        return tuple(sorted(pairs))
+
+    def reuse(self, changed, *, withhold=()):
+        """Which of these file transfers could we make under another edit?"""
+        with self.trial.branch._using() as h:
+            return h.reuse(changed, matches=self.transfers, withhold=withhold)
+
+    def allocate(self, budget, *, costs=None, offers=None):
+        """Ask a new question with these returns available as evidence."""
+        with self.trial.branch._using() as h:
+            return h.allocate({k: r.after for k, r in self.results.items()}, preserve=self.plan.preserve,
+                              costs=costs, offers=offers, budget=budget)
+
+    def receipt(self):
+        t = self.trial
+        return _encode(dict(schema="itl-allocation-return/v1", allocation=sha256(self.plan.receipt()).hexdigest(),
+                            revision=t.branch.revision, inventory=t.branch.pin, evidence=t.evidence,
+                            updated=t.updated, excluded_starts=t.excluded_starts,
+                            attempts={k: asdict(a) for k, a in self.attempts.items()},
+                            results={k: dict(statuses=dict(r.statuses), restored=r.restored, unknown=r.unknown,
+                                             comparison=sha256(r.after.receipt()).hexdigest())
+                                     for k, r in self.results.items()},
+                            missed=self.missed, summary=self.summary()))
+
+
+@dataclass(frozen=True)
+class SupplyRequest:
+    """A checked allocation with a stable attempt for every chosen method."""
+    plan: Allocation
+    attempts: MappingProxyType
+    instructions: MappingProxyType
+
+    def _launch(self, method):
+        offer = self.plan.offers[method]
+        row = dict(attempt=self.attempts[method], output=offer.output.removeprefix("bytes/"),
+                   inputs=[k[6:] for k in offer.needs if k.startswith("bytes/")],
+                   uses=sorted(k.removeprefix("receipt/") for k in offer.needs if not k.startswith("bytes/")))
+        if method in self.instructions:
+            row["instructions"] = self.instructions[method]
+        return row
+
+    def receipt(self):
+        # Row order binds the assignment even if two methods use identical
+        # files. Arbitrary method names stay inside the allocation digest.
+        return _encode(dict(schema="itl-supply-request/v1", parent=self.plan.history.revision,
+                            allocation=sha256(self.plan.receipt()).hexdigest(),
+                            attempts=[self._launch(k) for k in self.plan.selected]))
+
+    @property
+    def pin(self):
+        return sha256(self.receipt()).hexdigest()
+
+    def command(self, method, argv, *, request, output, files=None, instructions=None):
+        """Construct argv for the worker. Key files by producer ID."""
+        if method not in self.attempts or isinstance(argv, (str, bytes)) or not (args := list(argv)):
+            raise ValueError("supply a selected method and a nonempty program argument list")
+        launch = self._launch(method)
+        files = {} if files is None else files
+        if set(files) != set(launch["inputs"]):
+            raise ValueError(f"supply files for these producers {launch['inputs']}")
+        if output is None or (instructions is not None) != (method in self.instructions):
+            raise ValueError("supply a new output and exactly the requested instructions")
+        cmd = [self.plan.history._binary, "run", "--request", request, self.pin, "--once", self.attempts[method]]
+        for k in launch["uses"]:
+            cmd.extend(["--uses", k])
+        for k in launch["inputs"]:
+            cmd.extend(["--input", k, files[k]])
+        if instructions is not None:
+            cmd.extend(["--instructions", instructions])
+        return [*cmd, "--output", output, "--", *args]
+
+    def status(self, request=None, *, at=None, directory=None):
+        """Inspect local reservations without attaching results or executing work."""
+        data = _request_status(self.plan.history, self, request, at, directory)
+        if (data.get("schema") != "itl-supply-status/v1"
+                or data["allocation"] != sha256(self.plan.receipt()).hexdigest()):
+            raise ValueError("wrong supply request status")
+        for k, s in zip(self.plan.selected, data["starts"], strict=True):
+            expected = self._launch(k)
+            expected["instructions"] = k in self.instructions
+            if _encode(expected) != _encode({field: s[field] for field in expected}):
+                raise ValueError("attempt declarations differ from the supply request")
+        return data
+
+    def progress(self, request=None, *, at=None, directory=None):
+        """Check all recorded returns against the same pinned parent."""
+        status = self.status(request, at=at, directory=directory)
+        end = status["revision"]
+        rows = dict(zip(self.plan.selected, status["starts"], strict=True))
+        states = {k: s["state"] for k, s in rows.items()}
+        if "conflict" in states.values():
+            raise ValueError("conflicting attempt, inspect request status")
+        pairs = {k: self.attempts[k] for k, state in states.items() if state != "unrecorded"}
+        review = None
+        if pairs:
+            review = self.plan.observe(pairs, at=end, directory=directory)
+            steps = {s["invocation"]: s for s in review.trial.branch._projection["steps"]}
+            pin = self.pin
+            for k, a in review.attempts.items():
+                step = steps[a.id]
+                state = ("pending" if a.outcome == "null" else "incomplete" if a.gap else
+                         "failed" if a.outcome != '{"Exit":0}' else "complete" if a.output else "incomplete")
+                if (step.get("request") != pin or step.get("conversation") is not None
+                        or a.needs != self.plan.offers[k].needs or state != states[k]
+                        or a.outcome != _encode(rows[k]["outcome"]).decode()
+                        or a.gap is not rows[k]["gap"] or a.output is not rows[k]["observed"]):
+                    raise ValueError("attempt status differs from replay")
+        return SupplyProgress(self, end, MappingProxyType(states), review)
+
+    def check_progress(self, raw, request=None, *, at, directory=None):
+        result = self.progress(request, at=_name(at), directory=directory)
+        if result.receipt() != raw:
+            raise ValueError("supply progress differs from replay")
+        return result
+
+
+@dataclass(frozen=True)
+class SupplyProgress:
+    request: SupplyRequest
+    revision: str
+    states: MappingProxyType
+    review: AllocationReview | None
+
+    @property
+    def outstanding(self):
+        return tuple(k for k, state in self.states.items() if state == "unrecorded")
+
+    @property
+    def unconfirmed(self):
+        return tuple(k for k, state in self.states.items() if state == "pending")
+
+    def receipt(self):
+        return _encode(dict(schema="itl-supply-progress/v1", request=self.request.pin, revision=self.revision,
+                            states=dict(self.states), review=sha256(self.review.receipt()).hexdigest() if self.review else None))
+
+    def export(self):
+        """Private review data for independent replay alongside a snapshot."""
+        plan = self.request.plan
+        return _encode(dict(schema="itl-supply-review/v1", allocation=plan.history._packet(plan),
+                            request=json.loads(self.request.receipt()), progress=json.loads(self.receipt())))
+
+    @classmethod
+    def replay(cls, raw, *, directory, expected, at, binary="itl"):
+        """Check this review against the prelaunch request pin and later journal head."""
+        try:
+            data = json.loads(raw)
+            if (not isinstance(data, dict) or data.get("schema") != "itl-supply-review/v1"
+                    or not re.fullmatch("[0-9a-f]{64}", _name(at)) or data["progress"]["revision"] != at
+                    or data["progress"]["request"] != expected
+                    or sha256(_encode(data["request"])).hexdigest() != expected
+                    or sha256(_encode(data["allocation"]["result"])).hexdigest() != data["request"]["allocation"]):
+                raise ValueError("expected a review for this request and revision")
+            a = data["allocation"]
+            _, plan = History._unpack(a, directory, a["question"], binary)
+            if not isinstance(plan, Allocation):
+                raise ValueError("expected a file allocation")
+            request = plan.request(_encode(data["request"]), expected=expected)
+            result = request.check_progress(_encode(data["progress"]), at=at)
+        except (KeyError, TypeError, AttributeError, RecursionError, subprocess.CalledProcessError) as exc:
+            raise ValueError("invalid supply review or missing journal evidence") from exc
+        if result.export() != raw:
+            raise ValueError("supply review differs from replay")
+        return result

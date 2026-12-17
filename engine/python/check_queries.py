@@ -169,6 +169,205 @@ def check_isolation(binary):
         assert hidden.handoffs("new") == ("winner",)
 
 
+def check_supplies(binary):
+    """A guarded batch can select two ways to rebuild the same file."""
+    from itl import Supply, _encode
+    from pathlib import Path
+
+    def out(*args):
+        return subprocess.check_output([binary, *args], text=True, stderr=subprocess.PIPE).strip()
+
+    def record(*args):
+        key = out("id")
+        out("run", "--once", key, *args, "--", "true")
+        return key
+
+    def blocked(cmd):
+        before = out("impact", "--head")
+        assert subprocess.run(cmd, capture_output=True).returncode == 2
+        assert not Path("launched").exists() and out("impact", "--head") == before
+
+    # One producer was still running when a pick observed it. A dependency
+    # on the eventual exit is different from a dependency on the start.
+    a = record("--output", "tracked")
+    b = out("id")
+    with subprocess.Popen([binary, "run", "--once", b, "--output", "tracked",
+                           "--", "sh", "-c", "echo ready; read x"], stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, text=True) as child:
+        assert child.stdout.readline().strip() == "ready"
+        pick = out("pick", a, b)
+        child.communicate("done\n")
+        assert child.returncode == 0
+    report = record("--uses", a, "--uses", b, "--output", "tracked")
+    check = record("--input", report, "tracked")
+    human = record("--uses", report)
+    parent = out("impact", "--head")
+    file = "bytes/" + report
+    methods = {"from α": Supply(file, 2, ["bytes/" + a]), "exit": Supply(file, 1, ["receipt/" + b])}
+    with History.local(at=parent, binary=binary) as h:
+        forecasts = {"left": h.fork([a]), "right": h.fork([b]), "either": h.fork([report])}
+        def plan(offers):
+            return h.allocate(forecasts, preserve=[human, check], budget=3, offers=offers)
+        p = plan(methods)
+        assert p.gain == 3 and p.selected == ("exit", "from α")
+        refused(lambda: plan({"bad": Supply(file, 1, [b])}).prepare())
+        refused(lambda: p.prepare(dict.fromkeys(p.selected, out("id"))))
+        refused(lambda: p.prepare(instructions={"exit": "abc"}))
+        refused(lambda: p.prepare(instructions={"other": "a"*64}))
+        session = json.loads(out("impact", "--export"))["workflow"]["steps"][0]["session"]
+        refused(lambda: p.prepare({"exit": out("id"), "from α": session}))
+        assert plan({"pick": Supply(file, 1, [pick, "bytes/" + pick])}).prepare().progress().outstanding == ("pick",)
+        pins = {"from α": sha256(Path("untracked").read_bytes()).hexdigest()}
+        req = p.prepare(instructions=pins)
+        target = Path("supply request")
+        raw = req.receipt()
+        target.write_bytes(raw)
+        assert b"untracked" not in raw and b"exit" not in raw
+        pin = req.pin
+        assert p.request(raw, expected=pin).receipt() == raw
+        refused(lambda: p.request(raw, expected="0"*64))
+        for field, value in (("uses", [a]), ("attempt", b), ("output", a), ("program", "true")):
+            data = json.loads(raw)
+            data["attempts"][0][field] = value
+            altered = _encode(data)
+            refused(lambda: p.request(altered, expected=sha256(altered).hexdigest()))
+        before = req.progress(target, at=parent)
+        assert before.outstanding == p.selected and before.review is None and not before.unconfirmed
+        assert out("impact", "--head") == parent
+        touch = ["touch", "launched"]
+        def first(argv, result="one"):
+            return req.command("from α", argv, request=target, output=result,
+                               files={a: "tracked"}, instructions="untracked")
+        cmd = first(touch)
+        refused(lambda: req.command("from α", touch, request=target, output="one", instructions="untracked"))
+        refused(lambda: req.command("exit", touch, request=target, output="one", instructions="untracked"))
+        i = cmd.index("--input")
+        blocked(cmd[:i] + ["--uses", a] + cmd[i+3:])
+        blocked(cmd[:i] + ["--input", b] + cmd[i+2:])
+        blocked(cmd[:i] + cmd[i:i+3] + cmd[i:])
+        blocked([x if x != "tracked" else "untracked" for x in cmd])
+        blocked([x if x != "untracked" else "tracked" for x in cmd])
+        blocked(first(touch, "tracked"))
+        blocked([binary, "impact", "--request", target, pin, "--budget", "1"])
+        blocked([binary, "impact", "--request", target, pin])
+        second = req.command("exit", touch, request=target, output="two")
+        blocked(["--context-from" if x == "--uses" else x for x in second])
+        # An unfinished attempt does not block an unrelated launch. Replaying
+        # the intermediate head must never borrow the later completion.
+        with subprocess.Popen(first(["sh", "-c", "echo ready; read x; cp tracked one"]), text=True,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE) as pending:
+            assert pending.stdout.readline().strip() == "ready"
+            wait = req.progress()
+            assert wait.unconfirmed == ("from α",) and wait.review.gain == 0
+            blocked(cmd)
+            subprocess.run(req.command("exit", ["cp", "tracked", "two"], request=target, output="two"), check=True)
+            partial = req.progress()
+            assert not partial.outstanding and partial.unconfirmed == ("from α",) and partial.review.gain == 2
+            pending.communicate("done\n")
+            assert pending.returncode == 0
+        end = out("impact", "--head")
+        complete = req.progress(at=end)
+        assert all(v == "complete" for v in complete.states.values()) and complete.review.gain == 3
+        assert complete.review.summary()["reopened"] == 3
+        assert len(complete.review.transfers) == 2
+        both = complete.review.reuse([a, b])
+        assert both.impact.status(check) == "reopened"
+        assert {why for _, _, why in both.reasons()} == {"changed source"}
+        one = complete.review.reuse([a], withhold=[b])
+        assert one.impact.status(check) == "reopened" and check in one.impact.incomplete_claims
+        branch = complete.review.trial.branch
+        packet = branch.pack(both.receipt())
+        _, checked = History.replay(packet, directory=out("path"), expected=both.question, binary=binary)
+        assert checked.receipt() == both.receipt()
+        assert req.check_progress(partial.receipt(), at=partial.revision).review.gain == 2
+        refused(lambda: req.check_progress(partial.receipt(), at=end))
+        refused(lambda: req.check_progress(complete.receipt()+b" ", at=end))
+        blocked(first(touch, "another"))
+        assert req.status(target, at=end) == req.status()
+        # A different question at the same IDs cannot use those reservations.
+        rival = p.prepare(req.attempts)
+        assert rival.pin != pin and {s["state"] for s in rival.status()["starts"]} == {"conflict"}
+        refused(lambda: rival.progress())
+        # Failed launches and unobserved outputs remain spent.
+        loss = p.prepare()
+        target.write_bytes(loss.receipt())
+        subprocess.run(loss.command("exit", ["true"], request=target, output="absent"), check=True)
+        cmd = loss.command("from α", ["false"], request=target, output="absent", files={a: "tracked"})
+        assert subprocess.run(cmd).returncode == 1
+        lost = loss.progress()
+        assert lost.states == {"exit": "incomplete", "from α": "failed"}
+        assert not lost.review.gain and not lost.outstanding
+        # An independent offer without any declared inputs can start from
+        # the narrower trial, preserving the original claim inventory.
+        extra = lost.review.allocate(1, costs={file: 1}).prepare()
+        target.write_bytes(extra.receipt())
+        subprocess.run(extra.command(file, ["cp", "untracked", "extra"], request=target, output="extra"), check=True)
+        different = extra.progress()
+        assert different.states[file] == "complete" and not different.review.gain
+        assert different.review.results["left"].statuses[file] == "different"
+        assert different.review.trial.branch.claims == h.claims
+        archived = out("path")
+    with History.local(archived, at=parent, binary=binary) as h:
+        reopened = h.check(p.receipt(), expected=p.question).request(raw, expected=pin)
+        for step in (before, wait, partial, complete):
+            reopened.check_progress(step.receipt(), at=step.revision)
+
+        from itl import SupplyProgress
+
+        def check_packet(step):
+            packet = step.export()
+            args = dict(expected=step.request.pin, at=step.revision, directory=archived, binary=binary)
+            other = SupplyProgress.replay(packet, **args)
+            assert other.receipt() == step.receipt() and other.export() == packet
+            if other.review:
+                assert other.review.receipt() == step.review.receipt()
+            return packet, args
+        for step in (before, wait, partial, complete, lost):
+            check_packet(step)
+        packet, args = check_packet(different)
+        assert str(archived).encode() not in packet and str(binary).encode() not in packet
+        refused(lambda: SupplyProgress.replay(packet, **dict(args, expected=pin)))
+        refused(lambda: SupplyProgress.replay(packet, **dict(args, at=parent)))
+        for name in ("result", "trials", "request", "progress"):
+            data = json.loads(packet)
+            if name == "result":
+                data["allocation"]["result"]["budget"] += 1
+            elif name == "trials":
+                data["allocation"]["trials"].clear()
+            elif name == "request":
+                data[name]["attempts"][0]["attempt"] = report
+            else:
+                data[name]["review"] = "0"*64
+            refused(lambda: SupplyProgress.replay(_encode(data), **args))
+
+        # Reply with a fork on just these observations. Opening the full
+        # journal at the same head would include unrelated starts.
+        branch = different.review.trial.branch
+        with branch:
+            change = branch.fork([report], withhold=[a])
+            reply = branch.pack(change.receipt())
+            refused(lambda: branch.pack(p.receipt()))
+        assert len(json.loads(reply)["trials"]) == 2
+        def receive(raw):
+            return History.replay(raw, directory=archived, expected=change.question, binary=binary)
+        rebuilt, actual = receive(reply)
+        assert actual.receipt() == change.receipt() and rebuilt.export() == branch.export()
+        assert rebuilt.pin != History.local(archived, at=branch.revision, binary=binary).pin
+        assert rebuilt.pack(actual.receipt()) == reply
+        refused(lambda: receive(reply+b" "))
+        refused(lambda: History.replay(reply, directory=archived, expected=p.question, binary=binary))
+        for field, value in [("inventory", "0"*64), ("roots", []), ("roots", ["--offline"]), ("parent", branch.revision)]:
+            data = json.loads(reply)
+            data["trials"][0][field] = value
+            refused(lambda: receive(_encode(data)))
+        refused(lambda: History.restore(h.export(), expected=h.pin, binary=binary).pack(p.receipt()))
+        for r in (p, h.fork([a]), h.reselect("listed")):
+            data = h.pack(r.receipt())
+            assert not json.loads(data)["trials"]
+            same, checked = History.replay(data, directory=archived, expected=r.question, binary=binary)
+            assert same.pin == h.pin and checked.receipt() == r.receipt()
+
+
 def check_request(binary):
     from pathlib import Path
     from itl import _encode
@@ -199,6 +398,8 @@ def check_request(binary):
     early = start("--input", a, "tracked")
     check = start("--input", b, "tracked")
     gap = start("--input", b, "absent", "--uses", b)
+    context = start("--context-from", edit, "--uses", a, "--output", "tracked")
+    context_check = start("--input", context, "tracked")
     parent = head()
     path = Path("my request")
     base = [binary, "impact", edit, "--protect", check, "--protect", early, "--prepare", path, "--handoff", a, data, "--json"]
@@ -225,6 +426,61 @@ def check_request(binary):
         assert request.plan.receipt() == plan.receipt()
         refused(lambda: plan.prepare({a: x, b: x}))
         refused(lambda: plan.prepare({a: x, b: data}))
+        occupied = json.loads(out("impact", "--export"))["workflow"]["steps"][0]["session"]
+        refused(lambda: plan.prepare({a: x, b: occupied}))
+        assert request.status() == request.status(path) and head() == parent
+        assert request.progress().receipt() == unopened.receipt()
+        assert request.plan_next(0).selected == ()
+        first = request.plan_next(1)
+        assert first.ready == first.selected == (a,) and first.potential == (early,)
+        assert first.needs[check].matches == (b,) and set(first.needs[check].starts) == {a, b}
+        all_steps = request.plan_next(2)
+        assert all_steps.selected == (a, b) and all_steps.ready == (a,)
+        assert all_steps.curve == ((0, 0), (1, 1), (2, 2))
+        choice = all_steps.choose(check)
+        assert choice.matches == (b,) and choice.ready == (a,) and choice.cost == 2
+        assert choice.potential == (check,) and choice.extra == (early,)
+        assert all_steps.check_choice(choice.receipt()) == choice
+        refused(lambda: all_steps.choose(check, check))
+        refused(lambda: all_steps.choose(data))
+        refused(lambda: first.choose(check))
+        refused(lambda: first.check_choice(choice.receipt()))
+        sheet = Path("review.html")
+        labels = Path("names.json")
+        labels.write_bytes(_encode({a: "Draft", b: "Draft", check: "Cost </script> ✓"}))
+        args = ["impact", "--request", path, pin, "--budget", "2", "--at", parent]
+        out(*args, "--html", sheet, "--labels", labels)
+        assert sheet.stat().st_mode & 0o077 == 0 and head() == parent
+        html = sheet.read_text()
+        assert "Cost </script>" not in html and "untracked" not in html and data not in html and gap not in html
+        facts = json.loads(html.split('id="facts">', 1)[1].split("</script>", 1)[0])
+        assert facts["labels"][check] == "Cost </script> ✓" and facts["budget"] == "2"
+        assert facts["needs"][check]["matches"] == [b] and facts["best"] == sorted([early, check])
+        blocked([binary, *args, "--html", sheet])
+        labels.write_bytes(_encode({data: "Private handoff"}))
+        blocked([binary, *args, "--html", "hidden.html", "--labels", labels])
+        assert not Path("hidden.html").exists()
+        reply = Path("selected.json")
+        reply.write_bytes(choice.receipt())
+        verified = json.loads(out(*args, "--choice", reply, "--json"))
+        assert _encode(verified["choice"]) == choice.receipt()
+        for wrong in [dict(cost="1"), dict(revision="0" * 64), dict(ready=[b]), dict(command=[]),
+                      dict(matches=[a, b]), dict(extra=[]), dict(goals=[check, check])]:
+            forged = _encode(dict(json.loads(choice.receipt()), **wrong))
+            refused(lambda: all_steps.check_choice(forged))
+            reply.write_bytes(forged)
+            blocked([binary, *args, "--choice", reply])
+        assert request.check_next(first.receipt(), budget=1, at=parent).receipt() == first.receipt()
+        refused(lambda: request.check_next(first.receipt(), budget=2, at=parent))
+        refused(lambda: request.check_next(first.receipt() + b" ", budget=1, at=parent))
+        for bad in (None, False, -1, 1.5, 2**64):
+            refused(lambda: request.plan_next(bad))
+        blocked([binary, "impact", edit, "--budget", "2"])
+        assert "consider next" in out("impact", "--request", path, pin, "--budget", "1")
+        for bad in (raw + b"\n", b" " * (1024 * 1024 + 1)):
+            status = subprocess.run([binary, "impact", "--request-stdin", pin, "--status"],
+                                    input=bad, capture_output=True)
+            assert status.returncode == 2 and not status.stdout and head() == parent
         refused(lambda: h.isolate([edit], preserve=[gap]).prepare())
         refused(lambda: h.isolate([edit], preserve=[early, check], withhold=[data]).prepare())
         refused(lambda: h.request(raw + b" ", expected=pin))
@@ -232,6 +488,9 @@ def check_request(binary):
         foreign = Path("different prices")
         foreign.write_bytes(alternative.receipt())
         assert alternative.pin != pin
+        modest = alternative.plan_next(3)
+        assert modest.selected == () and modest.minimum_for_gain == 4
+        assert alternative.plan_next(2**64 - 1).curve == ((0, 0), (4, 1), (6, 2))
         child = ["sh", "-c", "touch launched"]
         def command(**kwargs):
             return request.command(a, child, request=path, files={data: "tracked"}, **kwargs)
@@ -265,13 +524,24 @@ def check_request(binary):
         launch = request.command(a, ["cp", "tracked", "new"], request=path, instructions="untracked",
                                  files={data: "tracked"}, output="new")
         subprocess.run(launch, check=True)
-        first, last = request.status(path)["starts"]
+        recorded, last = request.status(path)["starts"]
         partial = request.progress(path)
         assert partial.outstanding == (b,) and partial.starts[a].output == "same"
+        more = partial.after.plan_matches(preserve=plan.preserve, costs={"bytes/" + b: 2})
+        assert more.cost == 2 and more.potential == (check,)
+        assert partial.after.history._worker is None
+        rest = request.plan_next(1)
+        refused(lambda: rest.choose(early))
+        refused(lambda: rest.check_choice(first.choose(early).receipt()))
+        assert rest.ready == rest.selected == (b,) and rest.potential == (check,)
+        assert not rest.needs[early].starts and rest.needs[check].starts == (b,)
+        refused(lambda: request.check_next(first.receipt(), budget=1, at=partial.revision))
+        refused(lambda: alternative.plan_next(1))
         assert partial.after.status(check) == "reopened" and partial.restored == (early,)
         assert request.check_progress(partial.receipt(), path, at=partial.revision).outstanding == (b,)
+        assert request.check_progress(partial.receipt(), at=partial.revision).outstanding == (b,)
         refused(lambda: alternative.progress(foreign))
-        assert first["state"] == "recorded" and first["outcome"] == {"Exit": 0}
+        assert recorded["state"] == "recorded" and recorded["outcome"] == {"Exit": 0}
         assert last["state"] == "unrecorded" and not last["waiting_for"]
         assert alternative.status(foreign)["starts"][0]["state"] == "conflict"
         assert "--status" in blocked([binary, "impact", "--request", path, pin]).decode()
@@ -287,6 +557,8 @@ def check_request(binary):
         progress = request.progress(path, at=end)
         assert progress.restored == result.restored and progress.after.receipt() == result.after.receipt()
         assert not progress.outstanding and not progress.unconfirmed
+        assert request.plan_next(1).curve == ((0, 0),)
+        assert request.check_next(first.receipt(), budget=1, at=parent).ready == (a,)
         refused(lambda: request.check(progress.receipt(), at=end))
         refused(lambda: request.check_progress(partial.receipt(), path, at=end))
         assert request.progress(path, at=partial.revision).receipt() == partial.receipt()
@@ -317,18 +589,44 @@ def check_request(binary):
         missing = single.observe()
         assert missing.starts[a].declarations == "unknown" and not missing.restored
         assert single.status(path)["starts"][0]["gap"]
-        late = h.isolate([edit], preserve=[a], costs={a: 3}).prepare()
+        assert single.plan_next(5).needs[a].blocked == ((a, "direct dependency"),)
+        # A different file can still feed the downstream attempt. A
+        # missing or unconfirmed file cannot, even with unlimited budget.
+        def other_file(command, target):
+            another = h.isolate([edit], preserve=[early, check, context_check]).with_inputs({a: [data]}).prepare()
+            path.write_bytes(another.receipt())
+            argv = another.command(a, command, request=path, files={data: "tracked"},
+                                   instructions="untracked", output=target)
+            return another, argv
+        mismatch, argv = other_file(["cp", "untracked", "mismatch"], "mismatch")
+        subprocess.run(argv, check=True)
+        next_step = mismatch.plan_next(2)
+        assert next_step.ready == (b, context) and set(next_step.potential) == {check, context_check}
+        assert next_step.needs[early].blocked == ((a, "different output"),)
+        refused(lambda: next_step.choose(early))
+        assert next_step.choose(context_check).ready == (context,)
+        failed, argv = other_file(["sh", "-c", "exit 17"], "missing")
+        assert subprocess.run(argv).returncode == 17
+        failed_offer = failed.plan_next(5)
+        assert failed_offer.ready == (context,) and failed_offer.potential == (context_check,)
+        assert failed_offer.needs[check].blocked == ((a, "missing output"),)
+        gap_request, argv = other_file(["true"], "missing")
+        subprocess.run(argv, check=True)
+        assert gap_request.plan_next(5).needs[check].blocked == ((a, "incomplete evidence"),)
+        late = h.isolate([edit], preserve=[a, early, check], costs={a: 3, b: 2}).prepare()
         path.write_bytes(late.receipt())
         cmd = late.command(a, ["sh", "-c", "echo ready; read x; exit 17"], request=path,
                            instructions="untracked", output="still absent")
         with subprocess.Popen(cmd, text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as pending:
             assert pending.stdout.readline().strip() == "ready"
             middle = head()
-            row, = late.status(path)["starts"]
+            row, _ = late.status(path)["starts"]
             assert row["state"] == "recorded" and row["outcome"] is None
             inflight = late.progress(path, at=middle)
-            assert inflight.unconfirmed == (a,) and not inflight.outstanding and not inflight.restored
-            assert late.observe(at=middle).starts[a].support == "incomplete evidence"
+            assert inflight.unconfirmed == (a,) and inflight.outstanding == (b,) and not inflight.restored
+            assert inflight.starts[a].support == "incomplete evidence"
+            wait = late.plan_next(10, at=middle)
+            assert not wait.selected and wait.needs[check].blocked == ((a, "unconfirmed attempt"),)
             blocked(cmd[:-3] + ["touch", "launched"])
             pending.communicate("done\n")
             assert pending.returncode == 17
@@ -519,7 +817,8 @@ def check_plans(binary):
         return Node(key, [parent], kind="artifact", sha256="a" * 64)
 
     nodes = [Node("setup"), artifact("common", "setup"), Node("left", ["common"]),
-             Node("right", ["common"]), artifact("x", "left"), artifact("y", "right")]
+             Node("right", ["common"]), artifact("x", "left"), artifact("y", "right"),
+             Node("copy", kind="artifact", sha256="a" * 64)]
     claims = [Claim("a", ["x"]), Claim("b", ["y"]), Claim("c", ["x", "y"]),
               Claim("d", ["x"], ["setup"]), Claim("e", [])]
     costs = {"common": 5, "x": 3, "y": 4}
@@ -538,6 +837,15 @@ def check_plans(binary):
         assert left.cost == 3 and not left.within_budget and left.outputs == ("x",)
         split = h.fork(["setup", "left"]).plan_matches(preserve=["c"], costs=costs)
         assert split.outputs == ("x", "y") and split.cost == 7
+        partial = h.fork(["setup"], replace={"x": "copy"})
+        remaining = partial.plan_matches(preserve=["c"], costs=costs)
+        assert remaining.cost == 4 and remaining.outputs == ("y",) and remaining.potential == ("b", "c")
+        assert partial.plan_matches(preserve=["a"], costs=costs).cost == 0
+        assert partial.plan_matches(preserve=["c"], costs={}).path == ("setup", "common", "right", "y")
+        assert partial.plan_matches(preserve=["d"], costs=costs).path == ("setup",)
+        # The old minimum of five would still have a feasible flow on the original graph.
+        refused(lambda: _check_minimum(partial, costs, targets, both.outputs, 5, both.flow))
+        refused(lambda: _check_minimum(partial, costs, targets, ("x",), 3, remaining.flow))
         assert h.fork().plan_matches(preserve=["c"], costs=costs).cost == 0
         for key in ["d", "e"]:
             blocked = f.plan_matches(preserve=[key], costs=costs)
@@ -604,6 +912,150 @@ def check_study(binary):
         h._send = cheat
         refused(compare)
         h._send = send
+
+
+def check_reuse(binary):
+    def file(key, needs=()):
+        return Node(key, needs, kind="artifact", sha256="0"*64)
+
+    steps = [Node("edit"), file("draft", ["edit"]), file("copy", ["draft"]), file("independent"),
+             file("left", ["copy"]), file("right", ["copy"]), Node("human", ["edit", "draft"]),
+             Node("different", kind="artifact", sha256="1"*64)]
+    matches = [("copy", "independent"), ("draft", "right"), ("draft", "left")]
+    with History(steps, [Claim("checked", ["draft"]), Claim("read", ["human"])], revision="test", binary=binary) as h:
+        result = h.reuse(["edit"], matches=matches)
+        assert result.impact.status("checked") == "supported" and result.impact.status("read") == "reopened"
+        assert list(result.reasons()) == [("copy", "independent", "used"), ("draft", "left", "used"),
+                                          ("draft", "right", "unneeded")]
+        assert h.check(result.receipt(), expected=result.question).receipt() == result.receipt()
+        assert h.reuse(["edit"], matches=reversed(matches)).receipt() == result.receipt()
+        r = result.impact
+        refused(lambda: replace(r, replacements=r.replacements * 2, transferred=r.transferred * 2).verify())
+        less = h.reuse(["edit"], matches=matches[:-2]+matches[-1:])
+        assert less.impact == result.impact and less.question != result.question
+        refused(lambda: h.check(less.receipt(), expected=result.question))
+        other = h.reuse(["edit"], matches=matches, withhold=["left"])
+        assert other.impact.transferred == (("copy", "independent"), ("draft", "right"))
+        assert ("draft", "left", "incomplete source") in other.reasons()
+        for key in ("independent", "copy", "draft"):
+            blocked = h.reuse(["edit"], matches=matches, withhold=[key])
+            assert not blocked.impact.transferred and blocked.impact.status("checked") == "reopened"
+        for pair in [("draft", "different"), ("copy", "independent"), ("copy", "absent"), ("copy", "edit")]:
+            refused(lambda: h.reuse(["edit"], matches=matches+[pair]))
+
+        # A valid, narrower answer still fails the maximality check.
+        send = h._send
+        def missing(packet):
+            packet["reuse"]["replacements"] = []
+            return send(packet)
+        h._send = missing
+        refused(lambda: h.reuse(["edit"], matches=matches))
+        h._send = send
+
+
+def check_allocation(binary):
+    def file(name, *inputs):
+        return Node(name, inputs, kind="artifact", sha256=sha256(name[:1].encode()).hexdigest())
+    nodes = [Node("left"), Node("right"), file("x", "left"), file("y", "right"), file("x2"),
+             Node("join", ["x", "y"]), file("report", "join"), Node("missing", gap="lost")]
+    claims = [Claim("publish", ["report"]), Claim("audit", ["report"], ["join"]),
+              Claim("incomplete", ["report", "missing"]), Claim("empty", [], ["join"])]
+    with History(nodes, claims, revision="after", binary=binary) as h:
+        costs = {"x": 3, "y": 4, "report": 5}
+        rows = {"left": h.fork(["left"]), "right": h.fork(["right"])}
+        def ask(budget, proposals=rows, prices=costs):
+            return h.allocate(proposals, preserve=h.claims, costs=prices, budget=budget)
+        assert ask(0).curve == ((0, 0),)
+        small = ask(5)
+        assert small.outputs == ("x",) and (small.cost, small.gain) == (3, 2)
+        assert small.preview("report") == {"left": ("publish",), "right": ("publish",)}
+        assert small.remaining("right", "audit") == ("uncovered edit", ("right", "y", "join", "report"))
+        assert small.remaining("left", "audit") == (None, ())
+        assert small.remaining("left", "incomplete") == ("lost", ("missing",))
+        assert small.remaining("left", "empty") == ("missing primary evidence", ())
+        # The matching source for x is already accepted on just one row.
+        # In the other row y mismatched and remains a separate offer.
+        returned = {"first": h.fork(["left", "right"], replace={"x": "x2"}),
+                    "second": h.fork(["left", "right"], replace={"y": "x2"}),
+                    "gap": h.fork(["left"], withhold=["y"]),
+                    "still": h.fork(["left"], replace={"x": "x2"})}
+        partial = ask(5, returned)
+        assert partial.curve == ((0, 0), (4, 2))
+        assert partial.potential == {"first": ("audit", "publish"), "second": (), "gap": (), "still": ()}
+        assert partial.summary() == dict(total=16, supported=2, reopened=12, unknown=2, incomplete=10, potential=2)
+        plan = ask(7, returned)
+        assert plan.curve == ((0, 0), (4, 2), (7, 4))
+        assert plan.outputs == ("x", "y") and plan.preview(*plan.outputs) == plan.potential
+        assert plan.remaining("gap", "publish") == ("withheld", ("y", "join", "report"))
+        assert plan.receipt() == ask(7, dict(reversed(list(returned.items())))).receipt()
+        assert h.check(plan.receipt(), expected=plan.question).receipt() == plan.receipt()
+        refused(lambda: h.check(partial.receipt(), expected=plan.question))
+        refused(lambda: h.check(plan.receipt().replace(b'[4,2]', b'[3,2]')))
+        refused(lambda: ask(4, dict(returned, gap=replace(returned["gap"], withheld=()))))
+        refused(lambda: ask(4, {}))
+        refused(lambda: ask(4, dict(rows, direct=h.fork(["report"]))))
+        refused(lambda: ask(4, prices={"x": True}))
+        refused(lambda: ask(4, prices={"left": 1}))
+        for budget in (-1, 2**64, True):
+            refused(lambda: ask(budget))
+        send = h._send
+        for key, fake in [("curve", [[0, 0], [2, 1], [4, 2], [7, 4]]),
+                          ("outputs", [2, 2, 3]), ("outputs", [True, 3]), ("outputs", [6])]:
+            def cheat(packet):
+                result = send(packet)
+                if "allocate" in packet:
+                    result[key] = fake
+                return result
+            h._send = cheat
+            refused(lambda: ask(7, returned))
+        h._send = send
+
+
+def check_supply(binary):
+    from itl import Supply
+    pin = sha256(b"one file").hexdigest()
+    nodes = [Node("notes"), Node("left"), Node("right"), Node("extract", ["left"], kind="artifact", sha256=pin),
+             Node("copy", kind="artifact", sha256=pin), Node("other", gap="missing"),
+             Node("draft", ["notes"]), Node("file", ["draft"], kind="artifact", sha256=pin)]
+    claims = [Claim("publish", ["file"]), Claim("context", ["file"], ["draft"])]
+    with History(nodes, claims, revision="two sources", binary=binary) as h:
+        rows = {k: h.fork(["notes", k]) for k in ("left", "right", "notes")}
+        rows["missing"] = h.fork(["notes"], withhold=["extract"])
+        rows["matched"] = h.fork(["notes", "left"], replace={"extract": "copy"})
+        methods = {"slow": Supply("file", 4), "cached": Supply("file", 1, ["extract"]),
+                   "blocked": Supply("file", 1, ["other"]), "right": Supply("file", 2, ["right"])}
+
+        def run(budget, offers=methods, forecasts=rows):
+            return h.allocate(forecasts, preserve=h.claims, offers=offers, budget=budget)
+
+        plan = run(4)
+        assert plan.curve == ((0, 0), (1, 3), (2, 4), (3, 5))
+        assert plan.selected == ("cached", "right") and plan.outputs == ("file",)
+        assert plan.gain == 5 and plan.cost == 3 and plan.summary()["total"] == 10
+        assert plan.preview("slow") == plan.preview(*plan.selected) == plan.potential
+        assert plan.remaining("left", "context")[1] == ("notes", "draft")
+        assert plan.offers["cached"].blocked_by(rows["left"]) == ("extract",)
+        assert plan.offers["cached"].blocked_by(rows["matched"]) == ()
+        assert plan.offers["cached"].blocked_by(rows["missing"]) == ("extract",)
+        assert not any(plan.preview("blocked").values())
+        assert run(1).remaining("left", "publish")[1] == ("notes", "draft", "file")
+        assert run(1).remaining("matched", "publish") == (None, ())
+        raw = plan.receipt()
+        assert h.check(raw, expected=plan.question).receipt() == raw
+        assert run(4, dict(reversed(list(methods.items())))).receipt() == raw
+        refused(lambda: h.check(raw.replace(b'"needs":["extract"]', b'"needs":[]')))
+        supplied = run(4, dict(methods, cached=Supply("file", 1, ["extract", "copy"])))
+        assert plan.selected == supplied.selected and plan.curve == supplied.curve
+        refused(lambda: h.check(supplied.receipt(), expected=plan.question))
+        refused(lambda: plan.preview("file"))
+        refused(lambda: Supply("file", 1, ["left", "left"]))
+        refused(lambda: Supply("file", False))
+        refused(lambda: run(2, {"bad": Supply("file", 1, ["absent"])}))
+        refused(lambda: run(2, {"bad": 1}))
+        refused(lambda: h.allocate(rows, preserve=h.claims, budget=1, costs={}, offers=methods))
+        # A hypothetical match cannot justify using a file during a new launch.
+        blocked = run(3, {"cached": methods["cached"], "prepare": Supply("extract", 1)}, {"left": rows["left"]})
+        assert not blocked.gain and not blocked.selected
 
 
 def check_choices(binary):
@@ -676,6 +1128,11 @@ def check_chained_choices(binary):
         assert new.impact.first == {"P", "Q"}
         assert {n.id for n in new.impact.support("check")} == {
             "B", "bytes/B", "bytes/P", "D", "bytes/D", "bytes/Q", "check"}
+        trace = new.explain("check")
+        assert trace.status == "supported" and set(trace.decisions) == {"P", "Q"}
+        assert set(trace.outputs) == {"bytes/P", "bytes/Q"} and not list(trace.checks())
+        assert {n.id for n in trace.observations} == set(h.nodes) - {"mixed"}
+        assert new.explain("mixed").status == "reopened"
         for result in [old, new]:
             assert h.check(result.receipt(), expected=result.question).receipt() == result.receipt()
         refused(lambda: h.check(old.receipt(), expected=new.question))
@@ -832,6 +1289,17 @@ def check_matching(binary):
         assert data.excluded == {"pick": {"latest": ("data",)}}
         assert data.outputs["report"].status == "different" and data.outputs["data"].status == "matched"
         assert "config" in data.impact.history.required(["pick"]) and "config" not in h.required(["pick"])
+        trace = data.explain("counts")
+        assert trace.status == "supported" and trace.outputs["counts"].status == "matched"
+        assert trace.original["pick"].order == "earliest" and trace.proposed["pick"].order == "listed"
+        assert trace.excluded == data.excluded
+        assert {n.id for n in trace.observations} == {
+            "counts", "counts/base", "counts/middle", "pick", "base", "middle", "latest",
+            "data/latest", "data/middle", "data/base", "config"}
+        assert [(x.candidate, x.output, x.status) for x in trace.checks()] == [
+            ("latest", "data", "different"), ("middle", "data", "matched"), ("base", "data", "matched")]
+        assert all(x.reference == "data/base" and x.source == "data/" + x.candidate for x in trace.checks())
+        assert list(h.check(data.receipt()).explain("counts").checks()) == list(trace.checks())
         assert h.check(data.receipt(), expected=data.question).excluded == data.excluded
         refused(lambda: h.check(data.receipt(), expected=counts.question))
         refused(lambda: h.check(data.receipt().replace(b'"latest":["data"]', b'"latest":[]')))
@@ -844,6 +1312,12 @@ def check_matching(binary):
             gap = h.reselect("listed", require_match=["data"], withhold=[k])
             assert not gap.excluded and gap.decisions["pick"].status == "unknown"
             assert gap.impact.status("data") == "unknown" and not gap.impact.transferred
+            trace = gap.explain("counts")
+            assert trace.withheld == (k,) and trace.status == "unknown"
+            assert [x.source for x in trace.checks() if x.status == "incomplete source"] == [
+                k if k != "config" else "data/latest"]
+            if k == "data/base":
+                assert sum(x.status == "unavailable reference" for x in trace.checks()) == 2
             assert h.check(gap.receipt()).decisions == gap.decisions
         # A missing unexamined file cannot exclude a candidate.
         assert h.reselect("listed", require_match=["counts"], withhold=["config"]).decisions == counts.decisions
@@ -857,7 +1331,12 @@ def check_matching(binary):
         refused(lambda: h.reselect("listed", require_match=["data"]))
     partial = Output("data", "pick", {"base": "data/base", "middle": "data/middle"})
     with history([outputs[0], partial, outputs[2]]) as h:
-        assert h.reselect("listed", require_match=["data", "counts"]).decisions["pick"].status == "unknown"
+        review = h.reselect("listed", require_match=["data", "counts"])
+        assert review.decisions["pick"].status == "unknown"
+        trace = review.explain("report")
+        assert trace.status == "unknown" and not trace.withheld
+        missing, = [x for x in trace.checks() if x.status == "missing file"]
+        assert (missing.choice, missing.candidate, missing.output, missing.source) == ("pick", "latest", "data", None)
     # A different choice can be the reason the guard cannot run.
     other = Choice("other", [("Y", 2), ("X", 1)])
     steps = [Node("X"), Node("Y")] + [replace(n, needs=["other"]) if n.id == "config" else n for n in nodes]
@@ -865,6 +1344,7 @@ def check_matching(binary):
         unresolved = h.reselect("listed", require_match=["data"])
         assert unresolved.decisions["pick"].status == "unknown" and not unresolved.excluded
         assert unresolved.impact.first == {"other"} and not unresolved.impact.transferred
+        assert next(unresolved.explain("report").checks()).status == "changed source"
 
 
 def check_arrivals(binary):
@@ -899,7 +1379,14 @@ def check_arrivals(binary):
         assert "done/failed" in {n.id for n in middle.impact.support("review")}
         assert "done/preferred" not in {n.id for n in middle.impact.support("review")}
         assert "done/failed" not in h.required(["review"])
+        trace = middle.explain("read")
+        assert trace.windows == {"cite": w} and trace.decisions.keys() == {"cite"}
+        assert dict(trace.original["cite"].candidates)["middle"] == "pending"
+        assert dict(trace.proposed["cite"].candidates)["middle"] == 7
+        assert {k.id for k in trace.observations if k.id.startswith("done/")} == {"done/failed", "done/middle"}
         guarded = h.reselect(wait_for={"cite": "preferred"}, require_match=["bytes/cite"])
+        assert [(x.candidate, x.status) for x in guarded.explain("read").checks()] == [
+            ("preferred", "different"), ("middle", "matched"), ("first", "matched")]
         assert guarded.excluded == {"cite": {"preferred": ("bytes/cite",)}}
         assert peer.check(guarded.receipt(), expected=guarded.question).decisions["cite"].proposed == "middle"
         assert guarded.impact.status("read") == "supported"
@@ -1059,7 +1546,17 @@ def check_local(binary, archive, parent, head, setup, other, different, contamin
             trial.branch._send = drop
             refused(lambda: paired.observe(trial, replace=offers))
             trial.branch._send = send
+        assert paired.allocate(2).curve == ((0, 0), (1, 2))
+        # The branch is closed. Only one remaining citation could use
+        # another independent report. Its original check remains edited.
+        additional = observed.allocate(1, costs={report: 1})
+        assert additional.potential == {"both": (cite,), "setup": ()}
+        from itl import Supply
+        guarded = observed.allocate(4, offers={"needs original": Supply(report, 1, [setup]),
+                                               "needs file": Supply(report, 3, [output])})
+        assert guarded.selected == ("needs file",) and guarded.potential == additional.potential
         with history.trial([other, different], at=head) as trial:
+            assert trial.branch.check(additional.receipt(), expected=additional.question).gain == 1
             assert paired.check(saved, trial=trial, replace=offers).receipt() == saved
         with history.trial(other, at=head) as trial:
             # One observed file may correspond to multiple original outputs.
@@ -1070,6 +1567,68 @@ def check_local(binary, archive, parent, head, setup, other, different, contamin
         false_parent = History(history.nodes.values(), [], revision=parent, binary=binary)
         refused(lambda: false_parent.trial(other, archive, at=head))
 
+
+
+
+def check_returns(binary, directory, parent, first, last, left, right, report, publish, human,
+                  from_left, different, missing, extra, from_right, later, hidden):
+    from itl import Supply
+    file = "bytes/" + report
+    with History.local(directory, at=parent, binary=binary) as h:
+        forecasts = {"left": h.fork([left]), "right": h.fork([right]), "review": h.fork([report]),
+                     "control": h.fork(), "gap": h.fork([report], withhold=[publish]),
+                     "hidden": h.fork([report], withhold=[file])}
+        methods = {"extract": Supply(file, 1, ["bytes/" + left]), "result": Supply(file, 1, [right])}
+        plan = h.allocate(forecasts, preserve=[publish, human], budget=2, offers=methods)
+        assert plan.selected == ("extract", "result") and plan.gain == 3
+        saved = plan.receipt()
+        joint = {"result": from_right, "extract": from_left}
+        good = plan.observe(joint, at=first)
+        assert good.summary() == dict(total=12, supported=5, reopened=6, unknown=1, incomplete=2,
+                                      restored=3, missed=0)
+        assert good.results["gap"].unknown == (publish,)
+        assert good.results["hidden"].status == "incomplete reference"
+        assert good.results["control"].status == "unaffected"
+        assert good.results["left"].statuses == {"extract": "changed source", "result": "matched"}
+        assert good.results["right"].statuses == {"extract": "matched", "result": "changed source"}
+        assert good.results["review"].status == "matched"
+        assert good.results["review"].after.transferred == ((file, "bytes/" + from_left),)
+        assert good.trial.excluded_starts == 3
+        assert h.fork().verify().status(publish) == "supported"
+    # The allocation and both trial branches can be used outside their with blocks.
+    partial = plan.observe({"extract": from_left}, at=first)
+    assert partial.gain == 2 and partial.missed["left"] == (publish,)
+    assert partial.results["left"].statuses["result"] == "not submitted"
+    assert plan.check(good.receipt(), attempts=joint, at=first).receipt() == good.receipt()
+    refused(lambda: plan.check(partial.receipt(), attempts=joint, at=first))
+    refused(lambda: plan.check(good.receipt(), attempts=joint, at=last))
+    refused(lambda: plan.check(good.receipt().replace(b'"restored":3', b'"restored":2'), attempts=joint, at=first))
+    refused(lambda: plan.observe({}, at=first))
+    refused(lambda: plan.observe({"other": from_left}, at=first))
+    refused(lambda: plan.observe(dict.fromkeys(joint, from_right), at=first))
+    swapped = plan.observe({"extract": from_right, "result": from_left}, at=first)
+    assert not swapped.gain and all(r.status == "input mismatch" for r in swapped.results.values())
+    assert swapped.attempts["extract"].needs == (right,)
+    for supplied, status in [(extra, "input mismatch"), (missing, "missing output"), (different, "different")]:
+        result = plan.observe(dict(joint, result=supplied), at=first)
+        assert result.gain == 2 and result.results["left"].statuses["result"] == status
+    assert result.results["left"].after.different == ((file, "bytes/" + different),)
+    retry = result.allocate(1, costs={file: 1})
+    assert retry.gain == 1 and retry.potential["left"] == (publish,)
+    recovered = retry.observe({file: later}, at=last)
+    assert recovered.gain == 1 and recovered.summary()["supported"] == good.summary()["supported"]
+    assert recovered.results["left"].after.transferred == ((file, "bytes/" + later),)
+    assert recovered.results["right"].after.transferred == ((file, "bytes/" + from_left),)
+    assert not recovered.results["left"].after.different
+    assert recovered.trial.evidence == (later,) and recovered.trial.excluded_starts == 1
+    assert len(recovered.trial.branch.claims) == 5 and missing not in recovered.trial.branch.nodes
+    refused(lambda: retry.observe({file: hidden}, at=last))
+    assert plan.receipt() == saved
+    with History.local(directory, at=parent, binary=binary) as peer:
+        before = peer.check(saved, expected=plan.question)
+        again = before.check(result.receipt(), attempts=dict(joint, result=different), at=first)
+        following = again.allocate(1, costs={file: 1})
+        following.check(recovered.receipt(), attempts={file: later}, at=last)
 
 
 def check_caps(binary):
@@ -1359,6 +1918,9 @@ if __name__ == "__main__":
         check_sessions(sys.argv[1])
         check_plans(sys.argv[1])
         check_study(sys.argv[1])
+        check_allocation(sys.argv[1])
+        check_reuse(sys.argv[1])
+        check_supply(sys.argv[1])
         check_choices(sys.argv[1])
         check_arrivals(sys.argv[1])
         check_outputs(sys.argv[1])
@@ -1369,12 +1931,16 @@ if __name__ == "__main__":
         check_exported_limits(sys.argv[1])
         check_order_inventory(sys.argv[1])
         check_review_files(sys.argv[1])
+    elif sys.argv[1] == "supplies":
+        check_supplies(*sys.argv[2:])
     elif sys.argv[1] == "request":
         check_request(*sys.argv[2:])
     elif sys.argv[1] == "fresh":
         check_fresh(*sys.argv[2:])
     elif sys.argv[1] == "context":
         check_context(*sys.argv[2:])
+    elif sys.argv[1] == "returns":
+        check_returns(*sys.argv[2:])
     elif sys.argv[1] == "pick":
         check_pick(*sys.argv[2:])
     else:

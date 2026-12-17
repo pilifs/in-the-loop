@@ -277,7 +277,10 @@ The [architecture test](llm-dlc/tools/test_architecture.py) checks two boundarie
 The run controller, worker view and admission workflow read the same [run record](llm-dlc/tools/run_record.py). Its helpers also read command text and write run messages atomically. The [queue settings](llm-dlc/tools/queue_settings.py) supply entry names and insertion order. The queue controller records a stopped phase’s landing, and the [queue keeper](llm-dlc/tools/queue_keeping.py) reports a settled setup batch once.
 
 The [standalone product](engine/cli/README.md) composes replaceable [Rust packages](engine/guide.md).
-The [CLI](engine/cli/src/main.rs) owns log, id, run, pick, link, withdraw, why, compare, impact, path, snapshot, replay and the optional swarm simulation.
+The [CLI](engine/cli/src/main.rs) owns demo, log, id, run, pick, link, withdraw, why, compare, impact, path, snapshot, replay and the optional swarm simulation.
+For `itl demo DIRECTORY` the [example](engine/cli/src/impact/request/demo.rs) builds a synthetic standard journal in memory.
+The local store verifies and saves it to a new offline directory. The ordinary request and budget readers render three pinned stages from that recording.
+The proposed selections never change the simulation or authorize work.
 For `itl snapshot DIRECTORY` the [local store](engine/local/src/snapshot.rs) copies the full private journal under the directory lock.
 An optional `--at HEAD` requires an exact current head. The store verifies the copy before publishing a new stream directory for offline replay.
 The [local adapters](engine/adapters/README.md) read Git or saved jj revisions and forward explicitly launched commands.
@@ -306,19 +309,59 @@ An automatic match also requires all inputs of its deciding choice. Python check
 A scoped review follows nested sources and propagates missing openings across proposed replacements.
 For an experiment proposal it uses a [minimum cut](engine/src/dependencies/closure.rs) to price matching outputs once across shared paths.
 The Python client checks coverage and a flow of equal value before reporting a conditional minimum. Only a separate observed match can restore support.
+For a returned branch, `Forks::plan_after` rechecks the replacements and gives verified transfers zero capacity.
+Python's `Impact.plan_matches` rejects a price charged twice or a lower bound that still crosses a verified match.
 For a shared study the [single-match index](engine/src/dependencies/forks/singles.rs) identifies which offered outputs occur on every edited path to a claim.
 Python checks the gains using independent forward simulations and prices a joint cut over the union of edits for the same protected set.
 The study receipt binds every named forecast, the prices, scope and budget. A local update checks the observed source separately under each proposal and keeps unavailable results visible.
 For a multi-file update the same index follows both original prerequisites and optional matches, starting only from complete evidence.
 It drops redundant offers but retains a match that another source would otherwise need to justify itself. Python removes each such match in turn to check its necessity.
 The v2 update binds the complete file mapping and the status of each offer under each proposal.
+For a shared budget the [fork index](engine/src/dependencies/forks/allocation.rs) rechecks transfers separately per proposal.
+It derives alternative sufficient file sets for each reopened, complete claim and sends them to the shared cost solver.
+The solver prices a file once across all the claims and proposals it could help. It refuses on search exhaustion.
+Python checks every improvement independently and propagates the selected matches over each forecast.
+The v1 allocation receipt binds the inventory, named edits, omissions, replacements, prices, budget and selected claims.
+Only previously verified transfers carry forward. A hypothetical matching file confers no support.
+With named procedures the v2 allocation binds the proposed output, price and inputs of each method.
+The fork index admits a procedure only where every declared input is already supported.
+Two methods for one file can reach different proposals. A pair covered by both earns credit once.
+The Python reader checks each procedure's scope against the same verified forecast before combining prices.
+For a local allocation return, the client compares each submitted start's direct graph inputs with the chosen procedure.
+The [Rust return comparison](engine/src/dependencies/forks/returns.rs) checks each eligible source against the incoming forecast.
+It prefers the first supported match per file, then recomputes which old and new transfers are still needed.
+Python checks eligibility from the declared inputs and independently replays the resulting graph and conditional gains.
+The v1 allocation return binds the allocation, later head, attempts, observed inputs, outcomes and remaining gaps.
+Successive trials use the Rust window at the preceding head with the client's retained projection.
+Excluded starts and late updates to frozen gaps cannot silently enter that projection.
 An offline history retains its source directory for subsequent local trials. No path is part of the study identity.
+For a selected allocation, Python's `Allocation.prepare` replays the whole proposal and binds the selected methods in name order to new local attempt IDs.
+The [supply request](engine/cli/src/impact/request/supply.rs) carries the allocation digest, parent head, targets, inputs and any required instruction digests.
+For both supply and fresh requests the [launch guard](engine/cli/src/impact/request/guard.rs) checks the reservation under writer exclusion and the declared roles before launch.
+Replay checks each recorded attempt's session, input roles and instruction observations against the pinned request.
+The CLI treats the supply allocation digest as a reference and reports launch status at a chosen boundary.
+Python's `SupplyRequest.progress` checks the recorded starts and recomputes the consequences with the original allocation.
+The v1 supply progress receipt binds the request, head, state per method and any resulting allocation return.
+For a local journal review, Python records each earlier parent head, inventory digest and selected trial roots.
+`History.replay` reads a caller-selected snapshot at those boundaries and checks the resulting inventory and question against an independent question pin.
+The v1 supply review wraps a journal review of the allocation, its request and one progress receipt.
+`SupplyProgress.replay` requires an independent request pin and later head before checking that receipt and rebuilding the returned branch.
+These packets describe how to recover the question and evidence without choosing a path or an executable for the reader.
+For another intervention, `Forks::reuse` accepts several permitted matching sources per file.
+It follows original inputs and alternatives to a fixed point, retaining the first supplier that justified each restored value.
+The [dependency check](engine/src/dependencies/forks/grounding.rs) tests whether dropping a transfer would leave circular evidence, revisiting just its ancestors.
+Python checks every selected substitution and rejects any remaining permitted pair that could extend support.
+The v1 reuse receipt binds all offered pairs, the edit, omissions and the resulting witness.
+`AllocationReview.reuse` offers the union of transfers used in its incoming and returned comparisons.
 The [reopening limit solver](engine/src/dependencies/limits.rs) maximizes the number of proposed edits retained under a cap on distinct affected claims.
 The caller defines which edits must travel together. Python excludes groups conflicting with protections, checks the attainable counts independently and replays the selected groups.
 The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the private workflow and accepts a dense graph for repeated read-only comparisons over standard input.
 The [focused view](engine/cli/src/impact/protect.rs) follows each `--protect ID` to first changes and missing evidence.
 Without edits it projects the selected ancestry, exposing digests on file edges and keeping pending starts separate from later receipts.
 For plain ID and instruction edits it offers complete affected invocation outputs at unit cost and asks the fork index for individual gains and a joint minimum.
+The [file budget](engine/cli/src/impact/files.rs) uses the same eligible outputs for `impact --file-budget N`, including after verified returns.
+It maximizes additional support for the protected IDs or all original outcomes and checks the chosen files in dependency order.
+Only the original prefix can contribute goals and offers. The request budget separately prices outstanding launches.
 Its instruction query edits all starts with matching prelaunch bytes at the selected journal head. It counts unobserved starts separately and keeps the fingerprints out of the workflow export.
 For explicit `--match PRODUCER OTHER` pairs it resolves the edits, instruction matches and original producers against the parent.
 It attaches the union of prerequisites for distinct later sources, then checks all proposed file transfers on the same branch.
@@ -338,6 +381,8 @@ For `require_match`, the Rust selection rule filters eligible candidates by the 
 The proposed graph depends on every inspected file, including those that exclude an alternative.
 Python replays the filter and checks the v4 selection receipt against the original inventory and intended requirements.
 The client checks each Rust selection independently before comparing selection values, conditional byte transfers and dependent claims under the proposed ranks.
+Its selection explanation includes both file origins, visible inputs, file requirements and excluded candidates.
+The effective value trace follows only the supplying file at each transfer.
 For a local trial it checks both forecasts against the same original claims. A finding binds the selected experiment, the two comparisons and the outcomes that regained support or became unknown.
 For a [context partition](engine/src/dependencies/partition.rs) the caller identifies a chain of direct context dependencies and marks any overlapping roles to retain.
 In a v5 Python inventory `conversation` recovers declared predecessors. A partition checks them and always retains overlapping uses.
@@ -371,10 +416,25 @@ For `run --request FILE SHA256 --once ID` the harness repeats the minimum and ha
 It requires matching dependencies and instruction observations, a new session and a previously absent path for any output.
 The standard projection keeps the request commitment in the start group. Marked steps select workflow v5, trial v6 and fresh export v3.
 `impact --request FILE SHA256 --status` reports reservations and outstanding prerequisite IDs at the selected boundary.
+The read-only `--request-stdin SHA256` variant accepts the same pinned bytes. Python uses it to preflight the entire record ID namespace
+at the parent during preparation without exporting unrelated IDs. A recorded consumer missing a required new attempt conflicts with the request.
 The [trial window](engine/standard/src/workflow.rs) keeps both verified prefixes available for selecting recorded attempts.
 Status also computes interim support under the full proposed edit and adoption. Conflicting attempts suppress this comparison.
 Python's `FreshRequest.progress` checks the interim result against independent replay at that same boundary.
 Its v1 progress receipt binds the request, head, outstanding and unconfirmed turns, recorded attempts and both comparisons.
+With `--budget N`, the [request planner](engine/cli/src/impact/request/budget.rs) separates required matches from launch prerequisites.
+Each planned start is a direct edit. Its file is a mandatory match on each path reaching that file, while a path reaching the decision itself stays blocked.
+A second set of edges tracks the launches still needed, including producers of files that may differ.
+The [shared cost solver](engine/src/dependencies/limits.rs) maximizes the number of additional protected outcomes within the remaining budget.
+It charges each launch once, returns each improvement in ascending cost order and refuses to certify an incomplete search.
+Python's `FreshRequest.plan_next` reconstructs the requirements from the checked branch, replays the curve and checks the selection.
+The v1 next-experiments receipt binds those findings, the interim receipt, head and budget. No launch follows from this query.
+The [offline budget review](engine/cli/src/impact/request/budget/report.rs) renders the calculated requirements and selected IDs with `--html FILE`.
+Optional `--labels FILE` annotations stay in the private page. The [browser](engine/cli/src/impact/request/budget/review.html)
+and Python's `NextExperiments.choose` can return a different set of goals. The v1 experiment choice distinguishes required matches,
+conditional gains and gains requiring further matches among the same launches.
+`--choice FILE` and Python's `check_choice` use only the proposed goals as input, recompute every field under an independently
+selected request, head and budget, and require the exact canonical bytes. Neither authenticates a sender.
 The full comparison and Python's `FreshRequest.check` require the request commitment on every selected attempt.
 The v3 fresh review receipt includes each observed request pin. Neither a proposal nor a recorded start authorizes a command.
 The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.

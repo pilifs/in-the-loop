@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T20:57:40.228Z",
-  "duration_seconds": 21826,
+  "ended": "2026-12-17T22:52:44.947Z",
+  "duration_seconds": 28730,
   "stats": {
-    "turns": 11,
-    "api_calls": 1715,
-    "tool_calls": 3067,
-    "tool_errors": 27,
-    "compactions": 10,
+    "turns": 15,
+    "api_calls": 2245,
+    "tool_calls": 4022,
+    "tool_errors": 34,
+    "compactions": 14,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 3073200,
-      "output_tokens": 745742,
-      "cache_read_input_tokens": 323913964,
+      "input_tokens": 4169338,
+      "output_tokens": 995501,
+      "cache_read_input_tokens": 424174458,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1575,
-    "Bash": 1374,
-    "apply_patch": 66,
-    "spawn_agent": 33,
-    "followup_task": 17,
-    "send_message": 2
+    "exec": 2049,
+    "Bash": 1803,
+    "apply_patch": 91,
+    "spawn_agent": 47,
+    "followup_task": 23,
+    "send_message": 9
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -42,12 +42,17 @@
     "engine/cli/src/capture.rs",
     "engine/cli/src/impact.rs",
     "engine/cli/src/impact/protect.rs",
+    "engine/cli/src/impact/request.rs",
+    "engine/cli/src/impact/request/budget.rs",
+    "engine/cli/src/impact/request/budget/report.rs",
+    "engine/cli/src/impact/request/budget/review.html",
     "engine/cli/src/main.rs",
     "engine/cli/tests/adoption.rs",
     "engine/cli/tests/queries.rs",
     "engine/guide.md",
     "engine/local/README.md",
     "engine/local/src/lib.rs",
+    "engine/local/src/snapshot.rs",
     "engine/python/README.md",
     "engine/python/check_queries.py",
     "engine/python/itl.py",
@@ -58,7 +63,9 @@
     "engine/python/test_factory_page.py",
     "engine/python/test_review_order.py",
     "engine/src/dependencies.rs",
+    "engine/src/dependencies/closure.rs",
     "engine/src/dependencies/forks.rs",
+    "engine/src/dependencies/forks/returns.rs",
     "engine/src/dependencies/limits.rs",
     "engine/src/dependencies/partition.rs",
     "engine/standard/README.md",
@@ -216,24 +223,80 @@
     {
       "index": 10,
       "started": "2026-12-17T20:34:20.518Z",
-      "ended": "2026-12-17T20:57:40.228Z",
+      "ended": "2026-12-17T21:00:15.741Z",
       "turns": 1,
-      "api_calls": 119,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 253501,
-        "output_tokens": 51290,
-        "cache_read_input_tokens": 19895611,
+        "input_tokens": 255560,
+        "output_tokens": 56227,
+        "cache_read_input_tokens": 20662589,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 254908
+      "peak_context_tokens": 256908
+    },
+    {
+      "index": 11,
+      "started": "2026-12-17T21:00:15.747Z",
+      "ended": "2026-12-17T21:33:20.351Z",
+      "turns": 1,
+      "api_calls": 150,
+      "usage": {
+        "input_tokens": 266372,
+        "output_tokens": 68943,
+        "cache_read_input_tokens": 28651574,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 269675
+    },
+    {
+      "index": 12,
+      "started": "2026-12-17T21:33:20.358Z",
+      "ended": "2026-12-17T22:01:01.237Z",
+      "turns": 1,
+      "api_calls": 123,
+      "usage": {
+        "input_tokens": 278668,
+        "output_tokens": 60390,
+        "cache_read_input_tokens": 22970610,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 282868
+    },
+    {
+      "index": 13,
+      "started": "2026-12-17T22:01:01.242Z",
+      "ended": "2026-12-17T22:26:05.847Z",
+      "turns": 1,
+      "api_calls": 114,
+      "usage": {
+        "input_tokens": 260911,
+        "output_tokens": 55495,
+        "cache_read_input_tokens": 20150186,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 265714
+    },
+    {
+      "index": 14,
+      "started": "2026-12-17T22:26:05.854Z",
+      "ended": "2026-12-17T22:52:44.947Z",
+      "turns": 1,
+      "api_calls": 140,
+      "usage": {
+        "input_tokens": 288128,
+        "output_tokens": 59994,
+        "cache_read_input_tokens": 27721146,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 288950
     }
   ],
   "log": {
-    "sha256": "46ad8befbd263fecdd063bcb8b9beb01f3a24052d56b48b90fc51f1631aca4de",
-    "bytes": 24253856,
-    "lines": 14032,
+    "sha256": "8d1f25b01e7000495ef706af9bc87a00f276bfffbe5c8c533360bae47d0d3a8f",
+    "bytes": 32614717,
+    "lines": 18404,
     "gzip_bytes": null,
-    "cutId": "47a16938d000aa40acb31ac97b4d4eeb2abab6e622d968b5e98b4f6364d8ce9b",
+    "cutId": "3f1482c33de1a61d39d99ee6b7a6d6e8a86c8ee7d78314c3161da7782faa0589",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -646,6 +709,110 @@
       "summary": "Review the full change as each experiment returns",
       "body": "The CLI now shows interim support for the whole proposed split. The Python client independently replays all recorded attempts and checks a separate progress receipt, preserving every outstanding turn, parent gap and unconfirmed launch. The Commons Pool 452 study recovered three checks one at a time and kept the original four decisions open. The installed reader reproduced the earlier Maven controls. Across the guarded launch and progress changes the final selection passed 509 tests with no skips or retries. All 17 CLI adoption tests also passed with optional features disabled. In a separate 19-start overlap exercise 12 callers competed for the same attempt and launched one child. One differing file kept its check and a joint check open.",
       "log_sha256": "46ad8befbd263fecdd063bcb8b9beb01f3a24052d56b48b90fc51f1631aca4de"
+    },
+    {
+      "change_id": "nsqzxupnqouszxqrnvookyuyrpxkmwwm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Price additional evidence after a verified return",
+      "body": "Recheck the branch, give transferred files zero capacity and verify the lower bound against paths still open. A different file earns no credit. The Python client can reopen a completed trial for this question. The four Commons Pool review checkpoints required three, two, one and zero further matches. All 634 selected tests passed, including a stale five-unit flow after the minimum fell to four.",
+      "log_sha256": "5daa05129362fa49d084f5c5bceafe961c41c6aa89a922ffa41f76906f3369d2"
+    },
+    {
+      "change_id": "qlrlumkwnymusulxwwkxrotmnmvwszyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check new experiment IDs against every parent record",
+      "body": "Check attempt IDs at the pinned parent using the same read-only status query on in-memory request bytes. A recorded consumer still awaiting a required new start cannot support a partial return. Reproduced an occupied session ID on the Commons Pool snapshot and verified that preparation now rejects it. All 510 selected tests passed.",
+      "log_sha256": "0a8b4890741c1e2d1f430ea57f86e28f4cfa47ca06c803356f5b40c646ddd87b"
+    },
+    {
+      "change_id": "volxumxuyxrmwtlwynkkmrksksnxnmrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Choose the next experiments within a remaining budget",
+      "body": "Price each unrecorded start once across protected outcomes. Distinguish launch prerequisites from files that must match, and expose blocked paths, ready attempts and every improvement up to the budget. Python checks the full comparison, requirements and costs independently. On seven local checks a changed comparison ruled out two proposed gains but could still supply a matching audit. All 663 selected tests passed. A separate exhaustive oracle matched 15,389 budgets on 1,206 small instances.",
+      "log_sha256": "b2fb200e0f47126c8a7fe47a084764b3b2c68fd60f46252306dd0b7b124afdbb"
+    },
+    {
+      "change_id": "uwvsrsyorkvwpkynoqpmoztywvystvvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return a competing experiment choice from an offline review",
+      "body": "Export a private interactive budget review with optional display names. Check returned goals in the CLI or Python against the independently selected request, head and budget. The audit example shows how two selections with the same work can need different files to match. All 716 selected tests passed. The browser, Rust CLI and Python agreed on 205 subsets across six views, with 77 valid proposals. A separate installation replayed the four saved stages and reproduced their pages byte for byte.",
+      "log_sha256": "801fdd40133e67d844f9d6fcf4a53069ecc8e40ab3b5b98ed1ff3086c8a93279"
+    },
+    {
+      "change_id": "mpomxppxtzuorsqvkskqknmlqtzknulw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share experiment costs across proposals after verified returns",
+      "body": "History.allocate rechecks the transfers and gaps in each forecast. The Rust planner derives alternative sufficient sets of matching files and maximizes additional protected pairs under a shared budget. Python verifies every improvement, the chosen combination and its remaining paths. Existing studies and minimum cuts keep their original behavior. The changed tests passed 637 checks. A separate path enumeration agreed at 5,339 budgets, and two local reconstructions of a Commons Pool comparison demonstrated why the source of matching bytes matters.",
+      "log_sha256": "e5b4e3db0a6e8d486b36a250226bb2ed3d55f0ee6499f96b8555eb5f4d70c35c"
+    },
+    {
+      "change_id": "urwxvttxxlxywuvylurtuqmorupqvsss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the inputs of alternative experiments before pricing them",
+      "body": "A file from an old extract may work for one proposal and fail another, even when both copies are identical. Use Supply with History.allocate or a study update to price competing methods for the same output. Only inputs already supported in each proposal qualify. The Python client verifies every improvement, chosen method and remaining path. The combined selection passed 638 tests, an exhaustive oracle matched 86,069 combinations, and the pre-return snapshot reproduced the observed three and eight additional recoveries for two Commons Pool readbacks.",
+      "log_sha256": "5c5a87da740bba57ba0b4a9e45d333d07cd1c43f0110e728317ba3479afccd9c"
+    },
+    {
+      "change_id": "npvlulvzvvswsxxqzrzsqkpspqmmqllx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show how many checks another matching file could protect",
+      "body": "Use itl impact --file-budget N before or after a return. The CLI prices original invocation outputs, checks the selected matches in dependency order and keeps actual support separate from additional possibilities. The combined selection passed 666 tests and the CLI agreed with the Python reader on 150 plans. Two private local Commons Pool readbacks produced identical files while restoring support for different sets of checks. The recorded results include the scope, cost assumptions, omissions and timings.",
+      "log_sha256": "1d3b1979e2c741b2d2257670c677df32f51e4b50852c32f2ad2ef9d0067c6e01"
+    },
+    {
+      "change_id": "qkrnunrvwwxtymvlrwkoqssxomuptpwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check competing returns against the experiments we selected",
+      "body": "The Rust fork index checks competing suppliers before crediting any file in the batch. The Python client compares recorded input declarations with the selected procedures, verifies each source and carries earlier returns into subsequent rounds. An offline review can distinguish a missing attempt, declaration mismatch, changed source and different file. The changed selection passed 640 tests. Independent enumeration agreed on 61,378 candidate returns. A private 20-start review recovered eight of the 21 protected pairs in two rounds, with five supported at the start.",
+      "log_sha256": "fa5be24dca0a90f7fc2e16f294eadb19a1f6f495d8abcb160126eb00a3b439ea"
+    },
+    {
+      "change_id": "mtrpxnwzknzkysvnwonkrzxrzprloyqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain every file behind a selection, including rejected retries",
+      "body": "SelectionReview.explain traces both file origins, original and proposed rules, candidate eligibility, observed arrivals and declared omissions. Its checks identify missing files and incomplete evidence by candidate. The value trace and existing selection receipts stay unchanged. The changed selection passed 225 tests. On 67 historical project reviews, independently withholding each of 1,300 observations reproduced the traced dependencies of all 25 supported counts that switched supplier, with 209 losses of support across 32,500 comparisons.",
+      "log_sha256": "29a067674bcca4e3b5088c30cffbcb8c50f59a5bc647016d0cb69a586f5452ac"
+    },
+    {
+      "change_id": "ymlmlntuovxtnxvrzxztqmtoqknkostt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Open a three-stage offline review with one command",
+      "body": "The new itl demo command creates a synthetic journal and a private browser review without a repository or provider. The standard request, budget and replay paths show which checks survive a changed draft and matching audit. The results page records the competing returns and selection checks. All 722 tests in the combined selection passed with no skips or retries. A disposable installation worked with an empty executable path. Chromium exercised all choices at three widths and the CLI and Python client checked all 33 saved proposals.",
+      "log_sha256": "03d3ad932f297c8e1612ff326993dbf8df5768855f0a47cd6aea7205bddce034"
+    },
+    {
+      "change_id": "pxnloqnrwtpxpvlxvvmvptnwnnpooyzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check competing experiments before launch and at every return",
+      "body": "A selected method now has a pinned target, exact dependency roles, optional instruction digest and one local attempt. Both request readers check the actual start declarations and session when reconciling. On the same Commons Pool parent, two guarded commands recovered the earlier three-command outcome on all 42 comparisons. The selector passed all 519 tests with no skips or retries. A separate CLI check covered 44 refusals, concurrent starts and offline status.",
+      "log_sha256": "dd71377bdccb1448c86aad49f29fc4fac77c25394a4dc66ff3714280635e0c3c"
+    },
+    {
+      "change_id": "yyoyplxzwtmluzoptvlmtzoqnzlpvqkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reopen a journal review and return a competing fork offline",
+      "body": "A reviewer can rebuild the exact trial inventory and check a guarded return with one data file and a private snapshot. A separate reader used the 3,694-byte Commons Pool packet to find a narrower edit and return two reproducible proposals. Withholding the later file made every protected outcome incomplete. All 491 tests selected by these changes passed without skips or retries.",
+      "log_sha256": "aa4d90e9456a54b149a8e4e1cb5bd5164b9dcc13b05a7cdc765f9a565e7e91fc"
+    },
+    {
+      "change_id": "wwnzvqonmzsqwtnkvmlxxnovkpotvnpl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck competing file matches together under a new edit",
+      "body": "The graph can combine permitted matches, trace each transfer to independent evidence and discard unnecessary substitutions. Local checks of circular dependencies keep independent groups inexpensive. The Python client verifies maximal support and records unused alternatives. An enumerator agreed on 7,104 questions, the earlier reader agreed on 50,000 existing queries and the installed client replayed all 256 Commons Pool combinations. All 672 tests across the combined selection passed with no skips or retries.",
+      "log_sha256": "8d1f25b01e7000495ef706af9bc87a00f276bfffbe5c8c533360bae47d0d3a8f"
     }
   ],
   "logs": {
@@ -1105,6 +1272,123 @@
       "lines": 14032,
       "gzip_bytes": null,
       "cutId": "47a16938d000aa40acb31ac97b4d4eeb2abab6e622d968b5e98b4f6364d8ce9b",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "5daa05129362fa49d084f5c5bceafe961c41c6aa89a922ffa41f76906f3369d2": {
+      "url": null,
+      "bytes": 25532458,
+      "lines": 14402,
+      "gzip_bytes": null,
+      "cutId": "3a1551da19b8107fd1b095e01789ef34d171c7c486e6b144cdebfc40b62fc630",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "0a8b4890741c1e2d1f430ea57f86e28f4cfa47ca06c803356f5b40c646ddd87b": {
+      "url": null,
+      "bytes": 25704025,
+      "lines": 14573,
+      "gzip_bytes": null,
+      "cutId": "847394288465201009b7bfc7d50145917616dc2a29305c020b946cd6107c4558",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "b2fb200e0f47126c8a7fe47a084764b3b2c68fd60f46252306dd0b7b124afdbb": {
+      "url": null,
+      "bytes": 26002738,
+      "lines": 14903,
+      "gzip_bytes": null,
+      "cutId": "c6b55d77c0489e4b98f48aec7bfae028b43d28fd4df6ac019d4553267f7c3839",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "801fdd40133e67d844f9d6fcf4a53069ecc8e40ab3b5b98ed1ff3086c8a93279": {
+      "url": null,
+      "bytes": 26297185,
+      "lines": 15264,
+      "gzip_bytes": null,
+      "cutId": "301b164b1162331b2e565544b09ce46e6259a4c523e176bc0cd80b17c76244e6",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "e5b4e3db0a6e8d486b36a250226bb2ed3d55f0ee6499f96b8555eb5f4d70c35c": {
+      "url": null,
+      "bytes": 27715740,
+      "lines": 15811,
+      "gzip_bytes": null,
+      "cutId": "4a8a8a100b13b8bd27c9936314b312f1d009c78be9c4b132c283bf9a86263fc0",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "5c5a87da740bba57ba0b4a9e45d333d07cd1c43f0110e728317ba3479afccd9c": {
+      "url": null,
+      "bytes": 28204040,
+      "lines": 16087,
+      "gzip_bytes": null,
+      "cutId": "1ec30d2ac06054346751dad97da2ae7a455297b4e774e08f9faed679f248e7e7",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "1d3b1979e2c741b2d2257670c677df32f51e4b50852c32f2ad2ef9d0067c6e01": {
+      "url": null,
+      "bytes": 28480601,
+      "lines": 16295,
+      "gzip_bytes": null,
+      "cutId": "a7008644e182f95798059d005e633bedd1c22edee2177ba11e86f207772a028a",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "fa5be24dca0a90f7fc2e16f294eadb19a1f6f495d8abcb160126eb00a3b439ea": {
+      "url": null,
+      "bytes": 29763440,
+      "lines": 16765,
+      "gzip_bytes": null,
+      "cutId": "582e4b92eefc62a975250aa14f55054c0ef4d5d6b145965ea1ee180b178eae2c",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "29a067674bcca4e3b5088c30cffbcb8c50f59a5bc647016d0cb69a586f5452ac": {
+      "url": null,
+      "bytes": 29963915,
+      "lines": 16889,
+      "gzip_bytes": null,
+      "cutId": "f5fe09510203bca4d39851dd50d3b93065ac130140fea90718455cbf396449b6",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "03d3ad932f297c8e1612ff326993dbf8df5768855f0a47cd6aea7205bddce034": {
+      "url": null,
+      "bytes": 30411645,
+      "lines": 17234,
+      "gzip_bytes": null,
+      "cutId": "8a2a80fb1d644990f30f75483d484ed36f36f76909319d4b764290c2be2bac89",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "dd71377bdccb1448c86aad49f29fc4fac77c25394a4dc66ff3714280635e0c3c": {
+      "url": null,
+      "bytes": 31986973,
+      "lines": 17818,
+      "gzip_bytes": null,
+      "cutId": "815ed9cc9bc080080b52c4ff44bbdcacde3b4d44d640016bf79007f2858e2f01",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "aa4d90e9456a54b149a8e4e1cb5bd5164b9dcc13b05a7cdc765f9a565e7e91fc": {
+      "url": null,
+      "bytes": 32244572,
+      "lines": 18064,
+      "gzip_bytes": null,
+      "cutId": "29f11d19048cad46ae4e9e0327e66f0f1eb6fb65c9303b155ddc6fe04aa29a44",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "8d1f25b01e7000495ef706af9bc87a00f276bfffbe5c8c533360bae47d0d3a8f": {
+      "url": null,
+      "bytes": 32614717,
+      "lines": 18404,
+      "gzip_bytes": null,
+      "cutId": "3f1482c33de1a61d39d99ee6b7a6d6e8a86c8ee7d78314c3161da7782faa0589",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }
