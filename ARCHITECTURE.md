@@ -284,7 +284,10 @@ It retains the original head and effect positions together. Callers borrow the c
 A [snapshot](engine/src/journal/snapshot.rs) pins the rule, stream, ordered slot states and committed byte position.
 An independent snapshot pin authorizes a read-only view to skip the earlier journal bytes.
 The reader checks the boundary and every later frame against the requested head.
-For [writable restart](engine/README.md#restart-a-writer-at-a-snapshot), the engine also authenticates every earlier frame and parent link under the file lock.
+For [single-file writable restart](engine/README.md#restart-a-writer-at-a-snapshot), the engine also authenticates every earlier frame and parent link under the file lock.
+An opt-in [segmented store](engine/src/journal/segments.rs) holds one directory lock across rotations and checks each outgoing segment before sealing it.
+The host retains the generation pin separately from the event head. [Activation](engine/README.md#bound-writable-restart-by-rotating-segments) switches the selector only after the tracked checkpoint and next segment are durable.
+Restart checks the pinned active generation and its suffix. A full audit follows the earlier segments and replays the original journal independent of the snapshots.
 It can resolve one uncertain append after the requested head with the same checks as full recovery.
 [Snapshot-backed history](engine/README.md#fork-inside-the-verified-tail) retains that tail for offline edits, with the original batch heads and request offsets.
 [A single edit](engine/src/journal/comparison.rs) keeps the original slots and compares the complete verified suffix, including unchanged decisions and proposed effects.

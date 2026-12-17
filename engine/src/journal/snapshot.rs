@@ -211,7 +211,7 @@ where
     ) -> io::Result<(Self, Option<Committed<R>>)> {
         let mut file = Local::lock(path)?;
         let mut reader = io::BufReader::new(&mut file.0);
-        let Restored { owner, parent, header } =
+        let Restored { owner, parent, header, .. } =
             restore(&mut reader, id, rule, snapshot, pin, expected, Prefix::Authenticate)?;
         let (checked, resolved) = Checked::finish(reader, header, owner, parent, expected, mode)?;
         Ok((file.resume(checked)?, resolved))
@@ -249,7 +249,7 @@ where
         let mut file = Local::lock(path)?;
         let mut reader = io::BufReader::new(&mut file.0);
         let mut pending = Pending::default();
-        let Restored { owner, parent, header } =
+        let Restored { owner, parent, header, .. } =
             restore(&mut reader, id, rule, snapshot, pin, expected, Prefix::Pending(&mut pending))?;
         let mode = Reopen::Project(&mut pending, attempted);
         let (checked, resolved) = Checked::finish(reader, header, owner, parent, expected, mode)?;
@@ -268,6 +268,7 @@ enum Prefix<'a> {
 }
 
 struct Restored<R: JournalRule> {
+    end: u64,
     owner: Owner<R>,
     parent: String,
     header: String,
@@ -297,21 +298,7 @@ where
             parent == index.head.sha256.as_bytes()
         }
         Prefix::Authenticate | Prefix::Pending(_) => {
-            // A valid final digest alone cannot detect damage to an
-            // earlier frame. Verify every payload and v1 parent link up
-            // to the pinned byte boundary, without decoding event data.
-            let mut bytes = Vec::new();
-            let mut frames = journal.take(index.journal_end - start);
-            let mut parent = header.clone();
-            while let Some(hash) = read_frame(&mut frames, &mut bytes)? {
-                if !bytes.strip_prefix(b"[\"").and_then(|s| s.strip_prefix(parent.as_bytes()))
-                    .is_some_and(|s| s.starts_with(b"\","))
-                {
-                    return Err(invalid("broken parent link before snapshot"));
-                }
-                parent = hash;
-            }
-            frames.limit() == 0 && parent == index.head.sha256
+            authenticate(journal, index.journal_end - start, header.clone(), &index.head.sha256)?
         }
     };
     if !matches {
@@ -319,6 +306,25 @@ where
     }
 
     decode(snapshot, pin, index, id.slots, rule, prefix)
+}
+
+pub(super) fn authenticate(
+    journal: impl Read, length: u64, mut parent: String, expected: &str,
+) -> io::Result<bool> {
+    // A valid final digest alone cannot detect damage to an
+    // earlier frame. Verify every payload and v1 parent link up
+    // to the pinned byte boundary, without decoding event data.
+    let mut bytes = Vec::new();
+    let mut frames = journal.take(length);
+    while let Some(hash) = read_frame(&mut frames, &mut bytes)? {
+        if !bytes.strip_prefix(b"[\"").and_then(|s| s.strip_prefix(parent.as_bytes()))
+            .is_some_and(|s| s.starts_with(b"\","))
+        {
+            return Err(invalid("broken parent link before snapshot"));
+        }
+        parent = hash;
+    }
+    Ok(frames.limit() == 0 && parent == expected)
 }
 
 fn read_index(
@@ -395,7 +401,7 @@ where
         next: index.head.next,
         scratch: Vec::with_capacity(1),
     };
-    Ok(Restored { owner, parent: index.head.sha256, header: index.header_sha256 })
+    Ok(Restored { owner, parent: index.head.sha256, header: index.header_sha256, end: index.journal_end })
 }
 
 /// Validate the checkpoint against the requested stream and rule without
@@ -412,6 +418,19 @@ where
     let header = frame.seal();
     let index = read_index(&mut snapshot, pin, expected, &header, frame.0.len() as u64, &prefix)?;
     decode(snapshot, pin, index, id.slots, rule, prefix)
+}
+
+// The active segment starts at the checkpoint's logical byte boundary.
+pub(super) fn pending_base<R: SingleFlight>(
+    id: Identity, rule: R, snapshot: impl Read + Seek, pin: &SnapshotPin, expected: &Head,
+    pending: &mut Pending<R::Effect>,
+) -> io::Result<(Owner<R>, String, String, u64)>
+where
+    R::State: DeserializeOwned,
+    R::Effect: DeserializeOwned,
+{
+    let restored = detached(id, rule, snapshot, pin, expected, Prefix::Pending(pending))?;
+    Ok((restored.owner, restored.parent, restored.header, restored.end))
 }
 
 /// Fork a state-only checkpoint with only the successor frames available.

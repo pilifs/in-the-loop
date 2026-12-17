@@ -4,6 +4,34 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How quickly can a writer restart with pending work?
+
+**A fresh process reopened the segmented journal and printed all 256 outstanding sample requests in 7.10 ms.**
+The [same workload](../../engine/README.md#bound-writable-restart-by-rotating-segments) produced 204,544 events across 512 slots.
+A full export matched all 29,866,498 bytes of the single-file journal.
+The active generation held a 74,755-byte checkpoint, 138,844 bytes of prologue and tail, and an 88-byte selector.
+A separate network-isolated process recovered identical request IDs, ordinals and payloads without the archived segment mounted.
+
+| Local recovery | Median through process exit | Peak resident memory |
+|---|---:|---:|
+| Single file, full replay | 173.90 ms | 3,260 KiB |
+| Single file, authenticate prefix and resume at checkpoint | 78.29 ms | 3,448 KiB |
+| Segmented writer, authenticate checkpoint and replay active tail | 7.10 ms | 3,196 KiB |
+| Read-only replica with checkpoint and tail | 2.40 ms | 3,260 KiB |
+
+Each mode ran in eleven fresh processes after one warmup, rotating the order on CPU 6 with cached files and a release build.
+Timing includes startup, recovery, printing and exit. It excludes acquiring the independent pins and reconciling external effects.
+The one measured rotation took 101.02 ms including checking the outgoing segment, snapshotting outstanding work, switching and syncing.
+That cost occurs on the writer. Earlier bytes require a [full audit](../../engine/src/journal/segments.rs).
+Changing a sealed byte left checkpoint restart available and failed the full audit.
+
+An independent Rust client compared 192 prefixes against uninterrupted replay across four schedules.
+It checked 1,887 effect identities during 91 rotations, abandoned 31 prepared generations and rejected 3,164 stale-generation operations.
+All 1,742 single-bit edits and 1,741 truncations across the selector, active prologue, checkpoint and tail were refused.
+Twelve worker processes were killed, six after staging and six after activation.
+All 18 concurrent opens and 12 stale pins were refused. Every continuation acknowledged the original request and reached the same head.
+These checks exercise process loss on one filesystem. They leave power failure and independent host recovery open.
+
 ## Can the Rust engine follow a replicated delivery through failures?
 
 **Seven reconnects transferred two new records and skipped 88 previously checked records.**

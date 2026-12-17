@@ -12,6 +12,7 @@ mod feed;
 pub use feed::{Feed, Link};
 mod pending;
 pub use pending::{Recovered, SingleFlight};
+pub mod segments;
 pub mod sequence;
 pub mod simulation;
 mod snapshot;

@@ -1,6 +1,6 @@
 //! Compare peak memory in separate processes. Write one new synthetic
-//! journal, retain its final pin, then compare stdout from all four readers.
-use itl_engine::journal::{history, EffectId, Head, Identity, Journal, Local, Recovered, Replica, SnapshotPin};
+//! journal, retain its final pin, then compare stdout from all readers.
+use itl_engine::journal::{history, segments, EffectId, Head, Identity, Journal, Local, Recovered, Replica, SnapshotPin};
 use itl_engine::timeout::{Input, SampleRequest, StepProgress};
 use itl_engine::{Event, Owner};
 use std::fs::File;
@@ -25,6 +25,20 @@ fn display<W: AsRef<Owner<StepProgress>>>(view: &Recovered<StepProgress, W>) {
     assert_eq!(view.slots().len(), 256);
 }
 
+fn group(events: &mut Vec<Event<Input>>, first: u64, round: u32) {
+    events.clear();
+    for run in 0..ID.slots {
+        let requested_at = first + events.len() as u64;
+        events.push(Event { run, input: Input::Poll(f64::from(round) + 2.0) });
+        // Leave one in four requests pending in the last two groups.
+        // A repeated poll while awaiting a sample is refused.
+        if round + 2 < ROUNDS || run % 4 != round % 2 {
+            let input = Input::Sample { requested_at, cpu: None, bytes: 0 };
+            events.push(Event { run, input });
+        }
+    }
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let rule = StepProgress::new(1.0, f64::INFINITY, 1.0).unwrap();
@@ -35,18 +49,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let mut events = Vec::new();
             let mut boundary = None;
             for round in 0..ROUNDS {
-                events.clear();
                 let first = log.head().next;
-                for run in 0..ID.slots {
-                    let requested_at = first + events.len() as u64;
-                    events.push(Event { run, input: Input::Poll(f64::from(round) + 2.0) });
-                    // Leave one in four requests pending in the last two groups.
-                    if round + 2 < ROUNDS || run % 4 != round % 2 {
-                        let input = Input::Sample { requested_at, cpu: None, bytes: 0 };
-                        events.push(Event { run, input });
-                    }
-                }
-                // A repeated poll while awaiting a sample is refused.
+                group(&mut events, first, round);
                 log = log.commit(first, &events)?.0;
                 if round + 2 == ROUNDS {
                     if let Some(name) = args.get(2) {
@@ -67,6 +71,41 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 out.sync_all()?;
             }
             println!("{}", serde_json::to_string(log.head())?);
+        }
+        [mode, path] if mode == "rotate" => {
+            let mut log = segments::create(path, ID, rule)?;
+            let mut events = Vec::new();
+            for round in 0..ROUNDS {
+                let first = log.head().next;
+                group(&mut events, first, round);
+                log = log.commit(first, &events)?.0;
+                if round + 2 == ROUNDS {
+                    let now = Instant::now();
+                    let stage = log.stage()?;
+                    // A real controller must durably retain the candidate
+                    // and predecessor pins outside the journal directory.
+                    println!("{}", serde_json::to_string(stage.generation())?);
+                    log = stage.activate()?;
+                    eprintln!("rotation {:.2} ms", now.elapsed().as_secs_f64() * 1e3);
+                }
+            }
+            println!("{}", serde_json::to_string(log.head())?);
+        }
+        [mode, path, pin, generation] if mode == "reopen" || mode == "export" => {
+            let head: Head = serde_json::from_str(pin)?;
+            let generation: segments::Pin = serde_json::from_str(generation)?;
+            if mode == "reopen" {
+                display(&segments::resume(path, ID, rule, &generation, &head)?);
+            } else {
+                let source = || segments::reader(path, &generation);
+                // Hold the lock and check the original states before export.
+                let writer = segments::resume(path, ID, rule, &generation, &head)?;
+                let (owner, _) = itl_engine::journal::recover(source()?, ID, rule, Some(&head))?;
+                for run in 0..ID.slots {
+                    assert_eq!(owner.state(run), writer.owner().state(run));
+                }
+                assert_eq!(io::copy(&mut source()?, &mut io::stdout().lock())?, writer.committed_bytes());
+            }
         }
         [mode, path, pin] | [mode, path, pin, _, _] if mode == "resume" => {
             let head: Head = serde_json::from_str(pin)?;
@@ -105,7 +144,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         _ => return Err(concat!(
             "usage: pending create NEW_FILE [NEW_SNAPSHOT [NEW_TAIL]] | resume FILE HEAD [SNAPSHOT PIN] ",
-            "| replica TAIL HEAD SNAPSHOT PIN | audit FILE HEAD",
+            "| replica TAIL HEAD SNAPSHOT PIN | audit FILE HEAD | rotate NEW_DIR ",
+            "| reopen DIR HEAD GENERATION | export DIR HEAD GENERATION",
         ).into()),
     }
     eprintln!("{} {:.2} ms", args[0], start.elapsed().as_secs_f64() * 1e3);

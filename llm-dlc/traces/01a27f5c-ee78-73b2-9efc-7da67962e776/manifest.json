@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T02:49:50.826Z",
-  "duration_seconds": 42664,
+  "ended": "2026-12-17T03:01:04.763Z",
+  "duration_seconds": 43338,
   "stats": {
     "turns": 21,
-    "api_calls": 3564,
-    "tool_calls": 6371,
+    "api_calls": 3607,
+    "tool_calls": 6449,
     "tool_errors": 82,
     "compactions": 20,
     "peak_context_tokens": 388516,
     "usage": {
-      "input_tokens": 6844667,
-      "output_tokens": 1342399,
-      "cache_read_input_tokens": 781670310,
+      "input_tokens": 6894913,
+      "output_tokens": 1360624,
+      "cache_read_input_tokens": 792576576,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3212,
-    "Bash": 2958,
+    "exec": 3252,
+    "Bash": 2994,
     "spawn_agent": 66,
     "apply_patch": 62,
-    "followup_task": 53,
-    "send_message": 19,
+    "followup_task": 54,
+    "send_message": 20,
     "list_agents": 1
   },
   "files_touched": [
@@ -391,24 +391,24 @@
     {
       "index": 20,
       "started": "2026-12-17T02:34:43.178Z",
-      "ended": "2026-12-17T02:49:50.826Z",
+      "ended": "2026-12-17T03:01:04.763Z",
       "turns": 1,
-      "api_calls": 67,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 225923,
-        "output_tokens": 27792,
-        "cache_read_input_tokens": 10449388,
+        "input_tokens": 276169,
+        "output_tokens": 46017,
+        "cache_read_input_tokens": 21355654,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 226513
+      "peak_context_tokens": 274596
     }
   ],
   "log": {
-    "sha256": "7ab3b610b1874cdeb70734e018317b0172333032b4f72a40364e97980da76e29",
-    "bytes": 52285764,
-    "lines": 29064,
+    "sha256": "41cb53c37a0d2f9037252664bdb3242faea232e28d5234b099c4ac9577166ea5",
+    "bytes": 52683668,
+    "lines": 29433,
     "gzip_bytes": null,
-    "cutId": "0169be12c02beccba41af0111627721540606e924311dfda2af8529a07823d18",
+    "cutId": "9c0caf676320b62873a38baca69c0cf2fc9d427e86fec13f55b60ae3508bedbf",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1157,6 +1157,14 @@
       "summary": "Follow replicated deliveries from the last verified Rust cursor",
       "body": "Prepare one ordered sequence for conditional appends and offline replay. Reconcile a lost reply against the stored head and current files before advancing. The isolated Rust and Python drivers, fresh peers, and 500 simulated restarts reproduced the same 213 deliveries. Seven fenced reads transferred two new events. Debug and release engine tests, both reader suites, cost lint and all 562 selected tests passed.",
       "log_sha256": "7ab3b610b1874cdeb70734e018317b0172333032b4f72a40364e97980da76e29"
+    },
+    {
+      "change_id": "zwpukuzkmkttpmsxtkpoosnzzqzvsnxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rotate tracked journals under one writer lock",
+      "body": "Persist a checkpoint and independently pinned successor before switching the active generation. Preserve global positions and every pending effect. The 204544-event run reopened in a median 7.10 ms and exported all original bytes. Twelve process kills and 91 rotation trials preserved pending work. Debug and release engine tests, both reader suites, cost lint and all 520 selected tests passed.",
+      "log_sha256": "41cb53c37a0d2f9037252664bdb3242faea232e28d5234b099c4ac9577166ea5"
     }
   ],
   "logs": {
@@ -1994,6 +2002,15 @@
       "lines": 29064,
       "gzip_bytes": null,
       "cutId": "0169be12c02beccba41af0111627721540606e924311dfda2af8529a07823d18",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "41cb53c37a0d2f9037252664bdb3242faea232e28d5234b099c4ac9577166ea5": {
+      "url": null,
+      "bytes": 52683668,
+      "lines": 29433,
+      "gzip_bytes": null,
+      "cutId": "9c0caf676320b62873a38baca69c0cf2fc9d427e86fec13f55b60ae3508bedbf",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

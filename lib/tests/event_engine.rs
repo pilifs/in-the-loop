@@ -331,6 +331,139 @@ fn recovery_path(name: &str) -> std::path::PathBuf {
 }
 
 #[test]
+fn rotation_keeps_one_writer_and_all_earlier_request_identities_across_generations() {
+    use journal::{segments, simulation::Simulation};
+    use std::{fs, io::Read};
+
+    let path = recovery_path("rotating");
+    let id = Identity { slots: 2, ..ID };
+    let rule = StepProgress::new(1.0, 100.0, 2.0).unwrap();
+    let first = [poll(1, 3.), poll(0, 4.)];
+    let next = [sample(0, 1, Some(3.)), sample(1, 8, None)];
+    let control = Simulation::new(id, rule).unwrap();
+    let (control, issued) = control.submit(&first, None).unwrap();
+    let original = segments::create(&path, id, rule).unwrap();
+    let pin = original.generation().clone();
+    let (writer, _) = original.commit(0, &first).unwrap();
+    let reopen = |p: &segments::Pin| segments::resume(&path, id, rule, p, issued.head());
+    let stage = writer.stage().unwrap();
+    let orphan = stage.generation().clone();
+    assert_eq!(segments::active(&path).unwrap(), pin);
+    assert!(reopen(&pin).is_err());
+    drop(stage);
+    assert!(reopen(&orphan).is_err());
+    let stage = reopen(&pin).unwrap().stage().unwrap();
+    let active = stage.generation().clone();
+    assert_ne!(active, orphan);
+    let writer = stage.activate().unwrap();
+    assert!(reopen(&active).is_err());
+    assert_eq!(writer.head(), issued.head());
+    drop(writer);
+    assert_eq!(segments::active(&path).unwrap(), active);
+    assert!(reopen(&pin).is_err());
+    assert!(reopen(&orphan).is_err());
+    // The magic prefix prevents taking a single-file writer lock instead.
+    let archive = path.join("0000000000000000/events");
+    assert!(Journal::resume(&archive, id, rule, issued.head()).is_err());
+    assert!(segments::resume(&path, Identity { revision: "other", ..id }, rule, &active, issued.head()).is_err());
+
+    let resolve = |events: &[Event<Input>]| segments::resolve(&path, id, rule, &active, issued.head(), events);
+    let (writer, absent) = resolve(&next).unwrap();
+    assert!(absent.is_none());
+    assert!(writer.requests(1).eq(issued.requests().take(1)));
+    let (writer, results) = writer.commit(2, &next).unwrap();
+    drop(writer);
+    assert!(resolve(&[next[0]]).is_err());
+    let (writer, found) = resolve(&next).unwrap();
+    assert_eq!(found.unwrap(), results);
+    assert!(writer.slots().eq([1]));
+    let (control, group) = control.submit(&next, None).unwrap();
+    assert_eq!(writer.head(), group.head());
+    assert_eq!(writer.committed_bytes(), control.bytes().len() as u64);
+
+    let writer = writer.stage().unwrap().activate().unwrap();
+    let last = writer.generation().clone();
+    drop(writer);
+    let writer = segments::resume(&path, id, rule, &last, control.head()).unwrap();
+    assert!(writer.requests(1).eq(issued.requests().take(1)));
+    let end = [sample(1, 0, None), poll(0, 7.)];
+    let (writer, _) = writer.commit(4, &end).unwrap();
+    let (control, new_group) = control.submit(&end, None).unwrap();
+    assert!(writer.requests(0).eq(new_group.requests()));
+    assert_eq!(writer.head(), control.head());
+    let mut bytes = Vec::new();
+    segments::reader(&path, &last).unwrap().read_to_end(&mut bytes).unwrap();
+    assert_eq!(bytes, control.bytes());
+    let mut checkpoint = Vec::new();
+    let snapshot = writer.snapshot(&mut checkpoint).unwrap();
+    journal::Replica::open(id, rule, io::Cursor::new(checkpoint), &snapshot,
+                           io::empty(), control.head()).unwrap();
+    drop(writer);
+    fs::remove_dir_all(path).unwrap();
+}
+
+#[test]
+fn an_active_segment_checks_its_snapshot_and_tail_while_an_audit_checks_the_archive() {
+    use journal::segments;
+    use std::fs;
+
+    let path = recovery_path("sealed");
+    let rule = StepProgress::new(1.0, 100.0, 2.0).unwrap();
+    let writer = segments::create(&path, ID, rule).unwrap();
+    let (writer, _) = writer.commit(0, &[poll(0, 3.)]).unwrap();
+    let writer = writer.stage().unwrap().activate().unwrap();
+    let previous = writer.head().clone();
+    let attempted = [sample(0, 0, None)];
+    let (writer, _) = writer.commit(1, &attempted).unwrap();
+    let pin = writer.generation().clone();
+    let head = writer.head().clone();
+    drop(writer);
+    let reopen = || segments::resume(&path, ID, rule, &pin, &head);
+    let audit = || history(segments::reader(&path, &pin)?, ID, rule, &head);
+    let edit = |file: &std::path::Path| {
+        let bytes = fs::read(file).unwrap();
+        let mut other = bytes.clone();
+        *other.last_mut().unwrap() ^= 1;
+        fs::write(file, other).unwrap();
+        bytes
+    };
+    assert!(audit().is_ok());
+    let old = path.join("0000000000000000/events");
+    let sealed = edit(&old);
+    assert!(reopen().is_ok());
+    assert!(audit().is_err());
+    fs::write(old, sealed).unwrap();
+
+    let dir = path.join("0000000000000001");
+    let snapshot = dir.join("snapshot");
+    let original = edit(&snapshot);
+    assert!(reopen().is_err());
+    assert!(audit().is_ok());
+    fs::write(snapshot, original).unwrap();
+    let events = dir.join("events");
+    let writer = reopen().unwrap();
+    let original = edit(&events);
+    assert!(writer.stage().is_err());
+    assert_eq!(segments::active(&path).unwrap(), pin);
+    assert!(reopen().is_err());
+    assert!(audit().is_err());
+    fs::write(&events, &original[..original.len() - 1]).unwrap();
+    assert!(segments::resolve(&path, ID, rule, &pin, &previous, &attempted).is_err());
+    assert_eq!(fs::read(&events).unwrap(), &original[..original.len() - 1]);
+    let mut broken = original.clone();
+    broken[0] ^= 1;
+    fs::write(&events, broken).unwrap();
+    assert!(reopen().is_err());
+    fs::write(&events, original).unwrap();
+    let selector = path.join("CURRENT");
+    let original = edit(&selector);
+    assert!(reopen().is_err());
+    fs::write(selector, original).unwrap();
+    assert!(reopen().is_ok());
+    fs::remove_dir_all(path).unwrap();
+}
+
+#[test]
 fn resolve_a_lost_append_response_keeps_the_lock_and_original_effect_ids() {
     struct LostReply(Local, usize);
     impl Store for LostReply {

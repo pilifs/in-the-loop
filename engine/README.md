@@ -1165,6 +1165,53 @@ The snapshot pin vouches for earlier decisions under the exact code revision and
 Retain that pin independently. Use ordinary `resume` to check an implementation against every earlier decision.
 For [outstanding effects](#recover-pending-effects) use a tracked snapshot or full replay. A state snapshot alone cannot identify the frame that issued a request.
 
+### Bound writable restart by rotating segments
+
+[Segmented storage](src/journal/segments.rs) is an opt-in local store for a [tracked writer](#recover-pending-effects).
+Choose the rotation interval to balance checkpoint and sync cost against the tail that restart must replay.
+Use a new private directory on a local filesystem that supports directory locks, atomic rename and directory sync.
+Give the partition one stable location. Keep the directory, selector and all generations together.
+All cooperating writers must lock that same directory inode. Never expose a second writable copy or replace files under an active writer.
+
+1. Call `segments::create(directory, identity, rule)` and retain the initial `generation()` and `head()` independently.
+   Commit groups as usual. Keep the previous head and proposed inputs until each append is confirmed.
+2. After one or more new groups, consume the writer with `stage()`.
+   This checks every frame and parent link in the outgoing segment, writes a tracked snapshot and prepares a new empty segment.
+   The lock remains held. The old generation is still current.
+3. Save the candidate `generation()` independently beside the old pin and unchanged event head before calling `activate()`.
+   Activation atomically replaces `CURRENT` and syncs the directories before returning the writer.
+   After an uncertain switch, compare `segments::active(directory)` with those two pins.
+   Use only the matching saved pin. A different selector needs investigation.
+   Abandoned directories are left intact and skipped on subsequent rotations.
+4. Use `segments::resume(directory, identity, rule, &generation, &head)` or pass the prior head and attempted batch to `segments::resolve`.
+   Both require the same selector again under lock. The active checkpoint authenticates state, pending requests, revision and global byte position.
+   All successor frames must reproduce through the exact head and EOF. Resolution can also accept one complete matching final append.
+   Reconcile effects before dispatch.
+
+Each `events` file begins with `ITLSEG01` and a checksummed descriptor binding the generation number, parent digest, logical byte offset and, after rotation, the preceding generation and snapshot pins.
+The first segment then contains the v1 header. Every segment stores original v1 frames.
+A single-file writer rejects the prologue. A stale generation is refused even when both event heads are equal.
+Generation numbers can have gaps. Follow the pinned predecessor links for an audit.
+
+Bounded restart relies on the trusted checkpoint and can succeed despite damage in a sealed file.
+Use `history(segments::reader(directory, &generation)?, identity, rule, &head)` to check all archived events.
+The reader strips only the segment prologues and streams the original bytes with one file open at a time.
+It can audit the history independently of the snapshots. Keep independent backups of both.
+The engine leaves retention and custody of pins to the host.
+
+To compare the same 204,544 events and 256 outstanding sample requests with the single-file run above, use the same `bench`, `dir`, `pin` and `cut`.
+The example prints pins to stdout for an isolated experiment. A deployment must store them durably.
+
+```sh
+"$bench" rotate "$dir/partition" >"$dir/generations"
+generation=$(head -1 "$dir/generations")
+test "$(tail -1 "$dir/generations")" = "$pin"
+"$bench" reopen "$dir/partition" "$pin" "$generation" >"$dir/reopened"
+cmp "$dir/reopened" "$dir/history"
+"$bench" export "$dir/partition" "$pin" "$generation" >"$dir/reconstructed"
+cmp "$dir/log" "$dir/reconstructed"
+```
+
 ### Recheck only the slot an edit can reach
 
 After verifying a baseline, call `history.index()` on either a whole journal or a snapshot-backed tail.
