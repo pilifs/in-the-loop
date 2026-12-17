@@ -649,3 +649,53 @@ An earlier registration can finish before the selected submission. Its timestamp
 Check the page digest separately before opening it. For older exports, use `History.restore` and `h.check` for each receipt and verify the original evidence digest separately.
 To recheck the original files, repeat the capture from the same checkout.
 Use `--withhold JOB` for a simulated omission. The export still contains the observation. Share only where the whole inventory is permitted.
+
+## Which later attempts preserve the files we use?
+
+Add `--files` to the attempt comparison. **This includes full copies of eligible execution files in the private export.**
+The page also shows excerpts of changed outcomes. Leave the option off for the timing review alone.
+
+```sh
+python3 engine/python/review_order.py --files --save "$HOME/.cache/in-the-loop/attempt-files"
+```
+
+In **Prefer a retry**, start with **Counts by kind**. Commons IO #877 has eight finite rows in both attempts.
+The first outcome changes from throwing an exception to returning a value. Require **Finite rows** to see why the retry drops out.
+For Commons Text #770, require **All normalized rows**. The last attempt changes the label of an open claim.
+The rule can still choose the middle attempt.
+
+These policies start with the complete report list and the same eligibility as the timing comparison.
+**Last match in list** considers eligible attempts in reverse list order. **Second eligible attempt** tries just the second.
+Both retain the first if no preferred attempt qualifies. Position is independent of finish time.
+The graph models six hypothetical file consumers per assessment. It retains the original choice and citation claims.
+No file comparison certifies a fresh verdict or a different publication.
+
+* Counts include all row kinds. Finite and open compare ordered rows of just that kind. Two empty lists match.
+* Normalized rows preserve order and omit only each row's top-level `receipt`. Rows with paths keep that field.
+  All these comparisons use the reader's canonical JSON. Entire execution compares the original bytes.
+* A reader who needs identity or other evidence must declare those dependencies too.
+  A missing attempt leaves selection unresolved. A missing or altered execution in the saved inventory fails replay.
+
+For offline replay include the trusted [file reader](review_files.py) alongside the two modules above.
+`review_order.replay` checks `executions.json` against the pinned inventory, regenerates every file,
+replays the fourteen policies and checks `files.json`. To ask a different question, combine requirements in a script.
+Set `pin` from the independently kept **history** digest as above.
+
+```python
+import json
+from pathlib import Path
+from itl import History
+import review_files
+
+folder = Path.home() / ".cache/in-the-loop/attempt-files"
+parent = History.restore((folder / "history.json").read_bytes(), expected=pin)
+source = json.loads((folder / "evidence.json").read_bytes())
+del source["rows"]  # the displayed timing comparison
+executions = json.loads((folder / "executions.json").read_bytes())
+history, _ = review_files.history(parent, source, executions)
+with history as h:
+    proposal = review_files.prefer(h, "last", require=["finite", "counts"])
+    h.check(proposal.receipt(), expected=proposal.question)
+    print(sum(d.status == "changed" for d in proposal.decisions.values()))
+    print(proposal.impact.summary())
+```

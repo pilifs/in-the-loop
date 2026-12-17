@@ -530,3 +530,48 @@ Removing it would leave a cycle. The [fork reader](../../engine/src/dependencies
 On 45 generated acyclic graphs with 26 observations, 2,025 proposals with 32,400 optional pairs agreed with iterative readiness from the original inputs.
 Removing each of the 27 additional supporting matches broke its justification.
 This fallback can take a graph traversal per apparently redundant offer when dropping them together leaves circular evidence.
+
+## What would permit a different attempt to win?
+
+The [attempt file review](../../engine/python/README.md#which-later-attempts-preserve-the-files-we-use) at `97e1efdac962`'s project inventory read 153 attempts in 67 multi-attempt assessments and checked 112 eligible executions.
+There were 254 other PR reviews and four other formats outside this comparison.
+Of the 67, five lacked evidence and 18 had only one eligible attempt.
+Of the remaining 44, 41 had two eligible attempts and three had three. Each assessment has its own identity, even when the PR number recurs.
+
+Take the first qualifying entry in report order as the reference. Search backwards in that same list for an eligible attempt matching the required files.
+This is a proposed choice over a completed list. It makes no inference about visibility at an earlier time.
+The table counts switches out of the 44 and changes among those switches.
+
+| Required to match | Switches | Changed finite rows | Changed normalized rows | Changed rows including receipt paths |
+|---|---:|---:|---:|---:|
+| Nothing | 44 | 15 | 20 | 25 |
+| Counts by row kind | 31 | 4 | 7 | 12 |
+| Finite rows | 29 | 0 | 5 | 10 |
+| Finite rows and counts | 27 | 0 | 3 | 8 |
+| All normalized rows | 25 | 0 | 0 | 6 |
+| Ordered rows with receipt paths | 19 | 0 | 0 | 0 |
+| Entire execution | 0 | 0 | 0 | 0 |
+
+The [script](../../engine/python/review_files.py) normalizes by removing only the top-level receipt field from each row.
+The first finite outcome in Commons IO #877 went from a recorded `java.lang.NoSuchMethodError` to a return of `ISO-8859-1`.
+Both attempts had eight finite rows. In Commons Text #770, matching normalized rows excluded the last attempt and allowed the middle one.
+The proposed check of finite rows and counts together was an extra script query outside the page's fourteen scenarios.
+Requiring only counts and withholding the later Commons IO count file lowered switches from 31 to 30 and raised unknown selections to six.
+
+The 1,300 observations supported a comparison of 67 selection identities, 402 hypothetical file consumers and six historical citation claims.
+Under the normalized row requirement 384 retained support, 56 reopened and 35 lacked evidence.
+The reopened group comprised 25 identities, 25 whole-file consumers and six consumers of rows with receipt paths.
+All six citations retained their original links independently. These are file checks on recorded attempts, with no conclusion about new JVM results, reviewer behavior or avoided executions.
+
+With the release CLI, eleven runs had median 139 ms from starting capture to opening the file inventory,
+12.7 ms for the first checked counts proposal and 13.4 ms more to create and recheck its receipt.
+Rebuilding from the captured data, checking fourteen proposals, rechecking their receipts and comparing each selected file against the original bytes took a median 404 ms.
+The parent history digest was `532eb115358bc37788ebcfc9759d0a1e703141f33dcdd1f300365c384ed0efc0`.
+The fourteen comparisons in `files.json` had digest `f83ed41179f314acd96bae2f16af0dc3b364406c7f547cbb77bd2cc2d3558b2c`.
+
+Two independent generated controls exercised the [named files](../../engine/python/README.md#what-if-only-some-files-match) and selection filter.
+A readiness calculation on 50 graphs of 30 choices and four files each agreed on 72,000 file comparisons, including 70,418 unknowns.
+All 15 nonempty subsets of four requirements on 525 other choices agreed with direct filtering and ranking, including 2,737 unknowns.
+The arrival control rejects a proposed file that reads a receipt arriving beyond the waiting boundary, even indirectly.
+On a synthetic choice with 8,192 candidates, 8,192 files and two observations per file, creating and opening the sparse inventory took 263 ms.
+A first checked switch took 118 ms and the median of five warm comparisons was 92 ms. All 6,144 matching files transferred. The other 2,048 differed.

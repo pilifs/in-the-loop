@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T18:57:01.907Z",
-  "duration_seconds": 14587,
+  "ended": "2026-12-17T19:03:52.400Z",
+  "duration_seconds": 14998,
   "stats": {
     "turns": 7,
-    "api_calls": 1135,
-    "tool_calls": 2028,
-    "tool_errors": 21,
+    "api_calls": 1176,
+    "tool_calls": 2093,
+    "tool_errors": 22,
     "compactions": 6,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 1993227,
-      "output_tokens": 489689,
-      "cache_read_input_tokens": 221835261,
+      "input_tokens": 2041156,
+      "output_tokens": 503448,
+      "cache_read_input_tokens": 229568011,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1054,
-    "Bash": 899,
-    "apply_patch": 45,
+    "exec": 1091,
+    "Bash": 924,
+    "apply_patch": 47,
     "spawn_agent": 19,
-    "followup_task": 11
+    "followup_task": 12
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -46,6 +46,9 @@
     "engine/python/check_queries.py",
     "engine/python/itl.py",
     "engine/python/itl_share.py",
+    "engine/python/order_page.py",
+    "engine/python/review_files.py",
+    "engine/python/review_order.py",
     "engine/python/test_factory_page.py",
     "engine/python/test_review_order.py",
     "engine/src/dependencies.rs",
@@ -148,24 +151,24 @@
     {
       "index": 6,
       "started": "2026-12-17T18:43:30.152Z",
-      "ended": "2026-12-17T18:57:01.907Z",
+      "ended": "2026-12-17T19:03:52.400Z",
       "turns": 1,
-      "api_calls": 72,
+      "api_calls": 113,
       "usage": {
-        "input_tokens": 160835,
-        "output_tokens": 29127,
-        "cache_read_input_tokens": 8466459,
+        "input_tokens": 208764,
+        "output_tokens": 42886,
+        "cache_read_input_tokens": 16199209,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 165835
+      "peak_context_tokens": 211709
     }
   ],
   "log": {
-    "sha256": "b76c8f1d95b46334508bd3b9d1783e549aad815132e2d2e09d5f4fef856fc70e",
-    "bytes": 15857142,
-    "lines": 9310,
+    "sha256": "b68b2998ad23e745ebc4d64bef71605996045a41fa20968cf5269e93175a0424",
+    "bytes": 16204102,
+    "lines": 9641,
     "gzip_bytes": null,
-    "cutId": "1169774bb928e8a3126417d1dbe2b0bd22cd0b7ed1aeb33d5bd47dcd1ca583a5",
+    "cutId": "75f368f6ecacdd6dc3bd6b3d325b3fcd944353cf65b3fff0ae93cdb4f749f7a4",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -418,6 +421,14 @@
       "summary": "Filter proposed selections by required file matches",
       "body": "Rank only candidates preserving named files from the original selection. Record the eligible files compared, including alternatives that lost, and replay the filter against independent Python checks. Withheld evidence and unresolved inputs keep the decision open.\n\nAll 620 selected tests passed. An independent calculation agreed on 7,875 generated choices covering every nonempty subset of four file requirements, ties and omissions.",
       "log_sha256": "b76c8f1d95b46334508bd3b9d1783e549aad815132e2d2e09d5f4fef856fc70e"
+    },
+    {
+      "change_id": "upzzuukusqrktvvouwwyqvlnwnvzkvlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show which later attempts preserve evidence for each reader",
+      "body": "Opt in to a private execution export and compare fourteen file policies across complete attempt lists. Replay checks the selected files against original execution bytes and binds the displayed differences. The previous timing-only inventory still replays unchanged.\n\nOf 44 comparable assessments, matching counts permits 31 switches including four changed finite outcomes. Matching all normalized rows permits 25. All 467 selected tests passed. Checked all 938 assessment and policy combinations in the browser at three widths and replayed the private export offline.",
+      "log_sha256": "b68b2998ad23e745ebc4d64bef71605996045a41fa20968cf5269e93175a0424"
     }
   ],
   "logs": {
@@ -697,6 +708,15 @@
       "lines": 9310,
       "gzip_bytes": null,
       "cutId": "1169774bb928e8a3126417d1dbe2b0bd22cd0b7ed1aeb33d5bd47dcd1ca583a5",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "b68b2998ad23e745ebc4d64bef71605996045a41fa20968cf5269e93175a0424": {
+      "url": null,
+      "bytes": 16204102,
+      "lines": 9641,
+      "gzip_bytes": null,
+      "cutId": "75f368f6ecacdd6dc3bd6b3d325b3fcd944353cf65b3fff0ae93cdb4f749f7a4",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

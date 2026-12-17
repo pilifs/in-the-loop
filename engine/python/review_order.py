@@ -72,7 +72,11 @@ def output(root, directory, path, record):
     return raw
 
 
-def qualify(root, directory, review, record, *, observations=None):
+def normalized(run):
+    return [{k: v for k, v in row.items() if k != "receipt"} for row in run["rows"]]
+
+
+def qualify(root, directory, review, record, *, observations=None, executions=None):
     if record is None:
         return "missing receipt"
     if record["status"] != "passed" or (record.get("fulfillment") or {}).get("state") != "fulfilled":
@@ -86,8 +90,9 @@ def qualify(root, directory, review, record, *, observations=None):
         raise ValueError(f"execution outside review for {job}")
     if any(row["kind"] in ("finite", "target") for row in run["rows"]):
         if observations is not None:
-            rows = [{k: v for k, v in row.items() if k != "receipt"} for row in run["rows"]]
-            observations.update(executionSha256=digest(raw), rowsSha256=digest(encode(rows)))
+            observations.update(executionSha256=digest(raw), rowsSha256=digest(encode(normalized(run))))
+        if executions is not None:
+            executions[job] = raw.decode()
         return "eligible"
     if run["rows"] and all(row["kind"] == "caller-target" for row in run["rows"]):
         return "caller-target only"
@@ -128,7 +133,7 @@ def citations(root, directory, review, records, label):
         yield key, refs, len(set(paths))
 
 
-def capture(root):
+def capture(root, *, executions=None):
     projects = root / "verification/projects"
     claims, choices, nodes, pins, facts = [], [], [], {}, {}
     reasons = Counter()
@@ -156,7 +161,7 @@ def capture(root):
             record = receipt(root, attempt)
             records[job] = record
             outputs = {}
-            reason = qualify(root, path.parent, review, record, observations=outputs)
+            reason = qualify(root, path.parent, review, record, observations=outputs, executions=executions)
             reasons[reason] += 1
             gap = reason if reason.startswith("missing") else None
             nodes.append(Node(job, kind="attempt", basis=reason, gap=gap,
@@ -191,6 +196,8 @@ def capture(root):
         raise ValueError("no multi-attempt PR reviews in this checkout")
     source = dict(waitRule="itl-first-completion/v1", facts=facts, metrics=metrics, links=links, references=references, collected=collected,
                   reasons=dict(reasons), outside=excluded, otherSchemas=other, reports=pins)
+    if executions is not None:
+        source["fileRule"] = "itl-review-files/v1"
     # Excluded project reports and selected claims have different units.
     # Commit their counts and the facts behind the display alongside the graph.
     history = History(nodes, claims, revision=revision(source), choices=choices)
@@ -322,6 +329,7 @@ def waits(history, source, *, withhold=(), binary="itl"):
 
 def replay(folder, *, expected, withhold=(), binary="itl"):
     """Verify the display inputs and all intended comparisons. No checkout needed."""
+    withhold = tuple(withhold)
     raw = (folder / "evidence.json").read_bytes()
     source = json.loads(raw)
     source.pop("rows", None)
@@ -335,6 +343,15 @@ def replay(folder, *, expected, withhold=(), binary="itl"):
             checked = waits(h, source, withhold=withhold, binary=binary)
             if (folder / "waits.json").read_bytes() != encode(checked):
                 raise ValueError("waiting comparison differs from replay")
+        if "fileRule" in source:
+            import review_files
+            raw = (folder / "executions.json").read_bytes()
+            executions = json.loads(raw)
+            if encode(executions) != raw:
+                raise ValueError("expected canonical execution inventory")
+            checked = review_files.compare(h, source, executions, withhold=withhold, binary=binary)
+            if (folder / "files.json").read_bytes() != encode(checked):
+                raise ValueError("file comparison differs from replay")
         return rows, finish, collection
 
 
@@ -342,9 +359,12 @@ def main():
     cli = ArgumentParser(description=__doc__)
     cli.add_argument("--save", type=Path, help="write a new directory with a private inventory and comparisons")
     cli.add_argument("--withhold", action="append", default=[], metavar="JOB", help="simulate missing evidence, retaining the underlying data")
+    cli.add_argument("--files", action="store_true",
+                     help="compare later attempts and include all eligible execution files in any export")
     args = cli.parse_args()
     start = perf_counter()
-    history, source = capture(Path(__file__).resolve().parents[2])
+    executions = {} if args.files else None
+    history, source = capture(Path(__file__).resolve().parents[2], executions=executions)
     with history as h:
         opened = perf_counter()
         rows, finish, collection = compare(h, source, args.withhold)
@@ -385,6 +405,20 @@ def main():
                     switched += int(bool(case["previous"]) and case["previous"] != case["proposed"])
             print(f"Wait · {mode} · {pending}/{total} with pending candidates · {filled} empty choices filled"
                   f" · switches {switched} · {lost} unknown")
+        study = None
+        if args.files:
+            import review_files
+            at = perf_counter()
+            study = review_files.compare(h, source, executions, withhold=args.withhold)
+            for rule, policy in study["policies"].items():
+                cases = list(policy["cases"].values())
+                changed = [row for row in cases if row["status"] == "changed"]
+                unknown = sum(row["status"] == "unknown" for row in cases)
+                alone = sum(row["eligible"] < 2 and row["status"] == "same" for row in cases)
+                finite = sum(row["files"]["finite"] == "different" for row in changed)
+                print(f"Files · {rule} · {len(changed)} switches in {len(cases)-alone-unknown} comparable"
+                      f" · {finite} change finite rows · {alone} without an alternative · {unknown} unknown")
+            print(f"File policies with replay {(perf_counter()-at)*1000:.2f} ms")
         print("Private history SHA-256", h.pin)
         print(f"Open {(opened-start)*1000:.2f} ms · two order comparisons {(compared-opened)*1000:.2f} ms"
               f" · four waiting scenarios with replay {waits_ms:.2f} ms")
@@ -392,8 +426,10 @@ def main():
             import order_page
             files = {"waits.json": encode(waiting), "history.json": h.export(), "finish.json": finish.receipt(),
                      "collection.json": collection.receipt(), "evidence.json": encode(dict(source, rows=rows))}
+            if study:
+                files.update({"files.json": encode(study), "executions.json": encode(executions)})
             pins = {name: digest(raw) for name, raw in files.items()}
-            files["review.html"] = order_page.render(h, source, finish, collection, pins, waiting)
+            files["review.html"] = order_page.render(h, source, finish, collection, pins, waiting, study)
             args.save.mkdir(mode=0o700)
             for name, raw in files.items():
                 (args.save / name).write_bytes(raw)

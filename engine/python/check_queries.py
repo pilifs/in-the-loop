@@ -770,6 +770,57 @@ def check_order_inventory(binary):
         refused(lambda: replay(root, expected=h.pin, binary=binary))
 
 
+def check_review_files(binary):
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from review_order import compare, digest, encode, replay, revision
+    import review_files
+    jobs = ["first", "second", "third"]
+    choice = Choice("select", list(zip(jobs, (1, 2, 3))), order="listed")
+    executions, facts = {}, {}
+    for i, job in enumerate(jobs):
+        row = dict(kind="finite", side="fix", outcome=i == 2)
+        raw = encode(dict(job=job, rows=[dict(row, receipt=job)]))
+        executions[job] = raw.decode()
+        facts[job] = dict(executionSha256=digest(raw), rowsSha256=digest(encode([row])), seconds=i)
+    source = dict(fileRule="itl-review-files/v1", facts=facts, metrics={"select": 0},
+                  collected={"select": dict(choice.candidates)})
+    with History([Node(k, kind="attempt") for k in jobs], [Claim("select", ["select"])],
+                 choices=[choice], revision=revision(source), binary=binary) as h, TemporaryDirectory() as tmp:
+        results = review_files.compare(h, source, executions, binary=binary)
+        policies = results["policies"]
+        def case(key):
+            return policies[key]["cases"]["select"]
+        assert case("last/counts")["first"]["fields"] == ["outcome"]
+        assert case("last/counts")["files"]["finite"] == "different"
+        assert case("last/rows")["proposed"] == case("second/any")["proposed"] == "second"
+        assert case("last/rows")["files"]["literal"] == "different"
+        assert case("last/rows")["excluded"] == {"third": ["rows"]}
+        assert case("last/literal")["proposed"] == "first"
+        inventory, _ = review_files.history(h, source, executions, binary=binary)
+        with inventory:
+            gap = review_files.prefer(inventory, require=["finite"], withhold=["third"])
+            assert gap.decisions["select"].status == "unknown"
+            refused(lambda: review_files.prefer(inventory, require=["unknown"]))
+        folder = Path(tmp)
+        rows, finish, collection = compare(h, source)
+        for name, raw in dict(history=h.export(), finish=finish.receipt(), collection=collection.receipt(),
+                              executions=encode(executions), files=encode(results),
+                              evidence=encode(dict(source, rows=rows))).items():
+            (folder / (name + ".json")).write_bytes(raw)
+        def check():
+            return replay(folder, expected=h.pin, binary=binary)
+        assert check()[0] == rows
+        for changed in (dict(executions, second=executions["third"]), dict(executions, extra=""),
+                        {"first": executions["first"]}):
+            (folder / "executions.json").write_bytes(encode(changed))
+            refused(check)
+        (folder / "executions.json").write_bytes(encode(executions))
+        case("last/rows")["proposed"] = "third"
+        (folder / "files.json").write_bytes(encode(results))
+        refused(check)
+
+
 def check_sharing(binary):
     from itl import _encode
     from itl_share import Review, read
@@ -867,6 +918,7 @@ if __name__ == "__main__":
         check_caps(sys.argv[1])
         check_exported_limits(sys.argv[1])
         check_order_inventory(sys.argv[1])
+        check_review_files(sys.argv[1])
     elif sys.argv[1] == "pick":
         check_pick(*sys.argv[2:])
     else:

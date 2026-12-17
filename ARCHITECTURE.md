@@ -338,6 +338,8 @@ The [attempt order example](engine/python/review_order.py) builds choices from p
 The inventory revision binds the displayed clocks, metrics, references and counts of excluded reports. Offline replay rechecks the two intended questions and the derived rows.
 The first-completion comparison reconstructs the started set at the first worker finish or collection and checks both list and latest-start priorities.
 Its `waits.json` binds the waiting decisions and compares normalized execution rows separately from whole execution files. The original citation links stay independent.
+With `--files` the [attempt file reader](engine/python/review_files.py) rechecks the eligible executions against their pins, derives six file interfaces and compares two list priorities under seven requirements.
+The private export adds the eligible execution contents in `executions.json` and the checked selections and first row differences in `files.json`.
 The [offline page](engine/python/order_page.py) presents the checked rules and single-attempt omissions.
 The browser filters these results without running policies or checking the historical sources.
 A committed assertion associates a session with a commit until a matching withdrawal.

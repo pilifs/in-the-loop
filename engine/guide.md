@@ -9,6 +9,7 @@
 | Defend one result after an edit | [Follow the change and price matching files](cli/README.md#can-i-still-defend-one-result) | Python or a graph export |
 | Check a different rule for picking a result | [Choose among completed attempts](cli/README.md#which-result-would-we-have-chosen) or [compare project reviews](python/README.md#which-attempt-came-first-in-a-project-review) | Worker scheduling, transcripts and wall clocks |
 | Check which files still match after a different attempt wins | [Name the selected outputs](python/README.md#what-if-only-some-files-match) | A separate choice for each file |
+| Prefer a retry only when it preserves the evidence | [Compare project attempts under file requirements](python/README.md#which-later-attempts-preserve-the-files-we-use) | Repeating any of the original jobs |
 | Review a decision made while other work was pending | [Wait for a result](cli/README.md#what-if-we-waited) | New executions and reconstructed wall times |
 | Choose experiments under a budget | [Find the cheapest matching outputs](python/README.md#choose-the-least-expensive-evidence-to-seek) | Worker dispatch and outcome predictions |
 | Find one experiment that helps several proposals | [Compare experiments](python/README.md#compare-experiments-across-proposals) | Separate funding for each proposal |
