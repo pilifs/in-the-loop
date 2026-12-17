@@ -958,7 +958,7 @@ Use a fresh directory on the device under study.
 cargo build --locked --offline --manifest-path engine/Cargo.toml --release --example pending
 bench=engine/target/release/examples/pending
 dir=$(mktemp -d "$TMPDIR/pending-XXXXXXXX")
-"$bench" create "$dir/log" "$dir/cut" >"$dir/pins"
+"$bench" create "$dir/log" "$dir/cut" "$dir/suffix" >"$dir/pins"
 cut=$(head -1 "$dir/pins")
 pin=$(tail -1 "$dir/pins")
 "$bench" resume "$dir/log" "$pin" >"$dir/resumed"
@@ -967,6 +967,35 @@ pin=$(tail -1 "$dir/pins")
 cmp "$dir/resumed" "$dir/history"
 cmp "$dir/tail" "$dir/history"
 ```
+
+### Share a checkpoint and only later frames
+
+For an offline review a peer can receive the checkpoint and the frames recorded after it.
+Use the preceding example's files to compare that peer's inventory with the full audit.
+
+```sh
+"$bench" replica "$dir/suffix" "$pin" "$dir/cut" "$cut" >"$dir/replica"
+cmp "$dir/replica" "$dir/history"
+wc -c "$dir/cut" "$dir/suffix" "$dir/log"
+```
+
+Obtain the snapshot pin and final head independently of the transferred bytes.
+The recipient must know the exact stream, slot mapping, revision and rule configuration.
+Check the disclosure policy for both files. They include the actual states, outstanding effects, later inputs and outcomes.
+
+* A tracked writer records `committed_bytes()` at the checkpoint and again at the head being shared.
+  Send exactly that half-open byte range, beginning at the next frame. Omit the journal header.
+* [Replica::open](src/journal/snapshot.rs) checks a pending checkpoint and replays a non-seekable suffix.
+  Use `slots()`, `requests(slot)`, `owner()` and `head()` to inspect the result.
+  `advance(suffix, expected)` consumes this view and verifies another group of frames under the next independent head.
+  Empty input works only at the same head. Any error consumes the view without exposing partial changes.
+  Reopen the checkpoint and verified frames to recover the previous view.
+* [history_from_tail](src/journal/snapshot.rs) accepts a state-only checkpoint instead and retains the decoded suffix for [forks](#fork-inside-the-verified-tail).
+  Use `History::extend` for later frames. A state-only checkpoint cannot establish the earlier pending effects.
+
+The pin vouches for the omitted prefix. The peer can check the pages, subsequent transitions and chain through the final head.
+A full audit still needs the original journal. These readers hold no lock, authorize no deliveries and confer no ability to resume the writer.
+An outstanding effect can already have reached a sink.
 
 [Delivery](src/delivery.rs) is a rule for a fixed plan and an inspectable sink.
 Each item carries a stable application key and a commitment to the expected output.

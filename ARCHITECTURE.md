@@ -302,6 +302,9 @@ An audit of earlier decisions still replays the complete journal.
 For rules with one outstanding group per slot, the [pending projection](engine/src/journal/pending.rs) retains the original issuing positions and payloads under the writer lock.
 A [tracked writer](engine/README.md#recover-pending-effects) checks each settlement before persistence and snapshots unresolved groups beside the slot states.
 On restart the snapshot pin vouches for both projections. The engine authenticates the entire prefix and advances both through the tail, including a resolved append.
+A [read-only replica](engine/README.md#share-a-checkpoint-and-only-later-frames) can receive a tracked snapshot and just the successor frames.
+It derives the header commitment from the supplied identity and rule, verifies the independently pinned snapshot and final head, then exposes the original pending effect IDs.
+The state-only counterpart retains the verified suffix for forks. Neither import authorizes writing or establishes that earlier events were available.
 The clock settles only an accepted sample. Delivery settles only an exact acknowledgement and verifies the whole sink inventory before selecting missing committed requests.
 The [comparison](engine/examples/pending.rs) checks the projected sample requests against a retained history.
 After a lost append acknowledgement, the writer can [resolve a single batch](engine/README.md#resolve-an-uncertain-append) under its file lock.

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T01:55:23.445Z",
-  "duration_seconds": 39396,
+  "ended": "2026-12-17T01:58:41.607Z",
+  "duration_seconds": 39595,
   "stats": {
     "turns": 19,
-    "api_calls": 3317,
-    "tool_calls": 5948,
+    "api_calls": 3335,
+    "tool_calls": 5986,
     "tool_errors": 79,
     "compactions": 18,
     "peak_context_tokens": 388516,
     "usage": {
-      "input_tokens": 6290367,
-      "output_tokens": 1246551,
-      "cache_read_input_tokens": 730453890,
+      "input_tokens": 6305720,
+      "output_tokens": 1250779,
+      "cache_read_input_tokens": 735968478,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2999,
-    "Bash": 2761,
+    "exec": 3017,
+    "Bash": 2781,
     "apply_patch": 62,
     "spawn_agent": 59,
     "followup_task": 50,
@@ -363,24 +363,24 @@
     {
       "index": 18,
       "started": "2026-12-17T01:31:39.540Z",
-      "ended": "2026-12-17T01:55:23.445Z",
+      "ended": "2026-12-17T01:58:41.607Z",
       "turns": 1,
-      "api_calls": 118,
+      "api_calls": 136,
       "usage": {
-        "input_tokens": 297637,
-        "output_tokens": 47054,
-        "cache_read_input_tokens": 24026152,
+        "input_tokens": 312990,
+        "output_tokens": 51282,
+        "cache_read_input_tokens": 29540740,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 299180
+      "peak_context_tokens": 314192
     }
   ],
   "log": {
-    "sha256": "5df955f76fd686adfe57080df04af94b9c9fef0dfb2d5ee287e39d7ce83ad5c5",
-    "bytes": 48025496,
-    "lines": 27088,
+    "sha256": "faff4149a45f0a4e361957237da71ef20c90d00207e5318df29867c9fc5c2006",
+    "bytes": 48158378,
+    "lines": 27250,
     "gzip_bytes": null,
-    "cutId": "344b033c144bbcf3d3612b621de7d7340b7faa33c7207103411bbaebb624d79c",
+    "cutId": "bba310aa9c13779db051f7113e7161e52001623d984bde8422008a2c4024dcfc",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1089,6 +1089,14 @@
       "summary": "Validate embedded timing histories before replaying their receipts",
       "body": "Apply the same typed recording checks to rehashed admission receipts, private question pages and shared projections. Invalid flags, incomplete clocks and aliased step positions are refused. The 4031-job Git import reproduced both pins. Four admission comparisons matched across all readers, both engine settings passed the loop and history suites, and all 2952 changed tests passed.",
       "log_sha256": "5df955f76fd686adfe57080df04af94b9c9fef0dfb2d5ee287e39d7ce83ad5c5"
+    },
+    {
+      "change_id": "nvxuszslkzmpukkmuwnrmxkkxupvkzrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover read-only journal views from a checkpoint and later frames",
+      "body": "Verify an independently pinned snapshot against a known stream and rule, then replay only the supplied successor frames. The read-only replica preserves pending IDs and can follow later heads. A separate state-only reader supports offline forks. The isolated 213222-byte handoff reproduced the complete audit inventory. Verified 6555 delivery splits, 9336 bit edits and 1167 truncations, debug and release Rust suites, documentation, 27 workflow cases and 511 affected tests.",
+      "log_sha256": "faff4149a45f0a4e361957237da71ef20c90d00207e5318df29867c9fc5c2006"
     }
   ],
   "logs": {
@@ -1881,6 +1889,15 @@
       "lines": 27088,
       "gzip_bytes": null,
       "cutId": "344b033c144bbcf3d3612b621de7d7340b7faa33c7207103411bbaebb624d79c",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "faff4149a45f0a4e361957237da71ef20c90d00207e5318df29867c9fc5c2006": {
+      "url": null,
+      "bytes": 48158378,
+      "lines": 27250,
+      "gzip_bytes": null,
+      "cutId": "bba310aa9c13779db051f7113e7161e52001623d984bde8422008a2c4024dcfc",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

@@ -4,6 +4,24 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How much journal does a teammate need to recover pending work?
+
+**The offline reader recovered 256 requests from 213,222 bytes of checkpoint and suffix, 0.71% of the complete synthetic journal.**
+A process isolated from the checkout, network and earlier journal received the 74,755-byte tracked checkpoint, 138,467 bytes of successor frames and two independent pins.
+Its output matched the original IDs, ordinals and payloads from a full replay of all 204,544 events.
+The [example](../../engine/README.md#share-a-checkpoint-and-only-later-frames) took a median 2.47 ms in eleven fresh local processes after one warmup on CPU 6.
+This includes startup, reading cached files, verifying the snapshot and frames, printing the inventory and process exit.
+Peak resident memory reached 3,116 KiB. File transfer, snapshot creation and external reconciliation are separate.
+
+A second Rust client checked 6,555 combinations of initial checkpoint, intermediate head and final head.
+The largest checkpoint was 3,241,827 bytes. All 9,336 single-bit edits and 1,167 truncations on the small checkpoint and suffix were rejected.
+The writable restart tests still checked the original journal, including 531 surviving last appends and 531 absences.
+
+The [read-only view](../../engine/src/journal/snapshot.rs) can follow more frames with each new trusted head.
+A state-only checkpoint can seed offline forks separately.
+The snapshot pin vouches for the earlier projection. Only a full audit checks the omitted events.
+The reader cannot issue effects or take over the writer.
+
 ## Can an embedded history bypass the recording checks?
 
 The previous receipt and page readers accepted three malformed histories after their digests were recomputed.

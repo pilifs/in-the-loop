@@ -1,9 +1,10 @@
 //! Compare peak memory in separate processes. Write one new synthetic
-//! journal, retain its final pin, then compare stdout from all three readers.
-use itl_engine::journal::{history, EffectId, Head, Identity, Journal, Local, SnapshotPin};
+//! journal, retain its final pin, then compare stdout from all four readers.
+use itl_engine::journal::{history, EffectId, Head, Identity, Journal, Local, Recovered, Replica, SnapshotPin};
 use itl_engine::timeout::{Input, SampleRequest, StepProgress};
-use itl_engine::Event;
+use itl_engine::{Event, Owner};
 use std::fs::File;
+use std::io::{self, Seek, SeekFrom};
 use std::time::Instant;
 
 const ID: Identity = Identity { stream: "pending-samples", revision: "clock/v1", slots: 512 };
@@ -14,14 +15,25 @@ fn show(run: u32, key: EffectId, request: &SampleRequest) {
     println!("{run} {} {} {} {}", key.batch, key.offset, key.ordinal, request.elapsed);
 }
 
+fn display<W: AsRef<Owner<StepProgress>>>(view: &Recovered<StepProgress, W>) {
+    for run in view.slots() {
+        for (key, request) in view.requests(run) {
+            assert_eq!(view.owner().state(run).unwrap().pending, Some(key.offset));
+            show(run, key, request);
+        }
+    }
+    assert_eq!(view.slots().len(), 256);
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let rule = StepProgress::new(1.0, f64::INFINITY, 1.0).unwrap();
     let start = Instant::now();
     match args.as_slice() {
-        [mode, path] | [mode, path, _] if mode == "create" => {
+        [mode, path] | [mode, path, _] | [mode, path, _, _] if mode == "create" => {
             let mut log = Journal::create(Local::create(path)?, ID, rule)?.track_pending()?;
             let mut events = Vec::new();
+            let mut boundary = None;
             for round in 0..ROUNDS {
                 events.clear();
                 let first = log.head().next;
@@ -40,10 +52,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     if let Some(name) = args.get(2) {
                         let mut out = File::create_new(name)?;
                         let pin = log.snapshot(&mut out)?;
+                        boundary = Some(log.committed_bytes());
                         out.sync_all()?;
                         println!("{}", serde_json::to_string(&pin)?);
                     }
                 }
+            }
+            if let Some(tail) = args.get(3) {
+                let mut source = File::open(path)?;
+                let start = boundary.unwrap();
+                source.seek(SeekFrom::Start(start))?;
+                let mut out = File::create_new(tail)?;
+                assert_eq!(io::copy(&mut source, &mut out)?, log.committed_bytes() - start);
+                out.sync_all()?;
             }
             println!("{}", serde_json::to_string(log.head())?);
         }
@@ -55,13 +76,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             } else {
                 Journal::resume_pending(path, ID, rule, &head)?
             };
-            for run in view.slots() {
-                for (key, request) in view.requests(run) {
-                    assert_eq!(view.owner().state(run).unwrap().pending, Some(key.offset));
-                    show(run, key, request);
-                }
-            }
-            assert_eq!(view.slots().len(), 256);
+            display(&view);
+        }
+        [mode, path, pin, file, cut] if mode == "replica" => {
+            let head: Head = serde_json::from_str(pin)?;
+            let cut: SnapshotPin = serde_json::from_str(cut)?;
+            let view = Replica::open(ID, rule, File::open(file)?, &cut, File::open(path)?, &head)?;
+            display(&view);
         }
         [mode, path, pin] if mode == "audit" => {
             let head: Head = serde_json::from_str(pin)?;
@@ -82,7 +103,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 show(run, key, request);
             }
         }
-        _ => return Err("usage: pending create NEW_FILE [NEW_SNAPSHOT] | resume FILE HEAD [SNAPSHOT PIN] | audit FILE HEAD".into()),
+        _ => return Err(concat!(
+            "usage: pending create NEW_FILE [NEW_SNAPSHOT [NEW_TAIL]] | resume FILE HEAD [SNAPSHOT PIN] ",
+            "| replica TAIL HEAD SNAPSHOT PIN | audit FILE HEAD",
+        ).into()),
     }
     eprintln!("{} {:.2} ms", args[0], start.elapsed().as_secs_f64() * 1e3);
     #[cfg(target_os = "linux")]

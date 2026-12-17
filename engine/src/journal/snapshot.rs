@@ -1,5 +1,6 @@
-//! A snapshot is a cache of state for replay. A writer must authenticate
-//! every frame, even when a trusted snapshot replaces earlier transitions.
+//! A writer authenticates every frame, even when a trusted snapshot
+//! replaces earlier transitions. Offline readers can accept just that
+//! snapshot and later frames under independent pins.
 use super::{
     check_encoding, check_header, digest::sha256_hex, invalid, read_frame, scan_tail, Checked,
     Committed, Event, Head, History, Identity, Journal, JournalRule, Local, Owner, Payload,
@@ -161,11 +162,8 @@ pub fn history_from_snapshot<R: JournalRule + Clone>(
 where
     R::State: DeserializeOwned + Clone,
 {
-    let Restored { owner, parent, .. } = restore(&mut journal, id, rule, snapshot, pin, expected, Prefix::Skip)?;
-    let start = owner.fork();
-    let mut groups = Vec::new();
-    let (owner, head) = scan_tail(journal, owner, parent, Some(expected), Some(&mut groups))?;
-    Ok(History { start, head, owner, groups })
+    let restored = restore(&mut journal, id, rule, snapshot, pin, expected, Prefix::Skip)?;
+    restored.history(journal, expected)
 }
 
 impl<R: JournalRule> Journal<R>
@@ -282,33 +280,16 @@ fn restore<R: JournalRule>(
     mut snapshot: impl Read + Seek,
     pin: &SnapshotPin,
     expected: &Head,
-    mut prefix: Prefix<'_>,
+    prefix: Prefix<'_>,
 ) -> io::Result<Restored<R>>
 where
     R::State: DeserializeOwned,
 {
     journal.rewind()?;
     let header = check_header(journal, id, &rule)?;
-    let mut bytes = Vec::new();
-    snapshot.seek(SeekFrom::Start(pin.index_offset))?;
-    (&mut snapshot).take(MAX_BYTES as u64 + 1).read_to_end(&mut bytes)?;
-    if bytes.len() > MAX_BYTES || sha256_hex(&bytes) != pin.sha256 {
-        return Err(invalid("snapshot index differs from pin"));
-    }
-    let index: Index = serde_json::from_slice(&bytes)?;
-    let (format, state_pages) = match (&prefix, index.state_pages) {
-        (Prefix::Pending(_), Some(n)) if n > 0 && n <= index.pages.len() => (PENDING, n),
-        (Prefix::Skip | Prefix::Authenticate, None) => (FORMAT, index.pages.len()),
-        _ => return Err(invalid("wrong snapshot projection")),
-    };
-    if index.format != format || index.header_sha256 != header {
-        return Err(invalid("incompatible snapshot or journal"));
-    }
     let start = journal.stream_position()?;
-    if index.head.next > expected.next || index.journal_end < start {
-        return Err(invalid("snapshot outside requested history"));
-    }
-    let matches = match prefix {
+    let index = read_index(&mut snapshot, pin, expected, &header, start, &prefix)?;
+    let matches = match &prefix {
         Prefix::Skip => {
             journal.seek(SeekFrom::Start(index.journal_end - HASH_BYTES as u64))?;
             let mut parent = [0; HASH_BYTES];
@@ -319,6 +300,7 @@ where
             // A valid final digest alone cannot detect damage to an
             // earlier frame. Verify every payload and v1 parent link up
             // to the pinned byte boundary, without decoding event data.
+            let mut bytes = Vec::new();
             let mut frames = journal.take(index.journal_end - start);
             let mut parent = header.clone();
             while let Some(hash) = read_frame(&mut frames, &mut bytes)? {
@@ -336,6 +318,49 @@ where
         return Err(invalid("journal differs at snapshot boundary"));
     }
 
+    decode(snapshot, pin, index, id.slots, rule, prefix)
+}
+
+fn read_index(
+    snapshot: &mut (impl Read + Seek), pin: &SnapshotPin, expected: &Head,
+    header: &str, start: u64, prefix: &Prefix<'_>,
+) -> io::Result<Index> {
+    let mut bytes = Vec::new();
+    snapshot.seek(SeekFrom::Start(pin.index_offset))?;
+    snapshot.take(MAX_BYTES as u64 + 1).read_to_end(&mut bytes)?;
+    if bytes.len() > MAX_BYTES || sha256_hex(&bytes) != pin.sha256 {
+        return Err(invalid("snapshot index differs from pin"));
+    }
+    let index: Index = serde_json::from_slice(&bytes)?;
+    let format = match (prefix, index.state_pages) {
+        (Prefix::Pending(_), Some(n)) if n > 0 && n <= index.pages.len() => PENDING,
+        (Prefix::Skip | Prefix::Authenticate, None) => FORMAT,
+        _ => return Err(invalid("wrong snapshot projection")),
+    };
+    if index.format != format || index.header_sha256 != header {
+        return Err(invalid("incompatible snapshot or journal"));
+    }
+    if index.head.next > expected.next
+        || index.head.sha256.len() != HASH_BYTES
+        || !index.head.sha256.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+        || index.journal_end < start
+        || (index.head.next == 0) != (index.journal_end == start)
+        || (index.head.next == 0) != (index.head.sha256 == header)
+    {
+        return Err(invalid("snapshot outside requested history"));
+    }
+    Ok(index)
+}
+
+fn decode<R: JournalRule>(
+    mut snapshot: impl Read + Seek, pin: &SnapshotPin, index: Index, slots: u32, rule: R,
+    mut prefix: Prefix<'_>,
+) -> io::Result<Restored<R>>
+where
+    R::State: DeserializeOwned,
+{
+    let state_pages = index.state_pages.unwrap_or(index.pages.len());
+    let mut bytes = Vec::new();
     snapshot.rewind()?;
     let mut states = Vec::new();
     for (page, (size, digest)) in index.pages.into_iter().enumerate() {
@@ -350,10 +375,10 @@ where
         for line in bytes.split(|b| *b == b'\n') {
             if page >= state_pages {
                 let Prefix::Pending(view) = &mut prefix else { unreachable!() };
-                view.row(line, id.slots, index.head.next)?;
+                view.row(line, slots, index.head.next)?;
                 continue;
             }
-            if states.len() >= id.slots as usize {
+            if states.len() >= slots as usize {
                 return Err(invalid("extra snapshot state"));
             }
             let state: R::State = serde_json::from_slice(line)?;
@@ -361,7 +386,7 @@ where
             states.push(state);
         }
     }
-    if states.len() != id.slots as usize || snapshot.stream_position()? != pin.index_offset {
+    if states.len() != slots as usize || snapshot.stream_position()? != pin.index_offset {
         return Err(invalid("snapshot does not cover exactly the declared slots and bytes"));
     }
     let owner = Owner {
@@ -370,5 +395,97 @@ where
         next: index.head.next,
         scratch: Vec::with_capacity(1),
     };
-    Ok(Restored { owner, parent: index.head.sha256, header })
+    Ok(Restored { owner, parent: index.head.sha256, header: index.header_sha256 })
+}
+
+/// Validate the checkpoint against the requested stream and rule without
+/// needing a copy of the earlier journal. Only an independently trusted
+/// pin vouches for those earlier events and their projection.
+fn detached<R: JournalRule>(
+    id: Identity, rule: R, mut snapshot: impl Read + Seek, pin: &SnapshotPin,
+    expected: &Head, prefix: Prefix<'_>,
+) -> io::Result<Restored<R>>
+where
+    R::State: DeserializeOwned,
+{
+    let mut frame = super::header(id, &rule)?;
+    let header = frame.seal();
+    let index = read_index(&mut snapshot, pin, expected, &header, frame.0.len() as u64, &prefix)?;
+    decode(snapshot, pin, index, id.slots, rule, prefix)
+}
+
+/// Fork a state-only checkpoint with only the successor frames available.
+/// Supply the complete snapshot, its independent pin, the frames starting
+/// immediately after the cut (no header), and an independent final head.
+/// No earlier events, publication evidence or write authority are recovered.
+pub fn history_from_tail<R: JournalRule + Clone>(
+    id: Identity, rule: R, snapshot: impl Read + Seek, pin: &SnapshotPin,
+    suffix: impl Read, expected: &Head,
+) -> io::Result<History<R, Owner<R>>>
+where
+    R::State: DeserializeOwned + Clone,
+{
+    let restored = detached(id, rule, snapshot, pin, expected, Prefix::Skip)?;
+    restored.history(suffix, expected)
+}
+
+impl<R: JournalRule + Clone> Restored<R>
+where
+    R::State: Clone,
+{
+    fn history(self, suffix: impl Read, expected: &Head) -> io::Result<History<R, Owner<R>>> {
+        let start = self.owner.fork();
+        let mut groups = Vec::new();
+        let (owner, head) = scan_tail(suffix, self.owner, self.parent, Some(expected), Some(&mut groups))?;
+        Ok(History { start, head, owner, groups })
+    }
+}
+
+/// A read-only copy of a tracked writer's committed state. Retains only
+/// current slot states and pending effects. No local lock or dispatcher.
+pub struct Replica<R: SingleFlight> {
+    owner: Owner<R>,
+    head: Head,
+}
+
+impl<R: SingleFlight> AsRef<Owner<R>> for Replica<R> {
+    fn as_ref(&self) -> &Owner<R> {
+        &self.owner
+    }
+}
+
+impl<R: SingleFlight> Replica<R>
+where
+    R::State: DeserializeOwned,
+    R::Effect: DeserializeOwned,
+{
+    /// Start at a tracked writer's checkpoint and check the exact suffix.
+    /// Both pins must be trusted independently. The suffix begins with
+    /// the next frame, or is empty if the checkpoint is the requested tip.
+    pub fn open(
+        id: Identity, rule: R, snapshot: impl Read + Seek, pin: &SnapshotPin,
+        suffix: impl Read, expected: &Head,
+    ) -> io::Result<Recovered<R, Self>> {
+        let mut pending = Pending::default();
+        let Restored { owner, parent, .. } =
+            detached(id, rule, snapshot, pin, expected, Prefix::Pending(&mut pending))?;
+        let head = Head { next: owner.next_offset(), sha256: parent };
+        Recovered::new(Self { owner, head }, pending).advance(suffix, expected)
+    }
+}
+
+impl<R: SingleFlight> Recovered<R, Replica<R>> {
+    pub fn head(&self) -> &Head {
+        &self.writer.head
+    }
+
+    /// Consume only complete successor frames. Failure consumes the view
+    /// without exposing any partially verified state or pending effects.
+    pub fn advance(self, suffix: impl Read, expected: &Head) -> io::Result<Self> {
+        let Self { writer, mut pending } = self;
+        let (owner, head) = scan_tail(
+            suffix, writer.owner, writer.head.sha256, Some(expected), Some(&mut pending),
+        )?;
+        Ok(Self::new(Replica { owner, head }, pending))
+    }
 }

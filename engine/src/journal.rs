@@ -14,7 +14,7 @@ mod pending;
 pub use pending::{Recovered, SingleFlight};
 pub mod simulation;
 mod snapshot;
-pub use snapshot::{history_from_snapshot, recover_from_snapshot, SnapshotPin};
+pub use snapshot::{history_from_snapshot, history_from_tail, recover_from_snapshot, Replica, SnapshotPin};
 
 use super::digest;
 pub use digest::sha256_hex;

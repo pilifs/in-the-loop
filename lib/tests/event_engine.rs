@@ -3028,13 +3028,19 @@ fn comparing_one_edit_keeps_original_batch_ids_and_the_pinned_snapshot_prefix() 
     let log = Journal::create(Memory { bytes: &mut bytes, fail: false }, ID, Review).unwrap();
     let (log, _) = log.commit(0, &[turn(1, 2, 2)]).unwrap();
     let cut = log.snapshot(&mut snapshot).unwrap();
+    let boundary = log.committed_bytes() as usize;
     let (log, first) = log.commit(1, &[turn(1, 3, 1), turn(4, 5, 2)]).unwrap();
     let (log, last) = log.commit(3, &[turn(6, 5, 1), turn(7, 3, 1)]).unwrap();
     drop(log);
     let full = history(&bytes[..], ID, Review, last.head()).unwrap();
-    let tail = journal::history_from_snapshot(
+    let tail = journal::history_from_tail(
+        ID, Review, io::Cursor::new(&snapshot), &cut, &bytes[boundary..], last.head(),
+    ).unwrap();
+    let file = journal::history_from_snapshot(
         io::Cursor::new(bytes), ID, Review, io::Cursor::new(snapshot), &cut, last.head(),
     ).unwrap();
+    assert_eq!(file.head(), tail.head());
+    assert_eq!(file.owner().state(0), tail.owner().state(0));
     let edit = turn(4, 5, 1).input;
     let mut seen = Vec::new();
     let fork = tail.compare_edit(2, edit, |step| {
@@ -3344,4 +3350,76 @@ fn observation_impact_separates_changed_inputs_from_lost_context_and_restarts_ea
     assert_eq!(study.trial([], [0]).unwrap().states, [Unknown, Blocked, Blocked, Blocked]);
     assert_eq!(study.trial([], []).unwrap().states[0], Available);
     assert!(matches!(Study::new(&graph, &[output(vec![], vec![6], false)], &[], &[]), Err(Error::Unknown(6))));
+}
+
+#[test]
+fn detached_checkpoint_tracks_unsettled_requests_across_exact_nonseekable_suffixes() {
+    use journal::Replica;
+    use resources::ledger::{Input::*, Ledger};
+    use std::io::{Cursor, Read};
+
+    struct Slow<'a>(&'a [u8]);
+    impl Read for Slow<'_> {
+        fn read(&mut self, mut buf: &mut [u8]) -> io::Result<usize> {
+            if buf.len() > 1 { buf = &mut buf[..1]; }
+            self.0.read(buf)
+        }
+    }
+
+    let id = Identity { stream: "balance", revision: "ledger/v1", slots: 2 };
+    let rule = Ledger { limit: 9 };
+    let at = |run, input| Event { run, input };
+    let mut log = Vec::new();
+    let writer = Journal::create(Memory { bytes: &mut log, fail: false }, id, rule).unwrap();
+    let mut plain = Vec::new();
+    let state_pin = writer.snapshot(&mut plain).unwrap();
+    let start = writer.committed_bytes() as usize;
+    let writer = writer.track_pending().unwrap();
+    let mut empty = Vec::new();
+    let initial = writer.snapshot(&mut empty).unwrap();
+    let (writer, _) = writer.commit(0, &[at(1, Reserve(9)), at(0, Reserve(5))]).unwrap();
+    let mut saved = Vec::new();
+    let pin = writer.snapshot(&mut saved).unwrap();
+    let cut = writer.head().clone();
+    let first = writer.committed_bytes() as usize;
+    let (writer, _) = writer.commit(2, &[at(0, Settle { request: 1, charge: 3 }), at(1, Reserve(2))]).unwrap();
+    let second = writer.committed_bytes() as usize;
+    let middle = writer.head().clone();
+    let (writer, _) = writer.commit(4, &[at(0, Reserve(6))]).unwrap();
+    let end = writer.head().clone();
+    drop(writer);
+
+    let verified = Replica::open(id, rule, Cursor::new(&empty), &initial, Slow(&log[start..]), &end).unwrap();
+    let open = || Replica::open(id, rule, Cursor::new(&saved), &pin, io::empty(), &cut).unwrap();
+    let view = open().advance(Slow(&log[first..second]), &middle).unwrap();
+    assert!(view.slots().eq([1]));
+    let view = view.advance(Slow(&log[second..]), &end).unwrap();
+    assert_eq!(view.head(), &end);
+    assert_eq!(view.owner().state(0).unwrap().spent, 3);
+    for (run, amount, batch, offset) in [(0, 6, &end, 4), (1, 9, &cut, 0)] {
+        assert!(view.requests(run).eq(verified.requests(run)));
+        let (key, value) = view.requests(run).next().unwrap();
+        assert_eq!((value.amount, key.batch, key.offset), (amount, batch.sha256.as_str(), offset));
+    }
+    let tail = &log[first..];
+    for partial in 0..tail.len() {
+        assert!(open().advance(&tail[..partial], &end).is_err());
+    }
+    assert!(open().advance(tail, &middle).is_err());
+    assert!(open().advance(&log[second..], &end).is_err());
+    assert!(open().advance(io::empty(), &middle).is_err());
+    let wrong = journal::Head { next: end.next, sha256: cut.sha256.clone() };
+    assert!(open().advance(tail, &wrong).is_err());
+    let mut other = tail.to_vec();
+    other[8] ^= 1;
+    assert!(open().advance(other.as_slice(), &end).is_err());
+    for (identity, config) in [(Identity { stream: "other", ..id }, rule),
+                               (Identity { revision: "v2", ..id }, rule),
+                               (Identity { slots: 1, ..id }, rule), (id, Ledger { limit: 8 })] {
+        assert!(Replica::open(identity, config, Cursor::new(&saved), &pin, io::empty(), &cut).is_err());
+    }
+    assert!(Replica::open(id, rule, Cursor::new(&plain), &state_pin, &log[start..], &end).is_err());
+    assert!(journal::history_from_tail(id, rule, Cursor::new(&saved), &pin, tail, &end).is_err());
+    saved[0] ^= 1;
+    assert!(Replica::open(id, rule, Cursor::new(&saved), &pin, tail, &end).is_err());
 }

@@ -156,6 +156,11 @@ impl<R: SingleFlight, S: Store> Recovered<R, Journal<R, S>> {
 }
 
 impl<R: SingleFlight, S> Recovered<R, Journal<R, S>> {
+    /// The next complete suffix starts at this byte in the journal.
+    pub fn committed_bytes(&self) -> u64 {
+        self.writer.committed_bytes()
+    }
+
     /// Pin the states and all unsettled groups at the very same cut.
     /// An empty projection is explicit. A plain state snapshot cannot
     /// establish that the writer has nothing outstanding.
