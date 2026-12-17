@@ -195,7 +195,7 @@ class Trials:
                     protection=choice.get("protection"), changed=choice["changed"], shadowed=choice["shadowed"])
 
 
-def serve(review, branch, source, output):
+def serve(review, branch, source, output, *, compare_peer=None):
     """One local pipe, no external requests. A malformed request cannot edit the next fork."""
     trials = Trials(review.cases[0][1])
     study = trials.study
@@ -218,7 +218,19 @@ def serve(review, branch, source, output):
     for i, line in enumerate(source, 1):
         try:
             data = json.loads(line)
-            if isinstance(data, dict) and set(data) in ({"compare"}, {"pick"}):
+            if isinstance(data, dict) and set(data) == {"review"}:
+                item = data["review"]
+                if compare_peer is None:
+                    raise ValueError("select --attempt to compare signed reviews")
+                if (not isinstance(item, dict) or set(item) != {"reference", "sha256", "attempt"} or not isinstance(item["reference"], str)
+                        or not item["reference"].startswith('{"registration":')):
+                    raise ValueError("supply an inline signed reference, journal sha256 and attempt")
+                try:
+                    pair = compare_peer(item["reference"].encode("ascii"), item["sha256"], item["attempt"])
+                except (KeyError, TypeError, AttributeError, IndexError, OverflowError) as exc:
+                    raise ValueError("invalid signed review") from exc
+                result = dict(kind="reviewComparison", comparison=pair)
+            elif isinstance(data, dict) and set(data) in ({"compare"}, {"pick"}):
                 from . import precision
                 if planner is None:
                     planner = precision.Planner(review)

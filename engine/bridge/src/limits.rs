@@ -76,3 +76,61 @@ pub fn query(plan: &Limits, op: Query) -> Option<Vec<u8>> {
         serde_json::to_vec(&(batch.questions(), positions)).ok()
     }
 }
+
+// Both the question and answer spellings come from the host canonical
+// encoder. A step constructed from 300 is distinct from one using 300.0.
+use itl_engine::conditional::difference::{self, Batch};
+
+type Issued<'a> = (Vec<&'a RawValue>, Option<Vec<&'a RawValue>>);
+pub type Comparison<'a> = [Option<Issued<'a>>; 2];
+pub type Column<'a> = [Vec<Option<&'a RawValue>>; 2];
+
+pub fn compare(pair: Comparison<'_>) -> Option<Vec<u8>> {
+    let [a, b] = pair.map(|side| side.map(|(keys, answers)| {
+        let keys: Vec<_> = keys.into_iter().map(RawValue::get).collect();
+        let answers = answers.map(|items| items.into_iter().map(RawValue::get).collect::<Vec<_>>());
+        (keys, answers)
+    }));
+    let left = a.as_ref().map(|(k, v)| Batch { keys: k, answers: v.as_deref() });
+    let right = b.as_ref().map(|(k, v)| Batch { keys: k, answers: v.as_deref() });
+    let diff = difference::compare(left, right, |x, y| {
+        // Only time limits have an alternate spelling. Validated Boolean
+        // flags cannot compare equal to a numeric answer.
+        let parse = |s: &str| serde_json::from_str(s).ok().and_then(token);
+        matches!((parse(x), parse(y)), (Some(a), Some(b)) if a == b)
+    }).ok()?;
+    serde_json::to_vec(&diff).ok()
+}
+
+pub fn columns(columns: Vec<Column<'_>>) -> Option<Vec<u8>> {
+    let result = columns.into_iter().map(|pair| {
+        let [a, b] = pair.map(|items| items.into_iter()
+            .map(|value| value.map(RawValue::get)).collect::<Vec<_>>());
+        difference::aligned(&a, &b).ok()
+    }).collect::<Option<Vec<_>>>()?;
+    serde_json::to_vec(&result).ok()
+}
+
+// The host binds one index to one checked page and exact scope. Within
+// that context each candidate program identifies a separate computation.
+use itl_engine::conditional::replay::{Index, Path};
+
+pub type Replay = Index<String, String, String, String>;
+pub type Tape = (String, Vec<(String, String)>, String);
+
+pub fn replay(tapes: Vec<Tape>) -> Option<Replay> {
+    Index::new(tapes.into_iter().map(|(context, exchanges, result)| Path {
+        context, exchanges, result,
+    })).ok()
+}
+
+pub fn next(index: &Replay, program: String, responses: Vec<String>) -> Option<Vec<u8>> {
+    // Three rounds in the original protocol. Independent queries keep
+    // interleaved or interrupted readers from influencing each other.
+    if responses.len() > 3 { return None; }
+    let mut cursor = index.start(&program);
+    for answer in responses {
+        cursor = cursor.and_then(|c| c.answered(answer));
+    }
+    serde_json::to_vec(&cursor.as_ref().map(|c| c.next_action())).ok()
+}

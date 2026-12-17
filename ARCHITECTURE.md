@@ -566,6 +566,14 @@ The [exchange writer](llm-dlc/tools/loop_review/exchange.py) binds the exact sig
 An uncertain write fences further appends. Only the host can establish durable acknowledgement or definitive absence.
 The offline reader validates each signature and event before staging and confirming them together. A rejected exchange input preserves the committed cursor.
 Both paths identify an outstanding request by the original signed start, sequence and ordinal.
+[Paired replay](llm-dlc/tools/loop_review/proposal.md#compare-signed-implementations) compares two explicitly pinned attempts with `review --compare` or a reference supplied to `review --forks`.
+For a [shared page](llm-dlc/tools/loop_review/scope_review.py), the reader requires the same canonical page and regenerated digest, then checks each selection separately.
+The [Rust index](engine/src/conditional/replay.rs) maps a program and its authenticated response prefix to the next question or completed projection within one selection.
+A different response resumes ordinary replay with that journal's own replies.
+The reader checks all starts, replies, report commitments and signatures in both journals, including unselected attempts.
+The [comparison](engine/src/conditional/difference.rs) aligns typed inputs in call order and distinguishes missing support from changed values at fixed positions.
+The [script adapter](llm-dlc/tools/loop_review/contrast.py) resolves the first changed worker request and the first affected question to their signed calls.
+Neither witness can authorize a new action or supply a missing answer for the other.
 [Streaming review](llm-dlc/tools/loop_review/proposal.md#follow-a-review-as-records-arrive) reuses the active comparison and emits provisional progress after each checked frame.
 Acceptance waits for the end of the input, any final file pin and every registered attempt. A new reader can replay a pinned prefix and consume only the new records from its pipe.
 With [`--save-series`](llm-dlc/tools/loop_review/proposal.md#reopen-the-review-at-a-signed-request), the [Rust cursor](engine/bridge/src/series.rs) derives the progress digest for each signed prefix.

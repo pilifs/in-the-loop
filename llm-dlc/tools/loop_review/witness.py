@@ -40,12 +40,22 @@ def _lines(raw):
         offset = end + 1
 
 
-def _decode(data, index, prior):
+def _decode(data, index, prior, page=None):
     """Return the decoded envelope and byte ranges in this exact immutable line."""
     spans = native.read(data, {"Witness": [index, prior]}) if native.library() else None
     if isinstance(spans, str):
         raise ValueError(f"invalid witness {spans}")
-    record = json.loads(data)
+    if page is not None and spans is not None and spans[1]:
+        # The native scan checked the complete canonical envelope and found
+        # this exact field. Skip decoding only a byte-identical page. The
+        # signature and every commitment still cover the original line.
+        start, end = spans[1][0]
+        if end - start != len(page) or not data.startswith(page, start):
+            raise ValueError("signed reviews start from different pages")
+        record = json.loads(data[:start] + b"null" + data[end:])
+        record["body"]["event"]["page"] = page
+    else:
+        record = json.loads(data)
     if spans is not None:
         return record, *spans
 
@@ -68,7 +78,7 @@ def _decode(data, index, prior):
     return record, (len(prefix), len(prefix) + len(signed)), None, None
 
 
-def _records(lines, fingerprint, schema, project, committed):
+def _records(lines, fingerprint, schema, project, committed, page=None):
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -84,7 +94,7 @@ def _records(lines, fingerprint, schema, project, committed):
             # derive the projector's context from the authenticated start.
             start, end, value = project(json.loads(registration)["body"]["event"], line)
             data = line[:start] + b"null" + line[end:]
-        record, (a, b), spans, event_span = _decode(data, index, prior)
+        record, (a, b), spans, event_span = _decode(data, index, prior, page)
         body = record["body"]
         signature = bundle.unhex(record["signature"], 128)
         if schema is not None and schema != body["schema"]:
@@ -168,7 +178,15 @@ def open_lines(lines, fingerprint, schema=None, *, project=None, committed=None)
     """
     if committed is not None and project is not None:
         raise ValueError("event digests require unprojected records")
-    records = _records(lines, fingerprint, schema, project, committed)
+    return _open(_records(lines, fingerprint, schema, project, committed))
+
+
+def open_peer(raw, schema, page):
+    """The paired reader accepts an exact page as bytes or a freshly decoded object."""
+    return _open(_records(_lines(snapshot(raw)), None, schema, None, None, snapshot(page)))
+
+
+def _open(records):
     try:
         kind, signer, first, link, basis = next(records)
     except StopIteration:

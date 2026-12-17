@@ -127,6 +127,31 @@ def run(*, rounds=False):
         print(name, "median_ms", ms, "exact", audited["exact"], "full_sha256", pin)
 
 
+def compare_signed():
+    """Use the same parent for a repeated implementation and a different signed selection."""
+    ref = review_reference
+    original = ref._example("tika-review.ref")
+    basis = ref._december(original)
+    sys.addaudithook(offline)
+    raw = ref.restore(original, basis, ref.JOURNAL)
+    start = perf_counter_ns()
+    compare = proposal.comparisons(raw, ref.JOURNAL, 1)
+    print("engine", "rust" if native.library() else "python", "parent_ms", round((perf_counter_ns() - start) / 1e6, 3))
+    for name, (pin, _, _, attempt) in ref.EXAMPLES.items():
+        reference = ref._example(name + "-review.ref")
+        audit = compare(reference, pin, attempt, audit=True)
+        if not audit["ok"] or audit["sameScope"] != (name == "tika"):
+            raise ValueError("expected a fully reproduced implementation")
+        expected = encode(audit)
+
+        def check():
+            if encode(compare(reference, pin, attempt)) != expected:
+                raise ValueError("paired comparison differs from full replay")
+
+        _, ms = timed(check, 9)
+        print(name, "reference_bytes", len(reference), "median_ms", ms, "comparison_sha256", digest(expected))
+
+
 def follow():
     """Time progress on a complete in-memory journal, including the final EOF check."""
     import io
@@ -1070,6 +1095,8 @@ if __name__ == "__main__":
         tradeoffs()
     elif sys.argv[1:] == ["--calls"]:
         run(rounds=True)
+    elif sys.argv[1:] == ["--compare"]:
+        compare_signed()
     elif sys.argv[1:] == ["--follow"]:
         follow()
     elif sys.argv[1:] == ["--launches"]:
@@ -1113,4 +1140,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --tradeoffs | --calls | --follow | --launches | --prompts | --prompt-sweep | --prompt-updates [--jobs] | --prompt-forks | --turn-updates | --read-turn | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN | --handovers STARTS HISTORY RECEIPT]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --tradeoffs | --calls | --compare | --follow | --launches | --prompts | --prompt-sweep | --prompt-updates [--jobs] | --prompt-forks | --turn-updates | --read-turn | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN | --handovers STARTS HISTORY RECEIPT]")

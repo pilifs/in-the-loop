@@ -42,6 +42,9 @@ A matching signed comparison can become a patch with its regression and the expe
 
 ## Reproduce a change and its worker test
 
+[Compare two signed implementations](proposal.md#compare-signed-implementations) at the first different answer, worker request and affected question.
+The reader can check references returned by two different witnesses against one verified page.
+
 [Restart at a signed request](proposal.md#reopen-the-review-at-a-signed-request) and check the same outstanding work from a compact series of earlier versions.
 A recipient can reopen one pinned review or audit every original file offline.
 [Compare copies from several observers](proposal.md#reconcile-copies-from-different-readers) and find the first conflicting signed record, even if every implementation passed.

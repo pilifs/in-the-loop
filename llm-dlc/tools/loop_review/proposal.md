@@ -88,6 +88,77 @@ Never run a program from an incoming review.
 The import publisher vouches for the historical import.
 The witness reports the local exchanges, with no assurance of independent execution, deployment or disclosure of other registrations.
 
+## Compare signed implementations
+
+Where did two implementations first disagree, and which worker request changed in replay?
+Use `--compare FILE SHA256 ATTEMPT` on an explicitly selected attempt. The second file can be a fresh journal with a different key and a different candidate order.
+The two attempts can also be in the same journal.
+
+Try the [repair example](examples/repair/correction.loop). The first draft returned 60 seconds for an input that the third draft gave 14,396 seconds.
+That call came from the later audit. The single worker request in the original comparison stayed the same.
+
+```sh
+tool=llm-dlc/tools/loop.py
+file=llm-dlc/tools/loop_review/examples/repair/correction.loop
+pin=a10bb30a49835d8ee68bf84369ab46167419baa17610f73d05d3333eaf785697
+python3 "$tool" review "$file" --expect "$pin" --attempt 1 --compare "$file" "$pin" 3
+```
+
+For a larger example, compare two separate signed implementations from the same private page.
+Use a checkout with the [December inputs](reference.md) or add `--basis HISTORY DEPENDENCIES` to use local files offline.
+The built-in Tika example selects attempt 2 and checks its separate worker observation.
+The Hop reference restores against that same original page. Only the two source reviews enter the comparison.
+
+```sh
+hop=llm-dlc/tools/loop_review/examples/hop-review.ref
+hop_pin=45fd5604a1f4fea7d8d1c87871bbe0e5f4ecd01905aea0c44f8ddc8fceab7ef4
+python3 "$tool" review --example tika --compare "$hop" "$hop_pin" 1
+```
+
+The first affected question is Hop's `legacy`. Its test worker went from 5,280 to 2,640 seconds.
+Look at positions 295 and 297 in the two budget batches. The same input occurs at different positions because each selection generated its own controls.
+The comparison identifies six different worker requests and seven changes to question support.
+
+**Use trusted pins for both complete journals.** A [detached reference](reference.md) uses the digest of the restored journal.
+Keep the output private. It includes job names on a private page.
+A page must match byte for byte, including its initial selection. Two returned selections may differ and each must reproduce.
+Add `--scope FILE` to require that exact selection on both sides.
+An ordinary signed import or a repair needs the same registration apart from the list of candidates.
+A combined review with separate intentions per program has no shared declaration here.
+
+Add `--json` for `factory-review-comparison/v1`.
+
+* `before` and `after` identify the witness, journal, selection, attempt, program and signed rounds. Attempt numbers start at one. Input, job and question positions start at zero.
+* Each entry of `rounds` covers the sorted union of the two batches, including controls. Compare the canonical input bytes. `representation` counts distinct answers with the same effective seconds. For example, 300 and 300.0 may generate different follow-up calls. A missing start gives a null comparison for that round. Common calls without two answers stay unresolved.
+* `jobs` compares complete worker request digests, individual warning decisions and inbox flags. A shared call result can be available to one job and withheld from another. `beforeOnly` and `afterOnly` mean the observation was available on only one side. Two missing observations count as unresolved.
+* `questions` gives changes of support on linked questions and counts unlinked ones separately. Follow the first changed question's route to its worker. Its `request.call` gives the input, answer and position in each authenticated round. The first job in history order may be unrelated to that question.
+* `ok` requires both registrations to close, both selected reports to verify and the second attempt to meet its own declaration and controls. The earlier implementation can be a counterexample. Conflicting reports for the same program and selection fail. Each side retains its own acceptance status.
+
+A nonpassing comparison exits 1. Without both signed reports the reader withholds worker and question comparisons.
+A bad pin, signature, context or report anywhere in either journal prevents output.
+The second file and its reconstructed journal each have a 64 MiB limit.
+These observations establish neither independent execution nor the result of any changed worker request.
+To detect conflicting copies of one registration, [reconcile the signed envelopes](#reconcile-copies-from-different-readers) instead.
+
+### Check another implementation on a warm reader
+
+With [`review --forks`](forks.md) and an explicit attempt, send a signed reference as text inside one JSON line.
+The reader opens no path from a request. The response has `kind` set to `reviewComparison`.
+Inspect each response's `comparison.ok`. The process exit status describes the starting review.
+
+```sh
+python3 - "$hop" "$hop_pin" <<'PY' | python3 "$tool" review --example tika --forks
+import json, sys
+from pathlib import Path
+print(json.dumps(dict(review=dict(reference=Path(sys.argv[1]).read_text(), sha256=sys.argv[2], attempt=1))))
+PY
+```
+
+In a Python script with `PYTHONPATH=llm-dlc/tools`, call `check = proposal.comparisons(journal_bytes, journal_sha256, attempt)` from `loop_review.proposal`.
+Then call `check(peer_bytes, peer_sha256, peer_attempt)` with a complete journal or detached reference.
+Supply `audit=True` to compare the result with a separate full replay of the second journal.
+For a shared page the [incremental reader](../../../engine/README.md#compare-independent-call-histories) performs this check every 32 comparisons.
+
 ## Follow a review as records arrive
 
 `review --follow` consumes signed JSON lines from standard input.

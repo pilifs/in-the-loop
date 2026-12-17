@@ -2,11 +2,12 @@
 from dataclasses import dataclass
 import difflib
 import io
+import json
 from pathlib import Path
 import sys
 from zipfile import ZipFile, ZipInfo
 
-from . import answer_v1, bundle, digest, encode, files, finite_calls, impact, implementation, rules, witness
+from . import answer_v1, bundle, contrast, digest, encode, files, finite_calls, impact, implementation, native, rules, witness
 
 FRAME = "factory-source-review/v1"
 NAMES = {"choices": "runner_time.py", "rules": "timeout_policy.py"}
@@ -98,7 +99,7 @@ class NoResponse(Exception):
     """The signed completion reports an unsuccessful process."""
 
 
-def _compare(compare, attempt, program, respond, reproduce, protocol, notify):
+def _compare(compare, attempt, program, respond, reproduce, protocol, notify, trace, replay):
     """The writer and reader take the same path through the three conditional requests."""
     number = attempt["number"]
 
@@ -109,6 +110,8 @@ def _compare(compare, attempt, program, respond, reproduce, protocol, notify):
         attempt.update(status="unconfirmed")
         row = dict(kind=KINDS[n], questionsSha256=sha, inputs=len(q["calls"]) + len(q["steps"]), status="unconfirmed")
         attempt["rounds"].append(row)
+        if trace is not None:
+            trace.start(number, row, q)
         notify()
         event = respond(program, attempt, q)
         protocol.finish(event, attempt, q)
@@ -123,6 +126,8 @@ def _compare(compare, attempt, program, respond, reproduce, protocol, notify):
             upcoming = protocol.state["Ready"]["round"]
             attempt["status"] = f"awaiting {KINDS[upcoming - 1]} round"
         answer = event["answers"]
+        if trace is not None:
+            trace.finish(number, row, answer)
         row["answersSha256"] = digest(encode(answer))
         if reproduce:
             local = implementation.answer(q)
@@ -134,14 +139,20 @@ def _compare(compare, attempt, program, respond, reproduce, protocol, notify):
         return answer
 
     from . import scope_review
-    paths_pin = None
-    if isinstance(compare, scope_review.Comparison):
-        report, raw, paths_pin = compare.encoded(ask)
+    if replay is not None and compare is replay.comparison:
+        report, sha, paths_pin = replay.project(attempt, ask)
+        raw = None
     else:
-        report, _ = compare(ask)
-        raw = encode(report)
-    sha = digest(raw)
+        paths_pin = None
+        if isinstance(compare, scope_review.Comparison):
+            report, raw, paths_pin = compare.encoded(ask)
+        else:
+            report, _ = compare(ask)
+            raw = encode(report)
+        sha = digest(raw)
     protocol.report(number, sha)
+    if trace is not None and replay is None:
+        trace.reports[sha] = report, paths_pin
     s, i = report["summary"], report["impact"]
     attempt.update(status="returned", reportSha256=sha, drift=i["drift"], controls=len(i["controls"]),
                    violations=s["violations"], unexpected=s["unexpected"], changed=s["intended"] + s["unexpected"],
@@ -187,8 +198,8 @@ def attempts(cases, publish, respond, selected=None, reproduce=False, views=None
 
 
 def _attempts(cases, publish, respond, selected, reproduce, views, *,
-              progress, stream, expect, keep_bytes=False):
-    if selected is not None and not 1 <= selected <= len(cases):
+              progress, stream, expect, keep_bytes=False, traces=None, replay=None):
+    if selected is not None and (type(selected) is not int or not 1 <= selected <= len(cases)):
         raise ValueError("attempt outside the registered range")
     if reproduce and selected is None and len(cases) > 1:
         raise ValueError("choose --attempt when reproducing one of several candidates")
@@ -213,7 +224,7 @@ def _attempts(cases, publish, respond, selected, reproduce, views, *,
         number = attempt["number"]
         try:
             report, raw = _compare(compare, attempt, program, respond, reproduce and selected in (None, number),
-                                   protocol, notify)
+                                   protocol, notify, traces, replay)
         except MissingFrame:
             break
         except NoResponse:
@@ -249,6 +260,9 @@ class Inspection:
     cases: list
     # Retain only the selected report's original commitment input, on request.
     report_bytes: bytes | None = None
+    # Only for paired replay. Each batch has a signed start. An absent
+    # reply covers both pending and failed calls, distinguished in summary.
+    traces: contrast.Capture | None = None
 
 
 def inspect(raw, **options):
@@ -257,7 +271,7 @@ def inspect(raw, **options):
 
 
 def verify(raw, *, expected=None, fingerprint=None, publisher=None, openings=(), selected=None, reproduce=False,
-           views=None, single=False, page_sha=None, scope=None, keep_bytes=False):
+           views=None, single=False, page_sha=None, scope=None, keep_bytes=False, trace=False):
     raw = witness.snapshot(raw)
     sha = digest(raw)
     if expected is not None and sha != expected:
@@ -268,13 +282,13 @@ def verify(raw, *, expected=None, fingerprint=None, publisher=None, openings=(),
         bundle._hex(fingerprint)
     source = witness.open_frames(raw, fingerprint)
     review = _replay(source, publisher, openings, selected, reproduce, views, single, page_sha, scope,
-                     keep_bytes=keep_bytes)
+                     keep_bytes=keep_bytes, trace=trace)
     review.summary.update(transcriptSha256=sha, pinned=fingerprint is not None, filePinned=expected is not None)
     return review
 
 
 def _replay(source, publisher, openings, selected, reproduce, views, single, page_sha, scope, progress=None,
-            *, keep_bytes=False):
+            *, keep_bytes=False, trace=False, shared=None, replay=None):
     schema, key, frames = source
     from . import combination, repair, scope_review
     kinds = {repair.FRAME: "repair", combination.FRAME: "combined", scope_review.FRAME: "scoped"}
@@ -296,7 +310,7 @@ def _replay(source, publisher, openings, selected, reproduce, views, single, pag
     if schema == scope_review.FRAME:
         if publisher is not None or openings:
             raise ValueError("the private page contains an unsigned history without openings")
-        plan, cases, evidence = scope_review.start(frames, page_sha, scope)
+        plan, cases, evidence = scope_review.start(frames, page_sha, scope, shared=shared)
     else:
         plan = take()
         if schema == FRAME:
@@ -309,14 +323,71 @@ def _replay(source, publisher, openings, selected, reproduce, views, single, pag
                                                    policy=plan.get("rules"))
             if encode(plan) != encode(combination.registration(plan["parents"], cases)):
                 raise ValueError("combined registration differs from the derived programs")
+    traces = contrast.Capture(len(cases)) if trace else None
     summary, displayed, encoded = _attempts(cases, None, lambda *_: take(), selected, reproduce, views,
-                                            progress=progress, stream=frames, expect=confirm, keep_bytes=keep_bytes)
+                                            progress=progress, stream=frames, expect=confirm, keep_bytes=keep_bytes,
+                                            traces=traces, replay=replay)
     if schema != FRAME:
         summary[kinds[schema]] = True
     if next(frames, None) is not None:
         raise ValueError("unexpected frame after the registered attempts")
     summary["fingerprint"] = key
-    return Inspection(summary, displayed, evidence, plan, cases, encoded)
+    return Inspection(summary, displayed, evidence, plan, cases, encoded, traces)
+
+
+def comparisons(raw, expected, attempt):
+    """Open a private baseline. The returned function accepts (journal or reference, pin, attempt)."""
+    bundle.unhex(expected)
+    if type(attempt) is not int:
+        raise ValueError("select an explicit attempt")
+    return _comparisons(verify(raw, expected=expected, selected=attempt, trace=True))
+
+
+def _comparisons(parent, scope=None):
+    replay = contrast.Replay(parent) if parent.summary.get("scoped") and native.library() else None
+    count = 0
+
+    def compare_peer(data, expected, attempt, *, audit=False):
+        nonlocal count
+        result = _peer(parent, data, expected, attempt, replay, scope=scope,
+                       audit=audit or (count + 1) % 32 == 0)
+        count += 1
+        # Detach the reply. A caller can edit even the nested round
+        # summaries without mutating the parent or a later comparison.
+        return json.loads(encode(result))
+
+    return compare_peer
+
+
+def _peer(parent, raw, expected, number, replay=None, *, scope=None, audit=False):
+    """Check a second journal against a private, fully replayed parent."""
+    from . import review_reference, scope_review, series
+
+    if type(number) is not int or number < 1 or type(parent.summary["scope"]) is not int:
+        raise ValueError("select an explicit attempt on each side")
+    bundle.unhex(expected)
+    if type(raw) is not bytes or len(raw) > series.LIMIT:
+        raise ValueError("comparison expects up to 64 MiB of immutable bytes")
+    shared = None
+    if parent.summary.get("scoped"):
+        shared = parent.cases[0][1]
+        if raw.startswith(b'{"registration":'):
+            raw = review_reference.restore_peer(raw, parent.plan["page"], shared, expected)
+    if len(raw) > series.LIMIT or digest(raw) != expected:
+        raise ValueError("comparison journal exceeds 64 MiB or differs from its supplied digest")
+    source = (witness.open_peer(raw, scope_review.FRAME, shared.payload)
+              if shared is not None else witness.open_frames(raw))
+    if (source[0] == scope_review.FRAME) != (shared is not None):
+        raise ValueError("different review contexts")
+    other = _replay(source, None, (), number, False, None, False, None, scope,
+                    trace=True, shared=shared, replay=replay)
+    other.summary["transcriptSha256"] = expected
+    result = contrast.compare(parent, other)
+    if audit and shared is not None:
+        full = verify(raw, expected=expected, selected=number, scope=scope, trace=True)
+        if encode(result) != encode(contrast.compare(parent, full)):
+            raise RuntimeError("incremental comparison differs from independent replay")
+    return result
 
 
 def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=None, publisher=None,
@@ -535,12 +606,14 @@ def _stream(args, offline):
 def arguments(parser):
     from . import review_reference
     review_reference.arguments(parser)
+    parser.add_argument("--compare", nargs=3, metavar=("FILE", "SHA256", "ATTEMPT"),
+                        help="compare --attempt to a second signed review on this baseline, optionally with --json")
     parser.add_argument("--resume", nargs=2, metavar=("PREFIX", "SHA256"),
                         help="with --follow, recheck this signed prefix before reading new records on stdin")
     parser.add_argument("--expect", help="pin the SHA-256 of the complete signed journal")
     parser.add_argument("--expect-witness", help="pin the local witness key (required without --expect)")
     parser.add_argument("--expect-page", help="require this original private question page SHA-256")
-    parser.add_argument("--scope", type=Path, help="require this exact returned question selection")
+    parser.add_argument("--scope", type=Path, help="require this exact question selection on both sides of a comparison")
     parser.add_argument("--branch", nargs=2, metavar=("FILE", "SHA256"),
                         help="attach a separately checked prepared test to this question review")
     parser.add_argument("--expect-replay", help="require this SHA-256 of the separate finite JVM decision")
@@ -579,6 +652,10 @@ def describe_attempt(a):
 
 def run(args, offline):
     from . import review_reference
+    if args.compare and (args.follow or args.reconcile or args.reconcile_series or args.check_runner
+                         or args.html or args.forks or args.map or args.pick or args.branch or args.expect_replay
+                         or args.save_basis or args.save_journal or args.save_page or args.save_reference):
+        raise ValueError("--compare accepts two signed reviews and optional --json")
     if args.follow or args.reconcile or args.reconcile_series:
         return _stream(args, offline)
     if getattr(args, "save_series", None):
@@ -596,6 +673,8 @@ def run(args, offline):
     raw = review_reference.read(args)
     if importing:
         sys.addaudithook(offline)
+    if args.compare and (args.attempt is None or args.expect is None):
+        raise ValueError("use --expect and --attempt on the first review with --compare")
     views = {} if args.html and not args.pick else None
     selection = bundle.read(args.scope) if args.scope else None
     if args.scope and not isinstance(selection, dict):
@@ -603,7 +682,9 @@ def run(args, offline):
     review = verify(raw, expected=args.expect, fingerprint=args.expect_witness,
                     publisher=args.publisher, selected=args.attempt, reproduce=args.check_runner,
                     page_sha=args.expect_page, scope=selection,
-                    openings=[bundle.read(p) for p in args.open or []], views=views, keep_bytes=args.json)
+                    openings=[bundle.read(p) for p in args.open or []], views=views,
+                    keep_bytes=args.json and not args.compare,
+                    trace=bool(args.compare or args.forks and args.attempt is not None))
     summary, report, evidence = review.summary, review.report, review.evidence
     branch = comparison = None
     if args.example or (args.branch and not args.pick):
@@ -618,7 +699,20 @@ def run(args, offline):
             branch["comparison"] = comparison
     if args.forks and not review.summary.get("scoped"):
         raise ValueError("forking question targets requires a signed question review")
-    failed = not summary["ok"] or bool(branch and prepared_test.failed(packet, comparison))
+    branch_failed = bool(branch and prepared_test.failed(packet, comparison))
+    failed = not summary["ok"] or branch_failed
+    compare_peer = _comparisons(review, selection) if review.traces is not None else None
+    if args.compare:
+        from . import series
+        if branch_failed:
+            raise ValueError("the example worker observation failed its checks")
+        path, expected, attempt = args.compare
+        result = compare_peer(series.read(path), expected, int(attempt))
+        if args.json:
+            print(encode(result).decode())
+        else:
+            contrast.describe(result)
+        return int(not result["ok"])
     if args.map or args.pick:
         from . import precision
         mismatch = precision.run(args, review)
@@ -637,7 +731,7 @@ def run(args, offline):
         print("No complete report to render for this selection.", file=sys.stderr)
     if args.forks:
         from . import scope_forks
-        scope_forks.serve(review, branch, sys.stdin.buffer, sys.stdout.buffer)
+        scope_forks.serve(review, branch, sys.stdin.buffer, sys.stdout.buffer, compare_peer=compare_peer)
     elif args.json:
         data = dict(proposal=summary, report=report, evidence=evidence)
         if branch:

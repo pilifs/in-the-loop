@@ -12,6 +12,8 @@ class Comparison:
     study: paths.Scope
     target: dict
     apply: Callable
+    payload: bytes
+    page_sha: str
 
     def __call__(self, answer):
         source, rounds = self.apply(answer)
@@ -55,37 +57,57 @@ def _bind(page, page_sha, scope, checked):
     sha, pin, payload = checked
     parent, history, inputs = page["scope"], page["history"], page["inputs"]
     study = paths.Scope(history, sha, inputs, pin, parent["intent"], parent["branch"])
-    initial, rule, _ = original(study, page, page_sha, payload=payload)
+    target, rule, _ = original(study, page, page_sha, payload=payload)
     if scope["selected"] != "rule":
         raise ValueError("select the estimate rule before reviewing its implementation")
-    target = initial
     if encode(scope) != encode(parent):
         target, rule = study.select(scope, implementing=True)
-    return rule, Comparison(study, target, impact.fit(history, sha, scope, rule))
+    return rule, Comparison(study, target, impact.fit(history, sha, scope, rule), payload, page_sha)
+
+
+def _peer(plan, shared):
+    page, scope = plan["page"], plan["scope"]
+    payload = page if type(page) is bytes else encode(page)
+    if plan["pageSha256"] != shared.page_sha or payload != shared.payload:
+        raise ValueError("signed reviews start from different pages")
+    if encode(scope) == encode(shared.target["scope"]["proposal"]):
+        return shared
+    # A new selection must reproduce on this graph before it can ask
+    # about any implementation. It gets a separate call inventory.
+    study = shared.study
+    target, rule = study.select(scope, implementing=True)
+    apply = impact.fit(study.history, study.sha, scope, rule)
+    return Comparison(study, target, apply, shared.payload, shared.page_sha)
 
 
 def prepare(plan):
     return _prepare(plan, None)
 
 
-def start(frames, page_sha, scope):
-    plan, checked = scope_exchange.registration(frames)
+def start(frames, page_sha, scope, *, shared=None):
+    if shared is None:
+        plan, checked = scope_exchange.registration(frames)
+    else:
+        (_, plan), _ = frames.registration()
+        checked = None
     if page_sha is not None and plan["pageSha256"] != page_sha:
         raise ValueError("question review starts from another page")
     if scope is not None and encode(scope) != encode(plan["scope"]):
         raise ValueError("question review uses another selection")
-    return plan, *_prepare(plan, checked)
+    return plan, *_prepare(plan, checked, shared)
 
 
-def _prepare(plan, checked):
+def _prepare(plan, checked, shared=None):
     if not isinstance(plan, dict) or set(plan) != {"page", "pageSha256", "scope", "candidates"}:
         raise ValueError("unexpected question review registration")
     candidates = plan["candidates"]
     if not isinstance(candidates, list) or not 1 <= len(candidates) <= witness.MAX_ATTEMPTS:
         raise ValueError(f"register between one and {witness.MAX_ATTEMPTS} candidates")
-    if checked is None:
-        checked = scope_exchange.checked_page(plan["page"])
-    _, compare = _bind(plan["page"], plan["pageSha256"], plan["scope"], checked)
+    if shared is None:
+        checked = checked or scope_exchange.checked_page(plan["page"])
+        _, compare = _bind(plan["page"], plan["pageSha256"], plan["scope"], checked)
+    else:
+        compare = _peer(plan, shared)
     evidence = dict(pageSha256=plan["pageSha256"], scopeSha256=digest(encode(plan["scope"])))
     return [(candidate, compare) for candidate in candidates], evidence
 

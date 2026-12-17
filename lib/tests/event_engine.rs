@@ -5939,3 +5939,66 @@ fn timeline_rejects_a_truncated_frame_an_unpinned_tail_or_a_disputed_duplicate()
     assert!(verify(&raw[..raw.len() - 1], correct.clone()).is_err());
     assert!(verify(&[raw, &[0]].concat(), correct.clone()).is_err());
 }
+
+#[test]
+fn conditional_differences_follow_call_keys_and_keep_distinct_types() {
+    use conditional::difference::{compare, Batch, Error, Examples};
+    let left = || Batch { keys: &[0, 2, 3, 5, 7], answers: Some(&["a", "b", "1", "c", "d"]) };
+    let right = || Batch { keys: &[1, 2, 3, 4, 7, 8], answers: Some(&["a", "b", "1.0", "c", "e", "f"]) };
+    let result = compare(Some(left()), Some(right()), |a, b| (*a, *b) == ("1", "1.0")).unwrap().unwrap();
+    assert_eq!(result.identical, 1);
+    assert_eq!(result.changed, Examples { count: 1, first: Some((Some(4), Some(4))) });
+    assert_eq!(result.representation, Examples { count: 1, first: Some((Some(2), Some(2))) });
+    assert_eq!(result.before_only, Examples { count: 2, first: Some((Some(0), None)) });
+    assert_eq!(result.after_only, Examples { count: 3, first: Some((None, Some(0))) });
+    let pending = Batch { keys: &[2, 3], answers: None };
+    let diff = compare(Some(left()), Some(pending), |_, _| unreachable!()).unwrap().unwrap();
+    assert_eq!(diff.unresolved, Examples { count: 2, first: Some((Some(1), Some(0))) });
+    assert_eq!(diff.before_only.count, 3);
+    assert_eq!(compare(Some(left()), None, |_, _| false), Ok(None));
+    for keys in [&[1, 1][..], &[2, 0]] {
+        let bad = Batch { keys, answers: None };
+        assert_eq!(compare(Some(left()), Some(bad), |_, _| false), Err(Error::Order));
+    }
+    let bad = Batch { keys: &[], ..right() };
+    assert_eq!(compare(None, Some(bad), |_, _| false), Err(Error::Length));
+}
+
+#[test]
+fn aligned_consequences_separate_lost_support_from_changed_values() {
+    use conditional::difference::{aligned, Error, Examples};
+    let a = [None, Some(false), Some(false), None, Some(true)];
+    let b = [None, Some(true), None, Some(true), Some(true)];
+    let diff = aligned(&a, &b).unwrap();
+    assert_eq!(diff.identical, 1);
+    for (i, entry) in [diff.unresolved, diff.changed, diff.before_only, diff.after_only].into_iter().enumerate() {
+        assert_eq!(entry, Examples { count: 1, first: Some((Some(i), Some(i))) });
+    }
+    assert_eq!(aligned(&b[..4], &a), Err(Error::Length));
+}
+
+#[test]
+fn a_repeated_computation_requires_every_response_under_the_same_context() {
+    use conditional::replay::{Conflict, Index, Next, Path};
+    let path = |context, exchanges, result| Path { context, exchanges, result };
+    let first = || path(1, vec![(10, 5), (11, 5)], 100);
+    let second = || path(1, vec![(10, 7), (12, 5)], 200);
+    let index = Index::new([first(), second(), first(), path(2, vec![], 300)]).unwrap();
+    assert!(index.start(&0).is_none());
+    assert_eq!(index.start(&2).unwrap().next_action(), &Next::Complete(300));
+    let one = index.start(&1).unwrap();
+    assert_eq!(one.next_action(), &Next::Ask(10));
+    let a = one.answered(5).unwrap();
+    let b = index.start(&1).unwrap().answered(7).unwrap();
+    assert_eq!(a.next_action(), &Next::Ask(11));
+    assert_eq!(b.next_action(), &Next::Ask(12));
+    assert_eq!(a.answered(5).unwrap().next_action(), &Next::Complete(100));
+    let done = b.answered(5).unwrap();
+    assert_eq!(done.next_action(), &Next::Complete(200));
+    assert!(done.answered(5).is_none());
+    assert!(index.start(&1).unwrap().answered(5).unwrap().answered(7).is_none());
+    let conflict = |other| Index::new([first(), other]).err().unwrap();
+    assert_eq!(conflict(path(1, vec![(10, 5), (12, 6)], 100)), Conflict::Request);
+    assert_eq!(conflict(path(1, vec![(10, 5)], 100)), Conflict::Result);
+    assert_eq!(conflict(path(1, first().exchanges, 200)), Conflict::Result);
+}

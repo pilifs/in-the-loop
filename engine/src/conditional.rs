@@ -7,6 +7,9 @@
 //! call keys and the separate equality domain of the observed request.
 //! It authenticates the answers against each emitted batch before routing
 //! them back in order. No result is cached between candidates.
+pub mod difference;
+pub mod replay;
+
 use std::collections::HashMap;
 use std::hash::Hash;
 

@@ -121,6 +121,16 @@ def restore_page(raw, embedded, page_sha, expected):
     return _assemble(registration, tail, payload, expected)
 
 
+def restore_peer(raw, page, shared, expected):
+    """Fill only the two absent fields from a previously verified page."""
+    registration, tail = _header(raw)
+    event = registration["body"]["event"]
+    header = {k: v for k, v in page.items() if k not in ("history", "inputs")}
+    if event["pageSha256"] != shared.page_sha or encode(event["page"]) != encode(header):
+        raise ValueError("reference names a different private page")
+    return _assemble(registration, tail, shared.payload, expected)
+
+
 def _assemble(registration, tail, page_bytes, expected):
     body = registration["body"]
     event = files.object_bytes(body["event"], page=page_bytes)

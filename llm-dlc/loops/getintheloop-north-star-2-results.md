@@ -4,6 +4,55 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Did a second implementation change the work or just the answer type?
+
+**Two fresh local witnesses registered the same two programs in opposite orders. A fresh process compared the unchanged runner with the draft in 845 ms.**
+The unchanged runner missed 49 generated controls and 933 requested changes.
+The proposed draft matched the controls. It changed 933 of 3,725 supported worker requests across 4,031 jobs.
+These outcomes remain open. Another 306 jobs lacked a comparable request.
+The change withdrew support for 925 individual warnings, even though the final batch of unique warning calls shrank by only 53.
+
+The [comparison](../tools/loop_review/proposal.md#compare-signed-implementations) located three different first changes on the [price selection](#what-would-a-teammate-have-known-two-records-earlier).
+Positions start at zero.
+
+| Order | First difference |
+|---|---|
+| Canonical budget inputs | At 11 a 240-second build estimate received 300 seconds in place of 960 |
+| Job inventory | At 148 a legacy job went from 1,200 to 300 seconds at budget call 233 |
+| Linked questions | At 26 the Commons CLI #443 aligned question lost its worker observation at budget call 483, from 480 to 300 seconds |
+
+In the expanded graph 33 linked questions lost support, 1,026 kept it and 222 were unlinked.
+A third program returned budgets as floats. It changed the exact representation of 98 answers and removed one typed step input.
+All 3,725 worker requests stayed identical to the draft's.
+The [typed comparison](../../engine/src/conditional/difference.rs) kept missing calls and effective changes separate.
+The [replay index](../../engine/src/conditional/replay.rs) never supplied an answer to a different question.
+
+| Measured operation | Median |
+|---|---:|
+| Fresh process, same draft at different positions under different keys | 906 ms |
+| Same comparison over a warm pipe, including the 42,005-byte reference | 47.7 ms |
+| Float variant over that pipe, including a new program and its full replay | 153.4 ms |
+| Warm Tika reader, verify a second attempt from its original journal | 43.0 ms |
+| Warm Tika reader, check Hop's different selection and implementation | 185.9 ms |
+
+The 845 ms comparison used two full journals and selected the first attempt in each. Peak child RSS was 152,096 KiB.
+The first two rows of the table compare the same draft at different positions in those journals, with one full journal and one detached reference.
+All three measurements include verification of every registered attempt and JSON output.
+Each fresh process median covers nine runs after one warmup. One run with the reference took 1.24 seconds.
+Starting the pipe took 857 ms. The 35 subsequent repeated comparisons after six mixed inputs include the scheduled full audit at 841 ms.
+The float variant followed for 15 trials. Peak child RSS was 153,808 KiB fresh and 234,480 KiB over the pipe.
+The last two rows use [the in-memory benchmark](../../engine/README.md#compare-independent-call-histories) with nine trials each after an audited comparison.
+They used the earlier inventory of 1,021 linked questions. The Hop change reached seven different questions through six changed requests.
+The source reader reproduced both comparison digests at 397.5 and 331.6 ms.
+Measurements used CPU 6 on the shared AMD Ryzen AI Max+ 395 with Python 3.14.4, rustc 1.99.1 release and warm filesystem caches.
+They exclude source import, generating the signatures, and executing any worker or candidate.
+
+The checkout with Rust, its Python reference and a separately packaged network-isolated reader agreed byte for byte on 18 comparisons and the Tika to Hop example.
+They included interrupted registrations, failed programs and a changed selection. An explicit scope pin refused the other selection.
+[Tests](../tools/test_loop_contrast.py) change each response in turn behind the same program identity, substitute a false report, alter a page and drop a final signature.
+A separate seeded check (20261217) matched counts and first positions over 1,359,499 generated call keys and 3,189,106 observation slots. All 65,536 invalid inputs were rejected.
+Separate keys here identify local observations on one machine. They establish no independent provider, host or new worker outcome.
+
 ## What did a worker still owe on each branch?
 
 **Checking 113 copies of a binary journal and listing the outstanding requests at every cut took 46.8 ms.**
@@ -2740,6 +2789,7 @@ ITL_ENGINE=rust python3 engine/review_benchmark.py --startup
 ITL_ENGINE=rust python3 engine/review_benchmark.py --calls
 ITL_ENGINE=python python3 engine/review_benchmark.py --calls
 ITL_ENGINE=rust python3 engine/review_benchmark.py --follow
+ITL_ENGINE=rust python3 engine/review_benchmark.py --compare
 cargo run --release --offline --locked --manifest-path engine/Cargo.toml --example follow
 cargo run --release --offline --locked --manifest-path engine/Cargo.toml --example evidence
 cargo run --release --offline --locked --manifest-path engine/Cargo.toml --example occupancy
@@ -2755,7 +2805,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for reconciling signed histories, versioned review transfer, signed record validation, runner and publisher regression selection, growing prompt comparisons, complete handover threshold surveys, replicated inbox rehearsal, supervisor handoff, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, coordinated prompt edits and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
+The checkout uses the compiled core for comparing independently signed implementations, reconciling signed histories, versioned review transfer, signed record validation, runner and publisher regression selection, growing prompt comparisons, complete handover threshold surveys, replicated inbox rehearsal, supervisor handoff, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, coordinated prompt edits and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.

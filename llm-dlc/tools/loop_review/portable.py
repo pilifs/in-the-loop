@@ -7,7 +7,7 @@ from . import ROOT, meter, window_example
 MODULES = ("__init__", "admission", "gates", "admission_page", "admissions", "answer_v1", "audit_runner", "budget_forks", "bundle",
            "call_case", "capacity", "capacity_cli",
            "capacity_calibration", "capacity_fork", "capacity_page", "capacity_simulation", "claims", "claims_page",
-           "combination", "conditional", "corpus", "consequences", "consequences_page", "finite_exchange", "finite_forks", "finite_match",
+           "combination", "conditional", "contrast", "corpus", "consequences", "consequences_page", "finite_exchange", "finite_forks", "finite_match",
            "finite_paths", "finite_worker", "finite_answer", "optional_audit", "controls", "controls_v1", "control_cases",
            "control_focus", "control_source", "controls_page", "finite_calls", "finite_calls_v1", "finite_v1", "delivery", "downstream",
            "demo", "dependencies", "document", "native", "edits", "engine", "files", "fork_page", "impact", "implementation", "journal", "jvm_comparison", "jvm_replay", "lineage", "merkle", "meter", "meter_page", "observation", "occupancy", "outbox", "page",

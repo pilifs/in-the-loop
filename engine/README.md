@@ -561,6 +561,53 @@ The [runner adapter](../llm-dlc/tools/loop_review/conditional.py) uses exact can
 It checks every changed or unchanged request against the full worker digest before asking about historical warnings.
 Keep the borrowed history and the evidence shared by returned reports read-only while using a prepared comparison.
 
+### Compare independent call histories
+
+Use [`conditional::replay::Index`](src/conditional/replay.rs) for a deterministic transition that can ask several questions in sequence.
+Build it only from complete paths you have independently checked.
+Bind every fixed input and rule to the context, including versions and any policy used to construct the questions.
+A node has exactly one action. Different replies may legitimately lead to different actions.
+Inconsistent next questions or conflicting results after identical responses invalidate the index.
+
+```rust
+use itl_engine::conditional::replay::{Index, Next, Path};
+
+let index = Index::new([Path {
+    context: "policy-v1 on input 8",
+    exchanges: vec![("limit", 60), ("elapsed", 42)],
+    result: "within",
+}]).unwrap();
+let cursor = index.start(&"policy-v1 on input 8").unwrap();
+assert_eq!(cursor.next_action(), &Next::Ask("limit"));
+let cursor = cursor.answered(60).unwrap();
+assert_eq!(cursor.next_action(), &Next::Ask("elapsed"));
+assert!(cursor.answered(70).is_none());
+```
+
+Each cursor borrows immutable storage. It advances only with the new execution's own authenticated answer to that question.
+An unknown context or reply requires recomputation on the new path.
+Construction costs one insertion per exchange on average, with one stored edge per distinct continuation. A cursor step takes one lookup.
+Keep authentication, authority to issue work and confirmation of a result outside the index.
+
+The [paired reader](../llm-dlc/tools/loop_review/proposal.md#compare-signed-implementations) binds an index to one verified page and exact selection.
+It uses program digests as roots. Its edges bind complete answer packets including question and code identities.
+If a response differs, the reader feeds the current execution's replies through the ordinary computation, rechecking each question already consumed.
+Every path needs its own signed result to confirm the report.
+No reply, unconfirmed report or approval is transferred between executions.
+
+[`conditional::difference::compare`](src/conditional/difference.rs) reconciles two batches by ordered key, including additions and removals.
+It records the first positions and counts for each kind of difference in linear time and constant extra space.
+Use `aligned` for observations with a fixed slot inventory.
+Only the host can establish that the slots on both sides name the same inputs.
+The [adapter](bridge/src/limits.rs) works on validated canonical keys and answers, comparing effective seconds only after the typed comparison.
+The [script](../llm-dlc/tools/loop_review/contrast.py) links those positions to the original calls and uses the dependency graph for question routes.
+
+Run `ITL_ENGINE=rust python3 engine/review_benchmark.py --compare` with local December inputs.
+It verifies the Tika journal once, then compares its first attempt against the second Tika attempt and the separate Hop selection.
+Each result is checked against an independent full replay before nine measured comparisons of each reference.
+Timings include restoring the journal from an in-memory reference, authentication, comparison, encoding and checking the reply.
+Use `ITL_ENGINE=python` for the source reader, which recomputes each attempt.
+
 ### Measure a signed review
 
 Use a checkout with the [December inputs](../llm-dlc/tools/loop_review/reference.md) available locally and the reader's Python dependencies.

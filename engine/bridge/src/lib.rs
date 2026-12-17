@@ -61,6 +61,7 @@ enum Prepared {
     Follower(inbox::Follower),
     Replica(replica::Replica),
     Limits(limits::Limits),
+    Replay(limits::Replay),
     Scope(scope::Plan),
     Graph(Arc<Graph>),
     Projection(Mutex<itl_engine::dependencies::impact::Projection>),
@@ -90,6 +91,7 @@ enum Prepare<'a> {
     Follower(inbox::Selection),
     Replica(inbox::Selection),
     Limits(Vec<limits::Row>),
+    Replay(Vec<limits::Tape>),
     Forks(budget::Policy, budget::Policy, Vec<budget::forks::Trial>),
     Scope(usize, Vec<u32>, Vec<(u32, Vec<u32>)>),
     Graph(Vec<Vec<u32>>),
@@ -141,6 +143,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
             Prepare::Follower(selection) => Prepared::Follower(inbox::Follower::new(selection)?),
             Prepare::Replica(selection) => Prepared::Replica(replica::Replica::new(selection)?),
             Prepare::Limits(rows) => Prepared::Limits(limits::prepare(rows)?),
+            Prepare::Replay(tapes) => Prepared::Replay(limits::replay(tapes)?),
             Prepare::Forks(base, edit, rows) => {
                 Prepared::Forks(budget::forks::Forks::new(base, edit, &rows).ok()?)
             }
@@ -203,6 +206,8 @@ enum Operation<'a> {
     Occupancy(Vec<occupancy::Record>),
     Reservations,
     Revisions(#[serde(borrow)] transfer::Pair<'a>),
+    CompareCalls(#[serde(borrow)] limits::Comparison<'a>),
+    CompareColumns(#[serde(borrow)] Vec<limits::Column<'a>>),
     Evidence(u64, Vec<u64>),
     VerifyEvidence(evidence::Proof),
     FirstEvidence(u64),
@@ -221,6 +226,7 @@ enum Operation<'a> {
     Replicate(replica::Command),
     Failures(inbox::Selection, usize, u64, usize, bool, Option<String>),
     Limits(limits::Query),
+    NextCall(String, Vec<String>),
     Resolve(Vec<precedence::Record>, Vec<precedence::Request>),
     Baseline(Vec<precedence::baseline::Observation>, Vec<precedence::baseline::Use>),
     Handoffs(Vec<precedence::handoffs::Source>, Vec<precedence::handoffs::Use>),
@@ -398,6 +404,9 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
         (Prepared::Follower(cursor), Operation::Follow(command)) => {
             return cursor.query(command).ok_or(Error::Unknown(0));
         }
+        (Prepared::Replay(index), Operation::NextCall(program, replies)) => {
+            return limits::next(index, program, replies).ok_or(Error::Unknown(0));
+        }
         (Prepared::Limits(plan), Operation::Limits(op)) => {
             return limits::query(plan, op).ok_or(Error::Unknown(0));
         }
@@ -561,6 +570,8 @@ pub unsafe extern "C" fn itl_query_v1(
                 serde_json::to_vec(&result).ok().filter(|bytes| bytes.len() <= 32 << 20)
             }
             Operation::Revisions(pair) => transfer::compare(pair),
+            Operation::CompareCalls(pair) => limits::compare(pair),
+            Operation::CompareColumns(columns) => limits::columns(columns),
             Operation::VerifyBoundary(pos, left, right) => {
                 serde_json::to_vec(&evidence::boundary(pos, left, right)?).ok()
             }
