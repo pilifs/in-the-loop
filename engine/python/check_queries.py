@@ -295,6 +295,40 @@ def check_exported_limits(binary):
         refused(lambda: replay(doc))
 
 
+def check_order_inventory(binary):
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from review_order import compare, encode, replay, revision
+    choices = [Choice("order", [("a", 4), ("b", 2)], order="listed")]
+    source = dict(metrics={"order": 4}, collected={"order": {"a": 5, "b": 5}},
+                  facts={"a": {"seconds": 4}, "b": {"seconds": 2}}, outside=13)
+    with History([Node("a", kind="attempt"), Node("b", kind="attempt")], [Claim("order", ["order"])],
+                 choices=choices, revision=revision(source), binary=binary) as h, TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        def check():
+            return replay(root, expected=h.pin, binary=binary)
+
+        rows, first, collected = compare(h, source)
+        (root / "history.json").write_bytes(h.export())
+        (root / "evidence.json").write_bytes(encode(dict(source, rows=rows)))
+        (root / "finish.json").write_bytes(first.receipt())
+        (root / "collection.json").write_bytes(collected.receipt())
+        restored, _, _ = check()
+        assert restored == rows and rows["order"]["compatible"]
+        assert first.impact.summary()["total"] == 1
+        refused(lambda: replay(root, expected=h.pin, binary=binary, withhold=["b"]))
+        (root / "finish.json").write_bytes(collected.receipt())
+        refused(check)
+        (root / "finish.json").write_bytes(first.receipt())
+        (root / "evidence.json").write_bytes(encode(dict(source, rows=rows, outside=0)))
+        refused(check)
+        rows["order"]["compatible"] = False
+        (root / "evidence.json").write_bytes(encode(dict(source, rows=rows)))
+        refused(check)
+        source["metrics"]["order"] = 2
+        refused(lambda: compare(h, source))
+
+
 def check_sharing(binary):
     from itl import _encode
     from itl_share import Review, read
@@ -386,6 +420,7 @@ if __name__ == "__main__":
         check_sharing(sys.argv[1])
         check_caps(sys.argv[1])
         check_exported_limits(sys.argv[1])
+        check_order_inventory(sys.argv[1])
     elif sys.argv[1] == "pick":
         check_pick(*sys.argv[2:])
     else:

@@ -391,21 +391,24 @@ The separate citation check follows both sides, the named control and any target
 It establishes file linkage only. No verdict is recomputed or published.
 
 To replay outside the checkout, keep the printed history digest independently.
-Run the following with the installed binary on `PATH` and `itl.py` on the Python import path.
+Run the following with the installed binary on `PATH` and trusted copies of `itl.py` and `review_order.py` on the Python import path.
 
 ```python
 from pathlib import Path
-from itl import History
+from review_order import replay
 
 folder = Path.home() / ".cache/in-the-loop/attempt-order"
-with History.restore((folder / "history.json").read_bytes(), expected=pin) as h:
-    for name in ("finish", "collection"):
-        result = h.check((folder / (name + ".json")).read_bytes())
-        for key, decision in result.decisions.items():
-            if decision.status == "changed" or decision.tied:
-                print(key, decision)
+rows, finish, collection = replay(folder, expected=pin)
+for result in (finish, collection):
+    for key, decision in result.decisions.items():
+        if decision.status == "changed" or decision.tied:
+            print(key, decision)
 ```
 
-The two receipts check against the private inventory. Verify the separately printed digests for the explanatory `evidence.json` and the page.
+The history digest binds the explanatory inputs in `evidence.json`. The reader checks the displayed rows and both policy receipts.
+Repeat any simulated omission explicitly with `withhold=[job]` when checking that export.
+The comparison counts timing claims and citation claims. Excluded PR reports are counted separately.
+An earlier registration can finish before the selected submission. Its timestamp remains visible without an elapsed duration.
+Check the page digest separately before opening it. For older exports, use `History.restore` and `h.check` for each receipt and verify the original evidence digest separately.
 To recheck the original files, repeat the capture from the same checkout.
 Use `--withhold JOB` for a simulated omission. The export still contains the observation. Share only where the whole inventory is permitted.

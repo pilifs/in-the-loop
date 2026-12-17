@@ -94,6 +94,8 @@ def qualify(root, directory, review, record):
 def citations(root, directory, review, records, label):
     """Follow each qualified question's cited sides, control and target receipts."""
     claims = {c["id"]: c for c in review["claims"]}
+    if len(claims) != len(review["claims"]):
+        raise ValueError("ambiguous repeated claim in review")
     for question in review.get("qualifiedQuestions", []):
         if question["verdict"] != "refuted":
             continue
@@ -158,15 +160,21 @@ def capture(root):
             value = "missing" if gap else "rejected"
             if record:
                 finished = micros(record["finishedAt"])
+                # A report can include a job from a prior registration.
+                # Keep its clock for ordering without claiming a negative duration.
                 facts[job] = dict(finished=utc(record["finishedAt"]), collected=utc(record["collected"]["at"]),
-                                  seconds=(finished - submitted) / 1000000)
+                                  beforeSubmission=finished < submitted,
+                                  seconds=(finished - submitted) / 1000000 if finished >= submitted else None)
                 if reason == "eligible":
                     value = finished
                     ranks[job] = micros(record["collected"]["at"])
             rows.append((job, value))
         choices.append(Choice(selection, rows, order="listed", basis="project attempt list and checked outputs"))
         collected[selection] = ranks
-        metrics[selection] = review["metrics"].get("timeToFirstUsefulSeconds")
+        elapsed = review["metrics"].get("timeToFirstUsefulSeconds")
+        if elapsed is not None and (type(elapsed) not in (int, float) or elapsed < 0):
+            raise ValueError("expected nonnegative reported seconds")
+        metrics[selection] = elapsed
         claims.append(Claim(selection, [selection], verdict="first qualifying attempt"))
         for key, refs, count in citations(root, path.parent, review, records, label):
             references[key] = refs
@@ -176,12 +184,22 @@ def capture(root):
             claims.append(Claim(key, [key], verdict="refutation citation"))
     if not choices:
         raise ValueError("no multi-attempt PR reviews in this checkout")
-    history = History(nodes, claims, revision=digest(encode(pins)), choices=choices, omitted=excluded)
-    return history, dict(facts=facts, metrics=metrics, links=links, references=references, collected=collected,
-                         reasons=dict(reasons), otherSchemas=other, reports=pins)
+    source = dict(facts=facts, metrics=metrics, links=links, references=references, collected=collected,
+                  reasons=dict(reasons), outside=excluded, otherSchemas=other, reports=pins)
+    # Excluded project reports and selected claims have different units.
+    # Commit their counts and the facts behind the display alongside the graph.
+    history = History(nodes, claims, revision=revision(source), choices=choices)
+    return history, source
+
+
+def revision(source):
+    return digest(encode(["itl-attempt-evidence/v1", source]))
 
 
 def compare(h, source, withhold=()):
+    if h.revision != revision(source):
+        raise ValueError("attempt evidence differs from the selected projection")
+    withhold = tuple(withhold)
     if any(key not in h.nodes or h.nodes[key].kind != "attempt" for key in withhold):
         raise ValueError("withhold an attempt from the selected cohort")
     finish = h.reselect("earliest", withhold=withhold)
@@ -191,11 +209,25 @@ def compare(h, source, withhold=()):
     for key, metric in source["metrics"].items():
         previous = finish.decisions[key].previous
         facts = source["facts"].get(previous)
-        observed = baseline.status(key) == "supported" and facts and metric is not None
+        observed = baseline.status(key) == "supported" and facts and facts["seconds"] is not None and metric is not None
         rows[key] = dict(previous=previous, reportedSeconds=metric,
                          compatible=(facts["seconds"] == metric if observed else None),
                          finish=asdict(finish.decisions[key]), collection=asdict(collection.decisions[key]))
     return rows, finish, collection
+
+
+def replay(folder, *, expected, withhold=(), binary="itl"):
+    """Verify the display inputs and both intended comparisons. No checkout needed."""
+    raw = (folder / "evidence.json").read_bytes()
+    source = json.loads(raw)
+    source.pop("rows", None)
+    with History.restore((folder / "history.json").read_bytes(), expected=expected, binary=binary) as h:
+        rows, finish, collection = compare(h, source, withhold)
+        if encode(dict(source, rows=rows)) != raw:
+            raise ValueError("displayed assessment differs from replay")
+        for name, result in (("finish", finish), ("collection", collection)):
+            h.check((folder / (name + ".json")).read_bytes(), expected=result.question)
+        return rows, finish, collection
 
 
 def main():
@@ -219,9 +251,10 @@ def main():
                     short = "/".join(label[1:4] + label[5:])
                     other = decision.proposed or "tie " + " ".join(decision.tied)
                     print(f"  {short} · {decision.previous} → {other}")
-        print(f"{len(rows)} multi-attempt reviews · {h.omitted} other PR reviews outside comparison "
+        print(f"{len(rows)} multi-attempt reviews · {source['outside']} other PR reviews outside comparison "
               f"· {source['otherSchemas']} other formats")
         print("Attempts", source["reasons"])
+        print("Finishes before submission", sum(f["beforeSubmission"] for f in source["facts"].values()))
         matches = Counter(row["compatible"] for row in rows.values())
         print(f"List-order elapsed time · {matches[True]} agree · {matches[False]} differ · {matches[None]} unknown")
         for key in source["links"]:

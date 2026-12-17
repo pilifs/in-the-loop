@@ -37,7 +37,7 @@ def render(h, source, finish, collected, pins):
                           trials=[outcome(q, key, citations) for q in policies]))
     cases.sort(key=lambda c: (not any(t["status"] == "changed" for t in c["trials"]),
                               not bool(c["citations"]), c["key"]))
-    data = dict(cases=cases, withheld=finish.withheld, outside=h.omitted, other=source["otherSchemas"], pins=pins,
+    data = dict(cases=cases, withheld=finish.withheld, outside=source["outside"], other=source["otherSchemas"], pins=pins,
                 intact=sum(finish.impact.status(k) == "supported" for k in links), citations=len(links))
     return document.render("Which attempt came first?", BODY, data, STYLE, SCRIPT).encode()
 
@@ -131,7 +131,7 @@ function detail(){
  add(d,"h2",c.name); add(d,"p",c.study||"Original review","muted");
  const note=add(d,"div",null,"notice"+(r.status==="same"?"":" alert"));
  const blocked=r.status==="unknown", tied=blocked&&r.tied.length&&!omit&&!c.order.some(k=>data.withheld.includes(k));
- const difference=a&&b?Math.round((a.seconds-b.seconds)*1000000)/1000000:0;
+ const difference=a?.seconds!=null&&b?.seconds!=null?Math.round((a.seconds-b.seconds)*1000000)/1000000:0;
  add(note,"strong",blocked?(tied?"No unique first result":"The selection needs more evidence"):
     r.status==="changed"?short(r.previous)+" → "+short(r.proposed)+(difference?" · "+
    Math.abs(difference)+" s "+(difference>0?"earlier":"later"):""):"Same selection · "+short(r.proposed));
@@ -145,6 +145,7 @@ function detail(){
  for(const id of c.order){
    const f=c.jobs[id], item=add(d,"div",null,"job"+(r.proposed===id?" winner":""));
    const title=add(item,"div"); add(title,"code",short(id));add(title,"small",omit===id||data.withheld.includes(id)?"withheld":f.basis);
+   if(f.beforeSubmission)add(title,"small","Finished before this submission");
    for(const [field,label] of [["finished","Finish"],["collected","Collected"]]){
      const cell=add(item,"div");add(cell,"small",label);
      const stamp=f[field];add(cell,"span",stamp?stamp.slice(11,19)+" UTC":"—");

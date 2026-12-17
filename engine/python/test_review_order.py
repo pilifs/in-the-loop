@@ -66,6 +66,7 @@ class ReviewOrder(unittest.TestCase):
         self.assertEqual(choice.candidates, ((first, micros(self.at(2))), (second, micros(self.at(1))),
                                              (target, "rejected")))
         self.assertEqual(len(set(evidence["collected"][choice.id].values())), 1)
+        self.assertEqual(evidence["outside"], 0)
         citation, = evidence["links"]
         self.assertTrue(citation.endswith("#condition"))
         self.assertEqual(h.required([citation]), {citation, first, second, target})
@@ -73,6 +74,16 @@ class ReviewOrder(unittest.TestCase):
         (self.directory / "runs" / target / "execution.json").unlink()
         h, _ = self.read()
         self.assertEqual(h.nodes[citation].gap, "unbound citation")
+        self.write(self.directory / "comparison.json", {"submittedAt": self.at(3)})
+        self.write(self.root / "verification/projects/other/review.json",
+                   {"schema": "project-pr-review/v1", "attempts": []})
+        h, evidence = self.read()
+        self.assertEqual((evidence["outside"], len(h.claims), h.omitted), (1, 2, 0))
+        self.assertTrue(evidence["facts"][first]["beforeSubmission"])
+        self.assertIsNone(evidence["facts"][first]["seconds"])
+        self.reports["metrics"]["timeToFirstUsefulSeconds"] = True
+        with self.assertRaisesRegex(ValueError, "reported seconds"):
+            self.read()
 
     def test_a_missing_output_is_a_gap_and_a_substituted_output_stops_import(self):
         first = self.attempt(1, "open")

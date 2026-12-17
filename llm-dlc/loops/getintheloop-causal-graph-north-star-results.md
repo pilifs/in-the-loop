@@ -330,3 +330,13 @@ A separate replay of all 58 points including restore took 420 ms.
 For 10,000 independent groups and claims, opening took 43 ms and the median of five plans with a cap of 6,000 including receipt generation took 99 ms.
 The graph-only Rust tests compared all subsets for 128 small inputs at seven limits. A separate generated comparison checked 800 proposals against all group subsets.
 These measurements exclude installation, Git reconstruction, page generation and worker execution.
+
+## Rechecking the attempt explanations
+
+The [updated reader](../../engine/python/review_order.py) binds the inputs behind the timing display and the citation links to history `399daa8827bd230d84e4b94e339a53048a6f2b6d762df358efe22e4968eb6610`.
+The graph has 67 timing claims and six citation claims. Its denominator is 73.
+The previous projection also counted 254 excluded PR reports as omitted claims. The reader now reports those separately.
+Three finishes occurred before the selected submission, on jsoup #2595, jsoup #2615 and Resilience4j #2510.
+All three were already missing execution files. No negative duration counts as evidence.
+The comparison still has 62 agreements and five unknown timing outcomes.
+The checks reject a swapped receipt, a substituted count, a changed metric or a changed compatibility statement.

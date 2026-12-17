@@ -308,6 +308,7 @@ Its [private review page](engine/python/factory_page.py) uses the shared offline
 For each improvement under a reopening limit the export checks the rule on the full cohort and saves the proposed guard and plan.
 The [standalone limit reader](engine/python/replay_limits.py) pins the inventory and repeats the grouped optimization and graph comparison without executing draft source.
 The [attempt order example](engine/python/review_order.py) builds choices from project reports and checked receipts. It compares elapsed times separately from the output files cited by qualified refutations.
+The inventory revision binds the displayed clocks, metrics, references and counts of excluded reports. Offline replay rechecks the two intended questions and the derived rows.
 The [offline page](engine/python/order_page.py) presents the checked rules and single-attempt omissions.
 The browser filters these results without running policies or checking the historical sources.
 A committed assertion associates a session with a commit until a matching withdrawal.
