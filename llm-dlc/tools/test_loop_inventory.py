@@ -46,6 +46,25 @@ class Tree:
 
 
 class RunnerInventory(unittest.TestCase):
+    def test_clock_and_reservation_contracts_share_scope_and_keep_exact_identities(self):
+        from loop_review import ROOT, rules
+        import pipeline
+
+        files = {p.relative_to(ROOT).as_posix(): p.read_bytes() for p in pipeline.code_files(ROOT)}
+        source = files["jobs/pipeline.py"]
+        changed = source.replace(b"if self.decision or self.policy.truncated:", b"if self.decision:")
+        self.assertNotEqual(changed, source)
+        tree = Tree({FIRST: files, SECOND: dict(files, **{"jobs/pipeline.py": changed})})
+        time = audit_capture.runner_versions(tree, [FIRST, SECOND])
+        capacity = capacity_versions.read(tree, [FIRST, SECOND])
+        self.assertEqual(time[FIRST]["contractSha256"], rules.CLOCK_CONTRACT)
+        self.assertEqual(capacity[FIRST]["contractSha256"], rules.CLOCK_CONTRACT)
+        self.assertEqual(time[FIRST]["caller"], digest(source))
+        self.assertEqual(time[FIRST]["digest"], pipeline.code_digest(ROOT))
+        self.assertNotIn("contractSha256", time[SECOND])
+        self.assertIsNone(capacity[SECOND]["gate"])
+        self.assertNotEqual(time[FIRST]["digest"], time[SECOND]["digest"])
+
     def test_current_checkout_agrees_with_the_live_inventory_contract(self):
         from loop_review import ROOT
         import pipeline

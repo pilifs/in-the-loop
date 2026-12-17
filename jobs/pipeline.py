@@ -747,6 +747,41 @@ def person_at_terminal():
          or os.environ.get("ANTIGRAVITY_AGENT") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID"))
 
 
+PREVIEW_POLL_LIMIT = 16_384
+
+
+def _bound_poll_history(result):
+    """Leave room for collection metadata under the new-file size limit."""
+    previews = [s["stallPreview"] for s in result.get("steps", []) if "polls" in (s.get("stallPreview") or {})]
+    if previews and len(json.dumps(result, indent=2, ensure_ascii=False).encode()) >= 768 * 1024:
+        for preview in previews:
+            preview["polls"] = None
+
+
+def _preview_settings(value):
+    """Normalize only duration strings. Preserve numeric settings in existing receipts."""
+    if value is False:
+        return False
+    invalid = "stall_preview needs a positive multiplier and floor, a list of purposes and optional boolean polls"
+    if (not isinstance(value, dict) or set(value) - {"polls"} != {"multiplier", "floor", "purposes"}
+            or type(value.get("polls", False)) is not bool
+            or not isinstance(value["purposes"], list) or not value["purposes"]
+            or any(p not in ("legacy", *PURPOSES) for p in value["purposes"])):
+        sys.exit(invalid)
+    settings = dict(value)
+    if not settings.get("polls"):
+        settings.pop("polls", None)
+    try:
+        if isinstance(settings["floor"], str):
+            settings["floor"] = parse_seconds(settings["floor"])
+        if any(type(n) not in (float, int) or n <= 0 or not math.isfinite(n)
+               for n in (settings["multiplier"], settings["floor"])):
+            sys.exit(invalid)
+    except (ValueError, OverflowError):
+        sys.exit(invalid)
+    return settings
+
+
 def load_config(args=None):
     config = DEFAULTS
     files = [ROOT / HERE / "pipeline.toml", machine_config(), ROOT / HERE / "pipeline.local.toml"]
@@ -786,14 +821,7 @@ def load_config(args=None):
     runner["log_max_bytes"] = parse_bytes(runner["log_max_bytes"])
     runner["max_timeout"] = parse_seconds(runner["max_timeout"])
     runner["stall_window"] = parse_seconds(runner["stall_window"])
-    preview = runner["stall_preview"]
-    if preview is not False:
-        if (not isinstance(preview, dict) or set(preview) != {"multiplier", "floor", "purposes"}
-                or any(type(preview[k]) not in (float, int) or not math.isfinite(preview[k]) or preview[k] <= 0
-                       for k in ("multiplier", "floor"))
-                or not isinstance(preview["purposes"], list) or not preview["purposes"]
-                or any(p not in ("legacy", *PURPOSES) for p in preview["purposes"])):
-            sys.exit("stall_preview needs a positive multiplier, floor in seconds and list of purposes")
+    runner["stall_preview"] = _preview_settings(runner["stall_preview"])
     runner["cpus"] = float(runner["cpus"])
     runner["workers"] = int(runner["workers"])
     runner["machine_name"] = str(runner.get("machine_name") or "").strip() or socket.gethostname()
@@ -1726,11 +1754,20 @@ def preview_timeout(job, result, timeout):
 
 class StallPreview:
     """Share the worker's polls and any common samples. Only the live rule has authority to stop a step."""
-    def __init__(self, timeout, ceiling, stall_window):
+    def __init__(self, timeout, ceiling, stall_window, *, polls=False):
         self.policy = StepProgress(timeout, ceiling, stall_window)
         self.decision = None
+        self.keep_polls = polls
+        self.polls = [] if polls else None
 
     def poll(self, live, elapsed, sample):
+        # The live clock continues after the preview stops. Drop the entire
+        # vector on overflow so no prefix can be mistaken for a full clock.
+        if self.polls is not None:
+            if len(self.polls) < PREVIEW_POLL_LIMIT:
+                self.polls.append(elapsed)
+            else:
+                self.polls = None
         if self.decision or self.policy.truncated:
             return live.stop(elapsed, sample)
         once = cache(sample)
@@ -1743,8 +1780,13 @@ class StallPreview:
         return stop
 
     def record(self):
-        return {"schema": "stall-preview/v1", "timeoutSeconds": self.policy.timeout,
-                "journal": self.policy.journal(), "stoppedFor": self.decision, "overranTimeout": self.policy.overran}
+        journal = self.policy.journal()
+        journal["samples"] = [row.copy() for row in journal["samples"]]
+        record = {"schema": "stall-preview/v1", "timeoutSeconds": self.policy.timeout,
+                  "journal": journal, "stoppedFor": self.decision, "overranTimeout": self.policy.overran}
+        if self.keep_polls:
+            record["polls"] = self.polls.copy() if self.polls is not None else None
+        return record
 
 
 def step_timeout(limit, spec):
@@ -1771,6 +1813,7 @@ class Step:
         self.prefix = list(prefix or [])   # what the step's command is run under: a sandbox with no network, say
         self.pid = None
         self.preview_timeout = None
+        self.preview_polls = False
         self.cancelled = False
         self.urgent = False      # cancelled for the machine's memory: killed at once, with no 15 s to wind down
 
@@ -1817,7 +1860,7 @@ class Step:
         timed_out, terminating, kill_at = False, False, float("inf")
         stopped_for = None
         policy = StepProgress(timeout, self.ceiling, self.stall_window)
-        preview = (StallPreview(self.preview_timeout, self.ceiling, self.stall_window)
+        preview = (StallPreview(self.preview_timeout, self.ceiling, self.stall_window, polls=self.preview_polls)
                    if self.preview_timeout is not None else None)
         with open(log_path, "wb") as log:
             proc = subprocess.Popen(self.command(wrapper), stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
@@ -2467,6 +2510,8 @@ class Runner:
             with router.writer() as db:
                 db.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", ("collect/" + attempt.id, str(disk.used(out))))
                 router.event(db, "reserve collection", attempt.id)
+        if (self.runner.get("stall_preview") or {}).get("polls"):
+            _bound_poll_history(result)
         if on_line:
             batch.immutable.publish(out / "result.json", (json.dumps(result, indent=2, ensure_ascii=False) + "\n").encode())
             with batch.assembly_records.collector_lock(self.state):
@@ -2667,6 +2712,7 @@ class Runner:
             env["TMPDIR"] = str(entry["attempt"].bulk / "tmp")
         env["VERIFY_SOURCE_TREE"] = git("rev-parse", result["sourceCommit"] + "^{tree}").stdout.strip()
         failed = False
+        polls_left = PREVIEW_POLL_LIMIT
         for i, spec in enumerate(job["steps"], 1):
             entry["stage"] = f"execute step {i}"
             name = spec.get("name") or f"step {i}"
@@ -2754,6 +2800,8 @@ class Runner:
                         result["limits"]["memoryLimitBytes"], self.runner["stall_window"], self.runner["max_timeout"],
                         self.runner["job_oom_score_adj"], prefix=box)
             step.preview_timeout = preview_timeout(job, result, timeout)
+            if step.preview_timeout is not None:
+                step.preview_polls = result["runner"]["stallPreview"].get("polls", False)
             entry["steps"].append(step)
             if entry.get("memoryStop"):  # stopped between the check above and now
                 step.urgent = step.cancelled = True
@@ -2763,6 +2811,11 @@ class Runner:
             step_env["ITL_TEST_RUNS"] = str(diagnostics)
             outcome = step.run(run, work / spec.get("cwd", "."), step_env, log, log.with_suffix(".stats"),
                                self.wrapper, timeout)
+            if (polls := outcome.get("stallPreview", {}).get("polls")) is not None:
+                if len(polls) <= polls_left:
+                    polls_left -= len(polls)
+                else:
+                    outcome["stallPreview"]["polls"] = None
             if diagnostics.exists():
                 if diagnostics.is_symlink() or not diagnostics.is_dir() or any(
                         p.is_symlink() or not (p.is_dir() or p.is_file()) for p in diagnostics.rglob("*")):
@@ -2876,6 +2929,15 @@ class Runner:
             result["changesDiff"] = "changes.diff"
 
     def finish(self, job, result, job_plan):
+        try:    # the job's moments before this attempt began, by the clocks of the commands that had them
+            waited = job_times.block(job_times.by_job(times_file(self.state)).get(job["id"]), result.get("startedAt"))
+        except Exception:  # noqa: BLE001
+            waited = None
+        self.finish_result(job, result, job_plan, queue=waited)
+
+    @staticmethod
+    def finish_result(job, result, job_plan, *, queue=None):
+        """Derive usage, warnings and outcome from explicit inputs, including any queue observation."""
         adapter = workload_of(job)
         steps = [s for s in result["steps"] if s.get("index", 0) > 0]
         if result["status"] is None:
@@ -2904,6 +2966,9 @@ class Runner:
         attention = result["attention"]
         for s in steps:
             where = f"step {s['index']} ({s['name']})"
+            threshold = s.get("timeoutSeconds")
+            if threshold is None:
+                threshold = result.get("limits", {}).get("timeoutSeconds")
             if s["status"] == "failed" and s.get("unmet") and s.get("exitCode") in (s.get("expectExit") or [0]):
                 attention.append(f"{where} exited as expected and did not keep what it promised: {'; '.join(s['unmet'])}")
             elif s["status"] == "failed":
@@ -2913,12 +2978,12 @@ class Runner:
                 attention.append(f"{where} was still working at the runner's {fmt_seconds(result['runner'].get('maxTimeoutSeconds') or s['wallSeconds'])} "
                                  f"ceiling and was stopped there, with no verdict")
             elif s["status"] == "timeout" and s.get("stoppedFor") == "stalled":
-                attention.append(f"{where} stalled past its {fmt_seconds(s.get('timeoutSeconds') or result['limits']['timeoutSeconds'])} timeout "
+                attention.append(f"{where} stalled past its {fmt_seconds(threshold)} timeout "
                                  f"(no CPU and no output for {fmt_seconds(result['runner'].get('stallWindowSeconds') or 0)}) and was stopped")
             elif s["status"] == "timeout":
                 attention.append(f"{where} hit its {fmt_seconds(result['limits']['timeoutSeconds'])} timeout")
             if s["status"] not in ("timeout", "cancelled") and s.get("overranTimeout"):
-                attention.append(f"{where} ran past its {fmt_seconds(s.get('timeoutSeconds') or result['limits']['timeoutSeconds'])} timeout "
+                attention.append(f"{where} ran past its {fmt_seconds(threshold)} timeout "
                                  f"while still working and was left to finish, in {fmt_seconds(s['wallSeconds'])}: the estimate is far off")
             elif s["status"] == "out-of-memory" and s.get("oomKills") and not s.get("limitOoms", 1):
                 attention.append(f"{where} was killed by the kernel when the machine ran out of memory, under its own "
@@ -2945,11 +3010,7 @@ class Runner:
             if unmet["kind"] == "output":
                 attention.append(unmet["why"] + ": the job is not fulfilled without it")
         result["attention"] = list(dict.fromkeys(attention))
-        try:    # the job's moments before this attempt began, by the clocks of the commands that had them
-            waited = job_times.block(job_times.by_job(times_file(self.state)).get(job["id"]), result.get("startedAt"))
-        except Exception:  # noqa: BLE001
-            waited = None
-        result.update(lifecycle.facets(job, result, queue=waited))
+        result.update(lifecycle.facets(job, result, queue=queue))
         concluded = adapter.conclusion(job, result)
         if concluded is not None:
             result["conclusion"] = concluded

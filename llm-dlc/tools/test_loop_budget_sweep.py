@@ -164,6 +164,67 @@ class Budgets(unittest.TestCase):
 
 
 class Progress(unittest.TestCase):
+    def test_whole_clocks_reuse_only_existing_polls_in_a_mixed_sweep(self):
+        from loop_review import stalls, projection
+
+        h = self.recorded()
+        job = h["jobs"][0]
+        first, second = job["steps"]
+        first["preview"] = dict(first["preview"], polls=[295., 315., 320., 345.])
+        second["preview"] = dict(second["preview"], polls=None)
+        files.validate_history(h)
+        pin = digest(encode(h))
+        numbered = projection.project(job, 1, digest(b"opaque"))
+        self.assertEqual(numbered["steps"], job["steps"])
+        self.assertIsNot(numbered["steps"][0]["preview"]["polls"], first["preview"]["polls"])
+        edits = [dict(engine.DEFAULT, floor=1, multiplier=m) for m in (2.9, 2.95, 3.15, 3.2, 4.1, 4)]
+        reader = budget_forks.Sweep(h, pin, progress=True)
+        batch = reader.report(edits, None)
+        reports = [stalls.compare(reader.review(policy)) for policy in edits]
+        with patch.object(native, "library", return_value=None):
+            for policy, report, choice in zip(edits, reports, batch["choices"], strict=True):
+                obs = stalls.compare(files.review(h, pin, policy))
+                self.assertEqual(encode(obs), encode(report))
+                self.assertEqual(report["summary"], choice["progress"])
+        missing, stop, skip, late, unchanged = [r["rows"][0]["steps"] for r in reports[:-1]]
+        self.assertEqual((missing[0]["missingPoll"], missing[0]["missingAt"]), (1, 295.))
+        self.assertEqual(missing[1]["state"], "blocked")
+        self.assertEqual((stop[0]["state"], stop[0]["stopPoll"], stop[0]["samples"]), ("stop", 4, 2))
+        self.assertEqual((skip[0]["missingPoll"], skip[0]["missingAt"]), (3, 320.))
+        self.assertEqual((late[0]["state"], late[0]["samples"]), ("same", 1))
+        self.assertEqual((unchanged[0]["state"], unchanged[0]["samples"]), ("same", 0))
+        self.assertEqual(unchanged[1]["state"], "open")
+        self.assertEqual(digest(encode(h)), pin)
+
+    def test_extra_poll_before_a_sample_cannot_disappear_from_either_reader(self):
+        from loop_review import projection
+
+        h = self.recorded()
+        job = h["jobs"][0]
+        first = job["steps"][0]
+        for polls in ([315., 345., 345.1], [315., 344.], [310., 315., 345.], [315., 314., 345.],
+                      [315, 345.], [True, 315., 345.], [0.] * 16385, "315", [], False):
+            first["preview"] = dict(first["preview"], polls=polls)
+            for read in (lambda: files.validate_history(h), lambda: projection.project(job, 1, digest(b"opaque"))):
+                with self.assertRaises(ValueError):
+                    read()
+                with patch.object(native, "library", return_value=None), self.assertRaises(ValueError):
+                    read()
+
+    def test_audit_cannot_bypass_an_unmeasured_request_or_extra_live_fields(self):
+        from loop_review import audit_runner
+
+        h = self.recorded()
+        step = h["jobs"][0]["steps"][0]
+        collection = dict(schema=audit_runner.SCHEMA, history=h)
+        for clock, extra in (([310., 315., 345.], {}), ([315., 345.], {"other": False})):
+            step["preview"] = dict(step["preview"], polls=clock)
+            step["journal"] = dict(step["journal"], **extra)
+            with self.assertRaises(ValueError):
+                audit_runner.audit(collection, {}, {})
+            with patch.object(native, "library", return_value=None), self.assertRaises(ValueError):
+                audit_runner.audit(collection, {}, {})
+
     @staticmethod
     def recorded():
         from loop_review import rules

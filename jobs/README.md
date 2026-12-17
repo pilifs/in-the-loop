@@ -161,6 +161,16 @@ A measurement error on an extra read or a 513th sample cuts off the preview and 
 The step's own timeout record, status and warnings still come from live execution.
 The observations include CPU seconds and log sizes, never log contents.
 
+The floor accepts seconds or a duration such as `"5m"`.
+To keep the [common clock](../llm-dlc/tools/loop_review/progress.md#open-the-first-missing-measurement), add `polls = true` under `[runner.stall_preview]`.
+It records elapsed seconds from the same live polls, including idle polls and polls after the preview stopped.
+This option takes no additional measurements. It only applies to steps already receiving a preview.
+The default omits the field. An empty list means the step ended before its first poll.
+Null means the clock was omitted because of size.
+The runner keeps whole lists within a budget of 16,384 times per job.
+If the staged result with those lists would reach 768 KiB, it drops the lists to leave space for collector metadata.
+The shorter journals remain available in either case.
+
 ### What its result says
 
 One status word used to answer several questions. A result now keeps them apart, in a job of either format

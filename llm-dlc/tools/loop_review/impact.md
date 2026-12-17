@@ -128,6 +128,8 @@ Review the new policy and its consequences together.
 The command writes a new file. An intentional change can include its reviewed case alongside the runner source.
 The test accepts refactors with the same answers. The full report digest records provenance for later comparison.
 To verify that provenance, regenerate the case at the original edit and compare bytes.
+If a receipt is withdrawn, regenerate with `--save-case` against the permitted replacement history and review the changed selection and coverage.
+Keep the old digest tied to its original evidence. A missing input can prevent the old question set from being reproduced.
 
 The [selector](runner_case.py) considers distinct typed calls, starting with the least common.
 It prefers a receipt covering many remaining calls, then prunes redundant selections.

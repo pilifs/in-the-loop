@@ -70,7 +70,8 @@ def _observations(job, receipt):
         if "stallPreview" in step:
             preview = step["stallPreview"]
             config = receipt["runner"]["stallPreview"]
-            if (preview["schema"] != "stall-preview/v1" or "timeout" in resources
+            if (type(config.get("polls", False)) is not bool or ("polls" in preview) != config.get("polls", False)
+                    or preview["schema"] != "stall-preview/v1" or "timeout" in resources
                     or (job.get("purpose") or "legacy") not in config["purposes"]
                     or not all(number(config[k]) and config[k] > 0 for k in ("multiplier", "floor"))):
                 raise ValueError("unexpected stall preview")

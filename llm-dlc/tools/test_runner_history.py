@@ -9,6 +9,13 @@ import pipeline
 
 
 class RunnerHistory(unittest.TestCase):
+    def test_zero_step_override_survives_warning_rendering(self):
+        step = dict(index=1, name="clock", timeoutSeconds=0., status="passed", wallSeconds=5,
+                    overranTimeout=True, peakMemoryBytes=None, cpuSeconds=None)
+        result = dict(steps=[step], status=None, outputs=[], attention=[], limits=dict(timeoutSeconds=900))
+        pipeline.Runner.finish_result({}, result, dict(memoryEstimate=1024, durationEstimate=60))
+        self.assertIn("past its 0.0s timeout", result["attention"][0])
+
     def test_question_case_requires_each_changed_request_even_when_another_reaches_the_same_target(self):
         from loop_review import scope_case
 
@@ -70,7 +77,7 @@ class RunnerHistory(unittest.TestCase):
             steps = [dict(index=s["index"], name="timing", status="passed", peakMemoryBytes=None,
                           cpuSeconds=None, wallSeconds=s["wall"]) for s in fact["steps"]]
             result = dict(status="passed", steps=steps, attention=[], outputs=[])
-            pipeline.Runner.finish(None, job, result, dict(memoryEstimate=1 << 30, durationEstimate=fact["estimate"]))
+            pipeline.Runner.finish_result(job, result, dict(memoryEstimate=1 << 30, durationEstimate=fact["estimate"]))
             self.assertEqual(result["usage"]["durationOfEstimate"], fact["ratio"], key)
             warned = any(a.startswith("took ") and "× the estimate" in a for a in result["attention"])
             self.assertEqual(warned, after["warning"], key)

@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T00:26:55.499Z",
-  "duration_seconds": 34088,
+  "ended": "2026-12-17T00:37:02.962Z",
+  "duration_seconds": 34696,
   "stats": {
     "turns": 17,
-    "api_calls": 2878,
-    "tool_calls": 5116,
-    "tool_errors": 66,
+    "api_calls": 2944,
+    "tool_calls": 5248,
+    "tool_errors": 69,
     "compactions": 16,
     "peak_context_tokens": 374224,
     "usage": {
-      "input_tokens": 5213727,
-      "output_tokens": 1082782,
-      "cache_read_input_tokens": 618237468,
+      "input_tokens": 5294655,
+      "output_tokens": 1101927,
+      "cache_read_input_tokens": 636275647,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2592,
-    "Bash": 2361,
+    "exec": 2655,
+    "Bash": 2423,
+    "apply_patch": 55,
     "spawn_agent": 53,
-    "apply_patch": 50,
-    "followup_task": 43,
+    "followup_task": 45,
     "send_message": 16,
     "list_agents": 1
   },
@@ -53,6 +53,7 @@
     "engine/src/timeout.rs",
     "engine/src/timeout/comparison.rs",
     "engine/src/timeout/history.rs",
+    "jobs/README.md",
     "lib/src/digest.rs",
     "lib/tests/event_engine.rs",
     "llm-dlc/loops/getintheloop-north-star-2-results.md",
@@ -60,6 +61,7 @@
     "llm-dlc/tools/loop_review/README.md",
     "llm-dlc/tools/loop_review/admissions.md",
     "llm-dlc/tools/loop_review/admissions.py",
+    "llm-dlc/tools/loop_review/audit_runner.py",
     "llm-dlc/tools/loop_review/budget_forks.py",
     "llm-dlc/tools/loop_review/capacity.md",
     "llm-dlc/tools/loop_review/conditional.py",
@@ -70,9 +72,11 @@
     "llm-dlc/tools/loop_review/gates.py",
     "llm-dlc/tools/loop_review/impact.md",
     "llm-dlc/tools/loop_review/impact.py",
+    "llm-dlc/tools/loop_review/page.py",
     "llm-dlc/tools/loop_review/phases.md",
     "llm-dlc/tools/loop_review/phases.py",
     "llm-dlc/tools/loop_review/pinned.py",
+    "llm-dlc/tools/loop_review/progress.md",
     "llm-dlc/tools/loop_review/proof_fork.py",
     "llm-dlc/tools/loop_review/recheck.py",
     "llm-dlc/tools/loop_review/recovery.md",
@@ -81,14 +85,18 @@
     "llm-dlc/tools/loop_review/session_worker.py",
     "llm-dlc/tools/loop_review/sessions.md",
     "llm-dlc/tools/loop_review/sessions.py",
+    "llm-dlc/tools/loop_review/stalls.py",
     "llm-dlc/tools/loop_review/supply_capture.py",
     "llm-dlc/tools/loop_review/turn_capture.py",
     "llm-dlc/tools/loop_review/turns.md",
     "llm-dlc/tools/sync_commands/check.py",
     "llm-dlc/tools/test_agy.py",
+    "llm-dlc/tools/test_loop_budget_sweep.py",
     "llm-dlc/tools/test_loop_causal.py",
     "llm-dlc/tools/test_loop_inventory.py",
-    "llm-dlc/tools/test_loop_supply.py"
+    "llm-dlc/tools/test_loop_supply.py",
+    "llm-dlc/tools/test_runner_history.py",
+    "verification/test_pipeline.py"
   ],
   "context_windows": [
     {
@@ -318,24 +326,24 @@
     {
       "index": 16,
       "started": "2026-12-17T00:12:41.400Z",
-      "ended": "2026-12-17T00:26:55.499Z",
+      "ended": "2026-12-17T00:37:02.962Z",
       "turns": 1,
-      "api_calls": 91,
+      "api_calls": 157,
       "usage": {
-        "input_tokens": 230474,
-        "output_tokens": 29523,
-        "cache_read_input_tokens": 14190304,
+        "input_tokens": 311402,
+        "output_tokens": 48668,
+        "cache_read_input_tokens": 32228483,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 232403
+      "peak_context_tokens": 312618
     }
   ],
   "log": {
-    "sha256": "34ea1b2f6f16d08fb9303c7654dd146e1e10b66abfcb715b10b5370538763796",
-    "bytes": 41750020,
-    "lines": 23515,
+    "sha256": "cabe2aa16309af3fc7725b2830224f992bccfd215691f2511f720b4da6fe2454",
+    "bytes": 42455337,
+    "lines": 24071,
     "gzip_bytes": null,
-    "cutId": "69ae805f05839defbd9c345c188bed9885ab2cbe37139e0928c0a02ad1949c3a",
+    "cutId": "09b389360890233133081d53edcbd2c3718b8b24bf51bab7fbec4adf9fb5b74c",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -964,6 +972,14 @@
       "summary": "Index complete clocks for replay at the first unsupported poll",
       "body": "Bind sample reuse to an ordered occurrence, verify both policies against every recorded poll and seek directly to each decision on an edited threshold or window. Unobserved requests stop the affected sequence. The 84 engine tests passed in debug and release, the worker oracle matched 2,873 events and all 502 selected tests passed.",
       "log_sha256": "34ea1b2f6f16d08fb9303c7654dd146e1e10b66abfcb715b10b5370538763796"
+    },
+    {
+      "change_id": "rrmkowkmszzxqototwypwmuxszxzkyvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace proposed stalls to individual worker polls",
+      "body": "Let an operator record bounded clocks on existing previews. Compare exact requests in Rust, check portable and signed imports against the same measurements and leave a missing sample and its dependents open. Accept duration strings for the preview floor, preserve zero overrides in warnings and separate queue observations from result calculation. The 183 selected targets passed with 3,120 tests run and two skipped. Independent checks matched 19,870 trials. A three-job fixture produced the same 300 proposals on native and standalone readers, including an isolated replay without network access.",
+      "log_sha256": "cabe2aa16309af3fc7725b2830224f992bccfd215691f2511f720b4da6fe2454"
     }
   ],
   "logs": {
@@ -1666,6 +1682,15 @@
       "lines": 23515,
       "gzip_bytes": null,
       "cutId": "69ae805f05839defbd9c345c188bed9885ab2cbe37139e0928c0a02ad1949c3a",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "cabe2aa16309af3fc7725b2830224f992bccfd215691f2511f720b4da6fe2454": {
+      "url": null,
+      "bytes": 42455337,
+      "lines": 24071,
+      "gzip_bytes": null,
+      "cutId": "09b389360890233133081d53edcbd2c3718b8b24bf51bab7fbec4adf9fb5b74c",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

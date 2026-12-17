@@ -316,6 +316,9 @@ For a changed threshold or sampling window it skips idle polls and stops at the 
 The [script adapter](llm-dlc/tools/loop_review/rules.py) checks projected input types and applies the same transition to live and preview observations on their shared clock.
 [Raw imports, capture and disclosure](llm-dlc/tools/loop_review/progress.md#check-the-original-clock) share its checks on recorded decisions and poll bounds.
 Capture and disclosure batch the standalone journals of each job. Complete previews cover both arms together.
+With [optional poll recording](jobs/README.md#observe-an-earlier-threshold), the worker keeps the common clock even after a preview stops.
+The [time review](llm-dlc/tools/loop_review/progress.md#open-the-first-missing-measurement) reports the first unsupported request and blocks later changed steps of that job.
+The runner reads queue timing separately from `Runner.finish_result`, which derives usage, attention and outcome from supplied observations.
 A recorded zero-second string bypasses the raw step rule as it does in the runner. The generated numeric-zero control still calls that raw rule.
 The [Python adapter](llm-dlc/tools/loop_review/native.py) loads the checkout's [in-process bridge](engine/bridge/src/lib.rs) and checks its source fingerprint before using it.
 The optional turn observer and the offline verifier use the same [stream transition](engine/src/stream.rs).
@@ -581,6 +584,8 @@ The [worker CLI](llm-dlc/tools/loop_review/worker_cli.py) exports the reader, hi
 [Capacity review](llm-dlc/tools/loop_review/capacity.md) combines all three local limits and the runner’s original physical memory checks.
 The [capacity version reader](llm-dlc/tools/loop_review/capacity_versions.py) identifies recognized gate implementations from the same source inventory used for admissions, without loading old code.
 The [scoped contract](llm-dlc/tools/loop_review/capacity.md#recognize-a-runner-after-a-collector-change) can recognize the admission path across separate collector and resolver edits.
+The [time audit](llm-dlc/tools/loop_review/audit_capture.py) recognizes the complete-clock caller through that same contract and retains the distinct caller and runner digests.
+It validates offline histories, including shared measurements, before counting any match.
 The inventory reader supplies verified source bytes to that check before releasing its cache. A source match still requires the complete runner digest for the receipt’s own revision.
 The [reservation reader](llm-dlc/tools/loop_review/capacity.py) checks recorded charges and constructs the lower bounds from older receipts.
 The [Rust occupancy ledger](engine/src/resources/occupancy.rs) follows one stream per slot, retaining active charges and the earliest possible next admission after known releases.

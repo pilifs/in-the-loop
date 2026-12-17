@@ -155,7 +155,8 @@ def _check(fact, version, evidence, code, terms, seen, row):
         return "unknown", "runner source unavailable"
     if version.get("legacy"):
         return "outside", "earlier runner without purpose rules"
-    if version["caller"] not in (CALLER, PREVIEW_CALLER):
+    if (version["caller"] not in (CALLER, PREVIEW_CALLER)
+            and version.get("contractSha256") != rules.CLOCK_CONTRACT):
         return "unknown", "unrecognized caller"
     if version["digest"] != fact["runnerDigest"]:
         return "conflict", "runner inventory differs from reported digest"
@@ -168,6 +169,9 @@ def _check(fact, version, evidence, code, terms, seen, row):
 
 def audit(collection, summary, report):
     history = collection["history"]
+    # A pinned collection may arrive without a Git import. Check clocks,
+    # shared samples and JSON decision types before counting a match.
+    files.validate_history(history)
     ids = [f["id"] for f in history["jobs"]]
     if (collection["schema"] != SCHEMA or history["schema"] != files.HISTORY
             or not ids or ids != sorted(set(ids))):
@@ -191,6 +195,10 @@ def audit(collection, summary, report):
     n = summary["selected"]
     # Retain the exact evidence of earlier audits, including the pins in saved repairs.
     callers = [CALLER, PREVIEW_CALLER] if any((r["version"] or {}).get("caller") == PREVIEW_CALLER for r in rows) else None
+    contracts = {r["version"]["caller"] for r in rows
+                 if (r["version"] or {}).get("contractSha256") == rules.CLOCK_CONTRACT}
+    if contracts:
+        callers = [CALLER, PREVIEW_CALLER, *sorted(contracts)]
     return dict(schema="factory-runner-audit/v1", revision=history["revision"], code=code, caller=CALLER,
                 **({"recognizedCallers": callers} if callers else {}),
                 reviewSha256=summary["transcriptSha256"], attempt=n,

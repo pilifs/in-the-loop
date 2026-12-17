@@ -50,7 +50,7 @@ def render(report: dict, evidence=None, comparison=None, *, branch=None, checked
     if progress is not None:
         view["progress"] = progress
         style += PROGRESS_STYLE
-        script += PROGRESS
+        script += _progress_script(any("samples" in s for r in progress["rows"] for s in r["steps"]))
     if "claims" in report:
         script += CLAIMS
     script += JOB
@@ -1193,7 +1193,16 @@ PROGRESS_STYLE = """
 """
 
 
-PROGRESS = r"""
+def _progress_script(complete):
+    # Keep the previous script byte-identical on older signed tours.
+    matched = "matching replays" if complete else "matching previews"
+    stop = "Proposed stop" if complete else "Preview stop"
+    detail = r"""
+    if (s.samples != null) {
+      add(box,"p",num(s.samples)+" measurements reused on "+num(record.preview.polls.length)+" recorded polls");
+      if (s.stopPoll != null) add(box,"p","Proposed stop at poll "+num(s.stopPoll));
+    }""" if complete else ""
+    return r"""
 const stepProgress = new Map(viewData.progress.rows.map(r => [r.id, r.steps]));
 const progressStates = {
   short:["Too little time", "preserved"], same:["Same decision", "preserved"],
@@ -1208,7 +1217,7 @@ const progressStates = {
   el("filters").before(panel);
   const line = add(panel,"div",null,"line");
   add(line,"strong","Could the runner have stopped a step earlier?");
-  add(line,"small",num(s.changedSteps)+" changed thresholds · "+num(s.matched)+" matching previews");
+  add(line,"small",num(s.changedSteps)+" changed thresholds · "+num(s.matched)+" """ + matched + r"""");
   const counts = add(panel,"div",null,"counts");
   for (const [state,[label,tone]] of Object.entries(progressStates)) {
     const box = add(counts,"div",null,tone);
@@ -1274,7 +1283,7 @@ function showProgress(panel, row) {
       record.journal && !record.journal.truncated ? "No timeout stop" : "Unavailable";
     fields(box,{"Threshold":seconds(s.before)+" → "+seconds(s.after), "Step elapsed":seconds(s.wall),
       "Stall window":seconds(s.stall), "Last live poll":seconds(s.lastPoll), "Live stop":live,
-      "Preview stop":s.at != null ? seconds(s.at) : ["same","later"].includes(s.state) ? "None through the last poll" : "—"});
+      """ + json.dumps(stop) + r""":s.at != null ? seconds(s.at) : ["same","later"].includes(s.state) ? "None through the last poll" : "—"});""" + detail + r"""
     showSamples(box,"Live observations",record.journal);
     if (record.preview)
       showSamples(box,"Preview at "+seconds(record.preview.timeout),record.preview.journal);

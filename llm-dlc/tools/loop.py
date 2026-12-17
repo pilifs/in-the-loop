@@ -773,7 +773,7 @@ def main():
     else:
         describe(report, evidence)
         if observed:
-            progress.describe(observed)
+            stalls.describe(observed)
         if exchanges:
             witness.describe(exchanges)
         if journal:

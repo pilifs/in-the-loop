@@ -585,7 +585,7 @@ class Review(unittest.TestCase):
         files_at_runner = {"jobs/pipeline.py": digest(b"caller"), "jobs/timeout_policy.py": digest(b"rules"),
                            "jobs/runner_time.py": digest(b"edit")}
         inventory = mock.Mock(expanded=digest(b"inventory"), files=files_at_runner)
-        with mock.patch.object(audit_capture.runner_inventory, "read", return_value={runner: inventory}) as read:
+        with mock.patch.object(audit_capture.capacity_versions, "inventories", return_value={runner: (inventory, {})}) as read:
             version = audit_capture.runner_versions(collector, [runner])[runner]
             self.assertEqual(list(read.call_args.args[1]), [runner])
             self.assertEqual(version["code"]["choices"], digest(b"edit"))

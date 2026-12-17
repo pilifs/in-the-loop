@@ -10,6 +10,11 @@ from .time_v1 import (DEFAULT_FLOOR, DEFAULT_MULTIPLIER, DEFAULT_WARNING, JOURNA
                       StepProgress, job_limit, parse_seconds, warn)
 
 
+# The same scoped program as local admission. Include workload sources
+# and both gates. Keep the exact runner and policy identities separately.
+CLOCK_CONTRACT = "c94cfc40d63debf536f3863896388af5da682d169645642b52689f941e382df0"
+
+
 def calls_step(override):
     # Capture discards raw numeric zero. A retained 0 comes from a nonempty
     # duration such as "0s", which the worker handles before invoking a rule.
@@ -48,17 +53,23 @@ def _trace(limit, journal):
     return limit, journal["samples"], last
 
 
-def _shared_types(traces):
+def _shared_types(traces, *, polls=None):
     # The v1 reader compares the exact JSON type at each shared clock.
     # Preserve that distinction before converting recorded seconds to f64.
     times, samples = {}, {}
     for _, rows, last in traces:
         if last is not None and times.setdefault(last, repr(last)) != repr(last):
             raise ValueError("inconsistent shared poll representation")
+        occurrence = {}
         for when, cpu, _ in rows:
+            key = (when, occurrence.get(when, 0)) if polls is not None else when
+            if polls is not None:
+                occurrence[when] = key[1] + 1
             if (times.setdefault(when, repr(when)) != repr(when)
-                    or samples.setdefault(when, repr(cpu)) != repr(cpu)):
+                    or samples.setdefault(key, repr(cpu)) != repr(cpu)):
                 raise ValueError("inconsistent shared sample representation")
+    if polls is not None and any(t in times and times[t] != repr(t) for t in polls):
+        raise ValueError("inconsistent shared poll representation")
 
 
 def _portable(ceiling, stall, arms):
@@ -67,35 +78,12 @@ def _portable(ceiling, stall, arms):
         return [time_v1.replay(limit, ceiling, stall, journal)]
     # Independent reference for differential checks of the union of all
     # observed polls. Missing CPU is a reading. Missing measurement is a gap.
-    polls, readings = set(), {}
-    first = arms[0][1]["lastPoll"]
+    polls = set()
     for _, journal in arms:
-        last = journal["lastPoll"]
-        if last is not None:
-            if first is None or last > first:
-                raise ValueError("preview outlived its live stream")
-            polls.add(last)
-        for elapsed, cpu, size in journal["samples"]:
-            if readings.setdefault(elapsed, (cpu, size)) != (cpu, size):
-                raise ValueError("conflicting timeout samples")
-            polls.add(elapsed)
-    results = []
-    ordered = sorted(polls)
-    for limit, journal in arms:
-        policy = StepProgress(limit, ceiling, stall)
-        stop = None
-        for elapsed in ordered:
-            stop = policy.poll(elapsed)
-            if stop == "sample":
-                if elapsed not in readings:
-                    raise ValueError("missing timeout sample")
-                stop = policy.observe(*readings[elapsed])
-            if stop:
-                break
-        if policy.truncated or policy.last_poll != journal["lastPoll"] or policy.samples != journal["samples"]:
-            raise ValueError("inconsistent shared timeout journals")
-        results.append(dict(stoppedFor=stop, overranTimeout=policy.overran))
-    return results
+        if journal["lastPoll"] is not None:
+            polls.add(journal["lastPoll"])
+        polls.update(row[0] for row in journal["samples"])
+    return _measured(ceiling, stall, arms, sorted(polls))[0]
 
 
 def replay_many(histories):
@@ -188,6 +176,79 @@ def check_recordings(records):
         replay_many(pending)
 
 
+def _clock(polls, arms):
+    """Check JSON types before binary64 conversion. A position may repeat a timestamp."""
+    if not isinstance(polls, list) or len(polls) > 16_384 or not all(map(_seconds, polls)):
+        raise ValueError("invalid poll clock")
+    if any(set(journal) != {"schema", "samples", "lastPoll", "truncated"} for _, journal in arms):
+        raise ValueError("invalid shared journals")
+    traces = [_trace(*arm) for arm in arms]
+    # At a repeated time either every running arm is due on every repeat
+    # (zero window), or it can sample only at the first occurrence.
+    _shared_types(traces, polls=polls)
+    return traces
+
+
+def _measured(ceiling, window, arms, polls):
+    """Independent scalar reader for complete clocks, including repeated times."""
+    readings, results = {}, []
+    if any(a > b for a, b in zip(polls, polls[1:])):
+        raise ValueError("out-of-order poll clock")
+    for arm, (limit, trace) in enumerate(arms):
+        policy = StepProgress(limit, ceiling, window)
+        decision = None
+        for i, t in enumerate(polls):
+            decision = policy.poll(t)
+            if decision == "sample":
+                n = len(policy.samples)
+                if n >= len(trace["samples"]) or trace["samples"][n][0] != t:
+                    raise ValueError("missing timeout sample on recorded poll")
+                _, cpu, size = trace["samples"][n]
+                if readings.setdefault(i, (cpu, size)) != (cpu, size):
+                    raise ValueError("conflicting timeout samples")
+                decision = policy.observe(cpu, size)
+            if decision:
+                if not arm and i + 1 != len(polls):
+                    raise ValueError("poll after live stop")
+                break
+        if policy.samples != trace["samples"] or policy.last_poll != trace["lastPoll"]:
+            raise ValueError("inconsistent poll clock")
+        results.append(dict(stoppedFor=decision, overranTimeout=policy.overran))
+    return results, readings
+
+
+def trial(step, after, ceiling, window):
+    """Reference comparison on the unabridged clock, without a sampler."""
+    shadow = step["preview"]
+    arms = [(a["timeout"], a["journal"]) for a in (step, shadow)]
+    polls = shadow["polls"]
+    _clock(polls, arms)
+    if not _seconds(window) or not _seconds(ceiling) or shadow["timeout"] >= step["timeout"]:
+        raise ValueError("invalid stall preview")
+    results, readings = _measured(ceiling, window, arms, polls)
+    _check_arms(step, shadow, results)
+    policy = StepProgress(after, ceiling, window)
+    samples = 0
+    for i, t in enumerate(polls):
+        decision = policy.poll(t)
+        if decision == "sample":
+            if i not in readings:
+                return dict(Missing=dict(samples=samples, poll=i))
+            decision = policy.observe(*readings[i])
+            samples += 1
+        if decision:
+            same = i + 1 == len(polls) and decision == step["stoppedFor"]
+            return dict(Measured=dict(change="Same" if same else "Stop", samples=samples, stop=i))
+    return dict(Measured=dict(change="Later" if step["stoppedFor"] else "Same", samples=samples, stop=None))
+
+
+def _check_arms(step, observed, results):
+    for arm, result in zip((step, observed), results, strict=True):
+        if (arm.get("overranTimeout") is not result["overranTimeout"]
+                or "stoppedFor" not in arm or arm["stoppedFor"] != result["stoppedFor"]):
+            raise ValueError("stall journals disagree on shared polls")
+
+
 def preview(step, observed, ceiling, window):
     """Check both streams on their common clock before projecting a preview."""
     if not isinstance(observed, dict) or not isinstance(step, dict):
@@ -205,15 +266,27 @@ def preview(step, observed, ceiling, window):
         raise ValueError("invalid stall preview")
     if trace["truncated"] or step["journal"]["truncated"]:
         return dict(timeout=limit, journal=dict(truncated=True))
-    live, shadow = replay_many([(ceiling, window, arms)])[0]
+    polls = observed.get("polls")
+    if polls is None:
+        results = replay_many([(ceiling, window, arms)])[0]
+    else:
+        traces = _clock(polls, arms)
+        if native.library():
+            reply = native.query({"Polls": (ceiling, window, traces, polls)})
+            if "Err" in reply:
+                raise ValueError("inconsistent poll clock · " + reply["Err"])
+            results = [dict(stoppedFor=stop.lower() if stop else None, overranTimeout=overran)
+                       for stop, overran in reply["Ok"]]
+        else:
+            results, _ = _measured(ceiling, window, arms, polls)
     last, wall = step["journal"]["lastPoll"], step["wall"]
     if last is not None and wall is not None and last > wall + .001:
         raise ValueError("poll outside recorded step")
-    for arm, result in ((step, live), (observed, shadow)):
-        if (arm.get("overranTimeout") is not result["overranTimeout"]
-                or "stoppedFor" not in arm or arm["stoppedFor"] != result["stoppedFor"]):
-            raise ValueError("stall journals disagree on shared polls")
-    return dict(timeout=limit, journal=_copy(trace), **shadow)
+    _check_arms(step, observed, results)
+    projection = dict(timeout=limit, journal=_copy(trace), **results[1])
+    if "polls" in observed:
+        projection["polls"] = polls.copy() if polls is not None else None
+    return projection
 
 
 def progress_evidence(step, window):
@@ -244,8 +317,12 @@ def progress_evidence(step, window):
         if set(preview) != {"journal", "timeout"} or set(preview["journal"]) != {"truncated"}:
             raise ValueError("unexpected preview fields")
     else:
-        if (original is None or set(preview) != {"journal", "timeout", "stoppedFor", "overranTimeout"}
+        if (original is None or set(preview) - {"polls"} != {"journal", "timeout", "stoppedFor", "overranTimeout"}
                 or any(set(t) != {"schema", "truncated", "lastPoll", "samples"} for t in (live, preview["journal"]))):
             raise ValueError("invalid shared journals")
+        polls = preview.get("polls")
+        if polls is not None:
+            _clock(polls, [(a["timeout"], a["journal"]) for a in (step, preview)])
+            return window, original, (preview["timeout"], shadow), polls
         _shared_types(traces)
     return window, original, (preview["timeout"], shadow)

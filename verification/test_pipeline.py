@@ -113,6 +113,74 @@ class Repo:
         shutil.rmtree(self.dir, ignore_errors=True)
 
 
+class StallPreviewTest(unittest.TestCase):
+    def test_only_explicit_boolean_polls_enable_recording_and_duration_floors_are_normalized(self):
+        settings = {"multiplier": 2, "floor": 300, "purposes": ["legacy"]}
+        for floor in (300, 300.0):
+            normalized = pipeline._preview_settings(dict(settings, floor=floor, polls=False))
+            self.assertEqual(normalized, settings)
+            self.assertIs(type(normalized["floor"]), type(floor))
+        requested = dict(settings, floor="5m", polls=True)
+        self.assertEqual(pipeline._preview_settings(requested), dict(settings, polls=True))
+        self.assertEqual(requested["floor"], "5m")
+        self.assertIs(pipeline._preview_settings(False), False)
+        for options in ({"polls": 1}, {"polls": "yes"}, {"poll": True}, {"multiplier": True},
+                        *({"floor": v} for v in (True, False, float("inf"), float("nan"), 0, "0s", "5h?"))):
+            with self.subTest(options=options), self.assertRaisesRegex(SystemExit, "stall_preview"):
+                pipeline._preview_settings(dict(settings, **options))
+
+    def test_all_live_polls_survive_an_earlier_preview_stop_without_extra_samples(self):
+        def run(keep):
+            live = pipeline.StepProgress(3, 12, 2)
+            preview = pipeline.StallPreview(1, 12, 2, polls=keep)
+            sample = mock.Mock(return_value=(0, 10))
+            self.assertIsNone(preview.poll(live, 2, sample))
+            snapshot = preview.record()
+            self.assertIsNone(preview.poll(live, 4, sample))
+            self.assertEqual(len(snapshot["journal"]["samples"]), 1)
+            snapshot["journal"]["samples"][0][2] = 99
+            if keep:
+                self.assertEqual(snapshot["polls"], [2])
+                snapshot["polls"].clear()
+            self.assertIsNone(preview.poll(live, 5, sample))
+            self.assertEqual(preview.poll(live, 6, sample), "stalled")
+            self.assertEqual(sample.call_count, 3)
+            return live.journal(), preview.record()
+
+        live, record = run(True)
+        self.assertEqual(record.pop("polls"), [2, 4, 5, 6])
+        self.assertEqual(record["journal"]["samples"], [[2, 0, 10], [4, 0, 10]])
+        self.assertEqual(record["journal"]["lastPoll"], 4)
+        self.assertEqual((live, record), run(False))
+
+    def test_large_preview_receipts_drop_only_the_optional_clocks(self):
+        step = lambda: {"stallPreview": {"polls": [1.25] * 16384, "journal": {"lastPoll": 1.25}}}
+        result = {"steps": [{}, step()]}
+        pipeline._bound_poll_history(result)
+        self.assertEqual(len(result["steps"][1]["stallPreview"]["polls"]), 16384)
+        result["steps"].extend([step(), step(), step()])
+        pipeline._bound_poll_history(result)
+        for item in result["steps"][1:]:
+            self.assertEqual(item["stallPreview"], {"polls": None, "journal": {"lastPoll": 1.25}})
+
+    def test_poll_overflow_drops_the_clock_and_keeps_the_sample_journal(self):
+        live = pipeline.StepProgress(3, 12, 2)
+        preview = pipeline.StallPreview(1, 12, 2, polls=True)
+        sample = mock.Mock(return_value=(None, 0))
+        self.assertEqual(preview.record()["polls"], [])
+        for _ in range(16_384):
+            preview.poll(live, 1, sample)
+        self.assertEqual(len(preview.record()["polls"]), 16_384)
+        preview.poll(live, 2, sample)
+        self.assertIsNone(preview.record()["polls"])
+        preview.poll(live, 4, sample)
+        record = preview.record()
+        self.assertIsNone(record["polls"])
+        self.assertFalse(record["journal"]["truncated"])
+        self.assertEqual(record["journal"]["samples"], [[2, None, 0], [4, None, 0]])
+        self.assertEqual(sample.call_count, 2)
+
+
 class PipelineTest(unittest.TestCase):
     def setUp(self):
         self.repo = Repo()
@@ -410,6 +478,26 @@ class PipelineTest(unittest.TestCase):
                          {"stoppedFor": "ceiling", "overranTimeout": True})
         with self.assertRaisesRegex(ValueError, "unexpected timeout sample"):
             pipeline.timeout_policy.replay(4, 8, 2, policy.journal())
+
+    @cost("tool")
+    def test_preview_clock_is_recorded_only_for_eligible_steps(self):
+        (self.repo.dir / "verification/pipeline.local.toml").write_text(
+            '[runner.stall_preview]\nmultiplier = 1\nfloor = "1m"\npurposes = ["legacy"]\npolls = true\n')
+        eligible = self.repo.submit("Observe", "--run", "true")
+        explicit = self.repo.submit("Explicit", "--run", "true", "--timeout", "2m")
+        self.repo.commit("jobs")
+        # Exercise the jobs entry point on both legacy specifications.
+        subprocess.run([sys.executable, "jobs/pipeline.py", "run", "--rev", "HEAD"],
+                       cwd=self.repo.dir, env=dict(os.environ, VERIFY_REPO=str(self.repo.dir)),
+                       check=True, timeout=9, capture_output=True)
+        result = self.repo.result(eligible, collected=False)
+        self.assertEqual(result["status"], "passed")
+        self.assertEqual(result["runner"]["stallPreview"]["floor"], 60)
+        step = result["steps"][0]
+        polls = step["stallPreview"]["polls"]
+        self.assertEqual(step["timeoutJournal"]["lastPoll"], polls[-1] if polls else None)
+        self.assertEqual(pipeline.validate(result, "result.schema.json"), [])
+        self.assertNotIn("stallPreview", self.repo.result(explicit, collected=False)["steps"][0])
 
     def test_preview_shares_samples_but_cannot_stop_the_step(self):
         live = pipeline.StepProgress(3, 12, 2)
@@ -1255,7 +1343,7 @@ class MemoryOrderTest(unittest.TestCase):
                     for i, (status, why) in enumerate(steps, 1)]
             result = {"status": None, "attention": [], "steps": rows, "outputs": [],
                       "limits": {"cpus": 1, "memoryLimitBytes": 1 << 30, "timeoutSeconds": 600}, "runner": {}}
-            pipeline.Runner.finish(None, {}, result, {"memoryEstimate": 1 << 30, "durationEstimate": 60})
+            pipeline.Runner.finish_result({}, result, {"memoryEstimate": 1 << 30, "durationEstimate": 60})
             return result["status"]
         stopped = ("skipped", pipeline.STOPPED)
         self.assertEqual(finished(("passed", None), stopped), "cancelled")                    # between two steps
@@ -1282,7 +1370,7 @@ class MemoryOrderTest(unittest.TestCase):
                     "oomKills": 1, "limitOoms": limit_ooms, "signalCounts": {}, "signals": []}
             result = {"status": None, "attention": [], "steps": [step], "outputs": [],
                       "limits": {"cpus": 1, "memoryLimitBytes": 2 << 30, "timeoutSeconds": 600}, "runner": {}}
-            pipeline.Runner.finish(None, {}, result, {"memoryEstimate": 1 << 30, "durationEstimate": 60})
+            pipeline.Runner.finish_result({}, result, {"memoryEstimate": 1 << 30, "durationEstimate": 60})
             return " ".join(result["attention"])
         self.assertIn("killed by the kernel when the machine ran out of memory, under its own 2.0 GiB limit", attention(0))
         self.assertIn("resubmitting with more memory does not help", attention(0))

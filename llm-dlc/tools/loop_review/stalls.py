@@ -42,6 +42,23 @@ def _render(decision, change, observed, window, steps):
     if "Blocked" in decision:
         blocker = steps[decision["Blocked"]]["index"]
         return dict(row, state="blocked", reason=f"Step {blocker} may change later work")
+    if "Missing" in decision:
+        request = decision["Missing"]
+        i = request["poll"]
+        when = observed["preview"]["polls"][i]
+        return dict(row, state="open", samples=request["samples"], missingPoll=i + 1, missingAt=when,
+                    reason=f"No measurement for poll {i + 1} at {when} s")
+    if "Measured" in decision:
+        result = decision["Measured"]
+        i = result["stop"]
+        if i is not None:
+            row["at"] = observed["preview"]["polls"][i]
+            row["stopPoll"] = i + 1
+        outcome = result["change"]
+        reason = {"Same": _REASONS["Same"], "Stop": "Proposed rule requested a different stop",
+                  "Later": "Proposed rule was still running at the live stop"}[outcome]
+        row.update(state=outcome.lower(), samples=result["samples"], matched=True, reason=reason)
+        return row
     outcome, equivalent = decision["Matched"]
     preview = observed["preview"]
     reason = _REASONS[outcome]
@@ -56,10 +73,72 @@ def _render(decision, change, observed, window, steps):
     return dict(row, state=outcome.lower(), reason=reason)
 
 
+def reference(report):
+    """Independent per-poll oracle for portable reads and sweep audits."""
+    if not any("polls" in s.get("preview", {}) for row in report["rows"] for s in row["evidence"].get("steps", [])):
+        return progress.compare(report)
+    rows = []
+    expected = report["summary"]["changedSteps"]
+    counts = dict(changedSteps=expected, matched=0, equivalent=0, firstOpen=None, firstStop=None,
+                  **dict.fromkeys(progress.STATES, 0))
+    for row in report["rows"]:
+        if not row["steps"]:
+            continue
+        fact = row["evidence"]
+        blocked = None
+        steps = []
+        for change, step in zip(row["steps"], fact["steps"], strict=True):
+            if change["before"] == change["after"]:
+                continue
+            preview = step.get("preview", {})
+            if preview.get("polls") is not None:
+                decision = rules.trial(step, change["after"], fact["ceiling"], fact["stall"])
+                item = _render(decision, change, step, fact["stall"], steps)
+            else:
+                if "polls" in preview:
+                    step = dict(step, preview={k: v for k, v in preview.items() if k != "polls"})
+                item = progress._classify(change, step, fact)
+            if blocked is not None:
+                item = _render(dict(Blocked=blocked), change, step, fact.get("stall"), steps)
+            state = item["state"]
+            if state in ("stop", "open", "later"):
+                blocked = len(steps)
+            if state in ("stop", "open") and counts["first" + state.title()] is None:
+                counts["first" + state.title()] = len(rows)
+            counts[state] += 1
+            counts["matched"] += item["matched"]
+            counts["equivalent"] += item.get("equivalent", False)
+            steps.append(item)
+        if steps:
+            rows.append(dict(id=row["id"], steps=steps))
+    return dict(schema="factory-stall-progress/v1", reviewSha256=digest(encode(files.receipt(report))),
+                summary=summary(counts, [row["id"] for row in rows], expected), rows=rows)
+
+
+def describe(data):
+    decisions = [(row["id"], step) for row in data["rows"] for step in row["steps"] if "samples" in step]
+    if not decisions:
+        return progress.describe(data)
+    s = data["summary"]
+    print(f"Stall decisions on {s['changedSteps']:,} changed steps · {s['same']:,} same · "
+          f"{s['stop']:,} earlier stops · {s['later']:,} still running at a live stop · "
+          f"{s['short']:,} too short · {s['open']:,} unresolved · {s['blocked']:,} dependent")
+    print(f"Replayed {len(decisions):,} complete clocks · {sum(step['samples'] for _, step in decisions):,} samples reused")
+    for key, item in decisions:
+        if "missingPoll" in item:
+            print(f"First missing measurement · {key} · step {item['index']} · {item['reason']}")
+            break
+    for key, label in (("firstStop", "First earlier stop"), ("firstOpen", "First unresolved")):
+        if s[key]:
+            print(label, "·", s[key])
+    print("No signals sent by the preview. A changed worker outcome remains open.")
+    print("Progress SHA-256", digest(encode(data)))
+
+
 def compare(report):
     """Accept the complete reviewed parent, including a signed or forked proposal."""
     if not native.library():
-        return progress.compare(report)
+        return reference(report)
     sources, batches = [], []
     for row in report["rows"]:
         if not row["steps"] or not row["open"]:
@@ -67,14 +146,14 @@ def compare(report):
         fact = row["evidence"]
         window = fact.get("stall")
         if engine.number(window) and not timing.representable(window):
-            return progress.compare(report)
+            return reference(report)
         visited, entries = [], []
         for change, step in zip(row["steps"], fact["steps"], strict=True):
             before, after, wall = change["before"], change["after"], change["wall"]
             if before == after:
                 continue
             if any(n is not None and not timing.representable(n) for n in (before, after, wall, fact["ceiling"])):
-                return progress.compare(report)
+                return reference(report)
             entries.append((before, after, wall, rules.progress_evidence(step, window if engine.number(window) else None)))
             visited.append((change, step))
         if entries:

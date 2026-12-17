@@ -139,8 +139,8 @@ class Sweep(timing.Review):
     def reference(self, report):
         result = counts(report)
         if self.progress:
-            from . import progress
-            result["progress"] = progress.compare(report)["summary"]
+            from . import stalls
+            result["progress"] = stalls.reference(report)["summary"]
         return result
 
     def compare(self, policies):

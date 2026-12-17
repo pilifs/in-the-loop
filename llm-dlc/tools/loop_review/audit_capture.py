@@ -1,7 +1,7 @@
 """Import time observations and the reported runner versions, without loading code from the tree."""
 import re
 
-from . import capture, digest, encode, proposal, runner_inventory
+from . import capacity_versions, capture, digest, encode, proposal, runner_inventory
 
 
 def runner_versions(tree, commits):
@@ -9,13 +9,17 @@ def runner_versions(tree, commits):
     names = {key: "jobs/" + name for key, name in proposal.NAMES.items()}
     sources = ("jobs/pipeline.py", *names.values())
     versions = dict.fromkeys(commits)
-    inventories = runner_inventory.read(tree, versions, sources=sources, marker="jobs/runner_time.py")
-    for key, source in inventories.items():
-        if source is runner_inventory.NO_MARKER:
+    inventories = capacity_versions.inventories(tree, versions, sources=sources, marker="jobs/runner_time.py")
+    for key, entry in inventories.items():
+        if entry is runner_inventory.NO_MARKER:
             versions[key] = dict(legacy=True)
-        elif all(path in source.files for path in sources):
+            continue
+        source, scoped = entry
+        if all(path in source.files for path in sources):
             versions[key] = dict(digest=source.expanded, caller=source.files["jobs/pipeline.py"],
                                  code={k: source.files[path] for k, path in names.items()})
+            if scoped.get("contractSha256") == capacity_versions.CLOCK_CONTRACT:
+                versions[key]["contractSha256"] = scoped["contractSha256"]
     return versions
 
 

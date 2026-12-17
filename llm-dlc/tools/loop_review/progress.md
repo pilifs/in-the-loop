@@ -72,6 +72,34 @@ Use `--job ID` for the underlying measurements or `--json` for every row.
 The page shows the fixed policy that supplied the thresholds.
 Use a new diff to test a different proposal.
 
+## Open the first missing measurement
+
+For new observations the runner can [keep every poll](../../../jobs/README.md#observe-an-earlier-threshold) of a previewed step.
+Run the same `diff` or `verify` with `--progress`. Add `--job ID` for that job's individual decisions.
+Use `--json` for the full account. The ordinary budget review keeps changed worker outcomes open.
+
+Suppose the worker polled at 295, 315, 320 and 345 seconds.
+The original threshold was 400 seconds. A preview at 300 seconds measured the worker at 315 and 345 seconds, observing a stall at the second sample.
+
+| Proposed threshold | Supported observations |
+|---|---|
+| 295 s | The first poll equals the threshold. Both samples apply, giving a stop at poll 4. |
+| 315 s | The first request moves to poll 3 at 320 s. Neither arm measured it. |
+| 320 s | The first request occurs at 345 s. This is the first observation for the proposed rule, so it cannot establish a stall. |
+
+The [engine](../../../engine/README.md#replay-a-complete-clock) checks both original decisions on the common clock.
+It reports the number of samples reused, counting a measurement with missing CPU as a sample.
+Poll numbers in the report start at one. `missingPoll` and `missingAt` identify the first measurement that needs new evidence.
+`stopPoll` and `at` identify a proposed stop. A changed stop or a missing request blocks later changes within that job.
+Other jobs continue independently. The offline reader repeats each poll directly.
+
+A complete clock can expose a missing measurement even on a step too short to stall.
+Without a complete clock, the reader uses the earlier interval and duration bounds.
+It never promotes a list of sample times to a complete clock.
+A truncated sample journal still cannot establish a complete observation.
+The producer reports the clock. Checking consistency cannot establish that it disclosed every idle poll.
+Poll times are shared with the timing evidence when packing a numbered review.
+
 ## Compare stops across many proposals
 
 Use the [300 policies](README.md#compare-many-time-policies) and the same capture.

@@ -3,6 +3,7 @@ import ast
 import hashlib
 
 from . import runner_inventory
+from .rules import CLOCK_CONTRACT
 
 
 # The combinations of jobs/pipeline.py and all workload modules at the runner
@@ -151,12 +152,13 @@ def _contract(files):
 # The reviewed programs at c5298419bd6a and 0f2fbeba6f18 respectively.
 # Exact historical inventories keep their original wire representation.
 _CONTRACTS = {
+    CLOCK_CONTRACT: "recorded",
     "ea8c63af48c4c93859f467c8f52a819f74a238e83196db6c19971ce08dbc5890": "legacy",
     "8d2eb88da701bc1bae894d61163886c888b236d08e54d7ed121e25c6a89ec10b": "recorded",
 }
 
 
-def inventories(tree, commits, *, sources=()):
+def inventories(tree, commits, *, sources=(), marker=None):
     """Keep the exact code digest independent of local rule recognition."""
     checked = {}
 
@@ -172,7 +174,7 @@ def inventories(tree, commits, *, sources=()):
                                contract="itl-local-admission/v1", contractSha256=pin)
         return inventory, version
 
-    return runner_inventory.read(tree, commits, sources=sources, project=identify)
+    return runner_inventory.read(tree, commits, sources=sources, marker=marker, project=identify)
 
 
 def read(tree, commits):
