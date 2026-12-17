@@ -305,7 +305,7 @@ fn later_evidence_restores_only_supported_parent_outcomes() {
     let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
     good(command(tmp.path(), "python3").args(["-E", "-s", "-B"]).arg(client)
         .arg(env!("CARGO_BIN_EXE_itl")).arg(&dir)
-        .args([parent.trim(), head.trim(), &setup, &other, &different]).output().unwrap());
+        .args([parent.trim(), head.trim(), &setup, &other, &different, &contaminated, &helper]).output().unwrap());
     assert_eq!(snapshot(&dir), snapshot_before);
 }
 

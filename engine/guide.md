@@ -9,6 +9,7 @@
 | Check a different rule for picking a result | [Choose among completed attempts](cli/README.md#which-result-would-we-have-chosen) or [compare project reviews](python/README.md#which-attempt-came-first-in-a-project-review) | Worker scheduling, transcripts and wall clocks |
 | Review a decision made while other work was pending | [Wait for a result](cli/README.md#what-if-we-waited) | New executions and reconstructed wall times |
 | Choose experiments under a budget | [Find the cheapest matching outputs](python/README.md#choose-the-least-expensive-evidence-to-seek) | Worker dispatch and outcome predictions |
+| Find one experiment that helps several proposals | [Compare experiments](python/README.md#compare-experiments-across-proposals) | Separate funding for each proposal |
 | Limit how much work an edit reopens | [Plan under a hard cap](python/README.md#set-a-hard-limit-on-collateral-changes) | A price or time estimate per claim |
 | Compare many proposals and check the answers offline | [Python queries](python/README.md) | Python packages, native bindings and services |
 | Share a conclusion with limited evidence | [Send one question](python/README.md#send-one-question-without-sending-your-history) | The original history, names and undisclosed observations |

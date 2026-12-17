@@ -110,6 +110,58 @@ def check_plans(binary):
         assert f.receipt() == original and f.status("a") == "reopened"
 
 
+def check_study(binary):
+    def output(key, *needs):
+        return Node(key, needs, kind="artifact", sha256=sha256(key.encode()).hexdigest())
+    steps = [Node("a"), Node("b"), output("x", "a"), output("y", "b"),
+             Node("join", ["x", "y"]), output("file", "join"), Node("consumer", ["file"])]
+    claims = [Claim("report", ["consumer"]), Claim("context", ["file"], ["join"]), Claim("empty", [])]
+    with History(steps, claims, revision="common", binary=binary) as h:
+        rows = {"left": h.fork(["a"]), "right": h.fork(["b"]), "control": h.fork()}
+        costs = {"x": 3, "y": 4, "file": 5}
+        def compare(rows=rows, keys=("report",), budget=5):
+            return h.compare(rows, preserve=keys, costs=costs, budget=budget)
+        study = compare()
+        separate = [f.plan_matches(preserve=["report"], costs=costs) for f in rows.values()]
+        assert [p.cost for p in separate] == [3, 4, 0]
+        assert study.joint.outputs == ("file",) and study.joint.cost == 5 and study.joint.within_budget
+        assert study.next_experiment().gains == {"left": 1, "right": 1, "control": 0}
+        assert study.preview("file") == study.preview("x", "y") == {
+            "control": (), "left": ("report",), "right": ("report",)}
+        assert compare(budget=3).next_experiment().output == "x"
+        assert compare(budget=2).next_experiment() is None
+        assert not compare(budget=3).joint.within_budget
+        assert compare(keys=h.claims).joint.blocked == ("empty",)
+        assert compare(keys=["report", "context"]).joint.cost == 7
+        raw = study.receipt()
+        assert raw == compare(dict(reversed(list(rows.items())))).receipt()
+        assert h.check(raw, expected=study.question).receipt() == raw
+        swapped = dict(rows, right=rows["left"], left=rows["right"])
+        refused(lambda: h.check(compare(swapped).receipt(), expected=study.question))
+        refused(lambda: h.check(compare(budget=6).receipt(), expected=study.question))
+        refused(lambda: h.check(raw.replace(b'"control":0', b'"control":1')))
+        refused(lambda: study.preview("a"))
+        refused(lambda: compare({}))
+        refused(lambda: compare(dict(rows, bad=replace(rows["left"], first=frozenset()))))
+        refused(lambda: compare(dict(rows, bad=h.fork(["x"]))))
+        refused(lambda: compare(dict(rows, bad=h.fork(["a"], replace={"x": "y"}))))
+        # A separate edit below the offered cut is invisible in first.
+        more = compare(dict(rows, hidden=h.fork(["a", "consumer"]),
+                            missing=h.fork(["a"], withhold=["x"])))
+        assert more.joint.cost is None and more.joint.blocked == ("report",)
+        assert more.preview("file")["hidden"] == more.preview("file")["missing"] == ()
+        assert more.next_experiment().total == 2 and more.next_experiment().gains["missing"] == 0
+        send = h._send
+        def cheat(packet):
+            answer = send(packet)
+            if "singles" in packet:
+                answer[0] += 1
+            return answer
+        h._send = cheat
+        refused(compare)
+        h._send = send
+
+
 def check_choices(binary):
     pin = sha256(b"ok").hexdigest()
     nodes = [Node(k) for k in ("a", "b", "pending", "failed", "other")]
@@ -316,7 +368,7 @@ def check_pick(binary, directory, pick, waiting, *heads):
                 assert len(waited["incomplete"]) == delayed.impact.summary()["incomplete"] == 4
 
 
-def check_local(binary, archive, parent, head, setup, other, different):
+def check_local(binary, archive, parent, head, setup, other, different, contaminated, helper):
     def cli(alt):
         args = [binary, "impact", setup, "--replace", alt, "--at", head, "--since", parent,
                 "--offline", archive, "--json"]
@@ -326,7 +378,13 @@ def check_local(binary, archive, parent, head, setup, other, different):
         before = history.fork([setup])
         expected = cli(other)
         check, cite = expected["trial"]["restored"]
-        with history.trial(other, archive, at=head) as trial:
+        output = "bytes/" + setup
+        study = history.compare({"setup": before, "both": history.fork([setup, check]),
+                                 "control": history.fork(), "partial": history.fork([setup], withhold=[cite]),
+                                 "missing": history.fork([setup], withhold=[setup])},
+                                preserve=history.claims, costs={output: 1})
+        assert study.next_experiment().total == 3
+        with history.trial(other, at=head) as trial:
             forecast = before.plan_matches(preserve=[check, cite], costs={"bytes/" + setup: 1})
             finding = trial.evaluate(before, replace=setup)
             assert forecast.potential == finding.restored
@@ -349,10 +407,31 @@ def check_local(binary, archive, parent, head, setup, other, different):
             omitted = history.fork([setup], withhold=[cite])
             partial = trial.evaluate(omitted, replace=setup)
             assert partial.restored == (check,) and cite in partial.unknown
+            result = study.observe(trial, output=output)
+            assert set(result.results["setup"].restored) == {check, cite}
+            assert result.results["setup"].unknown == finding.unknown
+            assert result.results["setup"].after.receipt() == finding.after.receipt()
+            assert result.results["both"].status == "matched" and not result.results["both"].restored
+            assert result.results["control"].status == "unaffected"
+            assert result.results["missing"].status == "incomplete reference"
+            assert result.results["partial"].restored == (check,)
+            saved = result.receipt()
+            assert study.check(saved, trial=trial, output=output).receipt() == saved
+            refused(lambda: study.check(saved.replace(b"matched", b"different"), trial=trial, output=output))
+            refused(lambda: study.observe(trial, output="bytes/" + check))
         with history.trial(different, archive, at=head) as competing:
             refused(lambda: competing.check(raw, forecast=before, replace=setup))
             mismatch = competing.evaluate(before, replace=setup)
             assert mismatch.after.different and not mismatch.restored and not mismatch.unknown
+            refused(lambda: study.check(saved, trial=competing, output=output))
+            other_result = study.observe(competing, output=output)
+            assert other_result.results["setup"].status == "different"
+            assert not any(v.restored for v in other_result.results.values())
+        for alt, status in [(contaminated, "changed source"), (helper, "missing output")]:
+            with history.trial(alt, at=head) as invalid:
+                result = study.observe(invalid, output=output)
+                assert result.results["setup"].status == status
+                assert not any(v.restored for v in result.results.values())
         assert before.receipt() == history.fork([setup]).receipt()
         false_parent = History(history.nodes.values(), [], revision=parent, binary=binary)
         refused(lambda: false_parent.trial(other, archive, at=head))
@@ -588,6 +667,7 @@ if __name__ == "__main__":
     if len(sys.argv) == 2:
         check(sys.argv[1])
         check_plans(sys.argv[1])
+        check_study(sys.argv[1])
         check_choices(sys.argv[1])
         check_arrivals(sys.argv[1])
         check_chained_choices(sys.argv[1])

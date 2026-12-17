@@ -264,3 +264,59 @@ fn chained_transfers_need_a_grounded_source_and_every_selection_input() {
     assert!(index.choices(&[0, 4], &[], &[(0, 1, 5), (4, 5, 3)]).unwrap().transferred.is_empty());
     assert_eq!(index.choices(&[0, 4], &[], &offers).unwrap(), chained);
 }
+
+#[test]
+fn each_single_match_must_cover_every_edited_path_and_leave_no_gap() {
+    use itl_engine::dependencies::forks::SingleMatches;
+    // Declared out of order. Two arms share output 6. Local changes to
+    // 2 and 3 each create new paths. Output 0 follows the join.
+    let needs = [vec![1, 4], vec![2], vec![6], vec![6], vec![3], vec![], vec![5], vec![0, 8], vec![]];
+    let graph = Graph::new(&needs).unwrap();
+    let outputs = vec![4, 0, 1, 6];
+    let files = outputs.iter().map(|&k| (k, [0; 32])).collect::<Vec<_>>();
+    let mut index = Forks::new(&graph, &[8], &files).unwrap();
+    let mut q = SingleMatches { changed: vec![], withheld: vec![], outputs,
+        claims: vec![vec![1], vec![4], vec![1, 4], vec![1, 1], vec![0], vec![0, 5], vec![7], vec![]] };
+    for edits in 0..8 {
+        q.changed = [2, 3, 5].into_iter().enumerate()
+            .filter_map(|(i, k)| (edits & (1 << i) != 0).then_some(k)).collect();
+        for gap in 0..=needs.len() {
+            q.withheld = (gap < needs.len()).then_some(gap as u32).into_iter().collect();
+            let counts = index.single_matches(&q).unwrap();
+            let before = index.analyze(&Edit { changed: q.changed.clone(),
+                withheld: q.withheld.clone(), replacements: vec![] }).unwrap();
+            for (&output, count) in q.outputs.iter().zip(counts) {
+                let mut affected = q.changed.clone();
+                loop {
+                    let n = affected.len();
+                    for (i, parents) in needs.iter().enumerate() {
+                        if i as u32 != output && !affected.contains(&(i as u32))
+                            && parents.iter().any(|k| affected.contains(k)) { affected.push(i as u32); }
+                    }
+                    if affected.len() == n { break; }
+                }
+                assert_eq!(count, q.claims.iter().filter(|row| {
+                    row.iter().any(|k| before.affected.contains(k))
+                        && row.iter().all(|k| !affected.contains(k) && !before.incomplete.contains(k))
+                }).count());
+            }
+        }
+    }
+    for outputs in [vec![1, 1], vec![2], vec![100]] {
+        q.outputs = outputs;
+        assert!(index.single_matches(&q).is_err());
+    }
+    q.outputs = vec![];
+    q.claims.push(vec![8, 99]);
+    assert!(index.single_matches(&q).is_err());
+    // A long common prefix followed by a bypass to a much earlier output.
+    let mut rows = vec![vec![]];
+    for i in 0..4096 { rows.push(vec![i]); }
+    let graph = Graph::new(&rows).unwrap();
+    let files = (1..=4096).map(|id| (id, [0; 32])).collect::<Vec<_>>();
+    let mut index = Forks::new(&graph, &[], &files).unwrap();
+    let counts = index.single_matches(&SingleMatches { changed: vec![0], withheld: vec![],
+        outputs: (1..=4096).collect(), claims: vec![vec![4096, 3], vec![4096]] }).unwrap();
+    assert_eq!(counts[..3], [2; 3]);
+    assert!(counts[3..].iter().all(|&n| n == 1));
+}

@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass, replace
 from graphlib import CycleError, TopologicalSorter
 from hashlib import sha256
 import json
+from pathlib import Path
 import re
 import subprocess
 from types import MappingProxyType
@@ -283,6 +284,7 @@ class History:
         if receipts:
             self._check_arrivals(receipts)
         self._binary = binary
+        self._directory = None
         self._worker = None
         self._pin = sha256(self.export()).hexdigest()
 
@@ -356,7 +358,10 @@ class History:
             raise ValueError("unsupported workflow")
         if at is not None and data["workflow"]["revision"] != at:
             raise ValueError("wrong journal revision")
-        return cls._workflow(data["workflow"], binary)
+        result = cls._workflow(data["workflow"], binary)
+        if directory is not None:
+            result._directory = Path(directory).absolute()
+        return result
 
     @classmethod
     def _workflow(cls, w, binary, *, subjects=None):
@@ -418,6 +423,8 @@ class History:
 
     def trial(self, alternative, directory=None, *, at=None):
         """Attach a later local observation without revising the original claims."""
+        if directory is None:
+            directory = self._directory
         data = _local(self._binary, directory, at, "--since", self.revision, "--replace", _name(alternative))
         if data["schema"] not in ("itl-trial/v1", "itl-trial/v2", "itl-trial/v3"):
             raise ValueError("unsupported trial")
@@ -696,12 +703,57 @@ class History:
                     tuple(sorted(k for k in set(protected) if candidate.status(k) != "supported")),
                     deferred, curve, question)
 
+    def compare(self, forecasts, *, preserve, costs, budget=None):
+        """Price one common experiment per output across named proposals.
+
+        A price offers the same independent supply of matching bytes to every
+        proposal. Neither the policy names nor a hoped-for match are evidence.
+        """
+        rows = {}
+        for label, forecast in forecasts.items():
+            if not isinstance(forecast, Impact) or forecast.replacements:
+                raise ValueError("compare forks before selecting replacements")
+            rows[_name(label)] = self.check(forecast.receipt())
+        if not rows:
+            raise ValueError("supply at least one forecast")
+        rows = dict(sorted(rows.items()))
+        keys = tuple(sorted(set(_names(preserve))))
+        prices = dict(sorted(costs.items()))
+        union = self.fork({k for f in rows.values() for k in f.changed},
+                          withhold={k for f in rows.values() for k in f.withheld})
+        _validate_prices(self, prices, union.changed)
+        # With common targets and one fixed graph every path from an edit
+        # in the union is a path in at least one original proposal. A gap
+        # on such a target precludes a complete joint answer.
+        joint = union.plan_matches(preserve=keys, costs={k: v for k, v in prices.items()
+                                                       if k not in union.incomplete}, budget=budget)
+        groups = [self._indices(self.claims[k].needs) if self.claims[k].evidence else [] for k in keys]
+        outputs = self._indices(prices)
+        counts = {}
+        for name, forecast in rows.items():
+            query = dict(changed=self._indices(forecast.changed), withheld=self._indices(forecast.withheld),
+                         claims=groups, outputs=outputs)
+            result = self._send(dict(singles=query))
+            if _encode(result) != _encode(_single_gains(forecast, keys, tuple(prices))):
+                raise ValueError("single experiment gains differ from replay")
+            counts[name] = result
+        experiments = [Opportunity(k, cost, MappingProxyType({n: values[i] for n, values in counts.items()}))
+                       for i, (k, cost) in enumerate(prices.items())]
+        experiments.sort(key=lambda e: (-e.total, e.cost, e.output))
+        return Comparison(self, MappingProxyType(rows), keys, MappingProxyType(prices), budget,
+                          tuple(experiments), joint)
+
     def check(self, receipt, *, expected=None):
         """Replay a canonical comparison against this independently selected inventory."""
         data = json.loads(receipt)
         if data["parent"] != self.pin:
             raise ValueError("comparison belongs to another history")
-        if data.get("schema") in ("itl-selection/v1", "itl-selection/v2", "itl-selection/v3"):
+        if data.get("schema") == "itl-study/v1":
+            rows = {k: self.fork(changed, withhold=missing) for k, changed, missing in data["forecasts"]}
+            result = self.compare(rows, preserve=data["preserve"], costs=data["costs"], budget=data["budget"])
+            if result.receipt() != receipt:
+                raise ValueError("study differs from replay")
+        elif data.get("schema") in ("itl-selection/v1", "itl-selection/v2", "itl-selection/v3"):
             review = self.reselect(data["order"], ranks={k: dict(v) for k, v in data["ranks"]},
                                    wait_all=data.get("wait_all", False), wait_for=data.get("wait_for"),
                                    chain=data["schema"] == "itl-selection/v3",
@@ -910,13 +962,9 @@ class Impact:
             raise ValueError("select at least one claim to protect")
         targets = {v for k in keys for v in h.claims[k].needs}
         prices = dict(costs.items())
-        changed = set(self.changed)
-        for key, price in prices.items():
-            if type(price) is not int or not 0 < price < 2**32:
-                raise ValueError("use positive 32-bit integer costs")
-            if key not in h.nodes or h.nodes[key].kind != "artifact":
-                raise ValueError("only byte observations can carry a price")
-            if key in self.incomplete or key in changed:
+        _validate_prices(h, prices, self.changed)
+        for key in prices:
+            if key in self.incomplete:
                 raise ValueError(f"output {key} lacks reusable reference bytes")
         forecast = self.receipt()
         h.check(forecast)
@@ -1166,3 +1214,174 @@ class Finding:
                             forecast=sha256(self.before.receipt()).hexdigest(),
                             result=sha256(self.after.receipt()).hexdigest(),
                             restored=self.restored, unknown=self.unknown))
+
+
+def _validate_prices(history, prices, changed):
+    edits = set(changed)
+    for key, price in prices.items():
+        if type(price) is not int or not 0 < price < 2**32:
+            raise ValueError("use positive 32-bit integer costs")
+        if key not in history.nodes or history.nodes[key].kind != "artifact":
+            raise ValueError("only byte observations can carry a price")
+        if key in edits or not history.nodes[key].sha256:
+            raise ValueError(f"output {key} lacks reusable reference bytes")
+
+
+def _single_gains(forecast, keys, outputs):
+    """Independent forward simulations. Each bit stops at just one output.
+
+    Bound the width per vertex. Count restored claims in bit planes to
+    avoid materializing a possibly quadratic table of claim IDs.
+    """
+    h = forecast.history
+    edits = set(forecast.changed)
+    claims = [h.claims[k].needs for k in keys if forecast.status(k) == "reopened"
+              and h.claims[k].evidence and forecast.incomplete.isdisjoint(h.claims[k].needs)]
+    if not claims:
+        return [0] * len(outputs)
+    counts = []
+    for start in range(0, len(outputs), 2048):
+        block = outputs[start:start+2048]
+        full = (1 << len(block)) - 1
+        stop = {k: 1 << i for i, k in enumerate(block)}
+        marks = {}
+        for k in h._order:
+            bits = full if k in edits else 0
+            for parent in h.nodes[k].needs:
+                bits |= marks[parent]
+            marks[k] = bits & ~stop.get(k, 0)
+        planes = [0] * len(claims).bit_length()
+        for needs in claims:
+            carry = full
+            for k in needs:
+                carry &= ~marks[k]
+            i = 0
+            while carry:
+                carry, planes[i] = carry & planes[i], carry ^ planes[i]
+                i += 1
+        counts.extend(sum(((bits >> i) & 1) << j for j, bits in enumerate(planes))
+                      for i in range(len(block)))
+    return counts
+
+
+@dataclass(frozen=True)
+class Opportunity:
+    output: str
+    cost: int
+    gains: MappingProxyType
+
+    @property
+    def total(self):
+        """Count proposal and claim pairs. One claim may benefit in several proposals."""
+        return sum(self.gains.values())
+
+
+@dataclass(frozen=True)
+class Comparison:
+    history: History
+    forecasts: MappingProxyType
+    preserve: tuple[str, ...]
+    costs: MappingProxyType
+    budget: int | None
+    experiments: tuple[Opportunity, ...]
+    joint: MatchPlan
+
+    def next_experiment(self):
+        """Most protected pairs restored by one match, breaking ties by price and ID."""
+        return next((e for e in self.experiments if e.total and
+                     (self.budget is None or e.cost <= self.budget)), None)
+
+    def preview(self, *outputs):
+        """Reopened protected claims that would regain support if these outputs matched."""
+        cuts = set(_names(outputs))
+        if not cuts <= self.costs.keys():
+            raise ValueError("select only offered experiments")
+        result = {}
+        for name, f in self.forecasts.items():
+            remaining = set(_unprotected(f, self.preserve, cuts - f.incomplete)[0])
+            result[name] = tuple(k for k in self.preserve if k not in remaining and f.status(k) == "reopened")
+        return result
+
+    def observe(self, trial, *, output):
+        """Offer one later local output separately to every named proposal."""
+        if trial.parent.pin != self.history.pin:
+            raise ValueError("trial belongs to another parent")
+        if output not in self.costs or not output.startswith("bytes/"):
+            raise ValueError("select a priced local output")
+        study = self.history.check(self.receipt(), expected=self.question)
+        predicted = study.preview(output)
+        source = "bytes/" + trial.alternative
+        results = {}
+        for name, before in study.forecasts.items():
+            # The new observation can depend on an edit in just one proposal.
+            # Keep that proposal visible even if another can use the result.
+            branch = trial.branch
+            after = branch.fork(before.changed, withhold=before.withheld).verify()
+            if output not in after.affected:
+                status = "unaffected"
+            elif output in after.incomplete:
+                status = "incomplete reference"
+            elif source not in branch.nodes:
+                status = "missing output"
+            elif source in after.incomplete:
+                status = "incomplete source"
+            elif source in after.affected:
+                status = "changed source"
+            else:
+                after = branch.fork(before.changed, withhold=before.withheld, replace={output: source}).verify()
+                status = "matched" if after.transferred else "different"
+            reopened = [k for k in study.preserve if before.status(k) == "reopened"]
+            restored = tuple(k for k in reopened if after.status(k) == "supported")
+            unknown = tuple(k for k in reopened if after.status(k) == "unknown")
+            if restored != (predicted[name] if status == "matched" else ()):
+                raise ValueError("observed support differs from conditional replay")
+            results[name] = Observation(status, after, restored, unknown)
+        return Update(study, trial, output, MappingProxyType(results))
+
+    def check(self, receipt, *, trial, output):
+        """Reproduce a study update using independently chosen evidence."""
+        update = self.observe(trial, output=output)
+        if update.receipt() != receipt:
+            raise ValueError("experiment update differs from replay")
+        return update
+
+    def _inputs(self):
+        rows = [(k, v.changed, v.withheld) for k, v in self.forecasts.items()]
+        return dict(schema="itl-study/v1", parent=self.history.pin, forecasts=rows,
+                    preserve=self.preserve, costs=dict(self.costs), budget=self.budget)
+
+    @property
+    def question(self):
+        return sha256(_encode(self._inputs())).hexdigest()
+
+    def receipt(self):
+        return _encode(dict(self._inputs(), comparisons={k: sha256(f.receipt()).hexdigest()
+                                                         for k, f in self.forecasts.items()},
+                            experiments=[(e.output, dict(e.gains)) for e in self.experiments],
+                            joint=sha256(self.joint.receipt()).hexdigest()))
+
+
+@dataclass(frozen=True)
+class Observation:
+    status: str
+    after: Impact
+    restored: tuple[str, ...]
+    unknown: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Update:
+    study: Comparison
+    trial: Trial
+    output: str
+    results: MappingProxyType
+
+    def receipt(self):
+        t = self.trial
+        return _encode(dict(schema="itl-study-update/v1", study=sha256(self.study.receipt()).hexdigest(),
+                            output=self.output, revision=t.branch.revision, inventory=t.branch.pin,
+                            alternative=t.alternative, evidence=t.evidence, updated=t.updated,
+                            excluded_starts=t.excluded_starts,
+                            results={k: dict(status=r.status, restored=r.restored, unknown=r.unknown,
+                                             comparison=sha256(r.after.receipt()).hexdigest())
+                                     for k, r in self.results.items()}))

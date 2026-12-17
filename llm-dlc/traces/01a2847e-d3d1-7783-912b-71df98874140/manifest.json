@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T18:11:28.483Z",
-  "duration_seconds": 11854,
+  "ended": "2026-12-17T18:24:45.504Z",
+  "duration_seconds": 12651,
   "stats": {
-    "turns": 5,
-    "api_calls": 936,
-    "tool_calls": 1684,
+    "turns": 6,
+    "api_calls": 993,
+    "tool_calls": 1775,
     "tool_errors": 19,
-    "compactions": 4,
+    "compactions": 5,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 1573390,
-      "output_tokens": 392156,
-      "cache_read_input_tokens": 193505750,
+      "input_tokens": 1722358,
+      "output_tokens": 420078,
+      "cache_read_input_tokens": 199896987,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 877,
-    "Bash": 751,
-    "apply_patch": 33,
-    "spawn_agent": 13,
-    "followup_task": 10
+    "exec": 922,
+    "Bash": 790,
+    "apply_patch": 36,
+    "spawn_agent": 16,
+    "followup_task": 11
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -119,24 +119,38 @@
     {
       "index": 4,
       "started": "2026-12-17T17:36:04.599Z",
-      "ended": "2026-12-17T18:11:28.483Z",
+      "ended": "2026-12-17T18:13:59.900Z",
       "turns": 1,
-      "api_calls": 177,
+      "api_calls": 180,
       "usage": {
-        "input_tokens": 296796,
-        "output_tokens": 74946,
-        "cache_read_input_tokens": 33876769,
+        "input_tokens": 298318,
+        "output_tokens": 79216,
+        "cache_read_input_tokens": 34761366,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 294349
+      "peak_context_tokens": 295820
+    },
+    {
+      "index": 5,
+      "started": "2026-12-17T18:13:59.908Z",
+      "ended": "2026-12-17T18:24:45.504Z",
+      "turns": 1,
+      "api_calls": 54,
+      "usage": {
+        "input_tokens": 147446,
+        "output_tokens": 23652,
+        "cache_read_input_tokens": 5506640,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 150889
     }
   ],
   "log": {
-    "sha256": "2864d065ae233701647d2ed57a6859ba4400682220bd97d5622acdd0357bf968",
-    "bytes": 12899855,
-    "lines": 7658,
+    "sha256": "10c8f8891ff54a13811de198b46d654468613aeb1a7e42e7eaf530d5bd360642",
+    "bytes": 14022492,
+    "lines": 8107,
     "gzip_bytes": null,
-    "cutId": "e78663b8cb71f25486a8d45eec4a67beea17ba48f4c1f062c70cd859147fb003",
+    "cutId": "7f34f241595fa0fad5123483536af41d052e8048821875472179570c23c38bb8",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -349,6 +363,14 @@
       "summary": "Reconcile action identity across revised inbox reviews",
       "body": "Keep the original audit IDs. Bind a separate flag action to the destination, opened job attempt and intended version. Check the generation, plan, issue, exact stored bytes and acknowledgement under local SQLite transactions. The immutable destination row is the entire experimental effect. No live inbox changed.\n\nRecovery after killing a worker with 81 visible records and 80 acknowledgements rejected five stale writers and added only the explicitly revised action. The Python and Rust histories agreed. Across two independently signed factory imports all 213 notifications matched. A narrower proposal conflicted on one flag. The combined selection passed all 648 tests without skips or retries.",
       "log_sha256": "2864d065ae233701647d2ed57a6859ba4400682220bd97d5622acdd0357bf968"
+    },
+    {
+      "change_id": "wutspnozztkrtrxprxxnsyppswmzkvwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Plan and check one experiment across competing proposals",
+      "body": "Rank shared byte matches by the protected outcomes they could restore, check a joint minimum and replay a later trial separately under each proposal. Keep gaps, changed sources and untouched controls visible and retain the offline journal location across trials.\n\nAll 617 selected tests passed. Independent simulations agreed on 12,600 single matches and exhaustive search on 360 joint minima. The checked comparison of 20 alternatives and 4,096 file claims took a median 490 ms on a synthetic chain.",
+      "log_sha256": "10c8f8891ff54a13811de198b46d654468613aeb1a7e42e7eaf530d5bd360642"
     }
   ],
   "logs": {
@@ -583,6 +605,15 @@
       "lines": 7658,
       "gzip_bytes": null,
       "cutId": "e78663b8cb71f25486a8d45eec4a67beea17ba48f4c1f062c70cd859147fb003",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "10c8f8891ff54a13811de198b46d654468613aeb1a7e42e7eaf530d5bd360642": {
+      "url": null,
+      "bytes": 14022492,
+      "lines": 8107,
+      "gzip_bytes": null,
+      "cutId": "7f34f241595fa0fad5123483536af41d052e8048821875472179570c23c38bb8",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

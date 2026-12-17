@@ -459,3 +459,25 @@ The revised action inventory had SHA-256 `c76a6cf1d6dd78c29a0c323534b8f0850e7ad5
 Neither child was dispatched.
 The later Git capture took 5.04 s on a local run. Once bound, checking the full destination inventory and returning the conflict
 took a median 3.26 ms over eleven inspections. This excludes signing, policy replay and database writes.
+
+## Which experiment would help several proposals?
+
+The [comparison client](../../engine/python/README.md#compare-experiments-across-proposals) studies named proposals on a common parent.
+In a two-input control, changing the left input alone made its three-unit match cheapest. On the right it was four.
+A five-unit output match could protect publication in both, beating the seven units for the two input matches.
+Preserving an audit that relies on the generator's identity raised the joint minimum back to seven.
+The forecasts assume one independent source per named output. Neither an observed match nor the proposal name can attest to policy execution.
+
+The Rust reader builds a tree of offered outputs on all affected paths, including paths starting at edits hidden by an earlier change.
+Python stops propagation at each offer separately using groups of bits. It checks the joint minimum with the existing flow witness.
+A separate test generated 60 acyclic histories of 24 nodes with seven offered outputs, five proposals per study and one to five protected claims.
+Across 360 studies the checked counts agreed with 12,600 individual simulations. The joint minimum agreed with exhaustive subset enumeration including infeasible requests.
+The [CLI control](../../engine/cli/tests/adoption.rs) also checks the original five-outcome journal against an independent match, changed bytes, an affected source and a missing output.
+A study update keeps the untouched control and the proposals with gaps.
+
+On one synthetic chain of 4,096 stages, each stage consumed the previous file and produced the next.
+Each file supported one claim and was offered at a price of one to three. Proposal i edited stages 0 and floor(i × 4,096 / 20) for i from 0 to 19.
+The first output could restore 43,000 of 81,920 proposal and claim pairs. The conditional minimum for all pairs was 38.
+Constructing and opening 8,192 nodes and 4,096 claims took 55 ms. Checking the first fork took 1.83 ms, preparing all twenty more took 15.97 ms.
+The full comparison including independent checks took a median 490 ms over five warm calls with the release binary.
+One additional receipt creation and replay took 641 ms. The graph was in memory. No model, storage or experiment execution time is included.

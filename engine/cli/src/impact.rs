@@ -1,6 +1,6 @@
 //! Read-only local review and the streaming interface used by the Python client.
 use crate::Result;
-use itl_engine::dependencies::{forks::{Edit, Forks, Impact, Invalid, MatchPlan, MatchRequest}, limits, Graph};
+use itl_engine::dependencies::{forks::{Edit, Forks, Impact, Invalid, MatchPlan, MatchRequest, SingleMatches}, limits, Graph};
 use itl_engine::selection::{Arrival, Candidate, Decision, Order, Selection, Wait, Window};
 use itl_local::Store;
 use itl_standard::{workflow::{Trial, Workflow}, Id};
@@ -33,6 +33,7 @@ fn analyze(index: &mut Forks, edit: &Edit) -> Result<Impact> {
 enum Query {
     Edit(Edit),
     Matches { plan: MatchRequest },
+    Singles { singles: SingleMatches },
     Select { select: Vec<Selection> },
     Wait { wait: Vec<Wait> },
     Limit { limit: limits::Request },
@@ -89,6 +90,10 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({
                         "error": format!("cannot certify this cap ({err:?}), narrow the proposal or reduce the cap")
                     }))?,
+                },
+                Query::Singles { singles } => match table.single_matches(&singles) {
+                    Ok(counts) => serde_json::to_writer(&mut output, &counts)?,
+                    Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": format!("invalid experiments {err:?}")}))?,
                 },
                 Query::Matches { plan } => match table.plan_matches(&plan) {
                     Ok(plan) => serde_json::to_writer(&mut output, &Proposal { plan })?,

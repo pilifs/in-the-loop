@@ -4,6 +4,8 @@
 use super::{Error, Graph};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
+mod singles;
+pub use singles::SingleMatches;
 
 /// Dense occurrence IDs belong to the parent inventory. A proposed transfer
 /// names the old bytes-only observation and its replacement in that inventory.

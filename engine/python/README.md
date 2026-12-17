@@ -225,6 +225,73 @@ Use an [observed trial](#learn-from-one-later-observation) to check an actual re
 
 To reproduce a proposal, compare its `plan.receipt()` with one generated from the same independently selected forecast, protected claims, prices and budget.
 
+## Compare experiments across proposals
+
+Which single observation would help most? Suppose two inputs feed a report generator.
+You can change how either input is prepared. The team could also supply the report through one independent procedure.
+
+```python
+from hashlib import sha256
+from itl import Claim, History, Node
+
+def file(key, *needs):
+    return Node(key, needs, kind="artifact", sha256=sha256(key.encode()).hexdigest())
+
+nodes = [Node("left"), Node("right"), file("x", "left"), file("y", "right"),
+         Node("join", ["x", "y"]), file("report", "join")]
+claims = [Claim("publish", ["report"]), Claim("audit", ["report"], context=["join"])]
+with History(nodes, claims, revision="two-inputs/v1") as h:
+    forecasts = {name: h.fork([name]) for name in ("left", "right")}
+    study = h.compare(forecasts, preserve=["publish"], costs={"x": 3, "y": 4, "report": 5}, budget=5)
+    best = study.next_experiment()
+    print(best.output, best.gains)            # report, one gain per proposal
+    print(study.preview(best.output))         # publish in each
+    print(study.joint.outputs, study.joint.cost)  # ('report',) 5
+    h.check(study.receipt(), expected=study.question)
+```
+
+The cheapest matches for the proposals considered separately cost three and four.
+A common report match costs five. Protect the audit as well and the report no longer suffices.
+The audit uses the identity of the generator, so the cheapest shared set becomes both inputs at seven.
+A budget of five would still allow the report experiment to help with publication alone.
+
+Use plain forks of one history before selecting replacements. Each price offers **one independent source of bytes**
+for the same named file in every proposal. Only make this offer when all proposals can use that source.
+A proposal label distinguishes questions. It cannot prove how a command was launched or that a particular policy ran.
+Keep proposed rules separately if that matters. A file edited directly has no reusable reference under this rule.
+
+* `study.experiments` lists every offer, including zero gains and offers above budget. One gain means one reopened
+  protected claim that would regain support for that proposal. A claim can count once per label.
+  Check the names with `study.preview("x", "y")`. A missing prerequisite never earns credit.
+* `next_experiment()` maximizes these gains within the budget for one match, breaking ties by cost then name.
+  It returns `None` when no affordable single match restores a protected claim.
+* `study.joint` finds the minimum cost to protect **all** selected claims under **every** proposal.
+  Every edited path in the union occurs in a proposal, since the graph and targets stay fixed.
+  Inspect `joint.blocked`, `joint.reason` and `joint.path` on failure. A gap in one proposal can prevent
+  a complete joint answer while leaving an experiment useful in another.
+
+### Check a shared local observation
+
+In an observed project, keep the parent head, the study receipt and the intended question pin before starting work.
+Use the local invocation IDs as names and `"bytes/" + setup` as a priced file.
+After independently launching an alternative with `itl run --output`, inspect the result for every proposal.
+
+```python
+with History.local(at=parent) as h, h.trial(alternative, at=end) as trial:
+    study = h.check(saved_study, expected=question)
+    output = "bytes/" + setup
+    update = study.observe(trial, output=output)
+    for label, result in update.results.items():
+        print(label, result.status, result.restored, result.unknown, result.after.summary())
+    study.check(update.receipt(), trial=trial, output=output)
+```
+
+`restored` and `unknown` concern reopened protected claims. The full original claim inventory remains in `after`.
+A different output, a missing file, an incomplete reference or source, and a source depending on a changed input
+each remain visible. An unaffected proposal needs no transfer. A single observation can be usable for just some rows.
+A comparison authorizes no work. To check it offline, open `History.local(directory, at=parent)` on a private copy.
+The trial uses that same directory by default. Its path stays outside the inventory and receipts.
+
 ## Plan with constraints
 
 ```python

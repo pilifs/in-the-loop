@@ -300,6 +300,10 @@ An automatic match also requires all inputs of its deciding choice. Python check
 A scoped review follows nested sources and propagates missing openings across proposed replacements.
 For an experiment proposal it uses a [minimum cut](engine/src/dependencies/closure.rs) to price matching outputs once across shared paths.
 The Python client checks coverage and a flow of equal value before reporting a conditional minimum. Only a separate observed match can restore support.
+For a shared study the [single-match index](engine/src/dependencies/forks/singles.rs) identifies which offered outputs occur on every edited path to a claim.
+Python checks the gains using independent forward simulations and prices a joint cut over the union of edits for the same protected set.
+The study receipt binds every named forecast, the prices, scope and budget. A local update checks the observed source separately under each proposal and keeps unavailable results visible.
+An offline history retains its source directory for subsequent local trials. No path is part of the study identity.
 The [reopening limit solver](engine/src/dependencies/limits.rs) maximizes the number of proposed edits retained under a cap on distinct affected claims.
 The caller defines which edits must travel together. Python excludes groups conflicting with protections, checks the attainable counts independently and replays the selected groups.
 The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the private workflow and accepts a dense graph for repeated read-only comparisons over standard input.
