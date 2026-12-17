@@ -378,8 +378,12 @@ class ReplayInbox(unittest.TestCase):
             outbox.simulate(report, 42, 1, 16, every_batch=1)
         for width in (1, 16, 64):
             once, cut, end = outbox.simulate(report, 42, 1, width)
-            info, before, after = outbox.simulate(report, 42, 4, width, every_batch=True)
+            info, before, repair, after = outbox.interruptions(report, 42, 4, width)
             self.assertEqual((before, after), (cut, end))
+            self.assertEqual(info, outbox.simulate(report, 42, 4, width, every_batch=True)[0])
+            self.assertEqual(repair["events"], before["events"])
+            self.assertEqual(repair["head"], before["head"])
+            self.assertEqual(outbox.verify(report, repair)["outputs"], 38 + (width != 1))
             self.assertEqual(info["engineHead"], once["engineHead"])
             self.assertEqual(info["schema"], "factory-delivery-simulation/v3")
             self.assertTrue(info["everyBatch"])
@@ -453,6 +457,50 @@ class ReplayInbox(unittest.TestCase):
                 Partition.restart(plan, stream(), lambda: partial, checkpoint=wrong, pin=pin)
         with self.assertRaises(ValueError):
             Partition.restart(dict(plan, batch=2), stream(), lambda: partial, **args)
+
+    def test_packet_rechecks_a_repinned_checkpoint_against_the_complete_delivery(self):
+        from loop_review import journal, outbox
+        from loop_review.quorum.partition import Partition
+
+        plan = outbox.plan(outbox._generated(), 2)
+        live = Partition(plan)
+        inventory = {}
+        for _ in range(2):
+            event = live.proposal(dict(outbox.items(live.pending)) if live.pending else None)
+            live.confirm(event)
+            inventory.update(outbox.items(live.pending))
+            snapshot = live.checkpoint()
+            before = live.packet(inventory)
+            self.assertEqual(before, outbox.Journal(plan, before["events"], reference=True).packet(inventory))
+            for field in ("remote", "payload", "length", "request"):
+                outer, data = snapshot.split(b"\n", 1)
+                envelope = json.loads(outer)
+                at = envelope[3]["index_offset"]
+                index = json.loads(data[at:])
+                pages = data[:at]
+                # Recompute the internal and external pins deliberately. A
+                # stale pin would stop before reaching the consistency check.
+                if field == "remote":
+                    envelope[1]["sha256"] = "e" * 64
+                elif field == "payload":
+                    envelope[2] = index["head"]["sha256"] = "e" * 64
+                elif field == "length":
+                    index["journal_end"] += 1
+                elif live.pending:
+                    offset = index["pages"][0][0]
+                    pending = json.loads(pages[offset:])
+                    pending["batch"] = "e" * 64
+                    pages = pages[:offset] + journal.wire(pending)
+                    index["pages"][1][1] = digest(pages[offset:])
+                else:
+                    continue
+                envelope[3]["sha256"] = digest(journal.wire(index))
+                changed = journal.wire(envelope) + b"\n" + pages + journal.wire(index)
+                with self.subTest(field=field, pending=bool(live.pending)), self.assertRaises(ValueError):
+                    restored = Partition.restart(plan, lambda n, sha, accept: (n, sha), lambda: inventory,
+                                                 checkpoint=changed, pin=digest(changed))
+                    restored.packet(inventory)
+            self.assertEqual(live.packet(inventory), before)
 
     def test_an_interrupted_or_retained_frame_callback_cannot_release_or_advance_a_writer(self):
         from loop_review import outbox

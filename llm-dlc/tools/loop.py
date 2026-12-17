@@ -173,7 +173,8 @@ def _parser(selected):
         sim.add_argument("--engine-journal", type=Path, help="require all simulated deliveries to reproduce these frames")
         sim.add_argument("--receipt", type=Path, help="use a reviewed proposal for the signed inbox")
         sim.add_argument("--batch", type=int, help="requests in each delivery batch for --failures (default 16)")
-        sim.add_argument("--save-cut", type=Path, help="save the first simulated interruption of the signed inbox")
+        sim.add_argument("--save-cut", type=Path, help="save the selected interruption of the signed inbox")
+        sim.add_argument("--save-repair", type=Path, help="save the first repair of that issue with --every-batch")
         sim.add_argument("--out", type=Path, help="save the recovered simulated inbox journal")
     mode.add_argument("--capacity-forks", action="store_true", help="test counterproposals against hidden reservations")
     mode.add_argument("--capacity", action="store_true", help="include CPU, memory and early reservations")
@@ -638,7 +639,8 @@ def main():
                 sys.addaudithook(offline)
                 return outbox.run(args)
             if args.every_batch or any(value is not None for value in (
-                    args.inbox, args.publisher, args.receipt, args.batch, args.save_cut, args.out, args.engine_journal)):
+                    args.inbox, args.publisher, args.receipt, args.batch, args.save_cut, args.save_repair,
+                    args.out, args.engine_journal)):
                 raise ValueError("delivery simulation options require --failures")
             if args.workflows:
                 from loop_review import ROOT

@@ -123,30 +123,34 @@ def repair(state):
     return created, {r["effect"]: outputs[r["effect"]] for r in state.pending}
 
 
+def stop_at_link(pending, *, linked):
+    # Process-local hook in a disposable worker. Leave the staging file
+    # on either side of the link that makes the last effect visible.
+    target = pending[-1]["effect"]
+    original = os.link
+
+    def link(src, dest):
+        if Path(dest).name != target:
+            return original(src, dest)
+        if linked:
+            original(src, dest)
+        os._exit(73)
+
+    os.link = link
+    publish(pending)
+    os._exit(74)
+
+
 def interrupted_worker(state, through, *, linked):
     # Project before forking. The child never enters the shared library.
     pending = state.pending[:through]
-    target = pending[-1]["effect"]
     pid = os.fork()
     if pid == 0:
-        # Exit inside immutable.publish, leaving a complete staging file on
-        # either side of the link that makes the last effect visible.
-        original = os.link
-
-        def link(src, dest):
-            if Path(dest).name != target:
-                return original(src, dest)
-            if linked:
-                original(src, dest)
-            os._exit(73)
-
-        os.link = link
-        publish(pending)
-        os._exit(74)
+        stop_at_link(pending, linked=linked)
     require(os.waitpid(pid, 0)[1] == 73 << 8, "unexpected worker exit")
 
 
-def replacement(plan, pin, peer):
+def replacement(plan, pin, peer, *, interrupt):
     """A fresh interpreter has no copy of the old writer or its pending list."""
     peers.require_isolation()
     header = digest(outbox.header(plan))
@@ -157,6 +161,11 @@ def replacement(plan, pin, peer):
     # No other writer runs during repair. Do not publish against a newer
     # position even if the intervening frames are individually valid.
     require(digest(state.checkpoint()) == pin, "delivery advanced before repair")
+    if interrupt:
+        missing = state.missing(inventory())
+        if missing:
+            stop_at_link(missing[:1], linked=True)
+        os._exit(73)  # All visible, still no acknowledgement.
     ready = elapsed(start)
     fresh, observed = repair(state)
     print(json.dumps([ready, fresh, observed]))
@@ -334,17 +343,26 @@ def rehearse(nodes, plan, cut):
         require(len(inventory()) == cut, "worker published before the cut")
         interrupted_worker(state, through, linked=True)
         refresh(session, state, measurements)
-        Path("interrupted.json").write_bytes(encode(state.packet(inventory())) + b"\n")
-        # Keep the expected checkpoint digest outside the worker's files.
-        # Only the new process may repair the interrupted batch.
-        reply = subprocess.check_output([sys.executable, "-BS", __file__, "replace", pin, str(leader)],
-                                        timeout=12)
+        outputs = inventory()
+        Path("interrupted.json").write_bytes(encode(state.packet(outputs)) + b"\n")
+        # Neither new process inherits the owner's view of missing work.
+        # The supervisor retains the pin and keeps the writer idle.
+        driver = [sys.executable, "-BS", __file__]
+        args = [pin, str(leader)]
+        interrupted = subprocess.run([*driver, "interrupt", *args], timeout=12)
+        require(interrupted.returncode == 73, "unexpected exit during repair")
+        repaired = inventory()
+        expected = state.pending[through:]
+        require(repaired == outputs | dict(outbox.items(expected[:1])), "wrong first repair")
+        Path("repair.json").write_bytes(encode(state.packet(repaired)) + b"\n")
+
+        reply = subprocess.check_output([*driver, "replace", *args], timeout=12)
         ready, fresh, observed = json.loads(reply)
-        measurements.update(replacementMs=ready)
-        require(fresh == [r["effect"] for r in state.pending[through:]], "wrong effects after worker restart")
+        require(fresh == [r["effect"] for r in expected[1:]], "wrong effects after second restart")
         require(not state.missing(inventory()), "replacement left missing effects")
         target = state.pending[through - 1]
-        measurements.update(effect=target["effect"], cutJob=target["job"], reused=through, created=len(fresh))
+        measurements.update(effect=target["effect"], cutJob=target["job"], reused=through, created=len(expected),
+                            firstRepair=len(repaired) - len(outputs), secondRepair=len(fresh), replacementMs=ready)
         # Take the other follower away. No acknowledgement may be observed with a lone leader.
         follower, = set(nodes.running) - {leader}
         nodes.kill(follower)
@@ -438,8 +456,8 @@ def rebuild(nodes, plan, backup):
 
 def main():
     plan = json.loads(Path("plan.json").read_bytes())
-    if len(sys.argv) == 4 and sys.argv[1] == "replace":
-        replacement(plan, sys.argv[2], int(sys.argv[3]))
+    if len(sys.argv) == 4 and sys.argv[1] in ("interrupt", "replace"):
+        replacement(plan, sys.argv[2], int(sys.argv[3]), interrupt=sys.argv[1] == "interrupt")
         return
     changed = [i for i, r in enumerate(plan["requests"]) if r["before"] != r["flagged"]]
     cut = changed[0] if changed else len(plan["requests"]) // 2

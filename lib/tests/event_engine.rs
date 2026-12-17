@@ -2474,12 +2474,50 @@ fn seeded_delivery_exercises_every_batch_and_retains_the_control() {
 }
 
 #[test]
+fn delivery_export_checks_both_commitments_and_ignores_an_unconfirmed_successor() {
+    use delivery::{Input, Item, Plan};
+    use journal::{sha256_hex, Conditional, Head};
+    let id = Identity { stream: "example", revision: "delivery/v1", slots: 1 };
+    let items = vec![Item("a".into(), "b".into()), Item("c".into(), "d".into())];
+    let mut writer = Conditional::new(id, Plan::new(2, items.clone()).unwrap()).unwrap();
+    let mut remote = Head { next: 0, sha256: sha256_hex(writer.header()) };
+    let mut outputs = delivery::Inventory::new();
+    let mut events = Vec::new();
+    for input in [Input::Issue(items), Input::Acknowledge(
+        [("a".to_owned(), "b".to_owned()), ("c".into(), "d".into())].into()
+    )] {
+        let event = Event { run: 0, input };
+        writer.stage(remote.next, std::slice::from_ref(&event)).unwrap();
+        assert_eq!(writer.delivery_events(id, &remote, &outputs).unwrap(), events);
+        let (head, frame) = writer.proposal().unwrap();
+        let successor = Head { next: head.next, sha256: sha256_hex(frame) };
+        assert!(writer.delivery_events(id, &successor, &outputs).is_err());
+        writer.confirm(&head.clone()).unwrap();
+        assert!(writer.delivery_events(id, &remote, &outputs).is_err());
+        remote = successor;
+        events.push(event);
+        outputs.insert("c".into(), "d".into());
+        if remote.next == 2 {
+            assert!(writer.delivery_events(id, &remote, &outputs).is_err());
+            outputs.insert("a".into(), "b".into());
+        }
+        assert!(writer.delivery_events(Identity { stream: "different", ..id }, &remote, &outputs).is_err());
+        assert!(writer.delivery_events(id, writer.head(), &outputs).is_err());
+        assert_eq!(writer.delivery_events(id, &remote, &outputs).unwrap(), events);
+    }
+}
+
+#[test]
 fn repeated_delivery_interrupts_the_replacement_on_the_same_branch() {
     use delivery::{experiment, Item, Plan};
     let items = (0..81).map(|n| Item(format!("file{n}"), format!("bytes{n}"))).collect();
     let plan = Plan::new(16, items).unwrap();
     let one = experiment::run(&plan, 37, 42, 1).unwrap();
     let all = experiment::repeated(&plan, 37, 42, 10, None).unwrap();
+    assert!(one.repair_cut.is_none());
+    let mut repaired = one.visible.clone();
+    repaired.insert("file38".into(), "bytes38".into());
+    assert_eq!(all.repair_cut, Some(repaired));
     assert_eq!((all.head, all.events, all.visible), (one.head, one.events, one.visible));
     assert_eq!(all.interrupted, 5);
     assert_eq!(all.batches, [10; 6]);

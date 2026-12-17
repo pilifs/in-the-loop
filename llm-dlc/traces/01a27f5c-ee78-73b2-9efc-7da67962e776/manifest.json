@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T09:54:18.483Z",
-  "duration_seconds": 68131,
+  "ended": "2026-12-17T10:07:25.325Z",
+  "duration_seconds": 68918,
   "stats": {
     "turns": 34,
-    "api_calls": 5503,
-    "tool_calls": 9845,
+    "api_calls": 5563,
+    "tool_calls": 9950,
     "tool_errors": 134,
     "compactions": 33,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 11212746,
-      "output_tokens": 2103876,
-      "cache_read_input_tokens": 1218867652,
+      "input_tokens": 11278240,
+      "output_tokens": 2126437,
+      "cache_read_input_tokens": 1235063356,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4955,
-    "Bash": 4528,
+    "exec": 5012,
+    "Bash": 4576,
     "apply_patch": 135,
     "spawn_agent": 101,
     "followup_task": 74,
@@ -608,24 +608,24 @@
     {
       "index": 33,
       "started": "2026-12-17T09:36:08.375Z",
-      "ended": "2026-12-17T09:54:18.483Z",
+      "ended": "2026-12-17T10:07:25.325Z",
       "turns": 1,
-      "api_calls": 94,
+      "api_calls": 154,
       "usage": {
-        "input_tokens": 229440,
-        "output_tokens": 33844,
-        "cache_read_input_tokens": 16625406,
+        "input_tokens": 294934,
+        "output_tokens": 56405,
+        "cache_read_input_tokens": 32821110,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 234915
+      "peak_context_tokens": 298486
     }
   ],
   "log": {
-    "sha256": "414a655c3ba20955a9e53cd0a7f76ab47f3829068cd2ff8e6d8045ce96f3995c",
-    "bytes": 83722014,
-    "lines": 44654,
+    "sha256": "a7b21184fd9199f03f2e6a52ba819c6510b40d135a68e84670addf37a6c4efb2",
+    "bytes": 84268026,
+    "lines": 45178,
     "gzip_bytes": null,
-    "cutId": "c68d40a7b3ff03beeda9da066705fbc2e7ced7e0a2d1ef841c621558397a6e9e",
+    "cutId": "89c2fe1f48bd44af91220d27a7f16c17cac7f882d466d2ac29b79e663ca4a1a8",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1670,6 +1670,14 @@
       "summary": "Exercise repeated worker loss on the same delivery history",
       "body": "Reuse committed checkpoints across seeded trials, check exact frames, request identities and the complete inventory on recovery, and interrupt the replacement in every batch with --every-batch. All 633 changed tests passed. The recorded 213-delivery control took 72 ms for 500 single-batch trials on one core, previously 716 ms. A further 14,000 simulated restarts reproduced both packets. Separate generators matched 1,206 prior cases and 15,620 repeated trials.",
       "log_sha256": "414a655c3ba20955a9e53cd0a7f76ab47f3829068cd2ff8e6d8045ce96f3995c"
+    },
+    {
+      "change_id": "xxpnvqozkwxlvxnwzzwkmvtuzmvstowo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check and export the first repair after a worker interruption",
+      "body": "Move packet reconstruction and verification of the transport and payload commitments into Rust. Interrupt a replacement worker on its first link and export that exact cut with --save-repair. Both checkout readers, the isolated portable reader and a seeded simulation reproduced all three packets. Restoring the intermediate packet on new local peers created just the last missing file. All 635 changed tests, both engine profiles, cost lint and the 27 workflow cases in both modes passed.",
+      "log_sha256": "a7b21184fd9199f03f2e6a52ba819c6510b40d135a68e84670addf37a6c4efb2"
     }
   ],
   "logs": {
@@ -2840,6 +2848,15 @@
       "lines": 44654,
       "gzip_bytes": null,
       "cutId": "c68d40a7b3ff03beeda9da066705fbc2e7ced7e0a2d1ef841c621558397a6e9e",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "a7b21184fd9199f03f2e6a52ba819c6510b40d135a68e84670addf37a6c4efb2": {
+      "url": null,
+      "bytes": 84268026,
+      "lines": 45178,
+      "gzip_bytes": null,
+      "cutId": "89c2fe1f48bd44af91220d27a7f16c17cac7f882d466d2ac29b79e663ca4a1a8",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

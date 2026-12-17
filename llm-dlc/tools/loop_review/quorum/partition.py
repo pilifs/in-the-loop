@@ -22,14 +22,6 @@ def _tip(end):
     return dict(next=count, sha256=pin)
 
 
-def _reference(plan, count):
-    """Regenerate the unique logical prefix only at an export or a cold audit."""
-    reader = outbox.Journal(plan, reference=True)
-    for _ in range(count):
-        reader.apply(reader.proposal(reader.expected() if reader.pending else None))
-    return reader
-
-
 class Partition:
     """One event per frame. The store hashes whole frames, the engine hashes payloads."""
 
@@ -219,13 +211,14 @@ class Partition:
         return cls.restart(plan, stream, lambda: inventory)
 
     def packet(self, inventory):
-        self.missing(inventory)
-        count, pin = self.position
-        reader = _reference(self._plan, count)
-        frames = outbox.frames(self._plan, reader.events)
-        last = next(frames)
-        for raw in frames:
-            last = raw
-        if digest(last) != pin or self.done != reader.done or self.pending != reader.pending:
+        """Export the confirmed prefix even while the next append is unresolved."""
+        if self._engine:
+            return self._query({"Packet": inventory})
+        # The source reader already owns the verified logical prefix.
+        packet = self._reader.packet(inventory)
+        size = 0
+        for frame in outbox.frames(self._plan, packet["events"]):
+            size += len(frame)
+        if (digest(frame), frame[-64:].decode("ascii"), size) != (self._pin, self._parent, self._size):
             raise ValueError("logical inbox differs from engine journal")
-        return reader.packet(inventory)
+        return packet

@@ -1,7 +1,7 @@
 //! Narrow synchronous ABI for trusted local adapters. Selection indexes are immutable.
 //! A capture has a single append cursor and a consuming close.
 #![deny(unsafe_op_in_unsafe_fn)]
-use itl_engine::{bindings, budget, causal, continuity, cover, delivery, exchange, precedence, resources, timeout};
+use itl_engine::{bindings, budget, causal, continuity, cover, exchange, precedence, resources, timeout};
 use itl_engine::dependencies::{impact::Output, Error, Graph};
 use itl_engine::resources::{admissions, ledger, occupancy};
 use serde::Deserialize;
@@ -575,15 +575,7 @@ pub unsafe extern "C" fn itl_query_v1(
             }
             Operation::Cover(groups) => serde_json::to_vec(&cover::minimum(groups)).ok(),
             Operation::Failures(selection, focus, seed, runs, every, pin) => {
-                let (review, plan) = selection.into_replica()?;
-                let result = match (every, pin.as_deref()) {
-                    (true, pin) => delivery::experiment::repeated(
-                        &plan, focus, seed, runs, pin.map(|p| (review.as_str(), p)),
-                    ),
-                    (false, Some(pin)) => delivery::experiment::against(&plan, focus, seed, runs, &review, pin),
-                    (false, None) => delivery::experiment::run(&plan, focus, seed, runs),
-                }.map_err(|e| e.to_string());
-                serde_json::to_vec(&result).ok()
+                selection.simulate(focus, seed, runs, every, pin.as_deref())
             }
             Operation::Continuity(rows) => serde_json::to_vec(&continuity::gaps(&rows)).ok(),
             Operation::TurnContinuity(rows, offsets) => {

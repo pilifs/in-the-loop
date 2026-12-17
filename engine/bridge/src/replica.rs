@@ -18,6 +18,7 @@ pub enum Command {
     Stage(Option<Inventory>),
     Confirm(Head),
     Missing(Inventory),
+    Packet(Inventory),
     Checkpoint,
 }
 
@@ -92,20 +93,21 @@ enum Mode {
 }
 
 struct Driver {
-    review: String,
+    selection: super::inbox::Selection,
     plan: Plan,
     mode: Mode,
 }
 
 impl Replica {
     pub fn new(selection: super::inbox::Selection) -> Option<Self> {
-        let (review, plan) = selection.into_replica()?;
-        Some(Self(Mutex::new(Driver { review, plan, mode: Mode::New })))
+        let plan = selection.plan()?;
+        Some(Self(Mutex::new(Driver { selection, plan, mode: Mode::New })))
     }
 
     pub fn query(&self, command: Command) -> Option<Vec<u8>> {
         let mut driver = self.0.lock().ok()?;
-        let Driver { review, plan, mode } = &mut *driver;
+        let Driver { selection, plan, mode } = &mut *driver;
+        let review = &selection.review_sha256;
         if matches!(mode, Mode::New) {
             let writer = Conditional::new(identity(review), plan.clone()).ok()?;
             let remote = Head { next: 0, sha256: sha256_hex(writer.header()) };
@@ -118,6 +120,10 @@ impl Replica {
             Command::Position => {
                 let (done, issued) = writer.owner().delivery_position(position).ok()?;
                 serde_json::to_vec(&(&*remote, writer.head(), done, issued)).ok()
+            }
+            Command::Packet(outputs) => {
+                let events = writer.delivery_events(identity(review), remote, &outputs).ok()?;
+                selection.project(&events, &outputs)
             }
             Command::Checkpoint => {
                 if writer.proposal().is_some() { return None; }
@@ -152,7 +158,8 @@ impl Replica {
 
     pub fn read(&self, bytes: &[u8], command: Read) -> Option<Vec<u8>> {
         let mut driver = self.0.lock().ok()?;
-        let Driver { review, plan, mode } = &mut *driver;
+        let Driver { selection, plan, mode } = &mut *driver;
+        let review = &selection.review_sha256;
         match command {
             Read::Resolve(end, outputs) => {
                 let Mode::Active(writer, remote) = mode else { return None };

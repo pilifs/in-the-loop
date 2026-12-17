@@ -4,6 +4,33 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can a teammate recover between the two worker exits?
+
+**The simulated and observed deliveries for job 003296 matched at all three cuts.**
+The [three-peer rehearsal](../tools/loop_review/recovery.md#compare-a-repair-with-the-simulation) stopped a fresh process inside the hard link operation that published the fifteenth file.
+Another process recovered from the same 3,006-byte checkpoint and found only the sixteenth file missing.
+A separate restore on fresh local peers started from the intermediate packet, reused all 15 files, created one and reproduced the entire 122,030-byte journal.
+
+| Checked packet | Events | Acknowledged | Visible files | Outstanding group |
+|---|---:|---:|---:|---|
+| First interruption | 13 | 96 | 110 | 14 visible, 2 missing |
+| First repair | 13 | 96 | 111 | 15 visible, 1 missing |
+| Completed | 28 | 213 | 213 | None |
+
+The [first repair](../tools/loop_review/recovery.md#compare-a-repair-with-the-simulation) had digest `807240d19691f05387a5d1b502eddd0102f0cc21b2c5bd077b82a11ca26e29a8`.
+Both backends reproduced all three packets. An isolated zip reader with no network returned identical JSON for each comparison and marked the first two incomplete.
+In a one-request rehearsal the last file was already visible at interruption. Neither replacement created a file, and the two incomplete packets were identical.
+The peers shared one machine and the supervisor remained available. The import signature covers the historical review alone.
+
+The [compiled exporter](../../engine/src/delivery.rs) and the source reader agreed with an independent encoder on 5,205 packets across all 64 widths, including 768 staged writes and 1,191 checkpoint restores.
+Both refused 1,728 invalid inventories. Deliberately constructing new checkpoint pins around inconsistent payload heads or byte counts exposed two missing checks at export.
+The exporter now refuses those inputs as well as mismatched transport digests and pending identities. These controls supplied replacement pins deliberately.
+
+The median cost of `Partition.packet` for the first interruption dropped from 2.06 to 0.54 ms and for the full delivery from 3.48 to 0.94 ms.
+Issuing 213 generated requests one per batch with escaped job names took 1.87 ms to export, previously 9.44 ms.
+These are medians of three alternating process medians with two warmups and 21 timed exports per process on CPU 9 of the shared AMD Ryzen AI Max+ 395, Python 3.14.4 and rustc 1.99.1 release.
+The clocks cover an existing partition and in-memory inventory through a detached Python object. Disk reads, consensus and final JSON encoding were excluded.
+
 ## What if the replacement worker also disappears?
 
 **The [repeated interruption experiment](../tools/loop_review/recovery.md#interrupt-the-replacement-too) reproduced the original interrupted and completed packets for job 003296.**

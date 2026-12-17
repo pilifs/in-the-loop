@@ -5,6 +5,7 @@ pub mod chain;
 pub mod experiment;
 
 use crate::{At, Rule};
+use crate::journal::{Conditional, Head, Identity, Journal, Recovered};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
@@ -280,7 +281,7 @@ impl crate::journal::SingleFlight for Plan {
     }
 }
 
-impl<W: AsRef<crate::Owner<Plan>>> crate::journal::Recovered<Plan, W> {
+impl<W: AsRef<crate::Owner<Plan>>> Recovered<Plan, W> {
     /// Return only the missing committed effects after checking every
     /// observed output. Each slot needs its own independent inventory.
     pub fn missing(&self, run: u32, inventory: &Inventory)
@@ -297,5 +298,55 @@ impl<W: AsRef<crate::Owner<Plan>>> crate::journal::Recovered<Plan, W> {
         // not allocate a status vector for the entire future plan.
         Ok(self.requests(run).filter(|(_, item)| !inventory.contains_key(&item.0))
             .collect())
+    }
+}
+
+impl Recovered<Plan, Journal<Plan, Conditional<Plan>>> {
+    /// Reproduce a committed one-event-per-frame prefix independently of
+    /// any checkpoint used on restart. Verify the inventory and both the
+    /// payload head and the transport's whole-frame head before returning
+    /// the inputs. An in-flight proposal contributes nothing to this view.
+    /// This checks the supplied commitments, not the availability of the
+    /// original bytes. Audit those separately against the store.
+    pub fn delivery_events(
+        &self, id: Identity, remote: &Head, outputs: &Inventory,
+    ) -> std::io::Result<Vec<crate::Event<Input>>> {
+        use crate::journal::{sha256_hex, Store};
+        use std::io::{self, ErrorKind};
+
+        // Only the final transport checksum is needed. Earlier payloads
+        // contribute through the normal frame links.
+        struct Last<'a>(&'a mut Vec<u8>);
+        impl Store for Last<'_> {
+            fn persist(&mut self, frame: &[u8]) -> io::Result<()> {
+                self.0.clear();
+                self.0.extend_from_slice(frame);
+                Ok(())
+            }
+        }
+
+        let invalid = || io::Error::new(ErrorKind::InvalidData, "delivery projection differs");
+        let count = usize::try_from(remote.next).map_err(|_| invalid())?;
+        self.owner().delivery_position(count).map_err(|_| invalid())?;
+        self.missing(0, outputs).map_err(|_| invalid())?;
+        if id.slots != 1 { return Err(invalid()); }
+        let mut last = Vec::new();
+        let plan = &self.owner().rule;
+        let mut log = Journal::create(Last(&mut last), id, plan.clone())?.track_pending()?;
+        let mut events = Vec::with_capacity(count);
+        for offset in 0..remote.next {
+            let input = plan.next_input(log.owner().state(0).ok_or_else(invalid)?).map_err(|_| invalid())?;
+            let event = crate::Event { run: 0, input };
+            let (next, decisions) = log.commit(offset, std::slice::from_ref(&event))?;
+            if decisions != [Ok(())] { return Err(invalid()); }
+            log = next;
+            events.push(event);
+        }
+        if self.head() != log.head() || self.committed_bytes() != log.committed_bytes()
+            || !self.requests(0).eq(log.requests(0)) || sha256_hex(&last) != remote.sha256
+        {
+            return Err(invalid());
+        }
+        Ok(events)
     }
 }

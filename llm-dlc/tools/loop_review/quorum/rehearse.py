@@ -90,6 +90,7 @@ def arguments(parser):
     mode.add_argument("--recover", type=Path, help="restore a pinned journal on fresh peers and resume delivery")
     parser.add_argument("--expect-journal", metavar="SHA256", help="required journal digest for --recover")
     mode.add_argument("--save-cut", type=Path, help="save the interrupted delivery before reconciliation")
+    parser.add_argument("--save-repair", type=Path, help="save the same committed issue after the first replacement exits")
     parser.add_argument("--save-engine", type=Path, help="save the actual replicated frames with their plan header")
     parser.add_argument("--batch", type=int, help="notifications per transaction, 1 to 64 (default 16)")
     parser.add_argument("--jdk", type=Path, default=Path(JDK).expanduser())
@@ -97,7 +98,9 @@ def arguments(parser):
 
 
 def run(args):
-    outputs = [p.resolve() for p in (args.out, args.save_engine, args.save_cut) if p]
+    if args.recover and args.save_repair:
+        raise ValueError("--save-repair requires a new interruption")
+    outputs = [p.resolve() for p in (args.out, args.save_engine, args.save_cut, args.save_repair) if p]
     if len(outputs) != len(set(outputs)):
         raise ValueError("use separate output files for the journals")
     package = bundle.read(args.package)
@@ -123,11 +126,19 @@ def run(args):
     temp.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=temp) as folder:
         packet, cut, raw = exercise(plan, Path(folder), jdk, jars, backup)
+        repair = bundle.read(Path(folder) / "repair.json") if backup is None else None
     result = replay.verify(packet)
     if not result["complete"]:
         raise RuntimeError("incomplete recovery")
     prefix = replay.verify(cut)
     outbox.require_prefix(cut, packet)
+    if repair is not None:
+        middle = replay.verify(repair)
+        outbox.require_prefix(cut, repair)
+        outbox.require_prefix(repair, packet)
+        if (middle["events"] != prefix["events"]
+                or middle["outputs"] != min(prefix["outputs"] + 1, prefix["acknowledged"] + prefix["pending"])):
+            raise RuntimeError("unexpected journal progress during worker repair")
     pin = outbox.check_frames(io.BytesIO(raw), plan, packet["events"])
     if args.save_engine:
         files.put(args.save_engine, raw)
@@ -135,6 +146,9 @@ def run(args):
     if args.save_cut:
         files.put(args.save_cut, encode(cut) + b"\n")
         print("Interrupted journal ·", prefix["journalSha256"])
+    if args.save_repair:
+        files.put(args.save_repair, encode(repair) + b"\n")
+        print("First repair journal ·", middle["journalSha256"])
     files.put(args.out, encode(packet) + b"\n")
     print("Import publisher ·", evidence["publisher"])
     print("Recovered journal ·", result["journalSha256"])

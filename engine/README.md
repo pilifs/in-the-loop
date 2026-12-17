@@ -1515,7 +1515,7 @@ An empty list can mean that all outstanding requests are visible. Commit the cor
 Use a distinct sink namespace for each slot.
 
 The [inbox reader](../llm-dlc/tools/loop_review/recovery.md) applies this rule to a separate copy of recorded notifications.
-The Python adapter verifies v1 framing and computes each commitment from the original request bytes, including the file's final line feed.
+The [compiled adapter](bridge/src/inbox.rs) and the Python reference verify v1 framing and compute each commitment from the original request bytes, including the file's final line feed.
 It attributes the supplied inventory to the experiment alone.
 
 Use `next_action` on a committed owner with a complete inventory.
@@ -1525,10 +1525,12 @@ Replaying an imported batch containing both events can establish their logical o
 For a single sequence of successful alternating events, `Plan::proposal` and `inspect` project the next range and check the inventory using the count of already checked events.
 Always replay an untrusted prefix first. Rejected events also advance partition offsets, so an offset alone cannot serve as that count.
 
-The [seeded experiment](src/delivery/experiment.rs) runs an uninterrupted control, checks its restart and replays the same inputs up to each interruption.
-Both events in the selected batch are proposed from the actual inventory.
-Each trial compares all issued keys, orders, payloads and the final journal bytes against the control.
-The [script interface](../llm-dlc/tools/loop_review/recovery.md#simulate-worker-interruptions) can export the first cut and final journal for independent replay.
+The [seeded experiment](src/delivery/experiment.rs) replays an uninterrupted control before interrupting any worker.
+A single-batch trial starts at the checkpoint preceding the selected issue and rebuilds the earlier inventory from the plan.
+It checks request identities, the exact two successor frames, the entire sink and the settled state before sharing the rest of the control.
+`experiment::repeated` instead begins at the header, loses both the worker and its replacement in every batch and rotates its own checkpoint after each acknowledgement.
+The selected issue has two inventories, `visible` and `repair_cut`. The latter is a separate export, excluded from the summary encoding.
+The [script interface](../llm-dlc/tools/loop_review/recovery.md#compare-a-repair-with-the-simulation) checks the first repair against the independent reference and can save both inventories and the completed delivery.
 
 ### Verify several cuts of one delivery
 
@@ -1590,6 +1592,11 @@ A cold restart still checks every record from the beginning.
 The [three-peer exercise](../llm-dlc/tools/loop_review/recovery.md#exercise-the-cluster) now uses the [conditional writer](#commit-a-batch-to-an-external-store).
 Its logical exports still replay through the prepared cursor. The live experiment stages only the next frame.
 The [transport adapter](bridge/src/replica.rs) requires one accepted transition per child, an immutable header digest and a full inventory at reconciliation.
+To export a single-slot prefix, call `writer.delivery_events(id, &remote, &inventory)` on the recovered conditional writer.
+Supply the remote frame count and SHA-256 of the last whole frame, including the header for an empty history.
+This rebuilds the accepted inputs with the synchronous writer and checks the payload head, byte position, remote commitment and outstanding effects.
+Only the confirmed position can be exported. A staged issue or acknowledgement remains invisible.
+Recovery from a trusted checkpoint can skip earlier frames. Reproducing the export checks the expected commitments at the current position. Auditing the store still requires its actual bytes.
 For a complete export, `delivery::experiment::against` takes the stream name and SHA-256 of the entire binary journal.
 It verifies a synchronous control against that digest before checking every interruption against the control's bytes, effect keys and final state.
 

@@ -23,6 +23,10 @@ pub struct Report {
     pub conflicts: usize,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub repairs: Option<Repairs>,
+    /// Optional export at the same issue after losing the repairing
+    /// worker. Keep its inventory separate from the stable summary.
+    #[serde(skip)]
+    pub repair_cut: Option<Inventory>,
 }
 
 /// What the second replacement saw after the first one filled up to one hole.
@@ -147,6 +151,7 @@ impl Control {
 #[derive(Default)]
 struct Observed {
     visible: Option<Inventory>,
+    repaired: Option<Inventory>,
     reused: usize,
     repairs: Repairs,
 }
@@ -227,6 +232,9 @@ impl Worker<'_> {
                 publish(outputs, &expected[next])?;
                 visible |= 1 << next;
                 self.observed.repairs.restored += 1;
+            }
+            if export {
+                self.observed.repaired = Some(outputs.clone());
             }
             trial = trial.restart()?;
             holes = repair(&trial, outputs, expected, &cut.issued, visible)?;
@@ -329,7 +337,7 @@ fn compare(
         head: control.log.head().clone(), events: control.events,
         interrupted: selected * 2 + 1, visible: Inventory::new(),
         batches: vec![0; batches], absent: 0, lost: 0, reused: 0, missing: 0, duplicates: 0, conflicts: 0,
-        repairs: every.then(Repairs::default),
+        repairs: every.then(Repairs::default), repair_cut: None,
     };
     for (trial, outcome) in schedule.iter().zip(observations) {
         report.reused += outcome.reused;
@@ -351,6 +359,7 @@ fn compare(
         }
         if let Some(outputs) = outcome.visible {
             report.visible = outputs;
+            report.repair_cut = outcome.repaired;
         }
     }
     Ok(report)

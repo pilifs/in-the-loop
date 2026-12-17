@@ -122,7 +122,7 @@ out=$(mktemp -d "$TMPDIR/recovery.XXXXXXXX")
 systemd-run --user --scope -q -p MemoryMax=900M -p MemorySwapMax=0 timeout 55 \
   python3 "$tool" rehearse-inbox "$package" "$review" --publisher "$pin" \
   --batch 16 --save-cut "$out/before.json" --out "$out/recovered.json" \
-  --save-engine "$out/delivery.itl"
+  --save-repair "$out/repair.json" --save-engine "$out/delivery.itl"
 ```
 
 The [driver](quorum/driver.py) picks the first changed flag in job ID order or the middle supported observation if none changed.
@@ -130,9 +130,39 @@ It exercises these boundaries.
 
 1. Hand off the writer with both connections at the same position. Reject the old writer's proposal. Pause both followers. Wait for the new writer's proposal to appear in the leader's transaction log, kill the leader, discard both follower processes and restart those two from disk. The interrupted caller must report uncertainty. The prior prefix must be intact. The isolated proposal must be absent.
 2. Restore the third peer. Send the same request and leave the submitter's reply unread. A different peer must now report the committed request through a write fence. Kill the leader. The next leader must retain it, recognize an identical retry and reject different bytes at the same position.
-3. Exit the worker on either side of the selected file's hard link inside [immutable publication](../../../jobs/immutable.py). The second exit leaves the file visible, with acknowledgement outstanding. Reconcile the directory. Only missing outputs may be created. Sync the directory even when the last link was already visible. A different digest at an existing name stops recovery.
+3. Exit the worker on either side of the selected file's hard link inside [immutable publication](../../../jobs/immutable.py). The second exit leaves the file visible, with acknowledgement outstanding. Stop a replacement after its first new link, or before acknowledgement if everything was visible. Reconcile the directory in another fresh process. Only missing outputs may be created. Sync the directory even when the last link was already visible. A different digest at an existing name stops recovery.
 4. Kill the remaining follower. Wait for the acknowledgement bytes in the lone leader's log. The client must receive no success. Restore a majority, read the committed prefix again and check whether that exact acknowledgement made it. If absent, confirm the existing files before acknowledging them.
 5. Finish the remaining deliveries, kill all three peers and restart from disk. Read back the complete journal through each peer and compare it with the output directory.
+
+### Compare a repair with the simulation
+
+The new rehearsal always interrupts the replacement. Use `--save-repair` to keep that intermediate packet.
+It has the same events and head as `before.json`. Its inventory adds the earliest missing output, if any.
+Both replacements recover from the same independently pinned checkpoint and read the output directory for themselves.
+
+Repeat the experiment on the exact peer journal using the same package, proposal and width.
+Use the variables from the rehearsal above. The following comparisons include the trailing line feed.
+
+```sh
+ITL_ENGINE=rust python3 "$tool" simulate --failures --every-batch --seed 42 --runs 500 --batch 16 \
+  --inbox "$package" --publisher "$pin" --receipt "$review" --engine-journal "$out/delivery.itl" \
+  --save-cut "$out/predicted-before.json" --save-repair "$out/predicted-repair.json" \
+  --out "$out/predicted-end.json"
+cmp "$out/before.json" "$out/predicted-before.json"
+cmp "$out/repair.json" "$out/predicted-repair.json"
+cmp "$out/recovered.json" "$out/predicted-end.json"
+```
+
+Use the printed **First repair journal** digest independently with `verify --expect-journal`.
+The v3 simulation digest covers the schedule and summary. It retains its original encoding.
+Verify the repair against `--from-journal before.json`, then the completion against `--from-journal repair.json`.
+The repair is still incomplete and returns 1 even when the whole outstanding batch is visible.
+To [restore on new peers](#restore-on-fresh-peers), supply `repair.json` and its digest instead of the original cut.
+A restore uses the supplied interruption. Only a new rehearsal can export another first repair.
+
+In a checkout with the compiled engine, `outbox.interruptions(report, seed, runs, batch)` returns the summary, selected interruption, repair and completed packet.
+The older `outbox.simulate` returns its usual three values, including in repeated mode with `every_batch=True`.
+[Measured peer comparison](../../loops/getintheloop-north-star-2-results.md#can-a-teammate-recover-between-the-two-worker-exits)
 
 ## Hand off a writer
 
@@ -241,6 +271,9 @@ Use `ITL_ENGINE=python` to exercise the reference throughout.
 Both distinguish a pending request from an output that is visible and still awaiting acknowledgement.
 Missing notifications and open comparisons never become deliveries.
 Requests are ordered by numbered job ID, independently of actual dispatch times.
+The [compiled exporter](../../../engine/bridge/src/replica.rs) reproduces the successful prefix before translating the engine events into a numbered packet.
+It compares the remote and payload commitments, absolute byte count, outstanding effect identities and current inventory.
+The isolated experiment checks the actual peer frames separately with the Python encoder.
 The [adapter](quorum/Journal.java) commits one [engine frame](../../../engine/README.md#commit-a-batch-to-an-external-store) per ZooKeeper transaction.
 Each frame after the header holds one issue or acknowledgement. The engine checks its previous payload digest, offset, decision, effects and resulting state.
 ZooKeeper stores SHA-256 of each **whole frame** as the transport head. The frame itself ends in SHA-256 of the **payload**.

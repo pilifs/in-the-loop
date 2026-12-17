@@ -1,6 +1,7 @@
 //! Factory v1 numbering and JSON layout. Input comes from the trusted
 //! script's canonical encoder. Preserve nested request spellings verbatim.
-use itl_engine::delivery::{chain::{Chain, Record}, Inventory, Item, Plan};
+use itl_engine::delivery::{chain::{Chain, Record}, experiment, Input, Inventory, Item, Plan};
+use itl_engine::Event;
 use itl_engine::journal::sha256_hex;
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
@@ -10,7 +11,7 @@ const SCHEMA: &str = "factory-inbox-journal/v1";
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Selection {
-    review_sha256: String,
+    pub(super) review_sha256: String,
     batch: usize,
     requests: Vec<Box<RawValue>>,
 }
@@ -70,32 +71,112 @@ impl Selection {
         Some(items)
     }
 
-    pub fn into_replica(self) -> Option<(String, Plan)> {
+    pub fn plan(&self) -> Option<Plan> {
         super::digest(&self.review_sha256)?;
         let items = self.items()?;
         for item in &items {
             super::digest(&item.0)?;
         }
-        Some((self.review_sha256, Plan::new(self.batch, items).ok()?))
+        Plan::new(self.batch, items).ok()
+    }
+}
+
+// Nested request spellings (including escaped job names) must survive
+// both the per-event hash and the final packet byte for byte.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Export<'a> {
+    batch: usize,
+    events: Vec<&'a RawValue>,
+    head: &'a str,
+    outputs: &'a Inventory,
+    review_sha256: &'a str,
+    schema: &'static str,
+}
+
+fn packet<'a>(
+    review: &str, batch: usize, records: impl Iterator<Item = &'a [u8]>, head: &str, outputs: &Inventory,
+) -> Option<Vec<u8>> {
+    let events = records.map(serde_json::from_slice).collect::<Result<_, _>>().ok()?;
+    serde_json::to_vec(&Export {
+        batch, events, head, outputs, review_sha256: review, schema: SCHEMA,
+    }).ok()
+}
+
+impl Selection {
+    fn header(&self) -> Option<Vec<u8>> {
+        serde_json::to_vec(&(SCHEMA, &self.review_sha256, self.batch)).ok()
+    }
+
+    fn encode(&self, position: usize, previous: &str, record: Record<'_>) -> Option<Vec<u8>> {
+        match record {
+            Record::Issue(range) => serde_json::to_vec(&Issue {
+                position, previous, requests: self.requests.get(range)?,
+            }),
+            Record::Acknowledge(acknowledge) => serde_json::to_vec(&Ack {
+                acknowledge, position, previous,
+            }),
+        }.ok()
+    }
+
+    // Both callers supply an exact successful prefix under the plan
+    // derived from this same selection.
+    pub(super) fn project(&self, events: &[Event<Input>], outputs: &Inventory) -> Option<Vec<u8>> {
+        let mut head = sha256_hex(&self.header()?);
+        let mut records = Vec::with_capacity(events.len());
+        let mut issued = 0;
+        for event in events {
+            let record = match &event.input {
+                Input::Issue(items) => {
+                    let start = issued;
+                    issued += items.len();
+                    Record::Issue(start..issued)
+                }
+                Input::Acknowledge(outputs) => Record::Acknowledge(outputs),
+            };
+            let raw = self.encode(records.len() + 1, &head, record)?;
+            head = sha256_hex(&raw);
+            records.push(raw);
+        }
+        packet(&self.review_sha256, self.batch, records.iter().map(Vec::as_slice), &head, outputs)
+    }
+
+    pub fn simulate(&self, focus: usize, seed: u64, runs: usize, every: bool, pin: Option<&str>) -> Option<Vec<u8>> {
+        #[derive(Serialize)]
+        struct Answer<'a> {
+            #[serde(flatten)]
+            result: experiment::Report,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            repaired: Option<&'a RawValue>,
+        }
+        let plan = self.plan()?;
+        let review = &self.review_sha256;
+        let result = match (every, pin) {
+            (true, pin) => experiment::repeated(&plan, focus, seed, runs, pin.map(|p| (review.as_str(), p))),
+            (false, Some(pin)) => experiment::against(&plan, focus, seed, runs, review, pin),
+            (false, None) => experiment::run(&plan, focus, seed, runs),
+        };
+        let result = match result {
+            Ok(report) => report,
+            Err(e) => return serde_json::to_vec(&Err::<(), _>(e.to_string())).ok(),
+        };
+        let bytes;
+        let repaired = if every {
+            bytes = self.project(result.events.get(..result.interrupted)?, result.repair_cut.as_ref()?)?;
+            Some(serde_json::from_slice(&bytes).ok()?)
+        } else {
+            None
+        };
+        serde_json::to_vec(&Ok::<_, ()>(Answer { result, repaired })).ok()
     }
 }
 
 impl Review {
     pub fn prepare(selection: Selection) -> Option<Self> {
         let plan = Plan::new(selection.batch, selection.items()?).ok()?;
-        let Selection { review_sha256, batch, requests } = selection;
-        let header = serde_json::to_vec(&(SCHEMA, &review_sha256, batch)).ok()?;
-        let chain = Chain::new(plan, &header, |position, previous, row| {
-            match row {
-                Record::Issue(range) => serde_json::to_vec(&Issue {
-                    position, previous, requests: requests.get(range)?,
-                }),
-                Record::Acknowledge(acknowledge) => serde_json::to_vec(&Ack {
-                    acknowledge, position, previous,
-                }),
-            }.ok()
-        }).ok()?;
-        Some(Self { review_sha256, batch, chain })
+        let chain = Chain::new(plan, &selection.header()?,
+            |position, previous, row| selection.encode(position, previous, row)).ok()?;
+        Some(Self { review_sha256: selection.review_sha256, batch: selection.batch, chain })
     }
 
     pub fn check(&self, raw: &RawValue) -> Option<Vec<u8>> {
@@ -115,12 +196,13 @@ impl Review {
 
 // The fixed plan is private to this handle. No command accepts an event
 // count as proof of past commits. Only exact records can move the cursor.
-pub struct Follower(std::sync::Mutex<Chain>);
+pub struct Follower(std::sync::Mutex<Review>);
 
 #[derive(Deserialize)]
 pub enum Command<'a> {
     Position,
     Records,
+    Packet(Inventory),
     Pending,
     Delivered,
     Propose(Option<Inventory>),
@@ -131,15 +213,20 @@ pub enum Command<'a> {
 
 impl Follower {
     pub fn new(selection: Selection) -> Option<Self> {
-        Some(Self(std::sync::Mutex::new(Review::prepare(selection)?.chain)))
+        Some(Self(std::sync::Mutex::new(Review::prepare(selection)?)))
     }
 
     pub fn query(&self, op: Command<'_>) -> Option<Vec<u8>> {
-        let mut chain = self.0.lock().ok()?;
+        let mut review = self.0.lock().ok()?;
+        let Review { chain, batch, review_sha256 } = &mut *review;
         match op {
             Command::Position => serde_json::to_vec(&(
                 chain.head().next, &chain.head().sha256, chain.delivered().len(), chain.pending().len(),
             )),
+            Command::Packet(outputs) => {
+                chain.missing(&outputs).ok()?;
+                return packet(review_sha256, *batch, chain.records(), &chain.head().sha256, &outputs);
+            }
             Command::Records => {
                 // Already canonical and validated. Keep the exact original
                 // spelling, including escapes in non-ASCII job names.

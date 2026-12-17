@@ -717,6 +717,9 @@ The engine separately checks each payload commitment and the position of each de
 The driver publishes only missing committed files during recovery and syncs the directory before acknowledging the batch.
 A [checkpoint](llm-dlc/tools/loop_review/recovery.md#restart-from-an-outstanding-issue) binds a committed store position and engine payload digest to the pending snapshot.
 The driver supplies its pin separately to a fresh worker. The adapter streams fenced successors through Rust and checks the current output inventory before releasing the partition.
+The rehearsal interrupts the replacement on its first new link. A second process must recover from the original pin and discover the remaining files independently.
+[Packet export](engine/src/delivery.rs) reproduces the committed inputs and checks the inventory, pending identities, exact byte count and both the payload and transport digests.
+The [format adapter](engine/bridge/src/inbox.rs) encodes the numbered events, retaining the original request bytes.
 The full restart audit checks every frame from each peer against a separate Python reconstruction, which also serves the standalone reader.
 The [source codec](llm-dlc/tools/loop_review/journal.py) also frames offline turn histories. For deliveries it rebuilds each checked group from the original logical packet.
 [Rehearsal export](llm-dlc/tools/loop_review/recovery.md#check-the-replicated-frames) with `--save-engine` retains the header and exact replicated children.
@@ -727,6 +730,7 @@ The [engine](engine/src/delivery/experiment.rs) commits each issue and acknowled
 The engine first replays the complete control. A single interruption shares the unchanged suffix only after the exact frames, state, outstanding requests and inventory agree at acknowledgement.
 With [`--every-batch`](llm-dlc/tools/loop_review/recovery.md#interrupt-the-replacement-too), the worker and its replacement both exit in every batch. Each trial carries its own checkpoints and output directory forward.
 The simulation shares the replica adapter’s plan and file commitments. The script reproduces the event tape independently before exporting the selected interruption and recovered state as ordinary shadow journals.
+[`--save-repair`](llm-dlc/tools/loop_review/recovery.md#compare-a-repair-with-the-simulation) exports the intermediate inventory after the first replacement exits, in both a new rehearsal and the repeated simulation.
 These files alone cannot establish which experiment produced them or whether any external action occurred.
 The [package writer](llm-dlc/tools/loop_review/bundle.py) reproduces the complete original receipt before creating private openings and signing a numbered import.
 The same check applies to script calls and `loop.py pack`. A returned child must reproduce on the numbered evidence before the owner can restore its original job IDs.

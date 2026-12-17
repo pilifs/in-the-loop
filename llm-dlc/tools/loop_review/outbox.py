@@ -254,6 +254,8 @@ class Journal:
     def packet(self, inventory):
         with self._lock:
             outputs = inventory.copy()
+            if self._cursor:
+                return self._query({"Packet": outputs})
             self.reconcile(outputs)
             return dict(schema=SCHEMA, reviewSha256=self._plan["reviewSha256"], batch=self._plan["batch"],
                         events=self.events, head=self.head, outputs=outputs)
@@ -396,7 +398,14 @@ def _packets(selected, result):
 
 
 def simulate(report, seed, runs, batch, *, engine_journal=None, every_batch=False):
-    """Exercise a checked projection. No effects leave the memory store."""
+    """Return the summary, selected interruption and recovered journal."""
+    info, cut, _, final = interruptions(report, seed, runs, batch, engine_journal=engine_journal,
+                                       every_batch=every_batch)
+    return info, cut, final
+
+
+def interruptions(report, seed, runs, batch, *, engine_journal=None, every_batch=True):
+    """Return the report, interruption, optional first repair and completed journal."""
     from . import native
 
     if not native.library():
@@ -432,14 +441,25 @@ def simulate(report, seed, runs, batch, *, engine_journal=None, every_batch=Fals
             if check_frames(stream, selected, final["events"]) != pin:
                 raise ValueError("delivery journal changed during the experiment")
         info.update(schema="factory-delivery-simulation/v2", engineJournalSha256=pin)
+    repair = result.get("repaired")
     if every_batch:
+        # The independent reader established the exact event prefix. A
+        # replacement may add the next file, never another event or file.
+        through = min(index + 2, (index // batch + 1) * batch)
+        if encode(repair) != encode(dict(cut, outputs=dict(items(requests[:through])))):
+            raise ValueError("first repair differs from the interrupted delivery")
         info.update(schema="factory-delivery-simulation/v3", everyBatch=True, repairs=result["repairs"])
-    return info, cut, final
+    return info, cut, repair, final
 
 
 def run(args):
     from . import bundle, files
 
+    if args.save_repair and not args.every_batch:
+        raise ValueError("--save-repair requires --every-batch")
+    outputs = [p.resolve() for p in (args.save_cut, args.save_repair, args.out) if p]
+    if len(outputs) != len(set(outputs)):
+        raise ValueError("use separate files for the journals")
     if args.inbox:
         if not args.publisher:
             raise ValueError("--inbox needs a pinned --publisher")
@@ -450,19 +470,18 @@ def run(args):
         source = dict(kind="numbered review", manifestSha256=evidence["manifestSha256"],
                       publisher=evidence["publisher"], jobs=len(report["rows"]))
     else:
-        if args.publisher or args.receipt or args.out or args.save_cut or args.engine_journal:
+        if args.publisher or args.receipt or outputs or args.engine_journal:
             raise ValueError("publisher, receipt and journal output options require --inbox")
         report = _generated()
         source = dict(kind="generated", jobs=len(report["rows"]))
-    info, cut, final = simulate(report, args.seed, args.runs, args.batch if args.batch is not None else 16,
-                                engine_journal=args.engine_journal, every_batch=args.every_batch)
+    info, cut, repair, final = interruptions(
+        report, args.seed, args.runs, args.batch if args.batch is not None else 16,
+        engine_journal=args.engine_journal, every_batch=args.every_batch)
     info["source"] = source
     pin = digest(encode(info))
     if args.expect is not None and args.expect != pin:
         raise ValueError("simulation report differs from the supplied pin")
-    if args.save_cut and args.out and args.save_cut.resolve() == args.out.resolve():
-        raise ValueError("use separate files for the two journals")
-    for path, packet in ((args.save_cut, cut), (args.out, final)):
+    for path, packet in ((args.save_cut, cut), (args.save_repair, repair), (args.out, final)):
         if path:
             files.put(path, encode(packet) + b"\n")
     if args.json:
@@ -485,6 +504,8 @@ def run(args):
         label = "Selected" if args.every_batch else "First"
         print(f"{label} interruption at {info['focus']} · {info['visible']:,} outputs visible")
         print("Interrupted journal ·", info["interruptedSha256"])
+        if args.save_repair:
+            print("First repair journal ·", digest(encode(repair)))
         print("Recovered journal ·", info["recoveredSha256"])
         print("Simulation SHA-256", pin)
         print("All trials matched the control in memory. No external delivery was attempted.")
