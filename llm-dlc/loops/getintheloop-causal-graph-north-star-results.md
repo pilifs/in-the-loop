@@ -651,3 +651,26 @@ and checks every grouping, including all edit and claim memberships. Returning a
 Eleven warm reads gave medians of 38.72 ms for opening the private inventory, 2.38 ms to verify the original intervention and a further 157.78 ms for the study and saved result check.
 The median including all three was 198.99 ms. This excludes Git reconstruction, proof rule capture and browser rendering.
 The offline view agreed on all 31 options at widths 320, 390 and 1,190 pixels.
+
+## What can cross the Pulsar handoff?
+
+[Reproduce the draft](../../engine/python/README.md#draft-the-citations-with-the-final-review-held-back) with the historical answer held back.
+Before turn 16, snapshot `52080ade73ccb7f464481ff306be2f9bf9b88ada` had the earlier review, both registered plans and requests, and only the first result.
+The proposed rule checked equal claim registrations across the two plans, verified all 18 parent and fix observations against the earlier questions and kept their controls together.
+It reduced the 217,969-byte packet to a 14,540-byte handoff. The resumed process also needs the 49,026-byte worker packet.
+Both receipts bind identical 6,822-byte observation files. The execution files differ.
+
+The [reader](../../engine/python/citation_handoff.py) required the exact superseding request and fulfilled result, then changed only each side's citation.
+A separate final comparison matched all nine established qualified rows in order, including every field.
+The four open questions remain outside this rule. T2.13's first operation changed.
+The rule was designed after seeing the history. This is a retrospective reconstruction of the rows, with no independent evidence about model choice or scope beyond those rows.
+Both factory readers produced the same export. Citation inventory SHA-256 `22c92c20b13c47404a9f78a270304257a097e938640fd1491b3525f30dd0d3bb`.
+In separate folders with an empty executable path, the first stage saw only the earlier packet and the second took only the handoff and retry.
+Leaving the retry out of the check returned an explicit unknown. Changing the bytes and rebinding the output digest still failed the exact comparison.
+
+A disposable installation recorded seven original commands and a separate eighth draft.
+The first draft declared both file inputs and a dependency on an intervening session study.
+One checker declared only the draft file from that command. A second also declared a context dependency.
+Changing the intervening study reopened four commands. The eighth command used both files without that extra context.
+Matching its 14,090-byte draft restored only the file checker. The other three outcomes remained open.
+These declarations test the boundary. They do not attest to process isolation or reconstruct the contents of a conversation.

@@ -90,7 +90,61 @@ def sessions(h, report, result, keys, proof):
     return session, study
 
 
-def publication(*, page=False):
+def handoff(session, h):
+    """Read the earlier Git snapshot, worker return and held-out answer separately."""
+    import citation_handoff as cit
+    from loop_review.pinned import LocalTree
+
+    root = TOOLS.parents[1]
+    case, = {key.split("#")[0] for key in session["citations"]}
+    stamp = next(iter(session["citations"].values()))
+    if not all(s == stamp for s in session["citations"].values()):
+        raise ValueError("expected one shared return")
+    first, retry = stamp["previousJob"], stamp["job"]
+    a, b = (session["attempts"]["job/" + k] for k in (first, retry))
+    # A request position identifies the next session marker. Take its
+    # parent, before the subsequent session turns, as the handoff source.
+    turn = session["turns"][b["position"] - 1]
+    early = LocalTree(root, turn["commit"] + "^")
+    later = LocalTree(root, stamp["before"])
+    final = LocalTree(root, stamp["finish"])
+    def result(key):
+        return f"verification/results/{key[:4]}/{key[4:6]}/{key[6:8]}/{key}/result.json"
+    def observations(key):
+        return f"{case}/runs/{key}/observations.json"
+    review = case + "/review.json"
+    plans = [case + f"/plan-revisions/{i}.plan.json" for i in (1, 2)]
+    start = early.read_many([review, *plans, a["locator"], b["locator"],
+                             result(first), observations(first), result(retry), observations(retry)])
+    if (result(retry) in start or observations(retry) in start
+            or digest(start[review]) != stamp["beforeSha256"]
+            or digest(start[result(first)]) != h.nodes["job/" + first].sha256):
+        raise ValueError("unexpected evidence before return")
+    before = encode(dict(schema="itl-before-return/v1", case=case, review=start[review].decode(),
+                         plan=start[plans[0]].decode(), nextPlan=start[plans[1]].decode(),
+                         firstRequest=start[a["locator"]].decode(), request=start[b["locator"]].decode(),
+                         receipt=start[result(first)].decode(), observations=start[observations(first)].decode()))
+    ticket = cit.prepare(before)
+    arrived = later.read_many([result(retry), observations(retry), review])
+    if (arrived[review] != start[review] or digest(arrived[result(retry)]) != h.nodes["job/" + retry].sha256):
+        raise ValueError("different worker or earlier review")
+    returned = encode(dict(schema="itl-worker-return/v1", receipt=arrived[result(retry)].decode(),
+                           observations=arrived[observations(retry)].decode()))
+    draft = cit.resume(ticket, returned)
+    held = final.read_many([review])[review]
+    if digest(held) != stamp["finishSha256"]:
+        raise ValueError("different final review")
+    summary = cit.check(before, returned, held, draft)
+    if set(session["citations"]) != {case + "#" + q for q in summary["matched"]}:
+        raise ValueError("draft outside selected claims")
+    evidence = {"before.json": before, "return.json": returned, "final.json": held}
+    pins = dict(schema="itl-citation-check/v1", session=digest(encode(session)), snapshot=early.sha,
+                files={name: digest(data) for name, data in evidence.items()}, summary=summary)
+    evidence["citations.json"] = encode(pins)
+    return evidence, pins, len(ticket)
+
+
+def publication(*, page=False, include_handoff=False):
     start = perf_counter()
     facts, sha, data, pin = capture(paths.ROUND_REFERENCE)
     branch = proof_fork.review(data["proof"], stage="domain", generation=GENERATION, effort="medium")["branch"]
@@ -132,8 +186,16 @@ def publication(*, page=False):
             view = factory_page.section(history, [factory_page.snapshot("Shared conversation", result)],
                                         report, retained=counts.pop())
             view["sessions"] = factory_page.sessions(session, study)
-            return view, {"publication.json": history.export(), "session.json": encode(session),
-                          "partitions.json": encode(study)}
+            evidence = {"publication.json": history.export(), "session.json": encode(session),
+                        "partitions.json": encode(study)}
+            if include_handoff:
+                extra, pins, size = handoff(session, history)
+                evidence.update(extra)
+                view["handoff"] = dict(pins["summary"], pin=digest(extra["citations.json"]), size=size)
+                print("Citation inventory SHA-256", view["handoff"]["pin"])
+                print("Before SHA-256", pins["files"]["before.json"])
+                print("Return SHA-256", pins["files"]["return.json"])
+            return view, evidence
 
 
 def prices(pin):
@@ -265,7 +327,11 @@ def narrower(save=None, publication_view=None):
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--save", type=Path, help="save a private offline review, protective rule and comparisons in a new directory")
+    parser.add_argument("--handoff", action="store_true",
+                        help="also check a Pulsar citation draft using historical Git snapshots")
     options = parser.parse_args()
+    if options.handoff and not options.save:
+        parser.error("--handoff needs a new directory selected with --save")
     print("Factory reader", "Rust" if native.library() else "Python", "· product reader Rust + Python replay")
-    publication_view = publication(page=options.save is not None)
+    publication_view = publication(page=options.save is not None, include_handoff=options.handoff)
     narrower(options.save, publication_view)

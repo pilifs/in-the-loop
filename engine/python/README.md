@@ -542,6 +542,34 @@ Keep the page private. It includes case names, historical statements, dependency
 Rebuild it with the trusted local script to check its presentation against the original evidence.
 The [results](../../llm-dlc/loops/getintheloop-causal-graph-north-star-results.md) include coverage and the independent history pin.
 
+### Draft the citations with the final review held back
+
+To include the historical files, add `--handoff` to the factory export. This needs the local Git objects.
+Keep the printed pins independently. Start in the checkout root with three unused absolute paths in `review`, `first` and `later`.
+After export, [the handoff reader](citation_handoff.py) needs Python alone. Run each stage after setting its independent pins.
+
+```sh
+python3 engine/python/factory_review.py --handoff --save "$review"
+mkdir -m 700 "$first" "$later"
+cp "$review/before.json" "$first/"
+python3 engine/python/citation_handoff.py prepare "$first" --expect "$before"
+cp "$first/handoff.json" "$review/return.json" "$later/"
+python3 engine/python/citation_handoff.py resume "$later" --expect "$ticket" --response "$returned"
+python3 engine/python/citation_handoff.py check "$review" --expect "$citations" --draft "$later/draft.json"
+```
+
+Use the export's Before, Return and Citation inventory digests for `before`, `returned` and `citations`.
+Use the digest printed by `prepare` for `ticket`.
+To check a complete export without writing anything, run just the last command without `--draft` or its argument.
+
+The earlier snapshot has the first review, plans, requests and initial result. The retry was still pending.
+The handoff keeps the earlier established rows whose controls, predictions and observations can be checked.
+The rule requires an unchanged claim registration and exact observation bytes bound by the fulfilled retry.
+It substitutes just the two receipt references per row. A different output or missing control stops this draft.
+Only the last command compares the resulting rows with the actual review. The first-operation comparison covers the excluded questions.
+This deliberately narrow rule can reproduce a citation list. It cannot choose whether to publish it or infer a model's reasoning.
+The packet contains historical documents and worker records. Keep it private.
+
 ## Check a comparison on another machine
 
 Copy `history.json`, `original.json` and `proposal.json` privately.

@@ -341,6 +341,9 @@ Its [private review page](engine/python/factory_page.py) uses the shared offline
 The same export pins the publication inventory, session order, candidate effort edits, earlier citation and return positions in `session.json`.
 The [session reader](engine/python/session_review.py) replays the shared comparison and every two-session partition by repository, minimizing exposure within the requested adoption limit and citation constraint.
 The browser filters those checked results. Reconstructing the proposal references from source requires the factory importer.
+The optional `--handoff` export reads separate Git snapshots for the pre-edit review, returned observation and final review.
+The [citation rule](engine/python/citation_handoff.py) drafts receipt substitutions from the earlier questions and returned evidence.
+Only the checker compares against final qualified rows. `citations.json` binds the session, snapshot, three packets and expected comparison.
 For each improvement under a reopening limit the export checks the rule on the full cohort and saves the proposed guard and plan.
 The [standalone limit reader](engine/python/replay_limits.py) pins the inventory and repeats the grouped optimization and graph comparison without executing draft source.
 The [attempt order example](engine/python/review_order.py) builds choices from project reports and checked receipts. It compares elapsed times separately from the output files cited by qualified refutations.

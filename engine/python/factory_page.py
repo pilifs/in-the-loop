@@ -84,6 +84,13 @@ BODY = """
 <button id="rules">Budget alternatives</button><button id="limits">Set a limit</button></nav>
 <section id="intro"><div><div class="kicker" id="label"></div><h1 id="title"></h1><p id="lede"></p></div>
 <div id="visual"></div></section>
+<section id="packet" hidden>
+<div class="kicker">Checked handoff · Pulsar #25988</div>
+<h2 id="draftTitle"></h2>
+<div class="row" id="steps"></div>
+<p id="draftLimit"></p>
+<details><summary>Inspect the evidence boundary</summary><p id="draftEvidence"></p>
+<code id="draftPins"></code></details></section>
 <details id="sessions" hidden>
 <summary>Could two conversations keep the Pulsar review separate?</summary>
 <div class="split">
@@ -235,6 +242,10 @@ footer p{max-width:110ch}
  nav{display:grid;grid-template-columns:1.2fr 1.2fr 1fr;gap:3px}
  nav button{font-size:13px;text-align:center;padding:10px 0}
 }
+#packet{margin-bottom:12px;padding:18px 20px;background:#e6f1ed;border-radius:12px}
+#packet h2{font-size:21px}
+#steps{gap:8px;margin:14px 0}
+#steps span{font-size:14px;font-weight:550;background:white;padding:6px 11px;border-radius:6px}
 #sessions{margin:0 0 20px;padding:15px 20px;background:white;border:1px solid var(--line);border-radius:12px}
 #sessions>summary{color:var(--teal);font-weight:700}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin:20px 0 10px;color:var(--ink)}
@@ -324,6 +335,22 @@ limit.oninput=()=>setCap(Number(limit.value));
 amount.onchange=()=>setCap(Number(amount.value));
 get("limits").hidden=!data[1].limits;
 get("limits").onclick=()=>setCap(7);
+const packet=data[0].handoff;
+if(packet){
+  get("draftTitle").textContent=packet.matched.length+" citation rows reproduced without the intervening conversation";
+  const steps=get("steps");
+  add(steps,"span",fmt(packet.size)+" bytes from the earlier review");
+  add(steps,"b","+");add(steps,"span","Retry receipt and observations");
+  add(steps,"b","→");add(steps,"span","Draft matches final rows");
+  get("draftLimit").textContent="The draft changes only the cited file on each side. "+packet.outside.length+
+    " questions remain outside the rule. The first operation changed for "+packet.changedOperation.join(", ")+
+    ". Reproducing a draft does not establish what a reviewer would choose.";
+  get("draftEvidence").textContent="The earlier review, both plans and the retry request were available before turn 16. "+
+    "The retry returned at turn 18. Both workers bound the same observation bytes. Only the final check reads the later review. "+
+    "Matched "+packet.matched.join(", ")+". Outside the rule "+packet.outside.join(", ")+".";
+  get("draftPins").textContent=[["Citation inventory",packet.pin],["Observations",packet.observations],
+    ["Handoff",packet.handoff],["Draft",packet.draft]].map(([label,pin])=>label+"  "+pin).join(String.fromCharCode(10));
+}
 const sessions=data[0].sessions;
 function showSplit(index) {
   const {policies,turns,before,pin,protect}=sessions;
@@ -372,6 +399,7 @@ if(sessions){
   pick.onchange=()=>showSplit(Number(pick.value));showSplit(best);
 }
 function draw(which,choice,keep=false) {
+  get("packet").hidden=!!which||!packet;
   get("sessions").hidden=!!which||!sessions;
   const previous=keep?selected:null;
   tab=which;section=data[which?1:0];view=which===2?limitView(choice):section.choices[choice];
