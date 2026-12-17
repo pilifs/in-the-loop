@@ -4,6 +4,21 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How much of an event must be decoded to check its spelling?
+
+**The [Rust reader](../../engine/README.md#borrow-exact-fields-from-canonical-records) checked 8,801,839 bytes in 11.68 ms.**
+It returned three field spans from a batch of 131,072 generated readings without building a value tree.
+A damaged final reading prevented even an unrelated sequence lookup.
+
+Two differential runs checked 1,466,692 inputs, including malformed near misses, Unicode escapes, code point order, binary64 ties and long integers.
+Python 3.14.4 decoded and re-encoded each input with the review encoder and the interpreter’s integer digit cap disabled.
+All 1,466,464 in-range decisions agreed. Another 228 exceeded the scanner’s nesting bound and returned no values.
+This is a byte-format check. A valid encoding alone says nothing about the signer or the truth of the observation.
+
+The [example](../../engine/examples/canonical.rs) ran with rustc 1.99.1 release on CPU 6 of the shared AMD Ryzen AI Max+ 395.
+The timing is the median of three process medians, each with one warmup and eleven measured scans of the same in-memory input.
+Maximum process RSS was 11,044 KiB including the input. The measurement excludes generation, hashing, signatures and replay.
+
 ## Can a faster reader preserve the original offline reviews?
 
 **Reconstructing the signed journal from the page and reference fell from 117.77 ms to 35.05 ms.**

@@ -1288,6 +1288,35 @@ Both print the digest of the same ordered summaries. Import and the native reade
 
 To measure a prepared batch, call `Sweep.compare` repeatedly with complete policies. The command additionally checks a sample by full replay and hashes the complete comparison.
 
+### Borrow exact fields from canonical records
+
+[canonical::select](src/canonical.rs) checks one compact JSON value and returns views into the original input.
+It visits every field once, including values outside the selection. A duplicate key or malformed sibling invalidates the entire result.
+
+```rust
+use itl_engine::canonical::select;
+let raw = br#"{"body":{"event":[1,1.0,true],"previous":null},"sequence":0}"#;
+let [Some(body), Some(event), Some(previous)] =
+    select(raw, [&["body"], &["body", "event"], &["body", "previous"]]).unwrap()
+else { panic!("missing required field") };
+assert_eq!(body.members, Some(2));
+assert_eq!(event.bytes, b"[1,1.0,true]");
+assert_eq!(previous.bytes, b"null");
+```
+
+Use an empty path for the root. A missing path returns `None`. Paths descend through objects only.
+The index holds up to 64 paths and bounds nesting at 128 containers. No data leaves the reader on a limit error.
+The caller still checks the schema, signature and prior commitment before acting on a selected value.
+
+The [review encoder](../llm-dlc/tools/loop_review/__init__.py) sorts decoded keys by Unicode code point.
+It uses compact ASCII JSON with short escapes, lowercase UTF-16 escapes outside printable ASCII and no optional escapes or whitespace.
+Numbers preserve the distinction between integers and finite binary64, including negative floating zero.
+The scanner compares integer digits directly. It checks floats against the shortest round-trip spelling, using signed exponents with at least two digits below 1e-4 and from 1e16 in magnitude.
+The host can impose further resource limits when decoding a value, including a maximum integer length.
+
+Run `cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example canonical` for a generated batch of readings.
+The example also damages the last observation while selecting only the sequence number.
+
 ### Follow signed exchanges
 
 [Exchange plans](src/exchange.rs) specify the attempt count, rounds per attempt and whether successful attempts must also supply a report.

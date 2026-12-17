@@ -9,6 +9,7 @@ pub use branch::{Branch, ComparisonError};
 
 pub mod bindings;
 pub mod budget;
+pub mod canonical;
 pub mod causal;
 pub mod conditional;
 pub mod continuity;

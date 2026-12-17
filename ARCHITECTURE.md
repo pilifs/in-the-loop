@@ -355,6 +355,8 @@ With [optional poll recording](jobs/README.md#observe-an-earlier-threshold), the
 The [time review](llm-dlc/tools/loop_review/progress.md#open-the-first-missing-measurement) reports the first unsupported request and blocks later changed steps of that job.
 The runner reads queue timing separately from `Runner.finish_result`, which derives usage, attention and outcome from supplied observations.
 A recorded zero-second string bypasses the raw step rule as it does in the runner. The generated numeric-zero control still calls that raw rule.
+The [canonical JSON reader](engine/src/canonical.rs) checks complete record bytes while selecting exact values by object path.
+It keeps the original number types, checks decoded key order and bounds nesting before returning borrowed spans.
 The [Python adapter](llm-dlc/tools/loop_review/native.py) loads the checkout's [in-process bridge](engine/bridge/src/lib.rs) and checks its source fingerprint before using it.
 The optional turn observer and the offline verifier use the same [stream transition](engine/src/stream.rs).
 The factory retains live scheduling, process control and all external actions.

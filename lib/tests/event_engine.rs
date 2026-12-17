@@ -5513,3 +5513,63 @@ fn writer_records_reject_damage_foreign_registrations_and_generation_wrap() {
         assert!(Record::open(&header, &row(at, Some(Grant(generation, stamp.clone())))).is_err());
     }
 }
+
+#[test]
+fn canonical_paths_borrow_intact_values_and_check_unselected_siblings() {
+    use canonical::select;
+    let input = br#"{"":{"n":null},"a":[{"n":1}],"b":false,"\u00e9":{"\ud83d\ude00":[0,0.0,-0.0]}}"#;
+    let paths: [&[&str]; 7] = [&[], &["", "n"], &["a", "n"], &["b"], &["é", "😀"], &["é"], &["n"]];
+    let found = select(input, paths).unwrap();
+    for value in found.iter().flatten() {
+        let (a, b) = value.span();
+        assert!(std::ptr::eq(value.bytes, &input[a..b]));
+    }
+    assert_eq!(found[0].unwrap().members, Some(4));
+    assert_eq!(found[1].unwrap().bytes, b"null");
+    assert!(found[2].is_none());
+    assert_eq!(found[3].unwrap().bytes, b"false");
+    assert_eq!(found[4].unwrap().bytes, b"[0,0.0,-0.0]");
+    assert_eq!(found[5].unwrap().members, Some(1));
+    assert!(found[6].is_none());
+    assert_eq!(select(input, [&["b"][..]; 64]).unwrap(), [found[3]; 64]);
+    assert_eq!(select(input, [&[]; 65]), Err(canonical::Error::TooManyPaths));
+    for end in 0..input.len() {
+        assert!(select(&input[..end], [&["b"]]).is_err());
+    }
+    for bad in [r#"{"a":0,"b":1,"b":2}"#, r#"{"a":0,"b":[,]}"#, r#"{"a":0 }"#, r#"{"a":0}{}"#,
+                r#"{"a":0,"b":{"c":1,"b":2}}"#, r#"{"a":0,"b":"\u0061"}"#] {
+        assert_eq!(select(bad.as_bytes(), [&["a"]]), Err(canonical::Error::Invalid));
+    }
+    for depth in [128, 129, 100000] {
+        let input = format!("{}0{}", "[".repeat(depth), "]".repeat(depth));
+        let result = select(input.as_bytes(), []);
+        assert_eq!(result, if depth == 128 { Ok([]) } else { Err(canonical::Error::Depth) });
+    }
+}
+
+#[test]
+fn canonical_order_follows_decoded_code_points_and_short_escapes() {
+    for valid in [r#"{"\u0000":0,"\b":1,"\t":2,"\n":3,"\u000b":4,"\f":5,"\r":6}"#,
+                  r#"{"\"":0,"/":1,"A":2,"\\":3,"\u007f":4}"#,
+                  r#"{"\ud800":0,"\udc00":1,"\ue000":2,"\ud800\udc00":3}"#] {
+        assert!(canonical::select(valid.as_bytes(), []).is_ok(), "{valid}");
+    }
+    for bad in [r#"{"\ud800\udc00":1,"\ue000":2}"#, r#"{"\n":1,"\b":2}"#, r#"{"\\":1,"A":2}"#,
+                r#""\/""#, r#""\u000a""#, r#""\u0022""#, r#""\u00AF""#, r#""é""#, "\"\x7f\""] {
+        assert!(canonical::select(bad.as_bytes(), []).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn canonical_json_retains_integer_types_and_binary64_ties() {
+    for valid in ["1", "1.0", "0", "-0.0", "-5e-324", "0.0001", "-1e-05", "1.234e-05",
+                  "1e-06", "1e+16", "2208810334574436.2", "-1.7976931348623157e+308",
+                  "18446744073709551616000000000000"] {
+        assert!(canonical::select(valid.as_bytes(), []).is_ok(), "{valid}");
+    }
+    for bad in ["-0", "-00.0", "01", "00.01", ".1", "1.", "1.00", "1e0", "1.0e+16", "1e16",
+                "1e-5", "1e-6", "0.00001", "-0.00001", "1e-324", "1e+309", "2208810334574436.3",
+                "1e-000000000000000000000006", "Infinity", "NaN", "1e", "1+", "--1"] {
+        assert!(canonical::select(bad.as_bytes(), []).is_err(), "{bad}");
+    }
+}
