@@ -1381,7 +1381,7 @@ class FreshRequest:
             cmd.extend(["--output", output])
         return [*cmd, "--", *args]
 
-    def status(self, request=None, *, at=None, directory=None):
+    def status(self, request=None, *, at=None, directory=None, budget=None):
         """Check a file or this in-memory request against a journal prefix."""
         h = self.plan.original.history
         source = ["--request-stdin"] if request is None else ["--request", request]
@@ -1392,6 +1392,10 @@ class FreshRequest:
             args.extend(["--offline", directory])
         if at is not None:
             args.extend(["--at", _name(at)])
+        if budget is not None:
+            if type(budget) is not int or not 0 <= budget < 2**64:
+                raise ValueError("expected a nonnegative 64-bit budget")
+            args.extend(["--budget", str(budget)])
         raw = self.receipt() if request is None else None
         data = json.loads(subprocess.check_output(args, input=raw))
         if (data.get("schema") != "itl-fresh-status/v1" or "interim" not in data or data["request"] != self.pin
@@ -1402,9 +1406,12 @@ class FreshRequest:
 
     def progress(self, request=None, *, at=None, directory=None):
         """Recheck the entire proposal with just the attempts recorded so far."""
+        status = self.status(request, at=at, directory=directory)
+        return self._progress(status, directory)
+
+    def _progress(self, status, directory):
         h = self.plan.original.history
         plan = h.check(self.plan.receipt(), expected=self.plan.question)
-        status = self.status(request, at=at, directory=directory)
         rows = status["starts"]
         end = status["revision"]
         if any(row["state"] == "conflict" for row in rows):
@@ -1434,6 +1441,22 @@ class FreshRequest:
         result = self.progress(request, at=_name(at), directory=directory)
         if result.receipt() != raw:
             raise ValueError("experiment progress differs from replay")
+        return result
+
+    def plan_next(self, budget, *, at=None, directory=None):
+        """Maximize the number of additional protected outcomes under a
+        remaining budget. Assume the selected inputs and matches succeed.
+        """
+        if budget is None:
+            raise ValueError("supply a remaining budget")
+        status = self.status(at=at, directory=directory, budget=budget)
+        progress = self._progress(status, directory)
+        return _next_experiments(self.plan, progress, budget, status["proposal"])
+
+    def check_next(self, raw, *, budget, at, directory=None):
+        result = self.plan_next(budget, at=_name(at), directory=directory)
+        if result.receipt() != raw:
+            raise ValueError("experiment proposal differs from replay")
         return result
 
     def observe(self, *, at=None, directory=None):
@@ -1489,6 +1512,135 @@ class FreshProgress:
                             starts=[asdict(s) for s in self.starts.values()], restored=self.restored,
                             before=sha256(self.before.receipt()).hexdigest(),
                             after=sha256(self.after.receipt()).hexdigest()))
+
+
+@dataclass(frozen=True)
+class Requirements:
+    """All new starts, the narrower set of required matches, and any barriers."""
+    starts: tuple[str, ...]
+    matches: tuple[str, ...]
+    blocked: tuple[tuple[str, str], ...]
+
+
+@dataclass(frozen=True)
+class NextExperiments:
+    """One conditional optimum, using original turn IDs throughout."""
+    progress: FreshProgress
+    budget: int
+    cost: int
+    minimum_for_gain: int | None
+    curve: tuple[tuple[int, int], ...]
+    selected: tuple[str, ...]
+    ready: tuple[str, ...]
+    potential: tuple[str, ...]
+    needs: MappingProxyType
+
+    def _proposal(self):
+        return dict(budget=self.budget, cost=self.cost, minimum_for_gain=self.minimum_for_gain,
+                    curve=self.curve, selected=self.selected, ready=self.ready,
+                    potential=self.potential, needs={k: asdict(v) for k, v in self.needs.items()})
+
+    def receipt(self):
+        return _encode(dict(schema="itl-next-experiments/v1", request=self.progress.request,
+                            revision=self.progress.revision, progress=sha256(self.progress.receipt()).hexdigest(),
+                            **self._proposal()))
+
+
+def _next_experiments(plan, progress, budget, proposal):
+    """Reconstruct the work from the returned comparison, independently
+    of the planner's launch graph, claimed gains and prerequisite lists.
+    """
+    h = plan.original.history
+    changed = set(progress.after.changed)
+    pending = set(progress.outstanding)
+    starts = set(plan.starts)
+    files = {"bytes/" + k: k for k in starts}
+    # Collapse single paths and joins that lead back to the same source.
+    # Thousands of protected checks in one chain then share the traversal.
+    source, joins = {}, {}
+    for key in h._order:
+        if key not in progress.after.affected:
+            continue
+        if key in changed or key in files:
+            source[key] = key
+            continue
+        causes = {source[p] for p in h.nodes[key].needs if p in source}
+        if len(causes) == 1:
+            source[key] = causes.pop()
+        else:
+            source[key] = key
+            joins[key] = causes
+    deps = {k: tuple((p, key.startswith("bytes/")) for key in plan._retained(k)
+                     if (p := key.removeprefix("bytes/").removeprefix("receipt/")) in starts)
+            for k in pending}
+
+    def trace(claim):
+        matches, required, blocked = set(), set(), set()
+
+        def returned(turn, *, match=False, file=False):
+            row = progress.starts[turn]
+            if row.outcome == "null":
+                blocked.add((turn, "unconfirmed attempt"))
+            elif row.support != "independent":
+                blocked.add((turn, row.support))
+            elif (match or file) and row.output not in ("same", "different"):
+                blocked.add((turn, "missing output"))
+            elif match and row.output == "different":
+                blocked.add((turn, "different output"))
+
+        # Follow only unresolved paths. Each planned producer is a
+        # direct edit, so every encountered file is independently needed.
+        todo = [source[k] for k in h.claims[claim].needs if k in source]
+        seen = set()
+        while todo:
+            key = todo.pop()
+            if key in seen:
+                continue
+            seen.add(key)
+            if key in changed:
+                blocked.add((key, "direct dependency"))
+            elif key in files:
+                turn = files[key]
+                if turn in pending:
+                    matches.add(turn)
+                else:
+                    returned(turn, match=True)
+            else:
+                todo.extend(joins[key])
+        # Paying for a producer does not require its file to match
+        # when only a downstream comparison uses the new file.
+        todo = list(matches)
+        while todo:
+            turn = todo.pop()
+            if turn in required:
+                continue
+            required.add(turn)
+            for prior, file in deps[turn]:
+                if prior in pending:
+                    todo.append(prior)
+                else:
+                    returned(prior, file=file)
+        return Requirements(tuple(sorted(required)), tuple(sorted(matches)), tuple(sorted(blocked)))
+
+    needs = {k: trace(k) for k in plan.preserve}
+    prices = dict(plan.costs)
+    eligible = {k: row.starts for k, row in needs.items() if row.starts and not row.blocked}
+    minimum = min((sum(prices[k] for k in row) for row in eligible.values()), default=None)
+    curve = _spending_curve(((row, 1) for row in eligible.values()), budget, prices)
+    chosen = set(proposal["selected"])
+    if not chosen <= pending:
+        raise ValueError("a proposed experiment already has a recorded attempt")
+    potential = tuple(k for k, row in eligible.items() if chosen.issuperset(row))
+    actions = {t for k in potential for t in needs[k].starts}
+    cost = sum(prices[k] for k in actions)
+    if actions != chosen or curve[-1] != (cost, len(potential)):
+        raise ValueError("proposed starts miss the budget optimum")
+    selected = tuple(k for k in plan.starts if k in actions)
+    ready = tuple(k for k in selected if all(p not in pending for p, _ in deps[k]))
+    result = NextExperiments(progress, budget, cost, minimum, curve, selected, ready, potential, MappingProxyType(needs))
+    if _encode(result._proposal()) != _encode(proposal):
+        raise ValueError("experiment budget differs from replay")
+    return result
 
 
 @dataclass(frozen=True)
@@ -1722,14 +1874,29 @@ def _curve(history, groups, limit):
                     row.append(i)
                 mask -= bit
 
+    return _spending_curve(((tuple(row), len(group)) for group, row in zip(groups, rows, strict=True)), limit)
+
+
+def _spending_curve(items, limit, prices=None):
+    """Independently check each improvement, counting shared costs once."""
+    def charge(keys):
+        return len(keys) if prices is None else sum(prices[k] for k in keys)
     blocks = defaultdict(int)
-    for group, row in zip(groups, rows, strict=True):
-        if len(row) <= limit:
-            blocks[tuple(row)] += len(group)
+    for row, value in items:
+        if charge(row) <= limit:
+            blocks[row] += value
     if all(len(row) <= 1 for row in blocks):
-        from itertools import accumulate
-        free = blocks.pop((), 0)
-        return tuple(enumerate(accumulate(sorted(blocks.values(), reverse=True)[:limit], initial=free)))
+        paid = [(charge(row), -n) for row, n in blocks.items() if row]
+        if len({c for c, _ in paid}) <= 1 or len({n for _, n in paid}) <= 1:
+            spent, value = 0, blocks.get((), 0)
+            curve = [(spent, value)]
+            for price, negative in sorted(paid):
+                spent += price
+                if spent > limit:
+                    break
+                value -= negative
+                curve.append((spent, value))
+            return tuple(curve)
     last = {claim: row for row in sorted(blocks) for claim in row}
     states = {(0, frozenset()): 0}
     for row, value in sorted(blocks.items()):
@@ -1739,11 +1906,15 @@ def _curve(history, groups, limit):
         for (spent, retained), score in states.items():
             without = spent, retained - finished
             new[without] = max(new.get(without, 0), score)
-            cost = spent + len(hits - retained)
+            cost = spent + charge(hits - retained)
             if cost <= limit:
                 taking = cost, (retained | hits) - finished
                 new[taking] = max(new.get(taking, 0), score + value)
-        states = new
+        best = {}
+        states = {}
+        for key in sorted(new, key=lambda state: state[0]):
+            if new[key] > best.get(key[1], -1):
+                states[key] = best[key[1]] = new[key]
     curve = []
     for (cost, _), benefit in sorted(states.items()):
         if not curve or curve[-1][1] < benefit:

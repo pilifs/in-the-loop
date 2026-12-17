@@ -218,6 +218,28 @@ A successful comparison here still leaves the original citation open. Neither ci
   Run only a command you chose. The guard checks local declarations and the request pin within [one intact history](#give-an-attempt-a-name-before-launch).
   A new local session cannot establish isolation inside another service.
 
+### What should we run next?
+
+Ask before the first launch and again as results arrive. Give the number of units **left to spend**.
+Each new attempt uses its original price, one unit for a request prepared in the CLI.
+
+```sh
+itl impact --request "$file" "$pin" --budget 2
+itl impact --request "$file" "$pin" --budget 2 --status --json
+```
+
+The first line of the review counts what has support today. The proposal then shows how many more
+protected outcomes could regain support if the required files match. A direct use of a decision,
+like the citation above, remains open even with an unlimited budget. A file-only check can recover.
+
+* **Consider next** lists selected attempts whose prerequisites have returned. **After prerequisites**
+  lists the remaining selected work. Check the inputs with `--status` and decide separately whether to run anything.
+* A prerequisite counts once across all checks. Its file may differ if a later check needs only the downstream output to match.
+  A missing required file or an unconfirmed attempt blocks that path. Never repeat a recorded attempt.
+* JSON `proposal` uses original turn IDs. Look up the corresponding invocation IDs in `starts`.
+  The [Python client](../python/README.md#which-experiments-fit-the-remaining-budget) can verify the proposal and each price point offline.
+  A conflicting ID leaves both `interim` and `proposal` null.
+
 ### Did the fresh start keep the required inputs?
 
 After the three commands above, keep the request and leave out the middle turn.

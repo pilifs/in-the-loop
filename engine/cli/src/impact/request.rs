@@ -5,6 +5,8 @@ use itl_engine::{journal::{sha256_hex, History}, sha256};
 use itl_standard::{workflow::{FreshInputs, TrialWindow}, Archive, Outcome};
 use std::{collections::BTreeSet, fs::File, io::Write, os::unix::fs::OpenOptionsExt, path::Path};
 
+mod budget;
+
 const SCHEMA: &str = "itl-fresh-request/v1";
 
 // Field order is the canonical JSON order shared with the Python client.
@@ -201,8 +203,10 @@ impl Request {
     // Leave every proposed cut in the intervention, even if the
     // corresponding attempt has not started. Only returned evidence can
     // close a path. This is never a receipt for the entire experiment.
-    fn interim(&self, window: TrialWindow, starts: &[Progress]) -> Result<Option<Interim>> {
-        if starts.iter().any(|s| s.state == "conflict") { return Ok(None); }
+    fn interim(
+        &self, window: TrialWindow, starts: &[Progress], budget: Option<u64>,
+    ) -> Result<(Option<Interim>, Option<budget::Proposal>)> {
+        if starts.iter().any(|s| s.state == "conflict") { return Ok((None, None)); }
         let mut changed = self.changed.clone();
         changed.extend(self.attempts.iter().map(|&(turn, _)| turn));
         let recorded: BTreeMap<_, _> = starts.iter().filter(|s| s.state == "recorded")
@@ -217,20 +221,24 @@ impl Request {
             super::attach(t, checks)
         };
         w.steps.extend(evidence);
-        let result = super::compare(w, &changed, &[], trial, &super::Policy::default(), &[])?;
-        Ok(Some(Interim { total: result.total, reopened: result.affected, incomplete: result.incomplete,
-            restored: result.trial.map(|t| t.restored).unwrap_or_default() }))
+        let result = super::compare(&w, &changed, &[], trial, &super::Policy::default(), &[])?;
+        let proposal = budget.map(|n| self.allocate(&w, starts, &result, n)).transpose()?;
+        Ok((Some(Interim { total: result.total, reopened: result.affected, incomplete: result.incomplete,
+            restored: result.trial.map(|t| t.restored).unwrap_or_default() }), proposal))
     }
 
     pub(super) fn status(
-        mut self, history: &History<Archive>, head: &str, pin: &str, json: bool,
+        mut self, history: &History<Archive>, head: &str, pin: &str, json: bool, budget: Option<u64>,
+        show_starts: bool,
     ) -> Result<()> {
         let window = TrialWindow::read(history, &self.parent, head)?;
         let starts = self.progress(history, window.parent(), window.later(), pin)?;
-        let interim = self.interim(window, &starts)?;
+        let (interim, proposal) = self.interim(window, &starts, budget)?;
         if json {
-            println!("{}", serde_json::json!({"schema":"itl-fresh-status/v1", "request":pin,
-                "parent":self.parent, "revision":head, "starts":starts, "interim":interim}));
+            let mut data = serde_json::json!({"schema":"itl-fresh-status/v1", "request":pin,
+                "parent":self.parent, "revision":head, "starts":starts, "interim":interim});
+            if budget.is_some() { data["proposal"] = serde_json::to_value(proposal)?; }
+            println!("{data}");
         } else {
             println!("Experiment {pin} · observed at {head}");
             if let Some(review) = interim {
@@ -242,6 +250,13 @@ impl Request {
                 for id in review.restored { println!("  restored  {id}"); }
             } else {
                 println!("Conflicting attempt · interim comparison unavailable");
+            }
+            if let Some(plan) = proposal {
+                plan.print(&starts, &self.costs);
+                if !show_starts {
+                    println!("No commands ran. Add --status to inspect every attempt and its inputs.");
+                    return Ok(());
+                }
             }
             for s in starts {
                 let outcome = match (s.state, s.outcome) {

@@ -1,5 +1,5 @@
-//! Choose whole groups of edits under a hard cap on reopened claims.
-//! The same claim may be reached by several groups. Its cost is one.
+//! Optimize joint work under a hard cap. Pay once for a shared consequence
+//! of several edits or a shared prerequisite of several outcomes.
 //! This can select points no linear price supports (see super::closure).
 use super::Graph;
 use std::collections::BTreeMap;
@@ -27,6 +27,7 @@ pub struct Answer {
 pub enum Error {
     Graph(super::Error),
     EmptyGroup,
+    ZeroPrice,
     Repeated(u32),
     ReachLimit,
     SearchLimit,
@@ -55,86 +56,150 @@ impl Graph {
             Ok(())
         }).map_err(|e| if remaining == 0 { Error::ReachLimit } else { Error::Graph(e) })?;
 
-        // Positive values make identical footprints inseparable in an
-        // optimum. Preserve the original group positions for reconstruction.
-        let mut blocks = BTreeMap::<Vec<u32>, Vec<u32>>::new();
-        for (i, row) in rows.into_iter().enumerate() {
-            if row.len() <= request.limit as usize {
-                blocks.entry(row).or_default().push(i as u32);
-            }
+        let prices = vec![1; request.claims.len()];
+        let answer = solve(rows, &prices, u64::from(request.limit), |i| request.groups[i].len() as u32)?;
+        let curve = answer.curve.into_iter().map(|(cost, value)| (cost as u32, value)).collect();
+        Ok(Answer { selected: answer.selected, curve })
+    }
+}
+
+/// Exact improvement points for outcomes that each need a fixed set of
+/// purchases. A shared purchase has one price however many outcomes use it.
+#[derive(Debug, Eq, PartialEq, serde::Serialize)]
+pub struct Allocation {
+    /// Positions of the funded outcomes in increasing order.
+    pub selected: Vec<u32>,
+    /// (total price, number of outcomes) including the zero-spend point.
+    /// The last point maximizes support, breaking ties by lower cost.
+    pub curve: Vec<(u64, u32)>,
+}
+
+/// Every row is one outcome. It requires ALL its listed purchase IDs.
+/// A repeated ID costs nothing extra. No fractional or speculative credit.
+/// Return a limit error instead of a partial curve on a hard instance.
+pub fn fund(requirements: &[Vec<u32>], prices: &[u32], budget: u64) -> Result<Allocation, Error> {
+    u32::try_from(requirements.len()).map_err(|_| Error::ReachLimit)?;
+    u32::try_from(prices.len()).map_err(|_| Error::ReachLimit)?;
+    if prices.contains(&0) { return Err(Error::ZeroPrice); }
+    let mut remaining = 2_000_000usize;
+    let mut rows = Vec::with_capacity(requirements.len());
+    for row in requirements {
+        remaining = remaining.checked_sub(row.len()).ok_or(Error::ReachLimit)?;
+        if let Some(&id) = row.iter().find(|&&id| id as usize >= prices.len()) {
+            return Err(Error::Graph(super::Error::Unknown(id)));
         }
-        let weight = |ids: &[u32]| ids.iter().map(|&k| request.groups[k as usize].len() as u32).sum::<u32>();
-        // After merging, singleton footprints are disjoint. Pick the most
-        // valuable claims first instead of enumerating every count state.
-        if blocks.keys().all(|row| row.len() <= 1) {
-            let mut selected = blocks.remove(&Vec::new()).unwrap_or_default();
-            let mut benefit = weight(&selected);
-            let mut curve = vec![(0, benefit)];
-            let mut paid = blocks.into_values().map(|ids| (weight(&ids), ids)).collect::<Vec<_>>();
-            paid.sort_by_key(|(n, _)| std::cmp::Reverse(*n));
-            for (value, ids) in paid.into_iter().take(request.limit as usize) {
-                benefit += value;
-                curve.push((curve.len() as u32, benefit));
-                selected.extend(ids);
-            }
-            selected.sort_unstable();
-            return Ok(Answer { selected, curve });
+        let mut row = row.clone();
+        row.sort_unstable();
+        row.dedup();
+        rows.push(row);
+    }
+    solve(rows, prices, budget, |_| 1)
+}
+
+// Rows are sorted sets. Both callers bound the sum of benefits by u32::MAX,
+// and paying even u32::MAX different u32 prices fits a u64.
+fn solve(
+    rows: Vec<Vec<u32>>, prices: &[u32], limit: u64, value: impl Fn(usize) -> u32,
+) -> Result<Allocation, Error> {
+    let charge = |id: u32| u64::from(prices[id as usize]);
+    // Positive values make identical footprints inseparable in an
+    // optimum. Preserve the original group positions for reconstruction.
+    let mut blocks = BTreeMap::<Vec<u32>, Vec<u32>>::new();
+    for (i, row) in rows.into_iter().enumerate() {
+        if row.iter().copied().map(charge).sum::<u64>() <= limit {
+            blocks.entry(row).or_default().push(i as u32);
         }
-        let blocks = blocks.into_iter().collect::<Vec<_>>();
-        let mut last = vec![0; request.claims.len()];
-        for (i, (row, _)) in blocks.iter().enumerate() {
-            for &k in row { last[k as usize] = i; }
-        }
-        // Once a claim can no longer recur only its contribution to
-        // spent matters. For equal (spent, still relevant hits), all
-        // continuations have identical costs. Keep the largest benefit.
-        let mut states = BTreeMap::from([((0u32, Vec::<u32>::new()), (0u32, None))]);
-        let mut links = Vec::new();
-        let mut visits = 200_000usize;
-        let mut work = 8_000_000usize;
-        for (i, (row, ids)) in blocks.iter().enumerate() {
-            let benefit = weight(ids);
-            let mut next = BTreeMap::new();
-            visits = visits.checked_sub(states.len()).ok_or(Error::SearchLimit)?;
-            for ((spent, live), (value, tail)) in states {
-                work = work.checked_sub(live.len()).and_then(|n| n.checked_sub(row.len()))
-                    .ok_or(Error::SearchLimit)?;
-                let keep = |k: &u32| last[*k as usize] > i;
-                let skipped = (spent, live.iter().copied().filter(keep).collect::<Vec<_>>());
-                if next.get(&skipped).is_none_or(|&(best, _)| best < value) {
-                    next.insert(skipped, (value, tail));
-                }
-                let mut hits = live.clone();
-                hits.extend_from_slice(row);
-                hits.sort_unstable();
-                hits.dedup();
-                let cost = spent + (hits.len() - live.len()) as u32;
-                if cost > request.limit { continue; }
-                hits.retain(keep);
-                let taken = (cost, hits);
-                if next.get(&taken).is_none_or(|&(best, _)| best < value + benefit) {
-                    links.push((i, tail));
-                    next.insert(taken, (value + benefit, Some(links.len() - 1)));
-                }
-            }
-            states = next;
-        }
-        let mut curve = Vec::new();
-        let mut path = None;
-        for ((spent, live), (value, tail)) in states {
-            debug_assert!(live.is_empty());
-            if curve.last().is_none_or(|&(_, best)| best < value) {
-                curve.push((spent, value));
-                path = tail;
-            }
-        }
-        let mut selected = Vec::new();
-        while let Some(link) = path {
-            let (block, prior) = links[link];
-            selected.extend_from_slice(&blocks[block].1);
-            path = prior;
+    }
+    let weight = |ids: &[u32]| ids.iter().map(|&k| value(k as usize)).sum::<u32>();
+    // Singletons are now disjoint. With one price take the highest
+    // values first. With one value take the cheapest items first.
+    let paid = blocks.iter().filter(|(row, _)| !row.is_empty());
+    fn uniform<T: Eq>(mut items: impl Iterator<Item = T>) -> bool {
+        items.next().is_none_or(|first| items.all(|item| item == first))
+    }
+    if blocks.keys().all(|row| row.len() <= 1)
+        && (uniform(paid.clone().map(|(r, _)| charge(r[0])))
+            || uniform(paid.map(|(_, ids)| weight(ids))))
+    {
+        let mut selected = blocks.remove(&Vec::new()).unwrap_or_default();
+        let mut benefit = weight(&selected);
+        let mut curve = vec![(0, benefit)];
+        let mut paid = blocks.into_iter().map(|(row, ids)| (charge(row[0]), weight(&ids), ids)).collect::<Vec<_>>();
+        paid.sort_by_key(|&(cost, n, _)| (cost, std::cmp::Reverse(n)));
+        let mut spent = 0;
+        for (price, value, ids) in paid {
+            spent += price;
+            if spent > limit { break; }
+            benefit += value;
+            curve.push((spent, benefit));
+            selected.extend(ids);
         }
         selected.sort_unstable();
-        Ok(Answer { selected, curve })
+        return Ok(Allocation { selected, curve });
     }
+    let blocks = blocks.into_iter().collect::<Vec<_>>();
+    let mut last = vec![0; prices.len()];
+    for (i, (row, _)) in blocks.iter().enumerate() {
+        for &k in row { last[k as usize] = i; }
+    }
+    // Once a cost can no longer recur only its contribution to
+    // spent matters. For equal (spent, still relevant hits), all
+    // continuations have identical costs. Keep the largest benefit.
+    let mut states = BTreeMap::from([((0u64, Vec::<u32>::new()), (0u32, None))]);
+    let mut links = Vec::new();
+    let mut visits = 200_000usize;
+    let mut work = 8_000_000usize;
+    for (i, (row, ids)) in blocks.iter().enumerate() {
+        let benefit = weight(ids);
+        let mut next = BTreeMap::new();
+        visits = visits.checked_sub(states.len()).ok_or(Error::SearchLimit)?;
+        for ((spent, live), (value, tail)) in states {
+            work = work.checked_sub(live.len()).and_then(|n| n.checked_sub(row.len()))
+                .ok_or(Error::SearchLimit)?;
+            let keep = |k: &u32| last[*k as usize] > i;
+            let skipped = (spent, live.iter().copied().filter(keep).collect::<Vec<_>>());
+            if next.get(&skipped).is_none_or(|&(best, _)| best < value) {
+                next.insert(skipped, (value, tail));
+            }
+            let mut hits = live.clone();
+            hits.extend_from_slice(row);
+            hits.sort_unstable();
+            hits.dedup();
+            let cost = spent + row.iter().filter(|id| live.binary_search(id).is_err())
+                .copied().map(charge).sum::<u64>();
+            if cost > limit { continue; }
+            hits.retain(keep);
+            let taken = (cost, hits);
+            if next.get(&taken).is_none_or(|&(best, _)| best < value + benefit) {
+                links.push((i, tail));
+                next.insert(taken, (value + benefit, Some(links.len() - 1)));
+            }
+        }
+        // For the same remaining purchases a higher spend must also
+        // give a higher value. The map visits entries in spend order.
+        let mut best = BTreeMap::new();
+        next.retain(|(_, live), (value, _)| {
+            if best.get(live).is_some_and(|v| *v >= *value) { return false; }
+            best.insert(live.clone(), *value);
+            true
+        });
+        states = next;
+    }
+    let mut curve = Vec::new();
+    let mut path = None;
+    for ((spent, live), (value, tail)) in states {
+        debug_assert!(live.is_empty());
+        if curve.last().is_none_or(|&(_, best)| best < value) {
+            curve.push((spent, value));
+            path = tail;
+        }
+    }
+    let mut selected = Vec::new();
+    while let Some(link) = path {
+        let (block, prior) = links[link];
+        selected.extend_from_slice(&blocks[block].1);
+        path = prior;
+    }
+    selected.sort_unstable();
+    Ok(Allocation { selected, curve })
 }

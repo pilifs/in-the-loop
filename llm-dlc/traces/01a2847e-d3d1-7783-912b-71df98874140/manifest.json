@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T21:11:59.573Z",
-  "duration_seconds": 22685,
+  "ended": "2026-12-17T21:20:32.383Z",
+  "duration_seconds": 23198,
   "stats": {
     "turns": 12,
-    "api_calls": 1784,
-    "tool_calls": 3189,
-    "tool_errors": 28,
+    "api_calls": 1823,
+    "tool_calls": 3255,
+    "tool_errors": 30,
     "compactions": 11,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 3260163,
-      "output_tokens": 775343,
-      "cache_read_input_tokens": 333853774,
+      "input_tokens": 3302098,
+      "output_tokens": 794444,
+      "cache_read_input_tokens": 342002008,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1634,
-    "Bash": 1429,
-    "apply_patch": 70,
-    "spawn_agent": 36,
-    "followup_task": 17,
+    "exec": 1667,
+    "Bash": 1454,
+    "apply_patch": 76,
+    "spawn_agent": 37,
+    "followup_task": 18,
     "send_message": 3
   },
   "files_touched": [
@@ -42,6 +42,8 @@
     "engine/cli/src/capture.rs",
     "engine/cli/src/impact.rs",
     "engine/cli/src/impact/protect.rs",
+    "engine/cli/src/impact/request.rs",
+    "engine/cli/src/impact/request/budget.rs",
     "engine/cli/src/main.rs",
     "engine/cli/tests/adoption.rs",
     "engine/cli/tests/queries.rs",
@@ -231,24 +233,24 @@
     {
       "index": 11,
       "started": "2026-12-17T21:00:15.747Z",
-      "ended": "2026-12-17T21:11:59.573Z",
+      "ended": "2026-12-17T21:20:32.383Z",
       "turns": 1,
-      "api_calls": 66,
+      "api_calls": 105,
       "usage": {
-        "input_tokens": 184904,
-        "output_tokens": 24664,
-        "cache_read_input_tokens": 9172832,
+        "input_tokens": 226839,
+        "output_tokens": 43765,
+        "cache_read_input_tokens": 17321066,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 190879
+      "peak_context_tokens": 230162
     }
   ],
   "log": {
-    "sha256": "0a8b4890741c1e2d1f430ea57f86e28f4cfa47ca06c803356f5b40c646ddd87b",
-    "bytes": 25704025,
-    "lines": 14573,
+    "sha256": "b2fb200e0f47126c8a7fe47a084764b3b2c68fd60f46252306dd0b7b124afdbb",
+    "bytes": 26002738,
+    "lines": 14903,
     "gzip_bytes": null,
-    "cutId": "847394288465201009b7bfc7d50145917616dc2a29305c020b946cd6107c4558",
+    "cutId": "c6b55d77c0489e4b98f48aec7bfae028b43d28fd4df6ac019d4553267f7c3839",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -677,6 +679,14 @@
       "summary": "Check new experiment IDs against every parent record",
       "body": "Check attempt IDs at the pinned parent using the same read-only status query on in-memory request bytes. A recorded consumer still awaiting a required new start cannot support a partial return. Reproduced an occupied session ID on the Commons Pool snapshot and verified that preparation now rejects it. All 510 selected tests passed.",
       "log_sha256": "0a8b4890741c1e2d1f430ea57f86e28f4cfa47ca06c803356f5b40c646ddd87b"
+    },
+    {
+      "change_id": "volxumxuyxrmwtlwynkkmrksksnxnmrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Choose the next experiments within a remaining budget",
+      "body": "Price each unrecorded start once across protected outcomes. Distinguish launch prerequisites from files that must match, and expose blocked paths, ready attempts and every improvement up to the budget. Python checks the full comparison, requirements and costs independently. On seven local checks a changed comparison ruled out two proposed gains but could still supply a matching audit. All 663 selected tests passed. A separate exhaustive oracle matched 15,389 budgets on 1,206 small instances.",
+      "log_sha256": "b2fb200e0f47126c8a7fe47a084764b3b2c68fd60f46252306dd0b7b124afdbb"
     }
   ],
   "logs": {
@@ -1154,6 +1164,15 @@
       "lines": 14573,
       "gzip_bytes": null,
       "cutId": "847394288465201009b7bfc7d50145917616dc2a29305c020b946cd6107c4558",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "b2fb200e0f47126c8a7fe47a084764b3b2c68fd60f46252306dd0b7b124afdbb": {
+      "url": null,
+      "bytes": 26002738,
+      "lines": 14903,
+      "gzip_bytes": null,
+      "cutId": "c6b55d77c0489e4b98f48aec7bfae028b43d28fd4df6ac019d4553267f7c3839",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

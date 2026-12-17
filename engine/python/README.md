@@ -267,6 +267,46 @@ The comparison keeps the entire intervention and original claim set while attach
 If any ID belongs to other work, inspect `request.status` to see the conflict.
 The progress receipt has a separate format, even after all attempts have returned. Use `request.check` for the full review.
 
+### Which experiments fit the remaining budget?
+
+Assume the prices you assigned to fresh starts also describe what each new attempt costs.
+With a default request each attempt costs one. Pass **only the budget still available**.
+
+```python
+with History.local(snapshot, at=parent) as h:
+    request = h.request(request_path.read_bytes(), expected=pin)
+    offer = request.plan_next(4, at=checkpoint)
+    print(offer.progress.after.summary())        # observed, including incomplete evidence
+    print(offer.cost, offer.potential)           # conditional on the required matches
+    for turn in offer.ready:
+        print(turn, request.attempts[turn])
+    for claim, need in offer.needs.items():
+        print(claim, need.starts, need.matches, need.blocked)
+    print(offer.curve)
+    request.check_next(offer.receipt(), budget=4, at=checkpoint)
+```
+
+The proposal maximizes the number of **additional protected outcomes** that would regain support,
+then minimizes spend. The search is over subsets of unrecorded attempts from this request.
+The comparison always keeps the full intervention, even if you can afford only part of the work.
+`minimum_for_gain` is the cheapest possible improvement, or `None` if no remaining starts can help.
+`curve` pairs each improving spend with the best additional count through the supplied budget.
+The selected sets at adjacent points can differ. To see another set, call `plan_next` at that price.
+
+For each outcome, `need.starts` includes every new prerequisite. Only `need.matches` must reproduce the old bytes.
+For example, an audit might need a fresh comparison as input. A change in that file can block a check of the
+comparison while the new audit still produces identical bytes. A check requiring both files loses that option.
+Look at `need.blocked` for the original turn IDs and reasons. An empty requirement with no blocker means the outcome already has support.
+
+`selected` contains the proposed work in original start order. `ready` contains the subset without pending prerequisites.
+These are original turn IDs throughout. The caller still chooses the command and decides whether to run it.
+An unconfirmed attempt needs reconciliation. A recorded failure stays spent.
+No elapsed time, likely success or actual cost is inferred. A different price schedule requires a different request.
+On a search limit the optimizer refuses to certify an answer. Reduce the budget or focus a new request on fewer outcomes.
+
+The receipt binds the exact progress, budget, prerequisites, barriers and selected work.
+Check it against the same request, observed head and budget. After another result arrives, ask again at the new head.
+
 ## Explore real evidence
 
 Use the [local setup example](../cli/README.md#what-would-a-different-setup-change) first.

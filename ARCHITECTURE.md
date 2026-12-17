@@ -379,6 +379,13 @@ The [trial window](engine/standard/src/workflow.rs) keeps both verified prefixes
 Status also computes interim support under the full proposed edit and adoption. Conflicting attempts suppress this comparison.
 Python's `FreshRequest.progress` checks the interim result against independent replay at that same boundary.
 Its v1 progress receipt binds the request, head, outstanding and unconfirmed turns, recorded attempts and both comparisons.
+With `--budget N`, the [request planner](engine/cli/src/impact/request/budget.rs) separates required matches from launch prerequisites.
+Each planned start is a direct edit. Its file is a mandatory match on each path reaching that file, while a path reaching the decision itself stays blocked.
+A second set of edges tracks the launches still needed, including producers of files that may differ.
+The [shared cost solver](engine/src/dependencies/limits.rs) maximizes the number of additional protected outcomes within the remaining budget.
+It charges each launch once, returns each improvement in ascending cost order and refuses to certify an incomplete search.
+Python's `FreshRequest.plan_next` reconstructs the requirements from the checked branch, replays the curve and checks the selection.
+The v1 next-experiments receipt binds those findings, the interim receipt, head and budget. No launch follows from this query.
 The full comparison and Python's `FreshRequest.check` require the request commitment on every selected attempt.
 The v3 fresh review receipt includes each observed request pin. Neither a proposal nor a recorded start authorizes a command.
 The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.

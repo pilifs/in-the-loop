@@ -352,16 +352,16 @@ fn local_graph(w: &Workflow) -> Result<LocalGraph> {
     Ok(LocalGraph { graph, calls, receipts, files })
 }
 
-fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<TrialReview>,
+fn compare(w: &Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<TrialReview>,
            policy: &Policy, selected: &[Id]) -> Result<Answer> {
-    let LocalGraph { mut graph, calls, receipts, files } = local_graph(&w)?;
+    let LocalGraph { mut graph, calls, receipts, files } = local_graph(w)?;
     let total = w.steps.len() - trial.as_ref().map_or(0, |t| t.evidence.len());
     let mut edit = Edit::default();
     for id in edits {
         edit.changed.push(*calls.get(id).filter(|&&i| (i as usize) < total)
             .ok_or("unknown invocation or pick in this history, see itl replay")?);
     }
-    let mut picks = policy.review(&w, &calls, &mut edit)?;
+    let mut picks = policy.review(w, &calls, &mut edit)?;
     for p in &picks {
         if let Some(wait) = &p.wait {
             let needs = &mut graph.needs[calls[&p.id] as usize];
@@ -377,7 +377,7 @@ fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<Tr
     if let (Some(t), Some(before)) = (&mut trial, &forecast) {
         let handoffs = t.fresh.iter().map(|r| (r.start.previous, r.start.handoffs.as_slice()));
         fresh::check_handoffs(handoffs, &dependencies, before, &receipts, &files)?;
-        fresh::qualify(&mut t.fresh, &w, before, &mut edit, &calls, &receipts, &files);
+        fresh::qualify(&mut t.fresh, w, before, &mut edit, &calls, &receipts, &files);
     }
     for (producer, other) in matches {
         if !calls.get(producer).is_some_and(|&id| (id as usize) < total) {
@@ -400,7 +400,7 @@ fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<Tr
         _ => format!("unsupported comparison {error:?}"),
     })?;
     let protection = if selected.is_empty() { None } else {
-        let view = protect::View { workflow: &w, graph: &graph, dependencies: &dependencies,
+        let view = protect::View { workflow: w, graph: &graph, dependencies: &dependencies,
             receipts: &receipts, files: &files, total,
             explain: edits.is_empty() && !policy.active() };
         Some(protect::review(view, selected, &edit, &result, !edits.is_empty() && matches.is_empty() && trial.is_none() && !policy.active(), &mut index)?)
@@ -446,7 +446,7 @@ fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<Tr
     let pairs = |items: Vec<(u32, u32)>| items.into_iter().map(|(a,b)| (producers[&a], producers[&b])).collect();
     Ok(Answer {
         dependencies, retained, trial, picks, protection, instructions: None,
-        revision: w.revision, total, opaque: w.opaque, first: names(&result.first),
+        revision: w.revision.clone(), total, opaque: w.opaque, first: names(&result.first),
         affected: names(&result.affected), incomplete: w.steps[..total].iter()
             .filter(|s| incomplete(s)).map(|s| s.invocation).collect(),
         transferred: pairs(result.transferred), different: pairs(result.different),
@@ -458,6 +458,7 @@ pub fn run(args: &[&str]) -> Result<()> {
         return stream(io::stdin().lock(), io::stdout().lock());
     }
     let mut policy = Policy::default();
+    let mut budget = None;
     let (mut prepare, mut requested, mut status) = (None, None, false);
     let mut instructions = None;
     let mut dir = None;
@@ -485,6 +486,9 @@ pub fn run(args: &[&str]) -> Result<()> {
                 if policy.waits.insert(pick, target).is_some() { return Err("repeated wait for one pick".into()); }
             }
             "--status" if !status => status = true,
+            "--budget" if budget.is_none() => {
+                budget = Some(it.next().ok_or("expected --budget N")?.parse::<u64>()?);
+            }
             "--prepare" if prepare.is_none() => prepare = Some(PathBuf::from(it.next().ok_or(usage)?)),
             "--request-stdin" if requested.is_none() => {
                 let pin = *it.next().ok_or("expected --request-stdin SHA256")?;
@@ -510,12 +514,14 @@ pub fn run(args: &[&str]) -> Result<()> {
             _ => return Err(usage.into()),
         }
     }
-    if status && requested.is_none() { return Err("--status requires --request FILE SHA256".into()); }
+    if (status || budget.is_some()) && requested.is_none() {
+        return Err("--status and --budget require a pinned experiment request".into());
+    }
     let plain = !pin && !export && !policy.active() && instructions.is_none() && since.is_none()
         && fresh.is_empty() && matches.is_empty() && replacements.is_empty();
     if let Some((spec, _)) = &requested {
         if !plain || prepare.is_some() || !edits.is_empty() || !protected.is_empty() || !handoffs.is_empty() {
-            return Err("use --request FILE SHA256 only with --status, --offline, --at or --json".into());
+            return Err("use --request FILE SHA256 only with --status, --budget, --offline, --at or --json".into());
         }
         fresh.clone_from(&spec.attempts);
         if fresh.is_empty() { return Err("missing requested attempts".into()); }
@@ -578,9 +584,9 @@ pub fn run(args: &[&str]) -> Result<()> {
         return Ok(());
     }
     let head = at.unwrap_or(&history.head().sha256);
-    if status {
+    if status || budget.is_some() {
         let (spec, pin) = requested.unwrap();
-        return spec.status(&history, head, pin, json);
+        return spec.status(&history, head, pin, json, budget, status);
     }
     if let Some(file) = prepare {
         return request::prepare(&Workflow::at(&history, head)?, edits, protected, handoffs, &file, json);
@@ -631,7 +637,7 @@ pub fn run(args: &[&str]) -> Result<()> {
         return Err("no matching instruction edit to review at this head".into());
     }
     workflow.steps.extend(evidence);
-    let mut a = compare(workflow, changes, &matches, trial, &policy, &protected)?;
+    let mut a = compare(&workflow, changes, &matches, trial, &policy, &protected)?;
     a.instructions = selected;
     if json {
         println!("{}", serde_json::to_string(&a)?);

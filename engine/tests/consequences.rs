@@ -541,3 +541,39 @@ fn fresh_starts_minimize_edge_cost_across_branches_and_certify_a_bypass() {
     let double = Graph::new(&[vec![], vec![0, 0], vec![1], vec![1], vec![2, 3]]).unwrap();
     assert_eq!(double.isolate(&q), Err(Error::InvalidOffer(1)));
 }
+
+#[test]
+fn a_shared_budget_prices_prerequisites_once_and_can_switch_choices() {
+    use itl_engine::dependencies::limits::{fund, Error};
+    let rows = vec![vec![0], vec![0], vec![1], vec![1, 2], vec![2, 1, 1], vec![0, 1], vec![]];
+    for prices in [[2, 3, 1], [1, 1, 1], [u32::MAX, 3, u32::MAX], [5, 5, 8]] {
+        // Enumerate purchases, independently of the solver's outcome groups.
+        let mut options = (0..8).map(|mask| {
+            let paid = |k: u32| mask & (1 << k) != 0;
+            let cost = (0..3u32).filter(|&k| paid(k)).map(|k| u64::from(prices[k as usize])).sum::<u64>();
+            let claims = rows.iter().enumerate().filter(|(_, r)| r.iter().all(|&k| paid(k)))
+                .map(|(i, _)| i as u32).collect::<Vec<_>>();
+            (cost, claims)
+        }).collect::<Vec<_>>();
+        options.sort_by_key(|(n, c)| (*n, std::cmp::Reverse(c.len())));
+        let mut curve = vec![];
+        for (limit, goals) in &options {
+            if curve.last().is_none_or(|&(_, n)| goals.len() as u32 > n) {
+                curve.push((*limit, goals.len() as u32));
+            }
+            let plan = fund(&rows, &prices, *limit).unwrap();
+            assert_eq!(plan.curve, curve);
+            assert!(options.contains(&(curve.last().unwrap().0, plan.selected)));
+        }
+    }
+    assert_eq!(fund(&rows, &[2, 3, 1], 2).unwrap().selected, [0, 1, 6]);
+    assert_eq!(fund(&rows, &[2, 3, 1], 4).unwrap().selected, [2, 3, 4, 6]);
+    assert_eq!(fund(&[], &[], u64::MAX).unwrap().curve, [(0, 0)]);
+    assert_eq!(fund(&rows, &[1, 0, 2], 10), Err(Error::ZeroPrice));
+    assert!(fund(&rows, &[1, 2], 0).is_err());
+    let prices = (0..32).rev().map(|i| 1 << i).collect::<Vec<_>>();
+    let separate = (0..32).map(|i| vec![i]).collect::<Vec<_>>();
+    let plan = fund(&separate, &prices, 65_535).unwrap();
+    assert_eq!(plan.selected, (16..32).collect::<Vec<_>>());
+    assert_eq!(plan.curve.len(), 17);
+}

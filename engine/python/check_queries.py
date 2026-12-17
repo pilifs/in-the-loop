@@ -199,6 +199,8 @@ def check_request(binary):
     early = start("--input", a, "tracked")
     check = start("--input", b, "tracked")
     gap = start("--input", b, "absent", "--uses", b)
+    context = start("--context-from", edit, "--uses", a, "--output", "tracked")
+    context_check = start("--input", context, "tracked")
     parent = head()
     path = Path("my request")
     base = [binary, "impact", edit, "--protect", check, "--protect", early, "--prepare", path, "--handoff", a, data, "--json"]
@@ -229,6 +231,20 @@ def check_request(binary):
         refused(lambda: plan.prepare({a: x, b: occupied}))
         assert request.status() == request.status(path) and head() == parent
         assert request.progress().receipt() == unopened.receipt()
+        assert request.plan_next(0).selected == ()
+        first = request.plan_next(1)
+        assert first.ready == first.selected == (a,) and first.potential == (early,)
+        assert first.needs[check].matches == (b,) and set(first.needs[check].starts) == {a, b}
+        all_steps = request.plan_next(2)
+        assert all_steps.selected == (a, b) and all_steps.ready == (a,)
+        assert all_steps.curve == ((0, 0), (1, 1), (2, 2))
+        assert request.check_next(first.receipt(), budget=1, at=parent).receipt() == first.receipt()
+        refused(lambda: request.check_next(first.receipt(), budget=2, at=parent))
+        refused(lambda: request.check_next(first.receipt() + b" ", budget=1, at=parent))
+        for bad in (None, False, -1, 1.5, 2**64):
+            refused(lambda: request.plan_next(bad))
+        blocked([binary, "impact", edit, "--budget", "2"])
+        assert "consider next" in out("impact", "--request", path, pin, "--budget", "1")
         for bad in (raw + b"\n", b" " * (1024 * 1024 + 1)):
             status = subprocess.run([binary, "impact", "--request-stdin", pin, "--status"],
                                     input=bad, capture_output=True)
@@ -240,6 +256,9 @@ def check_request(binary):
         foreign = Path("different prices")
         foreign.write_bytes(alternative.receipt())
         assert alternative.pin != pin
+        modest = alternative.plan_next(3)
+        assert modest.selected == () and modest.minimum_for_gain == 4
+        assert alternative.plan_next(2**64 - 1).curve == ((0, 0), (4, 1), (6, 2))
         child = ["sh", "-c", "touch launched"]
         def command(**kwargs):
             return request.command(a, child, request=path, files={data: "tracked"}, **kwargs)
@@ -273,17 +292,22 @@ def check_request(binary):
         launch = request.command(a, ["cp", "tracked", "new"], request=path, instructions="untracked",
                                  files={data: "tracked"}, output="new")
         subprocess.run(launch, check=True)
-        first, last = request.status(path)["starts"]
+        recorded, last = request.status(path)["starts"]
         partial = request.progress(path)
         assert partial.outstanding == (b,) and partial.starts[a].output == "same"
         more = partial.after.plan_matches(preserve=plan.preserve, costs={"bytes/" + b: 2})
         assert more.cost == 2 and more.potential == (check,)
         assert partial.after.history._worker is None
+        rest = request.plan_next(1)
+        assert rest.ready == rest.selected == (b,) and rest.potential == (check,)
+        assert not rest.needs[early].starts and rest.needs[check].starts == (b,)
+        refused(lambda: request.check_next(first.receipt(), budget=1, at=partial.revision))
+        refused(lambda: alternative.plan_next(1))
         assert partial.after.status(check) == "reopened" and partial.restored == (early,)
         assert request.check_progress(partial.receipt(), path, at=partial.revision).outstanding == (b,)
         assert request.check_progress(partial.receipt(), at=partial.revision).outstanding == (b,)
         refused(lambda: alternative.progress(foreign))
-        assert first["state"] == "recorded" and first["outcome"] == {"Exit": 0}
+        assert recorded["state"] == "recorded" and recorded["outcome"] == {"Exit": 0}
         assert last["state"] == "unrecorded" and not last["waiting_for"]
         assert alternative.status(foreign)["starts"][0]["state"] == "conflict"
         assert "--status" in blocked([binary, "impact", "--request", path, pin]).decode()
@@ -299,6 +323,8 @@ def check_request(binary):
         progress = request.progress(path, at=end)
         assert progress.restored == result.restored and progress.after.receipt() == result.after.receipt()
         assert not progress.outstanding and not progress.unconfirmed
+        assert request.plan_next(1).curve == ((0, 0),)
+        assert request.check_next(first.receipt(), budget=1, at=parent).ready == (a,)
         refused(lambda: request.check(progress.receipt(), at=end))
         refused(lambda: request.check_progress(partial.receipt(), path, at=end))
         assert request.progress(path, at=partial.revision).receipt() == partial.receipt()
@@ -329,18 +355,42 @@ def check_request(binary):
         missing = single.observe()
         assert missing.starts[a].declarations == "unknown" and not missing.restored
         assert single.status(path)["starts"][0]["gap"]
-        late = h.isolate([edit], preserve=[a], costs={a: 3}).prepare()
+        assert single.plan_next(5).needs[a].blocked == ((a, "direct dependency"),)
+        # A different file can still feed the downstream attempt. A
+        # missing or unconfirmed file cannot, even with unlimited budget.
+        def other_file(command, target):
+            another = h.isolate([edit], preserve=[early, check, context_check]).with_inputs({a: [data]}).prepare()
+            path.write_bytes(another.receipt())
+            argv = another.command(a, command, request=path, files={data: "tracked"},
+                                   instructions="untracked", output=target)
+            return another, argv
+        mismatch, argv = other_file(["cp", "untracked", "mismatch"], "mismatch")
+        subprocess.run(argv, check=True)
+        next_step = mismatch.plan_next(2)
+        assert next_step.ready == (b, context) and set(next_step.potential) == {check, context_check}
+        assert next_step.needs[early].blocked == ((a, "different output"),)
+        failed, argv = other_file(["sh", "-c", "exit 17"], "missing")
+        assert subprocess.run(argv).returncode == 17
+        failed_offer = failed.plan_next(5)
+        assert failed_offer.ready == (context,) and failed_offer.potential == (context_check,)
+        assert failed_offer.needs[check].blocked == ((a, "missing output"),)
+        gap_request, argv = other_file(["true"], "missing")
+        subprocess.run(argv, check=True)
+        assert gap_request.plan_next(5).needs[check].blocked == ((a, "incomplete evidence"),)
+        late = h.isolate([edit], preserve=[a, early, check], costs={a: 3, b: 2}).prepare()
         path.write_bytes(late.receipt())
         cmd = late.command(a, ["sh", "-c", "echo ready; read x; exit 17"], request=path,
                            instructions="untracked", output="still absent")
         with subprocess.Popen(cmd, text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as pending:
             assert pending.stdout.readline().strip() == "ready"
             middle = head()
-            row, = late.status(path)["starts"]
+            row, _ = late.status(path)["starts"]
             assert row["state"] == "recorded" and row["outcome"] is None
             inflight = late.progress(path, at=middle)
-            assert inflight.unconfirmed == (a,) and not inflight.outstanding and not inflight.restored
-            assert late.observe(at=middle).starts[a].support == "incomplete evidence"
+            assert inflight.unconfirmed == (a,) and inflight.outstanding == (b,) and not inflight.restored
+            assert inflight.starts[a].support == "incomplete evidence"
+            wait = late.plan_next(10, at=middle)
+            assert not wait.selected and wait.needs[check].blocked == ((a, "unconfirmed attempt"),)
             blocked(cmd[:-3] + ["touch", "launched"])
             pending.communicate("done\n")
             assert pending.returncode == 17

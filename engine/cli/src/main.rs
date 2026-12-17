@@ -44,6 +44,7 @@ fn help() {
   itl impact --request FILE SHA256  Check the selected starts against their original request
   itl impact --request-stdin SHA256  Read the same request from standard input
       [--status]                    Show recorded attempts and outstanding prerequisites
+      [--budget N]                  Price the next experiments with N remaining units
       [--at HEAD]                   Stop at a verified revision of this journal
       [--offline DIRECTORY]         Read a private copy without Git
       [--json]                      Return affected and incomplete outcomes
