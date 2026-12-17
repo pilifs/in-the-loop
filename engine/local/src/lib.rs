@@ -1,0 +1,207 @@
+//! Cooperating local processes take a directory lock for one read or append.
+//! The child command never inherits the lock. An intent survives a lost reply.
+use itl_engine::{journal::{self, Head, History, Journal, Local}, Event, Owner};
+use itl_standard::{project, Archive, Decision, Id, Index, Record, View};
+use serde::{Deserialize, Serialize};
+use std::{
+    env, fs::{self, DirBuilder, File}, io::{BufReader, Write},
+    os::unix::{ffi::OsStrExt, fs::{DirBuilderExt, MetadataExt, OpenOptionsExt}},
+    path::{Component, Path, PathBuf}, time::{Duration, Instant},
+};
+
+pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+/// Allocate a new record or participant ID. Keep it on transport retries.
+pub fn fresh() -> Result<Id> {
+    let mut bytes = [0; 16];
+    getrandom::fill(&mut bytes).map_err(|_| "cannot create a random ID")?;
+    Ok(Id(u128::from_be_bytes(bytes)))
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Tip {
+    head: Head,
+    pending: Vec<Event<Record>>,
+}
+
+/// A consistent snapshot. A writable handle serializes cooperating writers
+/// until drop or append. Release it before doing any external work.
+pub struct Store {
+    writable: bool,
+    dir: PathBuf,
+    stream: String,
+    lock: Option<File>,
+    head: Option<Head>,
+    index: Owner<Index>,
+}
+
+fn private(path: &Path, directory: bool) -> Result<bool> {
+    let meta = match path.symlink_metadata() {
+        Ok(m) => m,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Err(e) => return Err(e.into()),
+    };
+    // SAFETY: geteuid has no arguments or preconditions.
+    if meta.uid() != unsafe { libc::geteuid() } || meta.mode() & 0o077 != 0
+        || (directory && !meta.is_dir()) || (!directory && (!meta.is_file() || meta.nlink() != 1))
+    {
+        return Err("expected private, owner-only local state".into());
+    }
+    Ok(true)
+}
+
+fn folder(path: &Path) -> Result<()> {
+    match DirBuilder::new().mode(0o700).create(path) {
+        Err(e) if e.kind() != std::io::ErrorKind::AlreadyExists => return Err(e.into()),
+        _ => {}
+    }
+    if !private(path, true)? { return Err("private directory unavailable".into()); }
+    Ok(())
+}
+
+fn location(root: &Path, create: bool) -> Result<PathBuf> {
+    let home = env::var_os("XDG_STATE_HOME").filter(|p| !p.is_empty()).map(PathBuf::from)
+        .or_else(|| env::var_os("HOME").map(|p| PathBuf::from(p).join(".local/state")))
+        .ok_or("no private state directory configured")?;
+    let root = root.canonicalize()?;
+    let base = home.join("itl");
+    if !home.is_absolute() || base.starts_with(&root) || home.components().any(|c| c == Component::ParentDir) {
+        return Err("state must be an absolute path outside the worktree".into());
+    }
+    // Reject symlink redirection before creating even an intermediate directory.
+    for parent in home.ancestors() {
+        match parent.symlink_metadata() {
+            Ok(m) if !m.is_dir() => return Err("unsafe state directory".into()),
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.into()),
+            _ => {}
+        }
+    }
+    let git = root.join(".git").symlink_metadata()?;
+    let mut scope = root.as_os_str().as_bytes().to_vec();
+    scope.extend_from_slice(&git.dev().to_le_bytes());
+    scope.extend_from_slice(&git.ino().to_le_bytes());
+    let dir = base.join(journal::sha256_hex(&scope));
+    if dir.starts_with(&root) { return Err("state would enter the worktree".into()); }
+    if create {
+        DirBuilder::new().recursive(true).mode(0o700).create(home)?;
+        folder(&base)?;
+        folder(&dir)?;
+    } else {
+        private(&base, true)?;
+    }
+    Ok(dir)
+}
+
+impl Store {
+    /// Locate a stream without opening its files, even if replay fails.
+    pub fn location(root: &Path) -> Result<PathBuf> { location(root, false) }
+
+    /// Read the standard view without initializing storage.
+    pub fn read(root: &Path) -> Result<Self> {
+        Self::load(location(root, false)?, false)
+    }
+
+    /// Acquire exclusive access and reconcile any interrupted append.
+    pub fn writer(root: &Path) -> Result<Self> {
+        Self::load(location(root, true)?, true)
+    }
+
+    /// The directory name binds the stream. This also works on a private
+    /// copy with the same name, without the original worktree or any VCS.
+    pub fn offline(dir: PathBuf) -> Result<Self> {
+        if !private(&dir, true)? { return Err("missing history directory".into()); }
+        let store = Self::load(dir, false)?;
+        if store.head.is_none() { return Err("missing journal".into()); }
+        Ok(store)
+    }
+
+    pub fn path(&self) -> &Path { &self.dir }
+    pub fn view(&self) -> &View { self.index.state(0).unwrap() }
+    pub fn count(&self) -> u64 { self.index.next_offset() }
+
+    fn load(dir: PathBuf, write: bool) -> Result<Self> {
+        let stream = dir.file_name().and_then(|p| p.to_str()).ok_or("missing stream ID")?.to_owned();
+        let mut store = Self { writable: write, dir, stream, lock: None, head: None, index: Owner::new(Index, 1) };
+        if !private(&store.dir, true)? { return Ok(store); }
+        let lock = File::open(&store.dir)?;
+        let start = Instant::now();
+        loop {
+            match lock.try_lock() {
+                Ok(()) => break,
+                Err(std::fs::TryLockError::WouldBlock) if start.elapsed() < Duration::from_secs(2) =>
+                    std::thread::sleep(Duration::from_millis(5)),
+                Err(e) => return Err(e.into()),
+            }
+        }
+        store.lock = Some(lock);
+        let path = store.dir.join("events");
+        let pin = store.dir.join("tip");
+        if !private(&path, false)? {
+            if private(&pin, false)? { return Err("missing journal".into()); }
+            return Ok(store);
+        }
+        if !private(&pin, false)? { return Err("missing journal head".into()); }
+        let mut tip: Tip = serde_json::from_reader(File::open(pin)?)?;
+        let identity = Archive::identity(&store.stream);
+        if !tip.pending.is_empty() {
+            if !write { return Err("unfinished append, next recording will reconcile it".into()); }
+            let (writer, committed) = Journal::resolve(&path, identity, Archive, &tip.head, &tip.pending)?;
+            let writer = match committed {
+                Some(_) => writer,
+                None => writer.commit(tip.head.next, &tip.pending)?.0,
+            };
+            tip.head = writer.head().clone();
+            tip.pending.clear();
+            store.save(&tip)?;
+        }
+        store.head = Some(tip.head);
+        store.index = project(&store.history()?, Index)?;
+        Ok(store)
+    }
+
+    /// Recheck the journal at this exact head for an independent projection.
+    pub fn history(&self) -> Result<History<Archive>> {
+        let head = self.head.as_ref().ok_or("no recorded history")?;
+        let file = BufReader::new(File::open(self.dir.join("events"))?);
+        Ok(journal::history(file, Archive::identity(&self.stream), Archive, head)?)
+    }
+
+    fn save(&self, tip: &Tip) -> Result<()> {
+        let temp = self.dir.join(format!("tip-{}", crate::fresh()?));
+        let mut file = File::options().create_new(true).write(true).mode(0o600).open(&temp)?;
+        file.write_all(&serde_json::to_vec(tip)?)?;
+        file.sync_all()?;
+        fs::rename(temp, self.dir.join("tip"))?;
+        self.lock.as_ref().ok_or("missing store lock")?.sync_all()?;
+        Ok(())
+    }
+
+    /// Consume the handle even on error. A speculative view never escapes.
+    pub fn append(mut self, rows: Vec<Record>) -> Result<()> {
+        if !self.writable || self.lock.is_none() { return Err("read-only store".into()); }
+        if rows.is_empty() { return Err("no observations to append".into()); }
+        let events: Vec<_> = rows.into_iter().map(|input| Event { run: 0, input }).collect();
+        // Check the product limit before persisting any intent. Half a v1
+        // frame leaves ample room for offsets and up to 4096 unit receipts.
+        if events.len() > 4096 || serde_json::to_vec(&events)?.len() > 8 * 1024 * 1024 {
+            return Err("batch exceeds 4096 observations or 8 MiB".into());
+        }
+        let first = self.count();
+        let mut valid = true;
+        self.index.replay(first, &events, |_, decision, _| {
+            valid &= matches!(decision, Decision::Applied | Decision::Duplicate | Decision::Opaque);
+        })?;
+        if !valid { return Err("conflicting or unsupported observation".into()); }
+        let path = self.dir.join("events");
+        let id = Archive::identity(&self.stream);
+        let writer = match &self.head {
+            None => Journal::create(Local::create(&path)?, id, Archive)?,
+            Some(head) => Journal::resume(&path, id, Archive, head)?,
+        };
+        let intent = Tip { head: writer.head().clone(), pending: events };
+        self.save(&intent)?;
+        let (writer, _) = writer.commit(first, &intent.pending)?;
+        self.save(&Tip { head: writer.head().clone(), pending: vec![] })
+    }
+}

@@ -15,6 +15,7 @@ import writer_review_inputs
 
 
 METRICS_WINDOW = 30 * 60
+ENGINE_COST_INPUT = re.compile(r"engine/(?:(?!target/)[^/]+/)?(?:Cargo\.toml|(?:src|tests)/.+\.rs)")
 SESSION_INPUT = re.compile(
     r"llm-dlc/(?:traces/([A-Za-z0-9_-]+)/(?:manifest\.json|runs/[^/]+\.md)|session-notes/([A-Za-z0-9_-]+)\.md)$"
 )
@@ -96,7 +97,7 @@ def schedule(authority, event):
             if path == "verification/findings.md":
                 consumers.add("candidate-page")
             continue
-        if path.startswith(("verification/test-costs/", "lib/tests/")):
+        if path.startswith(("verification/test-costs/", "lib/tests/")) or ENGINE_COST_INPUT.fullmatch(path):
             consumers.add("test-costs")
         if (path in ("verification/review-candidates.json", "verification/findings.md")
                 or path.startswith("verification/projects/") and path.endswith(("/review.json", "/comparison.json", "/plan.json"))):
@@ -290,7 +291,7 @@ def test_costs_outputs(authority, revision, folder):
     for path in regular_paths:
         if path == "lib/tests/costs.json" or path.startswith("verification/test-costs/"):
             needed.append(path)
-        elif path.startswith(("lib/src/", "lib/tests/")) and path.endswith(".rs"):
+        elif (path.startswith(("lib/src/", "lib/tests/")) and path.endswith(".rs")) or ENGINE_COST_INPUT.fullmatch(path):
             needed.append(path)
         elif path.endswith(".py") and not path.startswith(("verification/jobs/", "verification/results/", "llm-dlc/traces/")):
             parts = path.split("/")

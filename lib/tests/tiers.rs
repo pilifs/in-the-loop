@@ -41,15 +41,29 @@ fn sources() -> Vec<PathBuf> {
             }
         }
     }
+    let mut packages = vec![lib()];
+    let engine = lib().parent().unwrap().join("engine");
+    if engine.join("Cargo.toml").is_file() {
+        for entry in std::fs::read_dir(&engine).unwrap() {
+            let path = entry.unwrap().path();
+            if !path.ends_with("target") && path.join("Cargo.toml").is_file() {
+                packages.push(path);
+            }
+        }
+        packages.push(engine);
+    }
     let mut out = Vec::new();
-    walk(&lib().join("src"), &mut out);
-    let mut tests: Vec<_> = std::fs::read_dir(lib().join("tests"))
-        .unwrap()
-        .map(|e| e.unwrap().path())
-        .filter(|p| p.extension().is_some_and(|e| e == "rs"))
-        .collect();
-    tests.sort();
-    out.extend(tests);
+    for package in packages {
+        if package.join("src").is_dir() {
+            walk(&package.join("src"), &mut out);
+        }
+        if package.join("tests").is_dir() {
+            out.extend(std::fs::read_dir(package.join("tests")).unwrap()
+                .map(|e| e.unwrap().path())
+                .filter(|p| p.extension().is_some_and(|e| e == "rs")));
+        }
+    }
+    out.sort();
     out
 }
 

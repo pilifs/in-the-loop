@@ -36,6 +36,7 @@ impl<E> Issued<E> {
     }
 }
 
+#[cfg(feature = "series")]
 impl<E> Change<E> {
     pub(super) fn open(&self) -> bool {
         self.issued.is_some()

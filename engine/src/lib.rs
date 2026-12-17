@@ -7,42 +7,60 @@ mod indexed;
 pub use indexed::{Edited, ReplayIndex};
 pub use branch::{Branch, ComparisonError};
 
+#[cfg(feature = "analysis")]
 pub mod bindings;
+#[cfg(feature = "analysis")]
 pub mod budget;
+#[cfg(feature = "analysis")]
 pub mod canonical;
+#[cfg(feature = "analysis")]
 pub mod causal;
+#[cfg(feature = "analysis")]
 pub mod conditional;
+#[cfg(feature = "analysis")]
 pub mod continuity;
+#[cfg(feature = "analysis")]
 pub mod cover;
+#[cfg(feature = "delivery")]
 pub mod delivery;
+#[cfg(feature = "analysis")]
 pub mod dependencies;
+#[cfg(feature = "analysis")]
 pub mod evidence;
+#[cfg(feature = "analysis")]
 pub mod exchange;
+#[cfg(feature = "journal")]
 pub mod journal;
+#[cfg(feature = "analysis")]
 pub mod precedence;
+#[cfg(feature = "analysis")]
 pub mod resources;
+#[cfg(feature = "analysis")]
 pub mod revisions;
+#[cfg(feature = "series")]
 pub mod series;
+#[cfg(feature = "analysis")]
 pub mod stream;
+#[cfg(feature = "factory")]
 pub mod timeout;
+#[cfg(feature = "factory")]
 pub mod turns;
 
-// Share the repository's offline SHA-256 without linking the JVM verifier.
-#[path = "../../lib/src/digest.rs"]
-#[allow(dead_code)]
+#[cfg(feature = "journal")]
 mod digest;
+#[cfg(feature = "journal")]
 pub use digest::sha256;
 
+#[cfg(feature = "journal")]
 /// Encode an existing commitment without hashing it again.
 pub fn digest_hex(bytes: [u8; 32]) -> String {
     digest::hex(bytes)
 }
 
-use serde::{Deserialize, Serialize};
-
 /// A slot is a dense, partition-local index. Resolve external names once,
 /// before replay, and preserve that mapping with the inputs.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "journal", derive(serde::Serialize, serde::Deserialize))]
 pub struct Event<I> {
     pub run: u32,
     pub input: I,

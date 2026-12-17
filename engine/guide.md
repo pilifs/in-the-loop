@@ -1,0 +1,59 @@
+# Choose your starting point
+
+| Goal | Start here | What you can leave out |
+|---|---|---|
+| See what changed between sessions | [Install and run the CLI](cli/README.md) | All factory tools, services and accounts |
+| Change the report | [Failure counter](local/examples/failures.rs) and [local store](local/README.md) | Git and client processes during replay |
+| Add another provider | [Adapters](adapters/README.md) and [standard records](standard/README.md) | Any particular Git, jj or command adapter |
+| Use another persistence service | [Journal](src/journal.rs) and [conditional writer](src/journal/conditional.rs) | Local filesystem convention |
+| Run your own domain | [Execution loop](src/lib.rs) and [a policy in a downstream test](tests/core.rs) | All dependencies and product types |
+| Route thousands of histories | [Single-threaded swarm demo](swarm/README.md) | CLI, durable storage, factory and providers |
+| Work on the existing factory | [Bridge and reference comparisons](README.md#use-the-engine-from-python) | Product CLI and local observation store |
+
+## Start small
+
+A downstream crate needs just this dependency for the execution loop. Set the path to this workspace.
+
+```toml
+[dependencies]
+itl-engine = { path = "../engine", default-features = false }
+```
+
+Define one typed `Rule` per domain. Give each ordered partition one `Owner`.
+Convert external IDs to dense slots at the boundary. Check the slot mapping and rule revision when restoring a history.
+Capture clocks, replies, randomness and configuration edits as inputs.
+Return work requests as data. A replay observer can compare those requests but must never dispatch them.
+Only a committed receipt authorizes external work. Reconcile uncertain attempts with the sink before retrying.
+
+The [manifest](Cargo.toml) keeps the original engine API by default.
+Add `journal` for persistence and checked recovery, `series` for related versions and timelines, `delivery` for tracked delivery, or `analysis` for graph and evidence tools.
+`factory` includes analysis and adds the existing timeout and prompt rules.
+These are compile-time choices. Keep provider discovery, serialization and dispatch out of the replay loop.
+The [CLI](cli/src/main.rs) selects the journal, standard model, local store and adapters directly.
+The factory's [Python bridge](bridge/Cargo.toml) explicitly selects its own features.
+Cargo combines features when building several consumers together. Check a single selected package or a separate adopter to see its actual dependencies.
+
+## Reproduce the boundaries
+
+From this directory, use
+
+```sh
+cargo tree --locked -p itl-engine --no-default-features
+cargo test --locked -p itl-engine --no-default-features --all-targets
+cargo tree --locked -p itl --edges normal
+cargo test --locked --workspace
+cargo run --release --locked -p itl-engine --no-default-features --example throughput -- 10000000 262144 0 1 4
+```
+
+The last command checks every decision, request and final state against a scalar control.
+Time predecoded replay separately from journal sync, process startup and model latency.
+See the [benchmark contract](README.md#measure-replay) for workload shapes and counters.
+
+## Where to extend
+
+For a different question about the same facts, write a projection first.
+Check it against a pinned archive and include missing evidence and corrections in its tests.
+For another provider, emit existing records from a narrow adapter and validate installation on a dirty project with real hooks.
+For a new domain, start at [the swarm rule](swarm/src/lib.rs) and replace the command, state and effect types.
+Exercise duplicate replies, a lost acknowledgement and a restart against an uninterrupted control before connecting a transport.
+The [architecture boundary](../ARCHITECTURE.md#what-is-not-built-yet) lists the remaining deployment decisions.

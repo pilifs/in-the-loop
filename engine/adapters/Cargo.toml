@@ -1,0 +1,17 @@
+[package]
+name = "itl-adapters"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Local source history and foreground command adapters for in-the-loop"
+license = "Apache-2.0"
+publish = false
+
+[features]
+default = ["git", "jj", "harness"]
+git = []
+jj = ["git"]
+harness = ["dep:libc"]
+
+[dependencies]
+libc = { version = "0.2", optional = true }

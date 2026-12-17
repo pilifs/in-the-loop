@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """What each test costs: its time, CPU, peak memory, and the tools it spawns.
 
-`measure` runs the whole Rust suite, ignored tests included, and every Python suite: past jobs put that at about
+`measure` runs lib/'s Rust suite, ignored tests included, and every Python suite. Past jobs put that at about
 3 hours, so it is queued as a pipeline job (lib/README.md's Tests section has the command), never run inline.
+`run` and `estimate` also cover the independent engine/ workspace.
 
-    python3 lib/tools/test_costs.py measure --out DIR      # everything; writes DIR's raw files and lib/tests/costs.json
+    python3 lib/tools/test_costs.py measure --out DIR      # writes DIR's raw files and DIR/inventory.json
     python3 lib/tools/test_costs.py inventory DIR          # rewrite lib/tests/costs.json from DIR's raw files
     python3 lib/tools/test_costs.py estimate               # write lib/tests/costs.json from past runs, running nothing
     python3 lib/tools/test_costs.py tag FILE ...           # give FILE's tests the tier tag their row asks for
@@ -704,8 +705,12 @@ def tests_own(folder, environ=os.environ):
             "PATH": os.pathsep.join([str(GUARDS)] + ([environ["PATH"]] if environ.get("PATH") else []))}
 
 
+ENGINE_RUN = "cargo test (engine)"
+CARGO_RUNS = {"cargo test", ENGINE_RUN}
+
+
 def tier_runs(tier, doc, root=ROOT, only=None, tests=(), test_threads=None, own=None):
-    """The commands that run TIER, as (label, argv, env, cwd): `cargo test` in lib/, then each Python test file the
+    """The commands that run TIER, as (label, argv, env, cwd): each Cargo workspace, then each Python test file the
     inventory DOC lists, in its own process. `default` is what runs inline: the unit and tool tiers and the
     `retier: pending` tests. `unit` is the unit tier alone. `proof` is the ignored Rust tests in release and the
     Python tests tagged `@cost("proof")`: a pipeline job, never run inline. ONLY ("rust" or "python") keeps one
@@ -726,12 +731,23 @@ def tier_runs(tier, doc, root=ROOT, only=None, tests=(), test_threads=None, own=
            **tests_own(own or os.path.join(tempfile.gettempdir(), "itl-tests-own"))}
     runs = []
     if only in (None, "rust"):
-        # The default and unit tiers in the test-fast profile (lib/Cargo.toml: dev, lightly optimised), the proof
-        # tier in release.
-        argv = ["cargo", "test", "--manifest-path", "lib/Cargo.toml"] + (["--release"] if tier == "proof" else ["--profile", "test-fast"])
-        argv += [a for t in tests for a in ("--test", t)]
+        # Keep the two dependency graphs and build profiles independent. Unknown --test names still reach Cargo.
+        packages = list(rust_test_run.engine_packages(root))
+        names = {p.stem for package in packages for p in (package / "tests").glob("*.rs")}
+        lib_tests = [t for t in tests if t not in names or (root / "lib/tests" / f"{t}.rs").is_file()]
+        engine_tests = [t for t in tests if t in names]
         after = (["--ignored"] if tier == "proof" else []) + (["--test-threads", str(test_threads)] if test_threads else [])
-        runs.append(("cargo test", argv + (["--"] + after if after else []), env, root))
+        lib_flags = ["--release"] if tier == "proof" else ["--profile", "test-fast"]
+        engine_flags = ["--workspace", "--locked"] + (["--release"] if tier == "proof" else [])
+        commands = [("cargo test", "lib/Cargo.toml", lib_flags, lib_tests)]
+        if packages:
+            commands.append((ENGINE_RUN, "engine/Cargo.toml", engine_flags, engine_tests))
+        for label, manifest, flags, selected in commands:
+            if tests and not selected:
+                continue
+            argv = ["cargo", "test", "--manifest-path", manifest, *flags]
+            argv += [a for t in selected for a in ("--test", t)]
+            runs.append((label, argv + (["--"] + after if after else []), env, root))
     if only in (None, "python"):
         rows = {}
         for r in doc["python"]:
@@ -1071,9 +1087,6 @@ def changed_selection(root, doc, changed):
     root = Path(root)
     changed = [c for c in changed if c != INVENTORY_PATH]
     rust_changed = [c for c in changed if RUST_INPUTS.search(c)]
-    # The event engine shares this integration target with lib's tiered suite.
-    if any(c.startswith("engine/") and not c.endswith(".md") for c in changed):
-        rust_changed.append("lib/tests/event_engine.rs")
     rust = None
     if rust_changed:
         # The two Python tools are Rust's input for one binary alone: tests/tiers.rs reads them for its lint.
@@ -1203,9 +1216,11 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed):
     runs = tier_runs(tier, doc, root, only, tests, test_threads)
     if changed is not None:  # only the tests of what changed (CHANGED: repository paths)
         rust, chosen = changed_selection(root, doc, changed)
+        engine = any(c.startswith("engine/") and not c.endswith(".md") for c in changed)
         print(
             f"{len(changed)} changed file(s): "
-            + (f"cargo test{' --test ' + ' --test '.join(rust) if rust else ''}" if rust is not None else "no cargo test")
+            + (f"cargo test{' --test ' + ' --test '.join(rust) if rust else ''}" if rust is not None else "no lib cargo test")
+            + (", engine workspace" if engine else "")
             + f", {len(chosen)} Python test file(s)"
         )
         for rel, why in chosen.items():
@@ -1213,14 +1228,16 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed):
         for line in case_lines(changed, chosen):
             print(line)
         if rust and only != "python":
-            runs = [r for r in runs if r[0] != "cargo test"] + tier_runs(tier, doc, root, "rust", rust, test_threads)
-        runs = [r for r in runs if (r[0] == "cargo test" and rust is not None) or r[0] in chosen]
+            selected = tier_runs(tier, doc, root, "rust", rust, test_threads)
+            runs = [r for r in runs if r[0] != "cargo test"] + [r for r in selected if r[0] == "cargo test"]
+        runs = [r for r in runs if (r[0] == "cargo test" and rust is not None)
+                or (r[0] == ENGINE_RUN and engine) or r[0] in chosen]
     return runs
 
 
 def python_results(runs, journal, retry, python_jobs, root, keep_times):
     failed, flaky, suites = [], [], []
-    python = [r for r in runs if r[0] != "cargo test"]
+    python = [r for r in runs if r[0] not in CARGO_RUNS]
     kept = PYTHON_SECONDS if Path(root).resolve() == ROOT.resolve() else None  # this repository's files' times only
     if python_jobs > 1 and len(python) > 1:
         # The longest first, by what each file took the last time here: the last files to start then end with the
@@ -1335,7 +1352,7 @@ def run_tier(
                 empty.finish([], [], [])
             print(f"{tier} tier: nothing to run for what changed")
             return 0
-    if tier == "proof" and not any(label != "cargo test" for label, *_ in runs) and only != "rust":
+    if tier == "proof" and not any(label not in CARGO_RUNS for label, *_ in runs) and only != "rust":
         print("python: no proof-tier tests")
     if dry_run:
         for label, argv, env, cwd in runs:
@@ -1348,7 +1365,7 @@ def run_tier(
         own = tempfile.mkdtemp(prefix="itl-tests-own-")
         atexit.register(shutil.rmtree, own, True)
     runs = [(label, argv, {**env, **tests_own(own)}, cwd) for label, argv, env, cwd in runs]
-    cargo = next((r for r in runs if r[0] == "cargo test"), None)
+    cargo = [r for r in runs if r[0] in CARGO_RUNS]
     from concurrent.futures import ThreadPoolExecutor
     import default_run
 
@@ -1373,17 +1390,10 @@ def run_tier(
     journal.doc["sourceCommit"] = os.environ.get("VERIFY_SOURCE_COMMIT")
 
     def rust():
-        return rust_test_run.run(
-            cargo[1],
-            cargo[2],
-            cargo[3],
-            1 if serial or tier == "proof" else rust_jobs,
-            rust_seconds(doc),
-            root,
-            journal,
-            retry,
-            BINARY_SECONDS,
-        )
+        # Build and test one workspace at a time within the same Rust worker budget.
+        jobs = 1 if serial or tier == "proof" else rust_jobs
+        return [(label, rust_test_run.run(argv, env, cwd, jobs, rust_seconds(doc), root, journal, retry, BINARY_SECONDS))
+                for label, argv, env, cwd in cargo]
 
     background = ThreadPoolExecutor(max_workers=1) if cargo and not serial else None
     future = background.submit(rust) if background else None
@@ -1391,12 +1401,12 @@ def run_tier(
     failed, flaky, suites = python_results(runs, journal, retry, python_jobs, root, keep_times)
     if cargo:
         try:
-            ok, retried, records = future.result() if future else rust()
-            suites.extend(records)
-            if not ok:
-                failed.insert(0, "cargo test")
-            elif retried:
-                flaky.append("cargo test")
+            for label, (ok, retried, records) in (future.result() if future else rust()):
+                suites.extend(records)
+                if not ok:
+                    failed.insert(0, label)
+                elif retried:
+                    flaky.append(label)
         finally:
             if background:
                 background.shutdown()
@@ -1613,7 +1623,7 @@ def main(argv=None):
                    help=f"Python test files at a time (default {PYTHON_JOBS}); 1 is one after another")
     r.add_argument("--no-retry", action="store_true", help="what fails is not run a second time")
     r.add_argument("--changed", action="store_true", help="only the tests of what changed in @ (jj diff): the files that "
-                   "changed, import what changed, or name a changed file; cargo test when lib/ changed. A case's own "
+                   "changed, import what changed, or name a changed file; cargo test when lib/ or engine/ changed. A case's own "
                    "file (verification/projects/OWNER/REPO/NUMBER/...) chooses the tests of its case alone. When @ is "
                    "a merge, what differs from any of its parents, not only the conflict resolution")
     r.add_argument("--from", dest="since", metavar="REV", help="with --changed: what changed since REV, not only in @")

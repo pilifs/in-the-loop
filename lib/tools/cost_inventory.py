@@ -2,7 +2,7 @@
 
 test_costs.py's `estimate` writes lib/tests/costs.json from this; the cost lint reads the same listing. Three sources:
 
-- The tests themselves. Rust tests are found by reading lib/src and lib/tests (strings and comments blanked, so the Java
+- The tests themselves. Rust tests are found in each crate's src/ and tests/ (strings and comments blanked, so the Java
   sources the tests embed don't count), Python tests by parsing each test_*.py with `ast`. What a test calls is read
   from its body and the helpers of the same file (and module files it declares) that it calls, transitively.
 - Past sessions' redacted logs, through llm-dlc/tools/tool_time.py: the output of every cargo test and Python test run
@@ -195,7 +195,7 @@ def _ignore_reason(attr: str) -> str:
 
 def _module_prefix(rel: Path) -> tuple[str, ...]:
     """lib/src/bmc/sat.rs -> ("bmc", "sat"); lib/src/bmc/mod.rs -> ("bmc",); lib/src/lib.rs -> ()."""
-    parts = list(rel.relative_to("lib/src").with_suffix("").parts)
+    parts = list(rel.with_suffix("").parts[rel.parts.index("src") + 1:])
     if parts[-1] in ("mod", "lib", "main"):
         parts.pop()
     return tuple(parts)
@@ -203,13 +203,19 @@ def _module_prefix(rel: Path) -> tuple[str, ...]:
 
 def rust_files(root: Path = ROOT) -> list[tuple[str, Path, list[Path]]]:
     """(binary as cargo names it, file with tests, the module files it declares) for every Rust test target."""
-    lib = root / "lib"
-    out = [("src/lib.rs", p, []) for p in sorted((lib / "src").rglob("*.rs")) if p.name != "main.rs"]
-    out.append(("src/main.rs", lib / "src" / "main.rs", []))
-    for p in sorted((lib / "tests").glob("*.rs")):
-        mods = [m["mod"] for m in rust_items(p.read_text()) if "mod" in m]
-        files = [f for m in mods for f in (lib / "tests" / m / "mod.rs", lib / "tests" / f"{m}.rs") if f.exists()]
-        out.append((f"tests/{p.name}", p, files))
+    from rust_test_run import engine_packages
+    out = []
+    for package in [root / "lib", *engine_packages(root)]:
+        # Preserve the historical JVM binary names. Engine targets are relative to the repository.
+        prefix = "" if package == root / "lib" else package.relative_to(root).as_posix() + "/"
+        binary = "src/lib.rs" if (package / "src/lib.rs").exists() else "src/main.rs"
+        out += [(prefix + binary, p, []) for p in sorted((package / "src").rglob("*.rs")) if p.name != "main.rs"]
+        if (package / "src/main.rs").is_file():
+            out.append((prefix + "src/main.rs", package / "src/main.rs", []))
+        for p in sorted((package / "tests").glob("*.rs")):
+            mods = [m["mod"] for m in rust_items(p.read_text()) if "mod" in m]
+            files = [f for m in mods for f in (p.parent / m / "mod.rs", p.parent / f"{m}.rs") if f.exists()]
+            out.append((prefix + f"tests/{p.name}", p, files))
     return out
 
 
@@ -253,7 +259,7 @@ def rust_tests(root: Path = ROOT) -> list[dict]:
     out = []
     for binary, path, mods in rust_files(root):
         src = path.read_text()
-        prefix = _module_prefix(path.relative_to(root)) if binary.startswith("src/") else ()
+        prefix = _module_prefix(path.relative_to(root)) if "src" in Path(binary).parts else ()
         sources = [(src, rust_items(src, prefix))] + [(m.read_text(), rust_items(m.read_text())) for m in mods]
         if not any(it.get("test") for it in sources[0][1]):
             continue
@@ -291,6 +297,8 @@ def rust_tests(root: Path = ROOT) -> list[dict]:
 # --- the tier helper in the tests ----------------------------------------------------------------------------------
 
 TOOL_TIER = re.compile(r"[ \t]*\b(?:jvmcontract|crate)::tool_tier!\((pending)?\);[ \t]*\n?")
+ENGINE_GUARD = 'if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }'
+ENGINE_TIER = re.compile(r'[ \t]*if std::env::var\("TEST_COST"\)\.as_deref\(\) == Ok\("unit"\) \{\s*return;\s*\}[ \t]*\n?')
 
 
 def wanted_tier_call(row: dict | None) -> str | None:
@@ -304,7 +312,8 @@ def wanted_tier_call(row: dict | None) -> str | None:
 def tier_calls(src: str, rel: str, rows: dict) -> tuple[str, int]:
     """SRC with each test's first statement the `tool_tier!` call its row in ROWS ({name: row}) asks for, and no
     other: (new source, tests changed). REL is the file's path from the repository root."""
-    prefix = _module_prefix(Path(rel)) if rel.startswith("lib/src/") else ()
+    prefix = _module_prefix(Path(rel)) if "src" in Path(rel).parts else ()
+    engine = rel.startswith("engine/")
     krate = "crate" if rel.startswith("lib/src/") else "jvmcontract"
     edits, changed = [], 0  # edits: (start, end, text), applied from the end
     for it in rust_items(src, prefix):
@@ -313,7 +322,10 @@ def tier_calls(src: str, rel: str, rows: dict) -> tuple[str, int]:
         want = wanted_tier_call(rows.get(it["name"]))
         open_, close = it["body"]
         body = src[open_ + 1:close - 1]
-        have = [(m.start() + open_ + 1, m.end() + open_ + 1, m[1] or "") for m in TOOL_TIER.finditer(body)]
+        pattern = ENGINE_TIER if engine else TOOL_TIER
+        have = [(m.start() + open_ + 1, m.end() + open_ + 1, "" if engine else m[1] or "") for m in pattern.finditer(body)]
+        if engine and want is not None:
+            want = ""
         first = re.match(r"[ \t]*\n?", body).end() + open_ + 1
         if want is None and not have or have and len(have) == 1 and have[0][0] == first and have[0][2] == want:
             continue
@@ -322,7 +334,8 @@ def tier_calls(src: str, rel: str, rows: dict) -> tuple[str, int]:
         changed += 1
         edits += [(a, b, "") for a, b, _ in have]
         if want is not None:
-            edits.append((open_ + 1, open_ + 1, f"\n{indent}{krate}::tool_tier!({want});"))
+            guard = ENGINE_GUARD if engine else f"{krate}::tool_tier!({want});"
+            edits.append((open_ + 1, open_ + 1, f"\n{indent}{guard}"))
     for a, b, text in sorted(edits, key=lambda e: (e[0], e[1]), reverse=True):
         src = src[:a] + text + src[b:]
     return src, changed

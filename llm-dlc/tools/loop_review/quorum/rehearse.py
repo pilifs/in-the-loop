@@ -65,8 +65,7 @@ def exercise(plan, work, jdk, jars, backup):
     if native.library():
         box.extend(["--setenv", "ITL_ENGINE", "rust"])
         for rel in ("engine/target/release/libitl_bridge.so", "engine/Cargo.toml", "engine/Cargo.lock",
-                    "engine/src", "engine/bridge/Cargo.toml", "engine/bridge/build.rs", "engine/bridge/src",
-                    "lib/src/digest.rs"):
+                    "engine/src", "engine/bridge/Cargo.toml", "engine/bridge/build.rs", "engine/bridge/src"):
             box.extend(["--ro-bind", ROOT / rel, "/src/" + rel])
     else:
         box.extend(["--setenv", "ITL_ENGINE", "python"])

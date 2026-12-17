@@ -10,6 +10,7 @@ mod comparison;
 pub use comparison::Comparison;
 mod conditional;
 pub mod copies;
+#[cfg(feature = "series")]
 pub mod timeline;
 pub use conditional::{Conditional, Recovery};
 mod feed;
@@ -131,15 +132,15 @@ pub struct Receipt<R: Rule> {
 /// values without interior mutation.
 ///
 /// ```compile_fail,E0616
-/// use itl_engine::{journal::Committed, turns::Review};
-/// fn rewrite(mut group: Committed<Review>) {
+/// use itl_engine::{journal::Committed, Rule};
+/// fn rewrite<R: Rule>(mut group: Committed<R>) {
 ///     group.receipts[0].effects.clear();
 /// }
 /// ```
 ///
 /// ```compile_fail,E0616
-/// use itl_engine::{journal::Committed, turns::Review};
-/// fn rebind(mut group: Committed<Review>) {
+/// use itl_engine::{journal::Committed, Rule};
+/// fn rebind<R: Rule>(mut group: Committed<R>) {
 ///     group.head.sha256.clear();
 /// }
 /// ```

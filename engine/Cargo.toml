@@ -7,16 +7,109 @@ description = "Single-writer event execution, replay and forks for inference his
 license = "Apache-2.0"
 publish = false
 
-[dependencies]
-serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["float_roundtrip"] }
+[features]
+# Keep the original API for existing callers. New consumers can select just
+# the execution loop, or add persistence without the review application.
+default = ["factory", "delivery", "series"]
+journal = ["dep:serde", "dep:serde_json"]
+series = ["journal"]
+delivery = ["journal"]
+analysis = ["journal"]
+factory = ["analysis"]
 
-# Share the contract suite with the repository's tiered Rust test runner.
-[[test]]
-name = "event_engine"
-path = "../lib/tests/event_engine.rs"
+[dependencies]
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", features = ["float_roundtrip"], optional = true }
 
 [workspace]
-members = ["bridge"]
-default-members = [".", "bridge"]
+members = ["standard", "local", "adapters", "cli", "swarm", "bridge"]
+default-members = [".", "cli", "bridge", "standard", "local", "adapters", "swarm"]
 resolver = "2"
+
+[[test]]
+name = "event_engine"
+required-features = ["factory", "series", "delivery"]
+
+[[example]]
+name = "alternatives"
+required-features = ["analysis"]
+
+[[example]]
+name = "attribution"
+required-features = ["analysis"]
+
+[[example]]
+name = "canonical"
+required-features = ["analysis"]
+
+[[example]]
+name = "closure"
+required-features = ["analysis"]
+
+[[example]]
+name = "delivery"
+required-features = ["delivery"]
+
+[[example]]
+name = "evidence"
+required-features = ["analysis"]
+
+[[example]]
+name = "follow"
+required-features = ["journal"]
+
+[[example]]
+name = "frontiers"
+required-features = ["analysis"]
+
+[[example]]
+name = "handoff"
+required-features = ["journal"]
+
+[[example]]
+name = "ledger"
+required-features = ["analysis"]
+
+[[example]]
+name = "occupancy"
+required-features = ["analysis"]
+
+[[example]]
+name = "pending"
+required-features = ["factory"]
+
+[[example]]
+name = "prerequisites"
+required-features = ["analysis"]
+
+[[example]]
+name = "regression"
+required-features = ["analysis"]
+
+[[example]]
+name = "restarts"
+required-features = ["analysis"]
+
+[[example]]
+name = "series"
+required-features = ["series"]
+
+[[example]]
+name = "storage"
+required-features = ["journal"]
+
+[[example]]
+name = "thresholds"
+required-features = ["analysis"]
+
+[[example]]
+name = "timeline"
+required-features = ["series", "analysis"]
+
+[[example]]
+name = "timeout"
+required-features = ["factory"]
+
+[[example]]
+name = "turns"
+required-features = ["factory"]

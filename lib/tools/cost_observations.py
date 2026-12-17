@@ -7,6 +7,7 @@ import math
 import os
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
@@ -123,11 +124,18 @@ def project(root, frozen, tests, aggregate):
 
 def collect_raw(root, raw, attempt, tree, source, ci):
     """Use actual nextest attempts, including failures before success, and measured unittest cases."""
-    rust = {}
+    rust, packages = {}, {}
     for t in ci.rust_tests(root):
         binary = t["binary"]
-        target = ("jvmcontract::" + Path(binary).stem if binary.startswith("tests/") else
-                  "jvmcontract::bin/jvmcontract" if binary == "src/main.rs" else "jvmcontract")
+        name = "jvmcontract"
+        if binary.startswith("engine/"):
+            crate = Path(binary).parents[1]
+            if crate not in packages:
+                packages[crate] = tomllib.loads((root / crate / "Cargo.toml").read_text())["package"]["name"]
+            name = packages[crate]
+            binary = Path(binary).relative_to(crate).as_posix()
+        target = (name + "::" + Path(binary).stem if binary.startswith("tests/") else
+                  name + "::bin/" + name if binary == "src/main.rs" else name)
         rust[(target, t["name"])] = t["file"]
     count = 0
     for path in sorted((raw / "watch").glob("*.json")):

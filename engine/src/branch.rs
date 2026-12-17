@@ -13,6 +13,7 @@ impl<'a, S> Overlay<'a, S> {
         Self { base, touched: BTreeMap::new() }
     }
 
+    #[cfg(feature = "journal")]
     pub(super) fn changes(self) -> BTreeMap<u32, S> {
         self.touched
     }

@@ -10,6 +10,6 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-itl-engine = { path = ".." }
+itl-engine = { path = "..", default-features = false, features = ["factory", "series", "delivery"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }

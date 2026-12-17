@@ -9,7 +9,8 @@ pub fn mix(mut x: u64) -> u64 {
 
 // The source's global sequence also serves as its logical tick. Partition
 // offsets and local state slots must never change an intent ID.
-#[derive(serde::Serialize, serde::Deserialize, PartialEq)]
+#[derive(PartialEq)]
+#[cfg_attr(feature = "journal", derive(serde::Serialize, serde::Deserialize))]
 pub struct Tick {
     pub seq: u64,
     pub run: u32,
@@ -30,7 +31,8 @@ pub fn generate(seq: u64, runs: usize, hot: usize) -> Tick {
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq)]
+#[cfg_attr(feature = "journal", derive(serde::Serialize, serde::Deserialize))]
 pub struct Run {
     last: u64,
     lease: u64,
@@ -42,7 +44,8 @@ pub struct Run {
     pub intent: u64,
 }
 
-#[derive(Clone, Copy, PartialEq, serde::Serialize)]
+#[derive(Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "journal", derive(serde::Serialize))]
 pub enum Decision {
     Idle,
     Dispatch,
@@ -98,7 +101,8 @@ impl Run {
     }
 }
 
-#[derive(Clone, Copy, serde::Serialize)]
+#[derive(Clone, Copy)]
+#[cfg_attr(feature = "journal", derive(serde::Serialize))]
 pub struct Scheduler;
 
 impl Rule for Scheduler {

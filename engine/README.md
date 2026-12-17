@@ -1,5 +1,11 @@
 # The inference event engine
 
+**[Install itl and compare sessions](cli/README.md)** · [Choose a library or replace a component](guide.md) · [Simulate 4,096 workers](swarm/README.md)
+
+The [standard library](standard/README.md) describes agents, sessions, invocation outcomes, commits and contribution evidence.
+The [local store](local/README.md) and [adapters](adapters/README.md) compose them into a private foreground tool.
+The rest of this page covers execution, the existing factory application, persistence and performance.
+
 How quickly can we tell an agent which decisions its change would affect?
 This Rust crate starts at the unit of work in the [north star](../briefs/accepted/getintheloop-north-star.md#one-engine-for-live-work-and-replay).
 One writer owns an ordered partition of histories.
@@ -1064,7 +1070,7 @@ The hot path uses a flat state array, monomorphized calls and a reused effect bu
 The observer borrows requests only until the next event.
 There is no dispatch service in the replay API.
 Rust cannot prevent user-supplied code from performing I/O. Only run trusted rules and observers.
-The [contract tests](../lib/tests/event_engine.rs) also run through the repository's tiered suite.
+The [contract tests](tests/event_engine.rs) also run through the repository's tiered suite.
 Keep the crate in this checkout so Cargo can find those tests and the shared SHA-256 implementation.
 
 ### Compare two small edits to a warm prefix
@@ -1142,7 +1148,7 @@ Treat a lost acknowledgement as uncertain. Inspect the original storage before a
 * `recover` streams the log and checks every decision, request and touched slot at each batch boundary. An external `Head` detects rollback to an earlier intact frame. Without that pin it can only check internal consistency. Partial frames fail closed and remain on disk.
 * `history` requires a pin and retains decoded groups for offline review, including original effect IDs. `History::prefix(n)` builds a warm owner after n inputs. Reuse it across candidate suffixes. `Journal::resume` reopens a file for writing only at a verified head.
 
-The v1 frame is a little-endian u32 payload length, up to 16 MiB of payload, then 64 lowercase ASCII hex digits of its [SHA-256](../lib/src/digest.rs).
+The v1 frame is a little-endian u32 payload length, up to 16 MiB of payload, then 64 lowercase ASCII hex digits of its [SHA-256](src/digest/sha256.rs).
 The first payload is compact JSON `["itl-journal/v1", identity, rule]`.
 Each subsequent payload begins with `[parentSha256, firstOffset, events]`, followed by one `[decision, effects]` per event and one `[slot, state]` per touched slot in ascending order.
 LF separates rows with no trailing LF.

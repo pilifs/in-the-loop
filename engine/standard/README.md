@@ -1,0 +1,52 @@
+# Standard observations, version 1
+
+`itl-standard` owns the [record vocabulary](src/model.rs) and [default view](src/view.rs).
+It depends on the journal and serialization. It uses no Git executable, native bridge or client SDK.
+
+## Stable inputs
+
+A repository occupies one stream with revision `itl-observations/v1` and one slot.
+Every input is a JSON `Record` with integer `version` 1, a producer-assigned `id`, `source` and tagged `fact`.
+For example, the [contract tests](tests/observations.rs) pin the bytes of a session record.
+
+```json
+{"version":1,"id":"0000000000000000000000000000000a","source":"Harness","fact":{"Session":{"agent":{"id":"0000000000000000000000000000002a","client":"Codex"}}}}
+```
+
+Record IDs have 32 lowercase hex digits. Producers must reuse the full record on retry.
+Session, invocation and assertion handles are the record IDs that introduced them.
+An agent ID labels a logical participant with a fixed client category. Reuse it deliberately across sessions.
+Commit identity is the enclosing stream plus the full lowercase Git object name, 40 digits for SHA-1 or 64 for SHA-256.
+Causal references name earlier accepted observations. The zero-based engine offset orders decisions. Wall time is only an observation.
+
+| Fact | Source | Meaning and references |
+|---|---|---|
+| `Observed` | Git or Jj | Commit and ordered parent IDs, which can extend beyond local history |
+| `Session` | Harness | Logical agent and Codex, Claude or Other client category |
+| `Started` | Harness | Session, Unix milliseconds, optional observed base commit and optional 32-byte file SHA-256 |
+| `Finished` | Harness | Invocation and exit code, signal or launch failure |
+| `Gap` | Harness | An invocation has incomplete evidence even if its outcome arrives |
+| `Linked` | Operator or Harness | Explicit session-to-commit assertion, many to many |
+| `Withdrawn` | Same source as the link | Retraction of one assertion by ID |
+| `Extension` | Extension | Integer topic, causal record ID and 32-byte commitment to external data |
+
+A source labels the basis of an assertion. It provides no authentication.
+An invocation missing a finish has an unknown outcome. A link is independent of command success.
+The first record for an ID remains inspectable. A retry yields `Duplicate`, changed content yields `Conflict`.
+Disagreement about ancestry, agent identity or terminal outcome is also a conflict.
+Missing causes, invalid version or provenance, conflicts and opaque extension references appear with offset and ID in `View::issues`.
+A missing cause must be corrected with a new record after the prerequisite. Replaying a retry cannot reorder history.
+Extensions stay opaque and confer no standard conclusions. History never selects executable code.
+
+## Replace a view
+
+[`Archive`](src/lib.rs) journals the typed observations with unit state and no effects.
+The archive pin covers the actual input bytes. It stays independent of a chosen reporting policy.
+`project(&history, Index)` materializes the standard view with the engine's `Rule` interface.
+Supply your own `Rule<Input = Record>` to change a projection, or wrap the existing transition as in [the failure counter](../local/examples/failures.rs).
+Only a checked history reaches this call. Replay discards all requests.
+
+Preserve v1 decoding, field order and rule encoding for existing histories.
+Use a separate revision and reader for an incompatible change.
+An unrecognized encoded variant fails decoding. Use an `Extension` commitment for optional facts that v1 readers can retain.
+Test with `cargo test --manifest-path engine/Cargo.toml --locked -p itl-standard`.

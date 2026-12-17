@@ -1,0 +1,50 @@
+# Local adapters
+
+`itl-adapters` separates source history and foreground execution from event
+recording. It has no dependency on the engine, project schemas or CLI. A
+consumer can choose features with `default-features = false`. This crate
+enables all three by default.
+
+| Feature | Interface | Runtime |
+| --- | --- | --- |
+| `git` | `git::root`, `git::resolve`, `git::log` | Unix and Git with `--no-lazy-fetch` |
+| `jj` | `jj::resolve` | Includes `git` and requires an existing colocated jj repository |
+| `harness` | `harness::kind`, `harness::run` | Single-threaded Linux process, `libc` |
+
+## Local history
+
+Pass a working directory and an explicit revision. Git accepts `HEAD`,
+`HEAD~N`, `HEAD^N` or a full hexadecimal commit ID. The log returns 1 to
+100,000 reachable commits in Git's default traversal order, starting at
+the tip and stopping at the requested limit. Each record contains only
+the full object ID and its ordered parent IDs. A shallow clone stops at
+its local boundary and retains parent IDs beyond it. An unavailable
+revision or an unborn HEAD returns an error. A commit alone establishes
+no link to an agent.
+
+The reader calls fixed Git plumbing commands. It disables lazy fetches,
+transports, optional locks, hooks, the filesystem monitor, pagers, replacement
+objects and grafts. It discards inherited Git overrides and subprocess
+diagnostics. A caller supplies trusted tools through absolute PATH entries.
+
+For jj use `@`, `@-` or a unique lowercase commit or change ID prefix of at
+least four characters. The reader requires one saved revision in a registered
+colocated checkout with a local `.jj/repo` directory. It runs `jj log` with
+`--ignore-working-copy --at-operation=@`, then reads that exact object
+through Git. It neither snapshots unsaved files nor merges operations.
+Use a trusted local repository. The jj binary still loads its repository
+settings and may maintain internal caches.
+
+## Foreground execution
+
+Call `run` from the main thread before starting other threads. The child
+inherits the terminal, standard streams, environment and working directory.
+The program and arguments are passed as native OS strings. The adapter
+records nothing. The optional label from `kind` is `codex`, `claude` or
+`other`, based on the executable basename alone.
+
+The wrapper waits for the direct child, forwarding SIGINT and SIGTERM
+addressed to the wrapper. Terminal Ctrl-C already reaches the foreground
+group. The caller gets the child's exit status, including termination by a
+signal, and decides how to surface it. An executable that fails to start
+returns an I/O error.

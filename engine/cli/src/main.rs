@@ -1,0 +1,143 @@
+//! The product composition root. None of these commands are factory commands.
+mod capture;
+mod report;
+
+use itl_adapters::{git, Commit};
+use itl_standard::{Fact, Id, Oid, Record, Source};
+use std::{env, ffi::OsString, path::{Path, PathBuf}};
+use itl_local::{fresh, Store};
+
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+fn help() {
+    println!("itl  ·  local agent history
+
+  itl log                           Look for sessions linked to recent Git commits
+  itl run -- PROGRAM [ARGS...]      Record one foreground invocation
+      [--instructions FILE]         Before --, fingerprint one file for comparison
+      [--agent ID | --session ID]   Before --, reuse a participant or session
+  itl compare [FROM TO]             Compare two invocation IDs or the latest two
+  itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
+  itl withdraw ASSERTION            Correct an operator link, retaining its history
+  itl why [REV]                     Show evidence for one commit
+  itl replay [DIRECTORY]            Verify and rebuild history without running commands
+  itl path                          Locate this worktree's private history");
+    #[cfg(feature = "jj")]
+    println!("  Use jj:@- or jj:ID for a saved revision in a colocated checkout.");
+    #[cfg(feature = "swarm")]
+    println!("  itl swarm [AGENTS [PARTITIONS]]   Simulate workers and verify restart locally");
+}
+
+fn observed(store: &Store, rows: &mut Vec<Record>, value: Commit, source: Source) -> Result<Oid> {
+    let commit = Oid::try_from(value.id)?;
+    let parents = value.parents.into_iter().map(Oid::try_from).collect::<std::result::Result<Vec<_>, _>>()?;
+    match store.view().parents(&commit) {
+        Some(previous) if previous != parents => return Err("conflicting commit ancestry".into()),
+        None => rows.push(Record::new(fresh()?, source, Fact::Observed { commit: commit.clone(), parents })),
+        _ => {}
+    }
+    Ok(commit)
+}
+
+fn resolve(root: &Path, rev: &str) -> Result<(Commit, Source)> {
+    #[cfg(feature = "jj")]
+    if let Some(jj) = rev.strip_prefix("jj:") {
+        return Ok((itl_adapters::jj::resolve(root, jj)?, Source::Jj));
+    }
+    Ok((git::resolve(root, rev)?, Source::Git))
+}
+
+fn link(root: &Path, session: Id, rev: &str) -> Result<()> {
+    let (value, source) = resolve(root, rev)?;
+    let store = Store::writer(root)?;
+    store.view().session(session).ok_or("unknown session")?;
+    let mut rows = vec![];
+    let commit = observed(&store, &mut rows, value, source)?;
+    if let Some(existing) = store.view().contributors(&commit)
+        .find(|c| c.source == Source::Operator && c.session == session)
+    {
+        println!("existing assertion {}", existing.id);
+        return Ok(());
+    }
+    let id = fresh()?;
+    rows.push(Record::new(id, Source::Operator, Fact::Linked { session, commit: commit.clone() }));
+    store.append(rows)?;
+    println!("assertion {id}  session {session}  commit {commit}");
+    Ok(())
+}
+
+fn withdraw(root: &Path, assertion: Id) -> Result<()> {
+    let store = Store::writer(root)?;
+    let claim = store.view().claims().find(|c| c.id == assertion && c.source == Source::Operator)
+        .ok_or("unknown operator assertion")?;
+    if claim.withdrawn_by.is_none() {
+        store.append(vec![Record::new(fresh()?, Source::Operator, Fact::Withdrawn { assertion })])?;
+    }
+    println!("withdrawn assertion {assertion}");
+    Ok(())
+}
+
+fn dispatch(args: &[OsString]) -> Result<i32> {
+    if args.first().is_some_and(|a| a == "run") { return capture::run(&args[1..]); }
+    if let [cmd, directory] = args {
+        if cmd == "replay" {
+            report::replay(&Store::offline(PathBuf::from(directory))?);
+            return Ok(0);
+        }
+    }
+    let words = args.iter().map(|s| s.to_str().ok_or("expected a UTF-8 command or identifier"))
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    match words.as_slice() {
+        [] | ["help" | "--help" | "-h"] => help(),
+        #[cfg(feature = "swarm")]
+        ["swarm", params @ ..] if params.len() <= 2 => {
+            let agents = params.first().map(|s| s.parse()).transpose()?.unwrap_or(itl_swarm::DEFAULT_AGENTS);
+            let parts = params.get(1).map(|s| s.parse()).transpose()?.unwrap_or(itl_swarm::DEFAULT_PARTITIONS.min(agents));
+            println!("local simulation  {}", itl_swarm::demo(agents, parts)?);
+        }
+        ["replay" | "compare" | "path", ..] => {
+            let cwd = env::current_dir()?;
+            let root = cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?;
+            match words.as_slice() {
+                ["compare", ids @ ..] => report::compare(Store::read(root)?.view(), ids)?,
+                ["replay"] => report::replay(&Store::read(root)?),
+                ["path"] => println!("{}", Store::location(root)?.display()),
+                _ => return Err("unexpected argument".into()),
+            }
+        }
+        ["log"] => {
+            let root = git::root(&env::current_dir()?)?;
+            let commits = git::log(&root, "HEAD", 10)?;
+            let store = Store::read(&root)?;
+            for value in commits {
+                let oid = Oid::try_from(value.id)?;
+                let sessions = store.view().contributors(&oid).map(|c| c.session.to_string()).collect::<Vec<_>>();
+                let label = if sessions.is_empty() { "no session evidence".to_owned() } else { sessions.join(" ") };
+                println!("{oid}  {label}");
+            }
+            report::issues(store.view());
+        }
+        ["why", rest @ ..] if rest.len() <= 1 => {
+            let root = git::root(&env::current_dir()?)?;
+            let (commit, _) = resolve(&root, rest.first().copied().unwrap_or("HEAD"))?;
+            report::why(Store::read(&root)?.view(), &Oid::try_from(commit.id)?);
+        }
+        ["link", session, rest @ ..] if rest.len() <= 1 => {
+            link(&git::root(&env::current_dir()?)?, session.parse()?, rest.first().copied().unwrap_or("HEAD"))?;
+        }
+        ["withdraw", assertion] => withdraw(&git::root(&env::current_dir()?)?, assertion.parse()?)?,
+        _ => return Err("unknown command or arguments, see itl help".into()),
+    }
+    Ok(0)
+}
+
+fn main() {
+    let args = env::args_os().skip(1).collect::<Vec<_>>();
+    match dispatch(&args) {
+        Ok(code) => std::process::exit(code),
+        Err(error) => {
+            eprintln!("itl: {error}");
+            std::process::exit(2);
+        }
+    }
+}

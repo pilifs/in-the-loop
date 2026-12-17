@@ -1,0 +1,135 @@
+//! Local ancestry through fixed Git plumbing commands. No shell or pathspecs.
+#![forbid(unsafe_code)]
+
+use crate::Commit;
+use std::env;
+use std::ffi::OsString;
+use std::io::{self, Error, ErrorKind};
+use std::os::unix::ffi::OsStringExt;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+/// Keep inherited repository overrides, trace destinations, and injected
+/// configuration out of both history readers. Trust binaries on PATH.
+pub(crate) fn reader(tool: &str, cwd: &Path) -> Command {
+    let mut cmd = Command::new(tool);
+    let path = env::var_os("PATH").unwrap_or_default();
+    // A relative PATH entry would search the inspected worktree for tools.
+    let dirs = env::split_paths(&path).filter(|p| p.is_absolute());
+    let path = env::join_paths(dirs).ok().filter(|p| !p.is_empty())
+        .unwrap_or_else(|| "/usr/bin:/bin".into());
+    cmd.current_dir(cwd)
+        .env_clear()
+        .env("PATH", path)
+        .env("LC_ALL", "C")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_ALLOW_PROTOCOL", "")
+        .env("GIT_TERMINAL_PROMPT", "0")
+        .env("GIT_OPTIONAL_LOCKS", "0")
+        .env("GIT_NO_LAZY_FETCH", "1")
+        .env("GIT_NO_REPLACE_OBJECTS", "1")
+        .env("GIT_GRAFT_FILE", "/dev/null")
+        .stdin(Stdio::null())
+        .stderr(Stdio::null());
+    cmd
+}
+
+fn git(cwd: &Path) -> Command {
+    let mut cmd = reader("git", cwd);
+    cmd.args([
+        "--no-pager",
+        "--no-lazy-fetch",
+        "--no-optional-locks",
+        "--no-replace-objects",
+        "-c", "core.hooksPath=/dev/null",
+        "-c", "core.fsmonitor=false",
+        "-c", "log.showSignature=false",
+    ]);
+    cmd
+}
+
+/// Discover a non-bare Git worktree. Preserve non-UTF-8 paths and embedded newlines.
+pub fn root(cwd: &Path) -> io::Result<PathBuf> {
+    let mut result = git(cwd).args(["rev-parse", "--show-toplevel"]).output()?;
+    if !result.status.success() || result.stdout.pop() != Some(b'\n') {
+        return Err(Error::new(ErrorKind::NotFound, "no readable Git worktree"));
+    }
+    let path = PathBuf::from(OsString::from_vec(result.stdout));
+    if !path.is_absolute() {
+        return Err(Error::new(ErrorKind::InvalidData, "invalid Git worktree"));
+    }
+    Ok(path)
+}
+
+pub(crate) fn full_id(id: &str) -> bool {
+    matches!(id.len(), 40 | 64) && id.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+// Deliberately exclude arbitrary revision expressions (including file lookups,
+// reflog selectors, ranges and option-like arguments).
+fn valid(revision: &str) -> bool {
+    if revision == "HEAD" || full_id(revision) {
+        return true;
+    }
+    revision
+        .strip_prefix("HEAD~")
+        .or_else(|| revision.strip_prefix("HEAD^"))
+        .is_some_and(|n| n.bytes().all(|b| b.is_ascii_digit()) && n.parse::<u32>().is_ok())
+}
+
+/// Resolve HEAD, HEAD~N, HEAD^N or one full hexadecimal commit ID.
+pub fn resolve(cwd: &Path, revision: &str) -> io::Result<Commit> {
+    read(cwd, revision, 1)?
+        .pop()
+        .ok_or_else(|| Error::new(ErrorKind::NotFound, "no local commit"))
+}
+
+/// Read up to `limit` reachable commits, starting with the requested tip.
+/// A shallow boundary retains the actual parent IDs, even if absent locally.
+pub fn log(cwd: &Path, revision: &str, limit: usize) -> io::Result<Vec<Commit>> {
+    let mut commits = read(cwd, revision, limit)?;
+    if limit > 1 {
+        // A shallow boundary looks like a root during traversal. Never turn
+        // that local absence into a permanent claim that the commit is a root.
+        for item in commits.iter_mut().filter(|item| item.parents.is_empty()) {
+            *item = resolve(cwd, &item.id)?;
+        }
+    }
+    Ok(commits)
+}
+
+fn read(cwd: &Path, revision: &str, limit: usize) -> io::Result<Vec<Commit>> {
+    if !valid(revision) || !(1..=100_000).contains(&limit) {
+        return Err(Error::new(
+            ErrorKind::InvalidInput,
+            "expected HEAD, HEAD~N, HEAD^N or a full commit ID and a limit of 1..=100000",
+        ));
+    }
+    let mut cmd = git(cwd);
+    cmd.args(["rev-list", "--parents", &format!("--max-count={limit}")]);
+    if limit == 1 {
+        // Read the object's parent list without trying to visit its parents.
+        cmd.env("GIT_SHALLOW_FILE", "").arg("--no-walk");
+    }
+    let output = cmd.args([revision, "--"]).output()?;
+    if !output.status.success() || output.stdout.is_empty() {
+        return Err(Error::new(ErrorKind::NotFound, "Git commit history unavailable locally"));
+    }
+    let invalid = || Error::new(ErrorKind::InvalidData, "invalid Git ancestry");
+    let text = std::str::from_utf8(&output.stdout).map_err(|_| invalid())?;
+    let mut commits = Vec::new();
+    for row in text.lines() {
+        let mut fields = row.split(' ');
+        let id = fields.next().ok_or_else(invalid)?;
+        if !full_id(id) || fields.clone().any(|p| p.len() != id.len() || !full_id(p)) {
+            return Err(invalid());
+        }
+        commits.push(Commit { id: id.to_owned(), parents: fields.map(str::to_owned).collect() });
+    }
+    let tip = commits.first().ok_or_else(invalid)?;
+    if commits.len() > limit || (full_id(revision) && !revision.eq_ignore_ascii_case(&tip.id)) {
+        return Err(invalid());
+    }
+    Ok(commits)
+}

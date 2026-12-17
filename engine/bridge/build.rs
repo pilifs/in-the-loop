@@ -1,5 +1,5 @@
 //! Detect stale local builds without running a compiler during offline replay.
-#[path = "../../lib/src/digest.rs"]
+#[path = "../src/digest/sha256.rs"]
 #[allow(dead_code)]
 mod digest;
 use std::{fs, path::Path};
@@ -17,7 +17,7 @@ fn sources(dir: &Path, files: &mut Vec<String>) {
 
 fn main() {
     let mut files: Vec<_> = [
-        "../Cargo.lock", "../Cargo.toml", "Cargo.toml", "build.rs", "../../lib/src/digest.rs"
+        "../Cargo.lock", "../Cargo.toml", "Cargo.toml", "build.rs"
     ].into_iter().map(str::to_owned).collect();
     for dir in ["../src", "src"] {
         println!("cargo:rerun-if-changed={dir}");

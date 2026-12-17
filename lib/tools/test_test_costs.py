@@ -476,6 +476,31 @@ class RunningATier(unittest.TestCase):
 class Changed(unittest.TestCase):
     """run --changed: the tests a change asks for, chosen statically from the files alone."""
 
+    def test_engine_members_have_their_own_cargo_run_and_required_targets(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for path in ("engine/Cargo.toml", "engine/src/lib.rs", "engine/tests/event_engine.rs",
+                     "engine/cli/Cargo.toml", "engine/cli/src/main.rs", "engine/cli/tests/commands.rs",
+                     "engine/target/Cargo.toml", "engine/target/tests/ignore.rs", "lib/tests/a.rs"):
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            (root / path).touch()
+
+        def manifests(changed=None, tests=()):
+            runs = tc.selected_runs("default", {"python": []}, root, "rust", tests, None, changed)
+            return {args[3]: args[4:] for _, args, _, _ in runs}
+
+        engine = {"engine/Cargo.toml": ["--workspace", "--locked"]}
+        self.assertEqual(manifests(["engine/cli/src/main.rs"]), engine)
+        self.assertEqual(manifests(["engine/README.md"]), {})
+        self.assertEqual(manifests(["lib/tests/a.rs", "engine/Cargo.lock"]),
+                         {**engine, "lib/Cargo.toml": ["--profile", "test-fast", "--test", "a"]})
+        self.assertEqual(manifests(tests=["commands"]), {"engine/Cargo.toml": ["--workspace", "--locked", "--test", "commands"]})
+        self.assertEqual(set(manifests()), {"lib/Cargo.toml", "engine/Cargo.toml"})
+        missing = tc.rust_test_run.missing_targets(root, [("engine/src/lib.rs",)], set(), engine=True)
+        self.assertEqual(missing, {"engine/tests/event_engine.rs", "engine/cli/src/main.rs", "engine/cli/tests/commands.rs"})
+        (root / "lib/tests/commands.rs").touch()
+        self.assertEqual(set(manifests(tests=["commands"])), {"lib/Cargo.toml", "engine/Cargo.toml"})
+        self.assertEqual(set(manifests(["lib/tests/commands.rs"])), {"lib/Cargo.toml"})
+
     def test_a_test_is_chosen_by_changing_by_importing_what_changed_or_by_naming_it_in_code(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -491,7 +516,6 @@ class Changed(unittest.TestCase):
             }
             (root/"lib/tests").mkdir(parents=True,exist_ok=True)
             (root/"lib/tests/pairing.rs").touch()
-            (root/"lib/tests/event_engine.rs").touch()
             for rel, text in files.items():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(text)
@@ -502,7 +526,6 @@ class Changed(unittest.TestCase):
                                       "tools/test_reads.py": "it names data/thing.json"})
             self.assertIsNone(rust, "the inventory chooses nothing: a new row is no reason to run cargo test")
             self.assertEqual(tc.changed_selection(root, doc, ["lib/tests/costs.json"]), (None, {}))
-            self.assertEqual(tc.changed_selection(root, doc, ["engine/src/lib.rs"])[0], ["event_engine"])
             self.assertEqual(tc.changed_selection(root, doc, ["lib/src/thing.rs", "lib/tests/costs.json"])[0], [])
             self.assertEqual(tc.changed_selection(root, doc, ["lib/tests/pairing.rs"])[0], ["pairing"])
             self.assertEqual(tc.changed_selection(root, doc, ["lib/tools/test_costs.py", "lib/tests/pairing.rs"])[0], ["pairing", "tiers"])

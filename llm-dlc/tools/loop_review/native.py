@@ -10,7 +10,7 @@ from . import PORTABLE, ROOT, digest, encode
 
 
 def _sources(root):
-    files = ["../Cargo.lock", "../Cargo.toml", "Cargo.toml", "build.rs", "../../lib/src/digest.rs"]
+    files = ["../Cargo.lock", "../Cargo.toml", "Cargo.toml", "build.rs"]
     for folder in ("../src", "src"):
         files.extend(str(path.relative_to(root)) for path in (root / folder).rglob("*.rs"))
     return digest("".join(f"{path} {digest((root / path).read_bytes())}\n" for path in sorted(files)).encode())

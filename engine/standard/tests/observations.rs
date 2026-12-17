@@ -1,0 +1,164 @@
+use itl_engine::{journal::{history, Journal, Store}, At, Event, Owner, Rule};
+use itl_standard::{project, Agent, Archive, Client, Decision::*, Fact::*, Id, Index, Oid, Outcome,
+                   Record, Source::*, View};
+
+fn oid(digit: &str) -> Oid {
+    digit.repeat(40).try_into().unwrap()
+}
+
+fn row(id: u128, source: itl_standard::Source, fact: itl_standard::Fact) -> Event<Record> {
+    Event { run: 0, input: Record::new(Id(id), source, fact) }
+}
+
+fn session(id: u128, agent: u128, client: Client) -> Event<Record> {
+    row(id, Harness, Session { agent: Agent { id: Id(agent), client } })
+}
+
+fn replay(events: &[Event<Record>], expected: &[itl_standard::Decision]) -> View {
+    let mut owner = Owner::new(Index, 1);
+    let mut decisions = Vec::new();
+    owner.replay(0, events, |_, d, effects| {
+        assert!(effects.is_empty());
+        decisions.push(d);
+    }).unwrap();
+    assert_eq!(decisions, expected);
+    owner.state(0).unwrap().clone()
+}
+
+#[test]
+fn v1_session_bytes_and_identifier_spelling_are_stable() {
+    let fixture = concat!(
+        r#"{"version":1,"id":"0000000000000000000000000000000a","source":"Harness","#,
+        r#""fact":{"Session":{"agent":{"id":"0000000000000000000000000000002a","client":"Codex"}}}}"#
+    );
+    let record = session(10, 42, Client::Codex).input;
+    assert_eq!(serde_json::from_str::<Record>(fixture).unwrap(), record);
+    assert_eq!(serde_json::to_string(&record).unwrap(), fixture);
+    for malformed in [
+        fixture.replace("000a", "000A"),
+        fixture.replace("000a", "00a"),
+        fixture.replace("Harness", "Shell"),
+        fixture.replace("\"version\":1", "\"version\":1,\"extra\":1"),
+        fixture.replace("\"agent\":", "\"extra\":1,\"agent\":"),
+        fixture.replace("\"client\":", "\"extra\":1,\"client\":"),
+    ] {
+        assert!(serde_json::from_str::<Record>(&malformed).is_err());
+    }
+    for bad in ["a".repeat(39), "z".repeat(40), "B".repeat(64)] {
+        assert!(Oid::try_from(bad).is_err());
+    }
+}
+
+#[test]
+fn retries_keep_the_first_observation_and_preserve_gaps_after_a_late_answer() {
+    let begin = |id, at_ms| row(id, Harness, Started {
+        session: Id(1), at_ms, base: None, instructions: None,
+    });
+    let end = |id, outcome| row(id, Harness, Finished { invocation: Id(3), outcome });
+    let lost = begin(2, 8);
+    let events = [
+        lost.clone(), session(1, 7, Client::Codex), lost, begin(3, 20), begin(3, 21),
+        row(4, Harness, Gap { invocation: Id(3) }),
+        end(5, Outcome::Exit(0)), end(5, Outcome::Exit(0)), end(6, Outcome::Exit(0)),
+        end(7, Outcome::Signal(9)), begin(8, 10), session(9, 7, Client::Claude),
+    ];
+    let view = replay(&events, &[
+        MissingCause, Applied, Duplicate, Applied, Conflict, Applied,
+        Applied, Duplicate, Duplicate, Conflict, Applied, Conflict,
+    ]);
+    let calls: Vec<_> = view.invocations().collect();
+    assert_eq!(calls.iter().map(|c| c.at_ms).collect::<Vec<_>>(), [20, 10]);
+    assert!(calls[0].gap);
+    assert_eq!(calls[0].outcome, Some(Outcome::Exit(0)));
+    assert_eq!(view.record(Id(3)), Some(&events[3].input));
+    assert_eq!(view.session(Id(9)), None);
+    assert_eq!(view.issues(), &[
+        (0, Id(2), MissingCause), (4, Id(3), Conflict), (9, Id(7), Conflict), (11, Id(9), Conflict),
+    ]);
+}
+
+#[test]
+fn a_withdrawal_only_retracts_the_named_claim_from_the_same_source() {
+    let link = |session, commit| Linked { session: Id(session), commit: oid(commit) };
+    let events = [
+        row(1, Git, Observed { commit: oid("a"), parents: vec![] }),
+        row(2, Jj, Observed { commit: oid("b"), parents: vec![oid("a")] }),
+        session(3, 10, Client::Codex), session(4, 11, Client::Claude),
+        row(5, Operator, link(3, "a")), row(6, Harness, link(4, "a")),
+        row(7, Operator, link(3, "b")), row(8, Operator, link(4, "b")),
+        row(9, Harness, Withdrawn { assertion: Id(5) }),
+        row(10, Operator, Withdrawn { assertion: Id(5) }),
+        row(11, Operator, Withdrawn { assertion: Id(5) }),
+    ];
+    let view = replay(&events, &[Applied, Applied, Applied, Applied, Applied, Applied,
+                                 Applied, Applied, Invalid, Applied, Duplicate]);
+    assert_eq!(view.parents(&oid("b")), Some([oid("a")].as_slice()));
+    assert!(view.contributors(&oid("a")).map(|c| c.session).eq([Id(4)]));
+    assert!(view.contributors(&oid("b")).map(|c| c.session).eq([Id(3), Id(4)]));
+    assert_eq!(view.claims().count(), 4);
+    assert_eq!(view.claims().find(|c| c.id == Id(5)).unwrap().withdrawn_by, Some(Id(10)));
+}
+
+#[test]
+fn invalid_provenance_and_missing_causes_do_not_create_dependencies() {
+    let mut future = session(1, 8, Client::Other);
+    future.input.version = 2;
+    let extension = |id, cause| row(id, itl_standard::Source::Extension,
+        itl_standard::Fact::Extension { cause: Id(cause), topic: 5, sha256: [7; 32] });
+    let observed = |parents| Observed { commit: oid("a"), parents };
+    let events = [
+        future, row(2, Operator, observed(vec![])),
+        row(3, Git, observed(vec![oid("a")])),
+        row(4, Git, observed(vec!["c".repeat(64).try_into().unwrap()])),
+        row(5, Git, observed(vec![])), row(6, Jj, observed(vec![oid("b")])),
+        row(7, Operator, Linked { session: Id(1), commit: oid("a") }),
+        extension(8, 1), extension(9, 6), extension(10, 7), extension(11, 5),
+    ];
+    let view = replay(&events, &[Invalid, Invalid, Invalid, Invalid, Applied, Conflict,
+                                 MissingCause, MissingCause, MissingCause, MissingCause, Opaque]);
+    assert_eq!(view.session(Id(1)), None);
+    assert_eq!(view.parents(&oid("a")), Some([].as_slice()));
+    assert_eq!(view.issues().last(), Some(&(10, Id(11), Opaque)));
+    assert_eq!(view.record(Id(11)), Some(&events[10].input));
+}
+
+struct Memory<'a>(&'a mut Vec<u8>);
+
+impl Store for Memory<'_> {
+    fn persist(&mut self, frame: &[u8]) -> std::io::Result<()> {
+        self.0.extend_from_slice(frame);
+        Ok(())
+    }
+}
+
+#[test]
+fn a_pinned_archive_supports_independent_views_and_detects_an_edit() {
+    struct Sessions;
+    impl Rule for Sessions {
+        type Input = Record;
+        type State = Vec<Id>;
+        type Decision = ();
+        type Effect = ();
+        fn transition(&self, ids: &mut Vec<Id>, _: At, row: &Record, _: &mut Vec<()>) {
+            if matches!(row.fact, Session { .. }) { ids.push(row.id); }
+        }
+    }
+
+    let mut bytes = Vec::new();
+    let id = Archive::identity("fixture");
+    let events = [session(1, 9, Client::Codex), session(2, 9, Client::Codex)];
+    let writer = Journal::create(Memory(&mut bytes), id, Archive).unwrap();
+    let (writer, first) = writer.commit(0, &events[..1]).unwrap();
+    let (writer, last) = writer.commit(1, &events[1..]).unwrap();
+    drop(writer);
+
+    let saved = history(&bytes[..], id, Archive, last.head()).unwrap();
+    let index = project(&saved, Index).unwrap();
+    assert_eq!(index.state(0), Some(&replay(&events, &[Applied, Applied])));
+    assert_eq!(project(&saved, Sessions).unwrap().state(0).unwrap(), &[Id(1), Id(2)]);
+    assert!(history(&bytes[..], id, Archive, first.head()).is_err());
+    assert!(history(&bytes[..], Archive::identity("other"), Archive, last.head()).is_err());
+    let changed = bytes.windows(5).position(|s| s == b"Codex").unwrap();
+    bytes[changed] = b'c';
+    assert!(history(&bytes[..], id, Archive, last.head()).is_err());
+}

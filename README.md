@@ -6,6 +6,8 @@ Maintainers can submit a public Java PR URL, check its pinned revisions and reop
 
 To see how the factory commissions work, [follow a brief from submission through review and execution](briefs/README.md).
 
+To track local agent sessions or simulate thousands of workers, [try the Rust product](engine/cli/README.md) or [use just the event engine](engine/guide.md).
+
 To review the factory itself, [change a runner policy and inspect its consequences on recorded jobs](llm-dlc/tools/loop_review/README.md).
 
 Given two revisions of a Java application or library, in-the-loop checks what a caller should see change and what
