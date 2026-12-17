@@ -243,6 +243,27 @@ Open the new snapshot at the original parent, load the request against the origi
 File equality, declaration agreement and regained support are separate findings.
 For a retrospective comparison without prelaunch commitments, use [`plan.observe`](#did-the-new-runs-follow-the-plan).
 
+### What can we defend while work is pending?
+
+Inspect a partially completed request against any journal head from the parent onwards.
+
+```python
+with History.local(snapshot, at=parent) as h:
+    request = h.request(request_path.read_bytes(), expected=pin)
+    progress = request.progress(request_path, at=checkpoint)
+    print(progress.after.summary(), progress.restored)
+    for claim in request.plan.preserve:
+        print(claim, progress.after.status(claim), list(progress.after.explain(claim)))
+    print(progress.outstanding, progress.unconfirmed)
+    request.check_progress(progress.receipt(), request_path, at=checkpoint)
+```
+
+`outstanding` names original turns with no recorded attempt. `unconfirmed` names turns with a start and no completion.
+Read `progress.starts` for the declarations, outcomes and output comparisons of all recorded attempts, including gaps.
+The comparison keeps the entire intervention and original claim set while attaching just their available evidence.
+If any ID belongs to other work, inspect `request.status` to see the conflict.
+The progress receipt has a separate format, even after all attempts have returned. Use `request.check` for the full review.
+
 ## Explore real evidence
 
 Use the [local setup example](../cli/README.md#what-would-a-different-setup-change) first.

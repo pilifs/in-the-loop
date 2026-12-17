@@ -371,7 +371,11 @@ For `run --request FILE SHA256 --once ID` the harness repeats the minimum and ha
 It requires matching dependencies and instruction observations, a new session and a previously absent path for any output.
 The standard projection keeps the request commitment in the start group. Marked steps select workflow v5, trial v6 and fresh export v3.
 `impact --request FILE SHA256 --status` reports reservations and outstanding prerequisite IDs at the selected boundary.
-The corresponding comparison and Python's `FreshRequest.check` require this commitment on every selected attempt.
+The [trial window](engine/standard/src/workflow.rs) keeps both verified prefixes available for selecting recorded attempts.
+Status also computes interim support under the full proposed edit and adoption. Conflicting attempts suppress this comparison.
+Python's `FreshRequest.progress` checks the interim result against independent replay at that same boundary.
+Its v1 progress receipt binds the request, head, outstanding and unconfirmed turns, recorded attempts and both comparisons.
+The full comparison and Python's `FreshRequest.check` require the request commitment on every selected attempt.
 The v3 fresh review receipt includes each observed request pin. Neither a proposal nor a recorded start authorizes a command.
 The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.
 Its [private review page](engine/python/factory_page.py) uses the shared offline document renderer to display verified paths, gaps and alternatives.

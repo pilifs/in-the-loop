@@ -196,11 +196,12 @@ def check_request(binary):
     a = start("--context-from", edit, "--uses", data, "--uses", data,
               "--instructions", "untracked", "--output", "tracked")
     b = start("--context-from", edit, "--input", a, "tracked", "--output", "tracked")
+    early = start("--input", a, "tracked")
     check = start("--input", b, "tracked")
     gap = start("--input", b, "absent", "--uses", b)
     parent = head()
     path = Path("my request")
-    base = [binary, "impact", edit, "--protect", check, "--prepare", path, "--handoff", a, data, "--json"]
+    base = [binary, "impact", edit, "--protect", check, "--protect", early, "--prepare", path, "--handoff", a, data, "--json"]
     info = json.loads(subprocess.check_output(base))
     blocked(base)  # Never overwrite a file, even with the same proposal.
     assert info["parent"] == parent == head() and path.stat().st_mode & 0o077 == 0
@@ -211,8 +212,11 @@ def check_request(binary):
     assert b"tracked" not in raw and b"launched" not in raw
     with History.local(binary=binary, at=parent) as h:
         request = h.request(raw, expected=pin)
-        plan = h.isolate([edit], preserve=[check]).with_inputs({a: [data]})
+        plan = h.isolate([edit], preserve=[early, check]).with_inputs({a: [data]})
         initial, downstream = request.status(path, at=parent)["starts"]
+        unopened = request.progress(path, at=parent)
+        assert unopened.outstanding == (a, b) and not unopened.starts and not unopened.restored
+        assert unopened.before.status(check) == unopened.after.status(check) == "reopened"
         assert initial["state"] == downstream["state"] == "unrecorded"
         assert initial["instructions"] and not downstream["instructions"]
         assert initial["inputs"] == [data] and initial["uses"] == [data, data]
@@ -222,9 +226,9 @@ def check_request(binary):
         refused(lambda: plan.prepare({a: x, b: x}))
         refused(lambda: plan.prepare({a: x, b: data}))
         refused(lambda: h.isolate([edit], preserve=[gap]).prepare())
-        refused(lambda: h.isolate([edit], preserve=[check], withhold=[data]).prepare())
+        refused(lambda: h.isolate([edit], preserve=[early, check], withhold=[data]).prepare())
         refused(lambda: h.request(raw + b" ", expected=pin))
-        alternative = h.isolate([edit], preserve=[check], costs={a: 4, b: 2}).with_inputs({a: [data]}).prepare(pairs)
+        alternative = h.isolate([edit], preserve=[early, check], costs={a: 4, b: 2}).with_inputs({a: [data]}).prepare(pairs)
         foreign = Path("different prices")
         foreign.write_bytes(alternative.receipt())
         assert alternative.pin != pin
@@ -262,6 +266,11 @@ def check_request(binary):
                                  files={data: "tracked"}, output="new")
         subprocess.run(launch, check=True)
         first, last = request.status(path)["starts"]
+        partial = request.progress(path)
+        assert partial.outstanding == (b,) and partial.starts[a].output == "same"
+        assert partial.after.status(check) == "reopened" and partial.restored == (early,)
+        assert request.check_progress(partial.receipt(), path, at=partial.revision).outstanding == (b,)
+        refused(lambda: alternative.progress(foreign))
         assert first["state"] == "recorded" and first["outcome"] == {"Exit": 0}
         assert last["state"] == "unrecorded" and not last["waiting_for"]
         assert alternative.status(foreign)["starts"][0]["state"] == "conflict"
@@ -275,7 +284,13 @@ def check_request(binary):
         subprocess.run(second(request, path, ["cp", "new", "other"]), check=True)
         end = head()
         result = request.observe(at=end)
-        assert result.restored == (check,) and result.trial.excluded_starts == 1
+        progress = request.progress(path, at=end)
+        assert progress.restored == result.restored and progress.after.receipt() == result.after.receipt()
+        assert not progress.outstanding and not progress.unconfirmed
+        refused(lambda: request.check(progress.receipt(), at=end))
+        refused(lambda: request.check_progress(partial.receipt(), path, at=end))
+        assert request.progress(path, at=partial.revision).receipt() == partial.receipt()
+        assert result.restored == (early, check) and result.trial.excluded_starts == 1
         assert all(s.request == pin and s.declarations == "match" for s in result.starts.values())
         assert json.loads(result.receipt())["schema"] == "itl-fresh-review/v3"
         assert request.check(result.receipt(), at=end).receipt() == result.receipt()
@@ -283,7 +298,7 @@ def check_request(binary):
         refused(lambda: request.check(result.receipt() + b" ", at=end))
         blocked([binary, "impact", "--request", foreign, alternative.pin])
         cli = json.loads(out("impact", "--request", path, pin, "--json", "--at", end))
-        assert cli["trial"]["restored"] == [check] and cli["incomplete"] == [gap]
+        assert cli["trial"]["restored"] == [early, check] and cli["incomplete"] == [gap]
         assert [row["request"] for row in cli["trial"]["fresh"]] == [pin, pin]
         assert History.local(binary=binary, at=end).revision == end
         assert h.trial([x, y], at=end).branch.pin == result.trial.branch.pin
@@ -293,7 +308,7 @@ def check_request(binary):
         out("run", "--once", first, "--uses", data, "--uses", data, "--instructions", "untracked",
             "--input", data, "tracked", "--output", "new", "--", "true")
         out("run", "--once", legacy.attempts[b], "--input", first, "new", "--output", "other", "--", "true")
-        assert plan.observe(legacy.attempts).restored == (check,)
+        assert plan.observe(legacy.attempts).restored == (early, check)
         refused(lambda: legacy.observe())
         # Exit zero without a promised new file leaves a committed gap.
         single = h.isolate([edit], preserve=[a]).prepare()
@@ -311,6 +326,8 @@ def check_request(binary):
             middle = head()
             row, = late.status(path)["starts"]
             assert row["state"] == "recorded" and row["outcome"] is None
+            inflight = late.progress(path, at=middle)
+            assert inflight.unconfirmed == (a,) and not inflight.outstanding and not inflight.restored
             assert late.observe(at=middle).starts[a].support == "incomplete evidence"
             blocked(cmd[:-3] + ["touch", "launched"])
             pending.communicate("done\n")

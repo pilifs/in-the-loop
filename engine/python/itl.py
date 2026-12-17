@@ -1294,24 +1294,32 @@ class Isolation:
         roots = tuple(sorted(pairs.values()))
         if not plan.starts or set(pairs) != set(plan.starts) or len(set(roots)) != len(roots):
             raise ValueError("supply one distinct new invocation per planned fresh start")
+        return FreshReview(plan, *plan._observations(pairs, at, directory))
+
+    def _observations(self, pairs, at, directory):
+        # An interim review selects just the available evidence but keeps
+        # every planned start in the before and after interventions.
+        h = self.original.history
+        roots = tuple(sorted(pairs.values()))
+        inputs = tuple((k, v) for k, v in self.inputs if k in pairs)
         args = [arg for k, v in sorted(pairs.items()) for arg in ("--fresh", k, v)]
-        args.extend(arg for k, v in plan.inputs for arg in ("--handoff", k, v))
+        args.extend(arg for k, v in inputs for arg in ("--handoff", k, v))
         data = _local(h._binary, h._directory if directory is None else directory, at,
                       "--since", h.revision, *args)
         t = data["trial"]
         marked = any("request" in s for s in t["parent"]["steps"] + t["evidence"])
-        if data["schema"] != ("itl-fresh/v3" if marked else "itl-fresh/v2" if plan.inputs else "itl-fresh/v1"):
+        if data["schema"] != ("itl-fresh/v3" if marked else "itl-fresh/v2" if inputs else "itl-fresh/v1"):
             raise ValueError("unsupported fresh start comparison")
         with h._trial(data["trial"], roots, at) as trial:
             branch = trial.branch
-            before = branch.fork(plan.original.changed + plan.starts, withhold=plan.original.withheld).verify()
-            starts = _fresh(data, pairs, before, plan.inputs)
+            before = branch.fork(self.original.changed + self.starts, withhold=self.original.withheld).verify()
+            starts = _fresh(data, pairs, before, inputs)
             files = {"bytes/" + k: "bytes/" + s.attempt for k, s in starts.items()
                      if s.support == "independent" and s.output in ("same", "different")
                      and "bytes/" + k not in before.changed and "bytes/" + k not in before.incomplete}
             after = branch.fork(before.changed, withhold=before.withheld, replace=files).verify()
             restored = tuple(k for k in h.claims if before.status(k) == "reopened" and after.status(k) == "supported")
-            return FreshReview(plan, trial, MappingProxyType(starts), before, after, restored)
+            return trial, MappingProxyType(starts), before, after, restored
 
     def check(self, raw, *, attempts, at, directory=None):
         """Replay at an independently selected later journal head."""
@@ -1385,6 +1393,42 @@ class FreshRequest:
             raise ValueError("wrong request status")
         return data
 
+    def progress(self, request, *, at=None, directory=None):
+        """Recheck the entire proposal with just the attempts recorded so far."""
+        h = self.plan.original.history
+        plan = h.check(self.plan.receipt(), expected=self.plan.question)
+        status = self.status(request, at=at, directory=directory)
+        rows = status["starts"]
+        end = status["revision"]
+        if any(row["state"] == "conflict" for row in rows):
+            raise ValueError("conflicting attempt, inspect request status")
+        pairs = {row["turn"]: row["attempt"] for row in rows if row["state"] == "recorded"}
+        outstanding = tuple(row["turn"] for row in rows if row["state"] == "unrecorded")
+        unconfirmed = tuple(row["turn"] for row in rows if row["turn"] in pairs and row["outcome"] is None)
+        if pairs:
+            _, starts, before, after, restored = plan._observations(pairs, end, directory)
+            pin = self.pin
+            if any(s.request != pin for s in starts.values()):
+                raise ValueError("an attempt was not recorded under this request")
+        else:
+            starts, restored = MappingProxyType({}), ()
+            before = after = h.fork(plan.original.changed + plan.starts).verify()
+        if (len(outstanding) + len(pairs) != len(self.attempts)
+                or set(unconfirmed) != {k for k, s in starts.items() if s.outcome == "null"}):
+            raise ValueError("attempt status differs from replay")
+        incomplete = after.incomplete_claims
+        expected = dict(total=len(h.claims), reopened=[k for k in h.claims if after.status(k) == "reopened"],
+                        incomplete=[k for k in h.claims if k in incomplete], restored=restored)
+        if _encode(status["interim"]) != _encode(expected):
+            raise ValueError("interim consequences differ from replay")
+        return FreshProgress(self.pin, end, outstanding, unconfirmed, starts, before, after, restored)
+
+    def check_progress(self, raw, request, *, at, directory=None):
+        result = self.progress(request, at=_name(at), directory=directory)
+        if result.receipt() != raw:
+            raise ValueError("experiment progress differs from replay")
+        return result
+
     def observe(self, *, at=None, directory=None):
         """Require this request at every selected start, even for failed attempts."""
         result = self.plan.observe(self.attempts, at=at, directory=directory)
@@ -1418,6 +1462,26 @@ class FreshStart:
     support: str
     handoffs: tuple[str, ...] = ()
     request: str | None = None
+
+
+@dataclass(frozen=True)
+class FreshProgress:
+    """Interim comparison. Outstanding and unconfirmed entries name original turns."""
+    request: str
+    revision: str
+    outstanding: tuple[str, ...]
+    unconfirmed: tuple[str, ...]
+    starts: MappingProxyType
+    before: Impact
+    after: Impact
+    restored: tuple[str, ...]
+
+    def receipt(self):
+        return _encode(dict(schema="itl-fresh-progress/v1", request=self.request, revision=self.revision,
+                            outstanding=self.outstanding, unconfirmed=self.unconfirmed,
+                            starts=[asdict(s) for s in self.starts.values()], restored=self.restored,
+                            before=sha256(self.before.receipt()).hexdigest(),
+                            after=sha256(self.after.receipt()).hexdigest()))
 
 
 @dataclass(frozen=True)

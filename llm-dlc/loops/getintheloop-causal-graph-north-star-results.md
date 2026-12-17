@@ -817,3 +817,56 @@ at its own head, including a command that finished later.
 These are checks of recorded files and local commands. The configuration observations are historical.
 No new Maven build, model turn or formal proof ran. Neither a declaration nor matching instructions establish
 what a provider actually saw. No live factory behavior changed.
+
+## Did the earlier review already see the counterexample?
+
+Two [Commons Pool 452](../../verification/projects/apache/commons-pool/452/) assessments asked the same six primary schedule questions.
+For the one-place parent, both set the limit at 450 runs.
+The earlier primary exploration left T1.12 open. The later one refuted it, with two runs returning
+`created=2 idle=2 fifo=[B,A]`. Its first such run was at zero-based index 7 and had a matching replay.
+
+A separate diagnostic in the earlier job had already observed the same result at positions 54, 339 and 516
+among 16 first-level requests. The registered search excluded these diagnostic runs.
+The change was in the support available to the primary verdict. It did not establish the first sighting of that behavior.
+
+An independent readback checked worker output digests, registrations, scenario files and the retained primary records
+before comparison with the existing assessments. Across 5,392 primary runs, all twelve side verdicts agreed,
+including three refutations. Only one changed between the assessments. All six parent searches stopped short.
+The zero-place parent stayed open as its limit fell from 3,000 to 150. The unlimited parent stayed refuted
+as its limit fell from 1,000 to 300. The three fixes each completed in seven runs in each assessment.
+The secondary unlimited-case predicate was outside this question. Both the explorer and controller changed.
+The evidence does not isolate a single cause.
+
+### Can we check each handoff before spending work?
+
+Ten local commands formed a separate history. Three extracted the earlier and later primary observations and the earlier diagnostics.
+A notebook combined the earlier evidence. Three drafts used that shared context, each followed by a file-only check.
+The audit also used the comparison draft. Changing the notebook reopened seven outcomes.
+Adopting the minimum of three fresh starts reopened six. Both earlier files were available as handoffs at every start.
+
+A [request prepared offline](../../engine/python/README.md#prepare-one-experiment-for-another-worker) required the earlier primary file
+only for the comparison and the diagnostic only for the audit. The request fixed all three invocation IDs before launch.
+The audit had to name the new comparison even when its bytes matched the original.
+The local recorder refused eight trials before the sentinel child could run. They covered a stale output, changed instructions,
+a missing or incorrect handoff, a premature audit, an attempted retry, changed prices under the same IDs and the original comparison
+in place of its replacement. Every refusal left the journal head unchanged.
+
+| Recorded return | Supported outcomes of ten | Protected checks restored of three | New bytes matched | Local command with recording |
+|---|---:|---:|---:|---:|
+| Before launching | 3 | 0 | — | — |
+| Summary of the later search | 4 | 1 | 1,507 | 113.08 ms |
+| Comparison of both primary searches | 5 | 2 | 2,056 | 117.86 ms |
+| Audit against the earlier diagnostic | 6 | 3 | 731 | 124.78 ms |
+
+The [interim reader](../../engine/python/README.md#what-can-we-defend-while-work-is-pending) checked every stage at its own head.
+The original notebook and three historical drafts remained open. All ten outcomes stayed in scope with no missing observations.
+A separately priced proposal with the same starts could use the file comparison retrospectively.
+The recorded attempts did not qualify as launches under that proposal.
+
+The request SHA-256 was `1fb6cc566a13200ae4d2a0a952c07d904ed256aa78420786dcbd3a5405c39d97`.
+The full review SHA-256 was `6b55a382730b9ea1ca8b6518cdc29ab1b504f9625ccaeab79f36de70e492995d`.
+In 17 offline checks of the 13-start journal, the median load including process startup was 2.265 ms.
+After load, median time to the first verified difference was 0.093 ms, request replay took 0.952 ms
+and the returned comparison took 3.620 ms. Median total was 6.872 ms. These were separate processes on one warm host.
+The earlier assessments were historical. No model call, new JVM search, formal proof or live factory change occurred.
+The request binds local declarations. Commands, file authorship and provider behavior require separate evidence.

@@ -205,7 +205,10 @@ A successful comparison here still leaves the original citation open. Neither ci
   When an earlier turn also starts fresh, use its **new** ID and file. A prerequisite must finish first.
 * `--status` distinguishes unrecorded attempts, recorded starts and conflicting IDs. A recorded start with no outcome is uncertain.
   Check the destination before doing anything else. `waiting_for` lists requested prerequisites without the needed observations.
-  Status checks no local files and grants no permission. A conflict stops further launches for this request.
+  Status uses only recorded observations and grants no permission. A conflict stops further launches for this request.
+  The interim counts include every proposed split, even before the first launch.
+  A returned match can restore a check while other work is still pending. JSON `interim` contains the original total
+  and IDs of reopened, incomplete and restored outcomes. It is null on a conflicting attempt.
 * Use a separate new output path per attempt. Existing paths, including dangling links, are refused.
   A successful command that omits the promised file leaves a gap. Stable, trusted paths are required throughout.
   An instruction fingerprint and input checks cannot establish what a command read or who wrote a file.

@@ -225,6 +225,17 @@ struct TrialReview {
     fresh: Vec<fresh::Review>,
 }
 
+fn attach(t: Trial, checks: Vec<itl_standard::workflow::FreshStart>)
+    -> (Workflow, Option<TrialReview>, Vec<itl_standard::workflow::Step>)
+{
+    let review = TrialReview {
+        parent: t.parent.revision, evidence: t.evidence.iter().map(|s| s.invocation).collect(),
+        updated: t.updated, excluded_starts: t.excluded_starts, extra_opaque: t.extra_opaque,
+        before: vec![], restored: vec![], fresh: checks.into_iter().map(fresh::Review::new).collect(),
+    };
+    (Workflow { revision: t.revision, ..t.parent }, Some(review), t.evidence)
+}
+
 #[derive(Serialize)]
 struct PickReview {
     id: Id,
@@ -595,12 +606,7 @@ pub fn run(args: &[&str]) -> Result<()> {
             println!("{}", serde_json::json!({"schema":schema, "trial":t}));
             return Ok(());
         }
-        let review = TrialReview {
-            parent: t.parent.revision, evidence: t.evidence.iter().map(|s| s.invocation).collect(),
-            updated: t.updated, excluded_starts: t.excluded_starts, extra_opaque: t.extra_opaque,
-            before: vec![], restored: vec![], fresh: checks.into_iter().map(fresh::Review::new).collect(),
-        };
-        (Workflow { revision: t.revision, ..t.parent }, Some(review), t.evidence)
+        attach(t, checks)
     } else {
         let workflow = Workflow::at(&history, head)?;
         if export {

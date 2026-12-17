@@ -2,7 +2,7 @@
 //! the same question at preparation, under writer exclusion and on return.
 use super::{analyze, fresh, isolation, local_graph, BTreeMap, Deserialize, Edit, Id, LocalGraph, Result, Serialize, Workflow};
 use itl_engine::{journal::{sha256_hex, History}, sha256};
-use itl_standard::{workflow::FreshInputs, Archive, Outcome};
+use itl_standard::{workflow::{FreshInputs, TrialWindow}, Archive, Outcome};
 use std::{collections::BTreeSet, fs::File, io::Write, os::unix::fs::OpenOptionsExt, path::Path};
 
 const SCHEMA: &str = "itl-fresh-request/v1";
@@ -48,6 +48,14 @@ struct Progress {
     outcome: Option<Outcome>,
     gap: bool,
     waiting_for: BTreeSet<Id>,
+}
+
+#[derive(Serialize)]
+struct Interim {
+    total: usize,
+    reopened: Vec<Id>,
+    incomplete: Vec<Id>,
+    restored: Vec<Id>,
 }
 
 impl Request {
@@ -177,17 +185,51 @@ impl Request {
         Ok(progress)
     }
 
+    // Leave every proposed cut in the intervention, even if the
+    // corresponding attempt has not started. Only returned evidence can
+    // close a path. This is never a receipt for the entire experiment.
+    fn interim(&self, window: TrialWindow, starts: &[Progress]) -> Result<Option<Interim>> {
+        if starts.iter().any(|s| s.state == "conflict") { return Ok(None); }
+        let mut changed = self.changed.clone();
+        changed.extend(self.attempts.iter().map(|&(turn, _)| turn));
+        let recorded: BTreeMap<_, _> = starts.iter().filter(|s| s.state == "recorded")
+            .map(|s| (s.launch.turn, s.launch.attempt)).collect();
+        let (mut w, trial, evidence) = if recorded.is_empty() {
+            (window.into_parent(), None, vec![])
+        } else {
+            let handoffs = self.inputs.iter().filter(|(turn, _)| recorded.contains_key(turn)).copied().collect::<Vec<_>>();
+            let roots = recorded.values().copied().collect::<Vec<_>>();
+            let t = window.select(&roots)?;
+            let checks = t.fresh_with_inputs(&recorded.into_iter().collect::<Vec<_>>(), &handoffs)?;
+            super::attach(t, checks)
+        };
+        w.steps.extend(evidence);
+        let result = super::compare(w, &changed, &[], trial, &super::Policy::default(), &[])?;
+        Ok(Some(Interim { total: result.total, reopened: result.affected, incomplete: result.incomplete,
+            restored: result.trial.map(|t| t.restored).unwrap_or_default() }))
+    }
+
     pub(super) fn status(
         mut self, history: &History<Archive>, head: &str, pin: &str, json: bool,
     ) -> Result<()> {
-        let parent = Workflow::at(history, &self.parent)?;
-        let current = Workflow::at(history, head)?;
-        let starts = self.progress(history, &parent, &current, pin)?;
+        let window = TrialWindow::read(history, &self.parent, head)?;
+        let starts = self.progress(history, window.parent(), window.later(), pin)?;
+        let interim = self.interim(window, &starts)?;
         if json {
             println!("{}", serde_json::json!({"schema":"itl-fresh-status/v1", "request":pin,
-                "parent":self.parent, "revision":head, "starts":starts}));
+                "parent":self.parent, "revision":head, "starts":starts, "interim":interim}));
         } else {
             println!("Experiment {pin} · observed at {head}");
+            if let Some(review) = interim {
+                let reopened: BTreeSet<_> = review.reopened.iter().copied().collect();
+                let incomplete: BTreeSet<_> = review.incomplete.iter().copied().collect();
+                let kept = self.preserve.iter().filter(|k| !reopened.contains(k) && !incomplete.contains(k)).count();
+                println!("So far · {kept} of {} protected outcomes supported · {} of {} outcomes reopened · {} incomplete",
+                         self.preserve.len(), reopened.len(), review.total, incomplete.len());
+                for id in review.restored { println!("  restored  {id}"); }
+            } else {
+                println!("Conflicting attempt · interim comparison unavailable");
+            }
             for s in starts {
                 let outcome = match (s.state, s.outcome) {
                     ("recorded", None) => " · launch and completion unknown".to_string(),

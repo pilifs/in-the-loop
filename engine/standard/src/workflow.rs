@@ -308,14 +308,36 @@ impl Trial {
     pub fn read_many(
         history: &History<Archive>, parent: &str, revision: &str, alternatives: &[Id],
     ) -> Result<Self, &'static str> {
+        TrialWindow::read(history, parent, revision)?.select(alternatives)
+    }
+}
+
+/// A checked pair of prefixes. Inspect available attempts before selecting
+/// their evidence, without projecting either prefix a second time.
+pub struct TrialWindow {
+    parent: Workflow,
+    later: Workflow,
+}
+
+impl TrialWindow {
+    pub fn read(history: &History<Archive>, parent: &str, revision: &str) -> Result<Self, &'static str> {
+        let start = boundary(history, parent)?;
+        let end = boundary(history, revision)?;
+        if start > end { return Err("status head precedes the parent"); }
+        Ok(Self { parent: Workflow::through(history, start, parent)?,
+                  later: Workflow::through(history, end, revision)? })
+    }
+
+    pub fn parent(&self) -> &Workflow { &self.parent }
+    pub fn later(&self) -> &Workflow { &self.later }
+    pub fn into_parent(self) -> Workflow { self.parent }
+
+    pub fn select(self, alternatives: &[Id]) -> Result<Trial, &'static str> {
+        let Self { parent, later } = self;
+        if parent.revision == later.revision { return Err("expected an earlier parent head"); }
         let (&alternative, additional) = alternatives.split_first().ok_or("select at least one alternative")?;
         let mut wanted: BTreeSet<_> = alternatives.iter().copied().collect();
         if wanted.len() != alternatives.len() { return Err("repeated alternative"); }
-        let start = boundary(history, parent)?;
-        let end = boundary(history, revision)?;
-        if start >= end { return Err("expected an earlier parent head"); }
-        let parent = Workflow::through(history, start, parent)?;
-        let later = Workflow::through(history, end, revision)?;
         // Invocation order is start order. Completions and gaps may have
         // changed old rows. Never graft one of those changes onto the parent.
         let n = parent.steps.len();
@@ -360,7 +382,7 @@ impl Trial {
         let arrivals = evidence.iter().filter_map(|s| s.pick.as_ref())
             .flat_map(|p| p.candidates.iter()).filter(|c| c.outcome.is_none() && !earlier.contains_key(&c.invocation))
             .filter_map(|c| later.arrivals.get(&c.invocation).map(|&a| (c.invocation, a))).collect();
-        Ok(Self {
+        Ok(Trial {
             excluded_starts: starts - evidence.iter().filter(|s| s.pick.is_none()).count(), extra_opaque: later.opaque - parent.opaque,
             parent, revision: later.revision, alternative, additional: additional.to_vec(), evidence, arrivals, updated,
         })
