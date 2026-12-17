@@ -316,6 +316,32 @@ class Selection(unittest.TestCase):
                     self.assertEqual(omitted, merkle.verify(root, shown, hidden))
 
 
+class Revisions(unittest.TestCase):
+    def test_disclosed_edits_require_visible_leaves_and_checked_counts(self):
+        rows = [[1 << i, digest(encode(i))] for i in range(7)]
+        edits = [[1, 9, digest(b"first")], [6, 2, digest(b"last")]]
+        child = [*rows[:1], edits[0][1:], *rows[2:6], edits[1][1:]]
+        root, chosen, hidden = merkle.Index(rows).select(0, [1, 5, 6])
+        shown = [[i, *rows[i]] for i in chosen]
+        expected = merkle.Index(child).select(0, [])[0]
+        for library in (native.library(), None):
+            with patch.object(native, "library", return_value=library):
+                view = merkle.Disclosure(root, [(shown, hidden)])
+                self.assertEqual(view.revise(edits, [1] * 7), (expected, [2, 1, 1, 2, 1, 1, 0]))
+                self.assertEqual(view.revise(edits, [1]), (expected, [2]))
+                self.assertEqual(view.revise([]), (root, []))
+                with self.assertRaises(merkle.Withheld):
+                    view.revise([[0, *rows[0]]])
+                for bad in [edits[::-1], edits * 2, [[True, *rows[0]]], [[7, *rows[0]]],
+                            [[1, 2**64, rows[0][1]]], [[1, 1, "A" * 64]]]:
+                    with self.assertRaises(ValueError):
+                        view.revise(bad)
+                for totals in ([True], [0], [6], [1, 0], [1, 2], [1] * 65):
+                    with self.assertRaises(ValueError):
+                        view.revise(edits, totals)
+                self.assertEqual(view.select(0, chosen), [root, chosen, hidden])
+
+
 class OrderedComparisons(unittest.TestCase):
     def test_separate_readers_find_the_same_first_difference_and_reject_later_openings(self):
         from loop_review import corpus

@@ -220,6 +220,54 @@ class Disclosure:
         return [[sum(bool(labels & mask) for labels, _ in hidden),
                  sum(n for labels, n in hidden if labels & mask)] for mask in masks]
 
+    def revise(self, replacements, totals=()):
+        """Return a hypothetical root and low-bit counts. Keep the original paths."""
+        count = self.root[0]
+        if len(totals) > 64 or any(type(n) is not int or not 0 <= n <= count for n in totals):
+            raise ValueError("invalid evidence totals")
+        previous = -1
+        for position, labels, pin in replacements:
+            if (type(position) is not int or not previous < position < count
+                    or type(labels) is not int or not 0 <= labels < 2**64
+                    or type(pin) is not str or not re.fullmatch("[0-9a-f]{64}", pin)):
+                raise ValueError("invalid evidence replacement")
+            previous = position
+        if self.table:
+            root, revised = self.table.query({"ReviseEvidence": [self.root, replacements, totals]})
+            if type(root) is int:
+                raise Withheld(root, revised)
+            return root, revised
+
+        # Independent portable fold. Consume replacements in position order.
+        edits = iter(replacements)
+        current = next(edits, None)
+        retained, added = list(totals), [0] * len(totals)
+        unchanged = 0
+
+        def visit(start, end):
+            nonlocal current, unchanged
+            old = self.nodes[start, end]
+            if current is None or current[0] >= end:
+                unchanged |= old[0]
+                return old
+            if (start, end) not in self.expanded:
+                raise Withheld(start, end - start)
+            if end - start == 1:
+                new = _leaf(start, current[1:])
+                for i in range(len(totals)):
+                    retained[i] -= (old[0] >> i) & 1
+                    added[i] += (new[0] >> i) & 1
+                current = next(edits, None)
+                return new
+            mid = _split(start, end)
+            return _join(visit(start, mid), visit(mid, end))
+
+        root = [count, visit(0, count)]
+        for i, n in enumerate(retained):
+            if not 0 <= n <= count - len(replacements) or bool(n) != bool(unchanged & (1 << i)):
+                raise ValueError("evidence totals disagree with replacements")
+        return root, [a + b for a, b in zip(retained, added)]
+
     def select(self, mask, positions, *, first=False):
         if self.table:
             answer = self.table.query({"FirstEvidence": mask} if first else {"Evidence": [mask, positions]})

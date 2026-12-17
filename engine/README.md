@@ -1040,6 +1040,23 @@ These operations reveal no record bodies. The application supplies those separat
 The [signed example](../llm-dlc/tools/loop_review/sharing.md#combine-disclosures-without-the-package) joins two overlapping packets and uses the resulting commitments to disclose a smaller selection.
 The `--selection` benchmark also reports median time to load and verify two packets sharing the middle crossing and to query the resulting view.
 
+### Revise a disclosed projection
+
+Use `Index::revise` or `Disclosure::revise` to compute the same hypothetical root from sorted, unique `(position, Record)` replacements.
+The sparse view refuses to edit a withheld leaf, including one whose label is already visible.
+Each changed path is hashed once up to the next shared ancestor. An untouched subtree contributes its existing commitment.
+The original view stays available for other proposals and later disclosures.
+
+Pass an empty slice for the root alone or supply the original counts for the low label bits in ascending bit order.
+The engine removes the old contributions and adds the new ones independently for every bit, including overlapping labels.
+It checks the remaining counts against the number and combined mask of the unchanged records.
+Hidden totals still rely on the issuer. Only a full recount can check them exactly.
+The application must replay all affected records, including any dependencies, before passing replacements.
+The resulting root describes a proposal. It carries no signature or authority to change the journal.
+
+The [evidence experiment](examples/evidence.rs) changes labels on a selection from a verified lease history.
+It checks the full and sparse results against rebuilding the entire tree and times both approaches on precomputed application digests.
+
 ### Interrupt the writer in memory
 
 The [simulator](src/journal/simulation.rs) accepts any journal rule whose configuration can be cloned exactly.

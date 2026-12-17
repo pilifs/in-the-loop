@@ -7,6 +7,7 @@ pub type Pair = (u64, String);
 type Rows = Vec<(u64, u64, String)>;
 pub type Proof = ((u64, Pair), Rows, Vec<Pair>);
 pub type Packets = ((u64, Pair), Vec<(Rows, Vec<Pair>)>);
+pub type Revision = ((u64, Pair), Rows, Vec<u64>);
 
 pub fn prepare(rows: Vec<Pair>) -> Option<Index> {
     if rows.is_empty() {
@@ -37,12 +38,15 @@ pub fn encode(root: Root, selection: Selection) -> Option<Vec<u8>> {
     serde_json::to_vec(&((root.count, pair(root.node)), selection.positions, hidden)).ok()
 }
 
-fn path(records: Rows, proof: Vec<Pair>) -> Option<(Vec<(u64, Record)>, Vec<Node>)> {
-    let shown = records.into_iter().map(|(pos, labels, hash)| {
+fn rows(records: Rows) -> Option<Vec<(u64, Record)>> {
+    records.into_iter().map(|(pos, labels, hash)| {
         Some((pos, Record { labels, digest: digest(&hash)? }))
-    }).collect::<Option<Vec<_>>>()?;
+    }).collect()
+}
+
+fn path(records: Rows, proof: Vec<Pair>) -> Option<(Vec<(u64, Record)>, Vec<Node>)> {
     let hidden = proof.into_iter().map(decode).collect::<Option<Vec<_>>>()?;
-    Some((shown, hidden))
+    Some((rows(records)?, hidden))
 }
 
 pub fn disclose(((count, head), packets): Packets) -> Option<Disclosure> {
@@ -70,6 +74,16 @@ pub fn advance(view: &mut Disclosure, mask: u64, ((count, head), records, proof)
     let root = Root { count, node: decode(head)? };
     let (shown, hidden) = path(records, proof)?;
     view.advance(root, mask, &shown, &hidden).ok()
+}
+
+pub fn revise(view: &Disclosure, ((count, head), edits, totals): Revision) -> Option<Vec<u8>> {
+    let parent = Root { count, node: decode(head)? };
+    if view.root() != parent { return None; }
+    match view.revise(&rows(edits)?, &totals) {
+        Ok((root, revised)) => serde_json::to_vec(&((root.count, pair(root.node)), revised)).ok(),
+        Err(Error::Withheld { start, len }) => serde_json::to_vec(&[start, len]).ok(),
+        Err(_) => None,
+    }
 }
 
 pub fn verify(((count, head), records, proof): Proof, first: Option<u64>) -> Option<u64> {

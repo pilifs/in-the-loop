@@ -82,6 +82,16 @@ impl Disclosure {
         self.tree.bounds(self.count, mask)
     }
 
+    /// Derive the same hypothetical root and label totals as [Index::revise].
+    /// Reject the first replacement outside the authenticated openings.
+    /// The result carries no publisher signature. The original view, including
+    /// its ability to follow the publisher's next update, stays intact.
+    pub fn revise(&self, replacements: &[(u64, Record)], totals: &[u64])
+        -> Result<(Root, Vec<u64>), Error>
+    {
+        super::revision::revise(&self.tree, self.count, replacements, totals)
+    }
+
     /// The same minimal selection as [Index::select], or the first
     /// [Error::Withheld] range that prevents answering the whole request.
     pub fn select(&self, labels: u64, positions: &[u64]) -> Result<Selection, Error> {

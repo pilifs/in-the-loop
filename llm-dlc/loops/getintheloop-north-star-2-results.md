@@ -4,6 +4,19 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## What can a reviewer change without the rest of the journal?
+
+**A reader with seven records from a 100,003-event lease history calculated the exact revised root in 34 µs.**
+The [experiment](../../engine/examples/evidence.rs) changed the labels for those seven positions on a prepared view.
+The [engine](../../engine/README.md#revise-a-disclosed-projection) calculated both label totals and the root for the entire range.
+The root matched a complete rebuild from the revised records, which took 53 ms.
+These are medians across three release invocations pinned to CPU 6, with 101 warm edits and one rebuild per invocation.
+The timings start with the record digests in memory and exclude journal replay, application work and signatures.
+
+The [contract tests](../../lib/tests/event_engine.rs) cover every subset of seven positions, the high label bit, contradictory totals and attempts to change hidden records.
+A separate generated comparison across 3,072 histories checked 12,288 alternatives against a complete rebuild and an independent recursive tree.
+All roots and counts matched. The original views still answered their earlier queries.
+
 ## Could the same publisher disagree with itself?
 
 **Yes.** In a [two-question test](../tools/test_publisher_history.py), the prediction was the number `1` and the observation was the boolean `true`.

@@ -6,6 +6,7 @@ use itl_engine::evidence::{Disclosure, Index, Record};
 use itl_engine::journal::{history, simulation::Simulation, History, Identity};
 use itl_engine::{sha256, Event};
 use std::io;
+use std::hint::black_box;
 use std::time::Instant;
 use workload::{generate, Decision, Scheduler};
 
@@ -88,6 +89,35 @@ fn main() -> io::Result<()> {
         timings.sort_unstable();
         println!("matches={} hidden_nodes={hidden} consistency_nodes={} select_verify_us={:.3}",
                  expected.len(), proof.len(), timings[15].as_secs_f64() * 1e6);
+        // Relabel a handful of records on a private review, retaining
+        // their original payload digests. No decision is run again here.
+        let positions: Vec<_> = expected.iter().step_by(expected.len().div_ceil(8)).copied().collect();
+        let selected = index.select(0, &positions).unwrap();
+        let shown: Vec<_> = positions.iter().map(|&p| (p, all[p as usize])).collect();
+        let mut peer = Disclosure::new(root).unwrap();
+        peer.include(&shown, &selected.hidden).unwrap();
+        let edits: Vec<_> = shown.iter().map(|&(p, r)| (p, Record { labels: 2, ..r })).collect();
+        let totals = [expected.len() as u64, 0];
+        let mut revised = all.clone();
+        for &(pos, record) in &edits { revised[pos as usize] = record; }
+        let now = Instant::now();
+        let rebuilt: Index = revised.into_iter().collect();
+        let updated = rebuilt.root().unwrap();
+        let rebuild = now.elapsed();
+        let n = edits.len() as u64;
+        let answer = (updated, vec![totals[0] - n, n]);
+        assert_eq!(index.revise(&edits, &totals).unwrap(), answer);
+        let mut trials = Vec::new();
+        for _ in 0..101 {
+            let now = Instant::now();
+            let result = peer.revise(black_box(&edits), &totals).unwrap();
+            trials.push(now.elapsed());
+            assert_eq!(result, answer);
+        }
+        assert_eq!(peer.root(), root);
+        trials.sort_unstable();
+        println!("relabelled={n} revise_us={:.3} rebuild_ms={:.3}",
+                 trials[50].as_secs_f64() * 1e6, rebuild.as_secs_f64() * 1e3);
         let check: u64 = (0..ID.slots).map(|i| view.owner().state(i).unwrap().digest(i as usize))
             .fold(0, u64::wrapping_add);
         println!("state={check:016x} journal={}", view.head().sha256);

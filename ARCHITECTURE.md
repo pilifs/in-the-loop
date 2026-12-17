@@ -303,6 +303,8 @@ The [journal example](engine/examples/evidence.rs) checks a prefix across an app
 [Incremental disclosure](engine/src/evidence/disclosure.rs) checks the earlier and latest roots together and requires every newly matching label.
 It retains earlier openings and rejects a changed prefix before updating the sparse view.
 The [bridge](engine/bridge/src/evidence.rs) locks one such view per cursor and checks the previous count on updates.
+The [revision operation](engine/src/evidence/revision.rs) derives a hypothetical root and label counts from replacements at known positions without changing the authenticated view.
+The application remains responsible for determining all affected positions and replaying their decisions.
 For [coordinated edits](engine/README.md#change-several-inputs-together), the [replay index](engine/src/indexed.rs) rebuilds each affected slot once from its initial or snapshot state.
 It observes each affected slot from its first edit in original partition order. The [lease experiment](engine/examples/edits.rs) compares the result with a complete run.
 The adapter must group all shared context in one slot and keep routing fixed. The [storage comparison](engine/examples/storage.rs) checks these edits against full replay.

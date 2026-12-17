@@ -4175,3 +4175,48 @@ fn tracked_file_resolution_folds_the_successor_once_under_the_original_lock() {
     assert!(resolve().is_err());
     std::fs::remove_file(path).unwrap();
 }
+
+#[test]
+fn sparse_revisions_match_rebuilding_every_subset_without_changing_the_parent() {
+    use evidence::{Disclosure, Error, Index, Record};
+    let original: Vec<_> = (0..7u8).map(|i| Record {
+        labels: 1 << 63 | (i as u64 & 3), digest: [i; 32],
+    }).collect();
+    let totals = |rows: &[Record]| -> Vec<u64> {
+        (0..64).map(|i| rows.iter().map(|r| (r.labels >> i) & 1).sum()).collect()
+    };
+    let parent: Index = original.iter().copied().collect();
+    let root = parent.root().unwrap();
+    let before = totals(&original);
+    for subset in 0..128 {
+        let positions: Vec<u64> = (0..7).filter(|i| subset & (1 << i) != 0).collect();
+        let shown: Vec<_> = positions.iter().map(|&i| (i, original[i as usize])).collect();
+        let proof = parent.select(0, &positions).unwrap();
+        let mut view = Disclosure::new(root).unwrap();
+        view.include(&shown, &proof.hidden).unwrap();
+        let mut child = original.clone();
+        let edits: Vec<_> = positions.iter().map(|&i| {
+            let r = Record { labels: (i + 1) % 5, digest: [255; 32] };
+            child[i as usize] = r;
+            (i, r)
+        }).collect();
+        let expected = child.iter().copied().collect::<Index>().root().unwrap();
+        assert_eq!(view.revise(&edits, &before).unwrap(), (expected, totals(&child)));
+        assert_eq!(parent.revise(&edits, &before).unwrap(), (expected, totals(&child)));
+        assert_eq!(view.revise(&edits, &[]).unwrap(), (expected, vec![]));
+        if let Some(i) = (0..7).find(|i| !positions.contains(i)) {
+            assert!(matches!(view.revise(&[(i, original[0])], &[]),
+                Err(Error::Withheld { start, len }) if start <= i && i < start + len));
+        }
+        assert_eq!(view.root(), root);
+        assert_eq!(view.select(0, &positions).unwrap(), proof);
+    }
+    for bad in [vec![7], vec![1, 1], vec![6, 0]] {
+        let edits: Vec<_> = bad.into_iter().map(|i| (i, original[0])).collect();
+        assert_eq!(parent.revise(&edits, &[]), Err(Error::Position));
+    }
+    assert_eq!(parent.revise(&[], &[0; 65]), Err(Error::Shape));
+    assert_eq!(parent.revise(&[], &[0]), Err(Error::Mismatch));
+    assert_eq!(parent.revise(&[(1, original[0])], &[0]), Err(Error::Mismatch));
+    assert_eq!(parent.revise(&[(0, original[1])], &[7]), Err(Error::Mismatch));
+}

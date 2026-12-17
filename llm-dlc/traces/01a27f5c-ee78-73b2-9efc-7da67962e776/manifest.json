@@ -12,41 +12,45 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T04:43:30.572Z",
-  "duration_seconds": 49483,
+  "ended": "2026-12-17T04:58:06.313Z",
+  "duration_seconds": 50359,
   "stats": {
-    "turns": 24,
-    "api_calls": 4069,
-    "tool_calls": 7266,
+    "turns": 25,
+    "api_calls": 4135,
+    "tool_calls": 7376,
     "tool_errors": 99,
-    "compactions": 23,
+    "compactions": 24,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 7960624,
-      "output_tokens": 1550434,
-      "cache_read_input_tokens": 907452807,
+      "input_tokens": 8139833,
+      "output_tokens": 1578697,
+      "cache_read_input_tokens": 916736065,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3667,
-    "Bash": 3377,
-    "spawn_agent": 74,
-    "apply_patch": 62,
-    "followup_task": 59,
-    "send_message": 25,
+    "exec": 3720,
+    "Bash": 3421,
+    "spawn_agent": 77,
+    "apply_patch": 69,
+    "followup_task": 61,
+    "send_message": 26,
     "list_agents": 2
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "engine/README.md",
     "engine/bridge/src/budgets.rs",
+    "engine/bridge/src/evidence.rs",
     "engine/bridge/src/lib.rs",
+    "engine/examples/evidence.rs",
     "engine/examples/storage.rs",
     "engine/examples/timeout.rs",
     "engine/examples/turns.rs",
     "engine/review_benchmark.py",
     "engine/src/causal.rs",
+    "engine/src/evidence.rs",
+    "engine/src/evidence/disclosure.rs",
     "engine/src/journal.rs",
     "engine/src/journal/snapshot.rs",
     "engine/src/lib.rs",
@@ -75,6 +79,7 @@
     "llm-dlc/tools/loop_review/gates.py",
     "llm-dlc/tools/loop_review/impact.md",
     "llm-dlc/tools/loop_review/impact.py",
+    "llm-dlc/tools/loop_review/merkle.py",
     "llm-dlc/tools/loop_review/page.py",
     "llm-dlc/tools/loop_review/phases.md",
     "llm-dlc/tools/loop_review/phases.py",
@@ -433,24 +438,38 @@
     {
       "index": 23,
       "started": "2026-12-17T04:17:44.656Z",
-      "ended": "2026-12-17T04:43:30.572Z",
+      "ended": "2026-12-17T04:47:12.385Z",
       "turns": 1,
-      "api_calls": 136,
+      "api_calls": 140,
       "usage": {
-        "input_tokens": 303598,
-        "output_tokens": 50825,
-        "cache_read_input_tokens": 27723134,
+        "input_tokens": 305630,
+        "output_tokens": 56821,
+        "cache_read_input_tokens": 28949902,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 305973
+      "peak_context_tokens": 307951
+    },
+    {
+      "index": 24,
+      "started": "2026-12-17T04:47:12.392Z",
+      "ended": "2026-12-17T04:58:06.313Z",
+      "turns": 1,
+      "api_calls": 62,
+      "usage": {
+        "input_tokens": 177177,
+        "output_tokens": 22267,
+        "cache_read_input_tokens": 8056490,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 182728
     }
   ],
   "log": {
-    "sha256": "aa1ef76652430f9ac94c0b20dc5ec0c2d8310732c75e72451adc20556f9285f3",
-    "bytes": 61135838,
-    "lines": 33113,
+    "sha256": "5f91cc9dc1cff17b69042c16ad7619777c19c55f4cb9de74d0b6ad147e9ef356",
+    "bytes": 62466168,
+    "lines": 33608,
     "gzip_bytes": null,
-    "cutId": "d80e7f4e845b184ecb9b9957db385b4469325facc507af6ab8999c208a65df70",
+    "cutId": "2a2868986a17fc07a06258fff568dabd1dfaedf85490a827e48ddcce9183c676",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1271,6 +1290,14 @@
       "summary": "Reject publisher comparisons that depend on loose JSON equality",
       "body": "Check registered observations, self-controls and control prediction types before releasing a v1 review or using candidate answers. Preserve the exact historical program and decision reader. All 496 selected tests passed. The 10,859-call publisher regression and the signed 10,875-call Tika proposal reproduced, including the 79 reduced checks. Both readers declined the same 40 ambiguous cases in 288 generated comparisons.",
       "log_sha256": "aa1ef76652430f9ac94c0b20dc5ec0c2d8310732c75e72451adc20556f9285f3"
+    },
+    {
+      "change_id": "spmkvvxoqurnvttqwnpmuzqtqvlkynyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Derive full evidence roots from changes to disclosed records",
+      "body": "A prepared Rust view now folds a set of replacements once and updates overlapping label counts without copying hidden spans or changing its parent. An independent portable reader follows the same contract. All 3,137 selected tests and the debug and release engine suites passed. In the release lease example, seven replacements across 100,003 record commitments took 34 microseconds on a warm view and produced the same root as a 53 millisecond rebuild.",
+      "log_sha256": "5f91cc9dc1cff17b69042c16ad7619777c19c55f4cb9de74d0b6ad147e9ef356"
     }
   ],
   "logs": {
@@ -2189,6 +2216,15 @@
       "lines": 33113,
       "gzip_bytes": null,
       "cutId": "d80e7f4e845b184ecb9b9957db385b4469325facc507af6ab8999c208a65df70",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "5f91cc9dc1cff17b69042c16ad7619777c19c55f4cb9de74d0b6ad147e9ef356": {
+      "url": null,
+      "bytes": 62466168,
+      "lines": 33608,
+      "gzip_bytes": null,
+      "cutId": "2a2868986a17fc07a06258fff568dabd1dfaedf85490a827e48ddcce9183c676",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

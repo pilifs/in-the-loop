@@ -7,6 +7,7 @@
 use super::sha256;
 
 mod disclosure;
+mod revision;
 pub use disclosure::Disclosure;
 use disclosure::{Detail, View};
 

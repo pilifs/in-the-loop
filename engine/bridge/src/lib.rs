@@ -168,6 +168,7 @@ enum Operation<'a> {
     FirstEvidence(u64),
     EvidenceSince(u64, u64),
     AdvanceEvidence(u64, u64, evidence::Proof),
+    ReviseEvidence(evidence::Revision),
     HiddenBounds(Vec<u64>),
     VerifyFirst(u64, evidence::Proof),
     CommonPrefix(u64),
@@ -260,6 +261,10 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
             if view.root().count != cut { return Err(Error::Unknown(0)); }
             evidence::advance(&mut view, mask, proof).ok_or(Error::Unknown(0))?;
             return Ok(b"true".to_vec());
+        }
+        (Prepared::Disclosure(view), Operation::ReviseEvidence(proposal)) => {
+            let view = view.lock().map_err(|_| Error::Unknown(0))?;
+            return evidence::revise(&view, proposal).ok_or(Error::Unknown(0));
         }
         (Prepared::Disclosure(view), Operation::HiddenBounds(masks)) => {
             let view = view.lock().map_err(|_| Error::Unknown(0))?;
