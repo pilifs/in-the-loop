@@ -1,11 +1,15 @@
 //! Read-only local review and the streaming interface used by the Python client.
 use crate::Result;
-use itl_engine::dependencies::{forks::{Edit, Forks, Impact, Invalid, MatchPlan, MatchRequest}, Graph};
-use itl_engine::selection::{Decision, Order, Selection};
+use itl_engine::dependencies::{forks::{Edit, Forks, Impact, Invalid, MatchPlan, MatchRequest, SingleMatches}, limits, partition, Graph};
+use itl_engine::dependencies::closure::isolation;
+use itl_engine::selection::{Arrival, Candidate, Decision, Matching, Order, Selection, Wait, Window};
 use itl_local::Store;
 use itl_standard::{workflow::{Trial, Workflow}, Id};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, env, io::{self, BufRead, Read, Write}, path::PathBuf};
+
+mod fresh;
+mod protect;
 
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -16,10 +20,11 @@ struct Inventory {
 }
 
 impl Inventory {
-    fn compile(&self) -> Result<Forks> {
+    fn compile(&self) -> Result<(Graph, Forks)> {
         let graph = Graph::new(&self.needs).map_err(|e| format!("invalid graph {e:?}"))?;
-        Ok(Forks::new(&graph, &self.missing, &self.artifacts)
-            .map_err(|e| format!("invalid observations {e:?}"))?)
+        let forks = Forks::new(&graph, &self.missing, &self.artifacts)
+            .map_err(|e| format!("invalid observations {e:?}"))?;
+        Ok((graph, forks))
     }
 }
 
@@ -31,8 +36,25 @@ fn analyze(index: &mut Forks, edit: &Edit) -> Result<Impact> {
 #[serde(untagged, deny_unknown_fields)]
 enum Query {
     Edit(Edit),
+    Offers { offers: Edit },
     Matches { plan: MatchRequest },
+    Singles { singles: SingleMatches },
+    Matching { matching: Vec<Matching> },
     Select { select: Vec<Selection> },
+    Wait { wait: Vec<Wait> },
+    Limit { limit: limits::Request },
+    Required { required: Vec<u32> },
+    Isolate { isolate: isolation::Request },
+    Partition { partition: partition::Request, #[serde(default)] receipts: Vec<(u32, u32)> },
+    Choices { choices: Offers },
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Offers {
+    changed: Vec<u32>,
+    withheld: Vec<u32>,
+    outputs: Vec<(u32, u32, u32)>,
 }
 
 #[derive(Serialize)]
@@ -46,22 +68,71 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
     const LIMIT: u64 = 64 * 1024 * 1024;
     let mut input = input;
     let mut line = Vec::new();
-    let mut index: Option<Forks> = None;
+    let mut index: Option<(Graph, Forks)> = None;
     loop {
         line.clear();
         let size = (&mut input).take(LIMIT + 1).read_until(b'\n', &mut line)?;
         if size == 0 { return Ok(()); }
         if size as u64 > LIMIT || line.last() != Some(&b'\n') { return Err("expected a complete frame up to 64 MiB".into()); }
-        if let Some(table) = &mut index {
+        if let Some((graph, table)) = &mut index {
             match serde_json::from_slice(&line)? {
                 Query::Edit(edit) => match analyze(table, &edit) {
                     Ok(result) => serde_json::to_writer(&mut output, &result)?,
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": err.to_string()}))?,
                 },
+                Query::Offers { offers } => match table.offers(&offers) {
+                    Ok(answer) => serde_json::to_writer(&mut output, &answer)?,
+                    Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": format!("invalid evidence {err:?}")}))?,
+                },
+                Query::Wait { wait } => match wait.iter().map(Wait::evaluate).collect::<std::result::Result<Vec<_>, _>>() {
+                    Ok(windows) => serde_json::to_writer(&mut output, &windows)?,
+                    Err(error) => serde_json::to_writer(&mut output, &serde_json::json!({"error": error}))?,
+                },
+                Query::Choices { choices } => match table.choices(&choices.changed, &choices.withheld, &choices.outputs) {
+                    Ok(result) => serde_json::to_writer(&mut output, &result)?,
+                    Err(error) => serde_json::to_writer(&mut output, &serde_json::json!({
+                        "error": format!("invalid selection outputs {error:?}")
+                    }))?,
+                },
+                Query::Matching { matching } => {
+                    let rows = matching.iter().map(|q| q.evaluate(|id| table.artifact(id)));
+                    match rows.collect::<std::result::Result<Vec<_>, _>>() {
+                        Ok(result) => serde_json::to_writer(&mut output, &result)?,
+                        Err(error) => serde_json::to_writer(&mut output, &serde_json::json!({"error": error}))?,
+                    }
+                }
                 Query::Select { select } => {
                     let decisions: Vec<_> = select.iter().map(Selection::decide).collect();
                     serde_json::to_writer(&mut output, &decisions)?;
                 }
+                Query::Required { required } => match graph.required(&required) {
+                    Ok(result) => serde_json::to_writer(&mut output, &result)?,
+                    Err(e) => serde_json::to_writer(&mut output, &serde_json::json!({
+                        "error": format!("invalid prerequisite request ({e:?})")
+                    }))?,
+                },
+                Query::Isolate { isolate } => match graph.isolate(&isolate) {
+                    Ok(result) => serde_json::to_writer(&mut output, &result)?,
+                    Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({
+                        "error": format!("invalid isolation request ({err:?})")
+                    }))?,
+                },
+                Query::Partition { partition, receipts } => match graph.partition_with_receipts(&partition, &receipts) {
+                    Ok(result) => serde_json::to_writer(&mut output, &result)?,
+                    Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({
+                        "error": format!("cannot split this context chain ({err:?})")
+                    }))?,
+                },
+                Query::Limit { limit } => match graph.under_limit(&limit) {
+                    Ok(result) => serde_json::to_writer(&mut output, &result)?,
+                    Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({
+                        "error": format!("cannot certify this cap ({err:?}), narrow the proposal or reduce the cap")
+                    }))?,
+                },
+                Query::Singles { singles } => match table.single_matches(&singles) {
+                    Ok(counts) => serde_json::to_writer(&mut output, &counts)?,
+                    Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": format!("invalid experiments {err:?}")}))?,
+                },
                 Query::Matches { plan } => match table.plan_matches(&plan) {
                     Ok(plan) => serde_json::to_writer(&mut output, &Proposal { plan })?,
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({"error": format!("invalid proposal {err:?}")}))?,
@@ -102,6 +173,8 @@ struct Answer {
     trial: Option<TrialReview>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     picks: Vec<PickReview>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    protection: Option<protect::Focus>,
 }
 
 enum Instructions<'a> {
@@ -147,6 +220,8 @@ struct TrialReview {
     extra_opaque: usize,
     before: Vec<Id>,
     restored: Vec<Id>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    fresh: Vec<fresh::Review>,
 }
 
 #[derive(Serialize)]
@@ -156,10 +231,65 @@ struct PickReview {
     winner: Option<Id>,
     proposed: Option<Id>,
     status: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    wait: Option<WaitReview>,
 }
 
-fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option<TrialReview>,
-           order: Option<Order>) -> Result<Answer> {
+#[derive(Serialize)]
+struct WaitReview {
+    until: Option<Id>,
+    through: Option<u64>,
+    observed: Vec<(Id, Arrival)>,
+    remaining: Vec<Id>,
+}
+
+#[derive(Default)]
+struct Policy {
+    order: Option<Order>,
+    all: bool,
+    waits: BTreeMap<Id, Id>,
+}
+
+impl Policy {
+    fn active(&self) -> bool { self.order.is_some() || self.all || !self.waits.is_empty() }
+
+    fn review(&self, w: &Workflow, calls: &BTreeMap<Id, u32>, edit: &mut Edit) -> Result<Vec<PickReview>> {
+        if !self.active() { return Ok(vec![]); }
+        let mut reviews = vec![];
+        let mut waits = self.waits.clone();
+        for pick in w.steps.iter().filter_map(|s| s.pick.as_ref()) {
+            let order = self.order.unwrap_or(pick.order);
+            let selection = Selection { order, candidates: pick.candidates.iter().map(|c| c.candidate()).collect() };
+            let target = waits.remove(&pick.id);
+            let name = |i: usize| pick.candidates[i].invocation;
+            let (proposed, wait) = if target.is_some() || self.all && selection.candidates.contains(&Candidate::Pending) {
+                let until = target.map(|id| pick.candidates.iter().position(|c| c.invocation == id)
+                    .ok_or("wait target is outside the recorded choice")).transpose()?;
+                let arrivals = pick.candidates.iter().map(|c| {
+                    w.arrivals.get(&c.invocation).copied().filter(|_| c.outcome.is_none())
+                }).collect();
+                let Window { through, observed, remaining, decision } = Wait { selection, until, arrivals }.evaluate()?;
+                (decision, Some(WaitReview { through, until: target,
+                    observed: observed.into_iter().map(|i| (name(i), w.arrivals[&name(i)])).collect(),
+                    remaining: remaining.into_iter().map(name).collect() }))
+            } else { (selection.decide(), None) };
+            let changed = proposed != Decision::Unknown && proposed != pick.decision;
+            if changed { edit.changed.push(calls[&pick.id]); }
+            if matches!(proposed, Decision::Tie(_) | Decision::Unknown) {
+                edit.withheld.push(calls[&pick.id]);
+            }
+            let winner = match proposed { Decision::Winner(i) => Some(name(i)), _ => None };
+            reviews.push(PickReview { id: pick.id, order, winner: pick.winner(), proposed: winner, wait,
+                status: if changed { "changed" } else { "same" } });
+        }
+        if !waits.is_empty() { return Err("unknown pick in wait proposal".into()); }
+        if reviews.is_empty() { return Err("no recorded choices, see itl pick".into()); }
+        Ok(reviews)
+    }
+}
+
+fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<TrialReview>,
+           policy: &Policy, selected: &[Id]) -> Result<Answer> {
     let mut graph = Inventory::default();
     let mut calls = BTreeMap::new();
     let mut files = BTreeMap::new();
@@ -207,45 +337,49 @@ fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option
         edit.changed.push(*calls.get(id).filter(|&&i| (i as usize) < total)
             .ok_or("unknown invocation or pick in this history, see itl replay")?);
     }
-    let mut index = graph.compile()?;
+    let mut picks = policy.review(&w, &calls, &mut edit)?;
+    for p in &picks {
+        if let Some(wait) = &p.wait {
+            let needs = &mut graph.needs[calls[&p.id] as usize];
+            for (id, _) in &wait.observed {
+                if receipts[id] != calls[id] { needs.push(receipts[id]); }
+            }
+        }
+    }
+    let (dependencies, mut index) = graph.compile()?;
     let names = |ids: &[u32]| ids.iter().filter_map(|&i| w.steps[..total].get(i as usize)
         .map(|s| s.invocation)).collect::<Vec<_>>();
     let forecast = if trial.is_some() { Some(analyze(&mut index, &edit)?) } else { None };
-    if let Some(other) = replacement {
+    if let (Some(t), Some(before)) = (&mut trial, &forecast) {
+        fresh::check_handoffs(&t.fresh, &dependencies, before, &receipts, &files)?;
+        fresh::qualify(&mut t.fresh, &w, before, &mut edit, &calls, &receipts, &files);
+    }
+    for (producer, other) in matches {
+        if !calls.get(producer).is_some_and(|&id| (id as usize) < total) {
+            return Err("the original output must belong to the selected parent".into());
+        }
         let artifact = |id: &Id| files.get(id).copied().ok_or("both invocations need a successful --output observation");
-        edit.replacements.push((artifact(&edits[0])?, artifact(&other)?));
+        edit.replacements.push((artifact(producer)?, artifact(other)?));
     }
-    let mut picks = Vec::new();
-    if let Some(order) = order {
-        for pick in w.steps.iter().filter_map(|s| s.pick.as_ref()) {
-            let selection = Selection { order, candidates: pick.candidates.iter().map(|c| c.candidate()).collect() };
-            let proposed = selection.decide();
-            let changed = proposed != pick.decision;
-            if changed { edit.changed.push(calls[&pick.id]); }
-            if matches!(proposed, Decision::Tie(_) | Decision::Unknown) {
-                edit.withheld.push(calls[&pick.id]);
-            }
-            let winner = match proposed { Decision::Winner(i) => Some(pick.candidates[i].invocation), _ => None };
-            picks.push(PickReview { id: pick.id, order, winner: pick.winner(), proposed: winner,
-                status: if changed { "changed" } else { "same" } });
-        }
-        if picks.is_empty() { return Err("no recorded choices, see itl pick".into()); }
-        let raw = analyze(&mut index, &edit)?;
-        // A different winner can supply its own independently observed
-        // bytes. A decision downstream of an open input cannot do this.
-        for p in &picks {
-            let id = calls[&p.id];
-            if raw.first.binary_search(&id).is_ok() && raw.incomplete.binary_search(&id).is_err() {
-                if let (Some(&old), Some(&new)) = (files.get(&p.id), p.proposed.and_then(|k| files.get(&k))) {
-                    edit.replacements.push((old, new));
-                }
-            }
-        }
-    }
-    let result = index.analyze(&edit).map_err(|error| match error {
+    let result = if picks.is_empty() {
+        index.analyze(&edit)
+    } else {
+        let outputs: Vec<_> = picks.iter().filter(|p| p.status == "changed").filter_map(|p| {
+            Some((calls[&p.id], *files.get(&p.id)?, *files.get(&p.proposed?)?))
+        }).collect();
+        index.choices(&edit.changed, &edit.withheld, &outputs)
+    }.map_err(|error| match error {
         Invalid::Unsupported(_) => "replacement needs independent, complete evidence for both outputs".to_string(),
+        Invalid::Unaffected(_) => "the original output must intercept an affected path".to_string(),
+        Invalid::Duplicate(_) => "select at most one replacement per original output".to_string(),
         _ => format!("unsupported comparison {error:?}"),
     })?;
+    let protection = if selected.is_empty() { None } else {
+        let view = protect::View { workflow: &w, graph: &graph, dependencies: &dependencies,
+            receipts: &receipts, files: &files, total,
+            explain: edits.is_empty() && !policy.active() };
+        Some(protect::review(view, selected, &edit, &result, !edits.is_empty() && matches.is_empty() && trial.is_none() && !policy.active(), &mut index)?)
+    };
     let affected = |i| result.affected.binary_search(&i).is_ok();
     let incomplete = |s: &itl_standard::workflow::Step|
         result.incomplete.binary_search(&receipts[&s.invocation]).is_ok();
@@ -270,7 +404,7 @@ fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option
         if affected(i as u32) {
             for &producer in &step.context {
                 if affected(calls[&producer]) {
-                    let via = if step.pick.is_some() { "candidate" } else { "context" };
+                    let via = step.context_role(producer);
                     dependencies.push(Dependency { consumer, producer, via });
                 }
             }
@@ -286,7 +420,7 @@ fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option
     let producers: BTreeMap<_, _> = files.iter().map(|(k, v)| (*v, *k)).collect();
     let pairs = |items: Vec<(u32, u32)>| items.into_iter().map(|(a,b)| (producers[&a], producers[&b])).collect();
     Ok(Answer {
-        dependencies, retained, trial, picks, instructions: None,
+        dependencies, retained, trial, picks, protection, instructions: None,
         revision: w.revision, total, opaque: w.opaque, first: names(&result.first),
         affected: names(&result.affected), incomplete: w.steps[..total].iter()
             .filter(|s| incomplete(s)).map(|s| s.invocation).collect(),
@@ -298,25 +432,40 @@ pub fn run(args: &[&str]) -> Result<()> {
     if args == ["--stdio"] {
         return stream(io::stdin().lock(), io::stdout().lock());
     }
-    let mut order = None;
+    let mut policy = Policy::default();
     let mut instructions = None;
-    let (mut dir, mut replacement) = (None, None);
+    let mut dir = None;
+    let mut replacements = vec![];
+    let mut fresh: Vec<(Id, Id)> = vec![];
+    let mut handoffs = vec![];
+    let mut matches: Vec<(Id, Id)> = vec![];
     let (mut at, mut since) = (None, None);
     let (mut json, mut export, mut pin) = (false, false, false);
     let mut edits = vec![];
+    let mut protected = vec![];
     let mut it = args.iter();
-    let usage = "expected itl impact ID... [--replace OTHER [--since PARENT]], --instructions FILE, --instructions-of ID or --order earliest|listed [--at HEAD] [--json] [--offline DIRECTORY]";
+    let usage = "expected itl impact ID... [--replace OTHER | --match PRODUCER OTHER | --fresh TURN ATTEMPT [--handoff TURN PRODUCER]] [--since PARENT], --instructions FILE, --instructions-of ID or [--order earliest|listed] [--wait PICK CANDIDATE | --wait-all] [--protect ID] [--at HEAD] [--json] [--offline DIRECTORY]";
     while let Some(&word) = it.next() {
         match word {
             "--instructions" if instructions.is_none() =>
                 instructions = Some(Instructions::File(it.next().ok_or(usage)?)),
             "--instructions-of" if instructions.is_none() =>
                 instructions = Some(Instructions::Recorded(it.next().ok_or(usage)?.parse()?)),
-            "--order" if order.is_none() => order = Some(crate::pick::order(it.next().ok_or(usage)?)?),
+            "--order" if policy.order.is_none() => policy.order = Some(crate::pick::order(it.next().ok_or(usage)?)?),
+            "--wait-all" if !policy.all && policy.waits.is_empty() => policy.all = true,
+            "--wait" if !policy.all => {
+                let pick = it.next().ok_or(usage)?.parse()?;
+                let target = it.next().ok_or(usage)?.parse()?;
+                if policy.waits.insert(pick, target).is_some() { return Err("repeated wait for one pick".into()); }
+            }
+            "--protect" => protected.push(it.next().ok_or(usage)?.parse()?),
             "--offline" if dir.is_none() => dir = Some(PathBuf::from(it.next().ok_or(usage)?)),
             "--at" if at.is_none() => at = Some(*it.next().ok_or(usage)?),
             "--since" if since.is_none() => since = Some(*it.next().ok_or(usage)?),
-            "--replace" if replacement.is_none() => replacement = Some(it.next().ok_or(usage)?.parse()?),
+            "--replace" => replacements.push(it.next().ok_or(usage)?.parse()?),
+            "--handoff" => handoffs.push((it.next().ok_or(usage)?.parse()?, it.next().ok_or(usage)?.parse()?)),
+            "--fresh" => fresh.push((it.next().ok_or(usage)?.parse()?, it.next().ok_or(usage)?.parse()?)),
+            "--match" => matches.push((it.next().ok_or(usage)?.parse()?, it.next().ok_or(usage)?.parse()?)),
             "--json" if !json => json = true,
             "--export" if !export => export = true,
             "--head" if !pin => pin = true,
@@ -324,39 +473,71 @@ pub fn run(args: &[&str]) -> Result<()> {
             _ => return Err(usage.into()),
         }
     }
-    let valid = if order.is_some() || instructions.is_some() {
-        order.is_some() != instructions.is_some() && !pin && !export && edits.is_empty()
-            && replacement.is_none() && since.is_none()
+    let explicit = !matches.is_empty();
+    let shorthand = !replacements.is_empty();
+    let valid = if !fresh.is_empty() {
+        since.is_some() && !pin && !policy.active() && instructions.is_none() && !shorthand && !explicit
+            && (!export || (!json && edits.is_empty()))
+    } else if policy.active() {
+        instructions.is_none() && !pin && !export && edits.is_empty() && !explicit
+            && !shorthand && since.is_none()
+    } else if instructions.is_some() {
+        !pin && !export && edits.is_empty() && !shorthand && (since.is_none() || explicit)
     } else if pin {
-        !export && !json && edits.is_empty() && replacement.is_none() && at.is_none() && since.is_none()
+        !export && !json && edits.is_empty() && !shorthand && !explicit
+            && at.is_none() && since.is_none()
     } else if export {
-        !json && edits.is_empty() && since.is_some() == replacement.is_some()
-    } else if replacement.is_some() {
-        edits.len() == 1
+        !json && edits.is_empty() && !explicit && since.is_some() == shorthand
+    } else if explicit {
+        !edits.is_empty() && !shorthand
+    } else if shorthand {
+        replacements.len() == 1 && edits.len() == 1
     } else {
-        !edits.is_empty() && since.is_none()
+        (!edits.is_empty() || !protected.is_empty()) && since.is_none()
     };
-    if !valid {
+    if !valid || (fresh.is_empty() && !handoffs.is_empty()) || (!protected.is_empty() && (pin || export)) {
         return Err(usage.into());
     }
-    let store = match dir {
-        Some(path) => Store::offline(path)?,
+    if !fresh.is_empty() {
+        replacements.extend(fresh.iter().map(|&(_, k)| k));
+        replacements.sort_unstable();
+        edits.extend(fresh.iter().map(|&(k, _)| k));
+        edits.sort_unstable();
+        edits.dedup();
+    } else if explicit {
+        // A single new observation can supply several old interfaces.
+        replacements.extend(matches.iter().map(|&(_, new)| new));
+        replacements.sort_unstable();
+        replacements.dedup();
+    } else if let (Some(&producer), Some(&other)) = (edits.first(), replacements.first()) {
+        matches.push((producer, other));
+    }
+    let history = match dir {
+        Some(path) => Store::offline_history(path)?,
         None => {
             let cwd = env::current_dir()?;
-            Store::read(cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?)?
+            Store::read_history(cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?)?
         }
     };
-    let history = store.history()?;
-    drop(store);
     if pin {
         println!("{}", history.head().sha256);
         return Ok(());
     }
     let head = at.unwrap_or(&history.head().sha256);
-    let a = if let (Some(parent), Some(other)) = (since, replacement) {
-        let mut t = Trial::read(&history, parent, head, other)?;
+    let (mut workflow, trial, evidence) = if let Some(parent) = since {
+        let t = Trial::read_many(&history, parent, head, &replacements)?;
+        let checks = if fresh.is_empty() { vec![] } else { t.fresh_with_inputs(&fresh, &handoffs)? };
+        if export && !checks.is_empty() {
+            let schema = if handoffs.is_empty() { "itl-fresh/v1" } else { "itl-fresh/v2" };
+            println!("{}", serde_json::json!({"schema":schema, "trial":t, "starts":checks}));
+            return Ok(());
+        }
         if export {
-            let schema = if t.parent.has_picks() || t.evidence.iter().any(|s| s.pick.is_some()) {
+            let schema = if t.parent.steps.iter().chain(&t.evidence).any(|s| s.conversation.is_some()) {
+                "itl-trial/v5"
+            } else if !t.additional.is_empty() { "itl-trial/v4" }
+            else if !t.parent.arrivals.is_empty() || !t.arrivals.is_empty() { "itl-trial/v3" }
+            else if t.parent.has_picks() || t.evidence.iter().any(|s| s.pick.is_some()) {
                 "itl-trial/v2"
             } else { "itl-trial/v1" };
             println!("{}", serde_json::json!({"schema":schema, "trial":t}));
@@ -365,27 +546,38 @@ pub fn run(args: &[&str]) -> Result<()> {
         let review = TrialReview {
             parent: t.parent.revision, evidence: t.evidence.iter().map(|s| s.invocation).collect(),
             updated: t.updated, excluded_starts: t.excluded_starts, extra_opaque: t.extra_opaque,
-            before: vec![], restored: vec![],
+            before: vec![], restored: vec![], fresh: checks.into_iter().map(fresh::Review::new).collect(),
         };
-        t.parent.revision = t.revision;
-        t.parent.steps.extend(t.evidence);
-        compare(t.parent, &edits, replacement, Some(review), None)?
+        (Workflow { revision: t.revision, ..t.parent }, Some(review), t.evidence)
     } else {
         let workflow = Workflow::at(&history, head)?;
         if export {
-            let schema = if workflow.has_picks() { "itl-workflow/v2" } else { "itl-workflow/v1" };
+            let schema = if workflow.steps.iter().any(|s| s.conversation.is_some()) { "itl-workflow/v4" }
+                else if !workflow.arrivals.is_empty() { "itl-workflow/v3" }
+                else if workflow.has_picks() { "itl-workflow/v2" } else { "itl-workflow/v1" };
             println!("{}", serde_json::json!({"schema":schema, "workflow":workflow}));
             return Ok(());
         }
-        let selected = instructions.map(|query| query.select(&workflow)).transpose()?;
-        let changes = selected.as_ref().map_or(&edits, |s| &s.matched);
-        let mut answer = compare(workflow, changes, replacement, None, order)?;
-        answer.instructions = selected;
-        answer
+        (workflow, None, Vec::new())
     };
+    // Resolve the question before attaching later evidence. Its inputs
+    // must not expand the set of originally selected invocations.
+    let selected = instructions.map(|query| query.select(&workflow)).transpose()?;
+    let changes = selected.as_ref().map_or(&edits, |s| &s.matched);
+    if changes.is_empty() && selected.is_some() && (!protected.is_empty() || explicit) {
+        return Err("no matching instruction edit to review at this head".into());
+    }
+    workflow.steps.extend(evidence);
+    let mut a = compare(workflow, changes, &matches, trial, &policy, &protected)?;
+    a.instructions = selected;
     if json {
         println!("{}", serde_json::to_string(&a)?);
     } else {
+        if let Some(t) = a.trial.as_ref().filter(|t| !t.fresh.is_empty()) {
+            for row in &t.fresh { row.print(); }
+            println!("Includes adoption of these starts. Commands, actual reads and provider context remain unverified.");
+        }
+        if let Some(focus) = &a.protection { focus.print(&a.revision); }
         if let Some(s) = a.instructions {
             println!("Instruction bytes matched {} of {} starts · {} different · {} without a fingerprint · {} picks",
                      s.matched.len(), a.total - s.picks, s.other, s.unobserved, s.picks);
@@ -405,10 +597,22 @@ pub fn run(args: &[&str]) -> Result<()> {
                 trial.evidence.len(), trial.excluded_starts, trial.updated.len(), trial.extra_opaque);
             println!("  parent  {}", trial.parent);
         }
+        if a.picks.iter().any(|p| p.wait.is_some()) {
+            println!("Holding observed completions fixed. Timing of later work remains open.");
+        }
         for p in a.picks {
             let display = |id: Option<Id>| id.map_or("none".to_owned(), |id| id.to_string());
             let next = if p.status == "unknown" { "unresolved".to_owned() } else { display(p.proposed) };
             println!("  {}  pick {}  {} → {}  ({:?})", p.status, p.id, display(p.winner), next, p.order);
+            if let Some(wait) = p.wait {
+                let target = wait.until.map_or("all candidates".to_string(), |id| id.to_string());
+                let cut = wait.through.map_or("still pending".to_string(), |n| format!("through group {n}"));
+                println!("    wait for {target} · {cut} · {} pending", wait.remaining.len());
+                for (id, receipt) in wait.observed {
+                    let state = if receipt.eligible { "success" } else { "rejected" };
+                    println!("    {id}  group {}  {state}", receipt.at);
+                }
+            }
         }
         println!("{} of {} outcomes need fresh support · {} incomplete (may overlap)",
                  a.affected.len(), a.total, a.incomplete.len());
@@ -418,12 +622,14 @@ pub fn run(args: &[&str]) -> Result<()> {
         for (id, source) in a.different {
             println!("  different output bytes  {id} from {source}  ·  no transfer");
         }
-        for id in a.first { println!("  first change  {id}"); }
-        for d in a.dependencies {
-            println!("  reopen  {}  via {} of {}", d.consumer, d.via, d.producer);
+        if a.protection.is_none() {
+            for id in a.first { println!("  first change  {id}"); }
+            for d in a.dependencies {
+                println!("  reopen  {}  via {} of {}", d.consumer, d.via, d.producer);
+            }
+            for id in a.retained { println!("  keep  {id}  matched bytes"); }
+            for id in a.incomplete { println!("  incomplete  {id}"); }
         }
-        for id in a.retained { println!("  keep  {id}  matched bytes"); }
-        for id in a.incomplete { println!("  incomplete  {id}"); }
         println!("Declared inputs only · {} other extensions outside scope · history {}", a.opaque, a.revision);
         println!("No commands ran. A session label alone does not establish shared context.");
     }

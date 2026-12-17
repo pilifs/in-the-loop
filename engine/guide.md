@@ -3,16 +3,31 @@
 | Goal | Start here | What you can leave out |
 |---|---|---|
 | See what changed between sessions | [Install and run the CLI](cli/README.md) | All factory tools, services and accounts |
+| Write a first query outside the checkout | [Run `itl python .` beside your script](cli/README.md#use-the-same-binary-from-python) | A package installer, project or recorded session |
 | Check who might rely on a file before editing it | [Ask about recorded instruction bytes](cli/README.md#what-would-changing-these-instructions-disturb) | File paths in the journal or a list of invocation IDs |
+| Check when a conversation carries work between projects | [Record the previous turn](cli/README.md#what-if-we-started-a-separate-conversation) and [test a split](python/README.md#follow-a-recorded-conversation) | Session inference or transcript capture |
+| Find where to start fresh | [Protect a result](cli/README.md#find-the-fewest-fresh-starts) or [price the alternatives](python/README.md#where-should-we-start-fresh) | Enumerating all conversation splits |
+| Keep useful evidence on a split | [Find possible file handoffs](python/README.md#which-files-can-we-carry-into-a-fresh-start) and [check one](cli/README.md#what-if-starting-fresh-discards-a-useful-file) | Carrying the previous conversation |
+| Check what a fresh run actually kept | [Compare declared inputs](cli/README.md#did-the-fresh-start-keep-the-required-inputs) or [check the whole plan](python/README.md#did-the-new-runs-follow-the-plan) | Inferring a change in context from matching files |
+| Identify work before launching it | [Reserve a local attempt](cli/README.md#give-an-attempt-a-name-before-launch) | Stderr parsing or guessing which invocation finished last |
 | Ask which results need fresh support | [Review a replacement](cli/README.md#what-would-a-different-setup-change) or use [Rust forks](src/dependencies/forks.rs) | Provider SDKs and factory code |
+| Defend one result after an edit | [Follow the change and price matching files](cli/README.md#can-i-still-defend-one-result) | Python or a graph export |
 | Check a different rule for picking a result | [Choose among completed attempts](cli/README.md#which-result-would-we-have-chosen) or [compare project reviews](python/README.md#which-attempt-came-first-in-a-project-review) | Worker scheduling, transcripts and wall clocks |
+| Check which files still match after a different attempt wins | [Name the selected outputs](python/README.md#what-if-only-some-files-match) | A separate choice for each file |
+| Prefer a retry only when it preserves the evidence | [Compare project attempts under file requirements](python/README.md#which-later-attempts-preserve-the-files-we-use) | Repeating any of the original jobs |
+| Review a decision made while other work was pending | [Wait for a result](cli/README.md#what-if-we-waited) | New executions and reconstructed wall times |
 | Choose experiments under a budget | [Find the cheapest matching outputs](python/README.md#choose-the-least-expensive-evidence-to-seek) | Worker dispatch and outcome predictions |
+| Find one experiment that helps several proposals | [Compare experiments](python/README.md#compare-experiments-across-proposals) | Separate funding for each proposal |
+| Limit how much work an edit reopens | [Plan under a hard cap](python/README.md#set-a-hard-limit-on-collateral-changes) | A price or time estimate per claim |
 | Compare many proposals and check the answers offline | [Python queries](python/README.md) | Python packages, native bindings and services |
+| Replay your full history offline | [Save a private snapshot](cli/README.md#replay-privacy-and-removal) | Pausing all active sessions or copying unrelated files |
+| Share a conclusion with limited evidence | [Send one question](python/README.md#send-one-question-without-sending-your-history) | The original history, names and undisclosed observations |
 | Change the report | [Failure counter](local/examples/failures.rs) and [local store](local/README.md) | Git and client processes during replay |
 | Add another provider | [Adapters](adapters/README.md) and [standard records](standard/README.md) | Any particular Git, jj or command adapter |
 | Use another persistence service | [Journal](src/journal.rs) and [conditional writer](src/journal/conditional.rs) | Local filesystem convention |
 | Run your own domain | [Execution loop](src/lib.rs) and [a policy in a downstream test](tests/core.rs) | All dependencies and product types |
 | Route thousands of histories | [Single-threaded swarm demo](swarm/README.md) | CLI, durable storage, factory and providers |
+| Decide when to share context across projects | [Change the grouping of turns](python/README.md#should-two-projects-share-a-conversation) | Model calls or changes to the original conversation |
 | Explore the offline factory review | [Shared conversations and proposed budget rules](python/README.md#plan-with-constraints) | A running factory, model accounts and network access with cached inputs |
 | Work on the existing factory | [Bridge and reference comparisons](README.md#use-the-engine-from-python) | Product CLI and local observation store |
 

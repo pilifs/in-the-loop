@@ -277,29 +277,112 @@ The [architecture test](llm-dlc/tools/test_architecture.py) checks two boundarie
 The run controller, worker view and admission workflow read the same [run record](llm-dlc/tools/run_record.py). Its helpers also read command text and write run messages atomically. The [queue settings](llm-dlc/tools/queue_settings.py) supply entry names and insertion order. The queue controller records a stopped phase’s landing, and the [queue keeper](llm-dlc/tools/queue_keeping.py) reports a settled setup batch once.
 
 The [standalone product](engine/cli/README.md) composes replaceable [Rust packages](engine/guide.md).
-The [CLI](engine/cli/src/main.rs) owns log, run, pick, link, withdraw, why, compare, impact, path, replay and the optional swarm simulation.
+The [CLI](engine/cli/src/main.rs) owns log, id, run, pick, link, withdraw, why, compare, impact, path, snapshot, replay and the optional swarm simulation.
+For `itl snapshot DIRECTORY` the [local store](engine/local/src/snapshot.rs) copies the full private journal under the directory lock.
+An optional `--at HEAD` requires an exact current head. The store verifies the copy before publishing a new stream directory for offline replay.
 The [local adapters](engine/adapters/README.md) read Git or saved jj revisions and forward explicitly launched commands.
-The [harness](engine/cli/src/capture.rs) records start and outcome separately and runs the foreground command even when recording fails.
+The [harness](engine/cli/src/capture.rs) records start and outcome separately and by default runs the foreground command even when recording fails.
+`itl id` supplies a fresh candidate handle. With `run --once ID`, the local writer checks for prior use and commits a new start under the same lock before launch.
+A prior reservation or uncertain commit blocks this launch. Recovery never dispatches the child. The completion must match the original start and stream.
+This applies to one intact local history. Reconciliation of external effects remains the destination's responsibility.
 The [standard library](engine/standard/README.md) owns v1 observations, duplicate and conflict handling, and causal references.
 The [workflow projection](engine/standard/src/workflow.rs) resolves explicit context and file dependencies from the same journal groups as the observed starts and finishes.
-It reconstructs a trial at two committed heads, keeping the original outcomes separate from a later alternative and its new prerequisites.
+For `run --context-from ID` the harness requires a committed start and records a conversation marker beside an ordinary dependency.
+Replay checks both against an earlier exit or signal and retains any separate use of the same result.
+The workflow exports these roles as v4 and the trial as v5 when present on either side.
+It reconstructs a trial at two committed heads, keeping the original outcomes separate from later alternatives and the union of their new prerequisites.
+Without conversation markers, multiple roots in `impact --export --since` use the v4 trial. Every root must be new at the selected head.
 The [selection rule](engine/src/selection.rs) decides by earliest rank or declared list priority, retaining ties, pending candidates and missing observations.
 The [standard projection](engine/standard/src/workflow/pick.rs) binds the candidates, rule, visible journal prefix and decision to one group.
 The [pick command](engine/cli/src/pick.rs) holds the writer lock through selection and append. A stable ID reconciles retries against the original decision.
 The impact reader compares the value of each selection under a different order, transferring bytes only from an independent observed winner.
+For `impact --wait PICK ID` or `--wait-all`, the same Rust rule includes every arrival through a requested candidate or the last pending completion.
+An unobserved boundary leaves the choice unresolved. The v3 projection records later completions separately from the original pick.
+Python checks each window independently, adds receipt edges to a separate graph and binds the windows and the comparison to the original inventory.
+The scenario holds observed completions fixed and makes no scheduling prediction.
 The [sparse fork index](engine/src/dependencies/forks.rs) follows dependent occurrences, keeps missing evidence independent of changes and permits transfer at matched bytes-only observations.
+For dependent replacements the index follows the proposed sources in dependency order, requiring a path to complete evidence outside the changes.
+An automatic match also requires all inputs of its deciding choice. Python checks the restored graph independently, retaining the earlier independent-only rule for selection receipts v1 and v2.
+A scoped review follows nested sources and propagates missing openings across proposed replacements.
 For an experiment proposal it uses a [minimum cut](engine/src/dependencies/closure.rs) to price matching outputs once across shared paths.
 The Python client checks coverage and a flow of equal value before reporting a conditional minimum. Only a separate observed match can restore support.
+For a shared study the [single-match index](engine/src/dependencies/forks/singles.rs) identifies which offered outputs occur on every edited path to a claim.
+Python checks the gains using independent forward simulations and prices a joint cut over the union of edits for the same protected set.
+The study receipt binds every named forecast, the prices, scope and budget. A local update checks the observed source separately under each proposal and keeps unavailable results visible.
+For a multi-file update the same index follows both original prerequisites and optional matches, starting only from complete evidence.
+It drops redundant offers but retains a match that another source would otherwise need to justify itself. Python removes each such match in turn to check its necessity.
+The v2 update binds the complete file mapping and the status of each offer under each proposal.
+An offline history retains its source directory for subsequent local trials. No path is part of the study identity.
+The [reopening limit solver](engine/src/dependencies/limits.rs) maximizes the number of proposed edits retained under a cap on distinct affected claims.
+The caller defines which edits must travel together. Python excludes groups conflicting with protections, checks the attainable counts independently and replays the selected groups.
 The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the private workflow and accepts a dense graph for repeated read-only comparisons over standard input.
+The [focused view](engine/cli/src/impact/protect.rs) follows each `--protect ID` to first changes and missing evidence.
+Without edits it projects the selected ancestry, exposing digests on file edges and keeping pending starts separate from later receipts.
+For plain ID and instruction edits it offers complete affected invocation outputs at unit cost and asks the fork index for individual gains and a joint minimum.
 Its instruction query edits all starts with matching prelaunch bytes at the selected journal head. It counts unobserved starts separately and keeps the fingerprints out of the workflow export.
+For explicit `--match PRODUCER OTHER` pairs it resolves the edits, instruction matches and original producers against the parent.
+It attaches the union of prerequisites for distinct later sources, then checks all proposed file transfers on the same branch.
 Its `--since` comparison counts regained support only for original claims with complete evidence, including indirect consumers.
 The [Python client](engine/python/README.md) binds names and claim roles to that inventory, proposes exceptions over caller-defined groups and checks comparison receipts by full topological replay.
+The CLI embeds the client and optional scoped reader. `itl python DIRECTORY` creates a new `itl.py` there.
+`itl python --share DIRECTORY` adds only `itl_share.py`. Neither command imports Python, reads a project or overwrites files.
+An optional question pin requires the intended intervention on that inventory.
+The [scoped reader](engine/python/itl_share.py) rechecks a numbered projection of selected claims, including the ancestry of replacement sources.
+It binds the graph and proposal independently of each opening. The recipient checks the selected commitments and treats hidden observations as gaps.
+The sender replays returned exceptions against both the disclosed view and the original inventory. Only the sender holds the private recipe.
 An inventory with choices includes the ordered candidates and their eligibility in its v2 digest.
+The v4 inventory binds named selected files to their respective candidate artifacts. A known late receipt must support its file.
+The client rejects files depending on observations beyond their decision or arrival boundary.
+The fork index checks the shared inputs of each changed choice once and compares each file independently.
+For `require_match`, the Rust selection rule filters eligible candidates by the original winner's named files before ranking.
+The proposed graph depends on every inspected file, including those that exclude an alternative.
+Python replays the filter and checks the v4 selection receipt against the original inventory and intended requirements.
 The client checks each Rust selection independently before comparing selection values, conditional byte transfers and dependent claims under the proposed ranks.
 For a local trial it checks both forecasts against the same original claims. A finding binds the selected experiment, the two comparisons and the outcomes that regained support or became unknown.
+For a [context partition](engine/src/dependencies/partition.rs) the caller identifies a chain of direct context dependencies and marks any overlapping roles to retain.
+In a v5 Python inventory `conversation` recovers declared predecessors. A partition checks them and always retains overlapping uses.
+A turn seen pending by a pick has a distinct completion. Rust checks that completion against the start and redirects the result edge when splitting.
+The Rust graph assigns each turn its last earlier input in the proposed group and computes both exposure matrices in batches of 64 edits.
+Python checks all pairs independently, preserving original gaps and measuring adoption separately as an ordinary fork at the changed turns.
+The v1 partition receipt binds the ordered grouping, scenarios, original history, withheld inputs, migration comparison and both matrices.
+Future reachability conveys no support for the new answers.
+For declared conversations, the [isolation solver](engine/src/dependencies/closure/isolation.rs) minimizes the cost of removing individual predecessor edges.
+It returns a flow on original dependencies or an unavoidable path after removing every offer.
+The focused CLI prices each separable context once for direct edit forecasts.
+Python's `isolate` accepts a restricted set and prices, verifies the lower bound and future reach independently, and checks adoption on the parent.
+The v1 isolation receipt binds this question and the outcome, including historical gaps.
+For `impact --fresh TURN ATTEMPT --since PARENT`, the [standard trial](engine/standard/src/workflow/fresh.rs) checks the declared split.
+It removes one separable predecessor per turn, redirects retained inputs between mapped turns and compares the remaining roles and instruction observations.
+The v1 fresh export includes these comparisons and the selected trial, omitting instruction hashes.
+The [impact reader](engine/cli/src/impact/fresh.rs) evaluates the union of the original edits and adoption.
+Only independent, complete attempts with matching declarations and qualifying prerequisites offer files.
+The CLI checks the supplied correspondence. Python's `Isolation.observe` also replays the chosen minimum, requires exactly its starts and independently checks the declared edges.
+The v1 fresh review receipt binds the plan, both heads, the mapping, trial inventory, per-attempt findings and both impact comparisons.
+No observation of command identity or actual provider context follows from this comparison.
+For a named file handoff, `Isolation.handoffs` checks the Rust graph's required inputs against a separate Python traversal from the removed predecessor.
+Only additional file observations unaffected by both the edit and migration, with complete evidence, can enter a v2 isolation question through `with_inputs`.
+The v2 fresh export compares declarations with the additional required file IDs. It performs no impact assessment.
+The focused CLI counts available file handoffs in batches of 64 starts, retaining one example per turn.
+The CLI impact comparison with `--handoff TURN PRODUCER` also checks file ancestry and availability under the supplied edits and starts.
+The v2 fresh review receipt binds the same handoffs to the new evidence. Unchanged questions retain their v1 identities.
 The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.
 Its [private review page](engine/python/factory_page.py) uses the shared offline document renderer to display verified paths, gaps and alternatives.
+The same export pins the publication inventory, session order, candidate effort edits, earlier citation and return positions in `session.json`.
+The [session reader](engine/python/session_review.py) replays the shared comparison and every two-session partition by repository, minimizing exposure within the requested adoption limit and citation constraint.
+For `--fresh`, the reader marks reconstructed conversation roles and checks minimum fresh starts against an independent partition of the original timeline into contiguous segments.
+It compares the returned edit set and both receipts against the selected question. The export saves all questions in `starts.json`.
+The browser filters those checked results. Reconstructing the proposal references from source requires the factory importer.
+The optional `--handoff` export reads separate Git snapshots for the pre-edit review, returned observation and final review.
+The [citation rule](engine/python/citation_handoff.py) drafts receipt substitutions from the earlier questions and returned evidence.
+Only the checker compares against final qualified rows. `citations.json` binds the session, snapshot, three packets and expected comparison.
+For each improvement under a reopening limit the export checks the rule on the full cohort and saves the proposed guard and plan.
+The [standalone limit reader](engine/python/replay_limits.py) pins the inventory and repeats the grouped optimization and graph comparison without executing draft source.
 The [attempt order example](engine/python/review_order.py) builds choices from project reports and checked receipts. It compares elapsed times separately from the output files cited by qualified refutations.
+The inventory revision binds the displayed clocks, metrics, references and counts of excluded reports. Offline replay rechecks the two intended questions and the derived rows.
+The first-completion comparison reconstructs the started set at the first worker finish or collection and checks both list and latest-start priorities.
+Its `waits.json` binds the waiting decisions and compares normalized execution rows separately from whole execution files. The original citation links stay independent.
+With `--files` the [attempt file reader](engine/python/review_files.py) rechecks the eligible executions against their pins, derives six file interfaces and compares two list priorities under seven requirements.
+The private export adds the eligible execution contents in `executions.json` and the checked selections and first row differences in `files.json`.
 The [offline page](engine/python/order_page.py) presents the checked rules and single-attempt omissions.
 The browser filters these results without running policies or checking the historical sources.
 A committed assertion associates a session with a commit until a matching withdrawal.
@@ -800,7 +883,12 @@ The [recovery rehearsal](llm-dlc/tools/loop_review/recovery.md) uses [three disp
 The [launcher](llm-dlc/tools/loop_review/quorum/rehearse.py) verifies the prepared tools and projected requests before starting an isolated experiment.
 The [driver](llm-dlc/tools/loop_review/quorum/driver.py) interrupts the leader and worker and can restore an interrupted delivery on fresh peers.
 The [inbox adapter](llm-dlc/tools/loop_review/outbox.py) binds each event and file digest to the numbered review.
-Its shadow journal owns a private plan and the accepted event bytes. Proposals, pending requests and exported packets are detached copies.
+For the separate [local destination rehearsal](llm-dlc/tools/loop_review/shadow_inbox.py), verified openings bind each numbered job to its original job and attempt.
+The action key covers operation, destination, occurrence and intended version. The numbered review and batch remain part of the private plan pin.
+The same delivery journal checks the issued requests and receipts for that plan. SQLite stores the active generation, issues, payload reservations and immutable destination rows.
+Only issued matches count toward acknowledgement. The local supervisor advances the generation by comparison with the previous value.
+The destination checks the generation and plan inside every write transaction. No live notification or assignment uses this database.
+The inbox adapter's shadow journal owns a private plan and the accepted event bytes. Proposals, pending requests and exported packets are detached copies.
 The checkout's [Rust delivery rule](engine/src/delivery.rs) proposes the next ordered batch, checks complete acknowledgements and reconciles output inventories.
 For a fixed plan of successful deliveries, the [Rust chain](engine/src/delivery/chain.rs) prepares every expected position under that rule.
 The [format adapter](engine/bridge/src/inbox.rs) binds exact request bytes and distinguishes file hashes with a trailing newline from event hashes without one.

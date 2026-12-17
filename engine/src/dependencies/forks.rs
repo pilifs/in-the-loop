@@ -4,6 +4,8 @@
 use super::{Error, Graph};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
+mod singles;
+pub use singles::SingleMatches;
 
 /// Dense occurrence IDs belong to the parent inventory. A proposed transfer
 /// names the old bytes-only observation and its replacement in that inventory.
@@ -36,7 +38,8 @@ pub enum Invalid {
 }
 
 /// One reverse adjacency list and reusable scratch per inventory. A new
-/// trial visits only reachable edges, even when the prior trial failed.
+/// ordinary trial visits only reachable edges. Dependent substitutions
+/// and automatic selection offers require a full readiness pass.
 pub struct Forks {
     children: Vec<Vec<u32>>,
     bytes: Vec<Option<[u8; 32]>>,
@@ -82,6 +85,12 @@ impl Forks {
         Ok(result)
     }
 
+    /// Digest of a byte-only observation. A selection using this value
+    /// must also account for its dependencies and any evidence gaps.
+    pub fn artifact(&self, id: u32) -> Option<[u8; 32]> {
+        self.bytes.get(id as usize).copied().flatten()
+    }
+
     fn mark(&mut self, id: u32, mask: u8) -> Result<bool, Invalid> {
         let entry = self.marks.get_mut(id as usize)
             .ok_or(Invalid::Graph(Error::Unknown(id)))?;
@@ -124,6 +133,190 @@ impl Forks {
         }
     }
 
+    /// Which values can be justified from complete inputs? Replace each
+    /// matching output's incoming edges with its source, plus the inputs
+    /// needed to decide its selection again. A circular chain has no first
+    /// witness, so none of its members can become ready.
+    fn supported(&self, matches: &[(u32, u32)], guards: &[(u32, u32)], offers: &[(u32, u32)]) -> Vec<bool> {
+        let n = self.children.len();
+        let mut replaced = vec![false; n];
+        for &(old, _) in matches { replaced[old as usize] = true; }
+
+        let mut degree: Vec<usize> = self.marks.iter()
+            .map(|mask| usize::from(mask & (BASE | GAP | EDIT) != 0)).collect();
+        let mut extra = vec![Vec::new(); n];
+        for &(old, new) in matches {
+            extra[new as usize].push(old as usize);
+            degree[old as usize] += 1;
+        }
+        // One internal vertex per decision. It becomes ready when every
+        // selection input is ready, even though the decision itself changed.
+        // Do not materialize inputs × outputs edges for wide choices.
+        let mut guard = vec![None; n];
+        for &(choice, old) in guards {
+            let gate = *guard[choice as usize].get_or_insert_with(|| {
+                extra.push(Vec::new());
+                degree.push(0);
+                degree.len() - 1
+            });
+            degree[old as usize] += 1;
+            extra[gate].push(old as usize);
+        }
+        for (i, children) in self.children.iter().enumerate() {
+            for &child in children {
+                if !replaced[child as usize] { degree[child as usize] += 1; }
+                if let Some(gate) = guard[child as usize] {
+                    degree[gate] += 1;
+                    extra[i].push(gate);
+                }
+            }
+        }
+        // Optional offers are OR edges. The caller has checked both
+        // endpoints and only supplies complete, unedited, equal bytes.
+        let mut alternatives = vec![];
+        if !offers.is_empty() {
+            alternatives.resize_with(n, Vec::new);
+            for &(old, new) in offers { alternatives[new as usize].push(old); }
+        }
+        let mut queue: Vec<_> = (0..degree.len()).filter(|&i| degree[i] == 0).collect();
+        let mut pos = 0;
+        while pos < queue.len() {
+            let i = queue[pos];
+            pos += 1;
+            let ordinary = self.children.get(i).into_iter().flatten()
+                .map(|&k| k as usize).filter(|&k| !replaced[k]);
+            for k in ordinary.chain(extra[i].iter().copied()) {
+                if degree[k] == 0 { continue; }
+                degree[k] -= 1;
+                if degree[k] == 0 { queue.push(k); }
+            }
+            if let Some(ids) = alternatives.get(i) {
+                for &id in ids {
+                    let k = id as usize;
+                    if degree[k] != 0 {
+                        degree[k] = 0;
+                        queue.push(k);
+                    }
+                }
+            }
+        }
+        degree.into_iter().take(n).map(|d| d == 0).collect()
+    }
+
+    /// Reconsider each changed selection as earlier byte matches restore
+    /// its prerequisites. Offers are (decision, original bytes, new bytes).
+    /// Each distinct target must be a direct output of the edited decision.
+    pub fn choices(&mut self, changed: &[u32], withheld: &[u32], offers: &[(u32, u32, u32)])
+        -> Result<Impact, Invalid>
+    {
+        let mut edit = Edit { changed: changed.to_vec(), withheld: withheld.to_vec(), replacements: vec![] };
+        let initial = self.analyze(&edit)?;
+        if offers.is_empty() { return Ok(initial); }
+        let n = self.children.len();
+        let mut offered = vec![false; n];
+        let mut target = vec![None; n];
+        let mut matches = vec![];
+        let mut guards = vec![];
+        for &(choice, old, new) in offers {
+            for id in [choice, old, new] {
+                if id as usize >= n { return Err(Invalid::Graph(Error::Unknown(id))); }
+            }
+            offered[choice as usize] = true;
+            if target[old as usize].replace(choice).is_some() { return Err(Invalid::Duplicate(old)); }
+            if self.marks[choice as usize] & EDIT == 0 {
+                return Err(Invalid::Unsupported(choice));
+            }
+            for id in [old, new] {
+                if self.bytes[id as usize].is_none() { return Err(Invalid::NotBytes(id)); }
+            }
+            if self.marks[old as usize] & (EDIT | GAP | BASE) != 0 { continue; }
+            if self.bytes[old as usize] == self.bytes[new as usize] {
+                matches.push((old, new));
+                guards.push((choice, old));
+            }
+        }
+        for (choice, children) in self.children.iter().enumerate() {
+            if !offered[choice] { continue; }
+            for &id in children {
+                let source = &mut target[id as usize];
+                if *source == Some(choice as u32) { *source = None; }
+            }
+        }
+        if let Some(choice) = target.into_iter().flatten().next() {
+            return Err(Invalid::Unsupported(choice));
+        }
+        let ready = self.supported(&matches, &guards, &[]);
+        for (i, children) in self.children.iter().enumerate() {
+            if !ready[i] {
+                for &id in children { offered[id as usize] = false; }
+            }
+        }
+        for &(choice, old, new) in offers {
+            if offered[choice as usize] && ready[new as usize] && self.marks[old as usize] & (EDIT | GAP | BASE) == 0 {
+                edit.replacements.push((old, new));
+            }
+        }
+        if edit.replacements.is_empty() { return Ok(initial); }
+        self.analyze(&edit)
+    }
+
+    /// Offer several later observations together. Keep the original
+    /// prerequisites whenever they become sufficient. A match can also
+    /// restore a prerequisite of a different experiment. Neither a gap nor
+    /// a circular set of matches is a starting point for this propagation.
+    pub fn offers(&mut self, edit: &Edit) -> Result<Impact, Invalid> {
+        let mut accepted = Edit { changed: edit.changed.clone(), withheld: edit.withheld.clone(), replacements: vec![] };
+        let initial = self.analyze(&accepted)?;
+        let mut seen = BTreeSet::new();
+        let mut pairs = vec![];
+        let mut equal = vec![];
+        for &(old, new) in &edit.replacements {
+            if !seen.insert(old) { return Err(Invalid::Duplicate(old)); }
+            for id in [old, new] {
+                let bytes = self.bytes.get(id as usize).ok_or(Invalid::Graph(Error::Unknown(id)))?;
+                if bytes.is_none() { return Err(Invalid::NotBytes(id)); }
+            }
+            let valid = |id: u32| self.marks[id as usize] & (BASE | GAP | EDIT) == 0;
+            if !valid(old) || !valid(new) || self.marks[old as usize] & INHERITED == 0 { continue; }
+            pairs.push((old, new));
+            if self.bytes[old as usize] == self.bytes[new as usize] { equal.push((old, new)); }
+        }
+        if pairs.is_empty() { return Ok(initial); }
+        let ready = self.supported(&[], &[], &equal);
+        let mut hit = vec![false; ready.len()];
+        for (i, children) in self.children.iter().enumerate() {
+            if !ready[i] {
+                for &child in children { hit[child as usize] = true; }
+            }
+        }
+        accepted.replacements = pairs.into_iter().filter(|&(old, new)| hit[old as usize] && ready[new as usize]).collect();
+        // A downstream match can be the only reason an earlier source
+        // became available. Dropping every apparently redundant match at
+        // once would then leave circular evidence. Only in that case,
+        // remove optional equalities individually in inventory order.
+        // Availability is monotone in the set of optional equalities.
+        let mut grounded: Vec<_> = equal.into_iter().filter(|&(_, b)| ready[b as usize]).collect();
+        let live: Vec<_> = grounded.iter().copied().filter(|&(a, _)| hit[a as usize]).collect();
+        if grounded.len() > live.len() && live.iter().any(|&(_, b)| self.marks[b as usize] & INHERITED != 0) {
+            let direct = self.supported(&live, &[], &[]);
+            if live.iter().any(|&(_, b)| !direct[b as usize]) {
+                grounded.sort_unstable();
+                let mut i = 0;
+                while i < grounded.len() {
+                    let (old, new) = grounded[i];
+                    if !hit[old as usize] {
+                        grounded.remove(i);
+                        if self.supported(&[], &[], &grounded)[old as usize] { continue; }
+                        grounded.insert(i, (old, new));
+                        accepted.replacements.push((old, new));
+                    }
+                    i += 1;
+                }
+            }
+        }
+        self.analyze(&accepted)
+    }
+
     pub fn analyze(&mut self, edit: &Edit) -> Result<Impact, Invalid> {
         self.reset();
         self.spread(&edit.withheld, GAP, GAP)?;
@@ -131,8 +324,8 @@ impl Forks {
         let mut transferred = vec![];
         let mut different = vec![];
         let mut targets = BTreeSet::new();
-        // Validate against the uncut fork. Two affected outputs cannot
-        // justify one another, even when all the proposed bytes agree.
+        // The fast path uses independent evidence. Only a source that
+        // itself needs a match requires the full dependency check.
         for &(old, new) in &edit.replacements {
             if !targets.insert(old) {
                 return Err(Invalid::Duplicate(old));
@@ -140,7 +333,7 @@ impl Forks {
             let pin = |id: u32| -> Result<[u8; 32], Invalid> {
                 let value = self.bytes.get(id as usize).ok_or(Invalid::Graph(Error::Unknown(id)))?;
                 let marks = self.marks[id as usize];
-                if marks & (GAP | BASE | EDIT) != 0 || id == new && marks & INHERITED != 0 {
+                if marks & (GAP | BASE | EDIT) != 0 {
                     return Err(Invalid::Unsupported(id));
                 }
                 value.ok_or(Invalid::NotBytes(id))
@@ -155,6 +348,12 @@ impl Forks {
                 different.push((old, new));
             }
         }
+        if edit.replacements.iter().any(|&(_, new)| self.marks[new as usize] & INHERITED != 0) {
+            let ready = self.supported(&transferred, &[], &[]);
+            for &(_, new) in &edit.replacements {
+                if !ready[new as usize] { return Err(Invalid::Unsupported(new)); }
+            }
+        }
         if !transferred.is_empty() {
             self.reset();
             self.spread(&edit.withheld, GAP, GAP)?;
@@ -162,10 +361,14 @@ impl Forks {
                 self.mark(id, MATCH)?;
             }
             self.spread(&edit.changed, EDIT, INHERITED)?;
-            // An earlier match may make a later substitution irrelevant.
-            // Never report a comparison we did not actually use.
+            // A match must intercept a live path or be indispensable
+            // evidence for a source that would otherwise be circular.
             for (id, _) in &edit.replacements {
                 if self.marks[*id as usize] & (HIT | INHERITED) == 0 {
+                    if self.marks[*id as usize] & MATCH != 0 {
+                        let without: Vec<_> = transferred.iter().copied().filter(|(a, _)| a != id).collect();
+                        if !self.supported(&without, &[], &[])[*id as usize] { continue; }
+                    }
                     return Err(Invalid::Unaffected(*id));
                 }
             }

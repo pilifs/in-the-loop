@@ -19,6 +19,29 @@ For a smaller binary, add `--no-default-features` to omit jj and swarm support.
 There is no project initialization step. No hook, service, telemetry, network request, Git or agent configuration change is needed.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
 
+## Use the same binary from Python
+
+In a directory where you want to keep a script, run `itl python .` once.
+It writes one new file, `itl.py`, and refuses to overwrite an existing path.
+Python 3.11 or later and this binary on `PATH` are enough. You can leave the checkout after installation.
+Try this in that directory, even without a Git project.
+
+```sh
+itl python .
+python3 - <<'PY'
+from itl import History, Node, Claim
+
+with History([Node("test"), Node("prompt")],
+             [Claim("finding", ["test"], ["prompt"])], revision="local") as h:
+    change = h.fork(["prompt"]).verify()
+    print(change.status("finding"), change.reusable("finding"))
+PY
+```
+
+The finding reopens. The test remains usable. See [Python queries](../python/README.md) to follow the path, try a different selection or check a proposal offline.
+For an actual project, record a first invocation there with `itl run -- true` before using `History.local()`.
+The client opens the project in the process's working directory. The script and its module can live elsewhere.
+
 ## What would changing these instructions disturb?
 
 In an existing Git project, choose a file you are comfortable fingerprinting.
@@ -75,23 +98,148 @@ It reports changes to the selected bytes, initial HEAD, recognized client and ex
 Different fingerprints are a reason to inspect the instructions. A matching fingerprint leaves open which context was loaded, what the model understood and why behavior changed.
 The comparison has no transcript, model configuration or other dirty file contents.
 
+## Give an attempt a name before launch
+
+For a script or agent, `itl id` prints one random 32-digit lowercase hex ID.
+It reads no project and writes no reservation. Save the ID with the work request **before** starting it.
+Use the same ID for every retry of that request.
+
+```sh
+attempt=$(itl id)
+itl run --once "$attempt" -- true
+itl run --uses "$attempt" -- true
+itl impact "$attempt"
+```
+
+The first `--once` call must record a new start before it can launch.
+Repeating that line in the same intact local history skips the child and exits 2.
+Standard error gives the earlier outcome if known. No previous stdout, exit code or file is returned as a fresh result.
+Any prior use of the ID as a record blocks launch, including a pending invocation, a failed launch or a pick.
+A storage error before the reservation also stops launch. Gaps in optional file observations can still be recorded.
+The command after a new reservation runs with ordinary streams and exit behavior.
+
+If an acknowledgement is lost, inspect `itl replay` or the `steps` in `itl impact --export`.
+Recovery can finish recording a start even if the process stopped **before** launching the child.
+An unconfirmed completion leaves both launch and outcome uncertain.
+Check the destination before considering another attempt. A new ID bypasses the prior reservation.
+The ID is your label. The recorder cannot establish that two commands have the same arguments or intent.
+
+The guard needs one [intact journal](../local/README.md#storage-contract) and cooperating writers.
+Changing the state directory, moving or replacing the worktree, restoring an older copy, deleting history or switching hosts can lose the reservation.
+A local launch record provides no guarantee about external effects or retries inside the child.
+
+## What if we started a separate conversation?
+
+Use `--context-from ID` for the **previous turn** when a command continues work with earlier context.
+Here three stand-ins model requesting a result, switching projects, then returning to cite it.
+
+```sh
+ask=$(itl id)
+other=$(itl id)
+cite=$(itl id)
+itl run --once "$ask" -- true
+itl run --once "$other" --context-from "$ask" -- true
+itl run --once "$cite" --context-from "$other" --uses "$ask" -- true
+itl impact "$other" --protect "$cite"
+```
+
+The citation needs new support through the conversation. Its separate request still stands.
+To check the effect of putting the middle turn in another conversation, use the
+[Python query](../python/README.md#follow-a-recorded-conversation) with these same IDs.
+
+* Name one previous invocation that exited or was signalled. A pending start, failed launch, pick or unknown ID stops launch.
+  With this flag the start and its dependency must be recorded before the command can run. Optional file observations can still have gaps.
+* Use `--uses ID` as well when a separate dependency on that result must survive starting fresh.
+  Use `--input ID FILE` as well when just the file must survive. A split keeps every such input.
+* Several commands can branch from the same previous turn. Each names its own predecessor, regardless of session labels or intervening work.
+  This is a declaration. It starts no provider session and gives no evidence of what a model actually saw.
+
+### Find the fewest fresh starts
+
+In a history with declared conversation links, `itl impact EDIT --protect ID` also checks where to start fresh in future runs.
+In the example above, starting fresh for the citation removes the path from the middle turn.
+The separate request input stays. Adding `--uses "$other"` to the citation would make separation impossible.
+
+This recommendation prices each allowed fresh start at one. Every name is a turn whose conversation input would be removed.
+The tool counts how many recorded outcomes need fresh support to adopt that change.
+When no set works, it traces a dependency that survives **every** allowed fresh start.
+File matches answer a separate question about support on the historical workflow.
+
+For ID and instruction edits without replacements, the JSON field `protection.isolation` gives `minimum` and `adoption`.
+Both are null on failure. An empty minimum means no change is needed.
+`exposed` lists the outcomes reachable after the minimum, or after every allowed start on failure.
+The original `incomplete` list still applies. A break in a conversation cannot fill a gap in evidence.
+See [unequal costs and returned receipts](../python/README.md#where-should-we-start-fresh).
+
+### Did the fresh start keep the required inputs?
+
+After the three commands above, keep the request and leave out the middle turn.
+Save the journal head **before** trying the change. Start a new invocation with the same explicit use.
+
+```sh
+parent=$(itl impact --head)
+new=$(itl id)
+itl run --once "$new" --uses "$ask" -- true
+itl impact "$other" --protect "$cite" --fresh "$cite" "$new" --since "$parent"
+```
+
+Look for **declarations match** and **independent**. The old citation still needs fresh support.
+Both processes exited successfully, but neither supplied an output for comparison.
+Repeat without `--uses "$ask"` under another new ID to see the missing dependency.
+
+Use `--fresh TURN ATTEMPT` once per proposed start, naming distinct later attempts.
+This checks the turns you name. To require the entire minimum from a particular question, use
+[the Python comparison](../python/README.md#did-the-new-runs-follow-the-plan).
+Include the original edit IDs. Omitting them checks adoption alone.
+A fresh start removes just the conversation input and keeps every other declared use, including file inputs.
+If one retried turn depends on another, supply the new producer to the new consumer.
+A missing or changed instruction fingerprint counts as a difference if either attempt selected a file.
+Without either fingerprint, instructions stay unobserved.
+
+Only a matching declaration with complete evidence independent of the edits and old turns can offer output bytes.
+An independent attempt can produce different bytes. A matching file can restore a consumer that depends only on those bytes.
+An unexpected helper, different instructions or another conversation blocks that offer even if the bytes match.
+To ask just about the files, use `--match`.
+No declaration establishes what the program read, its arguments, the environment, the Git tree or a provider's context.
+The original outcomes remain the denominator. Inspect `trial.fresh` and `trial.restored` in `--json` for the details.
+
+### What if starting fresh discards a useful file?
+
+Suppose the original reviewer used a measurement file. A new reviewer needs those measurements,
+but should be independent of the earlier interpretation.
+`itl impact EDIT --protect RESULT` lists the number of available files per proposed start and one example where available.
+In JSON, look under `protection.isolation.handoffs`. Use the [Python query](../python/README.md#which-files-can-we-carry-into-a-fresh-start)
+to find files that can safely cross this boundary. Declare the extra file with `--input` when running the new command.
+Check it against the proposed handoff by naming the original turn and the file's producer.
+
+```sh
+itl impact "$edit" --fresh "$turn" "$attempt" --handoff "$turn" "$producer" --since "$parent"
+```
+
+Use one `--handoff` per additional file. Keep any other declared dependencies.
+A handoff must come from the removed context, remain complete and be unaffected by both the edit and adopting the split.
+Omitting a required input or substituting a new producer shows a difference even when the output matches.
+Changing the measurement itself can rule out a handoff that works when editing only the interpretation.
+
 ## What would a different setup change?
 
 Try this with a local file you are comfortable fingerprinting.
 The commands below write a scratch file. Run them in one shell from any Git worktree.
-Use the invocation IDs printed by `itl run` for `SETUP` and `OTHER`.
+Save each setup ID before launching it.
 
 ```sh
 mkdir -p "$HOME/.cache/in-the-loop"
 demo=$(mktemp -d "$HOME/.cache/in-the-loop/impact.XXXXXXXX")
-itl run --output "$demo/data" -- sh -c 'echo ready > "$1"' sh "$demo/data"
-# Set SETUP to the invocation ID on the preceding line.
-itl run --input "$SETUP" "$demo/data" -- grep -q ready "$demo/data"
-itl run --uses "$SETUP" -- true
+SETUP=$(itl id)
+itl run --once "$SETUP" --output "$demo/data" -- sh -c 'echo ready > "$1"' sh "$demo/data"
+CHECK=$(itl id)
+REVIEW=$(itl id)
+itl run --once "$CHECK" --input "$SETUP" "$demo/data" -- grep -q ready "$demo/data"
+itl run --once "$REVIEW" --uses "$SETUP" -- true
 parent=$(itl impact --head)
 itl impact "$SETUP" --at "$parent"
-itl run --output "$demo/data" -- sh -c 'printf "ready\n" > "$1"' sh "$demo/data"
-# Set OTHER to this last invocation ID.
+OTHER=$(itl id)
+itl run --once "$OTHER" --output "$demo/data" -- sh -c 'printf "ready\n" > "$1"' sh "$demo/data"
 itl impact "$SETUP" --replace "$OTHER" --since "$parent"
 ```
 
@@ -116,6 +264,70 @@ With `--offline DIRECTORY` the same query reads a copied journal without Git.
 Historical queries execute no workers. A matching output can only preserve consumers reached through those bytes.
 An alternative needs its own complete history independent of the proposed change.
 For repeated forks, protections and offline comparison receipts, use the [Python client](../python/README.md).
+
+### What if the edit is earlier than the file?
+
+A change to a review can reach a draft and then a file checker.
+The output to compare belongs to the draft. Supply both invocation IDs with `--match`.
+Here a different drafting process supplies the same bytes without reading the earlier review.
+
+```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+demo=$(mktemp -d "$HOME/.cache/in-the-loop/draft.XXXXXXXX")
+review=$(itl id)
+draft=$(itl id)
+check=$(itl id)
+other=$(itl id)
+itl run --once "$review" -- true
+itl run --once "$draft" --uses "$review" --output "$demo/a" -- sh -c 'echo ready > "$1"' sh "$demo/a"
+itl run --once "$check" --input "$draft" "$demo/a" -- grep -q ready "$demo/a"
+parent=$(itl impact --head)
+itl run --once "$other" --output "$demo/b" -- sh -c 'echo ready > "$1"' sh "$demo/b"
+itl impact "$review" --match "$draft" "$other" --since "$parent" --protect "$check"
+```
+
+The checker regains support. The review and original draft stay open.
+Repeat `--match PRODUCER OTHER` to check several files on a single branch. The same observation can supply several matches.
+With `--since`, every producer must belong to the parent and every alternative must be new.
+Without it, both sides come from the selected head. You can select edits by ID or use the instruction query on the parent.
+`itl impact A --replace B` is shorthand for `itl impact A --match A B`. Do not mix the two forms.
+Each original file must intercept a changed path. A redundant match, repeated producer, unobserved file or circular justification stops the comparison.
+Different bytes are reported and grant no transfer. The caller still has to verify that each new command implemented the proposed experiment.
+
+## Can I still defend one result?
+
+Save IDs up front with `itl id` and use `--once` to record them. Or find an existing invocation or pick in `itl replay`.
+Add `--protect` for each outcome you care about. After the setup example, try
+
+```sh
+itl impact --protect "$CHECK" --at "$parent"
+itl impact "$SETUP" --protect "$CHECK" --at "$parent"
+itl impact "$SETUP" --protect "$CHECK" --protect "$REVIEW" --at "$parent"
+itl impact "$SETUP" --protect "$CHECK" --replace "$OTHER" --since "$parent"
+```
+
+The first question traces the recorded inputs of the check without proposing any edit.
+The answer includes file digests on declared file edges, context IDs and the candidates visible at each pick.
+A candidate still pending at that choice contributes its start only, unless another path needs its result.
+The JSON field `protection.evidence` contains these steps in start order.
+
+Editing setup asks for one independent match of the setup file.
+Adding the review shows why every file could match and the reviewer would still need support.
+The final command checks an observed replacement on the original outcomes.
+The focused answer names one shortest graph path from each first change and each missing observation.
+Each path lists the IDs in order and labels the links as file bytes, candidate observations or context.
+An outcome can be reopened and incomplete at the same time. The wider totals still include every original outcome.
+
+For edits by ID or instruction fingerprint, the forecast also reports the smallest number of matching files
+that could preserve all selected outcomes. This assumes independent supply at every affected, complete invocation output,
+each priced at one. Picks have no independent output of their own. An edit that bypasses all those files or a gap
+can rule out full protection. Check feasibility before running anything.
+For observed replacements and changes to selection rules, the focused answer describes the resulting support directly.
+
+Use `--json` for the full impact plus `protection.outcomes`. When present, `protection.experiments.minimum`
+is a list of producer IDs, empty if support holds already and null when no set suffices.
+`gains` pairs each helpful producer with the number of selected outcomes its matching output alone could restore.
+For unequal prices and [several proposals](../python/README.md#compare-experiments-across-proposals), use the Python client.
 
 ## Which result would we have chosen?
 
@@ -151,15 +363,59 @@ Try `itl impact "$OTHER"` to see why even an unselected candidate can matter.
   `--input PICK FILE` requires the winner’s observed output.
 * `itl impact --order earliest|listed` changes the rule for every recorded choice while holding the visible inputs fixed.
   It reports a later choice as unresolved if an earlier change reaches its inputs.
-  Automatic byte transfers are limited to independently decidable changes before any other transfers.
-  A later matching file may still need a separate comparison.
+  A matching file can restore the inputs to another choice. The reader follows these matches through subsequent choices.
+  Any dependency on a changed selection identity still requires fresh support, including a mixed file and identity input.
   Picks count as outcomes alongside invocations. The reader reports capture gaps independently of changes.
+
+## What if we waited?
+
+A pick can see a running command. To try it, use two terminals in the same project.
+In the first terminal run this command and leave it waiting for input.
+
+```sh
+itl run -- sh -c 'read answer'
+```
+
+In the other terminal set `SLOW` to the invocation ID from the first.
+Select by list priority and let a second command depend on the choice.
+
+```sh
+FAST=$(itl id)
+itl run --once "$FAST" -- true
+PICK=$(itl pick "$SLOW" "$FAST" --order listed)
+itl run --uses "$PICK" -- true
+before=$(itl impact --head)
+itl impact --wait "$PICK" "$SLOW"
+```
+
+At this point the proposed wait has no known answer. Press Enter in the first terminal.
+Back in the second terminal compare the same question at two saved revisions.
+
+```sh
+after=$(itl impact --head)
+itl impact --wait "$PICK" "$SLOW" --at "$before"
+itl impact --wait "$PICK" "$SLOW" --at "$after"
+itl impact --wait-all --order earliest --at "$after"
+```
+
+Waiting for the preferred success changes the winner and reopens the consumer.
+Choosing the earliest success keeps the original winner. Neither query waits in real time or runs any commands.
+
+* Repeat `--wait PICK ID` for distinct picks. Each target must be pending in that recorded pick.
+  The proposed decision sees every listed completion through the target's journal group, even when the target failed.
+  Later results stay pending for that choice. A missing target completion leaves the choice unresolved.
+* `--wait-all` applies one policy to every choice. Wait until **all** its candidates finish.
+  Any `--order` override also applies to every choice. The default preserves each pick's recorded rule.
+* The comparison counts the outcomes at the selected head. The original picks stay intact.
+  It holds starts, completions and declared inputs fixed. It cannot say whether delaying a choice would have
+  changed a worker's environment, caused a timeout or left the rest of the schedule possible.
+  A consumer that depends on timing needs a separate check.
 
 ## Return to an earlier question
 
 Save `itl impact --head` before running an experiment. Keep this pin independently of the journal.
 `--at HEAD` reads exactly that revision, including commands that were still running.
-`--since PARENT` with `--replace` asks how a later observation changes support for the original outcomes.
+`--since PARENT` with `--replace` or `--match` asks how a later observation changes support for the original outcomes.
 It follows the new invocation's declared dependencies, leaving unrelated new work and late completions out of the comparison.
 Both pins must be full journal heads in one verified history. A replacement must have started after the parent.
 To reproduce a trial after more work arrives, use both pins.
@@ -197,14 +453,34 @@ History retains the original full object ID after a rebase.
 `itl replay` rebuilds the view from verified local frames. It runs no commands.
 `itl path` prints the private directory for this worktree.
 `itl replay DIRECTORY` works outside a repository, including on a private copy retaining the original directory name and permissions.
-Copy the entire directory with no active writers.
+Use `itl snapshot` to save a complete private copy even while other commands are running.
+Choose an existing owner-only directory outside the project and local state, with no symlinks in the path.
+
+```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+folder=$(mktemp -d "$HOME/.cache/in-the-loop/review.XXXXXXXX")
+head=$(itl impact --head)
+copy=$(itl snapshot "$folder" --at "$head")
+itl replay "$copy"
+itl impact --head --offline "$copy"
+```
+
+The last command should print the saved head. Keep that value separately.
+The snapshot prints its path on standard output and its head on standard error.
+Here `--at` **requires the current head**. If the journal advanced, the command refuses to copy the extra observations.
+Omit it to take the latest complete journal. A running command can still lack an outcome.
+Use a fresh destination for each copy. To review an earlier question, pass its original `--since` and `--at` pins to
+`itl impact` with `--offline "$copy"`.
+
+**Keep the copy private.** It contains every recorded session, including unrelated observations and file fingerprints.
+For a narrower disclosure, run `itl python --share .` beside `itl.py` and [share one question](../python/README.md#send-one-question-without-sending-your-history).
 The [local store](../local/README.md) describes what a head check covers and how interrupted recordings behave.
 
 By default the journal stores IDs, commit ancestry, client category, start time, exit or signal status, gaps and explicit associations.
 The harness passes arguments and standard streams through. It stores no command text, arguments, environment, paths, file contents, prompts or transcripts.
 Every optional file fingerprint is a plain SHA-256. Someone with candidate files can test for a match. Use it only for shareable inputs and outputs.
 A missing or unreadable selected file, symlink, non-regular file or file over 1 MiB leaves a gap.
-A recorder outage prints a warning and lets the child proceed. A missing completion stays unknown.
+By default a recorder outage prints a warning and lets the child proceed. With `--once`, a new start is required before launch. A missing completion stays unknown.
 The [adapter contract](../adapters/README.md) describes supported Git versions, jj registration and signal delivery.
 
 Remove the installed command with `cargo uninstall itl` or remove a separately copied binary.

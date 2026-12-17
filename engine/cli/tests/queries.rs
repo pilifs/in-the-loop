@@ -8,3 +8,48 @@ fn offline_client_checks_both_causes_at_joins_and_replays_a_narrower_plan() {
         env!("CARGO_BIN_EXE_itl")]).status().expect("run Python client");
     assert!(status.success());
 }
+
+#[test]
+fn one_binary_supplies_a_matching_client_outside_the_checkout() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use std::{fs, os::unix::fs::symlink};
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let exe = root.join("itl");
+    symlink(env!("CARGO_BIN_EXE_itl"), &exe).unwrap();
+    let folder = root.join("my scripts");
+    fs::create_dir(&folder).unwrap();
+    let module = folder.join("itl.py");
+    let export = || Command::new(&exe).env_clear().current_dir(root)
+        .args(["python", "my scripts"]).output().unwrap();
+    assert!(export().status.success());
+    assert_eq!(fs::read(&module).unwrap(), include_bytes!("../../python/itl.py"));
+    let share = || Command::new(&exe).env_clear().current_dir(root)
+        .args(["python", "--share", "my scripts"]).output().unwrap();
+    assert!(share().status.success());
+    assert!(!share().status.success());
+    assert_eq!(fs::read(folder.join("itl_share.py")).unwrap(), include_bytes!("../../python/itl_share.py"));
+    let demo = folder.join("check.py");
+    fs::write(&demo, r#"from itl import History, Node, Claim
+from itl_share import Review, read
+with History([Node("test"), Node("prompt")],
+             [Claim("finding", ["test"], ["prompt"])], revision="local") as h:
+    change = h.fork(["prompt"]).verify()
+    assert h.check(change.receipt(), expected=change.question).status("finding") == "reopened"
+    assert change.reusable("finding") == ("test",)
+    review = Review(change, protect=["finding"])
+    with read(review.export(reveal=["prompt"]), expected=review.pin) as peer:
+        assert peer.impact.incomplete_claims == {"c0"}
+"#).unwrap();
+    let run = Command::new("python3").env_clear().current_dir(root)
+        .env("PATH", std::env::join_paths([root, std::path::Path::new("/usr/bin")]).unwrap())
+        .args(["-E", "-s", "-B"]).arg(&demo).output().unwrap();
+    assert!(run.status.success(), "{run:?}");
+    fs::write(&module, b"my script").unwrap();
+    assert!(!export().status.success());
+    assert_eq!(fs::read(&module).unwrap(), b"my script");
+    fs::remove_file(&module).unwrap();
+    symlink(root.join("missing"), &module).unwrap();
+    assert!(!export().status.success());
+    assert!(!root.join("missing").exists());
+}

@@ -30,6 +30,13 @@ class Page(unittest.TestCase):
         self.assertEqual(selected["paths"]["0"][0]["role"], "context")
         self.assertEqual(selected["experiment"]["rows"], [0])
         self.assertEqual(selected["counts"]["context_only"], 1)
+        limits = factory_page.pack_limits(history, [view, view], 0)
+        self.assertEqual(len(limits["paths"]), 1)
+        self.assertEqual(limits["rows"][1]["states"], "c")
+        self.assertEqual(limits["rows"][1]["affected"], [1])
+        self.assertEqual(limits["paths"][limits["rows"][0]["paths"][0]], view["paths"][0])
+        with self.assertRaisesRegex(ValueError, "gaps"):
+            factory_page.pack_limits(history, [view, dict(view, missing=["review"])], 0)
         missing = Impact(history, (), ("measurement",), (), frozenset(), frozenset(),
                          frozenset({"measurement"}), (), ())
         self.assertEqual(factory_page.snapshot("omit", missing)["states"], ["unknown"])

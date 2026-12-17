@@ -15,30 +15,43 @@ fn help() {
     println!("itl  ·  local agent history
 
   itl log                           Look for sessions linked to recent Git commits
+  itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
+      [--once ID]                   Before --, launch only on a new recorded start
       [--instructions FILE]         Before --, fingerprint one file for comparison
       [--agent ID | --session ID]   Before --, reuse a participant or session
+      [--context-from ID]           Declare a previous turn, require recording before launch
       [--uses ID]                   Depend on an invocation or selection value
       [--input ID FILE]             Depend only on the producer's observed bytes
       [--output FILE]               Fingerprint one output after success
   itl pick ID...                    Record the earliest committed success, return pick ID
       [--order earliest|listed]     Or prefer the first success in the supplied list
       [--id ID] [--json]            Retry by stable ID or inspect the visible candidates
+  itl impact --protect ID           Trace recorded support for one result
   itl impact --instructions FILE    What if we changed these instruction bytes?
   itl impact --instructions-of ID   Ask about the bytes recorded for one invocation
   itl impact --order listed         Review choosing by list priority across recorded picks
+  itl impact --wait PICK ID         What if this choice waited for that candidate?
+  itl impact --wait-all             Wait for every listed candidate in every choice
   itl impact ID... [--replace ID]   Review an edit or substitute observed output
+      [--match PRODUCER OTHER]      Check an affected file against another run
+      [--fresh TURN ATTEMPT]        Check a fresh start and its output with --since
+      [--handoff TURN PRODUCER]     Require an earlier file in that fresh start
+      [--protect ID]                Explain one outcome and look for matching files
       [--since PARENT]              Apply a later replacement to the original outcomes
       [--at HEAD]                   Stop at a verified revision of this journal
       [--offline DIRECTORY]         Read a private copy without Git
       [--json]                      Return affected and incomplete outcomes
   itl impact --export               Export the local dependency graph as JSON
   itl impact --head                 Save this journal revision before an experiment
+  itl python DIRECTORY              Write the matching itl.py client beside a script
+  itl python --share DIRECTORY      Add itl_share.py for limited disclosure
   itl compare [FROM TO]             Compare two invocation IDs or the latest two
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history
   itl why [REV]                     Show evidence for one commit
   itl replay [DIRECTORY]            Verify and rebuild history without running commands
+  itl snapshot DIRECTORY [--at HEAD]  Copy the full current history for private replay
   itl path                          Locate this worktree's private history");
     #[cfg(feature = "jj")]
     println!("  Use jj:@- or jj:ID for a saved revision in a colocated checkout.");
@@ -97,6 +110,25 @@ fn withdraw(root: &Path, assertion: Id) -> Result<()> {
 
 fn dispatch(args: &[OsString]) -> Result<i32> {
     if args.first().is_some_and(|a| a == "run") { return capture::run(&args[1..]); }
+    if args.first().is_some_and(|a| a == "python") {
+        use std::io::{ErrorKind, Write};
+        let (directory, name, bytes): (_, _, &[u8]) = match args {
+            [_, dir] => (dir, "itl.py", include_bytes!("../../python/itl.py")),
+            [_, flag, dir] if flag == "--share" => (dir, "itl_share.py", include_bytes!("../../python/itl_share.py")),
+            _ => return Err("expected itl python [--share] DIRECTORY".into()),
+        };
+        let path = Path::new(directory).join(name);
+        let mut file = match std::fs::File::create_new(&path) {
+            Ok(file) => file,
+            Err(e) if e.kind() == ErrorKind::AlreadyExists =>
+                return Err(format!("{name} already exists, choose a different directory").into()),
+            Err(e) => return Err(format!("cannot create {} ({e})", path.display()).into()),
+        };
+        file.write_all(bytes)?;
+        let hint = if name == "itl.py" { "from itl import History" } else { "use with itl.py · from itl_share import Review" };
+        println!("Wrote {} · Python 3.11+ · {hint}", path.display());
+        return Ok(0);
+    }
     if let [cmd, directory] = args {
         if cmd == "replay" {
             report::replay(&Store::offline(PathBuf::from(directory))?);
@@ -113,16 +145,22 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let parts = params.get(1).map(|s| s.parse()).transpose()?.unwrap_or(itl_swarm::DEFAULT_PARTITIONS.min(agents));
             println!("local simulation  {}", itl_swarm::demo(agents, parts)?);
         }
-        ["replay" | "compare" | "path", ..] => {
+        ["replay" | "compare" | "path" | "snapshot", ..] => {
             let cwd = env::current_dir()?;
             let root = cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?;
             match words.as_slice() {
                 ["compare", ids @ ..] => report::compare(Store::read(root)?.view(), ids)?,
                 ["replay"] => report::replay(&Store::read(root)?),
                 ["path"] => println!("{}", Store::location(root)?.display()),
+                ["snapshot", directory] | ["snapshot", directory, "--at", _] => {
+                    let (path, head) = Store::snapshot(root, Path::new(directory), words.get(3).copied())?;
+                    eprintln!("Full private history · keep this head separately · {}", head.sha256);
+                    println!("{}", path.display());
+                }
                 _ => return Err("unexpected argument".into()),
             }
         }
+        ["id"] => println!("{}", fresh()?),
         ["pick", rest @ ..] => return pick::run(rest),
         ["impact", rest @ ..] => impact::run(rest)?,
         ["log"] => {

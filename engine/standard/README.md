@@ -53,7 +53,7 @@ Test with `cargo test --manifest-path engine/Cargo.toml --locked -p itl-standard
 
 ## Explicit dependencies
 
-The [workflow projection](src/workflow.rs) recognizes three optional invocation extension topics.
+The [workflow projection](src/workflow.rs) recognizes these optional invocation extension topics.
 The v1 index still treats these as opaque. It can read the same archive without interpreting the declarations.
 The extension cause is the invocation ID. The observation and extension must share a committed group.
 The projection rejects a misplaced declaration, conflicting observations or multiple selected outputs.
@@ -71,14 +71,38 @@ An unresolved reference leaves the consumer incomplete.
 A consumer can depend on both bytes and context, even across different local sessions.
 There is no implicit context edge, file ownership assertion or proof of consumption.
 
+## Conversation predecessors
+
+`continuation` emits a context dependency followed immediately by a marker with topic `0x49544c07`.
+Both name the new start as cause. The marker commits to SHA-256 of ASCII `itl-conversation/v1`, a zero byte,
+the context record ID and the previous invocation ID, each ID in big-endian order.
+Only an earlier committed exit or signal qualifies. A missing marker leaves an ordinary dependency for replay.
+A marker without its matching dependency or a second marker on one start invalidates the projection.
+Older readers retain the ordinary edge and count the marker as opaque.
+
+`Step.conversation.previous` appears once in `context`. An additional context declaration for that same ID sets
+`also_used`, so a proposed split cannot drop both roles. Neither a session ID nor journal adjacency contributes a predecessor.
+A workflow with conversation declarations exports as v4 and a trial with them on either side as v5.
+
 ## Revisit an earlier decision
 
 `Workflow::at` rebuilds the observations visible at a committed group head.
 `Trial::read` verifies the parent and later boundary against the same checked history.
 It returns the parent and only those later starts needed by the selected alternative, in start order.
-It reports later updates to previously incomplete invocations separately. A new prerequisite cannot use such an update.
+`Trial::read_many` accepts several distinct alternatives. Every root must start in the suffix.
+It returns the union of their prerequisites once, with the original denominator and excluded start count.
+The CLI uses this rule for `impact --export --since PARENT --replace A --replace B` at the selected head.
+The v4 export keeps the first root in `alternative` and the rest in `additional`. Single-root formats are unchanged.
+
+The projection reports later updates to previously incomplete invocations separately. A new prerequisite cannot use such an update.
 The projection refuses a later gap on a completed parent invocation.
 The caller still checks independence, missing inputs and output equality before reusing any observation.
+
+[Trial::fresh_starts](src/workflow/fresh.rs) checks a proposed correspondence between original turns
+and new invocations, in original start order. It requires a separate later invocation for each separable link.
+It compares the multiset of remaining context and file dependencies after mapping references between these turns.
+Instruction hashes stay in the reader. Only their equality or absence crosses the export boundary.
+A gap, failed launch or missing completion prevents a declaration match. File equality is reported independently.
 
 ## Decisions over a visible set
 
@@ -97,3 +121,9 @@ A step now has an optional session. A pick step has no session or process outcom
 The step's invocation field identifies the pick itself. Its output is the winning invocation's selected digest when available.
 A consumer may use the selection value or just these bytes.
 Earlier journal records keep their v1 encoding. Workflows and trials with choices export as v2 so an older analysis cannot silently miss a decision.
+
+When a previously pending candidate completes, the workflow additionally exports its first terminal group and eligibility
+under `arrivals`. The workflow schema becomes v3, as does a trial whose parent or selected evidence has these observations.
+No new journal record is needed. A later projection cannot rewrite the sealed decision.
+The [wait rule](../src/selection.rs) applies these observations only to the originally pending positions in the selected choice.
+It uses the same zero-based group clock for both rejected and successful arrivals.

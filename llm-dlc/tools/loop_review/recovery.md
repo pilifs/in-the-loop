@@ -6,6 +6,65 @@ The experiment sends the reviewed decisions through three local ZooKeeper proces
 It starts no agents or live jobs and leaves the factory inbox untouched.
 [Measured results](../../loops/getintheloop-north-star-results.md#one-notification-across-three-processes)
 
+## Would revising the report repeat a notification?
+
+The original inbox journal gives each request an audit identity within one numbered review.
+Use the [local destination](shadow_inbox.py) to ask which intended actions another review would repeat.
+The action in this exercise is inserting one immutable flag record into a private SQLite file.
+No message is sent. This database is independent of the live inbox and the file outputs of the v1 rehearsal.
+
+From a trusted checkout with `PYTHONPATH=llm-dlc/tools`, supply a signed package, its separately obtained publisher fingerprint
+and openings for every supported notification. Use a new database in a private directory.
+
+```python
+from loop_review import shadow_inbox
+
+review = shadow_inbox.opened(package, openings, publisher=publisher_pin,
+                             destination="team/assembly-review", batch=16)
+store = shadow_inbox.Inbox.create(path)
+preview = store.inspect(review)
+print(preview["counts"], preview["excluded"])
+```
+
+The original job and attempt identify an occurrence, even when positions or signed commitments change.
+Use a stable destination name scoped to the originating factory and recipient.
+The key commits to the operation, destination, occurrence and intended version, initially 1.
+The observed notification digest, original flag and proposed flag must also match the reserved request.
+`bind` accepts caller-supplied occurrence mappings for controlled fixtures. Such mappings have no source authentication.
+
+To run the local exercise, give one writer a generation for that exact plan.
+Each step commits at most one issue, group of destination rows or acknowledgement.
+A missing reply calls for a new inspection of the same file.
+
+```python
+generation = store.grant(review, expected=preview["generation"])
+while store.step(review, generation) != "complete":
+    pass
+
+store = shadow_inbox.Inbox(path)
+other = shadow_inbox.opened(package, openings, publisher=publisher_pin,
+                            destination=review.destination, batch=64, proposal=peer_receipt)
+result = store.inspect(other)
+print(result["counts"], result["visible"], result["acknowledged"])
+for row in result["rows"]:
+    if row["status"] in ("conflict", "superseded"):
+        print(row["job"], row["key"], row["status"])
+```
+
+* `counts` compares the entire proposal. A recorded action can match before its new batch is issued.
+  `visible` counts only exact matches in the issued prefix. Acknowledgement requires every pending row.
+* `reserved` means an earlier issue already bound that payload. `absent` has no such reservation.
+  A conflicting request at the same version or an unrecorded older version blocks the writer.
+  For an intentionally new action pass `versions={occurrence: 2}` to `opened`, substituting the intended higher version.
+  Obtain the occurrence from the corresponding `action.occurrence` in `other.rows`, whose entries are `(job, audit, action)`.
+  Keep the same version on every retry. Changing versions solely to clear a conflict can duplicate an action.
+* A supervisor can grant a new generation using the last observed generation as `expected`.
+  This fences the previous writer even on an identical retry. A generation coordinates cooperating writers. It provides no authentication.
+* The database must stay intact and trusted. This small rehearsal rechecks the plan journal on every step.
+  It does not cover database rollback, separate hosts or external effects outside the transaction.
+
+[Reproduction and controls](../../loops/getintheloop-causal-graph-north-star-results.md#does-a-revised-report-repeat-an-action)
+
 ## Simulate worker interruptions
 
 Use the [compiled engine](../../../engine/README.md#use-the-engine-from-python) in a trusted checkout.

@@ -141,3 +141,377 @@ fn the_deciding_order_is_explicit_and_a_missing_candidate_never_loses_by_default
         }
     }
 }
+
+#[test]
+fn reopening_caps_match_every_subset_even_when_the_best_edits_switch() {
+    use itl_engine::dependencies::limits::{Error, Request};
+    let graph = Graph::new(&[vec![], vec![], vec![], vec![], vec![], vec![], vec![1, 2], vec![6, 4]]).unwrap();
+    let groups = vec![vec![0], vec![1, 3], vec![2], vec![4, 5]];
+    // Mix observation and context roots, duplicate links, identical effects
+    // and uncharged changes. Compare every breakpoint with subset enumeration.
+    for seed in 0..128 {
+        let claims: Vec<Vec<_>> = [0, 1, 3, 5, 9, 17].iter().enumerate().map(|(i, k)| {
+            let mask = (seed * k + i * 13) & 255;
+            (0..8).filter(|&v| mask & (1 << v) != 0).collect()
+        }).collect();
+        let score = |ids: &[u32]| {
+            let changed: Vec<_> = ids.iter().flat_map(|&i| groups[i as usize].iter().map(|&v| (v, 1))).collect();
+            let marks = graph.propagate(&changed).unwrap();
+            let cost = claims.iter().filter(|row| row.iter().any(|&v| marks[v as usize] != 0)).count();
+            (cost as u32, changed.len() as u32)
+        };
+        let scores: Vec<_> = (0..16).map(|mask| score(&(0..4).filter(|i| mask & (1 << i) != 0)
+            .collect::<Vec<_>>())).collect();
+        let mut curve = vec![];
+        for limit in 0..=6 {
+            let value = scores.iter().filter(|&&(hits, _)| hits <= limit).map(|&(_, n)| n).max().unwrap();
+            if curve.last().is_none_or(|&(_, best)| best < value) {
+                curve.push((limit, value));
+            }
+            let req = Request { groups: groups.clone(), claims: claims.clone(), limit };
+            let answer = graph.under_limit(&req).unwrap();
+            assert_eq!(answer.curve, curve);
+            assert_eq!(score(&answer.selected), *curve.last().unwrap());
+        }
+    }
+    let query = |groups| graph.under_limit(&Request { groups, claims: vec![], limit: 0 });
+    assert_eq!(query(vec![vec![]]), Err(Error::EmptyGroup));
+    assert_eq!(query(vec![vec![2], vec![2]]), Err(Error::Repeated(2)));
+    assert!(query(vec![vec![8]]).is_err());
+}
+
+#[test]
+fn cap_search_reports_exhaustion_without_claiming_an_optimum() {
+    use itl_engine::dependencies::limits::{Error, Request};
+    // Singleton effects have a direct solution even for a generous cap.
+    let graph = Graph::new(&vec![vec![]; 700]).unwrap();
+    let rows: Vec<_> = (0..700).map(|k| vec![k]).collect();
+    let mut request = Request { groups: rows.clone(), claims: rows, limit: 700 };
+    assert_eq!(graph.under_limit(&request).unwrap().selected.len(), 700);
+    // Unequal costs force a count-state search with too many states.
+    request.claims.push(vec![0, 1]);
+    assert_eq!(graph.under_limit(&request), Err(Error::SearchLimit));
+    request.limit = 2;
+    assert_eq!(graph.under_limit(&request).unwrap().curve, [(0, 0), (1, 1), (2, 2)]);
+}
+
+#[test]
+fn delaying_a_choice_includes_the_whole_group_and_preserves_a_missing_boundary() {
+    use itl_engine::selection::{Arrival, Candidate::*, Decision, Order, Selection, Wait};
+    let success = |at| Some(Arrival { at, eligible: true });
+    let mut query = Wait {
+        selection: Selection { order: Order::Earliest, candidates: vec![Pending, Pending, Pending, Pending, Rejected] },
+        arrivals: vec![success(10), success(8), Some(Arrival { at: 8, eligible: false }), success(8), None],
+        until: Some(2),
+    };
+    let tied = query.evaluate().unwrap();
+    assert_eq!(tied.observed, [1, 2, 3]);
+    assert_eq!(tied.remaining, [0]);
+    assert_eq!(tied.through, Some(8));
+    assert_eq!(tied.decision, Decision::Tie(vec![1, 3]));
+    query.selection.order = Order::Listed;
+    assert_eq!(query.evaluate().unwrap().decision, Decision::Winner(1));
+    query.until = None;
+    assert_eq!(query.evaluate().unwrap().decision, Decision::Winner(0));
+    query.arrivals[0] = None;
+    let open = query.evaluate().unwrap();
+    assert_eq!(open.through, None);
+    assert_eq!(open.decision, Decision::Unknown);
+    for i in [4, 5] {
+        query.until = Some(i);
+        assert!(query.evaluate().is_err());
+    }
+    query.until = Some(1);
+    query.selection.candidates[4] = Eligible(8);
+    assert!(query.evaluate().is_err());
+    query.selection.candidates[4] = Eligible(7);
+    query.arrivals[4] = success(11);
+    assert!(query.evaluate().is_err());
+}
+
+#[test]
+fn chained_transfers_need_a_grounded_source_and_every_selection_input() {
+    // First selection 0 exposes 1. A subsequent candidate 2 reads 1 and
+    // supplies 3. A second decision 4 exposes 5. Consumer 6 reads 5.
+    let graph = Graph::new(&[vec![], vec![0], vec![1], vec![2], vec![2, 7],
+        vec![4], vec![5], vec![], vec![]]).unwrap();
+    let files = [(1, [1;32]), (3, [2;32]), (5, [2;32]), (8, [1;32])];
+    let mut index = Forks::new(&graph, &[], &files).unwrap();
+    let offers = [(4, 5, 3), (0, 1, 8)];
+    let chained = index.choices(&[0, 4], &[], &offers).unwrap();
+    assert_eq!(chained.transferred, [(1, 8), (5, 3)]);
+    assert_eq!(chained.affected, [0, 4]);
+    assert_eq!(chained.first, [0, 4]);
+    let mut edit = Edit { changed: vec![0, 4], withheld: vec![], replacements: vec![(5, 3), (1, 8)] };
+    assert_eq!(index.analyze(&edit).unwrap(), chained);
+    for id in [1, 2, 3, 4, 5, 7, 8] {
+        let gap = index.choices(&[0, 4], &[id], &offers).unwrap();
+        assert!(!gap.transferred.contains(&(5, 3)));
+        assert!(gap.affected.contains(&6));
+    }
+    let mixed = index.choices(&[0, 4, 7], &[], &offers).unwrap();
+    assert_eq!(mixed.transferred, [(1, 8)]);
+    assert_eq!(mixed.affected, [0, 4, 5, 6, 7]);
+    for invalid in [vec![(0, 1, 8); 2], vec![(4, 1, 8)], vec![(0, 1, 90)], vec![(0, 1, 7)]] {
+        assert!(index.choices(&[0, 4], &[], &invalid).is_err());
+    }
+    let same = files.map(|(i, _)| (i, [1;32]));
+    let mut index = Forks::new(&graph, &[], &same).unwrap();
+    for circular in [vec![(1, 3)], vec![(1, 5), (5, 3)], vec![(5, 1), (1, 5)]] {
+        edit.replacements = circular;
+        assert!(matches!(index.analyze(&edit), Err(Invalid::Unsupported(_))));
+    }
+    assert!(index.choices(&[0, 4], &[], &[(0, 1, 5), (4, 5, 3)]).unwrap().transferred.is_empty());
+    assert_eq!(index.choices(&[0, 4], &[], &offers).unwrap(), chained);
+}
+
+#[test]
+fn rank_candidates_only_after_checking_all_required_files() {
+    use itl_engine::selection::{Candidate::*, Decision, Filtered, Matching, Order, Selection};
+    let mut query = Matching {
+        selection: Selection { order: Order::Listed, candidates: vec![Eligible(4), Pending, Eligible(2), Eligible(1)] },
+        reference: Some(3),
+        files: vec![vec![Some(2), Some(3)], vec![], vec![Some(1), Some(2)], vec![Some(1), Some(2)]],
+    };
+    let digest = |i| (i < 4).then_some([i as u8; 32]);
+    let expected = Filtered { decision: Decision::Winner(2), excluded: vec![(0, vec![0, 1])] };
+    assert_eq!(query.evaluate(digest).unwrap(), expected);
+    query.selection.order = Order::Earliest;
+    assert_eq!(query.evaluate(digest).unwrap().decision, Decision::Winner(3));
+    query.selection.candidates[2] = Eligible(1);
+    assert_eq!(query.evaluate(digest).unwrap().decision, Decision::Tie(vec![2, 3]));
+    for id in [None, Some(9)] {
+        query.files[0][1] = id;
+        assert_eq!(query.evaluate(digest).unwrap(), Filtered { decision: Decision::Unknown, excluded: vec![] });
+    }
+    query.files[0].pop();
+    assert!(query.evaluate(digest).is_err());
+    query.reference = Some(1);
+    assert!(query.evaluate(digest).is_err());
+    query.reference = None;
+    assert_eq!(query.evaluate(digest).unwrap().decision, Decision::Unknown);
+}
+
+#[test]
+fn one_choice_can_supply_independent_outputs_with_a_shared_prerequisite() {
+    // The second file reads the first selected file. File 3 differs.
+    // The selection itself requires observation 7 in addition to 8.
+    let graph = Graph::new(&[vec![7, 8], vec![0], vec![0], vec![0], vec![], vec![1],
+        vec![], vec![], vec![], vec![0, 1], vec![1, 2]]).unwrap();
+    let files = [(1, [1;32]), (2, [2;32]), (3, [3;32]), (4, [1;32]), (5, [2;32]), (6, [4;32])];
+    let mut index = Forks::new(&graph, &[], &files).unwrap();
+    let offers = [(0, 3, 6), (0, 2, 5), (0, 1, 4)];
+    let result = index.choices(&[0], &[], &offers).unwrap();
+    assert_eq!(result.transferred, [(1, 4), (2, 5)]);
+    assert_eq!(result.different, [(3, 6)]);
+    assert_eq!(result.affected, [0, 3, 9]);
+    let partial = index.choices(&[0], &[5], &offers).unwrap();
+    assert_eq!(partial.transferred, [(1, 4)]);
+    assert!(partial.affected.contains(&10));
+    for missing in [4, 7, 8] {
+        assert!(index.choices(&[0], &[missing], &offers).unwrap().transferred.is_empty());
+    }
+    assert!(index.choices(&[0, 7], &[], &offers).unwrap().transferred.is_empty());
+    assert!(matches!(index.choices(&[0], &[], &[(0, 1, 4), (0, 1, 5)]), Err(Invalid::Duplicate(1))));
+    assert!(matches!(index.choices(&[0], &[], &[(0, 1, 4), (0, 5, 2)]), Err(Invalid::Unsupported(0))));
+    assert_eq!(index.choices(&[0], &[], &offers).unwrap(), result);
+}
+
+#[test]
+fn each_single_match_must_cover_every_edited_path_and_leave_no_gap() {
+    use itl_engine::dependencies::forks::SingleMatches;
+    // Declared out of order. Two arms share output 6. Local changes to
+    // 2 and 3 each create new paths. Output 0 follows the join.
+    let needs = [vec![1, 4], vec![2], vec![6], vec![6], vec![3], vec![], vec![5], vec![0, 8], vec![]];
+    let graph = Graph::new(&needs).unwrap();
+    let outputs = vec![4, 0, 1, 6];
+    let files = outputs.iter().map(|&k| (k, [0; 32])).collect::<Vec<_>>();
+    let mut index = Forks::new(&graph, &[8], &files).unwrap();
+    let mut q = SingleMatches { changed: vec![], withheld: vec![], outputs,
+        claims: vec![vec![1], vec![4], vec![1, 4], vec![1, 1], vec![0], vec![0, 5], vec![7], vec![]] };
+    for edits in 0..8 {
+        q.changed = [2, 3, 5].into_iter().enumerate()
+            .filter_map(|(i, k)| (edits & (1 << i) != 0).then_some(k)).collect();
+        for gap in 0..=needs.len() {
+            q.withheld = (gap < needs.len()).then_some(gap as u32).into_iter().collect();
+            let counts = index.single_matches(&q).unwrap();
+            let before = index.analyze(&Edit { changed: q.changed.clone(),
+                withheld: q.withheld.clone(), replacements: vec![] }).unwrap();
+            for (&output, count) in q.outputs.iter().zip(counts) {
+                let mut affected = q.changed.clone();
+                loop {
+                    let n = affected.len();
+                    for (i, parents) in needs.iter().enumerate() {
+                        if i as u32 != output && !affected.contains(&(i as u32))
+                            && parents.iter().any(|k| affected.contains(k)) { affected.push(i as u32); }
+                    }
+                    if affected.len() == n { break; }
+                }
+                assert_eq!(count, q.claims.iter().filter(|row| {
+                    row.iter().any(|k| before.affected.contains(k))
+                        && row.iter().all(|k| !affected.contains(k) && !before.incomplete.contains(k))
+                }).count());
+            }
+        }
+    }
+    for outputs in [vec![1, 1], vec![2], vec![100]] {
+        q.outputs = outputs;
+        assert!(index.single_matches(&q).is_err());
+    }
+    q.outputs = vec![];
+    q.claims.push(vec![8, 99]);
+    assert!(index.single_matches(&q).is_err());
+    // A long common prefix followed by a bypass to a much earlier output.
+    let mut rows = vec![vec![]];
+    for i in 0..4096 { rows.push(vec![i]); }
+    let graph = Graph::new(&rows).unwrap();
+    let files = (1..=4096).map(|id| (id, [0; 32])).collect::<Vec<_>>();
+    let mut index = Forks::new(&graph, &[], &files).unwrap();
+    let counts = index.single_matches(&SingleMatches { changed: vec![0], withheld: vec![],
+        outputs: (1..=4096).collect(), claims: vec![vec![4096, 3], vec![4096]] }).unwrap();
+    assert_eq!(counts[..3], [2; 3]);
+    assert!(counts[3..].iter().all(|&n| n == 1));
+}
+
+#[test]
+fn simultaneous_offers_preserve_live_edges_and_drop_redundant_or_circular_sources() {
+    // 1 feeds 2 and 3. Both 2 and 3 feed report
+    // 4. Supplying 1 makes 2 clean and lets replacement 6 run from 2.
+    let graph = Graph::new(&[vec![], vec![0], vec![1], vec![1], vec![2, 3],
+        vec![], vec![2], vec![3], vec![]]).unwrap();
+    let mut files = (1..=7).map(|i| (i, [0; 32])).collect::<Vec<_>>();
+    files.push((8, [1; 32]));
+    let mut index = Forks::new(&graph, &[], &files).unwrap();
+    let mut q = Edit { changed: vec![0], withheld: vec![], replacements: vec![(1, 5), (2, 6), (3, 7)] };
+    let first = index.offers(&q).unwrap();
+    assert_eq!(first.transferred, [(1, 5)]);
+    assert_eq!(first.affected, [0]);
+    // 2 gets its value from 5. Then 6 can justify 1, which
+    // apparently restores 2. Dropping 2 → 5 would leave a cycle.
+    q.replacements = vec![(1, 6), (2, 5), (3, 7)];
+    let witness = index.offers(&q).unwrap();
+    assert_eq!(witness.transferred, [(1, 6), (2, 5)]);
+    assert_eq!(witness.affected, [0]);
+    q.replacements.reverse();
+    assert_eq!(index.offers(&q).unwrap(), witness);
+    q.withheld = vec![5];
+    assert!(index.offers(&q).unwrap().transferred.is_empty());
+    q.withheld.clear();
+    q.replacements = vec![(2, 7), (3, 6)];
+    assert!(index.offers(&q).unwrap().transferred.is_empty());
+    q.replacements.push((2, 8));
+    assert_eq!(index.offers(&q), Err(Invalid::Duplicate(2)));
+    q.replacements = vec![(2, 5), (3, 6)];
+    let second = index.offers(&q).unwrap();
+    assert_eq!(second.transferred, [(2, 5), (3, 6)]);
+    assert_eq!(second.affected, [0, 1]);
+    q.replacements.reverse();
+    assert_eq!(index.offers(&q).unwrap(), second);
+    q.withheld = vec![5];
+    assert!(index.offers(&q).unwrap().transferred.is_empty());
+    q.withheld.clear();
+    q.replacements = vec![(2, 8), (3, 6)];
+    let mismatch = index.offers(&q).unwrap();
+    assert_eq!(mismatch.different, [(2, 8)]);
+    assert!(mismatch.transferred.is_empty());
+    q.replacements = vec![(2, 5), (3, 6), (1, 8)];
+    assert_eq!(index.offers(&q).unwrap().different, [(1, 8)]);
+}
+
+#[test]
+fn partition_carries_each_groups_context_and_keeps_the_other_inputs() {
+    use itl_engine::dependencies::partition::{Error, Request};
+    // A, B, A, B in non-topological inventory order. The second A
+    // still needs an independent result from outside the conversation.
+    let rows = [vec![3], vec![2], vec![0, 4], vec![], vec![]];
+    let g = Graph::new(&rows).unwrap();
+    let mut q = Request {
+        turns: vec![(3, 0), (0, 1), (2, 0), (1, 1)],
+        keep: vec![], edits: (0..130).map(|i| vec![i % 5]).collect(),
+        claims: vec![vec![1], vec![2], vec![1, 2], vec![]],
+    };
+    let result = g.partition(&q).unwrap();
+    assert_eq!(result.boundaries, [(0, 3, None), (2, 0, Some(3)), (1, 2, Some(0))]);
+    for (i, edit) in q.edits.iter().enumerate() {
+        let id = edit[0];
+        let bit = |values: &[u64], j: usize| values[i / 64 * 4 + j] & (1 << (i % 64)) != 0;
+        assert!(bit(&result.before, 0));
+        assert_eq!(bit(&result.after, 0), id <= 1);
+        assert_eq!(bit(&result.after, 1), id >= 2);
+        assert!(bit(&result.after, 2));
+        assert!(!bit(&result.after, 3));
+    }
+    q.keep.push(2);
+    assert_eq!(g.partition(&q).unwrap().after[1] & 31, 29);
+    q.keep.push(3);
+    assert_eq!(g.partition(&q), Err(Error::InvalidKeep(3)));
+    q.keep.clear();
+    q.turns[2].0 = 3;
+    assert_eq!(g.partition(&q), Err(Error::Repeated(3)));
+    q.turns[2].0 = 4;
+    assert_eq!(g.partition(&q), Err(Error::InvalidPredecessor(4)));
+    q.turns[2].0 = 2;
+    assert_eq!(Graph::new(&[vec![3], vec![2], vec![0, 0], vec![]]).unwrap()
+        .partition(&Request { claims: vec![], edits: vec![vec![]], ..q }),
+        Err(Error::InvalidPredecessor(2)));
+}
+
+#[test]
+fn a_split_redirects_the_completion_without_confusing_it_with_a_pending_start() {
+    use itl_engine::dependencies::partition::{Error, Request};
+    // 0 starts, 1 sees only that start, 2 completes 0. Then 3 and 4.
+    let g = Graph::new(&[vec![], vec![0], vec![0], vec![2], vec![3], vec![1, 0]]).unwrap();
+    let q = Request { turns: vec![(0, 0), (3, 1), (4, 0)], keep: vec![],
+        edits: vec![vec![0], vec![2], vec![3]], claims: vec![vec![1], vec![3], vec![4]] };
+    assert_eq!(g.partition(&q), Err(Error::InvalidPredecessor(3)));
+    let exposure = g.partition_with_receipts(&q, &[(0, 2)]).unwrap();
+    assert_eq!(exposure.boundaries, [(3, 0, None), (4, 3, Some(0))]);
+    assert_eq!(exposure.before, [1, 7, 7]);
+    assert_eq!(exposure.after, [1, 4, 3]);
+    for pairs in [vec![(0, 2), (3, 2)], vec![(0, 2), (0, 1)], vec![(0, 2), (1, 5)],
+                  vec![(0, 2), (4, 5)], vec![(0, 2), (4, 3)], vec![(0, 2), (4, 99)]] {
+        assert!(g.partition_with_receipts(&q, &pairs).is_err());
+    }
+}
+
+#[test]
+fn fresh_starts_minimize_edge_cost_across_branches_and_certify_a_bypass() {
+    use itl_engine::dependencies::closure::isolation::{Error, Request};
+    // The two leaves share their first continuation. Prices can make two
+    // starts cheaper than one. Every hard input to the join still matters.
+    let rows = [vec![], vec![0], vec![1], vec![1], vec![2, 3]];
+    let g = Graph::new(&rows).unwrap();
+    let mut q = Request { changed: vec![0], protect: vec![4],
+        costs: vec![(0, 1, 1), (1, 2, 1), (1, 3, 1)] };
+    let first = g.isolate(&q).unwrap();
+    assert_eq!(first.minimum.unwrap().starts, [1]);
+    assert_eq!(first.exposed, [0]);
+    q.costs[0].2 = 3;
+    let both = g.isolate(&q).unwrap();
+    let cut = both.minimum.unwrap();
+    assert_eq!(cut.starts, [2, 3]);
+    assert_eq!(cut.cost, 2);
+    assert!(cut.flow.contains(&(0, 1, 2)));
+    assert_eq!(both.exposed, [0, 1]);
+    q.costs[0].2 = 1;
+    q.changed.push(1);
+    assert_eq!(g.isolate(&q).unwrap().minimum.unwrap().starts, [2, 3]);
+    q.protect = vec![1];
+    assert_eq!(g.isolate(&q).unwrap().bypass, [1]);
+    q.changed = vec![3];
+    assert_eq!(g.isolate(&q).unwrap().minimum.unwrap().cost, 0);
+    q.changed = vec![0];
+    q.protect = vec![4];
+    let hard = Graph::new(&[vec![], vec![0], vec![1, 5], vec![1], vec![2, 3], vec![0]]).unwrap();
+    let blocked = hard.isolate(&q).unwrap();
+    assert!(blocked.minimum.is_none());
+    assert_eq!(blocked.bypass, [0, 5, 2, 4]);
+    assert_eq!(blocked.exposed, [0, 2, 4, 5]);
+    for bad in [(0, 2, 1), (1, 2, 0), (1, 2, 1), (0, 5, 1)] {
+        q.costs.push(bad);
+        assert!(g.isolate(&q).is_err());
+        q.costs.pop();
+    }
+    let double = Graph::new(&[vec![], vec![0, 0], vec![1], vec![1], vec![2, 3]]).unwrap();
+    assert_eq!(double.isolate(&q), Err(Error::InvalidOffer(1)));
+}

@@ -26,7 +26,7 @@ impl Rule for Failures {
 
 fn main() -> Result<()> {
     let folder = std::env::args_os().nth(1).ok_or("supply the directory printed by itl path")?;
-    let history = Store::offline(folder.into())?.history()?;
+    let history = Store::offline_history(folder.into())?;
     let owner = project(&history, Failures)?;
     let (view, failures) = owner.state(0).unwrap();
     println!("{} failed invocations, {} evidence issues", failures.len(), view.issues().len());

@@ -4,6 +4,7 @@ From the checkout root, put the installed itl on PATH and run this script.
 Only the adapter knows the factory rules or the selected historical edits.
 """
 from argparse import ArgumentParser
+import json
 from collections import defaultdict
 from pathlib import Path
 from statistics import median
@@ -11,6 +12,7 @@ from time import perf_counter
 import sys
 
 from itl import Claim, History, Node
+import session_review
 
 TOOLS = Path(__file__).resolve().parents[2] / "llm-dlc/tools"
 sys.path.insert(0, str(TOOLS))
@@ -53,7 +55,96 @@ def compare(history, report):
     return result
 
 
-def publication(*, page=False):
+def sessions(h, report, result, keys, proof):
+    """Bind the chronological session, coincident inputs and all applicable effort edits."""
+    from loop_review import phase_replay
+    generation = {"phase/" + row["run"]: "phase/" + previous
+                  for row, previous in phase_replay.chains(proof["launches"]) if previous}
+    turns, keep = [], []
+    for pos, marker in enumerate(proof["session"], 1):
+        run, leg = marker["run"], marker["leg"]
+        key = "phase/" + run if leg == 1 else f"leg/{run}/{leg}"
+        node = report["nodes"][key]
+        if turns and generation.get(key) == turns[-1]["id"]:
+            keep.append(key)
+        row = {k: node[k] for k in ("position", "case", "generation", "commit", "run")}
+        if row["position"] != pos or row["commit"] != marker["commit"]:
+            raise ValueError("out of order session")
+        row.update(id=key, repository="/".join(node["case"].split("/")[2:4]))
+        if leg == 1:
+            replay = proof_fork.review(proof, stage="domain", generation=node["generation"], effort="medium")
+            if ["phase/" + r["run"] for r in replay["rows"] if r["outcome"] == "fresh"] != [key]:
+                raise ValueError("expected exactly one effort change")
+            row.update(branch=replay["branch"], effort=node["effort"])
+        else:
+            row["returned"] = node["returned"]
+        turns.append(row)
+    citations = {q["case"] + "#" + q["id"]: q["publication"] for q in report["questions"]
+                 if q["case"] + "#" + q["id"] in keys}
+    jobs = {"job/" + stamp[k] for stamp in citations.values() for k in ("job", "previousJob")}
+    attempts = {k: report["nodes"][k]["boundary"] for k in jobs}
+    edit, = result.changed
+    session = dict(schema="itl-session/v1", history=h.pin, turns=turns, keep=keep, edit=edit,
+                   citations=citations, attempts=attempts, comparison=json.loads(result.receipt()))
+    study = session_review.compare(h, session)
+    return session, study
+
+
+def handoff(session, h):
+    """Read the earlier Git snapshot, worker return and held-out answer separately."""
+    import citation_handoff as cit
+    from loop_review.pinned import LocalTree
+
+    root = TOOLS.parents[1]
+    case, = {key.split("#")[0] for key in session["citations"]}
+    stamp = next(iter(session["citations"].values()))
+    if not all(s == stamp for s in session["citations"].values()):
+        raise ValueError("expected one shared return")
+    first, retry = stamp["previousJob"], stamp["job"]
+    a, b = (session["attempts"]["job/" + k] for k in (first, retry))
+    # A request position identifies the next session marker. Take its
+    # parent, before the subsequent session turns, as the handoff source.
+    turn = session["turns"][b["position"] - 1]
+    early = LocalTree(root, turn["commit"] + "^")
+    later = LocalTree(root, stamp["before"])
+    final = LocalTree(root, stamp["finish"])
+    def result(key):
+        return f"verification/results/{key[:4]}/{key[4:6]}/{key[6:8]}/{key}/result.json"
+    def observations(key):
+        return f"{case}/runs/{key}/observations.json"
+    review = case + "/review.json"
+    plans = [case + f"/plan-revisions/{i}.plan.json" for i in (1, 2)]
+    start = early.read_many([review, *plans, a["locator"], b["locator"],
+                             result(first), observations(first), result(retry), observations(retry)])
+    if (result(retry) in start or observations(retry) in start
+            or digest(start[review]) != stamp["beforeSha256"]
+            or digest(start[result(first)]) != h.nodes["job/" + first].sha256):
+        raise ValueError("unexpected evidence before return")
+    before = encode(dict(schema="itl-before-return/v1", case=case, review=start[review].decode(),
+                         plan=start[plans[0]].decode(), nextPlan=start[plans[1]].decode(),
+                         firstRequest=start[a["locator"]].decode(), request=start[b["locator"]].decode(),
+                         receipt=start[result(first)].decode(), observations=start[observations(first)].decode()))
+    ticket = cit.prepare(before)
+    arrived = later.read_many([result(retry), observations(retry), review])
+    if (arrived[review] != start[review] or digest(arrived[result(retry)]) != h.nodes["job/" + retry].sha256):
+        raise ValueError("different worker or earlier review")
+    returned = encode(dict(schema="itl-worker-return/v1", receipt=arrived[result(retry)].decode(),
+                           observations=arrived[observations(retry)].decode()))
+    draft = cit.resume(ticket, returned)
+    held = final.read_many([review])[review]
+    if digest(held) != stamp["finishSha256"]:
+        raise ValueError("different final review")
+    summary = cit.check(before, returned, held, draft)
+    if set(session["citations"]) != {case + "#" + q for q in summary["matched"]}:
+        raise ValueError("draft outside selected claims")
+    evidence = {"before.json": before, "return.json": returned, "final.json": held}
+    pins = dict(schema="itl-citation-check/v1", session=digest(encode(session)), snapshot=early.sha,
+                files={name: digest(data) for name, data in evidence.items()}, summary=summary)
+    evidence["citations.json"] = encode(pins)
+    return evidence, pins, len(ticket)
+
+
+def publication(*, page=False, include_handoff=False):
     start = perf_counter()
     facts, sha, data, pin = capture(paths.ROUND_REFERENCE)
     branch = proof_fork.review(data["proof"], stage="domain", generation=GENERATION, effort="medium")["branch"]
@@ -90,8 +181,23 @@ def publication(*, page=False):
             counts = {len(result.reusable(k)) for k in keys}
             if len(counts) != 1 or not all("/apache/pulsar/25988/" in k for k in keys):
                 raise ValueError("reference citation example no longer applies")
-            return factory_page.section(history, [factory_page.snapshot("Shared conversation", result)],
+            session, study = sessions(history, report, result, keys, data["proof"])
+            print("Session inventory SHA-256", study["parent"])
+            view = factory_page.section(history, [factory_page.snapshot("Shared conversation", result)],
                                         report, retained=counts.pop())
+            view["sessions"] = factory_page.sessions(session, study)
+            starts = session_review.fresh(history, session)
+            view["fresh"] = factory_page.starts(starts)
+            evidence = {"publication.json": history.export(), "session.json": encode(session),
+                        "partitions.json": encode(study), "starts.json": encode(starts)}
+            if include_handoff:
+                extra, pins, size = handoff(session, history)
+                evidence.update(extra)
+                view["handoff"] = dict(pins["summary"], pin=digest(extra["citations.json"]), size=size)
+                print("Citation inventory SHA-256", view["handoff"]["pin"])
+                print("Before SHA-256", pins["files"]["before.json"])
+                print("Return SHA-256", pins["files"]["return.json"])
+            return view, evidence
 
 
 def prices(pin):
@@ -100,6 +206,52 @@ def prices(pin):
     options = question_scope.tradeoffs(study, "rule")
     report, _ = question_scope.open_choice(study, options, 2)
     return study, report
+
+
+def check_rule(study, plan, *, avoid_crossings):
+    """Replay a purpose-and-estimate guard over every recorded worker plan."""
+    if plan.unresolved:
+        raise ValueError("a protected claim lacks evidence")
+    answer = plan.candidate.verify()
+    estimates = defaultdict(list)
+    for purpose, estimate in sorted(plan.allowed):
+        estimates[purpose].append(estimate)
+    rule = question_scope.ExactRule(dict(study.original["policy"], keepJobs=[]), dict(estimates))
+    replay = rule.project(study.history, study.sha, study.original)
+    actual = {"job/" + r["id"] for r in replay["rows"] if r["open"]}
+    if (actual != set(answer.changed) or replay["summary"]["violations"]
+            or avoid_crossings and replay["summary"]["crossingPasses"]):
+        raise ValueError("no matching rule on the full cohort")
+    _, oracle = study.ordered.projection.trial(actual)
+    codes = {"supported": "A", "unknown": "U", "reopened": "B"}
+    if "".join(codes[answer.status(k)] for k in answer.history.claims) != oracle["states"]:
+        raise ValueError("narrower rule differs from full factory projection")
+    return rule, replay["summary"]["crossingPasses"]
+
+
+def limits(study, h, changed, groups, refuted, passed):
+    """Check one deployable guard at every attainable improvement."""
+    def solve(cap):
+        return h.plan(changed, preserve=refuted, eligible=groups, keep=passed,
+                      group_by=lambda n: groups[n.id], max_reopened=cap)
+
+    curve = solve(len(h.claims)).curve
+    rules = []
+    views = []
+    for i, (cost, value) in enumerate(curve):
+        plan = solve(cost)
+        if plan.curve != curve[:i + 1] or len(plan.candidate.changed) != value:
+            raise ValueError("inconsistent result at a tighter limit")
+        rule, crossings = check_rule(study, plan, avoid_crossings=True)
+        view = factory_page.snapshot(str(cost), plan.candidate, crossings)
+        view.update(bands=rule.bands, rule=digest(rule.source()), plan=digest(plan.receipt()))
+        views.append(view)
+        rules.append(dict(limit=cost, source=rule.source().decode(), plan=json.loads(plan.receipt())))
+    print(f"Verified {len(views)} policy choices · {len(refuted)} protected refutations · "
+          f"{curve[0][1]} to {curve[-1][1]} changed requests")
+    return factory_page.pack_limits(h, views, len(refuted)), encode(dict(
+        schema="factory-limits/v1", parent=h.pin, proposed=sorted(changed),
+        eligible=[[k, *groups[k]] for k in sorted(groups)], preserve=refuted, keep=sorted(passed), rules=rules))
 
 
 def narrower(save=None, publication_view=None):
@@ -126,30 +278,14 @@ def narrower(save=None, publication_view=None):
                                       ("Avoid pass crossings", protect + refuted, passed),
                                       ("Keep all linked claims", after.claims, passed)]:
             plan = after.plan(changed, preserve=promised, group_by=lambda n: groups[n.id], keep=keep)
-            if plan.unresolved:
-                raise ValueError("a protected claim lacks evidence")
-            answer = plan.candidate.verify()
-            # Run the actual rule over the complete job cohort, including
-            # unchanged requests and peers of the proposed exceptions.
-            estimates = defaultdict(list)
-            for purpose, estimate in sorted(plan.allowed):
-                estimates[purpose].append(estimate)
-            rule = question_scope.ExactRule(dict(study.original["policy"], keepJobs=[]), dict(estimates))
-            replay = rule.project(study.history, study.sha, study.original)
-            actual = {"job/" + r["id"] for r in replay["rows"] if r["open"]}
-            if (actual != set(answer.changed) or replay["summary"]["violations"]
-                    or keep and replay["summary"]["crossingPasses"]):
-                raise ValueError("no matching rule on the full cohort")
-            _, oracle = study.ordered.projection.trial(actual)
-            codes = {"supported": "A", "unknown": "U", "reopened": "B"}
-            if "".join(codes[answer.status(k)] for k in after.claims) != oracle["states"]:
-                raise ValueError("narrower rule differs from full factory projection")
+            answer = plan.candidate
+            rule, crossings = check_rule(study, plan, avoid_crossings=bool(keep))
             print(name, "· individually necessary exceptions", sum(map(len, plan.exceptions.values())),
-                  "· grouped exceptions", len(plan.exceptions), "· remaining edits", len(actual),
-                  "· historical pass crossings", replay["summary"]["crossingPasses"], answer.summary())
+                  "· grouped exceptions", len(plan.exceptions), "· remaining edits", len(answer.changed),
+                  "· historical pass crossings", crossings, answer.summary())
             print("Rule", digest(rule.source()), "comparison", digest(answer.receipt()))
             if save is not None:
-                views.append(factory_page.snapshot(name, answer, replay["summary"]["crossingPasses"]))
+                views.append(factory_page.snapshot(name, answer, crossings))
             if plan.conflicts:
                 label, pair = next(iter(plan.conflicts.items()))
                 print("One inseparable pair", label, *pair)
@@ -161,14 +297,20 @@ def narrower(save=None, publication_view=None):
             counts = study.original["summary"]
             budgets = factory_page.section(after, views, expanded, total=counts["total"],
                                            plans=counts["plans"], extra=len(protect))
-            page = factory_page.render(publication_view, budgets)
+            budgets["limits"], drafts = limits(study, after, changed, groups, refuted, passed)
+            view, publication_files = publication_view
+            page = factory_page.render(view, budgets)
             save.mkdir(mode=0o700)
+            for name, raw in publication_files.items():
+                files.put(save / name, raw)
             files.put(save / "history.json", after.export())
             files.put(save / "proposal.json", answer.receipt())
             files.put(save / "original.json", same.receipt())
             files.put(save / "runner_time.py", rule.source())
+            files.put(save / "limits.json", drafts)
             files.put(save / "review.html", page)
             print("Open", save / "review.html")
+            print("Policy inventory SHA-256", digest(drafts))
             print("Private comparison · history SHA-256", after.pin)
         first, full = [], []
         for _ in range(11):
@@ -187,7 +329,11 @@ def narrower(save=None, publication_view=None):
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--save", type=Path, help="save a private offline review, protective rule and comparisons in a new directory")
+    parser.add_argument("--handoff", action="store_true",
+                        help="also check a Pulsar citation draft using historical Git snapshots")
     options = parser.parse_args()
+    if options.handoff and not options.save:
+        parser.error("--handoff needs a new directory selected with --save")
     print("Factory reader", "Rust" if native.library() else "Python", "· product reader Rust + Python replay")
-    publication_view = publication(page=options.save is not None)
+    publication_view = publication(page=options.save is not None, include_handoff=options.handoff)
     narrower(options.save, publication_view)

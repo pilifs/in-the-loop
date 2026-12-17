@@ -114,6 +114,6 @@ pub(super) fn replay(
     let output = pick.winner().and_then(lookup).and_then(|s| s.output);
     let gap = matches!(pick.decision, Decision::Tie(_) | Decision::Unknown)
         || pick.candidates.iter().any(|c| c.gap);
-    Ok(Step { invocation: pick.id, session: None, instructions: None, context: candidates, inputs: vec![],
+    Ok(Step { invocation: pick.id, session: None, instructions: None, context: candidates, conversation: None, inputs: vec![],
               pick: Some(pick), output, outcome: None, gap, finished: None })
 }

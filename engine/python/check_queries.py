@@ -5,7 +5,7 @@ import json
 import subprocess
 import sys
 
-from itl import Choice, Claim, History, Node, _check_minimum
+from itl import Arrival, Choice, Claim, History, Node, _check_minimum
 
 
 def refused(action):
@@ -53,6 +53,9 @@ def check(binary):
         assert match.summary()["context_only"] == 1
         assert h.fork().status("missing") == "unknown"
         assert restored.check(match.receipt()).receipt() == match.receipt()
+        assert restored.check(match.receipt(), expected=match.question).transferred == match.transferred
+        refused(lambda: restored.check(h.fork().receipt(), expected=match.question))
+        refused(lambda: restored.check(h.fork(["setup"]).receipt(), expected=match.question))
         refused(lambda: restored.check(match.receipt().replace(b"supported", b"unknown")))
         refused(lambda: replace(match, incomplete=frozenset()).verify())
         plan = h.plan(["setup", "also", "independent"], preserve=["publication"],
@@ -65,6 +68,283 @@ def check(binary):
         assert constrained.conflicts["same"] == ("also", "independent")
         assert constrained.unresolved == ("mixed",)
         assert before.receipt() == h.fork(reversed(before.changed)).receipt()
+
+
+def check_partition(binary):
+    from itl import _encode, _exposure
+    steps = [Node("a1"), Node("b1", ["a1"]), Node("a2", ["b1", "report"]),
+             Node("report", ["a1"]), Node("b2", ["a2"]), Node("joint", ["a2", "b2"])]
+    claims = [Claim("a", ["report"], ["a2"]), Claim("b", ["b2"]), Claim("both", ["joint"]),
+              Claim("unknown", [], ["b2"])]
+    with History(steps, claims, revision="shared", omitted=9, binary=binary) as h:
+        turns = ["a1", "b1", "a2", "b2"]
+        def split(**kw):
+            return h.partition(turns, group_by=lambda n: n.id[0], **kw)
+
+        study = split()
+        assert study.boundaries == {"b1": ("a1", None), "a2": ("b1", "a1"), "b2": ("a2", "b1")}
+        assert study.exposed("b1", original=True) == set(h.claims)
+        assert study.exposed("b1") == {"b", "both", "unknown"}
+        assert study.edits_for("a") == ("a1", "a2")
+        assert study.migration.status("a") == "reopened"
+        assert study.migration.reusable("a") == ("report",)
+        assert study.path("a", "b1", original=True) == ("b1", "a2")
+        assert study.path("a", "b1") == ()
+        assert study.path("b", "b1") == ("b1", "b2")
+        assert split(keep=["a2"]).path("a", "b1") == ("b1", "a2")
+        assert split(withhold=["b1"]).incomplete == set(h.claims)
+        assert study.incomplete == {"unknown"} and study.summary()["migration"]["omitted"] == 9
+        assert not h.partition(turns, group_by=lambda n: "one").migration.affected
+        assert h.check(study.receipt(), expected=study.question).summary() == study.summary()
+        refused(lambda: h.check(split(keep=["a2"]).receipt(), expected=study.question))
+        refused(lambda: h.check(_encode(dict(json.loads(study.receipt()), after="0"*64))))
+        refused(lambda: _exposure(h, study.edits, study.inputs, [0] * len(h.claims)))
+        refused(lambda: h.partition(["a1", "a2"], group_by=lambda n: n.id))
+        refused(lambda: split(keep=["a1"]))
+        refused(lambda: split(edits={"bad": ["none"]}))
+        changes = {str(i): ["b1", "report"] if i % 2 else ["a2"] for i in range(1027)}
+        wide = split(edits=changes)
+        assert wide.exposed("1026") == {"a", "both"}
+        assert wide.exposed("1025") == set(h.claims)
+        assert wide.summary()["pairs_after"] == 514 * 2 + 513 * 4
+
+
+def check_isolation(binary):
+    from itl import Continuation, _encode
+    turns = [Node("edit"), Node("common", ["edit"]), Node("left", ["common"]),
+             Node("right", ["common"]), Node("join", ["left", "right"]),
+             Node("review", ["common"]), Node("lost", gap="missing report")]
+    roles = [Continuation(n.id, n.needs[0], also_used=n.id == "review")
+             for n in turns if len(n.needs) == 1]
+    claims = [Claim("publication", ["join"]), Claim("manual", ["review"]),
+              Claim("gap", ["lost"], ["right"]), Claim("unbound", [])]
+    with History(turns, claims, continuations=roles, revision="shared", binary=binary) as h:
+        def protect(**options):
+            return h.isolate(["edit"], preserve=["publication"], **options)
+        basic = protect()
+        assert basic.starts == ("common",) and basic.cost == 1
+        assert not basic.exposed and basic.incomplete == {"unbound", "gap"}
+        assert basic.migration.status("manual") == "reopened"
+        prices = {"common": 3, "left": 1, "right": 1}
+        split = protect(costs=prices, withhold=["edit"])
+        assert split.starts == ("left", "right") and split.cost == 2
+        assert split.exposed == {"manual"} and split.incomplete == set(h.claims)
+        assert split.migration.status("manual") == "unknown"
+        assert h.check(split.receipt(), expected=split.question).cost == 2
+        refused(lambda: h.check(basic.receipt(), expected=split.question))
+        refused(lambda: h.check(_encode(dict(json.loads(split.receipt()), cost=1))))
+        refused(lambda: protect(costs={"review": 1}))
+        refused(lambda: protect(costs={"common": True}))
+        refused(lambda: protect(costs={"common": 2**32}))
+        empty = h.isolate(["review"], preserve=["publication"])
+        assert empty.cost == 0 and empty.starts == () and not empty.migration.affected
+        blocked = h.isolate(["common"], preserve=["manual"])
+        assert blocked.bypass == ("common", "review") and blocked.migration is None
+        assert blocked.cost is None and blocked.exposed == {"manual"}
+        assert h.check(blocked.receipt()).bypass == blocked.bypass
+        assert protect(costs={}).cost is None
+        # Splitting a false certificate across repeated arcs must still
+        # respect the price of the one common edge.
+        refused(lambda: _check_minimum(basic.original, {"common": 1, "left": 2}, {"join"},
+                                      ("left",), 2, [("edit", "common", 1)] * 2
+                                      + [("common", "left", 2), ("left", "join", 2)],
+                                      edges={"common": "edit", "left": "common"}))
+
+
+    # The winner and selected bytes were present when the prior
+    # turn ran. The other candidate's later file was never read.
+    pin = sha256(b"same").hexdigest()
+    nodes = [Node("winner"), Node("late"), Node("done", ["late"], kind="completion"),
+             Node("bytes/winner", ["winner"], kind="artifact", sha256=pin),
+             Node("bytes/late", ["late", "done"], kind="artifact", sha256=pin),
+             Node("prior", ["bytes/pick"]), Node("new", ["prior"])]
+    with History(nodes, [Claim("review", ["new"])], revision="pending", binary=binary,
+                 continuations=[Continuation("new", "prior")],
+                 choices=[Choice("pick", [("winner", 1), ("late", "pending")], pass_bytes=True)],
+                 arrivals=[Arrival("pick", "late", "done", 3, True)]) as h:
+        plan = h.isolate(["prior"], preserve=["review"])
+        assert plan.handoffs("new") == ("pick", "winner")
+        refused(lambda: plan.with_inputs({"new": ["late"]}))
+        hidden = h.isolate(["prior"], preserve=["review"], withhold=["bytes/pick"])
+        assert hidden.handoffs("new") == ("winner",)
+
+
+def check_fresh(binary, directory, parent, head, edit, data, a, b, first, second, good_a, good_b, diff_b,
+                bad_a, bad_b, stale_b, gap_b, continued, failed, packet, given):
+    with History.local(directory, binary=binary, at=parent) as h:
+        plan = h.isolate([edit], preserve=[first, second])
+        assert set(plan.starts) == {a, b}
+
+        def observe(x, y):
+            result = plan.observe({b: y, a: x}, at=head)
+            cli = json.loads(subprocess.check_output([binary, "impact", "--offline", directory, "--json", edit,
+                             "--since", parent, "--at", head, "--fresh", b, y, "--fresh", a, x]))
+            assert set(cli["trial"]["restored"]) == set(result.restored)
+            assert set(cli["affected"]) == {k for k in h.claims if result.after.status(k) == "reopened"}
+            assert cli["incomplete"] == []
+            for row in cli["trial"]["fresh"]:
+                actual = result.starts[row["turn"]]
+                assert actual.support == row["support"] and actual.instructions == row["instructions"]
+                assert actual.output == row["output"] and actual.declarations == row["declarations"]
+            return result
+
+        single = h.isolate([edit], preserve=[first])
+        assert single.handoffs(a) == (packet,)
+        assert not h.isolate([packet], preserve=[first]).handoffs(a)
+        assert not h.isolate([edit], preserve=[first], withhold=["bytes/" + packet]).handoffs(a)
+        for invalid in ({}, {a: []}, {b: [packet]}, {a: [packet, packet]}, {a: [data]}, {a: [given]}):
+            refused(lambda: single.with_inputs(invalid))
+        enriched = single.with_inputs({a: single.handoffs(a)})
+        assert h.check(enriched.receipt(), expected=enriched.question).inputs == ((a, packet),)
+        refused(lambda: h.check(single.receipt(), expected=enriched.question))
+        extra = single.observe({a: given}, at=head)
+        assert not extra.restored and extra.starts[a].added_inputs == (packet,)
+        actual = enriched.observe({a: given}, at=head)
+        assert actual.starts[a].handoffs == (packet,) and actual.restored == (first,)
+        assert actual.after.status(second) == "reopened"
+        missed = enriched.observe({a: good_a}, at=head)
+        assert missed.starts[a].missing_inputs == (packet,) and not missed.restored
+        saved = actual.receipt()
+        assert enriched.check(saved, attempts={a: given}, at=head).restored == (first,)
+        refused(lambda: single.check(saved, attempts={a: given}, at=head))
+
+        success = observe(good_a, good_b)
+        assert success.restored == (first, second)
+        assert success.starts[a].instructions == "same"
+        assert success.starts[b].instructions == "unobserved"
+        assert success.after.status(a) == success.after.status(b) == "reopened"
+        assert set(success.trial.evidence) == {good_a, good_b}
+        pairs = {a: good_a, b: good_b}
+        saved = success.receipt()
+        assert plan.check(saved, attempts=pairs, at=head).receipt() == saved
+        refused(lambda: plan.check(saved.replace(b'independent', b'changed'), attempts=pairs, at=head))
+        refused(lambda: plan.check(saved, attempts={**pairs, b: diff_b}, at=head))
+        refused(lambda: h.isolate([edit], preserve=[first, second], costs={a: 3, b: 2})
+                .check(saved, attempts=pairs, at=head))
+        refused(lambda: plan.observe({a: good_a}))
+        refused(lambda: plan.observe({a: good_a, b: good_a}))
+        refused(lambda: replace(plan, cost=10).observe(pairs))
+        blocked = h.isolate([edit], preserve=[first, second], withhold=[data]).observe(pairs, at=head)
+        assert not blocked.restored and blocked.starts[a].support == "incomplete evidence"
+        mismatch = observe(good_a, diff_b)
+        assert mismatch.starts[b].support == "independent" and mismatch.starts[b].output == "different"
+        assert mismatch.restored == (first,)
+        wrong = observe(bad_a, bad_b)
+        assert wrong.starts[a].instructions == "different" and wrong.starts[a].output == "same"
+        assert wrong.starts[b].support == "blocked prerequisite" and not wrong.restored
+        still = observe(continued, good_b)
+        assert still.starts[a].continued_from == data and still.starts[a].missing_uses == (data,)
+        assert not still.restored
+        stale = observe(good_a, stale_b)
+        assert stale.starts[b].added_inputs == (a,) and stale.starts[b].missing_inputs == (good_a,)
+        assert stale.restored == (first,)
+        for other in (gap_b, failed):
+            unknown = observe(good_a, other)
+            assert unknown.starts[b].declarations == "unknown" and unknown.restored == (first,)
+        # Copying the same bytes alone answers a different question.
+        with h.trial(bad_a, at=head) as trial:
+            assert first in trial.evaluate(plan.original, replace=a).restored
+
+
+def check_context(binary, directory, parent, a, b, c, mixed, file, trial):
+    from itl import _encode
+    from itl_share import Review
+    with History.local(directory, binary=binary, at=parent) as h:
+        assert h.conversation(c) == (a, b, c)
+        assert h.conversation(mixed) == (a, b, mixed)
+        receipt = "receipt/" + a
+        assert h.continuations[b].receipt == receipt
+        assert h.continuations[mixed].also_used
+        groups = lambda n: "other" if n.id == b else "same"
+        def split(end):
+            return h.partition(h.conversation(end), group_by=groups, edits={"B": [b], "result": [receipt]})
+
+        change = split(c)
+        assert change.path(c, "B", original=True) == (b, c)
+        assert not change.path(c, "B")
+        assert change.path(c, "result") == (receipt, c)
+        assert not change.exposed("result").intersection(h.choices)
+        assert change.migration.status(c) == "reopened"
+        assert h.isolate([receipt], preserve=[b]).starts == (b,)
+        assert h.isolate([b], preserve=[c]).exposed == {b, mixed, file}
+        assert h.isolate([b], preserve=[file]).bypass == (b, "bytes/" + b, file)
+        refused(lambda: h.isolate([b], preserve=[mixed], costs={mixed: 1}))
+        assert split(file).path(file, "B") == (b, "bytes/" + b, file)
+        both = split(mixed)
+        assert both.keep == (mixed,) and both.path(mixed, "B") == (b, mixed)
+        refused(lambda: h.partition([a, c], group_by=groups))
+        refused(lambda: h.check(_encode(dict(json.loads(both.receipt()), keep=[]))))
+        with History.restore(h.export(), expected=h.pin, binary=binary) as peer:
+            assert peer.conversation(c) == (a, b, c)
+            assert peer.check(change.receipt(), expected=change.question).summary() == change.summary()
+        assert h.reselect("listed", wait_all=True).impact.history.conversation(c) == (a, b, c)
+        shared = Review(h.fork([b]), protect=[c])
+        assert not any(k.encode() in shared.export(reveal=shared.slots) for k in (a, b, c))
+        with h.trial(trial) as t:
+            assert t.branch.conversation(trial) == (a, trial)
+            assert t.branch.conversation(c) == h.conversation(c)
+            assert t.evaluate(h.fork([b]), replace=c).after.status(c) == "reopened"
+
+
+def check_sessions(binary):
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from session_review import alternatives, best, compare, digest, encode, fresh, replay, select_fresh
+
+    assert len(list(alternatives("abcdef"))) == 31
+    def turn(i, key, run, repo, **kwargs):
+        return dict(id=key, run=run, generation=run, case="verification/projects/" + repo + "/pr",
+                    repository=repo, position=i, **kwargs)
+    def change(run):
+        return dict(proposal=dict(stage="domain", generation=run, effort="medium"))
+    turns = [turn(1, "a", "A", "x/a", branch=change("A")),
+             turn(2, "resume", "A", "x/a", returned="first"),
+             turn(3, "b", "B", "y/b", branch=change("B")),
+             turn(4, "cite", "A", "x/a", returned="retry")]
+    nodes = [Node("a", kind="phase"), Node("job/first", ["a"], kind="job"),
+             Node("resume", ["a", "job/first"], kind="leg"), Node("job/retry", ["resume"], kind="job"),
+             Node("b", ["resume"], kind="phase"), Node("cite", ["b", "job/retry"], kind="leg")]
+    claims = [Claim("published", ["job/retry"], ["cite"])]
+    with History(nodes, claims, revision="trial", binary=binary) as h, TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        session = dict(schema="itl-session/v1", history=h.pin, turns=turns, keep=[], edit="b",
+                       citations={"published": dict(previousJob="first", job="retry", run="A")},
+                       attempts={"job/first": dict(position=1, receiptPosition=2),
+                                 "job/retry": dict(position=3, receiptPosition=4)},
+                       comparison=json.loads(h.fork(["b"]).receipt()))
+        study = compare(h, session)
+        raw = encode(session)
+        (folder / "session.json").write_bytes(raw)
+        (folder / "publication.json").write_bytes(h.export())
+        (folder / "partitions.json").write_bytes(encode(study))
+        def check():
+            return replay(folder, expected=digest(raw), binary=binary)[1]
+        assert best(check())["affected"] == [1, 0]
+        starts = fresh(h, session, binary=binary)
+        isolated = select_fresh(starts, "outside")
+        assert isolated["starts"] == [4] and isolated["cost"] == 1
+        assert isolated["before"] == isolated["reopened"] == 1 and isolated["after"] == 0
+        assert not isolated["rule"]
+        assert select_fresh(starts, "1")["bypass"] == ["a", "job/first", "resume", "job/retry", "cite"]
+        assert select_fresh(starts, "all")["cost"] is None
+        refused(lambda: select_fresh(starts, "2"))
+        used = fresh(h, dict(session, keep=["cite"]), binary=binary)
+        assert select_fresh(used, "3")["bypass"] == ["b", "cite"]
+        updated = [dict(t, case=t["case"] + "/assessments/a") if t["run"] == "A" else t for t in turns]
+        marked = fresh(h, dict(session, turns=updated), binary=binary)
+        assert select_fresh(marked, "outside")["rule"]
+        assert best(study, limit=0) is None
+        assert best(compare(h, dict(session, keep=["cite"]))) is None
+        refused(lambda: compare(h, dict(session, citations={})))
+        refused(lambda: compare(h, dict(session, turns=turns[:2] + turns[3:])))
+        refused(lambda: compare(h, dict(session, attempts={})))
+        (folder / "partitions.json").write_bytes(encode(dict(study, policies=[])))
+        refused(check)
+        (folder / "partitions.json").write_bytes(encode(study))
+        session["attempts"]["job/retry"]["receiptPosition"] = 3
+        refused(lambda: compare(h, session))
+        (folder / "session.json").write_bytes(encode(session))
+        refused(check)
 
 
 def check_plans(binary):
@@ -105,6 +385,58 @@ def check_plans(binary):
             refused(lambda: f.plan_matches(preserve=["a"], costs=prices))
         refused(lambda: f.plan_matches(preserve=["a"], costs=costs, budget=True))
         assert f.receipt() == original and f.status("a") == "reopened"
+
+
+def check_study(binary):
+    def output(key, *needs):
+        return Node(key, needs, kind="artifact", sha256=sha256(key.encode()).hexdigest())
+    steps = [Node("a"), Node("b"), output("x", "a"), output("y", "b"),
+             Node("join", ["x", "y"]), output("file", "join"), Node("consumer", ["file"])]
+    claims = [Claim("report", ["consumer"]), Claim("context", ["file"], ["join"]), Claim("empty", [])]
+    with History(steps, claims, revision="common", binary=binary) as h:
+        rows = {"left": h.fork(["a"]), "right": h.fork(["b"]), "control": h.fork()}
+        costs = {"x": 3, "y": 4, "file": 5}
+        def compare(rows=rows, keys=("report",), budget=5):
+            return h.compare(rows, preserve=keys, costs=costs, budget=budget)
+        study = compare()
+        separate = [f.plan_matches(preserve=["report"], costs=costs) for f in rows.values()]
+        assert [p.cost for p in separate] == [3, 4, 0]
+        assert study.joint.outputs == ("file",) and study.joint.cost == 5 and study.joint.within_budget
+        assert study.next_experiment().gains == {"left": 1, "right": 1, "control": 0}
+        assert study.preview("file") == study.preview("x", "y") == {
+            "control": (), "left": ("report",), "right": ("report",)}
+        assert compare(budget=3).next_experiment().output == "x"
+        assert compare(budget=2).next_experiment() is None
+        assert not compare(budget=3).joint.within_budget
+        assert compare(keys=h.claims).joint.blocked == ("empty",)
+        assert compare(keys=["report", "context"]).joint.cost == 7
+        raw = study.receipt()
+        assert raw == compare(dict(reversed(list(rows.items())))).receipt()
+        assert h.check(raw, expected=study.question).receipt() == raw
+        swapped = dict(rows, right=rows["left"], left=rows["right"])
+        refused(lambda: h.check(compare(swapped).receipt(), expected=study.question))
+        refused(lambda: h.check(compare(budget=6).receipt(), expected=study.question))
+        refused(lambda: h.check(raw.replace(b'"control":0', b'"control":1')))
+        refused(lambda: study.preview("a"))
+        refused(lambda: compare({}))
+        refused(lambda: compare(dict(rows, bad=replace(rows["left"], first=frozenset()))))
+        refused(lambda: compare(dict(rows, bad=h.fork(["x"]))))
+        refused(lambda: compare(dict(rows, bad=h.fork(["a"], replace={"x": "y"}))))
+        # A separate edit below the offered cut is invisible in first.
+        more = compare(dict(rows, hidden=h.fork(["a", "consumer"]),
+                            missing=h.fork(["a"], withhold=["x"])))
+        assert more.joint.cost is None and more.joint.blocked == ("report",)
+        assert more.preview("file")["hidden"] == more.preview("file")["missing"] == ()
+        assert more.next_experiment().total == 2 and more.next_experiment().gains["missing"] == 0
+        send = h._send
+        def cheat(packet):
+            answer = send(packet)
+            if "singles" in packet:
+                answer[0] += 1
+            return answer
+        h._send = cheat
+        refused(compare)
+        h._send = send
 
 
 def check_choices(binary):
@@ -150,6 +482,291 @@ def check_choices(binary):
                 assert restored.check(raw).receipt() == raw
                 refused(lambda: restored.check(raw + b" "))
             refused(lambda: restored.check(review.receipt().replace(b'"changed"', b'"same"')))
+            refused(lambda: restored.check(baseline.receipt(), expected=review.question))
+            refused(lambda: restored.check(review.impact.receipt(), expected=review.question))
+            assert restored.check(tied.receipt(), expected=tied.question).question == tied.question
+
+
+def check_chained_choices(binary):
+    from itl_share import Review, read
+    def artifact(key, needs, pin="a"):
+        return Node("bytes/" + key, needs, kind="artifact", sha256=pin * 64)
+    nodes = [Node("A"), Node("B"), artifact("A", ["A"]), artifact("B", ["B"]),
+             Node("C", ["bytes/P"]), Node("D", ["bytes/P"]), artifact("C", ["C"]), artifact("D", ["D"]),
+             Node("check", ["bytes/Q"]), Node("mixed", ["Q", "bytes/Q"])]
+    picks = [Choice("Q", [("D", 2), ("C", 1)], pass_bytes=True),
+             Choice("P", [("B", 2), ("A", 1)], pass_bytes=True)]
+    claims = [Claim(k, [k]) for k in ("check", "mixed")]
+    def history(inputs):
+        return History(inputs, claims, choices=picks, revision="chain", binary=binary)
+    with history(nodes) as h:
+        old = h.reselect("listed", chain=False)
+        new = h.reselect("listed")
+        assert old.impact.status("check") == "reopened"
+        assert new.impact.status("check") == "supported"
+        assert new.impact.status("mixed") == "reopened"
+        assert new.impact.transferred == (("bytes/P", "bytes/B"), ("bytes/Q", "bytes/D"))
+        assert new.impact.first == {"P", "Q"}
+        assert {n.id for n in new.impact.support("check")} == {
+            "B", "bytes/B", "bytes/P", "D", "bytes/D", "bytes/Q", "check"}
+        for result in [old, new]:
+            assert h.check(result.receipt(), expected=result.question).receipt() == result.receipt()
+        refused(lambda: h.check(old.receipt(), expected=new.question))
+        assert not h.reselect("listed", withhold=["B"]).impact.transferred
+        assert not h.reselect("listed", withhold=["bytes/B"]).impact.transferred
+        assert h.reselect("listed", withhold=["D"]).impact.transferred == (("bytes/P", "bytes/B"),)
+        assert new.impact.receipt() == h.fork(["P", "Q"], replace=dict(new.impact.transferred)).receipt()
+        refused(lambda: h.fork(["P", "Q"], replace={"bytes/P": "bytes/D", "bytes/Q": "bytes/B"}))
+        refused(lambda: replace(new.impact, replacements=(("bytes/P", "bytes/D"),)).verify())
+        # A bad optimization that misses a restorable file must fail even
+        # when its own (more conservative) graph is internally consistent.
+        send = h._send
+        def conservative(packet):
+            data = send(packet)
+            if "choices" in packet:
+                data["transferred"].pop()
+            return data
+        h._send = conservative
+        refused(lambda: h.reselect("listed"))
+        h._send = send
+    changed = [replace(n, needs=("P",)) if n.id == "D" else n for n in nodes]
+    with history(changed) as mixed:
+        review = mixed.reselect("listed")
+        assert review.decisions["Q"].status == "unknown"
+        assert review.impact.status("check") == "reopened"
+    # The second transfer introduces the first target as a prerequisite
+    # outside the protected claim's original ancestry.
+    nodes = [Node("edit"), Node("other"), artifact("x", ["edit"]), artifact("y", ["other"]),
+             artifact("a", ["bytes/y"]), Node("observation"), artifact("b", ["observation"])]
+    with History(nodes, [Claim("file", ["bytes/x"])], revision="branch", binary=binary) as h:
+        impact = h.fork(["edit", "other"], replace={"bytes/x": "bytes/a", "bytes/y": "bytes/b"}).verify()
+        shared = Review(impact, protect=["file"])
+        assert set(shared.slots) == h.nodes.keys()
+        raw = shared.export(reveal=shared.slots.keys() - {"observation"})
+        with read(raw, expected=shared.pin, binary=binary) as v:
+            assert len(v.unverified) == 2
+            assert "c0" in v.history.claims and v.impact.status("c0") == "reopened"
+            assert v.summary()["selected"]["incomplete"] == 1
+        with read(raw, expected=shared.pin, disclosures=[shared.disclose(["observation"])], binary=binary) as v:
+            assert not v.unverified and v.impact.status("c0") == "supported"
+
+    # B's new independent result makes a replacement for A available.
+    # The original B would now seem clean, but that relies on A itself.
+    from itl import _observe
+    nodes = [Node("setup"), artifact("a", ["setup"]), artifact("b", ["bytes/a"]),
+             artifact("other", ["bytes/b"]), artifact("new", [])]
+    with History(nodes, [Claim("claim", ["bytes/a"])], revision="grounded", binary=binary) as h:
+        before = h.fork(["setup"])
+        offers = {"bytes/a": "bytes/other", "bytes/b": "bytes/new"}
+        after, states = _observe(h, before, offers)
+        assert after.status("claim") == "supported" and states["bytes/b"] == "supports source"
+        assert {n.id for n in after.support("claim")} == {"bytes/a", "bytes/b", "bytes/new", "bytes/other"}
+        assert h.check(after.receipt()).transferred == after.transferred
+        refused(lambda: h.fork(["setup"], replace={"bytes/a": "bytes/other"}))
+        blocked, _ = _observe(h, h.fork(["setup"], withhold=["bytes/new"]), offers)
+        assert not blocked.transferred
+        shared = Review(after, protect=["claim"])
+        with read(shared.export(reveal=shared.slots), expected=shared.pin, binary=binary) as view:
+            assert view.impact.status("c0") == "supported"
+        with read(shared.export(reveal=shared.slots.keys() - {"bytes/new"}), expected=shared.pin,
+                  binary=binary) as view:
+            assert view.impact.status("c0") != "supported"
+
+
+def check_outputs(binary):
+    from itl import Output
+    from itl_share import Review, read
+    def file(name, *parents, pin="a"):
+        return Node(name, parents, kind="artifact", sha256=pin*64)
+    choice = Choice("pick", [("retry", 2), ("first", 1)], pass_bytes=True)
+    nodes = [Node("first"), Node("retry"), file("bytes/first", "first"), file("bytes/retry", "retry", pin="b"),
+             file("log", "first"), file("a", "first"), file("b", "retry"),
+             file("x", "first"), file("y", "retry", "counts")]
+    outputs = [Output("rows", "pick", {"first": "x", "retry": "y"}),
+               Output("counts", "pick", {"first": "a", "retry": "b"}),
+               Output("notes", "pick", {"first": "log"})]
+    claims = [Claim(k, [k]) for k in ("pick", "bytes/pick", "counts", "rows", "notes")]
+    claims.append(Claim("both", ["counts", "rows"], context=["pick"]))
+
+    def history(files=outputs, steps=nodes):
+        return History(steps, claims, revision="named", choices=[choice], outputs=files, binary=binary)
+
+    with history() as h, History.restore(h.export(), expected=h.pin, binary=binary) as peer:
+        assert json.loads(h.export())["schema"] == "itl-history/v4"
+        assert all(f.status == "same" for f in h.reselect().outputs.values())
+        result = h.reselect("listed")
+        assert result.impact.transferred == (("counts", "b"), ("rows", "y"))
+        assert result.impact.different == (("bytes/pick", "bytes/retry"),)
+        assert result.impact.summary()["supported"] == 2 and result.impact.status("both") == "reopened"
+        assert {k: f.status for k, f in result.outputs.items()} == {
+            "counts": "matched", "rows": "matched", "notes": "unknown", "bytes/pick": "different"}
+        assert result.outputs["notes"].proposed is None and result.outputs["rows"].previous == "x"
+        assert peer.check(result.receipt(), expected=result.question).outputs == result.outputs
+        assert h.reselect("listed", chain=False).impact.transferred == (("counts", "b"),)
+        assert h.reselect("listed", withhold=["y"]).impact.transferred == (("counts", "b"),)
+        assert not h.reselect("listed", withhold=["b"]).impact.transferred
+        assert h.reselect("listed", withhold=["retry"]).decisions["pick"].status == "unknown"
+        shared = Review(result.impact, protect=["counts"])
+        assert set(shared.slots) == {"counts", "pick", "a", "b", "first", "retry"}
+        with read(shared.export(reveal=shared.slots.keys() - {"b"}), expected=shared.pin, binary=binary) as partial:
+            assert partial.unverified and partial.impact.status("c0") == "reopened"
+        with history([*outputs[:-1], Output("notes", "pick", {})]) as missing:
+            assert missing.reselect().impact.status("notes") == "unknown"
+            refused(lambda: missing.check(result.receipt()))
+    for bad in ({"retry": "x"}, {"first": "retry"}, {"first": "unknown"}, {"other": "a"}):
+        refused(lambda: history(outputs + [Output("extra", "pick", bad)]))
+    refused(lambda: Output("extra", "pick", [("first", "a"), ("first", "x")]))
+    refused(lambda: history(outputs + [Output("extra", "wrong", {})]))
+    refused(lambda: history(outputs + [Output("counts", "pick", {})]))
+    # Files are evidence at a decision boundary. Even an indirect dependency
+    # on a receipt arriving after that boundary cannot justify a transfer.
+    pending = replace(choice, candidates=(("retry", "pending"), ("more", "pending"), ("first", 1)),
+                      order="listed")
+    arrivals = [Arrival("pick", k, "done/" + k, t, True) for k, t in [("retry", 2), ("more", 3)]]
+    base = [Node(k) for k in ("retry", "more", "first")] + [Node(a.receipt, [a.candidate]) for a in arrivals]
+    base += [Node("future", ["done/more"]), file("a", "first"), file("b", "retry", "done/retry"),
+             file("bytes/first", "first"), file("bytes/retry", "retry", "done/retry")]
+    def wait_history(steps):
+        return History(steps, [Claim("count", ["counts"])], revision="late", choices=[pending],
+                       outputs=[outputs[1]], arrivals=arrivals, binary=binary)
+    with wait_history(base) as h:
+        middle = h.reselect(wait_for={"pick": "retry"})
+        assert middle.outputs["counts"].status == "matched"
+        assert h.check(middle.receipt()).impact.status("count") == "supported"
+        assert not h.reselect(wait_all=True, withhold=["done/retry"]).impact.transferred
+    for name in ["a", "b", "bytes/first", "bytes/retry"]:
+        refused(lambda: wait_history([replace(n, needs=n.needs + ("future",)) if n.id == name else n for n in base]))
+    refused(lambda: wait_history([replace(n, needs=("retry",)) if n.id == "b" else n for n in base]))
+
+
+def check_matching(binary):
+    from itl import Output
+    candidates = ["latest", "middle", "base"]
+    pick = Choice("pick", list(zip(candidates, [3, 2, 1])))
+    files = {"counts": "aaa", "data": "baa", "report": "bca"}
+    nodes = [Node(k) for k in candidates] + [Node("config")]
+    outputs = []
+    for key, values in files.items():
+        sources = {k: key + "/" + k for k in candidates}
+        outputs.append(Output(key, "pick", sources))
+        for k, value in zip(candidates, values):
+            extra = ["config"] if k == "latest" and key == "data" else []
+            nodes.append(Node(sources[k], [k, *extra], kind="artifact", sha256=value*64))
+    claims = [Claim(k, [k]) for k in ("pick", *files)]
+
+    def history(rows=outputs, choices=(pick,), steps=nodes):
+        return History(steps, claims, revision="match", choices=choices, outputs=rows, binary=binary)
+    with history() as h:
+        counts = h.reselect("listed", require_match=["counts"])
+        assert counts.decisions["pick"].proposed == "latest" and not counts.excluded["pick"]
+        assert counts.impact.status("counts") == "supported" and counts.impact.status("data") == "reopened"
+        data = h.reselect("listed", require_match=["data"])
+        assert data.decisions["pick"].proposed == "middle"
+        assert data.excluded == {"pick": {"latest": ("data",)}}
+        assert data.outputs["report"].status == "different" and data.outputs["data"].status == "matched"
+        assert "config" in data.impact.history.required(["pick"]) and "config" not in h.required(["pick"])
+        assert h.check(data.receipt(), expected=data.question).excluded == data.excluded
+        refused(lambda: h.check(data.receipt(), expected=counts.question))
+        refused(lambda: h.check(data.receipt().replace(b'"latest":["data"]', b'"latest":[]')))
+        refused(lambda: h.reselect(require_match=["data/latest"]))
+        both = h.reselect("listed", require_match=["report", "data"])
+        assert both.excluded["pick"] == {"latest": ("data", "report"), "middle": ("report",)}
+        assert both.decisions["pick"].status == "same" and both.impact.summary()["supported"] == 4
+        assert h.reselect(ranks={"pick": {"middle": 1}}, require_match=["data"]).decisions["pick"].tied
+        for k in ("config", "data/latest", "data/base", "data/middle"):
+            gap = h.reselect("listed", require_match=["data"], withhold=[k])
+            assert not gap.excluded and gap.decisions["pick"].status == "unknown"
+            assert gap.impact.status("data") == "unknown" and not gap.impact.transferred
+            assert h.check(gap.receipt()).decisions == gap.decisions
+        # A missing unexamined file cannot exclude a candidate.
+        assert h.reselect("listed", require_match=["counts"], withhold=["config"]).decisions == counts.decisions
+        send = h._send
+        def drop(packet):
+            result = send(packet)
+            if "matching" in packet:
+                result[0]["excluded"] = []
+            return result
+        h._send = drop
+        refused(lambda: h.reselect("listed", require_match=["data"]))
+    partial = Output("data", "pick", {"base": "data/base", "middle": "data/middle"})
+    with history([outputs[0], partial, outputs[2]]) as h:
+        assert h.reselect("listed", require_match=["data", "counts"]).decisions["pick"].status == "unknown"
+    # A different choice can be the reason the guard cannot run.
+    other = Choice("other", [("Y", 2), ("X", 1)])
+    steps = [Node("X"), Node("Y")] + [replace(n, needs=["other"]) if n.id == "config" else n for n in nodes]
+    with history(choices=[other, pick], steps=steps) as h:
+        unresolved = h.reselect("listed", require_match=["data"])
+        assert unresolved.decisions["pick"].status == "unknown" and not unresolved.excluded
+        assert unresolved.impact.first == {"other"} and not unresolved.impact.transferred
+
+
+def check_arrivals(binary):
+    names = ("preferred", "middle", "failed", "never", "first")
+    nodes = [Node(k) for k in names] + [Node("done/" + k, [k]) for k in names[:-1]]
+    for k, pin in [("first", "a"), ("middle", "a"), ("preferred", "b")]:
+        nodes.append(Node("bytes/" + k, [k] + (["done/" + k] if k != "first" else []),
+                          kind="artifact", sha256=pin * 64))
+    nodes += [Node("read", ["bytes/cite"]), Node("review", ["cite"]), Node("both", ["cite", "bytes/cite"])]
+    choices = [Choice("cite", [(k, "pending") for k in names[:-1]] + [("first", 5)], "listed", pass_bytes=True),
+               Choice("another", [("middle", "pending"), ("first", 5)]),
+               Choice("subsequent", [("middle", 7), ("first", 5)])]
+    arrivals = [Arrival("cite", k, "done/" + k, at, k != "failed")
+                for k, at in [("failed", 8), ("middle", 7), ("preferred", 9)]]
+    arrivals.append(replace(arrivals[1], choice="another"))
+    claims = [Claim(k, [k]) for k in ("read", "review", "both", "cite", "another", "subsequent")]
+
+    def history(late, steps=nodes):
+        return History(steps, claims, choices=choices, arrivals=late, revision="arrival-test", binary=binary)
+
+    with history(arrivals) as h, History.restore(h.export(), expected=h.pin, binary=binary) as peer:
+        def wait(k="failed", **kwargs):
+            return h.reselect(wait_for={"cite": k}, **kwargs)
+        middle = wait()
+        w = middle.windows["cite"]
+        assert w.through == 8 and w.remaining == ("preferred", "never")
+        assert [a.candidate for a in w.observed] == ["middle", "failed"]
+        assert middle.decisions["cite"].proposed == "middle"
+        assert middle.impact.transferred == (("bytes/cite", "bytes/middle"),)
+        assert middle.impact.status("read") == "supported"
+        assert middle.impact.status("review") == middle.impact.status("both") == "reopened"
+        assert "done/failed" in {n.id for n in middle.impact.support("review")}
+        assert "done/preferred" not in {n.id for n in middle.impact.support("review")}
+        assert "done/failed" not in h.required(["review"])
+        guarded = h.reselect(wait_for={"cite": "preferred"}, require_match=["bytes/cite"])
+        assert guarded.excluded == {"cite": {"preferred": ("bytes/cite",)}}
+        assert peer.check(guarded.receipt(), expected=guarded.question).decisions["cite"].proposed == "middle"
+        assert guarded.impact.status("read") == "supported"
+        assert h.reselect(wait_all=True, require_match=["bytes/cite"]).decisions["cite"].status == "unknown"
+        assert wait("preferred").impact.different == (("bytes/cite", "bytes/preferred"),)
+        assert wait("preferred").impact.status("read") == "reopened"
+        assert wait("never").impact.status("read") == "unknown"
+        assert h.reselect(wait_all=True).decisions["cite"].status == "unknown"
+        assert wait(order="earliest").decisions["cite"].status == "same"
+        assert wait(withhold=["done/preferred"]).decisions["cite"].status == "changed"
+        gap = wait(withhold=["done/middle"])
+        assert gap.decisions["cite"].status == gap.decisions["subsequent"].status == "unknown"
+        assert gap.decisions["another"].status == "same" and not gap.impact.transferred
+        assert not h.reselect(withhold=["done/middle"]).impact.incomplete.intersection({"cite", "another"})
+        assert not h.reselect().impact.affected
+        assert peer.check(middle.receipt(), expected=middle.question).receipt() == middle.receipt()
+        assert peer.check(h.reselect(wait_all=True).receipt()).windows["cite"].through is None
+        refused(lambda: peer.check(wait("middle").receipt(), expected=middle.question))
+        refused(lambda: peer.check(middle.receipt().replace(b'"through":8', b'"through":9')))
+        refused(lambda: wait("first"))
+        refused(lambda: wait("missing"))
+        refused(lambda: wait(ranks={"cite": {"first": 1}}))
+        refused(lambda: wait(wait_all=True))
+        refused(lambda: history(arrivals + arrivals[:1]))
+        refused(lambda: history([replace(arrivals[0], at=5)]))
+        refused(lambda: history([replace(arrivals[0], receipt="done/preferred")]))
+        circular = [replace(n, needs=n.needs + ("cite",)) if n.id == "done/middle" else n for n in nodes]
+        refused(lambda: history(arrivals, circular))
+        later = [replace(n, needs=n.needs + ("done/preferred",)) if n.id == "done/middle" else n for n in nodes]
+        refused(lambda: history(arrivals, later))
+        shared = [Node("same", ["a", "b"]), Node("a"), Node("b")]
+        refused(lambda: History(shared, [], choices=[Choice("pick", [("a", "pending"), ("b", "pending")])],
+                                arrivals=[Arrival("pick", "a", "same", 1, True),
+                                          Arrival("pick", "b", "same", 2, True)], revision="shared"))
 
 
 def check_pick(binary, directory, pick, waiting, *heads):
@@ -167,9 +784,22 @@ def check_pick(binary, directory, pick, waiting, *heads):
                 assert result.summary()["incomplete"] == 1
                 assert comparison.decisions[pick].proposed == expected["picks"][0]["proposed"]
                 assert h.fork([waiting]).verify().status(pick) == "reopened"
+                delayed = h.reselect(rule, wait_for={pick: waiting})
+                pending = at == heads[0]
+                assert (delayed.windows[pick].through is None) == pending
+                assert delayed.decisions[pick].status == "unknown"
+                assert not delayed.impact.transferred
+                assert h.check(delayed.receipt(), expected=delayed.question).receipt() == delayed.receipt()
+                waited = json.loads(subprocess.check_output(
+                    [binary, "impact", "--at", at, "--offline", directory, "--order", rule, "--json",
+                     "--wait", pick, waiting]))
+                assert waited["picks"][0]["status"] == "unknown"
+                assert waited["picks"][0]["wait"]["through"] == delayed.windows[pick].through
+                assert {k for k in h.claims if delayed.impact.status(k) == "reopened"} == set(waited["affected"])
+                assert len(waited["incomplete"]) == delayed.impact.summary()["incomplete"] == 4
 
 
-def check_local(binary, archive, parent, head, setup, other, different):
+def check_local(binary, archive, parent, head, setup, other, different, contaminated, helper):
     def cli(alt):
         args = [binary, "impact", setup, "--replace", alt, "--at", head, "--since", parent,
                 "--offline", archive, "--json"]
@@ -179,7 +809,13 @@ def check_local(binary, archive, parent, head, setup, other, different):
         before = history.fork([setup])
         expected = cli(other)
         check, cite = expected["trial"]["restored"]
-        with history.trial(other, archive, at=head) as trial:
+        output = "bytes/" + setup
+        study = history.compare({"setup": before, "both": history.fork([setup, check]),
+                                 "control": history.fork(), "partial": history.fork([setup], withhold=[cite]),
+                                 "missing": history.fork([setup], withhold=[setup])},
+                                preserve=history.claims, costs={output: 1})
+        assert study.next_experiment().total == 3
+        with history.trial(other, at=head) as trial:
             forecast = before.plan_matches(preserve=[check, cite], costs={"bytes/" + setup: 1})
             finding = trial.evaluate(before, replace=setup)
             assert forecast.potential == finding.restored
@@ -195,27 +831,381 @@ def check_local(binary, archive, parent, head, setup, other, different):
             replay = lambda blob: trial.check(blob, forecast=before, replace=setup)
             assert replay(raw).receipt() == raw
             refused(lambda: replay(raw + b" "))
-            refused(lambda: trial.evaluate(before, replace=check))
+            refused(lambda: trial.evaluate(before, replace=cite))
+            assert trial.evaluate(before, replace=check).restored == (cite,)
             both = history.fork([setup, check])
             assert not trial.evaluate(both, replace=setup).restored
             refused(lambda: trial.check(raw, forecast=both, replace=setup))
             omitted = history.fork([setup], withhold=[cite])
             partial = trial.evaluate(omitted, replace=setup)
             assert partial.restored == (check,) and cite in partial.unknown
+            result = study.observe(trial, output=output)
+            assert set(result.results["setup"].restored) == {check, cite}
+            assert result.results["setup"].unknown == finding.unknown
+            assert result.results["setup"].after.receipt() == finding.after.receipt()
+            assert result.results["both"].status == "matched" and not result.results["both"].restored
+            assert result.results["control"].status == "unaffected"
+            assert result.results["missing"].status == "incomplete reference"
+            assert result.results["partial"].restored == (check,)
+            saved = result.receipt()
+            assert study.check(saved, trial=trial, output=output).receipt() == saved
+            refused(lambda: study.check(saved.replace(b"matched", b"different"), trial=trial, output=output))
+            refused(lambda: study.observe(trial, output="bytes/" + check))
         with history.trial(different, archive, at=head) as competing:
             refused(lambda: competing.check(raw, forecast=before, replace=setup))
             mismatch = competing.evaluate(before, replace=setup)
             assert mismatch.after.different and not mismatch.restored and not mismatch.unknown
+            refused(lambda: study.check(saved, trial=competing, output=output))
+            other_result = study.observe(competing, output=output)
+            assert other_result.results["setup"].status == "different"
+            assert not any(v.restored for v in other_result.results.values())
+        for alt, status in [(contaminated, "changed source"), (helper, "missing output")]:
+            with history.trial(alt, at=head) as invalid:
+                result = study.observe(invalid, output=output)
+                assert result.results["setup"].status == status
+                assert not any(v.restored for v in result.results.values())
+        report = "bytes/" + check
+        paired = history.compare({"setup": before, "both": both}, preserve=[check, cite],
+                                 costs={output: 2, report: 1})
+        refused(lambda: history.trial([], at=head))
+        refused(lambda: history.trial([other, other], at=head))
+        with history.trial([different, other], at=head) as trial:
+            assert trial.excluded_starts == 1 and set(trial.evidence) == {other, helper, different}
+            refused(lambda: trial.evaluate(before, replace=setup))
+            refused(lambda: paired.observe(trial, output=output))
+            offers = {output: other, report: different}
+            observed = paired.observe(trial, replace=offers)
+            assert observed.results["setup"].statuses == {output: "matched", report: "redundant"}
+            assert observed.results["both"].statuses == {output: "matched", report: "different"}
+            assert observed.results["setup"].restored == tuple(sorted([check, cite]))
+            assert not observed.results["both"].restored
+            saved = observed.receipt()
+            swapped = {output: different, report: other}
+            refused(lambda: paired.check(saved, trial=trial, replace=swapped))
+            again = paired.observe(trial, replace=swapped)
+            assert all(r.restored == (cite,) for r in again.results.values())
+            send = trial.branch._send
+            def drop(packet):
+                if "offers" in packet:
+                    packet["offers"]["replacements"] = []
+                return send(packet)
+            trial.branch._send = drop
+            refused(lambda: paired.observe(trial, replace=offers))
+            trial.branch._send = send
+        with history.trial([other, different], at=head) as trial:
+            assert paired.check(saved, trial=trial, replace=offers).receipt() == saved
+        with history.trial(other, at=head) as trial:
+            # One observed file may correspond to multiple original outputs.
+            observed = paired.observe(trial, replace={output: other, report: other})
+            assert observed.results["both"].restored == (cite,)
+            assert observed.results["setup"].statuses[report] == "redundant"
         assert before.receipt() == history.fork([setup]).receipt()
         false_parent = History(history.nodes.values(), [], revision=parent, binary=binary)
         refused(lambda: false_parent.trial(other, archive, at=head))
 
 
+
+def check_caps(binary):
+    # No linear price picks just the small group. It is the unique
+    # optimum at a hard limit of one. The two groups share a claim.
+    keys = ("small", "b", "c", "d", "free", "outside", "private")
+    nodes = [Node(k) for k in keys] + [Node("review", ["b", "c"]), Node("missing", gap="gap")]
+    claims = [Claim("one", ["small"], ["review"]), Claim("two", ["d"]), Claim("safe", ["private"]),
+              Claim("unknown", ["missing"])]
+    def group(n):
+        return "big" if n.id in ("b", "c", "d") else n.id
+
+    with History(nodes, claims, revision="budget", binary=binary) as h:
+        def search(cap, **kwargs):
+            return h.plan(keys, preserve=["safe"], group_by=group, keep=["outside"],
+                          max_reopened=cap, **kwargs)
+
+        one, two = search(1), search(2)
+        assert one.curve == ((0, 1), (1, 2)) and two.curve == one.curve + ((2, 5),)
+        assert one.allowed == {"small", "free"} and one.deferred == {"big"}
+        assert one.candidate.changed == ("free", "small")
+        assert two.candidate.status("safe") == "supported" and not two.unresolved
+        assert two.candidate.summary()["reopened"] == 2 and two.candidate.summary()["unknown"] == 1
+        assert search(2).receipt() == two.receipt() != search(3).receipt()
+        failed = h.plan([], group_by=group, preserve=["unknown"], max_reopened=0)
+        assert failed.unresolved == ("unknown",) and failed.curve == ((0, 0),)
+        excluded = h.plan(["small", "b"], group_by=group, preserve=[], eligible=keys, max_reopened=2)
+        assert excluded.conflicts["big"] == ("b", "c") and excluded.allowed == {"small"}
+        for cap in (True, -1, 2**32, 1.0):
+            refused(lambda: search(cap))
+
+        # A forged objective or a different feasible group must fail.
+        send = h._send
+        def changed_result(packet):
+            result = send(packet)
+            if "limit" in packet:
+                result.update(tamper)
+            return result
+        h._send = changed_result
+        for tamper in ({"curve": [[0, 1]]}, {"selected": []}, {"selected": [-1]}):
+            refused(lambda: search(1))
+        h._send = send
+
+    keys = [str(i) for i in range(600)]
+    with History([Node(k) for k in keys], [Claim(k, [k]) for k in keys],
+                 revision="many", binary=binary) as h:
+        plan = h.plan(keys, group_by=lambda n: n.id, preserve=[], max_reopened=421)
+        assert plan.curve == tuple((i, i) for i in range(422))
+
+
+def check_exported_limits(binary):
+    from itl import _encode
+    from pathlib import Path
+    from replay_limits import check
+    from tempfile import TemporaryDirectory
+    steps = [Node(k) for k in ("a", "b", "c")]
+    claims = [Claim("protected", ["b"], verdict="refuted"), Claim("effect", ["c"])]
+    with History(steps, claims, revision="trial", binary=binary) as h, TemporaryDirectory() as temp:
+        folder = Path(temp)
+        (folder / "history.json").write_bytes(h.export())
+        rules = []
+        for limit in [0, 1]:
+            plan = h.plan(h.nodes, preserve=["protected"], group_by=lambda n: n.id, max_reopened=limit)
+            rules.append(dict(limit=limit, source="raise AssertionError()", plan=json.loads(plan.receipt())))
+        doc = dict(schema="factory-limits/v1", parent=h.pin, proposed=list(h.nodes), preserve=["protected"],
+                   eligible=[[k, k, 1] for k in h.nodes], keep=[], rules=rules)
+        def replay(data, cap=None):
+            raw = _encode(data)
+            (folder / "limits.json").write_bytes(raw)
+            return check(folder, expected=sha256(raw).hexdigest(), limit=cap, binary=binary)[0]
+        assert replay(doc).candidate.changed == ("a", "c")
+        assert replay(doc, 0).candidate.changed == ("a",)
+        refused(lambda: check(folder, expected=h.pin, binary=binary))
+        refused(lambda: replay(dict(doc, rules=rules[:1])))
+        refused(lambda: replay(dict(doc, preserve=[])))
+        rules[1]["plan"] = rules[0]["plan"]
+        refused(lambda: replay(doc))
+
+
+def check_order_inventory(binary):
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from review_order import compare, encode, replay, revision, waits
+    def stamp(n):
+        return f"1970-01-01T00:00:00.{n:06}+00:00"
+    choices = [Choice("order", [("a", 4), ("b", 2)], order="listed")]
+    source = dict(metrics={"order": 4}, collected={"order": {"a": 5, "b": 5}},
+                  facts={k: dict(seconds=n, finished=stamp(n), collected=stamp(5))
+                         for k, n in choices[0].candidates}, outside=13)
+    with History([Node("a", kind="attempt"), Node("b", kind="attempt")], [Claim("order", ["order"])],
+                 choices=choices, revision=revision(source), binary=binary) as h, TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        def check():
+            return replay(root, expected=h.pin, binary=binary)
+
+        rows, first, collected = compare(h, source)
+        (root / "history.json").write_bytes(h.export())
+        (root / "evidence.json").write_bytes(encode(dict(source, rows=rows)))
+        (root / "finish.json").write_bytes(first.receipt())
+        (root / "collection.json").write_bytes(collected.receipt())
+        restored, _, _ = check()
+        assert restored == rows and rows["order"]["compatible"]
+        assert first.impact.summary()["total"] == 1
+        refused(lambda: replay(root, expected=h.pin, binary=binary, withhold=["b"]))
+        (root / "finish.json").write_bytes(collected.receipt())
+        refused(check)
+        (root / "finish.json").write_bytes(first.receipt())
+        (root / "evidence.json").write_bytes(encode(dict(source, rows=rows, outside=0)))
+        refused(check)
+        rows["order"]["compatible"] = False
+        (root / "evidence.json").write_bytes(encode(dict(source, rows=rows)))
+        refused(check)
+        source["metrics"]["order"] = 2
+        refused(lambda: compare(h, source))
+
+
+    def attempt(start, finish, collected, pin):
+        return dict(started=stamp(start), finished=stamp(finish), collected=stamp(collected),
+                    seconds=finish, rowsSha256="a" * 64, executionSha256=pin * 64)
+
+    source.update(waitRule="itl-first-completion/v1", metrics={"order": 4},
+                  facts={"a": attempt(0, 4, 5, "a"), "b": attempt(1, 2, 5, "b")})
+    with History([Node("a", kind="attempt"), Node("b", kind="attempt")], [Claim("order", ["order"])],
+                 choices=choices, revision=revision(source), binary=binary) as h, TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        rows, first, collected = compare(h, source)
+        (root / "history.json").write_bytes(h.export())
+        (root / "evidence.json").write_bytes(encode(dict(source, rows=rows)))
+        (root / "finish.json").write_bytes(first.receipt())
+        (root / "collection.json").write_bytes(collected.receipt())
+        result = waits(h, source, binary=binary)
+        (root / "waits.json").write_bytes(encode(result))
+        assert replay(root, expected=h.pin, binary=binary)[0] == rows
+        early = result["policies"]["finished/listed"]["cases"]["order"]
+        assert early["previous"] == "b" and early["proposed"] == "a" and early["extraMicros"] == 2
+        assert early["sameRows"] and not early["sameExecution"]
+        assert not result["policies"]["collected/listed"]["cases"]["order"]["pending"]
+        assert result["policies"]["finished/newest"]["cases"]["order"]["proposed"] == "b"
+        partial = waits(h, source, binary=binary, withhold=["b"])
+        assert all(item["cases"]["order"]["gap"] for item in partial["policies"].values())
+        early["extraMicros"] = 1
+        (root / "waits.json").write_bytes(encode(result))
+        refused(lambda: replay(root, expected=h.pin, binary=binary))
+
+
+def check_review_files(binary):
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from review_order import compare, digest, encode, replay, revision
+    import review_files
+    jobs = ["first", "second", "third"]
+    choice = Choice("select", list(zip(jobs, (1, 2, 3))), order="listed")
+    executions, facts = {}, {}
+    for i, job in enumerate(jobs):
+        row = dict(kind="finite", side="fix", outcome=i == 2)
+        raw = encode(dict(job=job, rows=[dict(row, receipt=job)]))
+        executions[job] = raw.decode()
+        stamp = f"1970-01-01T00:00:00.{i+1:06}+00:00"
+        facts[job] = dict(executionSha256=digest(raw), rowsSha256=digest(encode([row])), seconds=i,
+                          finished=stamp, collected=stamp)
+    source = dict(fileRule="itl-review-files/v1", facts=facts, metrics={"select": 0},
+                  collected={"select": dict(choice.candidates)})
+    with History([Node(k, kind="attempt") for k in jobs], [Claim("select", ["select"])],
+                 choices=[choice], revision=revision(source), binary=binary) as h, TemporaryDirectory() as tmp:
+        results = review_files.compare(h, source, executions, binary=binary)
+        policies = results["policies"]
+        def case(key):
+            return policies[key]["cases"]["select"]
+        assert case("last/counts")["first"]["fields"] == ["outcome"]
+        assert case("last/counts")["files"]["finite"] == "different"
+        assert case("last/rows")["proposed"] == case("second/any")["proposed"] == "second"
+        assert case("last/rows")["files"]["literal"] == "different"
+        assert case("last/rows")["excluded"] == {"third": ["rows"]}
+        assert case("last/literal")["proposed"] == "first"
+        inventory, _ = review_files.history(h, source, executions, binary=binary)
+        with inventory:
+            gap = review_files.prefer(inventory, require=["finite"], withhold=["third"])
+            assert gap.decisions["select"].status == "unknown"
+            refused(lambda: review_files.prefer(inventory, require=["unknown"]))
+        folder = Path(tmp)
+        rows, finish, collection = compare(h, source)
+        for name, raw in dict(history=h.export(), finish=finish.receipt(), collection=collection.receipt(),
+                              executions=encode(executions), files=encode(results),
+                              evidence=encode(dict(source, rows=rows))).items():
+            (folder / (name + ".json")).write_bytes(raw)
+        def check():
+            return replay(folder, expected=h.pin, binary=binary)
+        assert check()[0] == rows
+        for changed in (dict(executions, second=executions["third"]), dict(executions, extra=""),
+                        {"first": executions["first"]}):
+            (folder / "executions.json").write_bytes(encode(changed))
+            refused(check)
+        (folder / "executions.json").write_bytes(encode(executions))
+        case("last/rows")["proposed"] = "third"
+        (folder / "files.json").write_bytes(encode(results))
+        refused(check)
+
+
+def check_sharing(binary):
+    from itl import _encode
+    from itl_share import Review, read
+    hidden = "private observation"
+    steps = [Node("other"), Node("unrelated", gap="private unrelated"),
+             Node(hidden, kind="private kind", basis="private source", sha256="e" * 64),
+             Node("decide", [hidden, "edit"]), Node("edit")]
+    claims = [Claim("private name", [hidden], ["decide"], "private verdict"), Claim("outside", ["other"])]
+    with History(steps, claims, revision="private revision", omitted=7, opaque=2, binary=binary) as h:
+        initial = h.fork(["edit", "other"])
+        shared = Review(initial, protect=["private name"])
+        reveal = ["edit", "decide"]
+        raw = shared.export(reveal=reveal)
+        more = shared.disclose([hidden])
+        assert b"private" not in raw and b"e" * 64 not in raw and h.pin.encode() not in raw
+        assert hidden.encode() not in more and b"private source" in more
+        assert raw != Review(initial, protect=["private name"]).export(reveal=reveal)
+        restored = Review.restore(h, shared.private(), expected=shared.pin)
+        assert restored.export(reveal=reveal) == raw
+        def inspect(blob=raw, **kwargs):
+            return read(blob, expected=shared.pin, binary=binary, **kwargs)
+        with inspect(evidence=shared.evidence(reveal)) as view:
+            assert view.outside == dict(nodes=2, claims=1, changed=1, withheld=0, replacements=0)
+            assert view.omitted == 7 and view.history.opaque == 2
+            assert view.impact.status("c0") == "reopened" and view.summary()["selected"]["incomplete"] == 1
+            assert view.hidden == {shared.slots[hidden]}
+            assert {r["role"] for r in view.impact.explain("c0")} == {"evidence", "context"}
+            assert next(view.impact.explain("c0"))["withheld"]
+            kept = view.narrow(keep=view.impact.first)
+            assert kept.impact.status("c0") == "unknown"
+            refused(lambda: view.narrow(keep=view.hidden))
+            other = view.narrow(keep=[])
+        with inspect(disclosures=[more, more], evidence=shared.evidence(shared.slots)) as view:
+            assert view.impact.summary()["context_only"] == 1 and not view.hidden
+            assert view.narrow(keep=kept.keep).impact.status("c0") == "supported"
+        after = restored.check(kept.receipt(), expected=kept.pin, revealed=reveal)
+        assert after.status("private name") == "supported" and after.status("outside") == "reopened"
+        refused(lambda: shared.check(kept.receipt(), expected=kept.pin, revealed=shared.slots))
+        refused(lambda: shared.check(other.receipt(), expected=kept.pin, revealed=reveal))
+        refused(lambda: shared.export(reveal=["other"]))
+        refused(lambda: inspect(disclosures=[more], evidence=shared.evidence(reveal)))
+        refused(lambda: inspect(disclosures=[more.replace(b"source", b"changed")]))
+        refused(lambda: inspect(disclosures=[Review(h.fork(), protect=["outside"]).disclose([])]))
+        refused(lambda: inspect(Review(h.fork(), protect=shared.protect).export()))
+        data = json.loads(raw)
+        data["openings"].clear()
+        refused(lambda: inspect(_encode(data), evidence=shared.evidence(reveal)))
+        data["scope"]["changed"].clear()
+        refused(lambda: inspect(_encode(data)))
+        data["scope"]["outside"]["claims"] = False
+        refused(lambda: read(_encode(data), expected=sha256(_encode(data["scope"])).hexdigest()))
+        refused(lambda: Review(h.fork(), protect=[]))
+
+    # Two independent matches are needed. Withholding the first source
+    # prevents verifying the second target through its old prerequisites.
+    def file(key, parents):
+        return Node(key, parents, kind="artifact", sha256="a"*64)
+    steps = [Node("a"), Node("b"), file("x", ["a"]), file("y", ["b", "x"]),
+             Node("trial"), file("alt", ["trial"]), file("alt2", [])]
+    with History(steps, [Claim("ok", ["y"]), Claim("empty", [])], revision="test", binary=binary) as h:
+        forecast = h.fork(["a", "b"], replace={"x": "alt", "y": "alt2"})
+        shared = Review(forecast, protect=h.claims)
+        raw = shared.export(reveal=shared.slots.keys() - {"trial"})
+        with read(raw, expected=shared.pin, binary=binary) as view:
+            assert len(view.unverified) == 2 and not view.impact.transferred
+            assert view.impact.status("c0") == "reopened"
+            assert view.impact.summary()["incomplete"] == 2
+        with read(raw, expected=shared.pin, disclosures=[shared.disclose(["trial"])], binary=binary) as view:
+            assert not view.unverified and len(view.impact.transferred) == 2
+            assert view.impact.status("c0") == "supported" and view.impact.status("c1") == "unknown"
+            proposal = view.narrow(keep=[])
+            assert proposal.impact.status("c0") == "reopened" and not proposal.impact.replacements
+
+    # A caller can supply metadata identical to the placeholder. The opened
+    # set still belongs to the returned proposal, separately from its effects.
+    secret = Node("private", kind="undisclosed", basis="withheld", gap="withheld")
+    with History([secret], [Claim("x", [secret.id])], revision="duplicate", binary=binary) as h:
+        shared = Review(h.fork(), protect=h.claims)
+        with read(shared.export(), expected=shared.pin, binary=binary) as view:
+            reply = view.narrow(keep=[])
+            refused(lambda: shared.check(reply.receipt(), expected=reply.pin, revealed=[secret.id]))
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 2:
         check(sys.argv[1])
+        check_partition(sys.argv[1])
+        check_isolation(sys.argv[1])
+        check_sessions(sys.argv[1])
         check_plans(sys.argv[1])
+        check_study(sys.argv[1])
         check_choices(sys.argv[1])
+        check_arrivals(sys.argv[1])
+        check_outputs(sys.argv[1])
+        check_matching(sys.argv[1])
+        check_chained_choices(sys.argv[1])
+        check_sharing(sys.argv[1])
+        check_caps(sys.argv[1])
+        check_exported_limits(sys.argv[1])
+        check_order_inventory(sys.argv[1])
+        check_review_files(sys.argv[1])
+    elif sys.argv[1] == "fresh":
+        check_fresh(*sys.argv[2:])
+    elif sys.argv[1] == "context":
+        check_context(*sys.argv[2:])
     elif sys.argv[1] == "pick":
         check_pick(*sys.argv[2:])
     else:

@@ -9,6 +9,8 @@ use std::{
     path::{Component, Path, PathBuf}, time::{Duration, Instant},
 };
 
+mod snapshot;
+
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 /// Allocate a new record or participant ID. Keep it on transport retries.
@@ -99,19 +101,40 @@ impl Store {
 
     /// Read the standard view without initializing storage.
     pub fn read(root: &Path) -> Result<Self> {
-        Self::load(location(root, false)?, false)
+        Ok(Self::lock(location(root, false)?, false)?.indexed()?.0)
+    }
+
+    /// Read a fully checked archive for a custom projection. Release the
+    /// lock before returning and skip building the default view.
+    pub fn read_history(root: &Path) -> Result<History<Archive>> {
+        Self::lock(location(root, false)?, false)?.history()
     }
 
     /// Acquire exclusive access and reconcile any interrupted append.
     pub fn writer(root: &Path) -> Result<Self> {
-        Self::load(location(root, true)?, true)
+        Ok(Self::writer_with_history(root)?.0)
+    }
+
+    /// The pinned groups used to construct the writer's view, if the
+    /// stream already exists. Append still verifies the journal on disk.
+    pub fn writer_with_history(root: &Path) -> Result<(Self, Option<History<Archive>>)> {
+        Self::lock(location(root, true)?, true)?.indexed()
     }
 
     /// The directory name binds the stream. This also works on a private
     /// copy with the same name, without the original worktree or any VCS.
     pub fn offline(dir: PathBuf) -> Result<Self> {
+        Ok(Self::lock_copy(dir)?.indexed()?.0)
+    }
+
+    /// Verify a private archive without materializing the standard view.
+    pub fn offline_history(dir: PathBuf) -> Result<History<Archive>> {
+        Self::lock_copy(dir)?.history()
+    }
+
+    fn lock_copy(dir: PathBuf) -> Result<Self> {
         if !private(&dir, true)? { return Err("missing history directory".into()); }
-        let store = Self::load(dir, false)?;
+        let store = Self::lock(dir, false)?;
         if store.head.is_none() { return Err("missing journal".into()); }
         Ok(store)
     }
@@ -120,7 +143,9 @@ impl Store {
     pub fn view(&self) -> &View { self.index.state(0).unwrap() }
     pub fn count(&self) -> u64 { self.index.next_offset() }
 
-    fn load(dir: PathBuf, write: bool) -> Result<Self> {
+    // Only establishes privacy, exclusion and the intended head. Never
+    // expose this handle until history() has verified every frame.
+    fn lock(dir: PathBuf, write: bool) -> Result<Self> {
         let stream = dir.file_name().and_then(|p| p.to_str()).ok_or("missing stream ID")?.to_owned();
         let mut store = Self { writable: write, dir, stream, lock: None, head: None, index: Owner::new(Index, 1) };
         if !private(&store.dir, true)? { return Ok(store); }
@@ -156,8 +181,14 @@ impl Store {
             store.save(&tip)?;
         }
         store.head = Some(tip.head);
-        store.index = project(&store.history()?, Index)?;
         Ok(store)
+    }
+
+    fn indexed(mut self) -> Result<(Self, Option<History<Archive>>)> {
+        if self.head.is_none() { return Ok((self, None)); }
+        let history = self.history()?;
+        self.index = project(&history, Index)?;
+        Ok((self, Some(history)))
     }
 
     /// Recheck the journal at this exact head for an independent projection.
@@ -204,4 +235,34 @@ impl Store {
         let (writer, _) = writer.commit(first, &intent.pending)?;
         self.save(&Tip { head: writer.head().clone(), pending: vec![] })
     }
+}
+
+#[test]
+fn a_verified_archive_cannot_authorize_a_write_after_the_file_changes() {
+    use itl_standard::{Agent, Client, Fact, Source};
+    let dir = env::temp_dir().join(format!("itl-test-{}", fresh().unwrap()));
+    DirBuilder::new().mode(0o700).create(&dir).unwrap();
+    let session = |id| Record::new(Id(id), Source::Harness, Fact::Session {
+        agent: Agent { id: Id(1), client: Client::Other },
+    });
+    let open = || Store::lock(dir.clone(), true).unwrap().indexed().unwrap();
+    let (writer, archive) = open();
+    assert!(archive.is_none());
+    writer.append(vec![session(2)]).unwrap();
+    let (writer, archive) = open();
+    let archive = archive.unwrap();
+    assert_eq!(writer.count(), archive.head().next);
+    assert_eq!(writer.view(), project(&archive, Index).unwrap().state(0).unwrap());
+    let tip = fs::read(dir.join("tip")).unwrap();
+    let events = dir.join("events");
+    let mut bytes = fs::read(&events).unwrap();
+    bytes.pop();
+    fs::write(&events, &bytes).unwrap();
+    assert!(writer.history().is_err());
+    assert!(writer.append(vec![session(3)]).is_err());
+    assert_eq!(archive.groups().len(), 1);
+    assert_eq!(fs::read(&events).unwrap(), bytes);
+    assert_eq!(fs::read(dir.join("tip")).unwrap(), tip);
+    assert!(Store::offline_history(dir.clone()).is_err());
+    fs::remove_dir_all(dir).unwrap();
 }

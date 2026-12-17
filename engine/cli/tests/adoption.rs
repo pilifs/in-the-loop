@@ -1,7 +1,7 @@
 //! An ordinary project outside this checkout. No live agents or user Git config.
 use std::{
     collections::BTreeMap, fs, io::{BufRead, BufReader, Write},
-    os::unix::{fs::{symlink, PermissionsExt}, process::ExitStatusExt},
+    os::unix::{fs::{symlink, DirBuilderExt, PermissionsExt}, process::ExitStatusExt},
     path::{Path, PathBuf}, process::{Command, Output, Stdio},
 };
 use tempfile::TempDir;
@@ -159,6 +159,9 @@ fn recorder_failures_do_not_change_the_command_or_redirect_state_into_the_projec
     bytes.pop();
     fs::write(&events, &bytes).unwrap();
     assert!(!itl(&repo, &["replay"]).output().unwrap().status.success());
+    assert!(!itl(&repo, &["impact", "--head"]).output().unwrap().status.success());
+    assert!(!itl(&repo, &["impact", "--export", "--offline"]).arg(events.parent().unwrap())
+        .output().unwrap().status.success());
     assert_eq!(PathBuf::from(read(&repo, &["path"]).trim()).join("events"), events);
     let out = itl(&repo, &["run", "--", "echo", "ok"]).output().unwrap();
     assert!(String::from_utf8_lossy(&out.stderr).contains("capture gap"));
@@ -208,7 +211,14 @@ fn recording_reconciles_an_identical_lost_reply_before_accepting_more_work() {
     let intent = serde_json::json!({"head": before["head"], "pending": pending});
     fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
     assert!(!itl(&repo, &["replay"]).output().unwrap().status.success());
+    assert!(!itl(&repo, &["impact", "--head"]).output().unwrap().status.success());
+    let destination = repo.parent().unwrap().join("private copy");
+    fs::DirBuilder::new().mode(0o700).create(&destination).unwrap();
+    assert!(!itl(&repo, &["snapshot"]).arg(&destination).output().unwrap().status.success());
+    assert_eq!(fs::read_dir(&destination).unwrap().count(), 0);
+    assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), intent);
     assert!(read(&repo, &["link", &session_id]).contains("existing assertion"));
+    assert_eq!(read(&repo, &["impact", "--head"]).trim(), pin.sha256);
     assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), after);
     assert_eq!(read(&repo, &["why"]).matches("Operator assertion").count(), 1);
 }
@@ -237,6 +247,25 @@ fn replace_an_observed_output_without_reusing_the_old_review() {
                         .args(["--json", &setup]).args(args).output().unwrap());
         serde_json::from_str::<serde_json::Value>(&data).unwrap()
     };
+    let single = query(&["--protect", &test]);
+    let focus = &single["protection"];
+    assert_eq!(focus["experiments"]["minimum"], serde_json::json!([setup]));
+    assert_eq!(focus["experiments"]["gains"], serde_json::json!([[setup, 1]]));
+    assert_eq!(focus["outcomes"][0]["changes"], serde_json::json!([{"ids":[setup, test],"via":["bytes"]}]));
+    let both = query(&["--protect", &test, "--protect", &review, "--protect", &gap]);
+    let focus = &both["protection"];
+    assert_eq!(focus["experiments"]["minimum"], serde_json::Value::Null);
+    assert_eq!(focus["outcomes"][1]["bypass"], serde_json::json!({"ids":[setup, review],"via":["context"]}));
+    assert_eq!(focus["outcomes"][2]["gaps"], serde_json::json!([{"ids":[gap],"via":[]}]));
+    assert_eq!(focus["outcomes"][2]["status"], "unknown");
+    let matched = query(&["--protect", &test, "--replace", &other]);
+    assert_eq!(matched["protection"]["outcomes"][0]["status"], "supported");
+    assert!(matched["protection"].get("experiments").is_none());
+    assert!(read(&repo, &["impact", &setup, "--protect", &review]).contains("even with every offered file matched"));
+    for args in [vec![&setup[..], "--protect", &test, "--protect", &test],
+                 vec!["--head", "--protect", &test], vec!["--export", "--protect", &test]] {
+        assert!(!itl(&repo, &["impact"]).args(args).output().unwrap().status.success());
+    }
     let original = query(&[]);
     let candidate = query(&["--replace", &other]);
     assert_eq!(original["affected"], serde_json::json!([setup, test, review]));
@@ -267,8 +296,8 @@ fn later_evidence_restores_only_supported_parent_outcomes() {
         log.split_whitespace().skip_while(|&s| s != "invocation").nth(1).unwrap().to_string()
     };
     let setup = run(&["--output", "tracked", "--", "true"]);
-    let test = run(&["--input", &setup, "tracked", "--", "true"]);
-    let citation = run(&["--uses", &test, "--", "true"]);
+    let test = run(&["--input", &setup, "tracked", "--output", "tracked", "--", "true"]);
+    let citation = run(&["--input", &test, "tracked", "--", "true"]);
     let review = run(&["--uses", &setup, "--", "true"]);
     let gap = run(&["--instructions", "missing", "--uses", &test, "--", "true"]);
     let parent = read(&repo, &["impact", "--head"]);
@@ -279,6 +308,12 @@ fn later_evidence_restores_only_supported_parent_outcomes() {
     let other = run(&["--uses", &helper, "--output", "tracked", "--", "true"]);
     let head = read(&repo, &["impact", "--head"]);
     let query = ["impact", &setup, "--replace", &other, "--since", parent.trim(), "--json"];
+    let mut focus = query.to_vec();
+    focus.extend(["--protect", &citation]);
+    let restored: serde_json::Value = serde_json::from_str(&read(&repo, &focus)).unwrap();
+    assert_eq!(restored["protection"]["outcomes"][0]["status"], "supported");
+    *focus.last_mut().unwrap() = &other;
+    assert!(!itl(&repo, &focus).output().unwrap().status.success());
     let answer = read(&repo, &query);
     let trial: serde_json::Value = serde_json::from_str(&answer).unwrap();
     assert_eq!(trial["revision"], head.trim());
@@ -289,6 +324,25 @@ fn later_evidence_restores_only_supported_parent_outcomes() {
     assert_eq!(trial["trial"]["excluded_starts"], 2);
     assert_eq!(trial["affected"], serde_json::json!([setup, review]));
     assert_eq!(trial["incomplete"], serde_json::json!([gap]));
+    // The changed invocation and the output to check can differ.
+    let match_file = ["impact", &setup, "--match", &test, &other, "--since", parent.trim(),
+                      "--protect", &citation, "--json"];
+    let later: serde_json::Value = serde_json::from_str(&read(&repo, &match_file)).unwrap();
+    assert_eq!(later["trial"]["restored"], serde_json::json!([citation]));
+    assert_eq!(later["transferred"], serde_json::json!([[test, other]]));
+    assert_eq!(later["protection"]["outcomes"][0]["status"], "supported");
+    assert_eq!(later["first"], serde_json::json!([setup]));
+    assert_eq!(later["affected"], serde_json::json!([setup, test, review, gap]));
+    for bad in [vec!["--replace", &other], vec!["--match", &test, &other], vec!["--match", &helper, &other]] {
+        assert!(!itl(&repo, &match_file).args(bad).output().unwrap().status.success());
+    }
+    let two: serde_json::Value = serde_json::from_str(&read(&repo, &[
+        "impact", &setup, &test, "--match", &setup, &different, "--match", &test, &other,
+        "--since", parent.trim(), "--json"])).unwrap();
+    assert_eq!(two["different"], serde_json::json!([[setup, different]]));
+    assert_eq!(two["transferred"], serde_json::json!([[test, other]]));
+    assert_eq!(two["trial"]["evidence"], serde_json::json!([different, helper, other]));
+    assert_eq!(two["trial"]["restored"], serde_json::json!([citation]));
     let mismatch = read(&repo, &["impact", &setup, "--replace", &different, "--since", parent.trim()]);
     assert!(mismatch.contains("0 of 5") && mismatch.contains("different output"));
     for alt in [&contaminated, &setup, &helper] {
@@ -301,11 +355,12 @@ fn later_evidence_restores_only_supported_parent_outcomes() {
     let replay = |args: &[&str], at: &str| good(command(tmp.path(), env!("CARGO_BIN_EXE_itl"))
         .env("PATH", "").args(args).args(["--at", at, "--offline"]).arg(&dir).output().unwrap());
     assert_eq!(replay(&["impact", &setup, "--json"], parent.trim()), before);
+    assert_eq!(serde_json::from_str::<serde_json::Value>(&replay(&match_file, head.trim())).unwrap(), later);
     assert_eq!(replay(&query, head.trim()), answer);
     let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
     good(command(tmp.path(), "python3").args(["-E", "-s", "-B"]).arg(client)
         .arg(env!("CARGO_BIN_EXE_itl")).arg(&dir)
-        .args([parent.trim(), head.trim(), &setup, &other, &different]).output().unwrap());
+        .args([parent.trim(), head.trim(), &setup, &other, &different, &contaminated, &helper]).output().unwrap());
     assert_eq!(snapshot(&dir), snapshot_before);
 }
 
@@ -352,6 +407,18 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
         serde_json::from_str::<serde_json::Value>(&good(out)).unwrap()
     };
     for at in [&pending, &end] {
+        let current = query(at, &["--protect", &check]);
+        let evidence = &current["protection"]["evidence"];
+        assert_eq!(evidence.as_array().unwrap().len(), 5);
+        assert_eq!(evidence[0]["start_only"], true);
+        assert!(evidence[0].get("outcome").is_none() && evidence[0].get("sha256").is_none());
+        assert_eq!(evidence[0]["gap"], false);
+        assert_eq!(evidence[1]["sha256"].as_str().unwrap().len(), 64);
+        assert!(evidence[2].get("sha256").is_none());
+        assert_eq!(evidence[3]["pick"], chosen["pick"]);
+        assert_eq!(evidence[4]["inputs"], serde_json::json!([stable]));
+        assert_eq!(current["protection"]["outcomes"][0]["status"], "supported");
+        assert!(current["protection"].get("experiments").is_none());
         let answer = query(at, &["--order", "listed"]);
         assert_eq!(answer["total"], 6);
         assert_eq!(answer["first"], serde_json::json!([stable]));
@@ -369,6 +436,69 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
         .args(["pick", env!("CARGO_BIN_EXE_itl")]).arg(&dir)
         .args([stable, waiting, pending.trim(), end.trim()]).output().unwrap());
     assert_eq!(snapshot(&dir), frozen);
+
+    // Both candidates for the next decision relied on the first
+    // selection's bytes. Matching those bytes enables a second match.
+    let a = run(&["--input", stable, "tracked", "--output", "tracked", "--", "true"]);
+    let b = run(&["--input", stable, "tracked", "--output", "tracked", "--", "true"]);
+    let next = read(&repo, &["pick", &b, &a]);
+    let consumer = run(&["--input", next.trim(), "tracked", "--", "true"]);
+    let open = run(&["--uses", next.trim(), "--", "true"]);
+    let head = read(&repo, &["impact", "--head"]);
+    let chained = query(&head, &["--order", "listed"]);
+    assert_eq!(chained["affected"], serde_json::json!([stable, review, next.trim(), open]));
+    assert_eq!(chained["retained"], serde_json::json!([check, a, b, consumer]));
+    assert_eq!(chained["transferred"].as_array().unwrap().len(), 2);
+    assert_eq!(chained["picks"][1]["proposed"], b);
+}
+
+#[test]
+fn waiting_for_one_choice_stops_before_the_next_success() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let blocked = |file| {
+        let id = read(&repo, &["id"]).trim().to_owned();
+        let mut child = itl(&repo, &["run", "--once", &id, "--output", file, "--", "sh", "-c", "read x"])
+            .stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        let mut note = String::new();
+        BufReader::new(child.stderr.take().unwrap()).read_line(&mut note).unwrap();
+        assert!(note.contains(&id));
+        (child, id)
+    };
+    let (mut slow, last) = blocked("untracked");
+    let (mut fast, target) = blocked("tracked");
+    let id = || read(&repo, &["id"]).trim().to_owned();
+    let (first, check, review) = (id(), id(), id());
+    read(&repo, &["run", "--once", &first, "--output", "tracked", "--", "true"]);
+    let recorded = read(&repo, &["pick", &last, &target, &first, "--order", "listed"]);
+    let key = recorded.trim();
+    read(&repo, &["run", "--once", &check, "--input", key, "tracked", "--", "true"]);
+    read(&repo, &["run", "--once", &review, "--uses", key, "--", "true"]);
+    let query = |args: &[&str]| {
+        let raw = good(itl(&repo, &["impact", "--json"]).args(args).output().unwrap());
+        serde_json::from_str::<serde_json::Value>(&raw).unwrap()
+    };
+    let wait = ["--wait", key, &target];
+    assert_eq!(query(&wait)["picks"][0]["status"], "unknown");
+    fast.stdin.take().unwrap().write_all(b"go\n").unwrap();
+    assert!(fast.wait().unwrap().success());
+    let one = query(&wait);
+    assert_eq!(one["transferred"], serde_json::json!([[key, target]]));
+    assert_eq!(one["affected"], serde_json::json!([key, review]));
+    assert_eq!(one["incomplete"], serde_json::json!([last]));
+    assert_eq!(query(&["--wait-all"])["picks"][0]["status"], "unknown");
+    slow.stdin.take().unwrap().write_all(b"go\n").unwrap();
+    assert!(slow.wait().unwrap().success());
+    let again = query(&wait);
+    assert_eq!(again["picks"], one["picks"]);
+    assert_eq!(again["incomplete"], serde_json::json!([]));
+    assert_eq!(again["retained"], serde_json::json!([check]));
+    let all = query(&["--wait-all"]);
+    assert_eq!(all["different"], serde_json::json!([[key, last]]));
+    assert_eq!(all["affected"], serde_json::json!([key, check, review]));
+    assert_eq!(query(&["--wait-all", "--order", "earliest"])["affected"], serde_json::json!([]));
+    assert!(!itl(&repo, &["impact", "--wait", key, &first]).output().unwrap().status.success());
+    assert!(!itl(&repo, &["impact", "--wait", key, &target, "--wait-all"]).output().unwrap().status.success());
 }
 
 #[test]
@@ -401,11 +531,29 @@ fn one_instruction_edit_finds_all_matching_starts_at_the_selected_head() {
     assert_eq!(answer["first"], serde_json::json!([first]));
     assert_eq!(answer["affected"], serde_json::json!([first, second, check, pick.trim(), review]));
     assert_eq!(answer["incomplete"], serde_json::json!([gap]));
+    let focus = ["impact", "--instructions", "AGENTS.md", "--protect", &review, "--protect", &check, "--json"];
+    let focused: serde_json::Value = serde_json::from_str(&read(&repo, &focus)).unwrap();
+    let goals = &focused["protection"]["outcomes"];
+    assert_eq!(goals[0]["changes"], serde_json::json!([{"ids":[first, second, pick.trim(), review],"via":["context","candidate","context"]}]));
+    assert_eq!(goals[0]["bypass"], serde_json::json!({"ids":[second, pick.trim(), review],"via":["candidate","context"]}));
+    assert_eq!(focused["protection"]["experiments"]["gains"], serde_json::json!([[first, 1]]));
     assert!(read(&repo, &query).contains("matched 2 of 6 starts"));
     assert!(!read(&repo, &["impact", "--export"]).contains("instructions"));
     fs::write(&file, "different").unwrap();
     assert!(read(&repo, &query).contains("No matching edit"));
+    assert!(!itl(&repo, &focus).output().unwrap().status.success());
     let latest = run(&["--instructions", "AGENTS.md"]);
+    let producer = run(&["--instructions", "untracked", "--output", "tracked"]);
+    let peer = run(&["--input", &producer, "tracked"]);
+    let cut = read(&repo, &["impact", "--head"]);
+    let alternate = run(&["--output", "tracked"]);
+    let result: serde_json::Value = serde_json::from_str(&read(&repo, &[
+        "impact", "--instructions-of", &first, "--match", &first, &alternate,
+        "--match", &producer, &alternate, "--since", cut.trim(), "--json"])).unwrap();
+    assert_eq!(result["instructions"]["matched"], serde_json::json!([first, second, producer]));
+    assert_eq!(result["instructions"]["unobserved"], 4);
+    assert_eq!(result["trial"]["restored"], serde_json::json!([check, peer]));
+    assert_eq!(result["trial"]["evidence"], serde_json::json!([alternate]));
     let dir = read(&repo, &["path"]);
     let replay = |id: &str| command(tmp.path(), env!("CARGO_BIN_EXE_itl")).env("PATH", "")
         .args(["impact", "--offline", dir.trim(), "--at", parent.trim(), "--instructions-of", id, "--json"])
@@ -417,4 +565,309 @@ fn one_instruction_edit_finds_all_matching_starts_at_the_selected_head() {
     }
     symlink("AGENTS.md", repo.join("link")).unwrap();
     assert!(!itl(&repo, &["impact", "--instructions", "link"]).output().unwrap().status.success());
+}
+
+#[test]
+fn a_reserved_launch_survives_races_lost_receipts_and_recording_failure() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use itl_engine::journal::{history, Head};
+    use itl_standard::Archive;
+    let (tmp, repo) = dirty();
+    let id = good(command(tmp.path(), env!("CARGO_BIN_EXE_itl")).env("PATH", "").arg("id").output().unwrap());
+    let id = id.trim();
+    assert_eq!(id.len(), 32);
+    let mut first = itl(&repo, &["run", "--once", id, "--", "sh", "-c",
+        "echo first >> calls; echo running; read x; exit 17"])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut ready = String::new();
+    BufReader::new(first.stdout.take().unwrap()).read_line(&mut ready).unwrap();
+    assert_eq!(ready, "running\n");
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let tip = dir.join("tip");
+    let before: serde_json::Value = serde_json::from_slice(&fs::read(&tip).unwrap()).unwrap();
+    let retry = |key: &str| {
+        let out = itl(&repo, &["run", "--once", key, "--", "sh", "-c", "echo repeated >> calls"])
+            .output().unwrap();
+        assert_eq!(out.status.code(), Some(2));
+        assert!(out.stdout.is_empty());
+        String::from_utf8(out.stderr).unwrap()
+    };
+    assert!(retry(id).contains("completion unknown"));
+    assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), before);
+    first.stdin.take().unwrap().write_all(b"done\n").unwrap();
+    let completed = first.wait_with_output().unwrap();
+    assert_eq!(completed.status.code(), Some(17));
+
+    // The completion committed, but its writer did not clear the pending tip.
+    let after: serde_json::Value = serde_json::from_slice(&fs::read(&tip).unwrap()).unwrap();
+    let pin: Head = serde_json::from_value(after["head"].clone()).unwrap();
+    let identity = Archive::identity(dir.file_name().unwrap().to_str().unwrap());
+    let saved = history(fs::File::open(dir.join("events")).unwrap(), identity, Archive, &pin).unwrap();
+    let pending = saved.groups().last().unwrap().0;
+    let intent = serde_json::json!({"head": before["head"], "pending": pending});
+    fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
+    assert!(retry(id).contains("Exit(17)"));
+    assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), after);
+    assert!(retry(&session(&completed)).contains("different kind"));
+    // A pending start with no frame can be recovered before any process
+    // had the chance to launch. That uncertainty must also block a retry.
+    use itl_standard::{Fact, Record, Source};
+    let uncertain = read(&repo, &["id"]);
+    let start = Record::new(uncertain.trim().parse().unwrap(), Source::Harness, Fact::Started {
+        session: session(&completed).parse().unwrap(), at_ms: 1, base: None, instructions: None,
+    });
+    let intent = serde_json::json!({"head": after["head"], "pending": [itl_engine::Event { run: 0, input: start }]});
+    fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
+    assert!(retry(uncertain.trim()).contains("completion unknown"));
+    assert!(retry(uncertain.trim()).contains("completion unknown"));
+    let failed = read(&repo, &["id"]);
+    let launch = itl(&repo, &["run", "--once", failed.trim(), "--", "/missing-itl-command"]).output().unwrap();
+    assert_eq!(launch.status.code(), Some(127));
+    assert!(retry(failed.trim()).contains("LaunchFailed"));
+    let next = read(&repo, &["id"]);
+    read(&repo, &["run", "--once", next.trim(), "--uses", id, "--", "true"]);
+    assert!(read(&repo, &["impact", id]).contains(next.trim()));
+    assert!(retry(next.trim()).contains("Exit(0)"));
+    let blocked = itl(&repo, &["run", "--once", read(&repo, &["id"]).trim(), "--", "sh", "-c", "echo again >> calls"])
+        .env("XDG_STATE_HOME", &repo).output().unwrap();
+    assert_eq!(blocked.status.code(), Some(2));
+    assert_eq!(fs::read_to_string(repo.join("calls")).unwrap(), "first\n");
+}
+
+#[test]
+fn completion_stays_with_its_own_journal_if_a_worktree_is_replaced() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let id = read(&repo, &["id"]);
+    let id = id.trim();
+    let start = || {
+        let mut child = itl(&repo, &["run", "--once", id, "--", "sh", "-c", "echo ready; read x"])
+            .stdout(Stdio::piped()).stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        let mut ready = String::new();
+        BufReader::new(child.stdout.take().unwrap()).read_line(&mut ready).unwrap();
+        assert_eq!(ready, "ready\n");
+        child
+    };
+    let mut old = start();
+    let first_dir = read(&repo, &["path"]);
+    fs::rename(repo.join(".git"), tmp.path().join("original")).unwrap();
+    git(&repo, &["init", "-q", "-b", "main"]);
+    let mut new = start();
+    assert_ne!(first_dir, read(&repo, &["path"]));
+    old.stdin.take().unwrap().write_all(b"done\n").unwrap();
+    let out = old.wait_with_output().unwrap();
+    assert!(out.status.success());
+    assert!(String::from_utf8(out.stderr).unwrap().contains("completion unconfirmed"));
+    assert!(read(&repo, &["replay"]).contains("completion unknown"));
+    new.stdin.take().unwrap().write_all(b"done\n").unwrap();
+    assert!(new.wait().unwrap().success());
+    assert!(read(&repo, &["replay"]).contains("Exit(0)"));
+    assert!(read(&repo, &["replay", first_dir.trim()]).contains("completion unknown"));
+}
+
+#[test]
+fn a_declared_conversation_survives_a_pick_a_split_and_a_later_trial() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let id = || read(&repo, &["id"]).trim().to_owned();
+    let a = id();
+    let mut child = itl(&repo, &["run", "--once", &a, "--", "sh", "-c", "read x"])
+        .stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut note = String::new();
+    BufReader::new(child.stderr.take().unwrap()).read_line(&mut note).unwrap();
+    assert!(note.contains(&a));
+    let pick = id();
+    assert_eq!(itl(&repo, &["pick", &a, "--id", &pick]).output().unwrap().status.code(), Some(1));
+    let pending = read(&repo, &["impact", "--head"]);
+    for parent in [a.as_str(), pick.trim(), &id()] {
+        let denied = itl(&repo, &["run", "--context-from", parent, "--", "touch", "unexpected"]).output().unwrap();
+        assert_eq!(denied.status.code(), Some(2));
+    }
+    assert!(!repo.join("unexpected").exists());
+    assert_eq!(read(&repo, &["impact", "--head"]), pending);
+    child.stdin.take().unwrap().write_all(b"done\n").unwrap();
+    assert!(child.wait().unwrap().success());
+    let [b, c, mixed, file, trial] = [(); 5].map(|_| id());
+    read(&repo, &["run", "--once", &b, "--context-from", &a, "--output", "tracked", "--", "true"]);
+    read(&repo, &["run", "--once", &c, "--context-from", &b, "--output", "tracked", "--", "true"]);
+    read(&repo, &["run", "--once", &mixed, "--uses", &b, "--context-from", &b, "--", "true"]);
+    read(&repo, &["run", "--once", &file, "--context-from", &b, "--input", &b, "tracked", "--", "true"]);
+    let parent = read(&repo, &["impact", "--head"]);
+    read(&repo, &["run", "--once", &trial, "--context-from", &a, "--output", "tracked", "--", "true"]);
+    let data = read(&repo, &["impact", &a, "--protect", &mixed, "--json"]);
+    let value = serde_json::from_str::<serde_json::Value>(&data).unwrap();
+    assert_eq!(value["protection"]["outcomes"][0]["changes"][0]["via"],
+               serde_json::json!(["conversation", "conversation+uses"]));
+    let isolate = |target: &str| {
+        let json = read(&repo, &["impact", &b, "--at", parent.trim(), "--protect", target, "--json"]);
+        serde_json::from_str::<serde_json::Value>(&json).unwrap()["protection"]["isolation"].clone()
+    };
+    let plan = isolate(&c);
+    assert_eq!(plan["minimum"], serde_json::json!([c]));
+    assert_eq!(plan["adoption"], serde_json::json!([c]));
+    assert_eq!(plan["exposed"], serde_json::json!([b, mixed, file]));
+    assert_eq!(isolate(&file)["bypass"]["via"], serde_json::json!(["bytes"]));
+    assert_eq!(isolate(&mixed)["bypass"]["via"], serde_json::json!(["conversation+uses"]));
+    let data = read(&repo, &["impact", "--protect", &mixed, "--json"]);
+    let value = serde_json::from_str::<serde_json::Value>(&data).unwrap();
+    assert_eq!(value["protection"]["evidence"][2]["conversation"],
+               serde_json::json!({"previous":b, "also_used":true}));
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
+    good(command(tmp.path(), "/usr/bin/python3").env("PATH", "").args(["-E", "-s", "-B"]).arg(client)
+        .args(["context", env!("CARGO_BIN_EXE_itl")]).arg(dir)
+        .args([parent.trim(), &a, &b, &c, &mixed, &file, &trial]).output().unwrap());
+}
+
+#[test]
+fn fresh_starts_check_actual_inputs_before_using_equal_files() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let run = |options: &[&str]| {
+        let id = read(&repo, &["id"]).trim().to_owned();
+        good(itl(&repo, &["run", "--once", &id]).args(options).args(["--", "true"]).output().unwrap());
+        id
+    };
+    let packet = run(&["--output", "tracked"]);
+    let edit = run(&["--input", &packet, "tracked"]);
+    let data = run(&["--output", "tracked"]);
+    let a = run(&["--context-from", &edit, "--input", &data, "tracked", "--uses", &data,
+                  "--instructions", "untracked", "--output", "tracked"]);
+    let b = run(&["--context-from", &edit, "--input", &a, "tracked", "--output", "tracked"]);
+    let first = run(&["--input", &a, "tracked"]);
+    let second = run(&["--input", &b, "tracked"]);
+    let parent = read(&repo, &["impact", "--head"]);
+    let parent = parent.trim();
+    let again = |producer: &str, file: &str| run(&["--input", producer, "tracked", "--output", file]);
+    let retry = |instructions: &str| run(&["--uses", &data, "--input", &data, "tracked",
+                                           "--instructions", instructions, "--output", "tracked"]);
+    let given = run(&["--input", &packet, "tracked", "--input", &data, "tracked", "--uses", &data,
+                      "--instructions", "untracked", "--output", "tracked"]);
+    let good_a = retry("untracked");
+    let good_b = again(&good_a, "tracked");
+    let diff_b = again(&good_a, "untracked");
+    let bad_a = retry("tracked");
+    let bad_b = again(&bad_a, "tracked");
+    let stale_b = again(&a, "tracked");
+    let gap_b = run(&["--input", &good_a, "untracked", "--output", "tracked"]);
+    let continued = run(&["--context-from", &data, "--input", &data, "tracked",
+                          "--instructions", "untracked", "--output", "tracked"]);
+    let failed = read(&repo, &["id"]).trim().to_owned();
+    let launch = itl(&repo, &["run", "--once", &failed, "--input", &good_a, "tracked",
+                             "--", "./missing"]).output().unwrap();
+    assert_eq!(launch.status.code(), Some(127));
+    for opts in [vec!["--fresh", &a, &good_a], vec!["--since", parent, "--fresh", &data, &good_a],
+                 vec!["--since", parent, "--fresh", &a, &good_a, "--fresh", &b, &good_a],
+                 vec!["--since", parent, "--fresh", &a, &good_a, "--fresh", &a, &good_b],
+                 vec!["--since", parent, "--fresh", &a, &good_a, "--match", &b, &good_b]] {
+        assert!(!itl(&repo, &["impact", &edit]).args(opts).output().unwrap().status.success());
+    }
+    let text = read(&repo, &["impact", &edit, "--fresh", &a, &good_a, "--since", parent, "--protect", &first]);
+    assert!(text.contains("declarations match") && text.contains("instructions same") && text.contains("restored"));
+    let example = read(&repo, &["impact", &edit, "--protect", &first, "--at", parent]);
+    assert!(example.contains(&format!("--since {parent}")) && example.contains(&format!("--handoff {a} {packet}")));
+    let proposed = read(&repo, &["impact", &edit, "--protect", &first, "--at", parent, "--json"]);
+    let proposal: serde_json::Value = serde_json::from_str(&proposed).unwrap();
+    assert_eq!(proposal["protection"]["isolation"]["handoffs"][&a], serde_json::json!({"count":1,"example":packet}));
+    let offer = |change: &str, turn: &str, source: &str| itl(&repo, &["impact", change, "--since", parent,
+        "--fresh", turn, &given, "--handoff", turn, source]).output().unwrap();
+    assert!(good(offer(&edit, &a, &packet)).contains("declarations match"));
+    assert!(!offer(&packet, &a, &packet).status.success());
+    assert!(!offer(&edit, &a, &data).status.success());
+    assert!(!offer(&edit, &b, &data).status.success());
+    assert!(!offer(&edit, &b, &good_a).status.success());
+    let before = read(&repo, &["impact", "--head"]);
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
+    good(command(tmp.path(), "/usr/bin/python3").env("PATH", "").args(["-E", "-s", "-B"]).arg(client)
+        .args(["fresh", env!("CARGO_BIN_EXE_itl")]).arg(dir)
+        .args([parent, before.trim(), &edit, &data, &a, &b, &first, &second, &good_a, &good_b, &diff_b,
+               &bad_a, &bad_b, &stale_b, &gap_b, &continued, &failed, &packet, &given]).output().unwrap());
+    assert_eq!(before, read(&repo, &["impact", "--head"]));
+}
+
+#[test]
+fn snapshot_preserves_one_private_trial_without_collecting_other_files() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let before = snapshot(&repo);
+    let destination = tmp.path().join("private copy");
+    fs::DirBuilder::new().mode(0o700).create(&destination).unwrap();
+    let setup = read(&repo, &["id"]);
+    let alternative = read(&repo, &["id"]);
+    let capture = |id: &str| {
+        read(&repo, &["run", "--once", id.trim(), "--output", "tracked", "--", "true"]);
+    };
+    capture(&setup);
+    read(&repo, &["run", "--input", setup.trim(), "tracked", "--", "true"]);
+    let parent = read(&repo, &["impact", "--head"]);
+    capture(&alternative);
+    let head = read(&repo, &["impact", "--head"]);
+    let query = ["impact", setup.trim(), "--replace", alternative.trim(), "--since", parent.trim(), "--json"];
+    let trial = read(&repo, &query);
+    let original = PathBuf::from(read(&repo, &["path"]).trim());
+    fs::write(original.join("unrelated"), "leave this behind").unwrap();
+    let archive = snapshot(&original);
+    let save = |pin: &str| itl(&repo, &["snapshot"]).arg(&destination).args(["--at", pin.trim()])
+        .env("PATH", "").output().unwrap();
+    assert!(!save(&parent).status.success());
+    assert_eq!(fs::read_dir(&destination).unwrap().count(), 0);
+    let saved = save(&head);
+    assert!(String::from_utf8_lossy(&saved.stderr).contains(head.trim()));
+    let copy = PathBuf::from(good(saved).trim());
+    assert_eq!(copy, destination.join(original.file_name().unwrap()));
+    assert_eq!(fs::read_dir(&destination).unwrap().count(), 1);
+    assert_eq!(fs::read_dir(&copy).unwrap().count(), 2);
+    assert_eq!(copy.metadata().unwrap().permissions().mode() & 0o077, 0);
+    for name in ["events", "tip"] {
+        let file = copy.join(name);
+        assert_eq!(file.metadata().unwrap().permissions().mode() & 0o077, 0);
+        assert_eq!(fs::read(file).unwrap(), fs::read(original.join(name)).unwrap());
+    }
+    assert_eq!(snapshot(&original), archive);
+    read(&repo, &["run", "--", "true"]);
+    let offline = |args: &[&str]| good(itl(tmp.path(), args).arg("--offline").arg(&copy)
+        .env("PATH", "").output().unwrap());
+    assert_eq!(offline(&["impact", "--head"]), head);
+    assert_eq!(offline(&query), trial);
+    assert_eq!(snapshot(&repo), before);
+}
+
+#[test]
+fn snapshot_refuses_redirected_or_occupied_destinations_and_damaged_sources() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let destination = tmp.path().join("copy");
+    fs::DirBuilder::new().mode(0o700).create(&destination).unwrap();
+    let save = |path: &Path| itl(&repo, &["snapshot"]).arg(path).output().unwrap();
+    assert!(!save(&destination).status.success());
+    read(&repo, &["run", "--", "true"]);
+    let original = PathBuf::from(read(&repo, &["path"]).trim());
+    let inside = repo.join("private");
+    fs::DirBuilder::new().mode(0o700).create(&inside).unwrap();
+    let alias = tmp.path().join("alias");
+    symlink(tmp.path(), &alias).unwrap();
+    let open = tmp.path().join("open");
+    fs::create_dir(&open).unwrap();
+    fs::set_permissions(&open, fs::Permissions::from_mode(0o755)).unwrap();
+    for path in [&inside, &alias.join("copy"), &open, &original, &tmp.path().join("missing")] {
+        assert!(!save(path).status.success());
+    }
+    let target = destination.join(original.file_name().unwrap());
+    fs::create_dir(&target).unwrap();
+    assert!(!save(&destination).status.success());
+    assert_eq!(fs::read_dir(&target).unwrap().count(), 0);
+    fs::remove_dir(&target).unwrap();
+    symlink(&inside, &target).unwrap();
+    assert!(!save(&destination).status.success());
+    assert!(target.is_symlink());
+    assert_eq!(fs::read_dir(&inside).unwrap().count(), 0);
+    fs::remove_file(&target).unwrap();
+    let events = original.join("events");
+    let mut bytes = fs::read(&events).unwrap();
+    bytes.pop();
+    fs::write(&events, &bytes).unwrap();
+    assert!(!save(&destination).status.success());
+    assert_eq!(fs::read(&events).unwrap(), bytes);
+    assert_eq!(fs::read_dir(&destination).unwrap().count(), 0);
 }

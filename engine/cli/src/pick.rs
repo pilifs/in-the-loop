@@ -32,8 +32,8 @@ pub fn run(args: &[&str]) -> Result<i32> {
     let id = id.map(Ok).unwrap_or_else(fresh)?;
     let rule = rule.unwrap_or(Order::Earliest);
     let cwd = env::current_dir()?;
-    let store = Store::writer(cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?)?;
-    let history = Workflow::read(&store.history()?)?;
+    let (store, archive) = Store::writer_with_history(cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?)?;
+    let history = Workflow::read(&archive.ok_or("no recorded history")?)?;
     let pick = if store.view().record(id).is_some() {
         // A caller can reconcile an uncertain acknowledgement after more
         // results arrived. It must keep the original candidate list and rule.

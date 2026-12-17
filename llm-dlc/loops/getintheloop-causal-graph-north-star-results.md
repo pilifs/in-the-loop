@@ -57,6 +57,8 @@ The histories use recorded source matches for ten or nineteen commits outside th
 Replaying the private comparison in a separate process outside the checkout required only the installed binary, the Python module and the data.
 The independent topological pass checks graph semantics. It does not authenticate the capture.
 
+The following files describe the initial export. The later [limit comparison](#which-seven-conclusions-would-we-reconsider) adds a view and changes the page digest.
+
 | File | SHA-256 |
 |---|---|
 | `review.html` | `04bc7c6a9bcf00fc6c3a058019c09a8f4d4f283a8b49a06fdead4547882f14ce` |
@@ -261,3 +263,557 @@ The other run retained its link.
 The growing Rust index agreed with full replay and with Python before and after the arrival.
 A rejected suffix containing the same observation followed by a duplicate changed no answer.
 These checks used generated observations and controlled launch labels. They activated no live collection.
+
+## How much of a question must a teammate see?
+
+The [scoped reader](../../engine/python/README.md#send-one-question-without-sending-your-history) kept the nine Pulsar links and their 62 required observations from the December publication history.
+It left out 4,153 unrelated observations and 1,012 other linked claims. Another 260 questions lacked links in the original inventory.
+The packet exposed the dependency graph, edit and roles, with numbered positions in place of names.
+One measurement remained hidden. Its metadata and hash were absent from the packet.
+The 17,783-byte packet and a separate question pin sufficed to identify all nine reopenings through context.
+All nine were also incomplete. Keeping the original effort left nine unknown.
+A 319-byte opening restored the second measurement. Now the original effort supported all nine.
+The proposed effort change still reopened all nine through context alone.
+
+The complete publication inventory occupied 1,439,313 bytes. A separate 274-byte reply identified the exception and the disclosed view.
+Over eleven local repetitions the median time to prepare and check the projection was 4.85 ms.
+Opening the limited view and checking the proposal took 1.69 ms, computing the exception 0.09 ms and checking it against both inventories 2.47 ms.
+The full history was already open. These checks authenticate openings relative to the chosen pin.
+They cannot establish the original capture, completeness of the declared graph, or anonymity from topology and metadata.
+
+## Why two first changes need four exceptions
+
+The original budget proposal changed 1,376 requests and reopened two of six linked refutations.
+A separate 6,216-byte review contained all 17 observations required by the six.
+Keeping the two first requests unchanged uncovered two later edits. Both refutations still needed support.
+Keeping all four unchanged restored them. Replaying the returned exceptions against the full parent left 1,372 changed requests and 435 reopened conclusions.
+
+A future rule using only purpose and estimated duration cannot distinguish those four from 351 other edits.
+Keeping three entire groups on their original budgets left 1,021 changes and 375 reopened conclusions.
+Ten known passing jobs still crossed tighter deadlines.
+Protecting those passes as well left 890 changes and the same 375 reopenings.
+These occurrence-level exceptions and rule-level checks use the 1,949 eligible changed requests of the original time proposal.
+Only the 1,376 selected for this comparison may change.
+
+## Which seven conclusions would we reconsider?
+
+Open **Set a limit** in the [factory export](../../engine/python/README.md#compare-the-factory-policies).
+Hold the six refutations and the passing-job protections fixed. Vary the maximum number of distinct linked conclusions that the edit may reopen.
+The [solver](../../engine/src/dependencies/limits.rs) maximizes edited requests over whole groups, breaking ties toward fewer reopened claims.
+Retaining more edits can move all the affected work to other projects.
+
+| Limit | Changed requests | Linked conclusions reopened | Linked conclusions supported |
+|---:|---:|---:|---:|
+| 0 | 656 | 0 | 1,059 |
+| 6 | 685 | 6 | 1,053 |
+| 7 | 724 | 7 | 1,052 |
+| 100 | 814 | 92 | 967 |
+| 375 | 890 | 375 | 684 |
+
+At six, three Commons CLI #443 and three JUnit #6046 questions reopened.
+At seven, the best rule restored those six and reopened seven Tika #3543 questions.
+It stopped changing build jobs estimated at 720 seconds and tests estimated at 120 seconds.
+It started changing resolution and test jobs estimated at 5,400 seconds. The net increase was 39 edits.
+The optimum at six cannot win at any linear price per reopened claim.
+It would need a price no higher than 2 to beat the point at three and at least 39 to beat the point at seven.
+
+The December export checked all 58 improving choices against 4,031 historical jobs and all linked questions.
+A separate execution of locally regenerated guards matched 216,050 comparable budget inputs across those choices and 18,281 additional controls.
+The two factory readers wrote identical exports. The [offline reader](../../engine/python/replay_limits.py) checked the graph against policy inventory `37df17e2dda557444103fe2fed64f3259d5339bcfb524526192834311d7dd528`.
+It treated all received source as data.
+The export still has 306 jobs without comparable budgets and 222 unlinked questions.
+Every changed request awaits a new outcome. No time savings, proof, or permission to act follows from the optimization.
+
+On a prepared local export, median restore and open over eleven repetitions took 38.86 ms.
+The first verified proposal took 1.38 ms and the checked seven-claim plan including receipt comparison another 6.24 ms.
+A separate replay of all 58 points including restore took 420 ms.
+For 10,000 independent groups and claims, opening took 43 ms and the median of five plans with a cap of 6,000 including receipt generation took 99 ms.
+The graph-only Rust tests compared all subsets for 128 small inputs at seven limits. A separate generated comparison checked 800 proposals against all group subsets.
+These measurements exclude installation, Git reconstruction, page generation and worker execution.
+
+## Rechecking the attempt explanations
+
+The [updated reader](../../engine/python/review_order.py) binds the inputs behind the timing display and the citation links to history `399daa8827bd230d84e4b94e339a53048a6f2b6d762df358efe22e4968eb6610`.
+The graph has 67 timing claims and six citation claims. Its denominator is 73.
+The previous projection also counted 254 excluded PR reports as omitted claims. The reader now reports those separately.
+Three finishes occurred before the selected submission, on jsoup #2595, jsoup #2615 and Resilience4j #2510.
+All three were already missing execution files. No negative duration counts as evidence.
+The comparison still has 62 agreements and five unknown timing outcomes.
+The checks reject a swapped receipt, a substituted count, a changed metric or a changed compatibility statement.
+
+## Can a caller revisit one local launch without repeating it?
+
+The [instruction query](../../engine/cli/README.md#what-would-changing-these-instructions-disturb) on a disposable install matched starts under two different file names.
+Changing the file left no current match. Selecting an earlier invocation reproduced the same comparison from the original journal with an empty executable search path.
+The query identifies matching prelaunch bytes. It cannot establish which instructions reached an agent.
+
+A new test of [one-use invocation IDs](../../engine/cli/README.md#give-an-attempt-a-name-before-launch) submitted 24 local calls for the same handle from eight concurrent callers.
+One child emitted a line to stdout and appended one line to a file. The other 23 calls declined to launch.
+After a file consumer and a context consumer ran, another retry left the journal head unchanged.
+Editing the instructions reached all three starts. A later independent observation of the same output restored only the file consumer.
+
+The [adoption tests](../../engine/cli/tests/adoption.rs) include a pending start recovered before any child launched and a completed frame recovered after a lost acknowledgement.
+Both blocked a new launch. Replacing a test worktree while a child ran gave it a separate journal.
+The original completion stayed unconfirmed and could not fill a start in the replacement journal, even under the same ID.
+These checks cover cooperating processes on one host. A lost journal, a different state directory or a different host can admit a second launch.
+The destination still owns reconciliation of external actions.
+
+## Could we have waited for another result?
+
+In a [local review](../../engine/cli/README.md#what-if-we-waited), two overlapping commands were pending when the first eligible result was selected.
+One later command consumed the selected bytes, another consumed the selection identity.
+At the first pin, waiting for either pending result had no established answer.
+At the second pin, waiting for the middle result changed the selection and retained the file check.
+At the last pin the same question still gave that answer. Waiting for both instead switched to different bytes and reopened both consumers.
+Waiting for both under earliest priority kept all six outcomes supported.
+A separate process replayed a copied journal with an empty executable search path.
+The CLI and Python agreed on every choice and affected set in the nine comparisons.
+
+A second exercise used 5,000 generated choices with 36,353 input nodes and 13,642 late completions.
+A scalar check of candidate order, ties and the completion cut agreed on every proposed decision.
+In one local release run the inventory took 263 ms to construct and open from prepared records.
+The complete comparison including the independent check took 360 ms. Generating and replaying its receipt took another 468 ms.
+This exercise timed the complete comparison as one batch. It did not stream the first difference or run any workers.
+The [regressions](../../engine/python/check_queries.py) also withhold a late receipt, contradict a completion's prerequisites and substitute a wait with the same winner.
+A wait holds completions fixed. The timing of downstream work under a delayed decision remains unknown.
+
+## When would waiting change an assessment?
+
+The [replay](../../engine/python/README.md#which-attempt-came-first-in-a-project-review) uses the same 153 attempts across 67 multi-attempt PR assessments.
+It freezes the candidate list at the first worker finish or first collection and includes only attempts started by then.
+Five assessments lacked enough evidence. On either clock, three of 62 comparable assessments had a pending result at the first observation.
+In 14 others the first observation left no eligible selection and no pending attempt. Waiting for already started work cannot fill those choices.
+
+| Assessment | Observation and priority | Gap to the last pending result | Effect of waiting |
+|---|---|---:|---|
+| Commons Collections #742 | Worker finish / collection, either priority | 24 s / 4 s | Empty choice gains a result |
+| Commons Imaging #558 | Worker finish / collection, either priority | 331 s / 331 s | Empty choice gains a result |
+| Commons Text #768 | Worker finish, first listed | 1 s | Switch to the first listed attempt |
+| JSON-java #1083 | Collection, latest start | 157 s | Switch to the second listed attempt |
+
+The two switches depended on different clocks and opposite priorities. Both Commons Text attempts were collected together.
+In JSON-java the second attempt finished eight seconds before the first collection, but its receipt arrived 157 seconds after that collection.
+Both switches changed the complete execution file. Across each pair, every row matched after removing just the top-level receipt paths.
+The normalized projections covered 22 rows in Commons Text and 16 in JSON-java. They provide no license to replace a cited file.
+In the Commons Imaging case a third attempt started after both boundaries. Neither proposed wait can select it.
+These are shadow choices with fixed observations. The historical reviewer's visibility and the cost of actually waiting remain unknown.
+
+The updated inventory has SHA-256 `60424b50c8b9958fc422ebbf97620750ca9de51f6a9f9967c93633d22e70f4b5`.
+The waiting comparisons have SHA-256 `f7002226138eeef4e45c4bc0ce616bb252baa1d726292fdb52f9cc71fc052059`.
+In eleven local repetitions the median capture and open was 113.24 ms, first checked ordering proposal 0.90 ms and the four waiting scenarios with replay 39.06 ms.
+A separate replay of the entire saved comparison from a pinned inventory took 47.93 ms. The timings exclude rendering and worker execution.
+
+## How far can a matching output propagate?
+
+A [chain of choices](../../engine/python/README.md#which-candidate-could-change-the-decision) changed winners at each of 4,000 stages.
+Both candidates at every later stage read just the preceding selected bytes. At each stage the two observations had the same digest.
+The earlier comparison kept one file check and reopened 7,999 outcomes.
+Checking the inputs again under the observed matches kept all 4,000 file checks.
+All 4,000 identity consumers still needed fresh support. The original independent-only receipt replayed unchanged on a three-stage control.
+
+A release run took 136 ms to prepare and open the 4,000-stage inventory from typed records.
+The complete checked comparison took 139 ms and generating and replaying its receipt took 155 ms more.
+The two graph readers agreed with a separate forward calculation on 40 generated graphs of 150 choices each.
+Across their 12,000 claims, 11,406 reopened, 586 retained support and eight were unknown.
+There were 7,832 incomplete claims including overlaps, 360 matching transfers and 78 known mismatches.
+The exercise included file and context joins, failed observations and unrelated inputs. No worker ran.
+
+The [CLI test](../../engine/cli/tests/adoption.rs) rechecked two selections on a copied history.
+The [recipient test](../../engine/python/check_queries.py) hid an observation behind two transfers. Both became unverified.
+Opening the missing observation restored both. Circular replacements and transfers based on a still-open choice were refused.
+
+## Does a revised report repeat an action?
+
+The [local destination](../tools/loop_review/recovery.md#would-revising-the-report-repeat-a-notification) used the same 81 generated flag requests as the interruption study.
+One process committed the last row of a 16-wide plan. A second process observed 81 destination records and 80 acknowledged actions, then killed the first before its reply.
+A revised review changed the last flag and the batch width to 64. All 81 numbered audit IDs changed.
+The destination found 80 matches and one conflict. The revised plan initially had zero issued matches.
+After explicitly assigning version two to the last action, its first issue made 64 matches eligible for acknowledgement.
+Only one additional action was recorded. The final 82 rows had 82 distinct action keys.
+Five concurrent attempts with the earlier grant were refused.
+
+The first run started with the Python reader and recovered with Rust. The second reversed them.
+Both interrupted inventories matched byte for byte, as did the two final comparisons with SHA-256 `7b192826e114d5e1946198252eaf9f79fe0d519d522710dcf35aaf4b95a0752b`.
+The [signed fixture](../tools/test_shadow_inbox.py) re-sealed the history and moved the job to another position.
+The verified opening recovered the same action. A missing opening or wrong publisher prevented the comparison.
+An interrupted issue before a single row became visible still reserved its intended payload.
+These are controlled local results. The action is the database row itself. No separate host, live notification, real provider or factory policy was involved.
+
+### Two signed factory histories
+
+The [test warning proposal](../tools/loop_review/examples/test-warnings.json) bound 4,031 jobs at `73efcaffb19e`.
+A second capture used the same rule at `413256577f88` over 4,038 jobs.
+Of 228 scoped jobs in each, ten lacked a current attempt, five were unbound and 213 matched the recorded notifications.
+The seven additional jobs were unscoped. Both histories predate this reader's use on new work.
+
+I signed each import separately in memory and supplied every matched opening, pinning each publisher for the check.
+The first used the Rust reader. The later import ran through Python independently and a second time through Rust.
+A deliberately missing opening stopped the binding. The private local destination was `local/factory-shadow`.
+The first plan committed 213 shadow rows in batches of up to 64. The independently sealed import matched all 213.
+The digest of the ordered canonical action requests was `1b3bca84c70abd2cda8f1468233ddfeb8c48395ce7acdc350670e99158a6693b` in both.
+
+Keeping the original warning for `job-003296` in a child of the numbered review changed all 213 review-scoped IDs.
+In a read-only comparison with batch width 16, the local destination matched 212 requests and reported one conflicting payload.
+Assigning version two to that action alone gave 212 matches and one absent action.
+The revised action inventory had SHA-256 `c76a6cf1d6dd78c29a0c323534b8f0850e7ad51efa1d64541ef53685f8f8a174`.
+Neither child was dispatched.
+The later Git capture took 5.04 s on a local run. Once bound, checking the full destination inventory and returning the conflict
+took a median 3.26 ms over eleven inspections. This excludes signing, policy replay and database writes.
+
+## Which experiment would help several proposals?
+
+The [comparison client](../../engine/python/README.md#compare-experiments-across-proposals) studies named proposals on a common parent.
+In a two-input control, changing the left input alone made its three-unit match cheapest. On the right it was four.
+A five-unit output match could protect publication in both, beating the seven units for the two input matches.
+Preserving an audit that relies on the generator's identity raised the joint minimum back to seven.
+The forecasts assume one independent source per named output. Neither an observed match nor the proposal name can attest to policy execution.
+
+The Rust reader builds a tree of offered outputs on all affected paths, including paths starting at edits hidden by an earlier change.
+Python stops propagation at each offer separately using groups of bits. It checks the joint minimum with the existing flow witness.
+A separate test generated 60 acyclic histories of 24 nodes with seven offered outputs, five proposals per study and one to five protected claims.
+Across 360 studies the checked counts agreed with 12,600 individual simulations. The joint minimum agreed with exhaustive subset enumeration including infeasible requests.
+The [CLI control](../../engine/cli/tests/adoption.rs) also checks the original five-outcome journal against an independent match, changed bytes, an affected source and a missing output.
+A study update keeps the untouched control and the proposals with gaps.
+
+On one synthetic chain of 4,096 stages, each stage consumed the previous file and produced the next.
+Each file supported one claim and was offered at a price of one to three. Proposal i edited stages 0 and floor(i × 4,096 / 20) for i from 0 to 19.
+The first output could restore 43,000 of 81,920 proposal and claim pairs. The conditional minimum for all pairs was 38.
+Constructing and opening 8,192 nodes and 4,096 claims took 55 ms. Checking the first fork took 1.83 ms, preparing all twenty more took 15.97 ms.
+The full comparison including independent checks took a median 490 ms over five warm calls with the release binary.
+One additional receipt creation and replay took 641 ms. The graph was in memory. No model, storage or experiment execution time is included.
+
+## Can a reviewer start with just one outcome?
+
+The [focused CLI walkthrough](../../engine/cli/README.md#can-i-still-defend-one-result) ran in a fresh Git worktree with a disposable install.
+With no edit, protecting the file check showed two of three steps, the recorded digest and a byte edge.
+Editing setup exposed a single matching output that could preserve the check.
+Adding the review showed a context path still open after every offered file match.
+The independent later output restored the check alone. The selected outcome and all three original outcomes stayed separately visible.
+
+The [offline adoption controls](../../engine/cli/tests/adoption.rs) also check a still-pending candidate at a recorded pick.
+The protected file consumer includes the winner's digest, the other candidate's result and just the pending start.
+That evidence is the same after the pending command returns with a capture gap. The gap remains visible in the wider inventory.
+The paths expose declared inputs only. The minimum assumes unit cost and an independent alternative available at each complete affected invocation output.
+
+## What if two attempts have the same counts?
+
+A fresh local history used [the Commons Text #770 review](../../verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/review.json).
+The [attempt reader](../../engine/python/review_order.py) checked the three qualifying attempts, receipt pins and execution files.
+Each supplied 16 finite and two open rows.
+The local projector omitted just the top-level receipt path on each row and serialized the ordered rows using the reader's canonical JSON.
+The first two produced SHA-256 `b823de99b9c88a57c5b35f4dcd7afb99b32405d3fadf7eba3be738020ed79d7b`.
+The third produced `618744847bb7767f5e1043ae33b5d085a7bd675540855557f7279e5c06c0aac4`.
+Both open rows changed the claim label from `q4` to `equal-singleton-score-is-zero`. All finite rows matched.
+Identity of the full files, equivalence of the renamed claims and fresh JVM verdicts remain outside this exercise.
+
+Nine original invocations included a configuration observation, the projector, three separate extractors and file consumers, and a review depending on both the finite file and the projector's identity.
+Protect the three file consumers. Compare replacing the projector, also changing the finite configuration, also editing the open extractor, and an untouched control.
+The three edits reopened nine proposal and consumer pairs. The control retained all three.
+Assume a price of three for a match of all rows and one per extracted file. One match of all rows offered the most recoveries under three units.
+The joint minimum for all nine was the three individual file matches.
+
+| Later local observation | Reopened pairs restored out of nine |
+|---|---:|
+| Second attempt, all rows | 7 |
+| Third attempt, all rows | 0 |
+| Third attempt, separate finite, open and count files | 6 |
+| Second attempt, all rows with an added dependency on the finite configuration | 5 |
+
+The [multi-file check](../../engine/python/README.md#combine-observations-at-one-head) brought the third attempt's three extractions and their one common projector into a single branch. Two other starts stayed out.
+The six restored pairs concerned finite rows and counts. The open rows still differed.
+All three edited proposals left the context review open. Merely comparing digests on the configuration-dependent source would have credited two extra recoveries.
+In this local run the six later invocations took 514 ms together, including the CLI and process launches. Prices were illustrative.
+No factory job or model ran. The local read checks observed nonempty JSON, with file dependencies declared explicitly. These observations establish the behavior of the proposed file interfaces only.
+
+A generated control exposed a case where an output match restores the very prerequisite that makes it look unnecessary.
+Removing it would leave a cycle. The [fork reader](../../engine/src/dependencies/forks.rs) keeps that match only when indispensable.
+On 45 generated acyclic graphs with 26 observations, 2,025 proposals with 32,400 optional pairs agreed with iterative readiness from the original inputs.
+Removing each of the 27 additional supporting matches broke its justification.
+This fallback can take a graph traversal per apparently redundant offer when dropping them together leaves circular evidence.
+
+## What would permit a different attempt to win?
+
+The [attempt file review](../../engine/python/README.md#which-later-attempts-preserve-the-files-we-use) at `97e1efdac962`'s project inventory read 153 attempts in 67 multi-attempt assessments and checked 112 eligible executions.
+There were 254 other PR reviews and four other formats outside this comparison.
+Of the 67, five lacked evidence and 18 had only one eligible attempt.
+Of the remaining 44, 41 had two eligible attempts and three had three. Each assessment has its own identity, even when the PR number recurs.
+
+Take the first qualifying entry in report order as the reference. Search backwards in that same list for an eligible attempt matching the required files.
+This is a proposed choice over a completed list. It makes no inference about visibility at an earlier time.
+The table counts switches out of the 44 and changes among those switches.
+
+| Required to match | Switches | Changed finite rows | Changed normalized rows | Changed rows including receipt paths |
+|---|---:|---:|---:|---:|
+| Nothing | 44 | 15 | 20 | 25 |
+| Counts by row kind | 31 | 4 | 7 | 12 |
+| Finite rows | 29 | 0 | 5 | 10 |
+| Finite rows and counts | 27 | 0 | 3 | 8 |
+| All normalized rows | 25 | 0 | 0 | 6 |
+| Ordered rows with receipt paths | 19 | 0 | 0 | 0 |
+| Entire execution | 0 | 0 | 0 | 0 |
+
+The [script](../../engine/python/review_files.py) normalizes by removing only the top-level receipt field from each row.
+The first finite outcome in Commons IO #877 went from a recorded `java.lang.NoSuchMethodError` to a return of `ISO-8859-1`.
+Both attempts had eight finite rows. In Commons Text #770, matching normalized rows excluded the last attempt and allowed the middle one.
+The proposed check of finite rows and counts together was an extra script query outside the page's fourteen scenarios.
+Requiring only counts and withholding the later Commons IO count file lowered switches from 31 to 30 and raised unknown selections to six.
+
+The 1,300 observations supported a comparison of 67 selection identities, 402 hypothetical file consumers and six historical citation claims.
+Under the normalized row requirement 384 retained support, 56 reopened and 35 lacked evidence.
+The reopened group comprised 25 identities, 25 whole-file consumers and six consumers of rows with receipt paths.
+All six citations retained their original links independently. These are file checks on recorded attempts, with no conclusion about new JVM results, reviewer behavior or avoided executions.
+
+With the release CLI, eleven runs had median 139 ms from starting capture to opening the file inventory,
+12.7 ms for the first checked counts proposal and 13.4 ms more to create and recheck its receipt.
+Rebuilding from the captured data, checking fourteen proposals, rechecking their receipts and comparing each selected file against the original bytes took a median 404 ms.
+The parent history digest was `532eb115358bc37788ebcfc9759d0a1e703141f33dcdd1f300365c384ed0efc0`.
+The fourteen comparisons in `files.json` had digest `f83ed41179f314acd96bae2f16af0dc3b364406c7f547cbb77bd2cc2d3558b2c`.
+
+Two independent generated controls exercised the [named files](../../engine/python/README.md#what-if-only-some-files-match) and selection filter.
+A readiness calculation on 50 graphs of 30 choices and four files each agreed on 72,000 file comparisons, including 70,418 unknowns.
+All 15 nonempty subsets of four requirements on 525 other choices agreed with direct filtering and ranking, including 2,737 unknowns.
+The arrival control rejects a proposed file that reads a receipt arriving beyond the waiting boundary, even indirectly.
+On a synthetic choice with 8,192 candidates, 8,192 files and two observations per file, creating and opening the sparse inventory took 263 ms.
+A first checked switch took 118 ms and the median of five warm comparisons was 92 ms. All 6,144 matching files transferred. The other 2,048 differed.
+
+### How often could we switch without losing either check?
+
+The [programmable search](../../engine/python/README.md#find-a-rule-under-a-preservation-constraint) tried both list priorities and all 64 subsets of the six file requirements.
+Protect the 124 initially supported finite and count checks and the six separately linked citations.
+Ten file checks already lacked support. Of the 128 proposals, 118 preserved all 130 protected claims.
+The last attempt matching both counts and finite rows allowed 27 switches, the maximum.
+An independent comparison of the original rows showed why. Among the 44 assessments with eligible alternatives,
+27 had a matching alternative, six could limit their loss to one check and eleven would lose both.
+No different ordering can increase the 27 without losing support on this fixed list.
+
+Across all 475 claims, 372 retained support, 68 reopened and 35 were unknown.
+Permitting two losses among the protected file checks allowed 29 switches with the finite requirement alone.
+Permitting four allowed 31 with counts alone.
+A second local directory with the release binary and standard-library scripts reproduced the 27-switch choice from the exported files.
+The reader accepted the returned proposal under the original requirements and refused it for counts alone.
+Both directory checks ran on this host. There was no new provider or JVM execution.
+
+The [installed client](../../engine/cli/README.md#use-the-same-binary-from-python) came from `itl python .` in a directory outside the checkout.
+The standard and minimal binary produced the same module and ran the first example.
+The example's finding reopened while its test remained usable. In a separate Git project two captured invocations with a declared context edge reopened together.
+
+## How long to open a local history?
+
+A [direct history read](../../engine/local/README.md) checks the complete journal once and releases its directory lock before building the workflow.
+Writers that need to see the groups for a pick or input declaration reuse the archive that constructed their view. They still recheck the file on append.
+A control truncated the journal under an open writer. Both an explicit recheck and the attempted append failed. The tip stayed unchanged.
+
+One local release test used a session record and ten groups of 1,024 invocation starts and completions each.
+The 20,481 observations occupied 5,090,482 journal bytes.
+Eleven alternating pairs ran each command in fresh processes. All outputs agreed byte for byte. Linux file notifications recorded two journal opens before and one after in every pair.
+
+| Median elapsed, including process launch | Earlier CLI | Single read |
+|---|---:|---:|
+| Current head | 84.83 ms | 40.12 ms |
+| Offline head | 84.03 ms | 40.53 ms |
+| Full workflow export | 121.04 ms | 76.56 ms |
+| Protect one outcome, JSON | 97.35 ms | 54.86 ms |
+
+This measured a synthetic local history with warm files and no contention. Each new process still verifies the whole archive.
+
+## Which projects should share a conversation?
+
+The [session comparison](../../engine/python/README.md#compare-the-factory-policies) replays the twelve individual domain effort changes available in one December conversation.
+Each proposal changes one xhigh launch to medium. The six continuations remain on the graph.
+One session exposes **1,242 edit and claim pairs**. An edit reaches a claim once even through several paths.
+The comparison counts 1,021 linked claims over 4,215 nodes, with 41 incomplete and 260 more claims outside the projection.
+It holds the work inventory and non-session dependencies fixed, including each result that prompted a return.
+
+Try both assignments for each repository, removing mirror images and empty groups.
+Of the 31 splits into exactly two sessions, 16 keep the Resilience4j step 17 edit from reaching any of the nine Pulsar citations at step 18.
+The fewest pairs overall still leaves all nine exposed.
+Five additional pairs buy separation with the rule **keep Apache in one conversation and everything else in the other**.
+That rule also reaches fewer claims for two of the last four domain edits than the unrestricted minimum does, but reaches more for the Vert.x and JUnit edits at steps 14 and 16.
+These are conditional dependencies. Neither split establishes anything about a new reviewer's answers.
+
+| One group, with the rest in the other | Future pairs | Step 17 reach | Changed boundaries | Claims reopened by adoption | Jobs reached by adoption |
+|---|---:|---:|---:|---:|---:|
+| Resilience4j | 1,093 | 3 | 4 | 101 | 10 |
+| Resilience4j and JUnit | 712 | 3 | 4 | 114 | 13 |
+| Apache projects | 627 | 3 | 6 | 134 | 14 |
+| Vert.x and JUnit | 622 | 12 | 6 | 134 | 14 |
+
+The first three rows give the lowest exposure at each improving adoption limit while keeping the citations separate.
+Below 101 there is no such split in this search space.
+At 134 the Apache rule replaces the context at positions 7, 10, 14, 15, 16 and 18.
+Position 18 inherits 15 and keeps the returned retry. Adopting this rule would itself require a new citation decision.
+The equal weighting of edits is a sensitivity test. It does not establish a frequency, future cost or saving.
+
+The publication graph pin is `ea723b71b31fea3345da7ddb8829cb9edf32b3bd2e2af66c18001e2ace1cbc60`.
+The session pin is `7d43ba73864ea74a4a438830f7b5099082414fd32c62146286318dd4b87958d3`.
+Both factory readers produced identical files. The [offline reader](../../engine/python/session_review.py) reopens the original publication comparison
+and checks every grouping, including all edit and claim memberships. Returning a different proposal than the selected optimum fails the check.
+Eleven warm reads gave medians of 38.72 ms for opening the private inventory, 2.38 ms to verify the original intervention and a further 157.78 ms for the study and saved result check.
+The median including all three was 198.99 ms. This excludes Git reconstruction, proof rule capture and browser rendering.
+The offline view agreed on all 31 options at widths 320, 390 and 1,190 pixels.
+
+## What can cross the Pulsar handoff?
+
+[Reproduce the draft](../../engine/python/README.md#draft-the-citations-with-the-final-review-held-back) with the historical answer held back.
+Before turn 16, snapshot `52080ade73ccb7f464481ff306be2f9bf9b88ada` had the earlier review, both registered plans and requests, and only the first result.
+The proposed rule checked equal claim registrations across the two plans, verified all 18 parent and fix observations against the earlier questions and kept their controls together.
+It reduced the 217,969-byte packet to a 14,540-byte handoff. The resumed process also needs the 49,026-byte worker packet.
+Both receipts bind identical 6,822-byte observation files. The execution files differ.
+
+The [reader](../../engine/python/citation_handoff.py) required the exact superseding request and fulfilled result, then changed only each side's citation.
+A separate final comparison matched all nine established qualified rows in order, including every field.
+The four open questions remain outside this rule. T2.13's first operation changed.
+The rule was designed after seeing the history. This is a retrospective reconstruction of the rows, with no independent evidence about model choice or scope beyond those rows.
+Both factory readers produced the same export. Citation inventory SHA-256 `22c92c20b13c47404a9f78a270304257a097e938640fd1491b3525f30dd0d3bb`.
+In separate folders with an empty executable path, the first stage saw only the earlier packet and the second took only the handoff and retry.
+Leaving the retry out of the check returned an explicit unknown. Changing the bytes and rebinding the output digest still failed the exact comparison.
+
+A disposable installation recorded seven original commands and a separate eighth draft.
+The first draft declared both file inputs and a dependency on an intervening session study.
+One checker declared only the draft file from that command. A second also declared a context dependency.
+Changing the intervening study reopened four commands. The eighth command used both files without that extra context.
+Matching its 14,090-byte draft restored only the file checker. The other three outcomes remained open.
+These declarations test the boundary. They do not attest to process isolation or reconstruct the contents of a conversation.
+
+## Can an edited reviewer supply a matching draft?
+
+The local trial above exposed a missing step in the command interface.
+An edit to the intervening review affects the draft, but the reviewer has no output file to compare.
+Use [`itl impact REVIEW --match DRAFT OTHER --since PARENT`](../../engine/cli/README.md#what-if-the-edit-is-earlier-than-the-file).
+The command resolves the original question before attaching the later observations, including when the caller selects by instruction bytes.
+It agreed with Python on the recovered file checker and on the mixed consumer that still needed the original context.
+
+In a separate local control, 18 original commands used a mixture of context and file dependencies.
+Ten subsequent attempts offered three different file contents, some with earlier prerequisites.
+Across 300 selections the CLI and the Python trial agreed on 244 accepted comparisons, including 132 with multiple pairs.
+Both refused the other 56. Accepted results agreed on first edits, affected outcomes, transferred and different bytes, and regained support.
+Both clients use the Rust index. Python independently checks each accepted comparison by topological replay.
+
+## How much separation is enough?
+
+The [programmable search](../../engine/python/README.md#can-we-isolate-all-ten-edits-outside-pulsar) asks a stricter question on the same verified session.
+The 627-pair solution leaves the nine Pulsar citations exposed to positions 1, 3, 6, 10, 11 and 13.
+Positions 3 and 11 are Pulsar itself. Require isolation from every other repository and the answer changes.
+
+| Sessions | Distinct partitions | Separate all ten non-Pulsar edits | Fewest pairs under that requirement |
+|---:|---:|---:|---:|
+| 1 | 1 | 0 | Infeasible |
+| 2 | 31 | 1 | 904 |
+| 3 | 90 | 15 | 471 |
+| 4 | 65 | 25 | 344 |
+| 5 | 15 | 10 | 286 |
+| 6 | 1 | 1 | 266 |
+
+All 52 feasible partitions separate Pulsar, reopen 168 linked claims at adoption and retain support for all six linked refutations.
+A minimum with three sessions places Commons Pool, Hadoop and Resilience4j together, Vert.x and JUnit together, and Pulsar alone.
+This search holds each repository in one conversation across both rounds and assumes equal weight per launch.
+It leaves the price of another conversation and the quality of the new answers open.
+
+An independent reverse traversal checked all 2,487,156 memberships across 203 partitions, 12 edits and 1,021 linked claims.
+Withholding the retry leaves the nine links incomplete. Protecting against position 11 itself is infeasible.
+One unavoidable path passes through the earlier Pulsar job, the return on leg 2 and the replacement job.
+No rearrangement of conversation edges removes those worker inputs.
+
+## What if each review can start fresh?
+
+On the [same pinned conversation](../../engine/python/README.md#drop-context-only-when-needed), allow a turn to discard its previous conversation without resuming any earlier one.
+Every start costs one. Explicit worker and return dependencies remain in the graph.
+Protect the nine Pulsar citations from all ten non-Pulsar effort edits at once.
+
+**The unique minimum is three fresh starts.** The same rule identifies all three before reading any result.
+Start fresh when crossing from another repository into a supplemental Pulsar assessment.
+Turn 11 launches the assessment after Commons Pool. Turn 15 receives the first result after Vert.x. Turn 18 receives the retry after Resilience4j.
+Each cut is necessary. Undoing any one of the three exposes all nine citations again.
+
+| Protected against | Minimum starts | Where | Linked claims reopened by adoption | Jobs reached by adoption |
+|---|---:|---|---:|---:|
+| Resilience4j at 17 | 1 | 18 | 9 | 0 |
+| All ten outside launches | 3 | 11, 15, 18 | 98 | 8 |
+| Pulsar at 11 | Infeasible | Worker requests still depend on the launch | — | — |
+
+For the three-start proposal, all six linked refutations retain historical support.
+The union of claims reached by the ten edits drops from 168 to 159.
+Across all twelve individual launches, edit and claim pairs drop from 1,242 to 765.
+The feasible two-session split by repository had 904 pairs and reopened 168 claims.
+The three fresh starts make four contiguous conversations and discard some previously available context.
+No cost of that loss or quality of a new answer is known.
+Of 1,281 claims, the same 1,021 are linked, 41 of them incomplete, and 260 remain unlinked.
+
+An independent traversal represented each of the 131,072 assignments to the 17 conversation links by a bit.
+It propagated these sets through the original publication inventory with all ten edits held fixed.
+Exactly 16,384 assignments separated the protected inputs. Every successful assignment removed the three links above.
+A separate propagation from each launch checked the pair counts.
+The offline reader checks the graph minimum, then replays the resulting segments against the original inventory.
+The Rust and Python factory readers produced identical exports. The SHA-256 of `starts.json` was
+`9019c5dc9dd7025fdf008e6abb8ac4dbd0d30afd316f20a391db396eae8e2773`.
+
+## A live file handoff on another workflow
+
+The [local recorder](../../engine/cli/README.md#what-if-we-started-a-separate-conversation) captured six commands over the Commons Lang and Commons CSV example catalogs.
+A review combined both queries in a notebook. A Lang draft used the shared notebook and the original Lang query.
+One checker read only the draft. A joint report also read the notebook.
+Changing the CSV query reached five outcomes. Starting fresh for the draft isolated the checker and reopened three historical outcomes at adoption.
+The joint report had a surviving file path even after every allowed split.
+
+A seventh command made the draft independently from the Lang query alone.
+All 197 bytes matched, including the missing fix status on one of six parent refutations.
+Only the checker regained support. Limiting the Lang query to three examples in an eighth command dropped the missing status along with two other rows.
+The ninth command drafted 104 bytes and restored nothing.
+These are observations of catalog files and command results. No verifier ran or changed the status of an example.
+
+## Can we discard a conversation and keep the comparison?
+
+A fresh draft can preserve the current result while losing the reason it differs from an earlier one.
+For [Maven 12744](../../verification/projects/apache/maven/12744/), the two recorded consumer configurations
+used the same parent and fix. The [consumer reader](../tools/project_consumer.py) checked the serialized
+POMs and sentinels against the retained measurements. Both successful job receipts matched the measured files,
+and both registrations matched the measurements. The drafts used those observations and the claim rules.
+A separate comparison with the two existing reviews agreed on all eight verdicts.
+
+| Question | Default configuration | Explicit POM flattening |
+|---|---|---|
+| Keep the nonmatching profile | established | refuted |
+| Drop the nonmatching profile | refuted | established |
+| Resolve the plain dependency with the gated dependency | refuted | established |
+| Resolve the independent control | established | established |
+
+Seven local commands formed the parent. Two read the existing measurements. A third interpreted the default result.
+Two turns continued that context and read the explicit configuration directly.
+One summarized that configuration. The other compared both. Each had a file-only check.
+Changing the default interpretation reached five outcomes. Isolating both checks required two fresh starts.
+Adopting them alone reopened four historical outcomes.
+
+The [fresh start comparison](../../engine/cli/README.md#did-the-fresh-start-keep-the-required-inputs)
+checked the union of the edit and adoption. Five exploratory commands produced these observations.
+
+| What the new turn used | Output | Consequence |
+|---|---|---|
+| Explicit configuration alone for the summary | All 356 bytes matched | The summary check regained support |
+| Explicit configuration alone for the comparison | 435 bytes with an unavailable reference | The comparison check stayed open |
+| A new copy of the explicit configuration for the summary | All 356 bytes matched | The planned producer was missing, so the split earned no transfer |
+| An extra default measurement for the comparison | All 852 bytes matched | The original proposal did not call for that input |
+
+The [handoff query](../../engine/python/README.md#which-files-can-we-carry-into-a-fresh-start)
+found one eligible file for each turn, the original default measurement. Requiring it only for the comparison
+restored both checks on replay. Editing the measurement itself removed that option.
+An independent file comparison using the same later evidence supported the summary alone under the measurement edit.
+
+After that exploration, a revised proposal and both new invocation IDs were fixed before two further commands ran.
+The summary took 70.37 ms and the comparison 62.59 ms including local recording.
+Both matched their declared inputs, instruction observations and earlier outputs.
+Both selected checks regained support. The interpretation and both original turns still needed fresh support.
+Four of seven parent outcomes had support and none had missing observations.
+The two new observations excluded five unrelated later starts from the comparison.
+The SHA-256 of the revised plan was `2e6a416f3ce58599c449cdec5cc70c205708fa64a03be30f6fcdeda8704f0752`.
+The checked return was `04e519bcd5ff9d61f5d219f7704fce38cac47d2d3fc37f63c32da3f234b3e257`.
+
+Against a private 14-start snapshot, 17 local offline reviews had median times of 2.19 ms to read the journal
+and open its parent index, 0.088 ms to the first checked difference after load, 0.383 ms to propose the handoff
+and 3.214 ms to replay the returned observation. Median total through verification was 5.936 ms.
+The CLI and Python agreed on the restored outcomes. Both readers used the same machine with warm filesystem caches.
+A separate overlap check saved 16 snapshots at ten distinct heads. Each reproduced the original projection
+at its own head, including a command that finished later.
+
+These are checks of recorded files and local commands. The configuration observations are historical.
+No new Maven build, model turn or formal proof ran. Neither a declaration nor matching instructions establish
+what a provider actually saw. No live factory behavior changed.

@@ -12,41 +12,58 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T17:02:48.341Z",
-  "duration_seconds": 7734,
+  "ended": "2026-12-17T20:31:29.032Z",
+  "duration_seconds": 20254,
   "stats": {
-    "turns": 4,
-    "api_calls": 610,
-    "tool_calls": 1100,
-    "tool_errors": 12,
-    "compactions": 3,
+    "turns": 10,
+    "api_calls": 1593,
+    "tool_calls": 2853,
+    "tool_errors": 25,
+    "compactions": 9,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 1085425,
-      "output_tokens": 248966,
-      "cache_read_input_tokens": 124550470,
+      "input_tokens": 2817834,
+      "output_tokens": 689808,
+      "cache_read_input_tokens": 303348882,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 569,
-    "Bash": 497,
-    "apply_patch": 18,
-    "spawn_agent": 10,
-    "followup_task": 6
+    "exec": 1471,
+    "Bash": 1277,
+    "apply_patch": 61,
+    "spawn_agent": 29,
+    "followup_task": 15
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "engine/cli/README.md",
     "engine/cli/src/capture.rs",
     "engine/cli/src/impact.rs",
+    "engine/cli/src/impact/protect.rs",
     "engine/cli/src/main.rs",
+    "engine/cli/tests/adoption.rs",
+    "engine/cli/tests/queries.rs",
     "engine/guide.md",
+    "engine/local/README.md",
+    "engine/local/src/lib.rs",
+    "engine/python/README.md",
     "engine/python/check_queries.py",
     "engine/python/itl.py",
+    "engine/python/itl_share.py",
+    "engine/python/order_page.py",
+    "engine/python/review_files.py",
+    "engine/python/review_order.py",
+    "engine/python/test_factory_page.py",
+    "engine/python/test_review_order.py",
+    "engine/src/dependencies.rs",
+    "engine/src/dependencies/forks.rs",
+    "engine/src/dependencies/limits.rs",
+    "engine/src/dependencies/partition.rs",
     "engine/standard/README.md",
     "engine/standard/src/workflow.rs",
     "engine/standard/src/workflow/pick.rs",
+    "engine/tests/consequences.rs",
     "llm-dlc/tools/loop.py",
     "llm-dlc/tools/loop_review/assessment.py",
     "llm-dlc/tools/test_loop_budget_sweep.py",
@@ -98,24 +115,108 @@
     {
       "index": 3,
       "started": "2026-12-17T16:57:08.006Z",
-      "ended": "2026-12-17T17:02:48.341Z",
+      "ended": "2026-12-17T17:36:04.593Z",
       "turns": 1,
-      "api_calls": 35,
+      "api_calls": 184,
       "usage": {
-        "input_tokens": 125020,
-        "output_tokens": 10146,
-        "cache_read_input_tokens": 3146593,
+        "input_tokens": 316189,
+        "output_tokens": 78390,
+        "cache_read_input_tokens": 38225104,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 131432
+      "peak_context_tokens": 319292
+    },
+    {
+      "index": 4,
+      "started": "2026-12-17T17:36:04.599Z",
+      "ended": "2026-12-17T18:13:59.900Z",
+      "turns": 1,
+      "api_calls": 180,
+      "usage": {
+        "input_tokens": 298318,
+        "output_tokens": 79216,
+        "cache_read_input_tokens": 34761366,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 295820
+    },
+    {
+      "index": 5,
+      "started": "2026-12-17T18:13:59.908Z",
+      "ended": "2026-12-17T18:43:30.143Z",
+      "turns": 1,
+      "api_calls": 124,
+      "usage": {
+        "input_tokens": 257480,
+        "output_tokens": 64136,
+        "cache_read_input_tokens": 18978455,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 229713
+    },
+    {
+      "index": 6,
+      "started": "2026-12-17T18:43:30.152Z",
+      "ended": "2026-12-17T19:13:50.354Z",
+      "turns": 1,
+      "api_calls": 162,
+      "usage": {
+        "input_tokens": 243086,
+        "output_tokens": 60666,
+        "cache_read_input_tokens": 27429584,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 245216
+    },
+    {
+      "index": 7,
+      "started": "2026-12-17T19:13:50.360Z",
+      "ended": "2026-12-17T19:43:50.762Z",
+      "turns": 1,
+      "api_calls": 145,
+      "usage": {
+        "input_tokens": 269502,
+        "output_tokens": 63427,
+        "cache_read_input_tokens": 27068493,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 271462
+    },
+    {
+      "index": 8,
+      "started": "2026-12-17T19:43:50.771Z",
+      "ended": "2026-12-17T20:09:41.690Z",
+      "turns": 1,
+      "api_calls": 117,
+      "usage": {
+        "input_tokens": 254272,
+        "output_tokens": 56836,
+        "cache_read_input_tokens": 19762013,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 258590
+    },
+    {
+      "index": 9,
+      "started": "2026-12-17T20:09:41.697Z",
+      "ended": "2026-12-17T20:31:29.032Z",
+      "turns": 1,
+      "api_calls": 106,
+      "usage": {
+        "input_tokens": 218582,
+        "output_tokens": 48317,
+        "cache_read_input_tokens": 15719990,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 222522
     }
   ],
   "log": {
-    "sha256": "2206e843bdb10a535c15ac317a2fc322e0120b22b873389a073c4b0555994542",
-    "bytes": 8881832,
-    "lines": 4933,
+    "sha256": "d571eda2819f459bbc1d413df9fbb1ce7f9e3dfe191810c3f5687934c8d331d1",
+    "bytes": 22329540,
+    "lines": 13045,
     "gzip_bytes": null,
-    "cutId": "e300e42e97cc5bae860e96576f74a5cbe1a3d85c101c984273b74d518eafa6fc",
+    "cutId": "b48f131108314565065ef78da45a3c8d80b2fcf91c7e3a908981285ef4068d41",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -256,6 +357,246 @@
       "summary": "Review an instruction edit without collecting invocation IDs",
       "body": "Select every start with matching prelaunch bytes at a verified journal head. Follow declared dependencies through picks, separate missing fingerprints from different ones and leave the file and digest out of exports. A prior invocation can identify a version that has since changed.\n\nAll 481 selected tests passed. A disposable install matched identical files under different names, followed an indirect consumer, explained an empty match after an edit and reproduced the prior comparison with an empty executable search path.",
       "log_sha256": "2206e843bdb10a535c15ac317a2fc322e0120b22b873389a073c4b0555994542"
+    },
+    {
+      "change_id": "xywwzoqzmyqlxomtnnlxlzkotzyvttsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share a protected question and verify a private counterproposal",
+      "body": "Bind full comparisons to their intended edit. A smaller review shows selected ancestry with salted optional observations, so missing context and unverified transfers stay visible. Verify returned exceptions against the recipient’s evidence before applying them on the complete inventory.\n\nAll 456 selected tests passed. Checks include a substituted policy, forged and stripped openings, a pair of dependent transfers and a disclosure indistinguishable from its gap placeholder. A private replay of nine Pulsar links kept one measurement hidden, then restored its evidence on the same question.",
+      "log_sha256": "5fb5b330bd0aaf1bbdfaa3d2eeaaec5387a4cd6f645e414cebca06b64ca1ea0d"
+    },
+    {
+      "change_id": "uyzxmwvmxzyprqkuynxmzuoxwznxkskx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Maximize the changes that fit a hard reopening limit",
+      "body": "Charge each reached claim once, even across overlapping policy groups. Keep only the identities of hits that can recur. Return every attainable improvement through the cap and a checked proposal at the best point, or report search exhaustion. The Python client verifies the curve from its own graph and checks the actual fork.\n\nAll 610 selected tests passed. The minimal graph build passed separately. Compared 800 generated cases with every subset and measured a 99 ms median for a checked proposal and receipt on 10,000 independent groups on this host.",
+      "log_sha256": "970a9fa85fae76c447b484fe4f93b12b1fae03b4e5d020a2f4500e3a9d570e99"
+    },
+    {
+      "change_id": "tsrmqtsozvolytqtzztmskqwuvtwykkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explore the budget policy at every reopening limit",
+      "body": "Check each improvement against the full worker and question inventories and let reviewers compare the conclusions that change places. The portable reader verifies the pinned graph, grouping and either one plan or every plan without executing draft code.\n\nAll 456 selected tests passed. The two factory adapters wrote identical exports. Verified all 58 improvements in the browser and from a separately unpacked kit. Checked 216,050 comparable worker inputs and 18,281 controls on locally generated drafts. Moving the limit from six to seven restores six conclusions and reopens seven on another project.",
+      "log_sha256": "2f3a6f9386d5a2f5039d681d5065b748045460dce324366b4ea6d8bd33b54cf4"
+    },
+    {
+      "change_id": "vzvszykyzqpupsvyxsrkzouvwxvlzvrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind attempt timing and keep report counts outside claim totals",
+      "body": "Commit the timing evidence, file references and cohort coverage to the selected graph revision. Check both ordering questions and derived explanations offline. Preserve earlier finishes as timestamps without using a negative duration.\n\nAll 457 selected tests passed. The isolated reader reproduced 62 agreements and five unknown timings across 67 multi-attempt assessments. Three prior finishes had no corresponding execution file. The graph total now covers 73 claims and keeps 254 other PR reports separate.",
+      "log_sha256": "09798db6f0a7365a9c5ee8174fcf149f99880e3cd45bac530032fd5989ed8e18"
+    },
+    {
+      "change_id": "qwlxzwxsuustlptowyutmstxoutlyxps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reserve one local launch under a caller-selected invocation ID",
+      "body": "Let a caller choose a handle with itl id and ask run --once to require a newly committed start. Check for prior use under the same writer lock and refuse to attach a completion to a different start or worktree stream. Ordinary capture still launches on recorder failure.\n\nAll 640 tests selected across this cycle passed with no skips or retries, along with the minimal CLI adoption suite. A 24-call race launched one child. Interrupting a wrapper after the child appended a file left one append, two refused retries and an incomplete outcome. The guarantee depends on keeping the original local history.",
+      "log_sha256": "63d9d9957443825601868202d266c9f1caecbfa1c586a9d469f0b4ed96662d23"
+    },
+    {
+      "change_id": "kpzoqnvtrqlomuulpxkovxoyuqozyssn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Review a choice at the arrival of a pending result",
+      "body": "Compare the original decision with waiting for one candidate or all pending work. Include intervening successes, rejections and ties in the same rank clock. Keep the original output and decision intact. Missing completions leave an unresolved choice and a late receipt can support only decisions that would observe it.\n\nThe CLI and Python replayed nine comparisons at three saved heads. An independent simulation agreed on 5,000 choices. The changed selection passed 642 tests, followed by 199 tests after tightening custom receipt validation and carrying late arrivals into experiment branches.",
+      "log_sha256": "b62f48a5804db6455de8917fb77b5c528d5ffe162f2bbfbdeb3bb24a8ada80d7"
+    },
+    {
+      "change_id": "wyrlkqovtptpyxkzpvwyzlmpswqrkpsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explore waiting for work already started at the first result",
+      "body": "Reconstruct the candidate set on the worker and collection clocks. Compare report order and newest start, check row-only transfers separately from file identity, and let a recipient replay the four scenarios and two full-list proposals offline.\n\nFive of 67 assessments lacked enough evidence. Two empty choices gained a result and the switches on Commons Text and JSON-java preserved the projected rows. All 462 selected tests passed. A browser exercised all 268 assessment and policy combinations. An isolated unpacking repeated the comparisons with an empty executable search path.",
+      "log_sha256": "c49d38dabb296a5aae440d2c368dbb5e7c92b7f94acdabeb03619c16a373c222"
+    },
+    {
+      "change_id": "lxyvomxxrovlvnlkmlkwkqzltwzuwvot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow matching outputs to restore later selection inputs",
+      "body": "Track proposed sources and deciding inputs in the same dependency order. Require every transfer to trace to usable evidence and reject circular matches. Check the resulting graph independently in Python and follow nested sources when sharing a limited view. Retain the original selection semantics for earlier receipts.\n\nChanging 4,000 consecutive winners retained all 4,000 file consumers and reopened every identity consumer. A separate forward simulation agreed on 12,000 mixed claims. An offline copy of a new nine-outcome experiment restored a file check only after the pending receipt arrived. The combined changed selection passed 644 tests with no retries or skips. Both readers passed the external graph checks and eleven controls.",
+      "log_sha256": "deda73c30b6fa394a3f20d63d495b188fe5d4a7c50ab362bff587fb33721c284"
+    },
+    {
+      "change_id": "xrrsyuqxpomvupsqwxwurxllmpspovwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile action identity across revised inbox reviews",
+      "body": "Keep the original audit IDs. Bind a separate flag action to the destination, opened job attempt and intended version. Check the generation, plan, issue, exact stored bytes and acknowledgement under local SQLite transactions. The immutable destination row is the entire experimental effect. No live inbox changed.\n\nRecovery after killing a worker with 81 visible records and 80 acknowledgements rejected five stale writers and added only the explicitly revised action. The Python and Rust histories agreed. Across two independently signed factory imports all 213 notifications matched. A narrower proposal conflicted on one flag. The combined selection passed all 648 tests without skips or retries.",
+      "log_sha256": "2864d065ae233701647d2ed57a6859ba4400682220bd97d5622acdd0357bf968"
+    },
+    {
+      "change_id": "wutspnozztkrtrxprxxnsyppswmzkvwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Plan and check one experiment across competing proposals",
+      "body": "Rank shared byte matches by the protected outcomes they could restore, check a joint minimum and replay a later trial separately under each proposal. Keep gaps, changed sources and untouched controls visible and retain the offline journal location across trials.\n\nAll 617 selected tests passed. Independent simulations agreed on 12,600 single matches and exhaustive search on 360 joint minima. The checked comparison of 20 alternatives and 4,096 file claims took a median 490 ms on a synthetic chain.",
+      "log_sha256": "10c8f8891ff54a13811de198b46d654468613aeb1a7e42e7eaf530d5bd360642"
+    },
+    {
+      "change_id": "xwusommllukutpnqrluqpluxmltlyyom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace one local outcome and find the fewest matching outputs",
+      "body": "Use itl impact --protect to trace a recorded outcome back to declared inputs, keeping pending observations distinct. For ordinary edits, explain which matching files could keep the selected outcomes and show a path when the edit bypasses all such files.\n\nRan the documented walkthrough in an isolated Git project after a disposable install and passed all 645 selected tests across the planner and CLI changes, including offline replay of a pending choice.",
+      "log_sha256": "af30509aaac76bcb96d19d6c8a89503fe071b9032a61a07b967915e442fa6552"
+    },
+    {
+      "change_id": "qmpqoylnyznuookptovmpnmkyuuxoprw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check several later observations on one branch",
+      "body": "Attach the union of selected experiment inputs at a verified head. Combine matching outputs per proposal, keep mismatches and gaps visible, and retain a match needed to justify another source even if it seems redundant on the restored graph.\n\nAll 646 selected tests passed. An independent readiness check agreed across 32,400 offered pairs. In a local projection of Commons Text #770, separate finite and count matches preserved six of nine claims across the three edits. The two open rows still named a different claim. Replaying the private kit also rejected a missing offered file, a dropped proposal and truncated journal.",
+      "log_sha256": "dd47e5b3bf0cefcc9d2db04026bf45bbfc17a12a4bcfe01cede9baffba7c587a"
+    },
+    {
+      "change_id": "lkpymtxmklxllxwqyroukvstxxqoxowv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check each selected file against its own evidence",
+      "body": "Bind named outputs to candidate artifacts in the Python history. Rust shares the selection inputs across files while keeping changes to identity, missing outputs and individual matches distinct. Reject files relying on a receipt beyond the recorded boundary.\n\nThe changed selection passed 619 tests. Independent readiness checks agreed on 72,000 generated file comparisons. On a synthetic 8,192-candidate choice with 8,192 sparse outputs the first checked proposal took 118 ms.",
+      "log_sha256": "a687be2ae5fd27a5643d9251a331c3d9981f1e8b16f42325f6415ff9652f556a"
+    },
+    {
+      "change_id": "ylozvqmmukpvmtmzkxtyovntuwnvsxzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Filter proposed selections by required file matches",
+      "body": "Rank only candidates preserving named files from the original selection. Record the eligible files compared, including alternatives that lost, and replay the filter against independent Python checks. Withheld evidence and unresolved inputs keep the decision open.\n\nAll 620 selected tests passed. An independent calculation agreed on 7,875 generated choices covering every nonempty subset of four file requirements, ties and omissions.",
+      "log_sha256": "b76c8f1d95b46334508bd3b9d1783e549aad815132e2d2e09d5f4fef856fc70e"
+    },
+    {
+      "change_id": "upzzuukusqrktvvouwwyqvlnwnvzkvlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show which later attempts preserve evidence for each reader",
+      "body": "Opt in to a private execution export and compare fourteen file policies across complete attempt lists. Replay checks the selected files against original execution bytes and binds the displayed differences. The previous timing-only inventory still replays unchanged.\n\nOf 44 comparable assessments, matching counts permits 31 switches including four changed finite outcomes. Matching all normalized rows permits 25. All 467 selected tests passed. Checked all 938 assessment and policy combinations in the browser at three widths and replayed the private export offline.",
+      "log_sha256": "b68b2998ad23e745ebc4d64bef71605996045a41fa20968cf5269e93175a0424"
+    },
+    {
+      "change_id": "nvootpsswynxxpwrqntqtzytskywqwpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify the local journal once when opening a workflow",
+      "body": "Read the pinned history directly for impact queries and custom projections. Picks and dependent starts now use the same archive as the writer index. Explicit rechecks and appends still verify the disk file.\n\nAll 202 selected tests passed. In eleven alternating pairs on 10,240 synthetic invocations, impact opened the journal once instead of twice with identical output. The median workflow export dropped from 121 to 77 ms.",
+      "log_sha256": "664c01e4ce472ef8dacd76403769671b77d9dca5dcdef48bffbbea24abc10cac"
+    },
+    {
+      "change_id": "zzooutzvslmsrzmquuoksqvuzymnkzmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ship the matching Python query client in the local binary",
+      "body": "Use itl python DIRECTORY to create the standalone module alongside a script without the checkout or a package installer. Existing files and dangling symlinks are refused. The guide now starts with a query that needs no recorded project.\n\nRan the quickstart from disposable standard and minimal installs. The combined change selection passed 650 tests in 20 suites with no skips. The expert comparison and all eleven controls passed with both the Rust and Python readers.",
+      "log_sha256": "43085e60979265f7379204c9a4cc203a9daf1aa744c3ece475556f8dc4251fcf"
+    },
+    {
+      "change_id": "ypnwrxnmrnqpskxuwklnsxqspvvqpskl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reproduce the largest set of switches preserving both checks",
+      "body": "Show how to search 128 rules and verify the selected comparison. The guide example reproduced 118 feasible proposals. Direct comparisons confirmed that at most 27 of 44 comparable assessments had an alternative matching counts and finite rows. The original 10 unknown file checks remain visible.\n\nRan the two Python examples verbatim against the pinned inventory using an isolated installation. The changed selector found no tests for this documentation update.",
+      "log_sha256": "6d89d92d1715f173532f47c1b3fd7dd9499333997055f2f8c3a8cf2e231e4d41"
+    },
+    {
+      "change_id": "mxwpuxpzmlrxukkqqxzmyxrpwmysuozt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check review clocks before ranking completed attempts",
+      "body": "Full-list comparisons could select a result collected before it finished even when the waiting comparison flagged the contradiction. Reconcile starts, finishes, collections and eligible ranks at capture and offline comparison. Verified 207 selected tests and replayed the 67-assessment timing and file inventories under their previous pins.",
+      "log_sha256": "f3ea77058faac69da48e41cdf1a4713ff5f1169fbaf6de09f029119afeceaac5"
+    },
+    {
+      "change_id": "rmuynqmoylkokkzzsrxzzvtrzomvwyto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure future exposure across explicit context partitions",
+      "body": "Rewrite only the declared conversation predecessor and retain overlapping inputs on request. Rust projects 64 scenarios at a time. The installed Python client independently checks every edit and claim pair and records the historical impact of adoption separately. Verified 624 selected tests and 1,198,080 comparisons with a reverse traversal over interleaved conversations.",
+      "log_sha256": "3c76f1ac3679ac89dae75e3f8c44e912a1e51340d992c7d58d1737b7431918e2"
+    },
+    {
+      "change_id": "qvtkkqmktovkwuqpooompztomtxtvvpm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare every two-session repository split offline",
+      "body": "Pin the publication inventory, twelve checked effort proposals, the two Pulsar attempts and all 31 repository splits alongside the existing budget study. The best separation uses Apache versus the other repositories at 627 edit and claim pairs. The unrestricted 622 still reaches the nine citations. Verified 468 selected tests, identical private exports under both readers and every split at three browser widths.",
+      "log_sha256": "c995c60708543a659dfb8b78371958a21ed6b1ada0cff3efa365c5d75b4ecb15"
+    },
+    {
+      "change_id": "uqpyzpupxwyrpmptszqtxnlukmyslszl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Draft Pulsar citations from a checked handoff and later result",
+      "body": "Export the pre-edit evidence, returned observations and historical review separately. The deterministic rule reproduced all nine established citation rows and left four questions outside its scope. Verified 471 selected tests, byte equality between factory readers, a missing return, two isolated file stages and a local seven-command comparison with a later independent draft.",
+      "log_sha256": "ab5acd4be9b8c46fa37451f4405c0e905dfc4595fcbb8a89e5dec4e96157528f"
+    },
+    {
+      "change_id": "utusvzvtwoksrnklqwqotosqmrlwonyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check downstream file matches separately from the original edit",
+      "body": "Use itl impact with one or more --match pairs to test alternatives for downstream files. Select instruction edits before attaching later sources, preserve the original denominator and report different bytes. The recorded handoff trial restored one file checker. Verified 300 CLI and Python comparisons and 655 selected tests across this cycle.",
+      "log_sha256": "fcff10ed1bdcdfbf57024bd6da3c70c55e5f59276de035c62f3e018372998151"
+    },
+    {
+      "change_id": "tsyvtxskkknonnxotmqlspxvqtkuwkol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show when Pulsar needs its own conversation",
+      "body": "Ask whether the nine citations can be isolated from all ten other-project effort edits. The example enumerates the 203 repository partitions and shows the 52 feasible groupings. Ran the documented script offline, checked 2,487,156 memberships independently and confirmed withholding the retry prevents all positive results. The documentation-only selection had no further tests.",
+      "log_sha256": "4c84fe819e676411b1f475934ada9c3b8b36f9faf2442cd3de3b176c1fdb32ae"
+    },
+    {
+      "change_id": "pyrqxmlpwlnkxowmplvostyqovlmqoyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record conversation edges and retain separate uses on a split",
+      "body": "The local harness commits an explicit previous turn with the start. A continuation requires a recorded earlier exit or signal. Older readers keep the ordinary dependency. The workflow, trial, focused CLI view and Python inventory distinguish shared context from independent use. A proposed split keeps separate file and result inputs, including completions that arrived after a choice saw just the start. The change selection passed 655 tests. An independent traversal checked 116,436 memberships across 240 conversations. The previous binary agreed on all 15 edits across two local catalog revisions.",
+      "log_sha256": "c2ee60fc8dceab7e25309bccc9726a5a0b2e523acf5cdf7c5f4ebd8d669286fe"
+    },
+    {
+      "change_id": "rtklwomuppmzwtpotkyxxorypvsqoyls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find minimum fresh starts across shared conversation branches",
+      "body": "The Rust graph prices individual context links, returns a flow for the lower bound or an unavoidable path, and reports remaining exposure. The CLI offers a unit price forecast alongside file experiments. Python checks arbitrary allowed prices, remaining exposure and migration without granting new support. The selection passed 628 tests. An independent search compared 81,205 subsets on 2,520 questions over 420 small graphs, including repeated dependencies, joins, omissions and shadowed edits.",
+      "log_sha256": "d3d8c0349b917869e1bc637fd3d17dc1a5d054da309c0cc228d3a7f40c94eb7a"
+    },
+    {
+      "change_id": "lllqruzxqxxwvswvpzsnknnxnoyuunvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare fresh starts for individual and combined effort edits",
+      "body": "The offline factory review checks where a new conversation can separate the protected citations, alongside the existing repository groupings. Replaying each cut as contiguous segments checks its consequences independently. Exhaustive enumeration of all 131,072 assignments for the ten outside launches found one minimum at turns 11, 15 and 18, reopening 98 historical claims on adoption. The Rust and Python factory readers produced identical exports. The packaged reader passed offline replay and refused a changed plan and a receipt for a different question. The combined selection passed 656 tests on 34 targets with no skips or retries.",
+      "log_sha256": "3de5d851989f6083a57aebf181f248a2a1b29f3360cb42f9ec76b4153eb244a7"
+    },
+    {
+      "change_id": "lnyzoxplkxqrnxqvsmtoooznrrqoyxsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check observed fresh starts against the proposed dependencies",
+      "body": "Compare new invocations with an explicit conversation split. Check retained files, independent uses, instruction observations and remapped prerequisites separately from output equality. Apply both the original edit and adoption before crediting a file consumer. The Python receipt requires the same minimum, correspondence and later head. The 505 selected tests passed. Two observed Maven drafts separated a matching single-configuration result from a comparison missing its reference.",
+      "log_sha256": "5e132a41060c6a15ad7db3002f243abc632e84b683f762ca391a8bf5a3667dcd"
+    },
+    {
+      "change_id": "mynnvwwqypmqluvkvuuprnklovkuyxnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Save private journal snapshots for offline experiment review",
+      "body": "Copy only the locked event stream and a clean tip, verify the staged bytes at the saved head and refuse to replace existing copies. Offer the optional scoped disclosure module beside the installed Python client. All 502 selected tests passed. Sixteen snapshots concurrent with local captures reproduced ten distinct heads exactly and preserved the missing outcome of an active command.",
+      "log_sha256": "3d09e4aab61e1f283d70daf988518b03f511e6407255255b9f6c4543e2d77e94"
+    },
+    {
+      "change_id": "rynzvoqmuwvnypovxymyrrkwkqpszsrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Carry stable evidence across fresh conversation starts",
+      "body": "Show files that can cross a split without reintroducing the edit. Bind the selected producers to the proposal and compare the observed inputs and results at a later journal head. Two confirmed Maven drafts restored both file checks when editing the review, while changing the underlying measurement prevented one transfer. All 507 selected tests and 17 CLI tests without default features passed. The two readers agreed across 70 fresh starts and 157 additional inputs.",
+      "log_sha256": "d571eda2819f459bbc1d413df9fbb1ce7f9e3dfe191810c3f5687934c8d331d1"
     }
   ],
   "logs": {
@@ -409,6 +750,276 @@
       "lines": 4933,
       "gzip_bytes": null,
       "cutId": "e300e42e97cc5bae860e96576f74a5cbe1a3d85c101c984273b74d518eafa6fc",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "5fb5b330bd0aaf1bbdfaa3d2eeaaec5387a4cd6f645e414cebca06b64ca1ea0d": {
+      "url": null,
+      "bytes": 9346897,
+      "lines": 5227,
+      "gzip_bytes": null,
+      "cutId": "e3eae20467504ec48881d1b11997883219c2363474c99c5d29f6ec019f472f85",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "970a9fa85fae76c447b484fe4f93b12b1fae03b4e5d020a2f4500e3a9d570e99": {
+      "url": null,
+      "bytes": 9664740,
+      "lines": 5502,
+      "gzip_bytes": null,
+      "cutId": "d4f0c5f18c2da8f28e6d30609002b89de8d3c59f09570ca21a4fbecf60216bf4",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "2f3a6f9386d5a2f5039d681d5065b748045460dce324366b4ea6d8bd33b54cf4": {
+      "url": null,
+      "bytes": 10088494,
+      "lines": 5811,
+      "gzip_bytes": null,
+      "cutId": "74043348e1966be7980501d14731dbd82d3b6f42da2d3094fd8b3b7d6a8088ea",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "09798db6f0a7365a9c5ee8174fcf149f99880e3cd45bac530032fd5989ed8e18": {
+      "url": null,
+      "bytes": 10268964,
+      "lines": 6000,
+      "gzip_bytes": null,
+      "cutId": "41ac0b710d4196a0cd3e2fe79883c66203ed67dd1d2c7a7839303376dcf53583",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "63d9d9957443825601868202d266c9f1caecbfa1c586a9d469f0b4ed96662d23": {
+      "url": null,
+      "bytes": 10447142,
+      "lines": 6206,
+      "gzip_bytes": null,
+      "cutId": "da703a075da474ee744e2456ba87fcdf21fd439d69287c4e81869f599aa5cf0f",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "b62f48a5804db6455de8917fb77b5c528d5ffe162f2bbfbdeb3bb24a8ada80d7": {
+      "url": null,
+      "bytes": 11763840,
+      "lines": 6755,
+      "gzip_bytes": null,
+      "cutId": "f3b58031383bb4bbd2e273008cf0f7898a4e410ba85e36d579e31223c28a22fa",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "c49d38dabb296a5aae440d2c368dbb5e7c92b7f94acdabeb03619c16a373c222": {
+      "url": null,
+      "bytes": 12043578,
+      "lines": 7005,
+      "gzip_bytes": null,
+      "cutId": "15aabda889139f007fad2ac7dac0c1f4f4e7f82a50394e86ebe43ee834e669b2",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "deda73c30b6fa394a3f20d63d495b188fe5d4a7c50ab362bff587fb33721c284": {
+      "url": null,
+      "bytes": 12443955,
+      "lines": 7317,
+      "gzip_bytes": null,
+      "cutId": "934cd364fed2d501b66bd19a79691f231bb8f8ada93d70dcff5981a2eec230b3",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "2864d065ae233701647d2ed57a6859ba4400682220bd97d5622acdd0357bf968": {
+      "url": null,
+      "bytes": 12899855,
+      "lines": 7658,
+      "gzip_bytes": null,
+      "cutId": "e78663b8cb71f25486a8d45eec4a67beea17ba48f4c1f062c70cd859147fb003",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "10c8f8891ff54a13811de198b46d654468613aeb1a7e42e7eaf530d5bd360642": {
+      "url": null,
+      "bytes": 14022492,
+      "lines": 8107,
+      "gzip_bytes": null,
+      "cutId": "7f34f241595fa0fad5123483536af41d052e8048821875472179570c23c38bb8",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "af30509aaac76bcb96d19d6c8a89503fe071b9032a61a07b967915e442fa6552": {
+      "url": null,
+      "bytes": 14278651,
+      "lines": 8334,
+      "gzip_bytes": null,
+      "cutId": "45b040aeb263cf00e370ff55c2e5c4a96c28405ed5e2acabb48adcb73dacb257",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "dd47e5b3bf0cefcc9d2db04026bf45bbfc17a12a4bcfe01cede9baffba7c587a": {
+      "url": null,
+      "bytes": 14611970,
+      "lines": 8667,
+      "gzip_bytes": null,
+      "cutId": "f03696a41310fc49acfda959acc2727f2a62e65bdf9898f5f7c27c68d0ef4c58",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "a687be2ae5fd27a5643d9251a331c3d9981f1e8b16f42325f6415ff9652f556a": {
+      "url": null,
+      "bytes": 15630463,
+      "lines": 9107,
+      "gzip_bytes": null,
+      "cutId": "ef3bd2e1a8d449701489b5fdac3f863345e73e0e39db4511b4e8d02c8818c582",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "b76c8f1d95b46334508bd3b9d1783e549aad815132e2d2e09d5f4fef856fc70e": {
+      "url": null,
+      "bytes": 15857142,
+      "lines": 9310,
+      "gzip_bytes": null,
+      "cutId": "1169774bb928e8a3126417d1dbe2b0bd22cd0b7ed1aeb33d5bd47dcd1ca583a5",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "b68b2998ad23e745ebc4d64bef71605996045a41fa20968cf5269e93175a0424": {
+      "url": null,
+      "bytes": 16204102,
+      "lines": 9641,
+      "gzip_bytes": null,
+      "cutId": "75f368f6ecacdd6dc3bd6b3d325b3fcd944353cf65b3fff0ae93cdb4f749f7a4",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "664c01e4ce472ef8dacd76403769671b77d9dca5dcdef48bffbbea24abc10cac": {
+      "url": null,
+      "bytes": 16266229,
+      "lines": 9731,
+      "gzip_bytes": null,
+      "cutId": "0f4c5c6d5dad6199a05fac7a39bd592405fe4aa289f88bf7a79aab8db34590e6",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "43085e60979265f7379204c9a4cc203a9daf1aa744c3ece475556f8dc4251fcf": {
+      "url": null,
+      "bytes": 16464807,
+      "lines": 9992,
+      "gzip_bytes": null,
+      "cutId": "b78477c4b17446bab248353e3444ef403b1c3aca1a95dac9915ac1440287bc71",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "6d89d92d1715f173532f47c1b3fd7dd9499333997055f2f8c3a8cf2e231e4d41": {
+      "url": null,
+      "bytes": 16490621,
+      "lines": 10035,
+      "gzip_bytes": null,
+      "cutId": "8c6dc15a6188f04220f897efcddd6f5c1859e411bcef3b918ed663084e66c897",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "f3ea77058faac69da48e41cdf1a4713ff5f1169fbaf6de09f029119afeceaac5": {
+      "url": null,
+      "bytes": 17493897,
+      "lines": 10297,
+      "gzip_bytes": null,
+      "cutId": "91cbea4febbd3058bc6bce96c22829efa117b408c4a5b99cc44006f034944a85",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "3c76f1ac3679ac89dae75e3f8c44e912a1e51340d992c7d58d1737b7431918e2": {
+      "url": null,
+      "bytes": 17828277,
+      "lines": 10514,
+      "gzip_bytes": null,
+      "cutId": "348577fca744278ec2cc3e4f1651db18b05f6cc0b5f0dc581eafbca4bd074681",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "c995c60708543a659dfb8b78371958a21ed6b1ada0cff3efa365c5d75b4ecb15": {
+      "url": null,
+      "bytes": 18091859,
+      "lines": 10753,
+      "gzip_bytes": null,
+      "cutId": "d13e769ea94d1cb65cb95e8dc2e1cbd0f5872d2d0a5b3da04a03af40a5b8f671",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "ab5acd4be9b8c46fa37451f4405c0e905dfc4595fcbb8a89e5dec4e96157528f": {
+      "url": null,
+      "bytes": 18429327,
+      "lines": 10978,
+      "gzip_bytes": null,
+      "cutId": "c2d97bb59ea126f4769693040588e7eef2222e5b825ddaf795aebceea5071b56",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "fcff10ed1bdcdfbf57024bd6da3c70c55e5f59276de035c62f3e018372998151": {
+      "url": null,
+      "bytes": 18610731,
+      "lines": 11184,
+      "gzip_bytes": null,
+      "cutId": "714df56ad25e9286d94eb62172b0142279c34fe46b0dbca9ce696085baab9249",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "4c84fe819e676411b1f475934ada9c3b8b36f9faf2442cd3de3b176c1fdb32ae": {
+      "url": null,
+      "bytes": 18631047,
+      "lines": 11219,
+      "gzip_bytes": null,
+      "cutId": "f1d3c0d20050970054381587cafc67b255d546b7e13066cd4b566708af65be4f",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "c2ee60fc8dceab7e25309bccc9726a5a0b2e523acf5cdf7c5f4ebd8d669286fe": {
+      "url": null,
+      "bytes": 19846237,
+      "lines": 11666,
+      "gzip_bytes": null,
+      "cutId": "55e4c9d3794de192ccd8454980a0829350a0b0fcfcb9e19abb432a6fe9e884ec",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "d3d8c0349b917869e1bc637fd3d17dc1a5d054da309c0cc228d3a7f40c94eb7a": {
+      "url": null,
+      "bytes": 20385490,
+      "lines": 11963,
+      "gzip_bytes": null,
+      "cutId": "14bc81951e8a010fdab06818fbadf39cedbacdbd8781fec048e2a7c4eccb01db",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "3de5d851989f6083a57aebf181f248a2a1b29f3360cb42f9ec76b4153eb244a7": {
+      "url": null,
+      "bytes": 20628185,
+      "lines": 12178,
+      "gzip_bytes": null,
+      "cutId": "8f3176a8c2ef5f6e313c7ecab264ffdc387cda143bec2c09e5d0620de7f49428",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "5e132a41060c6a15ad7db3002f243abc632e84b683f762ca391a8bf5a3667dcd": {
+      "url": null,
+      "bytes": 21781601,
+      "lines": 12625,
+      "gzip_bytes": null,
+      "cutId": "fc017abbb4e7d601d307514741689c2445449ff96a16d9dc4542cafd4bf78fdf",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "3d09e4aab61e1f283d70daf988518b03f511e6407255255b9f6c4543e2d77e94": {
+      "url": null,
+      "bytes": 22022721,
+      "lines": 12781,
+      "gzip_bytes": null,
+      "cutId": "095e4328c5ec198ddd32d65669fe17e94444571ae786bbde2b2d8d22ef88a492",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "d571eda2819f459bbc1d413df9fbb1ce7f9e3dfe191810c3f5687934c8d331d1": {
+      "url": null,
+      "bytes": 22329540,
+      "lines": 13045,
+      "gzip_bytes": null,
+      "cutId": "b48f131108314565065ef78da45a3c8d80b2fcf91c7e3a908981285ef4068d41",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }
