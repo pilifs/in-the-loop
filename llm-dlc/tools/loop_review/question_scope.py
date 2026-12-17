@@ -1,7 +1,8 @@
 """Select which published questions to reopen and keep every compatible budget change."""
 from collections import defaultdict
 
-from . import digest, encode, engine, implementation, scope_minimum, stall_fit
+from . import digest, encode, engine, implementation, path_graph, scope_minimum, stall_fit
+from .dependencies import Selection
 
 SCHEMA = "factory-question-scope/v1"
 OPTIONS = ("original", "scoped", "rule")
@@ -62,28 +63,52 @@ def consumers(nodes, ordered, questions, changed):
     return ordered.consumers(changed, questions)
 
 
+class Choices:
+    """Bind the eligibility of the original proposal once, before choosing a target."""
+
+    def __init__(self, scope, *, reference=False, count=None):
+        self.users = users = scope["users"]
+        self.fixed = sorted({i for k in users if k.startswith("phase/") for i in users[k]})
+        self.jobs = {k for k in users if k.startswith("job/")}
+        outside = set(scope["surprises"])
+        eligible = sorted(self.jobs - outside)
+        self.groups = [g for g in scope["groups"] if not g["protected"] and outside.isdisjoint(g["jobs"])]
+        self.members = dict(scoped=[[k] for k in eligible], rule=[g["jobs"] for g in self.groups])
+        self._plans = {}
+        self.reference = reference
+        self.count = len(scope["baseline"]) if count is None else count
+
+    def plan(self, mode):
+        if mode not in self._plans:
+            effects = [(len(keys), sorted({i for k in keys for i in self.users[k]})) for keys in self.members[mode]]
+            self._plans[mode] = Selection(self.count, self.fixed, effects, self.reference)
+        return self._plans[mode]
+
+    def narrow(self, target, policy):
+        by_id = self.members["scoped"]
+        kept = {by_id[i][0] for i in self.plan("scoped").within(target)}
+        restore = self.jobs - kept
+        scoped = dict(policy, keepJobs=sorted(set(policy["keepJobs"]) | {k[4:] for k in restore}))
+        estimates = {}
+        for i in self.plan("rule").within(target):
+            group = self.groups[i]
+            estimates.setdefault(group["purpose"], []).append(group["estimate"])
+        return scoped, ExactRule(dict(policy, keepJobs=[]), estimates)
+
+    def cases(self, questions):
+        cases, targets = {}, defaultdict(list)
+        parts = []
+        for i, q in enumerate(questions):
+            case = q["case"]
+            parts.append(cases.setdefault(case, len(cases)))
+            targets[case].append(i)
+        individual, grouped = (self.plan(mode).isolated(parts) for mode in ("scoped", "rule"))
+        return [dict(case=case, target=targets[case], scoped=individual[i], rule=grouped[i])
+                for case, i in cases.items()]
+
+
 def cases(questions, scope):
-    """Check every assessment in one pass. A group spanning cases helps no single-case proposal."""
-    targets = defaultdict(list)
-    for i, q in enumerate(questions):
-        targets[q["case"]].append(i)
-    users = scope["users"]
-    fixed = {i for key, indices in users.items() if key.startswith("phase/") for i in indices}
-    outside = set(scope["surprises"])
-
-    def isolated(sets):
-        reachable = set(fixed)
-        for indices in sets:
-            if indices and len({questions[i]["case"] for i in indices}) == 1:
-                reachable.update(indices)
-        return {case for case, indices in targets.items()
-                if fixed.issubset(indices) and reachable.issuperset(indices)}
-
-    individual = isolated(indices for k, indices in users.items() if k.startswith("job/") and k not in outside)
-    grouped = isolated({i for key in g["jobs"] for i in users[key]} for g in scope["groups"]
-                       if not g["protected"] and outside.isdisjoint(g["jobs"]))
-    return [dict(case=case, target=indices, scoped=case in individual, rule=case in grouped)
-            for case, indices in targets.items()]
+    return Choices(scope, count=len(questions)).cases(questions)
 
 
 def _groups(nodes, original):
@@ -124,16 +149,89 @@ def index(report, ordered, original, target):
 
 
 def narrow(scope, policy):
-    """A change can stay iff every affected question is in scope. The fork stays fixed in all choices."""
-    target = set(scope["target"])
-    restore = {key for key, users in scope["users"].items() if key.startswith("job/") and not target.issuperset(users)}
-    restore.update(scope["surprises"])
-    estimates = {}
-    for group in scope["groups"]:
-        if not group["protected"] and restore.isdisjoint(group["jobs"]):
-            estimates.setdefault(group["purpose"], []).append(group["estimate"])
-    scoped = dict(policy, keepJobs=sorted(set(policy["keepJobs"]) | {k[4:] for k in restore}))
-    return scoped, ExactRule(dict(policy, keepJobs=[]), estimates)
+    # Earlier scripts supplied just the known links and target positions.
+    last = max((i for users in scope["users"].values() for i in users), default=-1)
+    count = 1 + max(last, max(scope["target"], default=-1))
+    return Choices(scope, count=count).narrow(scope["target"], policy)
+
+
+def _proposal(report, selected, target, preview):
+    return dict(schema=SCHEMA, historySha256=report["historySha256"],
+                evidenceSha256=report["evidenceSha256"], intent=report["intent"],
+                branch=report["branch"], target=target, selected=selected, preview=preview)
+
+
+def tradeoffs(study, mode, *, choices=None):
+    """Price each distinct blocked observation once. Check every choice by forward propagation."""
+    from fractions import Fraction
+
+    if mode not in OPTIONS[1:]:
+        raise ValueError("choose scoped or rule for a question comparison")
+    report = study.start
+    if choices is None:
+        choices = Choices(index(report, study.ordered, study.original, []))
+    plan = choices.plan(mode)
+    schedule = plan.tradeoffs()
+    members = choices.members[mode]
+    jobs = {k for keys in members for k in keys}
+    crossings = {"job/" + row["id"] for row in study.original["rows"] if any(s["crossed"] for s in row["steps"])}
+    passes = {k for k in crossings if report["nodes"][k]["status"] == "passed"}
+    target = set(schedule["reached"])
+    rows, previous = [], 0
+    for number, step in enumerate([*schedule["steps"], None], 1):
+        # The backward index defined the optimization. Check the whole
+        # output inventory in the opposite direction, including fixed edits.
+        _, result = study.ordered.projection.trial(jobs.union(study.launches))
+        blocked = [i for i, state in enumerate(result["states"]) if state == "B"]
+        if blocked != sorted(target):
+            raise ValueError("priced selection differs from forward replay")
+        summary = path_graph.question_counts(report, result)
+        saved = _proposal(report, mode, blocked, dict(jobs=len(jobs), blocked=blocked))
+        restored = step["restored"] if step else []
+        through = Fraction(step["benefit"], len(restored)) if step and restored else None
+        rows.append(dict(number=number, through=str(through) if through else None, restoreAfter=restored,
+                         jobs=len(jobs), changesSha256=digest(encode(sorted(jobs))),
+                         crossings=len(jobs & crossings), crossingPasses=len(jobs & passes),
+                         questions=summary, scopeSha256=digest(encode(saved))))
+        if step:
+            removed = {k for i in step["groups"] for k in members[i]}
+            if (not through or through <= previous or len(removed) != step["benefit"]
+                    or not removed <= jobs or not target.issuperset(restored)):
+                raise ValueError("invalid withdrawal in question comparison")
+            previous = through
+            jobs -= removed
+            target.difference_update(restored)
+    if sorted(target) != choices.fixed:
+        raise ValueError("price schedule changed a fixed consequence")
+    counts = study.original["summary"]
+    doc = dict(schema="factory-question-prices/v1", revision=report["revision"], selected=mode,
+               historySha256=study.sha, evidenceSha256=report["evidenceSha256"],
+               intentSha256=digest(encode(report["intent"])), branchSha256=digest(encode(report["branch"])),
+               coverage=dict(total=counts["total"], plans=counts["plans"], sourceGaps=counts["sourceGaps"],
+                             violations=counts["violations"], proposed=counts["open"], linkedQuestions=len(report["questions"]),
+                             questions=report["questionsTotal"]), fixed=choices.fixed, reached=schedule["reached"], choices=rows)
+    return dict(doc, sweepSha256=digest(encode(doc)))
+
+
+def open_choice(study, prices, number):
+    """Return an ordinary v1 scope and draft only after checking every changed request identity."""
+    if type(number) is not int or not 1 <= number <= len(prices["choices"]):
+        raise ValueError("select a choice within the question comparison")
+    row = prices["choices"][number - 1]
+    target = set(prices["reached"])
+    for previous in prices["choices"][:number - 1]:
+        target.difference_update(previous["restoreAfter"])
+    mode = prices["selected"]
+    report, rule = study.select(saved=None, target=sorted(target), selected=mode)
+    choice = report["choices"][mode]
+    changed = sorted(k for k in choice["changed"] if k.startswith("job/"))
+    summary = choice["summary"]
+    if (digest(encode(report["scope"]["proposal"])) != row["scopeSha256"]
+            or digest(encode(changed)) != row["changesSha256"] or encode(len(changed)) != encode(row["jobs"])
+            or any(encode(summary[key]) != encode(row[key]) for key in ("questions", "crossings", "crossingPasses"))
+            or summary["unexpected"] or summary["violations"]):
+        raise ValueError("selected scope differs from full review")
+    return report, rule
 
 
 def classify(choice, target):
@@ -153,9 +251,7 @@ def bind(report, saved):
         if preview["blocked"] != sorted(reached):
             raise ValueError("question index differs from forward replay")
         if key == report["selected"]:
-            scope["proposal"] = dict(schema=SCHEMA, historySha256=report["historySha256"],
-                                     evidenceSha256=report["evidenceSha256"], intent=report["intent"],
-                                     branch=report["branch"], target=scope["target"], selected=key, preview=preview)
+            scope["proposal"] = _proposal(report, key, scope["target"], preview)
             if minimum := scope.get("minimum"):
                 exact = not scope_minimum.failed(choice) and scope["target"] == preview["blocked"]
                 if (key != "rule" or minimum["exact"] != exact or minimum["jobs"] != preview["jobs"]):
@@ -166,8 +262,8 @@ def bind(report, saved):
         raise ValueError("question scope or preview differs from replay")
 
 
-def rules(scope, nodes, ordered, original, objective, *, clocks=None):
-    by_job, wide = narrow(scope, original["policy"])
+def rules(scope, nodes, ordered, original, objective, *, clocks=None, choices=None):
+    by_job, wide = (choices or Choices(scope)).narrow(scope["target"], original["policy"])
     rule = wide
     if objective is not None:
         bands = scope_minimum.select(scope, nodes, ordered, original, wide, objective, clocks=clocks)
@@ -179,7 +275,8 @@ def rules(scope, nodes, ordered, original, objective, *, clocks=None):
 def alternatives(report, ordered, original, target, replay, *, only_rule=False, objective=None):
     report["schema"] = "factory-scoped-paths/v1"
     scope = report["scope"] = index(report, ordered, original, target)
-    policy, wide, rule = rules(scope, report["nodes"], ordered, original, objective)
+    choices = Choices(scope, reference=ordered.projection.table is None)
+    policy, wide, rule = rules(scope, report["nodes"], ordered, original, objective, choices=choices)
 
     def apply(proposal):
         time, receipt = replay(proposal.projection(original), receipt=not only_rule)
@@ -191,7 +288,7 @@ def alternatives(report, ordered, original, target, replay, *, only_rule=False, 
         if not only_rule:
             options["wide"] = apply(wide)
     else:
-        scope["cases"] = cases(report["questions"], scope)
+        scope["cases"] = choices.cases(report["questions"])
         if not only_rule:
             options["scoped"] = replay(policy) if policy != original["policy"] else (original, report["intent"])
     options["rule"] = apply(rule)

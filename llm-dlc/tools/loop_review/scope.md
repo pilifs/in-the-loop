@@ -5,6 +5,53 @@ The [test proposal](examples/tika-detector.json) would start checking for stalls
 The original duration of every affected test fits inside the proposed limit.
 A new request still needs its own result.
 
+## Find the tradeoffs before choosing a target
+
+How much of a timeout change can we keep if reopening a published result is expensive?
+Give each retained worker change one point and subtract a price for each distinct linked question blocked.
+The [planner](../../../engine/README.md#price-a-shared-consequence-once) finds every choice that wins at some nonnegative price, including fractions.
+At equality it keeps the larger set of changes. A strict cap on blocked questions can have a different optimum.
+
+```sh
+tool=llm-dlc/tools/loop.py
+intent=llm-dlc/tools/loop_review/examples/earlier-stall-checks.json
+batch=d37bf625f50c391949e02aaa556a60c9d7f8e9737a40e1bdd19f32cec7e2c1b2
+python3 "$tool" paths --rounds --finite --intent "$intent" --tradeoffs rule --expect-sweep "$batch"
+```
+
+**Through** is the inclusive upper price in worker changes per blocked question.
+At price 2, choice 6 retains 933 requests and blocks 33 questions. Choice 7 keeps 927 and blocks 30.
+Both score 867. Just above 2 the latter wins.
+At price 10, choice 10 keeps 759 changes and blocks three questions. Eight passing jobs crossed a tighter deadline.
+Choice 11 blocks no linked questions. Two passing jobs still crossed a tighter deadline.
+Each changed request needs its own result. The remaining 222 unlinked questions stay unknown.
+
+Use a private directory with fresh file names to reproduce choice 10, inspect its dependencies and check the returned scope.
+`--select` always runs ordinary scope replay before saving a draft or proposal.
+
+```sh
+out=$(mktemp -d "$HOME/.cache/in-the-loop/prices.XXXXXXXX")
+report=82a2787023efab50f7396ce562c5d272a92ab4e4fd1199c0a4179736a9bed871
+python3 "$tool" paths --rounds --finite --intent "$intent" --tradeoffs rule --expect-sweep "$batch" \
+  --select 10 --check --expect "$report" --save-scope "$out/scope.json" --draft-rule "$out/runner_time.py" \
+  --save-history "$out/factory.loop" --save-evidence "$out/inputs.loop" --html "$out/prices.html"
+python3 "$tool" paths --rounds --finite --scope "$out/scope.json" --check --expect "$report"
+```
+
+* `rule` groups changes with the same purpose and estimate. A protected job at that estimate prevents changing its peers.
+  Use `--tradeoffs scoped` for a separate schedule based on job identities. Only an estimate rule can produce a draft.
+* Changes outside the declared purposes are ineligible. A fixed `--branch` applies throughout.
+  Every blocked linked question counts, including one with a pre-existing gap. A fixed loss is charged once even if an optional change also reaches it.
+  Jobs without links can still change and count toward the objective. Missing links give no assurance about their impact.
+* `--check` on the entire schedule requires no blocked questions on any row.
+  With `--select` it checks the selected exact scope. A match says nothing about the acceptability of the price or the historical crossings.
+* In `--json`, `factory-question-prices/v1` binds the history, dependency inputs, original proposal and branch.
+  Start with `reached` in linked question order. After each row remove its `restoreAfter` indices to get the next target. Only `fixed` remains at the end.
+  The sweep digest covers every field except itself. Each row also binds the sorted changed job keys and the ordinary v1 scope.
+  The reader checks the complete output inventory forward at each price. Selection checks the exact requests, scope, question counts and crossings against full review.
+* On the [signed review pipe](forks.md) ask for `{"tradeoffs":"rule"}`. Use the chosen indices in a subsequent `{"target":[...],"audit":true}` request.
+  The proposed rule and historical preview are local calculations. The witness covered the original comparison.
+
 ## Send one private file
 
 Use a trusted checkout, Python 3.11 or newer and local Git history for the first import.

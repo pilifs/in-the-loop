@@ -247,7 +247,7 @@ def _outputs(questions, ordered):
     return outputs
 
 
-def _questions(base, result):
+def question_counts(base, result):
     codes, counts = result["states"], result["counts"]
     if len(codes) != len(base["questions"]) or sum(codes.count(c) for c in STATES) != len(codes):
         raise ValueError("incomplete question inventory")
@@ -295,7 +295,7 @@ def _summarize(base, ordered, changed, answer):
                 shadowed.add(key)
         elif code == "U":
             unknown.add(key)
-    questions = _questions(base, result)
+    questions = question_counts(base, result)
     states = list(map(STATES.__getitem__, result["states"]))
 
     def totals(kind):
@@ -346,13 +346,13 @@ class Sweep(budget_forks.Sweep):
             if not row.get("recordedRequest"):
                 missing.append("job/" + row["id"])
         _, result = self.scalar.impact(self.outputs, changes, missing)
-        return dict(super().reference(report), questions=_questions(self.graph, result), states=result["states"])
+        return dict(super().reference(report), questions=question_counts(self.graph, result), states=result["states"])
 
     def compiled(self, trials):
         ids = self.ordered.indices
         answers = self.ordered.graph.impacts(self.index, self.binding, self.outputs, ids(self.launches),
                                              ids(self.missing), trials)
-        return [dict(counts, questions=_questions(self.graph, result), states=result["states"])
+        return [dict(counts, questions=question_counts(self.graph, result), states=result["states"])
                 for counts, result in answers]
 
     def report(self, changes, parent):

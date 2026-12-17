@@ -4,6 +4,45 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How many budget edits are worth reopening a question for?
+
+**The expanded December history has 11 distinct optimal estimate rules.** Keeping the broadest rule changes 1,949 worker requests and blocks all 1,059 linked questions.
+An intermediate rule retains 759 changes and blocks three questions, starting with JUnit Framework #6046.
+The [comparison](../tools/loop_review/scope.md#find-the-tradeoffs-before-choosing-a-target) maximizes retained changes minus a price per distinct blocked question.
+The unit of price is a worker change. It assigns no dollar value to a result.
+
+| Price | Changed requests | Blocked questions | Blocked refutations | Historical passes crossing a tighter limit |
+|---:|---:|---:|---:|---:|
+| 0 | 1,949 | 1,059 | 6 | 12 |
+| 1 | 1,398 | 441 | 2 | 11 |
+| 2 | 933 | 33 | 1 | 10 |
+| 10 | 759 | 3 | 0 | 8 |
+| 18 | 706 | 0 | 0 | 2 |
+
+The expansion checks 3,725 worker plans from 4,031 jobs. Another 222 questions have no linked inputs.
+Each changed request leaves its outcome open. Protecting every linked result still leaves two historical passing crossings.
+A separate comparison by individual job has 32 optimal choices. The last keeps 1,562 changed requests.
+A job identity can describe a historical exception without being available to a running policy.
+
+| Measured operation | Rust through Python | Source reader |
+|---|---:|---:|
+| Solve all 11 rules on prepared groups | 0.65 ms | 3.41 ms |
+| Solve, check every rule forward and encode the comparison | 6.15 ms | 15.87 ms |
+| Expand choice 10 into a complete scope on a warm parent | 39.67 ms | 286.41 ms |
+| Solve, check and encode all 32 individual choices | 21.86 ms | 56.09 ms |
+| Fresh process through the 13,341-byte comparison | 318.44 ms | 348.07 ms |
+| Fresh process through the 5,385,410-byte selected report | 419.35 ms | 674.53 ms |
+
+The [benchmark](../../engine/review_benchmark.py) with `--tradeoffs` used CPU 6 of the shared AMD Ryzen AI Max+ 395, Python 3.14.4 and rustc 1.99.1 release.
+Warm figures are medians of three process medians with 11 solves, seven comparisons and three expansions per process. Peak RSS was 102,552 KiB with Rust and 115,516 KiB with Python.
+Fresh figures are medians of five CLI processes each with `--json --expect-sweep`, adding `--select 10 --check --expect` for the selected report.
+They include reading cached files, validating the proposal and capturing stdout through process exit. They exclude rebuilding inputs from Git and any external work.
+
+An independent subset search checked 314 choices across 18 schedules, including earlier evidence, expanded evidence, a fixed launch fork, inherited exceptions and excluded purposes.
+Both backends matched the rational prices, changed request identities, question sets and scope digests. All 102 sampled full report digests from before the change also reproduced.
+An independent enumeration checked 746,186 subsets on 10,779 generated inputs. The two readers rejected 66 malformed inputs.
+No policy, worker limit or published verdict changed.
+
 ## How much does sharing a consequence change the best choice?
 
 Two changes worth three units each can both depend on two observations.

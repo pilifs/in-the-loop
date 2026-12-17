@@ -5380,3 +5380,31 @@ fn closure_schedule_matches_every_small_closed_subset_at_every_breakpoint() {
         }
     }
 }
+
+#[test]
+fn a_scope_charges_every_reachable_output_once_and_keeps_fixed_edits() {
+    use dependencies::scope::{Error, Plan, Schedule, Withdrawal};
+    let plan = Plan::new(6, vec![4, 4], vec![
+        (5, vec![1, 2, 2]), (2, vec![2]), (1, vec![0, 4]), (1, vec![4]), (3, vec![]),
+    ]).unwrap();
+    // Outputs 3 and 5 are unreachable, even at a price of zero.
+    assert_eq!(plan.tradeoffs().unwrap(), Schedule {
+        reached: vec![0, 1, 2, 4],
+        steps: vec![
+            Withdrawal { benefit: 1, groups: vec![2], restored: vec![0] },
+            Withdrawal { benefit: 7, groups: vec![0, 1], restored: vec![1, 2] },
+        ],
+    });
+    assert_eq!(plan.within(&[2, 4]).unwrap(), [1, 3, 4]);
+    assert_eq!(plan.within(&[]).unwrap(), [4]);
+    assert_eq!(plan.isolated(&[0, 1, 1, 2, 0, 2]).unwrap(), [true, false, false]);
+    assert_eq!(plan.isolated(&[0, 1, 1, 0, 0, 2]).unwrap(), [false, false, false]);
+    assert_eq!(plan.isolated(&[0, 1, 1, 0, 0, 3]), Err(Error::Partition));
+    assert_eq!(plan.isolated(&[]), Err(Error::Partition));
+    assert_eq!(plan.within(&[6]), Err(Error::Unknown(6)));
+    assert!(matches!(Plan::new(2, vec![2], vec![]), Err(Error::Unknown(2))));
+    assert!(matches!(Plan::new(2, vec![], vec![(1, vec![2])]), Err(Error::Unknown(2))));
+    assert!(matches!(Plan::new(2, vec![], vec![(0, vec![1])]), Err(Error::ZeroWeight)));
+    assert_eq!(Plan::new(2, vec![1, 0], vec![]).unwrap().tradeoffs().unwrap(),
+               Schedule { reached: vec![0, 1], steps: vec![] });
+}

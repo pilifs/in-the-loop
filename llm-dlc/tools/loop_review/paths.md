@@ -50,6 +50,9 @@ python3 "$tool" paths --intent "$out/change.json" --protect purposes --check --s
 python3 "$tool" verify "$out/factory.loop" "$out/purposes.json" --draft-rule "$out/runner_time.py"
 ```
 
+To see [which targets are worth reopening at different prices](scope.md#find-the-tradeoffs-before-choosing-a-target), run `paths --tradeoffs rule` with the same `--intent`.
+Each choice can be reopened, shared and checked as an ordinary scope.
+
 ## Compare many time policies
 
 Which deadlines can change without invalidating the evidence for a published question?

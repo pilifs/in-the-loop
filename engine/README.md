@@ -192,6 +192,13 @@ This solves linear price objectives. A hard cap on cost could favor an option ab
 
 Run `cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example closure` to exercise 65,536 vertices and cross-check every price boundary.
 
+The [scope planner](src/dependencies/scope.rs) specializes this calculation to optional groups with positive benefits and shared output positions.
+Register the number of observations, the positions lost under fixed edits, and the benefit and reachable positions of each optional group.
+`within` returns all groups whose effects fit a target. `isolated` checks every part of a partition in one pass, including the effects of the fixed edits.
+`tradeoffs` yields the initially reached positions and ordered withdrawals. Divide each withdrawn benefit by the number of restored positions for the exact upper price of that choice.
+Only a reachable output enters the network, and fixed edits never leave it up to an optional group to pay for their effects.
+For [the factory comparison](../llm-dlc/tools/loop_review/scope.md#find-the-tradeoffs-before-choosing-a-target), run `python3 engine/review_benchmark.py --tradeoffs` after building the bridge.
+
 ### Follow alternatives as observations arrive
 
 Use [`causal::Alternatives`](src/causal/alternatives.rs) when the set of alternatives is fixed but the next observation can connect previously independent histories.

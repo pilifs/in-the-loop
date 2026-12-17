@@ -94,7 +94,8 @@ class Trials:
         self.selected = None if self.full_only else _prepare(study)
         self.jobs = {"job/" + row["id"]: row for row in study.original["rows"]}
         all_targets = range(len(study.start["questions"]))
-        _, self.all_rules = question_scope.narrow(dict(self.index, target=all_targets), study.original["policy"])
+        self.choices = question_scope.Choices(self.index)
+        _, self.all_rules = self.choices.narrow(all_targets, study.original["policy"])
         # The signed registration already went through ordinary full replay.
         initial = comparison.target
         scope = initial["scope"]["proposal"]
@@ -109,7 +110,7 @@ class Trials:
         report = dict(study.start, selected="rule", scope=dict(self.index, target=target))
         scope = report["scope"]
         _, _, rule = question_scope.rules(scope, report["nodes"], study.ordered, study.original, objective,
-                                         clocks=self.clocks)
+                                         clocks=self.clocks, choices=self.choices)
         time = _exposure(study, rule, self.selected)
         choice = paths._choice(study.ordered, study.launches, study.original, time, None)
         if minimum := scope.get("minimum"):
@@ -144,6 +145,8 @@ class Trials:
             return dict(kind="questions", questions=[dict(index=i, case=q["case"], id=q["id"], verdict=q["verdict"],
                                                            state=self.index["baseline"][i])
                                                      for i, q in enumerate(questions)])
+        if set(data) == {"tradeoffs"}:
+            return dict(kind="tradeoffs", prices=question_scope.tradeoffs(study, data["tradeoffs"], choices=self.choices))
         objective = data.get("minimize")
         audit = data.get("audit", False)
         suggest = data.get("suggest", False)

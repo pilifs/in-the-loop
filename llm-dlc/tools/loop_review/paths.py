@@ -37,7 +37,9 @@ def arguments(p):
                    help="which requests to retain. With --reopen use scoped for jobs or rule for matching estimates")
     search = p.add_mutually_exclusive_group()
     search.add_argument("--sweep", type=Path, help="compare a JSON array of time policy edits on all linked questions")
-    p.add_argument("--select", type=int, help="open one policy by its one-based position in --sweep")
+    search.add_argument("--tradeoffs", choices=question_scope.OPTIONS[1:],
+                        help="price distinct reopened questions against retained changes by job (scoped) or estimate (rule)")
+    p.add_argument("--select", type=int, help="open one choice by its one-based position in --sweep or --tradeoffs")
     p.add_argument("--expect-sweep", help="require this digest of all policy and question comparisons")
     search.add_argument("--reopen", action="append", metavar="OWNER/REPO#PR[@ASSESSMENT][:ID]",
                         help="exact set of linked questions to block, repeatable. Use @- for the base case or none for no questions")
@@ -291,13 +293,13 @@ class Scope:
         self.original = self.replay.parent
         self.start, self.ordered = _initial(history, sha, pin, base, self.launches, self.original, intent, "original")
 
-    def select(self, saved=None, *, selectors=None, selected=None, implementing=False, minimize=None):
+    def select(self, saved=None, *, selectors=None, target=None, selected=None, implementing=False, minimize=None):
         start = self.start
         if saved is not None:
             if encode((saved["intent"], saved["branch"])) != encode((start["intent"], start["branch"])):
                 raise ValueError("returned scope changes the original time proposal or phase fork")
             target, selected = saved["target"], saved["selected"]
-        else:
+        elif target is None:
             target = question_scope.select(start["questions"], selectors)
         if minimize is not None:
             if saved is not None:
@@ -487,6 +489,32 @@ def _received(args):
     return history, data, report, packet, rule
 
 
+def _save_inputs(args, data, history):
+    if getattr(args, "save_evidence", None):
+        files.save(args.save_evidence, data)
+    if getattr(args, "save_history", None):
+        files.save(args.save_history, history)
+
+
+def _show_prices(args, prices):
+    if args.json:
+        sys.stdout.buffer.write(encode(prices) + b"\n")
+    else:
+        c = prices["coverage"]
+        print(f"{c['proposed']:,} proposed changes · {c['plans']:,}/{c['total']:,} plans · "
+              f"{c['linkedQuestions']:,}/{c['questions']:,} linked questions · "
+              f"{len(prices['fixed'])} fixed losses · {c['sourceGaps']} source gaps")
+        print("Maximize retained changes minus price × blocked questions. At a tie keep more changes.")
+        print("  Pick    Through   Changes   Blocked   Refuted   Unknown   Passing crossings")
+        for row in prices["choices"]:
+            q = row["questions"]
+            print(f"{row['number']:6} {row['through'] or 'higher':>10} {row['jobs']:9} "
+                  f"{q['blocked']:9} {q['blockedRefutations']:9} {q['unknown']:9} {row['crossingPasses']:19}")
+        print("Use --select N to replay one scope. Each changed request still needs a fresh result.")
+        print("Sweep SHA-256", prices["sweepSha256"])
+    return int(args.check and any(row["questions"]["blocked"] for row in prices["choices"]))
+
+
 def _show_sweep(args, result):
     choices = result["choices"]
     if args.json:
@@ -514,8 +542,14 @@ def run(args, offline):
             raise ValueError("use --sweep with time proposals and an optional fixed proof fork")
         if args.select is None and (args.protect != "original" or args.html or args.save or args.expect):
             raise ValueError("use --select for a path report, protections, --expect, --html or --save")
+    elif args.tradeoffs:
+        if (not args.intent or live or args.answers or args.minimize or args.page or args.protect != "original"
+                or args.tradeoffs == "scoped" and args.draft_rule):
+            raise ValueError("use --tradeoffs with --intent and optionally a fixed --branch, draft only with rule")
+        if args.select is None and (args.html or args.share or args.save_scope or args.save or args.expect or args.draft_rule):
+            raise ValueError("use --select for a scope, draft, page, receipt or --expect")
     elif args.select is not None or args.expect_sweep is not None:
-        raise ValueError("--select and --expect-sweep require --sweep")
+        raise ValueError("--select and --expect-sweep require --sweep or --tradeoffs")
     if args.finite and (args.page or checkout):
         raise ValueError("a page or checkout supplies its own question inventory")
     if checkout and (not live or args.history or args.rev or args.page or args.evidence or args.rounds or args.intent
@@ -527,7 +561,7 @@ def run(args, offline):
     if (live or args.answers) and (args.protect != "original" or args.save):
         raise ValueError("save protected time proposals before checking source")
     fit = bool(args.fit or args.plan)
-    scoped = bool(args.scope or args.reopen or args.page)
+    scoped = bool(args.scope or args.reopen or args.page or args.tradeoffs)
     if args.minimize and (not scoped or live or args.answers or args.protect not in ("original", "rule")):
         raise ValueError("minimize a proposal with --reopen, --scope or --page before checking source")
     if args.page and (live or args.history or args.rounds or getattr(args, "rev", None) or args.answers or args.intent
@@ -565,10 +599,7 @@ def run(args, offline):
         sweep = path_graph.Sweep(history, sha, data, inputs_pin, branch)
         result = budget_forks.selection(sweep, parent, args.sweep, args.select, args.expect_sweep)
         if args.select is None:
-            if getattr(args, "save_evidence", None):
-                files.save(args.save_evidence, data)
-            if getattr(args, "save_history", None):
-                files.save(args.save_history, history)
+            _save_inputs(args, data, history)
             return _show_sweep(args, result)
         intent = files.receipt(result)
     if checkout:
@@ -582,7 +613,17 @@ def run(args, offline):
         if args.scope:
             intent, branch = saved["intent"], saved["branch"]
         study = Scope(history, sha, data, inputs_pin, intent, branch)
-        report, packet, rule = study.evaluate(args, saved, minimize=args.minimize)
+        if args.tradeoffs:
+            prices = question_scope.tradeoffs(study, args.tradeoffs)
+            if args.expect_sweep is not None and args.expect_sweep != prices["sweepSha256"]:
+                raise ValueError("question comparison differs from the supplied sweep digest")
+            if args.select is None:
+                _save_inputs(args, data, history)
+                return _show_prices(args, prices)
+            report, rule = question_scope.open_choice(study, prices, args.select)
+            packet = None
+        else:
+            report, packet, rule = study.evaluate(args, saved, minimize=args.minimize)
     elif transfer:
         report, packet = _transfer(args, plan, history, sha, data, inputs_pin)
     elif fit:
@@ -622,10 +663,7 @@ def run(args, offline):
         files.put(args.save_scope, encode(report["scope"]["proposal"]) + b"\n")
     if args.save_plan:
         files.put(args.save_plan, encode(choice["plan"]) + b"\n")
-    if getattr(args, "save_evidence", None):
-        files.save(args.save_evidence, data)
-    if getattr(args, "save_history", None):
-        files.save(args.save_history, history)
+    _save_inputs(args, data, history)
     if getattr(args, "save_answers", None):
         files.put(args.save_answers, encode(packet) + b"\n")
     if args.save:

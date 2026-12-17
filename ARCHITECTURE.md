@@ -447,6 +447,11 @@ A job already committed before a change can keep its worker inputs while the fin
 The [browser](llm-dlc/tools/loop_review/paths_page.py) can return a proposal preserving the named upstream jobs or their entire purposes.
 [Question scope](llm-dlc/tools/loop_review/scope.md) makes the set of linked observations that need new evidence an explicit target.
 The [reader](llm-dlc/tools/loop_review/question_scope.py) traces every changed input to its downstream questions and derives the largest compatible subset of budget changes by job or by purpose and estimate.
+The [Rust planner](engine/src/dependencies/scope.rs) restricts eligible groups to each target and tests which assessments can reopen alone.
+[Tradeoffs](llm-dlc/tools/loop_review/scope.md#find-the-tradeoffs-before-choosing-a-target) use the same groups for `paths --tradeoffs` and the signed review pipe.
+The planner charges only reachable outputs and separates fixed losses. The script checks each alternative against the forward graph before reporting it.
+Selecting a price replays the complete scope and checks the worker identities and historical crossings.
+The [standalone reader](llm-dlc/tools/loop_review/dependencies.py) computes the same cuts with shortest augmenting paths.
 A phase fork stays fixed. The [offline preview](llm-dlc/tools/loop_review/scope_page.py) can return a new target and selection.
 Forward replay checks the preview, reports missed and unexpected dependencies and can compare a runner draft against the same target.
 The [minimum search](llm-dlc/tools/loop_review/scope_minimum.py) can instead find the fewest changed requests under the same estimate guards.

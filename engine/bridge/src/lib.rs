@@ -2,7 +2,7 @@
 //! A capture has a single append cursor and a consuming close.
 #![deny(unsafe_op_in_unsafe_fn)]
 use itl_engine::{bindings, budget, causal, continuity, cover, exchange, precedence, resources, timeout};
-use itl_engine::dependencies::{impact::Output, Error, Graph};
+use itl_engine::dependencies::{impact::Output, scope, Error, Graph};
 use itl_engine::resources::{admissions, ledger, occupancy};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -55,6 +55,7 @@ enum Prepared {
     Follower(inbox::Follower),
     Replica(replica::Replica),
     Limits(limits::Limits),
+    Scope(scope::Plan),
     Graph(Arc<Graph>),
     Projection(Mutex<itl_engine::dependencies::impact::Projection>),
     Resources(resources::Index, Option<Box<admissions::Baseline>>),
@@ -81,6 +82,7 @@ enum Prepare<'a> {
     Replica(inbox::Selection),
     Limits(Vec<limits::Row>),
     Forks(budget::Policy, budget::Policy, Vec<budget::forks::Trial>),
+    Scope(usize, Vec<u32>, Vec<(u32, Vec<u32>)>),
     Graph(Vec<Vec<u32>>),
     Projection(u64, Vec<Output>, Vec<u32>, Vec<u32>),
     Ledger(u64, Vec<Vec<ledger::Entry>>),
@@ -138,6 +140,11 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
             }
             Prepare::Resources(tolerance, rows, ties) => {
                 Prepared::Resources(resources::Index::new(tolerance, rows, ties).ok()?, None)
+            }
+            Prepare::Scope(count, fixed, groups) => {
+                // The adapter supplies the size of the ordered output inventory.
+                if count > 4 * 1024 * 1024 { return None; }
+                Prepared::Scope(scope::Plan::new(count, fixed, groups).ok()?)
             }
             Prepare::Graph(rows) => Prepared::Graph(Arc::new(Graph::new(&rows).ok()?)),
             Prepare::Projection(peer, outputs, changes, missing) => {
@@ -224,6 +231,9 @@ enum Operation<'a> {
     PromptSurvey,
     PromptOrigins(Vec<observations::Link>, Vec<(observations::Link, bool)>, bool),
     Turns(Vec<observations::Row>),
+    Within(Vec<u32>),
+    Isolated(Vec<u32>),
+    Tradeoffs,
     Graph(Query),
     Project(Vec<u32>, Vec<u32>),
     Causes(Vec<u32>),
@@ -367,6 +377,18 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
                 push_pair(&mut bytes, i, n)
             })?;
             return Ok(bytes);
+        }
+        (Prepared::Scope(plan), Operation::Within(target)) => {
+            let groups = plan.within(&target).map_err(|_| Error::TooLarge)?;
+            return serde_json::to_vec(&groups).map_err(|_| Error::TooLarge);
+        }
+        (Prepared::Scope(plan), Operation::Isolated(parts)) => {
+            let isolated = plan.isolated(&parts).map_err(|_| Error::TooLarge)?;
+            return serde_json::to_vec(&isolated).map_err(|_| Error::TooLarge);
+        }
+        (Prepared::Scope(plan), Operation::Tradeoffs) => {
+            let schedule = plan.tradeoffs().map_err(|_| Error::TooLarge)?;
+            return serde_json::to_vec(&schedule).map_err(|_| Error::TooLarge);
         }
         (Prepared::Graph(graph), Operation::Graph(op)) => (graph, op),
         (Prepared::Ledger(accounts), Operation::Balance(limit, edit)) => {

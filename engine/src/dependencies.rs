@@ -4,6 +4,7 @@
 
 pub mod closure;
 pub mod impact;
+pub mod scope;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Error {

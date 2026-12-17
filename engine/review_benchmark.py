@@ -790,6 +790,32 @@ def windows(path):
               "source_ms", before, "compiled_ms", after, "sha256", digest(encode(actual)))
 
 
+def tradeoffs():
+    """Price linked questions on one verified expanded history and reopen a full selection."""
+    from loop_review import files, impact, paths, question_scope
+
+    jobs, evidence = paths.reference_inputs(paths.FINITE_ROUNDS)
+    intent = Path(__file__).resolve().parents[1] / "llm-dlc/tools/loop_review/examples/earlier-stall-checks.json"
+    sys.addaudithook(offline)
+    history, sha = files.load(jobs, impact.HISTORY)
+    data, pin = files.read(evidence, paths.FINITE_ROUNDS)
+    study = paths.Scope(history, sha, data, pin, json.loads(intent.read_bytes()), None)
+    choices = question_scope.Choices(question_scope.index(study.start, study.ordered, study.original, []))
+    for mode in ("rule", "scoped"):
+        plan = choices.plan(mode)
+        if native.library() and not plan.compiled:
+            raise ValueError("expected compiled question selection")
+        first = question_scope.tradeoffs(study, mode, choices=choices)
+        _, solve = timed(plan.tradeoffs, 11)
+        raw, review = timed(lambda: encode(question_scope.tradeoffs(study, mode, choices=choices)), 7)
+        if raw != encode(first):
+            raise ValueError("non-repeatable question comparison")
+        selection = len(first["choices"]) - 1
+        (checked, _), full = timed(lambda: question_scope.open_choice(study, first, selection), 3)
+        print(mode, "choices", len(first["choices"]), "solve_ms", solve, "forward_and_encode_including_solve_ms", review,
+              "expand_ms", full, "sweep_sha256", first["sweepSha256"], "report_sha256", digest(encode(checked)))
+
+
 def paths(*, finite=False):
     """Follow 60 multipliers under five different intent declarations."""
     from loop_review import engine, files, impact, path_graph, paths
@@ -1040,6 +1066,8 @@ if __name__ == "__main__":
         startup()
     elif sys.argv[1:] in (["--paths"], ["--paths", "--finite"]):
         paths(finite="--finite" in sys.argv)
+    elif sys.argv[1:] == ["--tradeoffs"]:
+        tradeoffs()
     elif sys.argv[1:] == ["--calls"]:
         run(rounds=True)
     elif sys.argv[1:] == ["--follow"]:
@@ -1085,4 +1113,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prompt-sweep | --prompt-updates [--jobs] | --prompt-forks | --turn-updates | --read-turn | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN | --handovers STARTS HISTORY RECEIPT]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --tradeoffs | --calls | --follow | --launches | --prompts | --prompt-sweep | --prompt-updates [--jobs] | --prompt-forks | --turn-updates | --read-turn | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN | --handovers STARTS HISTORY RECEIPT]")

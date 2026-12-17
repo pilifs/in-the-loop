@@ -297,3 +297,90 @@ class CandidateScope(unittest.TestCase):
                 self.assertNotEqual(self.source, edit)
                 with self.assertRaises(ValueError):
                     impact.check_scope(edit)
+
+
+class ScopePrices(unittest.TestCase):
+    def study(self, protected=()):
+        from loop_review import files, paths
+
+        # One already lost via a fixed change, one shared by an upstream
+        # job and a dependent, one reached only by an out-of-scope edit.
+        jobs = [fact(k, purpose="build" if k == "d" else "test", wall=380,
+                     steps=[dict(index=1, explicit=None, timeout=400, wall=380)]) for k in "abcd"]
+        h = dict(history(*jobs), schema=files.HISTORY)
+        sha = digest(encode(h))
+        policy = dict(engine.DEFAULT, multiplier=2, allow=["test"], keepJobs=list(protected))
+        intent = files.receipt(files.review(h, sha, policy))
+        nodes = {"job/" + key: dict(kind="job", needs=["job/a"] if key == "b" else [],
+                                    status="passed", gap=None, wall=380) for key in "abcd"}
+        nodes["phase/fixed"] = dict(kind="phase", needs=[], gap=None)
+        questions = [dict(case="a/b/owner/project/1", id=str(i), needs=deps, verdict="refuted")
+                     for i, deps in enumerate([["job/a", "phase/fixed"], ["job/b"], ["job/d"]])]
+        base = dict(nodes=nodes, questions=questions, questionsTotal=4, branch=dict(fixed=True))
+        with mock.patch("loop_review.path_graph.graph", return_value=(base, {"phase/fixed": {}})):
+            return paths.Scope(h, sha, {}, "d" * 64, intent, base["branch"])
+
+    def test_groups_ties_and_fixed_losses_survive_replay_as_ordinary_scopes(self):
+        from loop_review import scope_forks
+        from types import SimpleNamespace
+
+        study = self.study()
+        for mode, expected in (("scoped", [(3, 2, "2"), (1, 1, None)]),
+                               ("rule", [(3, 2, "3"), (0, 1, None)])):
+            prices = question_scope.tradeoffs(study, mode)
+            self.assertEqual(prices["fixed"], [0])
+            self.assertEqual(prices["reached"], [0, 1])
+            self.assertEqual([(r["jobs"], r["questions"]["blocked"], r["through"])
+                              for r in prices["choices"]], expected)
+            self.assertEqual(prices["choices"][0]["restoreAfter"], [1])
+            for i, row in enumerate(prices["choices"], 1):
+                report, _ = question_scope.open_choice(study, prices, i)
+                saved = report["scope"]["proposal"]
+                self.assertEqual(saved["target"], saved["preview"]["blocked"])
+                self.assertEqual(saved["schema"], question_scope.SCHEMA)
+                self.assertEqual(row["scopeSha256"], digest(encode(saved)))
+                self.assertEqual(report, study.select(saved)[0])
+                self.assertEqual(row["crossingPasses"], row["jobs"])
+                self.assertEqual(row["questions"]["unknown"], 1)
+        initial, _ = study.select(target=[0, 1], selected="rule")
+        trials = scope_forks.Trials(SimpleNamespace(study=study, target=initial))
+        self.assertEqual(trials.request(dict(tradeoffs="rule")), dict(kind="tradeoffs", prices=prices))
+        with self.assertRaises(ValueError):
+            trials.request(dict(tradeoffs="all"))
+        with self.assertRaises(ValueError):
+            trials.request(dict(tradeoffs="scoped", target=[]))
+
+    def test_inherited_exception_blocks_a_guard_and_a_changed_preview_fails(self):
+        study = self.study(["a"])
+        prices = question_scope.tradeoffs(study, "rule")
+        only, = prices["choices"]
+        self.assertEqual((only["jobs"], only["questions"]["blocked"]), (0, 1))
+        by_job = question_scope.tradeoffs(study, "scoped")
+        self.assertEqual(by_job["choices"][0]["jobs"], 2)
+        for value in (0, False, 1.0, -1, 3):
+            with self.assertRaises(ValueError):
+                question_scope.open_choice(study, by_job, value)
+        for field, value in (("changesSha256", "d" * 64), ("scopeSha256", ""), ("crossings", 2.0)):
+            first = dict(by_job["choices"][0], **{field: value})
+            with self.assertRaisesRegex(ValueError, "full review"):
+                question_scope.open_choice(study, dict(by_job, choices=[first]), 1)
+
+    def test_unreferenced_tail_and_malformed_group_positions(self):
+        from loop_review.dependencies import Selection
+
+        scope = dict(users={"job/a": [0]}, groups=[dict(purpose="test", estimate=600, jobs=["job/a"], protected=[])],
+                     surprises=[], target=[1])
+        jobs, rule = question_scope.narrow(scope, engine.DEFAULT)
+        self.assertEqual((jobs["keepJobs"], rule.bands), (["a"], {}))
+        self.assertFalse(question_scope.cases([dict(case="a"), dict(case="b")], scope)[1]["rule"])
+        for reference in (False, True):
+            for weight, effects in [(0, []), (1, [False]), (1, [1]), (1, [0.0])]:
+                with self.assertRaises(ValueError):
+                    Selection(1, [], [(weight, effects)], reference)
+            plan = Selection(2, [1], [(1, [0])], reference)
+            for parts in ([0], [0, 2], [1, 0], [0, True]):
+                with self.assertRaises(ValueError):
+                    plan.isolated(parts)
+            with self.assertRaises(ValueError):
+                plan.within([-1])
+            self.assertEqual(plan.within([0]), [0])

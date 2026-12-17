@@ -1,5 +1,5 @@
 """Bind identities once. Keep a separate projection for each ordered output inventory."""
-from collections import namedtuple
+from collections import defaultdict, namedtuple
 from graphlib import TopologicalSorter
 
 from . import native
@@ -217,3 +217,132 @@ class Index:
     def routes(self, sources, targets):
         routes = self.graph.routes(self.indices(sources), [self.indices(row["needs"]) for row in targets])
         return [[self.keys[i] for i in path] for path in routes]
+
+
+class Selection:
+    """One inventory of optional groups and fixed outputs, reusable across requests."""
+
+    def __init__(self, count, fixed, groups, reference):
+        if type(count) is not int or count < 0 or count + len(groups) > 2**32 - 1:
+            raise ValueError("invalid output inventory")
+        self.count = count
+        self.compiled = (native.Prepared({"Scope": [count, fixed, groups]})
+                         if not reference and count <= native.PAIR_LIMIT and native.library() else None)
+        if not self.compiled:
+            self.fixed = self._checked(fixed)
+            self.groups = [(weight, self._checked(ids)) for weight, ids in groups]
+            if any(type(weight) is not int or not 1 <= weight < 2**32 for weight, _ in self.groups):
+                raise ValueError("invalid group weight")
+
+    def _checked(self, ids):
+        values = tuple(ids)
+        if any(type(i) is not int or not 0 <= i < self.count for i in values):
+            raise ValueError("unknown output position")
+        return values
+
+    def within(self, target):
+        if self.compiled:
+            return self.compiled.query({"Within": list(target)})
+        allowed = set(self._checked(target))
+        return [i for i, (_, outputs) in enumerate(self.groups) if allowed.issuperset(outputs)]
+
+    def isolated(self, parts):
+        if self.compiled:
+            return self.compiled.query({"Isolated": parts})
+        parts = self._checked(parts)
+        if len(parts) != self.count or list(dict.fromkeys(parts)) != list(range(len(set(parts)))):
+            raise ValueError("invalid output partition")
+        reachable = set(self.fixed)
+        for _, outputs in self.groups:
+            if len({parts[i] for i in outputs}) == 1:
+                reachable.update(outputs)
+        count = len(set(parts))
+        exact = [not self.fixed or all(parts[j] == n for j in self.fixed) for n in range(count)]
+        for i, part in enumerate(parts):
+            if i not in reachable:
+                exact[part] = False
+        return exact
+
+    def tradeoffs(self):
+        if self.compiled:
+            return self.compiled.query("Tradeoffs")
+        return _schedule(self.fixed, self.groups)
+
+
+def _cut(groups, price, unit):
+    """Portable maximum closure by shortest augmenting paths, with arbitrary precision capacities."""
+    from collections import Counter, deque
+
+    # A selected group forces every associated output onto the same side.
+    # Group and output ordinals occupy separate ranges.
+    source, sink = -1, -2
+    capacity = defaultdict(dict)
+    infinite = 1 + sum(weight for weight, _ in groups) * unit
+
+    def edge(a, b, value):
+        capacity[a][b], capacity[b][a] = value, 0
+
+    # Positions with the same producers always move together.
+    incoming = defaultdict(list)
+    for i, (weight, outputs) in enumerate(groups):
+        edge(source, i, weight * unit)
+        for n in outputs:
+            incoming[n].append(i)
+    together = Counter(map(tuple, incoming.values()))
+    for vertex, (producers, count) in enumerate(together.items(), len(groups)):
+        edge(vertex, sink, price * count)
+        for i in producers:
+            edge(i, vertex, infinite)
+
+    while True:
+        # Search from the sink. The last unsuccessful search identifies
+        # the complement of the largest optimal selection.
+        queue, parent = deque([sink]), {sink: None}
+        while queue and source not in parent:
+            v = queue.popleft()
+            for u in capacity[v]:
+                if u not in parent and capacity[u][v]:
+                    parent[u] = v
+                    queue.append(u)
+        if source not in parent:
+            return {i for i in range(len(groups)) if i not in parent}
+        path, u = [], source
+        while u != sink:
+            path.append((u, parent[u]))
+            u = parent[u]
+        amount = min(capacity[a][b] for a, b in path)
+        for a, b in path:
+            capacity[a][b] -= amount
+            capacity[b][a] += amount
+
+
+def _schedule(fixed, groups):
+    """Group identical effects together. Drop them only when their combined gain no longer pays."""
+    merged = defaultdict(list)
+    for i, (weight, outputs) in enumerate(groups):
+        merged[frozenset(outputs).difference(fixed)].append(i)
+    owners = list(merged.values())
+    options = [(sum(groups[i][0] for i in ids), effects) for effects, ids in merged.items()]
+    free = {i for i, (_, effects) in enumerate(options) if not effects}
+
+    def reached(indices):
+        return set(fixed).union(*(options[i][1] for i in indices))
+
+    steps = []
+    first = set(range(len(options)))
+    pending = [(first, free)] if first != free else []
+    while pending:
+        left, right = pending.pop()
+        benefit = sum(options[i][0] for i in left - right)
+        restored = reached(left) - reached(right)
+        varying = sorted(left - right)
+        active = [(options[i][0], options[i][1] & restored) for i in varying]
+        middle = right | {varying[i] for i in _cut(active, benefit, len(restored))}
+        if middle == left:
+            steps.append(dict(benefit=benefit, restored=sorted(restored),
+                              groups=sorted(i for key in left - right for i in owners[key])))
+        elif right < middle < left:
+            pending.extend(((middle, right), (left, middle)))
+        else:
+            raise ValueError("inconsistent price schedule")
+    return dict(reached=sorted(reached(first)), steps=steps)
