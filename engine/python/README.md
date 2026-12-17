@@ -701,3 +701,36 @@ with history as h:
     print(sum(d.status == "changed" for d in proposal.decisions.values()))
     print(proposal.impact.summary())
 ```
+
+### Find a rule under a preservation constraint
+
+Using the same `history` and `source`, try both priorities with all 64 subsets of the six requirements.
+Maximize the number of switches while keeping every initially supported count check, finite check and refutation citation.
+Break ties by fewer requirements and then by name. Keep initially unsupported checks visible.
+
+```python
+from itertools import combinations
+
+with history as h:
+    baseline = h.fork().verify()
+    targets = [k for k in h.claims if k.startswith(("finite/", "counts/")) or k in source["links"]]
+    protected = [k for k in targets if baseline.status(k) == "supported"]
+    feasible = []
+    for position in ("last", "second"):
+        for size in range(len(review_files.FILES) + 1):
+            for fields in combinations(review_files.FILES, size):
+                result = review_files.prefer(h, position, require=fields)
+                if all(result.impact.status(k) == "supported" for k in protected):
+                    switches = sum(d.status == "changed" for d in result.decisions.values())
+                    feasible.append((-switches, size, position, fields))
+    score, _, position, fields = min(feasible)
+    best = review_files.prefer(h, position, require=fields)
+    h.check(best.receipt(), expected=best.question)
+    print(len(targets) - len(protected), "initial gaps")
+    print(len(feasible), "feasible rules", -score, "switches", position, fields)
+```
+
+On the [recorded sample](../../llm-dlc/loops/getintheloop-causal-graph-north-star-results.md#what-would-permit-a-different-attempt-to-win)
+this chooses the last attempt that matches both counts and finite rows. It still reopens consumers of other files.
+The receipt checks the chosen proposal. Repeat the search to check the optimum over this particular set of rules.
+A switch here means selecting another recorded result. It establishes neither a faster review nor the suitability of a retry for a new project.

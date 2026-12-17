@@ -576,6 +576,27 @@ The arrival control rejects a proposed file that reads a receipt arriving beyond
 On a synthetic choice with 8,192 candidates, 8,192 files and two observations per file, creating and opening the sparse inventory took 263 ms.
 A first checked switch took 118 ms and the median of five warm comparisons was 92 ms. All 6,144 matching files transferred. The other 2,048 differed.
 
+### How often could we switch without losing either check?
+
+The [programmable search](../../engine/python/README.md#find-a-rule-under-a-preservation-constraint) tried both list priorities and all 64 subsets of the six file requirements.
+Protect the 124 initially supported finite and count checks and the six separately linked citations.
+Ten file checks already lacked support. Of the 128 proposals, 118 preserved all 130 protected claims.
+The last attempt matching both counts and finite rows allowed 27 switches, the maximum.
+An independent comparison of the original rows showed why. Among the 44 assessments with eligible alternatives,
+27 had a matching alternative, six could limit their loss to one check and eleven would lose both.
+No different ordering can increase the 27 without losing support on this fixed list.
+
+Across all 475 claims, 372 retained support, 68 reopened and 35 were unknown.
+Permitting two losses among the protected file checks allowed 29 switches with the finite requirement alone.
+Permitting four allowed 31 with counts alone.
+A second local directory with the release binary and standard-library scripts reproduced the 27-switch choice from the exported files.
+The reader accepted the returned proposal under the original requirements and refused it for counts alone.
+Both directory checks ran on this host. There was no new provider or JVM execution.
+
+The [installed client](../../engine/cli/README.md#use-the-same-binary-from-python) came from `itl python .` in a directory outside the checkout.
+The standard and minimal binary produced the same module and ran the first example.
+The example's finding reopened while its test remained usable. In a separate Git project two captured invocations with a declared context edge reopened together.
+
 ## How long to open a local history?
 
 A [direct history read](../../engine/local/README.md) checks the complete journal once and releases its directory lock before building the workflow.
