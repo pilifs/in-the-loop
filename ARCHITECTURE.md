@@ -293,6 +293,8 @@ The Python client checks coverage and a flow of equal value before reporting a c
 The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the private workflow and accepts a dense graph for repeated read-only comparisons over standard input.
 Its `--since` comparison counts regained support only for original claims with complete evidence, including indirect consumers.
 The [Python client](engine/python/README.md) binds names and claim roles to that inventory, proposes exceptions over caller-defined groups and checks comparison receipts by full topological replay.
+An inventory with choices includes the ordered candidates and their eligibility in its v2 digest.
+The client checks each Rust selection independently before comparing selection values, conditional byte transfers and dependent claims under the proposed ranks.
 For a local trial it checks both forecasts against the same original claims. A finding binds the selected experiment, the two comparisons and the outcomes that regained support or became unknown.
 The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.
 Its [private review page](engine/python/factory_page.py) uses the shared offline document renderer to display verified paths, gaps and alternatives.

@@ -5,7 +5,7 @@ import json
 import subprocess
 import sys
 
-from itl import Claim, History, Node, _check_minimum
+from itl import Choice, Claim, History, Node, _check_minimum
 
 
 def refused(action):
@@ -107,6 +107,68 @@ def check_plans(binary):
         assert f.receipt() == original and f.status("a") == "reopened"
 
 
+def check_choices(binary):
+    pin = sha256(b"ok").hexdigest()
+    nodes = [Node(k) for k in ("a", "b", "pending", "failed", "other")]
+    nodes.extend(Node("bytes/" + k, [k], kind="artifact", sha256=pin) for k in ("a", "b"))
+    nodes.extend([Node("read", ["bytes/pick"]), Node("next", ["pick"])])
+    choices = [Choice("pick", [("pending", "pending"), ("a", 2**64-1), ("b", 4),
+                               ("failed", "rejected")], pass_bytes=True),
+               Choice("later", [("other", 4), ("next", 2)]),
+               Choice("no evidence", [("other", "missing")]),
+               Choice("empty", [("failed", "rejected")])]
+    claims = [Claim(k, [k]) for k in ("pick", "read", "next", "later", "no evidence", "empty")]
+    with History(nodes, claims, revision="choices", choices=choices, binary=binary) as h:
+        baseline = h.reselect()
+        assert baseline.impact.status("no evidence") == "unknown"
+        assert baseline.decisions["empty"].status == "same" and not baseline.impact.affected
+        review = h.reselect("listed")
+        assert review.decisions["pick"].proposed == "a"
+        assert review.decisions["later"].status == "unknown"
+        assert review.impact.status("read") == "supported"
+        assert review.impact.status("next") == "reopened"
+        assert review.impact.transferred == (("bytes/pick", "bytes/a"),)
+        assert review.impact.first == {"pick"}
+        assert h.reselect(ranks={"pick": {"a": 3}}).impact.affected == review.impact.affected
+        tied = h.reselect(ranks={"pick": {"a": 4}})
+        assert tied.decisions["pick"].tied == ("a", "b") and not tied.impact.transferred
+        partial = h.reselect("listed", withhold=["failed"])
+        assert partial.decisions["pick"].status == "unknown" and not partial.impact.transferred
+        assert "read" in partial.impact.incomplete
+        for rank in (True, -1, 2**64, "pending"):
+            refused(lambda: h.reselect(ranks={"pick": {"a": rank}}))
+        for key in ("absent", "pending", "failed"):
+            refused(lambda: h.reselect(ranks={"pick": {key: 2}}))
+        refused(lambda: h.reselect("last"))
+        refused(lambda: Choice("id", [("x", 0), ("x", 1)]))
+        refused(lambda: Choice("id", [("x", False)]))
+        unbound = [replace(n, needs=()) if n.id == "bytes/a" else n for n in nodes]
+        refused(lambda: History(unbound, claims, revision="bad", choices=choices, binary=binary))
+        with History.restore(h.export(), expected=h.pin, binary=binary) as restored:
+            for selection in (baseline, review, tied, partial):
+                raw = selection.receipt()
+                assert restored.check(raw).receipt() == raw
+                refused(lambda: restored.check(raw + b" "))
+            refused(lambda: restored.check(review.receipt().replace(b'"changed"', b'"same"')))
+
+
+def check_pick(binary, directory, pick, waiting, *heads):
+    for at in heads:
+        with History.local(directory, binary=binary, at=at) as h:
+            for rule in ("listed", "earliest"):
+                expected = json.loads(subprocess.check_output(
+                    [binary, "impact", "--at", at, "--offline", directory, "--order", rule, "--json"]))
+                comparison = h.reselect(rule)
+                result = comparison.impact
+                assert h.check(comparison.receipt()).receipt() == comparison.receipt()
+                assert result.summary()["total"] == expected["total"]
+                assert {k for k in h.claims if result.status(k) == "reopened"} == set(expected["affected"])
+                assert result.status(waiting) == "unknown"
+                assert result.summary()["incomplete"] == 1
+                assert comparison.decisions[pick].proposed == expected["picks"][0]["proposed"]
+                assert h.fork([waiting]).verify().status(pick) == "reopened"
+
+
 def check_local(binary, archive, parent, head, setup, other, different):
     def cli(alt):
         args = [binary, "impact", setup, "--replace", alt, "--at", head, "--since", parent,
@@ -153,5 +215,8 @@ if __name__ == "__main__":
     if len(sys.argv) == 2:
         check(sys.argv[1])
         check_plans(sys.argv[1])
+        check_choices(sys.argv[1])
+    elif sys.argv[1] == "pick":
+        check_pick(*sys.argv[2:])
     else:
         check_local(*sys.argv[1:])

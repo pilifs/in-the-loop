@@ -364,5 +364,9 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
         assert_eq!(changed["affected"], serde_json::json!([waiting, stable, check, review]));
         assert_eq!(query(at, &["--order", "earliest"])["affected"], serde_json::json!([]));
     }
+    let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
+    good(command(tmp.path(), "python3").args(["-E", "-s", "-B"]).arg(client)
+        .args(["pick", env!("CARGO_BIN_EXE_itl")]).arg(&dir)
+        .args([stable, waiting, pending.trim(), end.trim()]).output().unwrap());
     assert_eq!(snapshot(&dir), frozen);
 }

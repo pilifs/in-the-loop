@@ -53,6 +53,46 @@ A step with an unknown completion, mismatched input or capture gap leaves depend
 The journal does not observe undeclared inputs or command arguments.
 A local outcome is an observation of a command exit. It cannot establish why an agent acted.
 
+## Which candidate could change the decision?
+
+```python
+from itl import Choice, Claim, History, Node
+
+nodes = [Node(k) for k in ("preferred", "fast", "running", "failed")]
+choice = Choice("cite", [("preferred", 7), ("fast", 4),
+                         ("running", "pending"), ("failed", "rejected")])
+claims = [Claim("publication", ["fast"], context=["cite"])]
+with History(nodes, claims, revision="review/v1", choices=[choice]) as h:
+    review = h.reselect("listed")
+    print(review.decisions["cite"])         # fast → preferred
+    print(review.impact.summary())          # publication reopened
+    print(review.impact.reusable("publication"))  # ('fast',)
+    tie = h.reselect(ranks={"cite": {"preferred": 4}})
+    print(tie.decisions["cite"].tied)       # ('preferred', 'fast')
+    print(h.reselect(withhold=["failed"]).decisions["cite"].status)  # unknown
+    h.check(review.receipt())
+```
+
+A choice creates a graph node of its own. Include every candidate visible to the rule in declaration order.
+Supply an unsigned 64-bit rank for each qualifying result. Use `"pending"` for a known absence of completion,
+`"rejected"` for a known ineligible result and `"missing"` when the observation itself is unavailable.
+The default `earliest` rule minimizes rank. The `listed` rule selects the first qualifying entry regardless of rank.
+A missing candidate or an unresolved tie leaves a gap. An empty selection with complete inputs is a known outcome.
+All downstream uses of a choice depend on its value. Declare other inputs separately if the rule text itself matters.
+
+`h.reselect()` checks the current decisions. Supply a rule to change all choices, or change the ranks of eligible candidates by name.
+Rank changes describe a scenario. They cannot supply an absent receipt or establish what the workers would have done.
+A proposed change reaching another choice's inputs leaves that decision unresolved.
+The receipt binds the rule, assumptions, scoped inventory, decisions and full impact.
+`h.check` recomputes selections in Rust and Python and checks the entire graph, including gaps.
+
+On a [local pick](../cli/README.md#which-result-would-we-have-chosen), use `History.local()` and `h.reselect("listed")`.
+The journal supplies the order and eligible observations. You can inspect `h.choices` and each choice's `basis`.
+For custom histories, `pass_bytes=True` creates a file observation named `bytes/CHOICE` from the selected `bytes/CANDIDATE` artifact.
+Those artifacts must depend on their respective candidates.
+When the choice changes, independently observed matching bytes can preserve file consumers.
+A transfer needing another transfer first stays outside this comparison.
+
 ## Learn from one later observation
 
 In an observed project, save `parent = History.local().revision` before an experiment.

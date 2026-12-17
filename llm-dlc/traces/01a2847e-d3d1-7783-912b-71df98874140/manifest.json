@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T16:26:25.959Z",
-  "duration_seconds": 5551,
+  "ended": "2026-12-17T16:31:29.633Z",
+  "duration_seconds": 5855,
   "stats": {
     "turns": 3,
-    "api_calls": 447,
-    "tool_calls": 811,
+    "api_calls": 474,
+    "tool_calls": 861,
     "tool_errors": 12,
     "compactions": 2,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 799566,
-      "output_tokens": 181122,
-      "cache_read_input_tokens": 86523316,
+      "input_tokens": 825515,
+      "output_tokens": 191464,
+      "cache_read_input_tokens": 91996691,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 418,
-    "Bash": 366,
+    "exec": 443,
+    "Bash": 390,
     "apply_patch": 16,
     "spawn_agent": 7,
-    "followup_task": 4
+    "followup_task": 5
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -81,24 +81,24 @@
     {
       "index": 2,
       "started": "2026-12-17T16:09:13.257Z",
-      "ended": "2026-12-17T16:26:25.959Z",
+      "ended": "2026-12-17T16:31:29.633Z",
       "turns": 1,
-      "api_calls": 87,
+      "api_calls": 114,
       "usage": {
-        "input_tokens": 185078,
-        "output_tokens": 37133,
-        "cache_read_input_tokens": 11205935,
+        "input_tokens": 211027,
+        "output_tokens": 47475,
+        "cache_read_input_tokens": 16679310,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 188674
+      "peak_context_tokens": 213563
     }
   ],
   "log": {
-    "sha256": "7ff10676c35b618aabbccd88f2317e422142b25d42e494aeec1fa44006740d6a",
-    "bytes": 6572282,
-    "lines": 3615,
+    "sha256": "cf3aadfcc5293854026b4f94fb7cc91d48a99f019049267b269d8ea67d7e9289",
+    "bytes": 6794745,
+    "lines": 3831,
     "gzip_bytes": null,
-    "cutId": "695831d4f11c8938c98ed69a60323ae15b23b837f60d71d61eea5cd0d2b329f1",
+    "cutId": "1ffc5ed47532803c4dc522ef0427bcbded58a573733db5e89927b82ec39de339",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -199,6 +199,14 @@
       "summary": "Record and revisit a choice among visible results",
       "body": "Commit the full candidate list, prefix, rule and selection atomically. Reconcile a stable decision ID after late completions. Compare earliest and listed successes, separating selection consumers from matching file consumers. All 499 selected tests passed, including 7,776 lists under two policies, malformed groups, a concurrent late result with a missing output and offline replay.",
       "log_sha256": "7ff10676c35b618aabbccd88f2317e422142b25d42e494aeec1fa44006740d6a"
+    },
+    {
+      "change_id": "lulyvysouxkzouuwzpkwttmuovwyrkmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make selection policies and arrival scenarios programmable",
+      "body": "Let a client compare declared or captured choices, inspect ties and missing candidates, and verify the decision and downstream comparison against a pinned private history. Independent Python replay and CLI adoption checks agree on a live pending observation and later gap. The selection passed 452 tests.",
+      "log_sha256": "cf3aadfcc5293854026b4f94fb7cc91d48a99f019049267b269d8ea67d7e9289"
     }
   ],
   "logs": {
@@ -307,6 +315,15 @@
       "lines": 3615,
       "gzip_bytes": null,
       "cutId": "695831d4f11c8938c98ed69a60323ae15b23b837f60d71d61eea5cd0d2b329f1",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "cf3aadfcc5293854026b4f94fb7cc91d48a99f019049267b269d8ea67d7e9289": {
+      "url": null,
+      "bytes": 6794745,
+      "lines": 3831,
+      "gzip_bytes": null,
+      "cutId": "1ffc5ed47532803c4dc522ef0427bcbded58a573733db5e89927b82ec39de339",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }
