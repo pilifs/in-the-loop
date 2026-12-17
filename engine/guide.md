@@ -4,7 +4,7 @@
 |---|---|---|
 | See what changed between sessions | [Install and run the CLI](cli/README.md) | All factory tools, services and accounts |
 | Write a first query outside the checkout | [Run `itl python .` beside your script](cli/README.md#use-the-same-binary-from-python) | A package installer, project or recorded session |
-| Try a review in your browser | [Make a private review and return a different proposal](cli/README.md#try-a-review-in-your-browser) | Python, a server or an agent account |
+| Try a review in your browser | [Run `itl demo first-review` and follow two returns](cli/README.md#try-a-review-in-your-browser) | Git, Python, a server or an agent account |
 | Check who might rely on a file before editing it | [Ask about recorded instruction bytes](cli/README.md#what-would-changing-these-instructions-disturb) | File paths in the journal or a list of invocation IDs |
 | Check when a conversation carries work between projects | [Record the previous turn](cli/README.md#what-if-we-started-a-separate-conversation) and [test a split](python/README.md#follow-a-recorded-conversation) | Session inference or transcript capture |
 | Find where to start fresh | [Protect a result](cli/README.md#find-the-fewest-fresh-starts) or [price the alternatives](python/README.md#where-should-we-start-fresh) | Enumerating all conversation splits |

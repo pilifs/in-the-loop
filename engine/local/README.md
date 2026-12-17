@@ -5,6 +5,7 @@ It has no CLI or provider dependency. Use it from a separate Rust program with t
 
 - `Store::read(root)` verifies a worktree's history and exposes `view()` without creating files.
 - `Store::offline(directory)` opens an existing recording using the directory name as stream ID.
+- `Store::save_simulation(directory, recording)` saves a synthetic in-memory journal under a trusted parent. The new directory name must match its stream. A partial export can remain on interruption. The [demo](../cli/README.md#try-a-review-in-your-browser) reads the saved archive back through the ordinary offline reader.
 - `Store::snapshot(root, destination, expected)` returns the private copy's directory and journal head. Pass `Some(head)` to require that exact current head, or `None` to take the latest one.
 - `Store::read_history(root)` and `Store::offline_history(directory)` verify the archive in one pass and release the lock before returning. Start here for a custom projection.
 - `store.history()` reads the file again and verifies it at the same head. Use it for an explicit recheck.

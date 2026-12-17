@@ -14,6 +14,7 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 fn help() {
     println!("itl  ·  local agent history
 
+  itl demo DIRECTORY                Try an offline review in a new folder, no project needed
   itl log                           Look for sessions linked to recent Git commits
   itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
@@ -140,6 +141,10 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         return Ok(0);
     }
     if let [cmd, directory] = args {
+        if cmd == "demo" {
+            impact::request::generate_demo(Path::new(directory))?;
+            return Ok(0);
+        }
         if cmd == "replay" {
             report::replay(&Store::offline(PathBuf::from(directory))?);
             return Ok(0);

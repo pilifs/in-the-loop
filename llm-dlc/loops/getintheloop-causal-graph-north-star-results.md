@@ -977,3 +977,64 @@ Two proposals had 20,484 pairs, including two incomplete. One proposal already h
 With 600 additional matches the curve reached 11,120 potential gains. Initial load took 73.78 ms and the first verified
 difference 6.16 ms more. Seven warm comparisons gave medians of 86.60 ms for allocation and 150.92 ms for receipt replay.
 All measurements used the same machine. No new model or JVM work, factory policy or publishing decision was involved.
+
+## Did the experiments deliver what we asked for?
+
+Two commands could reproduce one comparison. Each retained a different extract and reconstructed the other
+from the Commons Pool worker records. We priced each at two units, both old extracts together at one and
+a full reconstruction at five. The original assessment and shared code stayed fixed.
+The [four-unit proposal](../../engine/python/README.md#did-the-selected-experiments-deliver) named both commands.
+Before launch we saved its question, the allocation and two distinct attempt IDs. The three edits and
+seven protected checks were the same as above. Five of the 21 pairs already had support.
+The two procedures could jointly recover eight more, including three that either could restore.
+
+| Local return | Primary trials read again | Additional pairs restored | Supported of 21 | Command and recording |
+|---|---:|---:|---:|---:|
+| Keep the earlier extract as a file | 921 | 6 | 11 | 490.66 ms |
+| Declare the later invocation as a dependency | 4,471 | 0 | 11 | 1,068.74 ms |
+| Keep the later extract as a file | 4,471 | 2 | 13 | 1,112.74 ms |
+
+All three commands reproduced the same 2,056 bytes. We deliberately declared `--uses` on the second
+attempt where the plan called for `--input`. The second return failed that input comparison.
+A new two-unit allocation chose only the procedure retaining the later file.
+It restored the check of verdict changes and the consistency check under the earlier extraction edit.
+Eight pairs still needed support, including the reviewer under all three edits.
+Withholding the notebook diagnostic at the second return left seven pairs incomplete. All 21 stayed visible.
+
+Could we have used the second return after all? A separate proposal accepted the dependency on the whole
+invocation. The same two commands then supported 13 pairs. We checked this competing question after seeing
+the returns. Its support states agreed with the three-command run on all 14 original claims under each edit.
+That cannot certify the original plan. No declaration proves which files a command read.
+
+The original question was `8d46fff583932be280ca32c7961ec18d516f63b6966089b9688b14c43366959e`.
+The competing question was `446b5013d315cdca51e09ec55c7df9418e7a3425c3b31bd8dfc47149e6bfc67b`.
+The full follow-up receipt was `3e0fff032e867363bfba718dcdfbb0c772ec6300249c551fbc935c15f13b6c04`.
+The private 20-start copy branched from the 17-start prefix. All timing and replay checks used one host.
+Across 17 warm checks of the extracted copy, median load took 2.58 ms. The first verified change took another
+0.10 ms. The complete comparison through the three observations took 32.15 ms including load, or 41.47 ms
+with the competing proposal. A separate enumerator checked 61,378 returned file pairs in 6,489 forecasts
+over 136 small graphs. All outcomes, source classifications and retained transfers agreed with the Rust index.
+
+## Why did we need the file we rejected?
+
+The Commons Text #770 assessment had three eligible attempts. We preferred the last attempt with the same
+normalized rows as the first. The last attempt differed. The second matched. Its counts remained usable.
+Removing just the rejected attempt's rows left the choice and counts unknown. We could still see both
+matching files but could no longer justify excluding the third.
+
+The [selection explanation](../../engine/python/README.md#why-did-a-rejected-candidate-matter) lists the ten
+observations behind that count, including the comparison with the third file.
+The value itself traces to three observations. The broader question was
+`08c4a465ad87079cb766c0655badeaf81b6e82e926ca762ab66f7052bc3bb34a`.
+Of 67 historical assessments, 25 switched and retained counts, 37 kept the same selection and five
+remained unknown. Withholding each of the 1,300 observations individually gave 32,500 comparisons
+on the 25 switched counts. The selection explanation identified all 209 losses of support and no others.
+This correspondence holds for this inventory. Other explanations can contain redundant evidence.
+
+## Try a comparison without a project
+
+[Run the demo](../../engine/cli/README.md#try-a-review-in-your-browser) in a new directory.
+A synthetic edit leaves one of six protected outcomes supported. Two units could recover three more.
+The new draft uses different wording. The audit reads the new draft and still cites exactly the same trials.
+One more check regains support. The original reasoning still depends on the drafting turn.
+The pages use three verified journal heads. A saved browser choice can be checked at its own head.

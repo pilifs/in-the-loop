@@ -987,3 +987,66 @@ fn check_competing_suppliers_and_carry_partial_results_into_the_next_allocation(
                &from_left, &different, &missing, &extra, &from_right, &later, &hidden]).output().unwrap());
     assert_eq!(snapshot(&dir), saved);
 }
+
+#[test]
+fn demo_replays_every_stage_outside_a_project_without_a_search_path() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("first review");
+    let invoke = |root: &Path, args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_itl")).env_clear().env("PATH", "")
+            .current_dir(root).args(args).output().unwrap()
+    };
+    let run = |args: &[&str]| invoke(tmp.path(), args);
+    let demo = ["demo", "first review"];
+    let out = good(run(&demo));
+    assert!(out.contains("Synthetic history") && out.contains("review.html"));
+    assert_eq!(fs::read_dir(tmp.path()).unwrap().count(), 1);
+    let saved = snapshot(&dir);
+    assert_eq!(saved.len(), 8); // seven files and their history directory
+    assert!(saved.values().all(|(mode, _)| *mode & 0o077 == 0));
+    let id = |n: u8| format!("{n:032x}");
+    let pin = itl_engine::journal::sha256_hex(&fs::read(dir.join("request.json")).unwrap());
+    let mut revisions = std::collections::BTreeSet::new();
+    for (index, name) in ["review", "draft", "audit"].iter().enumerate() {
+        use serde_json::{json, Value};
+        let page = fs::read_to_string(dir.join(format!("{name}.html"))).unwrap();
+        let raw = page.split_once("id=\"facts\">").unwrap().1.split_once("</script>").unwrap().0;
+        let facts: Value = serde_json::from_str(raw).unwrap();
+        assert_eq!(facts["lesson"], index);
+        assert_eq!(facts["request"], pin);
+        let at = facts["revision"].as_str().unwrap();
+        assert!(revisions.insert(at.to_owned()));
+        let budget = (2 - index).to_string();
+        let args = ["impact", "--offline", "history", "--request", "request.json", &pin, "--at", at,
+                    "--budget", &budget, "--json"];
+        let answer: Value = serde_json::from_str(&good(invoke(&dir, &args))).unwrap();
+        assert_eq!(answer["interim"]["total"], 10);
+        assert_eq!(answer["interim"]["incomplete"], json!([]));
+        assert_eq!(answer["proposal"]["needs"], facts["needs"]);
+        assert_eq!(answer["proposal"]["potential"], facts["best"]);
+        assert_eq!(answer["proposal"]["curve"], facts["curve"]);
+        assert_eq!(facts["recovered"], if index == 2 { json!([id(7)]) } else { json!([]) });
+        match index {
+            0 => {
+                assert!(out.contains(at) && out.contains(&pin));
+                assert_eq!(facts["best"], json!([id(6), id(7), id(8)]));
+                assert_eq!(facts["needs"][id(7)]["starts"], json!([id(3), id(4)]));
+                assert_eq!(facts["needs"][id(7)]["matches"], json!([id(4)]));
+                assert_eq!(facts["needs"][id(10)]["blocked"], json!([[id(3), "direct dependency"]]));
+            }
+            1 => {
+                assert_eq!(facts["needs"][id(6)]["blocked"], json!([[id(3), "different output"]]));
+                assert_eq!(facts["needs"][id(7)]["starts"], json!([id(4)]));
+                assert_eq!(facts["best"].as_array().unwrap().len(), 1);
+            }
+            _ => assert_eq!(facts["best"], json!([])),
+        }
+    }
+    good(invoke(&dir, &["replay", "history"]));
+    assert!(!run(&demo).status.success());
+    assert_eq!(snapshot(&dir), saved);
+    symlink(&dir, tmp.path().join("redirect")).unwrap();
+    assert!(!run(&["demo", "redirect/new"]).status.success());
+    assert!(!dir.join("new").exists());
+}

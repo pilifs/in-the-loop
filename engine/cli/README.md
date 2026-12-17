@@ -1,14 +1,15 @@
 # Start with one question
 
-What would changing our instructions disturb? Which session contributed to this commit?
-`itl` is a Linux foreground command. Try it in an existing Git worktree, including one with staged or uncommitted edits.
+What would changing our instructions disturb? Which conclusions could we keep?
+`itl` is a Linux foreground command. Try a review offline or record work in an existing Git worktree.
 
 ## Install one binary
 
-From this checkout with Rust 1.89+ and Git supporting `--no-lazy-fetch`, run
+From this checkout with Rust 1.89+, run
 
 ```sh
 cargo install --locked --path engine/cli
+itl demo first-review
 ```
 
 With the locked dependencies already cached, add `--offline`.
@@ -21,7 +22,23 @@ The child you explicitly launch keeps its ordinary permissions, environment, rep
 
 ## Try a review in your browser
 
-Which check could you defend with one more experiment? Try this in a Bash shell in any Git worktree.
+Open the printed `review.html` path. The demo runs outside a project with no Git, Python, service or account.
+Give it a new folder name. It creates only that private folder and its contents.
+
+1. Under **Plan**, choose **Clear** and select **Check citations**. The audit needs the draft to run.
+   Only the audit file must match. Add the chart to see what exceeds the budget.
+2. Under **Draft**, the summary still says 14 seconds but its bytes changed. Decide where to spend the last unit.
+3. Under **Audit**, the citation check recovered. The original reasoning remains open.
+
+The pages follow a fixed synthetic run. Your selections change the proposal on that page.
+Use **Save proposal** and **Verify your proposal** to check a choice at that exact stage.
+In the demo folder, `itl replay history` verifies the full journal and `itl impact --offline history --export`
+exports the workflow. The same [Python client](../python/README.md) can open `History.local("history")`.
+Keep the `history` name when moving the example. Remove the demo folder when finished.
+
+### Record your own review
+
+For a real recording use Git supporting `--no-lazy-fetch`. Try this in a Bash shell in any Git worktree.
 The subshell uses a separate history. The example writes only to a new private folder.
 
 ```sh

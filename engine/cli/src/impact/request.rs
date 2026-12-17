@@ -6,6 +6,8 @@ use itl_standard::{workflow::{FreshInputs, TrialWindow}, Archive, Outcome};
 use std::{collections::BTreeSet, fs::File, io::Write, os::unix::fs::OpenOptionsExt, path::{Path, PathBuf}};
 
 mod budget;
+mod demo;
+pub(crate) use demo::generate_demo;
 
 const SCHEMA: &str = "itl-fresh-request/v1";
 
@@ -67,6 +69,12 @@ struct Interim {
     reopened: Vec<Id>,
     incomplete: Vec<Id>,
     restored: Vec<Id>,
+}
+
+struct Review {
+    starts: Vec<Progress>,
+    interim: Option<Interim>,
+    proposal: Option<budget::Proposal>,
 }
 
 impl Request {
@@ -236,13 +244,18 @@ impl Request {
             restored: result.trial.map(|t| t.restored).unwrap_or_default() }), proposal))
     }
 
+    fn review(&mut self, history: &History<Archive>, head: &str, pin: &str, budget: Option<u64>) -> Result<Review> {
+        let window = TrialWindow::read(history, &self.parent, head)?;
+        let starts = self.progress(history, window.parent(), window.later(), pin)?;
+        let (interim, proposal) = self.interim(window, &starts, budget)?;
+        Ok(Review { starts, interim, proposal })
+    }
+
     pub(super) fn status(
         mut self, history: &History<Archive>, head: &str, pin: &str, display: Display,
     ) -> Result<()> {
         let Display { json, budget, show_starts, html, labels, choice } = display;
-        let window = TrialWindow::read(history, &self.parent, head)?;
-        let starts = self.progress(history, window.parent(), window.later(), pin)?;
-        let (interim, proposal) = self.interim(window, &starts, budget)?;
+        let Review { starts, interim, proposal } = self.review(history, head, pin, budget)?;
         let alternative = match choice {
             Some(path) => Some(proposal.as_ref().ok_or("conflicting attempt, choice unavailable")?
                 .check_choice(&self, &starts, head, pin, &path)?),
@@ -252,7 +265,7 @@ impl Request {
             let (Some(plan), Some(review)) = (&proposal, &interim) else {
                 return Err("conflicting attempt, inspect --status before saving a review".into());
             };
-            plan.save(&self, &starts, review, head, pin, &path, labels.as_deref())?;
+            plan.save(&self, &starts, review, head, pin, &path, labels.as_deref(), None)?;
             if !json { println!("Private review saved to {}", path.display()); }
         }
         if json {
@@ -350,8 +363,8 @@ impl Request {
     }
 }
 
-pub(super) fn prepare(w: &Workflow, mut changed: Vec<Id>, mut preserve: Vec<Id>, mut inputs: Vec<(Id, Id)>,
-                      file: &Path, json: bool) -> Result<()> {
+fn save_request(w: &Workflow, mut changed: Vec<Id>, mut preserve: Vec<Id>, mut inputs: Vec<(Id, Id)>,
+                file: &Path) -> Result<(String, Vec<Launch>)> {
     let mut costs: Vec<_> = w.steps.iter().filter(|s| s.conversation.is_some_and(|c| !c.also_used))
         .map(|s| (s.invocation, 1)).collect();
     costs.sort_unstable();
@@ -367,8 +380,14 @@ pub(super) fn prepare(w: &Workflow, mut changed: Vec<Id>, mut preserve: Vec<Id>,
     let mut target = File::options().write(true).create_new(true).mode(0o600).open(file)?;
     target.write_all(&bytes)?;
     target.sync_all()?;
+    Ok((pin, starts))
+}
+
+pub(super) fn prepare(w: &Workflow, changed: Vec<Id>, preserve: Vec<Id>, inputs: Vec<(Id, Id)>,
+                      file: &Path, json: bool) -> Result<()> {
+    let (pin, starts) = save_request(w, changed, preserve, inputs, file)?;
     if json {
-        println!("{}", serde_json::json!({"request":pin, "parent":spec.parent, "starts":starts}));
+        println!("{}", serde_json::json!({"request":pin, "parent":w.revision, "starts":starts}));
     } else {
         println!("Prepared {} fresh start(s) · no commands ran\nRequest SHA-256  {pin}", starts.len());
         for start in starts { start.print(); }

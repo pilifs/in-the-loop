@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T22:14:29.168Z",
-  "duration_seconds": 26435,
+  "ended": "2026-12-17T22:23:42.018Z",
+  "duration_seconds": 26987,
   "stats": {
     "turns": 14,
-    "api_calls": 2060,
-    "tool_calls": 3698,
-    "tool_errors": 31,
+    "api_calls": 2102,
+    "tool_calls": 3780,
+    "tool_errors": 32,
     "compactions": 13,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 3821597,
-      "output_tokens": 910832,
-      "cache_read_input_tokens": 385661795,
+      "input_tokens": 3879279,
+      "output_tokens": 930660,
+      "cache_read_input_tokens": 395659762,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1884,
-    "Bash": 1659,
-    "apply_patch": 88,
+    "exec": 1926,
+    "Bash": 1696,
+    "apply_patch": 91,
     "spawn_agent": 44,
     "followup_task": 19,
     "send_message": 4
@@ -52,6 +52,7 @@
     "engine/guide.md",
     "engine/local/README.md",
     "engine/local/src/lib.rs",
+    "engine/local/src/snapshot.rs",
     "engine/python/README.md",
     "engine/python/check_queries.py",
     "engine/python/itl.py",
@@ -264,24 +265,24 @@
     {
       "index": 13,
       "started": "2026-12-17T22:01:01.242Z",
-      "ended": "2026-12-17T22:14:29.168Z",
+      "ended": "2026-12-17T22:23:42.018Z",
       "turns": 1,
-      "api_calls": 69,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 201298,
-        "output_tokens": 30820,
-        "cache_read_input_tokens": 9358669,
+        "input_tokens": 258980,
+        "output_tokens": 50648,
+        "cache_read_input_tokens": 19356636,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 206604
+      "peak_context_tokens": 263834
     }
   ],
   "log": {
-    "sha256": "29a067674bcca4e3b5088c30cffbcb8c50f59a5bc647016d0cb69a586f5452ac",
-    "bytes": 29963915,
-    "lines": 16889,
+    "sha256": "03d3ad932f297c8e1612ff326993dbf8df5768855f0a47cd6aea7205bddce034",
+    "bytes": 30411645,
+    "lines": 17234,
     "gzip_bytes": null,
-    "cutId": "f5fe09510203bca4d39851dd50d3b93065ac130140fea90718455cbf396449b6",
+    "cutId": "8a2a80fb1d644990f30f75483d484ed36f36f76909319d4b764290c2be2bac89",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -766,6 +767,14 @@
       "summary": "Explain every file behind a selection, including rejected retries",
       "body": "SelectionReview.explain traces both file origins, original and proposed rules, candidate eligibility, observed arrivals and declared omissions. Its checks identify missing files and incomplete evidence by candidate. The value trace and existing selection receipts stay unchanged. The changed selection passed 225 tests. On 67 historical project reviews, independently withholding each of 1,300 observations reproduced the traced dependencies of all 25 supported counts that switched supplier, with 209 losses of support across 32,500 comparisons.",
       "log_sha256": "29a067674bcca4e3b5088c30cffbcb8c50f59a5bc647016d0cb69a586f5452ac"
+    },
+    {
+      "change_id": "ymlmlntuovxtnxvrzxztqmtoqknkostt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Open a three-stage offline review with one command",
+      "body": "The new itl demo command creates a synthetic journal and a private browser review without a repository or provider. The standard request, budget and replay paths show which checks survive a changed draft and matching audit. The results page records the competing returns and selection checks. All 722 tests in the combined selection passed with no skips or retries. A disposable installation worked with an empty executable path. Chromium exercised all choices at three widths and the CLI and Python client checked all 33 saved proposals.",
+      "log_sha256": "03d3ad932f297c8e1612ff326993dbf8df5768855f0a47cd6aea7205bddce034"
     }
   ],
   "logs": {
@@ -1306,6 +1315,15 @@
       "lines": 16889,
       "gzip_bytes": null,
       "cutId": "f5fe09510203bca4d39851dd50d3b93065ac130140fea90718455cbf396449b6",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "03d3ad932f297c8e1612ff326993dbf8df5768855f0a47cd6aea7205bddce034": {
+      "url": null,
+      "bytes": 30411645,
+      "lines": 17234,
+      "gzip_bytes": null,
+      "cutId": "8a2a80fb1d644990f30f75483d484ed36f36f76909319d4b764290c2be2bac89",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

@@ -7,7 +7,7 @@ use std::{fs::File, io::Write, os::unix::fs::OpenOptionsExt, path::Path};
 impl Proposal {
     pub(crate) fn save(
         &self, spec: &Request, starts: &[Progress], review: &Interim, head: &str, pin: &str,
-        file: &Path, annotations: Option<&Path>,
+        file: &Path, annotations: Option<&Path>, lesson: Option<usize>,
     ) -> Result<()> {
         let prices: BTreeMap<_, _> = spec.costs.iter().copied().collect();
         let actions = starts.iter().map(|s| serde_json::json!({
@@ -26,13 +26,15 @@ impl Proposal {
                 return Err("use up to 120 printable characters per edit, protected outcome or planned turn ID".into());
             }
         }
-        let facts = serde_json::json!({
+        let restored: Vec<_> = review.restored.iter().filter(|k| self.needs.contains_key(k)).collect();
+        let mut facts = serde_json::json!({
             "request":pin, "parent":spec.parent, "revision":head, "edits":spec.changed,
             "budget":self.budget.to_string(), "cost":self.cost.to_string(), "minimum":self.minimum_for_gain,
             "best":self.potential, "curve":self.curve, "needs":self.needs, "actions":actions, "labels":labels,
             "total":review.total, "incomplete":review.incomplete.len(), "reopened":review.reopened.len(),
-            "restored":review.restored.iter().filter(|k| self.needs.contains_key(k)).count(),
+            "restored":restored.len(), "recovered":restored,
         });
+        if let Some(step) = lesson { facts["lesson"] = step.into(); }
         // A JSON string can contain a closing HTML script tag. No
         // user-provided text is ever interpreted as markup or JavaScript.
         let escaped = facts.to_string().replace('<', "\\u003c");

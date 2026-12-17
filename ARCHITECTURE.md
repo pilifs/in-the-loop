@@ -277,7 +277,10 @@ The [architecture test](llm-dlc/tools/test_architecture.py) checks two boundarie
 The run controller, worker view and admission workflow read the same [run record](llm-dlc/tools/run_record.py). Its helpers also read command text and write run messages atomically. The [queue settings](llm-dlc/tools/queue_settings.py) supply entry names and insertion order. The queue controller records a stopped phase’s landing, and the [queue keeper](llm-dlc/tools/queue_keeping.py) reports a settled setup batch once.
 
 The [standalone product](engine/cli/README.md) composes replaceable [Rust packages](engine/guide.md).
-The [CLI](engine/cli/src/main.rs) owns log, id, run, pick, link, withdraw, why, compare, impact, path, snapshot, replay and the optional swarm simulation.
+The [CLI](engine/cli/src/main.rs) owns demo, log, id, run, pick, link, withdraw, why, compare, impact, path, snapshot, replay and the optional swarm simulation.
+For `itl demo DIRECTORY` the [example](engine/cli/src/impact/request/demo.rs) builds a synthetic standard journal in memory.
+The local store verifies and saves it to a new offline directory. The ordinary request and budget readers render three pinned stages from that recording.
+The proposed selections never change the simulation or authorize work.
 For `itl snapshot DIRECTORY` the [local store](engine/local/src/snapshot.rs) copies the full private journal under the directory lock.
 An optional `--at HEAD` requires an exact current head. The store verifies the copy before publishing a new stream directory for offline replay.
 The [local adapters](engine/adapters/README.md) read Git or saved jj revisions and forward explicitly launched commands.
@@ -360,6 +363,8 @@ For `require_match`, the Rust selection rule filters eligible candidates by the 
 The proposed graph depends on every inspected file, including those that exclude an alternative.
 Python replays the filter and checks the v4 selection receipt against the original inventory and intended requirements.
 The client checks each Rust selection independently before comparing selection values, conditional byte transfers and dependent claims under the proposed ranks.
+Its selection explanation includes both file origins, visible inputs, file requirements and excluded candidates.
+The effective value trace follows only the supplying file at each transfer.
 For a local trial it checks both forecasts against the same original claims. A finding binds the selected experiment, the two comparisons and the outcomes that regained support or became unknown.
 For a [context partition](engine/src/dependencies/partition.rs) the caller identifies a chain of direct context dependencies and marks any overlapping roles to retain.
 In a v5 Python inventory `conversation` recovers declared predecessors. A partition checks them and always retains overlapping uses.

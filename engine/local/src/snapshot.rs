@@ -9,7 +9,29 @@ use std::{
     path::{Path, PathBuf},
 };
 
+fn finish_copy(dir: &Path, head: &Head) -> Result<()> {
+    let mut tip = File::options().write(true).create_new(true).mode(0o600).open(dir.join("tip"))?;
+    tip.write_all(&serde_json::to_vec(&Tip { head: head.clone(), pending: vec![] })?)?;
+    tip.sync_all()?;
+    File::open(dir)?.sync_all()?;
+    Ok(())
+}
+
 impl Store {
+    /// Export a synthetic recording for offline replay. The new directory's
+    /// name must match the stream. Use a trusted parent. No existing store
+    /// is opened for writing, even if an earlier export was interrupted.
+    pub fn save_simulation(dir: &Path, recording: &journal::Journal<Archive, journal::simulation::Memory>) -> Result<()> {
+        let stream = dir.file_name().and_then(|p| p.to_str()).ok_or("missing stream ID")?;
+        let head = recording.head();
+        journal::recover(recording.bytes(), Archive::identity(stream), Archive, Some(head))?;
+        DirBuilder::new().mode(0o700).create(dir)?;
+        let mut file = File::options().write(true).create_new(true).mode(0o600).open(dir.join("events"))?;
+        file.write_all(recording.bytes())?;
+        file.sync_all()?;
+        finish_copy(dir, head)
+    }
+
     /// Copy the entire current stream into an existing trusted, owner-only
     /// directory. An expected head guards against later observations.
     /// The returned directory is ready for Store::offline.
@@ -40,9 +62,8 @@ impl Store {
         let staging = path.join(format!(".itl-snapshot-{}", fresh()?));
         DirBuilder::new().mode(0o700).create(&staging)?;
         let publish = || -> Result<()> {
-            let create = |name: &str| File::options().write(true).create_new(true)
-                .mode(0o600).open(staging.join(name));
-            let mut events = create("events")?;
+            let mut events = File::options().write(true).create_new(true)
+                .mode(0o600).open(staging.join("events"))?;
             let id = Archive::identity(&stream);
             io::copy(&mut File::open(source.dir.join("events"))?, &mut events)?;
             // The captured head is now fixed. Release the live directory
@@ -50,10 +71,7 @@ impl Store {
             drop(source);
             events.sync_all()?;
             journal::recover(BufReader::new(File::open(staging.join("events"))?), id, Archive, Some(&head))?;
-            let mut tip = create("tip")?;
-            tip.write_all(&serde_json::to_vec(&Tip { head: head.clone(), pending: vec![] })?)?;
-            tip.sync_all()?;
-            File::open(&staging)?.sync_all()?;
+            finish_copy(&staging, &head)?;
             let from = CString::new(staging.as_os_str().as_bytes())?;
             let to = CString::new(target.as_os_str().as_bytes())?;
             // SAFETY: both paths are live, NUL-terminated strings.

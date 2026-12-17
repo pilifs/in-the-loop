@@ -22,6 +22,11 @@ h2{letter-spacing:-.03em;font-size:1.35rem;line-height:1.25}
 header p{color:#d3e8e2}
 header strong{color:#fff}
 #edit{font-size:.92rem;margin-top:12px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0 10px}
+nav a{font-size:.86rem;font-weight:660;color:white;text-decoration:none;border:1px solid #ffffff66;border-radius:7px;padding:7px 13px}
+nav a[aria-current],nav a:hover{background:var(--mint);color:var(--deep)}
+nav a:focus-visible{outline:3px solid #ffcb7d;outline-offset:3px}
+#story{max-width:76ch}
 .counts{display:flex;flex-wrap:wrap;gap:14px 32px;margin:20px 0 0;font-size:.93rem}
 .counts b{font-size:1.55rem;margin-right:6px;vertical-align:middle;font-variant-numeric:tabular-nums}
 main{padding:26px 0 45px}
@@ -56,7 +61,7 @@ aside h2{margin:10px 0}
 #work small,code{display:block}
 #save{display:block;width:100%;background:var(--teal);color:white;font-size:.96rem;padding:12px}
 #save:enabled:hover{background:var(--deep)}
-aside .note:last-child{margin-bottom:0}
+aside > .note:last-child{margin-bottom:0}
 details{margin-top:15px;border-top:1px solid var(--line);padding:15px 0 0}
 summary{cursor:pointer;font-weight:650}
 details p{margin:12px 0;color:var(--sub);font-size:.9rem}
@@ -126,15 +131,43 @@ const add = (root,tag,text,cls) => {
   return el;
 };
 const checks = Object.entries(needs), count=checks.length;
+const recovered=new Set(data.recovered);
+if(Number.isInteger(data.lesson)){
+  const steps=[
+    ['review','1 · Plan','A shorter review could affect the report, its citation audit and the chart. Try Clear, then select Check citations. Why do two tasks appear when only one file needs to match?'],
+    ['draft','2 · Draft','The new draft says “Average 14 s [1,2].” The old one said “Mean time was 14 seconds [1,2].” Same number, different bytes. One unit remains. Try the citation audit or the chart.'],
+    ['audit','3 · Audit','The audit read the new draft and returned exactly the same file, “Two trials cited.” That restores the citation check. Defending the original reasoning still requires the original drafting turn.']
+  ];
+  const top=document.querySelector('.top');
+  top.querySelector('.eyebrow').textContent='Synthetic example · Offline';
+  const nav=document.createElement('nav');
+  nav.setAttribute('aria-label','Demo stages');
+  top.after(nav);
+  steps.forEach(([file,title],i)=>{
+    const a=add(nav,'a',title);a.href=file+'.html';
+    if(i===data.lesson)a.setAttribute('aria-current','page');
+  });
+  const story=document.createElement('p');
+  story.id='story';story.textContent=steps[data.lesson][2];nav.after(story);
+  document.title=steps[data.lesson][1]+' · In the Loop demo';
+  document.querySelector('aside > .note:last-child').textContent='Your choices stay on this page. The stages above follow a recorded example. No commands will run.';
+  if(data.budget!=='0'){
+    const help=add(document.querySelector('aside'),'details');
+    add(help,'summary','Verify your proposal');
+    add(help,'p','Move the saved JSON to the demo folder. From that folder, run the following command with the name of your downloaded file.');
+    add(help,'code','itl impact --offline history --at '+data.revision+' --request request.json '+data.request+' --budget '+data.budget+' --choice experiment-choice.json');
+  }
+}
 const already = n => !n.starts.length && !n.blocked.length;
 const kept = checks.filter(([,n])=>already(n)).length;
 const available = checks.filter(([,n])=>n.starts.length && !n.blocked.length);
 const canGain = data.best.length;
 const plural = n => n===1?'outcome':'outcomes';
+const units = n => n+(String(n)==='1'?' unit':' units');
 id('edit').textContent='Proposed change · '+list(data.edits.slice(0,3))+(data.edits.length>3?' and '+(data.edits.length-3)+' more':'');
 id('headline').textContent=kept+' of '+count+' protected '+plural(count)+' supported';
-id('lead').textContent = canGain ? 'Matching files could restore '+canGain+' more for '+data.cost+' of '+data.budget+' units.' :
-  data.minimum ? 'The first possible gain costs '+data.minimum+' units. The budget is '+data.budget+'.' :
+id('lead').textContent = canGain ? 'Matching files could restore '+canGain+' more for '+data.cost+' of '+units(data.budget)+'.' :
+  data.minimum ? 'The first possible gain costs '+units(data.minimum)+'. The budget is '+data.budget+'.' :
   kept===count ? 'All protected outcomes have support at this revision.' : 'No remaining attempt can restore another protected outcome at this revision.';
 for(const [num,text] of [[data.restored,'restored'],[available.length,'could recover'],[count-kept-available.length,'blocked']]){
   const box=add(id('counts'),'span');
@@ -153,7 +186,8 @@ for (const [k,n] of checks) {
   add(title,'span',nameOf(k)).title=k;
   const badge=add(line,'span','','badge');
   const detail=add(row,'div',null,'detail');
-  if(already(n))detail.textContent='Evidence available at the selected revision.';
+  if(recovered.has(k))detail.textContent='Returned evidence supports this outcome again.';
+  else if(already(n))detail.textContent='Evidence available at the selected revision.';
   else if(n.blocked.length)detail.textContent=n.blocked.map(([a,why])=>nameOf(a)+' · '+why).join(' / ');
   else {
     detail.textContent='Match '+list(n.matches);
@@ -177,7 +211,7 @@ function update(){
   for(const [k,n] of checks){
     const {badge,box}=items.get(k);
     let message='Outside plan',cls='';
-    if(already(n)){message='Supported';cls='good'}
+    if(already(n)){message=recovered.has(k)?'Restored':'Supported';cls='good'}
     else if(n.blocked.length){message='Blocked';cls='warn'}
     else if(n.matches.every(a=>required.has(a))){
       message=box.checked?'Requested':'Also covered';cls='good';potential.push(k);
@@ -186,7 +220,7 @@ function update(){
   }
   id('gain').textContent=potential.length ? potential.length+' more if the required files match' :
     available.length?'Choose an outcome':'No remaining file experiment';
-  id('cost').textContent=cost+' / '+cap+' units';
+  id('cost').textContent=cap===0n && cost===0n?'No budget left':cost+' / '+units(cap);
   id('limit').textContent=within?'Within budget':(cost-cap)+' over budget';
   id('limit').className='badge '+(within?'good':'warn');
   const bar=id('meter').firstElementChild;
@@ -222,7 +256,7 @@ id('save').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 for(const [price,n] of data.curve){
-  add(id('curve'),'span',price+' units');
+  add(id('curve'),'span',units(price));
   add(add(id('curve'),'div'),'i').style.width=(100*n/Math.max(1,canGain))+'%';
   add(id('curve'),'span','+'+n);
 }
