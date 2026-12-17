@@ -418,3 +418,101 @@ fn one_instruction_edit_finds_all_matching_starts_at_the_selected_head() {
     symlink("AGENTS.md", repo.join("link")).unwrap();
     assert!(!itl(&repo, &["impact", "--instructions", "link"]).output().unwrap().status.success());
 }
+
+#[test]
+fn a_reserved_launch_survives_races_lost_receipts_and_recording_failure() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use itl_engine::journal::{history, Head};
+    use itl_standard::Archive;
+    let (tmp, repo) = dirty();
+    let id = good(command(tmp.path(), env!("CARGO_BIN_EXE_itl")).env("PATH", "").arg("id").output().unwrap());
+    let id = id.trim();
+    assert_eq!(id.len(), 32);
+    let mut first = itl(&repo, &["run", "--once", id, "--", "sh", "-c",
+        "echo first >> calls; echo running; read x; exit 17"])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut ready = String::new();
+    BufReader::new(first.stdout.take().unwrap()).read_line(&mut ready).unwrap();
+    assert_eq!(ready, "running\n");
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let tip = dir.join("tip");
+    let before: serde_json::Value = serde_json::from_slice(&fs::read(&tip).unwrap()).unwrap();
+    let retry = |key: &str| {
+        let out = itl(&repo, &["run", "--once", key, "--", "sh", "-c", "echo repeated >> calls"])
+            .output().unwrap();
+        assert_eq!(out.status.code(), Some(2));
+        assert!(out.stdout.is_empty());
+        String::from_utf8(out.stderr).unwrap()
+    };
+    assert!(retry(id).contains("completion unknown"));
+    assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), before);
+    first.stdin.take().unwrap().write_all(b"done\n").unwrap();
+    let completed = first.wait_with_output().unwrap();
+    assert_eq!(completed.status.code(), Some(17));
+
+    // The completion committed, but its writer did not clear the pending tip.
+    let after: serde_json::Value = serde_json::from_slice(&fs::read(&tip).unwrap()).unwrap();
+    let pin: Head = serde_json::from_value(after["head"].clone()).unwrap();
+    let identity = Archive::identity(dir.file_name().unwrap().to_str().unwrap());
+    let saved = history(fs::File::open(dir.join("events")).unwrap(), identity, Archive, &pin).unwrap();
+    let pending = saved.groups().last().unwrap().0;
+    let intent = serde_json::json!({"head": before["head"], "pending": pending});
+    fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
+    assert!(retry(id).contains("Exit(17)"));
+    assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), after);
+    assert!(retry(&session(&completed)).contains("different kind"));
+    // A pending start with no frame can be recovered before any process
+    // had the chance to launch. That uncertainty must also block a retry.
+    use itl_standard::{Fact, Record, Source};
+    let uncertain = read(&repo, &["id"]);
+    let start = Record::new(uncertain.trim().parse().unwrap(), Source::Harness, Fact::Started {
+        session: session(&completed).parse().unwrap(), at_ms: 1, base: None, instructions: None,
+    });
+    let intent = serde_json::json!({"head": after["head"], "pending": [itl_engine::Event { run: 0, input: start }]});
+    fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
+    assert!(retry(uncertain.trim()).contains("completion unknown"));
+    assert!(retry(uncertain.trim()).contains("completion unknown"));
+    let failed = read(&repo, &["id"]);
+    let launch = itl(&repo, &["run", "--once", failed.trim(), "--", "/missing-itl-command"]).output().unwrap();
+    assert_eq!(launch.status.code(), Some(127));
+    assert!(retry(failed.trim()).contains("LaunchFailed"));
+    let next = read(&repo, &["id"]);
+    read(&repo, &["run", "--once", next.trim(), "--uses", id, "--", "true"]);
+    assert!(read(&repo, &["impact", id]).contains(next.trim()));
+    assert!(retry(next.trim()).contains("Exit(0)"));
+    let blocked = itl(&repo, &["run", "--once", read(&repo, &["id"]).trim(), "--", "sh", "-c", "echo again >> calls"])
+        .env("XDG_STATE_HOME", &repo).output().unwrap();
+    assert_eq!(blocked.status.code(), Some(2));
+    assert_eq!(fs::read_to_string(repo.join("calls")).unwrap(), "first\n");
+}
+
+#[test]
+fn completion_stays_with_its_own_journal_if_a_worktree_is_replaced() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let id = read(&repo, &["id"]);
+    let id = id.trim();
+    let start = || {
+        let mut child = itl(&repo, &["run", "--once", id, "--", "sh", "-c", "echo ready; read x"])
+            .stdout(Stdio::piped()).stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        let mut ready = String::new();
+        BufReader::new(child.stdout.take().unwrap()).read_line(&mut ready).unwrap();
+        assert_eq!(ready, "ready\n");
+        child
+    };
+    let mut old = start();
+    let first_dir = read(&repo, &["path"]);
+    fs::rename(repo.join(".git"), tmp.path().join("original")).unwrap();
+    git(&repo, &["init", "-q", "-b", "main"]);
+    let mut new = start();
+    assert_ne!(first_dir, read(&repo, &["path"]));
+    old.stdin.take().unwrap().write_all(b"done\n").unwrap();
+    let out = old.wait_with_output().unwrap();
+    assert!(out.status.success());
+    assert!(String::from_utf8(out.stderr).unwrap().contains("completion unconfirmed"));
+    assert!(read(&repo, &["replay"]).contains("completion unknown"));
+    new.stdin.take().unwrap().write_all(b"done\n").unwrap();
+    assert!(new.wait().unwrap().success());
+    assert!(read(&repo, &["replay"]).contains("Exit(0)"));
+    assert!(read(&repo, &["replay", first_dir.trim()]).contains("completion unknown"));
+}

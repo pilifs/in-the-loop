@@ -277,9 +277,12 @@ The [architecture test](llm-dlc/tools/test_architecture.py) checks two boundarie
 The run controller, worker view and admission workflow read the same [run record](llm-dlc/tools/run_record.py). Its helpers also read command text and write run messages atomically. The [queue settings](llm-dlc/tools/queue_settings.py) supply entry names and insertion order. The queue controller records a stopped phase’s landing, and the [queue keeper](llm-dlc/tools/queue_keeping.py) reports a settled setup batch once.
 
 The [standalone product](engine/cli/README.md) composes replaceable [Rust packages](engine/guide.md).
-The [CLI](engine/cli/src/main.rs) owns log, run, pick, link, withdraw, why, compare, impact, path, replay and the optional swarm simulation.
+The [CLI](engine/cli/src/main.rs) owns log, id, run, pick, link, withdraw, why, compare, impact, path, replay and the optional swarm simulation.
 The [local adapters](engine/adapters/README.md) read Git or saved jj revisions and forward explicitly launched commands.
-The [harness](engine/cli/src/capture.rs) records start and outcome separately and runs the foreground command even when recording fails.
+The [harness](engine/cli/src/capture.rs) records start and outcome separately and by default runs the foreground command even when recording fails.
+`itl id` supplies a fresh candidate handle. With `run --once ID`, the local writer checks for prior use and commits a new start under the same lock before launch.
+A prior reservation or uncertain commit blocks this launch. Recovery never dispatches the child. The completion must match the original start and stream.
+This applies to one intact local history. Reconciliation of external effects remains the destination's responsibility.
 The [standard library](engine/standard/README.md) owns v1 observations, duplicate and conflict handling, and causal references.
 The [workflow projection](engine/standard/src/workflow.rs) resolves explicit context and file dependencies from the same journal groups as the observed starts and finishes.
 It reconstructs a trial at two committed heads, keeping the original outcomes separate from a later alternative and its new prerequisites.

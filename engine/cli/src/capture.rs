@@ -1,4 +1,5 @@
-//! The child runs exactly once, even if either recording step fails.
+//! Ordinary capture allows launch on recorder failure. With an explicit
+//! one-use ID, the start must be newly committed before launching.
 use crate::{observed, Result};
 use itl_local::{fresh, Store};
 use itl_adapters::{git, harness};
@@ -12,6 +13,7 @@ use std::{
 
 #[derive(Default)]
 struct Options {
+    once: Option<Id>,
     agent: Option<Id>,
     session: Option<Id>,
     instructions: Option<PathBuf>,
@@ -31,7 +33,8 @@ pub(crate) fn fingerprint(path: &Path) -> Result<[u8; 32]> {
 
 struct Capture {
     root: PathBuf,
-    invocation: Id,
+    stream: PathBuf,
+    start: Record,
     output: Option<PathBuf>,
 }
 
@@ -53,6 +56,16 @@ impl Capture {
             },
         };
         let store = Store::writer(&root)?;
+        // The same exclusive writer checks the ID and appends the start.
+        // Never replay a prior exit as the result of a newly supplied command.
+        let invocation = options.once.map(Ok).unwrap_or_else(fresh)?;
+        if store.view().record(invocation).is_some() {
+            let previous = store.view().invocations().find(|row| row.id == invocation)
+                .ok_or("ID already used by a different kind of observation")?;
+            let outcome = previous.outcome.map_or_else(|| "launch and completion unknown".to_string(), |x| format!("{x:?}"));
+            let gap = if previous.gap { " with a capture gap" } else { "" };
+            return Err(format!("invocation {invocation} already recorded ({outcome}{gap}), see itl replay").into());
+        }
         let mut rows = vec![];
         let (session, agent) = if let Some(session) = options.session {
             let agent = store.view().session(session).ok_or("unknown session")?;
@@ -65,9 +78,8 @@ impl Capture {
             (session, agent)
         };
         let base = head.map(|c| observed(&store, &mut rows, c, Source::Git)).transpose()?;
-        let invocation = fresh()?;
-        rows.push(Record::new(invocation, Source::Harness,
-            Fact::Started { session, at_ms, base, instructions }));
+        let start = Record::new(invocation, Source::Harness, Fact::Started { session, at_ms, base, instructions });
+        rows.push(start.clone());
         if !options.dependencies.is_empty() {
             let prior = if store.count() == 0 { None } else { Some(workflow::Workflow::read(&store.history()?)?) };
             for (parent, path) in options.dependencies {
@@ -94,13 +106,14 @@ impl Capture {
         if gap {
             rows.push(Record::new(fresh()?, Source::Harness, Fact::Gap { invocation }));
         }
+        let stream = store.path().to_path_buf();
         store.append(rows)?;
         let _ = writeln!(std::io::stderr(), "itl: session {session}  invocation {invocation}  agent {}", agent.id);
-        Ok(Self { root, invocation, output: options.output })
+        Ok(Self { root, stream, start, output: options.output })
     }
 
     fn finish(self, outcome: Outcome) -> Result<()> {
-        let invocation = self.invocation;
+        let invocation = self.start.id;
         let mut rows = vec![Record::new(fresh()?, Source::Harness, Fact::Finished { invocation, outcome })];
         if let (Some(path), Outcome::Exit(0)) = (self.output, outcome) {
             match fingerprint(&path) {
@@ -111,7 +124,13 @@ impl Capture {
                 }
             }
         }
-        Store::writer(&self.root)?.append(rows)
+        // A worktree can be replaced while the child is running. A caller
+        // can then use the same ID on a different history at the same path.
+        let store = Store::writer(&self.root)?;
+        if store.path() != self.stream || store.view().record(invocation) != Some(&self.start) {
+            return Err("the original start is unavailable in this history".into());
+        }
+        store.append(rows)
     }
 }
 
@@ -124,6 +143,8 @@ pub fn run(args: &[OsString]) -> Result<i32> {
         if key == "--" { break; }
         let value = iter.next().ok_or(usage)?;
         match key.to_str() {
+            Some("--once") if options.once.is_none() =>
+                options.once = Some(value.to_str().ok_or(usage)?.parse()?),
             Some("--instructions") if options.instructions.is_none() => options.instructions = Some(value.into()),
             Some("--output") if options.output.is_none() => options.output = Some(value.into()),
             Some(flag @ ("--uses" | "--input")) => {
@@ -143,8 +164,12 @@ pub fn run(args: &[OsString]) -> Result<i32> {
         "codex" => Client::Codex,
         _ => Client::Other,
     };
+    let once = options.once;
     let recording = Capture::start(client, options);
     if let Err(e) = &recording {
+        if let Some(id) = once {
+            return Err(format!("skipped launch for --once {id} ({e})").into());
+        }
         let _ = writeln!(std::io::stderr(), "itl: capture gap ({e}), continuing without recording");
     }
     let result = harness::run(program, iter.as_slice());

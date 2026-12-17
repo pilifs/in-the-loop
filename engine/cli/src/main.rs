@@ -15,7 +15,9 @@ fn help() {
     println!("itl  ·  local agent history
 
   itl log                           Look for sessions linked to recent Git commits
+  itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
+      [--once ID]                   Before --, launch only on a new recorded start
       [--instructions FILE]         Before --, fingerprint one file for comparison
       [--agent ID | --session ID]   Before --, reuse a participant or session
       [--uses ID]                   Depend on an invocation or selection value
@@ -123,6 +125,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 _ => return Err("unexpected argument".into()),
             }
         }
+        ["id"] => println!("{}", fresh()?),
         ["pick", rest @ ..] => return pick::run(rest),
         ["impact", rest @ ..] => impact::run(rest)?,
         ["log"] => {

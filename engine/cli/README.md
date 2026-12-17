@@ -75,23 +75,53 @@ It reports changes to the selected bytes, initial HEAD, recognized client and ex
 Different fingerprints are a reason to inspect the instructions. A matching fingerprint leaves open which context was loaded, what the model understood and why behavior changed.
 The comparison has no transcript, model configuration or other dirty file contents.
 
+## Give an attempt a name before launch
+
+For a script or agent, `itl id` prints one random 32-digit lowercase hex ID.
+It reads no project and writes no reservation. Save the ID with the work request **before** starting it.
+Use the same ID for every retry of that request.
+
+```sh
+attempt=$(itl id)
+itl run --once "$attempt" -- true
+itl run --uses "$attempt" -- true
+itl impact "$attempt"
+```
+
+The first `--once` call must record a new start before it can launch.
+Repeating that line in the same intact local history skips the child and exits 2.
+Standard error gives the earlier outcome if known. No previous stdout, exit code or file is returned as a fresh result.
+Any prior use of the ID as a record blocks launch, including a pending invocation, a failed launch or a pick.
+A storage error before the reservation also stops launch. Gaps in optional file observations can still be recorded.
+The command after a new reservation runs with ordinary streams and exit behavior.
+
+If an acknowledgement is lost, inspect `itl replay` or the `steps` in `itl impact --export`.
+Recovery can finish recording a start even if the process stopped **before** launching the child.
+An unconfirmed completion leaves both launch and outcome uncertain.
+Check the destination before considering another attempt. A new ID bypasses the prior reservation.
+The ID is your label. The recorder cannot establish that two commands have the same arguments or intent.
+
+The guard needs one [intact journal](../local/README.md#storage-contract) and cooperating writers.
+Changing the state directory, moving or replacing the worktree, restoring an older copy, deleting history or switching hosts can lose the reservation.
+A local launch record provides no guarantee about external effects or retries inside the child.
+
 ## What would a different setup change?
 
 Try this with a local file you are comfortable fingerprinting.
 The commands below write a scratch file. Run them in one shell from any Git worktree.
-Use the invocation IDs printed by `itl run` for `SETUP` and `OTHER`.
+Save each setup ID before launching it.
 
 ```sh
 mkdir -p "$HOME/.cache/in-the-loop"
 demo=$(mktemp -d "$HOME/.cache/in-the-loop/impact.XXXXXXXX")
-itl run --output "$demo/data" -- sh -c 'echo ready > "$1"' sh "$demo/data"
-# Set SETUP to the invocation ID on the preceding line.
+SETUP=$(itl id)
+itl run --once "$SETUP" --output "$demo/data" -- sh -c 'echo ready > "$1"' sh "$demo/data"
 itl run --input "$SETUP" "$demo/data" -- grep -q ready "$demo/data"
 itl run --uses "$SETUP" -- true
 parent=$(itl impact --head)
 itl impact "$SETUP" --at "$parent"
-itl run --output "$demo/data" -- sh -c 'printf "ready\n" > "$1"' sh "$demo/data"
-# Set OTHER to this last invocation ID.
+OTHER=$(itl id)
+itl run --once "$OTHER" --output "$demo/data" -- sh -c 'printf "ready\n" > "$1"' sh "$demo/data"
 itl impact "$SETUP" --replace "$OTHER" --since "$parent"
 ```
 
@@ -204,7 +234,7 @@ By default the journal stores IDs, commit ancestry, client category, start time,
 The harness passes arguments and standard streams through. It stores no command text, arguments, environment, paths, file contents, prompts or transcripts.
 Every optional file fingerprint is a plain SHA-256. Someone with candidate files can test for a match. Use it only for shareable inputs and outputs.
 A missing or unreadable selected file, symlink, non-regular file or file over 1 MiB leaves a gap.
-A recorder outage prints a warning and lets the child proceed. A missing completion stays unknown.
+By default a recorder outage prints a warning and lets the child proceed. With `--once`, a new start is required before launch. A missing completion stays unknown.
 The [adapter contract](../adapters/README.md) describes supported Git versions, jj registration and signal delivery.
 
 Remove the installed command with `cargo uninstall itl` or remove a separately copied binary.

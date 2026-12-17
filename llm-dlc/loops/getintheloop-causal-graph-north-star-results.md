@@ -340,3 +340,20 @@ Three finishes occurred before the selected submission, on jsoup #2595, jsoup #2
 All three were already missing execution files. No negative duration counts as evidence.
 The comparison still has 62 agreements and five unknown timing outcomes.
 The checks reject a swapped receipt, a substituted count, a changed metric or a changed compatibility statement.
+
+## Can a caller revisit one local launch without repeating it?
+
+The [instruction query](../../engine/cli/README.md#what-would-changing-these-instructions-disturb) on a disposable install matched starts under two different file names.
+Changing the file left no current match. Selecting an earlier invocation reproduced the same comparison from the original journal with an empty executable search path.
+The query identifies matching prelaunch bytes. It cannot establish which instructions reached an agent.
+
+A new test of [one-use invocation IDs](../../engine/cli/README.md#give-an-attempt-a-name-before-launch) submitted 24 local calls for the same handle from eight concurrent callers.
+One child emitted a line to stdout and appended one line to a file. The other 23 calls declined to launch.
+After a file consumer and a context consumer ran, another retry left the journal head unchanged.
+Editing the instructions reached all three starts. A later independent observation of the same output restored only the file consumer.
+
+The [adoption tests](../../engine/cli/tests/adoption.rs) include a pending start recovered before any child launched and a completed frame recovered after a lost acknowledgement.
+Both blocked a new launch. Replacing a test worktree while a child ran gave it a separate journal.
+The original completion stayed unconfirmed and could not fill a start in the replacement journal, even under the same ID.
+These checks cover cooperating processes on one host. A lost journal, a different state directory or a different host can admit a second launch.
+The destination still owns reconciliation of external actions.
