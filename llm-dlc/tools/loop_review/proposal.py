@@ -394,9 +394,9 @@ def follow(stream, emit, *, fingerprint, expected=None, prefix=None, selected=No
 def _follow(args, offline):
     from contextlib import ExitStack
 
-    if (args.basis or getattr(args, "from_git", False) or args.save_reference or args.save_page or args.save_journal
-            or args.save_basis or args.branch or args.expect_replay or args.html or args.json or args.forks
-            or args.map or args.pick or args.expect_pick):
+    if (args.basis or args.basis_page or getattr(args, "from_git", False) or args.save_reference or args.save_page
+            or args.save_journal or args.save_basis or args.branch or args.expect_replay or args.html or args.json
+            or args.forks or args.map or args.pick or args.expect_pick):
         raise ValueError("--follow reads signed records and emits JSON progress only")
     sys.addaudithook(offline)
     selection = bundle.read(args.scope) if args.scope else None
@@ -469,7 +469,7 @@ def run(args, offline):
         raise ValueError("choose --forks, --map, or --pick [--expect-pick SHA256] [--html FILE]")
     if args.expect_replay is not None and (args.map or not (args.branch or args.example and not args.pick)):
         raise ValueError("--expect-replay requires an attached JVM comparison")
-    importing = not args.basis and (args.example or getattr(args, "from_git", False))
+    importing = not (args.basis or args.basis_page) and (args.example or getattr(args, "from_git", False))
     if not importing:
         sys.addaudithook(offline)
     raw = review_reference.read(args)

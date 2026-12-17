@@ -475,3 +475,135 @@ if(draft)pin(el("rulePin"),"Draft SHA-256",scope.draftSha256);
 el("replay").textContent=command+(report.shared&&source?"":" --scope scope.json")+
   (source&&!report.shared?" --answers answers.json":"")+" --check"+(draft?" --draft-rule runner_time.py":"");
 """
+
+
+PRICES = """
+<section id="prices" aria-label="Budget tradeoffs">
+  <div class="line"><strong id="priceTitle"></strong><span id="priceModel"></span></div>
+  <div id="priceList" role="group" aria-label="Select a comparison">
+    <div class="priceRow"><span>Pick</span><span>Price ≤</span><span>Changes</span><span>Blocked</span>
+      <span>Refuted</span><span>Passing crossings</span></div>
+  </div>
+  <div class="line"><span id="priceStatus" role="status"></span><button id="restore" hidden></button></div>
+  <details><summary>What wins at each price?</summary>
+    <p>Start at zero. Each change earns one point. Each distinct blocked question costs the chosen price,
+    even if several edits reach it or the question already had a gap. The row with the most points wins.
+    At an exact tie the choice with more changes wins through that price.</p>
+    <p>The bars show the share of proposed worker changes retained and the share of linked questions blocked.
+    Refutations are a subset of those blocked questions. Passing crossings are historical passes
+    with a step beyond a tighter threshold. Unlinked questions stay unknown.</p>
+    <p>A price comparison can skip choices that might suit a hard cap.
+    Saving a scope records your selection. It authorizes no work.</p>
+  </details>
+</section>
+"""
+
+PRICE_STYLE = """
+#prices {background:white;border-radius:10px;border:1px solid var(--edge);padding:12px 16px;font-size:13px}
+#prices strong {font-size:16px}
+#prices details {border:0;margin:6px 0 0;padding:0}
+#prices summary,#priceModel {color:var(--muted)}
+#priceList {overflow:auto;max-height:350px;margin:10px 0;scroll-padding:36px 0 4px}
+.priceRow {display:grid;grid-template-columns:5fr 10fr 31fr 31fr 8fr 15fr;align-items:center;
+  gap:15px;padding:4px 9px;text-align:right;width:100%;border:1px solid transparent;background:white}
+.priceRow:first-child {color:var(--muted);font-weight:600;position:sticky;top:0;background:#f4f7f6;z-index:1}
+.priceRow span {min-width:0}
+.priceRow span:first-child {text-align:left}
+.priceRow span:nth-child(3) {color:#00675e}
+.priceRow span:nth-child(4) {color:#983f10}
+.priceRow span:nth-child(3),.priceRow span:nth-child(4) {display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.priceRow b {min-width:4.5em;font-weight:600}
+.priceRow svg {flex:1;min-width:0;height:8px;border-radius:3px;background:#e8edee}
+#prices button[aria-pressed=true] {background:#e0f2ef;border-color:var(--teal);color:#153e39}
+#prices button:focus-visible {outline-offset:-3px}
+#priceStatus {font-weight:600}
+#restore {padding:4px 8px;color:var(--teal)}
+@media(max-width:780px){
+  #prices {padding:9px}
+  .priceRow {grid-template-columns:8fr 16fr 18fr 18fr 16fr 24fr;font-size:11px;gap:2px;padding:7px 3px}
+  .priceRow:first-child {font-size:10px}
+  .priceRow b {min-width:0}
+  .priceRow svg {display:none}
+  #priceList {max-height:260px;scroll-padding-top:44px}
+}
+"""
+
+PRICE_SCRIPT = r"""
+const prices=report.prices,priceRows=prices.choices,priceButtons=[];
+const priceMode=prices.selected;
+el("priceTitle").textContent=labelsByPlan[priceMode]+" · "+num(priceRows.length)+" choices";
+el("priceModel").textContent="Price per blocked question, in retained changes · "+num(prices.fixed.length)+" fixed losses";
+function bar(button,value,total){
+  const cell=add(button,"span");
+  const tag=name=>document.createElementNS("http://www.w3.org/2000/svg",name);
+  const svg=tag("svg"),fill=tag("rect");
+  svg.setAttribute("aria-hidden","true");
+  fill.setAttribute("width",100*value/Math.max(1,total)+"%");
+  fill.setAttribute("height","100%");
+  fill.setAttribute("fill","currentColor");
+  svg.append(fill);
+  cell.append(svg);
+  add(cell,"b",num(value));
+}
+function priceTarget(n){
+  const indices=new Set(prices.reached);
+  for(let j=0;j<n;j++)for(const i of priceRows[j].restoreAfter)indices.delete(i);
+  return ordered(indices);
+}
+for(const [n,row] of priceRows.entries()){
+  const q=row.questions;
+  const b=add(el("priceList"),"button",null,"priceRow");
+  const upper=row.through??(n?"higher":"all");
+  b.setAttribute("aria-label","Choice "+row.number+", "+row.jobs+" changes, "+q.blocked+" blocked, "+
+    q.blockedRefutations+" refutations, "+row.crossingPasses+" passing crossings");
+  add(b,"span",row.number);
+  add(b,"span",upper);
+  bar(b,row.jobs,prices.coverage.proposed);
+  bar(b,q.blocked,prices.coverage.linkedQuestions);
+  add(b,"span",num(q.blockedRefutations));
+  add(b,"span",num(row.crossingPasses));
+  b.onclick=()=>{
+    selected=priceMode;pick=null;trail.length=0;search.value="";filter="total";
+    const ids=priceTarget(n);
+    if(ids.length)el("pr").value=project(questions[ids[0]]);
+    toggle(ids,true);
+  };
+  priceButtons.push(b);
+}
+function showPrice(){
+  const n=selected===priceMode?priceRows.findIndex(row=>row.questions.blocked===target.size):-1;
+  const row=n>=0&&priceTarget(n).every(i=>target.has(i))?priceRows[n]:null;
+  const status=el("priceStatus"),restore=el("restore"),save=el("plan");
+  for(const [i,b] of priceButtons.entries())b.setAttribute("aria-pressed",Boolean(row)&&i===n);
+  restore.hidden=true;
+  save.disabled=false;
+  if(!row){
+    status.textContent="Custom selection. Choose a row to return to the comparison.";
+    return;
+  }
+  if(choice.scope.unexpected.length||choice.scope.missed.length||choice.summary.jobs.changed!==row.jobs||
+     choice.summary.crossings!==row.crossings){
+    status.textContent="Preview differs from the comparison. Check this choice with the reader.";
+    save.disabled=true;
+    return;
+  }
+  const next=priceRows[n+1];
+  status.textContent="Choice "+row.number+" · "+(next?"Choice "+next.number+" gives up "+
+    num(row.jobs-next.jobs)+" changes and blocks "+num(row.restoreAfter.length)+" fewer "+(row.restoreAfter.length===1?"question.":"questions."):
+    "Only the fixed losses remain.");
+  if(next){
+    restore.hidden=false;
+    restore.textContent="Inspect "+num(row.restoreAfter.length)+" →";
+    restore.onclick=()=>browse("No longer blocked in choice "+next.number,questionsAt(row.restoreAfter));
+  }
+}
+pin(el("pins"),"Tradeoff sweep SHA-256",prices.sweepSha256);
+"""
+
+PRICE_FOCUS = r"""
+const chosen=el("priceList").querySelector('[aria-pressed="true"]');
+if(chosen){
+  const table=el("priceList");
+  table.scrollTop=chosen.getBoundingClientRect().top-table.getBoundingClientRect().top-table.clientHeight/2;
+}
+"""

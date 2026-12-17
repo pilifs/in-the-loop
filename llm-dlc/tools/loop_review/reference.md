@@ -54,6 +54,35 @@ python3 -I reader.pyz review change.ref --basis jobs.loop inputs.loop --expect "
 Use `--branch FILE SHA256` with the second command to include a separately checked observation.
 Use `--from-git` in place of `--basis jobs.loop inputs.loop` in a full checkout for references to the December cohort.
 
+## Use the original review page
+
+If you already have the private starting page for an implementation review, the [reference reader](review_reference.py) can use it as both inputs.
+Keep the exact page whose digest the witness recorded, even when the implementation checks a different selection returned from that page.
+
+For example, after [choosing row 6](scope.md#try-another-choice-offline) the author can run a local comparison on Linux with Bubblewrap and the signing dependency.
+
+```sh
+python3 "$tool" propose --page "$out/review.html" "$page" --scope "$out/six.json" \
+  --include-draft --check --out "$out/signed.loop"
+```
+
+Keep the journal digest in `sha` and the witness fingerprint in `key` from that run.
+The author can check the journal and export the small reference with the first command.
+The second is the recipient's offline check with a trusted reader and independent pins.
+Use a Python environment with cryptography 40 or later available in isolated mode.
+
+```sh
+python3 "$tool" review "$out/signed.loop" --expect "$sha" --expect-witness "$key" \
+  --expect-page "$page" --scope "$out/six.json" --attempt 1 --save-reference "$out/six.ref"
+python3 -I "$out/reader.pyz" review "$out/six.ref" --basis-page "$out/review.html" \
+  --expect-page "$page" --expect "$sha" --expect-witness "$key" --scope "$out/six.json" --attempt 1
+```
+
+The reader checks the page digest before decoding the embedded data. The reference must name this page and the same initial scope.
+After reconstructing the exact journal the ordinary signature, registration, full page and decision checks still apply.
+Neither the page nor a digest supplied alongside it establishes the witness's identity.
+No HTML or candidate code executes during reconstruction.
+
 ## What the verifier checks
 
 In a `factory-question-reference/v1` file the first line is a canonical JSON object with `schema` and `registration`.

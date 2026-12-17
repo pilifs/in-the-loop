@@ -384,3 +384,46 @@ class ScopePrices(unittest.TestCase):
             with self.assertRaises(ValueError):
                 plan.within([-1])
             self.assertEqual(plan.within([0]), [0])
+
+    def test_private_price_page_checks_the_menu_and_the_original_selection(self):
+        from loop_review import review_reference, scope_exchange, scope_review
+
+        study = self.study()
+        data = dict(proof=dict(historySha256=study.sha))
+        # Bind the synthetic graph to its actual input digest for the page.
+        study.start["evidenceSha256"] = digest(encode(data))
+        prices = question_scope.tradeoffs(study, "rule")
+        original, _ = question_scope.open_choice(study, prices, 1)
+        original_pin = digest(encode(original))
+        proposal = original["scope"]["proposal"]
+        payload = dict(schema=scope_exchange.PRICED, sweepSha256=prices["sweepSha256"],
+                       scope=proposal, history=study.history, inputs=data, answers=None)
+        raw = scope_exchange.render(study.history, data, original, original_pin, None, prices=prices)
+        sha, pin, body = scope_exchange.checked_page(payload)
+        self.assertEqual((sha, pin, body), (study.sha, digest(encode(data)), encode(payload)))
+        reproduced, _, page = scope_review.original(study, payload, digest(raw), payload=body)
+        self.assertEqual((reproduced, page), (original, raw))
+        self.assertIn(b'id="priceList"', page)
+        legacy = scope_exchange.render(study.history, data, original, original_pin, None)
+        self.assertNotIn(b'id="priceList"', legacy)
+        with self.assertRaisesRegex(ValueError, "regenerated review"):
+            scope_review.original(study, payload, digest(legacy))
+        for edit in (dict(sweepSha256=digest(b"other")), dict(scope=dict(proposal, selected="scoped"))):
+            with self.assertRaisesRegex(ValueError, "price comparison"):
+                scope_exchange.reproduce_prices(study, dict(payload, **edit))
+        for edit in (dict(schema=scope_exchange.SCHEMA), dict(answers={}), dict(extra=0), dict(sweepSha256=1)):
+            with self.assertRaises(ValueError):
+                scope_exchange.checked_page(dict(payload, **edit))
+        # Only reconstruction here. The ordinary verifier authenticates
+        # real frames and checks their exact regenerated page separately.
+        event = dict(page=payload, pageSha256=digest(raw))
+        journal = encode(dict(body=dict(schema=scope_review.FRAME, event=event))) + b"\ntail\n"
+        ref = review_reference.detach(journal)
+        restore = review_reference.restore_page
+        self.assertEqual(restore(ref, payload, digest(raw), digest(journal)), journal)
+        with self.assertRaisesRegex(ValueError, "journal digest"):
+            restore(ref, dict(payload, history={}), digest(raw), digest(journal))
+        with self.assertRaisesRegex(ValueError, "different private page"):
+            restore(ref, dict(payload, sweepSha256=digest(legacy)), digest(raw), digest(journal))
+        with self.assertRaisesRegex(ValueError, "different private page"):
+            restore(ref, payload, digest(legacy), digest(journal))

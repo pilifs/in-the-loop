@@ -52,6 +52,40 @@ python3 "$tool" paths --rounds --finite --scope "$out/scope.json" --check --expe
 * On the [signed review pipe](forks.md) ask for `{"tradeoffs":"rule"}`. Use the chosen indices in a subsequent `{"target":[...],"audit":true}` request.
   The proposed rule and historical preview are local calculations. The witness covered the original comparison.
 
+### Try another choice offline
+
+The chart on **prices.html** compares retained changes with blocked questions.
+Choose **Inspect 3** on choice 10 to open the three questions that leave the blocked set at choice 11.
+Select another row to replace the target, inspect its evidence, then choose **Save scope**.
+Manual edits stay available. The chart clears its highlight when you leave its set of choices.
+
+To send the inputs with the chart, use the variables above and a fresh path. Read the [privacy guidance](#send-one-private-file) before sharing.
+Have the recipient verify the page against an independent digest with a trusted reader before opening it.
+
+```sh
+python3 "$tool" paths --rounds --finite --intent "$intent" --tradeoffs rule --expect-sweep "$batch" \
+  --select 10 --expect "$report" --share "$out/review.html"
+python3 "$tool" reader "$out/reader.pyz"
+page=3d6e2caceb8f386bced46570f6fa5f4235e19515cfbca8d69ff2877b6873edaa
+python3 -I -S "$out/reader.pyz" paths --page "$out/review.html" "$page" --check
+```
+
+Select row 6 and save its scope as `six.json` beside the page. Check the exact returned target.
+
+```sh
+python3 -I -S "$out/reader.pyz" paths --page "$out/review.html" "$page" --scope "$out/six.json" --check \
+  --expect a6a8bc1c1181f4a0a88c9dda32764d2f134eb717425df1dc9bd2859c369f5200
+```
+
+This choice changes 933 worker requests. Its 33 blocked questions include a refutation.
+Ten passing jobs crossed a tighter step deadline. The calculation predicts no fresh outcome.
+The recipient can return the scope alone for a [local implementation check](#compare-implementations-with-a-local-witness).
+With a [detached reference](reference.md#use-the-original-review-page) they can verify the signed result against this same page.
+
+The shared chart uses `factory-question-page/v2`. Its replay inputs add the comparison digest to the ordinary initial selection and disallow implementation answers.
+The reader recomputes the price schedule, checks the original selection belongs to it and regenerates the full page before applying a returned scope.
+A new share of that counterproposal is an ordinary scope page. Existing v1 page and scope digests stay unchanged.
+
 ## Send one private file
 
 Use a trusted checkout, Python 3.11 or newer and local Git history for the first import.

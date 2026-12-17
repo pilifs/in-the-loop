@@ -91,7 +91,7 @@ def _inputs(args):
     finite, rounds = args.finite, args.rounds
     if args.evidence:
         path, pin = args.evidence
-        bundle._hex(pin)
+        bundle.unhex(pin)
         data, _ = files.read(path, pin)
         if digest(encode(data)) != pin:
             raise ValueError("noncanonical path inputs")
@@ -103,7 +103,7 @@ def _inputs(args):
             return history, sha, data, pin
     if revision:
         from . import path_capture
-        bundle._hex(revision, 40)
+        bundle.unhex(revision, 40)
         history, imported = path_capture.at(revision, rounds=rounds)
         if finite:
             from . import finite_capture
@@ -136,9 +136,9 @@ def reference_inputs(pin, *, recorded=False):
 
 def _cached(revision, history_pin, inputs_pin, *, recorded=False):
     import immutable
-    bundle._hex(revision, 40)
-    bundle._hex(history_pin)
-    bundle._hex(inputs_pin)
+    bundle.unhex(revision, 40)
+    bundle.unhex(history_pin)
+    bundle.unhex(inputs_pin)
     root = Path.home() / ".cache/in-the-loop/loop-review"
     if recorded:
         root = root / "december"
@@ -477,7 +477,8 @@ def _received(args):
     parent = embedded["scope"]
     study = Scope(history, sha, data, pin, parent["intent"], parent["branch"])
     report, packet, rule = study.evaluate(args, parent, embedded["answers"])
-    if scope_exchange.render(history, data, report, digest(encode(report)), packet) != raw:
+    prices = scope_exchange.reproduce_prices(study, embedded)
+    if scope_exchange.render(history, data, report, digest(encode(report)), packet, prices=prices) != raw:
         raise ValueError("received page differs from the regenerated review")
     if packet is not None and (args.scope or args.save or args.draft_rule or args.minimize):
         raise ValueError("edit the proposal page separately from recorded implementation answers")
@@ -486,7 +487,7 @@ def _received(args):
     elif args.minimize:
         report, rule = study.minimum(parent["target"], args.minimize)
     print("Verified the full private page against replay · SHA-256", args.page[1], file=sys.stderr)
-    return history, data, report, packet, rule
+    return history, data, report, packet, rule, None if args.scope or args.minimize else prices
 
 
 def _save_inputs(args, data, history):
@@ -594,6 +595,7 @@ def run(args, offline):
     intent = plan["intent"] if args.plan else bundle.read(args.intent) if args.intent else None
     branch = bundle.read(args.branch) if args.branch else None
     mismatch = False
+    prices = None
     if args.sweep:
         parent = files.reproduce(intent, history, sha) if intent is not None else None
         sweep = path_graph.Sweep(history, sha, data, inputs_pin, branch)
@@ -607,7 +609,7 @@ def run(args, offline):
         history, data, report, packet, mismatch = scope_case.checkout(args)
         scoped = "scope" in report
     elif args.page:
-        history, data, report, packet, rule = _received(args)
+        history, data, report, packet, rule, prices = _received(args)
     elif scoped:
         saved = bundle.read(args.scope) if args.scope else None
         if args.scope:
@@ -670,12 +672,12 @@ def run(args, offline):
         files.put(args.save, encode(choice["receipt"]) + b"\n")
     if args.share:
         from . import scope_exchange
-        raw = scope_exchange.render(history, data, report, pin, packet)
+        raw = scope_exchange.render(history, data, report, pin, packet, prices=prices)
         files.put(args.share, raw)
         print("Private page SHA-256", digest(raw), file=sys.stderr)
     if args.html:
         from . import paths_page
-        files.put(args.html, paths_page.render(report, pin).encode())
+        files.put(args.html, paths_page.render(report, pin, prices=prices).encode())
     if args.json:
         sys.stdout.buffer.write(encode(report) + b"\n")
     else:

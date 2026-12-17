@@ -33,7 +33,8 @@ def original(study, page, page_sha, *, payload=None):
     initial, rule = study.select(page["scope"])
     # The page must carry the newly derived selection, including every
     # coverage field. select() checks it byte for byte before we reuse it.
-    regenerated = scope_exchange.render_bytes(payload or encode(page), initial, digest(encode(initial)))
+    prices = scope_exchange.reproduce_prices(study, page)
+    regenerated = scope_exchange.render_bytes(payload or encode(page), initial, digest(encode(initial)), prices=prices)
     if digest(regenerated) != page_sha:
         raise ValueError("original question page differs from the regenerated review")
     return initial, rule, regenerated

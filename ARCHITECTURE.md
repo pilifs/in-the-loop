@@ -462,6 +462,8 @@ The portable reader retains an independent recursive solver for the same objecti
 The [fixed selection](llm-dlc/tools/loop_review/scope.md#change-the-fewest-requests) binds that objective and the draft digest.
 Witnessed implementations must meet the protection goals as well as the question target.
 A [shared page](llm-dlc/tools/loop_review/scope.md#send-one-private-file) can include the full time history, dependency projection, selection and optional implementation answers.
+A [shared price comparison](llm-dlc/tools/loop_review/scope.md#try-another-choice-offline) adds the sweep digest to the starting page.
+The reader recomputes the schedule and checks membership of the initial scope before accepting any returned choice.
 The [reader](llm-dlc/tools/loop_review/scope_exchange.py) checks the independent file digest, decodes the data section and compares the entire page with a fresh rendering after replay.
 The verifier never executes the supplied page. A returned selection can change the target and protection method on a verified proposal.
 It retains the original budget and phase edits and cannot inherit implementation answers.
@@ -470,6 +472,8 @@ The [reader](llm-dlc/tools/loop_review/scope_review.py) regenerates the page, re
 The [browser](llm-dlc/tools/loop_review/scope_review_page.py) switches between the returned edits, their source diffs, failed controls and affected questions.
 The witness reports local process exchanges. The historical inputs remain unsigned.
 A [question review reference](llm-dlc/tools/loop_review/reference.md) separates the signed comparison from its two reusable inputs.
+With [review --basis-page](llm-dlc/tools/loop_review/reference.md#use-the-original-review-page), the original private page can supply both inputs.
+Its independent digest must match the registration. The reader checks the full regenerated page, including the price comparison when present.
 The [reader](llm-dlc/tools/loop_review/review_reference.py) restores the complete journal under its original digest before checking any witness claims.
 The [bridge](engine/bridge/src/lib.rs) reads the envelope of each pinned input without building a second object tree.
 The verifier still decodes the entire assembled registration and checks canonical encoding, both inner digests and the signature.

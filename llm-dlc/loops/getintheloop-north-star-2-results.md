@@ -4,6 +4,22 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can the recipient verify a different implementation from the same page?
+
+**A 1,642-byte browser selection and a 23,216-byte reference were enough for a teammate with the [private starting page](../tools/loop_review/scope.md#try-another-choice-offline) and reader.**
+A reviewer moved from choice 10 to choice 6. A local witness registered the returned selection and checked the generated Python budget rule in isolated processes.
+All 933 changed requests matched. The rule reopened the expected 33 linked questions, including one refutation, with no extra or missed questions, control failures or limit violations.
+The 933 outcomes remain open, ten historical passes crossed tighter deadlines and 222 questions had no linked evidence.
+
+The [reference reader](../tools/loop_review/reference.md#use-the-original-review-page) reconstructed all 8,399,135 journal bytes and the original 14,099,794-byte page in a networkless environment containing neither the checkout nor the two separate history files.
+The standalone and checkout readers returned identical reports and schedules.
+A changed page with a fresh file digest, missing page pin, edited scope and wrong journal digest each failed.
+The same route also reproduced the original Tika and Hop journals from their unchanged v1 page.
+
+An offline Chromium check compared the saved scope bytes against the reported digests for all 11 estimate choices and 32 individual choices, then checked representative choices at 390 pixels wide.
+The page made no external requests. The local witness observed source evaluation alone.
+No jobs were submitted and no change was applied to the live runner.
+
 ## How many budget edits are worth reopening a question for?
 
 **The expanded December history has 11 distinct optimal estimate rules.** Keeping the broadest rule changes 1,949 worker requests and blocks all 1,059 linked questions.

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import PORTABLE, bundle, digest, encode, files, impact, native, paths, scope_review
+from . import PORTABLE, bundle, digest, encode, files, impact, native, paths, scope_exchange, scope_review
 
 SCHEMA = "factory-question-reference/v1"
 JOURNAL = "b8048171b0a902c162ee3d07ad2eada91fd11adef9c24b5ab8c44f6badf27f94"
@@ -29,6 +29,8 @@ def arguments(p):
     inputs = p.add_mutually_exclusive_group()
     inputs.add_argument("--basis", nargs=2, type=Path, metavar=("HISTORY", "DEPENDENCIES"),
                         help="restore a reference using these two private inputs")
+    inputs.add_argument("--basis-page", type=Path,
+                        help="use the original private page as both inputs, requires --expect-page")
     if not PORTABLE:
         inputs.add_argument("--from-git", action="store_true",
                             help="restore a December reference using local Git and recorded source digests")
@@ -60,7 +62,8 @@ def _header(raw):
     registration = header["registration"]
     body = registration["body"]
     page = body["event"]["page"]
-    if body["schema"] != scope_review.FRAME or set(page) != {"schema", "scope", "answers"}:
+    scope_exchange.check_header(page, embedded=False)
+    if body["schema"] != scope_review.FRAME:
         raise ValueError("unexpected reference registration")
     return registration, tail
 
@@ -77,8 +80,21 @@ def restore(raw, basis, expected):
     inputs, _ = files.payload(files.content(basis[1]), scope["evidenceSha256"])
     files.check_history(native.header(history))
     native.header(inputs)
+    return _assemble(registration, tail, files.object_bytes(page, history=history, inputs=inputs), expected)
+
+
+def restore_page(raw, embedded, page_sha, expected):
+    """The caller pins the exact page. The signed reader regenerates it from the restored journal."""
+    registration, tail = _header(raw)
+    event = registration["body"]["event"]
+    header = {k: v for k, v in embedded.items() if k not in ("history", "inputs")}
+    if event["pageSha256"] != page_sha or encode(event["page"]) != encode(header):
+        raise ValueError("reference names a different private page")
+    return _assemble(registration, tail, encode(embedded), expected)
+
+
+def _assemble(registration, tail, page_bytes, expected):
     body = registration["body"]
-    page_bytes = files.object_bytes(page, history=history, inputs=inputs)
     event = files.object_bytes(body["event"], page=page_bytes)
     record = files.object_bytes(registration, body=files.object_bytes(body, event=event))
     journal = record + b"\n" + tail
@@ -110,22 +126,27 @@ def read(args):
         raw = _example(args.example + "-review.ref")
     else:
         raw = args.file.read_bytes()
-    if args.example or args.basis or getattr(args, "from_git", False):
+    if args.example or args.basis or args.basis_page or getattr(args, "from_git", False):
         if not args.expect:
             raise ValueError("pin the complete original journal with --expect")
-        bundle._hex(args.expect)
+        bundle.unhex(args.expect)
+        if args.basis_page:
+            if not args.expect_page:
+                raise ValueError("pin the original private page with --expect-page")
+            _, embedded, _, _ = scope_exchange.read(args.basis_page, args.expect_page)
+            return restore_page(raw, embedded, args.expect_page, args.expect)
         if not args.basis and PORTABLE:
-            raise ValueError("the standalone example needs --basis HISTORY DEPENDENCIES")
+            raise ValueError("the standalone example needs --basis HISTORY DEPENDENCIES or --basis-page with --expect-page")
         return restore(raw, args.basis or _december(raw), args.expect)
     if args.save_journal or raw.startswith(b'{"registration":'):
-        raise ValueError("restore a reference with --basis or use --from-git in a checkout")
+        raise ValueError("restore a reference with --basis, --basis-page, or --from-git in a checkout")
     return raw
 
 
 def branch(args):
     if args.example:
         return files.unpack(_example(args.example + "-test.loop"), EXAMPLES[args.example][2])
-    bundle._hex(args.branch[1])
+    bundle.unhex(args.branch[1])
     return files.read(*args.branch)
 
 

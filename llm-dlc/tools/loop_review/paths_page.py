@@ -6,7 +6,7 @@ from . import encode
 from .page import STYLE
 
 
-def render(report, pin, *, shared=False, exchange=None, parent_check=None, observation=None):
+def render(report, pin, *, prices=None, shared=False, exchange=None, parent_check=None, observation=None):
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
@@ -48,8 +48,16 @@ def render(report, pin, *, shared=False, exchange=None, parent_check=None, obser
             style += scope_page.MINIMUM_STYLE
             script = inspect + scope_page.MINIMUM_SCRIPT + NAVIGATE + scope_page.MINIMUM_COMMAND + START
         else:
-            script = inspect + scope_page.SCRIPT + NAVIGATE + scope_page.COMMAND + START
+            refresh = "  showPrice();\n" if prices is not None else ""
+            menu = scope_page.PRICE_SCRIPT if prices is not None else ""
+            focus = scope_page.PRICE_FOCUS if prices is not None else ""
+            script = inspect + scope_page.SCRIPT + refresh + NAVIGATE + scope_page.COMMAND + menu + START + focus
     intro = TRANSFER_AIM if transfer else FIT_AIM if fitted else ""
+    if prices is not None:
+        from . import scope_page
+        view["prices"] = prices
+        intro = scope_page.PRICES
+        style += scope_page.PRICE_STYLE
     guidance = """Use a trusted reader and independently checked pins. The command checks the initial selection and all included alternatives.
   A time receipt alone covers runner decisions. A phase fork alone covers launch changes."""
     if "finite" in report:
