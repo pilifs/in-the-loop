@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T04:27:38.999Z",
-  "duration_seconds": 48532,
+  "ended": "2026-12-17T04:36:28.112Z",
+  "duration_seconds": 49061,
   "stats": {
     "turns": 24,
-    "api_calls": 3985,
-    "tool_calls": 7122,
+    "api_calls": 4030,
+    "tool_calls": 7197,
     "tool_errors": 97,
     "compactions": 23,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 7830194,
-      "output_tokens": 1520974,
-      "cache_read_input_tokens": 886319773,
+      "input_tokens": 7923904,
+      "output_tokens": 1539486,
+      "cache_read_input_tokens": 896153465,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3590,
-    "Bash": 3313,
+    "exec": 3629,
+    "Bash": 3347,
     "spawn_agent": 74,
     "apply_patch": 62,
-    "followup_task": 57,
-    "send_message": 24,
+    "followup_task": 58,
+    "send_message": 25,
     "list_agents": 2
   },
   "files_touched": [
@@ -433,24 +433,24 @@
     {
       "index": 23,
       "started": "2026-12-17T04:17:44.656Z",
-      "ended": "2026-12-17T04:27:38.999Z",
+      "ended": "2026-12-17T04:36:28.112Z",
       "turns": 1,
-      "api_calls": 52,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 173168,
-        "output_tokens": 21365,
-        "cache_read_input_tokens": 6590100,
+        "input_tokens": 266878,
+        "output_tokens": 39877,
+        "cache_read_input_tokens": 16423792,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 179268
+      "peak_context_tokens": 269939
     }
   ],
   "log": {
-    "sha256": "f1d180e15829483ef1a1c8e9b3994a8f0b5f6162bf7739ea0b21bc844b21a657",
-    "bytes": 60047090,
-    "lines": 32440,
+    "sha256": "c54d81546f95902b0be7cda111328b4b0043f334099ceb5507f9b78edcafe7f5",
+    "bytes": 60819709,
+    "lines": 32797,
     "gzip_bytes": null,
-    "cutId": "d2a7fc442e5adb6aebff2abdb1eede46f4982a65cb29960dc1c631b9e33e2f2a",
+    "cutId": "e4f4c33298c531dfaf5a6cb25f39388c223cdb10b6cf54feb246489ab403106a",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1255,6 +1255,14 @@
       "summary": "Replay coordinated edits in partition order across verified histories",
       "body": "Validate each proposed replacement before any transition. Merge touched slot streams for small changes and scan dense changes directly. Keep full comparisons on original batch heads across snapshot boundaries. Both Cargo profiles, cost lint, 532 selected tests and 119,788 differential proposals passed. The lease example records the crossover against full replay.",
       "log_sha256": "f1d180e15829483ef1a1c8e9b3994a8f0b5f6162bf7739ea0b21bc844b21a657"
+    },
+    {
+      "change_id": "wkpkrmsyotuxqqzpwwzqwtkkrpllyqtu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Combine prompt edits and trace lost replies on one signed history",
+      "body": "Keep verified turns and their connected sessions in the Rust replay index. Compare coordinated requests against an unpartitioned scan and the recovered journal, allowing an edited prompt to stay blocked. Reproduce proposals from independent pins in the standalone reader. Both Cargo profiles, 640 selected tests, 6,561 stand-in combinations, 207 journal audits and offline browser checks passed.",
+      "log_sha256": "c54d81546f95902b0be7cda111328b4b0043f334099ceb5507f9b78edcafe7f5"
     }
   ],
   "logs": {
@@ -2155,6 +2163,15 @@
       "lines": 32440,
       "gzip_bytes": null,
       "cutId": "d2a7fc442e5adb6aebff2abdb1eede46f4982a65cb29960dc1c631b9e33e2f2a",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "c54d81546f95902b0be7cda111328b4b0043f334099ceb5507f9b78edcafe7f5": {
+      "url": null,
+      "bytes": 60819709,
+      "lines": 32797,
+      "gzip_bytes": null,
+      "cutId": "e4f4c33298c531dfaf5a6cb25f39388c223cdb10b6cf54feb246489ab403106a",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

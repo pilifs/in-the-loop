@@ -199,6 +199,45 @@ def launches():
               "audit_all_ms", round(full, 3), "survey_sha256", digest(expected))
 
 
+def prompt_forks():
+    """Retain a decoded parent and change eight prompts on four sessions per trial."""
+    from loop_review import turn_protocol, turns
+
+    sys.addaudithook(offline)
+    rows = []
+    signer, reply, old = map(digest, (b"adapter", b"reply", b"original"))
+    sessions = 1024
+    for i in range(16_384):
+        q = dict(session=digest(encode(i % sessions)), launch=None, prompt=old, attempt=i // sessions + 1)
+        rows.append(dict(number=i + 1, signer=signer, request=q, gap=False, reply=reply,
+                         before=turn_protocol.request_id(signer, q)))
+    proposals = [
+        [dict(at=1 + offset + j + k * sessions, prompt=digest(encode([offset, j, k])))
+         for k in (4, 9) for j in range(4)]
+        for offset in range(0, 512, 4)
+    ]
+    start = perf_counter_ns()
+    forks = turns.Forks(rows)
+    prepared = (perf_counter_ns() - start) / 1e6
+    expected = []
+    for edit in proposals:
+        roots = [e["at"] for e in edit[:4]]
+        expected.append([dict(number=n + k * sessions, outcome="dependent" if k else "fresh",
+                              blockedBy=n if k else None, after=None if k else turn_protocol.request_id(
+                                  signer, dict(rows[n - 1]["request"], prompt=edit[j]["prompt"])))
+                         for k in range(12) for j, n in enumerate(roots)])
+    def trial():
+        return [forks.changes(edit) for edit in proposals]
+
+    if trial() != expected:
+        raise ValueError("incorrect prompt dependencies")
+    actual, elapsed = timed(trial, 7)
+    if actual != expected or forks.changes(proposals[-1], audit=True) != expected[-1]:
+        raise ValueError("retained replay differs from the expected changes")
+    print("engine", "rust" if native.library() else "python", "turns", len(rows), "proposals", len(proposals),
+          "prepare_ms", round(prepared, 3), "batch_ms", elapsed, "changes_sha256", digest(encode(actual)))
+
+
 def prompts():
     """Time the prompt survey on decoded stand-in commitments with known dependencies."""
     from loop_review import turns
@@ -648,6 +687,8 @@ if __name__ == "__main__":
         prefix()
     elif sys.argv[1:] == ["--journal"]:
         journal()
+    elif sys.argv[1:] == ["--prompt-forks"]:
+        prompt_forks()
     elif sys.argv[1:] == ["--prompts"]:
         prompts()
     elif len(sys.argv) == 3 and sys.argv[1] == "--record" and sys.argv[2] in ("whole", "batches"):
@@ -671,4 +712,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prompt-forks | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")

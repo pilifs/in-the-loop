@@ -154,9 +154,88 @@ class ReviewEngine(unittest.TestCase):
             with self.assertRaises(ValueError):
                 turn_protocol.assess(request, dict(result, events=[event]))
 
+    def test_coordinated_turn_edits_keep_one_request_per_supported_context(self):
+        receipts, a = turns.example()
+        rows, pin = turns.history(receipts)
+        b = dict(at=4, prompt=digest(b"second"))
+        blocked = dict(at=5, prompt=digest(b"third"))
+        proposal = [a, b, blocked]
+        self.assertEqual(turns.combine(receipts, b, [(receipts, a), (receipts, [b, blocked])]), proposal)
+        raw = turns.pack(receipts, proposal)
+        self.assertEqual(turns.unpack(raw, digest(raw)), (receipts, proposal))
+        self.assertEqual(digest(turns.pack(receipts, a)), turns.EXAMPLE)
+
+        def replay(items):
+            report = turns.compare(rows, pin, items, survey=True)
+            trace, journal = turns.journal(report)
+            return report, trace, bytes(journal)
+
+        report, trace, original = replay(proposal)
+        self.assertEqual(report["schema"], "factory-turn-review/v2")
+        self.assertEqual([r["outcome"] for r in report["rows"]],
+                         ["recorded", "fresh", "dependent", "fresh", "dependent", "unknown", "dependent", "dependent"])
+        self.assertEqual([r["blockedBy"] for r in report["rows"]], [None, None, 2, None, 2, None, 6, 4])
+        self.assertEqual(trace["requests"], [[i, report["rows"][i]["after"]] for i in (1, 3)])
+        self.assertIsNone(report["rows"][4]["after"])
+        self.assertIsNone(report["rows"][4]["historicalReply"])
+        _, without, raw_journal = replay([a, b])
+        self.assertEqual((raw_journal, without["afterState"], without["requests"]),
+                         (original, trace["afterState"], trace["requests"]))
+        self.assertEqual([i for i, pair in enumerate(zip(trace["receipts"], without["receipts"]), 1)
+                          if pair[0] != pair[1]], [5])
+        with mock.patch.object(native, "library", return_value=None):
+            self.assertEqual(replay(proposal), (report, trace, original))
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            turns.combine(receipts, proposal, [(receipts, dict(a, prompt=b["prompt"]))])
+        with self.assertRaisesRegex(ValueError, "same ordered"):
+            turns.combine(receipts, a, [(receipts[::-1], b)])
+        with self.assertRaisesRegex(ValueError, "earlier gap"):
+            turns.compare(rows, pin, [a, dict(b, at=7)])
+
+    def test_retained_turn_index_matches_every_edit_subset_and_no_op(self):
+        receipts, _ = turns.example()
+        rows, pin = turns.history(receipts)
+        forks = turns.Forks(rows)
+        available = [1, 2, 3, 4, 5, 6, 8]
+        original = list(turns.portable_decisions(turns.project(rows, None)))
+        for mask in range(1, 1 << len(available)):
+            group = [dict(at=n, prompt=digest(encode(n))) for j, n in enumerate(available) if mask & (1 << j)]
+            proposal = group if len(group) > 1 else group[0]
+            tape = list(turns.project(rows, proposal))
+            actual = forks.changes(proposal)
+            expected = [dict(number=i + 1, outcome=d, blockedBy=k, after=tape[i][4] if d == "fresh" else None)
+                        for i, (d, k) in enumerate(turns.portable_decisions(tape)) if original[i] != (d, k)]
+            self.assertEqual(actual, expected)
+        same = [dict(at=n, prompt=rows[n-1]["request"]["prompt"]) for n in available]
+        self.assertEqual(forks.changes(same, audit=True), [])
+        self.assertEqual(turns.compare(rows, pin, same, survey=True)["summary"]["recorded"], 6)
+        self.assertEqual(forks.changes(group), expected)
+        rows[0]["request"]["prompt"] = digest(b"mutated")
+        self.assertEqual(forks.changes(same, audit=True), [])
+        with self.assertRaisesRegex(ValueError, "original request"):
+            turns.Forks(rows)
+
+    def test_turn_packets_reject_unordered_retyped_and_ambiguous_edits(self):
+        import json
+
+        receipts, a = turns.example()
+        b = dict(a, at=4)
+        packet = json.loads(turns.pack(receipts, [a, b]))
+        for bad in ([], [a], [b, a], [a, a], [a, dict(b, at=4.0)], [a, dict(b, prompt=None)],
+                    [a, dict(b, at=9)], [a, dict(b, extra=1)], [a, []], [dict(a, at=True), b],
+                    [dict(a, at=0), b], [None, b], a, None, 3):
+            raw = encode(dict(packet, proposal=bad)) + b"\n"
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                turns.unpack(raw, digest(raw))
+        raw = encode(dict(packet, schema=turns.FORK)) + b"\n"
+        with self.assertRaises(ValueError):
+            turns.unpack(raw, digest(raw))
+        with self.assertRaises(ValueError):
+            turns.unpack(raw, digest(b"another fork"))
+
     def test_prompt_survey_uses_only_original_supported_replies(self):
         receipts, proposal = turns.example()
-        rows, pin = turns._history(receipts)
+        rows, pin = turns.history(receipts)
         report = turns.compare(rows, pin, proposal, survey=True)
         expected = [[1, 2, 3, 5], [2, 3, 5], [3, 5], [4, 8], [5], [], [], [8]]
         self.assertEqual(report["survey"], dict(supported=6, lostReplies=expected))
@@ -189,10 +268,10 @@ class ReviewEngine(unittest.TestCase):
         with mock.patch.object(turns, "inspect", new=checked.__getitem__):
             for mask in range(1, 1 << len(receipts)):
                 group = [raw for i, raw in enumerate(receipts) if mask & (1 << i)]
-                rows, pin = turns._history(group)
+                rows, pin = turns.history(group)
                 report = turns.compare(rows, pin, survey=True)
                 with mock.patch.object(native, "library", return_value=None):
-                    reference = turns.compare(*turns._history(group), survey=True)
+                    reference = turns.compare(*turns.history(group), survey=True)
                 self.assertEqual(report, reference)
                 for row, lost in zip(report["rows"], report["survey"]["lostReplies"], strict=True):
                     positions += 1
@@ -203,11 +282,11 @@ class ReviewEngine(unittest.TestCase):
 
     def test_signed_prompt_fork_reproduces_with_or_without_native_code(self):
         receipts, proposal = turns.example()
-        rows, pin = turns._history(receipts)
+        rows, pin = turns.history(receipts)
         report = turns.compare(rows, pin, proposal)
         self.assertEqual(digest(encode(report)), "75d8595de052c5e16864a7de513c3386d0589fda0462da1c571b663f37ce809e")
         with mock.patch.object(native, "library", return_value=None):
-            self.assertEqual(report, turns.compare(*turns._history(receipts), proposal))
+            self.assertEqual(report, turns.compare(*turns.history(receipts), proposal))
         self.assertEqual([r["number"] for r in report["rows"] if r["historicalReply"]], [1, 4, 8])
         with self.assertRaisesRegex(ValueError, "earlier gap"):
             turns.compare(rows, pin, dict(proposal, at=7))
@@ -654,7 +733,7 @@ class ReviewEngine(unittest.TestCase):
         from loop_review import turn_journal
 
         raw, edit = turns.example()
-        rows, sha = turns._history(raw)
+        rows, sha = turns.history(raw)
 
         def replay(proposal):
             report = turns.compare(rows, sha, proposal)

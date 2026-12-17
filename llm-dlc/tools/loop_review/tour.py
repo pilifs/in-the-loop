@@ -46,7 +46,7 @@ def _prompt():
     from . import turns, turn_page
 
     receipts, proposal = turns.example()
-    report = turns.compare(*turns._history(receipts), proposal)
+    report = turns.compare(*turns.history(receipts), proposal)
     pin = _checked(report, "75d8595de052c5e16864a7de513c3386d0589fda0462da1c571b663f37ce809e")
     return turn_page.render(report, pin)
 

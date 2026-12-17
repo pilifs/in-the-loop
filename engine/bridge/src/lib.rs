@@ -43,6 +43,7 @@ fn digest(s: &str) -> Option<[u8; 32]> {
 }
 
 enum Prepared {
+    Prompts(itl_engine::turns::Forks),
     Exchange(feed::Exchange),
     Capture(observations::Capture),
     Evidence(itl_engine::evidence::Index),
@@ -62,6 +63,7 @@ enum Prepared {
 
 #[derive(Deserialize)]
 enum Prepare {
+    Prompts(Vec<observations::Row>),
     Exchange(exchange::Plan, String),
     Capture(Option<String>),
     Evidence(Vec<evidence::Pair>),
@@ -99,6 +101,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let table = match serde_json::from_slice(bytes).ok()? {
+            Prepare::Prompts(rows) => Prepared::Prompts(observations::prompts(rows)?),
             Prepare::Exchange(plan, key) => Prepared::Exchange(feed::Exchange::new(plan, &key)?),
             Prepare::Capture(resume) => Prepared::Capture(observations::Capture::new(resume)?),
             Prepare::Disclosure(packets) => Prepared::Disclosure(Mutex::new(evidence::disclose(packets)?)),
@@ -188,7 +191,10 @@ enum Operation<'a> {
     Continuity(Vec<continuity::Occurrence>),
     Stream(observations::Close),
     TurnSurvey(Vec<observations::Row>),
-    TurnTrace(String, Vec<observations::Row>, Option<usize>),
+    TurnTrace(String, Vec<observations::Row>, observations::Targets),
+    PromptBaseline,
+    PromptChanges(Vec<(u64, String)>, bool),
+    PromptSurvey,
     Turns(Vec<observations::Row>),
     Graph(Query),
     Project(Vec<u32>, Vec<u32>),
@@ -224,6 +230,16 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
     let table = REGISTRY.lock().map_err(|_| Error::TooLarge)?
         .tables.get(&handle).cloned().ok_or(Error::Unknown(0))?;
     let (graph, op) = match (table.as_ref(), op) {
+        (Prepared::Prompts(forks), Operation::PromptBaseline) => {
+            return observations::baseline(forks).ok_or(Error::TooLarge);
+        }
+        (Prepared::Prompts(forks), Operation::PromptChanges(edits, audit)) => {
+            return observations::changes(forks, edits, audit).ok_or(Error::Unknown(0));
+        }
+        (Prepared::Prompts(forks), Operation::PromptSurvey) => {
+            let lost = forks.survey().ok_or(Error::TooLarge)?;
+            return serde_json::to_vec(&lost).map_err(|_| Error::TooLarge);
+        }
         (Prepared::Exchange(feed), Operation::Exchange(command)) => {
             return feed.apply(command).ok_or(Error::Unknown(0));
         }

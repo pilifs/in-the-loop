@@ -41,9 +41,18 @@ fn receipt(
 /// optional zero-based edit can change only the requested commitment.
 /// Bound state checkpoint growth when many unrelated sessions are blocked.
 pub fn trace(pin: Digest, turns: &[Turn], edit: Option<usize>) -> io::Result<Trace> {
+    trace_edits(pin, turns, edit.as_slice())
+}
+
+/// Compare one coordinated prompt proposal against the original journal.
+/// A target may have lost its context because of another edit on this
+/// branch. Its receipt binds the proposal but cannot carry an effect.
+pub fn trace_edits(pin: Digest, turns: &[Turn], edits: &[usize]) -> io::Result<Trace> {
     let invalid = |msg| io::Error::new(io::ErrorKind::InvalidData, msg);
-    if !(1..=16_384).contains(&turns.len()) || edit.is_some_and(|i| i >= turns.len() || turns[i].gap)
-        || turns.iter().enumerate().any(|(i, row)| row.requested != row.before && Some(i) != edit)
+    if !(1..=16_384).contains(&turns.len())
+        || edits.windows(2).any(|pair| pair[0] >= pair[1])
+        || edits.iter().any(|&i| i >= turns.len() || turns[i].gap)
+        || turns.iter().enumerate().any(|(i, row)| row.requested != row.before && edits.binary_search(&i).is_err())
     {
         return Err(invalid("invalid turn range or edit"));
     }
@@ -56,7 +65,7 @@ pub fn trace(pin: Digest, turns: &[Turn], edit: Option<usize>) -> io::Result<Tra
     for (number, chunk) in turns.chunks(256).enumerate() {
         // For a late edit, checkpoint the last full group before it.
         // Group boundaries and the original head never depend on the edit.
-        if number > 0 && edit.is_some_and(|i| i / 256 == number) {
+        if number > 0 && edits.first().is_some_and(|i| i / 256 == number) {
             cut = Some(log.snapshot(&mut snapshot)?);
         }
         let events: Vec<_> = chunk.iter().map(|&t| Event {
@@ -69,7 +78,7 @@ pub fn trace(pin: Digest, turns: &[Turn], edit: Option<usize>) -> io::Result<Tra
     let mut receipts = Vec::with_capacity(turns.len());
     for (event, recorded, head) in checked.suffix(0)? {
         let at = recorded.at.offset;
-        if edit == Some(at as usize) && matches!(recorded.decision, Outcome::Dependent(_)) {
+        if matches!(recorded.decision, Outcome::Dependent(_)) && edits.binary_search(&(at as usize)).is_ok() {
             return Err(invalid("turn depends on an earlier interruption"));
         }
         let before = receipt(head, at, event.input.requested, recorded.decision, &recorded.effects);
@@ -77,7 +86,8 @@ pub fn trace(pin: Digest, turns: &[Turn], edit: Option<usize>) -> io::Result<Tra
     }
     let before_state = sha256_hex(&serde_json::to_vec(checked.owner().state(0).unwrap())?);
     let mut requests = Vec::new();
-    let after_state = if let Some(i) = edit {
+    let after_state = if !edits.is_empty() {
+        let replacements = edits.iter().map(|&i| (i as u64, turns[i])).collect();
         let compare = |step: crate::journal::Comparison<'_, Review>| {
             let at = step.recorded.at.offset;
             if step.original != step.proposed || step.recorded.decision != step.decision
@@ -96,9 +106,9 @@ pub fn trace(pin: Digest, turns: &[Turn], edit: Option<usize>) -> io::Result<Tra
             if tail.owner().state(0) != checked.owner().state(0) {
                 return Err(invalid("snapshot disagrees with full replay"));
             }
-            tail.compare_edit(i as u64, turns[i], compare)?
+            tail.compare_edits(replacements, compare)?
         } else {
-            checked.compare_edit(i as u64, turns[i], compare)?
+            checked.compare_edits(replacements, compare)?
         };
         sha256_hex(&serde_json::to_vec(fork.state(0).unwrap())?)
     } else {

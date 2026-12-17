@@ -151,6 +151,43 @@ ITL_ENGINE=python taskset -c 6 python3 engine/review_benchmark.py --prompts
 Both start on projected commitments, rebuild the survey 11 times after one warmup and check the final answer against the known sequence for every session.
 They include bridge encoding and decoding when used. They exclude signature verification, final report encoding, rendering and startup.
 
+### Compare several prompts on a warm parent
+
+[Prompt forks](src/turns/forks.rs) establish baseline eligibility in a single ordered replay.
+They keep the survey graph and a [replay index](#change-several-inputs-together) with one slot per connected component, even if the first connection is at the last turn.
+The stored input fixes the session, run, reply and original request. An edit supplies a position and a new request commitment.
+The Rust API uses zero-based offsets. The script uses one-based turn numbers and hashes the candidate request with the original signer and surrounding context.
+
+```python
+from loop_review import digest, turns
+
+receipts, first = turns.example()
+rows, pin = turns.history(receipts)
+parent = turns.Forks(rows)
+proposal = [first, dict(at=4, prompt=digest(b"independent edit"))]
+assert [r["number"] for r in parent.changes(proposal)] == [2, 3, 4, 5, 8]
+assert turns.compare(rows, pin, proposal)["summary"]["fresh"] == 2
+```
+
+With your own receipt paths, use `rows, pin = turns.read(paths)` and check the history pin.
+Only replace a prompt with a commitment produced for that specific turn.
+The example uses an opaque value to force a different request.
+The [sharing guide](../llm-dlc/tools/loop_review/turns.md#combine-prompt-edits-on-one-history) demonstrates making, opening and combining proposals.
+
+The fast answer contains only changed outcomes, including changed blockers.
+Each full report and the first and every 32nd script query compare the differences and expected requests with unpartitioned replay.
+Use `changes(proposal, audit=True)` to request that check explicitly.
+The source-only reader always replays from the start. No request is sent.
+
+```sh
+ITL_ENGINE=rust taskset -c 6 python3 engine/review_benchmark.py --prompt-forks
+ITL_ENGINE=python taskset -c 6 python3 engine/review_benchmark.py --prompt-forks
+```
+
+The benchmark starts with decoded synthetic commitments. It checks 128 proposals per batch against the known loss sets across 1,024 independent sessions.
+Each proposal targets four sessions twice. The second edit in each loses its context.
+The timed portion includes request hashing, bridge calls, scheduled audits and collecting the changes. Signature checks, rendering and journal reconstruction are separate.
+
 ### Replay prerequisites at a recorded instant
 
 The [precedence index](src/precedence.rs) accepts one optional predecessor and one result per occurrence.
@@ -424,7 +461,7 @@ Requests and replies are 32-byte arrays. Every original turn has equal `before` 
 Groups hold 256 turns except for a possibly shorter final group.
 The [portable implementation](../llm-dlc/tools/loop_review/turn_journal.py) regenerates the exact frames.
 
-[Single edits](src/journal/comparison.rs) preserve the slot and offset and return an owner with no store.
+[Journal edits](src/journal/comparison.rs) preserve every slot and offset and return an owner with no store.
 At each suffix position the observer borrows the original receipt with its batch head, plus the proposed decision and effects.
 For [turns](src/turns/trace.rs), the head always names the original group. Each receipt digest covers compact JSON with these positional fields in order.
 

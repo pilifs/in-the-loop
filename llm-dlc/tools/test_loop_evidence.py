@@ -145,11 +145,11 @@ class SignedRecords(unittest.TestCase):
             bad = [start(path / str(n), session, 3, digest(parent)) for n, parent in enumerate((first, other))]
 
         def check():
-            rows, _ = turns._history([first, other, third])
+            rows, _ = turns.history([first, other, third])
             self.assertEqual([row["gap"] for row in rows], [False, False, True])
             for selection in ([first, bad[0]], [other, bad[1]], [bad[1], other]):
                 with self.assertRaisesRegex(ValueError, "parent receipt"):
-                    turns._history(selection)
+                    turns.history(selection)
 
         check()
         with patch.object(native, "library", return_value=None):

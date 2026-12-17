@@ -746,11 +746,14 @@ The [interruption reader](llm-dlc/tools/loop_review/turns.md#follow-interruption
 The receiver checks each disclosed stream, the disclosed links and the complete label selection at each update.
 The local signatures cover individual frames. The party supplying each root is responsible for the order and the hidden labels.
 [A prompt trace](llm-dlc/tools/loop_review/turns.md#check-a-recovered-prompt-edit) binds the ordered selection to an engine journal of its original commitments.
-The [Rust reader](engine/src/turns/trace.rs) recovers that baseline and compares one edit, restoring a snapshot before a later group and checking its final state against the full baseline.
+The [Rust reader](engine/src/turns/trace.rs) recovers that baseline and compares the entire proposal, restoring a snapshot before the group containing the first edit and checking its final state against the full baseline.
 The [script adapter](llm-dlc/tools/loop_review/turn_journal.py) compares each proposed receipt to cold replay and checks a supplied journal byte for byte.
 The portable reader rebuilds the same file from the signed inputs. Neither the projection nor the proposed effects establish execution.
 [Turn surveys](llm-dlc/tools/loop_review/turns.md#which-prompt-should-i-revisit) compare each supported original prompt independently.
 The [engine](engine/src/turns/survey.rs) connects the last writer of each session and run, computes lost replies on the dependency graph and checks sampled edits by indexed replay.
+[Coordinated forks](llm-dlc/tools/loop_review/turns.md#combine-prompt-edits-on-one-history) require identical signed frames and compatible edits at shared positions.
+The [Rust prompt index](engine/src/turns/forks.rs) establishes the unedited decisions and groups connected sessions and runs before replaying replacements.
+A later edit blocked by an earlier one contributes a proposed commitment but no effect or reply. Each complete report checks the sparse result against an unpartitioned replay.
 A [shared fork](llm-dlc/tools/loop_review/turns.md#send-a-fork-without-disclosing-the-prompts) carries the signed frames in order and the reviewer’s proposed commitment under a separate file digest.
 The recipient recomputes the consequences and checks any disclosures locally.
 Only the [projection](llm-dlc/tools/loop_review/turn_page.py) appears in the browser. No model provider attests to these records.

@@ -1,7 +1,7 @@
 //! Bind the script's v1 wire representation to typed inputs. The caller
 //! verifies signatures and context before asking to reuse any response.
 use itl_engine::stream::{Recorder, Signal, Stream};
-use itl_engine::turns::{Digest, Outcome, Review, Turn};
+use itl_engine::turns::{Digest, Forks, Outcome, Review, Turn};
 use itl_engine::{At, Event, Owner, Rule};
 use serde::{Deserialize, Deserializer};
 use serde::de::{self, SeqAccess, Visitor};
@@ -183,6 +183,31 @@ pub fn survey(rows: Vec<Row>) -> Option<Vec<u8>> {
     serde_json::to_vec(&itl_engine::turns::survey(&turns)?).ok()
 }
 
+fn label(decision: Outcome) -> (&'static str, Option<u64>) {
+    match decision {
+        Outcome::Recorded(_) => ("recorded", None),
+        Outcome::Fresh => ("fresh", None),
+        Outcome::Unknown => ("unknown", None),
+        Outcome::Dependent(offset) => ("dependent", Some(offset + 1)),
+    }
+}
+
+pub fn prompts(rows: Vec<Row>) -> Option<Forks> {
+    Forks::new(rows.into_iter().map(decode).collect::<Option<Vec<_>>>()?)
+}
+
+pub fn baseline(forks: &Forks) -> Option<Vec<u8>> {
+    let outcomes: Vec<_> = forks.baseline().iter().copied().map(label).collect();
+    serde_json::to_vec(&outcomes).ok()
+}
+
+pub fn changes(forks: &Forks, edits: Vec<(u64, String)>, audit: bool) -> Option<Vec<u8>> {
+    let replacements = edits.iter().map(|(at, key)| Some((*at, digest(key)?))).collect::<Option<Vec<_>>>()?;
+    let changes = if audit { forks.checked_changes(&replacements) } else { forks.changes(&replacements) }?;
+    let rows: Vec<_> = changes.into_iter().map(|(i, d)| (i, label(d))).collect();
+    serde_json::to_vec(&rows).ok()
+}
+
 pub fn turns(rows: Vec<Row>) -> Option<Vec<u8>> {
     let mut tape = Vec::with_capacity(rows.len());
     for row in rows {
@@ -190,19 +215,25 @@ pub fn turns(rows: Vec<Row>) -> Option<Vec<u8>> {
     }
     let mut result = Vec::with_capacity(tape.len());
     Owner::new(Review, 1).replay(0, &tape, |_, decision, _| {
-        result.push(match decision {
-            Outcome::Recorded(_) => ("recorded", None),
-            Outcome::Fresh => ("fresh", None),
-            Outcome::Unknown => ("unknown", None),
-            Outcome::Dependent(offset) => ("dependent", Some(offset + 1)),
-        });
+        result.push(label(decision));
     }).ok()?;
     serde_json::to_vec(&result).ok()
 }
 
-pub fn trace(pin: String, rows: Vec<Row>, edit: Option<usize>) -> Option<Vec<u8>> {
+#[derive(Deserialize)]
+#[serde(untagged)]
+pub enum Targets {
+    One(Option<usize>),
+    Many(Vec<usize>),
+}
+
+pub fn trace(pin: String, rows: Vec<Row>, edits: Targets) -> Option<Vec<u8>> {
     let turns = rows.into_iter().map(decode).collect::<Option<Vec<_>>>()?;
-    let trace = itl_engine::turns::trace(digest(&pin)?, &turns, edit).ok()?;
+    let offsets = match &edits {
+        Targets::One(edit) => edit.as_slice(),
+        Targets::Many(items) => items.as_slice(),
+    };
+    let trace = itl_engine::turns::trace_edits(digest(&pin)?, &turns, offsets).ok()?;
     let mut bytes = serde_json::to_vec(&trace).ok()?;
     bytes.push(b'\n');
     bytes.extend(trace.journal);

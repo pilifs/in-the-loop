@@ -18,7 +18,7 @@ def expected(decision):
 
 def projection():
     receipts, proposal = turns.example()  # Checks the file against turns.EXAMPLE.
-    rows, digest = turns._history(receipts)  # Verifies signatures, stream and parent links.
+    rows, digest = turns.history(receipts)  # Verifies signatures, stream and parent links.
     baseline = turns.compare(rows, digest)["rows"]
     proposed = turns.compare(rows, digest, proposal)["rows"]
     keys = {}

@@ -1,5 +1,6 @@
-"""Verify local Codex receipts and stop a prompt edit at its first unsupported reply."""
+"""Verify local Codex receipts and review prompt edits together without reusing unsupported replies."""
 from collections import Counter
+from copy import deepcopy
 import json
 from pathlib import Path
 import sys
@@ -8,6 +9,7 @@ from . import bundle, digest, encode, files, native, turn_protocol as protocol, 
 
 
 FORK = "factory-turn-fork/v1"
+COORDINATED = "factory-turn-fork/v2"
 EXAMPLE = "a15164db4fa5899fb8327197858a8afe6607e4f4a05d5e855cafe3b81253af85"
 
 
@@ -20,6 +22,10 @@ def arguments(p):
                         help="check an interruption selection or update against its independent root pin (repeatable)")
     p.add_argument("--interruptions", type=Path, help="export only original receipts without a supported close")
     p.add_argument("--since", type=int, help="with --interruptions, send only matches after this many original turns")
+    p.add_argument("--combine", nargs=2, action="append", metavar=("FILE", "SHA256"),
+                   help="combine another pinned fork of these same receipts (repeatable)")
+    p.add_argument("--edit", nargs=3, action="append", metavar=("TURN", "TEXT", "OPENING"),
+                   help="change a prompt in this proposal (repeatable, one-based turn)")
     p.add_argument("--share", type=Path, help="export the selected receipts and proposal without openings")
     p.add_argument("receipts", type=Path, nargs="*", help="one or more signed .turn.loop files in review order")
     p.add_argument("--pin", help="require this digest of the ordered original receipts")
@@ -63,7 +69,7 @@ def inspect(raw):
 
 
 def read(paths):
-    return _history(path.read_bytes() for path in paths)
+    return history(path.read_bytes() for path in paths)
 
 
 def _links(rows):
@@ -133,7 +139,8 @@ def _portable_gaps(links):
     return gaps
 
 
-def _history(receipts):
+def history(receipts):
+    """Verify the original signed frames and order before preparing forks."""
     rows = [dict(inspect(raw), number=n) for n, raw in enumerate(receipts, 1)]
     if not rows:
         raise ValueError("supply an ordered selection of turn receipts")
@@ -144,29 +151,69 @@ def _history(receipts):
     return rows, sha
 
 
+# Historical scripts imported this name before the public reader.
+_history = history
+
+
+def targets(proposal, count):
+    """V1 uses a single object or null. V2 binds two or more ordered positions."""
+    if proposal is None:
+        return {}
+    if type(proposal) is list:
+        if not 2 <= len(proposal) <= count:
+            raise ValueError("invalid fork selection")
+        entries = proposal
+    else:
+        entries = [proposal]
+    previous, edits = 0, {}
+    for item in entries:
+        if (type(item) is not dict or set(item) != {"at", "prompt"} or type(item["at"]) is not int
+                or not previous < item["at"] <= count):
+            raise ValueError("invalid fork selection")
+        previous = item["at"]
+        bundle.unhex(item["prompt"])
+        edits[previous] = item["prompt"]
+    return edits
+
+
+def _schema(proposal):
+    return COORDINATED if type(proposal) is list else FORK
+
+
 def pack(receipts, proposal):
     """Preserve the original signed frames. No claims about local checks travel with them."""
     frames = [[json.loads(line) for line in raw.splitlines()] for raw in receipts]
-    return encode(dict(schema=FORK, receipts=frames, proposal=proposal)) + b"\n"
+    targets(proposal, len(frames))
+    return encode(dict(schema=_schema(proposal), receipts=frames, proposal=proposal)) + b"\n"
 
 
 def unpack(raw, pin):
     if digest(raw) != pin:
         raise ValueError("turn fork differs from the supplied digest")
     doc = json.loads(raw)
-    if (set(doc) != {"schema", "receipts", "proposal"} or doc["schema"] != FORK
+    if (type(doc) is not dict or set(doc) != {"schema", "receipts", "proposal"}
+            or doc["schema"] != _schema(doc["proposal"])
             or not isinstance(doc["receipts"], list) or encode(doc) + b"\n" != raw):
         raise ValueError("invalid turn fork")
     proposal = doc["proposal"]
-    if proposal is not None:
-        if (set(proposal) != {"at", "prompt"} or type(proposal["at"]) is not int
-                or not 1 <= proposal["at"] <= len(doc["receipts"])):
-            raise ValueError("invalid fork selection")
-        bundle._hex(proposal["prompt"])
+    targets(proposal, len(doc["receipts"]))
     if not all(isinstance(frames, list) and 1 <= len(frames) <= 2 for frames in doc["receipts"]):
         raise ValueError("invalid turn frame count")
     receipts = [b"".join(encode(frame) + b"\n" for frame in frames) for frames in doc["receipts"]]
     return receipts, proposal
+
+
+def combine(receipts, proposal, others):
+    """Union compatible proposals. The caller authenticates the common frames once."""
+    edits = targets(proposal, len(receipts))
+    for frames, suggested in others:
+        if frames != receipts:
+            raise ValueError("turn forks require the same ordered receipts")
+        for at, prompt in targets(suggested, len(receipts)).items():
+            if edits.setdefault(at, prompt) != prompt:
+                raise ValueError(f"conflicting proposals at turn {at}")
+    ordered = [dict(at=n, prompt=edits[n]) for n in sorted(edits)]
+    return ordered if len(ordered) >= 2 else next(iter(ordered), None)
 
 
 def example():
@@ -182,7 +229,7 @@ def block(row, role, text, opening):
     if proof != expected:
         raise ValueError("opening belongs to another turn or role")
     raw = Path(text).read_bytes()
-    nonce = bundle._hex(proof["nonce"])
+    nonce = bundle.unhex(proof["nonce"])
     if role == "prompt":
         if digest(nonce) != row["request"]["promptKey"]:
             raise ValueError("wrong prompt opening")
@@ -215,6 +262,7 @@ def portable_decisions(tape, blocked=None):
 
 def project(rows, proposal):
     """Intern identities once. Only commitments and dense keys enter replay."""
+    edits = targets(proposal, len(rows))
     ids = {}
 
     def intern(key):
@@ -226,7 +274,7 @@ def project(rows, proposal):
         q = row["request"]
         session = intern(q["session"])
         launch = intern(q["launch"]["run"]) if q["launch"] else None
-        proposed = dict(q, prompt=proposal["prompt"]) if proposal and proposal["at"] == n else q
+        proposed = dict(q, prompt=edits[n]) if n in edits else q
         requested = protocol.request_id(row["signer"], proposed)
         yield session, launch, row["gap"], row["before"], requested, row["reply"]
 
@@ -249,39 +297,92 @@ def prompt_survey(tape):
                 edit = original.copy()
                 edit[i] = (s, launch, gap, before, None, reply)
                 losses[i] = [j for j, (d, _) in enumerate(portable_decisions(edit)) if baseline[j] and d != "recorded"]
+    return _losses(losses)
+
+
+def _losses(losses):
     lost = [[i + 1 for i in group] for group in losses]
     return dict(supported=sum(map(bool, lost)), lostReplies=lost)
 
 
+class Forks:
+    """Keep the original selection verified by read() for repeated offline edits."""
+
+    def __init__(self, rows):
+        self._original = list(project(rows, None))
+        if any(before != requested for _, _, _, before, requested, _ in self._original):
+            raise ValueError("original request differs from its verified commitment")
+        self._requests = [(row["signer"], deepcopy(row["request"])) for row in rows]
+        self._index = native.Prepared({"Prompts": self._original}) if native.library() else None
+        self._baseline = (self._index.query("PromptBaseline") if self._index
+                          else list(portable_decisions(self._original)))
+        self._trials = 0
+
+    def _trial(self, proposal, audit):
+        edits = []
+        for n, prompt in targets(proposal, len(self._original)).items():
+            i = n - 1
+            if self._original[i][2] or self._baseline[i][0] == "dependent":
+                raise ValueError(f"cannot edit a prompt behind an earlier gap or interruption at turn {n}")
+            signer, request = self._requests[i]
+            edits.append((i, protocol.request_id(signer, dict(request, prompt=prompt))))
+        if not edits:
+            return {}, {}
+        if self._index:
+            check = audit or self._trials == 0 or (self._trials + 1) % 32 == 0
+            changes = dict(self._index.query({"PromptChanges": (edits, check)}))
+        else:
+            tape = self._original.copy()
+            for i, key in edits:
+                session, launch, gap, before, _, reply = tape[i]
+                tape[i] = (session, launch, gap, before, key, reply)
+            changes = {i: row for i, row in enumerate(portable_decisions(tape)) if row != self._baseline[i]}
+        self._trials += 1
+        return dict(edits), changes
+
+    def changes(self, proposal, *, audit=False):
+        """Return changed outcomes only, in turn order. The first and every 32nd query check full replay."""
+        edits, changed = self._trial(proposal, audit)
+        return [dict(number=i + 1, outcome=outcome, blockedBy=prior,
+                     after=edits[i] if outcome == "fresh" else None)
+                for i, (outcome, prior) in changed.items()]
+
+    def survey(self):
+        if self._index:
+            if len(self._original) > 2048:
+                raise ValueError("a prompt survey supports at most 2048 turns")
+            return _losses(self._index.query("PromptSurvey"))
+        return prompt_survey(self._original)
+
+
 def compare(rows, sha, proposal=None, openings=(), *, survey=False):
     """Replay independent chains. No observation can satisfy a different request, even on one thread."""
-    tape = list(project(rows, proposal))
-    outcomes = native.query({"Turns": tape}) if native.library() else portable_decisions(tape)
+    forks = Forks(rows)
+    edits, changes = forks._trial(proposal, True)
     decisions = []
-    for source, event, (outcome, prior) in zip(rows, tape, outcomes, strict=True):
+    for i, source in enumerate(rows):
+        outcome, prior = changes.get(i, forks._baseline[i])
         row = dict(source, outcome=outcome, blockedBy=prior,
                    historicalReply=source["reply"] if outcome == "recorded" else None,
-                   after=None if prior or source["gap"] else event[4])
+                   after=None if prior or source["gap"] else edits.get(i, source["before"]))
         if source["gap"] and not prior:
             row["reason"] = "Earlier session context outside the supplied chain"
         decisions.append(row)
-    if proposal and decisions[proposal["at"] - 1]["after"] is None:
-        raise ValueError("cannot edit a prompt behind an earlier gap or interruption")
     counts = Counter(r["outcome"] for r in decisions)
     summary = {k: counts[k] for k in ("recorded", "fresh", "dependent", "unknown")}
     summary.update(total=len(rows), complete=sum(r["status"] == "complete" for r in rows),
                    unconfirmed=sum(r["status"] == "unconfirmed" for r in rows),
                    interrupted=sum(r["status"] == "interrupted" for r in rows))
-    report = dict(schema="factory-turn-review/v1", historySha256=sha, proposal=proposal,
+    schema = "factory-turn-review/v2" if type(proposal) is list else "factory-turn-review/v1"
+    report = dict(schema=schema, historySha256=sha, proposal=proposal,
                   openings=list(openings), summary=summary, rows=decisions)
     if survey:
-        report["survey"] = prompt_survey(tape)
+        report["survey"] = forks.survey()
         losses = report["survey"]["lostReplies"]
         # Independently check the selected edit against the displayed replay.
         actual = [n for n, row in enumerate(decisions, 1) if losses[n - 1] and row["outcome"] != "recorded"]
-        changed = proposal and decisions[proposal["at"] - 1]["outcome"] == "fresh"
-        if (report["survey"]["supported"] != summary["recorded"] + len(actual)
-                or actual != (losses[proposal["at"] - 1] if changed else [])):
+        expected = {n for i in edits if decisions[i]["outcome"] == "fresh" for n in losses[i]}
+        if report["survey"]["supported"] != summary["recorded"] + len(actual) or actual != sorted(expected):
             raise ValueError("prompt survey differs from the selected replay")
     return report
 
@@ -391,6 +492,7 @@ def follow(packets):
 
 def _follow(args):
     if (args.receipts or args.share or args.pin or args.open or args.at is not None or args.prompt or args.survey
+            or args.edit or args.combine
             or args.check or args.trace or args.save_journal or args.check_journal or args.html or args.since is not None):
         raise ValueError("use --follow with independent pins, --json, --expect or --interruptions only")
     report, packet = follow((bundle.read(Path(path)), pin) for path, pin in args.follow)
@@ -419,13 +521,17 @@ def run(args, offline):
     if args.since is not None and not args.interruptions:
         raise ValueError("--since needs --interruptions")
     if args.fork or args.example:
-        if args.receipts or args.at is not None or args.prompt or args.share:
+        if args.receipts or args.at is not None or args.prompt or (args.share and not (args.combine or args.edit)):
             raise ValueError("a saved fork already selects its own receipt range and proposal")
         receipts, proposal = example() if args.example else unpack(Path(args.fork[0]).read_bytes(), args.fork[1])
     else:
         receipts = [path.read_bytes() for path in args.receipts]
         proposal = None
-    rows, sha = _history(receipts)
+    if args.combine:
+        if not (args.fork or args.example):
+            raise ValueError("--combine needs --fork or --example")
+        proposal = combine(receipts, proposal, (unpack(Path(f).read_bytes(), key) for f, key in args.combine))
+    rows, sha = history(receipts)
     if args.pin is not None and args.pin != sha:
         raise ValueError("turn selection differs from the supplied pin")
 
@@ -436,17 +542,29 @@ def run(args, offline):
 
     if (args.at is None) != (args.prompt is None):
         raise ValueError("a prompt comparison requires --at and --prompt")
-    if args.prompt:
-        proposal = dict(at=args.at, prompt=block(select(args.at), "prompt", *args.prompt))
+    if args.prompt and args.edit:
+        raise ValueError("use --edit for each change instead of --at and --prompt")
+    inputs = [(args.at, *args.prompt)] if args.prompt else args.edit or ()
+    if inputs:
+        additions = []
+        positions = set()
+        for number, text, opening in inputs:
+            n = int(number)
+            if n in positions:
+                raise ValueError(f"repeated prompt edit at turn {n}")
+            positions.add(n)
+            additions.append((receipts, dict(at=n, prompt=block(select(n), "prompt", text, opening))))
+        proposal = combine(receipts, proposal, additions)
+    edits = targets(proposal, len(rows))
 
     openings = []
     for number, role, text, proof in args.open or ():
         row = select(int(number))
         if role == "proposal":
-            if not proposal or row["number"] != proposal["at"]:
+            if row["number"] not in edits:
                 raise ValueError("no proposal for this turn")
             expected = block(row, "prompt", text, proof)
-            actual = proposal["prompt"]
+            actual = edits[row["number"]]
         else:
             expected = block(row, role, text, proof)
             actual = row["request"]["prompt"] if role == "prompt" else row["reply"]
@@ -484,11 +602,16 @@ def run(args, offline):
     else:
         if args.example:
             print("Example · eight stand-in client observations · no model calls")
-        if proposal:
+        if type(proposal) is list:
+            print("Proposed prompt changes at turns", ", ".join(map(str, edits)))
+            print("The reviewer supplied these commitments. Adapter signatures cover only original turns.")
+        elif proposal:
             print("The reviewer supplied the proposed commitment. Adapter signatures cover only original turns.")
         print(f"Local adapter signatures · {s['complete']}/{s['total']} complete · "
               f"{s['interrupted']} interrupted · {s['unconfirmed']} without a signed close")
-        print(f"{s['recorded']} replies retained · {s['fresh']} new requests · {s['dependent']} dependent · "
+        replies = "reply" if s["recorded"] == 1 else "replies"
+        requests = "request" if s["fresh"] == 1 else "requests"
+        print(f"{s['recorded']} {replies} retained · {s['fresh']} new {requests} · {s['dependent']} dependent · "
               f"{s['unknown']} unknown · {len(openings)} blocks checked")
         for row in report["rows"]:
             q = row["request"]

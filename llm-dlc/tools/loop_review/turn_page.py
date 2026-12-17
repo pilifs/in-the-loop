@@ -81,10 +81,15 @@ SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id);
 const {rows,summary,proposal,openings,reportSha256,survey,journal}=JSON.parse(el("report").textContent);
+const edits=new Map((Array.isArray(proposal) ? proposal : proposal ? [proposal] : []).map(p=>[p.at,p.prompt]));
 const labels={total:"All turns",recorded:"Retained",fresh:"New work",dependent:"Blocked",unknown:"Unknown"};
 function differs(n){
   const [before,after]=journal.receipts[n-1];
   return before!==after;
+}
+if(edits.size>1){
+  labels.edited="Proposed prompts";
+  summary.edited=edits.size;
 }
 if(journal){
   labels.different="Changed receipts";
@@ -92,7 +97,7 @@ if(journal){
 }
 const short=sha=>sha.slice(0,12);
 const first=rows.find(r=>r.outcome==="fresh") ?? rows.find(r=>r.status!=="complete") ??
-  rows.find(r=>r.number===proposal?.at) ?? rows[0];
+  rows.find(r=>edits.has(r.number)) ?? rows[0];
 const box=el("job"), buttons=new Map();
 let filter="total";
 function add(root,tag,text,cls){
@@ -110,8 +115,10 @@ if(rows.every(r=>r.request.executable===standIn)){
   add(el("scope"),"strong","These receipts identify the repository’s stand-in client. ");
 }
 if(proposal){
-  el("title").textContent="Prompt comparison at turn "+proposal.at;
-  el("scope").append("The reviewer supplied the proposed commitment. The adapter signed only the original turns.");
+  el("title").textContent=edits.size===1 ? "Prompt comparison at turn "+proposal.at : "Review "+edits.size+" prompt edits together";
+  const deferred=rows.filter(r=>edits.has(r.number) && r.blockedBy).length;
+  if(deferred)add(el("scope"),"strong",deferred+(deferred===1 ? " edit is" : " edits are")+" waiting for earlier context. ");
+  el("scope").append("The reviewer supplied the prompt commitments. The adapter signed only the original turns.");
 }
 if(survey){
   el("scope").append(" Each survey edit starts from the original receipts, with "+
@@ -139,6 +146,7 @@ function inspect(row){
   add(box,"div",why[outcome],"notice "+outcome);
   if(row.reason)add(box,"p",row.reason);
   if(blockedBy){
+    if(edits.has(number))add(box,"p","This proposal stays on file. A new request here must wait for the earlier reply.");
     const b=add(box,"button","← Inspect turn "+blockedBy+" that blocked this one");
     b.id="blocker";
     b.onclick=()=>jump(blockedBy);
@@ -164,7 +172,7 @@ function inspect(row){
     }
   }
   const pair=add(box,"div",null,"pair");
-  const proposed=proposal?.at===number ? proposal.prompt : row.after && q.prompt;
+  const proposed=edits.get(number) ?? (row.after && q.prompt);
   function card(id,title,prompt,request,reply){
     const panel=add(pair,"section",null,outcome);
     panel.id=id;
@@ -180,7 +188,7 @@ function inspect(row){
   function field(label,value){add(dl,"dt",label);add(dl,"dd",value);}
   const checked=role=>openings.some(o=>o.number===number && o.role===role) ? "checked locally" : "withheld";
   field("Original text","Prompt "+checked("prompt")+(row.reply ? " · Reply "+checked("reply") : ""));
-  if(proposal?.at===number)field("Proposed text",checked("proposal"));
+  if(edits.has(number))field("Proposed text",checked("proposal"));
   if(q.executable===standIn)field("Client","Test stand-in");
   field("Session",short(q.session)+(q.resume ? " · resumed" : " · new"));
   if(q.launch)field("Launch",q.launch.kind+" · leg "+q.launch.leg+" · cycle "+q.launch.cycle);
@@ -204,7 +212,7 @@ function inspect(row){
     }
   }
   for(const [key,value] of Object.entries({"Signed receipt":row.receiptSha256,"Signer fingerprint":row.signer,
-      "Original prompt":q.prompt,"Proposed prompt":proposal?.at===number && proposed,
+      "Original prompt":q.prompt,"Proposed prompt":edits.has(number) && proposed,
       "Original request":row.before,"Compared request":row.after,"Original reply":row.reply,
       "Retained reply":row.historicalReply,"Session":q.session,"Resumed thread":q.resume,
       "Manual compaction marker":q.manualCompaction,"Parent receipt":q.parent,"Run":q.launch?.run,"Invocation":q.invocation,"Adapter":q.adapter,
@@ -218,10 +226,12 @@ function list(pick){
   buttons.clear();
   let choice;
   for(const row of rows){
-    if(filter==="different" ? !differs(row.number) : filter!=="total" && row.outcome!==filter)continue;
+    if(filter==="different" && !differs(row.number))continue;
+    if(filter==="edited" && !edits.has(row.number))continue;
+    if(!["total","different","edited"].includes(filter) && row.outcome!==filter)continue;
     const q=row.request;
     if(query && !["turn "+row.number,row.status,row.receiptSha256,row.signer,row.reply,row.before,row.after,
-        q.launch?.run,...(journal?.receipts[row.number-1] ?? []),proposal?.at===row.number && proposal.prompt,...Object.values(q)]
+        q.launch?.run,...(journal?.receipts[row.number-1] ?? []),edits.get(row.number),...Object.values(q)]
         .some(s=>typeof s==="string" && s.toLowerCase().includes(query)))continue;
     const b=add(el("list"),"button");
     b.dataset.turn=row.number;
@@ -229,6 +239,10 @@ function list(pick){
     const line=add(b,"div",null,"line");
     add(line,"strong","Turn "+row.number+" · "+q.model);
     add(line,"span",labels[row.outcome],"tag "+row.outcome);
+    if(edits.size>1 && edits.has(row.number)){
+      add(b,"small",row.blockedBy ? "Proposed prompt · waiting for turn "+row.blockedBy :
+        row.outcome==="fresh" ? "Proposed prompt · needs a reply" : "Proposed prompt · unchanged");
+    }
     add(b,"small",short(q.session)+" · attempt "+q.attempt+" · "+row.status);
     if(survey){
       const lost=survey.lostReplies[row.number-1].length;

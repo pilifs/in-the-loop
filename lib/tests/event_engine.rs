@@ -3496,6 +3496,53 @@ fn comparing_one_edit_keeps_original_batch_ids_and_the_pinned_snapshot_prefix() 
 }
 
 #[test]
+fn coordinated_prompt_edits_keep_late_joins_together_and_do_not_reissue_blocked_requests() {
+    let pin = [12; 32];
+    let mut rows = vec![turn(9, 10, 1).input; 516];
+    rows[0].reply = None;
+    rows[256] = turn(0, 3, 1).input;
+    rows[257] = turn(1, 4, 1).input;
+    rows[258] = turn(2, 5, 1).input;
+    rows[259] = turn(2, 5, 1).input;
+    rows[511] = turn(0, 3, 1).input;
+    rows[512] = turn(1, 3, 1).input; // joins edits 256 and 257
+    rows[513] = turn(1, 4, 1).input;
+    rows[514] = turn(6, 4, 1).input;
+    rows[515] = turn(2, 5, 1).input;
+    let forks = turns::Forks::new(rows.clone()).unwrap();
+    let original = turns::trace(pin, &rows, None).unwrap();
+    let edits = [(256, [2; 32]), (257, [3; 32]), (512, [4; 32]), (515, [1; 32])];
+    let expected = [
+        (256, Outcome::Fresh), (257, Outcome::Fresh), (511, Outcome::Dependent(256)),
+        (512, Outcome::Dependent(256)), (513, Outcome::Dependent(256)), (514, Outcome::Dependent(256)),
+    ];
+    assert_eq!(forks.changes(&edits).unwrap(), expected);
+    assert_eq!(forks.checked_changes(&edits).unwrap(), expected);
+    for &(i, key) in &edits {
+        rows[i as usize].requested = key;
+    }
+    let both = turns::trace_edits(pin, &rows, &[256, 257, 512, 515]).unwrap();
+    assert_eq!(both.journal, original.journal);
+    assert_eq!(both.head, original.head);
+    assert_eq!(both.requests, [(256, digest_hex([2; 32])), (257, digest_hex([3; 32]))]);
+    assert_eq!(both.receipts[515], original.receipts[515]);
+    assert!(turns::Forks::new(rows.clone()).is_none());
+    for bad in [&[256, 257][..], &[256, 257, 512, 512], &[256, 512, 257], &[256, 257, 512, 516]] {
+        assert!(turns::trace_edits(pin, &rows, bad).is_err());
+    }
+    rows[512].requested = rows[512].before;
+    let independent = turns::trace_edits(pin, &rows, &[256, 257]).unwrap();
+    assert_eq!(independent.requests, both.requests);
+    assert_eq!(independent.after_state, both.after_state);
+    let changed: Vec<_> = independent.receipts.iter().zip(&both.receipts).enumerate()
+        .filter_map(|(i, (a, b))| (a != b).then_some(i)).collect();
+    assert_eq!(changed, [512]);
+    assert!(forks.changes(&[(1, [2; 32]), edits[0]]).is_none());
+    assert!(forks.changes(&[edits[1], edits[0]]).is_none());
+    assert_eq!(forks.checked_changes(&edits).unwrap(), expected);
+}
+
+#[test]
 fn turn_trace_binds_the_selection_and_tracks_a_prompt_across_a_batch_boundary() {
     let pin = [4; 32];
     let mut rows = vec![turn(0, 1, 1).input; 258];

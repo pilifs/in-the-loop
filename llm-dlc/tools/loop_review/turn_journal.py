@@ -102,8 +102,9 @@ def rebuild(report, tape, replay):
         raise ValueError("journal needs 1 to 16384 turns")
     sha, proposal = report["historySha256"], report["proposal"]
     if native.library():
-        edit = proposal["at"] - 1 if proposal else None
-        packet = native.query({"TurnTrace": (sha, tape, edit)}, binary=True)
+        proposals = proposal if type(proposal) is list else [proposal] if proposal else []
+        edits = [item["at"] - 1 for item in proposals]
+        packet = native.query({"TurnTrace": (sha, tape, edits)}, binary=True)
         at = packet.index(b"\n")
         trace, raw = json.loads(packet[:at]), memoryview(packet)[at + 1:]
     else:

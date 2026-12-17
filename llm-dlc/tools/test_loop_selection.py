@@ -369,7 +369,7 @@ class TurnUpdates(unittest.TestCase):
     def test_only_new_interruptions_travel_and_the_last_packet_reproduces_direct_extraction(self):
         from loop_review import turns
         receipts, _ = turns.example()
-        rows, _ = turns._history(receipts)
+        rows, _ = turns.history(receipts)
         packets, start = [], 0
         for end in (3, 5, 6, 7, 8):
             packet = turns.interruptions(receipts[:end], rows[:end], start)
@@ -394,7 +394,7 @@ class TurnUpdates(unittest.TestCase):
     def test_a_rewritten_prefix_a_hidden_interruption_and_a_retyped_node_are_rejected(self):
         from loop_review import turns
         receipts, _ = turns.example()
-        rows, _ = turns._history(receipts)
+        rows, _ = turns.history(receipts)
         first = turns.interruptions(receipts[:3], rows[:3])
         old = first, turns._cut(first["root"])
         events = turns.interruptions(receipts, rows, 3)
@@ -427,7 +427,7 @@ class TurnUpdates(unittest.TestCase):
         old = first, turns._cut(first["root"])
         report, _ = turns.follow([old])
         self.assertEqual((report["unconfirmed"], report["interrupted"]), (1, 0))
-        rows, _ = turns._history(receipts)
+        rows, _ = turns.history(receipts)
         other = turns.interruptions(receipts, rows, 1)
         with self.assertRaises(ValueError):
             turns.follow([old, (other, turns._cut(other["root"]))])

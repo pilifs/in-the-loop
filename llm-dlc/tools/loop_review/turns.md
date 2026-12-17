@@ -198,6 +198,76 @@ A reply has a separate opening.
 The [eight-turn example](examples/turns.loop) is a fork in this same format.
 Its SHA-256 is `a15164db4fa5899fb8327197858a8afe6607e4f4a05d5e855cafe3b81253af85`.
 
+## Combine prompt edits on one history
+
+Two reviewers may change prompts in different sessions that later share the same run.
+Comparing each edit alone can count some lost replies twice.
+Combine their pinned forks to find which requests could be made together and which need a new earlier reply.
+
+```sh
+python3 reader.pyz turns --fork first.loop "$first_pin" --combine second.loop "$second_pin" \
+  --survey --trace --share together.loop --html together.html
+```
+
+Both forks must contain exactly the same original receipts in the same order.
+Each file needs its own trusted pin. Repeat `--combine` to add another fork.
+An identical proposal at a shared position counts once. Conflicting proposals stop the review.
+Open the combined file with its new pin and the same report options.
+
+To make a coordinated proposal locally, use `--edit TURN TEXT OPENING` once per selected turn.
+For example, in the [stand-in directory](#try-it-without-a-model), try changing the first two prompts in one session.
+
+```sh
+python3 reader.pyz turns *.turn.loop --edit 1 edit.txt 001-*.prompt.open \
+  --edit 2 edit.txt 002-*.prompt.open --trace --share pair.loop --html pair.html
+```
+
+**Only turn 1 proposes a request.** Select **Proposed prompts** in the page and inspect turn 2.
+Its proposed prompt remains visible. Its request and reply cannot be established until the new context is known.
+The journal receipt binds the proposed input even when blocked. The stored journal always contains only the originals.
+Use `--open N proposal TEXT OPENING` to check each local proposal separately.
+
+An edit must have its context in the original selection. A gap or earlier interruption in the original still prevents the edit.
+An interruption on the target itself leaves its request eligible for comparison.
+Changing a prompt to identical bytes preserves its request, subject to the other edits on the branch.
+The survey still reports each edit separately. Its union of lost supported replies must agree with the combined replay.
+
+The v1 fork and report formats stay in use for zero or one proposal.
+In `factory-turn-fork/v2` and `factory-turn-review/v2`, `proposal` is an array of at least two objects with keys `at` and `prompt`.
+Positions are one-based, unique integers in increasing order. Each prompt is a lowercase SHA-256 commitment.
+The old signing, ordering and opening rules still apply. Anyone can propose a new commitment. Only the original frames have adapter signatures.
+
+### Reproduce a coordinated review without private openings
+
+These two synthetic commitments stand for distinct proposed requests. They make no claim about prompt text.
+The first fork is the packaged example with its own edit at turn 2.
+
+```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/combined.XXXXXXXX")
+PYTHONPATH=llm-dlc/tools python3 - "$out" <<'PY'
+from pathlib import Path
+import sys
+from loop_review import digest, turns
+
+receipts, _ = turns.example()
+proposal = [dict(at=4, prompt=digest(b"independent edit")), dict(at=5, prompt=digest(b"blocked edit"))]
+Path(sys.argv[1], "other.loop").write_bytes(turns.pack(receipts, proposal))
+PY
+tool=llm-dlc/tools/loop.py
+report=4b2cbfe048ab4f1230643193e2bce9104ab7d08e35a3ffce687d42ec3da9d709
+python3 "$tool" turns --example \
+  --combine "$out/other.loop" 4f3a89ef4d1feb1c62088b652e7fddb2682e3f98a43a1171279bdc6083f5ac1a \
+  --share "$out/together.loop" --survey --trace --expect "$report" --html "$out/together.html"
+python3 "$tool" reader "$out/reader.pyz"
+python3 "$out/reader.pyz" turns \
+  --fork "$out/together.loop" be5164ce94579056e91fab353a23913ebe11d762e5730433a868bfbe153f186e \
+  --survey --trace --expect "$report"
+```
+
+Turns 2 and 4 need new replies. Turn 5 depends on turn 2, even after proposing its own change.
+Only the original answer at turn 1 survives. The interrupted turn 6 still blocks turn 7.
+
 ## Verify a selection
 
 Pass one or more receipt files in review order, starting with the first turn of each session.

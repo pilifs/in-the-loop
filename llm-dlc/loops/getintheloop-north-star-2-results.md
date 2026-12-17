@@ -4,6 +4,34 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## What happens when teammates edit prompts on the same run?
+
+**Two proposals that separately lost five and four replies lost six together.**
+Eight signed stand-in observations connected four sessions through three runs.
+[Combining proposals](../tools/loop_review/turns.md#combine-prompt-edits-on-one-history) on turns 1 and 2 retained replies 3 and 6.
+Both proposed requests were independent. Turns 4, 5, 7 and 8 depended on turn 1 after the paths joined.
+Adding a third edit on turn 5 changed only its own proposed receipt. It could neither issue a request nor keep the historical answer.
+
+The native and source readers matched an independent reachability check across all 6,561 combinations of editing, preserving or omitting a proposal at each turn.
+For 207 combinations they also matched every survey and journal comparison.
+The 20,635-byte three-edit fork was identical whether proposed directly or combined from separate files.
+A network-isolated reader reproduced the results from the original signed receipts. Checks for mismatched pins, inputs, openings and conflicting proposals rejected 23 cases.
+The reports, pages, journals and shared files contained none of the private test prompts or opening nonces.
+Offline Chromium displayed the two forks at widths 390 and 1,250 pixels and followed the blocked proposal to its cause.
+The original eight-turn example, survey and journal digests reproduced. These are observations of a test client. No provider authenticated the exchanges.
+
+The [script benchmark](../../engine/README.md#compare-several-prompts-on-a-warm-parent) made 128 proposals over 16,384 decoded synthetic turns.
+Each changed eight prompts across four sessions. All 128 ordered results were identical in both readers.
+
+| Reader | Prepare once | Compare 128 proposals |
+|---|---:|---:|
+| Release Rust library through Python | 80.12 ms | 9.85 ms |
+| Python source | 63.23 ms | 538.36 ms |
+
+Batch times are medians of seven trials after one warmup on CPU 6.
+The Rust measurement includes the periodic full scans. Both exclude signature verification, journal hashing and rendering.
+The [reproducible example](../tools/loop_review/turns.md#reproduce-a-coordinated-review-without-private-openings) tests the complete reader separately.
+
 ## What does a coordinated change cost?
 
 **Changing 16 inputs on eight independent histories replayed 1,021 of 1,048,576 events in 58 µs.** Full replay took 10.49 ms.
@@ -1692,7 +1720,7 @@ python3 llm-dlc/tools/loop.py publisher
 
 ## Where the work stands
 
-The checkout uses the compiled core for replicated inbox rehearsal, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, prompt and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
+The checkout uses the compiled core for replicated inbox rehearsal, writable snapshot recovery, complete poll replay, signed evidence selection, ordered workflow comparisons, stall decisions, history comparison, incremental turn capture, signed exchange order, coordinated prompt edits and launch forks, prerequisite decisions, evidence loss simulations, dependency queries, conditional requests, ordinary budget reviews and time policy sweeps, prompt journal recovery, indexed budget selection and receipt replay, minimum planning, compressed time observations, occupancy reconstruction, resource comparisons and delivery verification.
 Pinned histories reproduce through the script interface.
 A corrupt snapshot, changed effect, missing dependency or incomplete delivery cannot silently become a supported result.
 The independent portable path remains available.
