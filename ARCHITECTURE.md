@@ -658,6 +658,9 @@ The [adapter](llm-dlc/tools/loop_review/selection.py) uses the [Rust index](engi
 The [select command](llm-dlc/tools/loop_review/sharing.md#review-only-the-crossing-jobs) replays each disclosed decision and can return named exceptions for the full [proposal check](llm-dlc/tools/loop_review/edits.py).
 A [first-match query](llm-dlc/tools/loop_review/sharing.md#open-just-the-first-crossing) checks a single disclosed decision and the absence of the requested labels on its entire preceding prefix.
 The recipient chooses the query. Later hidden matches still count against disclosure coverage.
+The [sparse index](engine/src/evidence/disclosure.rs) authenticates additional paths under the same root and bounds the hidden occurrences of each label.
+[Combining selections](llm-dlc/tools/loop_review/sharing.md#combine-disclosures-without-the-package) requires an identical signed index and exact agreement on overlapping inputs.
+The reader checks the totals against those bounds and can extract just the requested rows without the complete package.
 Only a full replay audits hidden decisions and their classification.
 A [local promotion comparison](llm-dlc/tools/loop_review/published.py) can link the job and its queue history to an annotated tag’s tree.
 The [offline reader](llm-dlc/tools/loop_review/portable.py) verifies the import, openings and proposed exceptions.

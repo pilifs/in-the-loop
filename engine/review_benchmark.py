@@ -523,6 +523,23 @@ def selections(path, index_path, pin):
         print("label", label, "matches", len(expected), "bytes", len(raw), "proof_nodes", len(packet["hidden"]),
               "select_ms", issue, "verify_ms", verify, "selection_sha256", digest(raw))
 
+        if label == "crossing" and len(expected) > 1:
+            jobs = [row["id"] for row in expected]
+            mid = len(jobs) // 2
+            sources = [files.Embedded(encode(table.select(index, [], subset)) + b"\n")
+                       for subset in (jobs[:mid + 1], jobs[mid:])]
+
+            def combine():
+                a, b = map(bundle.read, sources)
+                return selection.Disclosure(a, pin, [b])
+
+            view, merge = timed(combine, 31)
+            child, query = timed(lambda: view.select([label], []), 31)
+            if encode(child) + b"\n" != raw:
+                raise ValueError("joint selection differs from direct extraction")
+            print("overlap", 1, "input_bytes", sum(len(f.raw) for f in sources),
+                  "combine_ms", merge, "reselect_ms", query)
+
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--startup"]:

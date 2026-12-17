@@ -6,6 +6,10 @@
 
 use super::sha256;
 
+mod disclosure;
+pub use disclosure::Disclosure;
+use disclosure::{Detail, View};
+
 type Hash = [u8; 32];
 
 /// Opaque commitment supplied by the application. Label bits can overlap.
@@ -34,9 +38,11 @@ pub enum Error {
     Position,
     Shape,
     Mismatch,
+    /// The first missing span needed for the requested answer.
+    Withheld { start: u64, len: u64 },
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub struct Selection {
     /// Sorted zero-based positions. Supply the original records separately.
     pub positions: Vec<u64>,
@@ -125,29 +131,7 @@ impl Index {
     /// Open every occurrence of any requested bit plus specific positions.
     /// Empty selections are useful for checking negative results.
     pub fn select(&self, labels: u64, positions: &[u64]) -> Result<Selection, Error> {
-        check(self.count(), positions.iter().copied())?;
-        let mut out = Selection::default();
-        self.visit(0, self.count(), labels, positions, &mut out);
-        Ok(out)
-    }
-
-    fn visit(&self, start: u64, len: u64, labels: u64, positions: &[u64], out: &mut Selection) {
-        if positions.is_empty() {
-            let node = self.subtree(start, len);
-            if labels & node.labels == 0 {
-                out.hidden.push(node);
-                return;
-            }
-        }
-        if len == 1 {
-            out.positions.push(start);
-            return;
-        }
-        let left = split(len);
-        let boundary = start + left;
-        let mid = positions.partition_point(|&pos| pos < boundary);
-        self.visit(start, left, labels, &positions[..mid], out);
-        self.visit(boundary, len - left, labels, &positions[mid..], out);
+        self.query(self.count(), labels, positions, false)
     }
 
     /// A compact consistency path from a non-empty earlier cut. The caller
@@ -179,16 +163,23 @@ impl Root {
     /// Work and storage depend on the supplied evidence, never a table
     /// allocated to the publisher's claimed count.
     pub fn verify(&self, shown: &[(u64, Record)], hidden: &[Node]) -> Result<u64, Error> {
+        self.fold(shown, hidden, |_, _| ()).map(|(_, omitted)| omitted)
+    }
+
+    // The scalar verifier can discard each reconstructed node immediately.
+    // A disclosure retains the same authenticated tree for later queries.
+    fn fold<T>(&self, shown: &[(u64, Record)], hidden: &[Node],
+               mut project: impl FnMut(Node, Detail<T>) -> T) -> Result<(T, u64), Error> {
         check(self.count, shown.iter().map(|r| r.0))?;
         let mut rest = hidden.iter().copied();
-        let (root, omitted) = rebuild(0, self.count, shown, &mut rest)?;
+        let (root, omitted, value) = rebuild(0, self.count, shown, &mut rest, &mut project)?;
         if rest.next().is_some() {
             return Err(Error::Shape);
         }
         if root != self.node {
             return Err(Error::Mismatch);
         }
-        Ok(omitted)
+        Ok((value, omitted))
     }
 
     pub fn verify_prefix(&self, earlier: Root, proof: &[Node]) -> Result<(), Error> {
@@ -204,22 +195,25 @@ impl Root {
     }
 }
 
-fn rebuild(start: u64, len: u64, shown: &[(u64, Record)], hidden: &mut impl Iterator<Item = Node>)
-    -> Result<(Node, u64), Error>
-{
+fn rebuild<T>(
+    start: u64, len: u64, shown: &[(u64, Record)], hidden: &mut impl Iterator<Item = Node>,
+    project: &mut impl FnMut(Node, Detail<T>) -> T,
+) -> Result<(Node, u64, T), Error> {
     if shown.is_empty() {
         let node = hidden.next().ok_or(Error::Shape)?;
-        return Ok((node, node.labels));
+        return Ok((node, node.labels, project(node, Detail::Hidden)));
     }
     if len == 1 {
-        return Ok((leaf(start, shown[0].1), 0));
+        let node = leaf(start, shown[0].1);
+        return Ok((node, 0, project(node, Detail::Shown)));
     }
     let left = split(len);
     let boundary = start + left;
     let mid = shown.partition_point(|r| r.0 < boundary);
-    let (a, x) = rebuild(start, left, &shown[..mid], hidden)?;
-    let (b, y) = rebuild(boundary, len - left, &shown[mid..], hidden)?;
-    Ok((join(a, b), x | y))
+    let (a, x, first) = rebuild(start, left, &shown[..mid], hidden, project)?;
+    let (b, y, last) = rebuild(boundary, len - left, &shown[mid..], hidden, project)?;
+    let node = join(a, b);
+    Ok((node, x | y, project(node, Detail::Children(first, last))))
 }
 
 // Only descend on the path that straddles the old boundary. Reuse each
@@ -263,13 +257,11 @@ impl Index {
     /// Select the first position carrying any requested label. An absent
     /// match has a single hidden root, as in an ordinary empty selection.
     pub fn first(&self, mask: u64) -> Result<Selection, Error> {
-        let end = self.prefix(self.count(), |_, _, node| mask & node.labels == 0);
-        let position = (end < self.count()).then_some(end);
-        self.select(0, position.as_slice())
+        self.query(self.count(), mask, &[], true)
     }
 
-    // Accept aligned blocks from left to right. Both predicates are
-    // monotone: an accepted block has only accepted descendants.
+    // Accept aligned blocks from left to right. An accepted block
+    // has only accepted descendants.
     fn prefix(&self, length: u64, accept: impl Fn(u64, u64, Node) -> bool) -> u64 {
         let mut start = 0;
         if length != 0 {

@@ -46,6 +46,7 @@ enum Prepared {
     Exchange(feed::Exchange),
     Capture(observations::Capture),
     Evidence(itl_engine::evidence::Index),
+    Disclosure(itl_engine::evidence::Disclosure),
     Inbox(inbox::Review),
     Delivery(delivery::Plan),
     Limits(limits::Limits),
@@ -62,6 +63,7 @@ enum Prepare {
     Exchange(exchange::Plan, String),
     Capture(Option<String>),
     Evidence(Vec<evidence::Pair>),
+    Disclosure(evidence::Packets),
     Inbox(inbox::Selection),
     Delivery(usize, Vec<delivery::Item>),
     Limits(Vec<limits::Row>),
@@ -95,6 +97,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
         let table = match serde_json::from_slice(bytes).ok()? {
             Prepare::Exchange(plan, key) => Prepared::Exchange(feed::Exchange::new(plan, &key)?),
             Prepare::Capture(resume) => Prepared::Capture(observations::Capture::new(resume)?),
+            Prepare::Disclosure(packets) => Prepared::Disclosure(evidence::disclose(packets)?),
             Prepare::Evidence(rows) => Prepared::Evidence(evidence::prepare(rows)?),
             Prepare::Inbox(selection) => Prepared::Inbox(inbox::Review::prepare(selection)?),
             Prepare::Delivery(width, items) => Prepared::Delivery(delivery::Plan::new(width, items).ok()?),
@@ -141,6 +144,7 @@ enum Operation<'a> {
     Evidence(u64, Vec<u64>),
     VerifyEvidence(evidence::Proof),
     FirstEvidence(u64),
+    HiddenBounds(Vec<u64>),
     VerifyFirst(u64, evidence::Proof),
     CommonPrefix(u64),
     VerifyBoundary(u64, evidence::Side, evidence::Side),
@@ -206,6 +210,16 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
                 .tables.get(&peer).cloned().ok_or(Error::Unknown(0))?;
             let Prepared::Evidence(other) = other.as_ref() else { return Err(Error::Unknown(0)) };
             return serde_json::to_vec(&index.common_prefix(other)).map_err(|_| Error::TooLarge);
+        }
+        (Prepared::Disclosure(view), Operation::HiddenBounds(masks)) => {
+            let bounds: Vec<_> = masks.into_iter().map(|mask| view.bounds(mask)).collect();
+            return serde_json::to_vec(&bounds).map_err(|_| Error::TooLarge);
+        }
+        (Prepared::Disclosure(view), Operation::Evidence(mask, positions)) => {
+            return evidence::narrow(view, mask, Some(&positions)).ok_or(Error::Unknown(0));
+        }
+        (Prepared::Disclosure(view), Operation::FirstEvidence(mask)) => {
+            return evidence::narrow(view, mask, None).ok_or(Error::Unknown(0));
         }
         (Prepared::Evidence(index), Operation::Evidence(mask, positions)) => {
             return evidence::select(index, mask, Some(&positions)).ok_or(Error::Unknown(0));

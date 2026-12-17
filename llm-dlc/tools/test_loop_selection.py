@@ -214,6 +214,85 @@ class Selection(unittest.TestCase):
             self.assertEqual(encode(selection.verify(first, pin, labels, first=True)), encode(result))
             check()
 
+    def test_teammates_can_reselect_exactly_the_requested_rows_without_the_package(self):
+        history, package, private, index, pin = fixture()
+        full = selection.prepare(package, index, pin)
+        one = full.select(index, [], ["job-000001", "job-000004"])
+        two = full.select(index, [], ["job-000002", "job-000004", "job-000005"])
+        target = full.select(index, ["crossing"], [])
+        opening = bundle.disclose(package, private, history, "job-000001")
+        for inputs in ((one, two), (two, one, two)):
+            view = selection.Disclosure(inputs[0], pin, inputs[1:])
+            narrowed = view.select(["crossing"], [])
+            self.assertEqual(encode(narrowed), encode(target))
+            answer = selection.verify(narrowed, pin, ["crossing"], openings=[opening])
+            self.assertFalse(answer["fullReportChecked"])
+            self.assertEqual(answer["withheldViolations"], 1)
+            for matches, jobs, first in [(["crossing"], [], True), (["unexpected"], [], False),
+                                         (["open"], ["job-000005"], False), ([], ["job-000004"], False)]:
+                self.assertEqual(encode(view.select(matches, jobs, first=first)),
+                                 encode(full.select(index, matches, jobs, first=first)))
+            with self.assertRaisesRegex(ValueError, "job-000003"):
+                view.select(["unknown"], [], first=True)
+        first = full.select(index, ["crossing"], [], first=True)
+        with patch.object(native, "library", return_value=None):
+            view = selection.Disclosure(two, pin, [one])
+            self.assertEqual(encode(view.select(["crossing"], [])), encode(target))
+            self.assertEqual(encode(view.select(["crossing"], [], first=True)), encode(first))
+        with TemporaryDirectory() as folder, redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            a, b, out = (Path(folder) / name for name in ("a", "b", "out"))
+            for path, value in ((a, one), (b, two)):
+                path.write_bytes(encode(value) + b"\n")
+            cmd = ["select", str(b), "--publisher", pin, "--match", "crossing", "--out", str(out)]
+            with self.assertRaisesRegex(ValueError, "job-000001"):
+                selection.run(loop.parser().parse_args(cmd + ["--first"]))
+            self.assertFalse(out.exists())
+            self.assertEqual(selection.run(loop.parser().parse_args(cmd + ["--combine", str(a)])), 1)
+            self.assertEqual(out.read_bytes(), encode(target) + b"\n")
+
+    def test_every_path_must_be_valid_even_when_redundant_or_outside_the_new_query(self):
+        _, package, _, index, pin = fixture()
+        full = selection.prepare(package, index, pin)
+        all_rows = full.select(index, ["unknown", "crossing"], ["job-000004"])
+        overlap = full.select(index, [], ["job-000003"])
+        for change in (lambda p: p["hidden"].pop(), lambda p: p["hidden"].reverse(),
+                       lambda p: p["hidden"][0].__setitem__(0, True),
+                       lambda p: p["inputs"][0][0].update(wall=360.0),
+                       lambda p: p["index"]["body"].update(sourceGaps=3),
+                       lambda p: p.update(extra=False)):
+            bad = deepcopy(overlap)
+            change(bad)
+            with self.assertRaises(ValueError):
+                selection.Disclosure(all_rows, pin, [bad])
+        with self.assertRaisesRegex(ValueError, "fingerprint"):
+            selection.Disclosure(all_rows, fixture()[-1], [overlap])
+        with self.assertRaisesRegex(ValueError, "same signed index"):
+            selection.Disclosure(all_rows, pin, [dict(overlap, index=fixture()[3])])
+
+    def test_signed_totals_must_fit_the_lengths_of_the_actual_hidden_spans(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        _, package, _, index, pin = fixture()
+        full = selection.prepare(package, index, pin)
+        # The only violation bit is on leaf three. Opening leaf four
+        # leaves that sibling unable to account for two claimed violations.
+        key = Ed25519PrivateKey.generate()
+        public = key.public_key().public_bytes_raw()
+        signer = digest(public)
+        body = dict(index["body"], publisher=public.hex(), totals=dict(index["body"]["totals"], violations=2))
+        signed = dict(body=body, signature=key.sign(encode(body)).hex())
+        coarse = full.select(signed, ["unexpected"], [])
+        self.assertEqual(selection.verify(coarse, signer, ["unexpected"])["withheldViolations"], 2)
+        precise = full.select(signed, [], ["job-000004"])
+        with self.assertRaisesRegex(ValueError, "hidden evidence bounds"):
+            selection.verify(precise, signer, jobs=["job-000004"])
+        with self.assertRaisesRegex(ValueError, "hidden evidence bounds"):
+            selection.Disclosure(coarse, signer, [precise])
+        body["totals"]["violations"] = 3
+        signed["signature"] = key.sign(encode(body)).hex()
+        with self.assertRaisesRegex(ValueError, "publisher counts"):
+            selection.verify(coarse, signer, ["unexpected"])
+
     def test_each_ragged_boundary_agrees_with_the_source_only_reader(self):
         for count in (1, 2, 3, 5, 8, 17, 31, 32, 33, 127, 128, 129):
             rows = [[1 << (i % 64), digest(encode(i))] for i in range(count)]

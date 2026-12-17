@@ -1,10 +1,12 @@
 //! Wire adapter for canonical lowercase application commitments. Keep
 //! presentation, policy meanings and signer identity outside the index.
-use itl_engine::evidence::{Index, Node, Record, Root};
+use itl_engine::evidence::{Disclosure, Error, Index, Node, Record, Root, Selection};
 use super::digest;
 
 pub type Pair = (u64, String);
-pub type Proof = ((u64, Pair), Vec<(u64, u64, String)>, Vec<Pair>);
+type Rows = Vec<(u64, u64, String)>;
+pub type Proof = ((u64, Pair), Rows, Vec<Pair>);
+pub type Packets = ((u64, Pair), Vec<(Rows, Vec<Pair>)>);
 
 pub fn prepare(rows: Vec<Pair>) -> Option<Index> {
     if rows.is_empty() {
@@ -27,16 +29,46 @@ pub fn select(index: &Index, mask: u64, positions: Option<&[u64]>) -> Option<Vec
         Some(positions) => index.select(mask, positions),
         None => index.first(mask),
     }.ok()?;
+    encode(root, selection)
+}
+
+fn encode(root: Root, selection: Selection) -> Option<Vec<u8>> {
     let hidden: Vec<_> = selection.hidden.into_iter().map(pair).collect();
     serde_json::to_vec(&((root.count, pair(root.node)), selection.positions, hidden)).ok()
 }
 
-pub fn verify(((count, head), records, proof): Proof, first: Option<u64>) -> Option<u64> {
-    let root = Root { count, node: decode(head)? };
+fn path(records: Rows, proof: Vec<Pair>) -> Option<(Vec<(u64, Record)>, Vec<Node>)> {
     let shown = records.into_iter().map(|(pos, labels, hash)| {
         Some((pos, Record { labels, digest: digest(&hash)? }))
     }).collect::<Option<Vec<_>>>()?;
     let hidden = proof.into_iter().map(decode).collect::<Option<Vec<_>>>()?;
+    Some((shown, hidden))
+}
+
+pub fn disclose(((count, head), packets): Packets) -> Option<Disclosure> {
+    let mut view = Disclosure::new(Root { count, node: decode(head)? }).ok()?;
+    for (records, proof) in packets {
+        let (shown, hidden) = path(records, proof)?;
+        view.include(&shown, &hidden).ok()?;
+    }
+    Some(view)
+}
+
+pub fn narrow(view: &Disclosure, mask: u64, positions: Option<&[u64]>) -> Option<Vec<u8>> {
+    let result = match positions {
+        Some(positions) => view.select(mask, positions),
+        None => view.first(mask),
+    };
+    match result {
+        Ok(selection) => encode(view.root(), selection),
+        Err(Error::Withheld { start, len }) => serde_json::to_vec(&[start, len]).ok(),
+        Err(_) => None,
+    }
+}
+
+pub fn verify(((count, head), records, proof): Proof, first: Option<u64>) -> Option<u64> {
+    let root = Root { count, node: decode(head)? };
+    let (shown, hidden) = path(records, proof)?;
     match first {
         Some(mask) => root.verify_first(mask, &shown, &hidden),
         None => root.verify(&shown, &hidden),

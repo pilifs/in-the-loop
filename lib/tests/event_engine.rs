@@ -2639,6 +2639,74 @@ fn sparse_disclosure_covers_each_subset_and_authenticates_hidden_labels() {
 }
 
 #[test]
+fn partial_disclosures_compose_and_narrow_without_reading_hidden_rows() {
+    use evidence::{Disclosure, Error, Index, Record};
+    let records: Vec<_> = (0..7u8).map(|i| Record { labels: 1 << (i % 3), digest: [i; 32] }).collect();
+    let index: Index = records.iter().copied().collect();
+    let root = index.root().unwrap();
+    let packet = |bits: u32| {
+        let positions: Vec<u64> = (0..7).filter(|i| bits & (1 << i) != 0).collect();
+        let proof = index.select(0, &positions).unwrap();
+        let shown: Vec<_> = positions.iter().map(|&i| (i, records[i as usize])).collect();
+        (shown, proof.hidden)
+    };
+    for a in 0..128 {
+        let (left, proof) = packet(a);
+        for b in [0, 1, 36, 85, 127 - a] {
+            let (right, path) = packet(b);
+            let mut view = Disclosure::new(root).unwrap();
+            view.include(&left, &proof).unwrap();
+            view.include(&right, &path).unwrap();
+            view.include(&left, &proof).unwrap();
+            for mask in 0..4 {
+                let expected = index.select(mask, &[]).unwrap();
+                let missing = |i: &u64| (a | b) & (1 << i) == 0;
+                let n = expected.positions.iter().copied().filter(missing).count() as u64;
+                let (lo, hi) = view.bounds(mask);
+                assert!(lo <= n && n <= hi);
+                match view.select(mask, &[]) {
+                    Ok(actual) => assert_eq!(actual, expected),
+                    Err(Error::Withheld { start, len }) => {
+                        assert!(expected.positions.iter().any(|&i| (start..start + len).contains(&i)));
+                        assert!((start..start + len).all(|i| missing(&i)));
+                    }
+                    _ => panic!("valid query"),
+                }
+                let first = index.first(mask).unwrap();
+                assert_eq!(view.first(mask).ok(), (!first.positions.iter().any(missing)).then_some(first));
+            }
+            let ids: Vec<u64> = (0..7).filter(|i| (a | b) & (1 << i) != 0).collect();
+            assert_eq!(view.select(0, &ids).unwrap(), index.select(0, &ids).unwrap());
+            assert_eq!(view.select(0, &[6, 6]), Err(Error::Position));
+        }
+    }
+}
+
+#[test]
+fn failed_disclosure_never_enlarges_a_verified_view() {
+    use evidence::{Disclosure, Error, Index, Record};
+    let row = Record { labels: 1 << 63, digest: [0; 32] };
+    let index: Index = [row; 5].into_iter().collect();
+    let root = index.root().unwrap();
+    let mut view = Disclosure::new(root).unwrap();
+    let first = index.first(row.labels).unwrap();
+    view.include(&[(0, row)], &first.hidden).unwrap();
+    let mut extra = index.select(0, &[0, 4]).unwrap().hidden;
+    extra.push(root.node);
+    assert_eq!(view.include(&[(0, row), (4, row)], &extra), Err(Error::Shape));
+    extra.pop();
+    extra[0].labels = 0;
+    assert_eq!(view.include(&[(0, row), (4, row)], &extra), Err(Error::Mismatch));
+    assert_eq!(view.bounds(row.labels), (3, 4));
+    assert_eq!(view.select(0, &[4]), Err(Error::Withheld { start: 4, len: 1 }));
+    assert_eq!(view.first(row.labels).unwrap(), first);
+    assert!(Disclosure::new(evidence::Root { count: 0, ..root }).is_err());
+    let huge = Disclosure::new(evidence::Root { count: u64::MAX, ..root }).unwrap();
+    assert_eq!(huge.bounds(row.labels), (1, u64::MAX));
+    assert_eq!(huge.first(row.labels), Err(Error::Withheld { start: 0, len: u64::MAX }));
+}
+
+#[test]
 fn growing_evidence_preserves_every_earlier_cut_and_rejects_rewritten_prefixes() {
     use evidence::{Error, Index, Record};
     let mut index = Index::default();

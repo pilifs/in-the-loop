@@ -89,27 +89,94 @@ def verify(root, shown, hidden):
     """Given checked shapes, sorted positions and digests, return all omitted bits."""
     if native.library():
         return native.query({"VerifyEvidence": [root, shown, hidden]})
+    return _verify(root, shown, hidden)
+
+
+def _verify(root, shown, hidden, store=None):
     entries, siblings = iter(shown), iter(hidden)
     current = next(entries, None)
     omitted = 0
 
     def rebuild(start, end):
         nonlocal current, omitted
-        if current is None or current[0] >= end:
+        revealed = current is not None and current[0] < end
+        if not revealed:
             node = next(siblings, None)
             if node is None:
                 raise ValueError("missing evidence node")
             omitted |= node[0]
-            return node
-        if end - start == 1:
+        elif end - start == 1:
+            if current[0] != start:
+                raise ValueError("unordered or repeated evidence")
             record, current = current, next(entries, None)
-            return _leaf(start, record[1:])
-        mid = _split(start, end)
-        return _join(rebuild(start, mid), rebuild(mid, end))
+            node = _leaf(start, record[1:])
+        else:
+            mid = _split(start, end)
+            node = _join(rebuild(start, mid), rebuild(mid, end))
+        if store:
+            store(start, end, node, revealed)
+        return node
 
-    if rebuild(0, root[0]) != root[1] or current is not None or next(siblings, None) is not None:
+    if not 0 < root[0] < 2**64 or rebuild(0, root[0]) != root[1] or current is not None or next(siblings, None) is not None:
         raise ValueError("selection differs from the evidence root")
     return omitted
+
+
+class Withheld(ValueError):
+    def __init__(self, start, length):
+        self.start, self.length = start, length
+        super().__init__(f"missing disclosure at positions {start} through {start + length - 1}")
+
+
+class Disclosure:
+    """Checked sparse paths at one cut. No state indexed by the claimed history size."""
+
+    def __init__(self, root, packets):
+        self.root = root
+        self.table = native.Prepared({"Disclosure": [root, packets]}) if native.library() else None
+        if not self.table:
+            self.nodes, self.expanded = {}, set()
+
+            def retain(start, end, node, revealed):
+                self.nodes[start, end] = node
+                if revealed:
+                    self.expanded.add((start, end))
+
+            for shown, hidden in packets:
+                _verify(root, shown, hidden, retain)
+
+    def bounds(self, masks):
+        if self.table:
+            return self.table.query({"HiddenBounds": masks})
+        hidden = [(node[0], end - start) for (start, end), node in self.nodes.items()
+                  if (start, end) not in self.expanded]
+        return [[sum(bool(labels & mask) for labels, _ in hidden),
+                 sum(n for labels, n in hidden if labels & mask)] for mask in masks]
+
+    def select(self, mask, positions, *, first=False):
+        if self.table:
+            answer = self.table.query({"FirstEvidence": mask} if first else {"Evidence": [mask, positions]})
+            if len(answer) == 2:
+                raise Withheld(*answer)
+            return answer
+        selected, hidden = [], []
+
+        def visit(start, end):
+            node = self.nodes[start, end]
+            i = bisect_left(positions, start)
+            if first and selected or not mask & node[0] and (i == len(positions) or positions[i] >= end):
+                hidden.append(node)
+            elif (start, end) not in self.expanded:
+                raise Withheld(start, end - start)
+            elif end - start == 1:
+                selected.append(start)
+            else:
+                mid = _split(start, end)
+                visit(start, mid)
+                visit(mid, end)
+
+        visit(0, self.root[0])
+        return [self.root, selected, hidden]
 
 
 def verify_first(root, mask, shown, hidden):

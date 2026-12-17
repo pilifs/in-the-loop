@@ -892,6 +892,22 @@ An omitted subtree reveals its combined labels, sometimes down to a single recor
 Applications must choose suitable labels and use private random nonces for guessable material.
 A selection can check coverage under the published labels. Checking whether the issuer classified every record correctly requires a full audit.
 
+### Combine sparse evidence
+
+Start a [`Disclosure`](src/evidence/disclosure.rs) with an independently authenticated `Root`.
+Supply each peer’s sorted `(position, Record)` pairs and maximal hidden nodes to `include`.
+The scalar verifier and this importer fold the same ordered paths.
+The importer stages only the incoming tree. An invalid opening, repeated position or trailing node leaves earlier disclosures intact.
+Space scales with the distinct paths and the largest incoming proof, even for a claimed count of `u64::MAX`.
+
+`select` and `first` use the same traversal as the full index.
+Each produces the original minimal selection or `Error::Withheld { start, len }` for the earliest missing span.
+`bounds(mask)` returns lower and upper counts of hidden records carrying any requested bit, including labels on withheld singletons.
+These operations reveal no record bodies. The application supplies those separately and binds the root to its encoding, issuer and range.
+
+The [signed example](../llm-dlc/tools/loop_review/sharing.md#combine-disclosures-without-the-package) joins two overlapping packets and uses the resulting commitments to disclose a smaller selection.
+The `--selection` benchmark also reports median time to load and verify two packets sharing the middle crossing and to query the resulting view.
+
 ### Interrupt the writer in memory
 
 The [simulator](src/journal/simulation.rs) accepts any journal rule whose configuration can be cloned exactly.

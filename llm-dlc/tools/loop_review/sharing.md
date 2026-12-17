@@ -123,6 +123,47 @@ The packet uses the ordinary selection format. A recipient asking for all matche
 In the JSON result, `firstFor` records the requested labels. `completeFor` still requires all occurrences of a label to be visible.
 This check relies on the publisher's labels for hidden jobs. It does not establish wall-clock order or a new worker outcome.
 
+### Combine disclosures without the package
+
+A reviewer already has some of the jobs. A teammate sends a second selection under the **same signed index**.
+Use the independently obtained publisher fingerprint to check both packets.
+The original publisher can reproduce this example from the 1.51× package.
+
+```sh
+python3 "$tool" select "$out/index" --package "$out/numbered.loop" --publisher "$pin" \
+  --job job-000100 --job job-000221 --job job-000222 --job job-000224 --out "$out/a"
+python3 "$tool" select "$out/index" --package "$out/numbered.loop" --publisher "$pin" \
+  --job job-000224 --job job-000227 --job job-001665 --job job-004030 --out "$out/b"
+```
+
+With just the two packets, a trusted reader and the fingerprint, extract all crossings.
+Then keep only the earliest crossing in a smaller packet.
+
+```sh
+python3 "$out/reader.pyz" select "$out/a" --combine "$out/b" --publisher "$pin" \
+  --match crossing --out "$out/joint" --protect "$out/changes.json"
+python3 "$out/reader.pyz" select "$out/joint" --publisher "$pin" \
+  --first --match crossing --out "$out/earliest"
+```
+
+The first command checks every path, including paths outside the requested result.
+It replays each distinct job once to prepare the combined view.
+It then rechecks the extracted packet before writing it.
+Job 224 appears once. Jobs 100 and 4030 return to hidden ranges.
+The five selected rows and the narrower one-row packet match direct extraction from the full package byte for byte.
+Neither output carries private openings. The original index, including its totals, stays signed by the publisher.
+
+Repeat `--combine` to add further packets. Use `--out` alone to narrow a single packet.
+With neither option, verification still requires the exact requested subset.
+A conflicting overlap, changed signature or missing required match fails before output.
+For instance, asking for the first crossing with only packet B identifies jobs 221 through 222 as a missing range.
+An independently supplied opening can be checked only for a job in the result.
+
+A hidden range with a given label accounts for at least one occurrence and at most the length of the range.
+The reader checks those bounds for the hidden portion of each signed total.
+A more detailed disclosure can contradict a total that looked plausible with fewer paths.
+Only full replay can check every original classification.
+
 ### Index and selection format
 
 Both documents use the existing canonical JSON encoding and final LF.

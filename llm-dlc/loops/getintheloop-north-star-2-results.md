@@ -4,6 +4,24 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can teammates answer a new question with only the rows they have?
+
+**Two overlapping disclosures reproduced all five crossing jobs and a proposal that removed those crossings on full replay.**
+The [offline reader](../tools/loop_review/sharing.md#combine-disclosures-without-the-package) had two packets totalling 10,138 bytes, a publisher fingerprint and no checkout, network or full package.
+The 5,496-byte result and its 2,701-byte first crossing matched direct extraction byte for byte in the isolated reader and both checkout modes.
+Job 224 occurred in both inputs. Jobs 100 and 4030 were disclosed to the reader but absent from the result.
+The second packet alone lacked the first crossing. The reader identified the missing range of jobs 221 through 222 and wrote nothing.
+The publisher checked the returned proposal on all 4,031 jobs. No cancellation or new worker outcome follows from this observation.
+
+The [engine](../../engine/src/evidence/disclosure.rs) also bounds the number of occurrences of each label on hidden paths.
+An intentionally signed claim of two violations was plausible with only the root. Disclosing the sibling of the only violating leaf made the claim impossible.
+The [regression](../tools/test_loop_selection.py) rejects that claim and checks that unrelated or redundant corrupt input invalidates a combination.
+
+In the [selection benchmark](../../engine/review_benchmark.py), two packets covered just the five crossings, with one overlap and 8,198 bytes between them.
+Over 31 in-memory trials on CPU 6, decoding, checking the signature, replaying the inputs and preparing the view took a median 0.603 ms in the Rust-backed reader and 0.604 ms in the source reader.
+Reselecting from either view took 0.009 ms. These times exclude startup, transfer, writing and rechecking the output.
+A separate audit of the 1,845,387-byte decoded package took a median 153 ms in three Rust-backed trials.
+
 ## How much journal does a teammate need to recover pending work?
 
 **The offline reader recovered 256 requests from 213,222 bytes of checkpoint and suffix, 0.71% of the complete synthetic journal.**

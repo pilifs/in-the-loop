@@ -84,7 +84,9 @@ def _coverage(totals, count, labels):
     if (type(totals) is not dict or set(totals) != {*FIELDS, "preserved"}
             or any(type(n) is not int or not 0 <= n <= count for n in totals.values())
             or sum(totals[k] for k in edits.COUNTS[:4]) != count
-            or totals["crossingPasses"] > totals["crossings"]
+            or totals["violations"] > totals["unknown"]
+            or not totals["crossingPasses"] <= totals["crossings"] <= totals["open"]
+            or totals["open"] > totals["intended"] + totals["unexpected"]
             or totals["inboxOpen"] + totals["inboxChanges"] > count
             or sum(1 << i for i, key in enumerate(FIELDS) if totals[key]) != labels):
         raise ValueError("publisher counts disagree with signed coverage")
@@ -134,14 +136,9 @@ def _replay(body, inputs):
     # rows. Retain the complete policy in the signed header and the result.
     facts, inbox = [], {}
     positions = []
-    for pair in inputs:
-        if type(pair) is not list or len(pair) != 2 or type(pair[0]) is not dict:
-            raise ValueError("invalid selected input")
-        fact, counts = pair
+    for pos in sorted(inputs):
+        fact, counts = inputs[pos]
         key = fact["id"]
-        pos = _position(key, body["root"][0])
-        if positions and positions[-1] >= pos:
-            raise ValueError("unordered or repeated job in selection")
         positions.append(pos)
         projected = projection.project(fact, pos + 1, fact["commitment"])
         if encode(projected) != encode(fact):
@@ -163,33 +160,96 @@ def _review(body, facts, inbox, policy):
     return files.review(history, body["historySha256"], dict(policy, keepJobs=keep))
 
 
-def verify(packet, publisher, matches=(), jobs=(), openings=(), *, first=False):
-    """Demand the recipient's own query. A different valid subset is insufficient."""
-    if set(packet) != {"schema", "index", "inputs", "hidden"} or packet["schema"] != SELECTION:
+def _index(packet):
+    if not isinstance(packet, dict) or set(packet) != {"schema", "index", "inputs", "hidden"} or packet["schema"] != SELECTION:
         raise ValueError("expected signed review selection")
-    body = _authenticate(packet["index"], publisher)
-    count = body["root"][0]
-    mask, positions = _request(count, matches, jobs, first)
+    return packet["index"]
+
+
+def _paths(packet, body):
     inputs, hidden = packet["inputs"], packet["hidden"]
+    count = body["root"][0]
     if type(hidden) is not list or type(inputs) is not list or len(hidden) + len(inputs) > count:
         raise ValueError("invalid selection size")
-    if first and (len(inputs) > 1 or len(hidden) > max(1, (count - 1).bit_length())):
-        raise ValueError("expected a single path for the first match")
     for node in hidden:
         _node(node)
-    chosen, visible = _replay(body, inputs)
-    shown = [[pos, *_record(row)] for pos, row in chosen]
+    positions = []
+    for pair in inputs:
+        if type(pair) is not list or len(pair) != 2 or type(pair[0]) is not dict:
+            raise ValueError("invalid selected input")
+        pos = _position(pair[0]["id"], count)
+        if positions and positions[-1] >= pos:
+            raise ValueError("unordered or repeated job in selection")
+        positions.append(pos)
+    return positions, hidden
+
+
+class Disclosure:
+    """Replay the union once. Every packet must independently reproduce the signed root."""
+
+    def __init__(self, packet, publisher, others=()):
+        self.index = _index(packet)
+        body = self.body = _authenticate(self.index, publisher)
+        count = body["root"][0]
+        paths = []
+        self.inputs = {}
+
+        def add(item):
+            positions, hidden = _paths(item, body)
+            paths.append((positions, hidden))
+            for pos, pair in zip(positions, item["inputs"], strict=True):
+                if pos in self.inputs and encode(self.inputs[pos]) != encode(pair):
+                    raise ValueError("different inputs for the same selected job")
+                self.inputs[pos] = pair
+
+        add(packet)
+        for other in others:
+            if encode(_index(other)) != encode(self.index):
+                raise ValueError("selections need the same signed index")
+            add(other)
+        self.chosen, self.visible = _replay(body, self.inputs)
+        records = {pos: [pos, *_record(row)] for pos, row in self.chosen}
+        self.tree = merkle.Disclosure(body["root"], [([records[pos] for pos in ids], hidden) for ids, hidden in paths])
+        self.remaining = {key: n - self.visible[key] for key, n in body["totals"].items()}
+        # A bit in three disjoint hidden spans means at least three occurrences.
+        # Recheck after joining, when the peer may know strictly tighter bounds.
+        masks = [1 << i for i in range(len(FIELDS))]
+        self.omitted = 0
+        for key, bit, (low, high) in zip(FIELDS, masks, self.tree.bounds(masks), strict=True):
+            if not low <= self.remaining[key] <= high:
+                raise ValueError(f"publisher total for {key} outside hidden evidence bounds")
+            if low:
+                self.omitted |= bit
+        _coverage(self.remaining, count - len(self.chosen), self.omitted)
+
+    def select(self, matches, jobs, *, first=False):
+        mask, positions = _request(self.body["root"][0], matches, jobs, first)
+        try:
+            root, chosen, hidden = self.tree.select(mask, positions, first=first)
+        except merkle.Withheld as gap:
+            start, end = projection.alias(gap.start + 1), projection.alias(gap.start + gap.length)
+            raise ValueError(f"selection omits a required label or one of the requested jobs in {start} through {end}") from None
+        if root != self.body["root"]:
+            raise ValueError("selection belongs to a different index")
+        return dict(schema=SELECTION, index=self.index, inputs=[self.inputs[pos] for pos in chosen], hidden=hidden)
+
+
+def verify(packet, publisher, matches=(), jobs=(), openings=(), *, first=False):
+    """Demand the recipient's own query. A different valid subset is insufficient."""
     if first:
-        omitted = merkle.verify_first(body["root"], mask, shown, hidden)
-    else:
-        omitted = merkle.verify(body["root"], shown, hidden)
-        required = set(positions)
-        if (mask & omitted or not required.issubset(pos for pos, _, _ in shown)
-                or any(pos not in required and not labels & mask for pos, labels, _ in shown)):
-            raise ValueError("selection differs from requested jobs or omits a required label")
-    remaining = {key: n - visible[key] for key, n in body["totals"].items()}
-    _coverage(remaining, count - len(shown), omitted)
-    records = {fact["id"]: (fact, counts) for fact, counts in inputs}
+        count = _index(packet)["body"]["root"][0]
+        projection.alias(count)
+        if (type(packet["inputs"]) is not list or type(packet["hidden"]) is not list
+                or len(packet["inputs"]) > 1 or len(packet["hidden"]) > max(1, (count - 1).bit_length())):
+            raise ValueError("expected a single path for the first match")
+    view = Disclosure(packet, publisher)
+    body, chosen, visible = view.body, view.chosen, view.visible
+    count = body["root"][0]
+    requested = view.select(matches, jobs, first=first)
+    # Re-selection can only remove positions from a valid packet.
+    if len(requested["inputs"]) != len(chosen):
+        raise ValueError("selection differs from requested jobs or omits a required label")
+    records = {fact["id"]: (fact, counts) for fact, counts in packet["inputs"]}
     opened = {}
     for item in openings:
         key = projection.alias(item["index"])
@@ -198,9 +258,9 @@ def verify(packet, publisher, matches=(), jobs=(), openings=(), *, first=False):
         _, opened[key] = bundle.check_opening(item, body["manifestSha256"], body["originalSha256"], *records[key])
     result = dict(publisher=publisher, manifestSha256=body["manifestSha256"], reportSha256=body["reportSha256"],
                   historySha256=body["historySha256"], policy=body["policy"], revision=body["revision"],
-                  total=count, selected=len(shown), withheld=count - len(shown), sourceGaps=body["sourceGaps"],
-                  completeFor=[name for i, name in enumerate(LABELS) if not (1 << i) & omitted],
-                  publisherTotals=body["totals"], selectedTotals=visible, withheldViolations=remaining["violations"],
+                  total=count, selected=len(chosen), withheld=count - len(chosen), sourceGaps=body["sourceGaps"],
+                  completeFor=[name for i, name in enumerate(LABELS) if not (1 << i) & view.omitted],
+                  publisherTotals=body["totals"], selectedTotals=visible, withheldViolations=view.remaining["violations"],
                   fullReportChecked=False, sourceChecked=False,
                   opened=opened, rows=[row for _, row in chosen])
     if first:
@@ -230,8 +290,10 @@ def protect(result):
 def arguments(parser):
     parser.add_argument("file", type=Path, help="selection to verify or signed index for --package")
     parser.add_argument("--publisher", required=True, help="independently obtained publisher fingerprint")
-    parser.add_argument("--package", type=Path, help="audit this full package and extract a selection")
-    parser.add_argument("--out", type=Path, help="new selection file for --package, without private openings")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--package", type=Path, help="audit this full package and extract a selection")
+    source.add_argument("--combine", type=Path, action="append", help="include another selection from this index (repeatable)")
+    parser.add_argument("--out", type=Path, help="extract the requested subset to a new file without private openings")
     parser.add_argument("--first", action="store_true", help="only the earliest job matching any requested label in ID order")
     parser.add_argument("--match", choices=LABELS, action="append", default=[], help="match any of these labels (repeatable)")
     parser.add_argument("--job", action="append", default=[], help="also require this numbered job (repeatable)")
@@ -241,14 +303,17 @@ def arguments(parser):
 
 
 def run(args):
-    if bool(args.package) != bool(args.out):
-        raise ValueError("use --package and --out together")
+    if args.package and not args.out:
+        raise ValueError("--package requires --out")
     if args.out and args.protect and args.out.resolve() == args.protect.resolve():
         raise ValueError("the selection and patch need separate files")
     packet = bundle.read(args.file)
     if args.package:
         table = prepare(bundle.read(args.package), packet, args.publisher)
         packet = table.select(packet, args.match, args.job, first=args.first)
+    elif args.combine or args.out:
+        view = Disclosure(packet, args.publisher, (bundle.read(path) for path in args.combine or []))
+        packet = view.select(args.match, args.job, first=args.first)
     result = verify(packet, args.publisher, args.match, args.job,
                     [bundle.read(path) for path in args.open], first=args.first)
     result["fullReportChecked"] = bool(args.package)
