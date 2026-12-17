@@ -621,6 +621,8 @@ The [package writer](llm-dlc/tools/loop_review/bundle.py) signs a numbered impor
 With `pack --index`, the same import key also signs a [selection index](llm-dlc/tools/loop_review/sharing.md#index-and-selection-format).
 The [adapter](llm-dlc/tools/loop_review/selection.py) uses the [Rust index](engine/src/evidence.rs) or [source reader](llm-dlc/tools/loop_review/merkle.py) to check disclosed rows and the labels reported for hidden ranges.
 The [select command](llm-dlc/tools/loop_review/sharing.md#review-only-the-crossing-jobs) replays each disclosed decision and can return named exceptions for the full [proposal check](llm-dlc/tools/loop_review/edits.py).
+A [first-match query](llm-dlc/tools/loop_review/sharing.md#open-just-the-first-crossing) checks a single disclosed decision and the absence of the requested labels on its entire preceding prefix.
+The recipient chooses the query. Later hidden matches still count against disclosure coverage.
 Only a full replay audits hidden decisions and their classification.
 A [local promotion comparison](llm-dlc/tools/loop_review/published.py) can link the job and its queue history to an annotated tag’s tree.
 The [offline reader](llm-dlc/tools/loop_review/portable.py) verifies the import, openings and proposed exceptions.

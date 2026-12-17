@@ -255,12 +255,27 @@ impl Index {
     /// aligned subtrees. A failed probe halves the next stride, a successful
     /// one skips that entire block. No records are decoded or hashed here.
     pub fn common_prefix(&self, other: &Self) -> u64 {
-        let length = self.count().min(other.count());
+        self.prefix(self.count().min(other.count()), |start, size, node| {
+            node == other.subtree(start, size)
+        })
+    }
+
+    /// Select the first position carrying any requested label. An absent
+    /// match has a single hidden root, as in an ordinary empty selection.
+    pub fn first(&self, mask: u64) -> Result<Selection, Error> {
+        let end = self.prefix(self.count(), |_, _, node| mask & node.labels == 0);
+        let position = (end < self.count()).then_some(end);
+        self.select(0, position.as_slice())
+    }
+
+    // Accept aligned blocks from left to right. Both predicates are
+    // monotone: an accepted block has only accepted descendants.
+    fn prefix(&self, length: u64, accept: impl Fn(u64, u64, Node) -> bool) -> u64 {
         let mut start = 0;
         if length != 0 {
             for bit in (0..=length.ilog2()).rev() {
                 let size = 1u64 << bit;
-                if size <= length - start && self.subtree(start, size) == other.subtree(start, size) {
+                if size <= length - start && accept(start, size, self.subtree(start, size)) {
                     start += size;
                 }
             }
@@ -278,6 +293,27 @@ pub struct Boundary<'a> {
 }
 
 impl Root {
+    /// Verify exactly the earliest match, or its absence. Return *all*
+    /// omitted labels, including matches later in the same history.
+    pub fn verify_first(
+        &self, mask: u64, shown: &[(u64, Record)], hidden: &[Node],
+    ) -> Result<u64, Error> {
+        if shown.len() > 1 {
+            return Err(Error::Shape);
+        }
+        let omitted = self.verify(shown, hidden)?;
+        let complete = match shown.first() {
+            None => omitted & mask == 0,
+            Some((position, row)) => {
+                row.labels & mask != 0 && preceding(hidden, *position).iter().all(|n| n.labels & mask == 0)
+            }
+        };
+        if !complete {
+            return Err(Error::Mismatch);
+        }
+        Ok(omitted)
+    }
+
     fn before(&self, position: u64, proof: Boundary<'_>) -> Result<Option<Node>, Error> {
         if self.count == 0 || position > self.count {
             return Err(Error::Position);
@@ -290,10 +326,8 @@ impl Root {
         }
         let record = proof.record.ok_or(Error::Shape)?;
         self.verify(&[(position, record)], proof.hidden)?;
-        // Left siblings occur first, in descending order of span length,
-        // one for each set bit in the position. Fold from the right to
-        // recover the exact (possibly ragged) root of the preceding cut.
-        Ok(proof.hidden[..position.count_ones() as usize].iter().rev().copied()
+        // Fold from the right to recover the ragged root of the preceding cut.
+        Ok(preceding(proof.hidden, position).iter().rev().copied()
             .reduce(|right, left| join(left, right)))
     }
 
@@ -310,4 +344,10 @@ impl Root {
         }
         Ok(())
     }
+}
+
+// After verifying a single opening, left siblings occur first in descending
+// order of span length, one for each set bit in the position.
+fn preceding(hidden: &[Node], position: u64) -> &[Node] {
+    &hidden[..position.count_ones() as usize]
 }

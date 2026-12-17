@@ -90,7 +90,9 @@ def _coverage(totals, count, labels):
         raise ValueError("publisher counts disagree with signed coverage")
 
 
-def _request(count, matches, jobs):
+def _request(count, matches, jobs, first):
+    if first and (jobs or not matches):
+        raise ValueError("--first needs --match and cannot include named jobs")
     if not (matches or jobs) or len(set(matches)) != len(matches) or len(set(jobs)) != len(jobs):
         raise ValueError("choose at least one label or numbered job without duplicates")
     return sum(1 << LABELS.index(name) for name in matches), sorted(_position(job, count) for job in jobs)
@@ -104,9 +106,9 @@ class Index:
         self.tree = merkle.Index([_record(row) for row in self.rows])
         self.root = self.tree.select(0, [])[0]
 
-    def select(self, index, matches, jobs):
-        mask, positions = _request(len(self.rows), matches, jobs)
-        root, chosen, hidden = self.tree.select(mask, positions)
+    def select(self, index, matches, jobs, *, first=False):
+        mask, positions = _request(len(self.rows), matches, jobs, first)
+        root, chosen, hidden = self.tree.first(mask) if first else self.tree.select(mask, positions)
         if root != self.root or encode(root) != encode(index["body"]["root"]):
             raise ValueError("selection belongs to a different index")
         inputs = []
@@ -161,27 +163,32 @@ def _review(body, facts, inbox, policy):
     return files.review(history, body["historySha256"], dict(policy, keepJobs=keep))
 
 
-def verify(packet, publisher, matches=(), jobs=(), openings=()):
+def verify(packet, publisher, matches=(), jobs=(), openings=(), *, first=False):
     """Demand the recipient's own query. A different valid subset is insufficient."""
     if set(packet) != {"schema", "index", "inputs", "hidden"} or packet["schema"] != SELECTION:
         raise ValueError("expected signed review selection")
     body = _authenticate(packet["index"], publisher)
     count = body["root"][0]
-    mask, positions = _request(count, matches, jobs)
+    mask, positions = _request(count, matches, jobs, first)
     inputs, hidden = packet["inputs"], packet["hidden"]
     if type(hidden) is not list or type(inputs) is not list or len(hidden) + len(inputs) > count:
         raise ValueError("invalid selection size")
+    if first and (len(inputs) > 1 or len(hidden) > max(1, (count - 1).bit_length())):
+        raise ValueError("expected a single path for the first match")
     for node in hidden:
         _node(node)
     chosen, visible = _replay(body, inputs)
     shown = [[pos, *_record(row)] for pos, row in chosen]
-    omitted = merkle.verify(body["root"], shown, hidden)
+    if first:
+        omitted = merkle.verify_first(body["root"], mask, shown, hidden)
+    else:
+        omitted = merkle.verify(body["root"], shown, hidden)
+        required = set(positions)
+        if (mask & omitted or not required.issubset(pos for pos, _, _ in shown)
+                or any(pos not in required and not labels & mask for pos, labels, _ in shown)):
+            raise ValueError("selection differs from requested jobs or omits a required label")
     remaining = {key: n - visible[key] for key, n in body["totals"].items()}
     _coverage(remaining, count - len(shown), omitted)
-    required = set(positions)
-    if (mask & omitted or not required.issubset(pos for pos, _, _ in shown)
-            or any(pos not in required and not labels & mask for pos, labels, _ in shown)):
-        raise ValueError("selection differs from requested jobs or omits a required label")
     records = {fact["id"]: (fact, counts) for fact, counts in inputs}
     opened = {}
     for item in openings:
@@ -189,13 +196,16 @@ def verify(packet, publisher, matches=(), jobs=(), openings=()):
         if key not in records or key in opened:
             raise ValueError("opening outside selection or repeated")
         _, opened[key] = bundle.check_opening(item, body["manifestSha256"], body["originalSha256"], *records[key])
-    return dict(publisher=publisher, manifestSha256=body["manifestSha256"], reportSha256=body["reportSha256"],
-                historySha256=body["historySha256"], policy=body["policy"], revision=body["revision"],
-                total=count, selected=len(shown), withheld=count - len(shown), sourceGaps=body["sourceGaps"],
-                completeFor=[name for i, name in enumerate(LABELS) if not (1 << i) & omitted],
-                publisherTotals=body["totals"], selectedTotals=visible, withheldViolations=remaining["violations"],
-                fullReportChecked=False, sourceChecked=False,
-                opened=opened, rows=[row for _, row in chosen])
+    result = dict(publisher=publisher, manifestSha256=body["manifestSha256"], reportSha256=body["reportSha256"],
+                  historySha256=body["historySha256"], policy=body["policy"], revision=body["revision"],
+                  total=count, selected=len(shown), withheld=count - len(shown), sourceGaps=body["sourceGaps"],
+                  completeFor=[name for i, name in enumerate(LABELS) if not (1 << i) & omitted],
+                  publisherTotals=body["totals"], selectedTotals=visible, withheldViolations=remaining["violations"],
+                  fullReportChecked=False, sourceChecked=False,
+                  opened=opened, rows=[row for _, row in chosen])
+    if first:
+        result["firstFor"] = sorted(matches)
+    return result
 
 
 def protect(result):
@@ -222,7 +232,8 @@ def arguments(parser):
     parser.add_argument("--publisher", required=True, help="independently obtained publisher fingerprint")
     parser.add_argument("--package", type=Path, help="audit this full package and extract a selection")
     parser.add_argument("--out", type=Path, help="new selection file for --package, without private openings")
-    parser.add_argument("--match", choices=LABELS, action="append", default=[], help="require every match (union)")
+    parser.add_argument("--first", action="store_true", help="only the earliest job matching any requested label in ID order")
+    parser.add_argument("--match", choices=LABELS, action="append", default=[], help="match any of these labels (repeatable)")
     parser.add_argument("--job", action="append", default=[], help="also require this numbered job (repeatable)")
     parser.add_argument("--open", action="append", type=Path, default=[], help="verify a separate private opening")
     parser.add_argument("--protect", type=Path, help="return a diff --patch proposal protecting selected changes")
@@ -237,8 +248,9 @@ def run(args):
     packet = bundle.read(args.file)
     if args.package:
         table = prepare(bundle.read(args.package), packet, args.publisher)
-        packet = table.select(packet, args.match, args.job)
-    result = verify(packet, args.publisher, args.match, args.job, [bundle.read(path) for path in args.open])
+        packet = table.select(packet, args.match, args.job, first=args.first)
+    result = verify(packet, args.publisher, args.match, args.job,
+                    [bundle.read(path) for path in args.open], first=args.first)
     result["fullReportChecked"] = bool(args.package)
     patch = protect(result) if args.protect else None
     if args.out:
@@ -252,6 +264,8 @@ def run(args):
         print(f"Pinned publisher · {result['selected']} of {result['total']} decisions selected · "
               f"{result['withheld']} withheld · {result['sourceGaps']} source gaps · {len(result['opened'])} opened")
         print("Full import replayed." if args.package else "Selected decisions replayed. Hidden labels and totals are publisher claims.")
+        if args.first:
+            print("First matching job in ID order." if result["selected"] else "No matching label in the signed range.")
         for row in result["rows"]:
             print(row["id"], row["outcome"], row["reason"] or "unchanged")
     if result["publisherTotals"]["violations"]:

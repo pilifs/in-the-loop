@@ -458,6 +458,13 @@ def selections(path, index_path, pin):
         ("violation", lambda r: bool(r["violations"])),
     ):
         expected = [r for r in table.rows if matches(r)]
+        packet, issue = timed(lambda: table.select(index, [label], [], first=True), 31)
+        raw = encode(packet) + b"\n"
+        result, verify = timed(lambda: selection.verify(bundle.read(files.Embedded(raw)), pin, [label], first=True), 31)
+        if encode(result["rows"]) != encode(expected[:1]):
+            raise ValueError("first match differs from a full scan")
+        print("first", label, "bytes", len(raw), "proof_nodes", len(packet["hidden"]),
+              "select_ms", issue, "verify_ms", verify, "selection_sha256", digest(raw))
         packet, issue = timed(lambda: table.select(index, [label], []), 31)
         raw = encode(packet) + b"\n"
         result, verify = timed(lambda: selection.verify(bundle.read(files.Embedded(raw)), pin, [label]), 31)

@@ -123,6 +123,49 @@ class Selection(unittest.TestCase):
             self.assertEqual(selection.run(args), 1)
             self.assertIn("1 reported outside", err.getvalue())
 
+    def test_first_matching_job_excludes_a_later_genuine_opening_and_preserves_hidden_alerts(self):
+        _, package, _, index, pin = fixture()
+        table = selection.prepare(package, index, pin)
+        labels = ["unknown"]
+        first = table.select(index, labels, [], first=True)
+        result = selection.verify(first, pin, labels, first=True)
+        self.assertEqual(result["firstFor"], labels)
+        self.assertNotIn("unknown", result["completeFor"])
+        self.assertEqual([row["id"] for row in result["rows"]], ["job-000003"])
+        later = table.select(index, [], ["job-000005"])
+        both = table.select(index, labels, [])
+        other = table.select(index, [], ["job-000004"])
+        negative = table.select(index, ["unexpected"], [], first=True)
+        self.assertEqual(selection.verify(negative, pin, ["unexpected"], first=True)["selected"], 0)
+        self.assertEqual(len(negative["hidden"]), 1)
+        union = ["unknown", "crossing"]
+        earliest = table.select(index, union, [], first=True)
+        hit = selection.verify(earliest, pin, union, first=True)
+        self.assertEqual(hit["rows"][0]["id"], "job-000001")
+        self.assertEqual(hit["withheldViolations"], 1)
+        self.assertEqual(selection.protect(hit)["keepJobs"], ["job-000001", "job-000004"])
+        with self.assertRaises(ValueError):
+            selection.verify(first, pin, labels)
+        for matches, jobs in (([], []), (labels, ["job-000002"]), (labels * 2, [])):
+            with self.assertRaises(ValueError):
+                table.select(index, matches, jobs, first=True)
+        forged = deepcopy(first)
+        forged["hidden"][0][0] ^= 1
+
+        def check():
+            for candidate in (later, other, both, negative, forged):
+                with self.assertRaises(ValueError):
+                    selection.verify(candidate, pin, labels, first=True)
+            with self.assertRaises(ValueError):
+                selection.verify(first, pin, union, first=True)
+
+        check()
+        with patch.object(native, "library", return_value=None):
+            portable = selection.prepare(package, index, pin)
+            self.assertEqual(encode(portable.select(index, labels, [], first=True)), encode(first))
+            self.assertEqual(encode(selection.verify(first, pin, labels, first=True)), encode(result))
+            check()
+
     def test_each_ragged_boundary_agrees_with_the_source_only_reader(self):
         for count in (1, 2, 3, 5, 8, 17, 31, 32, 33, 127, 128, 129):
             rows = [[1 << (i % 64), digest(encode(i))] for i in range(count)]
@@ -130,6 +173,13 @@ class Selection(unittest.TestCase):
             with patch.object(native, "library", return_value=None):
                 portable = merkle.Index(rows)
             for mask in (0, 1, 1 << 63, 2**64 - 1):
+                head, chosen, proof = index.first(mask)
+                self.assertEqual((head, chosen, proof), tuple(portable.first(mask)))
+                self.assertEqual(chosen, [j for j, (labels, _) in enumerate(rows) if labels & mask][:1])
+                kept = [[j, *rows[j]] for j in chosen]
+                lost = merkle.verify_first(head, mask, kept, proof)
+                with patch.object(native, "library", return_value=None):
+                    self.assertEqual(merkle.verify_first(head, mask, kept, proof), lost)
                 answer = root, selected, hidden = index.select(mask, [count - 1])
                 self.assertEqual(answer, portable.select(mask, [count - 1]))
                 shown = [[pos, *rows[pos]] for pos in selected]

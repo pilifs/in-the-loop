@@ -21,20 +21,26 @@ fn decode((labels, hash): Pair) -> Option<Node> {
     Some(Node { labels, digest: digest(&hash)? })
 }
 
-pub fn select(index: &Index, mask: u64, positions: &[u64]) -> Option<Vec<u8>> {
+pub fn select(index: &Index, mask: u64, positions: Option<&[u64]>) -> Option<Vec<u8>> {
     let root = index.root().ok()?;
-    let selection = index.select(mask, positions).ok()?;
+    let selection = match positions {
+        Some(positions) => index.select(mask, positions),
+        None => index.first(mask),
+    }.ok()?;
     let hidden: Vec<_> = selection.hidden.into_iter().map(pair).collect();
     serde_json::to_vec(&((root.count, pair(root.node)), selection.positions, hidden)).ok()
 }
 
-pub fn verify(((count, head), records, proof): Proof) -> Option<u64> {
+pub fn verify(((count, head), records, proof): Proof, first: Option<u64>) -> Option<u64> {
     let root = Root { count, node: decode(head)? };
     let shown = records.into_iter().map(|(pos, labels, hash)| {
         Some((pos, Record { labels, digest: digest(&hash)? }))
     }).collect::<Option<Vec<_>>>()?;
     let hidden = proof.into_iter().map(decode).collect::<Option<Vec<_>>>()?;
-    root.verify(&shown, &hidden).ok()
+    match first {
+        Some(mask) => root.verify_first(mask, &shown, &hidden),
+        None => root.verify(&shown, &hidden),
+    }.ok()
 }
 
 pub type Side = ((u64, Pair), Option<Pair>, Vec<Pair>);

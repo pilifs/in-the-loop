@@ -90,6 +90,36 @@ The recipient verifies membership and coverage **under the publisher's labels**.
 Replaying hidden rows, checking omitted classifications or establishing the original report digest requires the full package.
 The index cannot establish that every real attempt was imported or that an outside worker acted.
 
+### Open just the first crossing
+
+A teammate can check where to begin without receiving later rows.
+The owner uses the same signed index and numbered package as above.
+
+```sh
+python3 "$tool" select "$out/index" --package "$out/numbered.loop" --publisher "$pin" \
+  --first --match crossing --out "$out/first"
+```
+
+The recipient checks this one file with a trusted reader and the independently obtained publisher fingerprint.
+
+```sh
+python3 "$out/reader.pyz" select "$out/first" --publisher "$pin" \
+  --first --match crossing --protect "$out/one-exception.json" --json
+```
+
+At 1.51× the first of five crossings is job 221 in job ID order.
+The proof authenticates that position and excludes a matching label on every earlier subtree.
+Job 222 also crossed. Its valid opening fails the first-match check.
+The returned exception protects only job 221. The owner can use the same `diff --patch` procedure to check the four remaining crossings.
+
+Repeat `--match` to choose the first position carrying **any** requested label.
+For instance, `--first --match open` finds job 149, the first changed worker request.
+A first-match query cannot include `--job`. When there is no match, the signed root alone covers the negative answer.
+The packet uses the ordinary selection format. A recipient asking for all matches still rejects a partial response.
+
+In the JSON result, `firstFor` records the requested labels. `completeFor` still requires all occurrences of a label to be visible.
+This check relies on the publisher's labels for hidden jobs. It does not establish wall-clock order or a new worker outcome.
+
 ### Index and selection format
 
 Both documents use the existing canonical JSON encoding and final LF.

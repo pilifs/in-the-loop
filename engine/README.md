@@ -771,6 +771,10 @@ The source reader finds the position by scanning leaves.
 
 The [evidence index](src/evidence.rs) takes ordered records, each with a 32-byte application commitment and up to 64 overlapping labels.
 A query returns every position matching any requested bit, any explicit positions and a shared Merkle proof.
+For [just the earliest match](../llm-dlc/tools/loop_review/sharing.md#open-just-the-first-crossing), `Index::first(mask)` uses the same aligned prefix search as `common_prefix`.
+It skips blocks whose combined labels exclude every requested bit and opens one position or none.
+`Root::verify_first` authenticates the opening and checks the labels on each preceding sibling.
+It returns all omitted labels, including later matches. The negative case requires the entire root to have no matching bit.
 A reader needs only the authenticated root, the disclosed records at their original positions and that proof.
 It can check which labels remain hidden and detect a missing match, including on an empty result.
 Two authenticated roots also admit a short consistency check across an append.

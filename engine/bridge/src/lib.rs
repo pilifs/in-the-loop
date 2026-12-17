@@ -129,6 +129,8 @@ enum Operation<'a> {
     Revisions(#[serde(borrow)] transfer::Pair<'a>),
     Evidence(u64, Vec<u64>),
     VerifyEvidence(evidence::Proof),
+    FirstEvidence(u64),
+    VerifyFirst(u64, evidence::Proof),
     CommonPrefix(u64),
     VerifyBoundary(u64, evidence::Side, evidence::Side),
     Exchange(exchange::Plan, exchange::State, exchange::Input),
@@ -186,7 +188,10 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
             return serde_json::to_vec(&index.common_prefix(other)).map_err(|_| Error::TooLarge);
         }
         (Prepared::Evidence(index), Operation::Evidence(mask, positions)) => {
-            return evidence::select(index, mask, &positions).ok_or(Error::Unknown(0));
+            return evidence::select(index, mask, Some(&positions)).ok_or(Error::Unknown(0));
+        }
+        (Prepared::Evidence(index), Operation::FirstEvidence(mask)) => {
+            return evidence::select(index, mask, None).ok_or(Error::Unknown(0));
         }
         (Prepared::Inbox(review), Operation::Inbox(packet)) => {
             return review.check(&packet).ok_or(Error::Unknown(0));
@@ -291,7 +296,8 @@ pub unsafe extern "C" fn itl_query_v1(
             Operation::VerifyBoundary(pos, left, right) => {
                 serde_json::to_vec(&evidence::boundary(pos, left, right)?).ok()
             }
-            Operation::VerifyEvidence(proof) => serde_json::to_vec(&evidence::verify(proof)?).ok(),
+            Operation::VerifyEvidence(proof) => serde_json::to_vec(&evidence::verify(proof, None)?).ok(),
+            Operation::VerifyFirst(mask, proof) => serde_json::to_vec(&evidence::verify(proof, Some(mask))?).ok(),
             Operation::Exchange(plan, state, input) => serde_json::to_vec(&plan.advance(state, input)).ok(),
             Operation::Bindings(expected, observed) => serde_json::to_vec(&bindings::check(&expected, &observed)).ok(),
             Operation::Baseline(rows, uses) => {

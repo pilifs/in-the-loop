@@ -68,6 +68,13 @@ class Index:
         visit(0, self.count)
         return [[self.count, self.levels[-1][0]], selected, hidden]
 
+    def first(self, mask):
+        """Select by original position. A negative result carries just the root."""
+        if self.table:
+            return self.table.query({"FirstEvidence": mask})
+        position = next((i for i, node in enumerate(self.levels[0]) if node[0] & mask), None)
+        return self.select(0, [] if position is None else [position])
+
     def common_prefix(self, other):
         """Return a record count, including when the shorter stream is a prefix."""
         if self.table:
@@ -102,6 +109,25 @@ def verify(root, shown, hidden):
 
     if rebuild(0, root[0]) != root[1] or current is not None or next(siblings, None) is not None:
         raise ValueError("selection differs from the evidence root")
+    return omitted
+
+
+def verify_first(root, mask, shown, hidden):
+    """Require one matching position with a clear prefix, or a clear root."""
+    if len(shown) > 1:
+        raise ValueError("expected at most one matching position")
+    if native.library():
+        try:
+            return native.query({"VerifyFirst": [mask, [root, shown, hidden]]})
+        except ValueError as exc:
+            raise ValueError("invalid path or selection is not the first match") from exc
+    omitted = verify(root, shown, hidden)
+    if shown:
+        position, labels, _ = shown[0]
+        if not labels & mask or any(n[0] & mask for n in hidden[:position.bit_count()]):
+            raise ValueError("selection is not the first match")
+    elif omitted & mask:
+        raise ValueError("selection omitted the first match")
     return omitted
 
 

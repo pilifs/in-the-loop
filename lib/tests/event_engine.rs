@@ -2881,3 +2881,35 @@ fn first_difference_proofs_cover_the_prefix_on_both_sides_of_every_cut() {
         }
     }
 }
+
+#[test]
+fn earliest_label_checks_the_entire_prefix_but_allows_hidden_matches_in_the_suffix() {
+    use evidence::{Error, Index, Record};
+    let mut index = Index::default();
+    let mut records = Vec::new();
+    assert!(index.first(1).is_err());
+    for i in 0..67u8 {
+        let record = Record { labels: (1 << (i % 9)) | if i > 42 { 1 << 63 } else { 0 }, digest: [i; 32] };
+        records.push(record);
+        index.push(record);
+        let root = index.root().unwrap();
+        for mask in [0, 1, 7, 256, 1024, 1 << 63, u64::MAX] {
+            let expected = records.iter().position(|r| r.labels & mask != 0);
+            let proof = index.first(mask).unwrap();
+            assert_eq!(proof.positions, expected.map(|n| n as u64).as_slice());
+            let shown = expected.map(|n| (n as u64, records[n]));
+            let omitted = records.iter().enumerate().filter(|(j, _)| Some(*j) != expected)
+                .fold(0, |labels, (_, r)| labels | r.labels);
+            assert_eq!(root.verify_first(mask, shown.as_slice(), &proof.hidden), Ok(omitted));
+            if expected.is_some() {
+                assert_eq!(root.verify_first(mask, &[], &[root.node]), Err(Error::Mismatch));
+            }
+        }
+        // Each leaf is genuine, yet only one of them is the earliest.
+        let path = index.select(0, &[i as u64]).unwrap();
+        let actual = [(i as u64, record)];
+        let accepted = root.verify_first(1, &actual, &path.hidden).is_ok();
+        assert_eq!(accepted, i == 0);
+        assert_eq!(root.verify_first(1, &[actual[0], actual[0]], &path.hidden), Err(Error::Shape));
+    }
+}
