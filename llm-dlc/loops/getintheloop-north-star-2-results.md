@@ -4,6 +4,29 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can every earlier cut travel with the last one?
+
+**A signed review and all 14 earlier prefixes took 8,441,728 bytes.**
+The final journal alone was 8,417,924 bytes. Saving 15 complete copies would take 126,091,112 bytes before compression.
+The [series](../../engine/README.md#keep-several-versions-without-replaying-the-earlier-ones) records an original file digest at each cut.
+Its reader can restore a selected cut using literal blocks without reconstructing earlier versions.
+
+| In-memory input | Expanded bytes | Series bytes | Write and pin | Open and check pin | Restore and check middle cut |
+|---|---:|---:|---:|---:|---:|
+| Two witnessed attempts, 15 cuts | 126,091,112 | 8,441,728 | 54.35 ms | 23.13 ms | 22.91 ms |
+| 128 generated records | 541,065,216 | 8,407,032 | 58.05 ms | 22.94 ms | 13.18 ms |
+
+The [example](../../engine/examples/series.rs) checked every original hash separately and audited the entire series outside the timed sections.
+Times are medians of three process medians on CPU 6 of the shared AMD Ryzen AI Max+ 395, rustc 1.99.1 release, seven trials after one warmup.
+The middle versions were 8,405,445 and 4,259,840 bytes. Maximum process RSS including inputs and audit was 52,144 and 36,080 KiB.
+These are local byte transfers without storage, compression, signature checks or decision replay.
+
+An initial design reused even identical nine-byte ticks as separate references at each cut.
+After 4,096 ticks that cost 67,289,101 bytes. Giving the stream consecutive literal positions reduced it to 249,856 bytes.
+The [tests](../../lib/tests/event_engine.rs) exercise this case, torn entries, false member digests under a new series pin and restart at hash block boundaries.
+An independent reader agreed on 4,944 generated cases, including 3,030 malformed series and 886 structurally readable series with a false member digest.
+A separate run recovered 8,000 mixed appends and replacements, including restarts. No archive contents or retention rules changed.
+
 ## Can a pinned prefix grow into a passing review?
 
 **The original Python interface accepted all 22 records of a review under the digest of just the first two.**

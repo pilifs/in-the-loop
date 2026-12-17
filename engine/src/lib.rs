@@ -22,6 +22,7 @@ pub mod journal;
 pub mod precedence;
 pub mod resources;
 pub mod revisions;
+pub mod series;
 pub mod stream;
 pub mod timeout;
 pub mod turns;

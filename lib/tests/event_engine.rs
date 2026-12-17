@@ -5573,3 +5573,112 @@ fn canonical_json_retains_integer_types_and_binary64_ties() {
         assert!(canonical::select(bad.as_bytes(), []).is_err(), "{bad}");
     }
 }
+
+#[test]
+fn a_growing_series_resumes_at_every_block_and_hash_boundary() {
+    use series::{Error, Series, Writer};
+    let mut writer = Writer::default();
+    let mut wire = Vec::new();
+    let mut file = Vec::new();
+    let mut cuts = Vec::new();
+    let mut work = 0;
+    for (i, n) in [0, 1, 54, 1, 7, 1, 0, 65, 511, 512, 513, 8192, 8193, 1].into_iter().enumerate() {
+        let addition = (0..n).map(|j| (j % 251) as u8).collect::<Vec<_>>();
+        let restored = (!wire.is_empty()).then(|| Series::open(&wire, sha256(&wire)).unwrap().resume().unwrap());
+        let (entry, part) = writer.advance(&addition).unwrap();
+        if let Some(mut next) = restored {
+            assert_eq!(next.advance(&addition).unwrap(), (entry, part.clone()));
+        }
+        file.extend(addition);
+        work += file.len() as u64;
+        wire.extend(part);
+        assert_eq!(entry, series::Entry { sha256: sha256(&file), bytes: file.len(), end: wire.len() });
+        cuts.push(entry);
+        let reader = Series::open(&wire, sha256(&wire)).unwrap();
+        assert_eq!(reader.entries(), cuts);
+        assert_eq!(reader.restore(i, entry.sha256, file.len()), Ok(file.clone()));
+        assert_eq!(reader.restore(i, [0; 32], file.len()), Err(Error::Member(i)));
+        assert_eq!(reader.restore(i + 1, entry.sha256, file.len()), Err(Error::Missing));
+    }
+    let mut tick = Writer::default();
+    for _ in 0..4096 {
+        let (_, frame) = tick.advance(b"tick").unwrap();
+        assert_eq!(frame.len(), 56);
+    }
+    let all = Series::open(&wire, sha256(&wire)).unwrap();
+    assert_eq!(all.audit(work - 1), Err(Error::Limit));
+    assert_eq!(all.audit(work), Ok(()));
+    let last = cuts.len() - 1;
+    assert_eq!(all.restore(last, sha256(&file), file.len() - 1), Err(Error::Limit));
+    for (i, entry) in cuts.iter().enumerate() {
+        assert_eq!(all.restore(i, entry.sha256, entry.bytes).unwrap(), file[..entry.bytes]);
+    }
+}
+
+#[test]
+fn series_resynchronises_after_insertions_and_can_branch_without_the_previous_member() {
+    use series::{Error, Series, Writer};
+    let mut x = 1u64;
+    let source: Vec<u8> = (0..131072).map(|_| {
+        x = x.wrapping_mul(6364136223846793005).wrapping_add(1);
+        (x >> 56) as u8
+    }).collect();
+    let shifted = [&source[..213], b"insert", &source[213..]].concat();
+    let mut writer = Writer::default();
+    let (_, mut wire) = writer.push(&source).unwrap();
+    let (_, next) = writer.push(&shifted).unwrap();
+    assert!(next.len() < source.len() / 4);
+    wire.extend(next);
+    let (_, same) = writer.push(&source).unwrap();
+    assert_eq!(same.len(), 48); // header and a single run
+    wire.extend(same);
+    let pin = sha256(&wire);
+    let all = Series::open(&wire, pin).unwrap();
+    let original = all.restore(0, sha256(&source), source.len()).unwrap();
+    assert_eq!(original, source);
+    assert_eq!(all.restore(1, sha256(&shifted), shifted.len()), Ok(shifted));
+    assert_eq!(all.audit(u64::MAX), Ok(()));
+
+    // A fresh outer pin cannot repair a false member claim. Only the two
+    // other positions can still be read under their independent pins.
+    wire[8] ^= 1;
+    assert_eq!(Series::open(&wire, pin).err(), Some(Error::Pin));
+    let changed = Series::open(&wire, sha256(&wire)).unwrap();
+    assert_eq!(changed.audit(u64::MAX), Err(Error::Member(0)));
+    assert_eq!(changed.restore(0, changed.entries()[0].sha256, source.len()), Err(Error::Member(0)));
+    assert_eq!(changed.restore(2, sha256(&source), source.len()), Ok(source));
+    *wire.last_mut().unwrap() ^= 0x80;
+    assert_eq!(Series::open(&wire, sha256(&wire)).err(), Some(Error::Format));
+}
+
+#[test]
+fn series_refuses_torn_members_and_impossible_block_ranges_even_when_repinned() {
+    use series::{Error, Series, Writer};
+    let mut writer = Writer::default();
+    let (_, mut wire) = writer.push(b"abc").unwrap();
+    let (_, tail) = writer.advance(b"").unwrap();
+    let cut = wire.len();
+    wire.extend(tail);
+    let check = |raw: &[u8]| Series::open(raw, sha256(raw)).err();
+    for end in 0..wire.len() {
+        if end != cut {
+            assert!(check(&wire[..end]).is_some());
+        }
+    }
+    // An empty append still creates a new cut with its own commitment.
+    let reader = Series::open(&wire, sha256(&wire)).unwrap();
+    assert_eq!(reader.restore(1, sha256(b"abc"), 3).unwrap(), b"abc");
+    for (start, value) in [(48, 0u32), (48, 8193), (cut + 40, 0x80000000),
+                           (cut + 40, 0x80000002), (cut + 44, 1), (cut + 44, u32::MAX)] {
+        let mut bad = wire.clone();
+        bad[start..start + 4].copy_from_slice(&value.to_le_bytes());
+        assert_eq!(check(&bad), Some(Error::Format));
+    }
+    let mut bad = wire.clone();
+    bad[40] = 4; // short literal before the member's end
+    assert_eq!(check(&bad), Some(Error::Format));
+    bad[40..48].fill(255);
+    assert_eq!(check(&bad), Some(Error::Limit));
+    wire[cut + 1] ^= 1;
+    assert!(matches!(Series::open(&wire, sha256(&wire)).unwrap().resume(), Err(Error::Member(1))));
+}

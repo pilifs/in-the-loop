@@ -32,25 +32,60 @@ pub(crate) fn hex(bytes: [u8; 32]) -> String {
     result
 }
 
+/// A resumable digest. Finishing a prefix leaves the next byte position
+/// unchanged, including a partially filled compression block.
+#[derive(Clone)]
+pub(crate) struct Sha256 {
+    state: [u32; 8],
+    processed: u64,
+    buffer: [u8; 64],
+    used: usize,
+}
+
+impl Default for Sha256 {
+    fn default() -> Self {
+        Self { state: INITIAL, processed: 0, buffer: [0; 64], used: 0 }
+    }
+}
+
+impl Sha256 {
+    pub(crate) fn update(&mut self, mut bytes: &[u8]) {
+        if self.used != 0 {
+            let n = bytes.len().min(64 - self.used);
+            self.buffer[self.used..self.used + n].copy_from_slice(&bytes[..n]);
+            self.used += n;
+            if self.used < 64 {
+                return;
+            }
+            compress(&mut self.state, &self.buffer);
+            self.processed = self.processed.wrapping_add(64);
+            bytes = &bytes[n..];
+        }
+        let mut chunks = bytes.chunks_exact(64);
+        for block in &mut chunks {
+            compress(&mut self.state, block);
+            self.processed = self.processed.wrapping_add(64);
+        }
+        let tail = chunks.remainder();
+        self.buffer[..tail.len()].copy_from_slice(tail);
+        self.used = tail.len();
+    }
+
+    pub(crate) fn finish(&self) -> [u8; 32] {
+        finish(self.state, self.processed, &self.buffer[..self.used])
+    }
+}
+
 /// Hash an open resource with bounded memory, including on short reads.
 pub(crate) fn sha256_reader(mut reader: impl std::io::Read) -> std::io::Result<String> {
-    let mut state = INITIAL;
+    let mut hash = Sha256::default();
     let mut buffer = [0u8; 16 * 1024];
-    let mut used = 0;
-    let mut processed = 0u64;
     loop {
-        match reader.read(&mut buffer[used..]) {
-            Ok(0) => return Ok(hex(finish(state, processed, &buffer[..used]))),
-            Ok(n) => used += n,
+        match reader.read(&mut buffer) {
+            Ok(0) => return Ok(hex(hash.finish())),
+            Ok(n) => hash.update(&buffer[..n]),
             Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
             Err(error) => return Err(error),
-        }
-        if used == buffer.len() {
-            for block in buffer.chunks_exact(64) {
-                compress(&mut state, block);
-            }
-            processed = processed.wrapping_add(used as u64);
-            used = 0;
         }
     }
 }

@@ -289,6 +289,10 @@ An opt-in [segmented store](engine/src/journal/segments.rs) holds one directory 
 The host retains the generation pin separately from the event head. [Activation](engine/README.md#bound-writable-restart-by-rotating-segments) switches the selector only after the tracked checkpoint and next segment are durable.
 Restart checks the pinned active generation and its suffix. A full audit follows the earlier segments and replays the original journal independent of the snapshots.
 It can resolve one uncertain append after the requested head with the same checks as full recovery.
+A [version series](engine/README.md#keep-several-versions-without-replaying-the-earlier-ones) transfers exact files and cuts of growing streams.
+The [writer](engine/src/series.rs) reuses identical blocks across versions and continues the [digest](lib/src/digest.rs) on suffixes.
+The reader checks the pinned transport, validates every range and restores a requested version directly from literals under its own digest.
+A separate audit checks all member hashes. The journal and witness readers still own sequence, signatures and replay.
 The [writer handoff](engine/src/journal/handoff.rs) recovers a separate ownership generation even when its last grant reply was lost.
 The host saves one record across restarts and supplies a fenced read and an exclusive conditional swap.
 Only the connection winning that swap can append, subject to the store checking its generation on every write.

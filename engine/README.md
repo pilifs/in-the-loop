@@ -1288,6 +1288,57 @@ Both print the digest of the same ordered summaries. Import and the native reade
 
 To measure a prepared batch, call `Sweep.compare` repeatedly with complete policies. The command additionally checks a sample by full replay and hashes the complete comparison.
 
+### Keep several versions without replaying the earlier ones
+
+The [series writer](src/series.rs) stores original bytes, including signatures, delimiters and exact number spellings.
+Use `push(file)` for an independent file or a new branch. Its content-defined boundaries can find identical blocks after an insertion.
+Use `advance(suffix)` for the bytes since the last cut. It continues the incremental digest and stores the new bytes in consecutive blocks.
+A stream started with `advance` needs at most one range to describe the entire prefix, even for a million identical bytes.
+Alternating the operations retains the last whole file's run list until the next `push`.
+The writer keeps a dictionary of distinct literal bytes. No registry, filesystem or application types are required.
+
+```rust
+use itl_engine::{series::{Series, Writer}, sha256};
+
+let mut writer = Writer::default();
+let (first, mut bytes) = writer.advance(b"start\n").unwrap();
+let (last, extra) = writer.advance(b"finish\n").unwrap();
+bytes.extend(extra);
+let pin = sha256(&bytes); // send this pin independently
+let series = Series::open(&bytes, pin).unwrap();
+assert_eq!(series.restore(0, first.sha256, 64).unwrap(), b"start\n");
+assert_eq!(series.restore(1, last.sha256, 64).unwrap(), b"start\nfinish\n");
+series.audit(64).unwrap();
+```
+
+The writer returns each new fragment once. Retain an independent pin after persisting complete fragments.
+After losing an append, reopen the pinned prefix and call `resume()` to recheck the last member and rebuild the dictionary.
+Never infer a committed boundary from EOF. A shorter series can itself be well formed.
+Opening checks the entire transport hash and framing, with work proportional to the encoded size.
+Restoring checks the position, size limit and requested member digest. It walks literal slices directly.
+Audit checks all recorded digests in order and charges each member's expanded length against the caller's byte budget.
+The series has no filenames, permissions, issuer, chronology or disclosure policy. Share only when every member may travel together.
+
+#### ITLSER01 format
+
+* Eight ASCII magic bytes `ITLSER01`, then 1 to 65,536 members up to EOF. All integers are unsigned little endian.
+* A member starts with 32 raw SHA-256 bytes for the complete original file and a 64-bit expanded byte count, at most 256 MiB.
+  Instructions follow until exactly that many bytes are accounted for. Empty members have no instructions.
+* A 32-bit instruction from 1 through 8,192 stores that many literal bytes and adds them as one block to the series dictionary in encounter order.
+  A literal shorter than 512 bytes must finish its member.
+  The dictionary has at most 2³¹ − 1 blocks. Duplicates occupy distinct positions.
+* A 32-bit instruction with its high bit set has a positive count in its low 31 bits. The next 32 bits give the first zero-based dictionary position.
+  Copy that many consecutive, already defined blocks. They can include literals earlier in this member. Copies add no dictionary entries.
+  Reject any other instruction, out-of-range reference, overrun, partial member or trailing data.
+
+The chunker only affects transfer size. Readers need no chunking heuristics to verify any writer's bytes.
+The [example](examples/series.rs) measures 128 generated cuts or one cut per LF in an optional small local input.
+It checks every cut against a separate full hash and audits all members outside the timed section.
+
+```sh
+cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example series
+```
+
 ### Borrow exact fields from canonical records
 
 [canonical::select](src/canonical.rs) checks one compact JSON value and returns views into the original input.
