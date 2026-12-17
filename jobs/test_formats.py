@@ -10,12 +10,15 @@ runs tests is held to evidence of them; a required output that is missing leaves
 exited with; and a verification job that ran exactly as expected may have refuted its claim.
 """
 
+import contextlib
+import io
 import json
 import os
 import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -263,6 +266,52 @@ class AVerificationJobOfTheSecondFormat(SecondFormat):
         self.assertFalse((self.repo.dir / "verification/.state/results" / job_id).exists())
         status = self.repo.pipeline("status", "--rev", "HEAD").stdout
         self.assertIn("its workload 'no_such_adapter' has no adapter in this checkout", status)
+
+
+class Submission(unittest.TestCase):
+    def test_readiness_is_published_only_after_the_entire_submission_is_accepted(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(pipeline, "ROOT", root))
+        self.enterContext(patch.object(pipeline, "offline", return_value={"enforced": True}))
+        self.enterContext(patch.dict(os.environ, {"VERIFY_MACHINE_CONFIG": ""}, clear=True))
+        self.enterContext(contextlib.redirect_stdout(io.StringIO()))
+        request = {"schema": pipeline.readiness.OPERATION, "describes": {"project": "org/repo"},
+                   "level": "builds", "base": {"path": str(root)}, "task": {"steps": [{"run": "true"}]}}
+        op = root / "operation.json"
+        op.write_text(json.dumps(request))
+        later = root / "another.json"
+        later.write_text("{}")
+        args = ["submit", "--title", "Prepared task", "--description", DESCRIPTION, "--purpose", "build",
+                "--needs-readiness", str(op)]
+        folder = root / pipeline.readiness.FOLDER
+        for invalid, reason in [(["--run", "true", "--network", "host"], "prepared inputs alone"),
+                                (["--tests", "1"], "there are none"),
+                                (["--run", "true", "--needs-readiness", str(later)], "not an operation")]:
+            for mode in ([], ["--dry-run"]):
+                with self.assertRaisesRegex(SystemExit, reason):
+                    pipeline.main(args + invalid + mode)
+                self.assertEqual(list(folder.glob("*.json")), [])
+                self.assertEqual(pipeline.layout.jobs(root), {})
+
+        # The same operation can be requested twice with different descriptive metadata.
+        later.write_text(json.dumps({**request, "consumer": "another"}))
+        valid = args + ["--run", "true", "--needs-readiness", str(later)]
+        self.assertEqual(pipeline.main(valid + ["--dry-run"]), 0)
+        self.assertFalse(folder.exists())
+        self.assertEqual(pipeline.layout.jobs(root), {})
+        self.assertEqual(pipeline.main(valid), 0)
+        [saved] = folder.glob("*.json")
+        self.assertEqual(json.loads(saved.read_text()), request)
+        [job] = pipeline.layout.jobs(root).values()
+        self.assertEqual(json.loads(job.read_text())["needs"], [{"readiness": saved.stem}])
+        # A valid new operation must also wait for the existing job ID check.
+        later.write_text(json.dumps({**request, "describes": {"project": "org/other"}}))
+        original = job.read_bytes()
+        for mode in ([], ["--dry-run"]):
+            with self.assertRaisesRegex(SystemExit, "exists"):
+                pipeline.main(["submit", "--from-file", str(job), "--needs-readiness", str(later), *mode])
+            self.assertEqual(list(folder.glob("*.json")), [saved])
+            self.assertEqual(job.read_bytes(), original)
 
 
 class Prerequisites(SecondFormat):

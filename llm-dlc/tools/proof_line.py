@@ -23,6 +23,7 @@ import dead_letter
 import families
 import proving
 import rounds
+import project_pr
 import project_routing
 import run_common
 import worker_view
@@ -206,7 +207,25 @@ def cases_in_flight(data, member=None):
 
 
 def group(directory):
-    return "/".join(directory.split("/")[2:4])
+    """Older replays have only a case path. Locate the project root even under a loop prefix."""
+    parts = Path(directory).parts
+    for i, part in enumerate(parts[:-2]):
+        if part == "projects" and i and parts[i - 1] in ("verification", "java-verification", "java-formal-verification"):
+            return "/".join(parts[i + 1:i + 3]).lower()
+    return str(directory)  # An opaque case or whole-brief phase is its own group.
+
+
+def project_id(root, directory, pair=None):
+    """Share generation slots across all PRs and assessments of the pinned upstream repository."""
+    try:
+        if pair is None:
+            pair = json.loads((root / directory / "comparison.json").read_bytes())
+        owner, repo, _ = project_pr.identity(pair["url"])
+        return f"{owner}/{repo}"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        # Legacy rows and incomplete comparisons still participate in scheduling. The existing gates
+        # decide whether an actual comparison can launch.
+        return group(directory)
 
 
 def prefix(entries, member=None):
@@ -261,6 +280,9 @@ def choose(rows, policy, ledger, held=False, usage=None, in_flight=None):
     """Select one boundary at a time. Counts active controllers once, including starters awaiting recovery. USAGE
     gives the starts and cents that count against the limits (for a row's batch when the limits are per batch);
     IN_FLIGHT is how many cases are open, for the cap on them."""
+    if held:
+        # Observing a held queue must not change which side of the high/low watermark it resumes on.
+        return None, "queue held"
     usage = usage or (lambda row=None: (ledger.get("starts", 0), sum(ledger.get("charges", {}).values())))
     live = [r for r in rows if r.get("active")]
     active = Counter(r["stage"] for r in live)
@@ -274,8 +296,6 @@ def choose(rows, policy, ledger, held=False, usage=None, in_flight=None):
     elif depth <= policy["low"]:
         paused = False
     ledger.update(paused=paused, ready=len(ready), ahead=depth)
-    if held:
-        return None, "queue held"
     if len(live) >= policy["sessions"]:
         return None, "session capacity"
     per_batch = policy.get("limitScope") == "batch"
@@ -298,7 +318,10 @@ def choose(rows, policy, ledger, held=False, usage=None, in_flight=None):
         mode = "serial"
     if mode == "serial" and live:
         return None, "serial controller in use"
-    share = Counter(group(r["case"]) for r in ahead)
+    def project(row):
+        return row.get("projectId") or group(row["case"])
+
+    share = Counter(project(r) for r in ahead)
     candidates, capped, spent_out = [], False, None
     for r in rows:
         stage = r["stage"]
@@ -322,7 +345,7 @@ def choose(rows, policy, ledger, held=False, usage=None, in_flight=None):
                 continue
         if mode == "serial" and r["case"] != rows[0]["case"]:
             continue
-        if stage == "generate" and (paused or share[group(r["case"])] >= policy["projectShare"]):
+        if stage == "generate" and (paused or share[project(r)] >= policy["projectShare"]):
             continue
         if stage == "setup" and not r.get("unblocks") and len(ready) >= policy["high"]:
             continue
@@ -494,6 +517,7 @@ def snapshot(root, rows, run_state, steps, settings, now, awaited=None, phase=No
         if edge == "start" and not why and awaited:
             # Not a slot it holds and not a start: the entries behind it stay eligible (choose skips a row with a reason).
             why = awaited(entry)
+        pair = None
         if stage == "generate" and edge == "start" and not why and entry.get("project"):
             pair_path = root / entry["project"] / "comparison.json"
             if pair_path.is_file():
@@ -519,6 +543,7 @@ def snapshot(root, rows, run_state, steps, settings, now, awaited=None, phase=No
             except (KeyError, OSError, ValueError) as exc:
                 why, blocker = f"intake {stage} effort decision withheld: {exc}", "handoff"
         work.append(dict(case=entry["project"], name=entry["name"], stage=stage, age=entry.get("readySince") or entry.get("added") or str(i),
+                         projectId=project_id(root, entry["project"], pair),
                          active=active, why=why, run=run, state=current, due=due, blocker=blocker,
                          waiting=stands == "waiting", resume=stands in ("resume", "owner-continue"),
                          ownerContinue=stands == "owner-continue", attention=stands == "attention",

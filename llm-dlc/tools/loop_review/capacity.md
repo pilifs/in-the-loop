@@ -239,6 +239,8 @@ A second projection recognizes the existing clock and reservation rules across c
 Its reference is the same program at `82e11cf38f12` with the bodies of `submitted_by`, `submitting_run` and `setup_submission` excluded.
 Their headers and all admission logic remain in scope.
 The projection also permits the plain `submission_turn` helper and changes to the literal help text of `--session` and `--from-file`.
+The reader also recognizes the reviewed submission change that validates readiness operations before writing.
+Only the body of `cmd_submit` changed from `bf6f7667`. Both projections still bind that body.
 These exclusions apply only to recognition of the rules. The exact inventory still covers the job writer and its schemas.
 A loadable workload whose module name starts with `test_` leaves that revision unverified because the runner excludes those files from its digest.
 An unsupported combination remains unverified. A detached reader can repeat the decisions but cannot check the source tree.

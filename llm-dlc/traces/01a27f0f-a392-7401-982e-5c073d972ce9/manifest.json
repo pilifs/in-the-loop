@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T13:50:37.001Z",
-  "ended": "2026-12-17T14:37:53.821Z",
-  "duration_seconds": 89237,
+  "ended": "2026-12-17T23:48:38.355Z",
+  "duration_seconds": 122281,
   "stats": {
-    "turns": 4,
-    "api_calls": 291,
-    "tool_calls": 487,
-    "tool_errors": 15,
-    "compactions": 1,
+    "turns": 5,
+    "api_calls": 421,
+    "tool_calls": 721,
+    "tool_errors": 16,
+    "compactions": 2,
     "peak_context_tokens": 273871,
     "usage": {
-      "input_tokens": 774873,
-      "output_tokens": 113186,
-      "cache_read_input_tokens": 48226336,
+      "input_tokens": 1267340,
+      "output_tokens": 159812,
+      "cache_read_input_tokens": 68868374,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 241,
-    "Bash": 223,
-    "followup_task": 14,
-    "send_message": 4,
+    "exec": 355,
+    "Bash": 334,
+    "followup_task": 19,
+    "send_message": 7,
     "spawn_agent": 3,
-    "list_agents": 1,
+    "list_agents": 2,
     "send_message_to_user_async": 1
   },
   "files_touched": [],
@@ -56,24 +56,38 @@
     {
       "index": 1,
       "started": "2026-12-17T13:47:26.862Z",
-      "ended": "2026-12-17T14:37:53.821Z",
+      "ended": "2026-12-17T23:12:40.831Z",
       "turns": 1,
-      "api_calls": 145,
+      "api_calls": 150,
       "usage": {
-        "input_tokens": 269359,
-        "output_tokens": 54248,
-        "cache_read_input_tokens": 24697041,
+        "input_tokens": 533581,
+        "output_tokens": 57729,
+        "cache_read_input_tokens": 25781587,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 267603
+      "peak_context_tokens": 270848
+    },
+    {
+      "index": 2,
+      "started": "2026-12-17T23:12:40.837Z",
+      "ended": "2026-12-17T23:48:38.355Z",
+      "turns": 1,
+      "api_calls": 125,
+      "usage": {
+        "input_tokens": 228245,
+        "output_tokens": 43145,
+        "cache_read_input_tokens": 19557492,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 231280
     }
   ],
   "log": {
-    "sha256": "d0dd0e44fc74fc282c83369abf6cbb6c69880836f7cde4251c9a2189f04feb4a",
-    "bytes": 4188329,
-    "lines": 2447,
+    "sha256": "428225980c16398568710bc613f310fe4f33b966d1bd74d635ffa4da9ea9a11b",
+    "bytes": 6089743,
+    "lines": 3489,
     "gzip_bytes": null,
-    "cutId": "3ead42db9fa7e346f92a303cda4777e62fa647b62a3e78e5679e91332c5fa795",
+    "cutId": "bfe30d1ab95e226320c687ee697f47f744d8761fc092463c376b650e30c76d99",
     "generation": 1,
     "stream": "01a27f0f-a392-7401-982e-5c073d972ce9"
   },
@@ -126,6 +140,14 @@
       "summary": "Keep engine test coverage across sparse inventory renders",
       "body": "A running pre-split renderer supplied only the verifier Rust files and erased the engine rows after landing. Carry the same revision's engine test names, calls and ignore declarations across that partial input. Complete renders supply the manifests and take removals from source. Both paths now produce identical inventory bytes with all 174 engine tests.\n\nThe inventory lint passed. All 184 selected suites passed, including one verified retry of the Antigravity loop stand-in.",
       "log_sha256": "d0dd0e44fc74fc282c83369abf6cbb6c69880836f7cde4251c9a2189f04feb4a"
+    },
+    {
+      "change_id": "nrqzrwysmpqqqwqzpsovyvyksvrmrvyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep Java admission stable across moves and validate requests before writing",
+      "body": "Resolve generation shares from each comparison's repository identity and retain a path resolver for legacy rows. Held polls now leave the watermark alone. Validate single submissions before publishing readiness operations and retain the original runner clock contract under a second checked fingerprint. Verified prefix and held polls, rejected requests, dry runs and both inventory readers. The combined changed-test selection passed 3,683 tests with no skips or retries.",
+      "log_sha256": "428225980c16398568710bc613f310fe4f33b966d1bd74d635ffa4da9ea9a11b"
     }
   ],
   "logs": {
@@ -180,6 +202,15 @@
       "lines": 2447,
       "gzip_bytes": null,
       "cutId": "3ead42db9fa7e346f92a303cda4777e62fa647b62a3e78e5679e91332c5fa795",
+      "stream": "01a27f0f-a392-7401-982e-5c073d972ce9",
+      "generation": 1
+    },
+    "428225980c16398568710bc613f310fe4f33b966d1bd74d635ffa4da9ea9a11b": {
+      "url": null,
+      "bytes": 6089743,
+      "lines": 3489,
+      "gzip_bytes": null,
+      "cutId": "bfe30d1ab95e226320c687ee697f47f744d8761fc092463c376b650e30c76d99",
       "stream": "01a27f0f-a392-7401-982e-5c073d972ce9",
       "generation": 1
     }

@@ -54,9 +54,14 @@ class RunnerInventory(unittest.TestCase):
         source = files["jobs/pipeline.py"]
         changed = source.replace(b"if self.decision or self.policy.truncated:", b"if self.decision:")
         self.assertNotEqual(changed, source)
-        tree = Tree({FIRST: files, SECOND: dict(files, **{"jobs/pipeline.py": changed})})
-        time = audit_capture.runner_versions(tree, [FIRST, SECOND])
-        capacity = capacity_versions.read(tree, [FIRST, SECOND])
+        submission = source.replace(b"operations.setdefault(key, operation)", b"operations.clear()")
+        self.assertNotEqual(submission, source)
+        tree = Tree({FIRST: files, SECOND: dict(files, **{"jobs/pipeline.py": changed}),
+                     THIRD: dict(files, **{"jobs/pipeline.py": submission})})
+        time = audit_capture.runner_versions(tree, [FIRST, SECOND, THIRD])
+        capacity = capacity_versions.read(tree, [FIRST, SECOND, THIRD])
+        self.assertNotIn("contractSha256", time[THIRD])
+        self.assertIsNone(capacity[THIRD]["gate"])
         self.assertEqual(time[FIRST]["contractSha256"], rules.CLOCK_CONTRACT)
         self.assertEqual(capacity[FIRST]["contractSha256"], rules.CLOCK_CONTRACT)
         self.assertEqual(time[FIRST]["caller"], digest(source))

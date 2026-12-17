@@ -23,6 +23,43 @@ import immutable
 
 
 class Admission(unittest.TestCase):
+    def test_generation_share_follows_the_pinned_repository_across_case_moves(self):
+        policy = line.configured({"projectShare": 1})
+        # A setup in repo1 occupies its share. The older waiting PR is in that same repository.
+        for prefix in ("", "loops/java-verification/", "loops/java-formal-verification/"):
+            rows = [dict(case=f"{prefix}verification/projects/org/{repo}/{i}/pair", name=repo,
+                         age=i, stage="setup" if i == 1 else "generate", active=i == 1)
+                    for i, repo in enumerate(("repo1", "repo1", "repo2"), 1)]
+            self.assertEqual(line.choose(rows, policy, {})[0]["name"], "repo2")
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        entries = []
+        for i, repo in enumerate(("Repo1", "repo1", "repo2"), 1):
+            case = f"relocated/cases/{i}"
+            (root / case).mkdir(parents=True)
+            (root / case / "comparison.json").write_text(json.dumps({"url": f"https://github.com/Org/{repo}/pull/{i}"}))
+            entries.append(dict(project=case, name=repo, done=[], runs={"setup": "running"} if i == 1 else {}))
+        work, _ = line.snapshot(root, entries, lambda *_: "running",
+                                lambda entry: ["setup-land" if entry["runs"] else "generate-start"],
+                                lambda entry: entry, lambda: "")
+        self.assertEqual([r["projectId"] for r in work], ["org/repo1", "org/repo1", "org/repo2"])
+        self.assertEqual(line.choose(work, policy, {})[0]["name"], "repo2")
+
+    def test_polling_a_held_queue_does_not_move_the_generation_watermark(self):
+        policy = line.configured({"high": 2, "low": 0})
+        rows = [dict(case=f"verification/projects/org/repo{i}/1/pair", name=f"repo{i}", age=i,
+                     stage="setup" if i < 3 else "generate", active=i < 3) for i in (1, 2, 3)]
+        # During a hold the depth reaches the high watermark, then falls between the two watermarks.
+        ledger = {}
+        self.assertEqual(line.choose(rows, policy, ledger, held=True), (None, "queue held"))
+        self.assertEqual(ledger, {})
+        self.assertEqual(line.choose(rows[1:], policy, ledger)[0]["name"], "repo3")
+        # Likewise an empty poll cannot release an existing pause.
+        line.choose(rows, policy, ledger)
+        self.assertTrue(ledger["paused"])
+        line.choose([], policy, ledger, held=True)
+        self.assertIsNone(line.choose(rows[1:], policy, ledger)[0])
+
     def test_fixed_budget_has_the_same_three_results_and_one_case_drains_alone(self):
         result = replay.compare(replay.fixture(), "ticks")
         serial, pipeline = result["serial"], result["pipeline"]

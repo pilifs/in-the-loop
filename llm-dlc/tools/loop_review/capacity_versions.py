@@ -175,7 +175,12 @@ _CONTRACTS = {
 
 # The CLOCK_CONTRACT program, with only submitter metadata factored out.
 # This recognizes the same review interface across job provenance changes.
-_CLOCK_SCOPE = "f3db8225ceaa3ec739d83fe00d6759335f1069d7da98a17b5baf89c896bfa8b9"
+# Keep the submission command itself pinned. The second program differs
+# from bf6f7667 only inside cmd_submit (validate before publishing readiness).
+_CLOCK_SCOPES = {
+    "f3db8225ceaa3ec739d83fe00d6759335f1069d7da98a17b5baf89c896bfa8b9",
+    "36f4dcc8f6580e9f1d18898ec1dcbc7f45145191e2d21b54e6868f8f1c9607d9",
+}
 
 
 def _contract(files):
@@ -189,7 +194,7 @@ def _contract(files):
     original = _signature(files, _program(raw, program))
     if original is None or original in _CONTRACTS:
         return original
-    if _signature(files, _program(raw, program, exclude_submission=True)) == _CLOCK_SCOPE:
+    if _signature(files, _program(raw, program, exclude_submission=True)) in _CLOCK_SCOPES:
         return CLOCK_CONTRACT
     return original
 

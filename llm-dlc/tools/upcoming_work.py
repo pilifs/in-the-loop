@@ -161,6 +161,7 @@ def _project_turn(root, data, states, now):
         if stage not in ("setup", "domain", "generate"):
             continue
         row = dict(case=entry["project"], name=key, stage=stage, active=state["group"] == "running",
+                   projectId=proof_line.project_id(root, entry["project"]),
                    why=None if state["group"] == "next" else state["reason"],
                    age=entry.get("readySince") or entry.get("added") or str(state["order"]),
                    opens=step.endswith("-start") and entry["project"] not in opened,

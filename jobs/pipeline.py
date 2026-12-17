@@ -6337,6 +6337,8 @@ def unfound_commands(steps: list, path: str | None = None) -> list[tuple[int, st
 
 
 def cmd_submit(args):
+    from contextlib import nullcontext
+
     if args.manifest:
         return cmd_submit_manifest(args)
     if os.environ.get("ITL_BRIEF_PHASE") and not args.dry_run:
@@ -6423,6 +6425,7 @@ def cmd_submit(args):
     outputs.extend(args.output or [])
     requires.extend(args.requires or [])
     job["requires"] = list(dict.fromkeys(requires))
+    operations = {}
     if v2:
         job["purpose"] = args.purpose or job.get("purpose")
         if args.workload:
@@ -6444,13 +6447,12 @@ def cmd_submit(args):
                 operation = json.loads(Path(name).read_text())
             except (OSError, ValueError) as e:
                 sys.exit(f"--needs-readiness {name}: not an operation: {e}")
-            wrong = readiness.problems(operation)
+            wrong = readiness.problems(operation) if isinstance(operation, dict) else ["expected a JSON object"]
             if wrong:
                 sys.exit(f"--needs-readiness {name}: not an operation:\n  " + "\n  ".join(wrong))
             key = readiness.key(operation)
-            there = ROOT / readiness.FOLDER / f"{key}.json"
-            if not there.exists() and not args.dry_run:   # the same key is the same request: the first file stays
-                write_json(there, operation)
+            # Keep the first description of a shared operation. A later flag or the assembled job can still fail.
+            operations.setdefault(key, operation)
             needs.append({"readiness": key})
         if needs:
             job["needs"] = [n for i, n in enumerate(needs) if n not in needs[:i]]
@@ -6515,27 +6517,38 @@ def cmd_submit(args):
         sys.exit("not a valid job:\n  " + "\n  ".join(problems))
     path = layout.new_job(ROOT, job["id"])
     job = ordered({"$schema": schema_ref(path, "job.schema.json", v2), **job})
-    if supplied_id and not scoped and path.exists() and not args.force:
-        sys.exit(f"{path.relative_to(ROOT)} exists")
-    if args.dry_run:
-        print(json.dumps(job, indent=2, ensure_ascii=False))
-        return 0
-    if scoped or not supplied_id:
-        with batch.assembly_records.collector_lock(ROOT / "verification/.state/submission"):
-            if path.exists():
-                old = json.loads(path.read_bytes())
-                comparable = lambda j: {k: v for k, v in j.items() if k not in ("submitted", "$schema", "format")}   # `format` restates its words
-                if comparable(old) != comparable(job):
-                    sys.exit(f"another job's immutable specification already occupies {path}")
-                print(f"already submitted {job['id']}")
-                return 0
+    immutable_id = bool(scoped or not supplied_id)
+    if not args.dry_run:
+        # Planning can probe the host. Do that before taking the shared publication lock.
+        config = load_config()
+        p = plan(job, config)
+    # Check for conflicts before publishing any operations. Keep the job last so a visible request has its inputs.
+    lock = batch.assembly_records.collector_lock(ROOT / "verification/.state/submission")
+    with nullcontext() if args.dry_run else lock:
+        existing = path.exists()
+        if existing and not immutable_id and not args.force:
+            sys.exit(f"{path.relative_to(ROOT)} exists")
+        if existing and immutable_id:
+            old = json.loads(path.read_bytes())
+            comparable = lambda j: {k: v for k, v in j.items() if k not in ("submitted", "$schema", "format")}
+            if comparable(old) != comparable(job):
+                sys.exit(f"another job's immutable specification already occupies {path}")
+        if args.dry_run:
+            print(json.dumps(job, indent=2, ensure_ascii=False))
+            return 0
+        for key, operation in operations.items():
+            there = ROOT / readiness.FOLDER / f"{key}.json"
+            if not there.exists():
+                write_json(there, operation)
+        if existing and immutable_id:
+            print(f"already submitted {job['id']}")
+            return 0
+        if immutable_id:
             batch.immutable.publish(path, (json.dumps(job, indent=2, ensure_ascii=False) + "\n").encode())
-    else:
-        write_json(path, job)
-    config = load_config()
+        else:
+            write_json(path, job)
     register_storage_needs(config["runner"], job)
     job_moment(config["runner"]["state_dir"], job["id"], "written", by="submit")
-    p = plan(job, config)
     print(f"wrote {path.relative_to(ROOT)}: {len(job['steps'])} step(s), {p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, "
           f"~{fmt_seconds(p['durationEstimate'])} (limit {fmt_bytes(p['memoryLimit'])}, timeout {fmt_seconds(p['timeout'])})")
     for n, word in unfound_commands(job["steps"]):
