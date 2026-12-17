@@ -3,7 +3,7 @@ from collections import Counter
 from functools import partial
 import json
 
-from . import audit_runner, bundle, call_case, digest, encode, engine, impact, proposal, rules, witness
+from . import audit_runner, bundle, call_case, digest, encode, engine, impact, implementation, proposal, rules, witness
 
 FRAME = "factory-runner-repair/v1"
 
@@ -29,7 +29,7 @@ def _case(audit, policy):
         if fact["purpose"] not in policy["allow"] and "all" not in policy["allow"]:
             for check in checks:
                 rule = check["call"][0]
-                if ((rule == "budget" and check["expected"] != engine.limit(fact, engine.DEFAULT))
+                if ((rule == "budget" and not rules.same_limit(check["expected"], engine.limit(fact, engine.DEFAULT)))
                         or (rule == "warning" and check["expected"] != rules.warn(fact["ratio"]))):
                     raise ValueError(f"{row['id']} · the declaration itself changes an unauthorized purpose")
         rows.append(dict(job=row["id"], conflict=conflict, reason=row["reason"], checks=checks,
@@ -70,12 +70,12 @@ class Replay:
         for check in self._ready(kind, recording=True):
             call = check["call"]
             value = answers[encode(call[1:] if kind == "step" else call)]
-            ok = value == check["expected"]
+            ok = implementation.agrees(kind, check["expected"], value)
             # On preserved calls the observed result is also the argument
             # the next round saw. Never borrow a float step for an int limit.
             if "reviewAnswer" in check:
                 ok = ok and encode(value) == encode(check["reviewAnswer"])
-            elif check["observed"] == check["expected"]:
+            elif implementation.agrees(kind, check["expected"], check["observed"]):
                 ok = ok and encode(value) == encode(check["observed"])
             check.update(actual=value, matched=ok)
 

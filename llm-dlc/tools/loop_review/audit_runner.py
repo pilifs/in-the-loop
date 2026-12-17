@@ -3,7 +3,7 @@ from collections import Counter
 from pathlib import Path
 import sys
 
-from . import PORTABLE, ROOT, digest, encode, engine, files, implementation, proposal, rules
+from . import PORTABLE, ROOT, bundle, digest, encode, engine, files, implementation, proposal, rules
 
 SCHEMA = "factory-runner-collection/v1"
 # Normalized arguments, direct handling of a zero-duration string and Runner.finish.
@@ -89,7 +89,10 @@ def _decisions(fact, evidence, terms, seen, row):
             if earlier and encode(earlier[1]) != encode(actual):
                 check["reviewAnswer"] = earlier[1]
                 return False
-        return actual == expected
+            return implementation.agrees(call[0], expected, actual)
+        if isinstance(expected, dict):
+            return encode(actual) == encode(expected)
+        return rules.same_limit(actual, expected)  # A fixed step bypasses the rule.
 
     if not evidence["completed"]:
         return "unknown", "runner preparation or interpretation incomplete"
@@ -102,7 +105,7 @@ def _decisions(fact, evidence, terms, seen, row):
     target = engine.limit(fact, budget)
     if not compare("budget", limit, target, implementation.budget_input(fact)):
         return "conflict", "budget differs"
-    if limit != engine.limit(fact, engine.DEFAULT) and not _allowed(budget, fact):
+    if not rules.same_limit(limit, engine.limit(fact, engine.DEFAULT)) and not _allowed(budget, fact):
         return "conflict", "new budget change outside declared purposes"
     if not evidence["positions"] or evidence["skipped"] or not fact["steps"]:
         return "unknown", "unfinished or skipped steps"
@@ -167,6 +170,23 @@ def _check(fact, version, evidence, code, terms, seen, row):
     return _decisions(fact, evidence, terms, seen, row)
 
 
+def _validate_detail(fact, detail):
+    """An offline collection carries the same typed claims as audit_capture._fields."""
+    flags = ("spec", "completed", "roles", "positions", "skippedClean", "ratioPresent")
+    if (type(detail) is not dict or set(detail) != {*flags, "skipped", "warnings"}
+            or any(type(detail[k]) is not bool for k in flags)
+            or type(detail["skipped"]) is not int or detail["skipped"] < 0
+            or type(detail["warnings"]) is not list):
+        raise ValueError("invalid runner receipt detail")
+    for pin in detail["warnings"]:
+        bundle.unhex(pin)
+    # Capture omits skipped steps. Checked positions increase strictly
+    # from one, so gaps in that sequence must fit the reported skip count.
+    steps = fact.get("steps", [])
+    if detail["positions"] and steps and steps[-1]["index"] > len(steps) + detail["skipped"]:
+        raise ValueError("worker step positions contradict the reported skip count")
+
+
 def audit(collection, summary, report):
     history = collection["history"]
     # A pinned collection may arrive without a Git import. Check clocks,
@@ -183,6 +203,8 @@ def audit(collection, summary, report):
         key = fact["id"]
         version = collection["versions"].get(fact.get("runnerCommit"))
         row = dict(id=key, evidence=fact, version=version, detail=collection["evidence"].get(key), checks=[])
+        if row["detail"] is not None:
+            _validate_detail(fact, row["detail"])
         state, reason = _check(fact, version, row["detail"], code, terms, seen, row)
         rows.append(dict(row, state=state, reason=reason))
     states = Counter(r["state"] for r in rows)

@@ -4,6 +4,19 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## When can a signed answer reuse a warning?
+
+**A candidate changed one limit from positive to negative zero and passed the implementation check.**
+On a synthetic one-job challenge, the worker request digest changed. The [source review](../tools/loop_review/impact.md) correctly withheld the warning but missed the difference from the proposal.
+The direct verifier accepted the signed answer and credited the warning and its inbox flag.
+Both routes now report the discrepancy for either a job or a step. The direct verifier rejects the candidate and neither route credits a warning or a flag.
+Both still accept integer zero for a worker limit of positive floating-point zero. A missing ceiling permits a warning check in isolation.
+
+The [comparison tests](../tools/test_loop_conditional.py) also cover generated controls, precision loss, call regressions and repair.
+The [collection tests](../tools/test_loop_budget_sweep.py) reject a string such as `"false"` for a receipt flag and a missing position with zero reported skips.
+Both readers kept the partial and complete repair audit digests, beginning `74821f552fce` and `511abb332ed8`.
+The 4,031-job source review reproduced `0a4f00e1a15cbf27e33783091c83e631e7c3800f88a83bea94cd2bb03a598ffc`, including 158 unknown jobs and all 71 generated checks.
+
 ## What work was submitted in the turns a prompt edit reaches?
 
 **Editing the first of two work prompts lost the context behind two passing job submissions.**

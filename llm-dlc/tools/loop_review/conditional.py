@@ -5,21 +5,9 @@ a mapping from canonical call bytes to values. Controls and repair probes
 can add calls but cannot grant access to a historical response.
 """
 import json
-import math
 
 from . import encode, implementation, native, rules
-
-
-def effective(value):
-    """The v1 worker commitment uses binary64. Refuse a lossy conversion."""
-    if type(value) in (int, float) and value >= 0:
-        try:
-            number = float(value)
-        except OverflowError:
-            raise ValueError("worker limit exceeds binary64 range") from None
-        if math.isfinite(number) and number == value:
-            return number
-    raise ValueError("worker limit cannot be represented exactly")
+from .rules import effective
 
 
 def _project(row):

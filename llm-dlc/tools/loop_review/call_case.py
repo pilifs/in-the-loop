@@ -10,7 +10,8 @@ def freeze(result, row):
     if not row or row["state"] != "conflict" or not row["checks"]:
         raise ValueError("choose a job with a conflicting budget, step limit or warning")
     check = row["checks"][-1]
-    if "call" not in check or (check["observed"] == check["expected"] and "reviewAnswer" not in check):
+    if "call" not in check or ("reviewAnswer" not in check and implementation.agrees(
+            check["call"][0], check["expected"], check["observed"])):
         raise ValueError("the discrepancy is outside the normalized rule calls")
     fact = row["evidence"]
     receipt, = [s["sha256"] for s in fact["sources"] if s["path"].endswith("/result.json")]
@@ -33,7 +34,7 @@ def replay(case):
     reply = implementation.answer(questions)
     implementation.validate(questions, reply)
     actual, = reply["calls"] + reply["steps"]
-    matched = actual == expected
+    matched = implementation.agrees(kind, expected, actual)
     if "reviewAnswer" in check:
         matched = matched and encode(check["reviewAnswer"]) == encode(actual)
     return dict(matched=matched, actual=actual, code=reply["code"])

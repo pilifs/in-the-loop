@@ -64,8 +64,15 @@ def questions(report, *, legacy=False):
         # Ask about the unchanged rule too. A proposed warning can match perfectly
         # while an implementation accidentally changes the request that led to it.
         if "timeout" in row["after"]:
-            probes.append(budget_input(row["evidence"]))
-            steps.extend(_step(row, s) for s in row["evidence"]["steps"] if rules.calls_step(s["explicit"]))
+            fact = row["evidence"]
+            # The original v1 proposal binds only the job limit. Never
+            # count a warning if a step changed under that same job limit.
+            if type(row["after"].get("warning")) is bool and (
+                    not rules.same_limit(fact["timeout"], row["after"]["timeout"])
+                    or any(not rules.same_limit(s["before"], s["after"]) for s in row["steps"])):
+                raise ValueError("warning behind a changed worker request")
+            probes.append(budget_input(fact))
+            steps.extend(_step(row, s) for s in fact["steps"] if rules.calls_step(s["explicit"]))
         if type(row["after"].get("warning")) is bool:
             probes.append(warning_input(row["evidence"]))
     if legacy:
@@ -123,10 +130,22 @@ def _answers(keys, values):
         raise ValueError("missing or extra time decisions")
     result = {}
     for key, value in zip(keys, values, strict=True):
-        if not (type(value) is bool if key[0] == "warning" else engine.number(value)):
-            raise ValueError("invalid time decision")
+        if key[0] == "warning":
+            if type(value) is not bool:
+                raise ValueError("invalid warning decision")
+        else:
+            rules.effective(value)
         result[encode(key)] = value
     return result
+
+
+def agrees(kind, expected, actual):
+    """The last call returns a flag. Earlier answers enter the worker request."""
+    if kind == "warning":
+        return type(expected) is bool and expected is actual
+    if kind in ("budget", "step"):
+        return rules.same_limit(expected, actual)
+    raise ValueError("unknown time decision")
 
 
 def _limits(row, actual, steps, violations, missing):
@@ -134,7 +153,7 @@ def _limits(row, actual, steps, violations, missing):
     expected = row["after"]["timeout"]
     if actual > fact["ceiling"]:
         violations.append(dict(id=row["id"], rule="runner ceiling", maximum=fact["ceiling"], actual=actual))
-    if expected != actual:
+    if not rules.same_limit(expected, actual):
         return dict(rule="budget", recorded=fact["timeout"], reviewed=expected, implemented=actual,
                     uncheckedSteps=len(row["steps"]))
     differing = []
@@ -146,7 +165,7 @@ def _limits(row, actual, steps, violations, missing):
             continue
         if limit > actual:
             violations.append(dict(id=row["id"], rule="job budget", index=step["index"], maximum=actual, actual=limit))
-        if result["after"] != limit:
+        if not rules.same_limit(result["after"], limit):
             differing.append(dict(index=step["index"], recorded=step["timeout"], reviewed=result["after"], implemented=limit))
     return dict(rule="step", steps=differing) if differing else None
 
@@ -154,11 +173,11 @@ def _limits(row, actual, steps, violations, missing):
 def _flag(row, actual):
     fact = row["evidence"]
     expected = row["after"]["warning"]
-    if actual == expected:
+    if agrees("warning", expected, actual):
         return None
     change = dict(rule="warning", ratio=fact["ratio"], recorded=fact["warning"],
                   reviewed=expected, implemented=actual)
-    if notice := row.get("delivery"):
+    if not row["planGap"] and (notice := row.get("delivery")) and not notice["open"]:
         from . import delivery
         candidate = dict(row, after=dict(row["after"], warning=actual))
         change["flag"] = dict(reviewed=notice["after"], implemented=delivery.compare(candidate, notice)["after"])
@@ -202,7 +221,7 @@ def compare(report, answers):
                 missing.append(dict(rule="warning"))
             else:
                 warnings += 1
-                notifications += "delivery" in row and not row["delivery"]["open"]
+                notifications += not row["planGap"] and "delivery" in row and not row["delivery"]["open"]
                 change = _flag(row, warning)
         if missing:
             unasked[row["id"]] = missing
@@ -214,7 +233,7 @@ def compare(report, answers):
     samples = {encode(k): (k, v) for k, v in controls(report["policy"])}
     omitted = [k for key, (k, _) in samples.items() if key not in calls]
     missed = [dict(purpose=k[1], rule=k[0], input=k[2:], reviewed=value, implemented=calls[key])
-              for key, (k, value) in samples.items() if key in calls and calls[key] != value]
+              for key, (k, value) in samples.items() if key in calls and not agrees(k[0], value, calls[key])]
     counts = Counter(c["rule"] for c in changes)
     summary = dict(generated=len(samples) - len(omitted), matched=agreements, differences=len(changes), byRule=dict(counts),
                    unknown=len(report["rows"]) - agreements - len(changes), violations=len(violations),
@@ -239,7 +258,8 @@ def conflicts(report):
             if answer is None:
                 continue
             call = arguments(row["evidence"])
-            side = required.setdefault(encode(call), {}).setdefault(answer, dict(answer=answer, example=row["id"], jobs=0))
+            identity = answer if key == "warning" else rules.effective(answer).hex()
+            side = required.setdefault(encode(call), {}).setdefault(identity, dict(answer=answer, example=row["id"], jobs=0))
             side["jobs"] += 1
     groups = []
     for raw, by_answer in required.items():

@@ -25,6 +25,77 @@ def answer(q):
 
 
 class ConditionalCalls(unittest.TestCase):
+    def test_a_different_effective_zero_stops_both_routes_before_the_warning(self):
+        from loop_review import files
+
+        step = dict(index=1, explicit=None, timeout=0., wall=.1)
+        for gate in ("budget", "step", "unchanged", "integer", "missing"):
+            item = fact("a", explicit=0, timeout=0., steps=[] if gate == "budget" else [step],
+                        ceiling=None if gate == "missing" else 900, wall=.1, ratio=1.8, warning=False)
+            inbox = {"a": dict(otherAttention=0, conflicts=0)}
+            h = dict(history(item), inbox=inbox)
+            pin = digest(encode(h))
+            parent = files.review(h, pin, dict(engine.DEFAULT, warning=1.5, allow=["all"]))
+
+            def respond(q):
+                reply = answer(q)
+                for i, key in enumerate(q["calls"]):
+                    if key[0] == "budget" and key[3] == 0:
+                        reply["calls"][i] = -0. if gate == "budget" else 0.
+                for i, (limit, _) in enumerate(q["steps"]):
+                    if limit == 0:
+                        reply["steps"][i] = {"integer": 0, "step": -0.}.get(gate, 0.)
+                return reply
+
+            direct = implementation.compare(parent, respond(implementation.questions(parent)))
+            report, _ = impact.compare(h, pin, files.receipt(parent), inbox, respond)
+            row, = report["rows"]
+            changed = gate in ("budget", "step")
+            self.assertEqual(direct["summary"]["differences"], int(changed))
+            self.assertEqual(direct["summary"]["linked"], int(not changed and gate != "missing"))
+            self.assertEqual(direct["summary"]["withheldWarnings"], int(changed))
+            self.assertEqual(report["impact"]["drift"], int(changed))
+            self.assertEqual(report["summary"]["changedSteps"], int(gate == "step"))
+            self.assertIs(row["delivery"]["open"], changed or gate == "missing")
+            if changed:
+                self.assertEqual(direct["differences"][0]["rule"], gate)
+                self.assertEqual(row["outcome"], "unexpected")
+                self.assertIsNone(row["after"]["warning"])
+
+        legacy = fact("a", steps=[dict(step, explicit=0., timeout=-0.)])
+        review = files.review(history(legacy), None, dict(engine.DEFAULT, warning=1.5))
+        with self.assertRaisesRegex(ValueError, "changed worker request"):
+            implementation.questions(review)
+
+    def test_checked_answers_controls_and_repair_require_the_same_worker_identity(self):
+        from loop_review import call_case, files, repair
+
+        call = ("budget", "test", 1, 0, 600)
+        check = dict(call=call, expected=0., observed=-0.)
+        case = dict(schema=call_case.SCHEMA, check=check)
+        with mock.patch("runner_time.budget", return_value=-0.):
+            self.assertFalse(call_case.replay(case)["matched"])
+        with mock.patch("runner_time.budget", return_value=0):
+            self.assertTrue(call_case.replay(case)["matched"])
+        for actual in (-0., 0):
+            replay = repair.Replay(dict(rows=[dict(conflict=True, checks=[
+                check, dict(call=("warning", "test", 1.), expected=False, observed=False)])]))
+            replay.record("budget", {encode(call): actual})
+            self.assertEqual(len(list(replay.questions("warning"))), int(type(actual) is int))
+
+        review = files.review(history(fact("a")), None, dict(engine.DEFAULT, warning=1.5))
+        with mock.patch.object(implementation, "controls", return_value=[(call, 0.)]):
+            q = implementation.questions(review)
+            response = answer(q)
+            i = q["calls"].index(call)
+            response["calls"][i] = -0.
+            control, = implementation.compare(review, response)["controls"]
+            self.assertEqual(encode(control["implemented"]), b"-0.0")
+            for bad in (False, 2**54 + 1, 10**500):
+                response["calls"][i] = bad
+                with self.assertRaises(ValueError):
+                    implementation.compare(review, response)
+
     def test_only_matching_occurrences_use_a_shared_warning_and_rejected_edits_leave_no_cursor(self):
         cohort = history(fact("a"), fact("b", estimate=100.0), fact("c", estimate=100.0),
                          fact("d", ceiling=None, ratio=3.5), dict(id="e", gap="missing receipt"))

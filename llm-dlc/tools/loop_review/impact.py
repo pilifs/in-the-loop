@@ -237,7 +237,7 @@ def _limits(row, policy, actual, parts):
         row["violations"].append("job timeout exceeds runner ceiling")
     if fact["explicit"] is not None and actual > fact["explicit"]:
         row["violations"].append("job timeout exceeds explicit limit")
-    if actual != expected:
+    if not rules.same_limit(actual, expected):
         row["drift"].append(dict(rule="budget", expected=expected, actual=actual))
     row["before"]["timeout"], row["after"]["timeout"] = fact["timeout"], actual
     for step in fact["steps"]:
@@ -250,7 +250,7 @@ def _limits(row, policy, actual, parts):
             row["violations"].append(f"step {index} timeout exceeds job limit")
         if step["explicit"] and new > step["explicit"]:
             row["violations"].append(f"step {index} timeout exceeds explicit limit")
-        if new != target:
+        if not rules.same_limit(new, target):
             row["drift"].append(dict(rule="step", index=index, expected=target, actual=new))
         row["steps"].append(dict(index=index, before=old, after=new, wall=wall,
                                  crossed=engine.number(wall) and new < wall <= old))
@@ -297,7 +297,7 @@ def _summary(rows, history):
     changed = [r for r in rows if r["outcome"] in ("intended", "unexpected")]
     return dict(summary, total=len(rows), assessed=len(rows) - counts["unknown"],
                 plans=sum("timeout" in r["after"] for r in rows),
-                steps=len(steps), changedSteps=sum(s["before"] != s["after"] for s in steps),
+                steps=len(steps), changedSteps=sum(not rules.same_limit(s["before"], s["after"]) for s in steps),
                 warnings=sum(r["after"].get("warning") is not None for r in rows),
                 open=sum(r["open"] for r in rows), violations=sum(bool(r["violations"]) for r in rows),
                 journals=sum(r["checkedJournals"] for r in rows),
@@ -393,11 +393,11 @@ def apply(history, sha, intent, inbox, policy, baseline, answer, *, joint=None, 
 
     actual = {**answers["budget"], **answers["warning"]}
     missed = [dict(rule=k[0], purpose=k[1], input=k[2:], reviewed=v, implemented=actual[encode(k)])
-              for k, v in samples if v != actual[encode(k)]]
+              for k, v in samples if not implementation.agrees(k[0], v, actual[encode(k)])]
     for limit, explicit in boundaries:
         expected = rules.time_v1.step_limit(limit, {"timeout": explicit})
         observed = answers["step"][encode((limit, explicit))]
-        if expected != observed:
+        if not rules.same_limit(expected, observed):
             missed.append(dict(rule="step", purpose="all", input=[limit, explicit], reviewed=expected, implemented=observed))
     impact = dict(code=responses[0]["code"], intentSha256=digest(encode(intent)) if intent else None,
                   rulesSha256=files.source_digest(rules.time_v1), engineSha256=files.source_digest(engine),

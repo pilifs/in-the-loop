@@ -15,6 +15,24 @@ from .time_v1 import (DEFAULT_FLOOR, DEFAULT_MULTIPLIER, DEFAULT_WARNING, JOURNA
 CLOCK_CONTRACT = "c94cfc40d63debf536f3863896388af5da682d169645642b52689f941e382df0"
 
 
+def effective(value):
+    """The v1 worker commitment uses binary64. Refuse a lossy conversion."""
+    if type(value) in (int, float) and value >= 0:
+        try:
+            number = float(value)
+        except OverflowError:
+            raise ValueError("worker limit exceeds binary64 range") from None
+        if math.isfinite(number) and number == value:
+            return number
+    raise ValueError("worker limit cannot be represented exactly")
+
+
+def same_limit(left, right):
+    """Compare the worker's binary64 inputs, including the sign of zero."""
+    a, b = effective(left), effective(right)
+    return a == b and (a != 0 or math.copysign(1, a) == math.copysign(1, b))
+
+
 def calls_step(override):
     # Capture discards raw numeric zero. A retained 0 comes from a nonempty
     # duration such as "0s", which the worker handles before invoking a rule.

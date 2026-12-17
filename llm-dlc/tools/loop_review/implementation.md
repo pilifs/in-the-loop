@@ -69,6 +69,10 @@ The input is canonical JSON containing the distinct normalized function argument
 The encoding distinguishes an integer such as `0` from a floating-point value such as `0.0`.
 A candidate can distinguish them too. [Read an older exchange](witness.md#older-exchanges)
 The answers are ordered lists of numbers and booleans bound to that input digest.
+An effective worker limit must be exactly representable in binary64 seconds.
+For the worker request, `300` and `300.0` agree while `0.0` and `-0.0` have different commitments.
+If the limit feeds a later rule, the verifier still requires that call's exact input type.
+A warning checked in isolation without a worker plan supplies no inbox comparison.
 A job appears once in the comparison even when several jobs share the same inputs.
 The checker expands answers over all occurrences.
 It refuses missing or extra calls and checks limit violations independently.

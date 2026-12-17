@@ -341,6 +341,41 @@ class Progress(unittest.TestCase):
                 with self.subTest(positions=positions), self.assertRaisesRegex(ValueError, "step order"):
                     read()
 
+    def test_audit_checks_typed_receipt_details_and_accounts_for_each_skipped_position(self):
+        from loop_review import audit_runner, demo, proposal
+
+        review = proposal.verify(demo._read("correction"), expected=demo.REVIEW, selected=3)
+        collection, _ = files.unpack(demo._read("complete"), demo.PINS["complete"])
+
+        def audit():
+            return audit_runner.audit(collection, review.summary, review.report)
+
+        original = audit()
+        self.assertEqual(digest(encode(original)), "511abb332ed8671b9cb882dea60828b2fbcf1ca5bc6921ddd878b74071c15587")
+        i = next(i for i, row in enumerate(original["rows"]) if row["state"] == "matched")
+        fact = collection["history"]["jobs"][i]
+        detail = collection["evidence"].pop(fact["id"])
+        self.assertEqual(audit()["rows"][i]["state"], "unknown")
+
+        def read(**edits):
+            collection["evidence"][fact["id"]] = dict(detail, **edits)
+            return audit()["rows"][i]["state"]
+
+        for key in ("completed", "spec", "roles", "positions", "skippedClean", "ratioPresent"):
+            self.assertNotEqual(read(**{key: False}), "matched")
+            for value in (1, "false", None):
+                with self.subTest(key=key, value=value), self.assertRaisesRegex(ValueError, "receipt detail"):
+                    read(**{key: value})
+        for change in (dict(skipped=False), dict(skipped=0.0), dict(skipped=-1),
+                       dict(warnings=""), dict(warnings=[True]), dict(warnings=["short"])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                read(**change)
+        fact["steps"][0]["index"] = 2
+        with self.assertRaisesRegex(ValueError, "skip count"):
+            read()
+        self.assertEqual(read(skipped=1), "unknown")
+        self.assertEqual(read(positions=False), "unknown")
+
     def test_audit_cannot_bypass_an_unmeasured_request_or_extra_live_fields(self):
         from loop_review import audit_runner
 
