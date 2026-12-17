@@ -4370,6 +4370,51 @@ fn tracked_file_resolution_folds_the_successor_once_under_the_original_lock() {
 }
 
 #[test]
+fn one_selection_authenticates_every_edit_and_the_first_remaining_match() {
+    use evidence::{Disclosure, Error, Index, Record};
+    let base: Vec<_> = (0..11u8).map(|i| Record {
+        labels: (i % 3) as u64, digest: [i; 32],
+    }).collect();
+    let index: Index = base.iter().copied().collect();
+    let root = index.root().unwrap();
+    let at = |positions: &[u64], rows: &[Record]| positions.iter().map(|&i| (i, rows[i as usize])).collect::<Vec<_>>();
+    for positions in [vec![], vec![1], vec![1, 2, 3, 10], vec![0, 1, 4, 7, 10]] {
+        let mut child = base.clone();
+        for &i in &positions {
+            child[i as usize] = Record { labels: 4 | i % 2 * 2, digest: [0xff; 32] };
+        }
+        let edits = at(&positions, &child);
+        let rebuilt: Index = child.iter().copied().collect();
+        for mask in [0, 1, 2, 3, 4, u64::MAX] {
+            for first in [true, false] {
+                let result = index.select_after(&edits, &[4, 3, 0], mask, first).unwrap();
+                assert_eq!(result.root, rebuilt.root().unwrap());
+                assert_eq!(result.totals, (0..3).map(|i| child.iter().map(|r| (r.labels >> i) & 1)
+                    .sum::<u64>()).collect::<Vec<_>>());
+                let matches = if first { rebuilt.first(mask) } else { rebuilt.select(mask, &[]) }.unwrap();
+                assert_eq!(result.matches, matches.positions);
+                let mut required = positions.clone();
+                required.extend(matches.positions);
+                required.sort_unstable();
+                required.dedup();
+                assert_eq!(result.proof, index.select(0, &required).unwrap());
+                assert_eq!(result.proof, rebuilt.select(0, &required).unwrap());
+                let mut view = Disclosure::new(root).unwrap();
+                view.include(&at(&required, &base), &result.proof.hidden).unwrap();
+                assert_eq!(view.select_after(&edits, &[4, 3, 0], mask, first), Ok(result));
+                assert_eq!(view.root(), root);
+                if let Some(missing) = required.pop() {
+                    let mut partial = Disclosure::new(root).unwrap();
+                    partial.include(&at(&required, &base), &index.select(0, &required).unwrap().hidden).unwrap();
+                    assert!(matches!(partial.select_after(&edits, &[], mask, first),
+                        Err(Error::Withheld { start, len }) if start <= missing && missing < start + len));
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn sparse_revisions_match_rebuilding_every_subset_without_changing_the_parent() {
     use evidence::{Disclosure, Error, Index, Record};
     let original: Vec<_> = (0..7u8).map(|i| Record {

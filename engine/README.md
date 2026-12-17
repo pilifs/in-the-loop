@@ -1187,6 +1187,20 @@ The resulting root describes a proposal. It carries no signature or authority to
 The [evidence experiment](examples/evidence.rs) changes labels on a selection from a verified lease history.
 It checks the full and sparse results against rebuilding the entire tree and times both approaches on precomputed application digests.
 
+### Find the next match after edits
+
+Call `index.select_after(&edits, &totals, mask, first)` on the full index or a disclosure.
+The [revision](src/evidence/revision.rs) gives the candidate root and counts, the matching candidate positions and one selection covering **every edit plus the requested matches**.
+Use `first = true` to ask for just the earliest match. A zero mask asks for just the edits.
+Only a matching candidate can end the search. An earlier edit that removed a match still needs its original opening.
+Any missing required position returns the first withheld span, even if that edit follows the answer.
+
+To send the result, supply the original records at the selection's positions and its hidden nodes.
+The recipient can authenticate those records under the pinned parent, reproduce each replacement, and repeat the query on a sparse view.
+The same hidden nodes also verify the revised records against the predicted root because every replacement is open.
+Checking membership alone cannot establish that the answer is first. Repeat the query with the recipient's mask.
+The lease example measures this step after the sparse view is ready and checks both roots and the first remaining retry against a full rebuild.
+
 ### Interrupt the writer in memory
 
 The [simulator](src/journal/simulation.rs) accepts any journal rule whose configuration can be cloned exactly.

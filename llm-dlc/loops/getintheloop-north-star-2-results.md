@@ -4,6 +4,23 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Which retry is first after editing the projection?
+
+**Eight records and 106 hidden nodes sufficed to check both roots and find the earliest remaining retry in a 100,003-event lease journal.**
+The [example](../../engine/examples/evidence.rs) relabelled seven of the 25 selected retries. The first remaining match was offset 8,665.
+On a prepared sparse view, deriving the new root, counts and shared selection took 34.50 µs. Rebuilding the candidate index took 52.73 ms.
+These are medians across three release invocations on CPU 6 of the shared AMD Ryzen AI Max+ 395 with rustc 1.99.1.
+Each process timed 101 queries and one rebuild using precomputed commitments.
+The timings exclude history replay, authenticating the disclosure, checking the result, transport and storage.
+
+A separate Rust client tried eight edits on 1,048,576 records, removing four initial matches.
+The first remaining match at offset 65,536 needed nine openings and 127 hidden nodes.
+The sparse query took 41.42 µs and the dense query took 41.63 µs with nine label counts.
+These are medians of three processes on CPU 9, with ten warmups and 101 alternating pairs per process.
+Across 3,300 generated histories and 13,200 queries, all matches and openings agreed with complete rebuilds.
+The client rejected 11,176 incomplete disclosures, 21,093 modified records or paths and 12,068 invalid edit or count inputs.
+Every sparse parent still accepted an append after the comparison. These are projection tests on local generated histories.
+
 ## What could a worker acknowledge if one output were missing?
 
 **A [standalone Rust reader](../../engine/README.md#reopen-a-replicated-delivery-outside-the-factory) reopened the journal recovered from three peers and forked it once per delivery.**

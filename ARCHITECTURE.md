@@ -304,6 +304,7 @@ The [journal example](engine/examples/evidence.rs) checks a prefix across an app
 It retains earlier openings and rejects a changed prefix before updating the sparse view.
 The [bridge](engine/bridge/src/evidence.rs) locks one such view per cursor and checks the previous count on updates.
 The [revision operation](engine/src/evidence/revision.rs) derives a hypothetical root and label counts from replacements at known positions without changing the authenticated view.
+The [same traversal](engine/README.md#find-the-next-match-after-edits) can select the first or all matches after those edits, opening the edits and answers under both roots.
 The application remains responsible for determining all affected positions and replaying their decisions.
 For [coordinated edits](engine/README.md#change-several-inputs-together), the [replay index](engine/src/indexed.rs) rebuilds each affected slot once.
 It starts from the initial or snapshot state, or from a [local checkpoint](engine/README.md#retain-state-for-late-edits) no later than that slot’s first edit.

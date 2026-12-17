@@ -101,7 +101,7 @@ fn main() -> io::Result<()> {
         let mut revised = all.clone();
         for &(pos, record) in &edits { revised[pos as usize] = record; }
         let now = Instant::now();
-        let rebuilt: Index = revised.into_iter().collect();
+        let rebuilt: Index = revised.iter().copied().collect();
         let updated = rebuilt.root().unwrap();
         let rebuild = now.elapsed();
         let n = edits.len() as u64;
@@ -118,6 +118,27 @@ fn main() -> io::Result<()> {
         trials.sort_unstable();
         println!("relabelled={n} revise_us={:.3} rebuild_ms={:.3}",
                  trials[50].as_secs_f64() * 1e6, rebuild.as_secs_f64() * 1e3);
+        // Ask for the first remaining retry without sending either history.
+        let query = index.select_after(&edits, &totals, RETRY, true).unwrap();
+        assert_eq!(query.matches, rebuilt.first(RETRY).unwrap().positions);
+        assert_eq!(query.root, updated);
+        let path = &query.proof;
+        let original: Vec<_> = path.positions.iter().map(|&p| (p, all[p as usize])).collect();
+        let candidate: Vec<_> = path.positions.iter().map(|&p| (p, revised[p as usize])).collect();
+        root.verify(&original, &path.hidden).unwrap();
+        updated.verify(&candidate, &path.hidden).unwrap();
+        let mut reader = Disclosure::new(root).unwrap();
+        reader.include(&original, &path.hidden).unwrap();
+        trials.clear();
+        for _ in 0..101 {
+            let now = Instant::now();
+            let result = reader.select_after(black_box(&edits), &totals, RETRY, true).unwrap();
+            trials.push(now.elapsed());
+            assert_eq!(result, query);
+        }
+        trials.sort_unstable();
+        println!("remaining_first={:?} shown={} hidden={} select_after_us={:.3}",
+                 query.matches, original.len(), path.hidden.len(), trials[50].as_secs_f64() * 1e6);
         let check: u64 = (0..ID.slots).map(|i| view.owner().state(i).unwrap().digest(i as usize))
             .fold(0, u64::wrapping_add);
         println!("state={check:016x} journal={}", view.head().sha256);

@@ -9,6 +9,7 @@ use super::sha256;
 mod disclosure;
 mod revision;
 pub use disclosure::Disclosure;
+pub use revision::Revision;
 use disclosure::{Detail, View};
 
 type Hash = [u8; 32];

@@ -92,6 +92,14 @@ impl Disclosure {
         super::revision::revise(&self.tree, self.count, replacements, totals)
     }
 
+    /// As [Index::select_after], using just the authenticated openings.
+    /// Return the earliest missing range needed for the edits or the query.
+    pub fn select_after(
+        &self, replacements: &[(u64, Record)], totals: &[u64], mask: u64, first: bool,
+    ) -> Result<super::Revision, Error> {
+        super::revision::select_after(&self.tree, self.count, replacements, totals, mask, first)
+    }
+
     /// The same minimal selection as [Index::select], or the first
     /// [Error::Withheld] range that prevents answering the whole request.
     pub fn select(&self, labels: u64, positions: &[u64]) -> Result<Selection, Error> {
@@ -113,15 +121,15 @@ pub(super) trait View: Copy {
     fn query(self, count: u64, mask: u64, positions: &[u64], first: bool) -> Result<Selection, Error> {
         check(count, positions.iter().copied())?;
         let mut out = Selection::default();
-        self.visit(0, count, mask, positions, first, &mut out)?;
+        self.visit(0, count, mask, positions, if first { 1 } else { usize::MAX }, &mut out)?;
         Ok(out)
     }
 
-    fn visit(self, start: u64, len: u64, mask: u64, positions: &[u64], first: bool,
+    fn visit(self, start: u64, len: u64, mask: u64, positions: &[u64], limit: usize,
              out: &mut Selection) -> Result<(), Error> {
         if positions.is_empty() {
             let node = self.node(start, len);
-            if mask & node.labels == 0 || (first && !out.positions.is_empty()) {
+            if mask & node.labels == 0 || out.positions.len() >= limit {
                 out.hidden.push(node);
                 return Ok(());
             }
@@ -137,8 +145,8 @@ pub(super) trait View: Copy {
         };
         let left = split(len);
         let mid = positions.partition_point(|&pos| pos < start + left);
-        a.visit(start, left, mask, &positions[..mid], first, out)?;
-        b.visit(start + left, len - left, mask, &positions[mid..], first, out)
+        a.visit(start, left, mask, &positions[..mid], limit, out)?;
+        b.visit(start + left, len - left, mask, &positions[mid..], limit, out)
     }
 }
 
@@ -169,7 +177,7 @@ impl Index {
             if start < count || node.labels & mask == 0 {
                 update.hidden.push(node);
             } else {
-                self.visit(start, len, mask, &[], false, &mut update)?;
+                self.visit(start, len, mask, &[], usize::MAX, &mut update)?;
             }
             Ok(node)
         })?;
