@@ -1,0 +1,95 @@
+"""Evidence controls for the public review projection, using small local records."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from review_order import capture, digest, micros
+
+
+class ReviewOrder(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.directory = self.root / "verification/projects/project/library/2/base"
+        self.directory.mkdir(parents=True)
+        self.reports = dict(schema="project-pr-review/v1", attempts=[], claims=[], qualifiedQuestions=[],
+                            metrics={"timeToFirstUsefulSeconds": 2}, url="project", revisions=["a", "b"])
+        self.write(self.directory / "comparison.json", {"submittedAt": self.at(0)})
+
+    @staticmethod
+    def at(second):
+        return f"2026-12-11T10:30:0{second}+00:00"
+
+    def write(self, file, value):
+        raw = json.dumps(value).encode()
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(raw)
+        return digest(raw)
+
+    def attempt(self, n, kind):
+        job = "20261211-draft-" + str(n)
+        finished = self.at(3 - n)
+        record = dict(id=job, status="passed", finishedAt=finished, collected=dict(at=self.at(4)),
+                      fulfillment=dict(state="fulfilled"), outputs=[])
+        if kind:
+            path = self.directory / "runs" / job / "execution.json"
+            pin = self.write(path, dict(job=job, url="project", revisions=["a", "b"], rows=[dict(kind=kind)]))
+            record["outputs"].append(dict(path=path.relative_to(self.root).as_posix(), sha256=pin))
+        pin = self.write(self.root / "verification/results/2026/12/11" / job / "result.json", record)
+        self.reports["attempts"].append(dict(job=job, finishedAt=finished, status="passed", receiptSha256=pin))
+        return job
+
+    def read(self):
+        self.write(self.directory / "review.json", self.reports)
+        return capture(self.root)
+
+    def test_only_qualified_refutations_follow_their_own_controls_and_target_receipts(self):
+        first = self.attempt(1, "finite")
+        second = self.attempt(2, "target")
+        target = self.attempt(3, "caller-target")
+
+        def claim(key, job):
+            return dict(id=key, sides={k: dict(receipt=f"runs/{job}/execution.json",
+                                                conclusion="refuted by original JVM") for k in ("parent", "fix")})
+
+        direct = claim("condition", second)
+        direct["sides"]["parent"]["targetQualification"] = dict(receipt=f"runs/{target}/execution.json")
+        self.reports.update(claims=[direct, claim("control", first), claim("unqualified", second)],
+                            qualifiedQuestions=[dict(direct, verdict="refuted", control="control"),
+                                                dict(claim("unqualified", second), verdict="open")])
+        h, evidence = self.read()
+        choice, = h.choices.values()
+        self.assertEqual(choice.candidates, ((first, micros(self.at(2))), (second, micros(self.at(1))),
+                                             (target, "rejected")))
+        self.assertEqual(len(set(evidence["collected"][choice.id].values())), 1)
+        citation, = evidence["links"]
+        self.assertTrue(citation.endswith("#condition"))
+        self.assertEqual(h.required([citation]), {citation, first, second, target})
+        self.assertNotIn(choice.id, h.required([citation]))
+        (self.directory / "runs" / target / "execution.json").unlink()
+        h, _ = self.read()
+        self.assertEqual(h.nodes[citation].gap, "unbound citation")
+
+    def test_a_missing_output_is_a_gap_and_a_substituted_output_stops_import(self):
+        first = self.attempt(1, "open")
+        second = self.attempt(2, None)
+        h, _ = self.read()
+        choice, = h.choices.values()
+        self.assertEqual(choice.candidates, ((first, "rejected"), (second, "missing")))
+        self.assertEqual(h.nodes[second].gap, "missing execution")
+        with self.assertRaisesRegex(ValueError, "UTC offset"):
+            micros("2026-12-11T10:30:03")
+        self.write(self.directory / "runs" / first / "execution.json", {"rows": [{"kind": "target"}]})
+        with self.assertRaisesRegex(ValueError, "unbound output"):
+            self.read()
+        self.reports["attempts"][0]["receiptSha256"] = digest(b"unexpected receipt")
+        with self.assertRaisesRegex(ValueError, "unbound receipt"):
+            self.read()
+
+
+if __name__ == "__main__":
+    unittest.main()

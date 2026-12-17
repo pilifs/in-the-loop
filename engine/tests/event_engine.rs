@@ -5235,6 +5235,24 @@ fn signed_alternatives_require_a_complete_projection_before_revising_links() {
 }
 
 #[test]
+fn unlocated_evidence_blocks_prior_and_future_matches_without_losing_other_references() {
+    use bindings::Status::Ambiguous;
+    use causal::Attributed;
+    let claim = |key| Some((key, Some(9)));
+    let mut stream = Attributed::new(66, [(claim(1), true), (claim(2), true), (claim(3), false)]).unwrap();
+    stream.push(0, &[], &[1], true, &[1, 65], claim(1)).unwrap();
+    stream.push(1, &[], &[2], true, &[65], claim(3)).unwrap();
+    assert_eq!(stream.lost(65), Some((2, 1)));
+    for key in [1, 2, 1, 7] { stream.mark_ambiguous(&key); }
+    stream.push(2, &[], &[3], true, &[1], claim(2)).unwrap();
+    assert_eq!(stream.origins()[..2], [Err(Ambiguous), Err(Ambiguous)]);
+    assert_eq!(stream.origins()[2].unwrap().offset, 1);
+    assert_eq!((stream.linked(), stream.supported()), (1, 1));
+    assert_eq!(stream.lost(65), Some((1, 0)));
+    assert_eq!(stream.lost(1), Some((0, 0)));
+}
+
+#[test]
 fn fork_ancestry_is_immutable_acyclic_and_atomic_across_out_of_order_families() {
     use continuity::{Error, Invalid, Log, Occurrence, Starts};
     let id = |n: u64| sha256(&n.to_le_bytes());

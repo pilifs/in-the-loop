@@ -1,6 +1,6 @@
 # Start with one question
 
-Which session contributed to this commit? What changed between two attempts?
+What would changing our instructions disturb? Which session contributed to this commit?
 `itl` is a Linux foreground command. Try it in an existing Git worktree, including one with staged or uncommitted edits.
 
 ## Install one binary
@@ -12,12 +12,37 @@ cargo install --locked --path engine/cli
 ```
 
 With the locked dependencies already cached, add `--offline`.
-Cargo builds the CLI with the journal, standard observations, local storage, Git, jj, command harness and swarm example.
+Cargo builds the CLI with the graph, journal, standard observations, local storage, Git, jj, command harness and swarm example.
 The build uses Cargo's usual cache and installation location. It requires no verifier, Python interpreter, provider SDK or factory.
 For a smaller binary, add `--no-default-features` to omit jj and swarm support.
 
 There is no project initialization step. No hook, service, telemetry, network request, Git or agent configuration change is needed.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
+
+## What would changing these instructions disturb?
+
+In an existing Git project, choose a file you are comfortable fingerprinting.
+Replace `AGENTS.md` below with that file. No agent account is needed.
+
+```sh
+itl run --instructions AGENTS.md -- true
+itl impact --instructions AGENTS.md
+```
+
+The second command asks what would need fresh support if you changed those exact instruction bytes.
+You should see one matching start on a fresh history.
+Replace `true` with your normal command to record a real attempt.
+The query finds **every** start with the same observed fingerprint, even in other sessions or under another file name.
+It follows declared dependencies through later invocations and picks.
+It never guesses which commands read the file. Even the stand-in `true` counts as a match.
+
+Already changed the file? Use `itl replay` to find an earlier invocation and run `itl impact --instructions-of ID`.
+Add `--at HEAD` to use just the observations visible at a saved journal revision.
+With `--offline DIRECTORY` the invocation form needs neither the project nor the original file.
+With `--json`, `instructions.matched` contains all matching invocation IDs.
+`first` lists just those with no earlier change on their path.
+Check `instructions.unobserved` for starts without a fingerprint. An empty match establishes no protection.
+The workflow export leaves out instruction fingerprints.
 
 ## Compare two attempts
 
@@ -50,6 +75,106 @@ It reports changes to the selected bytes, initial HEAD, recognized client and ex
 Different fingerprints are a reason to inspect the instructions. A matching fingerprint leaves open which context was loaded, what the model understood and why behavior changed.
 The comparison has no transcript, model configuration or other dirty file contents.
 
+## What would a different setup change?
+
+Try this with a local file you are comfortable fingerprinting.
+The commands below write a scratch file. Run them in one shell from any Git worktree.
+Use the invocation IDs printed by `itl run` for `SETUP` and `OTHER`.
+
+```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+demo=$(mktemp -d "$HOME/.cache/in-the-loop/impact.XXXXXXXX")
+itl run --output "$demo/data" -- sh -c 'echo ready > "$1"' sh "$demo/data"
+# Set SETUP to the invocation ID on the preceding line.
+itl run --input "$SETUP" "$demo/data" -- grep -q ready "$demo/data"
+itl run --uses "$SETUP" -- true
+parent=$(itl impact --head)
+itl impact "$SETUP" --at "$parent"
+itl run --output "$demo/data" -- sh -c 'printf "ready\n" > "$1"' sh "$demo/data"
+# Set OTHER to this last invocation ID.
+itl impact "$SETUP" --replace "$OTHER" --since "$parent"
+```
+
+The first comparison reopens setup and both consumers.
+The replacement supplies identical bytes. The check can keep its result under the declared dependency.
+The stand-in reviewer still depends on the original setup context.
+The comparison counts the original three outcomes. The new setup supplies evidence for them.
+A mixed consumer with both edges also reopens.
+Change the bytes in the replacement to see the check reopen too.
+
+* `--uses ID` declares a dependency on an earlier completed invocation or a pick’s selection value. Session labels never imply an edge.
+* `--output FILE` observes one fingerprint after a successful exit. The file can predate the command.
+* `--input ID FILE` observes those bytes again before launch and declares that only those bytes from that producer matter.
+  Repeat input flags for more dependencies. Keep files stable during execution.
+  The harness cannot prove who wrote or read a file, what else was visible or whether the declaration was complete.
+  A missing or mismatched input records a gap. A recorder outage can leave an entire invocation outside the history.
+
+Use `itl impact A B` for simultaneous edits or `itl impact A --replace B` for one observed alternative.
+Add `--json` for the revision, first changes, affected and incomplete invocations, direct reasons and matching transfers.
+With `--offline DIRECTORY` the same query reads a copied journal without Git.
+`itl impact --export` writes the private invocation projection to standard output.
+Historical queries execute no workers. A matching output can only preserve consumers reached through those bytes.
+An alternative needs its own complete history independent of the proposed change.
+For repeated forks, protections and offline comparison receipts, use the [Python client](../python/README.md).
+
+## Which result would we have chosen?
+
+Suppose two checks reported success. One finished first, the other has priority.
+Run these commands after the two setups above, with both producing identical bytes.
+
+```sh
+PICK=$(itl pick "$OTHER" "$SETUP")
+itl run --uses "$PICK" -- true
+itl run --input "$PICK" "$demo/data" -- grep -q ready "$demo/data"
+itl impact --order listed
+```
+
+The default `earliest` rule selects the first successful completion visible in the journal, here `SETUP`.
+The pick ID on standard output names that decision. Standard error shows the selected invocation.
+The two consumers declare different promises. The first relies on which invocation won.
+The second relies only on the file bytes.
+The proposed `listed` rule prefers `OTHER` because it occurs first in the list.
+The choice and the first consumer reopen. With matching bytes the file check keeps its support.
+Try `itl impact "$OTHER"` to see why even an unselected candidate can matter.
+
+* `itl pick A B ... [--order earliest|listed]` records a decision among up to 4,095 distinct earlier starts.
+  Only observed exit zero qualifies. A pending invocation is visible as pending even if it completes a moment later.
+  Co-committed successes tie under `earliest`. Empty and tied decisions are recorded and exit 1.
+  This rule orders local observations. It cannot tell which worker actually finished first.
+* Use `--json` for the decision ID, visible prefix, ordered candidates, statuses and winner.
+  For a retry choose a fresh 32-digit lowercase hex `--id ID` on the first call and keep it.
+  The same list and rule return the original decision even after more work arrives.
+  A new ID makes a new decision. No pick launches a command.
+* `--uses PICK` covers the selection value, including the identity of the winner.
+  If your program also reads policy metadata, name the pick itself as an edit with `itl impact "$PICK"`.
+  Matching selection values cannot establish reuse of the entire JSON record.
+  `--input PICK FILE` requires the winner’s observed output.
+* `itl impact --order earliest|listed` changes the rule for every recorded choice while holding the visible inputs fixed.
+  It reports a later choice as unresolved if an earlier change reaches its inputs.
+  Automatic byte transfers are limited to independently decidable changes before any other transfers.
+  A later matching file may still need a separate comparison.
+  Picks count as outcomes alongside invocations. The reader reports capture gaps independently of changes.
+
+## Return to an earlier question
+
+Save `itl impact --head` before running an experiment. Keep this pin independently of the journal.
+`--at HEAD` reads exactly that revision, including commands that were still running.
+`--since PARENT` with `--replace` asks how a later observation changes support for the original outcomes.
+It follows the new invocation's declared dependencies, leaving unrelated new work and late completions out of the comparison.
+Both pins must be full journal heads in one verified history. A replacement must have started after the parent.
+To reproduce a trial after more work arrives, use both pins.
+
+```sh
+end=$(itl impact --head)
+itl impact "$SETUP" --replace "$OTHER" --since "$parent" --at "$end" --json
+```
+
+`trial.before` lists the original reopened outcomes. `trial.restored` lists every one that now has support, including indirect consumers.
+A reopened outcome that becomes unknown still lacks evidence. It never counts as restored.
+A later gap in a previously completed step, dependence on a late completion or dependence on the edited invocation prevents transfer.
+The choice of which experiment to compare is yours. The journal establishes the order of observations and the captured bytes.
+It cannot attest that the command implemented your proposed change.
+
 ## Connect a session to work
 
 After reviewing the changes, supply the session ID printed by the harness.
@@ -77,7 +202,7 @@ The [local store](../local/README.md) describes what a head check covers and how
 
 By default the journal stores IDs, commit ancestry, client category, start time, exit or signal status, gaps and explicit associations.
 The harness passes arguments and standard streams through. It stores no command text, arguments, environment, paths, file contents, prompts or transcripts.
-The optional file fingerprint is a plain SHA-256. Someone with candidate files can test for a match. Use it only for shareable instructions.
+Every optional file fingerprint is a plain SHA-256. Someone with candidate files can test for a match. Use it only for shareable inputs and outputs.
 A missing or unreadable selected file, symlink, non-regular file or file over 1 MiB leaves a gap.
 A recorder outage prints a warning and lets the child proceed. A missing completion stays unknown.
 The [adapter contract](../adapters/README.md) describes supported Git versions, jj registration and signal delivery.

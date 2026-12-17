@@ -1,0 +1,232 @@
+//! Optional facts about explicitly declared dependencies. V1 readers keep
+//! these commitments as opaque extensions. This projection additionally
+//! requires the declaration and its observation in one committed group.
+use crate::{Archive, Decision, Fact, Id, Index, Outcome, Record, Source};
+use itl_engine::{journal::History, sha256, Owner};
+use serde::Serialize;
+use std::collections::{BTreeMap, BTreeSet};
+
+mod pick;
+pub use pick::{Pick, Visible};
+
+const CONTEXT: u32 = 0x49544c01;
+const BYTES: u32 = 0x49544c02;
+const OUTPUT: u32 = 0x49544c03;
+
+fn key(parent: Id, pin: Option<[u8; 32]>) -> [u8; 32] {
+    let mut data = b"itl-consumes/v1\0".to_vec();
+    data.extend_from_slice(&parent.0.to_be_bytes());
+    if let Some(bytes) = pin { data.extend_from_slice(&bytes); }
+    sha256(&data)
+}
+
+fn extension(id: Id, topic: u32, cause: Id, sha256: [u8; 32]) -> Record {
+    Record::new(id, Source::Extension, Fact::Extension { topic, cause, sha256 })
+}
+
+/// The producer's completion must already be committed. With a digest,
+/// the observer declares that only the selected bytes cross this edge.
+pub fn consumes(id: Id, invocation: Id, parent: Id, bytes: Option<[u8; 32]>) -> Record {
+    extension(id, if bytes.is_some() { BYTES } else { CONTEXT }, invocation, key(parent, bytes))
+}
+
+/// Bind the observed bytes in the same frame as a successful completion.
+pub fn output(id: Id, invocation: Id, bytes: [u8; 32]) -> Record {
+    extension(id, OUTPUT, invocation, bytes)
+}
+
+#[derive(Debug, Eq, PartialEq, Serialize)]
+pub struct Step {
+    /// Handle of the start or pick. Only invocations have a session.
+    pub invocation: Id,
+    pub session: Option<Id>,
+    /// Prelaunch observation. Keep instruction hashes out of workflow exports.
+    #[serde(skip)]
+    pub instructions: Option<[u8; 32]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pick: Option<Pick>,
+    #[serde(skip)]
+    finished: Option<u64>,
+    /// For picks, every candidate in declared order, including pending starts.
+    pub context: Vec<Id>,
+    pub inputs: Vec<Id>,
+    pub output: Option<[u8; 32]>,
+    pub outcome: Option<Outcome>,
+    pub gap: bool,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Workflow {
+    pub revision: String,
+    pub steps: Vec<Step>,
+    pub opaque: usize,
+}
+
+impl Workflow {
+    pub fn has_picks(&self) -> bool { self.steps.iter().any(|s| s.pick.is_some()) }
+
+    pub fn read(history: &History<Archive>) -> Result<Self, &'static str> {
+        Self::at(history, &history.head().sha256)
+    }
+
+    /// Reconstruct a committed prefix. A late completion must never be
+    /// visible in a projection of the prefix that predates it.
+    pub fn at(history: &History<Archive>, revision: &str) -> Result<Self, &'static str> {
+        let count = boundary(history, revision)?;
+        Self::through(history, count, revision)
+    }
+
+    fn through(history: &History<Archive>, count: usize, revision: &str) -> Result<Self, &'static str> {
+        let mut index = Owner::new(Index, 1);
+        let mut steps = Vec::new();
+        let mut ids = BTreeMap::new();
+        let mut prior = BTreeMap::new();
+        let mut opaque = 0;
+        let mut before = "";
+        for (group, (events, commit)) in history.groups().take(count).enumerate() {
+            let parent = before;
+            before = &commit.head().sha256;
+            let mut decisions = Vec::with_capacity(events.len());
+            index.replay(index.next_offset(), events, |_, decision, _| decisions.push(decision))
+                .map_err(|_| "invalid observation stream")?;
+            if events.iter().any(|e| matches!(e.input.fact,
+                Fact::Extension { topic: pick::ENTRY | pick::FIRST | pick::LISTED, .. }))
+            {
+                if decisions.iter().all(|d| *d == Decision::Duplicate) { continue; }
+                if !decisions.iter().all(|d| *d == Decision::Opaque) {
+                    return Err("expected one complete pick per group");
+                }
+                let rows = events.iter().map(|e| &e.input).collect::<Vec<_>>();
+                let step = pick::replay(&rows, parent, &steps, &ids)?;
+                let id = step.invocation;
+                prior.insert((CONTEXT, key(id, None)), id);
+                if let Some(pin) = step.output {
+                    prior.insert((BYTES, key(id, Some(pin))), id);
+                }
+                ids.insert(id, steps.len());
+                steps.push(step);
+                continue;
+            }
+            let mut started = BTreeSet::new();
+            let mut finished = BTreeSet::new();
+            for (event, decision) in events.iter().zip(decisions) {
+                let row = &event.input;
+                match decision {
+                    Decision::Duplicate => continue,
+                    Decision::Applied | Decision::Opaque => {}
+                    _ => return Err("conflicting or unsupported observation"),
+                }
+                match row.fact {
+                    Fact::Started { session, instructions, .. } => {
+                        started.insert(row.id);
+                        ids.insert(row.id, steps.len());
+                        steps.push(Step { invocation: row.id, session: Some(session), instructions, pick: None, finished: None,
+                                          context: vec![], inputs: vec![],
+                                          output: None, outcome: None, gap: false });
+                    }
+                    Fact::Finished { invocation, outcome } => {
+                        finished.insert(invocation);
+                        let step = &mut steps[ids[&invocation]];
+                        step.outcome = Some(outcome);
+                        step.finished = Some(group as u64);
+                    }
+                    Fact::Gap { invocation } => steps[ids[&invocation]].gap = true,
+                    Fact::Extension { topic: OUTPUT, cause, sha256 } => {
+                        if !finished.contains(&cause) {
+                            return Err("output must accompany a completion");
+                        }
+                        let step = &mut steps[ids[&cause]];
+                        if step.outcome != Some(Outcome::Exit(0)) || step.output.replace(sha256).is_some() {
+                            return Err("expected one output from a successful invocation");
+                        }
+                    }
+                    Fact::Extension { topic: topic @ (CONTEXT | BYTES), cause, sha256 } => {
+                        if !started.contains(&cause) {
+                            return Err("inputs must accompany a start");
+                        }
+                        let step = &mut steps[ids[&cause]];
+                        match prior.get(&(topic, sha256)) {
+                            Some(&parent) if topic == BYTES => step.inputs.push(parent),
+                            Some(&parent) => step.context.push(parent),
+                            None => step.gap = true,
+                        }
+                    }
+                    Fact::Extension { .. } => opaque += 1,
+                    _ => {}
+                }
+            }
+            for id in finished {
+                prior.insert((CONTEXT, key(id, None)), id);
+                if let Some(pin) = steps[ids[&id]].output {
+                    prior.insert((BYTES, key(id, Some(pin))), id);
+                }
+            }
+        }
+        Ok(Self { revision: revision.to_owned(), steps, opaque })
+    }
+}
+
+fn boundary(history: &History<Archive>, revision: &str) -> Result<usize, &'static str> {
+    if revision == history.head().sha256 {
+        return Ok(history.groups().len());
+    }
+    history.groups().position(|(_, group)| group.head().sha256 == revision)
+        .map(|index| index + 1).ok_or("revision is not a committed head of this journal")
+}
+
+/// One later observation and its new prerequisites. Earlier invocations
+/// keep exactly the outcomes and gaps visible at the parent boundary.
+#[derive(Debug, Serialize)]
+pub struct Trial {
+    pub parent: Workflow,
+    pub revision: String,
+    pub alternative: Id,
+    pub evidence: Vec<Step>,
+    pub excluded_starts: usize,
+    pub updated: Vec<Id>,
+    pub extra_opaque: usize,
+}
+
+impl Trial {
+    pub fn read(
+        history: &History<Archive>, parent: &str, revision: &str, alternative: Id,
+    ) -> Result<Self, &'static str> {
+        let start = boundary(history, parent)?;
+        let end = boundary(history, revision)?;
+        if start >= end { return Err("expected an earlier parent head"); }
+        let parent = Workflow::through(history, start, parent)?;
+        let later = Workflow::through(history, end, revision)?;
+        // Invocation order is start order. Completions and gaps may have
+        // changed old rows. Never graft one of those changes onto the parent.
+        let n = parent.steps.len();
+        let mut updated = Vec::new();
+        for (a, b) in parent.steps.iter().zip(&later.steps) {
+            if a != b {
+                if a.outcome.is_some() {
+                    return Err("later gap in a previously completed invocation, review the new history");
+                }
+                updated.push(a.invocation);
+            }
+        }
+        let mut wanted = BTreeSet::from([alternative]);
+        let mut evidence = Vec::new();
+        let starts = later.steps[n..].iter().filter(|s| s.pick.is_none()).count();
+        // A prerequisite was recorded before its consumer started. A single
+        // backward pass visits the whole selected suffix, in dependency order.
+        for step in later.steps.into_iter().skip(n).rev() {
+            if wanted.remove(&step.invocation) {
+                wanted.extend(step.context.iter().chain(&step.inputs).copied());
+                evidence.push(step);
+            }
+        }
+        if evidence.is_empty() { return Err("alternative must start after the parent head"); }
+        if updated.iter().any(|id| wanted.contains(id)) {
+            return Err("alternative relies on a later update to an earlier invocation");
+        }
+        evidence.reverse();
+        Ok(Self {
+            excluded_starts: starts - evidence.iter().filter(|s| s.pick.is_none()).count(), extra_opaque: later.opaque - parent.opaque,
+            parent, revision: later.revision, alternative, evidence, updated,
+        })
+    }
+}

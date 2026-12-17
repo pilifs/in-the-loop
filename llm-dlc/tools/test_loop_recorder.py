@@ -228,6 +228,44 @@ class RecorderTests(TestCase):
                 if close:
                     self.assertEqual(info["reply"], observer.message("second"))
 
+    def test_partial_launch_preserves_a_signed_run_link_without_guessing_a_coordinate(self):
+        from contextlib import redirect_stderr
+        from io import StringIO
+
+        fields = dict(FEATURE_LOOP_TURN_RUN="fixture", FEATURE_LOOP_TURN_LEG="2",
+                      FEATURE_LOOP_TURN_CYCLE="4", FEATURE_LOOP_TURN_KIND="cycle")
+        key = protocol.identity("run", "fixture")
+        with mock.patch.dict("os.environ", fields, clear=True):
+            self.assertEqual(turn_capture._launch(), dict(run=key, kind="cycle", leg=2, cycle=4))
+        with TemporaryDirectory() as folder, redirect_stderr(StringIO()) as diagnostics:
+            root = Path(folder)
+            partial = dict(kind="run", run=key)
+            for field in ("KIND", "CYCLE", "LEG"):
+                env = fields.copy()
+                del env["FEATURE_LOOP_TURN_" + field]
+                with mock.patch.dict("os.environ", env, clear=True):
+                    self.assertEqual(turn_capture._launch(), partial)
+            for value in ("0", "-1", "2_3", " ", "1" * 5000):
+                with mock.patch.dict("os.environ", dict(fields, FEATURE_LOOP_TURN_CYCLE=value)):
+                    self.assertEqual(turn_capture._launch(), partial)
+            turn = SimpleNamespace(attempt=root / "partial.log", cwd=root, session="example")
+            with mock.patch.dict("os.environ", dict(fields, FEATURE_LOOP_TURN_KIND="")), ExitStack() as stack:
+                observer = turn_capture.Observer(stack, turn, 1, {}, ["absent-example", "prompt"],
+                                                 "gpt-example", "high", Path(__file__))
+                for event in [dict(type="thread.started", thread_id="thread"), dict(type="turn.started"),
+                              dict(type="item.completed", item=dict(type="agent_message", text="result")),
+                              dict(type="turn.completed")]:
+                    observer.see(json.dumps(event), event)
+                observer.close(0, dict(subtype="success", is_error=False, result="result"))
+            raw = (root / "partial.turn.loop").read_bytes()
+            self.assertNotIn(b"fixture", raw)
+            self.assertNotIn("fixture", diagnostics.getvalue())
+            info = turns.inspect(raw)
+            self.assertEqual(info["status"], "complete")
+            self.assertEqual(info["request"]["launch"], partial)
+            with self.assertRaisesRegex(ValueError, "invalid factory launch"):
+                protocol.validate(dict(info["request"], launch=dict(partial, leg=2, cycle=1)))
+
     def test_an_unbound_start_blocks_its_retry_even_when_a_complete_turn_is_hidden(self):
         with TemporaryDirectory() as folder, mock.patch.dict("os.environ", {"FEATURE_LOOP_TURN_RUN": ""}):
             def capture(session, number, status, parent=None):

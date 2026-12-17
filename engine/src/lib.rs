@@ -23,8 +23,10 @@ pub mod continuity;
 pub mod cover;
 #[cfg(feature = "delivery")]
 pub mod delivery;
-#[cfg(feature = "analysis")]
+#[cfg(feature = "graph")]
 pub mod dependencies;
+#[cfg(any(feature = "graph", feature = "journal"))]
+pub mod selection;
 #[cfg(feature = "analysis")]
 pub mod evidence;
 #[cfg(feature = "analysis")]

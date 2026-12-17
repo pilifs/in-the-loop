@@ -41,7 +41,10 @@ python3 llm-dlc/tools/loop.py turns --example --expect 75d8595de052c5e16864a7de5
 PYTHONPATH=llm-dlc/tools python3 -m unittest test_loop_engine
 ```
 
-[The adapter](../llm-dlc/tools/loop_review/native.py) looks only in this checkout’s `engine/target/release` for the Linux or macOS library.
+[The adapter](../llm-dlc/tools/loop_review/native.py) looks in this checkout’s `engine/target/release` for the Linux or macOS library.
+When building elsewhere, set both `ITL_ENGINE=rust` and `CARGO_TARGET_DIR` to use a trusted alternate release directory.
+Use an absolute target path or one relative to the checkout root. The adapter appends `release` and the library name.
+Automatic discovery stays in the checkout. The isolated quorum rehearsal mounts the selected build and rechecks its fingerprint.
 It checks the embedded fingerprint of the Rust sources, build script, manifests, shared digest implementation and lockfile.
 Rebuild after a source change. This detects stale builds and assumes a trusted local compiler, library and checkout.
 No history can specify executable code or a library path.
@@ -52,6 +55,9 @@ The standalone zipapp always uses the reference.
 
 The [bridge](bridge/src/lib.rs) takes one typed batch per call, releases its index registry lock before computing, and copies output before returning to Rust.
 Only this small host interface accesses Python-owned memory.
+Each input and each callback transfer is limited to 256 MiB. A null pointer or missing callback fails the operation.
+This is a transfer bound. Callers still own the validity of every supplied allocation, and individual operations can have narrower limits.
+The graph adapter splits impact requests at 4,096 proposals or the output size limit, whichever comes first.
 The engine crate forbids unsafe code.
 An index holds immutable data and each query has its own scratch space.
 The host releases an index with its Python owner. A retired handle cannot refer to a different index.

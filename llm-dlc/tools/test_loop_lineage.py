@@ -171,6 +171,43 @@ class Submissions(unittest.TestCase):
         with self.assertRaises(ValueError):
             history.sweep(choices, jobs=(jobs[0], digest(b"unrelated")))
 
+    def test_a_late_run_only_receipt_retracts_all_and_only_possible_competitors(self):
+        from copy import deepcopy
+        from loop_review import turn_protocol as protocol
+
+        rows = deepcopy(self.rows)
+        key = rows[1]["request"]["launch"]["run"]
+        rows[5]["request"]["launch"] = dict(run=key, kind="run")
+        rows[5]["before"] = protocol.request_id(rows[5]["signer"], rows[5]["request"])
+        jobs = [self.jobs[1], dict(self.jobs[1], id="second", status="failed")]
+        # A fully named occurrence in an unrelated run stays available.
+        jobs.append(dict(self.jobs[0], id="third", run="other-run"))
+        rows[0]["request"]["launch"]["run"] = protocol.identity("run", "other-run")
+        rows[0]["before"] = protocol.request_id(rows[0]["signer"], rows[0]["request"])
+        raw = files.frame(dict(schema=files.HISTORY, revision="a" * 40, sourceGaps=0, jobs=jobs))
+        capture = files.Embedded(raw), raw[:64].decode()
+        menu = [None, self.proposal] * 33
+        receipts = [str(i).encode() for i in range(len(rows))]
+        for lib in (native.library(), None):
+            with patch.object(native, "library", return_value=lib), patch.object(
+                    turns, "inspect", side_effect=lambda raw: rows[int(raw)]):
+                watch = turns.SignedTurns(receipts[:5]).watch(menu, jobs=capture)
+                before = watch.sweep()
+                self.assertEqual(before["choices"][1]["lostJobs"], 2)
+                with self.assertRaises(ValueError):
+                    watch.append(5, receipts[5:] + receipts[:1])
+                self.assertEqual(watch.sweep(), before)
+                watch.append(5, receipts[5:])
+                full = turns.SignedTurns(receipts)
+                after = watch.sweep()
+                self.assertEqual(after, full.sweep(menu, jobs=capture))
+                self.assertEqual(after, full.watch(menu, jobs=capture).sweep())
+                self.assertEqual(after["choices"][1]["lostJobs"], 0)
+                self.assertEqual(after["jobs"]["unlinked"], {"ambiguous cycle": [1, 2]})
+                self.assertEqual(after["jobs"]["summary"]["linked"], 1)
+                report = full.compare(self.proposal, survey=True, jobs=capture)
+                self.assertEqual(report["jobs"]["unlinked"], after["jobs"]["unlinked"])
+
     def test_late_competitor_retracts_submission_losses_without_rolling_back_the_edit(self):
         from copy import deepcopy
         from loop_review import turn_protocol as protocol

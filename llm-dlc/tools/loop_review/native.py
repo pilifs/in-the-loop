@@ -16,6 +16,13 @@ def _sources(root):
     return digest("".join(f"{path} {digest((root / path).read_bytes())}\n" for path in sorted(files)).encode())
 
 
+def _target(mode):
+    # Auto discovery remains checkout-local. Loading from another build
+    # directory requires the caller to explicitly select the Rust reader.
+    target = os.environ.get("CARGO_TARGET_DIR") if mode == "rust" else None
+    return ROOT / target if target else ROOT / "engine/target"
+
+
 @cache
 def library():
     if PORTABLE:
@@ -27,7 +34,7 @@ def library():
         raise ValueError("ITL_ENGINE must be auto, rust or python")
     name = "libitl_bridge.dylib" if sys.platform == "darwin" else "libitl_bridge.so"
     root = ROOT / "engine"
-    path = root / "target/release" / name
+    path = _target(mode) / "release" / name
     if mode == "auto" and not path.exists():
         return None
     if not path.is_file():
@@ -38,16 +45,16 @@ def library():
     lib.itl_sources_v1.restype = c.c_char_p
     if lib.itl_sources_v1().decode() != _sources(root / "bridge"):
         raise ValueError("stale engine, rebuild with cargo build --release --locked --manifest-path engine/Cargo.toml")
-    lib.itl_prepare_v1.argtypes = [c.c_char_p, c.c_size_t]
+    lib.itl_prepare_v1.argtypes = [c.c_void_p, c.c_size_t]
     lib.itl_prepare_v1.restype = c.c_uint64
     lib.itl_drop_v1.argtypes = [c.c_uint64]
     lib.itl_drop_v1.restype = None
     lib.emit = c.CFUNCTYPE(None, c.c_void_p, c.c_size_t)
-    lib.itl_query_v1.argtypes = [c.c_uint64, c.c_char_p, c.c_size_t, lib.emit]
+    lib.itl_query_v1.argtypes = [c.c_uint64, c.c_void_p, c.c_size_t, lib.emit]
     lib.itl_query_v1.restype = c.c_bool
-    lib.itl_header_v1.argtypes = [c.c_char_p, c.c_size_t, lib.emit]
+    lib.itl_header_v1.argtypes = [c.c_void_p, c.c_size_t, lib.emit]
     lib.itl_header_v1.restype = c.c_bool
-    lib.itl_read_v1.argtypes = [c.c_char_p, c.c_size_t, c.c_char_p, c.c_size_t, lib.emit]
+    lib.itl_read_v1.argtypes = [c.c_void_p, c.c_size_t, c.c_void_p, c.c_size_t, lib.emit]
     lib.itl_read_v1.restype = c.c_bool
     return lib
 
@@ -56,6 +63,8 @@ def read(raw, op, *, binary=False):
     """Borrow original bytes separately from the small trusted operation."""
     import ctypes as c
 
+    if type(raw) is not bytes:
+        raise ValueError("expected immutable engine input bytes")
     lib = library()
     request = encode(op)
     response = []
@@ -69,6 +78,8 @@ def read(raw, op, *, binary=False):
 
 def header(raw):
     """Read only the envelope. A caller must still verify the resulting document."""
+    if type(raw) is not bytes:
+        raise ValueError("expected immutable header bytes")
     if lib := library():
         import ctypes as c
         response = []
@@ -152,7 +163,7 @@ class Graph(Prepared):
     def impacts(self, policies, binding, outputs, changes, missing, edits):
         # One byte per observation per trial. Keep a peer alive throughout
         # each call and bound the temporary table even on large histories.
-        width = max(1, (32 << 20) // max(1, len(outputs)))
+        width = min(4096, max(1, (32 << 20) // max(1, len(outputs))))
         for i in range(0, len(edits), width):
             yield from self._query({"Impacts": (policies._handle, binding, outputs, changes, missing, edits[i:i+width])})
 

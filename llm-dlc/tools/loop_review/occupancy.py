@@ -1,5 +1,6 @@
 """Translate admissions into one occupancy projection for both resource reports."""
 from collections import Counter, defaultdict
+import re
 
 from . import admission, capacity, files, gates, native, workers
 
@@ -18,8 +19,27 @@ def reconcile(data, require_source):
             or not excluded.isdisjoint(inputs) or type(gaps) is not int or gaps < len(excluded)
             or any(f.get("invalid") and f["id"] not in excluded for f in history["jobs"])):
         raise ValueError("expected reconciled admissions in order")
-    if require_source and data.get("capacityVersions") is None:
+    versions = data.get("capacityVersions")
+    if require_source and versions is None:
         raise ValueError("need a capacity import with runner versions, use capacity --rev COMMIT --save FILE")
+    if versions is not None:
+        if not isinstance(versions, dict):
+            raise ValueError("invalid capacity versions")
+        for commit, entry in versions.items():
+            if (not isinstance(commit, str) or not re.fullmatch("[0-9a-f]{40}", commit)
+                    or not isinstance(entry, dict) or "gate" not in entry
+                    or entry["gate"] not in (None, "legacy", "recorded")
+                    or not isinstance(pins := entry.get("digests"), list)
+                    or any(not isinstance(pin, str) or not gates._PIN.fullmatch(pin) for pin in pins)
+                    or pins != sorted(set(pins)) or len(pins) > 2
+                    or entry["gate"] is not None and len(pins) != 1):
+                raise ValueError("invalid capacity runner inventory")
+    # Bare simulations have no locators and cannot substantiate a runner
+    # version. Keep additional declared gaps (e.g. a broken index) visible.
+    retained = [f for f in history["jobs"] if f["id"] not in excluded]
+    if versions or any("sources" in f for f in retained):
+        gates._incomplete(dict(jobs=retained, sourceGaps=gaps - len(excluded)),
+                          require_sources=True, allow_extra_gaps=True)
     for item in inputs.values():
         w = item.get("worker")
         if w is not None:

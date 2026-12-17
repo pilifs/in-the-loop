@@ -501,6 +501,41 @@ class Changed(unittest.TestCase):
         self.assertEqual(set(manifests(tests=["commands"])), {"lib/Cargo.toml", "engine/Cargo.toml"})
         self.assertEqual(set(manifests(["lib/tests/commands.rs"])), {"lib/Cargo.toml"})
 
+    def test_bridge_only_change_builds_and_exercises_both_readers(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        suites = tc.BRIDGE_SUITES
+        for name in (*suites, "engine/Cargo.toml", "engine/bridge/Cargo.toml", "engine/bridge/src/lib.rs"):
+            target = root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.touch()
+        doc = {"python": [dict(file=f, name="check", tier="unit") for f in suites]}
+
+        def select(change, tier="default", only=None):
+            return tc.selected_runs(tier, doc, root, only, (), None, [change])
+
+        for path in ("engine/bridge/src/lib.rs", "engine/bridge/src/replica.rs", "engine/bridge/build.rs",
+                     "engine/src/journal.rs", "engine/Cargo.lock", "llm-dlc/tools/loop_review/native.py"):
+            runs = select(path)
+            self.assertEqual(len(runs), 1 + 2 * len(suites))
+            self.assertEqual(runs[0][0], tc.ENGINE_RUN)
+            build, env, cwd = tc.bridge_build(runs, 2)
+            self.assertIn("--locked", build)
+            self.assertIn("--release", build)
+            self.assertIn("itl-bridge", build)
+            self.assertEqual(build[-1], "2")
+            self.assertEqual(cwd, root)
+            for label in suites:
+                pair = [r for r in runs if r[0].startswith(label)]
+                self.assertEqual([r[2]["ITL_ENGINE"] for r in pair], ["python", "rust"])
+                self.assertEqual(pair[0][1], pair[1][1])
+                self.assertEqual(pair[1][2]["CARGO_TARGET_DIR"], env["CARGO_TARGET_DIR"])
+                self.assertIn(env["CARGO_TARGET_DIR"], build)
+        for other in (select("engine/cli/src/main.rs"), select("engine/bridge/src/lib.rs", "unit"),
+                      select("engine/bridge/src/lib.rs", only="python")):
+            self.assertIsNone(tc.bridge_build(other, 1))
+        with self.assertRaisesRegex(ValueError, "missing reader contracts"):
+            list(tc.bridge_runs([], root))
+
     def test_a_test_is_chosen_by_changing_by_importing_what_changed_or_by_naming_it_in_code(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

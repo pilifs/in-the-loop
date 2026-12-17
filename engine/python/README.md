@@ -1,0 +1,283 @@
+# Ask what a change would disturb
+
+Install [one binary](../cli/README.md#install-one-binary).
+From this checkout use Python 3.11 or later with `PYTHONPATH=engine/python`.
+The [client](itl.py) is a single standard-library module. You can copy it beside your own script.
+
+## Try a review without a project or provider
+
+```python
+from itl import Claim, History, Node
+
+steps = [
+    Node("test", kind="measurement", basis="worker receipt"),
+    Node("prompt"),
+    Node("review", ["test", "prompt"], basis="shared conversation"),
+]
+claims = [Claim("published finding", evidence=["test"], context=["review"], verdict="refuted")]
+with History(steps, claims, revision="example/v1") as history:
+    change = history.fork(["prompt"]).verify()
+    print(change.summary())
+    print(change.reusable("published finding"))
+    print(list(change.explain("published finding")))
+    print(change.experiments())
+```
+
+The test remains usable. The path from `prompt` to `review` reopens the publication decision.
+The historical verdict stays refuted. How a new reviewer would answer remains unknown.
+Try withholding the measurement too with `history.fork(["prompt"], withhold=["test"])`.
+The same claim is now both reopened and incomplete.
+
+## Explore real evidence
+
+Use the [local setup example](../cli/README.md#what-would-a-different-setup-change) first.
+Pass the two invocation IDs as arguments to this script from the observed project.
+
+```python
+import sys
+from itl import History
+
+setup, alternative = sys.argv[1:]
+with History.local() as history:
+    before = history.fork([setup])
+    after = history.fork([setup], replace={"bytes/" + setup: "bytes/" + alternative})
+    for key in history.claims:
+        if before.status(key) != after.status(key):
+            print(key, after.status(key), [n.id for n in after.support(key)])
+    history.check(after.receipt())
+```
+
+Use `History.local(directory)` for an offline journal copy.
+A step with an unknown completion, mismatched input or capture gap leaves dependent observations incomplete.
+`history.opaque` counts unrecognized extensions separately.
+The journal does not observe undeclared inputs or command arguments.
+A local outcome is an observation of a command exit. It cannot establish why an agent acted.
+
+## Which candidate could change the decision?
+
+```python
+from itl import Choice, Claim, History, Node
+
+nodes = [Node(k) for k in ("preferred", "fast", "running", "failed")]
+choice = Choice("cite", [("preferred", 7), ("fast", 4),
+                         ("running", "pending"), ("failed", "rejected")])
+claims = [Claim("publication", ["fast"], context=["cite"])]
+with History(nodes, claims, revision="review/v1", choices=[choice]) as h:
+    review = h.reselect("listed")
+    print(review.decisions["cite"])         # fast → preferred
+    print(review.impact.summary())          # publication reopened
+    print(review.impact.reusable("publication"))  # ('fast',)
+    tie = h.reselect(ranks={"cite": {"preferred": 4}})
+    print(tie.decisions["cite"].tied)       # ('preferred', 'fast')
+    print(h.reselect(withhold=["failed"]).decisions["cite"].status)  # unknown
+    h.check(review.receipt())
+```
+
+A choice creates a graph node of its own. Include every candidate visible to the rule in declaration order.
+Supply an unsigned 64-bit rank for each qualifying result. Use `"pending"` for a known absence of completion,
+`"rejected"` for a known ineligible result and `"missing"` when the observation itself is unavailable.
+The default `earliest` rule minimizes rank. The `listed` rule selects the first qualifying entry regardless of rank.
+A missing candidate or an unresolved tie leaves a gap. An empty selection with complete inputs is a known outcome.
+All downstream uses of a choice depend on its value. Declare other inputs separately if the rule text itself matters.
+
+`h.reselect()` checks the current decisions. Supply a rule to change all choices, or change the ranks of eligible candidates by name.
+Rank changes describe a scenario. They cannot supply an absent receipt or establish what the workers would have done.
+A proposed change reaching another choice's inputs leaves that decision unresolved.
+The receipt binds the rule, assumptions, scoped inventory, decisions and full impact.
+`h.check` recomputes selections in Rust and Python and checks the entire graph, including gaps.
+
+On a [local pick](../cli/README.md#which-result-would-we-have-chosen), use `History.local()` and `h.reselect("listed")`.
+The journal supplies the order and eligible observations. You can inspect `h.choices` and each choice's `basis`.
+For custom histories, `pass_bytes=True` creates a file observation named `bytes/CHOICE` from the selected `bytes/CANDIDATE` artifact.
+Those artifacts must depend on their respective candidates.
+When the choice changes, independently observed matching bytes can preserve file consumers.
+A transfer needing another transfer first stays outside this comparison.
+
+## Learn from one later observation
+
+In an observed project, save `parent = History.local().revision` before an experiment.
+Keep the forecast receipt with it to record exactly what you asked.
+When an explicitly launched alternative has produced a new output, the same experiment can inform several plans.
+
+```python
+from itl import History
+
+with History.local(at=parent) as h, h.trial(alternative) as trial:
+    forecast = h.fork([setup])
+    result = trial.evaluate(forecast, replace=setup)
+    print(result.restored, result.unknown, result.after.summary())
+    print(trial.branch.revision, trial.evidence, trial.excluded_starts)
+    for claim in result.restored:
+        print(claim, [n.id for n in result.after.support(claim)])
+    trial.check(result.receipt(), forecast=forecast, replace=setup)
+```
+
+Here `setup` and `alternative` are invocation IDs with observed outputs.
+`restored` counts reopened claims that regained support. `unknown` lists reopened claims now held open by missing evidence alone.
+Use `result.after.different` for mismatched bytes and `result.after.explain(claim)` to inspect remaining work.
+Try another forecast inside the same block. Changing the checker too can eliminate the benefit of matching the setup.
+
+The compact receipt binds both comparisons, the parent inventory, trial head and output choice.
+To check it later, keep the parent and trial heads, original forecast, producer and alternative independently.
+Use `History.local(directory, at=parent)` and `h.trial(alternative, directory, at=end)` on a private journal copy.
+Pass `h.check(saved_forecast)` as the expected forecast.
+Verification replays both Rust comparisons and walks both inventories in Python.
+The comparison records what was observed. It grants no authority to act.
+
+## Choose the least expensive evidence to seek
+
+Suppose a setup feeds two independent checks. Both reports support the publication.
+One matching setup output could save both checks. Independent matches at the reports might cost less if only one matters.
+
+```python
+from hashlib import sha256
+from itl import Claim, History, Node
+
+def output(key, parent):
+    return Node(key, [parent], kind="artifact", sha256=sha256(key.encode()).hexdigest())
+
+steps = [Node("setup"), output("input", "setup"),
+         Node("left", ["input"]), Node("right", ["input"]),
+         output("left report", "left"), output("right report", "right")]
+claims = [Claim("a", ["left report"]), Claim("b", ["right report"]),
+          Claim("review", ["left report"], context=["setup"])]
+prices = {"input": 5, "left report": 3, "right report": 4}
+with History(steps, claims, revision="prices/v1") as h:
+    change = h.fork(["setup"])
+    plan = change.plan_matches(preserve=["a", "b"], costs=prices, budget=5)
+    print(plan.outputs, plan.cost, plan.within_budget)  # ('input',) 5 True
+    print(change.plan_matches(preserve=["a"], costs=prices).outputs)
+    blocked = change.plan_matches(preserve=["review"], costs=prices)
+    print(blocked.blocked, blocked.reason, blocked.path)
+```
+
+Protecting **a** alone costs three units. The review depends directly on setup context and no output match can restore it.
+Change both `setup` and `left` and the minimum for **a** and **b** rises to seven.
+A budget below the minimum still returns that minimum with `within_budget=False`.
+If no set suffices, `cost` is `None`. Inspect `blocked` and the first blocked claim's `reason` and `path`.
+
+Each price is a positive 32-bit integer in your units for obtaining **one independent matching output**.
+Only price feasible experiments on byte observations with complete reference evidence. Leave other outputs unpriced.
+Use `"bytes/" + invocation` as the key on local histories. Start from a forecast without replacements.
+The Rust solver finds a minimum cut through the priced observations. Python checks that the selected matches would cover all paths,
+and verifies a flow of equal cost from edits to protected inputs. Each unit must pass a selected observation, which can carry at most its price.
+This lower bound establishes the minimum over the offered observations and additive prices, even with shared paths.
+
+`potential` includes all reopened claims that would regain support if the selected outputs matched.
+It gives no execution authority or prediction of a match. An experiment can fail, cost more than assumed or reveal new dependencies.
+Use an [observed trial](#learn-from-one-later-observation) to check an actual result.
+
+To reproduce a proposal, compare its `plan.receipt()` with one generated from the same independently selected forecast, protected claims, prices and budget.
+
+## Plan with constraints
+
+```python
+protected = [k for k, c in history.claims.items() if c.verdict == "refuted"]
+with history:
+    plan = history.plan(changes, preserve=protected, group_by=lambda node: rule_inputs[node.id])
+    print(plan.allowed, plan.conflicts, plan.unresolved)
+    print(plan.candidate.verify().summary())
+```
+
+Supply your own proposed IDs in `changes` and a mapping to hashable, decision-time policy inputs in `rule_inputs`.
+Each group must change together. The planner retains every group that reaches no protected claim, including through shadowed edits.
+Pass `keep` to require specific occurrences to remain unchanged.
+Pass `eligible` to include other occurrences the same rule could change. A group split by the original proposal must stay unchanged.
+The default eligible set is just the proposal.
+`plan.conflicts` gives an example pair in each inseparable group.
+`plan.unresolved` names promises still lacking evidence after narrowing.
+This is maximal for the supplied groups and dependency requirements. Check the resulting rule against the whole workload before relying on that grouping.
+
+The [factory example](factory_review.py) does that check on the December cohort.
+From the checkout root, use an unused, private directory.
+
+```sh
+python3 engine/python/factory_review.py --save "$HOME/.cache/in-the-loop/my-review"
+```
+
+It reads pinned local history or reconstructs it from local Git with the recorded source mappings.
+It checks the proposed rule against all 4,031 jobs, including the jobs without comparable requests as gaps.
+Open `review.html` from the new directory. The page reads no other files and makes no network requests.
+It shows the two surviving measurements behind a reopened citation.
+Select **Budget alternatives** to compare five rules.
+Filter for a project or historical refutations, choose a conclusion, then switch rules to follow its support.
+Use **Inspect these conclusions** to see which decisions share the same missing evidence or first change.
+The counts indicate exposure. An experiment can produce new work or leave other obstacles in place.
+
+The directory also contains the inventory, two receipts and a draft policy. No worker is dispatched.
+Keep the page private. It includes case names, historical statements, dependency paths and receipt digests.
+Rebuild it with the trusted local script to check its presentation against the original evidence.
+The [results](../../llm-dlc/loops/getintheloop-causal-graph-north-star-results.md) include coverage and the independent history pin.
+
+## Check a comparison on another machine
+
+Copy `history.json`, `original.json` and `proposal.json` privately.
+Use an independently obtained history SHA-256 as the second argument after the directory.
+Only the binary and this module are required. The policy draft is unnecessary for graph replay.
+
+```python
+from pathlib import Path
+import sys
+from itl import History
+
+folder = Path(sys.argv[1])
+with History.restore((folder / "history.json").read_bytes(), expected=sys.argv[2]) as h:
+    for name in ("original", "proposal"):
+        print(name, h.check((folder / (name + ".json")).read_bytes()).summary())
+```
+
+A receipt binds the fixed inventory, intervention, gaps, transfers and all claim outcomes.
+`check` repeats the incremental Rust query, compares the complete receipt and walks the graph independently in Python.
+This checks consequences conditional on the supplied graph. Verify the proposal identity separately if it matters which proposal was sent.
+The graph alone cannot authenticate the original receipts, detect an omission by its author or establish a policy's deployability.
+
+## What each result means
+
+* A node needs **all** its named inputs. A missing source needs an explicit gap node. Unknown references and cycles are errors.
+* Supply a SHA-256 on a node of kind `artifact` only when all consumers of that node depend solely on those bytes. Keep any other context on separate edges.
+* A claim requires nonempty evidence and all its context. Support describes reuse under the declared dependencies. Omitted claims and gaps have separate counts.
+* `first` lists edits with no changed predecessor. `explain` returns one shortest path per first change or gap per role. Use `support` to inspect the full dependency set and `required` for pre-edit ancestors.
+* `experiments` ranks first observations by distinct claims reached. `also_blocked` names claims facing other known obstacles. New observations may introduce different work.
+* A single opened history uses one sequential `itl impact --stdio` process. The first line is a dense graph, followed by one edit per line. Frames are limited to 64 MiB. No executable name comes from the history.
+
+## Which attempt came first in a project review?
+
+Run this from the checkout root with the installed binary on `PATH`. The optional export requires a new directory.
+
+```sh
+python3 engine/python/review_order.py --save "$HOME/.cache/in-the-loop/attempt-order"
+```
+
+Open `review.html` there. In the Commons Text #768 recording-matcher assessment, switch between **Attempt list**, **Worker finish** and **Collection time**.
+The two eligible attempts finished in reverse list order. The collector gave them the same timestamp.
+Withhold the second attempt and inspect the qualified refutation. Restore it and withhold the first instead.
+The timing choice is uncertain in both cases. Only one of these omissions breaks a citation.
+
+The [example](review_order.py) reads every multi-attempt `project-pr-review/v1` report under `verification/projects`.
+An attempt qualifies for this timing policy when the pinned job passed, fulfilled its request and returned a checked execution file with a finite or target row.
+The comparison includes superseded plans and holds the attempt list fixed.
+The simple rule can agree with a published elapsed time without reproducing all historical eligibility checks.
+It cannot establish the instant at which a reviewer saw an observation.
+A missing receipt or execution leaves an explicit gap. A pin disagreement stops import.
+The separate citation check follows both sides, the named control and any target receipts of qualified refutations to the job output digests.
+It establishes file linkage only. No verdict is recomputed or published.
+
+To replay outside the checkout, keep the printed history digest independently.
+Run the following with the installed binary on `PATH` and `itl.py` on the Python import path.
+
+```python
+from pathlib import Path
+from itl import History
+
+folder = Path.home() / ".cache/in-the-loop/attempt-order"
+with History.restore((folder / "history.json").read_bytes(), expected=pin) as h:
+    for name in ("finish", "collection"):
+        result = h.check((folder / (name + ".json")).read_bytes())
+        for key, decision in result.decisions.items():
+            if decision.status == "changed" or decision.tied:
+                print(key, decision)
+```
+
+The two receipts check against the private inventory. Verify the separately printed digests for the explanatory `evidence.json` and the page.
+To recheck the original files, repeat the capture from the same checkout.
+Use `--withhold JOB` for a simulated omission. The export still contains the observation. Share only where the whole inventory is permitted.

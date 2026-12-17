@@ -224,7 +224,7 @@ function inspect(row){
   if(edits.has(number))field("Proposed text",checked("proposal"));
   if(q.executable===standIn)field("Client","Test stand-in");
   field("Session",short(q.session)+(q.resume ? " · resumed" : " · new"));
-  if(q.launch)field("Launch",q.launch.kind+" · leg "+q.launch.leg+" · cycle "+q.launch.cycle);
+  if(q.launch)field("Launch",q.launch.kind==="run"?"Run only · location unknown":q.launch.kind+" · leg "+q.launch.leg+" · cycle "+q.launch.cycle);
   field("Client stream",row.events+" events · "+row.tools+" tool calls"+
     (row.elapsedNs==null ? "" : " · "+(row.elapsedNs/1e9).toFixed(2)+" s"));
   field("Local signer",short(row.signer));

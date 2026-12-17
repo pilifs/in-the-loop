@@ -311,6 +311,11 @@ def _parser(selected):
                 p.add_argument("--restore", type=Path, help="with --against-git, save a package proposal with original job IDs")
         p.add_argument("--save", type=Path, help="write a reproducible review receipt")
         if command in ("diff", "verify"):
+            from loop_review import assessment
+            p.add_argument("--assessment", type=Path, help="write a reader-bound assessment of worker time requests and warnings")
+            p.add_argument("--expect-assessment", metavar="SHA256", help="require this exact assessment and interpretation")
+            p.add_argument("--require", action="append", choices=assessment.QUESTIONS,
+                           help="require this property of the whole time comparison (repeatable)")
             p.add_argument("--progress", action="store_true", help="compare stall decisions on recorded polls and step clocks")
             p.add_argument("--draft-preview", type=Path, help="write inactive runner observation settings for an earlier rule")
             p.add_argument("--publisher", help="require this SHA-256 fingerprint of the package signer")
@@ -525,6 +530,11 @@ def attached(args, report):
 
 
 def evaluate(args):
+    """Keep the original script interface for callers that need just the review."""
+    return _evaluate(args)[:3]
+
+
+def _evaluate(args):
     if getattr(args, "expect_branch", None) and not args.branch:
         raise ValueError("--expect-branch needs --branch")
     if getattr(args, "restore", None) and not args.against_git:
@@ -539,7 +549,7 @@ def evaluate(args):
                 if getattr(args, "branch", None):
                     raise ValueError("attach a fresh branch to the review with original job identities")
                 receipt = args.receipt if args.command == "verify" and args.history else None
-                return signed_review(args, document, receipt)
+                return (*signed_review(args, document, receipt), document)
         if args.open or args.publisher or getattr(args, "restore", None):
             raise ValueError("these options require a signed review package")
     if args.command == "verify" and args.against_git:
@@ -570,7 +580,7 @@ def evaluate(args):
                 sys.addaudithook(offline)
     else:
         report = proposal(args, history, sha) if args.command == "diff" else timing.review(history, sha, engine.DEFAULT)
-    return report, None, packet
+    return report, None, packet, history
 
 
 def main():
@@ -694,13 +704,33 @@ def main():
         return 0
     if args.command == "verify" and args.expect_answers is not None and not (args.answers or args.check_runner):
         raise ValueError("--expect-answers needs --answers or --check-runner")
-    report, evidence, packet = evaluate(args)
+    assess = args.command in ("diff", "verify") and (
+        args.assessment is not None or args.expect_assessment is not None or args.require)
+    if assess and args.command == "diff" and args.sweep and args.select is None:
+        raise ValueError("choose one policy with --select for a time assessment")
+    report, evidence, packet, inputs = _evaluate(args)
     if args.command == "diff" and args.sweep and args.select is None:
         if evidence:
             print("Signed import ·", evidence["publisher"], "·", "pinned" if evidence["pinned"] else "key not pinned",
                   file=sys.stderr)
         sys.stdout.buffer.write(encode(report) + b"\n")
         return int(bool(report["coverage"]["violations"] or args.check and any(r["unexpected"] for r in report["choices"])))
+    assessment_failed = False
+    if assess:
+        from loop_review import assessment
+
+        verdict, unmet = assessment.check(inputs, files.receipt(report),
+                                          expected=args.expect_assessment, require=args.require or ())
+        assessment_failed = bool(unmet) or not verdict["checks"]["consistent"]
+        raw = encode(verdict)
+        print("Time assessment · SHA-256", digest(raw), "· execution not authorized", file=sys.stderr)
+        print(" · ".join(f"{name} {ok}" for name, ok in verdict["checks"].items()), file=sys.stderr)
+        if verdict["requestMismatches"]:
+            print("Baseline worker request identity differs for", *verdict["requestMismatches"], file=sys.stderr)
+        if unmet:
+            print("Unmet time requirements", ", ".join(unmet), file=sys.stderr)
+        if args.assessment:
+            files.put(args.assessment, raw)
     observed = None
     if getattr(args, "progress", False) or getattr(args, "draft_preview", None):
         from loop_review import progress, stalls
@@ -830,7 +860,7 @@ def main():
         return 1
     if comparison and args.check and (comparison["unasked"] or comparison["unaskedControls"]):
         return 1
-    return int(bool(s["violations"] or (getattr(args, "check", False) and (s["unexpected"] or failed_branch))))
+    return int(bool(assessment_failed or s["violations"] or (getattr(args, "check", False) and (s["unexpected"] or failed_branch))))
 
 
 if __name__ == "__main__":

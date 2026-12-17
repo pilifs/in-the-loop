@@ -83,7 +83,9 @@ fn dirty_project_adopts_compares_replays_and_removes_without_a_trace() {
     script(&executable, r#"printf '%s' "$1"; cat; echo output-note >&2; exit 17"#);
     let binary = tmp.path().join("itl");
     let before = snapshot(&repo);
-    fs::copy(env!("CARGO_BIN_EXE_itl"), &binary).unwrap();
+    // A concurrent test can fork while fs::copy holds a writable file
+    // and briefly inherit it, preventing our first exec (ETXTBSY).
+    good(command(&repo, "cp").arg(env!("CARGO_BIN_EXE_itl")).arg(&binary).output().unwrap());
     let cli = |args: &[&str]| good(command(&repo, binary.to_str().unwrap()).args(args).output().unwrap());
     assert!(cli(&["log"]).contains("no session evidence"));
     assert!(!tmp.path().join("state").exists());
@@ -209,4 +211,210 @@ fn recording_reconciles_an_identical_lost_reply_before_accepting_more_work() {
     assert!(read(&repo, &["link", &session_id]).contains("existing assertion"));
     assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), after);
     assert_eq!(read(&repo, &["why"]).matches("Operator assertion").count(), 1);
+}
+
+#[test]
+fn replace_an_observed_output_without_reusing_the_old_review() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let run = |args: &[&str]| {
+        let out = itl(&repo, &["run"]).args(args).output().unwrap();
+        assert!(out.status.success());
+        let log = std::str::from_utf8(&out.stderr).unwrap();
+        log.split_whitespace().skip_while(|&s| s != "invocation").nth(1).unwrap().to_string()
+    };
+    let setup = run(&["--output", "artifact", "--", "sh", "-c", "echo bytes > artifact"]);
+    let test = run(&["--input", &setup, "artifact", "--", "test", "-s", "artifact"]);
+    let review = run(&["--uses", &setup, "--uses", &test, "--", "true"]);
+    let other = run(&["--output", "artifact", "--", "sh", "-c", "printf 'bytes\\n' > artifact"]);
+    fs::write(repo.join("artifact"), b"changed").unwrap();
+    let gap = run(&["--input", &setup, "artifact", "--", "true"]);
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let before = snapshot(&dir);
+    let query = |args: &[&str]| {
+        let mut cmd = command(tmp.path(), env!("CARGO_BIN_EXE_itl"));
+        let data = good(cmd.env("PATH", "").args(["impact", "--offline"]).arg(&dir)
+                        .args(["--json", &setup]).args(args).output().unwrap());
+        serde_json::from_str::<serde_json::Value>(&data).unwrap()
+    };
+    let original = query(&[]);
+    let candidate = query(&["--replace", &other]);
+    assert_eq!(original["affected"], serde_json::json!([setup, test, review]));
+    assert_eq!(candidate["affected"], serde_json::json!([setup, review]));
+    assert_eq!(candidate["first"], serde_json::json!([setup]));
+    assert_eq!(candidate["retained"], serde_json::json!([test]));
+    assert_eq!(candidate["dependencies"], serde_json::json!([
+        {"consumer":review, "via":"context", "producer":setup}
+    ]));
+    assert_eq!(candidate["transferred"], serde_json::json!([[setup, other]]));
+    assert_eq!(candidate["incomplete"], serde_json::json!([gap]));
+    assert_eq!(candidate["revision"], original["revision"]);
+    assert_eq!(candidate["total"], 5);
+    assert!(!itl(&repo, &["impact", &setup, "--replace", &review]).output().unwrap().status.success());
+    assert_eq!(before, snapshot(&dir));
+    let saved = read(&repo, &["impact", "--export"]);
+    assert!(!saved.contains("artifact") && !saved.contains("printf"));
+}
+
+#[test]
+fn later_evidence_restores_only_supported_parent_outcomes() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let run = |args: &[&str]| {
+        let out = itl(&repo, &["run"]).args(args).output().unwrap();
+        assert!(out.status.success());
+        let log = std::str::from_utf8(&out.stderr).unwrap();
+        log.split_whitespace().skip_while(|&s| s != "invocation").nth(1).unwrap().to_string()
+    };
+    let setup = run(&["--output", "tracked", "--", "true"]);
+    let test = run(&["--input", &setup, "tracked", "--", "true"]);
+    let citation = run(&["--uses", &test, "--", "true"]);
+    let review = run(&["--uses", &setup, "--", "true"]);
+    let gap = run(&["--instructions", "missing", "--uses", &test, "--", "true"]);
+    let parent = read(&repo, &["impact", "--head"]);
+    let before = read(&repo, &["impact", &setup, "--json"]);
+    let different = run(&["--output", "untracked", "--", "true"]);
+    let contaminated = run(&["--uses", &review, "--output", "tracked", "--", "true"]);
+    let helper = run(&["--", "true"]);
+    let other = run(&["--uses", &helper, "--output", "tracked", "--", "true"]);
+    let head = read(&repo, &["impact", "--head"]);
+    let query = ["impact", &setup, "--replace", &other, "--since", parent.trim(), "--json"];
+    let answer = read(&repo, &query);
+    let trial: serde_json::Value = serde_json::from_str(&answer).unwrap();
+    assert_eq!(trial["revision"], head.trim());
+    assert_eq!(trial["total"], 5);
+    assert_eq!(trial["trial"]["before"], serde_json::json!([setup, test, citation, review, gap]));
+    assert_eq!(trial["trial"]["restored"], serde_json::json!([test, citation]));
+    assert_eq!(trial["trial"]["evidence"], serde_json::json!([helper, other]));
+    assert_eq!(trial["trial"]["excluded_starts"], 2);
+    assert_eq!(trial["affected"], serde_json::json!([setup, review]));
+    assert_eq!(trial["incomplete"], serde_json::json!([gap]));
+    let mismatch = read(&repo, &["impact", &setup, "--replace", &different, "--since", parent.trim()]);
+    assert!(mismatch.contains("0 of 5") && mismatch.contains("different output"));
+    for alt in [&contaminated, &setup, &helper] {
+        assert!(!itl(&repo, &["impact", &setup, "--replace", alt, "--since", parent.trim()])
+            .output().unwrap().status.success());
+    }
+    run(&["--uses", &other, "--", "true"]);
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let snapshot_before = snapshot(&dir);
+    let replay = |args: &[&str], at: &str| good(command(tmp.path(), env!("CARGO_BIN_EXE_itl"))
+        .env("PATH", "").args(args).args(["--at", at, "--offline"]).arg(&dir).output().unwrap());
+    assert_eq!(replay(&["impact", &setup, "--json"], parent.trim()), before);
+    assert_eq!(replay(&query, head.trim()), answer);
+    let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
+    good(command(tmp.path(), "python3").args(["-E", "-s", "-B"]).arg(client)
+        .arg(env!("CARGO_BIN_EXE_itl")).arg(&dir)
+        .args([parent.trim(), head.trim(), &setup, &other, &different]).output().unwrap());
+    assert_eq!(snapshot(&dir), snapshot_before);
+}
+
+#[test]
+fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let run = |args: &[&str]| {
+        let out = itl(&repo, &["run"]).args(args).output().unwrap();
+        assert!(out.status.success());
+        let log = std::str::from_utf8(&out.stderr).unwrap();
+        log.split_whitespace().skip_while(|&s| s != "invocation").nth(1).unwrap().to_string()
+    };
+    let mut late = itl(&repo, &["run", "--output", "absent", "--", "sh", "-c", "read x"])
+        .stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut note = String::new();
+    let mut stderr = BufReader::new(late.stderr.take().unwrap());
+    stderr.read_line(&mut note).unwrap();
+    let waiting = note.split_whitespace().nth(4).unwrap();
+    let first = run(&["--output", "tracked", "--", "true"]);
+    let second = run(&["--output", "tracked", "--", "true"]);
+    let stable = "0123456789abcdef0123456789abcdef";
+    let pick = ["pick", waiting, &second, &first, "--id", stable, "--json"];
+    let original = read(&repo, &pick);
+    let chosen: serde_json::Value = serde_json::from_str(&original).unwrap();
+    assert_eq!(chosen["winner"], first);
+    assert_eq!(chosen["pick"]["id"], stable);
+    assert!(chosen["pick"]["candidates"][0]["outcome"].is_null());
+    let check = run(&["--input", stable, "tracked", "--", "true"]);
+    let review = run(&["--uses", stable, "--", "true"]);
+    let pending = read(&repo, &["impact", "--head"]);
+    late.stdin.take().unwrap().write_all(b"done\n").unwrap();
+    assert!(late.wait().unwrap().success());
+    let end = read(&repo, &["impact", "--head"]);
+    assert_eq!(read(&repo, &pick), original);
+    assert!(!itl(&repo, &["pick", &first, &second, "--id", stable]).output().unwrap().status.success());
+    assert_eq!(read(&repo, &["impact", "--head"]), end);
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let frozen = snapshot(&dir);
+    let query = |at: &str, args: &[&str]| {
+        let out = command(tmp.path(), env!("CARGO_BIN_EXE_itl")).env("PATH", "")
+            .args(["impact", "--offline"]).arg(&dir).args(["--at", at.trim(), "--json"])
+            .args(args).output().unwrap();
+        serde_json::from_str::<serde_json::Value>(&good(out)).unwrap()
+    };
+    for at in [&pending, &end] {
+        let answer = query(at, &["--order", "listed"]);
+        assert_eq!(answer["total"], 6);
+        assert_eq!(answer["first"], serde_json::json!([stable]));
+        assert_eq!(answer["affected"], serde_json::json!([stable, review]));
+        assert_eq!(answer["incomplete"], serde_json::json!([waiting]));
+        assert_eq!(answer["retained"], serde_json::json!([check]));
+        assert_eq!(answer["transferred"], serde_json::json!([[stable, second]]));
+        assert_eq!(answer["picks"][0]["proposed"], second);
+        let changed = query(at, &[waiting]);
+        assert_eq!(changed["affected"], serde_json::json!([waiting, stable, check, review]));
+        assert_eq!(query(at, &["--order", "earliest"])["affected"], serde_json::json!([]));
+    }
+    let client = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
+    good(command(tmp.path(), "python3").args(["-E", "-s", "-B"]).arg(client)
+        .args(["pick", env!("CARGO_BIN_EXE_itl")]).arg(&dir)
+        .args([stable, waiting, pending.trim(), end.trim()]).output().unwrap());
+    assert_eq!(snapshot(&dir), frozen);
+}
+
+#[test]
+fn one_instruction_edit_finds_all_matching_starts_at_the_selected_head() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let run = |args: &[&str]| {
+        let out = itl(&repo, &["run"]).args(args).args(["--", "true"]).output().unwrap();
+        assert!(out.status.success());
+        let log = std::str::from_utf8(&out.stderr).unwrap();
+        log.split_whitespace().skip_while(|&s| s != "invocation").nth(1).unwrap().to_string()
+    };
+    let file = repo.join("AGENTS.md");
+    fs::copy(repo.join("untracked"), &file).unwrap();
+    let first = run(&["--instructions", "AGENTS.md", "--output", "tracked"]);
+    let second = run(&["--instructions", "untracked", "--uses", &first]);
+    let other = run(&["--instructions", "tracked"]);
+    let check = run(&["--input", &first, "tracked"]);
+    let pick = read(&repo, &["pick", &other, &second]);
+    let review = run(&["--uses", pick.trim()]);
+    let gap = run(&["--instructions", "absent"]);
+    let parent = read(&repo, &["impact", "--head"]);
+    let query = ["impact", "--instructions", "AGENTS.md"];
+    let raw = read(&repo, &["impact", "--instructions", "AGENTS.md", "--json"]);
+    assert!(!raw.contains("AGENTS") && !raw.contains("private instruction"));
+    let answer: serde_json::Value = serde_json::from_str(&raw).unwrap();
+    assert_eq!(answer["instructions"], serde_json::json!({
+        "matched": [first, second], "other": 1, "unobserved": 3, "picks": 1
+    }));
+    assert_eq!(answer["first"], serde_json::json!([first]));
+    assert_eq!(answer["affected"], serde_json::json!([first, second, check, pick.trim(), review]));
+    assert_eq!(answer["incomplete"], serde_json::json!([gap]));
+    assert!(read(&repo, &query).contains("matched 2 of 6 starts"));
+    assert!(!read(&repo, &["impact", "--export"]).contains("instructions"));
+    fs::write(&file, "different").unwrap();
+    assert!(read(&repo, &query).contains("No matching edit"));
+    let latest = run(&["--instructions", "AGENTS.md"]);
+    let dir = read(&repo, &["path"]);
+    let replay = |id: &str| command(tmp.path(), env!("CARGO_BIN_EXE_itl")).env("PATH", "")
+        .args(["impact", "--offline", dir.trim(), "--at", parent.trim(), "--instructions-of", id, "--json"])
+        .output().unwrap();
+    assert_eq!(good(replay(&second)), raw);
+    for invalid in [&latest, &gap, pick.trim()] { assert!(!replay(invalid).status.success()); }
+    for flag in ["--instructions-of", "--order", "--replace"] {
+        assert!(!itl(&repo, &query).args([flag, &first]).output().unwrap().status.success());
+    }
+    symlink("AGENTS.md", repo.join("link")).unwrap();
+    assert!(!itl(&repo, &["impact", "--instructions", "link"]).output().unwrap().status.success());
 }

@@ -7,6 +7,30 @@ from loop_review import dependencies, digest, encode, native, path_graph, turn_p
 
 
 class ReviewEngine(unittest.TestCase):
+    def test_explicit_rust_target_and_bounded_batches_on_small_inventories(self):
+        import os
+        from pathlib import Path
+
+        mode = os.environ.get("ITL_ENGINE")
+        if mode in ("rust", "python"):
+            self.assertEqual(native.library() is not None, mode == "rust")
+        with mock.patch.dict(os.environ, CARGO_TARGET_DIR="/build"):
+            self.assertEqual(native._target("rust"), Path("/build"))
+            self.assertEqual(native._target("auto"), native.ROOT / "engine/target")
+        with mock.patch.dict(os.environ, CARGO_TARGET_DIR="other"):
+            self.assertEqual(native._target("rust"), native.ROOT / "other")
+        with self.assertRaisesRegex(ValueError, "immutable"):
+            native.header(1)
+        with self.assertRaisesRegex(ValueError, "immutable"):
+            native.read(bytearray(), "Groups")
+        graph = mock.Mock()
+        graph._query.side_effect = lambda op: op["Impacts"][-1]
+        edits = list(range(8193))
+        answers = native.Graph.impacts(graph, mock.Mock(), [], [0], [], [], edits)
+        self.assertEqual(list(answers), edits)
+        self.assertEqual([len(call.args[0]["Impacts"][-1]) for call in graph._query.call_args_list],
+                         [4096, 4096, 1])
+
     def test_the_same_projection_can_gain_supplemental_paths(self):
         # The supplemental inventory has its own positions, even if the
         # upstream worker topology and first few references did not change.
@@ -638,6 +662,15 @@ class ReviewEngine(unittest.TestCase):
         self.assertEqual(review(step)["journals"], 1)
         self.assertEqual(review(dict(step, journal={"truncated": True}))["journals"], 0)
         self.assertEqual(review(dict(step, journal=None))["journals"], 0)
+        for absent in ("estimate", "timeout"):
+            for flags in ({}, dict(overranTimeout=True), dict(stoppedFor="stalled")):
+                raw["jobs"] = [dict(job(dict(step, **flags)), **{absent: None})]
+                policy = dict(engine.DEFAULT, warning=.5, allow=["test"])
+                if flags:
+                    with self.assertRaisesRegex(ValueError, "baseline violation"):
+                        files.review(raw, commitment, policy)
+                else:
+                    self.assertEqual(files.review(raw, commitment, policy)["summary"]["intended"], 1)
         mismatch = review(dict(step, overranTimeout=True))
         self.assertEqual((mismatch["violations"], mismatch["journals"]), (1, 0))
 

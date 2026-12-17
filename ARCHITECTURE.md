@@ -277,10 +277,31 @@ The [architecture test](llm-dlc/tools/test_architecture.py) checks two boundarie
 The run controller, worker view and admission workflow read the same [run record](llm-dlc/tools/run_record.py). Its helpers also read command text and write run messages atomically. The [queue settings](llm-dlc/tools/queue_settings.py) supply entry names and insertion order. The queue controller records a stopped phase’s landing, and the [queue keeper](llm-dlc/tools/queue_keeping.py) reports a settled setup batch once.
 
 The [standalone product](engine/cli/README.md) composes replaceable [Rust packages](engine/guide.md).
-The [CLI](engine/cli/src/main.rs) owns log, run, link, withdraw, why, compare, path, replay and the optional swarm simulation.
+The [CLI](engine/cli/src/main.rs) owns log, run, pick, link, withdraw, why, compare, impact, path, replay and the optional swarm simulation.
 The [local adapters](engine/adapters/README.md) read Git or saved jj revisions and forward explicitly launched commands.
 The [harness](engine/cli/src/capture.rs) records start and outcome separately and runs the foreground command even when recording fails.
 The [standard library](engine/standard/README.md) owns v1 observations, duplicate and conflict handling, and causal references.
+The [workflow projection](engine/standard/src/workflow.rs) resolves explicit context and file dependencies from the same journal groups as the observed starts and finishes.
+It reconstructs a trial at two committed heads, keeping the original outcomes separate from a later alternative and its new prerequisites.
+The [selection rule](engine/src/selection.rs) decides by earliest rank or declared list priority, retaining ties, pending candidates and missing observations.
+The [standard projection](engine/standard/src/workflow/pick.rs) binds the candidates, rule, visible journal prefix and decision to one group.
+The [pick command](engine/cli/src/pick.rs) holds the writer lock through selection and append. A stable ID reconciles retries against the original decision.
+The impact reader compares the value of each selection under a different order, transferring bytes only from an independent observed winner.
+The [sparse fork index](engine/src/dependencies/forks.rs) follows dependent occurrences, keeps missing evidence independent of changes and permits transfer at matched bytes-only observations.
+For an experiment proposal it uses a [minimum cut](engine/src/dependencies/closure.rs) to price matching outputs once across shared paths.
+The Python client checks coverage and a flow of equal value before reporting a conditional minimum. Only a separate observed match can restore support.
+The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the private workflow and accepts a dense graph for repeated read-only comparisons over standard input.
+Its instruction query edits all starts with matching prelaunch bytes at the selected journal head. It counts unobserved starts separately and keeps the fingerprints out of the workflow export.
+Its `--since` comparison counts regained support only for original claims with complete evidence, including indirect consumers.
+The [Python client](engine/python/README.md) binds names and claim roles to that inventory, proposes exceptions over caller-defined groups and checks comparison receipts by full topological replay.
+An inventory with choices includes the ordered candidates and their eligibility in its v2 digest.
+The client checks each Rust selection independently before comparing selection values, conditional byte transfers and dependent claims under the proposed ranks.
+For a local trial it checks both forecasts against the same original claims. A finding binds the selected experiment, the two comparisons and the outcomes that regained support or became unknown.
+The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.
+Its [private review page](engine/python/factory_page.py) uses the shared offline document renderer to display verified paths, gaps and alternatives.
+The [attempt order example](engine/python/review_order.py) builds choices from project reports and checked receipts. It compares elapsed times separately from the output files cited by qualified refutations.
+The [offline page](engine/python/order_page.py) presents the checked rules and single-attempt omissions.
+The browser filters these results without running policies or checking the historical sources.
 A committed assertion associates a session with a commit until a matching withdrawal.
 The [private store](engine/local/README.md) owns worktree scoping, writer exclusion, the local head, interrupted append resolution and verified reconstruction.
 The [swarm rule](engine/swarm/README.md) handles simulated acknowledgements and retries through the same public execution API.
@@ -363,6 +384,9 @@ For a changed threshold or sampling window it skips idle polls and stops at the 
 The [script adapter](llm-dlc/tools/loop_review/rules.py) checks projected input types and applies the same transition to live and preview observations on their shared clock.
 [Raw imports, capture and disclosure](llm-dlc/tools/loop_review/progress.md#check-the-original-clock) share its checks on recorded decisions and poll bounds.
 [Receipt replay](llm-dlc/tools/loop_review/files.py) also checks the recordings inside a gate review.
+An optional [time assessment](llm-dlc/tools/loop_review/assessment.py) on `diff` and `verify` binds the current interpretation and v1 receipt after scalar comparison.
+It evaluates consistency, declared intent, input coverage, outstanding worker outcomes and preservation separately for time requests and warnings.
+The portable reader can reproduce this record. Its scope excludes execution authority and the original author's unrecorded adapter version.
 [Embedded pages](llm-dlc/tools/loop_review/scope_exchange.py) check their full time history before opening the question selection.
 The [worker projection](llm-dlc/tools/loop_review/projection.py) checks normalized job and step times, worker status and Boolean evidence flags before raw import, receipt replay, disclosure and fresh test comparison.
 The script adapter requires distinct positive integer positions in recorded order, allowing gaps for skipped steps.
@@ -375,12 +399,16 @@ A recorded zero-second string bypasses the raw step rule as it does in the runne
 The [canonical JSON reader](engine/src/canonical.rs) checks complete record bytes while selecting exact values by object path.
 It keeps the original number types, checks decoded key order and bounds nesting before returning borrowed spans.
 The [Python adapter](llm-dlc/tools/loop_review/native.py) loads the checkout's [in-process bridge](engine/bridge/src/lib.rs) and checks its source fingerprint before using it.
+Automatic discovery stays checkout-local. Explicit Rust selection also accepts a trusted Cargo target directory and the [rehearsal](llm-dlc/tools/loop_review/quorum/rehearse.py) mounts that build for a second check.
+The bridge bounds each borrowed input and callback transfer before crossing the interface.
 The optional turn observer and the offline verifier use the same [stream transition](engine/src/stream.rs).
 The factory retains live scheduling, process control and all external actions.
 The portable zipapp carries a source-only implementation for independent replay.
 The [command parser](llm-dlc/tools/loop.py) binds an adapter's options and handler together for a single invocation.
 It keeps static imports, the offline guard and the checkout-only command boundary. General help and the script parser load all available interfaces.
 The [tiered runner](lib/tools/test_costs.py) builds the engine workspace separately from the verifier and checks its [contract tests](engine/tests/event_engine.rs), package tests and [adoption scenarios](engine/cli/tests/adoption.rs).
+For a change to a bridge fingerprint input or the Python binding, the ordinary changed-test run builds a locked release library in a separate test target.
+It runs the engine, reservation, recorder and inventory reader contracts in distinct Python and Rust modes. Explicit Rust mode must load a matching library.
 The [inventory](lib/tools/cost_inventory.py) reads both source trees, including when [rendered from a commit](llm-dlc/tools/writer_projections.py).
 The [replay benchmark](engine/examples/throughput.rs) measures predecoded histories on one or more independent owners.
 
@@ -420,6 +448,7 @@ The [adapter](llm-dlc/tools/loop_review/timing.py) binds recorded clocks, purpos
 It restores the selected numeric types and request commitments in each v1 report.
 The [source reader](llm-dlc/tools/loop_review/engine.py) supplies legacy diagnostics, independent replay for sampled choices and exact comparisons outside the index's numeric range.
 Its original bytes remain the reference identified by v1 receipts.
+The adapter also checks complete stop decisions before the v1 fallback when the job estimate or timeout is absent.
 A missing budget and a missing warning are independent. A changed request leaves its worker outcome and warning open.
 The [runner](jobs/pipeline.py) supplies the job purpose to its [budget and warning functions](jobs/runner_time.py).
 Its `step_timeout` projects the step specification to the same duration inputs as the review and handles an explicit zero ceiling directly.
@@ -633,6 +662,8 @@ The [baseline projection](engine/src/precedence/baseline.rs) checks order across
 Admission and worker paths share that projection. The adapter checks runner identity, converts exact clocks and uses the dependency graph to find required exceptions.
 The adapter and portable reader use the same [factory layout](verification/layout.py) to check each imported declaration and reconcile receipt and index counts, including a claimed zero.
 An [attributed gap](llm-dlc/tools/loop_review/admissions.md#review-an-incomplete-import) leaves every affected substitution line uncertain. A partial report cannot pass `--check` or protect a time change.
+The [capacity reader](llm-dlc/tools/loop_review/occupancy.py) checks retained source pairs and typed runner inventories before projection.
+[Coverage](llm-dlc/tools/loop_review/reservations.py) replays the selected policy before accepting report rows.
 The worker path review requires the whole inventory. A declaration can supply a direct dependency only before the start and any known admission.
 `admissions --cutovers` [compares all recorded start times](llm-dlc/tools/loop_review/admissions.md#compare-all-start-times) in [batches of 64](engine/src/precedence/rollout.rs) with periodic reference comparisons.
 `admissions --losses` [simulates a missing result or shared index](llm-dlc/tools/loop_review/admissions.md#which-missing-evidence-could-hide-a-surprise).
@@ -729,6 +760,9 @@ The [worker CLI](llm-dlc/tools/loop_review/worker_cli.py) exports the reader, hi
 `loop.py simulate` [generates schedules](llm-dlc/tools/loop_review/worker_simulation.py) to check the reader with delayed releases and missing evidence against known occupancy.
 [Capacity review](llm-dlc/tools/loop_review/capacity.md) combines all three local limits and the runner’s original physical memory checks.
 The [capacity version reader](llm-dlc/tools/loop_review/capacity_versions.py) identifies recognized gate implementations from the same source inventory used for admissions, without loading old code.
+The [runner map](llm-dlc/tools/loop_review/runner_map.py) records identical inventories on reachable ancestors for runner commits outside the selected revision's ancestry.
+An explicit map and digest allow a missing original to use those sources. The importer checks both code inventories and the final history digest, retaining the named revision.
+The separate source report distinguishes direct checks, attested mappings and unavailable inventories. A detached v1 history alone cannot identify that basis.
 The [scoped contract](llm-dlc/tools/loop_review/capacity.md#recognize-a-runner-after-a-collector-change) can recognize the admission path across separate collector and resolver edits.
 The [time audit](llm-dlc/tools/loop_review/audit_capture.py) recognizes the complete-clock caller through that same contract and retains the distinct caller and runner digests.
 It validates offline histories, including shared measurements, before counting any match.
@@ -863,7 +897,9 @@ With observation enabled, [the adapter](llm-dlc/tools/agent_client.py) uses [a p
 The observer translates client events to commitments. The [Rust recorder](engine/src/stream/recorder.rs) consumes bounded batches in order, replaces earlier message commitments with activity and validates the stream as it arrives.
 The [bridge](engine/bridge/src/observations.rs) exports canonical event bytes only at close. The [local signer](llm-dlc/tools/loop_review/exchange.py) binds those bytes into the same two-frame receipt.
 The source-only observer retains the independent Python implementation. A cached executable digest is local to the process and requires the same file identity, size, modification and change times. Parent receipts are always hashed again.
-The [shared rule](llm-dlc/tools/loop_review/turn_protocol.py) checks completion and message agreement.
+The [shared rule](llm-dlc/tools/loop_review/turn_protocol.py) checks location, completion and message agreement.
+If only the run is known, the signed request keeps the run commitment without assigning a cycle. The [job importer](llm-dlc/tools/loop_review/lineage.py) identifies all possibly competing coordinates in that run.
+The [growing comparison](engine/src/turns/watch.rs) checks the whole suffix before the [attribution index](engine/src/causal/attributed.rs) retracts its earlier matches and counts at those coordinates.
 The [offline reader](llm-dlc/tools/loop_review/turns.py) opens a selection with `SignedTurns` and interns receipt, session and thread identities.
 For a fork the [bridge](engine/bridge/src/observations.rs) locates the original frames. The reader checks the pinned envelope and exact agreement of any combined selections.
 The bridge lends each canonical signal array to [stream replay](engine/src/stream.rs), which keeps the transition state and consumes the full array before returning a decision.

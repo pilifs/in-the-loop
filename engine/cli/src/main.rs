@@ -1,5 +1,7 @@
 //! The product composition root. None of these commands are factory commands.
 mod capture;
+mod impact;
+mod pick;
 mod report;
 
 use itl_adapters::{git, Commit};
@@ -16,6 +18,22 @@ fn help() {
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
       [--instructions FILE]         Before --, fingerprint one file for comparison
       [--agent ID | --session ID]   Before --, reuse a participant or session
+      [--uses ID]                   Depend on an invocation or selection value
+      [--input ID FILE]             Depend only on the producer's observed bytes
+      [--output FILE]               Fingerprint one output after success
+  itl pick ID...                    Record the earliest committed success, return pick ID
+      [--order earliest|listed]     Or prefer the first success in the supplied list
+      [--id ID] [--json]            Retry by stable ID or inspect the visible candidates
+  itl impact --instructions FILE    What if we changed these instruction bytes?
+  itl impact --instructions-of ID   Ask about the bytes recorded for one invocation
+  itl impact --order listed         Review choosing by list priority across recorded picks
+  itl impact ID... [--replace ID]   Review an edit or substitute observed output
+      [--since PARENT]              Apply a later replacement to the original outcomes
+      [--at HEAD]                   Stop at a verified revision of this journal
+      [--offline DIRECTORY]         Read a private copy without Git
+      [--json]                      Return affected and incomplete outcomes
+  itl impact --export               Export the local dependency graph as JSON
+  itl impact --head                 Save this journal revision before an experiment
   itl compare [FROM TO]             Compare two invocation IDs or the latest two
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history
@@ -105,6 +123,8 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 _ => return Err("unexpected argument".into()),
             }
         }
+        ["pick", rest @ ..] => return pick::run(rest),
+        ["impact", rest @ ..] => impact::run(rest)?,
         ["log"] => {
             let root = git::root(&env::current_dir()?)?;
             let commits = git::log(&root, "HEAD", 10)?;

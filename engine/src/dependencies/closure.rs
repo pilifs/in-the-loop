@@ -186,7 +186,7 @@ impl Network {
     // Dinic with reverse levels and an explicit path stack. No recursion
     // through user data. The last search finds ALL nodes able to reach
     // the sink. Their complement is the largest source side of a min cut.
-    fn maximum(mut self, source: usize, sink: usize) -> Vec<bool> {
+    fn maximum(&mut self, source: usize, sink: usize) -> Vec<bool> {
         let mut levels = vec![usize::MAX; self.0.len()];
         let mut next = vec![0; self.0.len()];
         let mut queue = Vec::new();
@@ -240,4 +240,50 @@ impl Network {
             }
         }
     }
+}
+
+/// Split each observation into an input and an output. A cut through
+/// the link between them pays for the observation once, even at a join.
+/// A direct edit starts on the output side and cannot buy its way back.
+/// Return a feasible flow on original dependencies as a lower bound.
+pub(super) fn least_cost(
+    children: &[Vec<u32>], changed: &[u32], protected: &[u32], prices: &[Option<u32>],
+) -> Option<super::forks::MatchPlan> {
+    let source = children.len() * 2;
+    let sink = source + 1;
+    let mut graph = Network((0..sink + 1).map(|_| Vec::new()).collect());
+    let inf = 1 + prices.iter().flatten().map(|&c| u128::from(c)).sum::<u128>();
+    for (i, edges) in children.iter().enumerate() {
+        let capacity = prices[i].map_or(inf, u128::from);
+        graph.add(2 * i, 2 * i + 1, capacity);
+        for &next in edges {
+            graph.add(2 * i + 1, 2 * next as usize, inf);
+        }
+    }
+    for &i in changed { graph.add(source, 2 * i as usize + 1, inf); }
+    for &i in protected { graph.add(2 * i as usize + 1, sink, inf); }
+    let side = graph.maximum(source, sink);
+    // A cut crossing any unpriced edge cannot be implemented.
+    let mut plan = super::forks::MatchPlan { cost: 0, outputs: vec![], flow: vec![] };
+    if changed.iter().any(|&i| !side[2 * i as usize + 1])
+        || protected.iter().any(|&i| side[2 * i as usize + 1])
+    {
+        return None;
+    }
+    for (i, price) in prices.iter().enumerate() {
+        let out = 2 * i + 1;
+        if side[2 * i] && !side[out] {
+            plan.cost += u64::from((*price)?);
+            plan.outputs.push(i as u32);
+        }
+        for edge in &graph.0[out] {
+            if edge.to >= source || edge.to == 2 * i { continue; }
+            if side[out] && !side[edge.to] { return None; }
+            let amount = graph.0[edge.to][edge.reverse].room;
+            if amount > 0 {
+                plan.flow.push((i as u32, (edge.to / 2) as u32, u64::try_from(amount).ok()?));
+            }
+        }
+    }
+    Some(plan)
 }

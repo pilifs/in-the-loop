@@ -23,6 +23,30 @@ mod transfer;
 
 type Emit = extern "C" fn(*const u8, usize);
 
+// Bound individual transfers across the trusted adapter. Domain limits
+// (including the smaller graph pair limit) apply independently.
+const MAX_TRANSFER: usize = 256 << 20;
+
+/// # Safety
+/// For non-null, in-range arguments the caller must supply one live,
+/// immutable allocation covering the requested bytes for the whole borrow.
+unsafe fn input_bytes<'a>(ptr: *const u8, size: usize) -> Option<&'a [u8]> {
+    if ptr.is_null() || size > MAX_TRANSFER {
+        return None;
+    }
+    // SAFETY: The caller guarantees the allocation. The bound above
+    // also keeps byte lengths within isize::MAX on supported targets.
+    Some(unsafe { std::slice::from_raw_parts(ptr, size) })
+}
+
+fn send(emit: Emit, data: &[u8]) -> bool {
+    if data.len() > MAX_TRANSFER {
+        return false;
+    }
+    emit(data.as_ptr(), data.len());
+    true
+}
+
 // The adapter supplies canonical lowercase hex. Decode both halves
 // directly and reject anything outside that alphabet, including UTF-8.
 fn digest(s: &str) -> Option<[u8; 32]> {
@@ -79,7 +103,8 @@ enum Prepare<'a> {
     Copies(feed::Cuts),
     Handoff(String, String, Grant, String),
     PromptWatch(#[serde(borrow)] observations::Arrivals<'a>, Vec<observations::Edits>,
-                #[serde(default)] Vec<Option<u32>>, #[serde(default)] Vec<(observations::Link, bool)>),
+                #[serde(default)] Vec<Option<u32>>, #[serde(default)] Vec<(observations::Link, bool)>,
+                #[serde(default)] Vec<u32>),
     Log,
     TurnLog,
     Prompts(Vec<observations::Row>),
@@ -117,11 +142,11 @@ pub extern "C" fn itl_sources_v1() -> *const u8 {
 }
 
 /// # Safety
-/// The input must remain readable and immutable until the call returns.
+/// Non-null inputs within MAX_TRANSFER must remain readable and immutable until return.
 #[no_mangle]
 pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
     catch_unwind(|| {
-        let bytes = unsafe { std::slice::from_raw_parts(input, size) };
+        let bytes = unsafe { input_bytes(input, size) }?;
         let table = match serde_json::from_slice(bytes).ok()? {
             Prepare::Copies(rows) => Prepared::Copies(feed::Copies::new(rows)?),
             Prepare::Series => Prepared::Series(series::Cursor::default()),
@@ -130,8 +155,11 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
                 let attempt = record.prepare(&observed, &fresh).ok()?;
                 Prepared::Handoff(Mutex::new(Some(attempt)))
             }
-            Prepare::PromptWatch(rows, edits, keys, links) =>
-                Prepared::Watch(Mutex::new(observations::watch(rows, edits, keys, links)?)),
+            Prepare::PromptWatch(rows, edits, keys, links, uncertain) => {
+                let mut watch = observations::watch(rows, edits, keys, links)?;
+                watch.mark_ambiguous(&uncertain);
+                Prepared::Watch(Mutex::new(watch))
+            }
             Prepare::Log => Prepared::Log(Mutex::default()),
             Prepare::TurnLog => Prepared::Log(Mutex::new(continuity::Log::new(continuity::Starts::RetryUnbound))),
             Prepare::Prompts(rows) => Prepared::Prompts(observations::prompts(rows)?),
@@ -246,7 +274,8 @@ enum Operation<'a> {
     TurnContinuity(Vec<continuity::Occurrence>, Option<Vec<u64>>),
     AppendLog(usize, #[serde(borrow)] evidence::Entries<'a>),
     ReadLog(u64, u64, u64),
-    AppendPrompts(usize, #[serde(borrow)] observations::Arrivals<'a>, #[serde(default)] Vec<Option<u32>>),
+    AppendPrompts(usize, #[serde(borrow)] observations::Arrivals<'a>, #[serde(default)] Vec<Option<u32>>,
+                  #[serde(default)] Vec<u32>),
     ReadPrompts(u64),
     Stream(#[serde(borrow)] observations::Close<'a>),
     TurnSurvey(Vec<observations::Row>),
@@ -317,10 +346,10 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
             let guard = watch.lock().map_err(|_| Error::Unknown(0))?;
             return evidence::read(guard.log(), count, since, mask).ok_or(Error::Unknown(0));
         }
-        (Prepared::Watch(watch), Operation::AppendPrompts(first, rows, keys)) => {
+        (Prepared::Watch(watch), Operation::AppendPrompts(first, rows, keys, uncertain)) => {
             let arrivals = observations::arrivals(rows).ok_or(Error::Unknown(0))?;
             let result = watch.lock().map_err(|_| Error::Unknown(0))?
-                .append_with_sources(first, &arrivals, &keys);
+                .append_with_ambiguities(first, &arrivals, &keys, &uncertain);
             return serde_json::to_vec(&result).map_err(|_| Error::TooLarge);
         }
         (Prepared::Watch(watch), Operation::ReadPrompts(count)) => {
@@ -553,14 +582,15 @@ fn push_pair(bytes: &mut Vec<u8>, node: u32, output: u32) -> Result<(), Error> {
 }
 
 /// # Safety
-/// The input must be readable and immutable while borrowed. The callback
+/// Non-null inputs within MAX_TRANSFER must stay readable and immutable. The callback
 /// must copy its argument before returning and may not unwind.
 #[no_mangle]
 pub unsafe extern "C" fn itl_query_v1(
-    handle: u64, input: *const u8, size: usize, emit: Emit,
+    handle: u64, input: *const u8, size: usize, emit: Option<Emit>,
 ) -> bool {
     catch_unwind(|| {
-        let bytes = unsafe { std::slice::from_raw_parts(input, size) };
+        let Some(emit) = emit else { return false };
+        let Some(bytes) = (unsafe { input_bytes(input, size) }) else { return false };
         let result = serde_json::from_slice(bytes).ok().and_then(|op| match op {
             Operation::RegisterWriter(header, initial) => {
                 Some(Record::register(&header, &initial).ok()?.encode())
@@ -662,12 +692,7 @@ pub unsafe extern "C" fn itl_query_v1(
             Operation::Turns(rows) => observations::turns(rows),
             _ => query(handle, op).ok(),
         });
-        if let Some(data) = result {
-            emit(data.as_ptr(), data.len());
-            true
-        } else {
-            false
-        }
+        result.is_some_and(|data| send(emit, &data))
     }).unwrap_or(false)
 }
 
@@ -677,15 +702,16 @@ pub unsafe extern "C" fn itl_query_v1(
 /// of a result. Always check the return value before using the bytes.
 ///
 /// # Safety
-/// Both inputs must remain readable and immutable until return. The
+/// Non-null inputs within MAX_TRANSFER must stay readable and immutable. The
 /// callback must copy its argument before returning and may not unwind.
 #[no_mangle]
 pub unsafe extern "C" fn itl_read_v1(
-    line: *const u8, len: usize, op: *const u8, size: usize, emit: Emit,
+    line: *const u8, len: usize, op: *const u8, size: usize, emit: Option<Emit>,
 ) -> bool {
     catch_unwind(|| {
-        let line = unsafe { std::slice::from_raw_parts(line, len) };
-        let op = unsafe { std::slice::from_raw_parts(op, size) };
+        let emit = emit?;
+        let line = unsafe { input_bytes(line, len) }?;
+        let op = unsafe { input_bytes(op, size) }?;
         #[derive(Deserialize)]
         enum Read<'a> {
             Stream(Option<&'a str>),
@@ -701,7 +727,7 @@ pub unsafe extern "C" fn itl_read_v1(
             Read::Series(command) => match series::read(line, command) {
                 Ok(data) => Some(data),
                 Err(reason) => {
-                    emit(reason.as_ptr(), reason.len());
+                    send(emit, reason.as_bytes());
                     None
                 }
             },
@@ -713,8 +739,7 @@ pub unsafe extern "C" fn itl_read_v1(
                 driver.read(line, command)
             }
         }?;
-        emit(data.as_ptr(), data.len());
-        Some(())
+        send(emit, &data).then_some(())
     }).ok().flatten().is_some()
 }
 
@@ -724,10 +749,10 @@ pub unsafe extern "C" fn itl_read_v1(
 /// canonical bytes, schema, signatures and internal commitments.
 ///
 /// # Safety
-/// The input must be readable and immutable until return. The callback must
+/// Non-null inputs within MAX_TRANSFER must stay readable and immutable. The callback must
 /// copy its argument before returning and may not unwind.
 #[no_mangle]
-pub unsafe extern "C" fn itl_header_v1(input: *const u8, size: usize, emit: Emit) -> bool {
+pub unsafe extern "C" fn itl_header_v1(input: *const u8, size: usize, emit: Option<Emit>) -> bool {
     #[derive(Deserialize, serde::Serialize)]
     struct Header<'a> {
         schema: Option<&'a str>,
@@ -735,14 +760,14 @@ pub unsafe extern "C" fn itl_header_v1(input: *const u8, size: usize, emit: Emit
     }
 
     catch_unwind(|| {
-        let bytes = unsafe { std::slice::from_raw_parts(input, size) };
+        let emit = emit?;
+        let bytes = unsafe { input_bytes(input, size) }?;
         if !bytes.starts_with(b"{") || !bytes.ends_with(b"}") {
             return None;
         }
         let header: Header = serde_json::from_str(std::str::from_utf8(bytes).ok()?).ok()?;
         let result = serde_json::to_vec(&header).ok()?;
-        emit(result.as_ptr(), result.len());
-        Some(())
+        send(emit, &result).then_some(())
     }).ok().flatten().is_some()
 }
 
@@ -819,5 +844,33 @@ fn multiline_fragments_cannot_obtain_a_snapshot_pin_or_input_receipt() {
         let head = writer.head().clone();
         assert!(writer.commit(0, &[Event { run: 0, input }]).is_err());
         recover(&bytes[..], id, Emit(None), Some(&head)).unwrap();
+    }
+}
+
+#[test]
+fn adapter_rejects_missing_or_unrepresentable_transfers_before_borrowing() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static CALLS: AtomicUsize = AtomicUsize::new(0);
+    extern "C" fn count(_: *const u8, _: usize) {
+        CALLS.fetch_add(1, Ordering::Relaxed);
+    }
+    let raw = b"{}";
+    let valid = raw.as_ptr();
+    // SAFETY: Only the valid 2-byte argument meets the non-null and
+    // in-range preconditions. Both of those bytes stay live for every call.
+    unsafe {
+        for (ptr, size) in [(std::ptr::null(), 0), (std::ptr::null(), 2), (valid, MAX_TRANSFER + 1)] {
+            assert_eq!(itl_prepare_v1(ptr, size), 0);
+            assert!(!itl_query_v1(0, ptr, size, Some(count)));
+            assert!(!itl_header_v1(ptr, size, Some(count)));
+            assert!(!itl_read_v1(ptr, size, valid, 2, Some(count)));
+            assert!(!itl_read_v1(valid, 2, ptr, size, Some(count)));
+        }
+        assert!(!itl_header_v1(valid, 2, None));
+        assert!(!itl_query_v1(0, valid, 2, None));
+        assert!(!itl_read_v1(valid, 2, valid, 2, None));
+        assert_eq!(CALLS.load(Ordering::Relaxed), 0);
+        assert!(itl_header_v1(valid, 2, Some(count)));
+        assert_eq!(CALLS.load(Ordering::Relaxed), 1);
     }
 }

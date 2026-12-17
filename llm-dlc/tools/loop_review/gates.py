@@ -53,7 +53,7 @@ def _layout():
     return module
 
 
-def _incomplete(history, require_sources):
+def _incomplete(history, require_sources, *, allow_extra_gaps=False):
     """Count unpaired sources independently, even when zero gaps are claimed.
     The importer checks the underlying bytes. No locator is opened here.
     """
@@ -101,7 +101,7 @@ def _incomplete(history, require_sources):
             raise ValueError(f"inconsistent source inventory for {key}")
         if bool(result) != indexed:
             incomplete.add(key)
-    if len(incomplete) != count:
+    if len(incomplete) > count or (not allow_extra_gaps and len(incomplete) != count):
         raise ValueError("cannot attribute every source gap to a recorded job")
     return incomplete
 

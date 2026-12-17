@@ -1,0 +1,419 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2847e-d3d1-7783-912b-71df98874140",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Last run moved us significantly closer to our north star goals by building out a performant core engine. We have also made a smaller, foundational investment in laying the foundation towards our futur",
+  "client": {
+    "tool": "codex",
+    "version": "0.177.4"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-17T14:53:54.647Z",
+  "ended": "2026-12-17T17:02:48.341Z",
+  "duration_seconds": 7734,
+  "stats": {
+    "turns": 4,
+    "api_calls": 610,
+    "tool_calls": 1100,
+    "tool_errors": 12,
+    "compactions": 3,
+    "peak_context_tokens": 357825,
+    "usage": {
+      "input_tokens": 1085425,
+      "output_tokens": 248966,
+      "cache_read_input_tokens": 124550470,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 569,
+    "Bash": 497,
+    "apply_patch": 18,
+    "spawn_agent": 10,
+    "followup_task": 6
+  },
+  "files_touched": [
+    "ARCHITECTURE.md",
+    "engine/cli/README.md",
+    "engine/cli/src/capture.rs",
+    "engine/cli/src/impact.rs",
+    "engine/cli/src/main.rs",
+    "engine/guide.md",
+    "engine/python/check_queries.py",
+    "engine/python/itl.py",
+    "engine/standard/README.md",
+    "engine/standard/src/workflow.rs",
+    "engine/standard/src/workflow/pick.rs",
+    "llm-dlc/tools/loop.py",
+    "llm-dlc/tools/loop_review/assessment.py",
+    "llm-dlc/tools/test_loop_budget_sweep.py",
+    "~/.cache/in-the-loop/causal-trial.yjPBrsuf/itl.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-17T14:53:54.647Z",
+      "ended": "2026-12-17T15:33:57.271Z",
+      "turns": 1,
+      "api_calls": 191,
+      "usage": {
+        "input_tokens": 353158,
+        "output_tokens": 79454,
+        "cache_read_input_tokens": 46839867,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 357825
+    },
+    {
+      "index": 1,
+      "started": "2026-12-17T15:33:57.280Z",
+      "ended": "2026-12-17T16:09:13.248Z",
+      "turns": 1,
+      "api_calls": 169,
+      "usage": {
+        "input_tokens": 261330,
+        "output_tokens": 64535,
+        "cache_read_input_tokens": 28477514,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 266297
+    },
+    {
+      "index": 2,
+      "started": "2026-12-17T16:09:13.257Z",
+      "ended": "2026-12-17T16:57:07.999Z",
+      "turns": 1,
+      "api_calls": 215,
+      "usage": {
+        "input_tokens": 345917,
+        "output_tokens": 94831,
+        "cache_read_input_tokens": 46086496,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 346771
+    },
+    {
+      "index": 3,
+      "started": "2026-12-17T16:57:08.006Z",
+      "ended": "2026-12-17T17:02:48.341Z",
+      "turns": 1,
+      "api_calls": 35,
+      "usage": {
+        "input_tokens": 125020,
+        "output_tokens": 10146,
+        "cache_read_input_tokens": 3146593,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 131432
+    }
+  ],
+  "log": {
+    "sha256": "2206e843bdb10a535c15ac317a2fc322e0120b22b873389a073c4b0555994542",
+    "bytes": 8881832,
+    "lines": 4933,
+    "gzip_bytes": null,
+    "cutId": "e300e42e97cc5bae860e96576f74a5cbe1a3d85c101c984273b74d518eafa6fc",
+    "generation": 1,
+    "stream": "01a2847e-d3d1-7783-912b-71df98874140"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "nuruumwzyvwwznymupokzzxwuwtsyqzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check stop decisions and capacity evidence before policy review",
+      "body": "Reject contradictory complete step clocks even when an estimate or job limit is absent. Check retained job sources and runner digest inventories, preserve partial coverage, and reproduce the selected capacity policy before accepting caller-supplied rows.\n\nAll 11 external guard cases matched expectations with the Python and Rust readers, including the four previous discrepancies. The changed selection ran 3,052 tests in 178 suites with no failures or skips. Test cost lint passed.",
+      "log_sha256": "d1d7a4529dba81d545fb28a4c90392970ed497146caee135620de2c63813f0b3"
+    },
+    {
+      "change_id": "pnlmkksuwvwqmnuomxztlqmwnkswnrru",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace invocation dependencies and reuse matching output bytes",
+      "body": "Record declared inputs at launch and selected output fingerprints at completion without changing the v1 journal encoding. The optional Rust graph index follows edits and gaps separately, validates independent replacements and preserves only consumers of matching bytes. The local impact command displays the deciding links, works offline and supports repeated comparisons over standard input.\n\nThe changed selection passed all 53 targets with 1,264 tests executed and two skips. Tests include 4,096 combinations checked against full propagation, conflicting transfers and a dirty Git worktree. An isolated offline install compared two real guard runs, preserving a file check and reopening a separate context consumer.",
+      "log_sha256": "f7459bf6000cbd5d7a49fd8722304acdb3381fb71006c84588aaaaca7b9d9305"
+    },
+    {
+      "change_id": "myrytwmwklxmlxsnyxqrwlzuvswvtpty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Plan and verify consequence queries with the standalone CLI",
+      "body": "Give Python callers an immutable inventory, a warm Rust index, first causes by support role, explicit gaps, protected groups and portable comparisons. Check a new proposal with independent full propagation and explain where an allowed rule cannot separate two inputs.\n\nAn isolated install and both factory readers agreed on all linked questions and wrote identical comparison files. One proposed rule retains 656 changes without reopening any of 1,059 linked conclusions or crossing a measured pass. The 222 unlinked questions remain outside coverage. No policy was deployed. All 444 tests in the changed selection passed.",
+      "log_sha256": "3891faa6ecfc6849b9e734b40a555b818dc93e0b00bf1afebf2733990ef7e514"
+    },
+    {
+      "change_id": "llnqnpkoxnszntsuwxypwzvuqxttzxqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound native reader transfers and split oversized impact batches",
+      "body": "Reject null inputs, absent callbacks and transfers over 256 MiB. Pass immutable buffers by length, limit each graph batch to 4,096 edits and keep automatic discovery in the checkout. Explicit Rust mode can select a trusted Cargo target and the quorum rehearsal mounts that build.\n\nThe release bridge loaded from an alternate target and passed the external guards and graph checks. Both factory readers produced identical comparison files. All 180 selected targets passed, with 3,239 tests executed and no skips. Inventory lint passed.",
+      "log_sha256": "d081ffe01f9f1153d8399b3a35abf0afa8acf6e4037d460275e8f9bbb9e558e5"
+    },
+    {
+      "change_id": "plmusluuyyvouqtllnwmuwpptslnutwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show surviving measurements and competing rules in a private review",
+      "body": "Render the checked publication example and five budget alternatives as one offline page. Follow a selected conclusion across rules, trace each first change and inspect other obstacles shared by its dependents. Keep the original graph, receipts and draft rule separately reproducible.\n\nBoth factory readers produced identical HTML and comparison files. Desktop and mobile browser checks covered all support filters, selection across rules, search, the shared observation and zero resource requests. All 446 tests in the changed selection passed. Test cost lint passed.",
+      "log_sha256": "7e63c81b005ff67aff5387a222942580f409d2e8866eb49602e846533c15aa54"
+    },
+    {
+      "change_id": "mrrolmpxqlrunwyskynyrwxpzkpwnpvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Drop the stopping-point claim from the causal-graph results page",
+      "body": "As for the earlier north-star briefs, at the user's standing word: the watcher renamed the results page's 'Stopping point' section to 'Where the work stands' and reworded its 'Reached for declared local workflows and the pinned December review.' to 'This works for declared local workflows and the pinned December review.', keeping every fact. The brief is a north star with no stopping point, and the run's tools read a 'Stopping point' heading on the results page as one. Text change only.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "785853961e7f9d94f64bb37cb7f55f4d8212d9c30145c2edc4beefb0587dfc4a"
+    },
+    {
+      "change_id": "qtzsmwzswolxzuymtrsurysymqlqzotm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Revisit a pinned local review with later evidence",
+      "body": "Reconstruct both journal boundaries and follow only the named experiment and its prerequisites. Keep earlier gaps, late completions and unrelated work separate from the original count. The impact command reports which direct and indirect consumers regain support under matching output bytes.\n\nThe changed selection passed 474 tests. Minimal CLI adoption tests also passed. A disposable offline installation compared the external guard results under both readers. Matching bytes restored two of five outcomes, a missing instruction remained unknown and retaining the reader label restored none.",
+      "log_sha256": "7eee1c0f90402c619c74cd6e9d7a3d7f9eaaa0ca98e4b0f44cfa1c952568454f"
+    },
+    {
+      "change_id": "usrnvvmmorvrmqmnrxqrmqxzvtvturyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the same local experiment against competing forecasts",
+      "body": "The Python client can reopen an earlier journal inventory and use an observed output from a later trial without rewriting the original questions. A finding binds the exact before and after comparisons, evidence scope and restored or unknown outcomes. Checking requires the expected forecast and experiment.\n\nThe changed selection passed 448 tests. Offline adoption checks reject a swapped forecast, altered receipt and competing output. An intermittent executable-busy failure in the installation fixture was fixed by copying the binary in a separate process. Three consecutive runs passed.",
+      "log_sha256": "9017d5276f955bee312091c41251797fe211d7fa703e47ed94e21cde53ef5bf9"
+    },
+    {
+      "change_id": "rypktntmupsmosmqsykxwtswmpsxtwxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Price the matching observations needed to protect a claim",
+      "body": "Reuse the Rust flow network to find a minimum cost set of independent output matches across all edited paths. Check coverage and an equal-valued flow in Python, expose the blocking path when no set can work, and bind a proposal to the forecast and prices. Conditional plans never supply evidence.\n\nThe changed selection passed 449 tests. The implementation agreed with exhaustive subsets in 512 Rust cases and 1,200 generated comparisons. Checked plans on two 30,000-node histories took a median 55 to 60 ms. The matched trial restored both eligible outcomes and left the context and capture gap unresolved.",
+      "log_sha256": "e935a96744de3c41c64fffa916ea0b6217aecd2f83fe4b43de9b124c95bc2864"
+    },
+    {
+      "change_id": "wwslvyykwltqkxszmrlxxqznxzyvullq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind time assessments to the reader and separate review requirements",
+      "body": "Keep v1 receipts readable and add an optional reassessment of both original histories and signed packages. Verify the time policy by scalar replay and bind the interpretation sources. Check consistency, intended scope, baseline coverage, settled outcomes and preservation separately. Reject a worker request identity mismatch even where legacy comparison treats opposite signs of zero as equal.\n\nThe 419 selected tests passed. Forced Rust and Python runs each passed 83 focused tests, the external guards and the historical graph check. Both readers and an isolated zipapp produced identical assessments of 4,031 jobs and a signed control. The original proposal was in scope with 1,949 worker outcomes open and 306 missing budgets. A changed assessment pin, altered signed inputs and the request for settled outcomes were refused.",
+      "log_sha256": "af2cdd873e17afcf494e8c1cfd52e8804488ddb38c3d5b6a85eb974b47e63bb7"
+    },
+    {
+      "change_id": "zwostuyqrskqwwlsxwyvlvslwyktnpxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reproduce capacity coverage with pinned runner inventories",
+      "body": "Record complete matching source layouts and verify the reachable files before using an absent runner's mapping. Keep direct, attested and unavailable sources separate while preserving the original report digest. On an isolated repository the 4,038-job minimum went from 87 to the original 127 conflicts and the private import matched the direct one byte for byte. The offline reader repeated the report. All 538 selected tests passed.",
+      "log_sha256": "4c1542fbaeb343f56ffd2a6bfdb7944d12c8f5509a687b8298b63ca844373422"
+    },
+    {
+      "change_id": "znmswvvmqzmpsxsutmzmorznmzmplvsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record and revisit a choice among visible results",
+      "body": "Commit the full candidate list, prefix, rule and selection atomically. Reconcile a stable decision ID after late completions. Compare earliest and listed successes, separating selection consumers from matching file consumers. All 499 selected tests passed, including 7,776 lists under two policies, malformed groups, a concurrent late result with a missing output and offline replay.",
+      "log_sha256": "7ff10676c35b618aabbccd88f2317e422142b25d42e494aeec1fa44006740d6a"
+    },
+    {
+      "change_id": "lulyvysouxkzouuwzpkwttmuovwyrkmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make selection policies and arrival scenarios programmable",
+      "body": "Let a client compare declared or captured choices, inspect ties and missing candidates, and verify the decision and downstream comparison against a pinned private history. Independent Python replay and CLI adoption checks agree on a live pending observation and later gap. The selection passed 452 tests.",
+      "log_sha256": "cf3aadfcc5293854026b4f94fb7cc91d48a99f019049267b269d8ea67d7e9289"
+    },
+    {
+      "change_id": "tkrxykxkmkksrvnmvnlpmzuzotxxlknu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare first results without conflating timing and citations",
+      "body": "Check eligible outputs across 67 multi-attempt PR reviews and follow all six qualified refutations through their cited sides, controls and target receipts. Commons Text #768 changes under finish order and ties under collection time. Verified desktop and mobile interactions, single omissions, isolated replay and agreement with a new local file comparison. All 453 selected tests passed.",
+      "log_sha256": "edea6dfd02429b22d011b1bfc9df3f24c68fa101b6d38119f34ffc62c37d4e8d"
+    },
+    {
+      "change_id": "nsluuttsymtuqlqttmwkommtpsxostwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise the release bridge and both readers on isolated edits",
+      "body": "Select the shared reader contracts when the Python binding or a bridge fingerprint input changes. Build the locked library under a test target and require explicit native loading. A simulated bridge-only change ran 366 tests, including 75 cases in each reader mode. The ordinary selection passed 1,673 tests with no skips or retries.",
+      "log_sha256": "2229376aa8fece2e5beac6da08016b092b65ff415cf6c77088462907119a38ea"
+    },
+    {
+      "change_id": "xqypsmrqzwxrqrszmmttorsurkkxoksu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep run context and retract ambiguous job attributions",
+      "body": "Capture a signed run-only reference when the observer lacks a valid work location. Keep shared run dependencies and withdraw earlier job counts across all affected coordinates after a verified append. A 66-proposal control compared batch and incremental attribution, including a rejected suffix. Both readers passed the independent graph and evidence controls. All 3,325 selected tests passed with no skips or retries.",
+      "log_sha256": "850705b07e7398ba0de7c0a17060464cb36b7d3fbbdd48d6871d3649d779c82c"
+    },
+    {
+      "change_id": "trpuyotnormzrwuxwtvwvtnywuovvolx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Review an instruction edit without collecting invocation IDs",
+      "body": "Select every start with matching prelaunch bytes at a verified journal head. Follow declared dependencies through picks, separate missing fingerprints from different ones and leave the file and digest out of exports. A prior invocation can identify a version that has since changed.\n\nAll 481 selected tests passed. A disposable install matched identical files under different names, followed an indirect consumer, explained an empty match after an edit and reproduced the prior comparison with an empty executable search path.",
+      "log_sha256": "2206e843bdb10a535c15ac317a2fc322e0120b22b873389a073c4b0555994542"
+    }
+  ],
+  "logs": {
+    "d1d7a4529dba81d545fb28a4c90392970ed497146caee135620de2c63813f0b3": {
+      "url": null,
+      "bytes": 1876055,
+      "lines": 574,
+      "gzip_bytes": null,
+      "cutId": "f02b87915e66ba05c1253e81c71932b6a9fa61b6dd880f9a70ce5ccd1be9ec40",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "f7459bf6000cbd5d7a49fd8722304acdb3381fb71006c84588aaaaca7b9d9305": {
+      "url": null,
+      "bytes": 2238743,
+      "lines": 846,
+      "gzip_bytes": null,
+      "cutId": "0bcd1a2360f579df4fab9dc58c18bfd5e7c51c35a200132cfd1d7a62b23c8022",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "3891faa6ecfc6849b9e734b40a555b818dc93e0b00bf1afebf2733990ef7e514": {
+      "url": null,
+      "bytes": 2512410,
+      "lines": 1062,
+      "gzip_bytes": null,
+      "cutId": "4dbbe553ba6ac123c1b271c22e2a159eb82835b45e0691b7ba902e3220d8ff9b",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "d081ffe01f9f1153d8399b3a35abf0afa8acf6e4037d460275e8f9bbb9e558e5": {
+      "url": null,
+      "bytes": 2810796,
+      "lines": 1387,
+      "gzip_bytes": null,
+      "cutId": "127918c79f25bc1db3fcd64bffa30c7aa9762233779807ba020652773617d893",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "7e63c81b005ff67aff5387a222942580f409d2e8866eb49602e846533c15aa54": {
+      "url": null,
+      "bytes": 2919503,
+      "lines": 1567,
+      "gzip_bytes": null,
+      "cutId": "246ab63f7275e310e1310315c0fa7f728cded0e706e99437f7cdb665bfc729c1",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "785853961e7f9d94f64bb37cb7f55f4d8212d9c30145c2edc4beefb0587dfc4a": {
+      "url": null,
+      "bytes": 2938199,
+      "lines": 1595,
+      "gzip_bytes": null,
+      "cutId": "0c5ca8aa6292c6f55c918adebaa15ca255d1ff214cd22bffddb8299a189b86b9",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "7eee1c0f90402c619c74cd6e9d7a3d7f9eaaa0ca98e4b0f44cfa1c952568454f": {
+      "url": null,
+      "bytes": 4034419,
+      "lines": 2121,
+      "gzip_bytes": null,
+      "cutId": "ba68c073f79388f40cd8c6b281cf5ecdf189f7561c743317fffaf1718780c59f",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "9017d5276f955bee312091c41251797fe211d7fa703e47ed94e21cde53ef5bf9": {
+      "url": null,
+      "bytes": 4199138,
+      "lines": 2279,
+      "gzip_bytes": null,
+      "cutId": "73e375e42dbe9341679726a5a39d9be3f650ecf7d6e2882a42019b943fa3af8c",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "e935a96744de3c41c64fffa916ea0b6217aecd2f83fe4b43de9b124c95bc2864": {
+      "url": null,
+      "bytes": 4604994,
+      "lines": 2463,
+      "gzip_bytes": null,
+      "cutId": "22df4b10978127e390c19cc3836282fb06eb6e4f7fb7c37c9a628936b87898bd",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "af2cdd873e17afcf494e8c1cfd52e8804488ddb38c3d5b6a85eb974b47e63bb7": {
+      "url": null,
+      "bytes": 5082623,
+      "lines": 2925,
+      "gzip_bytes": null,
+      "cutId": "c16837797bb93c525db0ace52a00b24419df087f9e093c41c806908a353cbc7d",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "4c1542fbaeb343f56ffd2a6bfdb7944d12c8f5509a687b8298b63ca844373422": {
+      "url": null,
+      "bytes": 6249516,
+      "lines": 3326,
+      "gzip_bytes": null,
+      "cutId": "6013a3224e0c9f09fdae1abc8efdc6f636bd2e825d17f2f830fae710118d73b0",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "7ff10676c35b618aabbccd88f2317e422142b25d42e494aeec1fa44006740d6a": {
+      "url": null,
+      "bytes": 6572282,
+      "lines": 3615,
+      "gzip_bytes": null,
+      "cutId": "695831d4f11c8938c98ed69a60323ae15b23b837f60d71d61eea5cd0d2b329f1",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "cf3aadfcc5293854026b4f94fb7cc91d48a99f019049267b269d8ea67d7e9289": {
+      "url": null,
+      "bytes": 6794745,
+      "lines": 3831,
+      "gzip_bytes": null,
+      "cutId": "1ffc5ed47532803c4dc522ef0427bcbded58a573733db5e89927b82ec39de339",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "edea6dfd02429b22d011b1bfc9df3f24c68fa101b6d38119f34ffc62c37d4e8d": {
+      "url": null,
+      "bytes": 7298601,
+      "lines": 4117,
+      "gzip_bytes": null,
+      "cutId": "35c31b284a7ec34265340b33a2bd9a44fb0f2990be4913aad86cbbc89bed2cfb",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "2229376aa8fece2e5beac6da08016b092b65ff415cf6c77088462907119a38ea": {
+      "url": null,
+      "bytes": 7641616,
+      "lines": 4315,
+      "gzip_bytes": null,
+      "cutId": "9fdef89a60b7fb8c3cd081145aecb90b60bc4e1990153dd545ee51d7a7697554",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "850705b07e7398ba0de7c0a17060464cb36b7d3fbbdd48d6871d3649d779c82c": {
+      "url": null,
+      "bytes": 7873296,
+      "lines": 4609,
+      "gzip_bytes": null,
+      "cutId": "e9b0d4a5b371841f4b556d698ffc3f053069c77fc7524082232fdb7b2c961fed",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "2206e843bdb10a535c15ac317a2fc322e0120b22b873389a073c4b0555994542": {
+      "url": null,
+      "bytes": 8881832,
+      "lines": 4933,
+      "gzip_bytes": null,
+      "cutId": "e300e42e97cc5bae860e96576f74a5cbe1a3d85c101c984273b74d518eafa6fc",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

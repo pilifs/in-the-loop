@@ -1,0 +1,263 @@
+# Which conclusions still have support after an edit?
+
+## Where the work stands
+
+A reviewer can make a change against a recorded history, follow each affected conclusion back to the deciding evidence, and check a narrower alternative offline.
+Demonstrate the same Rust semantics on an ordinary local workflow and the shared factory history, with a programmable interface, a missing observation and an independent full comparison.
+Measure history preparation separately from exploration.
+Keep execution and publication with their current owners.
+This works for declared local workflows and the pinned December review.
+The [local walkthrough](../../engine/cli/README.md#what-would-a-different-setup-change) and [Python walkthrough](../../engine/python/README.md) run without provider accounts.
+Factory dispatch and publication are unchanged.
+A new independent factory cohort with direct context evidence, an authorized provider experiment and reproduction on another physical host remain outside this demonstration.
+
+## Which evidence survives?
+
+The [factory script](../../engine/python/factory_review.py) projects the checked December worker, prerequisite, readiness and shared-session data.
+The effort edit on Resilience4j reached the third Pulsar review leg.
+Two earlier Pulsar measurements retain their requests.
+Nine publication links need fresh support solely through review context.
+Of 1,281 questions, 968 retain support, 12 reopen including those nine, 41 have incomplete inputs and 260 are outside the linked inventory.
+With no edit and one of the two measurements withheld, the incomplete count rises to 217.
+These session links were reconstructed. They cannot establish what the model read or what it would choose.
+
+For the wider comparison, hold 1,376 request edits fixed and add shared-session history.
+The number of reopened conclusions grows from 363 to 441.
+Protecting the extra 78 requires retaining eight original requests.
+A policy using only purpose and estimate has to retain 338, since it cannot distinguish those eight from 330 peers.
+The [planner](../../engine/python/itl.py) reports specific pairs that force a common choice.
+Each row below adds a requirement to the preceding row.
+
+| Protect | Required individual exceptions | Groups excluded | Edits retained | Linked conclusions reopened | Previously passing jobs crossing a tighter limit |
+|---|---:|---:|---:|---:|---:|
+| Original proposal, shared sessions included | 0 | 0 | 1,376 | 441 | 11 |
+| The additional 78 conclusions | 8 | 4 | 1,038 | 242 | 10 |
+| All six linked refutations too | 12 | 5 | 991 | 238 | 10 |
+| Previously passing jobs with observed crossings too | 23 | 9 | 860 | 238 | 0 |
+| All 1,059 linked conclusions and those passes | 178 | 25 | 656 | 0 | 0 |
+
+The last rule uses decision-time purpose and estimate alone.
+It removes 720 proposed changes and keeps 656, including no known historical pass crossing.
+The script evaluates the proposed groups against all 4,031 jobs and checks the exact changed request set.
+There are 3,725 comparable worker plans. The other 306 and the 222 unlinked questions remain outside the positive result.
+All changed requests still need fresh outcomes. Historical time cannot establish savings or justify authorization.
+
+## Reproduction
+
+Use [the export command](../../engine/python/README.md#plan-with-constraints) to create a private `review.html`.
+The first screen follows the two measurements and shared-session leg for each Pulsar citation.
+The budget view keeps a selected conclusion in focus while switching proposals.
+For the original 1,376 edits the most widely shared first change reaches 176 linked questions.
+Of those, 168 have at least one other known obstacle.
+A single replacement result would leave those other obstacles unresolved.
+
+Follow the [private export and offline instructions](../../engine/python/README.md#check-a-comparison-on-another-machine).
+The Rust and Python factory readers produced byte-identical private files using the pinned December source mappings.
+The histories use recorded source matches for ten or nineteen commits outside the reconstruction, depending on the input.
+Replaying the private comparison in a separate process outside the checkout required only the installed binary, the Python module and the data.
+The independent topological pass checks graph semantics. It does not authenticate the capture.
+
+| File | SHA-256 |
+|---|---|
+| `review.html` | `04bc7c6a9bcf00fc6c3a058019c09a8f4d4f283a8b49a06fdead4547882f14ce` |
+| `history.json` | `ad24b140f5d1ae5a675514c5cdd65a09f0293abd84081d3deba61e458f92e52c` |
+| `original.json` | `a010b97d977b55589fc4f05edf7ec6c3f0cb5515024cd20b1dbdecd1fee30174` |
+| `proposal.json` | `33879796ccc25170adf22ce49b0d159ad8bf158f61bb070ae34ddae607b4c8bd` |
+| `runner_time.py` draft | `ec912e6a3cae4fc0c2601295d9bb536e801bd627816b03054cb098d94b4f737c` |
+
+With the release binary and Rust factory bridge, one cached publication import and historical replay took 220.42 ms.
+Projecting 4,215 nodes and opening the product reader took another 34.50 ms.
+A fork checked against the factory's first differences took 0.15 ms. A separate full comparison of every linked claim and affected occurrence took 0.70 ms.
+On the wider 1,376-edit comparison the median of eleven warm calls was 0.89 ms incremental and 3.49 ms including independent replay and receipt equality.
+These observations exclude the initial Git reconstruction, installation and any provider execution.
+
+## Live local control
+
+An isolated local install recorded separate Python and Rust runs of the external guard checks.
+Each output retained the check results after removing the implementation label.
+A check consumed only those bytes. A separate command declared dependence on both the check and the original invocation.
+Replacing the original run with the independent matching output reduced affected outcomes from three of four to two.
+The check remained supported and the context consumer reopened.
+The installed CLI and Python client agreed on the journal revision and affected set.
+[Regression coverage](../../engine/cli/tests/adoption.rs) includes mismatched bytes and offline replay without executable lookup.
+[Graph controls](../../engine/tests/consequences.rs) compare 4,096 combinations of edits and gaps with full propagation and reject unsupported or redundant transfers.
+
+## Checking inputs before comparing alternatives
+
+Both readers accepted four inconsistent cases in the external review.
+With no job estimate, the original time rule never visited a complete step clock.
+A one-second observation with no samples was enough to reject both a claimed stall and a timeout overrun.
+The current adapter checks these clocks before either policy path, keeping a consistent warning usable even when the budget is unknown.
+A contradictory clock with no budget now stops review with a baseline violation.
+The pinned v1 rule and its ordinary budget diagnostics remain intact.
+
+Capacity review now checks the source inventory against the job and declared gaps before using a runner digest.
+An unpaired result cannot claim zero gaps, and a string containing a digest cannot establish a runner match.
+A declared partial history stays reviewable with preservation withheld.
+The script interface replays the policy before reporting coverage, so baseline rows substituted into a changed policy cannot certify it.
+These checks concern the supplied inventory. Authenticating the original files still requires independent evidence.
+
+## How much of a history an edit reaches
+
+A synthetic control built 100,000 observations in Python, giving node `i` a single parent `i - stride` whenever nonnegative and using the last node of each chain as a claim.
+Each of seven forks edited one of positions 0 through 6 and withheld the last node.
+With 10,000 chains, each edit reached ten nodes. Median incremental time was 0.163 ms and the time including full verification was 14.466 ms.
+With one chain, edits reached 99,994 to 100,000 nodes. The corresponding medians were 11.641 and 33.298 ms.
+Creating the observations, hashing their inventory and opening the process took 518 and 503 ms respectively.
+This measures graph propagation and replay, excluding claim receipt serialization, disk history and model work.
+A hot conversation still has a long affected suffix.
+
+## Reader checks
+
+All eleven external evidence controls now give the expected answer under both readers.
+The [native adapter](../tools/loop_review/native.py) bounds small-output batches by the bridge's 4,096-edit limit.
+The [Rust bridge](../../engine/bridge/src/lib.rs) rejects null inputs, absent callbacks and oversized transfers.
+Explicit Rust mode can load an operator-selected Cargo target and still checks the build fingerprint.
+These measures assume trusted local code and valid host allocations.
+The product client uses the installed binary directly and needs no shared library.
+
+## What did a second observation settle?
+
+A [pinned local trial](../../engine/cli/README.md#return-to-an-earlier-question) froze five invocation outcomes before taking the second observation.
+The first setup ran the external review's eleven controls with the portable reader.
+A check read the resulting file. One stand-in depended on that check alone, another on both the check and setup context.
+A fifth invocation depended on the check but had an unavailable instruction file.
+The proposed setup change reopened all five, one already incomplete.
+
+A separate run of the eleven controls through the Rust bridge produced the same file after omitting the reader label.
+The observed file SHA-256 on each side was `55231a97a948b0edc1fce211b2e5872558ec750a6c777c597059eae0f7a0b621`.
+The file check and its indirect consumer regained support. Setup and the context consumer remained open.
+The fifth became unknown. Counting every outcome no longer reached by the edit would have credited three recoveries instead of two.
+Keeping the reader label changed the bytes and restored none.
+Each trial selected one later start and excluded two others from the five-outcome denominator.
+These are local observations of a declared file interface. They establish no model behaviour or factory authorization.
+
+## Which experiments could close a review?
+
+The [experiment planner](../../engine/python/README.md#choose-the-least-expensive-evidence-to-seek) prices each offered opportunity to observe matching bytes once.
+On the pinned five-outcome review, a single unit for a setup match could protect the check and its indirect consumer.
+The earlier Rust observation confirmed that scope. Retaining the reader label supplied a competing result that restored neither.
+A request to protect the context consumer exposed a direct path from setup that bypasses the file.
+For the incomplete invocation the first blocker was the capture gap itself.
+The local replay bound both findings to the named alternative, the initial proposal and the two journal heads.
+This is a retrospective check of what matching bytes could achieve. The price is an assumption.
+
+In a branching control, a shared output priced at five protected two claims whose separate matches cost three and four.
+Adding a second edit below the shared output raised the minimum to seven.
+The [Rust test](../../engine/tests/consequences.rs) compares 512 combinations of edits, prices offered and target sets with all subsets.
+Another check used 24 generated acyclic graphs with 24 vertices each and 50 proposals each, comparing the installed interface against subset enumeration.
+All 1,200 agreed. The [client controls](../../engine/python/check_queries.py) also reject broken flow evidence.
+
+With 30,000 synthetic observations, the first of each chain edited and the last protected, price an output at depths 1, 7, 14 and 27 at one plus depth modulo five.
+The minimum was two units per chain. The times below use the local release binary. Each plan includes replay of the forecast, the minimum cut, independent coverage and a check of the equal-valued flow.
+Plan time is the median of five repetitions and excludes serialization of the optional proposal receipt.
+
+| Chains | Input construction and open | First verified fork | Checked plan | Dependencies carrying flow |
+|---:|---:|---:|---:|---:|
+| 1 | 146.35 ms | 8.89 ms | 59.85 ms | 29,999 |
+| 1,000 | 142.41 ms | 12.36 ms | 54.80 ms | 29,000 |
+
+The optimization assumes independent experiments, additive prices and successful matches.
+Timing and prices here say nothing about the probability, duration or cost of obtaining those matches.
+
+## What did a passing time review establish?
+
+The [time assessment](../tools/loop_review/README.md#state-what-a-successful-time-check-must-establish) rechecked the [earlier stall checks](../tools/loop_review/examples/earlier-stall-checks.json) on the December capture.
+The history pin was `ab848359caa081aa2b141839c4ac8627619205ff726a496146321381c06725d7`.
+The Rust-backed checkout, source-only checkout and isolated portable reader wrote identical assessments with SHA-256 `7c486c517adab3f6b22f39e6d6ed1bd00703359c2a0857c45e69c78dc7f40b5a`.
+The 4,031 jobs had 3,725 comparable time requests and 3,852 warning decisions.
+The original proposal preserved 1,776 time decisions and changed 1,949 requests within the intended scope.
+There were no baseline contradictions. Another 158 jobs lacked receipts and 148 lacked a runner ceiling.
+Requiring settled outcomes failed. So did a different assessment pin.
+This is the original time proposal before narrowing. It gives no new worker results.
+
+A one-job control used a recorded limit of negative zero, a ceiling of positive zero and no warning evidence.
+The legacy comparison counted the request as both preserved and open.
+The assessment checks the effective baseline request separately and rejects that contradiction.
+With matching signs the consistency check passes. The signed input control also rejects projected fields without their package and any change to the signed evidence.
+
+## Why did the capacity review lose forty conflicts?
+
+The [eight-worker comparison](../tools/loop_review/capacity.md#reproduce-the-source-coverage-on-another-checkout) on `0f2fbeba6f18` includes 4,038 jobs.
+Runner commits outside its ancestry account for all 408 additional job observations with unavailable versions on a second checkout.
+The [pinned map](../tools/loop_review/examples/capacity-runners.json) groups those 118 revisions by 23 identical source inventories.
+The other 181 named revisions were available directly.
+
+| Import | Matched | Mismatch | Unavailable | No local receipt | Identified conflicts | Minimum including ties |
+|---|---:|---:|---:|---:|---:|---:|
+| Direct sources on the selected ancestry | 717 | 24 | 3,139 | 158 | 52 | 87 |
+| Same objects with an explicit mapping | 1,121 | 28 | 2,731 | 158 | 83 | 127 |
+| Direct check with all original sources | 1,121 | 28 | 2,731 | 158 | 83 | 127 |
+
+A separate local Git repository contained the 8,544 ancestral commits and only the required trees and blobs.
+It used an empty home, no alternates, no remotes, no private refs and the Python reader.
+Direct capture reproduced `1dfd5632aebeb14710f498e68e5d9c70034eaece0e772e0255165a4587ad6214`.
+With the map, its imported history was byte-identical to the complete checkout's direct import.
+Both and a detached zipapp reproduced report `4cfd713d9a5898c53008a264df999a34b45e7374f0653b8b2cfa79c6b376c2b1`.
+The missing originals' equality is attested. No new reservations or execution outcomes were observed.
+
+## Which result came first?
+
+The [attempt comparison](../../engine/python/README.md#which-attempt-came-first-in-a-project-review) used all 67 multi-attempt PR reviews in this checkout.
+Another 254 PR reviews and four reports of other formats were outside the study.
+The shadow rule requires a passing, fulfilled receipt and a checked execution with a finite or target row.
+Among 153 attempts, 112 qualified, 24 failed or were unfulfilled, six were caller-target only and three had no qualifying row.
+Seven execution files and one receipt were unavailable. Five choices remained unknown.
+In all 62 comparable cases the first qualifying entry in list order gave the reported elapsed time.
+This agreement cannot establish the historical publisher's full eligibility logic or what a reviewer saw.
+
+| Order over the same candidates | Same selection as list | Different | Unknown |
+|---|---:|---:|---:|
+| Listed | 62 | 0 | 5 |
+| Worker finish | 61 | 1 | 5 |
+| Collection time | 61 | 0 | 6 |
+
+In the [Commons Text #768 assessment](../../verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/review.md), the first listed attempt ended at 21:01:36 UTC.
+The next ended one second earlier. List order yielded 5,399.069719 seconds from submission. Finish order yielded 5,398.069719.
+The collector reported 21:03:30 for both. That clock cannot separate them.
+The published `recorded-window-predicate` refutation cites the second attempt and a later caller-target check.
+Changing the ordering policy kept the checked file links of all six qualified refutations.
+Withholding the first attempt left all six intact. Withholding the second instead reduced coverage to five.
+Both simulated omissions left the timing choice unknown.
+The links cover both sides, named controls and target receipts. No worker, proof or publication was repeated.
+
+The [client](../../engine/python/itl.py) checked Rust selection and propagation against independent replay.
+The private inventory had 226 nodes and 73 claims, with SHA-256 `605ef87a3b93e215fab88dc9ce387960757d2173e81ba1fcbca57eb1616bb970`.
+Across eleven local repetitions, median import and open took 114.25 ms, first checked proposal 0.95 ms, both proposals together 1.87 ms and receipt generation and rechecking another 2.52 ms.
+These times exclude the optional page and its single-observation omission comparisons.
+
+## Following a local selection through two file interfaces
+
+A disposable install ran a new check of each Commons Text attempt's receipt and execution binding.
+The earlier worker finish was checked first locally. The candidate list declared the opposite order.
+One pair of invocations exposed just the row counts, 20 finite and two open in both.
+Another pair exposed the complete execution JSON. Each choice had a file-only JSON check and a stand-in relying on the selection identity.
+Under the proposed list rule both choices changed. Both identity consumers reopened.
+The counts had identical SHA-256 `7e63bd9035ccab6f1fc56888eef55a05e0fa2b9fea3b192785326844dd02182d`.
+Their consumer retained support. The full files differed, reopening the other check.
+Five of ten outcomes reopened, five retained support and none were incomplete.
+The installed CLI and Python reader agreed. An isolated process repeated the comparison from a copied journal.
+The order of the local observations was chosen for this control. It supplies no new historical ordering evidence.
+
+
+## Does an isolated bridge edit test the comparison?
+
+A changed-test selection with only `engine/bridge/src/lib.rs` built the locked release library, ran the engine workspace including the bridge, and selected four reader contracts under both implementations.
+The 75 Python cases in each mode covered the engine, inventory, recorder and reservation reader.
+All 366 tests in that run passed without retries or skips. The explicit Rust process also checked that native code loaded.
+The release library for these tests lives under a separate target directory.
+
+## Keeping a turn when its launch location is incomplete
+
+The opt-in [turn observer](../tools/loop_review/turns.md) can retain the signed observation and known run even when it cannot locate a work cycle.
+The [recorder test](../tools/test_loop_recorder.py) checked the signature and terminal outcome with a missing turn kind.
+Missing, malformed, oversized and nonpositive positions produced no invented coordinates.
+A run-only observation still joins the conversation across sessions.
+
+In a [controlled late arrival](../tools/test_loop_lineage.py) with 66 proposals, two job references to the same cycle initially counted as losses after an edit.
+A new observation belonged to their run but had no cycle.
+Both references became ambiguous. Neither was credited as protected and neither could still count as a known loss.
+The other run retained its link.
+The growing Rust index agreed with full replay and with Python before and after the arrival.
+A rejected suffix containing the same observation followed by a duplicate changed no answer.
+These checks used generated observations and controlled launch labels. They activated no live collection.

@@ -3,6 +3,7 @@
 
 mod model;
 mod view;
+pub mod workflow;
 
 pub use model::{Agent, Client, Fact, Id, Oid, Outcome, Record, Source};
 pub use view::{Claim, Decision, Index, Invocation, View};

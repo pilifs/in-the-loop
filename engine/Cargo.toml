@@ -14,7 +14,8 @@ default = ["factory", "delivery", "series"]
 journal = ["dep:serde", "dep:serde_json"]
 series = ["journal"]
 delivery = ["journal"]
-analysis = ["journal"]
+graph = ["dep:serde"]
+analysis = ["journal", "graph"]
 factory = ["analysis"]
 
 [dependencies]
@@ -113,3 +114,7 @@ required-features = ["factory"]
 [[example]]
 name = "turns"
 required-features = ["factory"]
+
+[[test]]
+name = "consequences"
+required-features = ["graph"]

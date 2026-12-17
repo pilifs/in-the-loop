@@ -96,6 +96,33 @@ class ReservationTests(TestCase):
             with self.assertRaises(ValueError):
                 review.sweep([{}, invalid])
 
+    def test_capacity_checks_sources_and_typed_versions_before_pricing(self):
+        from test_loop_gates import sources
+
+        data = cohort(charges=(1,))
+        fact = data["history"]["jobs"][0]
+        fact["sources"] = sources("a")
+        version = dict(gate="legacy", digests=["b" * 64])
+        data["capacityVersions"] = {"a" * 40: version}
+
+        def read():
+            return reservations.Review(data, "pin", [], require_source=True).report()["summary"]
+
+        self.assertEqual(read()["matched"], 1)
+        for invalid in ("c" + "b" * 64, [False], ["z" * 64], ["b" * 64] * 2):
+            version["digests"] = invalid
+            with self.assertRaisesRegex(ValueError, "runner inventory"):
+                read()
+        version["digests"] = ["b" * 64]
+        refs = fact["sources"]
+        for bad in ([], refs[:-1], refs + [dict(refs[-1], sha256="a" * 64)]):
+            fact["sources"] = bad
+            with self.assertRaises(ValueError):
+                read()
+        fact["sources"] = refs[:-1]
+        data["history"]["sourceGaps"] = 1
+        self.assertEqual(read()["sourceGaps"], 1)
+
     def test_exact_reservations_and_partial_clocks_share_one_projection(self):
         rng = Random(723)
         for _ in range(4):
@@ -287,6 +314,9 @@ class ReservationTests(TestCase):
         review = reservations.Review(data, digest(encode(data)), ["resolve"])
         parent = review.report(workers=1)
         self.assertEqual(review.offer(parent)["report"]["policy"]["workers"], 3)
+        self.assertFalse(review.coverage(parent)["ok"])
+        with self.assertRaisesRegex(ValueError, "differs from replay"):
+            review.coverage(dict(parent, rows=review.report()["rows"]))
         other = cohort()
         other["history"]["sourceGaps"] = 1
         partial = reservations.Review(other, digest(encode(other)), ["resolve"])

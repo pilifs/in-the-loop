@@ -64,11 +64,18 @@ def _parent(attempt, before):
 
 
 def _launch():
-    run = os.environ.get("FEATURE_LOOP_TURN_RUN")
-    leg = os.environ.get("FEATURE_LOOP_TURN_LEG")
-    if run and leg and leg != "0":
-        return dict(run=identity("run", run), kind=os.environ["FEATURE_LOOP_TURN_KIND"],
-                    leg=int(leg), cycle=int(os.environ["FEATURE_LOOP_TURN_CYCLE"]))
+    run, leg, kind, cycle = (os.environ.get("FEATURE_LOOP_TURN_" + k)
+                             for k in ("RUN", "LEG", "KIND", "CYCLE"))
+    if not run or leg == "0":
+        return None
+    key = identity("run", run)
+    if (kind in ("cycle", "summary")
+            and all(re.fullmatch(r"[1-9][0-9]{0,8}", s or "") for s in (leg, cycle))):
+        return dict(run=key, kind=kind, leg=int(leg), cycle=int(cycle))
+    # The run identity still joins sessions. Neither guessing a cycle nor
+    # silently dropping that dependency would give a faithful comparison.
+    print("agent_client.py: incomplete turn location, recording the run only", file=sys.stderr)
+    return dict(run=key, kind="run")
 
 
 class Recorder:

@@ -213,7 +213,7 @@ def main():
             self.assertIs(source, tree)
             observe(dict(id="test", needs=[dict(job="build")]), None)
             observe(dict(id="build"), None)
-            return dict(jobs=[dict(id="test", admittedAt="at", runnerCommit=FIRST),
+            return dict(revision=THIRD, jobs=[dict(id="test", admittedAt="at", runnerCommit=FIRST),
                               dict(id="build", admittedAt="at", runnerCommit=SECOND)])
 
         with (mock.patch.object(admission_capture.capture, "LocalTree", return_value=tree),
@@ -222,6 +222,65 @@ def main():
         self.assertEqual(tree.lookups, [FIRST, SECOND])
         self.assertEqual(data["versions"], {FIRST: worker_version.read(tree, FIRST)})
         self.assertEqual(data["capacityVersions"], capacity_versions.read(tree, [FIRST, SECOND]))
+
+    def test_absent_runners_use_only_pinned_equal_ancestors_and_keep_their_names(self):
+        from loop_review import files, runner_map
+
+        class Source(Tree):
+            def _git_bytes(self, *args, **kw):
+                if args[0] in ("rev-list", "log"):
+                    return (SECOND + "\n").encode()
+                return super()._git_bytes(*args, **kw)
+
+        def capture(source, *, observe):
+            observe(dict(id="j", needs=[dict(job="build")]), None)
+            observe(dict(id="build"), None)
+            return dict(revision=THIRD, jobs=[dict(id="j", admittedAt="at", runnerCommit=FIRST),
+                                              dict(id="build", admittedAt="at", runnerCommit=SECOND)])
+
+        def read(commits, **kw):
+            with (mock.patch.object(admission_capture.capture, "LocalTree", return_value=Source(commits)),
+                  mock.patch.object(admission_capture.capture, "capture", capture)):
+                return admission_capture.capacity_at(THIRD, **kw)
+
+        all_sources = {FIRST: RUNNER, SECOND: RUNNER}
+        archived = {SECOND: RUNNER}
+        data, direct, mapping = read(all_sources, record=True)
+        self.assertEqual(direct["revisions"][FIRST]["basis"], "direct")
+        self.assertEqual(mapping["groups"][SECOND]["originals"], [FIRST])
+        raw = files.Embedded(runner_map.render(mapping))
+        self.assertEqual(runner_map.load(raw, direct["mapSha256"]), mapping)
+        with self.assertRaisesRegex(ValueError, "supplied pin"):
+            runner_map.load(raw, digest(b"another"))
+        self.assertEqual(read(all_sources, mapping=mapping)[1], direct)
+        partial, missing, _ = read(archived)
+        self.assertEqual(missing["revisions"][FIRST]["basis"], "unavailable")
+        self.assertFalse(partial["capacityVersions"][FIRST]["digests"])
+        restored, evidence, _ = read(archived, mapping=mapping)
+        self.assertEqual(restored, data)
+        self.assertEqual(evidence["historySha256"], direct["historySha256"])
+        self.assertEqual(evidence["revisions"][FIRST]["basis"], "attested")
+        self.assertEqual(evidence["revisions"][FIRST]["ancestor"], SECOND)
+        self.assertEqual(evidence["revisions"][SECOND]["basis"], "direct")
+        self.assertEqual(evidence["revisions"][FIRST]["jobs"], 1)
+
+        changed = {**RUNNER, "llm-dlc/tools/writer_reviews.py": b"different"}
+        with self.assertRaisesRegex(ValueError, "original runner differs"):
+            read({FIRST: changed, SECOND: RUNNER}, mapping=mapping)
+        with self.assertRaisesRegex(ValueError, "present but unreadable"):
+            read({FIRST: {"jobs/incomplete.py": b"bad"}, SECOND: RUNNER}, mapping=mapping)
+        with self.assertRaisesRegex(ValueError, "missing or different"):
+            read({SECOND: changed}, mapping=mapping)
+        with self.assertRaisesRegex(ValueError, "missing or different"):
+            read({}, mapping=mapping)
+        group = mapping["groups"][SECOND]
+        for other in (dict(mapping, revision=SECOND), dict(mapping, historySha256=digest(b"another")),
+                      dict(mapping, groups={}), dict(mapping, groups={FIRST: group}),
+                      dict(mapping, groups={SECOND: dict(group, originals=[FIRST, FIRST])})):
+            with self.assertRaises(ValueError):
+                read(archived, mapping=other)
+        with self.assertRaisesRegex(ValueError, "every original"):
+            read(archived, record=True)
 
     def test_missing_inputs_affect_only_their_own_projection(self):
         only = {"jobs/pipeline.py": b"caller", "jobs/runner_time.py": b"edit"}

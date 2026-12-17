@@ -3,9 +3,9 @@
 from . import document
 
 
-def render(views, evidence, variants, initial):
+def render(views, evidence, variants, initial, basis):
     style = document.STYLE + EXTRA
-    data = dict(views=views, evidence=evidence, variants=variants, initial=initial)
+    data = dict(views=views, evidence=evidence, variants=variants, initial=initial, basis=basis)
     body = """<main class="wrap">
   <div class="headline"><h1>Runner capacity</h1><span id="coverage"></span></div>
   <div class="line"><strong>Compare ceilings</strong><small>— keeps the original limit · Both counts are minimums</small></div>
@@ -96,7 +96,7 @@ button.plan {border:0;border-top:1px solid var(--edge);border-radius:0;font-weig
 SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id),num=n=>n==null?"—":n.toLocaleString("en-US",{maximumFractionDigits:6});
-const {views,evidence,variants,initial}=JSON.parse(el("report").textContent),box=el("job");
+const {views,evidence,variants,initial,basis}=JSON.parse(el("report").textContent),box=el("job");
 const gates={workers:"Workers",cpus:"CPUs",memoryBytes:"Memory"};
 const gib=n=>n==null?"—":num(n/2**30);
 const amount=(o,k)=>k==="memoryBytes"?gib(o?.[k]):num(o?.[k]);
@@ -141,6 +141,7 @@ function receipt(id,open=false){
       "admitted "+(f.admittedAt ?? "at an unknown time")].join(" · "));
   add(d,"p",(f.startedAt ?? "Unknown start")+" → "+(f.finishedAt ?? "unknown finish"));
   if(id!==selected.id && current.jobs.has(id))add(d,"button","Inspect this job →").onclick=()=>jump(current.jobs.get(id));
+  if(f.origin)add(d,"p","Inventory · "+f.origin+(f.ancestor?" via "+f.ancestor:""));
   if(f.source)add(d,"p","Runner source · "+f.source+(f.source==="matched"?"":" · This receipt alone cannot establish the charging rule."),
                   f.source==="mismatch"?"notice alert":"");
   if(f.assignment)pin(d,"Assignment",JSON.stringify(f.assignment));
@@ -275,7 +276,7 @@ function choose(v,tracked){
     (s.requireSource?"Each check requires a matching runner digest and a known charging rule. Unknown versions stay open.":
      "Where source is unconfirmed, conflicts assume the reported limits and charging rule.")+
     (v.label==="Observed peaks"?" These are lower bounds. Unrecorded work can require more capacity.":"")+
-    " No later execution is predicted.";
+    " "+basis+" No later execution is predicted.";
   el("risk").textContent=[s.sourceGaps?"Partial import · "+num(s.sourceGaps)+" source gaps · only the retained jobs were compared":"",
     s.violations?plural(s.violations,"baseline violation"):"",s.extraUnexpected?
     "At least "+plural(s.extraUnexpected,"additional conflict")+" outside scope in tied groups":""].filter(Boolean).join(" · ");

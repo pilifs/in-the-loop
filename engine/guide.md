@@ -3,11 +3,17 @@
 | Goal | Start here | What you can leave out |
 |---|---|---|
 | See what changed between sessions | [Install and run the CLI](cli/README.md) | All factory tools, services and accounts |
+| Check who might rely on a file before editing it | [Ask about recorded instruction bytes](cli/README.md#what-would-changing-these-instructions-disturb) | File paths in the journal or a list of invocation IDs |
+| Ask which results need fresh support | [Review a replacement](cli/README.md#what-would-a-different-setup-change) or use [Rust forks](src/dependencies/forks.rs) | Provider SDKs and factory code |
+| Check a different rule for picking a result | [Choose among completed attempts](cli/README.md#which-result-would-we-have-chosen) or [compare project reviews](python/README.md#which-attempt-came-first-in-a-project-review) | Worker scheduling, transcripts and wall clocks |
+| Choose experiments under a budget | [Find the cheapest matching outputs](python/README.md#choose-the-least-expensive-evidence-to-seek) | Worker dispatch and outcome predictions |
+| Compare many proposals and check the answers offline | [Python queries](python/README.md) | Python packages, native bindings and services |
 | Change the report | [Failure counter](local/examples/failures.rs) and [local store](local/README.md) | Git and client processes during replay |
 | Add another provider | [Adapters](adapters/README.md) and [standard records](standard/README.md) | Any particular Git, jj or command adapter |
 | Use another persistence service | [Journal](src/journal.rs) and [conditional writer](src/journal/conditional.rs) | Local filesystem convention |
 | Run your own domain | [Execution loop](src/lib.rs) and [a policy in a downstream test](tests/core.rs) | All dependencies and product types |
 | Route thousands of histories | [Single-threaded swarm demo](swarm/README.md) | CLI, durable storage, factory and providers |
+| Explore the offline factory review | [Shared conversations and proposed budget rules](python/README.md#plan-with-constraints) | A running factory, model accounts and network access with cached inputs |
 | Work on the existing factory | [Bridge and reference comparisons](README.md#use-the-engine-from-python) | Product CLI and local observation store |
 
 ## Start small
@@ -26,10 +32,10 @@ Return work requests as data. A replay observer can compare those requests but m
 Only a committed receipt authorizes external work. Reconcile uncertain attempts with the sink before retrying.
 
 The [manifest](Cargo.toml) keeps the original engine API by default.
-Add `journal` for persistence and checked recovery, `series` for related versions and timelines, `delivery` for tracked delivery, or `analysis` for graph and evidence tools.
+Add `graph` for dependency queries, `journal` for persistence and checked recovery, `series` for related versions and timelines, `delivery` for tracked delivery, or `analysis` for graph and evidence tools.
 `factory` includes analysis and adds the existing timeout and prompt rules.
 These are compile-time choices. Keep provider discovery, serialization and dispatch out of the replay loop.
-The [CLI](cli/src/main.rs) selects the journal, standard model, local store and adapters directly.
+The [CLI](cli/src/main.rs) selects the graph, journal, standard model, local store and adapters directly.
 The factory's [Python bridge](bridge/Cargo.toml) explicitly selects its own features.
 Cargo combines features when building several consumers together. Check a single selected package or a separate adopter to see its actual dependencies.
 
