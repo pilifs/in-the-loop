@@ -68,6 +68,61 @@ impl Selection {
     }
 }
 
+/// Re-rank only candidates whose named files match the original winner.
+/// Columns are declared in a fixed order. Use a null slot for an unknown
+/// file. Pending and rejected candidates need no files. The caller adds
+/// all eligible file dependencies to the decision before propagating it.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Matching {
+    pub selection: Selection,
+    pub reference: Option<usize>,
+    pub files: Vec<Vec<Option<u32>>>,
+}
+
+#[derive(Debug, Eq, PartialEq, Serialize)]
+pub struct Filtered {
+    pub decision: Decision,
+    /// Candidate position and the columns that differed from the reference.
+    pub excluded: Vec<(usize, Vec<usize>)>,
+}
+
+impl Matching {
+    pub fn evaluate(&self, digest: impl Fn(u32) -> Option<[u8; 32]>) -> Result<Filtered, &'static str> {
+        let mut candidates = self.selection.candidates.clone();
+        let unknown = || Filtered { decision: Decision::Unknown, excluded: Vec::new() };
+        if candidates.len() != self.files.len() { return Err("expected a file row per candidate"); }
+        let Some(i) = self.reference else { return Ok(unknown()); };
+        if !matches!(candidates.get(i), Some(Candidate::Eligible(_))) {
+            return Err("reference is not an eligible candidate");
+        }
+        let reference = &self.files[i];
+        if reference.is_empty() { return Err("expected at least one required file"); }
+        let Some(pins) = reference.iter().map(|key| key.and_then(&digest)).collect::<Option<Vec<_>>>() else {
+            return Ok(unknown());
+        };
+        let mut excluded = Vec::new();
+        for (pos, candidate) in candidates.iter_mut().enumerate() {
+            if *candidate == Candidate::Missing { return Ok(unknown()); }
+            if !matches!(candidate, Candidate::Eligible(_)) { continue; }
+            let files = &self.files[pos];
+            if files.contains(&None) { return Ok(unknown()); }
+            if files.len() != pins.len() { return Err("expected the same files for each eligible candidate"); }
+            let mut differences = Vec::new();
+            for (column, key) in files.iter().enumerate() {
+                let Some(value) = key.and_then(&digest) else { return Ok(unknown()); };
+                if value != pins[column] { differences.push(column); }
+            }
+            if !differences.is_empty() {
+                *candidate = Candidate::Rejected;
+                excluded.push((pos, differences));
+            }
+        }
+        let decision = Selection { order: self.selection.order, candidates }.decide();
+        Ok(Filtered { decision, excluded })
+    }
+}
+
 /// A completion absent at the original boundary. Successful and rejected
 /// receipts share the same clock. Equal times form one indivisible group.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]

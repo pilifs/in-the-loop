@@ -266,6 +266,33 @@ fn chained_transfers_need_a_grounded_source_and_every_selection_input() {
 }
 
 #[test]
+fn rank_candidates_only_after_checking_all_required_files() {
+    use itl_engine::selection::{Candidate::*, Decision, Filtered, Matching, Order, Selection};
+    let mut query = Matching {
+        selection: Selection { order: Order::Listed, candidates: vec![Eligible(4), Pending, Eligible(2), Eligible(1)] },
+        reference: Some(3),
+        files: vec![vec![Some(2), Some(3)], vec![], vec![Some(1), Some(2)], vec![Some(1), Some(2)]],
+    };
+    let digest = |i| (i < 4).then_some([i as u8; 32]);
+    let expected = Filtered { decision: Decision::Winner(2), excluded: vec![(0, vec![0, 1])] };
+    assert_eq!(query.evaluate(digest).unwrap(), expected);
+    query.selection.order = Order::Earliest;
+    assert_eq!(query.evaluate(digest).unwrap().decision, Decision::Winner(3));
+    query.selection.candidates[2] = Eligible(1);
+    assert_eq!(query.evaluate(digest).unwrap().decision, Decision::Tie(vec![2, 3]));
+    for id in [None, Some(9)] {
+        query.files[0][1] = id;
+        assert_eq!(query.evaluate(digest).unwrap(), Filtered { decision: Decision::Unknown, excluded: vec![] });
+    }
+    query.files[0].pop();
+    assert!(query.evaluate(digest).is_err());
+    query.reference = Some(1);
+    assert!(query.evaluate(digest).is_err());
+    query.reference = None;
+    assert_eq!(query.evaluate(digest).unwrap().decision, Decision::Unknown);
+}
+
+#[test]
 fn one_choice_can_supply_independent_outputs_with_a_shared_prerequisite() {
     // The second file reads the first selected file. File 3 differs.
     // The selection itself requires observation 7 in addition to 8.

@@ -148,6 +148,32 @@ The original candidates' files must be available at the original choice.
 The v4 inventory binds the file mappings. The selection receipt checks the parent pin, decisions and transfers.
 You can use named files alongside `pass_bytes=True`. The local command harness still observes one output per invocation.
 
+### Prefer a retry only if it preserves the evidence
+
+With the same history, require the details to match before using list priority.
+
+```python
+with h:
+    narrow = h.reselect("listed", require_match=["details"])
+    print(narrow.excluded["pick"])            # {'retry': ('details',)}
+    print(narrow.decisions["pick"].proposed)  # first
+    print(narrow.impact.status("credit"))     # supported
+    h.check(narrow.receipt(), expected=narrow.question)
+```
+
+The proposed rule reads every eligible candidate's required files and compares them to those of the original winner.
+Only candidates matching **all** required files for that choice enter the proposed ranking.
+The original winner remains eligible, so the rule can choose it when every alternative differs.
+Try requiring `total` alone. That rule selects the retry and reopens the detailed result.
+
+Each named requirement applies to its own choice. Other choices retain their proposed ranking.
+Use this rule only when the original selection and all the compared files would be available at the decision.
+You can combine it with a wait. A missing reference, incomplete required file, or unresolved choice input leaves the decision unknown.
+Even a rejected alternative's file can matter. Withhold `details/retry` to see why.
+The proposed graph includes each inspected file. An attempt to inspect a file that depends on the resulting choice creates a cycle and is refused.
+The v4 selection receipt binds the requirements, rankings, waits, exclusions and full comparison.
+This checks a proposed policy on recorded files. Other inputs to a publication decision still need their own evidence.
+
 ## Wait for a pending result
 
 After the [two-terminal example](../cli/README.md#what-if-we-waited), use the same IDs and saved head.

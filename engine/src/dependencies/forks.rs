@@ -85,6 +85,12 @@ impl Forks {
         Ok(result)
     }
 
+    /// Digest of a byte-only observation. A selection using this value
+    /// must also account for its dependencies and any evidence gaps.
+    pub fn artifact(&self, id: u32) -> Option<[u8; 32]> {
+        self.bytes.get(id as usize).copied().flatten()
+    }
+
     fn mark(&mut self, id: u32, mask: u8) -> Result<bool, Invalid> {
         let entry = self.marks.get_mut(id as usize)
             .ok_or(Invalid::Graph(Error::Unknown(id)))?;

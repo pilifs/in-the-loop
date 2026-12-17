@@ -1,7 +1,7 @@
 //! Read-only local review and the streaming interface used by the Python client.
 use crate::Result;
 use itl_engine::dependencies::{forks::{Edit, Forks, Impact, Invalid, MatchPlan, MatchRequest, SingleMatches}, limits, Graph};
-use itl_engine::selection::{Arrival, Candidate, Decision, Order, Selection, Wait, Window};
+use itl_engine::selection::{Arrival, Candidate, Decision, Matching, Order, Selection, Wait, Window};
 use itl_local::Store;
 use itl_standard::{workflow::{Trial, Workflow}, Id};
 use serde::{Deserialize, Serialize};
@@ -37,6 +37,7 @@ enum Query {
     Offers { offers: Edit },
     Matches { plan: MatchRequest },
     Singles { singles: SingleMatches },
+    Matching { matching: Vec<Matching> },
     Select { select: Vec<Selection> },
     Wait { wait: Vec<Wait> },
     Limit { limit: limits::Request },
@@ -88,6 +89,13 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
                         "error": format!("invalid selection outputs {error:?}")
                     }))?,
                 },
+                Query::Matching { matching } => {
+                    let rows = matching.iter().map(|q| q.evaluate(|id| table.artifact(id)));
+                    match rows.collect::<std::result::Result<Vec<_>, _>>() {
+                        Ok(result) => serde_json::to_writer(&mut output, &result)?,
+                        Err(error) => serde_json::to_writer(&mut output, &serde_json::json!({"error": error}))?,
+                    }
+                }
                 Query::Select { select } => {
                     let decisions: Vec<_> = select.iter().map(Selection::decide).collect();
                     serde_json::to_writer(&mut output, &decisions)?;

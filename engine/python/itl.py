@@ -214,12 +214,17 @@ class SelectionReview:
     wait_all: bool
     chain: bool
     outputs: MappingProxyType
+    require_match: tuple[str, ...]
+    excluded: MappingProxyType
 
     def _waits(self):
         return {key: w.until for key, w in self.windows.items() if w.until is not None}
 
     @property
     def question(self):
+        if self.require_match:
+            return sha256(_encode(["itl-selection/v4", self.parent, self.order, self.ranks, self.withheld,
+                                   self.wait_all, self._waits(), self.chain, self.require_match])).hexdigest()
         if self.wait_all or self.windows or self.chain:
             schema = "itl-selection/v3" if self.chain else "itl-selection/v2"
             return sha256(_encode([schema, self.parent, self.order, self.ranks, self.withheld,
@@ -231,9 +236,12 @@ class SelectionReview:
         data = dict(schema="itl-selection/v1", parent=self.parent, order=self.order, ranks=self.ranks,
                     withheld=self.withheld, decisions={k: asdict(v) for k, v in self.decisions.items()},
                     comparison=sha256(self.impact.receipt()).hexdigest())
-        if self.wait_all or self.windows or self.chain:
-            data.update(schema="itl-selection/v3" if self.chain else "itl-selection/v2", wait_all=self.wait_all, wait_for=self._waits(),
-                        windows={k: asdict(v) for k, v in self.windows.items()})
+        if self.wait_all or self.windows or self.chain or self.require_match:
+            data.update(schema="itl-selection/v3" if self.chain else "itl-selection/v2",
+                        wait_all=self.wait_all, wait_for=self._waits(), windows={k: asdict(v) for k, v in self.windows.items()})
+        if self.require_match:
+            data.update(schema="itl-selection/v4", chain=self.chain, require_match=self.require_match,
+                        excluded={k: dict(rows) for k, rows in self.excluded.items()})
         return _encode(data)
 
 
@@ -593,20 +601,80 @@ class History:
                                  decision=scenarios[key]._replay() if cut is not None else "unknown"))
         if _encode(self._send(dict(wait=queries))) != _encode(expected):
             raise ValueError("arrival window differs from independent replay")
-        # Keep the original output digest and all original claim identities.
-        # Add the receipts only to decisions that would have observed them.
-        nodes = [replace(n, needs=n.needs + extra[n.id]) if n.id in extra else n for n in self.nodes.values()]
-        branch = History(nodes, self.claims.values(), binary=self._binary, revision=self.pin,
-                         omitted=self.omitted, opaque=self.opaque)
-        return windows, branch
+        return windows, extra
 
-    def reselect(self, order=None, *, ranks=None, withhold=(), wait_for=None, wait_all=False, chain=True):
+    def _decision_branch(self, extra):
+        if not extra:
+            return self
+        # Keep the original output digest and all original claim identities.
+        # Add the receipts and files only to decisions that read them.
+        nodes = [replace(n, needs=n.needs + extra[n.id]) if n.id in extra else n for n in self.nodes.values()]
+        return History(nodes, self.claims.values(), binary=self._binary, revision=self.pin,
+                       omitted=self.omitted, opaque=self.opaque)
+
+    def _matching(self, required, scenarios, before, after, extra, withheld):
+        groups = defaultdict(dict)
+        for key in required:
+            output = self.outputs.get(key)
+            if not output:
+                raise ValueError("require a named selected output")
+            groups[output.choice][key] = dict(output.sources)
+        missing = self.fork(withhold=withheld).verify().incomplete
+        requests, expected, exclusions = [], [], {}
+        for key, columns in groups.items():
+            c = scenarios[key]
+            original = before[key]
+            ref = original.get("winner") if isinstance(original, dict) else None
+            # Build only observed cells. A partial row cannot pass the
+            # filter, but its observed sources remain explicit inputs.
+            eligible = {k: [] for k, rank in c.candidates if type(rank) is int}
+            for sources in columns.values():
+                for k, src in sources.items():
+                    if k in eligible:
+                        eligible[k].append(src)
+            needs = dict.fromkeys(src for row in eligible.values() for src in row)
+            rows, pins = [], []
+            for candidate, rank in c.candidates:
+                sources = eligible.get(candidate, ())
+                ids = [None if src in missing else self._ids[src] for src in sources]
+                values = [None if src in missing else self.nodes[src].sha256 for src in sources]
+                if type(rank) is int and len(sources) < len(columns):
+                    ids.append(None)
+                    values.append(None)
+                rows.append(ids)
+                pins.append(values)
+            extra[key] = (*extra.get(key, ()), *needs)
+            requests.append(dict(selection=c._query(), reference=ref, files=rows))
+            # Independent check over the named artifacts. Every eligible
+            # row is read, including the ones later excluded from ranking.
+            decision, excluded = "unknown", []
+            if ref is not None and all(all(row) for row in pins):
+                for i, row in enumerate(pins):
+                    differences = [j for j, pin in enumerate(row) if pin != pins[ref][j]]
+                    if differences:
+                        excluded.append((i, differences))
+                rejected = {i for i, _ in excluded}
+                decision = replace(c, candidates=[(k, "rejected" if i in rejected else rank)
+                                                  for i, (k, rank) in enumerate(c.candidates)])._replay()
+            expected.append(dict(decision=decision, excluded=excluded))
+            if after[key] != "unknown":
+                after[key] = decision
+            names = list(columns)
+            exclusions[key] = {c.candidates[i][0]: tuple(names[j] for j in cols) for i, cols in excluded}
+        if _encode(self._send(dict(matching=requests))) != _encode(expected):
+            raise ValueError("file filter differs from independent replay")
+        return exclusions
+
+    def reselect(self, order=None, *, ranks=None, withhold=(), wait_for=None, wait_all=False, chain=True,
+                 require_match=()):
         """Recompute choices under list priority, rank order or explicit scenarios.
 
         A rank edit is an assumption about an already observed candidate.
         It cannot create evidence for a pending, rejected or missing result.
         wait_for maps choices to pending candidates. wait_all waits for
         every pending candidate in each choice. Use observed arrivals only.
+        require_match names selected outputs. Rank only candidates that
+        match the original winner on all those files for their choice.
         """
         if not self.choices:
             raise ValueError("no recorded choices")
@@ -642,11 +710,14 @@ class History:
             return dict(zip(choices, rows, strict=True))
 
         withhold = tuple(sorted(set(_names(withhold))))
-        windows, branch = self._wait(scenarios, waits) if waits else ({}, self)
+        required = tuple(sorted(set(_names(require_match))))
+        windows, extra = self._wait(scenarios, waits) if waits else ({}, {})
         before, after = decide(self.choices), decide(scenarios)
         for key, window in windows.items():
             if window.through is None:
                 after[key] = "unknown"
+        excluded = self._matching(required, scenarios, before, after, extra, withhold) if required else {}
+        branch = self._decision_branch(extra)
         if branch is self:
             impact = self._selection_impact(branch, before, after, withhold, chain)
         else:
@@ -671,8 +742,10 @@ class History:
                       "same" if decision.status == "same" and key not in impact.affected
                       and key not in impact.incomplete else "unknown")
             results[key] = FileChange(old, new, status)
+        visible = {k: MappingProxyType(rows) for k, rows in excluded.items() if decisions[k].status != "unknown"}
         return SelectionReview(impact, MappingProxyType(decisions), order, edits, withhold,
-                               self.pin, MappingProxyType(windows), wait_all, chain, MappingProxyType(results))
+                               self.pin, MappingProxyType(windows), wait_all, chain, MappingProxyType(results),
+                               required, MappingProxyType(visible))
 
     def _selection_impact(self, branch, before, after, withheld, chain):
         changed = [key for key in before if before[key] != after[key] and after[key] != "unknown"]
@@ -834,10 +907,11 @@ class History:
             result = self.compare(rows, preserve=data["preserve"], costs=data["costs"], budget=data["budget"])
             if result.receipt() != receipt:
                 raise ValueError("study differs from replay")
-        elif data.get("schema") in ("itl-selection/v1", "itl-selection/v2", "itl-selection/v3"):
+        elif data.get("schema") in ("itl-selection/v1", "itl-selection/v2", "itl-selection/v3", "itl-selection/v4"):
             review = self.reselect(data["order"], ranks={k: dict(v) for k, v in data["ranks"]},
                                    wait_all=data.get("wait_all", False), wait_for=data.get("wait_for"),
-                                   chain=data["schema"] == "itl-selection/v3",
+                                   chain=data.get("chain", data["schema"] == "itl-selection/v3"),
+                                   require_match=data.get("require_match", ()),
                                    withhold=data["withheld"])
             if review.receipt() != receipt:
                 raise ValueError("selection differs from replay")

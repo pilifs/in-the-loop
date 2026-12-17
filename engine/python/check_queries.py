@@ -362,6 +362,67 @@ def check_outputs(binary):
     refused(lambda: wait_history([replace(n, needs=("retry",)) if n.id == "b" else n for n in base]))
 
 
+def check_matching(binary):
+    from itl import Output
+    candidates = ["latest", "middle", "base"]
+    pick = Choice("pick", list(zip(candidates, [3, 2, 1])))
+    files = {"counts": "aaa", "data": "baa", "report": "bca"}
+    nodes = [Node(k) for k in candidates] + [Node("config")]
+    outputs = []
+    for key, values in files.items():
+        sources = {k: key + "/" + k for k in candidates}
+        outputs.append(Output(key, "pick", sources))
+        for k, value in zip(candidates, values):
+            extra = ["config"] if k == "latest" and key == "data" else []
+            nodes.append(Node(sources[k], [k, *extra], kind="artifact", sha256=value*64))
+    claims = [Claim(k, [k]) for k in ("pick", *files)]
+
+    def history(rows=outputs, choices=(pick,), steps=nodes):
+        return History(steps, claims, revision="match", choices=choices, outputs=rows, binary=binary)
+    with history() as h:
+        counts = h.reselect("listed", require_match=["counts"])
+        assert counts.decisions["pick"].proposed == "latest" and not counts.excluded["pick"]
+        assert counts.impact.status("counts") == "supported" and counts.impact.status("data") == "reopened"
+        data = h.reselect("listed", require_match=["data"])
+        assert data.decisions["pick"].proposed == "middle"
+        assert data.excluded == {"pick": {"latest": ("data",)}}
+        assert data.outputs["report"].status == "different" and data.outputs["data"].status == "matched"
+        assert "config" in data.impact.history.required(["pick"]) and "config" not in h.required(["pick"])
+        assert h.check(data.receipt(), expected=data.question).excluded == data.excluded
+        refused(lambda: h.check(data.receipt(), expected=counts.question))
+        refused(lambda: h.check(data.receipt().replace(b'"latest":["data"]', b'"latest":[]')))
+        refused(lambda: h.reselect(require_match=["data/latest"]))
+        both = h.reselect("listed", require_match=["report", "data"])
+        assert both.excluded["pick"] == {"latest": ("data", "report"), "middle": ("report",)}
+        assert both.decisions["pick"].status == "same" and both.impact.summary()["supported"] == 4
+        assert h.reselect(ranks={"pick": {"middle": 1}}, require_match=["data"]).decisions["pick"].tied
+        for k in ("config", "data/latest", "data/base", "data/middle"):
+            gap = h.reselect("listed", require_match=["data"], withhold=[k])
+            assert not gap.excluded and gap.decisions["pick"].status == "unknown"
+            assert gap.impact.status("data") == "unknown" and not gap.impact.transferred
+            assert h.check(gap.receipt()).decisions == gap.decisions
+        # A missing unexamined file cannot exclude a candidate.
+        assert h.reselect("listed", require_match=["counts"], withhold=["config"]).decisions == counts.decisions
+        send = h._send
+        def drop(packet):
+            result = send(packet)
+            if "matching" in packet:
+                result[0]["excluded"] = []
+            return result
+        h._send = drop
+        refused(lambda: h.reselect("listed", require_match=["data"]))
+    partial = Output("data", "pick", {"base": "data/base", "middle": "data/middle"})
+    with history([outputs[0], partial, outputs[2]]) as h:
+        assert h.reselect("listed", require_match=["data", "counts"]).decisions["pick"].status == "unknown"
+    # A different choice can be the reason the guard cannot run.
+    other = Choice("other", [("Y", 2), ("X", 1)])
+    steps = [Node("X"), Node("Y")] + [replace(n, needs=["other"]) if n.id == "config" else n for n in nodes]
+    with history(choices=[other, pick], steps=steps) as h:
+        unresolved = h.reselect("listed", require_match=["data"])
+        assert unresolved.decisions["pick"].status == "unknown" and not unresolved.excluded
+        assert unresolved.impact.first == {"other"} and not unresolved.impact.transferred
+
+
 def check_arrivals(binary):
     names = ("preferred", "middle", "failed", "never", "first")
     nodes = [Node(k) for k in names] + [Node("done/" + k, [k]) for k in names[:-1]]
@@ -394,6 +455,11 @@ def check_arrivals(binary):
         assert "done/failed" in {n.id for n in middle.impact.support("review")}
         assert "done/preferred" not in {n.id for n in middle.impact.support("review")}
         assert "done/failed" not in h.required(["review"])
+        guarded = h.reselect(wait_for={"cite": "preferred"}, require_match=["bytes/cite"])
+        assert guarded.excluded == {"cite": {"preferred": ("bytes/cite",)}}
+        assert peer.check(guarded.receipt(), expected=guarded.question).decisions["cite"].proposed == "middle"
+        assert guarded.impact.status("read") == "supported"
+        assert h.reselect(wait_all=True, require_match=["bytes/cite"]).decisions["cite"].status == "unknown"
         assert wait("preferred").impact.different == (("bytes/cite", "bytes/preferred"),)
         assert wait("preferred").impact.status("read") == "reopened"
         assert wait("never").impact.status("read") == "unknown"
@@ -795,6 +861,7 @@ if __name__ == "__main__":
         check_choices(sys.argv[1])
         check_arrivals(sys.argv[1])
         check_outputs(sys.argv[1])
+        check_matching(sys.argv[1])
         check_chained_choices(sys.argv[1])
         check_sharing(sys.argv[1])
         check_caps(sys.argv[1])
