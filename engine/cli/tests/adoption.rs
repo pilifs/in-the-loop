@@ -738,6 +738,15 @@ fn identical_start_rows_do_not_transfer_a_completion_after_an_input_is_dropped()
 }
 
 #[test]
+fn equal_cost_starts_avoid_a_changed_retained_input() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let check = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
+    good(command(&repo, "python3").args(["-E", "-s", "-B"]).arg(check)
+        .args(["equal-cost", env!("CARGO_BIN_EXE_itl")]).output().unwrap());
+}
+
+#[test]
 fn a_declared_conversation_survives_a_pick_a_split_and_a_later_trial() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();
@@ -951,6 +960,15 @@ fn guard_competing_experiments_and_reconcile_every_attempt_at_its_own_head() {
     let check = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
     good(command(&repo, "python3").args(["-E", "-s", "-B"]).arg(check)
         .args(["supplies", env!("CARGO_BIN_EXE_itl")]).output().unwrap());
+}
+
+#[test]
+fn failed_file_dependencies_require_an_explicit_checked_successor() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let check = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/check_queries.py");
+    good(command(&repo, "python3").args(["-E", "-s", "-B"]).arg(check)
+        .args(["recovery", env!("CARGO_BIN_EXE_itl")]).output().unwrap());
 }
 
 #[test]

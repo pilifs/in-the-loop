@@ -8,6 +8,7 @@ use std::{collections::BTreeSet, fs::File, io::Write, os::unix::fs::OpenOptionsE
 mod budget;
 mod demo;
 mod guard;
+mod recovery;
 mod supply;
 pub(crate) use guard::Experiment;
 pub(crate) use demo::generate_demo;
@@ -24,7 +25,7 @@ pub(super) struct Display {
 }
 
 // Field order is the canonical JSON order shared with the Python client.
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Request {
     pub attempts: Vec<(Id, Id)>,
@@ -32,6 +33,8 @@ pub(crate) struct Request {
     costs: Vec<(Id, u32)>,
     pub inputs: Vec<(Id, Id)>,
     pub parent: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    predecessor: Option<recovery::Predecessor>,
     pub preserve: Vec<Id>,
     schema: String,
 }
@@ -64,10 +67,14 @@ struct Progress {
     outcome: Option<Outcome>,
     gap: bool,
     waiting_for: BTreeSet<Id>,
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    blocked_by: BTreeSet<Id>,
 }
 
 #[derive(Serialize)]
 struct Interim {
+    #[serde(skip)]
+    independent: BTreeSet<Id>,
     total: usize,
     reopened: Vec<Id>,
     incomplete: Vec<Id>,
@@ -102,7 +109,10 @@ impl Request {
         let protect = self.preserve.iter().map(|id| receipts.get(id).copied().ok_or("unknown protected outcome"))
             .collect::<std::result::Result<Vec<_>, _>>()?;
         let (dependencies, mut index) = graph.compile()?;
-        let solution = dependencies.isolate(&isolation::Request { changed: changed.clone(), protect, costs })
+        let solution = dependencies.isolate_with_producers(
+            &isolation::Request { changed: changed.clone(), protect, costs },
+            &super::producers(w, &receipts, &files),
+        )
             .map_err(|e| format!("invalid fresh request {e:?}"))?.minimum
             .ok_or("no allowed split can protect these outcomes, see itl impact --protect")?;
         if solution.starts.is_empty() { return Err("no fresh starts needed for these outcomes".into()); }
@@ -159,30 +169,50 @@ impl Request {
         &mut self, history: &History<Archive>, parent: &Workflow, current: &Workflow, pin: &str,
     ) -> Result<Vec<Progress>> {
         let launches = self.solve(parent, false)?;
+        let reused = self.check_reuse(history, current)?;
         let attempts: BTreeSet<_> = launches.iter().map(|l| l.attempt).collect();
         let booked = guard::Reservations::read(history, parent, current, &attempts)?;
         let instructions: BTreeMap<_, _> = parent.steps.iter().map(|s| (s.invocation, s.instructions)).collect();
-        let mut available = BTreeMap::new();
+        let mut available = BTreeMap::<Id, bool>::new();
+        let mut blocked = BTreeMap::<Id, BTreeSet<Id>>::new();
         let mut progress = Vec::new();
         for launch in launches {
             let mut waiting_for = BTreeSet::new();
+            let mut blocked_by = BTreeSet::new();
             for (file, required) in [(false, &launch.required.uses), (true, &launch.required.inputs)] {
                 for id in required {
-                    if attempts.contains(id) && !available.get(id).is_some_and(|&output| !file || output) {
+                    if !attempts.contains(id) { continue; }
+                    if let Some(causes) = blocked.get(id) {
+                        blocked_by.extend(causes);
+                    } else if let Some(&has_file) = available.get(id) {
+                        // A nonzero exit can still satisfy a --uses edge,
+                        // but no file can arrive after this completion.
+                        if file && !has_file { blocked_by.insert(*id); }
+                    } else {
                         waiting_for.insert(*id);
                     }
                 }
             }
-            let recorded = booked.get(launch.attempt, pin, &launch.required.uses, &launch.required.inputs, launch.output);
+            let origin = reused.get(&launch.attempt).map(String::as_str).unwrap_or(pin);
+            let recorded = booked.get(launch.attempt, origin, &launch.required.uses, &launch.required.inputs, launch.output);
             let (state, ours) = match recorded {
+                Ok(None) if !blocked_by.is_empty() => {
+                    blocked.insert(launch.attempt, blocked_by.clone());
+                    ("blocked", None)
+                }
                 Ok(None) => ("unrecorded", None),
-                Ok(Some(s)) if waiting_for.is_empty() && s.instructions == instructions[&launch.turn] => {
+                Ok(Some(s)) if waiting_for.is_empty() && blocked_by.is_empty()
+                    && s.instructions == instructions[&launch.turn]
+                    && (!reused.contains_key(&launch.attempt) || !s.gap) => {
                     if s.can_continue() && !s.gap { available.insert(launch.attempt, s.output.is_some()); }
+                    if s.outcome == Some(Outcome::LaunchFailed) {
+                        blocked.insert(launch.attempt, BTreeSet::from([launch.attempt]));
+                    }
                     ("recorded", Some(s))
                 }
                 _ => ("conflict", None),
             };
-            progress.push(Progress { launch, state, waiting_for, outcome: ours.and_then(|s| s.outcome),
+            progress.push(Progress { launch, state, waiting_for, blocked_by, outcome: ours.and_then(|s| s.outcome),
                 gap: ours.is_some_and(|s| s.gap) });
         }
         Ok(progress)
@@ -211,7 +241,9 @@ impl Request {
         w.steps.extend(evidence);
         let result = super::compare(&w, &changed, &[], trial, &super::Policy::default(), &[], None)?;
         let proposal = budget.map(|n| self.allocate(&w, starts, &result, n)).transpose()?;
-        Ok((Some(Interim { total: result.total, reopened: result.affected, incomplete: result.incomplete,
+        let independent = result.trial.iter().flat_map(|t| &t.fresh)
+            .filter(|r| r.support == "independent").map(|r| r.start.turn).collect();
+        Ok((Some(Interim { independent, total: result.total, reopened: result.affected, incomplete: result.incomplete,
             restored: result.trial.map(|t| t.restored).unwrap_or_default() }), proposal))
     }
 
@@ -277,6 +309,7 @@ impl Request {
                 let gap = if s.gap { " · capture gap" } else { "" };
                 println!("{}{outcome}{gap}", s.state);
                 s.launch.print();
+                for id in s.blocked_by { println!("  blocked by failed prerequisite  {id}"); }
                 for id in s.waiting_for { println!("  requires a completed attempt  {id}"); }
             }
             println!("No commands ran. Never repeat a recorded attempt. A conflict blocks further launches.");
@@ -302,15 +335,20 @@ fn save_request(w: &Workflow, mut changed: Vec<Id>, mut preserve: Vec<Id>, mut i
     preserve.sort_unstable();
     inputs.sort_unstable();
     let mut spec = Request { attempts: vec![], changed, costs, inputs, parent: w.revision.clone(), preserve,
-                             schema: SCHEMA.into() };
+                             predecessor: None, schema: SCHEMA.into() };
     let starts = spec.solve(w, true)?;
-    let bytes = serde_json::to_vec(&spec)?;
+    let pin = save(&spec, file)?;
+    Ok((pin, starts))
+}
+
+fn save(spec: &Request, file: &Path) -> Result<String> {
+    let bytes = serde_json::to_vec(spec)?;
     if bytes.len() > crate::capture::LIMIT as usize { return Err("request exceeds 1 MiB".into()); }
     let pin = sha256_hex(&bytes);
     let mut target = File::options().write(true).create_new(true).mode(0o600).open(file)?;
     target.write_all(&bytes)?;
     target.sync_all()?;
-    Ok((pin, starts))
+    Ok(pin)
 }
 
 pub(super) fn prepare(w: &Workflow, changed: Vec<Id>, preserve: Vec<Id>, inputs: Vec<(Id, Id)>,

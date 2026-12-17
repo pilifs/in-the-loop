@@ -218,6 +218,9 @@ File matches answer a separate question about support on the historical workflow
 
 For ID and instruction edits without replacements, the JSON field `protection.isolation` gives `minimum` and `adoption`.
 Both are null on failure. An empty minimum means no change is needed.
+When a cheapest split keeps an input that would change, the solver looks for an equal-price split that avoids the conflict.
+The optional `blocked` field shows the initial starts, the blocked turn and its input.
+Always check preparation. A structural minimum can still fail the dependency guard.
 `exposed` lists the outcomes reachable after the minimum, or after every allowed start on failure.
 The original `incomplete` list still applies. A break in a conversation cannot fill a gap in evidence.
 See [unequal costs and returned receipts](../python/README.md#where-should-we-start-fresh).
@@ -268,6 +271,26 @@ A successful comparison here still leaves the original citation open. Neither ci
 * The request contains IDs, the parent head and prices. It carries no command, arguments, paths or permission to act.
   Run only a command you chose. The guard checks local declarations and the request pin within [one intact history](#give-an-attempt-a-name-before-launch).
   A new local session cannot establish isolation inside another service.
+
+### Recover after a failed prerequisite
+
+Check the original request before issuing any more work.
+
+```sh
+itl impact --request "$file" "$pin" --status
+itl impact --request "$file" "$pin" --successor "$new_file" --json
+```
+
+If a comparison exits 17 without its promised file, an audit that needs that file is `blocked`.
+The status names the failed attempt in `blocked_by`. A recorded start without a completion remains uncertain.
+Reconcile any unconfirmed effects, gaps or outstanding work first.
+The second command prepares a separate request. It executes nothing.
+It accepts an original v1 fresh request with a confirmed failed prerequisite and only verified successes or blocked work alongside the failures.
+The v2 successor pins that original request and observation head.
+It carries independent successes forward and assigns fresh IDs to failed and blocked turns.
+Use the new pin, request and IDs for those turns. The recorder checks declarations and actual input bytes again.
+Repeated preparation from the same original cannot issue another set of IDs.
+The old request still reports the failure. This is one explicit recovery step for a local experiment.
 
 ### Check a file experiment
 

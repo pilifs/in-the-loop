@@ -109,6 +109,58 @@ def check_partition(binary):
         assert wide.summary()["pairs_after"] == 514 * 2 + 513 * 4
 
 
+def check_equal_cost(binary):
+    from pathlib import Path
+    from itl import BlockedStart, _encode
+
+    def cli(*args):
+        return subprocess.check_output([binary, *args], text=True).strip()
+
+    def run(*args):
+        key = cli("id")
+        cli("run", "--once", key, *args, "--", "true")
+        return key
+
+    edit = run()
+    a = run("--context-from", edit)
+    c = run("--context-from", edit)
+    d = run("--uses", a)
+    b = run("--context-from", c, "--uses", d)
+    parent = cli("impact", "--head")
+    args = ["impact", edit, "--protect", b]
+    answer = json.loads(cli(*args, "--json"))["protection"]["isolation"]
+    assert answer["minimum"] == [a, c] and answer["exposed"] == [edit]
+    assert answer["blocked"] == dict(starts=[a, b], turn=b, input=d)
+    report = cli(*args)
+    assert f"{b} retains input {d}" in report and "same cost" in report
+    path = Path("equal-cost.json")
+    native = json.loads(cli(*args, "--prepare", path, "--json"))
+    assert [s["turn"] for s in native["starts"]] == [a, c]
+    with History.local(binary=binary, at=parent) as h:
+        plan = h.isolate([edit], preserve=[b])
+        assert plan.starts == (a, c) and plan.cost == 2 and plan.exposed == {edit}
+        assert plan.blocked == BlockedStart((a, b), b, d)
+        assert h.check(plan.receipt(), expected=plan.question).blocked == plan.blocked
+        request = h.request(path.read_bytes(), expected=native["request"])
+        assert plan.prepare(request.attempts).pin == request.pin
+        assert request.plan.receipt() == plan.receipt()
+
+        # Without a tie, A+B is the only minimum. Neither client may
+        # launch B on the stale D or silently charge for the dearer C.
+        blocked = h.isolate([edit], preserve=[b], costs={a: 1, b: 1, c: 2})
+        assert blocked.starts == (a, b) and blocked.cost == 2
+        assert blocked.blocked == plan.blocked
+        refused(lambda: blocked.prepare())
+        forged = json.loads(request.receipt())
+        forged["costs"] = blocked.costs
+        forged["attempts"] = sorted([(a, request.attempts[a]), (b, request.attempts[c])])
+        raw = _encode(forged)
+        denial = subprocess.run([binary, "impact", "--request-stdin", sha256(raw).hexdigest(), "--status"],
+                                input=raw, capture_output=True)
+        assert denial.returncode == 2 and f"required input {d} still depends on a change".encode() in denial.stderr
+    assert cli("impact", "--head") == parent
+
+
 def check_isolation(binary):
     from itl import Continuation, _encode
     turns = [Node("edit"), Node("common", ["edit"]), Node("left", ["common"]),
@@ -368,6 +420,118 @@ def check_supplies(binary):
             assert same.pin == h.pin and checked.receipt() == r.receipt()
 
 
+def check_recovery(binary):
+    """The old failure stays verifiable after a separate, explicitly authorized experiment."""
+    from pathlib import Path
+    from itl import _encode
+
+    def out(*args):
+        return subprocess.check_output([binary, *args], text=True, stderr=subprocess.PIPE).strip()
+
+    def head():
+        return out("impact", "--head")
+
+    def record(*args):
+        key = out("id")
+        out("run", "--once", key, *args, "--", "true")
+        return key
+
+    def reject(argv):
+        before = head()
+        r = subprocess.run(argv, capture_output=True)
+        assert r.returncode == 2 and head() == before, r
+        return r.stderr
+
+    edit = record()
+    summary = record("--context-from", edit, "--output", "tracked")
+    compare = record("--context-from", edit, "--input", summary, "tracked", "--output", "tracked")
+    audit = record("--context-from", edit, "--input", compare, "tracked", "--output", "tracked")
+    goal = record("--input", audit, "tracked")
+    base = head()
+    path, later = Path("original"), Path("successor")
+    with History.local(at=base, binary=binary) as h:
+        original = h.isolate([edit], preserve=[goal]).prepare()
+        path.write_bytes(original.receipt())
+        original_cli = [binary, "impact", "--request", path, original.pin]
+        prepare = [*original_cli, "--successor", later, "--json"]
+        first = original.command(summary, ["sh", "-c", "echo summary >> calls; cp tracked sum"],
+                                 request=path, output="sum")
+        subprocess.run(first, check=True)
+        assert original.progress().successful == (summary,)
+        failure = original.command(compare, ["sh", "-c", "echo compare >> calls; echo ready; read x; exit 17"],
+                                   request=path, files={summary: "sum"}, output="absent")
+        with subprocess.Popen(failure, text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as pending:
+            assert pending.stdout.readline().strip() == "ready"
+            middle = head()
+            uncertain = original.progress(at=middle)
+            assert uncertain.unconfirmed == (compare,) and not uncertain.blocked
+            assert uncertain.outstanding == (audit,) and uncertain.successful == (summary,)
+            refused(lambda: original.successor(at=middle))
+            reject(prepare)
+            assert not later.exists()
+            pending.communicate("finish\n")
+            assert pending.returncode == 17
+
+        checkpoint = head()
+        failed = original.progress(at=checkpoint)
+        cause = original.attempts[compare]
+        assert failed.blocked == {audit: (cause,)} and not failed.outstanding and not failed.unconfirmed
+        assert failed.starts[compare].outcome == '{"Exit":17}' and failed.successful == (summary,)
+        assert not original.plan_next(50).selected
+        assert f"blocked by failed prerequisite  {cause}" in out(*original_cli[1:], "--status")
+        old_audit = original.command(audit, ["sh", "-c", "echo audit >> calls"], request=path,
+                                     files={compare: "tracked"}, output="old-audit")
+        assert cause.encode() in reject(old_audit)
+        reject(failure)
+        info = json.loads(subprocess.check_output(prepare))
+        successor = original.successor(at=checkpoint)
+        assert info["request"] == successor.pin and info["predecessor"] == original.pin
+        assert successor.receipt() == later.read_bytes()
+        # Preparing the same successor twice cannot create two launch slots.
+        assert original.successor(at=checkpoint).receipt() == successor.receipt()
+        assert h.request(later.read_bytes(), expected=successor.pin).receipt() == later.read_bytes()
+        assert successor.attempts[summary] == original.attempts[summary]
+        for k in (compare, audit):
+            assert successor.attempts[k] not in original.attempts.values()
+        assert successor.plan_next(2).ready == (compare,)
+        refused(lambda: successor.command(summary, ["true"], request=later, output="other"))
+        reject([later if v == path else successor.pin if v == original.pin else v for v in first])
+        forged = json.loads(successor.receipt())
+        forged["attempts"] = sorted(original.attempts.items())
+        raw = _encode(forged)
+        bad = sha256(raw).hexdigest()
+        refused(lambda: h.request(raw, expected=bad))
+        Path("forged").write_bytes(raw)
+        reject([binary, "impact", "--request", "forged", bad, "--status"])
+        reject([binary, "impact", "--request", later, successor.pin, "--status", "--at", middle])
+        assert head() == checkpoint
+
+        retry = successor.command(compare, ["sh", "-c", "echo compare >> calls; cp sum result"],
+                                  request=later, files={summary: "sum"}, output="result")
+        finish = successor.command(audit, ["sh", "-c", "echo audit >> calls; cp result proof"],
+                                   request=later, files={compare: "result"}, output="proof")
+        reject(finish)
+        Path("sum").write_text("corrupt")
+        reject(retry)
+        Path("sum").write_bytes(Path("tracked").read_bytes())
+        subprocess.run(retry, check=True)
+        reject(retry)
+        subprocess.run(finish, check=True)
+        reject(finish)
+        end = head()
+        checked = successor.progress(at=end)
+        assert checked.successful == (summary, compare, audit) and goal in checked.restored
+        result = successor.observe(at=end)
+        assert result.starts[summary].request == original.pin and result.starts[audit].request == successor.pin
+        assert successor.check(result.receipt(), at=end).restored == result.restored
+        assert goal in json.loads(out("impact", "--request", later, successor.pin, "--json"))["trial"]["restored"]
+        assert original.progress(at=end).blocked == failed.blocked
+        assert original.receipt() == path.read_bytes()
+        assert original.check_progress(failed.receipt(), at=checkpoint).starts[compare].outcome == '{"Exit":17}'
+        assert original.progress(at=middle).unconfirmed == (compare,)
+        assert Path("calls").read_text().splitlines() == ["summary", "compare", "compare", "audit"]
+
+
 def check_request(binary):
     from pathlib import Path
     from itl import _encode
@@ -588,6 +752,8 @@ def check_request(binary):
         subprocess.run(single.command(a, ["true"], request=path, output="absent", instructions="untracked"), check=True)
         missing = single.observe()
         assert missing.starts[a].declarations == "unknown" and not missing.restored
+        assert not single.progress().successful
+        refused(lambda: single.successor(at=head()))
         assert single.status(path)["starts"][0]["gap"]
         assert single.plan_next(5).needs[a].blocked == ((a, "direct dependency"),)
         # A different file can still feed the downstream attempt. A
@@ -1931,10 +2097,14 @@ if __name__ == "__main__":
         check_exported_limits(sys.argv[1])
         check_order_inventory(sys.argv[1])
         check_review_files(sys.argv[1])
+    elif sys.argv[1] == "equal-cost":
+        check_equal_cost(*sys.argv[2:])
     elif sys.argv[1] == "supplies":
         check_supplies(*sys.argv[2:])
     elif sys.argv[1] == "request":
         check_request(*sys.argv[2:])
+    elif sys.argv[1] == "recovery":
+        check_recovery(*sys.argv[2:])
     elif sys.argv[1] == "fresh":
         check_fresh(*sys.argv[2:])
     elif sys.argv[1] == "context":

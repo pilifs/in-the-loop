@@ -1045,6 +1045,8 @@ class History:
 
         Unpriced links stay in place. By default every separable link
         costs one unit. This is a structural question about future edits.
+        At equal cost prefer starts with no affected retained input from
+        outside the plan. See blocked for the original split and reason.
         A fresh start itself reopens historical decisions.
         """
         edits = tuple(sorted(set(_names(changed))))
@@ -1061,7 +1063,9 @@ class History:
         original = self.fork(edits, withhold=withhold).verify()
         query = dict(changed=self._indices(edits), protect=self._indices(sorted(targets)),
                      costs=[[self._ids[sources[k]], self._ids[k], price] for k, price in offers])
-        answer = self._send(dict(isolate=query))
+        producers = {key: turn for turn in prices for key in ("bytes/" + turn, "receipt/" + turn)
+                     if key in self.nodes and key not in prices and turn in self.nodes[key].needs}
+        answer = self._send(dict(isolate=query, producers=[self._indices(pair) for pair in producers.items()]))
         plan = answer["minimum"]
         def name(i):
             if type(i) is not int or not 0 <= i < len(self._keys):
@@ -1074,11 +1078,14 @@ class History:
             _check_minimum(original, prices, targets, cut, cost, flow, edges=sources)
         # Recompute forward exposure, including every independent role and
         # every claim outside the protection request.
-        removed = {k: sources[k] for k in cut}
-        reached = set(edits)
-        for k in self._order:
-            if any(p in reached and p != removed.get(k) for p in self.nodes[k].needs):
-                reached.add(k)
+        def reach(starts):
+            removed = {k: sources[k] for k in starts}
+            reached = set(edits)
+            for k in self._order:
+                if any(p in reached and p != removed.get(k) for p in self.nodes[k].needs):
+                    reached.add(k)
+            return removed, reached
+        removed, reached = reach(cut)
         if [k for k in self.nodes if k in reached] != list(map(name, answer["exposed"])):
             raise ValueError("isolation differs from replay")
         bypass = tuple(map(name, answer["bypass"]))
@@ -1088,20 +1095,41 @@ class History:
                 raise ValueError("expected an unavoidable path")
         elif bypass or not reached.isdisjoint(targets):
             raise ValueError("an edit still reaches the protection set")
+        # Both splits must meet the original lower bound. Verify the
+        # rejected split and its specific retained input independently.
+        blocked = None
+        if problem := answer.get("blocked"):
+            if plan is None:
+                raise ValueError("unexpected blocked minimum")
+            starts = tuple(map(name, problem["starts"]))
+            turn, key = name(problem["turn"]), name(problem["input"])
+            _check_minimum(original, prices, targets, starts, cost, flow, edges=sources)
+            if (not reach(starts)[1].isdisjoint(targets) or turn not in starts
+                    or key == sources[turn] or key not in self.nodes[turn].needs
+                    or key not in original.affected or producers.get(key, key) in starts):
+                raise ValueError("retained input does not block this minimum")
+            blocked = BlockedStart(starts, turn, key)
         exposed = frozenset(k for k, c in self.claims.items() if not reached.isdisjoint(c.needs))
         migration = self.fork(cut, withhold=original.withheld).verify() if plan is not None else None
         return Isolation(original, keys, offers, cut if plan is not None else (), cost,
-                         migration, exposed, bypass)
+                         migration, exposed, bypass, blocked=blocked)
 
     def request(self, raw, *, expected):
         """Check a separately pinned experiment before choosing a command."""
         if len(raw) > 1024 * 1024 or sha256(raw).hexdigest() != expected:
             raise ValueError("request exceeds 1 MiB or differs from its expected pin")
         data = json.loads(raw)
-        if (not isinstance(data, dict) or data.get("schema") != "itl-fresh-request/v1"
+        if (not isinstance(data, dict) or data.get("schema") not in ("itl-fresh-request/v1", "itl-fresh-request/v2")
                 or data.get("parent") != self.revision):
             raise ValueError("expected a fresh request at this local journal head")
         try:
+            if data["schema"] == "itl-fresh-request/v2":
+                prior = data.pop("predecessor")
+                original = _encode(dict(data, schema="itl-fresh-request/v1", attempts=prior["attempts"]))
+                request = self.request(original, expected=prior["request"]).successor(at=prior["at"])
+                if request.receipt() != raw:
+                    raise ValueError("successor differs from replay")
+                return request
             plan = self.isolate(data["changed"], preserve=data["preserve"], costs=dict(data["costs"]))
             if data["inputs"]:
                 handoffs = defaultdict(list)
@@ -1450,6 +1478,14 @@ def _exposure(h, scenarios, inputs, words):
 
 
 @dataclass(frozen=True)
+class BlockedStart:
+    """A minimum whose turn retains an affected input without a replacement."""
+    starts: tuple[str, ...]
+    turn: str
+    input: str
+
+
+@dataclass(frozen=True)
 class Isolation:
     """Reach after the chosen starts, or all allowed starts if impossible."""
     original: Impact
@@ -1461,6 +1497,7 @@ class Isolation:
     exposed: frozenset[str]
     bypass: tuple[str, ...]
     inputs: tuple[tuple[str, str], ...] = ()
+    blocked: BlockedStart | None = None
 
     @property
     def incomplete(self):
@@ -1480,8 +1517,11 @@ class Isolation:
 
     def receipt(self):
         adoption = sha256(self.migration.receipt()).hexdigest() if self.migration is not None else None
-        return _encode(dict(self._inputs(), starts=self.starts, cost=self.cost, migration=adoption,
-                            exposed=sorted(self.exposed), incomplete=sorted(self.incomplete), bypass=self.bypass))
+        data = dict(self._inputs(), starts=self.starts, cost=self.cost, migration=adoption,
+                    exposed=sorted(self.exposed), incomplete=sorted(self.incomplete), bypass=self.bypass)
+        if self.blocked is not None:
+            data["blocked"] = asdict(self.blocked)
+        return _encode(data)
 
     def handoffs(self, turn):
         """Stable file producers in the context that this turn would lose."""
@@ -1630,16 +1670,75 @@ class FreshRequest:
     """A pinned experiment with one new invocation per turn. It grants no authority."""
     plan: Isolation
     attempts: MappingProxyType
+    predecessor: FreshRequest | None = None
+    checkpoint: str | None = None
 
     def receipt(self):
         p = self.plan
-        return _encode(dict(schema="itl-fresh-request/v1", parent=p.original.history.revision,
-                            changed=p.original.changed, costs=p.costs, preserve=p.preserve, inputs=p.inputs,
-                            attempts=sorted(self.attempts.items())))
+        data = dict(schema="itl-fresh-request/v1", parent=p.original.history.revision,
+                    changed=p.original.changed, costs=p.costs, preserve=p.preserve, inputs=p.inputs,
+                    attempts=sorted(self.attempts.items()))
+        if self.predecessor:
+            data.update(schema="itl-fresh-request/v2", predecessor=dict(
+                at=self.checkpoint, request=self.predecessor.pin, attempts=sorted(self.predecessor.attempts.items())))
+        return _encode(data)
 
     @property
     def pin(self):
         return sha256(self.receipt()).hexdigest()
+
+    def successor(self, *, at, directory=None):
+        """Replace confirmed failures and their blocked consumers at a checked head.
+
+        No launch follows from this question. Keep the original request and
+        check its progress separately. An unconfirmed effect cannot be retried.
+        """
+        if self.predecessor:
+            raise ValueError("expected the original v1 experiment")
+        status = self.status(at=_name(at), directory=directory)
+        progress = self._progress(status, directory)
+        if progress.outstanding or progress.unconfirmed:
+            raise ValueError("reconcile outstanding or uncertain attempts first")
+        failed = set()
+        for row in status["starts"]:
+            k = row["turn"]
+            if k in progress.blocked:
+                continue
+            observed = progress.starts[k]
+            outcome = json.loads(observed.outcome)
+            if row["gap"]:
+                raise ValueError("cannot replace or carry a capture gap")
+            if outcome == {"Exit": 0} and observed.support == "independent":
+                continue
+            if outcome == "LaunchFailed" or (isinstance(outcome, dict) and outcome.get("Exit")
+                                              and observed.output == "missing"):
+                failed.add(k)
+            else:
+                raise ValueError("expected a confirmed failure or independent success")
+        if not failed:
+            raise ValueError("no confirmed failed prerequisite to replace")
+        attempts = dict(self.attempts)
+        pin = self.pin
+        for k in failed.union(progress.blocked):
+            attempts[k] = sha256(_encode(["itl-fresh-replacement/v1", pin, k])).hexdigest()[:32]
+        result = FreshRequest(self.plan, MappingProxyType(attempts), self, at)
+        if len(result.receipt()) > 1024 * 1024:
+            raise ValueError("request exceeds 1 MiB")
+        rows = result.status(at=at, directory=directory)["starts"]
+        for row in rows:
+            fresh = row["turn"] in failed or row["turn"] in progress.blocked
+            if row["state"] != ("unrecorded" if fresh else "recorded"):
+                raise ValueError("reused observation or replacement attempt conflicts")
+        return result
+
+    def _check_origins(self, starts):
+        pin = self.pin
+        prior = self.predecessor
+        original = prior.pin if prior else None
+        for k, start in starts.items():
+            expected = original if prior and start.attempt == prior.attempts[k] else pin
+            if start.request != expected:
+                raise ValueError("an attempt was not recorded under the required request")
 
     def command(self, turn, argv, *, request, files=None, instructions=None, output=None):
         """Return argv for a separate launch. Key files by original producer
@@ -1647,6 +1746,8 @@ class FreshRequest:
         """
         if turn not in self.attempts or isinstance(argv, (str, bytes)) or not (args := list(argv)):
             raise ValueError("supply a requested turn and a nonempty program argument list")
+        if self.predecessor and self.attempts[turn] == self.predecessor.attempts[turn]:
+            raise ValueError("a reused attempt has already run")
         h = self.plan.original.history
         files = {} if files is None else files
         uses = []
@@ -1698,13 +1799,31 @@ class FreshRequest:
         unconfirmed = tuple(row["turn"] for row in rows if row["turn"] in pairs and row["outcome"] is None)
         if pairs:
             _, starts, before, after, restored = plan._observations(pairs, end, directory)
-            pin = self.pin
-            if any(s.request != pin for s in starts.values()):
-                raise ValueError("an attempt was not recorded under this request")
+            self._check_origins(starts)
         else:
             starts, restored = MappingProxyType({}), ()
             before = after = h.fork(plan.original.changed + plan.starts).verify()
-        if (len(outstanding) + len(pairs) != len(self.attempts)
+        # Propagate only established failures, preserving the difference
+        # between consuming a completed result and needing its file.
+        blocked = {}
+        for k in plan.starts:
+            if k in starts:
+                continue
+            causes = set()
+            for key in plan._retained(k):
+                producer = key.removeprefix("bytes/").removeprefix("receipt/")
+                causes.update(blocked.get(producer, ()))
+                s = starts.get(producer)
+                if s and (s.outcome == '"LaunchFailed"' or (key.startswith("bytes/")
+                          and s.declarations == "match" and s.output == "missing")):
+                    causes.add(s.attempt)
+            if causes:
+                blocked[k] = tuple(sorted(causes))
+        if (len(outstanding) + len(pairs) + len(blocked) != len(self.attempts)
+                or any(tuple(r.get("blocked_by", ())) != blocked.get(r["turn"], ())
+                       or (r["state"] == "blocked") != (r["turn"] in blocked) for r in rows)
+                or any(_encode(r["outcome"]).decode() != starts[r["turn"]].outcome
+                       for r in rows if r["turn"] in starts)
                 or set(unconfirmed) != {k for k, s in starts.items() if s.outcome == "null"}):
             raise ValueError("attempt status differs from replay")
         incomplete = after.incomplete_claims
@@ -1712,7 +1831,8 @@ class FreshRequest:
                         incomplete=[k for k in h.claims if k in incomplete], restored=restored)
         if _encode(status["interim"]) != _encode(expected):
             raise ValueError("interim consequences differ from replay")
-        return FreshProgress(self.pin, end, outstanding, unconfirmed, starts, before, after, restored)
+        return FreshProgress(self.pin, end, outstanding, unconfirmed, starts, before, after, restored,
+                             MappingProxyType(blocked))
 
     def check_progress(self, raw, request=None, *, at, directory=None):
         result = self.progress(request, at=_name(at), directory=directory)
@@ -1742,9 +1862,7 @@ class FreshRequest:
         if any(s["state"] != "recorded" for s in status["starts"]):
             raise ValueError("expected every planned start under this request")
         result = self.plan.observe(self.attempts, at=status["revision"], directory=directory)
-        pin = self.pin
-        if any(s.request != pin for s in result.starts.values()):
-            raise ValueError("an attempt was not recorded under this request")
+        self._check_origins(result.starts)
         return result
 
     def check(self, raw, *, at, directory=None):
@@ -1785,13 +1903,23 @@ class FreshProgress:
     before: Impact
     after: Impact
     restored: tuple[str, ...]
+    blocked: MappingProxyType
+
+    @property
+    def successful(self):
+        """Independent starts with a verified zero exit and any required output."""
+        return tuple(k for k, s in self.starts.items() if s.support == "independent"
+                     and s.outcome == '{"Exit":0}' and s.output != "missing")
 
     def receipt(self):
-        return _encode(dict(schema="itl-fresh-progress/v1", request=self.request, revision=self.revision,
-                            outstanding=self.outstanding, unconfirmed=self.unconfirmed,
-                            starts=[asdict(s) for s in self.starts.values()], restored=self.restored,
-                            before=sha256(self.before.receipt()).hexdigest(),
-                            after=sha256(self.after.receipt()).hexdigest()))
+        data = dict(schema="itl-fresh-progress/v1", request=self.request, revision=self.revision,
+                    outstanding=self.outstanding, unconfirmed=self.unconfirmed,
+                    starts=[asdict(s) for s in self.starts.values()], restored=self.restored,
+                    before=sha256(self.before.receipt()).hexdigest(),
+                    after=sha256(self.after.receipt()).hexdigest())
+        if self.blocked:
+            data.update(schema="itl-fresh-progress/v2", blocked=dict(self.blocked))
+        return _encode(data)
 
 
 @dataclass(frozen=True)
@@ -1884,7 +2012,7 @@ def _next_experiments(plan, progress, budget, proposal):
     """
     h = plan.original.history
     changed = set(progress.after.changed)
-    pending = set(progress.outstanding)
+    pending = set(progress.outstanding).union(progress.blocked)
     starts = set(plan.starts)
     files = {"bytes/" + k: k for k in starts}
     # Collapse single paths and joins that lead back to the same source.

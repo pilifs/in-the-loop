@@ -400,6 +400,8 @@ Future reachability conveys no support for the new answers.
 For declared conversations, the [isolation solver](engine/src/dependencies/closure/isolation.rs) minimizes the cost of removing individual predecessor edges.
 It returns a flow on original dependencies or an unavoidable path after removing every offer.
 The focused CLI prices each separable context once for direct edit forecasts.
+When a minimum would retain a changed input, the solver checks the residual graph for an equal-cost alternative and reports the initial conflict.
+The request guard still validates every retained dependency.
 Python's `isolate` accepts a restricted set and prices, verifies the lower bound and future reach independently, and checks adoption on the parent.
 The v1 isolation receipt binds this question and the outcome, including historical gaps.
 For `impact --fresh TURN ATTEMPT --since PARENT`, the [standard trial](engine/standard/src/workflow/fresh.rs) checks the declared split.
@@ -428,6 +430,10 @@ The [trial window](engine/standard/src/workflow.rs) keeps both verified prefixes
 Status also computes interim support under the full proposed edit and adoption. Conflicting attempts suppress this comparison.
 Python's `FreshRequest.progress` checks the interim result against independent replay at that same boundary.
 Its v1 progress receipt binds the request, head, outstanding and unconfirmed turns, recorded attempts and both comparisons.
+A v2 progress receipt also names consumers blocked by failed prerequisites.
+The explicit [successor](engine/cli/src/impact/request/recovery.rs) command binds a new v2 request to its v1 predecessor and a checked head.
+It reuses independent successes, replaces confirmed failed prerequisites and blocked consumers with deterministic new attempt IDs, and refuses unsettled work.
+The original remains independently replayable.
 With `--budget N`, the [request planner](engine/cli/src/impact/request/budget.rs) separates required matches from launch prerequisites.
 Each planned start is a direct edit. Its file is a mandatory match on each path reaching that file, while a path reaching the decision itself stays blocked.
 A second set of edges tracks the launches still needed, including producers of files that may differ.

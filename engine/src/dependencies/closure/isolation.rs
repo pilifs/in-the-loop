@@ -25,10 +25,21 @@ pub struct Cut {
 #[derive(Debug, Eq, PartialEq, Serialize)]
 pub struct Isolation {
     pub minimum: Option<Cut>,
+    /// The original optimum retained an affected input without a fresh
+    /// producer. If no equal-price fix exists it remains the structural cut.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blocked: Option<Blocked>,
     /// Reach after the minimum cut, or after every offer if infeasible.
     pub exposed: Vec<u32>,
     /// One unavoidable path from an edit to a protected input.
     pub bypass: Vec<u32>,
+}
+
+#[derive(Debug, Eq, PartialEq, Serialize)]
+pub struct Blocked {
+    pub starts: Vec<u32>,
+    pub turn: u32,
+    pub input: u32,
 }
 
 #[derive(Debug, Eq, PartialEq)]
@@ -40,6 +51,14 @@ pub enum Error {
 
 impl Graph {
     pub fn isolate(&self, request: &Request) -> Result<Isolation, Error> {
+        self.isolate_with_producers(request, &[])
+    }
+
+    /// A fresh producer redirects its own receipt and file observations.
+    /// Each (observation, producer) pair must be a hard dependency.
+    pub fn isolate_with_producers(
+        &self, request: &Request, producers: &[(u32, u32)],
+    ) -> Result<Isolation, Error> {
         let Request { changed, protect, costs } = request;
         let n = self.order.len();
         for &k in changed.iter().chain(protect) { self.index(k).map_err(Error::Graph)?; }
@@ -54,7 +73,22 @@ impl Graph {
             infinite += u128::from(cost);
         }
         let mut removed = vec![None; n];
+        let mut origin: Vec<_> = (0..n as u32).collect();
+        for &(observation, producer) in producers {
+            let id = self.index(observation).map_err(Error::Graph)?;
+            if origin[id] != observation || observation == producer || prices[id].is_some() {
+                return Err(Error::InvalidOffer(observation));
+            }
+            origin[id] = producer;
+        }
+        let mut affected = vec![false; n];
+        for &k in changed { affected[k as usize] = true; }
         for (i, parents) in self.rows() {
+            if origin[i] != i as u32 {
+                if !parents.contains(&origin[i]) { return Err(Error::InvalidOffer(i as u32)); }
+                origin[i] = origin[origin[i] as usize];
+            }
+            affected[i] |= parents.iter().any(|&p| affected[p as usize]);
             if let Some((old, _)) = prices[i] {
                 if parents.iter().filter(|&&k| k == old).count() != 1 {
                     return Err(Error::InvalidOffer(i as u32));
@@ -89,7 +123,7 @@ impl Graph {
         };
         let (exposed, bypass) = reach(&removed);
         if !bypass.is_empty() {
-            return Ok(Isolation { minimum: None, exposed, bypass });
+            return Ok(Isolation { minimum: None, exposed, bypass, blocked: None });
         }
 
         let size = n.checked_add(2).ok_or(Error::Graph(crate::dependencies::Error::TooLarge))?;
@@ -106,7 +140,54 @@ impl Graph {
         }
         for &k in changed { graph.add(source, k as usize, infinite); }
         for &k in protect { graph.add(k as usize, sink, infinite); }
-        let side = graph.maximum(source, sink);
+        let mut side = graph.maximum(source, sink);
+        // Every positive-price cut edge lies downstream of an edit. Thus
+        // adopting these starts cannot affect inputs outside 'affected'.
+        let chosen = |i: usize| !side[i] && prices[i].is_some_and(|(p, _)| side[p as usize]);
+        let blocked = self.rows().filter(|&(i, _)| chosen(i)).find_map(|(i, parents)| {
+            let input = *parents.iter().find(|&&k| {
+                affected[k as usize] && Some(k) != removed[i] && !chosen(origin[k as usize] as usize)
+            })?;
+            Some(Blocked { starts: (0..n as u32).filter(|&k| chosen(k as usize)).collect(),
+                           turn: i as u32, input })
+        });
+        if blocked.is_some() {
+            // Among minimum cuts, a vertex on the sink side must bring
+            // every residual predecessor with it. Start at the smallest
+            // sink side (the existing optimum) and add only forced vertices.
+            // If turn t is there, so is each retained input's producer via
+            // hard edges. It cannot start when its priced parent is there
+            // too, or it has no offer. Then t cannot start either, forcing
+            // t's priced parent to join it. Wake each implication from
+            // either premise. One linear pass, no enumeration of tied cuts.
+            let mut waiting = vec![Vec::new(); size];
+            for (t, parents) in self.rows() {
+                let Some((previous, _)) = prices[t] else { continue };
+                for &k in parents {
+                    if k == previous || !affected[k as usize] { continue; }
+                    let prior = prices[origin[k as usize] as usize].map_or(sink, |(p, _)| p as usize);
+                    waiting[t].push((prior, previous as usize));
+                    waiting[prior].push((t, previous as usize));
+                }
+            }
+            let mut candidate = side.clone();
+            candidate.extend([true, false]); // source, sink
+            let mut todo: Vec<_> = (0..size).filter(|&k| !candidate[k]).collect();
+            while let Some(k) = todo.pop() {
+                let mut force = |p| {
+                    if std::mem::replace(&mut candidate[p], false) { todo.push(p); }
+                };
+                for edge in &graph.0[k] {
+                    if graph.0[edge.to][edge.reverse].room > 0 { force(edge.to); }
+                }
+                for &(other, p) in &waiting[k] {
+                    if !candidate[other] && std::mem::replace(&mut candidate[p], false) {
+                        todo.push(p);
+                    }
+                }
+            }
+            if candidate[source] { side = candidate; }
+        }
         let mut cut = Cut { cost: 0, starts: vec![], flow: vec![] };
         removed.fill(None);
         for (i, &offer) in prices.iter().enumerate() {
@@ -128,6 +209,6 @@ impl Graph {
         }
         let (exposed, bypass) = reach(&removed);
         if !bypass.is_empty() { return Err(Error::InconsistentCut); }
-        Ok(Isolation { minimum: Some(cut), exposed, bypass })
+        Ok(Isolation { minimum: Some(cut), exposed, bypass, blocked })
     }
 }

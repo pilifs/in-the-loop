@@ -50,7 +50,7 @@ enum Query {
     Wait { wait: Vec<Wait> },
     Limit { limit: limits::Request },
     Required { required: Vec<u32> },
-    Isolate { isolate: isolation::Request },
+    Isolate { isolate: isolation::Request, #[serde(default)] producers: Vec<(u32, u32)> },
     Partition { partition: partition::Request, #[serde(default)] receipts: Vec<(u32, u32)> },
     Choices { choices: Offers },
 }
@@ -125,7 +125,7 @@ fn stream(input: impl BufRead, mut output: impl Write) -> Result<()> {
                         "error": format!("invalid prerequisite request ({e:?})")
                     }))?,
                 },
-                Query::Isolate { isolate } => match graph.isolate(&isolate) {
+                Query::Isolate { isolate, producers } => match graph.isolate_with_producers(&isolate, &producers) {
                     Ok(result) => serde_json::to_writer(&mut output, &result)?,
                     Err(err) => serde_json::to_writer(&mut output, &serde_json::json!({
                         "error": format!("invalid isolation request ({err:?})")
@@ -334,6 +334,17 @@ struct LocalGraph {
     files: BTreeMap<Id, u32>,
 }
 
+// Replacement attempts supply both their own completion and their bytes.
+fn producers(w: &Workflow, receipts: &BTreeMap<Id, u32>, files: &BTreeMap<Id, u32>) -> Vec<(u32, u32)> {
+    let mut pairs = Vec::new();
+    for (i, step) in w.steps.iter().enumerate() {
+        let receipt = receipts[&step.invocation];
+        if receipt != i as u32 { pairs.push((receipt, i as u32)); }
+        if let Some(&file) = files.get(&step.invocation) { pairs.push((file, receipt)); }
+    }
+    pairs
+}
+
 fn local_graph(w: &Workflow) -> Result<LocalGraph> {
     let mut graph = Inventory::default();
     let mut calls = BTreeMap::new();
@@ -508,7 +519,7 @@ pub fn run(args: &[&str]) -> Result<()> {
     let mut budget = None;
     let mut file_budget = None;
     let (mut html, mut labels, mut choice) = (None, None, None);
-    let (mut prepare, mut requested, mut status) = (None, None, false);
+    let (mut prepare, mut requested, mut status, mut successor) = (None, None, false, None);
     let mut instructions = None;
     let mut dir = None;
     let mut replacements = vec![];
@@ -545,6 +556,7 @@ pub fn run(args: &[&str]) -> Result<()> {
             "--labels" if labels.is_none() => labels = Some(PathBuf::from(it.next().ok_or("expected --labels FILE")?)),
             "--choice" if choice.is_none() => choice = Some(PathBuf::from(it.next().ok_or("expected --choice FILE")?)),
             "--prepare" if prepare.is_none() => prepare = Some(PathBuf::from(it.next().ok_or(usage)?)),
+            "--successor" if successor.is_none() => successor = Some(PathBuf::from(it.next().ok_or(usage)?)),
             "--request-stdin" if requested.is_none() => {
                 let pin = *it.next().ok_or("expected --request-stdin SHA256")?;
                 requested = Some((request::Experiment::from_stdin(pin)?, pin));
@@ -575,6 +587,9 @@ pub fn run(args: &[&str]) -> Result<()> {
     }
     if (status || budget.is_some()) && requested.is_none() {
         return Err("--status and --budget require a pinned experiment request".into());
+    }
+    if successor.is_some() && (status || budget.is_some() || !matches!(&requested, Some((request::Experiment::Fresh(_), _)))) {
+        return Err("expected --request FILE SHA256 --successor NEW_FILE [--at HEAD]".into());
     }
     if html.is_some() && budget.is_none() || labels.is_some() && html.is_none() {
         return Err("expected --budget N --html NEW_FILE [--labels FILE]".into());
@@ -654,6 +669,10 @@ pub fn run(args: &[&str]) -> Result<()> {
         return Ok(());
     }
     let head = at.unwrap_or(&history.head().sha256);
+    if let Some(file) = successor {
+        let Some((request::Experiment::Fresh(spec), pin)) = requested else { unreachable!() };
+        return spec.successor(&history, head, pin, &file, json);
+    }
     if status || budget.is_some() {
         let (spec, pin) = requested.unwrap();
         return spec.status(&history, head, pin, request::Display { json, budget, show_starts: status, html, labels, choice });

@@ -28,11 +28,11 @@ impl Experiment {
         if sha256_hex(bytes) != pin { return Err("experiment request differs from the expected SHA-256".into()); }
         let spec: Self = serde_json::from_slice(bytes).map_err(|_| "invalid experiment request")?;
         let valid = match &spec {
-            Self::Fresh(r) => r.schema == super::SCHEMA,
+            Self::Fresh(r) => r.valid_schema(),
             Self::Supply(r) => r.valid(),
         };
         if !valid || serde_json::to_vec(&spec)? != bytes {
-            return Err("expected a canonical v1 fresh or supply request".into());
+            return Err("expected a canonical fresh or supply request".into());
         }
         Ok(spec)
     }
@@ -56,6 +56,9 @@ impl Experiment {
                     return Err(format!("attempt {} conflicts with this request", row.launch.attempt).into());
                 }
                 let row = starts.iter().find(|s| s.launch.attempt == attempt).ok_or("--once ID is outside the request")?;
+                if let Some(id) = row.blocked_by.first() {
+                    return Err(format!("blocked by failed prerequisite {id}").into());
+                }
                 if let Some(id) = row.waiting_for.first() {
                     return Err(format!("need a completed attempt {id} for this request").into());
                 }

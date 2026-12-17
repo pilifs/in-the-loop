@@ -543,6 +543,51 @@ fn fresh_starts_minimize_edge_cost_across_branches_and_certify_a_bypass() {
 }
 
 #[test]
+fn tied_splits_match_every_subset_even_when_changing_one_forces_another() {
+    use itl_engine::dependencies::closure::isolation::Request;
+    // B continues C and needs D, which depends on A. A final turn
+    // continues F and needs B. Moving B's split can force F's too.
+    //        E       A       C       D       B          F       final
+    let rows = [vec![], vec![0], vec![0], vec![1], vec![2, 3], vec![0], vec![5, 4]];
+    let graph = Graph::new(&rows).unwrap();
+    let offers = [(0, 1), (0, 2), (2, 4), (0, 5), (5, 6)];
+    for aliases in [&[][..], &[(3, 1)][..]] {
+        // If D is A's output, replacing A supplies D directly.
+        let owner = |id| if id == 3 && !aliases.is_empty() { 1 } else { id };
+        for weights in 0..32 {
+            let request = Request { changed: vec![0], protect: vec![6],
+                costs: offers.iter().enumerate().map(|(i, &(p, t))| (p, t, 1 + ((weights >> i) & 1))).collect() };
+            let result = graph.isolate_with_producers(&request, aliases).unwrap();
+            let cut = result.minimum.unwrap();
+            let mut candidates = vec![];
+            for mask in 0..32 {
+                let mut starts = vec![];
+                let mut cost = 0u64;
+                let mut reached = vec![0];
+                for (i, &(_, t, price)) in request.costs.iter().enumerate() {
+                    if mask & (1 << i) != 0 {
+                        starts.push(t);
+                        cost += u64::from(price);
+                    }
+                }
+                for (i, inputs) in rows.iter().enumerate() {
+                    let skip = usize::from(starts.contains(&(i as u32)));
+                    if inputs[skip..].iter().any(|p| reached.contains(p)) { reached.push(i as u32); }
+                }
+                if reached.contains(&6) { continue; }
+                // Every vertex in this fixture depends on the original edit.
+                let blocked = starts.iter().any(|&t| rows[t as usize][1..].iter().any(|&p| !starts.contains(&owner(p))));
+                candidates.push((cost, blocked, starts));
+            }
+            let best = candidates.iter().map(|(cost, blocked, _)| (*cost, *blocked)).min().unwrap();
+            assert!(candidates.contains(&(best.0, best.1, cut.starts.clone())));
+            assert_eq!(cut.cost, best.0);
+            assert_eq!(result.blocked.is_some_and(|b| b.starts == cut.starts), best.1);
+        }
+    }
+}
+
+#[test]
 fn a_shared_budget_prices_prerequisites_once_and_can_switch_choices() {
     use itl_engine::dependencies::limits::{fund, Error};
     let rows = vec![vec![0], vec![0], vec![1], vec![1, 2], vec![2, 1, 1], vec![0, 1], vec![]];

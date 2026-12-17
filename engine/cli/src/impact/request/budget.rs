@@ -60,7 +60,7 @@ impl Request {
             let action = actions[&s.launch.attempt];
             let file = files.get(&turn).copied();
             if let Some(id) = file { edges[id as usize].clear(); }
-            if s.state == "unrecorded" {
+            if matches!(s.state, "unrecorded" | "blocked") {
                 labels.insert(action, Label::Start(turn));
                 if let Some(id) = file {
                     labels.insert(id, Label::Match(turn));
@@ -86,7 +86,7 @@ impl Request {
                 }
             }
         }
-        for s in starts.iter().filter(|s| s.state == "unrecorded") {
+        for s in starts.iter().filter(|s| matches!(s.state, "unrecorded" | "blocked")) {
             let deps = &s.launch.required;
             let needs = &mut edges[actions[&s.launch.attempt] as usize];
             needs.extend(deps.uses.iter().chain(&deps.inputs).filter_map(|id| actions.get(id)));

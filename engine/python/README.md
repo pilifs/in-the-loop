@@ -128,6 +128,8 @@ Supply all edits to insulate against at once, including those downstream of othe
 
 Rust minimizes total price over all subsets of these individual links. Python verifies the lower bound from a flow
 on the original dependencies and checks exposure independently by forward replay.
+If the first optimum would retain a changed input, `plan.blocked` identifies its starts, turn and input.
+The solver looks for a usable alternative at the same price. Check `plan.prepare()` before launching.
 `plan.cost == 0` means no edit reached a protected input. `plan.cost is None` means separation failed.
 In that case `plan.bypass` traces one remaining path, `plan.migration` is absent and `plan.exposed` assumes every offer was taken.
 Check `plan.incomplete` separately for missing evidence, including `withhold` omissions.
@@ -234,6 +236,10 @@ Supply `instructions=path` and `output=new_path` when called for in status.
 The binary replays the minimum, checks the current bytes against the declarations and requires a new local session before recording the start.
 It records the request pin in that group. Use `request.status(request_path, at=end)` to reconcile uncertain or partial attempts.
 A recorded attempt is spent, including a failed launch.
+`request.progress(at=end).successful` counts only independently checked zero exits with required outputs.
+`progress.blocked` maps consumers to the failed prerequisite attempts that can no longer supply their files.
+After a confirmed failure, `successor = request.successor(at=end)` prepares one [checked successor](../cli/README.md#recover-after-a-failed-prerequisite).
+Retain its receipt and pin separately. It refuses uncertain work and leaves the original result intact.
 
 Preparation needs a nonempty minimum on a local history. Use invocation or pick IDs as edits.
 Withheld inputs, incomplete selected starts or protections, and retained inputs that depend on a change outside the remapping block preparation.

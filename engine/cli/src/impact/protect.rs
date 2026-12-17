@@ -18,6 +18,8 @@ pub(super) struct Focus {
 struct Isolation {
     /// Starting fresh removes only a declared conversation link.
     minimum: Option<Vec<Id>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    blocked: Option<Blocked>,
     adoption: Option<Vec<Id>>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     handoffs: BTreeMap<Id, Files>,
@@ -26,6 +28,13 @@ struct Isolation {
     offered: usize,
     #[serde(skip_serializing_if = "Option::is_none")]
     bypass: Option<Path>,
+}
+
+#[derive(Serialize)]
+struct Blocked {
+    starts: Vec<Id>,
+    turn: Id,
+    input: Id,
 }
 
 #[derive(Serialize)]
@@ -155,10 +164,13 @@ pub(super) fn review(
             Some((receipts[&role.previous], i as u32, 1))
         }).collect();
         let offered = costs.len();
-        let proposal = dependencies.isolate(&super::isolation::Request {
+        let proposal = dependencies.isolate_with_producers(&super::isolation::Request {
             changed: edit.changed.clone(), protect: protect.clone(), costs,
-        }).map_err(|e| format!("invalid conversation proposal {e:?}"))?;
+        }, &super::producers(w, receipts, files)).map_err(|e| format!("invalid conversation proposal {e:?}"))?;
         let names = |ids: &[u32]| ids.iter().filter_map(|&k| w.steps.get(k as usize).map(|s| s.invocation)).collect();
+        let blocked = proposal.blocked.map(|b| Blocked {
+            starts: names(&b.starts), turn: paths.names[b.turn as usize], input: paths.names[b.input as usize],
+        });
         let minimum = proposal.minimum.as_ref().map(|plan| names(&plan.starts));
         let mut handoffs = BTreeMap::new();
         let adoption = if let Some(plan) = proposal.minimum {
@@ -185,7 +197,7 @@ pub(super) fn review(
             Some(names(&migration.affected))
         } else { None };
         let bypass = (!proposal.bypass.is_empty()).then(|| paths.path(proposal.bypass));
-        Some(Isolation { minimum, offered, adoption, handoffs, bypass, exposed: names(&proposal.exposed) })
+        Some(Isolation { minimum, blocked, offered, adoption, handoffs, bypass, exposed: names(&proposal.exposed) })
     } else { None };
     let experiments = if price {
         let outputs = offers.keys().copied().collect::<Vec<_>>();
@@ -232,6 +244,15 @@ impl Focus {
         if let Some(proposal) = &self.isolation {
             if let (Some(starts), Some(reopen)) = (&proposal.minimum, &proposal.adoption) {
                 if !starts.is_empty() {
+                    if let Some(b) = &proposal.blocked {
+                        println!("Cannot prepare {} · {} retains input {} which depends on the edit.",
+                                 b.starts.iter().map(Id::to_string).collect::<Vec<_>>().join(" + "), b.turn, b.input);
+                        if &b.starts == starts {
+                            println!("No equally priced split satisfies the retained input check.");
+                        } else {
+                            println!("An alternative at the same cost passes the retained input check.");
+                        }
+                    }
                     println!("Future runs · fewest fresh starts to separate the selected outcomes from this edit · {}", starts.len());
                     for id in starts { println!("  start fresh at  {id}"); }
                     println!("  Outcomes reopened at adoption · {} · outcomes still exposed to the edit · {}",
