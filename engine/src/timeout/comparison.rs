@@ -174,6 +174,17 @@ impl Evidence {
 }
 
 impl Step {
+    /// The last possible sampling time and the required interval. A
+    /// complete clock with no polls differs from a missing clock.
+    pub fn horizon(&self) -> (Option<f64>, Option<f64>) {
+        let end = match self.clock {
+            Clock::Unknown => None,
+            Clock::Empty => Some(0.0),
+            Clock::Until(t) => Some(t),
+        };
+        (end, self.window)
+    }
+
     fn evaluate(&self, after: f64) -> Result<Decision, Invalid> {
         let Coverage::Exact { clock, live } = &self.coverage else {
             return Ok(self.classify(after));

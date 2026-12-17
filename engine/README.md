@@ -352,6 +352,30 @@ A changed stop or missing evidence blocks dependent comparisons until the next i
 The [budget index](src/budget/sweep.rs) can deliver just the changed stages to this check with `sweep_stages`.
 The caller binds the original threshold, clock, window and tolerance and keeps the outputs private until the entire sweep returns successfully.
 
+### Search a grid of earlier thresholds
+
+[`Index::window`](src/budget/sweep/window.rs) borrows the audited budget index.
+The grid uses positive integer ticks and a fixed denominator. Its final multiplier must equal the baseline.
+Protect whole groups, designate the non-passing rows whose exposure should remain and supply one criterion per changed stage.
+Choose either a new elapsed-time crossing or room for an interval, for example using `Step::horizon()` on a checked clock.
+A missing duration and a zero duration have different meanings.
+
+With fixed caps and floor the effective limit never decreases as the multiplier rises.
+An initially changed stage follows the request until reaching its recorded limit.
+The search evaluates the actual floating-point rule at integer ticks and locates that restoration and any earlier loss of exposure.
+The output retains the last exposed tick per matching stage, the feasible interval, missing measurements and counts at each restoration.
+There is no allocation per candidate. Preserve the audit’s baseline violations and coverage alongside the result.
+
+On a [captured history](../llm-dlc/tools/loop_review/window.md#start-with-the-reader-alone), run
+
+```sh
+ITL_ENGINE=rust python3 engine/review_benchmark.py --windows "$out/factory.loop"
+```
+
+The benchmark times both searches on prepared inputs including the Python rendering of step boundaries.
+It compares complete results to the independent source search, checks both bounds and endpoints by scalar replay and verifies counts of changed requests, changed stages and passing crossings at all 3,001 ticks against a full sweep.
+Only the recorded clock bound is used to assess room for an interval. A stopping decision requires the separate progress comparison.
+
 ## Fork a prompt
 
 Run the [eight-turn example](examples/turns.rs) with the Python reader's cryptography dependency installed.

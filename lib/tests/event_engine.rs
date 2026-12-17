@@ -2589,6 +2589,88 @@ fn policy_sweeps_keep_independent_coverage_and_never_borrow_a_changed_requests_s
 }
 
 #[test]
+fn monotone_budget_windows_match_full_replay_at_every_tick() {
+    use budget::{Policy, sweep::{Error, Index, Proposal, Request, Row, Stage, Terms, window::{Criterion, Grid}}};
+    let terms = |multiplier| Terms { budget: Policy { multiplier, floor: 1.25 }, threshold: 2. };
+    let row = |i: usize| {
+        let estimate = (i % 19 + 1) as f64 / 7.;
+        let explicit = (i % 11 == 0).then_some(5.25);
+        let ceiling = 3. + (i % 13) as f64 / 3.;
+        let before = explicit.unwrap_or((4. * estimate).max(1.25)).min(ceiling);
+        let stages = [None, Some(0.), Some(2.), Some(3.75)].into_iter().enumerate().map(|(k, cap)| {
+            let limit = before.min(cap.unwrap_or(before));
+            let elapsed = match (i + k) % 5 {
+                0 => None,
+                1 => Some(limit),
+                2 => Some(limit + 0.125),
+                _ => Some(2.625),
+            };
+            Stage { explicit: cap, before: limit, elapsed }
+        }).collect();
+        let request = (i % 17 != 0).then_some(Request { estimate, explicit, ceiling, before, stages });
+        Row { group: (i % 4) as u8, request, signal: None, passed: i % 3 == 0, linked: None }
+    };
+    let index = Index::new(terms(4.), (0..121).map(row).collect()).unwrap();
+    let grid = Grid { first: 16, last: 64, scale: 16 };
+    let targets: Vec<_> = (0..121).filter(|i| i % 3 == 1).collect();
+    for protect in [0, 1, 10, u64::MAX] {
+        let window = index.window(grid, protect, &targets, |_, _| Criterion::Crossing).unwrap();
+        let mut initial = 0;
+        for tick in grid.first..=grid.last {
+            let proposal = Proposal { terms: terms(f64::from(tick) / 16.), protect, allow: !0, keep: vec![] };
+            let mut actual = Vec::new();
+            let mut i = 0;
+            let counts = index.review(&proposal, |d| {
+                for (k, (_, _, crossed)) in d.stages().enumerate() {
+                    if crossed { actual.push((i, k)); }
+                }
+                i += 1;
+            }).unwrap();
+            let event = window.events.iter().rev().find(|e| e.tick <= tick).unwrap();
+            assert_eq!((event.open, event.changed_steps), (counts.open, counts.changed_steps));
+            let mut projected = Vec::new();
+            for &(pos, ref parts) in &window.hits {
+                for &(stage, last) in parts {
+                    if tick <= last { projected.push((pos, stage)); }
+                }
+            }
+            assert_eq!(actual, projected);
+            let hits = targets.iter().filter(|&&id| actual.iter().any(|&(i, _)| id == i)).count();
+            if tick == grid.first { initial = hits; }
+            assert_eq!(initial, window.targets);
+            assert_eq!(hits == initial, tick <= window.upper);
+            assert_eq!(counts.crossing_passes == 0, tick >= window.lower);
+        }
+    }
+    for bad in [Grid { scale: 0, ..grid }, Grid { last: 63, ..grid }, Grid { first: 65, ..grid }] {
+        assert_eq!(index.window(bad, 0, &[], |_, _| unreachable!()), Err(Error::Terms));
+    }
+    for ids in [vec![0], vec![999], vec![1, 1]] {
+        assert!(matches!(index.window(grid, 0, &ids, |_, _| unreachable!()), Err(Error::Position(_))));
+    }
+}
+
+#[test]
+fn a_window_can_cover_billions_of_choices_without_rounding_the_end_of_an_interval() {
+    use budget::{Policy, sweep::{Error, Index, Request, Row, Stage, Terms, window::{Criterion, Grid}}};
+    let terms = Terms { budget: Policy { multiplier: 4., floor: 1. }, threshold: 2. };
+    let grid = Grid { first: 1, last: 4_000_000_000, scale: 1_000_000_000 };
+    let request = Request { estimate: 1., explicit: None, ceiling: 10., before: 4.,
+                            stages: (0..4).map(|_| Stage { explicit: None, before: 4., elapsed: None }).collect() };
+    let row = Row { group: 63, request: Some(request), signal: None, passed: false, linked: None };
+    let index = Index::new(terms, vec![row]).unwrap();
+    let window = index.window(grid, 0, &[0], |_, stage| Criterion::Room {
+        end: (stage != 2).then_some(3.), duration: [Some(0.), Some(1.), Some(2.), None][stage],
+    }).unwrap();
+    assert_eq!(window.hits, vec![(0, vec![(0, 2_999_999_999), (1, 2_000_000_000)])]);
+    assert_eq!(window.upper, 2_999_999_999);
+    assert_eq!((window.missing_clocks, window.missing_windows), (1, 1));
+    assert_eq!(window.events.len(), 2);
+    assert_eq!(index.window(grid, 0, &[], |_, _| Criterion::Room { end: Some(10.1), duration: None }),
+               Err(Error::Baseline(0)));
+}
+
+#[test]
 fn sparse_disclosure_covers_each_subset_and_authenticates_hidden_labels() {
     use evidence::{Error, Index, Record};
     let records: Vec<_> = (0..9u8).map(|i| Record { labels: 1 << i, digest: [i; 32] }).collect();

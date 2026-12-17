@@ -179,6 +179,7 @@ enum Operation<'a> {
     Select(Vec<u32>),
     Policies(Vec<budget::sweep::Proposal>),
     Progress(Vec<budget::sweep::Proposal>),
+    Window(budget::sweep::window::Grid, u64, Vec<u32>),
     Stalls(Vec<(f64, Vec<budgets::Change>)>),
     Restrict(Vec<u32>, Vec<u32>),
 }
@@ -278,6 +279,9 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
         }
         (Prepared::Policies(index), Operation::Decisions(edit)) => {
             return index.details(&edit).ok_or(Error::TooLarge);
+        }
+        (Prepared::Policies(index), Operation::Window(grid, protect, targets)) => {
+            return index.window(grid, protect, &targets).ok_or(Error::TooLarge);
         }
         (Prepared::Policies(index), Operation::Progress(edits)) if edits.len() <= 4096 => {
             return index.progress(&edits).ok_or(Error::TooLarge);

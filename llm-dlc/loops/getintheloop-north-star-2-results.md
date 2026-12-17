@@ -4,6 +4,32 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How early can the runner check for a stall?
+
+**At 2×, all five failed crossings remain and no passing step newly crosses on the later December history.**
+This still leaves 1,949 changed requests without a matching worker outcome.
+The elapsed-time comparison permits 1.502× through 2.204×.
+Asking whether there was room for an entire stall window gives incompatible bounds of 1.335× and 1.204×.
+Both original Git trees reproduced the [selected 2× comparison](../tools/loop_review/window.md#start-with-the-reader-alone).
+No live threshold changed.
+
+The [budget index](../../engine/src/budget/sweep/window.rs) found the boundaries for 3,001 choices on 4,031 jobs with 5,793 comparable steps.
+Of these jobs 3,725 could be assessed and 306 remained unknown.
+The [benchmark](../../engine/README.md#search-a-grid-of-earlier-thresholds) ran on CPU 6 with the release bridge.
+The prepared comparison includes checks at the boundaries of every exposed step.
+
+| Criterion | Prepared Rust-backed reader | Prepared source reader | Rust-backed CLI, both histories | Source CLI, both histories |
+|---|---:|---:|---:|---:|
+| Elapsed time | 0.410 ms | 2.215 ms | 197 ms | 247 ms |
+| Room for a stall | 0.439 ms | 3.689 ms | 186 ms | 196 ms |
+
+Prepared figures are medians of 31 trials. CLI figures are medians of seven fresh processes after a warmup per mode, including loading the cached example, checking its pin and emitting the full JSON.
+The full sweep agreed on request, stage and passing crossing counts at every tick.
+Ten historical CLI outputs matched their previous bytes in the Rust, Python and standalone readers.
+A separate seed 20261217 check covered 6,400 generated steps, two purpose scopes, both criteria and 44 scalar comparisons.
+An additional mixed-type test caught a source cache reusing the preceding job’s numeric representation at a boundary.
+Both readers now render the original operand type. Affected custom proposals may need regeneration.
+
 ## How quickly can a reviewer check exceptions for published questions?
 
 **The four choices in the [claims comparison](../tools/loop_review/claims.md#follow-a-refutation) took a median 173 ms, down from 491 ms with the previous walker and fork handling.**

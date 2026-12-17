@@ -78,6 +78,60 @@ class Budgets(unittest.TestCase):
         checked = files.reproduce(saved, *files.load(files.Embedded(files.frame(h))))
         self.assertEqual(encode(files.receipt(checked)), encode(saved))
 
+    def test_threshold_windows_share_the_starting_index_and_preserve_per_row_numeric_types(self):
+        from loop_review import window
+
+        def job(key, ceiling):
+            return dict(id=key, purpose="test", estimate=301, explicit=None, ceiling=ceiling,
+                        timeout=ceiling, ratio=1., status="passed", warning=False, wall=601,
+                        stall=0., contextSha256=digest(key.encode()),
+                        steps=[dict(index=7, explicit=None, timeout=ceiling, wall=601)])
+
+        for a, b in ((601., 601), (601, 601.)):
+            jobs = [job("a", a), job("b", b), dict(job("c", 601), purpose="build", status="failed"),
+                    dict(job("d", 601), stall=None), dict(id="e", gap="missing receipt")]
+            h = dict(schema=files.HISTORY, jobs=jobs, sourceGaps=1, revision="a" * 40)
+            pair = h, digest(encode(h))
+            for stalls in (False, True):
+                with patch.object(native, "library", return_value=None):
+                    expected = window.compare(pair, None, None, allowed=["test"], example=False, stalls=stalls)
+                if native.library():
+                    with patch.object(window, "cohort", side_effect=AssertionError):
+                        actual = window.compare(pair, None, None, allowed=["test"], example=False, stalls=stalls)
+                    self.assertEqual(encode(actual), encode(expected))
+                group = expected[0]["first"]
+                self.assertEqual(group["lower"], 1997)
+                self.assertEqual(group["unknown"], 1)
+                self.assertEqual(group["targets"], 0)
+                self.assertEqual([type(j["steps"][0]["atNext"]) for j in group["jobs"][:2]], [type(a), type(b)])
+                if stalls:
+                    self.assertEqual(group["missingWindows"], 1)
+
+    def test_room_windows_audit_actual_polls_missing_measurements_and_each_recovery(self):
+        from loop_review import window
+
+        h = Progress.recorded()
+        h["jobs"][0]["steps"][0]["preview"]["polls"] = [295., 315., 320., 345.]
+        h["jobs"][1]["steps"] = [dict(index=2, timeout=400, explicit=None, wall=None)]
+        h["jobs"][2]["wall"] = 20
+        h["jobs"][2]["steps"] = [dict(index=3, timeout=400, explicit=None, wall=20, stoppedFor=None,
+                                      overranTimeout=False, journal=dict(schema="step-timeout/v1", lastPoll=-0.,
+                                                                        samples=[], truncated=False))]
+        files.validate_history(h)
+        pair = h, digest(encode(h))
+        reader, start, group = window._study(pair, ["all"], True)
+        self.assertEqual(encode(group), encode(window.cohort(start, stalls=True)))
+        self.assertEqual(group["missingClocks"], 1)
+        self.assertEqual(group["violations"], 1)
+        self.assertEqual([step["index"] for step in group["jobs"][0]["steps"]], [7, 12])
+        for tick in (1000, 3150, 3151, 3999, 4000):
+            window.validate(group, engine.review(*pair, window.policy(tick, ["all"])), tick)
+        if reader.index is not None:
+            result = reader.index.query({"Window": [[1000, 4000, 1000], 0, []]})
+            result["hits"][0][1][0][1] += 1
+            with self.assertRaisesRegex(ValueError, "boundary"):
+                window._render(start, True, result)
+
     def test_signed_zero_uses_original_request_identity(self):
         history = cohort()
         history["jobs"][0].update(explicit=0, timeout=-0.0, steps=[])

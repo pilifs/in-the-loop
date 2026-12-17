@@ -1,6 +1,8 @@
 //! Review many budgets against one ordered baseline. A proposal can change
 //! the request limit and a separate threshold on its observed result.
 //! A changed request never carries the old result into the comparison.
+pub mod window;
+
 use super::Policy;
 use serde::{Deserialize, Serialize};
 

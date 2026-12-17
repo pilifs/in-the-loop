@@ -395,6 +395,38 @@ def progress(path):
           "comparison_ms", elapsed, "answers_sha256", digest(encode(answers)))
 
 
+def windows(path):
+    """Compare the compact threshold events against full policy sweeps."""
+    from loop_review import budget_forks, engine, files, timing, window
+
+    sys.addaudithook(offline)
+    data, sha = files.load(path)
+    ticks = range(window.START, window.END + 1)
+    policies = [window.policy(t, ["all"]) for t in ticks]
+    for stalls in (False, True):
+        reader = timing.Review(data, sha, progress=stalls)
+        start = files.complete(data, reader.review(policies[0]))
+        reference, before = timed(lambda: window.cohort(start, stalls=stalls), 31)
+        if reader.index is None:
+            raise ValueError("this benchmark requires the native budget index")
+        actual, after = timed(lambda: window.boundaries(reader, start, stalls), 31)
+        if encode(actual) != encode(reference):
+            raise ValueError("different exposure window or endpoint")
+        for tick in (window.START, actual["lower"], actual["upper"], window.END):
+            window.validate(actual, engine.review(data, sha, policies[tick - window.START]), tick)
+        if not stalls:
+            sweep = budget_forks.Sweep(data, sha)
+            for tick, full in zip(ticks, sweep.compare(policies), strict=True):
+                event = window.preview(actual, tick)
+                if (event["open"] != full["open"] or event["changedSteps"] != full["changedSteps"]
+                        or event["passes"] != full["crossingPasses"]):
+                    raise ValueError(f"threshold counts differ at tick {tick}")
+        print("criterion", "room" if stalls else "crossing", "jobs", len(data["jobs"]),
+              "steps", start["summary"]["steps"], "choices", len(ticks), "events", len(actual["events"]),
+              "exposed", len(actual["jobs"]), "bounds", actual["lower"], actual["upper"],
+              "source_ms", before, "compiled_ms", after, "sha256", digest(encode(actual)))
+
+
 def paths():
     """Follow 60 multipliers under five different intent declarations."""
     from loop_review import engine, files, impact, path_graph, paths
@@ -562,6 +594,8 @@ if __name__ == "__main__":
         record(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == "--budgets":
         budgets(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "--windows":
+        windows(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == "--progress":
         progress(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == "--admissions":
@@ -577,4 +611,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths | --calls | --follow | --launches | --prompts | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths | --calls | --follow | --launches | --prompts | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")

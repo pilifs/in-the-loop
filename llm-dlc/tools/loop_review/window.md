@@ -136,7 +136,11 @@ The scope sets both the declaration of intent and the purposes where the rule ap
   A job counts once if any step qualifies.
 * From 1.000× through 4.000×, increasing the multiplier can only restore limits and remove crossings.
   A binary search with those same rules finds the first thousandth where each limit is restored and each crossing ends.
+  The [Rust budget index](../../../engine/README.md#search-a-grid-of-earlier-thresholds) keeps the counts at each change and the last exposed tick of each matching step.
+  The source reader locates the boundaries independently. Both check the last exposed tick and the next one with the pinned rules.
   This avoids inferring the boundary from a rounded duration ratio.
+  Older readers could reuse the preceding row’s JSON number type when two ceilings such as `601` and `601.0` compared equal.
+  A proposal affected by that cache bug needs to be generated again from the same inputs. The two December examples keep their pins.
   The last crossing step determines the bound for each job.
   A pass requires the next tick or higher. A failure that crosses at 1× requires its last crossing tick or lower.
   Other statuses appear in the list but impose no constraint.

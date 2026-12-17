@@ -362,7 +362,9 @@ The [source comparison](llm-dlc/tools/loop_review/impact.md#what-the-reader-chec
 When a [draft](llm-dlc/tools/loop_review/proposal.md) retains the newer journal on an older witnessed edit, the writer rechecks the typed answers with that local program and identifies both versions.
 The [checkout check](llm-dlc/tools/loop_review/scope_case.py) reproduces the old case with the original module and checks all three rounds against the new answers before sharing the local report.
 [Stall threshold search](llm-dlc/tools/loop_review/window.md) finds a range of multipliers from the recorded step times.
-The [reader](llm-dlc/tools/loop_review/window.py) uses the original rules to locate each crossing boundary and checks the selected policy by full replay.
+The [Rust budget index](engine/src/budget/sweep/window.rs) searches for restorations, step crossings and the last multiplier that leaves room on a recorded clock.
+It retains count changes and step boundaries. The [reader](llm-dlc/tools/loop_review/window.py) rechecks both sides of each reported boundary with the pinned rules and compares the selected policy by full replay.
+The standalone reader locates boundaries independently and caches only tick numbers.
 The [browser](llm-dlc/tools/loop_review/window_page.py) returns a choice bound to the first history so later jobs can challenge it without changing it.
 With `--progress`, a separate choice tests whether a full stall window fits after an earlier threshold on each recorded step clock.
 The reader can draft inactive observation settings for a disputed choice while withholding a runner edit.

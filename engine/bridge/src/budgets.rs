@@ -3,6 +3,7 @@
 use itl_engine::budget::{sweep::{Index, Outcome, Proposal, Row, Terms}, Source};
 
 use itl_engine::timeout::comparison::{Arm, Decision, Evidence, Sequence, Step, Summary};
+use itl_engine::budget::sweep::window::{Criterion, Grid};
 use serde::Serialize;
 
 pub struct Review {
@@ -88,6 +89,18 @@ impl Review {
         let mut review = Self::new(base, rows)?;
         review.clocks = Some(clocks);
         Some(review)
+    }
+
+    pub fn window(&self, grid: Grid, protect: u64, targets: &[u32]) -> Option<Vec<u8>> {
+        let result = self.index.window(grid, protect, targets, |row, stage| {
+            if let Some(clocks) = &self.clocks {
+                let (end, duration) = clocks[row as usize][stage].horizon();
+                Criterion::Room { end, duration }
+            } else {
+                Criterion::Crossing
+            }
+        }).ok()?;
+        serde_json::to_vec(&result).ok()
     }
 
     pub fn progress(&self, edits: &[Proposal]) -> Option<Vec<u8>> {
