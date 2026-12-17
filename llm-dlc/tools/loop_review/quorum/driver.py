@@ -9,7 +9,6 @@ import statistics
 import subprocess
 import sys
 import time
-from types import SimpleNamespace
 
 import immutable
 import peers
@@ -59,21 +58,38 @@ class Client:
             position += 1
 
 
+def address(peer):
+    require(peer in peers.IDS, "unknown rehearsal peer")
+    return f"127.0.0.1:{2180 + peer}"
+
+
 @contextmanager
-def client(nodes, peer=None, *, wrong_header=False):
+def connect(endpoint, header, previous=None, *, refusal=None):
+    grant = [] if previous is None else [str(previous)]
+    expected = refusal or f"READY {0 if previous is None else previous + 1}"
     with open("client.log", "ab") as log, subprocess.Popen(
-            peers.java + ["Journal", nodes.addresses if peer is None else f"127.0.0.1:{2180 + peer}",
-                          "0" * 64 if wrong_header else nodes.header], stdin=subprocess.PIPE,
+            peers.java + ["Journal", endpoint, header, *grant], stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=log, text=True) as process:
         try:
             connection = Client(process)
-            expected = "CONFLICT" if wrong_header else "READY"
             require(connection.line() == expected, "unexpected journal registration")
             yield connection
         finally:
             if process.poll() is None:
                 process.kill()
             process.wait()
+
+
+@contextmanager
+def client(nodes, peer=None, *, writer=False):
+    # The supervisor alone supplies a replacement generation. A client
+    # cannot turn a lookup of the latest position into a new grant.
+    endpoint = nodes.addresses if peer is None else address(peer)
+    previous = nodes.generation if writer else None
+    with connect(endpoint, nodes.header, previous) as session:
+        if writer:
+            nodes.generation += 1
+        yield session
 
 
 def inventory():
@@ -133,10 +149,9 @@ def interrupted_worker(state, through, *, linked):
 def replacement(plan, pin, peer):
     """A fresh interpreter has no copy of the old writer or its pending list."""
     peers.require_isolation()
-    require(peer in peers.IDS, "unknown replacement peer")
-    nodes = SimpleNamespace(header=digest(outbox.header(plan)))
+    header = digest(outbox.header(plan))
     start = time.monotonic()
-    with client(nodes, peer) as session:
+    with connect(address(peer), header) as session:
         state = Partition.restart(plan, session.stream, inventory,
                                   checkpoint=Path("pending.itl").read_bytes(), pin=pin)
     # No other writer runs during repair. Do not publish against a newer
@@ -210,14 +225,20 @@ def deliver(connection, state):
     return elapsed(start)
 
 
-def until_logged(nodes, leader, event):
+def submit_isolated(nodes, leader, session, event):
     # A local append only establishes that the peer received this proposal.
     # It gives no authority to apply it.
     raw = event.frame
     directory = nodes.folders[leader] / "data/version-2"
+
+    def logged():
+        return any(raw in path.read_bytes() for path in directory.glob("log.*"))
+
+    require(not logged(), "proposal already in an earlier transaction log")
+    session.append(event)
     deadline = time.monotonic() + 1
     while time.monotonic() < deadline:
-        if any(raw in path.read_bytes() for path in directory.glob("log.*")):
+        if logged():
             return
         time.sleep(.002)
     raise RuntimeError("leader did not log the submitted write before the cut")
@@ -229,14 +250,14 @@ def lose_leader(nodes, leader, session, event):
         peer = nodes.running[i]
         peer.send_signal(signal.SIGSTOP)
         require(os.WIFSTOPPED(os.waitpid(peer.pid, os.WUNTRACED)[1]), "peer failed to pause")
-    session.append(event)
-    until_logged(nodes, leader, event)
+    submit_isolated(nodes, leader, session, event)
     nodes.kill(leader)
     # A resumed follower could still drain a proposal queued on its socket.
     # Restart both instead. Neither can have persisted the proposal.
     for i in others:
         nodes.kill(i)
         nodes.start(i)
+    require(session.line() == "UNCERTAIN", "isolated leader confirmed the interrupted issue")
 
 
 def rehearse(nodes, plan, cut):
@@ -244,16 +265,24 @@ def rehearse(nodes, plan, cut):
     measurements = dict(firstLeader=before, fencedReads=0, suffixRecords=0, prefixRecordsSkipped=0)
     times = []
     state = Partition(plan)
-    with client(nodes, before) as session:
+    with client(nodes, before, writer=True) as prior:
         for _ in range(cut // plan["batch"]):
-            times.append(deliver(session, state))
+            times.append(deliver(prior, state))
         next_event = state.proposal()
-        start = time.monotonic()
-        lose_leader(nodes, before, session, next_event)
+        # Both connections know the exact same predecessor. A read by
+        # the prior writer must not refresh its authority to append.
+        with client(nodes, before, writer=True) as session:
+            require(prior.read(*state.position) == ([], state.position), "handoff changed journal")
+            prior.append(next_event)
+            require(prior.line() == "FENCED", "retired writer committed at current position")
+            require(session.read(*state.position) == ([], state.position), "fenced proposal became visible")
+            measurements.update(fencedWriterAt=state.position[0])
+            start = time.monotonic()
+            lose_leader(nodes, before, session, next_event)
 
     leader = nodes.leader()
     measurements.update(secondLeader=leader, electionMs=elapsed(start))
-    with client(nodes, leader) as session:
+    with client(nodes, leader, writer=True) as session:
         require(not refresh(session, state, measurements, next_event), "isolated proposal survived")
         measurements.update(recoveredMs=elapsed(start))
         # Now lose the reply after the write commits. Observe it from the
@@ -266,6 +295,8 @@ def rehearse(nodes, plan, cut):
             lagging = Partition.restart(plan, witness.stream, inventory)
             delayed = lagging.proposal()
             require(delayed == next_event, "restart proposed different bytes")
+            witness.append(next_event)
+            require(witness.line() == "READ_ONLY", "reader could append")
             session.append(next_event)
             deadline = time.monotonic() + 3
             while True:
@@ -277,7 +308,7 @@ def rehearse(nodes, plan, cut):
 
     before, leader = leader, nodes.leader()
     measurements.update(thirdLeader=leader)
-    with client(nodes, leader) as session:
+    with client(nodes, leader, writer=True) as session:
         refresh(session, state, measurements)
         measurements.update(lostReplyMs=elapsed(start))
         response = retry(session, lagging, delayed, measurements)
@@ -319,15 +350,14 @@ def rehearse(nodes, plan, cut):
         nodes.kill(follower)
         start = time.monotonic()
         ack = state.proposal(observed)
-        session.append(ack)
-        until_logged(nodes, leader, ack)
+        submit_isolated(nodes, leader, session, ack)
         require(session.line() == "UNCERTAIN", "write succeeded after loss of the majority")
         measurements["pausedMs"] = elapsed(start)
 
     start = time.monotonic()
     nodes.start(before)
     nodes.leader()
-    with client(nodes) as session:
+    with client(nodes, writer=True) as session:
         # Loss of quorum precludes success at the caller. The outstanding
         # transaction can still commit when a majority forms again.
         measurements["uncertainAckFound"] = refresh(session, state, measurements, ack)
@@ -359,17 +389,20 @@ def rehearse(nodes, plan, cut):
     for i in peers.IDS:
         nodes.start(i)
     nodes.leader()
-    with client(nodes, wrong_header=True):
+    with connect(nodes.addresses, "0" * 64, nodes.generation, refusal="CONFLICT"):
+        pass
+    with connect(nodes.addresses, nodes.header, 0, refusal="FENCED"):
         pass
     for peer in peers.IDS:
-        with client(nodes, peer) as session:
+        with client(nodes, peer, writer=peer == peers.IDS[0]) as session:
             recovered = audit(session, plan, state.position)
             if peer == peers.IDS[0]:
                 # An identical first record cannot be retried on another registration.
                 first = Partition(plan).proposal()
                 session.append(first._replace(previous="0" * 64))
                 require(session.line() == "CONFLICT", "first retry bypassed the original header")
-    measurements.update(restartMs=elapsed(start), ordinaryBatches=len(times), ordinaryMs=round(sum(times), 2))
+    measurements.update(writerGeneration=nodes.generation, restartMs=elapsed(start),
+                        ordinaryBatches=len(times), ordinaryMs=round(sum(times), 2))
     if times:
         measurements.update(medianBatchMs=statistics.median(times), p95BatchMs=sorted(times)[int(.95 * len(times))])
     return recovered.packet(inventory()), measurements
@@ -378,7 +411,7 @@ def rehearse(nodes, plan, cut):
 def rebuild(nodes, plan, backup):
     """Recreate only the private, deterministic files whose digests the backup reports."""
     start = time.monotonic()
-    with client(nodes) as session:
+    with client(nodes, writer=True) as session:
         state = Partition(plan)
         require(session.read() == ([], state.position), "recovery requires an empty journal")
         observed = None

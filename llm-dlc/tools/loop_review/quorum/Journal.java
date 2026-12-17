@@ -22,6 +22,7 @@ import static org.apache.zookeeper.ZooDefs.Ids.OPEN_ACL_UNSAFE;
 /** Line protocol for the disposable, isolated ZooKeeper ensemble. */
 public final class Journal {
     private static final String HEAD = "/journal";
+    private static final String OWNER = "/writer";
     private static final String FENCE = "/fence";
     private static final byte[] EMPTY = new byte[0];
 
@@ -34,6 +35,18 @@ public final class Journal {
     // the leader after a previously fenced read on the same connection.
     private record Head(int count, String pin) {}
     private Head confirmed;
+    // Zero is unowned. A connection keeps its original grant even after
+    // reading a newer head. Only a separate owner handoff advances it.
+    private int generation;
+
+    private boolean acquire(ZooKeeper zk, int previous) throws Exception {
+        try {
+            generation = zk.setData(OWNER, EMPTY, previous).getVersion();
+            return generation == previous + 1;
+        } catch (KeeperException.BadVersionException stale) {
+            return false;
+        }
+    }
 
     private static Head fence(ZooKeeper zk) throws Exception {
         // A successful write fences this client's subsequent reads on a follower.
@@ -91,6 +104,7 @@ public final class Journal {
         if (fields.length != 5 || !fields[0].equals("APPEND") || expected == Integer.MAX_VALUE) {
             return "CONFLICT";
         }
+        if (generation == 0) return "READ_ONLY";
         byte[] bytes;
         try {
             bytes = Base64.getDecoder().decode(fields[4]);
@@ -111,11 +125,13 @@ public final class Journal {
         try {
             // The head's data version counts transactions, one per immutable child.
             byte[] pin = HexFormat.of().parseHex(fields[3]);
-            zk.multi(List.of(Op.setData(HEAD, pin, expected), create(path, bytes)));
+            zk.multi(List.of(Op.check(OWNER, generation), Op.setData(HEAD, pin, expected), create(path, bytes)));
             confirmed = new Head(position, fields[3]);
             return "COMMITTED " + position;
         } catch (KeeperException.BadVersionException | KeeperException.NodeExistsException stale) {
-            if (fence(zk).count() >= position && Arrays.equals(bytes, zk.getData(path, false, null))) {
+            Head tip = fence(zk);
+            if (zk.exists(OWNER, false).getVersion() != generation) return "FENCED";
+            if (tip.count() >= position && Arrays.equals(bytes, zk.getData(path, false, null))) {
                 return "DUPLICATE " + position;
             }
             return "CONFLICT";
@@ -140,19 +156,38 @@ public final class Journal {
             var journal = new Journal();
             byte[] header = HexFormat.of().parseHex(args[1]);
             if (header.length != 32) throw new IllegalArgumentException("invalid plan digest");
-            try {
-                zk.multi(List.of(create(HEAD, header), create(HEAD + "/0", header), create(FENCE, EMPTY)));
-                journal.confirmed = new Head(0, args[1]);
-            } catch (KeeperException.NodeExistsException existing) {
-                journal.confirmed = fence(zk);
-                if (!matches(zk, 0, args[1])) {
-                    System.out.println("CONFLICT");
-                    zk.close();
-                    return;
+            // The supervisor supplies the generation it is replacing.
+            // Never acquire the latest version after a stale handoff, and
+            // never use ZooKeeper's wildcard version for a grant or append.
+            Integer previous = null;
+            if (args.length == 3) {
+                previous = Integer.valueOf(args[2]);
+                if (previous < 0 || previous == Integer.MAX_VALUE || !previous.toString().equals(args[2])) {
+                    throw new IllegalArgumentException("invalid writer generation");
+                }
+                if (previous == 0) {
+                    try {
+                        zk.multi(List.of(create(HEAD, header), create(HEAD + "/0", header),
+                                         create(FENCE, EMPTY), create(OWNER, EMPTY)));
+                    } catch (KeeperException.NodeExistsException existing) {
+                        // A delayed first registration must still pass the
+                        // header and generation checks below.
+                    }
                 }
             }
+            journal.confirmed = fence(zk);
+            if (!matches(zk, 0, args[1])) {
+                System.out.println("CONFLICT");
+                zk.close();
+                return;
+            }
+            if (previous != null && !journal.acquire(zk, previous)) {
+                System.out.println("FENCED");
+                zk.close();
+                return;
+            }
             if (lost.get()) uncertain();
-            System.out.println("READY");
+            System.out.println("READY " + journal.generation);
             var input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.US_ASCII));
             String line;
             while ((line = input.readLine()) != null && !line.equals("QUIT")) {

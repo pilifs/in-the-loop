@@ -4,6 +4,22 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can the previous writer commit at the current position?
+
+**The previous writer reread the current position and submitted the correct next record. The [three-peer store](../tools/loop_review/recovery.md#hand-off-a-writer) refused it.**
+In a disposable control with only the generation check removed from the transaction, the same writer received `COMMITTED 13`. The rehearsal stopped before export.
+The full test also refused an observer's append, a different registration and a delayed initial grant after restarting every peer.
+Both interrupted writes first appeared in a fresh transaction log entry. Neither caller received success while isolated.
+
+| Local rehearsal | Position at handoff | Checkpoint bytes | Visible files reused | Missing files restored | Catch up from one record |
+|---|---:|---:|---:|---:|---:|
+| Original proposal, groups of 16 | 12 | 3,006 | 14 | 2 | 15.47 ms |
+| Warning threshold 1.2, groups of 64 | 2 | 9,531 | 46 | 18 | 21.96 ms |
+
+These are individual Rust-backed rehearsals. Catch-up includes opening a new partition, reading the checkpoint, a fenced read on an existing connection and checking the local output directory.
+Each reached generation six without changing the historical journal bytes. The independent [delivery reader](../../engine/examples/delivery.rs) still reproduced all 426 withheld-output comparisons across the two journals and rejected 96 damaged files or incorrect pins.
+The same supervisor controlled the entire experiment on one machine. Ownership of the live factory did not change.
+
 ## Could a fresh worker finish just the missing deliveries?
 
 **A fresh interpreter used a 3,006-byte [checkpoint](../tools/loop_review/recovery.md#restart-from-an-outstanding-issue) at record 13 to recover the interrupted notification for job 003296.**

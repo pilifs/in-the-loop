@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T08:20:30.591Z",
-  "duration_seconds": 62503,
+  "ended": "2026-12-17T08:26:17.706Z",
+  "duration_seconds": 62851,
   "stats": {
     "turns": 31,
-    "api_calls": 5076,
-    "tool_calls": 9099,
+    "api_calls": 5109,
+    "tool_calls": 9158,
     "tool_errors": 126,
     "compactions": 30,
     "peak_context_tokens": 455813,
     "usage": {
-      "input_tokens": 10342975,
-      "output_tokens": 1937987,
-      "cache_read_input_tokens": 1128306101,
+      "input_tokens": 10372392,
+      "output_tokens": 1945359,
+      "cache_read_input_tokens": 1136451603,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4578,
-    "Bash": 4181,
-    "apply_patch": 133,
+    "exec": 4611,
+    "Bash": 4206,
+    "apply_patch": 134,
     "spawn_agent": 91,
     "followup_task": 71,
     "send_message": 41,
@@ -566,24 +566,24 @@
     {
       "index": 30,
       "started": "2026-12-17T08:01:47.228Z",
-      "ended": "2026-12-17T08:20:30.591Z",
+      "ended": "2026-12-17T08:26:17.706Z",
       "turns": 1,
-      "api_calls": 95,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 226147,
-        "output_tokens": 34209,
-        "cache_read_input_tokens": 15946664,
+        "input_tokens": 255564,
+        "output_tokens": 41581,
+        "cache_read_input_tokens": 24092166,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 231018
+      "peak_context_tokens": 259819
     }
   ],
   "log": {
-    "sha256": "21ab2f11874215edb743719b51cf7933754ec4272e8453aa3f682a1f62a7bbd2",
-    "bytes": 77191882,
-    "lines": 41223,
+    "sha256": "fab5922dd6ec50026f38252a0ed55e3378cf4990d476413f8e235e1a606f86c6",
+    "bytes": 77434964,
+    "lines": 41499,
     "gzip_bytes": null,
-    "cutId": "b51b0dfd1101c0de094bb07dff65c497c6befe7d1380eb47bfde51c2bedd8527",
+    "cutId": "0e1f12457fb1f720debad44dbf6b190594621f772841df95e60470c165398d62",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1556,6 +1556,14 @@
       "summary": "Recover a replicated inbox from a checkpoint and fenced stream",
       "body": "Feed peer records directly into Rust and share the numbered output encoder with the logical inbox. A replacement process restored a pinned pending issue and created only two missing outputs. The restarted writer checked the one successor and all 213 deliveries matched full replay. Both backends reproduced 970 generated checkpoint restarts each and rejected 8,360 invalid cases each. The 602 changed tests, debug and release suites, portable reader and two 500-trial simulations passed.",
       "log_sha256": "21ab2f11874215edb743719b51cf7933754ec4272e8453aa3f682a1f62a7bbd2"
+    },
+    {
+      "change_id": "vkqzoryvlropmruzmolsourlxqnutltp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fence a replaced writer at the same replicated journal position",
+      "body": "The rehearsal supervisor replaces a specific writer generation. The three peers check that grant on every conditional append, separately from the predecessor. The old writer was refused at positions 0, 2 and 12. Without the generation check it committed record 13 and the control stopped. Both historical journals matched after recovery, 426 withheld-output comparisons agreed and all 263 selected tests passed.",
+      "log_sha256": "fab5922dd6ec50026f38252a0ed55e3378cf4990d476413f8e235e1a606f86c6"
     }
   ],
   "logs": {
@@ -2645,6 +2653,15 @@
       "lines": 41223,
       "gzip_bytes": null,
       "cutId": "b51b0dfd1101c0de094bb07dff65c497c6befe7d1380eb47bfde51c2bedd8527",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "fab5922dd6ec50026f38252a0ed55e3378cf4990d476413f8e235e1a606f86c6": {
+      "url": null,
+      "bytes": 77434964,
+      "lines": 41499,
+      "gzip_bytes": null,
+      "cutId": "0e1f12457fb1f720debad44dbf6b190594621f772841df95e60470c165398d62",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }
