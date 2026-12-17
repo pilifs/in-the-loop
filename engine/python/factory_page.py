@@ -72,6 +72,13 @@ def sessions(session, study):
                 protect=len(session["citations"]))
 
 
+def starts(study):
+    """Keep the goal, digest, witnesses and totals. Recheck the full receipts offline."""
+    plans = [dict({key: v for key, v in row.items() if key not in ("comparison", "segments")},
+                  digest=sha256(encode(row)).hexdigest()) for row in study["plans"]]
+    return dict(study, plans=plans, pin=sha256(encode(study)).hexdigest())
+
+
 def render(publication, budgets):
     return document.render("Consequence review", BODY, [publication, budgets], STYLE, SCRIPT).encode()
 
@@ -91,6 +98,24 @@ BODY = """
 <p id="draftLimit"></p>
 <details><summary>Inspect the evidence boundary</summary><p id="draftEvidence"></p>
 <code id="draftPins"></code></details></section>
+<details id="fresh" hidden>
+<summary>Where would a fresh conversation protect these citations?</summary>
+<div class="split">
+<div>
+<label for="editSet">Which effort changes should we separate?</label>
+<select id="editSet"></select>
+<h2 id="startTitle" aria-live="polite"></h2>
+<p id="startResult"></p>
+<div class="caution"><strong id="startCost"></strong><p id="startNote"></p></div>
+</div>
+<div><div class="kicker">Recorded turns · in order</div>
+<div id="turns"></div>
+<small>Edit changes effort. Start drops the previous conversation. Same keeps those settings. All worker inputs remain, and outcomes can still change.</small>
+<p id="startRule"></p></div>
+</div>
+<details><summary>Check the scope and replay this question</summary>
+<p id="startScope"></p><code id="startPins"></code></details>
+</details>
 <details id="sessions" hidden>
 <summary>Could two conversations keep the Pulsar review separate?</summary>
 <div class="split">
@@ -246,8 +271,21 @@ footer p{max-width:110ch}
 #packet h2{font-size:21px}
 #steps{gap:8px;margin:14px 0}
 #steps span{font-size:14px;font-weight:550;background:white;padding:6px 11px;border-radius:6px}
-#sessions{margin:0 0 20px;padding:15px 20px;background:white;border:1px solid var(--line);border-radius:12px}
-#sessions>summary{color:var(--teal);font-weight:700}
+#fresh,#sessions{margin:0 0 20px;padding:15px 20px;background:white;border:1px solid var(--line);border-radius:12px}
+#fresh>summary,#sessions>summary{color:var(--teal);font-weight:700}
+#fresh{margin-bottom:10px}
+#fresh label{margin:0}
+#startTitle{margin-top:16px}
+#startNote{overflow-wrap:anywhere}
+#turns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:10px 0}
+#turns div{border-radius:6px;padding:6px 0;text-align:center;background:#eff2f2;color:#405156}
+#turns strong{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+#turns span{font-size:11px}
+#turns .edited{background:#feeadb;color:#893006}
+#turns .fresh{background:var(--teal);color:white}
+#turns .edited.fresh{box-shadow:inset 0 4px #ed9557}
+#startRule{font-size:14px;color:var(--ink)}
+@media(max-width:430px){#turns{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin:20px 0 10px;color:var(--ink)}
 .split>*{min-width:0}
 .split label{margin-top:16px}
@@ -264,7 +302,7 @@ footer p{max-width:110ch}
 #bars i,#bars em{display:block;height:9px;border-radius:0 4px 4px 0;background:#c5d9d4}
 #bars em{background:var(--teal)}
 @media(max-width:900px){.split{grid-template-columns:1fr;gap:20px}}
-@media(max-width:430px){#sessions{padding:12px}#bars>div{grid-template-columns:112px 1fr 65px;gap:4px;font-size:12px}}
+@media(max-width:430px){#fresh,#sessions{padding:12px}#bars>div{grid-template-columns:112px 1fr 65px;gap:4px;font-size:12px}}
 """
 
 SCRIPT = """
@@ -352,6 +390,42 @@ if(packet){
     ["Handoff",packet.handoff],["Draft",packet.draft]].map(([label,pin])=>label+"  "+pin).join(String.fromCharCode(10));
 }
 const sessions=data[0].sessions;
+const fresh=data[0].fresh;
+function showStart(index) {
+  const plan=fresh.plans[index],possible=plan.cost!==null;
+  const strip=get("turns");strip.replaceChildren();
+  for(const t of sessions.turns){
+    const edit=plan.changes.includes(t.position),reset=plan.starts.includes(t.position);
+    const tile=add(strip,"div",null,(edit?"edited ":"")+(reset?"fresh":""));
+    add(tile,"strong",t.position);
+    add(tile,"span",reset?"Start":edit?"Edit":"Same");
+    tile.title=t.repo+(t.phase?" · launch":" · return");
+    tile.setAttribute("aria-label","Turn "+t.position+" · "+tile.title+(edit?" · edit":"")+(reset?" · start fresh":""));
+  }
+  get("startTitle").textContent=possible?(plan.cost?"Start fresh at turn"+(plan.cost===1?" ":"s ")+plan.starts.join(", "):
+    "No new boundary needed"):"Conversation changes alone cannot protect the citations";
+  get("startResult").textContent=possible?"This is the minimum to separate all "+fresh.protect+
+    " citations. Linked claims reached by the selected edits · "+plan.before+" → "+plan.after+".":
+    plan.exposed+" citations still depend on the edited work through other inputs.";
+  get("startCost").textContent=possible?"Adoption reopens "+plan.reopened+" linked claims":"A path that no fresh start can remove";
+  get("startNote").textContent=possible?"Jobs reached · "+plan.jobs+". Linked refutations retaining support · "+plan.supported+" of "+fresh.refuted+
+    ". New decisions still need evidence.":plan.bypass.join(" → ");
+  get("startRule").textContent=plan.rule?"These starts follow one rule. Start fresh when switching from another repository to a supplemental assessment for "+fresh.owner+".":
+    possible?"This proposal describes positions in this history. Check the launch rule before applying it elsewhere.":"All recorded job and return dependencies stay in place.";
+  get("startScope").textContent=fmt(fresh.claims)+" linked claims · "+fresh.incomplete+" incomplete · "+fresh.omitted+
+    " omitted. Every fresh start costs one. This analysis holds the workflow structure fixed and predicts no savings.";
+  get("startPins").textContent=["python3 session_review.py . --fresh "+plan.goal+" --expect "+fresh.parent,
+    "Fresh starts  "+fresh.pin,"Selected comparison  "+plan.digest].join(String.fromCharCode(10));
+}
+if(fresh){
+  const sel=get("editSet");
+  fresh.plans.forEach((p,i)=>{
+    const t=sessions.turns[p.changes[0]-1];
+    add(sel,"option",p.goal==="outside"?"All launches outside "+fresh.owner:p.goal==="all"?"All launches":
+      "Turn "+t.position+" · "+t.repo).value=i;
+  });
+  sel.onchange=()=>showStart(Number(sel.value));showStart(0);
+}
 function showSplit(index) {
   const {policies,turns,before,pin,protect}=sessions;
   const choice=policies[index];
@@ -400,6 +474,7 @@ if(sessions){
 }
 function draw(which,choice,keep=false) {
   get("packet").hidden=!!which||!packet;
+  get("fresh").hidden=!!which||!fresh;
   get("sessions").hidden=!!which||!sessions;
   const previous=keep?selected:null;
   tab=which;section=data[which?1:0];view=which===2?limitView(choice):section.choices[choice];

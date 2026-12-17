@@ -352,6 +352,8 @@ The [factory demonstration](engine/python/factory_review.py) uses the existing c
 Its [private review page](engine/python/factory_page.py) uses the shared offline document renderer to display verified paths, gaps and alternatives.
 The same export pins the publication inventory, session order, candidate effort edits, earlier citation and return positions in `session.json`.
 The [session reader](engine/python/session_review.py) replays the shared comparison and every two-session partition by repository, minimizing exposure within the requested adoption limit and citation constraint.
+For `--fresh`, the reader marks reconstructed conversation roles and checks minimum fresh starts against an independent partition of the original timeline into contiguous segments.
+It compares the returned edit set and both receipts against the selected question. The export saves all questions in `starts.json`.
 The browser filters those checked results. Reconstructing the proposal references from source requires the factory importer.
 The optional `--handoff` export reads separate Git snapshots for the pre-edit review, returned observation and final review.
 The [citation rule](engine/python/citation_handoff.py) drafts receipt substitutions from the earlier questions and returned evidence.

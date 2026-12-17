@@ -658,6 +658,34 @@ A third session allows fifteen groupings. The best of those has 471 edit and cla
 The search gives no price to another session. To test an omission, pass `withhold=["job/" + next(iter(session["citations"].values()))["job"]]` to `partition`.
 The missing retry prevents any design from passing the completeness check.
 
+### Drop context only when needed
+
+Open **Where would a fresh conversation protect these citations?** in the offline review.
+Select one effort edit, all twelve or the ten outside Pulsar.
+This asks for the fewest places to discard the immediately previous context, with every job, return and other input left intact.
+A fresh start never reconnects to an earlier turn. To try resuming an earlier conversation, use the two-session comparison.
+
+Use the same session pin and files as for [the repository splits](#compare-the-factory-policies).
+Include `starts.json` to compare the entire saved study as well. An older export without it can still generate these comparisons.
+
+```sh
+python3 session_review.py . --expect "$pin" --fresh outside --save starts-outside.json
+python3 session_review.py . --expect "$pin" --fresh outside --check starts-outside.json
+python3 session_review.py . --expect "$pin" --fresh 17
+python3 session_review.py . --expect "$pin" --fresh 11
+```
+
+For the ten outside launches, starting fresh at 11, 15 and 18 suffices.
+The same three boundaries result from checking the previous repository, the current repository and the current case path.
+Start fresh on entering a supplemental Pulsar assessment from another repository.
+The rule fits these recorded launches. Its inputs and the quality of the decisions after a reset still need checking on new work.
+
+Selecting only 17 needs just one fresh start. Selecting 11 is impossible because the changed turn also requested a worker result.
+Use `--fresh all` to see why protecting against every launch fails too.
+Every answer includes a check by separately grouping the original timeline into contiguous conversations.
+The selected receipt binds the entire study, the requested edits, protection set and both comparisons.
+It also covers infeasibility. A missing observation cannot be recovered by starting fresh.
+
 ### Draft the citations with the final review held back
 
 To include the historical files, add `--handoff` to the factory export. This needs the local Git objects.

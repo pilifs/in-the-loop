@@ -194,7 +194,7 @@ def check_context(binary, directory, parent, a, b, c, mixed, file, trial):
 def check_sessions(binary):
     from pathlib import Path
     from tempfile import TemporaryDirectory
-    from session_review import alternatives, best, compare, digest, encode, replay
+    from session_review import alternatives, best, compare, digest, encode, fresh, replay, select_fresh
 
     assert len(list(alternatives("abcdef"))) == 31
     def turn(i, key, run, repo, **kwargs):
@@ -225,6 +225,19 @@ def check_sessions(binary):
         def check():
             return replay(folder, expected=digest(raw), binary=binary)[1]
         assert best(check())["affected"] == [1, 0]
+        starts = fresh(h, session, binary=binary)
+        isolated = select_fresh(starts, "outside")
+        assert isolated["starts"] == [4] and isolated["cost"] == 1
+        assert isolated["before"] == isolated["reopened"] == 1 and isolated["after"] == 0
+        assert not isolated["rule"]
+        assert select_fresh(starts, "1")["bypass"] == ["a", "job/first", "resume", "job/retry", "cite"]
+        assert select_fresh(starts, "all")["cost"] is None
+        refused(lambda: select_fresh(starts, "2"))
+        used = fresh(h, dict(session, keep=["cite"]), binary=binary)
+        assert select_fresh(used, "3")["bypass"] == ["b", "cite"]
+        updated = [dict(t, case=t["case"] + "/assessments/a") if t["run"] == "A" else t for t in turns]
+        marked = fresh(h, dict(session, turns=updated), binary=binary)
+        assert select_fresh(marked, "outside")["rule"]
         assert best(study, limit=0) is None
         assert best(compare(h, dict(session, keep=["cite"]))) is None
         refused(lambda: compare(h, dict(session, citations={})))

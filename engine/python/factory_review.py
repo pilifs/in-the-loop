@@ -12,6 +12,7 @@ from time import perf_counter
 import sys
 
 from itl import Claim, History, Node
+import session_review
 
 TOOLS = Path(__file__).resolve().parents[2] / "llm-dlc/tools"
 sys.path.insert(0, str(TOOLS))
@@ -57,7 +58,6 @@ def compare(history, report):
 def sessions(h, report, result, keys, proof):
     """Bind the chronological session, coincident inputs and all applicable effort edits."""
     from loop_review import phase_replay
-    import session_review
     generation = {"phase/" + row["run"]: "phase/" + previous
                   for row, previous in phase_replay.chains(proof["launches"]) if previous}
     turns, keep = [], []
@@ -186,8 +186,10 @@ def publication(*, page=False, include_handoff=False):
             view = factory_page.section(history, [factory_page.snapshot("Shared conversation", result)],
                                         report, retained=counts.pop())
             view["sessions"] = factory_page.sessions(session, study)
+            starts = session_review.fresh(history, session)
+            view["fresh"] = factory_page.starts(starts)
             evidence = {"publication.json": history.export(), "session.json": encode(session),
-                        "partitions.json": encode(study)}
+                        "partitions.json": encode(study), "starts.json": encode(starts)}
             if include_handoff:
                 extra, pins, size = handoff(session, history)
                 evidence.update(extra)

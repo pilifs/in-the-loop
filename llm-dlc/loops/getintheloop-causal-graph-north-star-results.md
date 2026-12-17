@@ -713,3 +713,50 @@ An independent reverse traversal checked all 2,487,156 memberships across 203 pa
 Withholding the retry leaves the nine links incomplete. Protecting against position 11 itself is infeasible.
 One unavoidable path passes through the earlier Pulsar job, the return on leg 2 and the replacement job.
 No rearrangement of conversation edges removes those worker inputs.
+
+## What if each review can start fresh?
+
+On the [same pinned conversation](../../engine/python/README.md#drop-context-only-when-needed), allow a turn to discard its previous conversation without resuming any earlier one.
+Every start costs one. Explicit worker and return dependencies remain in the graph.
+Protect the nine Pulsar citations from all ten non-Pulsar effort edits at once.
+
+**The unique minimum is three fresh starts.** The same rule identifies all three before reading any result.
+Start fresh when crossing from another repository into a supplemental Pulsar assessment.
+Turn 11 launches the assessment after Commons Pool. Turn 15 receives the first result after Vert.x. Turn 18 receives the retry after Resilience4j.
+Each cut is necessary. Undoing any one of the three exposes all nine citations again.
+
+| Protected against | Minimum starts | Where | Linked claims reopened by adoption | Jobs reached by adoption |
+|---|---:|---|---:|---:|
+| Resilience4j at 17 | 1 | 18 | 9 | 0 |
+| All ten outside launches | 3 | 11, 15, 18 | 98 | 8 |
+| Pulsar at 11 | Infeasible | Worker requests still depend on the launch | — | — |
+
+For the three-start proposal, all six linked refutations retain historical support.
+The union of claims reached by the ten edits drops from 168 to 159.
+Across all twelve individual launches, edit and claim pairs drop from 1,242 to 765.
+The feasible two-session split by repository had 904 pairs and reopened 168 claims.
+The three fresh starts make four contiguous conversations and discard some previously available context.
+No cost of that loss or quality of a new answer is known.
+Of 1,281 claims, the same 1,021 are linked, 41 of them incomplete, and 260 remain unlinked.
+
+An independent traversal represented each of the 131,072 assignments to the 17 conversation links by a bit.
+It propagated these sets through the original publication inventory with all ten edits held fixed.
+Exactly 16,384 assignments separated the protected inputs. Every successful assignment removed the three links above.
+A separate propagation from each launch checked the pair counts.
+The offline reader checks the graph minimum, then replays the resulting segments against the original inventory.
+The Rust and Python factory readers produced identical exports. The SHA-256 of `starts.json` was
+`9019c5dc9dd7025fdf008e6abb8ac4dbd0d30afd316f20a391db396eae8e2773`.
+
+## A live file handoff on another workflow
+
+The [local recorder](../../engine/cli/README.md#what-if-we-started-a-separate-conversation) captured six commands over the Commons Lang and Commons CSV example catalogs.
+A review combined both queries in a notebook. A Lang draft used the shared notebook and the original Lang query.
+One checker read only the draft. A joint report also read the notebook.
+Changing the CSV query reached five outcomes. Starting fresh for the draft isolated the checker and reopened three historical outcomes at adoption.
+The joint report had a surviving file path even after every allowed split.
+
+A seventh command made the draft independently from the Lang query alone.
+All 197 bytes matched, including the missing fix status on one of six parent refutations.
+Only the checker regained support. Limiting the Lang query to three examples in an eighth command dropped the missing status along with two other rows.
+The ninth command drafted 104 bytes and restored nothing.
+These are observations of catalog files and command results. No verifier ran or changed the status of an example.
