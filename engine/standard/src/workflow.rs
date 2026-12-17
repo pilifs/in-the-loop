@@ -7,7 +7,7 @@ use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
 mod fresh;
-pub use fresh::FreshStart;
+pub use fresh::{FreshInputs, FreshStart};
 mod pick;
 pub use pick::{Pick, Visible};
 
@@ -15,6 +15,7 @@ const CONTEXT: u32 = 0x49544c01;
 const BYTES: u32 = 0x49544c02;
 const OUTPUT: u32 = 0x49544c03;
 const CONTINUATION: u32 = 0x49544c07;
+const REQUEST: u32 = 0x49544c08;
 
 fn key(parent: Id, pin: Option<[u8; 32]>) -> [u8; 32] {
     let mut data = b"itl-consumes/v1\0".to_vec();
@@ -59,6 +60,12 @@ pub fn output(id: Id, invocation: Id, bytes: [u8; 32]) -> Record {
     extension(id, OUTPUT, invocation, bytes)
 }
 
+/// Bind a separately retained experiment request to this start. The
+/// commitment alone neither authorizes execution nor attests to success.
+pub fn request(id: Id, invocation: Id, digest: [u8; 32]) -> Record {
+    extension(id, REQUEST, invocation, digest)
+}
+
 #[derive(Debug, Eq, PartialEq, Serialize)]
 pub struct Step {
     /// Handle of the start or pick. Only invocations have a session.
@@ -67,6 +74,8 @@ pub struct Step {
     /// Prelaunch observation. Keep instruction hashes out of workflow exports.
     #[serde(skip)]
     pub instructions: Option<[u8; 32]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub request: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pick: Option<Pick>,
     #[serde(skip)]
@@ -168,7 +177,8 @@ impl Workflow {
                     Fact::Started { session, instructions, .. } => {
                         started.insert(row.id);
                         ids.insert(row.id, steps.len());
-                        steps.push(Step { invocation: row.id, session: Some(session), instructions, pick: None, finished: None,
+                        steps.push(Step { invocation: row.id, session: Some(session), instructions, request: None,
+                                          pick: None, finished: None,
                                           context: vec![], conversation: None, inputs: vec![],
                                           output: None, outcome: None, gap: false });
                     }
@@ -179,6 +189,14 @@ impl Workflow {
                         step.finished = Some(group as u64);
                     }
                     Fact::Gap { invocation } => steps[ids[&invocation]].gap = true,
+                    Fact::Extension { topic: REQUEST, cause, sha256 } => {
+                        if !started.contains(&cause) {
+                            return Err("experiment request must accompany a start");
+                        }
+                        let step = &mut steps[ids[&cause]];
+                        if step.request.is_some() { return Err("expected one request per start"); }
+                        step.request = Some(sha256.iter().map(|b| format!("{b:02x}")).collect());
+                    }
                     Fact::Extension { topic: OUTPUT, cause, sha256 } => {
                         if !finished.contains(&cause) {
                             return Err("output must accompany a completion");
@@ -290,14 +308,36 @@ impl Trial {
     pub fn read_many(
         history: &History<Archive>, parent: &str, revision: &str, alternatives: &[Id],
     ) -> Result<Self, &'static str> {
+        TrialWindow::read(history, parent, revision)?.select(alternatives)
+    }
+}
+
+/// A checked pair of prefixes. Inspect available attempts before selecting
+/// their evidence, without projecting either prefix a second time.
+pub struct TrialWindow {
+    parent: Workflow,
+    later: Workflow,
+}
+
+impl TrialWindow {
+    pub fn read(history: &History<Archive>, parent: &str, revision: &str) -> Result<Self, &'static str> {
+        let start = boundary(history, parent)?;
+        let end = boundary(history, revision)?;
+        if start > end { return Err("status head precedes the parent"); }
+        Ok(Self { parent: Workflow::through(history, start, parent)?,
+                  later: Workflow::through(history, end, revision)? })
+    }
+
+    pub fn parent(&self) -> &Workflow { &self.parent }
+    pub fn later(&self) -> &Workflow { &self.later }
+    pub fn into_parent(self) -> Workflow { self.parent }
+
+    pub fn select(self, alternatives: &[Id]) -> Result<Trial, &'static str> {
+        let Self { parent, later } = self;
+        if parent.revision == later.revision { return Err("expected an earlier parent head"); }
         let (&alternative, additional) = alternatives.split_first().ok_or("select at least one alternative")?;
         let mut wanted: BTreeSet<_> = alternatives.iter().copied().collect();
         if wanted.len() != alternatives.len() { return Err("repeated alternative"); }
-        let start = boundary(history, parent)?;
-        let end = boundary(history, revision)?;
-        if start >= end { return Err("expected an earlier parent head"); }
-        let parent = Workflow::through(history, start, parent)?;
-        let later = Workflow::through(history, end, revision)?;
         // Invocation order is start order. Completions and gaps may have
         // changed old rows. Never graft one of those changes onto the parent.
         let n = parent.steps.len();
@@ -311,12 +351,24 @@ impl Trial {
             }
         }
         let mut evidence = Vec::new();
+        let earlier: BTreeMap<_, _> = parent.steps.iter().map(|s| (s.invocation, s)).collect();
         let starts = later.steps[n..].iter().filter(|s| s.pick.is_none()).count();
         // A prerequisite was recorded before its consumer started. A single
         // backward pass visits the whole selected suffix, in dependency order.
         for step in later.steps.into_iter().skip(n).rev() {
             if wanted.remove(&step.invocation) {
-                wanted.extend(step.context.iter().chain(&step.inputs).copied());
+                if let Some(pick) = &step.pick {
+                    // A still-pending parent candidate contributes only
+                    // its start. Do not require (or import) a later finish.
+                    // Another dependency can still require that receipt.
+                    for c in &pick.candidates {
+                        if c.outcome.is_none() && earlier.get(&c.invocation)
+                            .is_some_and(|s| s.outcome.is_none() && s.gap == c.gap) { continue; }
+                        wanted.insert(c.invocation);
+                    }
+                } else {
+                    wanted.extend(step.context.iter().chain(&step.inputs).copied());
+                }
                 evidence.push(step);
             }
         }
@@ -328,9 +380,9 @@ impl Trial {
         }
         evidence.reverse();
         let arrivals = evidence.iter().filter_map(|s| s.pick.as_ref())
-            .flat_map(|p| p.candidates.iter()).filter(|c| c.outcome.is_none())
+            .flat_map(|p| p.candidates.iter()).filter(|c| c.outcome.is_none() && !earlier.contains_key(&c.invocation))
             .filter_map(|c| later.arrivals.get(&c.invocation).map(|&a| (c.invocation, a))).collect();
-        Ok(Self {
+        Ok(Trial {
             excluded_starts: starts - evidence.iter().filter(|s| s.pick.is_none()).count(), extra_opaque: later.opaque - parent.opaque,
             parent, revision: later.revision, alternative, additional: additional.to_vec(), evidence, arrivals, updated,
         })

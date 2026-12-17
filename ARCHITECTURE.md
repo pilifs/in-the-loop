@@ -283,7 +283,7 @@ An optional `--at HEAD` requires an exact current head. The store verifies the c
 The [local adapters](engine/adapters/README.md) read Git or saved jj revisions and forward explicitly launched commands.
 The [harness](engine/cli/src/capture.rs) records start and outcome separately and by default runs the foreground command even when recording fails.
 `itl id` supplies a fresh candidate handle. With `run --once ID`, the local writer checks for prior use and commits a new start under the same lock before launch.
-A prior reservation or uncertain commit blocks this launch. Recovery never dispatches the child. The completion must match the original start and stream.
+A prior reservation or uncertain commit blocks this launch. Recovery never dispatches the child. The completion must find the full committed start group on the original stream, including every dependency.
 This applies to one intact local history. Reconciliation of external effects remains the destination's responsibility.
 The [standard library](engine/standard/README.md) owns v1 observations, duplicate and conflict handling, and causal references.
 The [workflow projection](engine/standard/src/workflow.rs) resolves explicit context and file dependencies from the same journal groups as the observed starts and finishes.
@@ -365,6 +365,18 @@ The v2 fresh export compares declarations with the additional required file IDs.
 The focused CLI counts available file handoffs in batches of 64 starts, retaining one example per turn.
 The CLI impact comparison with `--handoff TURN PRODUCER` also checks file ancestry and availability under the supplied edits and starts.
 The v2 fresh review receipt binds the same handoffs to the new evidence. Unchanged questions retain their v1 identities.
+For `impact --prepare FILE` and Python's `Isolation.prepare`, the [experiment request](engine/cli/src/impact/request.rs) binds a parent head, edit IDs, protections, priced offers, handoffs and attempt IDs in canonical JSON.
+Python's `History.request` replays the proposal against a separate pin. `FreshRequest.command` constructs arguments for a worker-selected command.
+For `run --request FILE SHA256 --once ID` the harness repeats the minimum and handoff checks under the writer lock.
+It requires matching dependencies and instruction observations, a new session and a previously absent path for any output.
+The standard projection keeps the request commitment in the start group. Marked steps select workflow v5, trial v6 and fresh export v3.
+`impact --request FILE SHA256 --status` reports reservations and outstanding prerequisite IDs at the selected boundary.
+The [trial window](engine/standard/src/workflow.rs) keeps both verified prefixes available for selecting recorded attempts.
+Status also computes interim support under the full proposed edit and adoption. Conflicting attempts suppress this comparison.
+Python's `FreshRequest.progress` checks the interim result against independent replay at that same boundary.
+Its v1 progress receipt binds the request, head, outstanding and unconfirmed turns, recorded attempts and both comparisons.
+The full comparison and Python's `FreshRequest.check` require the request commitment on every selected attempt.
+The v3 fresh review receipt includes each observed request pin. Neither a proposal nor a recorded start authorizes a command.
 The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.
 Its [private review page](engine/python/factory_page.py) uses the shared offline document renderer to display verified paths, gaps and alternatives.
 The same export pins the publication inventory, session order, candidate effort edits, earlier citation and return positions in `session.json`.

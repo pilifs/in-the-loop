@@ -9,6 +9,8 @@ use std::collections::BTreeMap;
 pub struct FreshStart {
     pub turn: Id,
     pub attempt: Id,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub request: Option<String>,
     pub previous: Id,
     pub continued_from: Option<Id>,
     pub missing_uses: Vec<Id>,
@@ -52,6 +54,31 @@ fn uses(step: &Step) -> impl Iterator<Item = Id> + '_ {
     step.context.iter().copied().filter(|&id| !step.conversation.is_some_and(|c| c.previous == id && !c.also_used))
 }
 
+/// The declarations to retain on a new start. Both vectors preserve
+/// multiplicity. Additional files are already included in inputs.
+#[derive(Debug, Serialize)]
+pub struct FreshInputs {
+    pub previous: Id,
+    pub uses: Vec<Id>,
+    pub inputs: Vec<Id>,
+}
+
+impl Step {
+    /// Use the same redirection before launch and when checking a return.
+    /// The caller checks the extra files' availability and ancestry.
+    pub fn fresh_inputs(&self, replacements: &BTreeMap<Id, Id>, handoffs: &[Id]) -> Result<FreshInputs, &'static str> {
+        let previous = self.conversation.filter(|c| !c.also_used)
+            .ok_or("expected a conversation link without a separate use of the previous result")?.previous;
+        let remap = |id| replacements.get(&id).copied().unwrap_or(id);
+        let mut files: std::collections::BTreeSet<_> = self.inputs.iter().copied().collect();
+        if handoffs.iter().any(|id| replacements.contains_key(id) || !files.insert(*id)) {
+            return Err("each handoff needs a distinct additional file from the parent");
+        }
+        Ok(FreshInputs { previous, uses: uses(self).map(remap).collect(),
+            inputs: self.inputs.iter().copied().map(remap).chain(handoffs.iter().copied()).collect() })
+    }
+}
+
 impl Trial {
     /// Remove exactly one separable conversation input per turn. If two
     /// turns are retried together, the later one must use the new attempt
@@ -81,26 +108,21 @@ impl Trial {
         if replacements.len() != pairs.len() || attempts != roots {
             return Err("supply one distinct new invocation per fresh start");
         }
-        let remap = |id| replacements.get(&id).copied().unwrap_or(id);
         let later: BTreeMap<_, _> = self.evidence.iter().map(|s| (s.invocation, s)).collect();
         let mut rows = vec![];
         for old in &self.parent.steps {
             let turn = old.invocation;
             let Some(&attempt) = replacements.get(&turn) else { continue };
-            let previous = old.conversation.filter(|c| !c.also_used)
-                .ok_or("expected a conversation link without a separate use of the previous result")?.previous;
             let new = later.get(&attempt).filter(|s| s.pick.is_none()).ok_or("expected a new invocation, not a pick")?;
             let continued_from = new.conversation.map(|c| c.previous);
-            let (missing_uses, added_uses) = difference(uses(old).map(remap), uses(new));
             let mut handoffs = expected.remove(&turn).unwrap_or_default();
             handoffs.sort_unstable();
-            if handoffs.windows(2).any(|p| p[0] == p[1]) || handoffs.iter().any(|id|
-                old.inputs.contains(id) || replacements.contains_key(id) || !files.contains(id))
-            {
+            if handoffs.iter().any(|id| !files.contains(id)) {
                 return Err("each handoff needs a distinct additional file from the parent");
             }
-            let inputs = old.inputs.iter().copied().map(remap).chain(handoffs.iter().copied());
-            let (missing_inputs, added_inputs) = difference(inputs, new.inputs.iter().copied());
+            let FreshInputs { previous, uses: context, inputs } = old.fresh_inputs(&replacements, &handoffs)?;
+            let (missing_uses, added_uses) = difference(context.into_iter(), uses(new));
+            let (missing_inputs, added_inputs) = difference(inputs.into_iter(), new.inputs.iter().copied());
             let instructions = compare(old.instructions, new.instructions);
             let declarations = if old.gap || new.gap || !old.can_continue() || !new.can_continue() {
                 "unknown"
@@ -112,7 +134,8 @@ impl Trial {
                 "match"
             };
             rows.push(FreshStart {
-                turn, attempt, previous, continued_from, missing_uses, added_uses, handoffs, missing_inputs, added_inputs,
+                turn, attempt, request: new.request.clone(), previous, continued_from,
+                missing_uses, added_uses, handoffs, missing_inputs, added_inputs,
                 instructions, output: compare(old.output, new.output), original_outcome: old.outcome,
                 outcome: new.outcome, declarations,
             });

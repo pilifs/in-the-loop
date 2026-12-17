@@ -1,6 +1,6 @@
 //! Ordinary capture allows launch on recorder failure. A one-use ID or
 //! an explicit continuation requires a committed start before launch.
-use crate::{observed, Result};
+use crate::{impact::request::Request, observed, Result};
 use itl_local::{fresh, Store};
 use itl_adapters::{git, harness};
 use itl_engine::sha256;
@@ -14,6 +14,7 @@ use std::{
 #[derive(Default)]
 struct Options {
     once: Option<Id>,
+    request: Option<Request>,
     agent: Option<Id>,
     session: Option<Id>,
     instructions: Option<PathBuf>,
@@ -22,20 +23,26 @@ struct Options {
     output: Option<PathBuf>,
 }
 
+pub(crate) const LIMIT: u64 = 1024 * 1024;
+
 pub(crate) fn fingerprint(path: &Path) -> Result<[u8; 32]> {
-    const LIMIT: u64 = 1024 * 1024;
+    Ok(sha256(&read_file(path)?))
+}
+
+pub(crate) fn read_file(path: &Path) -> Result<Vec<u8>> {
     let file = File::options().read(true).custom_flags(libc::O_NONBLOCK | libc::O_NOFOLLOW).open(path)?;
     if !file.metadata()?.is_file() { return Err("expected a regular file".into()); }
     let mut bytes = Vec::new();
     file.take(LIMIT + 1).read_to_end(&mut bytes)?;
     if bytes.len() as u64 > LIMIT { return Err("file exceeds 1 MiB".into()); }
-    Ok(sha256(&bytes))
+    Ok(bytes)
 }
 
 struct Capture {
     root: PathBuf,
     stream: PathBuf,
-    start: Record,
+    invocation: Id,
+    started: itl_engine::journal::Head,
     output: Option<PathBuf>,
 }
 
@@ -44,19 +51,7 @@ impl Capture {
         let root = git::root(&env::current_dir()?)?;
         let at_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?;
         let head = git::resolve(&root, "HEAD").ok();
-        let mut gap = false;
-        let instructions = match options.instructions {
-            None => None,
-            Some(path) => match fingerprint(&path) {
-                Ok(value) => Some(value),
-                Err(_) => {
-                    let _ = writeln!(std::io::stderr(), "itl: capture gap, instruction fingerprint unavailable");
-                    gap = true;
-                    None
-                }
-            },
-        };
-        let declared = !options.dependencies.is_empty() || options.context_from.is_some();
+        let declared = !options.dependencies.is_empty() || options.context_from.is_some() || options.request.is_some();
         let (store, archive) = if !declared {
             (Store::writer(&root)?, None)
         } else {
@@ -72,6 +67,18 @@ impl Capture {
             let gap = if previous.gap { " with a capture gap" } else { "" };
             return Err(format!("invocation {invocation} already recorded ({outcome}{gap}), see itl replay").into());
         }
+        let mut gap = false;
+        let instructions = match options.instructions {
+            None => None,
+            Some(path) => match fingerprint(&path) {
+                Ok(value) => Some(value),
+                Err(_) => {
+                    let _ = writeln!(std::io::stderr(), "itl: capture gap, instruction fingerprint unavailable");
+                    gap = true;
+                    None
+                }
+            },
+        };
         let mut rows = vec![];
         let (session, agent) = if let Some(session) = options.session {
             let agent = store.view().session(session).ok_or("unknown session")?;
@@ -85,9 +92,18 @@ impl Capture {
         };
         let base = head.map(|c| observed(&store, &mut rows, c, Source::Git)).transpose()?;
         let start = Record::new(invocation, Source::Harness, Fact::Started { session, at_ms, base, instructions });
-        rows.push(start.clone());
+        rows.push(start);
+        let guarded = options.request.is_some();
         if declared {
-            let prior = archive.map(|h| workflow::Workflow::read(&h)).transpose()?;
+            let prior = archive.as_ref().map(workflow::Workflow::read).transpose()?;
+            if let Some(request) = options.request {
+                let digest = request.guard(
+                    archive.as_ref().ok_or("no local history for this request")?,
+                    prior.as_ref().ok_or("no parent workflow")?, invocation,
+                    instructions, &options.dependencies, options.output.as_deref(),
+                )?;
+                rows.push(workflow::request(fresh()?, invocation, digest));
+            }
             if let Some(id) = options.context_from {
                 if !prior.as_ref().is_some_and(|w| w.steps.iter().any(|s| s.invocation == id && s.can_continue())) {
                     return Err(format!("expected an earlier exit or signal for --context-from {id}").into());
@@ -115,17 +131,18 @@ impl Capture {
                 rows.push(workflow::consumes(fresh()?, invocation, parent, bytes));
             }
         }
+        if gap && guarded { return Err("required experiment observation unavailable".into()); }
         if gap {
             rows.push(Record::new(fresh()?, Source::Harness, Fact::Gap { invocation }));
         }
         let stream = store.path().to_path_buf();
-        store.append(rows)?;
+        let started = store.append_with_head(rows)?;
         let _ = writeln!(std::io::stderr(), "itl: session {session}  invocation {invocation}  agent {}", agent.id);
-        Ok(Self { root, stream, start, output: options.output })
+        Ok(Self { root, stream, invocation, started, output: options.output })
     }
 
     fn finish(self, outcome: Outcome) -> Result<()> {
-        let invocation = self.start.id;
+        let invocation = self.invocation;
         let mut rows = vec![Record::new(fresh()?, Source::Harness, Fact::Finished { invocation, outcome })];
         if let (Some(path), Outcome::Exit(0)) = (self.output, outcome) {
             match fingerprint(&path) {
@@ -136,10 +153,12 @@ impl Capture {
                 }
             }
         }
-        // A worktree can be replaced while the child is running. A caller
-        // can then use the same ID on a different history at the same path.
-        let store = Store::writer(&self.root)?;
-        if store.path() != self.stream || store.view().record(invocation) != Some(&self.start) {
+        // A restored stream can repeat the start row with different input
+        // declarations. Accept intervening appends only on our own prefix.
+        let (store, history) = Store::writer_with_history(&self.root)?;
+        if store.path() != self.stream || !history.is_some_and(|h|
+            h.groups().any(|(_, group)| group.head() == &self.started))
+        {
             return Err("the original start is unavailable in this history".into());
         }
         store.append(rows)
@@ -155,6 +174,10 @@ pub fn run(args: &[OsString]) -> Result<i32> {
         if key == "--" { break; }
         let value = iter.next().ok_or(usage)?;
         match key.to_str() {
+            Some("--request") if options.request.is_none() => {
+                let pin = iter.next().and_then(|v| v.to_str()).ok_or("expected --request FILE SHA256")?;
+                options.request = Some(Request::read(value.as_ref(), pin)?);
+            }
             Some("--once") if options.once.is_none() =>
                 options.once = Some(value.to_str().ok_or(usage)?.parse()?),
             Some("--instructions") if options.instructions.is_none() => options.instructions = Some(value.into()),
@@ -171,6 +194,9 @@ pub fn run(args: &[OsString]) -> Result<i32> {
                 options.agent = Some(value.to_str().ok_or(usage)?.parse()?),
             _ => return Err(usage.into()),
         }
+    }
+    if options.request.is_some() && (options.once.is_none() || options.context_from.is_some() || options.session.is_some()) {
+        return Err("--request requires --once and a new session without --context-from".into());
     }
     let program = iter.next().ok_or(usage)?;
     let client = match harness::kind(program) {

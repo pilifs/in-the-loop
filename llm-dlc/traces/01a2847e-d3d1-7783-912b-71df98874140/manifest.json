@@ -12,28 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T20:31:29.032Z",
-  "duration_seconds": 20254,
+  "ended": "2026-12-17T20:57:40.228Z",
+  "duration_seconds": 21826,
   "stats": {
-    "turns": 10,
-    "api_calls": 1593,
-    "tool_calls": 2853,
-    "tool_errors": 25,
-    "compactions": 9,
+    "turns": 11,
+    "api_calls": 1715,
+    "tool_calls": 3067,
+    "tool_errors": 27,
+    "compactions": 10,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 2817834,
-      "output_tokens": 689808,
-      "cache_read_input_tokens": 303348882,
+      "input_tokens": 3073200,
+      "output_tokens": 745742,
+      "cache_read_input_tokens": 323913964,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1471,
-    "Bash": 1277,
-    "apply_patch": 61,
-    "spawn_agent": 29,
-    "followup_task": 15
+    "exec": 1575,
+    "Bash": 1374,
+    "apply_patch": 66,
+    "spawn_agent": 33,
+    "followup_task": 17,
+    "send_message": 2
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -62,7 +63,9 @@
     "engine/src/dependencies/partition.rs",
     "engine/standard/README.md",
     "engine/standard/src/workflow.rs",
+    "engine/standard/src/workflow/fresh.rs",
     "engine/standard/src/workflow/pick.rs",
+    "engine/standard/tests/observations.rs",
     "engine/tests/consequences.rs",
     "llm-dlc/tools/loop.py",
     "llm-dlc/tools/loop_review/assessment.py",
@@ -199,24 +202,38 @@
     {
       "index": 9,
       "started": "2026-12-17T20:09:41.697Z",
-      "ended": "2026-12-17T20:31:29.032Z",
+      "ended": "2026-12-17T20:34:20.512Z",
       "turns": 1,
-      "api_calls": 106,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 218582,
-        "output_tokens": 48317,
-        "cache_read_input_tokens": 15719990,
+        "input_tokens": 220447,
+        "output_tokens": 52961,
+        "cache_read_input_tokens": 16389461,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 222522
+      "peak_context_tokens": 224336
+    },
+    {
+      "index": 10,
+      "started": "2026-12-17T20:34:20.518Z",
+      "ended": "2026-12-17T20:57:40.228Z",
+      "turns": 1,
+      "api_calls": 119,
+      "usage": {
+        "input_tokens": 253501,
+        "output_tokens": 51290,
+        "cache_read_input_tokens": 19895611,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 254908
     }
   ],
   "log": {
-    "sha256": "d571eda2819f459bbc1d413df9fbb1ce7f9e3dfe191810c3f5687934c8d331d1",
-    "bytes": 22329540,
-    "lines": 13045,
+    "sha256": "46ad8befbd263fecdd063bcb8b9beb01f3a24052d56b48b90fc51f1631aca4de",
+    "bytes": 24253856,
+    "lines": 14032,
     "gzip_bytes": null,
-    "cutId": "b48f131108314565065ef78da45a3c8d80b2fcf91c7e3a908981285ef4068d41",
+    "cutId": "47a16938d000aa40acb31ac97b4d4eeb2abab6e622d968b5e98b4f6364d8ce9b",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -597,6 +614,38 @@
       "summary": "Carry stable evidence across fresh conversation starts",
       "body": "Show files that can cross a split without reintroducing the edit. Bind the selected producers to the proposal and compare the observed inputs and results at a later journal head. Two confirmed Maven drafts restored both file checks when editing the review, while changing the underlying measurement prevented one transfer. All 507 selected tests and 17 CLI tests without default features passed. The two readers agreed across 70 fresh starts and 157 additional inputs.",
       "log_sha256": "d571eda2819f459bbc1d413df9fbb1ce7f9e3dfe191810c3f5687934c8d331d1"
+    },
+    {
+      "change_id": "xkknwqppmtvnmslnnorqkxlrltsktrot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require the original start group before recording a completion",
+      "body": "Keep the head of the committed launch and require that boundary in the same stream on return. A restored journal with the identical start row and an omitted dependency now leaves completion unconfirmed. Intervening commands can still finish on the original line. The changed selection passed 212 tests including the restored journal regression and concurrent launches. Test inventory lint passed.",
+      "log_sha256": "35e50e566fbd57e939664292100382b3810a6c596ce3763fd12e1f6ea5377267"
+    },
+    {
+      "change_id": "rwwrsvrwnkqlskpvmzyouwnuyltwnwqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a pending candidate's later result outside a pinned trial",
+      "body": "A choice made while a parent candidate was still pending depends on its start. Keep the parent gap and exclude the later arrival when attaching that choice. Another selected use that requires the result still blocks attachment. Verified both orders of the joint selection, checked identical Python nodes before and after a live overlapping command exited, and passed 212 changed tests.",
+      "log_sha256": "86868c78162db0c668ad20054945ddfb5aba3891960f4bf096703ac92c456af2"
+    },
+    {
+      "change_id": "roxolsoztovwrnsryslxmloulsokrnmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind fresh experiments to their declared inputs before launch",
+      "body": "Prepare a canonical request from the CLI or Python and carry its pin through the start group and offline comparison. The recording guard replays the priced minimum, checks declared inputs, instructions, handoffs and prior attempts, and requires a new path for a planned output. Workers choose commands separately. Progress identifies conflicting IDs and uncertain launches. Existing histories retain their original export and receipt formats.",
+      "log_sha256": "88f496e93e3345f00e514a3fe03c314203b6cc875b7fb1865f7b597c4488851c"
+    },
+    {
+      "change_id": "yrqwsxlwounurytxtzzrrmnorktupmtu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Review the full change as each experiment returns",
+      "body": "The CLI now shows interim support for the whole proposed split. The Python client independently replays all recorded attempts and checks a separate progress receipt, preserving every outstanding turn, parent gap and unconfirmed launch. The Commons Pool 452 study recovered three checks one at a time and kept the original four decisions open. The installed reader reproduced the earlier Maven controls. Across the guarded launch and progress changes the final selection passed 509 tests with no skips or retries. All 17 CLI adoption tests also passed with optional features disabled. In a separate 19-start overlap exercise 12 callers competed for the same attempt and launched one child. One differing file kept its check and a joint check open.",
+      "log_sha256": "46ad8befbd263fecdd063bcb8b9beb01f3a24052d56b48b90fc51f1631aca4de"
     }
   ],
   "logs": {
@@ -1020,6 +1069,42 @@
       "lines": 13045,
       "gzip_bytes": null,
       "cutId": "b48f131108314565065ef78da45a3c8d80b2fcf91c7e3a908981285ef4068d41",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "35e50e566fbd57e939664292100382b3810a6c596ce3763fd12e1f6ea5377267": {
+      "url": null,
+      "bytes": 23216748,
+      "lines": 13288,
+      "gzip_bytes": null,
+      "cutId": "c6688d615aafa00b1fa9480a2695c55eab1fbae14620fe4498d3a029ac050afd",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "86868c78162db0c668ad20054945ddfb5aba3891960f4bf096703ac92c456af2": {
+      "url": null,
+      "bytes": 23301239,
+      "lines": 13354,
+      "gzip_bytes": null,
+      "cutId": "4cb354c44693a276b8aa36da51cc023013d4f861a9157d6c67c705da36b1a33d",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "88f496e93e3345f00e514a3fe03c314203b6cc875b7fb1865f7b597c4488851c": {
+      "url": null,
+      "bytes": 23880594,
+      "lines": 13741,
+      "gzip_bytes": null,
+      "cutId": "418e9fcdf3fa418e1fc1416086ae98fb27accc67df1c8116fcc27d25442f58e0",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "46ad8befbd263fecdd063bcb8b9beb01f3a24052d56b48b90fc51f1631aca4de": {
+      "url": null,
+      "bytes": 24253856,
+      "lines": 14032,
+      "gzip_bytes": null,
+      "cutId": "47a16938d000aa40acb31ac97b4d4eeb2abab6e622d968b5e98b4f6364d8ce9b",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

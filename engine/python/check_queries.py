@@ -169,6 +169,173 @@ def check_isolation(binary):
         assert hidden.handoffs("new") == ("winner",)
 
 
+def check_request(binary):
+    from pathlib import Path
+    from itl import _encode
+
+    def out(*args):
+        return subprocess.check_output([binary, *args], text=True, stderr=subprocess.PIPE).strip()
+
+    def head():
+        return out("impact", "--head")
+
+    def blocked(args):
+        before = head()
+        process = subprocess.run(args, capture_output=True)
+        assert process.returncode == 2 and not process.stdout and head() == before, process
+        assert not Path("launched").exists()
+        return process.stderr
+
+    def start(*args):
+        k = out("id")
+        out("run", "--once", k, *args, "--", "true")
+        return k
+
+    data = start("--output", "tracked")
+    edit = start("--input", data, "tracked")
+    a = start("--context-from", edit, "--uses", data, "--uses", data,
+              "--instructions", "untracked", "--output", "tracked")
+    b = start("--context-from", edit, "--input", a, "tracked", "--output", "tracked")
+    early = start("--input", a, "tracked")
+    check = start("--input", b, "tracked")
+    gap = start("--input", b, "absent", "--uses", b)
+    parent = head()
+    path = Path("my request")
+    base = [binary, "impact", edit, "--protect", check, "--protect", early, "--prepare", path, "--handoff", a, data, "--json"]
+    info = json.loads(subprocess.check_output(base))
+    blocked(base)  # Never overwrite a file, even with the same proposal.
+    assert info["parent"] == parent == head() and path.stat().st_mode & 0o077 == 0
+    pin = info["request"]
+    x, y = [s["attempt"] for s in info["starts"]]
+    pairs = {a: x, b: y}
+    raw = path.read_bytes()
+    assert b"tracked" not in raw and b"launched" not in raw
+    with History.local(binary=binary, at=parent) as h:
+        request = h.request(raw, expected=pin)
+        plan = h.isolate([edit], preserve=[early, check]).with_inputs({a: [data]})
+        initial, downstream = request.status(path, at=parent)["starts"]
+        unopened = request.progress(path, at=parent)
+        assert unopened.outstanding == (a, b) and not unopened.starts and not unopened.restored
+        assert unopened.before.status(check) == unopened.after.status(check) == "reopened"
+        assert initial["state"] == downstream["state"] == "unrecorded"
+        assert initial["instructions"] and not downstream["instructions"]
+        assert initial["inputs"] == [data] and initial["uses"] == [data, data]
+        assert not initial["waiting_for"] and downstream["waiting_for"] == [x]
+        assert plan.prepare(pairs).pin == pin and request.attempts == pairs
+        assert request.plan.receipt() == plan.receipt()
+        refused(lambda: plan.prepare({a: x, b: x}))
+        refused(lambda: plan.prepare({a: x, b: data}))
+        refused(lambda: h.isolate([edit], preserve=[gap]).prepare())
+        refused(lambda: h.isolate([edit], preserve=[early, check], withhold=[data]).prepare())
+        refused(lambda: h.request(raw + b" ", expected=pin))
+        alternative = h.isolate([edit], preserve=[early, check], costs={a: 4, b: 2}).with_inputs({a: [data]}).prepare(pairs)
+        foreign = Path("different prices")
+        foreign.write_bytes(alternative.receipt())
+        assert alternative.pin != pin
+        child = ["sh", "-c", "touch launched"]
+        def command(**kwargs):
+            return request.command(a, child, request=path, files={data: "tracked"}, **kwargs)
+        full = command(output="new", instructions="untracked")
+        assert full.count("--uses") == 2
+        refused(lambda: request.command(a, child, request=path, output="new"))
+        refused(lambda: request.command(b, "true", request=path, files={a: "new"}, output="other"))
+        blocked(command(output="new"))
+        blocked(command(output="new", instructions="tracked"))
+        blocked(command(output="tracked", instructions="untracked"))
+        Path("dangling").symlink_to("missing")
+        blocked(command(output="dangling", instructions="untracked"))
+        blocked([*full[:-4], "--context-from", edit, *full[-4:]])
+        blocked([*full[:-4], "--session", a, *full[-4:]])
+        for k in ("--once", "--uses", "--input", "--output"):
+            i = full.index(k)
+            blocked(full[:i] + full[i + (3 if k == "--input" else 2):])
+        blocked([v if v != pin else "0" * 64 for v in full])
+        blocked([v if v != "tracked" else "untracked" for v in full])
+        for corrupt in [dict(inputs=[[a, edit]]), dict(attempts=[[a, x]]), dict(costs=[]),
+                        dict(parent="0" * 64), dict(preserve=[data]), dict(program=["true"])]:
+            invalid = _encode(dict(json.loads(raw), **corrupt))
+            bad = sha256(invalid).hexdigest()
+            refused(lambda: h.request(invalid, expected=bad))
+            path.write_bytes(invalid)
+            blocked([bad if v == pin else v for v in full])
+        path.write_bytes(raw)
+        def second(spec, file, argv):
+            return spec.command(b, argv, request=file, files={a: "new"}, output="other")
+        blocked(second(request, path, child))
+        launch = request.command(a, ["cp", "tracked", "new"], request=path, instructions="untracked",
+                                 files={data: "tracked"}, output="new")
+        subprocess.run(launch, check=True)
+        first, last = request.status(path)["starts"]
+        partial = request.progress(path)
+        assert partial.outstanding == (b,) and partial.starts[a].output == "same"
+        assert partial.after.status(check) == "reopened" and partial.restored == (early,)
+        assert request.check_progress(partial.receipt(), path, at=partial.revision).outstanding == (b,)
+        refused(lambda: alternative.progress(foreign))
+        assert first["state"] == "recorded" and first["outcome"] == {"Exit": 0}
+        assert last["state"] == "unrecorded" and not last["waiting_for"]
+        assert alternative.status(foreign)["starts"][0]["state"] == "conflict"
+        assert "--status" in blocked([binary, "impact", "--request", path, pin]).decode()
+        blocked(full)
+        start()  # an unrelated event is allowed
+        blocked(second(alternative, foreign, child))
+        wrong = second(request, path, child)
+        assert x in wrong
+        blocked([a if v == x else "tracked" if v == "new" else v for v in wrong])
+        subprocess.run(second(request, path, ["cp", "new", "other"]), check=True)
+        end = head()
+        result = request.observe(at=end)
+        progress = request.progress(path, at=end)
+        assert progress.restored == result.restored and progress.after.receipt() == result.after.receipt()
+        assert not progress.outstanding and not progress.unconfirmed
+        refused(lambda: request.check(progress.receipt(), at=end))
+        refused(lambda: request.check_progress(partial.receipt(), path, at=end))
+        assert request.progress(path, at=partial.revision).receipt() == partial.receipt()
+        assert result.restored == (early, check) and result.trial.excluded_starts == 1
+        assert all(s.request == pin and s.declarations == "match" for s in result.starts.values())
+        assert json.loads(result.receipt())["schema"] == "itl-fresh-review/v3"
+        assert request.check(result.receipt(), at=end).receipt() == result.receipt()
+        refused(lambda: alternative.observe(at=end))
+        refused(lambda: request.check(result.receipt() + b" ", at=end))
+        blocked([binary, "impact", "--request", foreign, alternative.pin])
+        cli = json.loads(out("impact", "--request", path, pin, "--json", "--at", end))
+        assert cli["trial"]["restored"] == [early, check] and cli["incomplete"] == [gap]
+        assert [row["request"] for row in cli["trial"]["fresh"]] == [pin, pin]
+        assert History.local(binary=binary, at=end).revision == end
+        assert h.trial([x, y], at=end).branch.pin == result.trial.branch.pin
+        # Unmarked attempts, even exact ones, can only answer retrospective questions.
+        legacy = plan.prepare()
+        first = legacy.attempts[a]
+        out("run", "--once", first, "--uses", data, "--uses", data, "--instructions", "untracked",
+            "--input", data, "tracked", "--output", "new", "--", "true")
+        out("run", "--once", legacy.attempts[b], "--input", first, "new", "--output", "other", "--", "true")
+        assert plan.observe(legacy.attempts).restored == (early, check)
+        refused(lambda: legacy.observe())
+        # Exit zero without a promised new file leaves a committed gap.
+        single = h.isolate([edit], preserve=[a]).prepare()
+        path.write_bytes(single.receipt())
+        subprocess.run(single.command(a, ["true"], request=path, output="absent", instructions="untracked"), check=True)
+        missing = single.observe()
+        assert missing.starts[a].declarations == "unknown" and not missing.restored
+        assert single.status(path)["starts"][0]["gap"]
+        late = h.isolate([edit], preserve=[a], costs={a: 3}).prepare()
+        path.write_bytes(late.receipt())
+        cmd = late.command(a, ["sh", "-c", "echo ready; read x; exit 17"], request=path,
+                           instructions="untracked", output="still absent")
+        with subprocess.Popen(cmd, text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as pending:
+            assert pending.stdout.readline().strip() == "ready"
+            middle = head()
+            row, = late.status(path)["starts"]
+            assert row["state"] == "recorded" and row["outcome"] is None
+            inflight = late.progress(path, at=middle)
+            assert inflight.unconfirmed == (a,) and not inflight.outstanding and not inflight.restored
+            assert late.observe(at=middle).starts[a].support == "incomplete evidence"
+            blocked(cmd[:-3] + ["touch", "launched"])
+            pending.communicate("done\n")
+            assert pending.returncode == 17
+        assert late.status(path)["starts"][0]["outcome"] == {"Exit": 17}
+        assert late.status(path, at=middle)["starts"][0] == row
+
+
 def check_fresh(binary, directory, parent, head, edit, data, a, b, first, second, good_a, good_b, diff_b,
                 bad_a, bad_b, stale_b, gap_b, continued, failed, packet, given):
     with History.local(directory, binary=binary, at=parent) as h:
@@ -1202,6 +1369,8 @@ if __name__ == "__main__":
         check_exported_limits(sys.argv[1])
         check_order_inventory(sys.argv[1])
         check_review_files(sys.argv[1])
+    elif sys.argv[1] == "request":
+        check_request(*sys.argv[2:])
     elif sys.argv[1] == "fresh":
         check_fresh(*sys.argv[2:])
     elif sys.argv[1] == "context":

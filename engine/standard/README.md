@@ -84,6 +84,16 @@ Older readers retain the ordinary edge and count the marker as opaque.
 `also_used`, so a proposed split cannot drop both roles. Neither a session ID nor journal adjacency contributes a predecessor.
 A workflow with conversation declarations exports as v4 and a trial with them on either side as v5.
 
+## Bind an experiment at launch
+
+A start can have one extension with topic `0x49544c08` and the SHA-256 of the exact
+[experiment request](../cli/src/impact/request.rs). It must accompany its own start.
+The v1 request is compact JSON with lexicographically sorted fields. The sorted arrays bind
+the attempted replacements, edits, prices, additional files and protected outcomes at one journal head.
+The request contains no paths, programs or permission. Keep the original request and its pin separately.
+The workflow exports the optional `request` as lowercase hex. A marked step selects workflow v5, trial v6
+or fresh comparison v3. Old histories retain their previous formats.
+
 ## Revisit an earlier decision
 
 `Workflow::at` rebuilds the observations visible at a committed group head.
@@ -95,6 +105,8 @@ The CLI uses this rule for `impact --export --since PARENT --replace A --replace
 The v4 export keeps the first root in `alternative` and the rest in `additional`. Single-root formats are unchanged.
 
 The projection reports later updates to previously incomplete invocations separately. A new prerequisite cannot use such an update.
+A later choice that still saw a parent candidate pending can use its start. The trial retains the parent's gap and omits that candidate's eventual arrival.
+If another selected step requires the late completion, the whole trial is refused.
 The projection refuses a later gap on a completed parent invocation.
 The caller still checks independence, missing inputs and output equality before reusing any observation.
 

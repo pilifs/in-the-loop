@@ -13,6 +13,9 @@ mod snapshot;
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
+/// Maximum number of observations in a single local commit.
+pub const MAX_RECORDS: usize = 4096;
+
 /// Allocate a new record or participant ID. Keep it on transport retries.
 pub fn fresh() -> Result<Id> {
     let mut bytes = [0; 16];
@@ -209,13 +212,19 @@ impl Store {
     }
 
     /// Consume the handle even on error. A speculative view never escapes.
-    pub fn append(mut self, rows: Vec<Record>) -> Result<()> {
+    pub fn append(self, rows: Vec<Record>) -> Result<()> {
+        self.append_with_head(rows).map(drop)
+    }
+
+    /// Return the committed group boundary only after clearing the intent.
+    /// Keep it across external work to check the full prefix on return.
+    pub fn append_with_head(mut self, rows: Vec<Record>) -> Result<Head> {
         if !self.writable || self.lock.is_none() { return Err("read-only store".into()); }
         if rows.is_empty() { return Err("no observations to append".into()); }
         let events: Vec<_> = rows.into_iter().map(|input| Event { run: 0, input }).collect();
         // Check the product limit before persisting any intent. Half a v1
         // frame leaves ample room for offsets and up to 4096 unit receipts.
-        if events.len() > 4096 || serde_json::to_vec(&events)?.len() > 8 * 1024 * 1024 {
+        if events.len() > MAX_RECORDS || serde_json::to_vec(&events)?.len() > 8 * 1024 * 1024 {
             return Err("batch exceeds 4096 observations or 8 MiB".into());
         }
         let first = self.count();
@@ -233,7 +242,9 @@ impl Store {
         let intent = Tip { head: writer.head().clone(), pending: events };
         self.save(&intent)?;
         let (writer, _) = writer.commit(first, &intent.pending)?;
-        self.save(&Tip { head: writer.head().clone(), pending: vec![] })
+        let clean = Tip { head: writer.head().clone(), pending: vec![] };
+        self.save(&clean)?;
+        Ok(clean.head)
     }
 }
 

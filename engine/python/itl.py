@@ -374,6 +374,7 @@ class History:
                 raise ValueError("expected the previous turn's completion")
         self._binary = binary
         self._directory = None
+        self._local = False
         self._worker = None
         self._pin = sha256(self.export()).hexdigest()
 
@@ -464,11 +465,13 @@ class History:
     def local(cls, directory=None, *, at=None, binary="itl"):
         """Read a verified local journal. A session alone implies no edge."""
         data = _local(binary, directory, at)
-        if data["schema"] not in ("itl-workflow/v1", "itl-workflow/v2", "itl-workflow/v3", "itl-workflow/v4"):
+        if data["schema"] not in ("itl-workflow/v1", "itl-workflow/v2", "itl-workflow/v3", "itl-workflow/v4",
+                                  "itl-workflow/v5"):
             raise ValueError("unsupported workflow")
         if at is not None and data["workflow"]["revision"] != at:
             raise ValueError("wrong journal revision")
         result = cls._workflow(data["workflow"], binary)
+        result._local = True
         if directory is not None:
             result._directory = Path(directory).absolute()
         return result
@@ -546,7 +549,8 @@ class History:
             raise ValueError("select distinct later observations")
         options = [arg for key in roots for arg in ("--replace", key)]
         data = _local(self._binary, directory, at, "--since", self.revision, *options)
-        if data["schema"] not in ("itl-trial/v1", "itl-trial/v2", "itl-trial/v3", "itl-trial/v4", "itl-trial/v5"):
+        if data["schema"] not in ("itl-trial/v1", "itl-trial/v2", "itl-trial/v3", "itl-trial/v4", "itl-trial/v5",
+                                  "itl-trial/v6"):
             raise ValueError("unsupported trial")
         return self._trial(data["trial"], roots, at)
 
@@ -886,6 +890,28 @@ class History:
         return Isolation(original, keys, offers, cut if plan is not None else (), cost,
                          migration, exposed, bypass)
 
+    def request(self, raw, *, expected):
+        """Check a separately pinned experiment before choosing a command."""
+        if len(raw) > 1024 * 1024 or sha256(raw).hexdigest() != expected:
+            raise ValueError("request exceeds 1 MiB or differs from its expected pin")
+        data = json.loads(raw)
+        if (not isinstance(data, dict) or data.get("schema") != "itl-fresh-request/v1"
+                or data.get("parent") != self.revision):
+            raise ValueError("expected a fresh request at this local journal head")
+        try:
+            plan = self.isolate(data["changed"], preserve=data["preserve"], costs=dict(data["costs"]))
+            if data["inputs"]:
+                handoffs = defaultdict(list)
+                for turn, producer in data["inputs"]:
+                    handoffs[turn].append(producer)
+                plan = plan.with_inputs(handoffs)
+            request = plan.prepare(dict(data["attempts"]))
+        except (KeyError, TypeError) as exc:
+            raise ValueError("invalid fresh request") from exc
+        if request.receipt() != raw:
+            raise ValueError("fresh request differs from replay")
+        return request
+
     def conversation(self, tip):
         """Return the declared lineage to this turn, oldest first."""
         if _name(tip) not in self.continuations and not any(c.previous == tip for c in self.continuations.values()):
@@ -1218,6 +1244,46 @@ class Isolation:
             raise ValueError("select a handoff")
         return replace(self, inputs=tuple(sorted(pairs)))
 
+    def prepare(self, attempts=None):
+        """Assign stable attempt IDs without recording or launching anything."""
+        from collections.abc import Mapping
+        from secrets import token_hex
+
+        h = self.original.history
+        if not h._local or h.omitted or self.original.withheld or not re.fullmatch("[0-9a-f]{64}", h.revision):
+            raise ValueError("prepare from a local journal without omissions")
+        plan = h.check(self.receipt(), expected=self.question)
+        if (not plan.starts or not plan.incomplete.isdisjoint(plan.starts + plan.preserve)
+                or any(h.claims[k].verdict == '"LaunchFailed"' for k in plan.starts)):
+            raise ValueError("expected at least one fresh start and complete evidence for starts and protected outcomes")
+        if attempts is None:
+            attempts = {k: token_hex(16) for k in plan.starts}
+        if not isinstance(attempts, Mapping):
+            raise ValueError("map each planned turn to its new invocation ID")
+        pairs = dict(attempts)
+        roots = _names(pairs.values())
+        if (set(pairs) != set(plan.starts) or len(set(roots)) != len(roots) or not h.nodes.keys().isdisjoint(roots)
+                or not all(re.fullmatch("[0-9a-f]{32}", k) for k in plan.original.changed + roots)):
+            raise ValueError("edit invocation or pick IDs and supply one distinct new ID per planned turn")
+        from collections import Counter
+        added = Counter(turn for turn, _ in plan.inputs)
+        for turn in plan.starts:
+            if len(h.nodes[turn].needs) - 1 + added[turn] > 4092:
+                raise ValueError(f"too many dependencies for one start at {turn}")
+            for key in plan._retained(turn):
+                source = key.removeprefix("bytes/").removeprefix("receipt/")
+                if source not in pairs and (key in plan.original.affected or key in plan.migration.affected):
+                    raise ValueError(f"retained input {key} at {turn} would depend on a change")
+        request = FreshRequest(plan, MappingProxyType(pairs))
+        if len(request.receipt()) > 1024 * 1024:
+            raise ValueError("request exceeds 1 MiB")
+        return request
+
+    def _retained(self, turn):
+        h = self.original.history
+        edge = h.continuations[turn]
+        return (k for k in h.nodes[turn].needs if k != (edge.receipt or edge.previous))
+
     def observe(self, attempts, *, at=None, directory=None):
         """Check actual declarations, then offer independent outputs under
         both the initial edit and adoption of every planned fresh start.
@@ -1228,28 +1294,153 @@ class Isolation:
         roots = tuple(sorted(pairs.values()))
         if not plan.starts or set(pairs) != set(plan.starts) or len(set(roots)) != len(roots):
             raise ValueError("supply one distinct new invocation per planned fresh start")
+        return FreshReview(plan, *plan._observations(pairs, at, directory))
+
+    def _observations(self, pairs, at, directory):
+        # An interim review selects just the available evidence but keeps
+        # every planned start in the before and after interventions.
+        h = self.original.history
+        roots = tuple(sorted(pairs.values()))
+        inputs = tuple((k, v) for k, v in self.inputs if k in pairs)
         args = [arg for k, v in sorted(pairs.items()) for arg in ("--fresh", k, v)]
-        args.extend(arg for k, v in plan.inputs for arg in ("--handoff", k, v))
+        args.extend(arg for k, v in inputs for arg in ("--handoff", k, v))
         data = _local(h._binary, h._directory if directory is None else directory, at,
                       "--since", h.revision, *args)
-        if data["schema"] != ("itl-fresh/v2" if plan.inputs else "itl-fresh/v1"):
+        t = data["trial"]
+        marked = any("request" in s for s in t["parent"]["steps"] + t["evidence"])
+        if data["schema"] != ("itl-fresh/v3" if marked else "itl-fresh/v2" if inputs else "itl-fresh/v1"):
             raise ValueError("unsupported fresh start comparison")
         with h._trial(data["trial"], roots, at) as trial:
             branch = trial.branch
-            before = branch.fork(plan.original.changed + plan.starts, withhold=plan.original.withheld).verify()
-            starts = _fresh(data, pairs, before, plan.inputs)
+            before = branch.fork(self.original.changed + self.starts, withhold=self.original.withheld).verify()
+            starts = _fresh(data, pairs, before, inputs)
             files = {"bytes/" + k: "bytes/" + s.attempt for k, s in starts.items()
                      if s.support == "independent" and s.output in ("same", "different")
                      and "bytes/" + k not in before.changed and "bytes/" + k not in before.incomplete}
             after = branch.fork(before.changed, withhold=before.withheld, replace=files).verify()
             restored = tuple(k for k in h.claims if before.status(k) == "reopened" and after.status(k) == "supported")
-            return FreshReview(plan, trial, MappingProxyType(starts), before, after, restored)
+            return trial, MappingProxyType(starts), before, after, restored
 
     def check(self, raw, *, attempts, at, directory=None):
         """Replay at an independently selected later journal head."""
         result = self.observe(attempts, at=_name(at), directory=directory)
         if result.receipt() != raw:
             raise ValueError("fresh start review differs from replay")
+        return result
+
+
+@dataclass(frozen=True)
+class FreshRequest:
+    """A pinned experiment with one new invocation per turn. It grants no authority."""
+    plan: Isolation
+    attempts: MappingProxyType
+
+    def receipt(self):
+        p = self.plan
+        return _encode(dict(schema="itl-fresh-request/v1", parent=p.original.history.revision,
+                            changed=p.original.changed, costs=p.costs, preserve=p.preserve, inputs=p.inputs,
+                            attempts=sorted(self.attempts.items())))
+
+    @property
+    def pin(self):
+        return sha256(self.receipt()).hexdigest()
+
+    def command(self, turn, argv, *, request, files=None, instructions=None, output=None):
+        """Return argv for a separate launch. Key files by original producer
+        ID, supplying the new attempt's file when the producer also starts fresh.
+        """
+        if turn not in self.attempts or isinstance(argv, (str, bytes)) or not (args := list(argv)):
+            raise ValueError("supply a requested turn and a nonempty program argument list")
+        h = self.plan.original.history
+        files = {} if files is None else files
+        uses = []
+        inputs = []
+        for key in self.plan._retained(turn):
+            if key.startswith("bytes/"):
+                inputs.append(key[6:])
+            else:
+                uses.append(key.removeprefix("receipt/"))
+        inputs.extend(k for t, k in self.plan.inputs if t == turn)
+        if set(files) != set(inputs):
+            raise ValueError(f"supply files for these original producers {sorted(set(inputs))}")
+        if (output is not None) != ("bytes/" + turn in h.nodes):
+            raise ValueError("supply a new output path exactly when the original turn supplied a file")
+        cmd = [h._binary, "run", "--request", request, self.pin, "--once", self.attempts[turn]]
+        for k in uses:
+            cmd.extend(["--uses", self.attempts.get(k, k)])
+        for k in inputs:
+            cmd.extend(["--input", self.attempts.get(k, k), files[k]])
+        if instructions is not None:
+            cmd.extend(["--instructions", instructions])
+        if output is not None:
+            cmd.extend(["--output", output])
+        return [*cmd, "--", *args]
+
+    def status(self, request, *, at=None, directory=None):
+        """Inspect the selected prefix, including unconfirmed starts. Never launches work."""
+        h = self.plan.original.history
+        args = [h._binary, "impact", "--request", request, self.pin, "--status", "--json"]
+        if directory is None:
+            directory = h._directory
+        if directory is not None:
+            args.extend(["--offline", directory])
+        if at is not None:
+            args.extend(["--at", _name(at)])
+        data = json.loads(subprocess.check_output(args))
+        if (data["schema"] != "itl-fresh-status/v1" or data["request"] != self.pin
+                or data["parent"] != h.revision or at is not None and data["revision"] != at
+                or sorted((s["turn"], s["attempt"]) for s in data["starts"]) != sorted(self.attempts.items())):
+            raise ValueError("wrong request status")
+        return data
+
+    def progress(self, request, *, at=None, directory=None):
+        """Recheck the entire proposal with just the attempts recorded so far."""
+        h = self.plan.original.history
+        plan = h.check(self.plan.receipt(), expected=self.plan.question)
+        status = self.status(request, at=at, directory=directory)
+        rows = status["starts"]
+        end = status["revision"]
+        if any(row["state"] == "conflict" for row in rows):
+            raise ValueError("conflicting attempt, inspect request status")
+        pairs = {row["turn"]: row["attempt"] for row in rows if row["state"] == "recorded"}
+        outstanding = tuple(row["turn"] for row in rows if row["state"] == "unrecorded")
+        unconfirmed = tuple(row["turn"] for row in rows if row["turn"] in pairs and row["outcome"] is None)
+        if pairs:
+            _, starts, before, after, restored = plan._observations(pairs, end, directory)
+            pin = self.pin
+            if any(s.request != pin for s in starts.values()):
+                raise ValueError("an attempt was not recorded under this request")
+        else:
+            starts, restored = MappingProxyType({}), ()
+            before = after = h.fork(plan.original.changed + plan.starts).verify()
+        if (len(outstanding) + len(pairs) != len(self.attempts)
+                or set(unconfirmed) != {k for k, s in starts.items() if s.outcome == "null"}):
+            raise ValueError("attempt status differs from replay")
+        incomplete = after.incomplete_claims
+        expected = dict(total=len(h.claims), reopened=[k for k in h.claims if after.status(k) == "reopened"],
+                        incomplete=[k for k in h.claims if k in incomplete], restored=restored)
+        if _encode(status["interim"]) != _encode(expected):
+            raise ValueError("interim consequences differ from replay")
+        return FreshProgress(self.pin, end, outstanding, unconfirmed, starts, before, after, restored)
+
+    def check_progress(self, raw, request, *, at, directory=None):
+        result = self.progress(request, at=_name(at), directory=directory)
+        if result.receipt() != raw:
+            raise ValueError("experiment progress differs from replay")
+        return result
+
+    def observe(self, *, at=None, directory=None):
+        """Require this request at every selected start, even for failed attempts."""
+        result = self.plan.observe(self.attempts, at=at, directory=directory)
+        pin = self.pin
+        if any(s.request != pin for s in result.starts.values()):
+            raise ValueError("an attempt was not recorded under this request")
+        return result
+
+    def check(self, raw, *, at, directory=None):
+        result = self.observe(at=_name(at), directory=directory)
+        if result.receipt() != raw:
+            raise ValueError("fresh request review differs from replay")
         return result
 
 
@@ -1270,6 +1461,27 @@ class FreshStart:
     declarations: str
     support: str
     handoffs: tuple[str, ...] = ()
+    request: str | None = None
+
+
+@dataclass(frozen=True)
+class FreshProgress:
+    """Interim comparison. Outstanding and unconfirmed entries name original turns."""
+    request: str
+    revision: str
+    outstanding: tuple[str, ...]
+    unconfirmed: tuple[str, ...]
+    starts: MappingProxyType
+    before: Impact
+    after: Impact
+    restored: tuple[str, ...]
+
+    def receipt(self):
+        return _encode(dict(schema="itl-fresh-progress/v1", request=self.request, revision=self.revision,
+                            outstanding=self.outstanding, unconfirmed=self.unconfirmed,
+                            starts=[asdict(s) for s in self.starts.values()], restored=self.restored,
+                            before=sha256(self.before.receipt()).hexdigest(),
+                            after=sha256(self.after.receipt()).hexdigest()))
 
 
 @dataclass(frozen=True)
@@ -1284,10 +1496,14 @@ class FreshReview:
     def receipt(self):
         t = self.trial
         rows = [asdict(s) for s in self.starts.values()]
-        if not self.plan.inputs:
-            for row in rows:
+        for row in rows:
+            if not self.plan.inputs:
                 del row["handoffs"]
+            if row["request"] is None:
+                del row["request"]
         schema = "itl-fresh-review/v2" if self.plan.inputs else "itl-fresh-review/v1"
+        if any("request" in row for row in rows):
+            schema = "itl-fresh-review/v3"
         return _encode(dict(schema=schema, plan=sha256(self.plan.receipt()).hexdigest(),
                             parent=t.parent.pin, revision=t.branch.revision, inventory=t.branch.pin,
                             evidence=t.evidence, updated=t.updated, excluded_starts=t.excluded_starts,
@@ -1352,6 +1568,10 @@ def _fresh(data, pairs, before, inputs):
                    outcome=new["outcome"], declarations=declarations)
         if handoffs[k]:
             row["handoffs"] = tuple(handoffs[k])
+        if "request" in new:
+            if not re.fullmatch("[0-9a-f]{64}", _name(new["request"])):
+                raise ValueError("invalid request pin")
+            row["request"] = new["request"]
         if _encode(row) != _encode(check):
             raise ValueError("fresh start declarations differ from replay")
         if declarations == "unknown" or not before.incomplete.isdisjoint((k, v, "receipt/" + k, "receipt/" + v)):

@@ -10,6 +10,7 @@ use std::{collections::BTreeMap, env, io::{self, BufRead, Read, Write}, path::Pa
 
 mod fresh;
 mod protect;
+pub(crate) mod request;
 
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -224,6 +225,17 @@ struct TrialReview {
     fresh: Vec<fresh::Review>,
 }
 
+fn attach(t: Trial, checks: Vec<itl_standard::workflow::FreshStart>)
+    -> (Workflow, Option<TrialReview>, Vec<itl_standard::workflow::Step>)
+{
+    let review = TrialReview {
+        parent: t.parent.revision, evidence: t.evidence.iter().map(|s| s.invocation).collect(),
+        updated: t.updated, excluded_starts: t.excluded_starts, extra_opaque: t.extra_opaque,
+        before: vec![], restored: vec![], fresh: checks.into_iter().map(fresh::Review::new).collect(),
+    };
+    (Workflow { revision: t.revision, ..t.parent }, Some(review), t.evidence)
+}
+
 #[derive(Serialize)]
 struct PickReview {
     id: Id,
@@ -288,13 +300,18 @@ impl Policy {
     }
 }
 
-fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<TrialReview>,
-           policy: &Policy, selected: &[Id]) -> Result<Answer> {
+struct LocalGraph {
+    graph: Inventory,
+    calls: BTreeMap<Id, u32>,
+    receipts: BTreeMap<Id, u32>,
+    files: BTreeMap<Id, u32>,
+}
+
+fn local_graph(w: &Workflow) -> Result<LocalGraph> {
     let mut graph = Inventory::default();
     let mut calls = BTreeMap::new();
     let mut files = BTreeMap::new();
     let count = w.steps.len();
-    let total = count - trial.as_ref().map_or(0, |t| t.evidence.len());
     if count > u32::MAX as usize / 3 { return Err("too many observations".into()); }
     graph.needs.resize(count, vec![]);
     let mut receipts = BTreeMap::new();
@@ -332,6 +349,13 @@ fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<Tr
         });
         graph.needs[i] = context.chain(s.inputs.iter().map(|id| files[id])).collect();
     }
+    Ok(LocalGraph { graph, calls, receipts, files })
+}
+
+fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<TrialReview>,
+           policy: &Policy, selected: &[Id]) -> Result<Answer> {
+    let LocalGraph { mut graph, calls, receipts, files } = local_graph(&w)?;
+    let total = w.steps.len() - trial.as_ref().map_or(0, |t| t.evidence.len());
     let mut edit = Edit::default();
     for id in edits {
         edit.changed.push(*calls.get(id).filter(|&&i| (i as usize) < total)
@@ -351,7 +375,8 @@ fn compare(w: Workflow, edits: &[Id], matches: &[(Id, Id)], mut trial: Option<Tr
         .map(|s| s.invocation)).collect::<Vec<_>>();
     let forecast = if trial.is_some() { Some(analyze(&mut index, &edit)?) } else { None };
     if let (Some(t), Some(before)) = (&mut trial, &forecast) {
-        fresh::check_handoffs(&t.fresh, &dependencies, before, &receipts, &files)?;
+        let handoffs = t.fresh.iter().map(|r| (r.start.previous, r.start.handoffs.as_slice()));
+        fresh::check_handoffs(handoffs, &dependencies, before, &receipts, &files)?;
         fresh::qualify(&mut t.fresh, &w, before, &mut edit, &calls, &receipts, &files);
     }
     for (producer, other) in matches {
@@ -433,6 +458,7 @@ pub fn run(args: &[&str]) -> Result<()> {
         return stream(io::stdin().lock(), io::stdout().lock());
     }
     let mut policy = Policy::default();
+    let (mut prepare, mut requested, mut status) = (None, None, false);
     let mut instructions = None;
     let mut dir = None;
     let mut replacements = vec![];
@@ -458,6 +484,13 @@ pub fn run(args: &[&str]) -> Result<()> {
                 let target = it.next().ok_or(usage)?.parse()?;
                 if policy.waits.insert(pick, target).is_some() { return Err("repeated wait for one pick".into()); }
             }
+            "--status" if !status => status = true,
+            "--prepare" if prepare.is_none() => prepare = Some(PathBuf::from(it.next().ok_or(usage)?)),
+            "--request" if requested.is_none() => {
+                let file = it.next().ok_or(usage)?;
+                let pin = *it.next().ok_or("expected --request FILE SHA256")?;
+                requested = Some((request::Request::read(file.as_ref(), pin)?, pin));
+            }
             "--protect" => protected.push(it.next().ok_or(usage)?.parse()?),
             "--offline" if dir.is_none() => dir = Some(PathBuf::from(it.next().ok_or(usage)?)),
             "--at" if at.is_none() => at = Some(*it.next().ok_or(usage)?),
@@ -472,6 +505,23 @@ pub fn run(args: &[&str]) -> Result<()> {
             _ if !word.starts_with('-') => edits.push(word.parse()?),
             _ => return Err(usage.into()),
         }
+    }
+    if status && requested.is_none() { return Err("--status requires --request FILE SHA256".into()); }
+    let plain = !pin && !export && !policy.active() && instructions.is_none() && since.is_none()
+        && fresh.is_empty() && matches.is_empty() && replacements.is_empty();
+    if let Some((spec, _)) = &requested {
+        if !plain || prepare.is_some() || !edits.is_empty() || !protected.is_empty() || !handoffs.is_empty() {
+            return Err("use --request FILE SHA256 only with --status, --offline, --at or --json".into());
+        }
+        fresh.clone_from(&spec.attempts);
+        if fresh.is_empty() { return Err("missing requested attempts".into()); }
+        edits.clone_from(&spec.changed);
+        protected.clone_from(&spec.preserve);
+        handoffs.clone_from(&spec.inputs);
+        since = Some(spec.parent.as_str());
+    }
+    if prepare.is_some() && (!plain || edits.is_empty() || protected.is_empty()) {
+        return Err("expected itl impact EDIT... --protect ID --prepare FILE [--handoff TURN PRODUCER]".into());
     }
     let explicit = !matches.is_empty();
     let shorthand = !replacements.is_empty();
@@ -495,7 +545,7 @@ pub fn run(args: &[&str]) -> Result<()> {
     } else {
         (!edits.is_empty() || !protected.is_empty()) && since.is_none()
     };
-    if !valid || (fresh.is_empty() && !handoffs.is_empty()) || (!protected.is_empty() && (pin || export)) {
+    if !valid || (prepare.is_none() && fresh.is_empty() && !handoffs.is_empty()) || (!protected.is_empty() && (pin || export)) {
         return Err(usage.into());
     }
     if !fresh.is_empty() {
@@ -524,16 +574,29 @@ pub fn run(args: &[&str]) -> Result<()> {
         return Ok(());
     }
     let head = at.unwrap_or(&history.head().sha256);
+    if status {
+        let (spec, pin) = requested.unwrap();
+        return spec.status(&history, head, pin, json);
+    }
+    if let Some(file) = prepare {
+        return request::prepare(&Workflow::at(&history, head)?, edits, protected, handoffs, &file, json);
+    }
     let (mut workflow, trial, evidence) = if let Some(parent) = since {
-        let t = Trial::read_many(&history, parent, head, &replacements)?;
+        let t = Trial::read_many(&history, parent, head, &replacements).map_err(|e| {
+            if requested.is_some() { format!("{e}. Inspect attempts with --request FILE SHA256 --status") }
+            else { e.to_string() }
+        })?;
+        if let Some((spec, pin)) = requested { spec.verify(&t, pin)?; }
         let checks = if fresh.is_empty() { vec![] } else { t.fresh_with_inputs(&fresh, &handoffs)? };
         if export && !checks.is_empty() {
-            let schema = if handoffs.is_empty() { "itl-fresh/v1" } else { "itl-fresh/v2" };
+            let schema = if t.parent.steps.iter().chain(&t.evidence).any(|s| s.request.is_some()) { "itl-fresh/v3" }
+                else if handoffs.is_empty() { "itl-fresh/v1" } else { "itl-fresh/v2" };
             println!("{}", serde_json::json!({"schema":schema, "trial":t, "starts":checks}));
             return Ok(());
         }
         if export {
-            let schema = if t.parent.steps.iter().chain(&t.evidence).any(|s| s.conversation.is_some()) {
+            let schema = if t.parent.steps.iter().chain(&t.evidence).any(|s| s.request.is_some()) { "itl-trial/v6" }
+            else if t.parent.steps.iter().chain(&t.evidence).any(|s| s.conversation.is_some()) {
                 "itl-trial/v5"
             } else if !t.additional.is_empty() { "itl-trial/v4" }
             else if !t.parent.arrivals.is_empty() || !t.arrivals.is_empty() { "itl-trial/v3" }
@@ -543,16 +606,12 @@ pub fn run(args: &[&str]) -> Result<()> {
             println!("{}", serde_json::json!({"schema":schema, "trial":t}));
             return Ok(());
         }
-        let review = TrialReview {
-            parent: t.parent.revision, evidence: t.evidence.iter().map(|s| s.invocation).collect(),
-            updated: t.updated, excluded_starts: t.excluded_starts, extra_opaque: t.extra_opaque,
-            before: vec![], restored: vec![], fresh: checks.into_iter().map(fresh::Review::new).collect(),
-        };
-        (Workflow { revision: t.revision, ..t.parent }, Some(review), t.evidence)
+        attach(t, checks)
     } else {
         let workflow = Workflow::at(&history, head)?;
         if export {
-            let schema = if workflow.steps.iter().any(|s| s.conversation.is_some()) { "itl-workflow/v4" }
+            let schema = if workflow.steps.iter().any(|s| s.request.is_some()) { "itl-workflow/v5" }
+                else if workflow.steps.iter().any(|s| s.conversation.is_some()) { "itl-workflow/v4" }
                 else if !workflow.arrivals.is_empty() { "itl-workflow/v3" }
                 else if workflow.has_picks() { "itl-workflow/v2" } else { "itl-workflow/v1" };
             println!("{}", serde_json::json!({"schema":schema, "workflow":workflow}));

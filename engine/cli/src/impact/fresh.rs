@@ -16,6 +16,7 @@ impl Review {
     pub fn print(&self) {
         let s = &self.start;
         println!("Fresh start at {} → {}  ·  declarations {}  ·  {}", s.turn, s.attempt, s.declarations, self.support);
+        if let Some(pin) = &s.request { println!("  recorded request  {pin}"); }
         let outcome = |value: Option<itl_standard::Outcome>| value.map_or_else(|| "unconfirmed".to_owned(), |v| format!("{v:?}"));
         println!("  instructions {}  ·  output {}  ·  {} → {}", s.instructions, s.output,
                  outcome(s.original_outcome), outcome(s.outcome));
@@ -30,14 +31,15 @@ impl Review {
 
 /// Only files already in the removed context can be handed over. A
 /// producer's mere presence (for example a start at a pick) is insufficient.
-pub(super) fn check_handoffs(
-    rows: &[Review], graph: &super::Graph, before: &Impact, receipts: &BTreeMap<Id, u32>, files: &BTreeMap<Id, u32>,
+pub(super) fn check_handoffs<'a>(
+    rows: impl IntoIterator<Item = (Id, &'a [Id])>, graph: &super::Graph, before: &Impact, receipts: &BTreeMap<Id, u32>, files: &BTreeMap<Id, u32>,
 ) -> super::Result<()> {
-    for s in rows.iter().map(|r| &r.start).filter(|s| !s.handoffs.is_empty()) {
-        let required = graph.required(&[receipts[&s.previous]]).map_err(|e| format!("invalid handoff {e:?}"))?;
+    for (previous, handoffs) in rows {
+        if handoffs.is_empty() { continue; }
+        let required = graph.required(&[receipts[&previous]]).map_err(|e| format!("invalid handoff {e:?}"))?;
         let ancestors: BTreeSet<_> = required.into_iter().collect();
-        for producer in &s.handoffs {
-            let file = files[producer];
+        for producer in handoffs {
+            let file = *files.get(producer).ok_or("handoff needs a file from the parent")?;
             if !ancestors.contains(&file) || before.affected.binary_search(&file).is_ok()
                 || before.incomplete.binary_search(&file).is_ok() {
                 return Err(format!("handoff {producer} must be a complete, unchanged file in the removed context").into());

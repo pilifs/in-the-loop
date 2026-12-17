@@ -171,6 +171,51 @@ Both are null on failure. An empty minimum means no change is needed.
 The original `incomplete` list still applies. A break in a conversation cannot fill a gap in evidence.
 See [unequal costs and returned receipts](../python/README.md#where-should-we-start-fresh).
 
+### Check the plan before launch
+
+Using the three commands [above](#what-if-we-started-a-separate-conversation), prepare an experiment.
+This writes a new private file and prints its SHA-256 and the attempt ID for the citation.
+It leaves the journal untouched.
+
+```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+folder=$(mktemp -d "$HOME/.cache/in-the-loop/request.XXXXXXXX")
+file=$folder/request.json
+itl impact "$other" --protect "$cite" --prepare "$file"
+```
+
+Save the two printed values as `pin` and `attempt`. Keep the pin separately from any copy you send.
+Inspect the proposed inputs before deciding to run the command.
+
+```sh
+itl impact --request "$file" "$pin" --status
+itl run --request "$file" "$pin" --once "$attempt" --uses "$ask" -- true
+itl impact --request "$file" "$pin"
+```
+
+Try omitting `--uses "$ask"` **before** the valid run. The recorder refuses the launch and leaves the attempt unused.
+After a valid start the ID stays spent even if the process fails. The comparison requires a matching request at every start.
+A successful comparison here still leaves the original citation open. Neither citation supplied a file.
+
+* Repeat `--protect` for several outcomes. Add [file handoffs](#what-if-starting-fresh-discards-a-useful-file) with
+  `--handoff TURN PRODUCER` at preparation. Use `--at HEAD` or `--offline DIRECTORY` to prepare or review at a saved boundary.
+  The [Python client](../python/README.md#prepare-one-experiment-for-another-worker) can assign prices and build the argument list for each attempt.
+* With `--json`, preparation returns `request`, `parent` and `starts`. Each start lists the original turn, new attempt,
+  previous context, required uses and file producers, and whether to supply instructions and an output path.
+  When an earlier turn also starts fresh, use its **new** ID and file. A prerequisite must finish first.
+* `--status` distinguishes unrecorded attempts, recorded starts and conflicting IDs. A recorded start with no outcome is uncertain.
+  Check the destination before doing anything else. `waiting_for` lists requested prerequisites without the needed observations.
+  Status uses only recorded observations and grants no permission. A conflict stops further launches for this request.
+  The interim counts include every proposed split, even before the first launch.
+  A returned match can restore a check while other work is still pending. JSON `interim` contains the original total
+  and IDs of reopened, incomplete and restored outcomes. It is null on a conflicting attempt.
+* Use a separate new output path per attempt. Existing paths, including dangling links, are refused.
+  A successful command that omits the promised file leaves a gap. Stable, trusted paths are required throughout.
+  An instruction fingerprint and input checks cannot establish what a command read or who wrote a file.
+* The request contains IDs, the parent head and prices. It carries no command, arguments, paths or permission to act.
+  Run only a command you chose. The guard checks local declarations and the request pin within [one intact history](#give-an-attempt-a-name-before-launch).
+  A new local session cannot establish isolation inside another service.
+
 ### Did the fresh start keep the required inputs?
 
 After the three commands above, keep the request and leave out the middle turn.
