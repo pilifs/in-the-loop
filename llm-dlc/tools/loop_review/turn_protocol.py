@@ -40,6 +40,9 @@ def validate(request):
         raise ValueError("inconsistent client request")
     launch = request["launch"]
     if launch is not None:
+        if type(launch) is dict and set(launch) == {"kind", "run"} and launch["kind"] == "run":
+            unhex(launch["run"])
+            return
         if (type(launch) is not dict or set(launch) != {"run", "leg", "cycle", "kind"}
                 or launch["kind"] not in ("cycle", "summary")
                 or any(type(launch[k]) is not int or launch[k] < 1 for k in ("leg", "cycle"))):

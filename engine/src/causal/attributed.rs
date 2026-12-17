@@ -89,6 +89,31 @@ impl<K: Copy + Eq + Hash, S: Eq + Hash, C: Eq> Attributed<K, S, C> {
         Some((group.all.total(choice % 64), group.tagged.total(choice % 64)))
     }
 
+    /// A newly observed source could belong to this coordinate, but the
+    /// evidence cannot locate it. Withdraw earlier counts and prevent a
+    /// future named observation from resolving that uncertainty by itself.
+    pub fn mark_ambiguous(&mut self, key: &S) {
+        if let Some(bucket) = self.wanted.remove(key) {
+            self.revoke(bucket);
+        }
+    }
+
+    fn revoke(&mut self, bucket: Bucket<C>) {
+        for (i, _, tag) in bucket.claims {
+            if let Ok(origin) = self.origins[i] {
+                self.linked -= 1;
+                if origin.supported {
+                    self.supported -= 1;
+                    let mask = bucket.losses.as_deref().expect("linked source had a loss mask");
+                    for (group, &bits) in self.losses.iter_mut().zip(mask) {
+                        group.update(bits, tag, true);
+                    }
+                }
+            }
+            self.origins[i] = Err(Status::Ambiguous);
+        }
+    }
+
     /// Advance the comparison and its links together or leave both intact.
     /// Omit the source if this occurrence cannot establish a link.
     pub fn push(
@@ -99,20 +124,9 @@ impl<K: Copy + Eq + Hash, S: Eq + Hash, C: Eq> Attributed<K, S, C> {
         self.choices.push(offset, reads, writes, available, changed)?;
         let Some((key, observed)) = source else { return Ok(()) };
         let Entry::Occupied(mut entry) = self.wanted.entry(key) else { return Ok(()) };
-        if let Some(mask) = entry.get_mut().losses.take() {
+        if entry.get().losses.is_some() {
             let bucket = entry.remove();
-            for (i, _, tag) in bucket.claims {
-                if let Ok(origin) = self.origins[i] {
-                    self.linked -= 1;
-                    if origin.supported {
-                        self.supported -= 1;
-                        for (group, &bits) in self.losses.iter_mut().zip(mask.iter()) {
-                            group.update(bits, tag, true);
-                        }
-                    }
-                }
-                self.origins[i] = Err(Status::Ambiguous);
-            }
+            self.revoke(bucket);
         } else {
             let bucket = entry.get_mut();
             let mask = self.choices.losses();

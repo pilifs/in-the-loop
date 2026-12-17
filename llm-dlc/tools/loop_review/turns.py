@@ -836,7 +836,8 @@ class Watch(Publisher):
         if native.library():
             keys = self._jobs.coordinates(rows) if self._jobs else []
             claims = self._jobs.claims if self._jobs else []
-            table = native.Prepared({"PromptWatch": [_arrivals(rows, links), trials, keys, claims]})
+            uncertain = self._jobs.uncertain(rows) if self._jobs else []
+            table = native.Prepared({"PromptWatch": [_arrivals(rows, links), trials, keys, claims, uncertain]})
         self._init(table)
         self._groups = groups
         self._status = Counter(r["status"] for r in rows)
@@ -848,6 +849,7 @@ class Watch(Publisher):
             self._links = links
             self._tape = []
             self._sources = []
+            self._uncertain = set()
             self._remember(rows)
         # This also checks the fixed comparison against full scalar replays.
         if encode(self.sweep()) != encode(selection._sweep(groups, trials, self._jobs)):
@@ -857,6 +859,7 @@ class Watch(Publisher):
         # The standalone reader replays the compact projection from scratch.
         if self._jobs:
             self._sources.extend(self._jobs.sources(rows))
+            self._uncertain.update(self._jobs.uncertain(rows))
         for row in rows:
             q = row["request"]
             launch = q["launch"]
@@ -865,7 +868,8 @@ class Watch(Publisher):
 
     def _advance(self, first, rows, links):
         keys = self._jobs.coordinates(rows) if self._jobs else []
-        return self._log.query({"AppendPrompts": [first, _arrivals(rows, links), keys]})
+        uncertain = self._jobs.uncertain(rows) if self._jobs else []
+        return self._log.query({"AppendPrompts": [first, _arrivals(rows, links), keys, uncertain]})
 
     def append(self, first, receipts):
         """Consume one whole authenticated suffix or retain the previous comparison."""
@@ -887,7 +891,7 @@ class Watch(Publisher):
             baseline, links = None, []
             if self._jobs:
                 baseline = list(portable_decisions(self._tape))
-                jobs = self._jobs.assess(self._sources, baseline, None)
+                jobs = self._jobs.assess(self._sources, baseline, None, uncertain=self._uncertain)
                 links = [(r["turn"] - 1, r["status"] == "passed") for r in jobs.pop("rows")]
                 report["jobs"] = jobs
             totals = _reference_sweep(self._tape, baseline, [[], *self._trials], links)

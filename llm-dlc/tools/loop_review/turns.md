@@ -598,6 +598,13 @@ Observation is off by default.
 With the operator's consent, set `FEATURE_LOOP_TURN_RECEIPTS=1` in the environment that starts a Codex run.
 [The loop](../feature-loop.sh) gives the adapter a run reference, leg, cycle and kind for work and summary turns.
 The adapter strips the settings from the client's environment.
+A named run with incomplete or malformed location fields keeps its signed run identity alone.
+The observer prints a diagnostic and records `launch` with just `kind` set to `run` and the `run` commitment.
+A missing run or the standalone leg marker zero keeps the existing unlinked form.
+A reader predating this extension rejects a run-only location.
+The run still connects prompt consequences across sessions. In a job comparison the location could compete with any work cycle in that run.
+The review marks those submission references ambiguous, including previously linked jobs in a growing comparison.
+The outcome of the turn and the other runs' job links remain independently reviewable.
 [The observer](turn_capture.py) signs a request before dispatch and signs the outcome after emitting the wrapper result.
 A missing observer or write failure produces a diagnostic and leaves normal client handling in charge.
 A signed start alone is unconfirmed. Other attempts might be missing entirely.

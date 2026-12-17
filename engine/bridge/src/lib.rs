@@ -103,7 +103,8 @@ enum Prepare<'a> {
     Copies(feed::Cuts),
     Handoff(String, String, Grant, String),
     PromptWatch(#[serde(borrow)] observations::Arrivals<'a>, Vec<observations::Edits>,
-                #[serde(default)] Vec<Option<u32>>, #[serde(default)] Vec<(observations::Link, bool)>),
+                #[serde(default)] Vec<Option<u32>>, #[serde(default)] Vec<(observations::Link, bool)>,
+                #[serde(default)] Vec<u32>),
     Log,
     TurnLog,
     Prompts(Vec<observations::Row>),
@@ -154,8 +155,11 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
                 let attempt = record.prepare(&observed, &fresh).ok()?;
                 Prepared::Handoff(Mutex::new(Some(attempt)))
             }
-            Prepare::PromptWatch(rows, edits, keys, links) =>
-                Prepared::Watch(Mutex::new(observations::watch(rows, edits, keys, links)?)),
+            Prepare::PromptWatch(rows, edits, keys, links, uncertain) => {
+                let mut watch = observations::watch(rows, edits, keys, links)?;
+                watch.mark_ambiguous(&uncertain);
+                Prepared::Watch(Mutex::new(watch))
+            }
             Prepare::Log => Prepared::Log(Mutex::default()),
             Prepare::TurnLog => Prepared::Log(Mutex::new(continuity::Log::new(continuity::Starts::RetryUnbound))),
             Prepare::Prompts(rows) => Prepared::Prompts(observations::prompts(rows)?),
@@ -270,7 +274,8 @@ enum Operation<'a> {
     TurnContinuity(Vec<continuity::Occurrence>, Option<Vec<u64>>),
     AppendLog(usize, #[serde(borrow)] evidence::Entries<'a>),
     ReadLog(u64, u64, u64),
-    AppendPrompts(usize, #[serde(borrow)] observations::Arrivals<'a>, #[serde(default)] Vec<Option<u32>>),
+    AppendPrompts(usize, #[serde(borrow)] observations::Arrivals<'a>, #[serde(default)] Vec<Option<u32>>,
+                  #[serde(default)] Vec<u32>),
     ReadPrompts(u64),
     Stream(#[serde(borrow)] observations::Close<'a>),
     TurnSurvey(Vec<observations::Row>),
@@ -341,10 +346,10 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
             let guard = watch.lock().map_err(|_| Error::Unknown(0))?;
             return evidence::read(guard.log(), count, since, mask).ok_or(Error::Unknown(0));
         }
-        (Prepared::Watch(watch), Operation::AppendPrompts(first, rows, keys)) => {
+        (Prepared::Watch(watch), Operation::AppendPrompts(first, rows, keys, uncertain)) => {
             let arrivals = observations::arrivals(rows).ok_or(Error::Unknown(0))?;
             let result = watch.lock().map_err(|_| Error::Unknown(0))?
-                .append_with_sources(first, &arrivals, &keys);
+                .append_with_ambiguities(first, &arrivals, &keys, &uncertain);
             return serde_json::to_vec(&result).map_err(|_| Error::TooLarge);
         }
         (Prepared::Watch(watch), Operation::ReadPrompts(count)) => {

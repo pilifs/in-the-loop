@@ -246,3 +246,18 @@ A changed-test selection with only `engine/bridge/src/lib.rs` built the locked r
 The 75 Python cases in each mode covered the engine, inventory, recorder and reservation reader.
 All 366 tests in that run passed without retries or skips. The explicit Rust process also checked that native code loaded.
 The release library for these tests lives under a separate target directory.
+
+## Keeping a turn when its launch location is incomplete
+
+The opt-in [turn observer](../tools/loop_review/turns.md) can retain the signed observation and known run even when it cannot locate a work cycle.
+The [recorder test](../tools/test_loop_recorder.py) checked the signature and terminal outcome with a missing turn kind.
+Missing, malformed, oversized and nonpositive positions produced no invented coordinates.
+A run-only observation still joins the conversation across sessions.
+
+In a [controlled late arrival](../tools/test_loop_lineage.py) with 66 proposals, two job references to the same cycle initially counted as losses after an edit.
+A new observation belonged to their run but had no cycle.
+Both references became ambiguous. Neither was credited as protected and neither could still count as a known loss.
+The other run retained its link.
+The growing Rust index agreed with full replay and with Python before and after the arrival.
+A rejected suffix containing the same observation followed by a duplicate changed no answer.
+These checks used generated observations and controlled launch labels. They activated no live collection.

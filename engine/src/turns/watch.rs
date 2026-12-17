@@ -98,11 +98,24 @@ impl Watch {
     pub fn append_with_sources(
         &mut self, first: usize, rows: &[Observation], coordinates: &[Option<u32>],
     ) -> Result<Vec<bool>, Error> {
+        self.append_with_ambiguities(first, rows, coordinates, &[])
+    }
+
+    /// Coordinates at which an unlocated source could also have appeared.
+    /// Validate the *whole* batch before retracting any previous origin.
+    pub fn append_with_ambiguities(
+        &mut self, first: usize, rows: &[Observation], coordinates: &[Option<u32>], uncertain: &[u32],
+    ) -> Result<Vec<bool>, Error> {
         let gaps = self.check(first, rows, coordinates)?;
+        self.mark_ambiguous(uncertain);
         for (i, (row, &gap)) in rows.iter().zip(&gaps).enumerate() {
             self.accept(row, gap, &[], coordinates.get(i).copied().flatten());
         }
         Ok(gaps)
+    }
+
+    pub fn mark_ambiguous(&mut self, keys: &[u32]) {
+        for key in keys { self.review.mark_ambiguous(key); }
     }
 
     pub fn log(&self) -> &Log { &self.log }

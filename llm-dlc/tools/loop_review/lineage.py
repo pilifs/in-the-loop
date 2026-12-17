@@ -151,6 +151,16 @@ class Submissions:
                 marker = self._keys.setdefault(key, len(self._keys)), thread
             self.claims.append((marker, fact.get("status") == "passed"))
 
+        self._by_run = defaultdict(list)
+        for (run, _, _), key in self._keys.items():
+            self._by_run[run].append(key)
+
+    def uncertain(self, rows):
+        """Any cycle of the named run could have a competing source."""
+        runs = {launch["run"] for row in rows
+                if (launch := row["request"]["launch"]) and launch["kind"] == "run"}
+        return sorted(key for run in runs for key in self._by_run.get(run, ()))
+
     def coordinates(self, rows):
         # A summary never competes. Every work attempt at a named
         # coordinate competes, even when no thread could be observed.
@@ -168,19 +178,27 @@ class Submissions:
         return dict(schema="factory-turn-submissions/v1", historySha256=self.pin, summary=summary,
                     unlinked={_REASONS[reason]: ids for reason, ids in missing.items()})
 
-    def assess(self, sources, baseline, index, report=None):
+    def assess(self, sources, baseline, index, report=None, *, uncertain=()):
+        # A source with no coordinate cannot establish a unique match.
+        # Remove those claims before scoring any survey or proposal.
+        blocked = set()
+        claims = self.claims
+        if uncertain:
+            keys = set(uncertain)
+            blocked = {i for i, (marker, _) in enumerate(claims) if marker and marker[0] in keys}
+            claims = [(None if i in blocked else marker, tag) for i, (marker, tag) in enumerate(claims)]
         survey = report.get("survey") if report is not None else None
         if index:
-            matches, totals = index.query({"PromptOrigins": [sources, self.claims, bool(survey)]})
+            matches, totals = index.query({"PromptOrigins": [sources, claims, bool(survey)]})
         else:
-            matches, totals = _portable(sources, self.claims), None
+            matches, totals = _portable(sources, claims), None
 
         missing, linked = defaultdict(list), []
         weights = Counter()
         passed = Counter()
         for n, (status, match) in enumerate(zip(self._statuses, matches, strict=True), 1):
             if "Err" in match:
-                missing[match["Err"]].append(n)
+                missing["Ambiguous" if n - 1 in blocked else match["Err"]].append(n)
                 continue
             i = match["Ok"]
             row = report["rows"][i] if report is not None else None
@@ -218,4 +236,4 @@ class Submissions:
 def submissions(jobs, rows, baseline, index, *, report=None):
     """Link the pinned capture once. Without an edited report, assess original support only."""
     inventory = jobs if isinstance(jobs, Submissions) else Submissions(jobs)
-    return inventory.assess(inventory.sources(rows), baseline, index, report)
+    return inventory.assess(inventory.sources(rows), baseline, index, report, uncertain=inventory.uncertain(rows))

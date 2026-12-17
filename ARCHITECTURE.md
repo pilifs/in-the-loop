@@ -896,7 +896,9 @@ With observation enabled, [the adapter](llm-dlc/tools/agent_client.py) uses [a p
 The observer translates client events to commitments. The [Rust recorder](engine/src/stream/recorder.rs) consumes bounded batches in order, replaces earlier message commitments with activity and validates the stream as it arrives.
 The [bridge](engine/bridge/src/observations.rs) exports canonical event bytes only at close. The [local signer](llm-dlc/tools/loop_review/exchange.py) binds those bytes into the same two-frame receipt.
 The source-only observer retains the independent Python implementation. A cached executable digest is local to the process and requires the same file identity, size, modification and change times. Parent receipts are always hashed again.
-The [shared rule](llm-dlc/tools/loop_review/turn_protocol.py) checks completion and message agreement.
+The [shared rule](llm-dlc/tools/loop_review/turn_protocol.py) checks location, completion and message agreement.
+If only the run is known, the signed request keeps the run commitment without assigning a cycle. The [job importer](llm-dlc/tools/loop_review/lineage.py) identifies all possibly competing coordinates in that run.
+The [growing comparison](engine/src/turns/watch.rs) checks the whole suffix before the [attribution index](engine/src/causal/attributed.rs) retracts its earlier matches and counts at those coordinates.
 The [offline reader](llm-dlc/tools/loop_review/turns.py) opens a selection with `SignedTurns` and interns receipt, session and thread identities.
 For a fork the [bridge](engine/bridge/src/observations.rs) locates the original frames. The reader checks the pinned envelope and exact agreement of any combined selections.
 The bridge lends each canonical signal array to [stream replay](engine/src/stream.rs), which keeps the transition state and consumes the full array before returning a decision.
