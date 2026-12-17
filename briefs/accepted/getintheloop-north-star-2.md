@@ -601,13 +601,13 @@ The team should report review latency alongside the share of histories assessed,
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `622b16db4b0fa2b4bb8836c9fdaf3d081d6e30af`
 
-Not yet executed.
+Domain run getintheloop-north-star-2 landed at 622b16db4b0fa2b4bb8836c9fdaf3d081d6e30af.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
-| domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `38baa771-9c0` | unknown | `ovwumskruptn` |
+| domain | 1 | original | established | codex / gpt-6.3-astra (ultra) | `38baa771-9c0` | $1073.02 | `622b16db4b0f` |
 
 ### Runtime Bindings
 
@@ -615,7 +615,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | running | new | phase-start | `38baa771-9c06-4860-bfcd-4dd72c5d9a3e` | — |
+| domain | completed | new | phase-start | `38baa771-9c06-4860-bfcd-4dd72c5d9a3e` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -623,6 +623,7 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-16T14:06:06Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Second north-star pass for getintheloop.org: carve a performant core engine out of the workflow, move core engine and event handling onto it… |
+| 2026-12-17T14:52:56Z | 1 → 1 | result-recorded | brief_queue.py | result-recorded | Landed getintheloop-north-star-2 at 622b16db4b0fa2b4bb8836c9fdaf3d081d6e30af |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -634,6 +635,32 @@ Not yet executed.
     "ev-8461f7d6db715e43": {
       "at": "2026-12-16T14:06:06Z",
       "kind": "created"
+    },
+    "land-bind-191b4e2fcea293": {
+      "at": "2026-12-17T14:52:56Z",
+      "causalOrder": [
+        "2026-12-17T14:52:56Z",
+        "1-land",
+        "191b4e2fcea293"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-191b4e2fcea293": {
+      "at": "2026-12-17T14:52:56Z",
+      "causalOrder": [
+        "2026-12-17T14:52:56Z",
+        "land-res-191b4e2fcea293"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-191b4e2fcea293": {
+      "at": "2026-12-17T14:52:56Z",
+      "causalOrder": [
+        "2026-12-17T14:52:56Z",
+        "1-land",
+        "191b4e2fcea293"
+      ],
+      "kind": "run-recorded"
     },
     "launch-bind-42fbd5373419dc": {
       "at": "2026-12-16T14:58:44Z",
@@ -672,44 +699,97 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "Second north-star pass for getintheloop.org: carve a performant core engine out of the workflow, move core engine and event handling onto it, and address the first pass's leftovers; the user reviews on develop (no review phase)."
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-17T14:52:56Z",
+      "causalOrder": [
+        "2026-12-17T14:52:56Z",
+        "land-res-191b4e2fcea293"
+      ],
+      "changes": [],
+      "eventId": "land-res-191b4e2fcea293",
+      "eventRef": "land-res-191b4e2fcea293",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "53257d40232e981a8f83ce5b2eedf0b49b7fae1b2a8f8208264957d7b3a427af",
+      "newRevision": 1,
+      "priorDefinitionSha256": "53257d40232e981a8f83ce5b2eedf0b49b7fae1b2a8f8208264957d7b3a427af",
+      "priorRevision": 1,
+      "reason": "Landed getintheloop-north-star-2 at 622b16db4b0fa2b4bb8836c9fdaf3d081d6e30af"
     }
   ],
   "definitionSha256": "53257d40232e981a8f83ce5b2eedf0b49b7fae1b2a8f8208264957d7b3a427af",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-17T14:52:56Z",
+        "land-res-191b4e2fcea293"
+      ],
+      "consumedRevision": [
+        "2026-12-17T14:52:56Z",
+        "land-res-191b4e2fcea293"
+      ],
+      "publicationState": [
+        "2026-12-17T14:52:56Z",
+        "land-res-191b4e2fcea293"
+      ],
+      "resultRevision": [
+        "2026-12-17T14:52:56Z",
+        "land-res-191b4e2fcea293"
+      ],
+      "status": [
+        "2026-12-17T14:52:56Z",
+        "land-res-191b4e2fcea293"
+      ],
+      "summary": [
+        "2026-12-17T14:52:56Z",
+        "land-res-191b4e2fcea293"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "53257d40232e981a8f83ce5b2eedf0b49b7fae1b2a8f8208264957d7b3a427af",
+    "consumedRevision": 1,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "622b16db4b0fa2b4bb8836c9fdaf3d081d6e30af",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run getintheloop-north-star-2 landed at 622b16db4b0fa2b4bb8836c9fdaf3d081d6e30af."
   },
   "runs": [
     {
-      "at": "2026-12-16T14:58:44Z",
+      "at": "2026-12-17T14:52:56Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "ovwumskruptnnvsqlsvrsqryyxqyxmxt",
       "briefRevision": 1,
       "causalOrder": [
-        "2026-12-16T14:58:44Z",
-        "0-launch",
-        "42fbd5373419dc"
+        "2026-12-17T14:52:56Z",
+        "1-land",
+        "191b4e2fcea293"
       ],
       "client": "codex",
       "definitionSha256": "53257d40232e981a8f83ce5b2eedf0b49b7fae1b2a8f8208264957d7b3a427af",
       "effort": "ultra",
-      "eventId": "launch-run-42fbd5373419dc",
+      "endedAt": "2026-12-17T13:57:10Z",
+      "eventId": "land-run-191b4e2fcea293",
+      "landedRevision": "622b16db4b0fa2b4bb8836c9fdaf3d081d6e30af",
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "runId": "getintheloop-north-star-2",
       "session": "38baa771-9c06-4860-bfcd-4dd72c5d9a3e",
       "startedAt": "2026-12-16T14:58:44Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-getintheloop-north-star-2/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 1073.0209
+      },
       "workspace": "foundation-domain-streams"
     }
   ],
@@ -727,19 +807,19 @@ Not yet executed.
       "state": "inactive"
     },
     {
-      "at": "2026-12-16T14:58:44Z",
+      "at": "2026-12-17T14:52:56Z",
       "attempt": 1,
       "baseRevision": "ovwumskruptnnvsqlsvrsqryyxqyxmxt",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-16T14:58:44Z",
-        "0-launch",
-        "42fbd5373419dc"
+        "2026-12-17T14:52:56Z",
+        "1-land",
+        "191b4e2fcea293"
       ],
       "client": "codex",
       "definitionSha256": "53257d40232e981a8f83ce5b2eedf0b49b7fae1b2a8f8208264957d7b3a427af",
       "effort": "ultra",
-      "eventId": "launch-bind-42fbd5373419dc",
+      "eventId": "land-bind-191b4e2fcea293",
       "hostAdmission": {
         "admitted": {
           "cycles": null,
@@ -751,6 +831,7 @@ Not yet executed.
           "memory": "20G"
         }
       },
+      "landedRevision": "622b16db4b0fa2b4bb8836c9fdaf3d081d6e30af",
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "requestedSession": "new",
@@ -762,7 +843,7 @@ Not yet executed.
       "revision": 1,
       "run": "getintheloop-north-star-2",
       "selectionRule": "new",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     },
     {
