@@ -1174,6 +1174,53 @@ Use `Conditional::open(reader, id, rule, &pin)` on a complete fenced journal to 
 Exclude stale writers and resolve any previous append before continuing. Reconcile each request against its sink before acting.
 The store may count transactions or hash whole frames. The engine head counts **events** and hashes the **payload**. Check both positions at the adapter.
 
+### Recover writer ownership
+
+The event head can stay fixed across many writer changes.
+Use [handoff](src/journal/handoff.rs) to recover the separate ownership register before [restarting a conditional writer](#restart-a-conditional-writer-from-a-record-stream).
+The register consists of a generation and a unique 32-byte stamp in lowercase hex.
+The store checks the generation in the same transaction as each append.
+It must reject overflow, forbid resets and keep the registration fixed throughout.
+
+At installation, save `Record::register(header_sha256, initial_stamp)?.encode()` before creating generation zero under the same header and stamp.
+Keep the directory private, stable and exclusive to this supervisor.
+Open it under a lock that survives replacement of the saved file.
+Each replacement must sync its bytes, install them atomically and sync the containing directory.
+A missing or malformed record stops recovery.
+
+```rust
+use itl_engine::journal::handoff::Record;
+
+let record = Record::open(header_sha256, &saved_bytes)?;
+let observed = connection.fenced_owner()?;
+let grant = record.acquire(&observed, fresh_stamp,
+    |bytes| local.replace_and_sync(bytes),
+    |previous, requested| connection.compare_and_swap(previous, requested))?;
+```
+
+Keep the lock through the return from `acquire`. Discard the connection on error.
+The swap must return success only to the connection that actually changed the register.
+An identical duplicate must fail. After success, read the journal through a new fence, then reconcile the sink before resuming.
+A previous writer could have committed just before losing ownership.
+
+| Durable state | Fenced observation | Next swap |
+|---|---|---|
+| Settled | Current grant | Request a fresh successor |
+| Prepared | Predecessor | Retry the same successor, even if an old operation may still arrive |
+| Prepared | Requested grant | Request a fresh successor to fence the possible owner |
+| Either | Anything else | Stop |
+
+For asynchronous hosts, `prepare` computes the attempt. Save its encoding before sending the swap.
+On a fresh acknowledgement use `confirm` and save the settled record before releasing the connection to the writer.
+A restart needs only the last saved record.
+The body is the compact JSON array `["itl-writer/v1",header,[generation,stamp],pending]` with an optional successor pair or `null`, followed by LF and the body's lowercase SHA-256.
+The checksum detects damage. The host must protect the record and the remote register from substitution or rollback together.
+A grant fences cooperating writers at the store. External actions need their own reconciliation.
+
+Run the [in-memory schedule](examples/handoff.rs) with `cargo run --manifest-path engine/Cargo.toml --release --locked --example handoff`.
+Each turn reopens the record, including when a delayed swap wins between the fenced read and an exact retry.
+[Measurements](../llm-dlc/loops/getintheloop-north-star-2-results.md#what-if-the-supervisor-loses-the-grant-reply)
+
 ### Restart a conditional writer from a record stream
 
 When the store gives you individual records, use [Recovery](src/journal/conditional.rs).

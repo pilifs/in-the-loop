@@ -4,6 +4,22 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## What if the supervisor loses the grant reply?
+
+**A recovered supervisor can recognize an earlier grant without taking it over.**
+The [engine](../../engine/README.md#recover-writer-ownership) records the exact successor before requesting ownership.
+If the store has already granted it, the replacement must win another conditional write.
+If the old request is delayed, both connections can race for the saved successor. At most one can win.
+
+An independent model of the store and connections checked 117,649 six-step schedules and 128 histories of 1,024 steps.
+Among 386,105 preparations, a delayed write won 7,623 times between the read and retry.
+All 434,334 stale requests lost. The reader refused 86,649 unexpected remote positions, 15,260 wrong acknowledgements, 7,288 malformed records and 50,552 single-bit changes.
+A separate test interrupted either durable write and the swap, including cases where an operation took effect before reporting failure.
+
+The [in-memory example](../../engine/examples/handoff.rs) processed 65,536 restarts and 49,152 successful swaps in **129.72 ms**.
+That is the median of three process medians, each measuring five schedules after one warmup on CPU 6 of the AMD Ryzen AI Max+ 395 with rustc 1.99.1 release.
+Peak RSS was 9,116 KiB. This includes decoding and sealing the local records and simulating the register. It excludes stamp generation, filesystem sync and network transport.
+
 ## Can the recipient verify a different implementation from the same page?
 
 **A 1,642-byte browser selection and a 23,216-byte reference were enough for a teammate with the [private starting page](../tools/loop_review/scope.md#try-another-choice-offline) and reader.**

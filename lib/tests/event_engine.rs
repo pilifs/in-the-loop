@@ -5408,3 +5408,108 @@ fn a_scope_charges_every_reachable_output_once_and_keeps_fixed_edits() {
     assert_eq!(Plan::new(2, vec![1, 0], vec![]).unwrap().tradeoffs().unwrap(),
                Schedule { reached: vec![0, 1], steps: vec![] });
 }
+
+#[test]
+fn writer_handoff_retries_only_the_original_swap_and_never_adopts_a_grant() {
+    use journal::handoff::{Grant, Record, Source};
+    let (header, initial, first, next) = ("a".repeat(64), "0".repeat(64), "1".repeat(64), "2".repeat(64));
+    let start = Record::register(&header, &initial).unwrap();
+    let base = start.current().clone();
+    let issued = start.prepare(&base, &first).unwrap();
+    assert_eq!(issued.source(), Source::Fresh);
+    let disk = issued.encode();
+    let candidate = issued.requested().clone();
+    let reopen = || Record::open(&header, &disk).unwrap();
+    let retry = reopen().prepare(&base, &next).unwrap();
+    assert_eq!(retry.source(), Source::Retry);
+    assert_eq!(retry.encode(), disk);
+    assert_eq!(retry.requested(), &candidate);
+    assert!(retry.confirm(&base).is_err());
+    // The earlier connection wins after recovery read the predecessor.
+    let settled = issued.confirm(&candidate).unwrap().encode();
+    let later = reopen().prepare(&candidate, &next).unwrap();
+    assert_eq!(later.source(), Source::LostReply);
+    assert_eq!(later.previous(), &candidate);
+    assert_eq!(later.requested(), &Grant(2, next.clone()));
+    assert!(later.confirm(&candidate).is_err());
+    let fresh = Record::open(&header, &settled).unwrap().prepare(&candidate, &next).unwrap();
+    assert_eq!(fresh.source(), Source::Fresh);
+    for foreign in [Grant(0, next.clone()), Grant(1, next.clone()), Grant(2, first.clone())] {
+        assert!(reopen().prepare(&foreign, &next).is_err());
+        assert!(Record::open(&header, &settled).unwrap().prepare(&foreign, &next).is_err());
+    }
+    assert!(Record::open(&header, &settled).unwrap().prepare(&base, &next).is_err());
+    assert!(reopen().prepare(&candidate, &first).is_err());
+}
+
+#[test]
+fn an_interrupted_grant_is_recoverable_on_either_side_of_each_durable_write() {
+    use journal::handoff::{Record, Source};
+    use std::io;
+    let (header, initial, first, next) = ("a".repeat(64), "0".repeat(64), "1".repeat(64), "2".repeat(64));
+    for cut in 0..=6 {
+        let start = Record::register(&header, &initial).unwrap();
+        let mut disk = start.encode();
+        let mut peer = start.current().clone();
+        let mut writes = 0;
+        let observed = peer.clone();
+        let fault = |at| if cut == at { Err(io::Error::other("interrupted")) } else { Ok(()) };
+        let result = start.acquire(&observed, &first, |record| {
+            fault(writes)?;
+            disk = record.to_vec();
+            fault(writes + 1)?;
+            writes += 4;
+            Ok(())
+        }, |previous, requested| {
+            fault(2)?;
+            assert_eq!(previous, &peer);
+            peer = requested.clone();
+            fault(3)?;
+            Ok(peer.clone())
+        });
+        assert_eq!(result.is_ok(), cut == 6);
+        assert_eq!(peer.0, u64::from(cut >= 3));
+        let again = Record::open(&header, &disk).unwrap().prepare(&peer, &next).unwrap();
+        assert_eq!(again.source(), match cut {
+            1 | 2 => Source::Retry,
+            3 | 4 => Source::LostReply,
+            _ => Source::Fresh,
+        });
+        assert_eq!(again.previous(), &peer);
+        let won = again.requested().clone();
+        assert_eq!(won.0, peer.0 + 1);
+        assert_eq!(again.confirm(&won).unwrap().current(), &won);
+    }
+}
+
+#[test]
+fn writer_records_reject_damage_foreign_registrations_and_generation_wrap() {
+    use journal::handoff::{Grant, Record, MAX_BYTES};
+    let (header, initial, next) = ("a".repeat(64), "0".repeat(64), "1".repeat(64));
+    let record = Record::register(&header, &initial).unwrap();
+    let mut bytes = record.encode();
+    assert!(Record::open(&next, &bytes).is_err());
+    assert!(Record::register(&header, &"F".repeat(64)).is_err());
+    for i in 0..bytes.len() {
+        assert!(Record::open(&header, &bytes[..i]).is_err());
+        bytes[i] ^= 1;
+        assert!(Record::open(&header, &bytes).is_err());
+        bytes[i] ^= 1;
+    }
+    let current = Grant(u64::MAX, initial.clone());
+    let row = |at: u64, pending: Option<Grant>| {
+        let mut body = serde_json::to_vec(&("itl-writer/v1", &header, (at, &initial), pending)).unwrap();
+        let pin = journal::sha256_hex(&body);
+        body.push(b'\n');
+        body.extend_from_slice(pin.as_bytes());
+        body
+    };
+    let last = row(u64::MAX - 1, Some(Grant(u64::MAX, next.clone())));
+    assert!(last.len() <= MAX_BYTES);
+    assert!(Record::open(&header, &last).is_ok());
+    let full = Record::open(&header, &row(u64::MAX, None)).unwrap();
+    assert!(full.prepare(&current, &next).is_err());
+    for (at, generation, stamp) in [(0, 2, &next), (0, 1, &initial), (u64::MAX, 0, &next)] {
+        assert!(Record::open(&header, &row(at, Some(Grant(generation, stamp.clone())))).is_err());
+    }
+}

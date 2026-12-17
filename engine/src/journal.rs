@@ -12,6 +12,7 @@ mod conditional;
 pub use conditional::{Conditional, Recovery};
 mod feed;
 pub use feed::{Feed, Link};
+pub mod handoff;
 mod pending;
 pub use pending::{Recovered, SingleFlight};
 pub mod segments;
