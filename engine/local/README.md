@@ -5,8 +5,10 @@ It has no CLI or provider dependency. Use it from a separate Rust program with t
 
 - `Store::read(root)` verifies a worktree's history and exposes `view()` without creating files.
 - `Store::offline(directory)` opens an existing recording using the directory name as stream ID.
-- `Store::history()` returns a checked archive at that same head for another projection.
+- `Store::read_history(root)` and `Store::offline_history(directory)` verify the archive in one pass and release the lock before returning. Start here for a custom projection.
+- `store.history()` reads the file again and verifies it at the same head. Use it for an explicit recheck.
 - `Store::writer(root)` serializes local appends. Pass a canonical Git worktree root. Create record IDs with `fresh()`. Use `append` once per group and release the handle before executing external work.
+- `Store::writer_with_history(root)` also returns the checked archive used to build the writer's view, or `None` before the first recording. A writer can inspect the original groups without another scan. Its append still rechecks the on-disk history.
 
 The [failure counter](examples/failures.rs) consumes the same recording as the CLI.
 From the observed project, with `ENGINE` set to the absolute path of this workspace, run

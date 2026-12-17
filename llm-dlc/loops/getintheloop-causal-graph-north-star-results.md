@@ -575,3 +575,22 @@ All 15 nonempty subsets of four requirements on 525 other choices agreed with di
 The arrival control rejects a proposed file that reads a receipt arriving beyond the waiting boundary, even indirectly.
 On a synthetic choice with 8,192 candidates, 8,192 files and two observations per file, creating and opening the sparse inventory took 263 ms.
 A first checked switch took 118 ms and the median of five warm comparisons was 92 ms. All 6,144 matching files transferred. The other 2,048 differed.
+
+## How long to open a local history?
+
+A [direct history read](../../engine/local/README.md) checks the complete journal once and releases its directory lock before building the workflow.
+Writers that need to see the groups for a pick or input declaration reuse the archive that constructed their view. They still recheck the file on append.
+A control truncated the journal under an open writer. Both an explicit recheck and the attempted append failed. The tip stayed unchanged.
+
+One local release test used a session record and ten groups of 1,024 invocation starts and completions each.
+The 20,481 observations occupied 5,090,482 journal bytes.
+Eleven alternating pairs ran each command in fresh processes. All outputs agreed byte for byte. Linux file notifications recorded two journal opens before and one after in every pair.
+
+| Median elapsed, including process launch | Earlier CLI | Single read |
+|---|---:|---:|
+| Current head | 84.83 ms | 40.12 ms |
+| Offline head | 84.03 ms | 40.53 ms |
+| Full workflow export | 121.04 ms | 76.56 ms |
+| Protect one outcome, JSON | 97.35 ms | 54.86 ms |
+
+This measured a synthetic local history with warm files and no contention. Each new process still verifies the whole archive.

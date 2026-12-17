@@ -448,15 +448,13 @@ pub fn run(args: &[&str]) -> Result<()> {
     if !valid || (!export && replacements.len() > 1) || (!protected.is_empty() && (pin || export)) {
         return Err(usage.into());
     }
-    let store = match dir {
-        Some(path) => Store::offline(path)?,
+    let history = match dir {
+        Some(path) => Store::offline_history(path)?,
         None => {
             let cwd = env::current_dir()?;
-            Store::read(cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?)?
+            Store::read_history(cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?)?
         }
     };
-    let history = store.history()?;
-    drop(store);
     if pin {
         println!("{}", history.head().sha256);
         return Ok(());

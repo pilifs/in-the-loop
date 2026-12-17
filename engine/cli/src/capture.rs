@@ -55,7 +55,11 @@ impl Capture {
                 }
             },
         };
-        let store = Store::writer(&root)?;
+        let (store, archive) = if options.dependencies.is_empty() {
+            (Store::writer(&root)?, None)
+        } else {
+            Store::writer_with_history(&root)?
+        };
         // The same exclusive writer checks the ID and appends the start.
         // Never replay a prior exit as the result of a newly supplied command.
         let invocation = options.once.map(Ok).unwrap_or_else(fresh)?;
@@ -81,7 +85,7 @@ impl Capture {
         let start = Record::new(invocation, Source::Harness, Fact::Started { session, at_ms, base, instructions });
         rows.push(start.clone());
         if !options.dependencies.is_empty() {
-            let prior = if store.count() == 0 { None } else { Some(workflow::Workflow::read(&store.history()?)?) };
+            let prior = archive.map(|h| workflow::Workflow::read(&h)).transpose()?;
             for (parent, path) in options.dependencies {
                 let producer = prior.as_ref().and_then(|w| w.steps.iter().find(|s| s.invocation == parent));
                 let bytes = match path {

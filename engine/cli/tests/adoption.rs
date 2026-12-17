@@ -159,6 +159,9 @@ fn recorder_failures_do_not_change_the_command_or_redirect_state_into_the_projec
     bytes.pop();
     fs::write(&events, &bytes).unwrap();
     assert!(!itl(&repo, &["replay"]).output().unwrap().status.success());
+    assert!(!itl(&repo, &["impact", "--head"]).output().unwrap().status.success());
+    assert!(!itl(&repo, &["impact", "--export", "--offline"]).arg(events.parent().unwrap())
+        .output().unwrap().status.success());
     assert_eq!(PathBuf::from(read(&repo, &["path"]).trim()).join("events"), events);
     let out = itl(&repo, &["run", "--", "echo", "ok"]).output().unwrap();
     assert!(String::from_utf8_lossy(&out.stderr).contains("capture gap"));
@@ -208,7 +211,9 @@ fn recording_reconciles_an_identical_lost_reply_before_accepting_more_work() {
     let intent = serde_json::json!({"head": before["head"], "pending": pending});
     fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
     assert!(!itl(&repo, &["replay"]).output().unwrap().status.success());
+    assert!(!itl(&repo, &["impact", "--head"]).output().unwrap().status.success());
     assert!(read(&repo, &["link", &session_id]).contains("existing assertion"));
+    assert_eq!(read(&repo, &["impact", "--head"]).trim(), pin.sha256);
     assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), after);
     assert_eq!(read(&repo, &["why"]).matches("Operator assertion").count(), 1);
 }

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T19:03:52.400Z",
-  "duration_seconds": 14998,
+  "ended": "2026-12-17T19:05:28.159Z",
+  "duration_seconds": 15094,
   "stats": {
     "turns": 7,
-    "api_calls": 1176,
-    "tool_calls": 2093,
+    "api_calls": 1187,
+    "tool_calls": 2112,
     "tool_errors": 22,
     "compactions": 6,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 2041156,
-      "output_tokens": 503448,
-      "cache_read_input_tokens": 229568011,
+      "input_tokens": 2048378,
+      "output_tokens": 506210,
+      "cache_read_input_tokens": 231931353,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1091,
-    "Bash": 924,
-    "apply_patch": 47,
+    "exec": 1102,
+    "Bash": 931,
+    "apply_patch": 48,
     "spawn_agent": 19,
     "followup_task": 12
   },
@@ -41,7 +41,10 @@
     "engine/cli/src/capture.rs",
     "engine/cli/src/impact.rs",
     "engine/cli/src/main.rs",
+    "engine/cli/tests/adoption.rs",
     "engine/guide.md",
+    "engine/local/README.md",
+    "engine/local/src/lib.rs",
     "engine/python/README.md",
     "engine/python/check_queries.py",
     "engine/python/itl.py",
@@ -151,24 +154,24 @@
     {
       "index": 6,
       "started": "2026-12-17T18:43:30.152Z",
-      "ended": "2026-12-17T19:03:52.400Z",
+      "ended": "2026-12-17T19:05:28.159Z",
       "turns": 1,
-      "api_calls": 113,
+      "api_calls": 124,
       "usage": {
-        "input_tokens": 208764,
-        "output_tokens": 42886,
-        "cache_read_input_tokens": 16199209,
+        "input_tokens": 215986,
+        "output_tokens": 45648,
+        "cache_read_input_tokens": 18562551,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 211709
+      "peak_context_tokens": 218795
     }
   ],
   "log": {
-    "sha256": "b68b2998ad23e745ebc4d64bef71605996045a41fa20968cf5269e93175a0424",
-    "bytes": 16204102,
-    "lines": 9641,
+    "sha256": "664c01e4ce472ef8dacd76403769671b77d9dca5dcdef48bffbbea24abc10cac",
+    "bytes": 16266229,
+    "lines": 9731,
     "gzip_bytes": null,
-    "cutId": "75f368f6ecacdd6dc3bd6b3d325b3fcd944353cf65b3fff0ae93cdb4f749f7a4",
+    "cutId": "0f4c5c6d5dad6199a05fac7a39bd592405fe4aa289f88bf7a79aab8db34590e6",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -429,6 +432,14 @@
       "summary": "Show which later attempts preserve evidence for each reader",
       "body": "Opt in to a private execution export and compare fourteen file policies across complete attempt lists. Replay checks the selected files against original execution bytes and binds the displayed differences. The previous timing-only inventory still replays unchanged.\n\nOf 44 comparable assessments, matching counts permits 31 switches including four changed finite outcomes. Matching all normalized rows permits 25. All 467 selected tests passed. Checked all 938 assessment and policy combinations in the browser at three widths and replayed the private export offline.",
       "log_sha256": "b68b2998ad23e745ebc4d64bef71605996045a41fa20968cf5269e93175a0424"
+    },
+    {
+      "change_id": "nvootpsswynxxpwrqntqtzytskywqwpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify the local journal once when opening a workflow",
+      "body": "Read the pinned history directly for impact queries and custom projections. Picks and dependent starts now use the same archive as the writer index. Explicit rechecks and appends still verify the disk file.\n\nAll 202 selected tests passed. In eleven alternating pairs on 10,240 synthetic invocations, impact opened the journal once instead of twice with identical output. The median workflow export dropped from 121 to 77 ms.",
+      "log_sha256": "664c01e4ce472ef8dacd76403769671b77d9dca5dcdef48bffbbea24abc10cac"
     }
   ],
   "logs": {
@@ -717,6 +728,15 @@
       "lines": 9641,
       "gzip_bytes": null,
       "cutId": "75f368f6ecacdd6dc3bd6b3d325b3fcd944353cf65b3fff0ae93cdb4f749f7a4",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "664c01e4ce472ef8dacd76403769671b77d9dca5dcdef48bffbbea24abc10cac": {
+      "url": null,
+      "bytes": 16266229,
+      "lines": 9731,
+      "gzip_bytes": null,
+      "cutId": "0f4c5c6d5dad6199a05fac7a39bd592405fe4aa289f88bf7a79aab8db34590e6",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }
