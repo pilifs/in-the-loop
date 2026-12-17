@@ -228,8 +228,81 @@ with History.restore((folder / "history.json").read_bytes(), expected=sys.argv[2
 
 A receipt binds the fixed inventory, intervention, gaps, transfers and all claim outcomes.
 `check` repeats the incremental Rust query, compares the complete receipt and walks the graph independently in Python.
-This checks consequences conditional on the supplied graph. Verify the proposal identity separately if it matters which proposal was sent.
+This checks consequences conditional on the supplied graph. Use the [question pin](#send-one-question-without-sending-your-history) to require a particular proposal.
 The graph alone cannot authenticate the original receipts, detect an omission by its author or establish a policy's deployability.
+
+## Send one question without sending your history
+
+For an ordinary full-history check, keep `proposal.question` separately when making a fork or selection.
+Pass `expected=question` to `history.check(receipt, expected=question)` to reject a valid answer for a different edit,
+replacement, omission, rule or ordering scenario on the same inventory.
+
+For a smaller review, copy [itl_share.py](itl_share.py) alongside `itl.py`.
+Choose which claims to protect and which observations to disclose.
+The sender keeps the names, inventory and private record.
+This example shares one publication decision without disclosing its measurement.
+
+```python
+from itl import Claim, History, Node
+from itl_share import Review, read
+
+steps = [Node("instructions"), Node("test"), Node("review", ["instructions"])]
+claims = [Claim("finding", ["test"], ["review"], verdict="refuted")]
+with History(steps, claims, revision="example/v1") as h:
+    review = Review(h.fork(["instructions"]), protect=["finding"])
+    allowed = ["instructions", "review"]
+    packet = review.export(reveal=allowed)
+    question, evidence = review.pin, review.evidence(allowed)
+    private = review.private()  # keep locally with the original history
+```
+
+Only `packet` is for the recipient. Convey the expected pins independently.
+The question pin fixes the protected claims, their numbered dependencies, commitments and proposed changes.
+The optional evidence pin requires the exact set of disclosed slots.
+
+```python
+with read(packet, expected=question, evidence=evidence) as peer:
+    print(peer.summary())                  # one reopened and incomplete
+    print(list(peer.impact.explain("c0")))
+    print(peer.hidden)                     # which observations to request
+    proposal = peer.narrow(keep=peer.impact.changed)
+    print(proposal.impact.status("c0"))    # unknown
+    reply, reply_pin = proposal.receipt(), proposal.pin
+```
+
+The recipient can inspect the numbered graph as `peer.history` and try other forks.
+`narrow(keep=...)` removes the specified edits from the original proposal.
+It creates a **fresh forecast** without any replacement transfers.
+The sender checks the reply against the exact disclosed view before applying those exceptions to the complete inventory.
+It keeps proposed edits outside the review in place. As with any occurrence-level proposal, check deployability separately.
+
+```python
+with h:
+    review = Review.restore(h, private, expected=question)
+    full = review.check(reply, expected=reply_pin, revealed=allowed)
+    print(full.status("finding"))          # supported
+    more = review.disclose(["test"])
+    expanded = review.evidence([*allowed, "test"])
+
+with read(packet, expected=question, disclosures=[more], evidence=expanded) as peer:
+    print(peer.impact.status("c0"))        # original edit still reopens it
+    print(peer.narrow(keep=peer.impact.changed).impact.status("c0"))  # supported
+```
+
+* **Disclosure boundary.** By default the packet reveals the selected dependency graph, positions within it,
+  evidence and context roles, proposed edits, missing-input assumptions, replacement links and counts outside the review.
+  Numbering can still identify a workflow. A reveal adds the node's exact kind, basis, gap text and SHA-256 where present.
+  These fields can identify people, files or revisions. Inspect them before sharing. A simulated `withhold` in a fork
+  affects the comparison only. Choose `reveal` separately. Never send `private`, which contains the review key.
+* **Evidence boundary.** Each hidden observation is a gap. A hidden replacement prerequisite also leaves the proposed
+  transfer unverified. Disclosing it can reveal another gap. Without the evidence pin a recipient accepts any
+  subset of valid openings, including none. The question pin remains the same across disclosures.
+  The check establishes graph consequences conditional on the sender's projection. It does not establish who captured
+  the observations, their truth, or the absence of other dependencies. A choice in this view is its recorded graph
+  node only. To verify selection rules and candidate ranks, use the full selection inventory and receipt.
+* **Scope.** `peer.summary()` separates selected claims, other claims in the inventory, original omissions,
+  hidden inputs, unverified replacements and opaque extensions. A reopened claim can also be incomplete.
+  No method here dispatches work or conveys execution permission.
 
 ## What each result means
 

@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T17:02:48.341Z",
-  "duration_seconds": 7734,
+  "ended": "2026-12-17T17:11:06.639Z",
+  "duration_seconds": 8232,
   "stats": {
     "turns": 4,
-    "api_calls": 610,
-    "tool_calls": 1100,
+    "api_calls": 643,
+    "tool_calls": 1164,
     "tool_errors": 12,
     "compactions": 3,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 1085425,
-      "output_tokens": 248966,
-      "cache_read_input_tokens": 124550470,
+      "input_tokens": 1141120,
+      "output_tokens": 267361,
+      "cache_read_input_tokens": 129704226,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 569,
-    "Bash": 497,
-    "apply_patch": 18,
+    "exec": 601,
+    "Bash": 524,
+    "apply_patch": 22,
     "spawn_agent": 10,
-    "followup_task": 6
+    "followup_task": 7
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -44,6 +44,7 @@
     "engine/guide.md",
     "engine/python/check_queries.py",
     "engine/python/itl.py",
+    "engine/python/itl_share.py",
     "engine/standard/README.md",
     "engine/standard/src/workflow.rs",
     "engine/standard/src/workflow/pick.rs",
@@ -98,24 +99,24 @@
     {
       "index": 3,
       "started": "2026-12-17T16:57:08.006Z",
-      "ended": "2026-12-17T17:02:48.341Z",
+      "ended": "2026-12-17T17:11:06.639Z",
       "turns": 1,
-      "api_calls": 35,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 125020,
-        "output_tokens": 10146,
-        "cache_read_input_tokens": 3146593,
+        "input_tokens": 180715,
+        "output_tokens": 28541,
+        "cache_read_input_tokens": 8300349,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 131432
+      "peak_context_tokens": 186389
     }
   ],
   "log": {
-    "sha256": "2206e843bdb10a535c15ac317a2fc322e0120b22b873389a073c4b0555994542",
-    "bytes": 8881832,
-    "lines": 4933,
+    "sha256": "5fb5b330bd0aaf1bbdfaa3d2eeaaec5387a4cd6f645e414cebca06b64ca1ea0d",
+    "bytes": 9346897,
+    "lines": 5227,
     "gzip_bytes": null,
-    "cutId": "e300e42e97cc5bae860e96576f74a5cbe1a3d85c101c984273b74d518eafa6fc",
+    "cutId": "e3eae20467504ec48881d1b11997883219c2363474c99c5d29f6ec019f472f85",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -256,6 +257,14 @@
       "summary": "Review an instruction edit without collecting invocation IDs",
       "body": "Select every start with matching prelaunch bytes at a verified journal head. Follow declared dependencies through picks, separate missing fingerprints from different ones and leave the file and digest out of exports. A prior invocation can identify a version that has since changed.\n\nAll 481 selected tests passed. A disposable install matched identical files under different names, followed an indirect consumer, explained an empty match after an edit and reproduced the prior comparison with an empty executable search path.",
       "log_sha256": "2206e843bdb10a535c15ac317a2fc322e0120b22b873389a073c4b0555994542"
+    },
+    {
+      "change_id": "xywwzoqzmyqlxomtnnlxlzkotzyvttsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share a protected question and verify a private counterproposal",
+      "body": "Bind full comparisons to their intended edit. A smaller review shows selected ancestry with salted optional observations, so missing context and unverified transfers stay visible. Verify returned exceptions against the recipient’s evidence before applying them on the complete inventory.\n\nAll 456 selected tests passed. Checks include a substituted policy, forged and stripped openings, a pair of dependent transfers and a disclosure indistinguishable from its gap placeholder. A private replay of nine Pulsar links kept one measurement hidden, then restored its evidence on the same question.",
+      "log_sha256": "5fb5b330bd0aaf1bbdfaa3d2eeaaec5387a4cd6f645e414cebca06b64ca1ea0d"
     }
   ],
   "logs": {
@@ -409,6 +418,15 @@
       "lines": 4933,
       "gzip_bytes": null,
       "cutId": "e300e42e97cc5bae860e96576f74a5cbe1a3d85c101c984273b74d518eafa6fc",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "5fb5b330bd0aaf1bbdfaa3d2eeaaec5387a4cd6f645e414cebca06b64ca1ea0d": {
+      "url": null,
+      "bytes": 9346897,
+      "lines": 5227,
+      "gzip_bytes": null,
+      "cutId": "e3eae20467504ec48881d1b11997883219c2363474c99c5d29f6ec019f472f85",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

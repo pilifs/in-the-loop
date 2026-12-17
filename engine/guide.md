@@ -8,6 +8,7 @@
 | Check a different rule for picking a result | [Choose among completed attempts](cli/README.md#which-result-would-we-have-chosen) or [compare project reviews](python/README.md#which-attempt-came-first-in-a-project-review) | Worker scheduling, transcripts and wall clocks |
 | Choose experiments under a budget | [Find the cheapest matching outputs](python/README.md#choose-the-least-expensive-evidence-to-seek) | Worker dispatch and outcome predictions |
 | Compare many proposals and check the answers offline | [Python queries](python/README.md) | Python packages, native bindings and services |
+| Share a conclusion with limited evidence | [Send one question](python/README.md#send-one-question-without-sending-your-history) | The original history, names and undisclosed observations |
 | Change the report | [Failure counter](local/examples/failures.rs) and [local store](local/README.md) | Git and client processes during replay |
 | Add another provider | [Adapters](adapters/README.md) and [standard records](standard/README.md) | Any particular Git, jj or command adapter |
 | Use another persistence service | [Journal](src/journal.rs) and [conditional writer](src/journal/conditional.rs) | Local filesystem convention |

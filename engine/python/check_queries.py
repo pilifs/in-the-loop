@@ -53,6 +53,9 @@ def check(binary):
         assert match.summary()["context_only"] == 1
         assert h.fork().status("missing") == "unknown"
         assert restored.check(match.receipt()).receipt() == match.receipt()
+        assert restored.check(match.receipt(), expected=match.question).transferred == match.transferred
+        refused(lambda: restored.check(h.fork().receipt(), expected=match.question))
+        refused(lambda: restored.check(h.fork(["setup"]).receipt(), expected=match.question))
         refused(lambda: restored.check(match.receipt().replace(b"supported", b"unknown")))
         refused(lambda: replace(match, incomplete=frozenset()).verify())
         plan = h.plan(["setup", "also", "independent"], preserve=["publication"],
@@ -150,6 +153,9 @@ def check_choices(binary):
                 assert restored.check(raw).receipt() == raw
                 refused(lambda: restored.check(raw + b" "))
             refused(lambda: restored.check(review.receipt().replace(b'"changed"', b'"same"')))
+            refused(lambda: restored.check(baseline.receipt(), expected=review.question))
+            refused(lambda: restored.check(review.impact.receipt(), expected=review.question))
+            assert restored.check(tied.receipt(), expected=tied.question).question == tied.question
 
 
 def check_pick(binary, directory, pick, waiting, *heads):
@@ -211,11 +217,96 @@ def check_local(binary, archive, parent, head, setup, other, different):
         refused(lambda: false_parent.trial(other, archive, at=head))
 
 
+
+def check_sharing(binary):
+    from itl import _encode
+    from itl_share import Review, read
+    hidden = "private observation"
+    steps = [Node("other"), Node("unrelated", gap="private unrelated"),
+             Node(hidden, kind="private kind", basis="private source", sha256="e" * 64),
+             Node("decide", [hidden, "edit"]), Node("edit")]
+    claims = [Claim("private name", [hidden], ["decide"], "private verdict"), Claim("outside", ["other"])]
+    with History(steps, claims, revision="private revision", omitted=7, opaque=2, binary=binary) as h:
+        initial = h.fork(["edit", "other"])
+        shared = Review(initial, protect=["private name"])
+        reveal = ["edit", "decide"]
+        raw = shared.export(reveal=reveal)
+        more = shared.disclose([hidden])
+        assert b"private" not in raw and b"e" * 64 not in raw and h.pin.encode() not in raw
+        assert hidden.encode() not in more and b"private source" in more
+        assert raw != Review(initial, protect=["private name"]).export(reveal=reveal)
+        restored = Review.restore(h, shared.private(), expected=shared.pin)
+        assert restored.export(reveal=reveal) == raw
+        def inspect(blob=raw, **kwargs):
+            return read(blob, expected=shared.pin, binary=binary, **kwargs)
+        with inspect(evidence=shared.evidence(reveal)) as view:
+            assert view.outside == dict(nodes=2, claims=1, changed=1, withheld=0, replacements=0)
+            assert view.omitted == 7 and view.history.opaque == 2
+            assert view.impact.status("c0") == "reopened" and view.summary()["selected"]["incomplete"] == 1
+            assert view.hidden == {shared.slots[hidden]}
+            assert {r["role"] for r in view.impact.explain("c0")} == {"evidence", "context"}
+            assert next(view.impact.explain("c0"))["withheld"]
+            kept = view.narrow(keep=view.impact.first)
+            assert kept.impact.status("c0") == "unknown"
+            refused(lambda: view.narrow(keep=view.hidden))
+            other = view.narrow(keep=[])
+        with inspect(disclosures=[more, more], evidence=shared.evidence(shared.slots)) as view:
+            assert view.impact.summary()["context_only"] == 1 and not view.hidden
+            assert view.narrow(keep=kept.keep).impact.status("c0") == "supported"
+        after = restored.check(kept.receipt(), expected=kept.pin, revealed=reveal)
+        assert after.status("private name") == "supported" and after.status("outside") == "reopened"
+        refused(lambda: shared.check(kept.receipt(), expected=kept.pin, revealed=shared.slots))
+        refused(lambda: shared.check(other.receipt(), expected=kept.pin, revealed=reveal))
+        refused(lambda: shared.export(reveal=["other"]))
+        refused(lambda: inspect(disclosures=[more], evidence=shared.evidence(reveal)))
+        refused(lambda: inspect(disclosures=[more.replace(b"source", b"changed")]))
+        refused(lambda: inspect(disclosures=[Review(h.fork(), protect=["outside"]).disclose([])]))
+        refused(lambda: inspect(Review(h.fork(), protect=shared.protect).export()))
+        data = json.loads(raw)
+        data["openings"].clear()
+        refused(lambda: inspect(_encode(data), evidence=shared.evidence(reveal)))
+        data["scope"]["changed"].clear()
+        refused(lambda: inspect(_encode(data)))
+        data["scope"]["outside"]["claims"] = False
+        refused(lambda: read(_encode(data), expected=sha256(_encode(data["scope"])).hexdigest()))
+        refused(lambda: Review(h.fork(), protect=[]))
+
+    # Two independent matches are needed. Withholding the first source
+    # prevents verifying the second target through its old prerequisites.
+    def file(key, parents):
+        return Node(key, parents, kind="artifact", sha256="a"*64)
+    steps = [Node("a"), Node("b"), file("x", ["a"]), file("y", ["b", "x"]),
+             Node("trial"), file("alt", ["trial"]), file("alt2", [])]
+    with History(steps, [Claim("ok", ["y"]), Claim("empty", [])], revision="test", binary=binary) as h:
+        forecast = h.fork(["a", "b"], replace={"x": "alt", "y": "alt2"})
+        shared = Review(forecast, protect=h.claims)
+        raw = shared.export(reveal=shared.slots.keys() - {"trial"})
+        with read(raw, expected=shared.pin, binary=binary) as view:
+            assert len(view.unverified) == 2 and not view.impact.transferred
+            assert view.impact.status("c0") == "reopened"
+            assert view.impact.summary()["incomplete"] == 2
+        with read(raw, expected=shared.pin, disclosures=[shared.disclose(["trial"])], binary=binary) as view:
+            assert not view.unverified and len(view.impact.transferred) == 2
+            assert view.impact.status("c0") == "supported" and view.impact.status("c1") == "unknown"
+            proposal = view.narrow(keep=[])
+            assert proposal.impact.status("c0") == "reopened" and not proposal.impact.replacements
+
+    # A caller can supply metadata identical to the placeholder. The opened
+    # set still belongs to the returned proposal, separately from its effects.
+    secret = Node("private", kind="undisclosed", basis="withheld", gap="withheld")
+    with History([secret], [Claim("x", [secret.id])], revision="duplicate", binary=binary) as h:
+        shared = Review(h.fork(), protect=h.claims)
+        with read(shared.export(), expected=shared.pin, binary=binary) as view:
+            reply = view.narrow(keep=[])
+            refused(lambda: shared.check(reply.receipt(), expected=reply.pin, revealed=[secret.id]))
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 2:
         check(sys.argv[1])
         check_plans(sys.argv[1])
         check_choices(sys.argv[1])
+        check_sharing(sys.argv[1])
     elif sys.argv[1] == "pick":
         check_pick(*sys.argv[2:])
     else:

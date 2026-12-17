@@ -294,6 +294,10 @@ The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the 
 Its instruction query edits all starts with matching prelaunch bytes at the selected journal head. It counts unobserved starts separately and keeps the fingerprints out of the workflow export.
 Its `--since` comparison counts regained support only for original claims with complete evidence, including indirect consumers.
 The [Python client](engine/python/README.md) binds names and claim roles to that inventory, proposes exceptions over caller-defined groups and checks comparison receipts by full topological replay.
+An optional question pin requires the intended intervention on that inventory.
+The [scoped reader](engine/python/itl_share.py) rechecks a numbered projection of selected claims, including the ancestry of replacement sources.
+It binds the graph and proposal independently of each opening. The recipient checks the selected commitments and treats hidden observations as gaps.
+The sender replays returned exceptions against both the disclosed view and the original inventory. Only the sender holds the private recipe.
 An inventory with choices includes the ordered candidates and their eligibility in its v2 digest.
 The client checks each Rust selection independently before comparing selection values, conditional byte transfers and dependent claims under the proposed ranks.
 For a local trial it checks both forecasts against the same original claims. A finding binds the selected experiment, the two comparisons and the outcomes that regained support or became unknown.

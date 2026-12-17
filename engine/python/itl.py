@@ -153,6 +153,11 @@ class SelectionReview:
     ranks: tuple
     withheld: tuple[str, ...]
 
+    @property
+    def question(self):
+        return sha256(_encode(["itl-selection/v1", self.impact.history.pin, self.order,
+                               self.ranks, self.withheld])).hexdigest()
+
     def receipt(self):
         return _encode(dict(schema="itl-selection/v1", parent=self.impact.history.pin,
                             order=self.order, ranks=self.ranks, withheld=self.withheld,
@@ -474,7 +479,7 @@ class History:
         return Plan(candidate, frozenset(allowed), MappingProxyType(rejected), MappingProxyType(conflicts),
                     tuple(k for k in protected if candidate.status(k) != "supported"))
 
-    def check(self, receipt):
+    def check(self, receipt, *, expected=None):
         """Replay a canonical comparison against this independently selected inventory."""
         data = json.loads(receipt)
         if data["parent"] != self.pin:
@@ -484,11 +489,15 @@ class History:
                                    withhold=data["withheld"])
             if review.receipt() != receipt:
                 raise ValueError("selection differs from replay")
-            return review
-        result = self.fork(data["changed"], withhold=data["withheld"], replace=dict(data["replacements"]))
-        if result.receipt() != receipt:
-            raise ValueError("comparison differs from replay")
-        return result.verify()
+            result = review
+        else:
+            result = self.fork(data["changed"], withhold=data["withheld"], replace=dict(data["replacements"]))
+            if result.receipt() != receipt:
+                raise ValueError("comparison differs from replay")
+            result.verify()
+        if expected is not None and expected != result.question:
+            raise ValueError("comparison answers a different question")
+        return result
 
 
 @dataclass(frozen=True)
@@ -518,6 +527,11 @@ class Impact:
     incomplete: frozenset[str]
     transferred: tuple[tuple[str, str], ...]
     different: tuple[tuple[str, str], ...]
+
+    @property
+    def question(self):
+        return sha256(_encode(["itl-comparison/v1", self.history.pin, self.changed,
+                               self.withheld, self.replacements])).hexdigest()
 
     def status(self, claim):
         needed = self.history.claims[claim].needs
