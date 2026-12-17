@@ -286,6 +286,8 @@ The [sparse fork index](engine/src/dependencies/forks.rs) follows dependent occu
 The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the private workflow and accepts a dense graph for repeated read-only comparisons over standard input.
 The [Python client](engine/python/README.md) binds names and claim roles to that inventory, proposes exceptions over caller-defined groups and checks comparison receipts by full topological replay.
 The [factory demonstration](engine/python/factory_review.py) uses the existing checked path importer and tests the proposed rule against the entire recorded job cohort.
+Its [private review page](engine/python/factory_page.py) uses the shared offline document renderer to display verified paths, gaps and alternatives.
+The browser filters these results without running policies or checking the historical sources.
 A committed assertion associates a session with a commit until a matching withdrawal.
 The [private store](engine/local/README.md) owns worktree scoping, writer exclusion, the local head, interrupted append resolution and verified reconstruction.
 The [swarm rule](engine/swarm/README.md) handles simulated acknowledgements and retries through the same public execution API.

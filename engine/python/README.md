@@ -81,7 +81,16 @@ python3 engine/python/factory_review.py --save "$HOME/.cache/in-the-loop/my-revi
 
 It reads pinned local history or reconstructs it from local Git with the recorded source mappings.
 It checks the proposed rule against all 4,031 jobs, including the jobs without comparable requests as gaps.
-It writes the inventory, two receipts and a draft policy. No worker is dispatched.
+Open `review.html` from the new directory. The page reads no other files and makes no network requests.
+It shows the two surviving measurements behind a reopened citation.
+Select **Budget alternatives** to compare five rules.
+Filter for a project or historical refutations, choose a conclusion, then switch rules to follow its support.
+Use **Inspect these conclusions** to see which decisions share the same missing evidence or first change.
+The counts indicate exposure. An experiment can produce new work or leave other obstacles in place.
+
+The directory also contains the inventory, two receipts and a draft policy. No worker is dispatched.
+Keep the page private. It includes case names, historical statements, dependency paths and receipt digests.
+Rebuild it with the trusted local script to check its presentation against the original evidence.
 The [results](../../llm-dlc/loops/getintheloop-causal-graph-north-star-results.md) include coverage and the independent history pin.
 
 ## Check a comparison on another machine

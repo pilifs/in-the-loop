@@ -10,6 +10,7 @@
 | Use another persistence service | [Journal](src/journal.rs) and [conditional writer](src/journal/conditional.rs) | Local filesystem convention |
 | Run your own domain | [Execution loop](src/lib.rs) and [a policy in a downstream test](tests/core.rs) | All dependencies and product types |
 | Route thousands of histories | [Single-threaded swarm demo](swarm/README.md) | CLI, durable storage, factory and providers |
+| Explore the offline factory review | [Shared conversations and proposed budget rules](python/README.md#plan-with-constraints) | A running factory, model accounts and network access with cached inputs |
 | Work on the existing factory | [Bridge and reference comparisons](README.md#use-the-engine-from-python) | Product CLI and local observation store |
 
 ## Start small

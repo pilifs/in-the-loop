@@ -44,6 +44,13 @@ All changed requests still need fresh outcomes. Historical time cannot establish
 
 ## Reproduction
 
+Use [the export command](../../engine/python/README.md#plan-with-constraints) to create a private `review.html`.
+The first screen follows the two measurements and shared-session leg for each Pulsar citation.
+The budget view keeps a selected conclusion in focus while switching proposals.
+For the original 1,376 edits the most widely shared first change reaches 176 linked questions.
+Of those, 168 have at least one other known obstacle.
+A single replacement result would leave those other obstacles unresolved.
+
 Follow the [private export and offline instructions](../../engine/python/README.md#check-a-comparison-on-another-machine).
 The Rust and Python factory readers produced byte-identical private files using the pinned December source mappings.
 The histories use recorded source matches for ten or nineteen commits outside the reconstruction, depending on the input.
@@ -52,6 +59,7 @@ The independent topological pass checks graph semantics. It does not authenticat
 
 | File | SHA-256 |
 |---|---|
+| `review.html` | `04bc7c6a9bcf00fc6c3a058019c09a8f4d4f283a8b49a06fdead4547882f14ce` |
 | `history.json` | `ad24b140f5d1ae5a675514c5cdd65a09f0293abd84081d3deba61e458f92e52c` |
 | `original.json` | `a010b97d977b55589fc4f05edf7ec6c3f0cb5515024cd20b1dbdecd1fee30174` |
 | `proposal.json` | `33879796ccc25170adf22ce49b0d159ad8bf158f61bb070ae34ddae607b4c8bd` |

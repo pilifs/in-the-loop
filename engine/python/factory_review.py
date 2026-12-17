@@ -16,6 +16,8 @@ TOOLS = Path(__file__).resolve().parents[2] / "llm-dlc/tools"
 sys.path.insert(0, str(TOOLS))
 from loop_review import bundle, digest, encode, files, impact, native, paths, proof_fork, question_scope
 
+import factory_page
+
 GENERATION = "054ff9ae17c3234823e6c684a12eda01537fc6c8a6c97462ff0d5ba0ea73c9f1"
 
 
@@ -51,7 +53,7 @@ def compare(history, report):
     return result
 
 
-def publication():
+def publication(*, page=False):
     start = perf_counter()
     facts, sha, data, pin = capture(paths.ROUND_REFERENCE)
     branch = proof_fork.review(data["proof"], stage="domain", generation=GENERATION, effort="medium")["branch"]
@@ -84,6 +86,12 @@ def publication():
         print("Milliseconds · factory import + historical replay %.2f · projection + open %.2f · "
               "first checked divergence %.2f · separate full comparison %.2f"
               % ((ready - start)*1000, (opened - ready)*1000, (first - opened)*1000, (verified - first)*1000))
+        if page:
+            counts = {len(result.reusable(k)) for k in keys}
+            if len(counts) != 1 or not all("/apache/pulsar/25988/" in k for k in keys):
+                raise ValueError("reference citation example no longer applies")
+            return factory_page.section(history, [factory_page.snapshot("Shared conversation", result)],
+                                        report, retained=counts.pop())
 
 
 def prices(pin):
@@ -94,7 +102,7 @@ def prices(pin):
     return study, report
 
 
-def narrower(save=None):
+def narrower(save=None, publication_view=None):
     _, original = prices(paths.FINITE_REFERENCE)
     study, expanded = prices(paths.FINITE_ROUNDS)
     with inventory(original) as before, inventory(expanded) as after:
@@ -111,10 +119,12 @@ def narrower(save=None):
         passed = {"job/" + row["id"] for row in study.original["rows"]
                   if row["evidence"].get("status") == "passed" and any(s["crossed"] for s in row["steps"])}
         print("Linked refutations", len(refuted), "· historical passes newly crossing", len(passed.intersection(changed)))
-        for name, promised, keep in [("Additional losses", protect, ()),
-                                      ("Plus supported refutations", protect + refuted, ()),
-                                      ("Plus crossed passes", protect + refuted, passed),
-                                      ("All linked claims and crossed passes", after.claims, passed)]:
+        if save is not None:
+            views = [factory_page.snapshot("Original edits", same, len(passed.intersection(changed)))]
+        for name, promised, keep in [(f"Protect the extra {len(protect)}", protect, ()),
+                                      ("Also keep refutations", protect + refuted, ()),
+                                      ("Avoid pass crossings", protect + refuted, passed),
+                                      ("Keep all linked claims", after.claims, passed)]:
             plan = after.plan(changed, preserve=promised, group_by=lambda n: groups[n.id], keep=keep)
             if plan.unresolved:
                 raise ValueError("a protected claim lacks evidence")
@@ -138,6 +148,8 @@ def narrower(save=None):
                   "· grouped exceptions", len(plan.exceptions), "· remaining edits", len(actual),
                   "· historical pass crossings", replay["summary"]["crossingPasses"], answer.summary())
             print("Rule", digest(rule.source()), "comparison", digest(answer.receipt()))
+            if save is not None:
+                views.append(factory_page.snapshot(name, answer, replay["summary"]["crossingPasses"]))
             if plan.conflicts:
                 label, pair = next(iter(plan.conflicts.items()))
                 print("One inseparable pair", label, *pair)
@@ -146,11 +158,17 @@ def narrower(save=None):
             # inventory and the answers are separable for offline replay.
             if answer.summary()["supported"] != len(after.claims):
                 raise ValueError("not all linked claims retained support")
+            counts = study.original["summary"]
+            budgets = factory_page.section(after, views, expanded, total=counts["total"],
+                                           plans=counts["plans"], extra=len(protect))
+            page = factory_page.render(publication_view, budgets)
             save.mkdir(mode=0o700)
             files.put(save / "history.json", after.export())
             files.put(save / "proposal.json", answer.receipt())
             files.put(save / "original.json", same.receipt())
             files.put(save / "runner_time.py", rule.source())
+            files.put(save / "review.html", page)
+            print("Open", save / "review.html")
             print("Private comparison · history SHA-256", after.pin)
         first, full = [], []
         for _ in range(11):
@@ -168,8 +186,8 @@ def narrower(save=None):
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--save", type=Path, help="save the protective rule and private comparison in a new directory")
+    parser.add_argument("--save", type=Path, help="save a private offline review, protective rule and comparisons in a new directory")
     options = parser.parse_args()
     print("Factory reader", "Rust" if native.library() else "Python", "· product reader Rust + Python replay")
-    publication()
-    narrower(options.save)
+    publication_view = publication(page=options.save is not None)
+    narrower(options.save, publication_view)
