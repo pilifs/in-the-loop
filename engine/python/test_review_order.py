@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from review_order import capture, digest, micros
+from review_order import _boundary, capture, digest, micros
 
 
 class ReviewOrder(unittest.TestCase):
@@ -84,6 +84,31 @@ class ReviewOrder(unittest.TestCase):
         self.reports["metrics"]["timeToFirstUsefulSeconds"] = True
         with self.assertRaisesRegex(ValueError, "reported seconds"):
             self.read()
+
+    def test_waiting_requires_an_ordered_start_and_counts_the_entire_first_group(self):
+        a = self.attempt(1, "finite")
+        b = self.attempt(2, "open")
+        c = self.attempt(3, "finite")
+        h, source = self.read()
+        choice, = h.choices.values()
+        facts = source["facts"]
+        def boundary(clock="finished"):
+            return _boundary(choice, facts, set(), clock)
+        self.assertEqual(boundary()[1], "missing start")
+        for job, record in facts.items():
+            record["started"] = self.at(0)
+        self.assertEqual(boundary()[1], "start tied with the boundary")
+        (cut, rows), gap = boundary("collected")
+        self.assertIsNone(gap)
+        self.assertEqual(cut, micros(self.at(4)))
+        self.assertEqual([k for k, (_, end, _) in rows.items() if end == cut], [a, b, c])
+        facts[c]["started"] = self.at(2)
+        self.assertEqual(boundary()[1], "inconsistent clocks")
+        facts[c]["started"] = self.at(0)
+        facts[c]["finished"] = self.at(1)
+        with self.assertRaisesRegex(ValueError, "rank"):
+            boundary()
+
 
     def test_a_missing_output_is_a_gap_and_a_substituted_output_stops_import(self):
         first = self.attempt(1, "open")

@@ -417,7 +417,25 @@ Run this from the checkout root with the installed binary on `PATH`. The optiona
 python3 engine/python/review_order.py --save "$HOME/.cache/in-the-loop/attempt-order"
 ```
 
-Open `review.html` there. In the Commons Text #768 recording-matcher assessment, switch between **Attempt list**, **Worker finish** and **Collection time**.
+Open `review.html` there. In **Wait for pending work**, choose the first observation clock and a priority.
+On the worker clock, Commons Text #768 has a preferred result still running. On the collection clock, both arrived together.
+Try **Collection time** with **Latest start** for JSON-java #1083. Its later-started attempt finished before the first collection.
+The second collection arrived 157 seconds later.
+
+The [waiting comparison](review_order.py) takes the first finish or collection in each assessment.
+Freeze the set of started attempts then and ask what would change if we waited for all of those attempts.
+Choose the first qualifying result in report order, or prioritize more recent starts with report order breaking equal starts.
+A completion includes its own start. A different start tied with the boundary leaves membership unknown.
+A missing attempt, missing start or inconsistent clock also leaves the comparison open.
+Results at the same time enter together. These rules assume the list order and starts were available.
+They describe hypothetical choices on fixed timestamps. The measured gap does not determine additional publication time.
+
+Each previously selected result supplies an optional file interface.
+It consists of canonical JSON of the ordered execution rows with just each row's top-level `receipt` field removed.
+The page compares reuse through that interface separately from the digest of the whole execution.
+An actual reviewer relying on provenance or other fields still needs separate support.
+
+Choose **Compare the full list**. In the Commons Text #768 recording-matcher assessment, switch between **Attempt list**, **Worker finish** and **Collection time**.
 The two eligible attempts finished in reverse list order. The collector gave them the same timestamp.
 Withhold the second attempt and inspect the qualified refutation. Restore it and withhold the first instead.
 The timing choice is uncertain in both cases. Only one of these omissions breaks a citation.
@@ -446,7 +464,10 @@ for result in (finish, collection):
             print(key, decision)
 ```
 
-The history digest binds the explanatory inputs in `evidence.json`. The reader checks the displayed rows and both policy receipts.
+The history digest binds the explanatory inputs in `evidence.json`. The reader checks the displayed rows, both full-list policy receipts and every first-completion comparison in `waits.json`.
+To query the waiting cases directly, call `review_order.waits(history, source)` on the pair returned by `review_order.capture(checkout)`.
+Each entry of `result["policies"]["collected/newest"]["cases"]` names a gap or the visible candidates, pending work, later starts,
+original and proposed winners, extra microseconds and reuse checks.
 Repeat any simulated omission explicitly with `withhold=[job]` when checking that export.
 The comparison counts timing claims and citation claims. Excluded PR reports are counted separately.
 An earlier registration can finish before the selected submission. Its timestamp remains visible without an elapsed duration.

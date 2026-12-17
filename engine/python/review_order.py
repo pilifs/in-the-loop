@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 import re
 from time import perf_counter
 
-from itl import Choice, Claim, History, Node
+from itl import Arrival, Choice, Claim, History, Node
 
 
 def digest(raw):
@@ -72,7 +72,7 @@ def output(root, directory, path, record):
     return raw
 
 
-def qualify(root, directory, review, record):
+def qualify(root, directory, review, record, *, observations=None):
     if record is None:
         return "missing receipt"
     if record["status"] != "passed" or (record.get("fulfillment") or {}).get("state") != "fulfilled":
@@ -85,6 +85,9 @@ def qualify(root, directory, review, record):
     if (run["job"], run["url"], run["revisions"]) != (job, review["url"], review["revisions"]):
         raise ValueError(f"execution outside review for {job}")
     if any(row["kind"] in ("finite", "target") for row in run["rows"]):
+        if observations is not None:
+            rows = [{k: v for k, v in row.items() if k != "receipt"} for row in run["rows"]]
+            observations.update(executionSha256=digest(raw), rowsSha256=digest(encode(rows)))
         return "eligible"
     if run["rows"] and all(row["kind"] == "caller-target" for row in run["rows"]):
         return "caller-target only"
@@ -152,7 +155,8 @@ def capture(root):
             job = attempt["job"]
             record = receipt(root, attempt)
             records[job] = record
-            reason = qualify(root, path.parent, review, record)
+            outputs = {}
+            reason = qualify(root, path.parent, review, record, observations=outputs)
             reasons[reason] += 1
             gap = reason if reason.startswith("missing") else None
             nodes.append(Node(job, kind="attempt", basis=reason, gap=gap,
@@ -162,7 +166,8 @@ def capture(root):
                 finished = micros(record["finishedAt"])
                 # A report can include a job from a prior registration.
                 # Keep its clock for ordering without claiming a negative duration.
-                facts[job] = dict(finished=utc(record["finishedAt"]), collected=utc(record["collected"]["at"]),
+                facts[job] = dict(**outputs, started=utc(record["startedAt"]) if record.get("startedAt") else None,
+                                  finished=utc(record["finishedAt"]), collected=utc(record["collected"]["at"]),
                                   beforeSubmission=finished < submitted,
                                   seconds=(finished - submitted) / 1000000 if finished >= submitted else None)
                 if reason == "eligible":
@@ -184,7 +189,7 @@ def capture(root):
             claims.append(Claim(key, [key], verdict="refutation citation"))
     if not choices:
         raise ValueError("no multi-attempt PR reviews in this checkout")
-    source = dict(facts=facts, metrics=metrics, links=links, references=references, collected=collected,
+    source = dict(waitRule="itl-first-completion/v1", facts=facts, metrics=metrics, links=links, references=references, collected=collected,
                   reasons=dict(reasons), outside=excluded, otherSchemas=other, reports=pins)
     # Excluded project reports and selected claims have different units.
     # Commit their counts and the facts behind the display alongside the graph.
@@ -216,8 +221,105 @@ def compare(h, source, withhold=()):
     return rows, finish, collection
 
 
+def _boundary(choice, facts, withheld, clock):
+    """Freeze the set already started at the first observed completion."""
+    rows = {}
+    for job, rank in choice.candidates:
+        if job in withheld:
+            return None, "withheld attempt"
+        if rank == "missing":
+            return None, "missing attempt evidence"
+        fact = facts[job]
+        if not fact.get("started"):
+            return None, "missing start"
+        start, finish, collected = (micros(fact[k]) for k in ("started", "finished", "collected"))
+        if type(rank) is int and rank != finish:
+            raise ValueError("attempt rank differs from its recorded finish")
+        if not start <= finish <= collected:
+            return None, "inconsistent clocks"
+        rows[job] = (start, finish if clock == "finished" else collected, type(rank) is int)
+    at = min(end for _, end, _ in rows.values())
+    # A completion includes its own start. For a different receipt, a
+    # co-timed start could have preceded or followed the boundary.
+    if any(start == at < end for start, end, _ in rows.values()):
+        return None, "start tied with the boundary"
+    return (at, rows), None
+
+
+def waits(history, source, *, withhold=(), binary="itl"):
+    """Replay two clocks and two fixed priorities at the first completion.
+    Historical attempts come from the pinned history. All choices here are
+    shadow decisions. The citations remain a separate historical question.
+    """
+    if source.get("waitRule") != "itl-first-completion/v1" or history.revision != revision(source):
+        raise ValueError("attempt evidence differs from the selected projection")
+    withheld = set(withhold)
+    if any(k not in history.nodes or history.nodes[k].kind != "attempt" for k in withheld):
+        raise ValueError("withhold an attempt from the selected cohort")
+    facts = source["facts"]
+    policies = {}
+    for clock in ("finished", "collected"):
+        boundaries = {k: _boundary(c, facts, withheld, clock) for k, c in history.choices.items()}
+        for priority in ("listed", "newest"):
+            cases, choices, arrivals, nodes, claims = {}, [], [], [], []
+            for key, (boundary, gap) in boundaries.items():
+                if gap:
+                    cases[key] = dict(gap=gap)
+                    continue
+                cut, rows = boundary
+                visible = [job for job, (start, _, _) in rows.items() if start <= cut]
+                if priority == "newest":
+                    visible.sort(key=lambda job: -rows[job][0])
+                candidates = []
+                initial = False
+                for job in visible:
+                    _, end, eligible = rows[job]
+                    pending = end > cut
+                    needs = [job]
+                    if pending:
+                        receipt = "receipt/" + job
+                        needs.append(receipt)
+                        nodes.append(Node(job, kind="start"))
+                        nodes.append(Node(receipt, [job], kind="attempt", sha256=history.nodes[job].sha256))
+                        arrivals.append(Arrival(key, job, receipt, end, eligible))
+                    else:
+                        nodes.append(history.nodes[job])
+                    if eligible:
+                        nodes.append(Node("bytes/" + job, needs, kind="artifact", basis="rows without receipt paths",
+                                          sha256=facts[job]["rowsSha256"]))
+                        initial |= not pending
+                    candidates.append((job, "pending" if pending else end if eligible else "rejected"))
+                choices.append(Choice(key, candidates, "listed", f"{clock}/{priority}", pass_bytes=initial))
+                claims.append(Claim(key, [key]))
+                if initial:
+                    claims.append(Claim("rows/" + key, ["bytes/" + key]))
+                cases[key] = dict(gap=None, cut=cut, visible=visible,
+                                  outside=[k for k in rows if k not in visible],
+                                  pending=[k for k in visible if rows[k][1] > cut])
+            check = None
+            if choices:
+                with History(nodes, claims, choices=choices, arrivals=arrivals, revision=history.pin,
+                             omitted=len(cases) - len(choices), binary=binary) as h:
+                    proposal = h.reselect(wait_all=True)
+                    h.check(proposal.receipt(), expected=proposal.question)
+                    check = json.loads(proposal.receipt())
+                    for key, result in proposal.decisions.items():
+                        case = cases[key]
+                        view = proposal.windows.get(key)
+                        delta = view.through - case["cut"] if view else 0
+                        a, b = result.previous, result.proposed
+                        same_file = facts[a]["executionSha256"] == facts[b]["executionSha256"] if a and b else None
+                        same_rows = proposal.impact.status("rows/" + key) == "supported" if a else None
+                        if a and same_rows != (facts[a]["rowsSha256"] == facts[b]["rowsSha256"]):
+                            raise ValueError("row transfer differs from the selected observations")
+                        case.update(previous=a, proposed=b, extraMicros=delta, sameRows=same_rows,
+                                    sameExecution=same_file)
+            policies[clock + "/" + priority] = dict(cases=cases, selection=check)
+    return dict(schema="itl-first-completion/v1", parent=history.pin, policies=policies)
+
+
 def replay(folder, *, expected, withhold=(), binary="itl"):
-    """Verify the display inputs and both intended comparisons. No checkout needed."""
+    """Verify the display inputs and all intended comparisons. No checkout needed."""
     raw = (folder / "evidence.json").read_bytes()
     source = json.loads(raw)
     source.pop("rows", None)
@@ -227,6 +329,10 @@ def replay(folder, *, expected, withhold=(), binary="itl"):
             raise ValueError("displayed assessment differs from replay")
         for name, result in (("finish", finish), ("collection", collection)):
             h.check((folder / (name + ".json")).read_bytes(), expected=result.question)
+        if "waitRule" in source:
+            checked = waits(h, source, withhold=withhold, binary=binary)
+            if (folder / "waits.json").read_bytes() != encode(checked):
+                raise ValueError("waiting comparison differs from replay")
         return rows, finish, collection
 
 
@@ -262,14 +368,30 @@ def main():
                 raise ValueError("citation support depends on the timing rule")
         intact = sum(finish.impact.status(k) == "supported" for k in source["links"])
         print(f"{intact}/{len(source['links'])} qualified refutations retain their checked file links under both rules")
+        started_waits = perf_counter()
+        waiting = waits(h, source, withhold=args.withhold)
+        waits_ms = (perf_counter() - started_waits) * 1000
+        for mode, policy in waiting["policies"].items():
+            total = lost = pending = filled = switched = 0
+            for case in policy["cases"].values():
+                total += 1
+                if case["gap"]:
+                    lost += 1
+                elif case["pending"]:
+                    pending += 1
+                    filled += int(not case["previous"] and bool(case["proposed"]))
+                    switched += int(bool(case["previous"]) and case["previous"] != case["proposed"])
+            print(f"Wait · {mode} · {pending}/{total} with pending candidates · {filled} empty choices filled"
+                  f" · switches {switched} · {lost} unknown")
         print("Private history SHA-256", h.pin)
-        print(f"Open {(opened-start)*1000:.2f} ms · both comparisons {(compared-opened)*1000:.2f} ms")
+        print(f"Open {(opened-start)*1000:.2f} ms · two order comparisons {(compared-opened)*1000:.2f} ms"
+              f" · four waiting scenarios with replay {waits_ms:.2f} ms")
         if args.save:
             import order_page
-            files = {"history.json": h.export(), "finish.json": finish.receipt(),
+            files = {"waits.json": encode(waiting), "history.json": h.export(), "finish.json": finish.receipt(),
                      "collection.json": collection.receipt(), "evidence.json": encode(dict(source, rows=rows))}
             pins = {name: digest(raw) for name, raw in files.items()}
-            files["review.html"] = order_page.render(h, source, finish, collection, pins)
+            files["review.html"] = order_page.render(h, source, finish, collection, pins, waiting)
             args.save.mkdir(mode=0o700)
             for name, raw in files.items():
                 (args.save / name).write_bytes(raw)

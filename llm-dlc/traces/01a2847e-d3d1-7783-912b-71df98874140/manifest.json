@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T17:48:33.362Z",
-  "duration_seconds": 10479,
+  "ended": "2026-12-17T17:55:15.736Z",
+  "duration_seconds": 10881,
   "stats": {
     "turns": 5,
-    "api_calls": 828,
-    "tool_calls": 1496,
+    "api_calls": 858,
+    "tool_calls": 1545,
     "tool_errors": 17,
     "compactions": 4,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 1446438,
-      "output_tokens": 343767,
-      "cache_read_input_tokens": 168193116,
+      "input_tokens": 1481790,
+      "output_tokens": 358549,
+      "cache_read_input_tokens": 173822873,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 771,
-    "Bash": 670,
+    "exec": 801,
+    "Bash": 689,
     "apply_patch": 33,
     "spawn_agent": 13,
     "followup_task": 9
@@ -119,24 +119,24 @@
     {
       "index": 4,
       "started": "2026-12-17T17:36:04.599Z",
-      "ended": "2026-12-17T17:48:33.362Z",
+      "ended": "2026-12-17T17:55:15.736Z",
       "turns": 1,
-      "api_calls": 69,
+      "api_calls": 99,
       "usage": {
-        "input_tokens": 169844,
-        "output_tokens": 26557,
-        "cache_read_input_tokens": 8564135,
+        "input_tokens": 205196,
+        "output_tokens": 41339,
+        "cache_read_input_tokens": 14193892,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 169794
+      "peak_context_tokens": 204892
     }
   ],
   "log": {
-    "sha256": "b62f48a5804db6455de8917fb77b5c528d5ffe162f2bbfbdeb3bb24a8ada80d7",
-    "bytes": 11763840,
-    "lines": 6755,
+    "sha256": "c49d38dabb296a5aae440d2c368dbb5e7c92b7f94acdabeb03619c16a373c222",
+    "bytes": 12043578,
+    "lines": 7005,
     "gzip_bytes": null,
-    "cutId": "f3b58031383bb4bbd2e273008cf0f7898a4e410ba85e36d579e31223c28a22fa",
+    "cutId": "15aabda889139f007fad2ac7dac0c1f4f4e7f82a50394e86ebe43ee834e669b2",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -325,6 +325,14 @@
       "summary": "Review a choice at the arrival of a pending result",
       "body": "Compare the original decision with waiting for one candidate or all pending work. Include intervening successes, rejections and ties in the same rank clock. Keep the original output and decision intact. Missing completions leave an unresolved choice and a late receipt can support only decisions that would observe it.\n\nThe CLI and Python replayed nine comparisons at three saved heads. An independent simulation agreed on 5,000 choices. The changed selection passed 642 tests, followed by 199 tests after tightening custom receipt validation and carrying late arrivals into experiment branches.",
       "log_sha256": "b62f48a5804db6455de8917fb77b5c528d5ffe162f2bbfbdeb3bb24a8ada80d7"
+    },
+    {
+      "change_id": "wyrlkqovtptpyxkzpvwyzlmpswqrkpsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explore waiting for work already started at the first result",
+      "body": "Reconstruct the candidate set on the worker and collection clocks. Compare report order and newest start, check row-only transfers separately from file identity, and let a recipient replay the four scenarios and two full-list proposals offline.\n\nFive of 67 assessments lacked enough evidence. Two empty choices gained a result and the switches on Commons Text and JSON-java preserved the projected rows. All 462 selected tests passed. A browser exercised all 268 assessment and policy combinations. An isolated unpacking repeated the comparisons with an empty executable search path.",
+      "log_sha256": "c49d38dabb296a5aae440d2c368dbb5e7c92b7f94acdabeb03619c16a373c222"
     }
   ],
   "logs": {
@@ -532,6 +540,15 @@
       "lines": 6755,
       "gzip_bytes": null,
       "cutId": "f3b58031383bb4bbd2e273008cf0f7898a4e410ba85e36d579e31223c28a22fa",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "c49d38dabb296a5aae440d2c368dbb5e7c92b7f94acdabeb03619c16a373c222": {
+      "url": null,
+      "bytes": 12043578,
+      "lines": 7005,
+      "gzip_bytes": null,
+      "cutId": "15aabda889139f007fad2ac7dac0c1f4f4e7f82a50394e86ebe43ee834e669b2",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

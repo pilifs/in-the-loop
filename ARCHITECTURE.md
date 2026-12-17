@@ -316,6 +316,8 @@ For each improvement under a reopening limit the export checks the rule on the f
 The [standalone limit reader](engine/python/replay_limits.py) pins the inventory and repeats the grouped optimization and graph comparison without executing draft source.
 The [attempt order example](engine/python/review_order.py) builds choices from project reports and checked receipts. It compares elapsed times separately from the output files cited by qualified refutations.
 The inventory revision binds the displayed clocks, metrics, references and counts of excluded reports. Offline replay rechecks the two intended questions and the derived rows.
+The first-completion comparison reconstructs the started set at the first worker finish or collection and checks both list and latest-start priorities.
+Its `waits.json` binds the waiting decisions and compares normalized execution rows separately from whole execution files. The original citation links stay independent.
 The [offline page](engine/python/order_page.py) presents the checked rules and single-attempt omissions.
 The browser filters these results without running policies or checking the historical sources.
 A committed assertion associates a session with a commit until a matching withdrawal.

@@ -375,7 +375,7 @@ def check_exported_limits(binary):
 def check_order_inventory(binary):
     from pathlib import Path
     from tempfile import TemporaryDirectory
-    from review_order import compare, encode, replay, revision
+    from review_order import compare, encode, replay, revision, waits
     choices = [Choice("order", [("a", 4), ("b", 2)], order="listed")]
     source = dict(metrics={"order": 4}, collected={"order": {"a": 5, "b": 5}},
                   facts={"a": {"seconds": 4}, "b": {"seconds": 2}}, outside=13)
@@ -404,6 +404,37 @@ def check_order_inventory(binary):
         refused(check)
         source["metrics"]["order"] = 2
         refused(lambda: compare(h, source))
+
+
+    def attempt(start, finish, collected, pin):
+        def stamp(n):
+            return f"1970-01-01T00:00:00.{n:06}+00:00"
+        return dict(started=stamp(start), finished=stamp(finish), collected=stamp(collected),
+                    seconds=finish, rowsSha256="a" * 64, executionSha256=pin * 64)
+
+    source.update(waitRule="itl-first-completion/v1", metrics={"order": 4},
+                  facts={"a": attempt(0, 4, 5, "a"), "b": attempt(1, 2, 5, "b")})
+    with History([Node("a", kind="attempt"), Node("b", kind="attempt")], [Claim("order", ["order"])],
+                 choices=choices, revision=revision(source), binary=binary) as h, TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        rows, first, collected = compare(h, source)
+        (root / "history.json").write_bytes(h.export())
+        (root / "evidence.json").write_bytes(encode(dict(source, rows=rows)))
+        (root / "finish.json").write_bytes(first.receipt())
+        (root / "collection.json").write_bytes(collected.receipt())
+        result = waits(h, source, binary=binary)
+        (root / "waits.json").write_bytes(encode(result))
+        assert replay(root, expected=h.pin, binary=binary)[0] == rows
+        early = result["policies"]["finished/listed"]["cases"]["order"]
+        assert early["previous"] == "b" and early["proposed"] == "a" and early["extraMicros"] == 2
+        assert early["sameRows"] and not early["sameExecution"]
+        assert not result["policies"]["collected/listed"]["cases"]["order"]["pending"]
+        assert result["policies"]["finished/newest"]["cases"]["order"]["proposed"] == "b"
+        partial = waits(h, source, binary=binary, withhold=["b"])
+        assert all(item["cases"]["order"]["gap"] for item in partial["policies"].values())
+        early["extraMicros"] = 1
+        (root / "waits.json").write_bytes(encode(result))
+        refused(lambda: replay(root, expected=h.pin, binary=binary))
 
 
 def check_sharing(binary):

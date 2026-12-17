@@ -376,3 +376,29 @@ The complete comparison including the independent check took 360 ms. Generating 
 This exercise timed the complete comparison as one batch. It did not stream the first difference or run any workers.
 The [regressions](../../engine/python/check_queries.py) also withhold a late receipt, contradict a completion's prerequisites and substitute a wait with the same winner.
 A wait holds completions fixed. The timing of downstream work under a delayed decision remains unknown.
+
+## When would waiting change an assessment?
+
+The [replay](../../engine/python/README.md#which-attempt-came-first-in-a-project-review) uses the same 153 attempts across 67 multi-attempt PR assessments.
+It freezes the candidate list at the first worker finish or first collection and includes only attempts started by then.
+Five assessments lacked enough evidence. On either clock, three of 62 comparable assessments had a pending result at the first observation.
+In 14 others the first observation left no eligible selection and no pending attempt. Waiting for already started work cannot fill those choices.
+
+| Assessment | Observation and priority | Gap to the last pending result | Effect of waiting |
+|---|---|---:|---|
+| Commons Collections #742 | Worker finish / collection, either priority | 24 s / 4 s | Empty choice gains a result |
+| Commons Imaging #558 | Worker finish / collection, either priority | 331 s / 331 s | Empty choice gains a result |
+| Commons Text #768 | Worker finish, first listed | 1 s | Switch to the first listed attempt |
+| JSON-java #1083 | Collection, latest start | 157 s | Switch to the second listed attempt |
+
+The two switches depended on different clocks and opposite priorities. Both Commons Text attempts were collected together.
+In JSON-java the second attempt finished eight seconds before the first collection, but its receipt arrived 157 seconds after that collection.
+Both switches changed the complete execution file. Across each pair, every row matched after removing just the top-level receipt paths.
+The normalized projections covered 22 rows in Commons Text and 16 in JSON-java. They provide no license to replace a cited file.
+In the Commons Imaging case a third attempt started after both boundaries. Neither proposed wait can select it.
+These are shadow choices with fixed observations. The historical reviewer's visibility and the cost of actually waiting remain unknown.
+
+The updated inventory has SHA-256 `60424b50c8b9958fc422ebbf97620750ca9de51f6a9f9967c93633d22e70f4b5`.
+The waiting comparisons have SHA-256 `f7002226138eeef4e45c4bc0ce616bb252baa1d726292fdb52f9cc71fc052059`.
+In eleven local repetitions the median capture and open was 113.24 ms, first checked ordering proposal 0.90 ms and the four waiting scenarios with replay 39.06 ms.
+A separate replay of the entire saved comparison from a pinned inventory took 47.93 ms. The timings exclude rendering and worker execution.
