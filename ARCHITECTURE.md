@@ -291,6 +291,7 @@ The [sparse fork index](engine/src/dependencies/forks.rs) follows dependent occu
 For an experiment proposal it uses a [minimum cut](engine/src/dependencies/closure.rs) to price matching outputs once across shared paths.
 The Python client checks coverage and a flow of equal value before reporting a conditional minimum. Only a separate observed match can restore support.
 The [impact reader](engine/cli/src/impact.rs) translates local IDs, exports the private workflow and accepts a dense graph for repeated read-only comparisons over standard input.
+Its instruction query edits all starts with matching prelaunch bytes at the selected journal head. It counts unobserved starts separately and keeps the fingerprints out of the workflow export.
 Its `--since` comparison counts regained support only for original claims with complete evidence, including indirect consumers.
 The [Python client](engine/python/README.md) binds names and claim roles to that inventory, proposes exceptions over caller-defined groups and checks comparison receipts by full topological replay.
 An inventory with choices includes the ordered candidates and their eligibility in its v2 digest.

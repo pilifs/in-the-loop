@@ -24,6 +24,8 @@ fn help() {
   itl pick ID...                    Record the earliest committed success, return pick ID
       [--order earliest|listed]     Or prefer the first success in the supplied list
       [--id ID] [--json]            Retry by stable ID or inspect the visible candidates
+  itl impact --instructions FILE    What if we changed these instruction bytes?
+  itl impact --instructions-of ID   Ask about the bytes recorded for one invocation
   itl impact --order listed         Review choosing by list priority across recorded picks
   itl impact ID... [--replace ID]   Review an edit or substitute observed output
       [--since PARENT]              Apply a later replacement to the original outcomes

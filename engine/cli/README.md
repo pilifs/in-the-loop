@@ -1,6 +1,6 @@
 # Start with one question
 
-Which session contributed to this commit? What changed between two attempts?
+What would changing our instructions disturb? Which session contributed to this commit?
 `itl` is a Linux foreground command. Try it in an existing Git worktree, including one with staged or uncommitted edits.
 
 ## Install one binary
@@ -18,6 +18,31 @@ For a smaller binary, add `--no-default-features` to omit jj and swarm support.
 
 There is no project initialization step. No hook, service, telemetry, network request, Git or agent configuration change is needed.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
+
+## What would changing these instructions disturb?
+
+In an existing Git project, choose a file you are comfortable fingerprinting.
+Replace `AGENTS.md` below with that file. No agent account is needed.
+
+```sh
+itl run --instructions AGENTS.md -- true
+itl impact --instructions AGENTS.md
+```
+
+The second command asks what would need fresh support if you changed those exact instruction bytes.
+You should see one matching start on a fresh history.
+Replace `true` with your normal command to record a real attempt.
+The query finds **every** start with the same observed fingerprint, even in other sessions or under another file name.
+It follows declared dependencies through later invocations and picks.
+It never guesses which commands read the file. Even the stand-in `true` counts as a match.
+
+Already changed the file? Use `itl replay` to find an earlier invocation and run `itl impact --instructions-of ID`.
+Add `--at HEAD` to use just the observations visible at a saved journal revision.
+With `--offline DIRECTORY` the invocation form needs neither the project nor the original file.
+With `--json`, `instructions.matched` contains all matching invocation IDs.
+`first` lists just those with no earlier change on their path.
+Check `instructions.unobserved` for starts without a fingerprint. An empty match establishes no protection.
+The workflow export leaves out instruction fingerprints.
 
 ## Compare two attempts
 

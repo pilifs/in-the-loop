@@ -370,3 +370,51 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
         .args([stable, waiting, pending.trim(), end.trim()]).output().unwrap());
     assert_eq!(snapshot(&dir), frozen);
 }
+
+#[test]
+fn one_instruction_edit_finds_all_matching_starts_at_the_selected_head() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let run = |args: &[&str]| {
+        let out = itl(&repo, &["run"]).args(args).args(["--", "true"]).output().unwrap();
+        assert!(out.status.success());
+        let log = std::str::from_utf8(&out.stderr).unwrap();
+        log.split_whitespace().skip_while(|&s| s != "invocation").nth(1).unwrap().to_string()
+    };
+    let file = repo.join("AGENTS.md");
+    fs::copy(repo.join("untracked"), &file).unwrap();
+    let first = run(&["--instructions", "AGENTS.md", "--output", "tracked"]);
+    let second = run(&["--instructions", "untracked", "--uses", &first]);
+    let other = run(&["--instructions", "tracked"]);
+    let check = run(&["--input", &first, "tracked"]);
+    let pick = read(&repo, &["pick", &other, &second]);
+    let review = run(&["--uses", pick.trim()]);
+    let gap = run(&["--instructions", "absent"]);
+    let parent = read(&repo, &["impact", "--head"]);
+    let query = ["impact", "--instructions", "AGENTS.md"];
+    let raw = read(&repo, &["impact", "--instructions", "AGENTS.md", "--json"]);
+    assert!(!raw.contains("AGENTS") && !raw.contains("private instruction"));
+    let answer: serde_json::Value = serde_json::from_str(&raw).unwrap();
+    assert_eq!(answer["instructions"], serde_json::json!({
+        "matched": [first, second], "other": 1, "unobserved": 3, "picks": 1
+    }));
+    assert_eq!(answer["first"], serde_json::json!([first]));
+    assert_eq!(answer["affected"], serde_json::json!([first, second, check, pick.trim(), review]));
+    assert_eq!(answer["incomplete"], serde_json::json!([gap]));
+    assert!(read(&repo, &query).contains("matched 2 of 6 starts"));
+    assert!(!read(&repo, &["impact", "--export"]).contains("instructions"));
+    fs::write(&file, "different").unwrap();
+    assert!(read(&repo, &query).contains("No matching edit"));
+    let latest = run(&["--instructions", "AGENTS.md"]);
+    let dir = read(&repo, &["path"]);
+    let replay = |id: &str| command(tmp.path(), env!("CARGO_BIN_EXE_itl")).env("PATH", "")
+        .args(["impact", "--offline", dir.trim(), "--at", parent.trim(), "--instructions-of", id, "--json"])
+        .output().unwrap();
+    assert_eq!(good(replay(&second)), raw);
+    for invalid in [&latest, &gap, pick.trim()] { assert!(!replay(invalid).status.success()); }
+    for flag in ["--instructions-of", "--order", "--replace"] {
+        assert!(!itl(&repo, &query).args([flag, &first]).output().unwrap().status.success());
+    }
+    symlink("AGENTS.md", repo.join("link")).unwrap();
+    assert!(!itl(&repo, &["impact", "--instructions", "link"]).output().unwrap().status.success());
+}

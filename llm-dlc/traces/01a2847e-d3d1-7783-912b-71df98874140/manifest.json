@@ -12,38 +12,41 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-17T14:53:54.647Z",
-  "ended": "2026-12-17T16:54:13.217Z",
-  "duration_seconds": 7219,
+  "ended": "2026-12-17T17:02:48.341Z",
+  "duration_seconds": 7734,
   "stats": {
-    "turns": 3,
-    "api_calls": 572,
-    "tool_calls": 1037,
+    "turns": 4,
+    "api_calls": 610,
+    "tool_calls": 1100,
     "tool_errors": 12,
-    "compactions": 2,
+    "compactions": 3,
     "peak_context_tokens": 357825,
     "usage": {
-      "input_tokens": 958237,
-      "output_tokens": 234062,
-      "cache_read_input_tokens": 120367723,
+      "input_tokens": 1085425,
+      "output_tokens": 248966,
+      "cache_read_input_tokens": 124550470,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 539,
-    "Bash": 469,
-    "apply_patch": 16,
-    "spawn_agent": 7,
+    "exec": 569,
+    "Bash": 497,
+    "apply_patch": 18,
+    "spawn_agent": 10,
     "followup_task": 6
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "engine/cli/README.md",
+    "engine/cli/src/capture.rs",
     "engine/cli/src/impact.rs",
     "engine/cli/src/main.rs",
+    "engine/guide.md",
     "engine/python/check_queries.py",
     "engine/python/itl.py",
     "engine/standard/README.md",
     "engine/standard/src/workflow.rs",
+    "engine/standard/src/workflow/pick.rs",
     "llm-dlc/tools/loop.py",
     "llm-dlc/tools/loop_review/assessment.py",
     "llm-dlc/tools/test_loop_budget_sweep.py",
@@ -81,24 +84,38 @@
     {
       "index": 2,
       "started": "2026-12-17T16:09:13.257Z",
-      "ended": "2026-12-17T16:54:13.217Z",
+      "ended": "2026-12-17T16:57:07.999Z",
       "turns": 1,
-      "api_calls": 212,
+      "api_calls": 215,
       "usage": {
-        "input_tokens": 343749,
-        "output_tokens": 90073,
-        "cache_read_input_tokens": 45050342,
+        "input_tokens": 345917,
+        "output_tokens": 94831,
+        "cache_read_input_tokens": 46086496,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 344654
+      "peak_context_tokens": 346771
+    },
+    {
+      "index": 3,
+      "started": "2026-12-17T16:57:08.006Z",
+      "ended": "2026-12-17T17:02:48.341Z",
+      "turns": 1,
+      "api_calls": 35,
+      "usage": {
+        "input_tokens": 125020,
+        "output_tokens": 10146,
+        "cache_read_input_tokens": 3146593,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 131432
     }
   ],
   "log": {
-    "sha256": "850705b07e7398ba0de7c0a17060464cb36b7d3fbbdd48d6871d3649d779c82c",
-    "bytes": 7873296,
-    "lines": 4609,
+    "sha256": "2206e843bdb10a535c15ac317a2fc322e0120b22b873389a073c4b0555994542",
+    "bytes": 8881832,
+    "lines": 4933,
     "gzip_bytes": null,
-    "cutId": "e9b0d4a5b371841f4b556d698ffc3f053069c77fc7524082232fdb7b2c961fed",
+    "cutId": "e300e42e97cc5bae860e96576f74a5cbe1a3d85c101c984273b74d518eafa6fc",
     "generation": 1,
     "stream": "01a2847e-d3d1-7783-912b-71df98874140"
   },
@@ -231,6 +248,14 @@
       "summary": "Keep run context and retract ambiguous job attributions",
       "body": "Capture a signed run-only reference when the observer lacks a valid work location. Keep shared run dependencies and withdraw earlier job counts across all affected coordinates after a verified append. A 66-proposal control compared batch and incremental attribution, including a rejected suffix. Both readers passed the independent graph and evidence controls. All 3,325 selected tests passed with no skips or retries.",
       "log_sha256": "850705b07e7398ba0de7c0a17060464cb36b7d3fbbdd48d6871d3649d779c82c"
+    },
+    {
+      "change_id": "trpuyotnormzrwuxwtvwvtnywuovvolx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Review an instruction edit without collecting invocation IDs",
+      "body": "Select every start with matching prelaunch bytes at a verified journal head. Follow declared dependencies through picks, separate missing fingerprints from different ones and leave the file and digest out of exports. A prior invocation can identify a version that has since changed.\n\nAll 481 selected tests passed. A disposable install matched identical files under different names, followed an indirect consumer, explained an empty match after an edit and reproduced the prior comparison with an empty executable search path.",
+      "log_sha256": "2206e843bdb10a535c15ac317a2fc322e0120b22b873389a073c4b0555994542"
     }
   ],
   "logs": {
@@ -375,6 +400,15 @@
       "lines": 4609,
       "gzip_bytes": null,
       "cutId": "e9b0d4a5b371841f4b556d698ffc3f053069c77fc7524082232fdb7b2c961fed",
+      "stream": "01a2847e-d3d1-7783-912b-71df98874140",
+      "generation": 1
+    },
+    "2206e843bdb10a535c15ac317a2fc322e0120b22b873389a073c4b0555994542": {
+      "url": null,
+      "bytes": 8881832,
+      "lines": 4933,
+      "gzip_bytes": null,
+      "cutId": "e300e42e97cc5bae860e96576f74a5cbe1a3d85c101c984273b74d518eafa6fc",
       "stream": "01a2847e-d3d1-7783-912b-71df98874140",
       "generation": 1
     }

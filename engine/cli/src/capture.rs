@@ -19,7 +19,7 @@ struct Options {
     output: Option<PathBuf>,
 }
 
-fn fingerprint(path: &Path) -> Result<[u8; 32]> {
+pub(crate) fn fingerprint(path: &Path) -> Result<[u8; 32]> {
     const LIMIT: u64 = 1024 * 1024;
     let file = File::options().read(true).custom_flags(libc::O_NONBLOCK | libc::O_NOFOLLOW).open(path)?;
     if !file.metadata()?.is_file() { return Err("expected a regular file".into()); }

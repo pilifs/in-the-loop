@@ -40,6 +40,9 @@ pub struct Step {
     /// Handle of the start or pick. Only invocations have a session.
     pub invocation: Id,
     pub session: Option<Id>,
+    /// Prelaunch observation. Keep instruction hashes out of workflow exports.
+    #[serde(skip)]
+    pub instructions: Option<[u8; 32]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pick: Option<Pick>,
     #[serde(skip)]
@@ -114,10 +117,10 @@ impl Workflow {
                     _ => return Err("conflicting or unsupported observation"),
                 }
                 match row.fact {
-                    Fact::Started { session, .. } => {
+                    Fact::Started { session, instructions, .. } => {
                         started.insert(row.id);
                         ids.insert(row.id, steps.len());
-                        steps.push(Step { invocation: row.id, session: Some(session), pick: None, finished: None,
+                        steps.push(Step { invocation: row.id, session: Some(session), instructions, pick: None, finished: None,
                                           context: vec![], inputs: vec![],
                                           output: None, outcome: None, gap: false });
                     }

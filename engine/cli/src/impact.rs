@@ -87,6 +87,8 @@ struct Dependency {
 #[derive(Serialize)]
 struct Answer {
     revision: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    instructions: Option<Matches>,
     first: Vec<Id>,
     affected: Vec<Id>,
     incomplete: Vec<Id>,
@@ -100,6 +102,40 @@ struct Answer {
     trial: Option<TrialReview>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     picks: Vec<PickReview>,
+}
+
+enum Instructions<'a> {
+    File(&'a str),
+    Recorded(Id),
+}
+
+#[derive(Default, Serialize)]
+struct Matches {
+    matched: Vec<Id>,
+    other: usize,
+    unobserved: usize,
+    picks: usize,
+}
+
+impl Instructions<'_> {
+    fn select(self, w: &Workflow) -> Result<Matches> {
+        let target = match self {
+            Self::File(path) => crate::capture::fingerprint(path.as_ref())?,
+            Self::Recorded(id) => w.steps.iter().find(|s| s.invocation == id)
+                .ok_or("unknown invocation at this revision")?.instructions
+                .ok_or("no instruction fingerprint for that ID")?,
+        };
+        let mut matches = Matches::default();
+        for step in &w.steps {
+            match step.instructions {
+                Some(pin) if pin == target => matches.matched.push(step.invocation),
+                Some(_) => matches.other += 1,
+                None if step.pick.is_some() => matches.picks += 1,
+                None => matches.unobserved += 1,
+            }
+        }
+        Ok(matches)
+    }
 }
 
 #[derive(Serialize)]
@@ -250,7 +286,7 @@ fn compare(w: Workflow, edits: &[Id], replacement: Option<Id>, mut trial: Option
     let producers: BTreeMap<_, _> = files.iter().map(|(k, v)| (*v, *k)).collect();
     let pairs = |items: Vec<(u32, u32)>| items.into_iter().map(|(a,b)| (producers[&a], producers[&b])).collect();
     Ok(Answer {
-        dependencies, retained, trial, picks,
+        dependencies, retained, trial, picks, instructions: None,
         revision: w.revision, total, opaque: w.opaque, first: names(&result.first),
         affected: names(&result.affected), incomplete: w.steps[..total].iter()
             .filter(|s| incomplete(s)).map(|s| s.invocation).collect(),
@@ -263,14 +299,19 @@ pub fn run(args: &[&str]) -> Result<()> {
         return stream(io::stdin().lock(), io::stdout().lock());
     }
     let mut order = None;
+    let mut instructions = None;
     let (mut dir, mut replacement) = (None, None);
     let (mut at, mut since) = (None, None);
     let (mut json, mut export, mut pin) = (false, false, false);
     let mut edits = vec![];
     let mut it = args.iter();
-    let usage = "expected itl impact ID... [--replace OTHER [--since PARENT]] or --order earliest|listed [--at HEAD] [--json] [--offline DIRECTORY]";
+    let usage = "expected itl impact ID... [--replace OTHER [--since PARENT]], --instructions FILE, --instructions-of ID or --order earliest|listed [--at HEAD] [--json] [--offline DIRECTORY]";
     while let Some(&word) = it.next() {
         match word {
+            "--instructions" if instructions.is_none() =>
+                instructions = Some(Instructions::File(it.next().ok_or(usage)?)),
+            "--instructions-of" if instructions.is_none() =>
+                instructions = Some(Instructions::Recorded(it.next().ok_or(usage)?.parse()?)),
             "--order" if order.is_none() => order = Some(crate::pick::order(it.next().ok_or(usage)?)?),
             "--offline" if dir.is_none() => dir = Some(PathBuf::from(it.next().ok_or(usage)?)),
             "--at" if at.is_none() => at = Some(*it.next().ok_or(usage)?),
@@ -283,8 +324,9 @@ pub fn run(args: &[&str]) -> Result<()> {
             _ => return Err(usage.into()),
         }
     }
-    let valid = if order.is_some() {
-        !pin && !export && edits.is_empty() && replacement.is_none() && since.is_none()
+    let valid = if order.is_some() || instructions.is_some() {
+        order.is_some() != instructions.is_some() && !pin && !export && edits.is_empty()
+            && replacement.is_none() && since.is_none()
     } else if pin {
         !export && !json && edits.is_empty() && replacement.is_none() && at.is_none() && since.is_none()
     } else if export {
@@ -335,11 +377,27 @@ pub fn run(args: &[&str]) -> Result<()> {
             println!("{}", serde_json::json!({"schema":schema, "workflow":workflow}));
             return Ok(());
         }
-        compare(workflow, &edits, replacement, None, order)?
+        let selected = instructions.map(|query| query.select(&workflow)).transpose()?;
+        let changes = selected.as_ref().map_or(&edits, |s| &s.matched);
+        let mut answer = compare(workflow, changes, replacement, None, order)?;
+        answer.instructions = selected;
+        answer
     };
     if json {
         println!("{}", serde_json::to_string(&a)?);
     } else {
+        if let Some(s) = a.instructions {
+            println!("Instruction bytes matched {} of {} starts · {} different · {} without a fingerprint · {} picks",
+                     s.matched.len(), a.total - s.picks, s.other, s.unobserved, s.picks);
+            if s.matched.is_empty() {
+                println!("No matching edit to review. Use itl run --instructions FILE -- PROGRAM to record one.");
+                println!("For an older file version, find its invocation in itl replay and try itl impact --instructions-of ID.");
+                println!("{} incomplete outcomes · {} other extensions outside scope · history {}",
+                         a.incomplete.len(), a.opaque, a.revision);
+                return Ok(());
+            }
+            println!("Assuming every matching start changes. The path and what the agent read are unknown.");
+        }
         if let Some(trial) = a.trial {
             println!("{} of {} reopened outcomes regained support", trial.restored.len(), trial.before.len());
             for id in trial.restored { println!("  restored  {id}"); }
