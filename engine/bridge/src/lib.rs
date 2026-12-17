@@ -43,6 +43,7 @@ fn digest(s: &str) -> Option<[u8; 32]> {
 }
 
 enum Prepared {
+    Log(Mutex<continuity::Log>),
     Prompts(itl_engine::turns::Forks),
     Exchange(feed::Exchange),
     Capture(observations::Capture),
@@ -63,6 +64,7 @@ enum Prepared {
 
 #[derive(Deserialize)]
 enum Prepare {
+    Log,
     Prompts(Vec<observations::Row>),
     Exchange(exchange::Plan, String),
     Capture(Option<String>),
@@ -101,6 +103,7 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
     catch_unwind(|| {
         let bytes = unsafe { std::slice::from_raw_parts(input, size) };
         let table = match serde_json::from_slice(bytes).ok()? {
+            Prepare::Log => Prepared::Log(Mutex::default()),
             Prepare::Prompts(rows) => Prepared::Prompts(observations::prompts(rows)?),
             Prepare::Exchange(plan, key) => Prepared::Exchange(feed::Exchange::new(plan, &key)?),
             Prepare::Capture(resume) => Prepared::Capture(observations::Capture::new(resume)?),
@@ -190,6 +193,8 @@ enum Operation<'a> {
     Cover(Vec<cover::Group>),
     Inbox(Box<serde_json::value::RawValue>),
     Continuity(Vec<continuity::Occurrence>),
+    AppendLog(usize, #[serde(borrow)] evidence::Entries<'a>),
+    ReadLog(u64, u64, u64),
     Stream(observations::Close),
     TurnSurvey(Vec<observations::Row>),
     TurnTrace(String, Vec<observations::Row>, observations::Targets),
@@ -231,6 +236,12 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
     let table = REGISTRY.lock().map_err(|_| Error::TooLarge)?
         .tables.get(&handle).cloned().ok_or(Error::Unknown(0))?;
     let (graph, op) = match (table.as_ref(), op) {
+        (Prepared::Log(log), Operation::AppendLog(first, rows)) => {
+            return evidence::append(log, first, rows).ok_or(Error::Unknown(0));
+        }
+        (Prepared::Log(log), Operation::ReadLog(count, since, mask)) => {
+            return evidence::read(log, count, since, mask).ok_or(Error::Unknown(0));
+        }
         (Prepared::Prompts(forks), Operation::PromptBaseline) => {
             return observations::baseline(forks).ok_or(Error::TooLarge);
         }

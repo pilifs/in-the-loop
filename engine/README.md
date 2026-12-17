@@ -131,6 +131,14 @@ A resumed first position can have unknown earlier context. A parent claimed acro
 A selection cannot establish that no other histories exist.
 The [turn reader](../llm-dlc/tools/loop_review/turns.py) retains a portable inventory check for detached readers and positions exceeding the native unsigned 64-bit range.
 
+For a growing selection, `continuity::Log::append(first, entries)` takes the current record count and pairs of `Occurrence<[u8; 32]>` with label masks.
+Supply full commitments so an identity remains stable across batches.
+The log checks each new link against both earlier claims and the proposed suffix before installing any of them.
+The [index](#follow-only-new-matches) uses the receipt commitment from that very link.
+A failure identifies the global offset of the contradiction and leaves all queries at the previous cut.
+Only the latest occurrence per stream, identity claims and the index survive each batch. No signer or network access is needed by the core.
+[Measure signed updates](../llm-dlc/tools/loop_review/turns.md#produce-updates-as-receipts-arrive) with `ITL_ENGINE=rust python3 engine/review_benchmark.py --turn-updates`.
+
 ### Measure the consequences of a prompt change
 
 The [survey](src/turns/survey.rs) first replays the unchanged requests on a single owner slot.

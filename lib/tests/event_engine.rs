@@ -2341,6 +2341,61 @@ fn a_gap_allows_an_absent_predecessor_but_cannot_reassign_one() {
 }
 
 #[test]
+fn a_refused_suffix_preserves_the_authenticated_cut_and_all_stream_claims() {
+    use continuity::{Error, Invalid, Log, Occurrence};
+    use evidence::{Index, Record};
+
+    let a = Occurrence {
+        receipt: [1; 32], issuer: [11; 32], stream: [21; 32], position: 1,
+        parent: None, resume: None, observed: Some([31; 32]), complete: true,
+    };
+    let b = Occurrence {
+        receipt: [2; 32], issuer: [12; 32], stream: [22; 32], position: 9,
+        resume: Some([32; 32]), observed: None, complete: false, parent: Some([40; 32]),
+    };
+    let c = Occurrence {
+        receipt: [3; 32], issuer: [13; 32], position: 2,
+        parent: Some(a.receipt), resume: a.observed, ..a
+    };
+    let d = Occurrence {
+        receipt: [4; 32], issuer: [14; 32], position: 4,
+        parent: Some([41; 32]), resume: a.observed, ..a
+    };
+    let e = Occurrence {
+        receipt: [5; 32], issuer: [15; 32], position: 5, parent: Some(d.receipt), ..d
+    };
+    let mut log = Log::default();
+    assert_eq!(log.append(0, &[(a, 0), (b, 2)]), Ok(vec![false, true]));
+    let old = log.index().root().unwrap();
+    for offset in [1, 3, usize::MAX] {
+        assert_eq!(log.append(offset, &[(c, 0)]), Err(Error { offset: 2, reason: Invalid::Offset }));
+    }
+    let tail = [(c, 0), (d, 3), (e, 4)];
+    for (wrong, reason) in [
+        (Occurrence { receipt: [40; 32], ..e }, Invalid::Parent),
+        (Occurrence { receipt: [41; 32], ..e }, Invalid::Parent),
+        (Occurrence { issuer: b.issuer, ..e }, Invalid::Issuer),
+        (Occurrence { issuer: c.issuer, ..e }, Invalid::Issuer),
+        (Occurrence { observed: b.resume, ..e }, Invalid::Owner),
+        (Occurrence { position: 4, ..e }, Invalid::Position),
+        (Occurrence { parent: Some(c.receipt), ..e }, Invalid::Parent),
+        (Occurrence { resume: Some([99; 32]), ..e }, Invalid::Resume),
+    ] {
+        let mut bad = tail;
+        bad[2].0 = wrong;
+        assert_eq!(log.append(2, &bad), Err(Error { offset: 4, reason }));
+        assert_eq!(log.index().root(), Ok(old));
+    }
+    assert_eq!(log.append(2, &tail), Ok(vec![false, true, false]));
+    let full: Index = [(a, 0), (b, 2)].into_iter().chain(tail)
+        .map(|(row, labels)| Record { labels, digest: row.receipt }).collect();
+    assert_eq!(log.index().root(), full.root());
+    assert_eq!(log.index().since(2, 2), full.since(2, 2));
+    assert_eq!(log.index().since(2, 2).unwrap().positions, [3]);
+    log.index().root().unwrap().verify_prefix(old, &log.index().consistency(2).unwrap()).unwrap();
+}
+
+#[test]
 fn late_joins_share_one_slot_even_across_interleaved_histories() {
     use dependencies::Graph;
     let graph = Graph::new(&[vec![4], vec![], vec![], vec![1, 2], vec![], vec![3, 3], vec![]]).unwrap();

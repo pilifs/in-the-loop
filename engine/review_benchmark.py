@@ -199,6 +199,74 @@ def launches():
               "audit_all_ms", round(full, 3), "survey_sha256", digest(expected))
 
 
+def turn_updates():
+    """Time complete signed imports and short updates against a separate full scan."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from loop_review import merkle, turn_protocol, turns
+
+    sys.addaudithook(offline)
+    # Fresh local stand-ins. Each stream names its own exact predecessor.
+    frames = [json.loads(line) for line in turns.example()[0][0].splitlines()]
+    request = frames[0]["body"]["event"]["request"]
+    reply = digest(b"stand-in reply")
+    previous, receipts = {}, []
+    width, prefix = 8, 4096
+    for i in range(prefix + 17 * width):
+        session = i % 64
+        thread = digest(encode(["thread", session]))
+        key = Ed25519PrivateKey.generate()
+        public = key.public_key().public_bytes_raw()
+        q = dict(request, launch=None, session=digest(encode(["session", session])), parent=previous.get(session),
+                 resume=thread if session in previous else None, attempt=1 + i // 64)
+        events = [["thread", thread], ["start"], ["message", reply], ["complete"]]
+        result = dict(events=events, elapsedNs=7, exit=0, answer=reply, success=True, stream=digest(encode(events)))
+        pair = [dict(request=q, before=turn_protocol.request_id(digest(public), q))]
+        if i % width:
+            pair.append(dict(result=result, assessment=turn_protocol.assess(q, result)))
+        raw, parent = b"", None
+        for n, event in enumerate(pair):
+            body = dict(schema=turn_protocol.FRAME, witness=public.hex(), previous=parent,
+                        sequence=n, unixNs=i * 2 + n, event=event)
+            line = encode(dict(body=body, signature=key.sign(encode(body)).hex()))
+            raw += line + b"\n"
+            parent = digest(line)
+        previous[session] = digest(raw)
+        receipts.append(raw)
+
+    log = turns.Publisher()
+    start = perf_counter_ns()
+    log.append(0, receipts[:prefix])
+    packet = log.interruptions()
+    initial = (perf_counter_ns() - start) / 1e6
+    packets = [(packet, turns._cut(packet["root"]))]
+    elapsed = []
+    for first in range(prefix, len(receipts), width):
+        start = perf_counter_ns()
+        gaps = log.append(first, receipts[first:first + width])
+        part = log.interruptions(first)
+        raw = encode(dict(packet=part, rootSha256=turns._cut(part["root"]), count=log.count,
+                          historySha256=log.history_sha256))
+        elapsed.append((perf_counter_ns() - start) / 1e6)
+        if any(gaps) or len(part["selected"]) != 1 or part["selected"][0][0] != first:
+            raise ValueError("unexpected selection")
+        packets.append((part, turns._cut(part["root"])))
+
+    start = perf_counter_ns()
+    rows, pin = turns.history(receipts)
+    table = merkle.Index([[int(row["status"] != "complete"), row["receiptSha256"]] for row in rows])
+    root, ids, hidden = table.since(len(rows) - width, 1)
+    selected = [[i, [json.loads(line) for line in receipts[i].splitlines()]] for i in ids]
+    last = dict(schema=turns.INTERRUPTIONS, root=root, since=len(rows) - width, hidden=hidden, selected=selected)
+    rebuilt = encode(dict(packet=last, rootSha256=turns._cut(root), count=len(rows), historySha256=pin))
+    full = (perf_counter_ns() - start) / 1e6
+    report, combined = turns.follow(packets)
+    if raw != rebuilt or report["unconfirmed"] * width != len(rows) or combined != log.interruptions():
+        raise ValueError("incremental output differs from full replay")
+    print("engine", "rust" if native.library() else "python", "receipts", len(rows), "batches", len(elapsed),
+          "width", width, "initial_ms", round(initial, 3), "append_and_issue_ms", round(median(elapsed), 3),
+          "last_from_scratch_ms", round(full, 3), "last_bytes", len(raw), "matches", report["unconfirmed"])
+
+
 def prompt_forks():
     """Retain a decoded parent and change eight prompts on four sessions per trial."""
     from loop_review import turn_protocol, turns
@@ -698,6 +766,8 @@ if __name__ == "__main__":
         prefix()
     elif sys.argv[1:] == ["--journal"]:
         journal()
+    elif sys.argv[1:] == ["--turn-updates"]:
+        turn_updates()
     elif sys.argv[1:] == ["--prompt-forks"]:
         prompt_forks()
     elif sys.argv[1:] == ["--prompts"]:
@@ -723,4 +793,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prompt-forks | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prompt-forks | --turn-updates | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")

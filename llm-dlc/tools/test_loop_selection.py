@@ -490,6 +490,64 @@ class OrderedComparisons(unittest.TestCase):
 
 
 class TurnUpdates(unittest.TestCase):
+    def test_a_turn_is_verified_once_and_only_new_interruptions_leave_the_publisher(self):
+        from loop_review import turns
+
+        receipts, _ = turns.example()
+        rows, pin = turns.history(receipts)
+        for library in (native.library(), None):
+            with patch.object(native, "library", return_value=library):
+                log = turns.Publisher()
+                packets = []
+                with patch.object(turns, "inspect", wraps=turns.inspect) as verify:
+                    for n, raw in enumerate(receipts):
+                        self.assertEqual(log.append(n, iter([raw])), [rows[n]["gap"]])
+                        packet = log.interruptions(n)
+                        self.assertEqual(len(packet["selected"]), int(n == 5))
+                        packets.append((packet, turns._cut(packet["root"])))
+                    self.assertEqual(log.history_sha256, pin)
+                    full = log.interruptions()
+                    self.assertEqual(verify.call_count, len(receipts))
+                self.assertEqual(turns.follow(packets)[1], full)
+                full["selected"][0][1].clear()
+                self.assertEqual(log.interruptions(), turns.interruptions(receipts, rows))
+                hidden = [*rows[:5], dict(rows[5], status="complete"), *rows[6:]]
+                with self.assertRaisesRegex(ValueError, "verified selection"):
+                    turns.interruptions(receipts, hidden, since=7)
+
+    def test_stream_refuses_a_bad_last_receipt_without_losing_the_next_batch(self):
+        from io import BytesIO
+        import json
+        from loop_review import turns
+
+        raw, _ = turns.example()
+        receipts = [item.decode("ascii") for item in raw]
+
+        def batch(first, items):
+            return encode(dict(first=first, receipts=items)) + b"\n"
+
+        source = b"".join([
+            batch(False, receipts[:3]), batch(0, receipts[:3]), batch(2, receipts[3:]),
+            batch(3, receipts[3:6] + receipts[:1]), batch(3, receipts[3:6] + ["private content"]),
+            batch(3, []), batch(3, receipts[3:]), batch(8, [receipts[-1]]).rstrip(),
+        ])
+        expected = None
+        for library in (native.library(), None):
+            with patch.object(native, "library", return_value=library):
+                out = BytesIO()
+                self.assertEqual(turns.stream_interruptions(BytesIO(source), out), 1)
+                self.assertNotIn(b"private content", out.getvalue())
+                result = list(map(json.loads, out.getvalue().splitlines()))
+                self.assertEqual(result[0], dict(count=0, refused=True, historySha256=None))
+                prefix = turns.history(raw[:3])[1]
+                self.assertEqual(result[2:6], [dict(count=3, refused=True, historySha256=prefix)] * 4)
+                self.assertEqual(result[-1], dict(count=8, refused=True, historySha256=turns.history(raw)[1]))
+                report, _ = turns.follow([(result[i]["packet"], result[i]["rootSha256"]) for i in (1, 6)])
+                self.assertEqual(digest(encode(report)), "90e65e47de599faaf28d5a419db15bb9062f81649a7ed7c8ba90228483a515af")
+                if expected is not None:
+                    self.assertEqual(out.getvalue(), expected)
+                expected = out.getvalue()
+
     def test_only_new_interruptions_travel_and_the_last_packet_reproduces_direct_extraction(self):
         from loop_review import turns
         receipts, _ = turns.example()

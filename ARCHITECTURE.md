@@ -756,6 +756,9 @@ The [offline reader](llm-dlc/tools/loop_review/turns.py) verifies each signature
 The [continuity check](engine/src/continuity.rs) checks issuer uniqueness, resumed context, attempt order and parent commitments before replay.
 An omitted predecessor leaves a gap. A contradictory parent stops the review, even across a gap.
 The [interruption reader](llm-dlc/tools/loop_review/turns.md#follow-interruptions-without-the-full-selection) exports original signed receipts lacking a supported close with a separately pinned projection of the ordered selection.
+For [streaming updates](llm-dlc/tools/loop_review/turns.md#produce-updates-as-receipts-arrive), `turns --stream-interruptions` verifies signed batches on a private pipe.
+The Rust continuity log checks new claims against the committed prefix and each other before advancing the evidence index.
+The producer retains the interrupted receipts, an incremental history digest and the current count in memory.
 The receiver checks each disclosed stream, the disclosed links and the complete label selection at each update.
 The local signatures cover individual frames. The party supplying each root is responsible for the order and the hidden labels.
 [A prompt trace](llm-dlc/tools/loop_review/turns.md#check-a-recovered-prompt-edit) binds the ordered selection to an engine journal of its original commitments.

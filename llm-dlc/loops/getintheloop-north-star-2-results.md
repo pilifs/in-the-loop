@@ -4,6 +4,32 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## How long before a teammate can see the next interruption?
+
+**Adding eight signed turns and emitting the updated proof took 1.59 ms** on a prepared 4,096-turn selection.
+The [private producer](../tools/loop_review/turns.md#produce-updates-as-receipts-arrive) verifies each signed turn once.
+The engine now checks new links and updates the labelled tree in the same operation.
+A rejected batch leaves the previous order, commitments and reserved identities available for the corrected batch.
+
+| In-memory operation | Rust with script adapter | Portable algorithm in checkout |
+|---|---:|---:|
+| Import first 4,096 turns and select 512 unconfirmed starts | 851 ms | 766 ms |
+| Verify eight more turns, select one new start and encode the update | 1.59 ms | 10.49 ms |
+| Recompute the last update from all 4,232 receipts | 838 ms | 782 ms |
+
+Run `ITL_ENGINE=rust python3 engine/review_benchmark.py --turn-updates` and repeat with `ITL_ENGINE=python`.
+These are medians of three invocations on CPU 6 of the shared host, each timing 17 updates of eight turns and taking the median.
+The [benchmark](../../engine/review_benchmark.py) uses fresh local signatures on synthetic records across 64 sessions.
+It excludes key generation, signing, file I/O and transport. The native bridge added overhead to full imports.
+Each last response matched complete replay byte for byte. Combining the packets recovered all 529 unconfirmed starts.
+
+In a separate generated history both readers agreed on 179 complete turns, 40 interrupted turns, 38 starts without a close and 33 context gaps.
+Thirty malformed inputs or invalid positions left the original selection usable.
+A network-isolated standalone producer returned the same five updates as the checkout on the eight-turn example.
+The combined report still has digest `90e65e47de599faaf28d5a419db15bb9062f81649a7ed7c8ba90228483a515af`.
+A caller supplying an independent projection can no longer suppress an interruption by relabelling it complete.
+These are local observations. The projection cannot establish the completeness of a session or the provider's identity.
+
 ## Which turn submitted a job?
 
 **A job made from an earlier specification could name the earlier submitter, including on a retry with no session.**

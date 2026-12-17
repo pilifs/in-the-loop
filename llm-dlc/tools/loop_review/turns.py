@@ -1,6 +1,7 @@
 """Verify local Codex receipts and review prompt edits together without reusing unsupported replies."""
 from collections import Counter
 from copy import deepcopy
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -18,6 +19,8 @@ def arguments(p):
     source.add_argument("--fork", nargs=2, metavar=("FILE", "SHA256"),
                         help="open a private fork with its independent digest")
     source.add_argument("--example", action="store_true", help="open eight linked stand-in observations")
+    source.add_argument("--stream-interruptions", action="store_true",
+                        help="read private receipt batches on stdin and emit one interruption update per line")
     source.add_argument("--follow", nargs=2, action="append", metavar=("FILE", "SHA256"),
                         help="check an interruption selection or update against its independent root pin (repeatable)")
     p.add_argument("--interruptions", type=Path, help="export only original receipts without a supported close")
@@ -72,11 +75,11 @@ def read(paths):
     return history(path.read_bytes() for path in paths)
 
 
-def _links(rows):
+def _links(rows, *, dense=True):
     ids = {}
 
     def key(value):
-        return ids.setdefault(value, len(ids)) if value is not None else None
+        return ids.setdefault(value, len(ids)) if dense and value is not None else value
 
     for row in rows:
         q = row["request"]
@@ -96,7 +99,7 @@ def _continuity(links):
 
 
 def _reject(reason, offset):
-    detail = dict(Issuer="repeated turn key", Owner="one thread appears under multiple sessions",
+    detail = dict(Offset="unexpected receipt offset", Issuer="repeated turn key", Owner="one thread appears under multiple sessions",
                   Position="out-of-order or repeated session attempt", Parent="different parent receipt",
                   Resume="resumed thread differs")
     raise ValueError(f"{detail[reason]} at turn {offset + 1}")
@@ -406,22 +409,126 @@ def _record(row):
     return [int(row["status"] != "complete"), row["receiptSha256"]]
 
 
+class Publisher:
+    """One private writer. Retain only commitments and the signed interruptions."""
+
+    def __init__(self):
+        self._count = 0
+        self._selected = {}
+        self._log = native.Prepared("Log") if native.library() else None
+        self._links = []
+        # Keep the original canonical history commitment appendable. Finalize
+        # both closing brackets on a copy so asking for a pin is constant work.
+        self._history = hashlib.sha256(encode([protocol.FRAME, []])[:-2])
+
+    @property
+    def count(self):
+        return self._count
+
+    @property
+    def history_sha256(self):
+        if not self.count:
+            return None
+        state = self._history.copy()
+        state.update(b"]]")
+        return state.hexdigest()
+
+    def append(self, first, receipts):
+        """Verify an entire suffix at the given offset. Return the new gap bits."""
+        return [r["gap"] for r in self._append(first, receipts)]
+
+    def _append(self, first, receipts, *, whole=False):
+        if type(first) is not int or first != self.count:
+            raise ValueError("expected the next turn offset")
+        history, selected, rows = self._history.copy(), {}, []
+        for i, raw in enumerate(receipts, first):
+            if type(raw) is not bytes:
+                raise ValueError("expected immutable turn receipt bytes")
+            row = inspect(raw)
+            if i:
+                history.update(b",")
+            history.update(encode(row["receiptSha256"]))
+            if row["status"] != "complete":
+                selected[i] = raw
+            rows.append(dict(row, number=i + 1))
+        if not rows:
+            raise ValueError("supply an ordered selection of turn receipts")
+        links = list(_links(rows, dense=False))
+        # V1 accepts arbitrarily large attempt numbers. Keep the complete
+        # selection reader available for those unusual single imports.
+        wide = any(link["position"] >= 2**64 for link in links)
+        if wide and not whole:
+            raise ValueError("attempt outside incremental range")
+        if first != self.count:
+            raise ValueError("turn log advanced while reading this batch")
+        if self._log and not wide:
+            entries = [(link, int(not link["complete"])) for link in links]
+            result = self._log.query({"AppendLog": [first, entries]})
+            if "Err" in result:
+                error = result["Err"]
+                _reject(error["reason"], error["offset"])
+            gaps = result["Ok"]
+        else:
+            gaps = _portable_gaps(self._links + links)[first:]
+            self._log = None
+            self._links.extend(links)
+        self._history = history
+        self._selected.update(selected)
+        self._count += len(rows)
+        for row, gap in zip(rows, gaps, strict=True):
+            row["gap"] = gap
+        return rows
+
+    def interruptions(self, since=0):
+        """Emit a fresh v1 packet. No receipt from the prefix is verified again."""
+        if type(since) is not int or not self.count or not 0 <= since <= self.count:
+            raise ValueError("choose an earlier turn count in this selection")
+        if self._log:
+            root, ids, hidden = self._log.query({"ReadLog": [self.count, since, 1]})
+        else:
+            from . import merkle
+            table = merkle.Index([[int(not e["complete"]), e["receipt"]] for e in self._links])
+            root, ids, hidden = table.since(since, 1) if since else table.select(1, [])
+        selected = [[i, [json.loads(line) for line in self._selected[i].splitlines()]] for i in ids]
+        return dict(schema=INTERRUPTIONS, root=root, since=since, selected=selected, hidden=hidden)
+
+
 def interruptions(receipts, rows, since=0):
-    """After full verification, release only receipts without a supported close."""
-    from . import merkle
-    if len(receipts) != len(rows) or type(since) is not int or not 0 <= since <= len(rows):
-        raise ValueError("choose an earlier turn count in this selection")
-    table = merkle.Index([_record(r) for r in rows])
-    root, ids, hidden = table.since(since, 1) if since else table.select(1, [])
-    selected = []
-    for i in ids:
-        # Bind what leaves the process to the verified occurrence even
-        # when a script supplies receipts and the projection separately.
-        raw = receipts[i]
-        if digest(raw) != rows[i]["receiptSha256"] or inspect(raw)["status"] != rows[i]["status"]:
-            raise ValueError("interruption differs from the verified selection")
-        selected.append([i, [json.loads(line) for line in raw.splitlines()]])
-    return dict(schema=INTERRUPTIONS, root=root, since=since, selected=selected, hidden=hidden)
+    """Compatibility for scripts supplying a separate projection. Check hidden labels too."""
+    log = Publisher()
+    try:
+        actual = log._append(0, receipts, whole=True)
+    except ValueError as exc:
+        raise ValueError("receipts differ from the verified selection") from exc
+    if len(actual) != len(rows) or any(
+            (a["receiptSha256"], a["status"]) != (b["receiptSha256"], b["status"]) for a, b in zip(actual, rows)):
+        raise ValueError("interruption differs from the verified selection")
+    return log.interruptions(since)
+
+
+def stream_interruptions(source, output):
+    """One canonical JSON request per line. No file names or external actions."""
+    log = Publisher()
+    refused = False
+    for raw in source:
+        try:
+            batch = json.loads(raw)
+            if (type(batch) is not dict or set(batch) != {"first", "receipts"}
+                    or type(batch["receipts"]) is not list or encode(batch) + b"\n" != raw
+                    or not all(type(item) is str for item in batch["receipts"])):
+                raise ValueError("invalid batch")
+            first = batch["first"]
+            log.append(first, (item.encode("ascii") for item in batch["receipts"]))
+        except (ValueError, TypeError, AttributeError, RecursionError, KeyError, IndexError, OverflowError):
+            # Input errors must not echo private data, or end the stream.
+            refused = True
+            result = dict(refused=True)
+        else:
+            packet = log.interruptions(first)
+            result = dict(packet=packet, rootSha256=_cut(packet["root"]))
+        output.write(encode(dict(result, count=log.count, historySha256=log.history_sha256)) + b"\n")
+        output.flush()
+    return int(refused)
 
 
 def _path(packet, pin, cut):
@@ -516,6 +623,13 @@ def _follow(args):
 
 def run(args, offline):
     sys.addaudithook(offline)
+    if args.stream_interruptions:
+        if (args.receipts or args.share or args.pin is not None or args.open or args.at is not None or args.prompt
+                or args.survey or args.edit or args.combine or args.check or args.trace or args.save_journal
+                or args.check_journal or args.html or args.since is not None or args.expect is not None
+                or args.interruptions or args.json):
+            raise ValueError("use --stream-interruptions alone")
+        return stream_interruptions(sys.stdin.buffer, sys.stdout.buffer)
     if args.follow:
         return _follow(args)
     if args.since is not None and not args.interruptions:
@@ -531,7 +645,12 @@ def run(args, offline):
         if not (args.fork or args.example):
             raise ValueError("--combine needs --fork or --example")
         proposal = combine(receipts, proposal, (unpack(Path(f).read_bytes(), key) for f, key in args.combine))
-    rows, sha = history(receipts)
+    if args.interruptions:
+        log = Publisher()
+        rows = log._append(0, receipts, whole=True)
+        sha = log.history_sha256
+    else:
+        rows, sha = history(receipts)
     if args.pin is not None and args.pin != sha:
         raise ValueError("turn selection differs from the supplied pin")
 
@@ -584,7 +703,7 @@ def run(args, offline):
     if args.expect is not None and args.expect != pin:
         raise ValueError("turn report differs from the supplied pin")
     if args.interruptions:
-        packet = interruptions(receipts, rows, args.since or 0)
+        packet = log.interruptions(args.since or 0)
         files.put(args.interruptions, encode(packet) + b"\n")
         print("Interruption root SHA-256", _cut(packet["root"]), file=sys.stderr)
     if args.save_journal:

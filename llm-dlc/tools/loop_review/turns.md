@@ -72,6 +72,45 @@ Each selected entry contains the zero-based position and the original array of s
 A first packet has `since=0` and an ordinary selection proof. Later packets use the previous count and a suffix proof for bit 1.
 The report pin from `--expect` covers the reconstructed result and is independent of the number of updates.
 
+## Produce updates as receipts arrive
+
+Use `turns --stream-interruptions` on a local pipe when the ordered list keeps growing.
+It reads **private** receipt bytes. Only the interruption packets and their commitments leave the process.
+This example verifies all eight stand-in turns in three batches and checks the same report as a full import.
+
+```sh
+export PYTHONPATH=llm-dlc/tools
+python3 - <<'PY' | python3 llm-dlc/tools/loop.py turns --stream-interruptions | python3 -c '
+import json, sys
+from loop_review import digest, encode, turns
+updates = [json.loads(line) for line in sys.stdin]
+assert [u["count"] for u in updates] == [3, 6, 8]
+report, _ = turns.follow((u["packet"], u["rootSha256"]) for u in updates)
+assert digest(encode(report)) == "90e65e47de599faaf28d5a419db15bb9062f81649a7ed7c8ba90228483a515af"
+print(report["interrupted"], "interrupted,", report["withheld"], "withheld")'
+from loop_review import encode, turns
+receipts, _ = turns.example()
+for start, end in [(0, 3), (3, 6), (6, 8)]:
+    batch = [raw.decode("ascii") for raw in receipts[start:end]]
+    print(encode(dict(first=start, receipts=batch)).decode("ascii"))
+PY
+```
+
+Send one canonical JSON object per line, with a final LF. `first` is the number of accepted turns so far.
+`receipts` is a nonempty array of strings containing the exact signed files, including their line endings.
+Each attempt number must fit in an unsigned 64-bit integer.
+Each successful line returns `count`, the ordinary `historySha256`, a v1 `packet` starting at `first` and its `rootSha256`.
+A receiver on another machine needs these root pins through an independent trusted channel.
+After an invalid batch the response has `refused: true`, the unchanged count and history pin (null before the first batch).
+Correct the batch and continue at that count. The exit status is 1 if any line was refused.
+
+In a script, keep one `turns.Publisher()` per ordered selection and a single writer.
+`append(first, receipts)` takes immutable bytes and returns a missing-context flag for each accepted receipt.
+Call `interruptions(since)` to answer a peer at a previous count, or `interruptions()` for the whole selection.
+The [Rust log](../../../engine/README.md#check-missing-predecessors) keeps the commitments. The adapter retains only interrupted and unconfirmed receipt bodies between calls.
+The portable implementation rechecks the compact links and rebuilds the tree without rereading earlier signatures.
+There is no durable cursor. Keep the original files to reconstruct the selection on restart and check its history pin before continuing.
+
 ## Check a recovered prompt edit
 
 Use the original signed selection to rebuild an [engine journal](../../../engine/README.md#fork-a-prompt).
