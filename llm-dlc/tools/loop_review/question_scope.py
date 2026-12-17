@@ -1,7 +1,7 @@
 """Select which published questions to reopen and keep every compatible budget change."""
 from collections import defaultdict
 
-from . import digest, encode, engine, implementation, path_graph, scope_minimum, stall_fit
+from . import digest, encode, engine, implementation, scope_minimum, stall_fit
 
 SCHEMA = "factory-question-scope/v1"
 OPTIONS = ("original", "scoped", "rule")
@@ -116,9 +116,9 @@ def index(report, ordered, original, target):
     if implementation.scope(original["policy"]) != "budget" or not original["summary"]["open"]:
         raise ValueError("question scope requires a budget proposal with changed worker requests")
     changed = report["choices"]["original"]["changed"]
-    users = consumers(report["nodes"], ordered, questions, changed)
+    users = ordered.projection.consumers(changed)
     return dict(target=target, users=users, groups=_groups(report["nodes"], original),
-                baseline=path_graph.consequences(report, ordered, {})["states"],
+                baseline=ordered.compare({})["states"],
                 crossings=["job/" + r["id"] for r in original["rows"] if any(s["crossed"] for s in r["steps"])],
                 surprises=["job/" + r["id"] for r in original["rows"] if r["outcome"] == "unexpected"])
 

@@ -455,14 +455,15 @@ def windows(path):
               "source_ms", before, "compiled_ms", after, "sha256", digest(encode(actual)))
 
 
-def paths():
+def paths(*, finite=False):
     """Follow 60 multipliers under five different intent declarations."""
     from loop_review import engine, files, impact, path_graph, paths
 
-    source, evidence = paths._cached(impact.REVISION, impact.HISTORY, paths.ROUND_REFERENCE)
+    expected = paths.FINITE_ROUNDS if finite else paths.ROUND_REFERENCE
+    source, evidence = paths._cached(impact.REVISION, impact.HISTORY, expected)
     sys.addaudithook(offline)
     history, sha = files.load(source, impact.HISTORY)
-    data, pin = files.read(evidence, paths.ROUND_REFERENCE)
+    data, pin = files.read(evidence, expected)
     purposes = set(engine.PURPOSES)
     scopes = (purposes, {"test"}, {"resolve"}, {"verify"}, {"build", "legacy", "maintenance"})
     changes = [dict(multiplier=i / 100, allow=sorted(scope), keep=sorted(purposes - scope))
@@ -473,6 +474,37 @@ def paths():
     report, elapsed = timed(lambda: study.report(changes, None), 7 if study.index else 1)
     print("engine", "rust" if study.index else "python", "coverage", report["coverage"],
           "policies", len(changes), "audited_ms", elapsed, "sweep_sha256", digest(encode(report)))
+
+    # Recheck the resolver-only proposal using the same measured
+    # decisions and missing requests in both dependency evaluations.
+    base = study.graph
+    choice = report["choices"][97]
+    time = study.review(choice["policy"])
+    changed = {}
+    for row in time["rows"]:
+        key = "job/" + row["id"]
+        if row["open"]:
+            changed[key] = {}
+        if not row.get("recordedRequest"):
+            base["nodes"][key]["gap"] = "unknown worker request"
+    prepared = path_graph.Study(base)
+
+    def original():
+        return path_graph.consequences(base, prepared, changed)
+
+    def current():
+        return prepared.compare(changed)
+
+    if (encode(original()) != encode(current()) or current()["summary"]["questions"] != choice["questions"]
+            or len(changed) != choice["open"]):
+        raise ValueError("path result changed after preparation")
+    trials = [[], []]
+    for i in range(31):
+        for n in (i % 2, 1 - i % 2):
+            _, elapsed = timed((original, current)[n], 1)
+            trials[n].append(elapsed)
+    print("resolver_edits", len(changed), "per_query_binding_ms", median(trials[0]),
+          "retained_ms", median(trials[1]), "result_sha256", digest(encode(current())))
 
 
 def admissions(path):
@@ -604,8 +636,8 @@ def selections(path, index_path, pin):
 if __name__ == "__main__":
     if sys.argv[1:] == ["--startup"]:
         startup()
-    elif sys.argv[1:] == ["--paths"]:
-        paths()
+    elif sys.argv[1:] in (["--paths"], ["--paths", "--finite"]):
+        paths(finite="--finite" in sys.argv)
     elif sys.argv[1:] == ["--calls"]:
         run(rounds=True)
     elif sys.argv[1:] == ["--follow"]:
@@ -639,4 +671,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths | --calls | --follow | --launches | --prompts | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --paths [--finite] | --calls | --follow | --launches | --prompts | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --windows HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")

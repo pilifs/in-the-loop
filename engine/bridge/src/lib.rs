@@ -50,7 +50,8 @@ enum Prepared {
     Inbox(inbox::Review),
     Follower(inbox::Follower),
     Limits(limits::Limits),
-    Graph(Graph),
+    Graph(Arc<Graph>),
+    Projection(Mutex<itl_engine::dependencies::impact::Projection>),
     Resources(resources::Index, Option<Box<admissions::Baseline>>),
     Rejected(admissions::Error),
     Ledger(Vec<ledger::Index>),
@@ -70,6 +71,7 @@ enum Prepare {
     Limits(Vec<limits::Row>),
     Forks(budget::Policy, budget::Policy, Vec<budget::forks::Trial>),
     Graph(Vec<Vec<u32>>),
+    Projection(u64, Vec<Output>, Vec<u32>, Vec<u32>),
     Ledger(u64, Vec<Vec<ledger::Entry>>),
     Admissions(f64, bool, Vec<occupancy::Record>, Vec<Option<admissions::Request>>, Vec<admissions::Charge>),
     Resources(f64, Vec<Option<resources::Observation>>, Vec<resources::Tie>),
@@ -120,7 +122,15 @@ pub unsafe extern "C" fn itl_prepare_v1(input: *const u8, size: usize) -> u64 {
             Prepare::Resources(tolerance, rows, ties) => {
                 Prepared::Resources(resources::Index::new(tolerance, rows, ties).ok()?, None)
             }
-            Prepare::Graph(rows) => Prepared::Graph(Graph::new(&rows).ok()?),
+            Prepare::Graph(rows) => Prepared::Graph(Arc::new(Graph::new(&rows).ok()?)),
+            Prepare::Projection(peer, outputs, changes, missing) => {
+                let table = REGISTRY.lock().ok()?.tables.get(&peer)?.clone();
+                let Prepared::Graph(graph) = table.as_ref() else { return None };
+                let view = itl_engine::dependencies::impact::Projection::new(
+                    graph.clone(), outputs, &changes, &missing,
+                ).ok()?;
+                Prepared::Projection(Mutex::new(view))
+            }
             Prepare::ObservedPolicies(base, rows) => Prepared::Policies(budgets::Review::observed(base, rows)?),
             Prepare::Policies(base, rows) => Prepared::Policies(budgets::Review::new(base, rows)?),
             Prepare::Budget(base, proposal, rows) => {
@@ -181,6 +191,8 @@ enum Operation<'a> {
     TurnTrace(String, Vec<observations::Row>, Option<usize>),
     Turns(Vec<observations::Row>),
     Graph(Query),
+    Project(Vec<u32>, Vec<u32>),
+    Causes(Vec<u32>),
     Balance(u64, Option<(usize, usize)>),
     Ranges(u64),
     Review(resources::Resources),
@@ -261,6 +273,18 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
         (Prepared::Limits(plan), Operation::Limits(op)) => {
             return limits::query(plan, op).ok_or(Error::Unknown(0));
         }
+        (Prepared::Projection(view), Operation::Project(changes, gaps)) => {
+            let mut study = view.lock().map_err(|_| Error::TooLarge)?;
+            let answer = study.trial(changes, gaps)?;
+            return budgets::encode_impact(answer).ok_or(Error::TooLarge);
+        }
+        (Prepared::Projection(view), Operation::Causes(selected)) => {
+            let mut bytes = Vec::new();
+            view.lock().map_err(|_| Error::TooLarge)?.consumers(&selected, |i, n| {
+                push_pair(&mut bytes, i, n)
+            })?;
+            return Ok(bytes);
+        }
         (Prepared::Graph(graph), Operation::Graph(op)) => (graph, op),
         (Prepared::Ledger(accounts), Operation::Balance(limit, edit)) => {
             if edit.is_some_and(|(i, _)| i >= accounts.len()) { return Err(Error::Unknown(0)); }
@@ -326,14 +350,7 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
     // Two hot result shapes use packed, little-endian words. Sparse pairs
     // are bounded even if every input reaches every output.
     let mut bytes = Vec::new();
-    let mut pair = |node: u32, output: u32| {
-        if bytes.len() >= 32 * 1024 * 1024 {
-            return Err(Error::TooLarge);
-        }
-        bytes.extend_from_slice(&node.to_le_bytes());
-        bytes.extend_from_slice(&output.to_le_bytes());
-        Ok(())
-    };
+    let mut pair = |node, output| push_pair(&mut bytes, node, output);
     match op {
         Query::Order => serde_json::to_vec(graph.order()),
         Query::Impact(outputs, changes, missing) => {
@@ -375,6 +392,15 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
         }
         Query::Routes(sources, targets) => serde_json::to_vec(&graph.routes(&sources, &targets)?),
     }.map_err(|_| Error::TooLarge)
+}
+
+fn push_pair(bytes: &mut Vec<u8>, node: u32, output: u32) -> Result<(), Error> {
+    if bytes.len() >= 32 * 1024 * 1024 {
+        return Err(Error::TooLarge);
+    }
+    bytes.extend_from_slice(&node.to_le_bytes());
+    bytes.extend_from_slice(&output.to_le_bytes());
+    Ok(())
 }
 
 /// # Safety

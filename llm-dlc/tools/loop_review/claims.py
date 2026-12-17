@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from . import PORTABLE, budget_forks, bundle, digest, encode, files, projection
-from .dependencies import Index, STATES
+from .dependencies import Index, Projection, STATES
 
 EVIDENCE = "factory-question-links/v1"
 REUSE = "factory-question-origins/v1"
@@ -118,12 +118,12 @@ class _Study:
 
     def __init__(self, jobs, rows):
         self.jobs = tuple(jobs)
-        self.gaps = [i for i, row in enumerate(rows) if row["gap"]]
+        gaps = [i for i, row in enumerate(rows) if row["gap"]]
         nodes = {job: dict(needs=[]) for job in jobs}
         for i, row in enumerate(rows):
             nodes[i] = dict(needs=[] if row["gap"] else sorted(_dependencies(row)))
         self.index = Index(nodes)
-        self.refuted, self.measured, self.outputs = [], [], []
+        self.refuted, self.measured, outputs = [], [], []
         for i, row in enumerate(rows):
             primary = []
             if not row["gap"]:
@@ -136,22 +136,24 @@ class _Study:
                     self.refuted.append(i)
             # Reachability includes the full setup. Only the qualification
             # and its original measurement count as direct worker changes.
-            self.outputs.append((self.index.indices(primary), [self.index.ids[i]], row.get("verdict") == "refuted"))
+            outputs.append((self.index.indices(primary), [self.index.ids[i]], row.get("verdict") == "refuted"))
+
+        self.projection = Projection(self.index, outputs, gaps)
 
     def protection(self, changed):
-        return (self.index.required(range(len(self.outputs))) & changed,
+        return (self.index.required(range(self.projection.count)) & changed,
                 self.index.required(self.refuted) & changed)
 
     def availability(self, report):
         decisions = {row["id"]: row for row in report["rows"]}
-        changed, missing = set(), self.gaps.copy()
+        changed, missing = set(), []
         for job in self.jobs:
             row = decisions.get(job)
             if row and row["open"]:
                 changed.add(job)
             elif not row or not row.get("recordedRequest") or row["recordedRequest"] != row.get("candidateRequest"):
                 missing.append(job)
-        _, result = self.index.impact(self.outputs, changed, missing)
+        _, result = self.projection.trial(changed, missing)
         codes, counts = result["states"], result["counts"]
         summary = dict(available=codes.count("A"), blocked=codes.count("B"), unknown=codes.count("U"),
                        blockedRefutations=counts["tagged"], setupOnly=counts["indirect"],

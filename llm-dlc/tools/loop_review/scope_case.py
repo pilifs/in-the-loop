@@ -6,7 +6,8 @@ from . import ROOT, digest, encode, files, impact, path_graph, paths, question_s
 
 
 def reference(scope):
-    if scope["historySha256"] != impact.HISTORY or scope["evidenceSha256"] not in (paths.REFERENCE, paths.ROUND_REFERENCE):
+    if scope["historySha256"] != impact.HISTORY or scope["evidenceSha256"] not in (
+            paths.REFERENCE, paths.ROUND_REFERENCE, *paths.FINITE_BASE):
         raise ValueError("a checkout regression needs the reference worker history and dependencies")
     if scope["branch"] is not None:
         raise ValueError("review the budget alone before drafting a runner patch for a phase fork")

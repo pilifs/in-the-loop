@@ -52,6 +52,9 @@ def render(report, pin, *, shared=False, exchange=None, parent_check=None, obser
     intro = TRANSFER_AIM if transfer else FIT_AIM if fitted else ""
     guidance = """Use a trusted reader and independently checked pins. The command checks the initial selection and all included alternatives.
   A time receipt alone covers runner decisions. A phase fork alone covers launch changes."""
+    if "finite" in report:
+        title += " · JVM and other finite checks"
+        guidance += f" Includes {report['finite']['additional']} additional finite publisher paths."
     if "pick" in report:
         title = "What does this budget choice change?"
         view["parentCheck"] = parent_check

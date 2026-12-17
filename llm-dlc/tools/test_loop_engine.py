@@ -30,6 +30,53 @@ class ReviewEngine(unittest.TestCase):
         with self.assertRaises(ValueError):
             dependencies.Index({"job": dict(needs=["job"])})
 
+    def test_retained_projections_bind_exact_inputs_even_across_empty_and_reordered_outputs(self):
+        nodes = {"job/root": dict(needs=[], gap=None), "job/read": dict(needs=["job/root"], gap=None),
+                 "phase/return": dict(needs=[], gap="missing")}
+        a, b = dict(needs=["job/read", "phase/return"]), dict(needs=["job/root"])
+        index = dependencies.Index(nodes)
+        with mock.patch.object(native, "PAIR_LIMIT", 3):
+            left = path_graph.project(nodes, [a, b, dict(needs=[])], index)
+            right = path_graph.project(nodes, [b, a], index)
+            both = ["job/root", "job/read", "phase/return"]
+            self.assertEqual(left.consumers(both), dict(zip(both, [[0, 1], [0], [0]])))
+            self.assertEqual(right.consumers(both), dict(zip(both, [[0, 1], [1], [1]])))
+            self.assertEqual(left.trial([])[1]["states"], "UAU")
+            self.assertEqual(right.trial(["job/read"])[1]["states"], "AB")
+            self.assertEqual(left.trial(both)[1]["states"], "BBU")
+            with self.assertRaises(ValueError):
+                left.trial(["job/root", "unknown"])
+            self.assertEqual(left.trial([])[1]["states"], "UAU")
+
+    def test_a_prepared_input_change_reaches_two_more_questions_through_the_same_receipt(self):
+        from loop_review import finite_paths
+
+        sha = digest(b"receipt")
+        nodes = {"job/" + key: dict(kind="job", gap=None, wall=1, status="passed",
+                                    receiptSha256=sha, needs=[] if key == "setup" else ["job/setup"])
+                 for key in ("measure", "setup", "other")}
+        q = dict(case="pr", id="original", reviewSha256=sha, needs=["job/measure"], verdict="established")
+        base = dict(nodes=nodes, questions=[q], questionsTotal=4)
+        task = dict(job="setup", task="prepare", receiptSha256=sha)
+        links = [dict(index=i, job="other", receiptSha256=sha, planSha256=sha, executionSha256=sha,
+                      observationsSha256=sha, handoffSha256=sha, tasks=[task]) for i in (2, 3)]
+        records = [dict(item, case="pr", id=str(i), statement="check", evidenceClass="published test oracle",
+                        reviewSha256=sha, verdict="established") for i, item in enumerate(links)]
+        evidence = dict(records=records, publisherSha256=sha, linksSha256=digest(encode(links)))
+        additions = finite_paths.supplement(base, evidence)
+        wide = path_graph.Study(dict(base, questions=[q, *additions.values()]))
+        self.assertEqual(wide.compare({"job/setup": {}})["summary"]["questions"]["blocked"], 3)
+        self.assertEqual(wide.compare({"job/other": {}})["states"], ["available", "blocked", "blocked"])
+        self.assertEqual(wide.compare({})["summary"]["questions"]["unknown"], 1)
+        self.assertEqual(wide.projection.consumers(["job/setup"]), {"job/setup": [0, 1, 2]})
+        self.assertEqual(path_graph.Study(base).compare({"job/setup": {}})["states"], ["blocked"])
+        for edit in (dict(id="original"), dict(index=True), dict(job="absent"), dict(reviewSha256="f"*64),
+                     dict(tasks=[]), dict(tasks=[dict(task, receiptSha256="e"*64)])):
+            with self.subTest(edit=edit), self.assertRaises(ValueError):
+                finite_paths.supplement(base, dict(evidence, records=[dict(records[0], **edit), records[1]]))
+        with self.assertRaises(ValueError):
+            finite_paths.supplement(base, dict(evidence, records=records[1:]))
+
     def test_generated_edits_match_forward_reverse_and_scalar_replay(self):
         random = Random(410)
         keys = list(range(94))

@@ -4,6 +4,7 @@
 //! when a different input already establishes a change.
 use super::{Error, Graph};
 use serde::{Deserialize, Serialize};
+use std::{ops::Deref, sync::Arc};
 
 #[derive(Debug, Deserialize)]
 pub struct Output {
@@ -30,9 +31,16 @@ pub struct Counts {
 /// A study borrows one topology. The adapter supplies a fresh inventory
 /// when the set of observed outputs changes. Scratch space is proportional
 /// to vertices and outputs, independent of the number of policy edits.
-pub struct Study<'a> {
-    graph: &'a Graph,
-    outputs: &'a [Output],
+pub type Study<'a> = Analysis<&'a Graph, &'a [Output]>;
+
+/// A retained study with shared topology and a private output inventory.
+/// Multiple projections may coexist even when their output orders differ.
+pub type Projection = Analysis<Arc<Graph>, Vec<Output>>;
+
+/// Reusable scratch belongs to the projection, never to the graph.
+pub struct Analysis<G, O> {
+    graph: G,
+    outputs: O,
     initial: Vec<u16>,
     marks: Vec<u16>,
     states: Vec<State>,
@@ -48,6 +56,21 @@ impl<'a> Study<'a> {
     pub fn new(
         graph: &'a Graph, outputs: &'a [Output], changes: &[u32], missing: &[u32],
     ) -> Result<Self, Error> {
+        Self::bind(graph, outputs, changes, missing)
+    }
+}
+
+impl Projection {
+    /// Keep the topology alive independently of its caller.
+    pub fn new(
+        graph: Arc<Graph>, outputs: Vec<Output>, changes: &[u32], missing: &[u32],
+    ) -> Result<Self, Error> {
+        Self::bind(graph, outputs, changes, missing)
+    }
+}
+
+impl<G: Deref<Target = Graph>, O: Deref<Target = [Output]>> Analysis<G, O> {
+    fn bind(graph: G, outputs: O, changes: &[u32], missing: &[u32]) -> Result<Self, Error> {
         let mut initial = vec![0; graph.order.len()];
         for &id in changes {
             initial[graph.index(id)?] |= CHANGED | LOCAL;
@@ -55,15 +78,25 @@ impl<'a> Study<'a> {
         for &id in missing {
             initial[graph.index(id)?] |= GAP;
         }
-        for row in outputs {
+        for row in outputs.iter() {
             for &id in row.primary.iter().chain(&row.context) {
                 graph.index(id)?;
             }
         }
-        Ok(Self {
-            graph, outputs, initial, marks: vec![0; graph.order.len()],
-            states: Vec::with_capacity(outputs.len()),
-        })
+        let marks = vec![0; graph.order.len()];
+        let states = Vec::with_capacity(outputs.len());
+        Ok(Self { graph, outputs, initial, marks, states })
+    }
+
+    /// Invert this exact inventory to find every dependent observation,
+    /// including changes hidden by another change upstream. Results name
+    /// the position in the caller's selection and the output position.
+    /// Within each selection position, output positions are increasing.
+    pub fn consumers(
+        &self, selected: &[u32], visit: impl FnMut(u32, u32) -> Result<(), Error>,
+    ) -> Result<(), Error> {
+        self.graph.invert(&self.outputs, selected,
+            |row| row.primary.iter().chain(&row.context).copied(), visit)
     }
 
     /// Each trial starts with only the fixed edits and gaps. Discard the
@@ -81,7 +114,7 @@ impl<'a> Study<'a> {
         self.graph.propagate_into(&mut self.marks, CHANGED | GAP);
         let mut counts = Counts::default();
         self.states.clear();
-        for row in self.outputs {
+        for row in self.outputs.iter() {
             let union = |ids: &[u32]| ids.iter().fold(0, |m, &v| m | self.marks[v as usize]);
             let primary = union(&row.primary);
             let all = primary | union(&row.context);
@@ -91,7 +124,9 @@ impl<'a> Study<'a> {
                 counts.context_only += usize::from(primary & (CHANGED | GAP) == 0);
                 counts.incomplete += usize::from(all & GAP != 0);
                 State::Blocked
-            } else if all & GAP != 0 {
+            } else if all & GAP != 0 || (row.primary.is_empty() && row.context.is_empty()) {
+                // An inventory entry with no support cannot be counted as
+                // a preserved observation. It has no path from any edit.
                 State::Unknown
             } else {
                 State::Available

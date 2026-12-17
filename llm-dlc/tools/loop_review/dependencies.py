@@ -1,4 +1,4 @@
-"""Bind external identities once. Output inventories are per query, never cached on the worker graph."""
+"""Bind identities once. Keep a separate projection for each ordered output inventory."""
 from collections import namedtuple
 from graphlib import TopologicalSorter
 
@@ -41,7 +41,7 @@ class PortableGraph:
         for primary, context, tag in outputs:
             needed = primary + context
             if blocked.isdisjoint(needed):
-                states.append("A" if gaps.isdisjoint(needed) else "U")
+                states.append("A" if needed and gaps.isdisjoint(needed) else "U")
             else:
                 states.append("B")
                 tagged += tag
@@ -121,6 +121,48 @@ class PortableGraph:
             yield route[::-1]
 
 
+def _indices(ids, keys):
+    try:
+        return list(map(ids.__getitem__, keys))
+    except KeyError as exc:
+        raise ValueError(f"unknown dependency {exc.args[0]}") from exc
+
+
+class Projection:
+    """Retain the exact same support for forward trials and reverse explanations."""
+
+    def __init__(self, index, outputs, missing=()):
+        # A study can own its projection. Avoid retaining the whole study
+        # (and the native handle) in a reference cycle.
+        self.keys, self.ids = index.keys, index.ids
+        self.count = len(outputs)
+        gaps = index.indices(missing)
+        if isinstance(index.graph, native.Graph) and self.count <= native.PAIR_LIMIT:
+            self.table = native.Projection(index.graph, outputs, [], gaps)
+        else:
+            self.table = None
+            self.graph = index.graph
+            self.outputs = [(list(a), list(b), tag) for a, b, tag in outputs]
+            self.gaps = gaps
+
+    def trial(self, changed, missing=()):
+        edits, gaps = _indices(self.ids, changed), _indices(self.ids, missing)
+        vertices, result = (self.table.trial(edits, gaps) if self.table else
+                            self.graph.impact(self.outputs, edits, self.gaps + gaps))
+        if len(vertices) != len(self.keys) or len(result["states"]) != self.count:
+            raise ValueError("incomplete dependency projection")
+        return vertices, result
+
+    def consumers(self, selected):
+        ids = list(dict.fromkeys(_indices(self.ids, selected)))
+        users = {self.keys[i]: [] for i in ids}
+        pairs = (self.table.consumers(ids) if self.table else
+                 self.graph.consumers(ids, [a + b for a, b, _ in self.outputs]))
+        for i, n in pairs:
+            users[self.keys[i]].append(n)
+        return users
+
+
 class Index:
     """One immutable topology and stable traversal order per study."""
 
@@ -135,10 +177,7 @@ class Index:
         return iter(self.order)
 
     def indices(self, keys):
-        try:
-            return list(map(self.ids.__getitem__, keys))
-        except KeyError as exc:
-            raise ValueError(f"unknown dependency {exc.args[0]}") from exc
+        return _indices(self.ids, keys)
 
     def impact(self, outputs, changed, missing):
         """Use primary and context indices bound to this topology for a single trial."""

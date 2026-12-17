@@ -4,6 +4,31 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Can a policy review miss dependent measurements?
+
+**The two [Tika requests](../tools/loop_review/examples/tika-prepared.json) affect three questions.** The JVM import counted only the detector.
+The [expanded review](../tools/loop_review/paths.md#check-the-other-finite-measurements) follows the registry and its control on the same worker.
+All three lose support together. A proposal to reopen the detector alone misses its target.
+A proposal to reopen the base assessment by job reaches exactly these three questions. Grouping by purpose and estimate misses all three.
+
+The additional publisher paths change which inputs a reviewer must protect.
+With the resolver-only edit, 720 requests change without a measured deadline crossing.
+Protecting every linked path requires 142 original requests, five more than the JVM-only view found.
+The remaining 578 can still change. All 1,059 linked questions retain support and 222 lack worker links.
+The admission, timing and publication policies in the factory remain unchanged.
+
+An independent reader joined the original publication inventory and its supplemental links by assessment and question.
+It checked 2,562 worker citations across 4,215 vertices and compared forward and reverse reachability with all 317,700 linked outcomes in 300 proposals.
+The earlier signed question positions and the three direct claim comparison pins reproduced.
+A separate network-isolated process matched the entire sweep and regenerated the shared Tika page.
+In 1,635 generated graphs the only change from the earlier dependency comparison was the treatment of 19,843 empty support sets.
+These observations now remain unknown. All 192,210 generated claim results agreed with earlier replay.
+
+The [warm benchmark](../../engine/README.md#connect-changes-to-downstream-observations) evaluated 1,209,300 job comparisons in **213.27 ms** with the release library, including sampled independent audits.
+The source-only reader took 11.76 s in one run. Both reproduced the same sweep digest.
+For the resolver proposal alone, reusing the [Rust projection](../../engine/src/dependencies/impact.rs) reduced median dependency comparison time from 2.48 to 1.58 ms over 31 alternating pairs.
+The experiment ran on CPU 6 after import and preparation. The sweep timing is the median of seven runs. It excludes serialization of the final report.
+
 ## Can a teammate follow new interruptions privately?
 
 **One signed interruption and its proof took 2,535 bytes. The original eight-turn stand-in fork took 20,275 bytes.**

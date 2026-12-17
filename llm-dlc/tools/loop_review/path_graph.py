@@ -2,7 +2,10 @@
 from collections import Counter
 
 from . import admission, budget_forks, bundle, encode, gates, native, projection, proof_fork
-from .dependencies import Index, STATES
+from .dependencies import Index, Projection, STATES
+
+ORIGINAL = "factory-path-inputs/v1"
+EXPANDED = "factory-path-inputs/v2"
 
 
 def _receipt(fact):
@@ -179,7 +182,8 @@ def _launches(nodes, proof, branch):
 
 def graph(history, sha, data, branch):
     proof, supply = data["proof"], data["supply"]
-    if (data["schema"] != "factory-path-inputs/v1" or supply["schema"] != "factory-readiness-links/v1"
+    if (data["schema"] not in (ORIGINAL, EXPANDED) or ("finite" in data) != (data["schema"] == EXPANDED)
+            or supply["schema"] != "factory-readiness-links/v1"
             or any(x["historySha256"] != sha or x["revision"] != history["revision"] for x in (proof, supply))
             or proof["jobsTotal"] != len(history["jobs"]) or not 0 < len(proof["questions"]) <= proof["questionsTotal"]):
         raise ValueError("path inputs differ from the time history")
@@ -212,6 +216,12 @@ def graph(history, sha, data, branch):
     result = dict(nodes=nodes, questions=questions, questionsTotal=proof["questionsTotal"], gates=gates,
                   invocations=sum(not r.get("gap") for r in proof["launches"]),
                   supply=counts, branch=branch)
+    if data["schema"] == EXPANDED:
+        from . import finite_paths
+        extra = finite_paths.supplement(result, data["finite"])
+        result["finite"] = dict(publisherSha256=data["finite"]["publisherSha256"],
+                                linksSha256=data["finite"]["linksSha256"], additional=len(extra))
+        questions.extend(extra.values())
     if "session" in proof:
         result["reconstructed"] = sum("round" in r for r in proof["launches"])
     return result, launches
@@ -227,9 +237,9 @@ def required(nodes, ordered, questions):
     return direct, ordered.required(direct)
 
 
-def _outputs(base, ordered):
+def _outputs(questions, ordered):
     outputs = []
-    for q in base["questions"]:
+    for q in questions:
         primary, context = [], []
         for k, i in zip(q["needs"], ordered.indices(q["needs"]), strict=True):
             (primary if k.startswith("job/") else context).append(i)
@@ -250,10 +260,33 @@ def _questions(base, result):
     return questions
 
 
+def project(nodes, questions, ordered):
+    gaps = (key for key, row in nodes.items() if row["gap"])
+    return Projection(ordered, _outputs(questions, ordered), gaps)
+
+
+class Study(Index):
+    """Compile after the baseline has fixed every missing worker request."""
+
+    def __init__(self, base, *, reference=False):
+        super().__init__(base["nodes"], reference=reference)
+        self.base = base
+        self.projection = project(base["nodes"], base["questions"], self)
+
+    def compare(self, changed):
+        return _summarize(self.base, self, changed, self.projection.trial(changed))
+
+
 def consequences(base, ordered, changed):
+    # Independent one-shot path for a different output inventory.
+    missing = [key for key, row in base["nodes"].items() if row["gap"]]
+    answer = ordered.impact(_outputs(base["questions"], ordered), changed, missing)
+    return _summarize(base, ordered, changed, answer)
+
+
+def _summarize(base, ordered, changed, answer):
     nodes = base["nodes"]
-    missing = [key for key, row in nodes.items() if row["gap"]]
-    vertices, result = ordered.impact(_outputs(base, ordered), changed, missing)
+    vertices, result = answer
     blocked, unknown, shadowed = set(), set(), set()
     for key, code in zip(ordered.keys, vertices, strict=True):
         if code in ("B", "S"):
@@ -299,7 +332,7 @@ class Sweep(budget_forks.Sweep):
         nodes = self.graph["nodes"]
         self.missing = [k for k, row in nodes.items() if row["gap"]]
         self.scalar = Index(nodes, reference=True)
-        self.outputs = _outputs(self.graph, self.scalar)
+        self.outputs = _outputs(self.graph["questions"], self.scalar)
         if self.index is not None:
             self.ordered = order(nodes)
             self.binding = self.ordered.indices("job/" + k for k in self.names)
@@ -326,6 +359,8 @@ class Sweep(budget_forks.Sweep):
         report = super().report(changes, parent)
         report.update(schema="factory-path-sweep/v1", evidenceSha256=self.pin, branch=self.graph["branch"],
                       questions=[{k: q[k] for k in ("case", "id", "verdict")} for q in self.graph["questions"]])
+        if "finite" in self.graph:
+            report.update(schema="factory-path-sweep/v2", finite=self.graph["finite"])
         report["coverage"].update(vertices=len(self.graph["nodes"]), linkedQuestions=len(report["questions"]),
                                   questions=self.graph["questionsTotal"])
         return report

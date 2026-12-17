@@ -97,6 +97,13 @@ At import, supply any edits and missing evidence that apply to every trial.
 Each `trial` adds its own edits and gaps, clears the previous result and returns a borrowed view.
 A changed ancestor blocks reuse. Missing evidence without a known change leaves the result unknown.
 A change can also reach an already incomplete observation or shadow another edit.
+An output with neither primary nor context inputs has unknown support.
+
+For interactive comparisons use `Projection::new(Arc::clone(&graph), outputs, &changes, &missing)`.
+Its `trial` uses the same rule as the borrowed study. A second projection may reorder or add observations without changing the first.
+`projection.consumers(&selected, visit)` visits pairs of positions in the selection and the output inventory.
+It follows primary and context inputs in reverse, 64 outputs at a time. This retains every source of a change, including shadowed inputs.
+The lower-level `Graph::consumers` names the vertex itself in the first column.
 
 [Budget sweeps](src/budget/sweep.rs) can call the study directly.
 `sweep_requests` passes the original occurrence numbers of changed and unavailable requests to its callback.
@@ -107,6 +114,8 @@ The [path reader](../llm-dlc/tools/loop_review/path_graph.py) retains one letter
 Run `ITL_ENGINE=rust python3 engine/review_benchmark.py --paths` on the cached December inputs.
 Use `ITL_ENGINE=python` for the complete reference comparison.
 The benchmark includes sampled audits in the native timing, excludes preparation and prints the digest of the same 300 alternatives.
+Add `--finite` to include the supplemental publisher measurements. A second measurement alternates 31 pairs of dependency comparisons for policy 98.
+The first rebuilds the output bindings each time. The second retains them. Both include the script adapter and summary construction after the same time decisions.
 [Open a selected edit](../llm-dlc/tools/loop_review/paths.md#compare-many-time-policies) to see its causes and possible exceptions.
 
 ### Check missing predecessors

@@ -77,7 +77,7 @@ python3 "$tool" paths --rounds --sweep "$out/policies.json" --expect-sweep "$bat
 Policy 98 changes resolver limits to twice the estimate, subject to the recorded floor, overrides and ceiling.
 No measured step newly crosses its deadline. All 1,021 linked questions depend indirectly on some of the 720 changed requests.
 **Keep upstream jobs too** restores 137 requests and leaves 583 changed.
-The remaining 260 questions lack a link in this projection. Additional publisher-specific measurements require the [combined review](consequences.md).
+The remaining 260 questions lack a link in this projection. Use [the expanded graph](#check-the-other-finite-measurements) to include additional publisher measurements or the [combined review](consequences.md) to examine the publisher rule too.
 
 In `factory-path-sweep/v1`, each choice's `states` follows the top-level `questions` array in order.
 `A` means available, `B` blocked and `U` unknown. Unlinked questions count toward `unknown` separately.
@@ -86,6 +86,42 @@ In `factory-path-sweep/v1`, each choice's `states` follows the top-level `questi
 With `--select N`, it checks the selected path report, including any requested protection.
 The reader verifies the whole sweep pin before expanding that one-based selection.
 A teammate can use the same arguments with a portable reader, the saved time history and the corresponding `--evidence` file and pin.
+
+## Check the other finite measurements
+
+A worker can supply more than one kind of evidence. For Tika #3543 the same job measured the detector, the registry and its control.
+The original JVM projection has only the detector. Use `--finite` to include supported packaged resources, test oracles, configuration checks and optional contract audits.
+The reference cohort gains 38 linked paths. The other 222 questions remain unlinked.
+
+Use the files from [the policy sweep](#compare-many-time-policies). This also works with `--rev` for a local import.
+Keep the new dependencies file with the original time history.
+
+```sh
+expanded=deaaea3b5afe18450828bd624ce555b1fb3982d73b9c5576bbd1f4674e54da5a
+python3 "$tool" paths --rounds --finite --sweep "$out/policies.json" --expect-sweep "$expanded" \
+  --select 98 --save-evidence "$out/finite.loop" \
+  --expect a78cd0e41186b49d65633dc60f3d999b5d84d2c3493fd3f4520f6ab2edd8ec30
+python3 "$tool" diff "$out/factory.loop" --allow test --multiplier 2 \
+  --keep build --keep legacy --keep maintenance --keep resolve --keep verify --save "$out/test.json"
+python3 "$tool" paths --rounds --finite --intent "$out/test.json" --protect scoped \
+  --reopen 'apache/tika#3543@-:detector' --expect 0f296b1a5e0cc84ca1df4d70c78bd0fdb908847dbb51c7ff59b8781edde42ef2
+python3 "$tool" paths --rounds --finite --intent "$out/test.json" --protect scoped \
+  --reopen 'apache/tika#3543@-' --check --share "$out/tika.html" \
+  --expect fe267f30cb44e3a18abe588de8fbbe6ed190c2fb14605cef9d8ac356f0de1a6b
+```
+
+The detector alone cannot reopen without affecting the two additional questions.
+The whole base assessment can reopen by job. The estimate guard misses all three.
+Policy 98 requires 142 upstream exceptions to keep all 1,059 linked paths.
+
+For offline replay supply `--finite --rounds --evidence "$out/finite.loop" 7d1a1d13235749f99a0962c1cc4909562ca4a2ed7402f25b29c56fd6b5ca8946` and the time history.
+A shared page carries its own inventory. Check it with `paths --page FILE SHA256` and an independently obtained page digest.
+
+The version 2 inputs keep the original launch projection intact and append the additional worker registrations in publisher order.
+The importer checks both worker and publisher histories at the same revision. The offline reader checks the registration inventory, roles and receipt bindings against that import.
+The publisher and links digests identify the original evidence. A recipient needs the separate input pin or a Git comparison to trust this projection.
+The new sweep uses `factory-path-sweep/v2`. A version 1 scope still refers to its original evidence digest.
+To widen a previous review, repeat its intent and question selectors against the expanded inventory.
 
 ## Compare the actual implementation
 

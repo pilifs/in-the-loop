@@ -3968,3 +3968,29 @@ fn a_valid_selection_from_a_different_history_cannot_replace_a_sparse_prefix() {
     view.include(&[(0, r)], &open.hidden).unwrap();
     assert_eq!(view.first(1).unwrap(), open);
 }
+
+#[test]
+fn retained_projections_share_topology_but_isolate_output_order_gaps_and_reverse_causes() {
+    use dependencies::{Error, Graph, impact::{Output, Projection, State::*}};
+    use std::sync::Arc;
+    let graph = Arc::new(Graph::new(&[vec![], vec![0], vec![0], vec![1, 2], vec![]]).unwrap());
+    let question = || Output { primary: vec![1, 3], context: vec![4], tagged: false };
+    let mut small = Projection::new(graph.clone(), vec![question()], &[], &[]).unwrap();
+    let mut outputs: Vec<_> = (0..130).map(|_| question()).collect();
+    outputs[64] = Output { primary: vec![], context: vec![], tagged: true };
+    outputs[65] = Output { primary: vec![2], context: vec![], tagged: false };
+    let mut wide = Projection::new(graph, outputs, &[], &[4]).unwrap();
+    assert_eq!(wide.trial([1], []).unwrap().states[64..66], [Unknown, Available]);
+    let mut seen = [vec![], vec![], vec![], vec![]];
+    wide.consumers(&[4, 0, 1, 4], |i, n| { seen[i as usize].push(n); Ok(()) }).unwrap();
+    assert_eq!(seen[0], (0..64).chain(66..130).collect::<Vec<_>>());
+    assert_eq!(seen[1], (0..64).chain(65..130).collect::<Vec<_>>());
+    assert_eq!(seen[0], seen[2]);
+    assert_eq!(seen[0], seen[3]);
+    assert_eq!(wide.consumers(&[0, 5], |_, _| panic!()), Err(Error::Unknown(5)));
+    assert!(matches!(wide.trial([0, 5], []), Err(Error::Unknown(5))));
+    assert_eq!(wide.trial([], []).unwrap().states[0], Unknown);
+    assert_eq!(small.trial([], []).unwrap().states, [Available]);
+    assert_eq!(small.trial([4], []).unwrap().states, [Blocked]);
+    assert_eq!(wide.trial([0, 1], []).unwrap().counts.incomplete, 128);
+}

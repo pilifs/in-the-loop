@@ -139,7 +139,7 @@ class Planner:
         policy = original["policy"]
         keep = set(policy["keepJobs"]).union(self.jobs.keys() - pick["jobs"])
         time, receipt = study.replay(dict(policy, keepJobs=sorted(keep)))
-        choice = paths._choice(study.start, study.ordered, {}, original, time, receipt)
+        choice = paths._choice(study.ordered, {}, original, time, receipt)
         preview = question_scope.classify(choice, accepted)
         protection = dict(passes=self.passes, failures=[])
         choice["protection"] = scope_minimum.protection(protection, choice, time)

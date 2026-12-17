@@ -240,23 +240,32 @@ impl Graph {
         selected: &[u32],
         mut visit: impl FnMut(u32, u32) -> Result<(), Error>,
     ) -> Result<(), Error> {
+        self.invert(outputs, selected, |row| row.iter().copied(),
+                    |i, n| visit(selected[i as usize], n))
+    }
+
+    fn invert<'a, T, I: Iterator<Item = u32>>(
+        &self, outputs: &'a [T], selected: &[u32], roots: impl Fn(&'a T) -> I,
+        mut visit: impl FnMut(u32, u32) -> Result<(), Error>,
+    ) -> Result<(), Error> {
         u32::try_from(outputs.len()).map_err(|_| Error::TooLarge)?;
-        for &id in selected.iter().chain(outputs.iter().flatten()) {
+        u32::try_from(selected.len()).map_err(|_| Error::TooLarge)?;
+        for id in selected.iter().copied().chain(outputs.iter().flat_map(&roots)) {
             self.index(id)?;
         }
         let mut masks = vec![0; self.order.len()];
         for (block, group) in outputs.chunks(64).enumerate() {
             masks.fill(0);
-            for (bit, roots) in group.iter().enumerate() {
-                for &id in roots {
+            for (bit, row) in group.iter().enumerate() {
+                for id in roots(row) {
                     masks[id as usize] |= 1 << bit;
                 }
             }
             self.upstream(&mut masks);
-            for &id in selected {
+            for (i, &id) in selected.iter().enumerate() {
                 let mut bits = masks[id as usize];
                 while bits != 0 {
-                    visit(id, (block * 64) as u32 + bits.trailing_zeros())?;
+                    visit(i as u32, (block * 64) as u32 + bits.trailing_zeros())?;
                     bits &= bits - 1;
                 }
             }

@@ -111,7 +111,7 @@ class Trials:
         _, _, rule = question_scope.rules(scope, report["nodes"], study.ordered, study.original, objective,
                                          clocks=self.clocks)
         time = _exposure(study, rule, self.selected)
-        choice = paths._choice(report, study.ordered, study.launches, study.original, time, None)
+        choice = paths._choice(study.ordered, study.launches, study.original, time, None)
         if minimum := scope.get("minimum"):
             choice["protection"] = scope_minimum.protection(minimum, choice, time)
         report["choices"] = {"rule": choice}

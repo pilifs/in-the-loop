@@ -185,7 +185,10 @@ pub fn details(
     graph: &Graph, outputs: &[Output], changes: &[u32], missing: &[u32],
 ) -> Option<Vec<u8>> {
     let mut study = Study::new(graph, outputs, changes, missing).ok()?;
-    let result = study.trial([], []).ok()?;
+    encode_impact(study.trial([], []).ok()?)
+}
+
+pub fn encode_impact(result: Impact<'_>) -> Option<Vec<u8>> {
     let vertices: String = result.vertices().map(|(state, shadowed)| {
         if shadowed { 'S' } else { code(state) }
     }).collect();

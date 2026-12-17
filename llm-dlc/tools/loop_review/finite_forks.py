@@ -1,7 +1,7 @@
 """Choose worker changes on the expanded inventory. Every returned choice goes through full replay."""
 import json
 
-from . import bundle, control_focus, digest, encode, finite_paths, precision, question_scope, scope_minimum
+from . import bundle, control_focus, digest, encode, finite_paths, precision, path_graph, scope_minimum
 
 PICK = "factory-finite-pick/v1"
 PLAN = "factory-finite-pick/v2"
@@ -21,8 +21,8 @@ class Menu:
         primary_for = {i: j for j, item in enumerate(primary) for i in item["indices"]}
         self.group_ids, self.hits, self.lost = {}, {}, {}
         study = planner.study
-        users = question_scope.consumers(study.start["nodes"], study.ordered, joined,
-                                         study.start["choices"]["original"]["changed"])
+        self.projection = path_graph.project(study.start["nodes"], joined, study.ordered)
+        users = self.projection.consumers(study.start["choices"]["original"]["changed"])
         self.primary_for = primary_for
         self.users = users
         self.finite = {i for i, row in enumerate(joined) if not row.get("gap")}

@@ -6,6 +6,9 @@ from . import PORTABLE, budget_forks, bundle, digest, edits, encode, engine, fil
 
 REFERENCE = "bd4a2252311cee8cb3a892b67fffbc8d76bb1ede0c8b83a286aa49a23a4f6c77"
 ROUND_REFERENCE = "e9089f1bfaf74a9f7b733e16851c936c8babcbe8ebb173f4688da9dcf17cd0af"
+FINITE_REFERENCE = "9eebe291e468adf472bd862549c0d3add92d1d694e929229618bf5b83daf53ba"
+FINITE_ROUNDS = "7d1a1d13235749f99a0962c1cc4909562ca4a2ed7402f25b29c56fd6b5ca8946"
+FINITE_BASE = {FINITE_REFERENCE: REFERENCE, FINITE_ROUNDS: ROUND_REFERENCE}
 SCOPES = ("original", "cited", "inputs", "purposes")
 
 
@@ -27,6 +30,7 @@ def arguments(p):
         p.add_argument("--save-answers", type=Path, help="write an impact answer packet for offline replay")
     p.add_argument("--answers", type=Path, help="compare actual rules from saved impact answers without running source")
     p.add_argument("--intent", type=Path, help="time review to reproduce (default preservation)")
+    p.add_argument("--finite", action="store_true", help="include finite publisher measurements and their setup inputs")
     p.add_argument("--rounds", action="store_true", help="follow reconstructed requests and shared continuations in the December cohort")
     p.add_argument("--branch", type=Path, help="also apply this recorded proof fork")
     p.add_argument("--protect", choices=SCOPES + question_scope.OPTIONS[1:], default="original",
@@ -82,6 +86,9 @@ def _inputs(args):
         from . import path_capture
         bundle._hex(revision, 40)
         history, imported = path_capture.at(revision, rounds=args.rounds)
+        if args.finite:
+            from . import finite_capture
+            imported = finite_capture.expand(history, imported)
         sha, imported_pin = digest(encode(history)), digest(encode(imported))
         if args.history:
             files.load(args.history, sha)
@@ -90,6 +97,8 @@ def _inputs(args):
         return history, sha, imported, imported_pin
 
     reference = ROUND_REFERENCE if args.rounds else REFERENCE
+    if args.finite:
+        reference = FINITE_ROUNDS if args.rounds else FINITE_REFERENCE
     job_path, inputs = _cached(impact.REVISION, impact.HISTORY, reference)
     history, sha = files.load(args.history or job_path, impact.HISTORY)
     return history, sha, files.read(inputs, reference)[0], reference
@@ -102,7 +111,17 @@ def _cached(revision, history_pin, inputs_pin):
     bundle._hex(inputs_pin)
     root = Path.home() / ".cache/in-the-loop/loop-review"
     job_path, inputs = (root / (pin + ".loop") for pin in (history_pin, inputs_pin))
-    if not inputs.exists() or not job_path.exists():
+    if inputs_pin in FINITE_BASE and not (inputs.exists() and job_path.exists()):
+        from . import finite_capture
+        base = FINITE_BASE[inputs_pin]
+        job_path, earlier = _cached(revision, history_pin, base)
+        history, _ = files.load(job_path, history_pin)
+        raw = files.frame(finite_capture.expand(history, files.read(earlier, base)[0]))
+        if raw[:64].decode() != inputs_pin:
+            raise ValueError("publisher links differ from the reference import")
+        if not inputs.exists():
+            immutable.publish(inputs, raw)
+    elif not inputs.exists() or not job_path.exists():
         from . import path_capture
         print(f"Importing dependencies at {revision} from local Git…", file=sys.stderr)
         history, data = path_capture.at(revision, rounds=inputs_pin == ROUND_REFERENCE)
@@ -115,13 +134,13 @@ def _cached(revision, history_pin, inputs_pin):
     return job_path, inputs
 
 
-def _choice(base, ordered, launches, original, time, receipt):
+def _choice(ordered, launches, original, time, receipt):
     changes = dict(launches)
     for row in time["rows"]:
         if row["open"]:
             steps = [{k: s[k] for k in ("index", "before", "after")} for s in row["steps"] if s["before"] != s["after"]]
             changes["job/" + row["id"]] = dict(after=row["after"]["timeout"], steps=steps)
-    result = path_graph.consequences(base, ordered, changes)
+    result = ordered.compare(changes)
     result["receipt"] = receipt
     summary = result["summary"]
     summary.update({k: time["summary"][k] for k in ("crossings", "crossingPasses", "violations", "unexpected")})
@@ -161,7 +180,7 @@ def _fit(report, ordered, history, original, plan, *, carried=None, alternatives
         if carried is not None:
             stall_transfer.contained(carried["bands"], rule.bands)
         time = rule.project(history, report["historySha256"], original)
-        choice = _choice(report, ordered, {}, original, time, files.receipt(time))
+        choice = _choice(ordered, {}, original, time, files.receipt(time))
         choice.update(bands=rule.bands, goals=stall_fit.goals(fit, choice, time))
         choice["plan"] = stall_fit.plan(intent, report["evidenceSha256"], label, choice, rule)
         if plan is not None and encode(plan) != encode(choice["plan"]):
@@ -195,7 +214,7 @@ def compare(history, sha, data, pin, branch, intent, selected, *, source=None, f
             choices[label] = choices["original"]
         else:
             time = files.review(history, sha, proposed, original)
-            choices[label] = _choice(base, ordered, launches, original, time, files.receipt(time))
+            choices[label] = _choice(ordered, launches, original, time, files.receipt(time))
     return report
 
 
@@ -207,7 +226,7 @@ def _initial(history, sha, pin, base, launches, original, intent, selected, sour
         if not row.get("recordedRequest"):
             node = nodes["job/" + row["id"]]
             node["gap"] = node["gap"] or row["planGap"] or row["warningGap"] or "unknown worker request"
-    ordered = path_graph.order(nodes)
+    ordered = path_graph.Study(base)
     report = dict(base, schema="factory-path-review/v1", revision=history["revision"], historySha256=sha,
                   evidenceSha256=pin, selected=selected, kind="source" if source else "proposal", intent=intent)
     if source:
@@ -217,7 +236,7 @@ def _initial(history, sha, pin, base, launches, original, intent, selected, sour
         receipt = None
     else:
         receipt = intent or files.receipt(original)
-    report["choices"] = {"original": _choice(base, ordered, launches, original, original, receipt)}
+    report["choices"] = {"original": _choice(ordered, launches, original, original, receipt)}
     return report, ordered
 
 
@@ -226,7 +245,7 @@ def _implemented(args, history, sha, plan, rule, report, label):
     if source["summary"]["violations"]:
         raise ValueError("time rule violates recorded limits")
     _source(report, source)
-    actual = _choice(report, path_graph.order(report["nodes"]), {}, report["intent"], source, None)
+    actual = _choice(path_graph.Study(report), {}, report["intent"], source, None)
     actual.update(plan=plan, bands=rule.bands, goals=stall_fit.goals(report["fit"], actual, source))
     report["choices"] = {label: actual}
     return packet
@@ -268,14 +287,15 @@ class Scope:
             raise ValueError("check runner answers against a scope saved with --protect rule")
         report = dict(start, selected=selected, choices={"original": dict(start["choices"]["original"])})
         replay = self.replay.full if audit else self.replay
-        rule, options = question_scope.alternatives(report, self.ordered, self.original, target, replay,
+        ordered = path_graph.Study(start, reference=True) if audit else self.ordered
+        rule, options = question_scope.alternatives(report, ordered, self.original, target, replay,
                                                    only_rule=implementing, objective=objective)
         minimum = report["scope"].get("minimum")
         if minimum:
             first = report["choices"]["original"]
             first["protection"] = scope_minimum.protection(minimum, first, self.original)
         for key, (time, receipt) in options.items():
-            choice = _choice(start, self.ordered, self.launches, self.original, time, receipt)
+            choice = _choice(ordered, self.launches, self.original, time, receipt)
             if minimum:
                 choice["protection"] = scope_minimum.protection(minimum, choice, time)
             report["choices"][key] = choice
@@ -285,7 +305,7 @@ class Scope:
     def implemented(self, proposal, source, *, rows=None):
         report = dict(proposal)
         _source(report, source, rows=rows)
-        actual = _choice(report, self.ordered, self.launches, self.original, source, None)
+        actual = _choice(self.ordered, self.launches, self.original, source, None)
         question_scope.classify(actual, report["scope"]["target"])
         if minimum := report["scope"].get("minimum"):
             actual["protection"] = scope_minimum.protection(minimum, actual, source)
@@ -333,7 +353,15 @@ def _transfer(args, plan, history, sha, data, pin):
     return report, packet
 
 
+def _coverage(report):
+    if "finite" in report:
+        print(f"Includes {report['finite']['additional']} additional finite publisher paths.")
+    else:
+        print("JVM paths only. Use --finite to include other supported publisher measurements.")
+
+
 def describe(report, pin):
+    _coverage(report)
     supply, gates = report["supply"], report["gates"]
     mode = "checking launch inputs" if report["branch"] else "holding launch choices fixed"
     print(f"{len(report['nodes']):,} decisions · {report['invocations']} comparable launches · {mode} · "
@@ -434,6 +462,7 @@ def _show_sweep(args, result):
     if args.json:
         sys.stdout.buffer.write(encode(result) + b"\n")
     else:
+        _coverage(result)
         coverage = result["coverage"]
         print(f"{len(choices)} policies · {coverage['total']:,} jobs · "
               f"{coverage['linkedQuestions']:,}/{coverage['questions']:,} questions linked")
@@ -457,6 +486,8 @@ def run(args, offline):
             raise ValueError("use --select for a path report, protections, --expect, --html or --save")
     elif args.select is not None or args.expect_sweep is not None:
         raise ValueError("--select and --expect-sweep require --sweep")
+    if args.finite and (args.page or checkout):
+        raise ValueError("a page or checkout supplies its own question inventory")
     if checkout and (not live or args.history or args.rev or args.page or args.evidence or args.rounds or args.intent
                      or args.branch or args.runner_time or args.timeout_policy):
         raise ValueError("use --checkout with --source alone to verify the checkout's case and time sources")
@@ -492,6 +523,8 @@ def run(args, offline):
         args.from_cohort = _cached(receipt["revision"], receipt["historySha256"], plan["evidenceSha256"])
     if not (args.page or checkout):
         history, sha, data, inputs_pin = _inputs(args)
+        if args.finite != (data["schema"] == path_graph.EXPANDED):
+            raise ValueError("--finite requires the expanded path projection and vice versa")
         if args.rounds != ("session" in data["proof"]):
             raise ValueError("--rounds requires the matching round projection and vice versa")
     if not live:

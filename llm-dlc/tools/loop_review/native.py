@@ -101,6 +101,23 @@ class Budget(Prepared):
 PAIR_LIMIT = 4 * 1024 * 1024
 
 
+class Projection(Prepared):
+    """A retained set of primary and context inputs on one immutable graph."""
+
+    def __init__(self, graph, outputs, changes, missing):
+        super().__init__({"Projection": (graph._handle, outputs, changes, missing)})
+        self.width = max(1, PAIR_LIMIT // max(1, len(outputs)))
+
+    def consumers(self, selected):
+        for start in range(0, len(selected), self.width):
+            raw = self.query({"Causes": selected[start:start + self.width]}, binary=True)
+            for i, n in struct.iter_unpack("<II", raw):
+                yield selected[start + i], n
+
+    def trial(self, changes, missing):
+        return self.query({"Project": (changes, missing)})
+
+
 class Graph(Prepared):
     def __init__(self, rows):
         super().__init__({"Graph": rows})
