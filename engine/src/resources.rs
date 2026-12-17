@@ -2,6 +2,8 @@
 //! inputs describe the demand visible at each decision, never a forecast
 //! of releases or a rescheduled queue. Bits 0..2 denote slots, rate, size.
 pub mod occupancy;
+mod protect;
+pub use protect::{Covered, Peaks, Trial, Witness};
 
 use crate::{At, Rule};
 use serde::{Deserialize, Serialize};

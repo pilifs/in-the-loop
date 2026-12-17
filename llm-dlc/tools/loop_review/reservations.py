@@ -35,6 +35,27 @@ def _triple(terms):
     return tuple(terms[k] for k in capacity.GATES)
 
 
+def _ceilings(policy):
+    return {field: policy[field] for _, field, _ in capacity_fork.FIELDS}
+
+
+def _covered_policy(policy, peaks, pair):
+    """Keep unmodified v1 numbers in their original JSON types."""
+    cap = pair["proposal"]
+    raised = cap["slots"], cap["rate"], cap["size"]
+    limits = _limits(**_ceilings(policy))
+    proposal, reasons = policy.copy(), []
+    for before, after, witness, (resource, field, scale) in zip(
+            limits, raised, peaks, capacity_fork.FIELDS, strict=True):
+        if after == before:
+            continue
+        proposal[field] = after if resource == "workers" else after / scale
+        reasons.append(witness)
+    if raised != _limits(**_ceilings(proposal)) or (proposal, reasons) != capacity_fork.relax(policy, peaks):
+        raise ValueError("returned ceilings differ from observed demand")
+    return proposal, reasons
+
+
 def _bounded(original, caps):
     # Preserve JSON numeric types on equal ceilings, including int vs float.
     return {k: min(original[k], cap) for k, cap in zip(capacity.GATES, caps, strict=True)}
@@ -274,22 +295,86 @@ class Review:
             return None
 
         def replay(policy):
-            return self.view(**{k: policy[k] for k in ("workers", "cpus", "memoryGiB")}, audit=True)
+            return self.view(**_ceilings(policy), audit=True)
 
-        fork = capacity_fork.offer(self._context, parent, replay=replay)
-        if not fork:
-            return None
-        policy = fork["report"]["policy"]
-        child = replay(policy)
-        if self._adjustments(policy):
-            summary = child["summary"]
-            if summary["unexpected"] or summary["extraUnexpected"] or summary["violations"]:
-                raise ValueError("corrected capacity bound conflicts outside the intended purposes")
-            receipt = fork["receipt"]
-            receipt.update(reportSha256=digest(encode(child)), preview={k: summary[k] for k in receipt["preview"]})
-        elif encode(child) != encode(fork["report"]):
-            raise ValueError("counterproposal differs from independent capacity replay")
-        return dict(fork, report=child)
+        def derive(policy):
+            peaks = self._peaks()
+            if not peaks:
+                return policy, []
+            caps = _limits(**_ceilings(policy))
+            if self._can_protect(peaks, [caps]):
+                selected, (pair,) = self.table.query({"Protect": [1, [caps]]})
+                peaks = self._check_peaks(selected, peaks)
+                return _covered_policy(policy, peaks, pair)
+            return capacity_fork.relax(policy, peaks)
+
+        return capacity_fork.offer(self._context, parent, replay=replay, derive=derive)
+
+    def _peaks(self):
+        return capacity_fork.pressures(self.rows, self.ties, self.allow)
+
+    def _can_protect(self, peaks, limits):
+        # The index uses exact byte counts. Above the exact GiB round
+        # trip range, replay the policy that can actually be returned.
+        return self.table and all(map(_supported, limits)) and peaks[2]["required"]["memoryBytes"] <= 2**53
+
+    def _check_peaks(self, native_peaks, expected):
+        witnesses = []
+        for key, at in zip(capacity.GATES, native_peaks["witnesses"], strict=True):
+            row = self.rows[at["row"]]
+            tie = None if at["group"] is None else self.ties[at["group"]]
+            witnesses.append(dict(resource=key, id=row["id"], required=(tie or row)["required"],
+                                  together=tie["members"] if tie else []))
+        if (encode(witnesses) != encode(expected)
+                or tuple(native_peaks["need"][k] for k in ("slots", "rate", "size"))
+                != tuple(w["required"][w["resource"]] for w in expected)):
+            raise ValueError("resource witnesses differ from independent replay")
+        return witnesses
+
+    def protect(self, alternatives):
+        """Compare requested and relaxed ceilings, retaining unknown decisions in both."""
+        if (self.slots_only or self.source_gaps or self.base["summary"]["violations"]
+                or not self.allow or "all" in self.allow):
+            raise ValueError("need a complete, consistent capacity history and a restricted scope")
+        peaks = self._peaks()
+        if not peaks:
+            raise ValueError("no visible demand outside scope")
+        policies = [self.policy(**edit) for edit in alternatives]
+        limits = [_limits(**_ceilings(policy)) for policy in policies]
+        outside = sum(r["purpose"] not in self.allow for r in self.rows)
+        compiled = self._can_protect(peaks, limits)
+        trials = []
+        for start in range(0, len(limits), 4096):
+            part = policies[start:start + 4096]
+            if compiled:
+                native_peaks, pairs = self.table.query({"Protect": [1, limits[start:start + len(part)]]})
+                peaks = self._check_peaks(native_peaks, peaks)
+                if len(pairs) != len(part):
+                    raise ValueError("incomplete counterproposal comparison")
+            for i, policy in enumerate(part):
+                if compiled:
+                    pair = pairs[i]
+                    edit, reasons = _covered_policy(policy, peaks, pair)
+                    before = self._summary(pair["original"])
+                    after = self._summary(pair["covered"]["summary"])
+                    preserved = pair["covered"]["preserved"]
+                else:
+                    edit, reasons = capacity_fork.relax(policy, peaks)
+                if not compiled or i % 32 == 0:
+                    parent = self._reference(policy)
+                    child = self._reference(edit) if reasons else parent
+                    check = parent["summary"], child["summary"], self.coverage(child)["preserved"]
+                    if compiled and encode((before, after, preserved)) != encode(check):
+                        raise ValueError(f"counterproposal {start + i + 1} differs from independent replay")
+                    before, after, preserved = check
+                if after["unexpected"] or after["extraUnexpected"] or after["violations"]:
+                    raise ValueError("counterproposal still conflicts outside the intended purposes")
+                covered = dict(ceilings=_ceilings(edit), summary=after, raised=[r["resource"] for r in reasons],
+                               preservedOutside=preserved, unknownOutside=outside - preserved)
+                trials.append(dict(ceilings=_ceilings(policy), summary=before, covered=covered))
+        # The witnesses reference internal rows. A returned edit must
+        # never alter the baseline for the next comparison.
+        return dict(witnesses=deepcopy(peaks), trials=trials)
 
     def sweep(self, alternatives):
         """Summary per alternative in input order, with a periodic scalar audit."""

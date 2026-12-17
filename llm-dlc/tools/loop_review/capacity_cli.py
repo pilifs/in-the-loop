@@ -154,8 +154,9 @@ def _ceilings(policy):
 
 def _sweep(args, comparison):
     single = ("workers", "cpus", "memory_gib", "job", "package", "html", "save_fork", "fork", "save")
-    if any(getattr(args, k, None) is not None for k in single) or args.protect_others or args.require_preserved:
-        raise ValueError("use --sweep with a history, --allow, --require-source, --check or --expect")
+    if any(getattr(args, k, None) is not None for k in single) or (
+            args.require_preserved and not args.protect_others):
+        raise ValueError("use --sweep with a history, --allow, --require-source, --protect-others, --check or --expect")
 
     def plan(items):
         terms = dict(items)
@@ -166,14 +167,21 @@ def _sweep(args, comparison):
     edits = json.loads(args.sweep.read_bytes(), object_pairs_hook=plan)
     if not isinstance(edits, list) or not edits or any(not isinstance(p, dict) for p in edits):
         raise ValueError("supply a nonempty JSON array of resource proposals")
-    summaries = comparison.sweep(edits)
-    trials = [dict(ceilings=edit, summary=row) for edit, row in zip(edits, summaries, strict=True)]
-    result = dict(schema="factory-capacity-sweep/v1", revision=comparison.base["revision"],
-                  historySha256=comparison.sha, allow=comparison.allow, requireSource=args.require_source, trials=trials)
+    result = dict(revision=comparison.base["revision"], historySha256=comparison.sha,
+                  allow=comparison.allow, requireSource=args.require_source)
+    if args.protect_others:
+        result.update(schema="factory-capacity-protection/v1", **comparison.protect(edits))
+        summaries = [row["covered"]["summary"] for row in result["trials"]]
+    else:
+        summaries = comparison.sweep(edits)
+        trials = [dict(ceilings=edit, summary=row) for edit, row in zip(edits, summaries, strict=True)]
+        result.update(schema="factory-capacity-sweep/v1", trials=trials)
     pin = digest(encode(result))
     if args.expect is not None and args.expect != pin:
         raise ValueError("capacity sweep differs from supplied pin")
     sys.stdout.buffer.write(encode(dict(result, sweepSha256=pin)) + b"\n")
+    if args.require_preserved and any(row["covered"]["unknownOutside"] for row in result["trials"]):
+        return 1
     return int(any(_failure(s, args.check) for s in summaries))
 
 

@@ -3,50 +3,49 @@ from collections import Counter
 import random
 import sys
 
-from . import admission, capacity, capacity_fork, capacity_simulation, digest, encode, files
+from . import admission, capacity, capacity_fork, capacity_simulation, digest, encode, files, occupancy, reservations
 
 
 def trial(sample):
     history, policy, expected, claims, clocks = sample
 
-    def context(inputs):
-        return capacity.prepare(dict(history=history, inputs=inputs, schema=admission.HISTORY), "simulation")
+    def review(inputs):
+        data = dict(history=history, inputs=inputs, schema=admission.HISTORY)
+        return reservations.Review(data, "simulation", policy["allow"])
 
-    complete = context(claims)
-    partial = context(clocks)
-    original = capacity.compare(complete, policy)
+    limits = {field: policy[field] for _, field, _ in capacity_fork.FIELDS}
+    complete, partial = review(claims), review(clocks)
+    original = complete.view(**limits)
     if original["summary"]["violations"] or any(set(r["exceeded"]) != expected[r["id"]] for r in original["rows"]):
         raise ValueError("original claim gates disagree with the generated assignments")
     counts = Counter()
-    full = capacity_fork.offer(complete, original)
-    if full:
+    full = complete.protect([limits])["trials"][0]["covered"]
+    if full["raised"]:
         counts["fullAdjusted"] += 1
-        if not capacity_fork.coverage(full["report"])["ok"]:
+        if full["unknownOutside"]:
             raise ValueError("full adjustment failed to preserve an outside job")
-        # On this generator's grid, even one smaller increment on a
+        # On this generator's grid even one smaller increment on a
         # raised dimension must expose an actual out-of-scope admission.
-        revised = full["report"]["policy"]
+        revised = full["ceilings"]
         for field, step in (("workers", 1), ("cpus", .25), ("memoryGiB", .5)):
-            if policy[field] < revised[field]:
+            if limits[field] < revised[field]:
                 smaller = dict(revised, **{field: revised[field] - step})
-                if not capacity.compare(complete, smaller)["summary"]["unexpected"]:
+                if not complete.view(**smaller)["summary"]["unexpected"]:
                     raise ValueError("raised a ceiling beyond the observed need")
                 counts["tightened"] += 1
     elif original["summary"]["unexpected"]:
         raise ValueError("missed a conflict outside scope")
-    candidate = capacity_fork.offer(partial, capacity.compare(partial, policy))
-    if candidate:
+    candidate = partial.protect([limits])["trials"][0]["covered"]
+    if candidate["raised"]:
         counts["clockAdjusted"] += 1
-        preview = candidate["report"]
-        coverage = capacity_fork.coverage(preview)
-        actual = capacity.compare(complete, preview["policy"])
-        if preview["summary"]["minimum"] > actual["summary"]["changed"]:
+        actual = complete.view(**candidate["ceilings"])
+        if candidate["summary"]["minimum"] > actual["summary"]["changed"]:
             raise ValueError("clock minimum overstates the actual conflicts")
-        if not coverage["ok"]:
+        if candidate["unknownOutside"]:
             counts["unresolved"] += 1
         hidden = actual["summary"]["unexpected"]
         if hidden:
-            if coverage["ok"]:
+            if not candidate["unknownOutside"]:
                 raise ValueError("credited preservation despite a hidden conflict")
             counts["affected"] += 1
             counts["hidden"] += hidden
@@ -63,7 +62,7 @@ def experiment(seed, runs):
         except ValueError as exc:
             raise ValueError(f"{exc} at schedule {n}. Use --capacity-forks --seed {seed} --runs {n}") from exc
     modules = [capacity.gate, capacity.slots, capacity.workers, capacity, capacity_simulation, capacity_fork,
-               sys.modules[__name__]]
+               occupancy, reservations, sys.modules[__name__]]
     fields = ("fullAdjusted", "tightened", "clockAdjusted", "unresolved", "affected", "hidden")
     return dict(schema="factory-capacity-calibration/v1", seed=seed, runs=runs,
                 counts={k: totals[k] for k in fields},

@@ -153,6 +153,29 @@ For incomplete histories this covers **lower bounds**.
 An unknown decision can remain unknown even when the scope check succeeds.
 No alternative appears for a missing or unrestricted scope, a contradictory baseline or when the available evidence needs no relaxation.
 
+## Compare each proposal with its relaxation
+
+Use the same grid and history as in [the original sweep](#compare-hundreds-of-proposals).
+Add `--protect-others` to check what it takes to cover the visible demand of every job outside the test scope.
+
+```sh
+python3 "$tool" capacity "$out/jobs.loop" --require-source --allow test \
+  --sweep "$out/ceilings.json" --protect-others --check \
+  --expect f4e92c4a7b92427b03bfa41a6d0495198b977899b7f20243629e50c97f057225 > "$out/paired.json"
+```
+
+The `factory-capacity-protection/v1` document keeps one trial per input in order.
+Each trial shows the original ceilings and summary alongside `covered`, which holds the returned ceilings, changed resource names and new summary.
+Unspecified ceilings appear as null. An unchanged proposal has an empty `raised` list.
+The three `witnesses` identify the first observation establishing each peak and any simultaneous group needed to explain it.
+Keep this file private. Like the original sweep, the digest covers every field except `sweepSha256`.
+
+Here 292 of 300 plans change. None of the resulting plans has an established conflict outside scope.
+Every plan still has 3,275 unknown decisions outside scope and zero confirmed preserved there.
+`--check` checks the returned plans. Adding `--require-preserved` fails if even one of them leaves preservation open.
+The review needs a consistent complete import, a restricted scope and at least one supported outside observation.
+Use the single-plan command with a trial's original ceilings to produce a returnable fork when a ceiling changed.
+
 ## Require evidence of preservation
 
 The counterproposal removes all established conflicts outside the test scope.
@@ -177,8 +200,13 @@ A missing reservation cannot establish available capacity.
 
 ```sh
 python3 "$tool" simulate --capacity-forks --seed 42 --runs 500 \
-  --expect 6e1fc6d5f6fc932385b44cd9404e0d943c68490dd992da529032869c9d42f7ba
+  --expect b6671e209a78ae239745d6d1b73c533febd7f149748205ab20f59df1826da6b5
 ```
+
+The calibration now uses the same occupancy and counterproposal adapters as the command.
+The earlier result at `7da8183d112f` was `6e1fc6d5f6fc932385b44cd9404e0d943c68490dd992da529032869c9d42f7ba`.
+Only the source inventory changed. It adds the occupancy and reservation adapters and identifies the revised calibration and fork reader.
+All six counts agree across both versions and the standalone reader.
 
 The earlier calibration at `804ef262844e` used `f71b30b915457aa973018242472ccd964f6866924f51b7848975031238addc3c`.
 Only the counterproposal reader's source digest changed in the experiment.

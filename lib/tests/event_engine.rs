@@ -1395,6 +1395,42 @@ mod resource_reviews {
     }
 
     #[test]
+    fn protected_limits_keep_ordered_witnesses_and_count_only_known_fits() {
+        use super::resources::Witness;
+        let row = |need, single, labels| Some(Observation {
+            limit: units(8, 9., 200), need, single, exact: 0, labels,
+        });
+        let rows = vec![
+            None, row(units(3, 4., 30), 2., [true, false]), row(units(3, 3., 70), 1., [false, true]),
+            row(units(4, 3., 60), 1., [false, true]), row(units(1, 6.25, 50), 6.25, [false, true]),
+            row(units(2, 6.25, 50), 6.25, [false, true]), row(units(8, 9., 200), 8., [true, false]),
+        ];
+        let ties = vec![Tie { base: units(2, 2., 10), members: vec![1, 2] }];
+        let index = Index::new(EPS, rows, ties).unwrap();
+        let caps = [units(1, 1., 10), units(4, 6.25, 90), units(8, 9., 200), units(1, 1., 10)];
+        let (peaks, trials) = index.protect(1, &caps).unwrap();
+        assert_eq!(peaks.need, caps[1]);
+        assert_eq!(peaks.witnesses, [
+            Witness { row: 3, group: None }, Witness { row: 4, group: None },
+            Witness { row: 2, group: Some(0) },
+        ]);
+        assert_eq!(trials.len(), caps.len());
+        for (i, trial) in trials.iter().enumerate() {
+            assert_eq!(trial.original, index.review(caps[i]).unwrap().summary);
+            let cap = if i == 2 { caps[2] } else { caps[1] };
+            assert_eq!(trial.proposal, cap);
+            assert_eq!(trial.covered.summary, index.review(cap).unwrap().summary);
+            assert_eq!(trial.covered.preserved, if i == 2 { 4 } else { 0 });
+        }
+        assert_eq!(index.peaks(0).unwrap().unwrap().need, caps[2]);
+        assert!(index.protect(2, &caps).is_err());
+        assert!(index.protect(1, &[caps[0], units(4, f64::NAN, 90)]).is_err());
+        let missing = Index::new(0., vec![None], vec![]).unwrap();
+        assert_eq!(missing.peaks(1), Ok(None));
+        assert!(missing.protect(1, &caps).is_err());
+    }
+
+    #[test]
     fn streaming_reservations_recover_the_same_decisions_as_a_sweep() {
         use super::{recover, Event, Journal, Memory, ID};
         use super::resources::Gate;

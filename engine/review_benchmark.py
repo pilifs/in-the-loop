@@ -441,6 +441,32 @@ def occupancy(path):
               "report_sha256", digest(expected))
 
 
+def protection(path):
+    """Compare paired limits against an independent reproduction of both arms."""
+    from loop_review import files, reservations
+
+    sys.addaudithook(offline)
+    data, sha = files.read(path)
+    if digest(encode(data)) != sha:
+        raise ValueError("expected a canonical capacity import")
+    plans = [dict(workers=w, cpus=c, memoryGiB=g)
+             for w in range(4, 14) for c in range(8, 28, 2) for g in (32, 48, 64)]
+    review = reservations.Review(data, sha, ["test"], require_source=True)
+    result, ms = timed(lambda: review.protect(plans), 7 if review.table else 1)
+    for plan, pair in zip(plans, result["trials"], strict=True):
+        covered = pair["covered"]
+        for limits, row in ((plan, pair), (covered["ceilings"], covered)):
+            reference = review.view(**limits, audit=True)
+            if encode(reference["summary"]) != encode(row["summary"]):
+                raise ValueError("resource summary differs from audited result")
+        coverage = review.coverage(reference)
+        if (coverage["unknown"], coverage["preserved"]) != (covered["unknownOutside"], covered["preservedOutside"]):
+            raise ValueError("protection differs from audited coverage")
+    print("engine", "rust" if review.table else "python", "rows", len(review.rows), "pairs", len(plans),
+          "adjusted", sum(bool(r["covered"]["raised"]) for r in result["trials"]),
+          "warm_ms", ms, "pairs_sha256", digest(encode(result)))
+
+
 def selections(path, index_path, pin):
     """Time disclosure after the complete package check. Audit each query by full scan."""
     from loop_review import bundle, edits, files, selection
@@ -503,6 +529,8 @@ if __name__ == "__main__":
         admissions(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == "--occupancy":
         occupancy(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "--protection":
+        protection(sys.argv[2])
     elif len(sys.argv) == 4 and sys.argv[1] == "--inbox":
         inbox(*sys.argv[2:])
     elif len(sys.argv) == 5 and sys.argv[1] == "--selection":
@@ -510,4 +538,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --prefix | --journal | --record whole|batches | --budgets HISTORY | --progress HISTORY | --admissions CAPTURE | --occupancy CAPTURE | --protection CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")

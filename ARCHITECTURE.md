@@ -605,7 +605,9 @@ The same test runs on individual journal events and a prepared history. The batc
 The adapter checks the first proposal in each group of 32 against scalar replay. The portable reader uses scalar replay for all proposals.
 The adapter binds its source to the report when applying the CPU tolerance before subtracting peer charges changes the whole-number allowance.
 The [command](llm-dlc/tools/loop_review/capacity_cli.py) exports the [offline comparisons](llm-dlc/tools/loop_review/capacity_page.py), each with its own report digest.
-The [counterproposal reader](llm-dlc/tools/loop_review/capacity_fork.py) derives the relaxed ceilings from the visible demand outside the original scope and verifies [a returned preview](llm-dlc/tools/loop_review/capacity.md#return-a-counterproposal) against both plans.
+The [Rust resource index](engine/src/resources/protect.rs) finds the observations and simultaneous groups behind each peak outside scope.
+It raises ceilings to cover those observations and compares both plans, sharing repeated alternatives in [paired sweeps](llm-dlc/tools/loop_review/capacity.md#compare-each-proposal-with-its-relaxation).
+The [counterproposal reader](llm-dlc/tools/loop_review/capacity_fork.py) checks the witnesses independently and verifies [a returned preview](llm-dlc/tools/loop_review/capacity.md#return-a-counterproposal) against both plans.
 [Generated schedules](llm-dlc/tools/loop_review/capacity_simulation.py) compare both forms of evidence against known charges and releases.
 A [preservation check](llm-dlc/tools/loop_review/capacity.md#require-evidence-of-preservation) can require a supported unchanged decision for every job outside the declared scope.
 The [counterproposal experiment](llm-dlc/tools/loop_review/capacity_calibration.py) derives plans with and without reservations, then measures hidden conflicts against the retained claims.

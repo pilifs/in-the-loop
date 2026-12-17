@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-17T01:04:22.248Z",
-  "duration_seconds": 36335,
+  "ended": "2026-12-17T01:13:11.510Z",
+  "duration_seconds": 36864,
   "stats": {
     "turns": 18,
-    "api_calls": 3076,
-    "tool_calls": 5495,
-    "tool_errors": 73,
+    "api_calls": 3116,
+    "tool_calls": 5573,
+    "tool_errors": 74,
     "compactions": 17,
     "peak_context_tokens": 388516,
     "usage": {
-      "input_tokens": 5571273,
-      "output_tokens": 1154475,
-      "cache_read_input_tokens": 672681860,
+      "input_tokens": 5631068,
+      "output_tokens": 1171782,
+      "cache_read_input_tokens": 681937337,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2775,
-    "Bash": 2539,
+    "exec": 2814,
+    "Bash": 2577,
     "apply_patch": 62,
     "spawn_agent": 56,
-    "followup_task": 46,
+    "followup_task": 47,
     "send_message": 16,
     "list_agents": 1
   },
@@ -349,24 +349,24 @@
     {
       "index": 17,
       "started": "2026-12-17T00:55:54.655Z",
-      "ended": "2026-12-17T01:04:22.248Z",
+      "ended": "2026-12-17T01:13:11.510Z",
       "turns": 1,
-      "api_calls": 47,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 197902,
-        "output_tokens": 17153,
-        "cache_read_input_tokens": 6070958,
+        "input_tokens": 257697,
+        "output_tokens": 34460,
+        "cache_read_input_tokens": 15326435,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 203780
+      "peak_context_tokens": 262649
     }
   ],
   "log": {
-    "sha256": "afc4944b9073985433a8e09c929da19a7bbde541a20ab3db34b78537192ac630",
-    "bytes": 44587359,
-    "lines": 25170,
+    "sha256": "3e566e7772df0adccedfc7a94f0077f9620118771eb0ff7aadb008dd3ebbabd9",
+    "bytes": 45118831,
+    "lines": 25490,
     "gzip_bytes": null,
-    "cutId": "aaead1028404d53b0eb4def95c10aad4e862893e48474eae7f3298a287513c48",
+    "cutId": "1a2ac6423249f8123698671d5c3734fc5abfe8d54037516925faa7198c4c1dee",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -1027,6 +1027,14 @@
       "summary": "Keep original pending effects across writable checkpoints",
       "body": "Track outstanding groups before persistence and advance state and effects together from a separately pinned snapshot. Resolve one uncertain successor under the same lock. On 204,544 events all 256 requests matched full replay. An independent client checked 567 restarts and rejected every tested bit edit and truncation. Debug and release suites, rustdoc and 504 selected tests passed.",
       "log_sha256": "afc4944b9073985433a8e09c929da19a7bbde541a20ab3db34b78537192ac630"
+    },
+    {
+      "change_id": "ykzvnqtsssnztxlmnnwmoztompxqpwnv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare resource edits with counterproposals in one Rust sweep",
+      "body": "Keep peak witnesses and re-evaluate both arms through one index, including simultaneous starts and unknown decisions outside scope. The 300-pair sweep agreed with 600 scalar summaries, the original report and fork kept their pins, and all six counts in the 500-schedule calibration reproduced through Rust, Python and a standalone reader. Debug and release suites, rustdoc and 553 selected tests passed.",
+      "log_sha256": "3e566e7772df0adccedfc7a94f0077f9620118771eb0ff7aadb008dd3ebbabd9"
     }
   ],
   "logs": {
@@ -1765,6 +1773,15 @@
       "lines": 25170,
       "gzip_bytes": null,
       "cutId": "aaead1028404d53b0eb4def95c10aad4e862893e48474eae7f3298a287513c48",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "3e566e7772df0adccedfc7a94f0077f9620118771eb0ff7aadb008dd3ebbabd9": {
+      "url": null,
+      "bytes": 45118831,
+      "lines": 25490,
+      "gzip_bytes": null,
+      "cutId": "1a2ac6423249f8123698671d5c3734fc5abfe8d54037516925faa7198c4c1dee",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

@@ -114,6 +114,80 @@ class ReservationTests(TestCase):
                     if inputs is claims and edit == edits[0]:
                         self.assertEqual({r["id"]: set(r["exceeded"]) for r in result["rows"]}, expected)
 
+    def test_protection_charges_all_peers_but_preserves_only_confirmed_decisions(self):
+        data = cohort()
+        data["history"]["jobs"][2].update(purpose="build")
+        review = reservations.Review(data, "pin", ["test"])
+        plans = [dict(workers=1, cpus=1, memoryGiB=1), {}, dict(cpus=4), dict(workers=1)]
+        protected = review.protect(iter(plans))
+        for w in protected["witnesses"]:
+            self.assertEqual((w["id"], w["together"]), ("c", ["b", "c"]))
+        for trial, plan in zip(protected["trials"], plans, strict=True):
+            parent = review.view(**plan)
+            fork = review.offer(parent)
+            child = fork["report"] if fork else parent
+            self.assertEqual(trial["summary"], parent["summary"])
+            after = trial["covered"]
+            self.assertEqual(after["summary"], child["summary"])
+            self.assertEqual((after["preservedOutside"], after["unknownOutside"]), (1, 0))
+            self.assertEqual(after["raised"], [r["resource"] for r in fork["reasons"]] if fork else [])
+        original = encode(protected)
+        protected["witnesses"][0]["together"].clear()
+        self.assertEqual(encode(review.protect(plans)), original)
+        with mock.patch.object(native, "library", return_value=None):
+            self.assertEqual(encode(reservations.Review(data, "pin", ["test"]).protect(plans)), original)
+        for allow in ([], ["all"], ["test", "build"]):
+            with self.assertRaises(ValueError):
+                reservations.Review(data, "pin", allow).protect(plans)
+        data["inputs"]["c"].pop("worker")
+        review = reservations.Review(data, "pin", ["resolve"])
+        covered = review.protect([{}])["trials"][0]["covered"]
+        self.assertEqual((covered["preservedOutside"], covered["unknownOutside"]), (2, 1))
+        data["history"]["sourceGaps"] = 1
+        with self.assertRaises(ValueError):
+            reservations.Review(data, "pin", ["resolve"]).protect(plans)
+
+    def test_returned_memory_always_covers_integral_byte_pressure(self):
+        data = cohort()
+        for item in data["inputs"].values():
+            item["worker"].update(memoryBudgetBytes=1 << 56, jobMemoryBytes=(1 << 53) + 3)
+        review = reservations.Review(data, "pin", ["resolve"])
+        plan = dict(memoryGiB=2)
+        child = review.offer(review.report(**plan))["report"]
+        size = child["policy"]["memoryGiB"] * capacity.GiB
+        self.assertGreaterEqual(size, 3 * ((1 << 53) + 3))
+        after = review.protect([plan])["trials"][0]["covered"]
+        self.assertEqual(after["summary"], child["summary"])
+        self.assertEqual(after["unknownOutside"], 3)
+
+    def test_paired_sweep_checks_the_proposal_and_keeps_unknowns_outside_scope(self):
+        import io
+        import json
+        from types import SimpleNamespace
+        from loop_review import capacity_cli
+
+        data = cohort()
+        for item in data["inputs"].values():
+            item["worker"]["workers"] = 4
+        args = SimpleNamespace(sweep=files.Embedded(b'[{"workers":2},{}]'), expect=None,
+                               require_source=False, require_preserved=False, protect_others=True, check=True)
+        review = reservations.Review(data, "pin", ["resolve"])
+        with mock.patch("sys.stdout") as stream:
+            stream.buffer = io.BytesIO()
+            self.assertEqual(capacity_cli._sweep(args, review), 0)
+            result = json.loads(stream.buffer.getvalue())
+            self.assertEqual([r["covered"]["unknownOutside"] for r in result["trials"]], [3, 0])
+            args.expect = result["sweepSha256"]
+            args.require_preserved = True
+            stream.buffer = io.BytesIO()
+            self.assertEqual(capacity_cli._sweep(args, review), 1)
+            self.assertEqual(json.loads(stream.buffer.getvalue()), result)
+            args.sweep = files.Embedded(b'[{},{"workers":2}]')
+            stream.buffer = io.BytesIO()
+            with self.assertRaisesRegex(ValueError, "pin"):
+                capacity_cli._sweep(args, review)
+            self.assertFalse(stream.buffer.getvalue())
+
     def test_sweep_commits_order_and_rejects_partial_results(self):
         import io
         import json

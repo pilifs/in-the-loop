@@ -158,6 +158,7 @@ enum Operation<'a> {
     Graph(Query),
     Review(resources::Resources),
     Sweep(Vec<resources::Resources>),
+    Protect(usize, Vec<resources::Resources>),
     Select(Vec<u32>),
     Policies(Vec<budget::sweep::Proposal>),
     Progress(Vec<budget::sweep::Proposal>),
@@ -210,6 +211,10 @@ fn query(handle: u64, op: Operation<'_>) -> Result<Vec<u8>, Error> {
         (Prepared::Resources(index), Operation::Review(cap)) => {
             let report = index.review(cap).map_err(|_| Error::TooLarge)?;
             return serde_json::to_vec(&report).map_err(|_| Error::TooLarge);
+        }
+        (Prepared::Resources(index), Operation::Protect(label, caps)) if caps.len() <= 4096 => {
+            let result = index.protect(label, &caps).map_err(|_| Error::TooLarge)?;
+            return serde_json::to_vec(&result).map_err(|_| Error::TooLarge);
         }
         (Prepared::Resources(index), Operation::Sweep(caps)) if caps.len() <= 4096 => {
             let results = index.sweep(&caps).map_err(|_| Error::TooLarge)?;

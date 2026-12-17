@@ -526,6 +526,14 @@ Two overlapping populations can each have a different best subset.
 The search stops above 50,000 distinct states and returns no partial result.
 A sweep reuses the decision buffer across proposals and returns only summaries.
 
+For a population labelled 0 or 1, [`Index::protect`](src/resources/protect.rs) pairs each proposal with a relaxation covering its visible demand.
+It selects the first peak for each dimension, considering individual observations before unordered groups.
+If any member carries the label, that member could have arrived last and the entire group's demand contributes to the peak.
+The index evaluates each distinct triple once per call across both arms.
+It reports the original summary, the returned limits, their summary and how many labelled observations were positively preserved.
+The caller accounts for labelled positions without evidence. No visible demand for the label means no basis for a counterproposal.
+Use `python3 engine/review_benchmark.py --protection jobs.loop` to measure 300 pairs and check all 600 summaries against scalar replay.
+
 The [adapter](../llm-dlc/tools/loop_review/reservations.py) maps these populations to historical passes and jobs outside the declared scope.
 The [occupancy adapter](../llm-dlc/tools/loop_review/occupancy.py) interns groups, streams and charge pairs before calling the ledger.
 The original readers supply the charging rules, source checks and an independent scalar comparison.
