@@ -3,6 +3,276 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Should the defender hear the critic before committing?
+
+**Keep an independent first vote and open the criticism during debate.**
+That is my recommendation for preserving disagreement. A team that
+wants earlier convergence might prefer Reply. Neither goal settles which
+book is better.
+
+[Start here](../../loops/pelican-swarm-benchmark/quorum.md) ·
+[Plan](../../loops/pelican-swarm-benchmark/quorum-study/plan.md) ·
+[Independent challenge](../../loops/pelican-swarm-benchmark/quorum-study/selection.md)
+
+```sh
+study=loops/pelican-swarm-benchmark/quorum-study
+python3 "$study/quick.py"
+python3 "$study/timing.py" --ms 500000 --story 21
+python3 "$study/review.py" --out "$HOME/pelican-quorum"
+python3 "$study/review.py" --question "$study/question.json" --binary engine/target/release/itl
+python3 "$study/scenes.py" --exclude-earlier --minimum 2
+python3 "$study/challenge.py"
+python3 "$study/check.py" --binary engine/target/release/itl
+python3 "$study/scale.py" --binary engine/target/release/itl
+```
+
+Open **quorum.html** and choose **Open question** with
+[question.json](../../loops/pelican-swarm-benchmark/quorum-study/question.json).
+Start on **0021**. The two unchanged calls both said KEEP.
+The defender who saw the criticism said TAKE. The later binding votes
+were unanimous in opposite directions. On **0056** the same initial
+split ended with two unanimous KEEP decisions. On **0172** every
+opening vote said TAKE, yet Solo later chose KEEP. Inspect the
+intermediate arguments in the ledger. A change in their wording
+may matter even when the votes stay the same. On
+[lines 124–126](../../loops/pelican-swarm-benchmark/quorum-study/quorum.csv#L124),
+Solo and Echo each started with the same 7,816 bytes. Reply added
+215 bytes after the eleven common entries. Reply started before either
+control. The labels describe conditions, independent of timing.
+
+### How much disagreement disappeared?
+
+The original ten rooms had written 100 complete stories each. We continued all
+100 crews working on the selected stories. Each got the two completed
+Caucus rewrites in shuffled order, together with both negotiations.
+No unfinished turn was resumed. The other 900 stories remain in the
+inventory. Each crew used one critic response for both paths. Each defender got
+eleven entries on Solo and Echo and one extra on Reply, the critic's
+vote and reason. No subsequent request used Echo.
+
+| Out of 100 stories | Solo | Echo | Reply |
+|---|---:|---:|---:|
+| Defender sided with critic | 62 | 73 | 93 |
+| Defender disagreed | 38 | 27 | 7 |
+
+Two unchanged calls disagreed **27** times. Reply differed from Solo
+37 times. Among the 73 pairs with matching Solo and Echo votes, Reply
+alone agreed with the critic 18 times and alone disagreed twice.
+**0849** is a contrary case. The critic, Solo and Echo favored the
+second manuscript. Reply argued for the first and the binding majority
+followed it. A single repetition, common seats, task wording, ordering,
+different prompt lengths and unobserved provider state limit attribution.
+
+| Defender's opening votes on Solo and Reply | Same binding choice | Different binding choices |
+|---|---:|---:|
+| Same | 58 | 5 |
+| Different | 18 | 19 |
+
+Of 24 different choices, two were between identical manuscripts.
+A second reviewer asked for different writing and matching independent
+votes. This leaves 63 stories, 19 opening disagreements and 13 different
+binding choices. Eleven belong to both sets. Their stricter question
+and mine share the same history. Both are preserved in the discussion.
+
+### Does a losing version disappear?
+
+The 200 paths each negotiated a new ending, wrote a full manuscript,
+argued both sides, voted and polled the peers. Both peers asked for a
+second round on 59 Solo paths and 52 Reply paths. Of the resulting 311
+rewrites the workers advanced 139. There were 172 vetoes.
+
+The [spread check](../../loops/pelican-swarm-benchmark/quorum_scenes.py)
+looks for a whole spread with the same words at the same position
+as the rejected opening version and different words from the winner.
+Of 200 first rewrites, 24 paths had no opening contrast and ten
+had an unaligned book. Among the remaining 166, 64 had a match.
+Only 45 still had one on restricting the count to positions absent
+from both supplied earlier incumbents and requiring both to align.
+On **0021**, Reply's rewrite matched spreads 10 and 12 of the rejected
+book. That rewrite was itself rejected. Following only the winner
+would miss this work. A match cannot establish copying.
+
+Twenty-seven final submissions had such a match. Thirteen reached
+senior review through one of the two working paths. The opening control
+won 25 of the 100 ballots and has no corresponding worker path.
+Restricting the 13 to spreads without the earlier matches leaves
+ten books. **0672** is a useful warning. Eleven of its spreads
+matched the rejected version alone against the opening winner.
+Ten were also in one or both earlier incumbents.
+
+The comparisons are local to one story and spread position. A missing
+or malformed spread leaves that manuscript unaligned. A match is on
+the sequence of words, ignoring case and punctuation. Of the 311
+rewrite responses, 63 repeated their incumbent byte for byte.
+
+Eighty paths still had two MORE votes at the cap. A three-round
+limit alone leaves 46 crews with all their recorded decisions and 54
+needing new debates. Changing three settings together (both peers
+required to keep, either can reopen, cap three) leaves only three
+crews with complete decisions. The replay stops at the first unsupported
+request for each path. Keep those questions open for future trials.
+
+### What did the readers see?
+
+The [second reviewer](../../loops/pelican-swarm-benchmark/quorum-study/challenge.py)
+recovered both Caucus panels by submission ID after shuffling.
+On 14 of 88 distinct pairs one side earned more YES votes twice,
+even giving every missing vote to the rival. Excluding retried
+readings reduces this to eight. Requiring opposite majorities twice
+leaves **0440**, **0447** and **0778**. On **0697** one slot led
+twice on identical writing. The old panels assessed one objection.
+The new anonymous panels predicted whether a child could retell
+the ending. They never supplied evidence to the crews.
+
+On **0447** Solo and Echo disagreed. After debate, Solo advanced the
+book that lost both earlier readings. Reply advanced the other one.
+The new majorities said NO and YES respectively. On **0440** and
+**0778** both paths chose against the earlier majorities and both got
+YES on the new question. Changing the check changes the interpretation.
+
+There were 1,533 anonymous readings on 511 submissions. Comparing
+the same seat on identical text within a story gave 81 opposite
+answers in 357 pairs. A book can participate in several pairs.
+The two final submissions differed in text on 64 stories, yet
+majorities on the retelling question differed on only 16 of 100
+stories. Nine favored Solo and seven Reply. Agreement with a critic
+does not settle reader preference.
+
+The ballot chose 35 Solo slots, 40 Reply and 25 controls. Slot
+duplication matters. Only 40 choices were new rewrite IDs, 19 Solo
+and 21 Reply. Supervisors questioned 92 authors, four mediators,
+three critics and one defender before recommending 51 books and
+declining 49. The heads challenged one another's nominations.
+Executive advice favored the earlier Closed submission on **0378**.
+No book was published.
+
+I would next randomize access to the critic's vote and reason
+separately, reverse manuscript order and repeat each condition.
+Check the risks each defender names before seeing the vote and
+ask other readers both questions. Include **0849** to test a case
+where the otherwise less common direction occurred.
+
+### Where did waiting matter?
+
+At 176 concurrent calls in Charter, all 2,368 initial requests from
+60,000 through 69,999 bytes succeeded. At 224 in Caucus, 30 of 1,851
+timed out. For this separate comparison we used 144 calls at most
+and a shorter history of the two negotiations. The prior timeout,
+Claude limit and Java failures remain closed. This comparison cannot
+isolate a change of concurrency or establish reliability at 224.
+
+The first negotiation started 198.88 seconds after the first call.
+The first full rewrite came back at 321.81 seconds. The last opening
+binding decision took until 796.58 seconds. The [timeline](../../loops/pelican-swarm-benchmark/quorum-study/timing.py)
+checks when the named inputs were recorded and when the worker
+actually started. Only the worker debates ran independently.
+The recording retains a common start, client limits and a final join.
+
+At 500 seconds, 144 paths had all three opening votes and had
+already finished the critic's next turn. A two-path prerequisite
+would admit 110 paths at that cut and the old studio-wide rule
+none. On **0021** Reply had already finished a whole rewrite
+while Solo still lacked its three binding votes. This is a
+comparison of recorded input availability, without rescheduling
+the same service or manufacturing any replies.
+
+The new [requirements query](../../engine/python/inference.md#which-groups-have-all-their-inputs)
+separates absent IDs, missing evidence and exclusions. An ordinary
+four-action session using the installed reader showed identical output
+and one extra declared context input. On the earlier Caucus data,
+requiring first attempts alone reduces 163 eligible paths to 139.
+Removing one real reply on **0029** and restoring it brought four
+groups back. The 3,999 incremental summaries over 602 groups took
+0.99 µs median and 3.06 µs at the 95th percentile, excluding append.
+The full and compact projections agreed.
+
+In [Commons Pool](../../loops/java-formal-verification/pool-status.md#which-comparisons-have-all-three-readings)
+22 of 36 lookups have all three parent readings. Requiring both menus
+and models at the same case and order leaves one of nine groups,
+dropping the diagnostic 54 disagreement. Of eight lookups where
+status was added, three recommendations moved toward the registered
+disposition and two away. A reader might reasonably abstain without
+the primary result. No additional Java model calls were made.
+
+### Evidence and limits
+
+- The [scheduler](../../loops/pelican-swarm-benchmark/quorum.py)
+  was pinned on parent `9c51686a098f` and matches `9058f776da29`,
+  SHA-256 `2fd551081fcef8e5cd80e771f31e689de023de2d00af528d010cb30a6bf88591`.
+  The requirements reader is `1a19e6e7e266`, the page and spread
+  reader `51b7197e6f19` and the [portable study](../../loops/pelican-swarm-benchmark/quorum-study/)
+  `2a9126ce3fe2`. Earlier interrupted inputs retain their own pins.
+- Live lock
+  `fec8d7e2193714ad166b97fdc332eab5029adc77ee74ad21c415180837b63776`.
+  Under the 32 GiB limit with swap disabled and 20 CPUs of quota,
+  the live stage took 1,707.92 s. First return at 3.80 s. Peak
+  charged memory was 10.75 GiB and peak summed sampled process
+  RSS was 24.89 GiB, which can count shared pages repeatedly.
+  The largest client request was 43,916 bytes. The longest had 93
+  entries. Peak concurrency was 144. This demonstrates operation
+  within the limit. The run did not exhaust the available memory.
+- All 6,807 calls returned on the first attempt. Of 1,000 inherited
+  seats, 475 Luna, 20 Terra, 20 Hydrogen, four Sol and one Astra
+  were active. The Claude seats remained out after the earlier
+  provider limit. The clients reported 24,752,150 input, 48,731,136
+  cached and 644,160 output tokens under the adapter's conventions.
+  Dollar cost is unavailable.
+- The private 17-stage history contains 102,864 attempts, 519,035
+  observations and 6,566,910 links in 1,376,722,273 bytes. Revision
+  `f0b635f9b90f4446389f880e69286c6bc6f091175b138dbeee77ead679826f5c`.
+  Verification and export took 96.94 seconds. With the public
+  reconstruction and private page, 132.10 seconds wall time and
+  3,729,732 KiB peak RSS.
+- The [public table](../../loops/pelican-swarm-benchmark/quorum-study/quorum.csv)
+  is 574,065 bytes, SHA-256
+  `aa1c537b845079a15c0de1342fb054179611f1d2b4a9bb9267ccfa5707455dff`.
+  Public revision
+  `d862a7d20bd11fef0bb47296fcf18aebb61c639b9df27ddf28b6955322ef859d`
+  has 343,065 observations and 6,448,467 links in 447,365,954
+  bytes. Reconstruction took 19.03 seconds. Both histories
+  preserve the complete previous byte prefix. The public table
+  checks earlier comparisons for consistency and withholds model
+  writing. It cannot verify the original bytes independently.
+- The three-file quick reader gave a first answer in 50 ms.
+  Chromium loaded the 190,696,475-byte public page in 1.90 seconds.
+  The browser and ledger agreed on 10,571 filtered views, 72 replay
+  settings, 2,340 input intervals and 42 clock cuts. The paired
+  question and a new assessment replayed. The outer local script
+  exited on signal 15 before writing its final marker. All eight
+  timed subprocesses produced their complete reports, including
+  the browser checks under their own resource scope. An independent
+  clean extraction of the 39,149,649-byte kit reproduced the history,
+  both assessments, policies, HTML, challenge and saved answer.
+  Archive SHA-256
+  `cea5c4c3969adb7bc84a64576f12846a76fcc705ac136ae352bd5b6cf009977e`.
+- The [native comparison](../../loops/pelican-swarm-benchmark/quorum-study/check.py)
+  checked 2,400 routes with and without dispatch controls. None of
+  4,033 held reply IDs (including earlier gaps) appeared directly
+  in the 6,807 new requests.
+  Counting the 651,926,811 earlier × new prompt pairs on the warm
+  index took 167 ms. These are comparisons over the same history.
+  The [scaling check](../../loops/pelican-swarm-benchmark/quorum-study/scale.py)
+  matched all counts and first examples on 4,032,014 distinct
+  within-story pairs, 87 ms grouped and 6.30 seconds streamed.
+- For 101,425 prompts with direct contributions there were 3,322,933
+  distinct group memberships. We excluded 1,000 prompts without
+  contribution links and 155 unobserved inputs. Restoring
+  `post/xobject2-900` in a status projection completed 432 groups
+  in 451 µs including append and summary. The full requirements
+  calculation took 3.92 seconds. Withholding the first-round Reply
+  assessment on **0021** left one unresolved comparison. Restoring it
+  resolved that comparison. A late duplicate reopened it while
+  preserving the earlier snapshot. The full and incremental answers
+  agreed. Across 201 updates with sensitivity counts the median was
+  157 µs and the 95th percentile 242 µs.
+- Changed-test runs passed 523, 827, 269 and 353 checks in
+  overlapping selections. The [offline reconstruction job](../../verification/jobs/2026/12/18/20261218-153612-rebuild-the-quorum-worker-debates-and-co-2d4bf023c282.json)
+  passed on `2a9126ce3fe2` with networking disabled, five required
+  outputs, 1m49s elapsed and 3.1 GiB peak memory. The receipt
+  was staged in the runner workspace at 15:40:16 UTC.
+  The decision about when to reveal the critic's position remains
+  with the studio.
+
 ## Should both peers get the reports behind one memo?
 
 **Keep the reports available for inspection. Test a smaller synchronization
