@@ -521,22 +521,35 @@ class Patterns(_Comparison):
         super().__init__(ledger, dict(arms=arms), **question)
         self._sides = {encode(value): value for value in arms}
         self._pairs, self._partners = {}, {}
-        self._agreements = None
+        self._agreements = self._coverage = None
 
-    def _completion(self, group):
-        return max(self._ledger._slots[r[0]["id"]] for r in group["slots"].values())
+    def _last_change(self, group):
+        # Only the first and second observations can change a slot's state.
+        # On a resolved case this is the position that completed the group.
+        return max(self._ledger._slots[rows[1 if len(rows) > 1 else 0]["id"]]
+                   for rows in group["slots"].values())
+
+    def _index(self, buckets, shape, group, delta):
+        last = self._last_change(group)
+        if delta > 0:
+            buckets.setdefault(shape, OrderedDict())[last] = group["case"]
+        else:
+            bucket = buckets[shape]
+            del bucket[last]
+            if not bucket:
+                del buckets[shape]
+
+    def _examples(self, key, buckets):
+        result = self.summary()
+        result[key] = [
+            dict(pattern=list(shape), cases=len(bucket), example=decode(encode(next(iter(bucket.values())))))
+            for shape, bucket in sorted(buckets.items())]
+        return result
 
     def _agreement(self, group, delta):
         labels = {}
         shape = tuple(labels.setdefault(value, len(labels)+1) for value in self._cell(group))
-        last = self._completion(group)
-        if delta > 0:
-            self._agreements.setdefault(shape, OrderedDict())[last] = group["case"]
-        else:
-            bucket = self._agreements[shape]
-            del bucket[last]
-            if not bucket:
-                del self._agreements[shape]
+        self._index(self._agreements, shape, group, delta)
 
     def _resolved(self, group, delta):
         super()._resolved(group, delta)
@@ -550,13 +563,29 @@ class Patterns(_Comparison):
             # case can only be retracted, never completed a second time.
             self._agreements = {}
             ready = (g for g in self._groups.values() if self._status(g) != "unresolved")
-            for group in sorted(ready, key=self._completion):
+            for group in sorted(ready, key=self._last_change):
                 self._agreement(group, 1)
-        result = self.summary()
-        result["agreements"] = [
-            dict(pattern=list(shape), cases=len(bucket), example=decode(encode(next(iter(bucket.values())))))
-            for shape, bucket in sorted(self._agreements.items())]
-        return result
+        return self._examples("agreements", self._agreements)
+
+    @staticmethod
+    def _state(rows):
+        if not rows:
+            return "absent"
+        if len(rows) > 1:
+            return "duplicate"
+        return "gap" if "gap" in rows[0] else "measured"
+
+    def _availability(self, group, delta):
+        shape = tuple(self._state(group["slots"].get(arm)) for arm in self._sides.values())
+        self._index(self._coverage, shape, group, delta)
+
+    def coverage(self):
+        """Count all observed cases by slot availability, in requested arm order."""
+        if self._coverage is None:
+            self._coverage = {}
+            for group in sorted(self._groups.values(), key=self._last_change):
+                self._availability(group, 1)
+        return self._examples("coverage", self._coverage)
 
     @staticmethod
     def _new(case):
@@ -570,13 +599,18 @@ class Patterns(_Comparison):
 
     def _store(self, group, side, record):
         slots = group["slots"]
-        rows = slots.setdefault(side, [])
+        rows = slots.get(side, ())
         # Only the first occurrence can complete a pair. The second retracts
         # that contribution. Later occurrences leave this slot ambiguous.
+        track = self._coverage is not None and len(rows) < 2
+        if track and slots:
+            self._availability(group, -1)
         if len(rows) < 2:
             for other, counter in self._partners.get(side, ()):
                 self._count(counter, rows or [record], slots.get(other, ()), -1 if rows else 1)
-        rows.append(record)
+        slots.setdefault(side, []).append(record)
+        if track:
+            self._availability(group, 1)
 
     def pairwise(self, pairs):
         """Compare selected slots on the same case roster, even in incomplete patterns."""
@@ -903,6 +937,8 @@ def main():
     summary = parser.add_mutually_exclusive_group()
     summary.add_argument("--agreements", action="store_true",
                          help="group complete --patterns by which measurements agree")
+    summary.add_argument("--coverage", action="store_true",
+                         help="group --patterns cases by missing, measured, unmeasured or duplicate slots")
     summary.add_argument("--directions", action="store_true", help="count matched values with --pairs or --patterns")
     paths = parser.add_mutually_exclusive_group()
     paths.add_argument("--explain", metavar="TARGET", help="one shortest refresh path from --edit")
@@ -916,6 +952,8 @@ def main():
     args = parser.parse_args()
     if args.agreements and args.patterns is None:
         parser.error("--agreements needs --patterns")
+    if args.coverage and args.patterns is None:
+        parser.error("--coverage needs --patterns")
     if args.directions and args.pairs is None and args.patterns is None:
         parser.error("--directions needs --pairs or --patterns")
     if args.hold and not (args.edit or args.origins or args.via or args.bypass or args.frontier or args.consumers):
@@ -960,6 +998,8 @@ def main():
         question = decode(args.patterns)
         if args.agreements:
             result = ledger.watch_patterns(**question).agreements()
+        elif args.coverage:
+            result = ledger.watch_patterns(**question).coverage()
         else:
             result = ledger.watch_patterns(**question).directions() if args.directions else ledger.patterns(**question)
     elif args.pairs is not None:

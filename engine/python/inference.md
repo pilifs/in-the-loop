@@ -433,6 +433,35 @@ the group unresolved. Only complete groups contribute to joint counts.
 Measurements compare as typed JSON, so false and zero differ. As with pairs,
 a group absent from every condition needs an independent roster.
 
+### Why is a comparison unresolved?
+
+Replace `--directions` above with `--coverage` to count cases by which
+measurements are available. In Pool, 22 lookups have three measured
+recommendations. All 14 unresolved lookups have three gaps. Start with
+`0-5-ask`. Its first reading has the recorded reason `no valid choice`.
+Follow the link to the lookup. The trial recorded a slot for every
+planned reading, even when a failed lookup prevented all three calls.
+
+```python
+watch = h.watch_patterns(kind="reading", by=["lookup"], arm="arm",
+                         arms=["selected", "repeat", "status"], measure="parent")
+for row in watch.coverage()["coverage"]:
+    print(row["pattern"], row["cases"], watch.case(row["example"]))
+```
+
+Read the labels in the requested order. **Absent** means there was no
+observation in scope for that slot. A single occurrence is **measured**
+if it has a non-null value or a **gap** otherwise. Two or more occurrences
+always count as **duplicate**, even with equal values. Use the example
+to inspect each occurrence and any recorded reason. Absence alone cannot
+establish whether a call ran.
+
+Each known case counts once. Excluded and unknown observations stay
+separate. A case absent on every arm remains invisible. The optional
+index keeps one entry per known case, sorting existing cases once when
+first requested. A new occurrence updates only its case. Each example
+is the earliest case to reach that pattern and still have it.
+
 ### Which answers stayed together?
 
 Replace `--directions` in the command above with `--agreements` to

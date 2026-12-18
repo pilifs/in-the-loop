@@ -299,6 +299,56 @@ class Inference(unittest.TestCase):
                 main()
             self.assertEqual(json.loads(out.getvalue()), w.agreements())
 
+    def test_pattern_coverage_tracks_missing_gaps_and_late_duplicates(self):
+        h = Ledger()
+        q = dict(kind="read", by=["item"], arm="slot", arms=["a", "b", "c"], measure="v")
+        w = h.watch_patterns(**q)
+
+        def add(i, slot, value):
+            h.add(str(len(h)), "read", "test", facts=dict(item=i, slot=slot, v=value))
+
+        add(0, "b", None)
+        add(1, "a", False)
+        h.add("withheld", "read", "test", facts=dict(item=1, slot="b"), gaps=dict(v="withheld"))
+        add(0, "a", 0)
+        add(None, "b", 0)
+        add(2, "other", 0)
+        w.agreements()
+        before = w.coverage()
+        self.assertEqual((before["excluded"], before["unknown"]), (1, 1))
+        self.assertEqual(before["coverage"], [
+            dict(pattern=["measured", "gap", "absent"], cases=2, example=dict(item=1))])
+        case = w.case(before["coverage"][0]["example"])
+        self.assertEqual(case["slots"]["b"][0]["gap"], "withheld")
+        self.assertNotIn("c", case["slots"])
+        add(1, "b", 1)
+        add(0, "b", 1)
+        add(1, "b", 1)
+        self.assertEqual(w.coverage()["coverage"], [
+            dict(pattern=["measured", "duplicate", "absent"], cases=2, example=dict(item=1))])
+        add(1, "c", 0)
+        for arm in q["arms"]:
+            add(2, arm, False)
+        self.assertEqual(w.agreements()["cases"], dict(same=1, changed=0, unresolved=2))
+        after = w.coverage()
+        self.assertEqual(after["coverage"], [
+            dict(pattern=["measured", "duplicate", "absent"], cases=1, example=dict(item=0)),
+            dict(pattern=["measured", "duplicate", "measured"], cases=1, example=dict(item=1)),
+            dict(pattern=["measured"]*3, cases=1, example=dict(item=2))])
+        self.assertEqual(before["coverage"][0]["cases"], 2)
+        delayed = h.watch_patterns(**q)
+        delayed.update()
+        self.assertEqual(after, delayed.coverage())
+        after["coverage"][0]["example"]["item"] = 17
+        self.assertEqual(w.coverage(), h.watch_patterns(**q).coverage())
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"reading"
+            path.write_bytes(h.export())
+            args = ["reader", str(path), "--pin", h.revision, "--patterns", encode(q).decode(), "--coverage"]
+            with patch("sys.argv", args), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(json.loads(out.getvalue()), w.coverage())
+
     def test_pairwise_keeps_partial_cases_and_retracts_only_affected_pairs(self):
         h = Ledger()
         q = dict(kind="read", by=["item"], arm="slot", arms=["a", "b", "c", "d"], measure="value")
