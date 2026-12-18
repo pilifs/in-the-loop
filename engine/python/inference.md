@@ -91,6 +91,15 @@ The engine returns one shortest path. Ties prefer the earlier edit in the suppli
 most recently appended child at the first difference. It never walks through an external, opaque,
 missing or held step unless the step itself is a supplied edit. Use `trace` for the full recorded ancestry.
 
+## Check many decisions together
+
+Use `--edit rule --routes short try` or call `engine.routes(["rule"], ["short", "try"])` on the example
+above. The result includes `parents` equal to `{"rule": null, "short": "rule", "try": "short"}`.
+Follow a target back to a null parent to reach its edit. Common steps appear once.
+Holding `short` leaves it in the tree and puts `try` in `unreached`. Repeated target IDs count once.
+No record beyond the current revision can enter the result. Use `--explain` for the supporting
+links and source of a particular path.
+
 ## Challenge a selection
 
 ```python

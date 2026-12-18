@@ -66,6 +66,11 @@ a path. Only derived records can extend it after the starting edit. Ties prefer 
 edit in the request, then the newest child at each step. The index follows supplied links.
 The path alone cannot establish that the model used a particular detail.
 
+For many targets under the same assumptions, send
+`{"routes":{"head":3,"edits":[0],"hold":[],"targets":[1,2]}}`.
+One traversal returns `{"parents":[[0,null],[1,0],[2,1]]}`. Each pair gives an observation and
+its predecessor. Shared prefixes appear once. An absent target has no path under this cut.
+
 Keep one process open for multiple queries. Send one JSON object per line, up to 16 MiB.
 Each append row gives a boundary (`derived`, `external`, `opaque` or `gap`) and earlier parent IDs.
 IDs start at zero and follow append order. The returned head counts records. An earlier head

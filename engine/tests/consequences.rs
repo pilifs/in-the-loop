@@ -863,8 +863,18 @@ fn explain_uses_a_shortest_path_and_stops_at_the_same_boundaries_as_refresh() {
         for edits in [&[0][..], &[1], &[1, 0]] {
             for hold in [&[][..], &[2], &[2, 3]] {
                 let plan = index.plan(head, edits, hold).unwrap();
+                let targets: Vec<_> = (0..head).rev().collect();
+                let tree = index.routes(head, edits, hold, &targets).unwrap();
+                let mut paths = vec![Vec::new(); head as usize];
+                for (id, parent) in tree.parents {
+                    let mut path = parent.map(|p| paths[p as usize].clone()).unwrap_or_default();
+                    path.push(id);
+                    assert!(paths[id as usize].is_empty());
+                    paths[id as usize] = path;
+                }
                 for target in 0..head {
                     let found = index.explain(head, edits, hold, target).unwrap();
+                    assert_eq!(found, paths[target as usize]);
                     let reached = edits.contains(&target) || plan.refresh.contains(&target)
                         || plan.held.contains(&target) || plan.stops.iter().any(|s| s.0 == target);
                     assert_eq!(!found.is_empty(), reached);
@@ -872,4 +882,30 @@ fn explain_uses_a_shortest_path_and_stops_at_the_same_boundaries_as_refresh() {
             }
         }
     }
+}
+
+#[test]
+fn routes_share_prefixes_and_leave_unrelated_observations_out() {
+    use itl_engine::inference::{Boundary::*, Lineage};
+    let mut index = Lineage::default();
+    index.append(External, &[]).unwrap();
+    for id in 1..=4096 {
+        index.append(Derived, &[id - 1]).unwrap();
+    }
+    let targets: Vec<_> = (1..=4096).collect();
+    let tree = index.routes(4097, &[0], &[], &targets).unwrap();
+    assert_eq!(tree.parents.len(), 4097);
+    assert_eq!(tree.parents[4096], (4096, Some(4095)));
+
+    index.append(Opaque, &[3]).unwrap();
+    index.append(Derived, &[4097]).unwrap();
+    index.append(External, &[3]).unwrap();
+    index.append(Gap, &[3]).unwrap();
+    let targets = [4099, 4098, 4097, 4099, 4096, 2, 4097];
+    let routes = index.routes(4101, &[0], &[4], &targets).unwrap();
+    assert_eq!(routes.parents, [(0,None), (1,Some(0)), (2,Some(1)), (3,Some(2)),
+                                (4099,Some(3)), (4097,Some(3))]);
+    assert!(index.routes(4101, &[0], &[], &[]).unwrap().parents.is_empty());
+    assert!(index.routes(4101, &[0], &[4100], &[]).is_err());
+    assert!(index.routes(4099, &[0], &[], &targets).is_err());
 }

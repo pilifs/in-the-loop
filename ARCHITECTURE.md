@@ -6,6 +6,7 @@ Only an observer of a request can describe its contents. The [lineage index](eng
 follows explicit refresh dependencies up to the first external, missing or opaque observation on each path.
 It accepts edits and deliberate stale inputs and never dispatches work. A targeted explanation
 retrieves one shortest dependency path to a reached observation under the same cuts.
+A routes query returns a shared tree of such paths to many targets in one traversal.
 The [Python inference reader](engine/python/inference.md), installed with `itl python --inference DIR`,
 checks spans and references, projects journal records, and binds versioned field queries and paths to an
 explicit inventory. Paired comparisons retain exclusions, missing values and ambiguous joins alongside

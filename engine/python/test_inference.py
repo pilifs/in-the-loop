@@ -34,6 +34,27 @@ def draft(h):
 
 
 class Inference(unittest.TestCase):
+    def test_batch_routes_translate_once_and_preserve_unreached_targets(self):
+        h = Ledger()
+        h.add("rule", "check", "initial")
+        h.add("memo", "memory", "first", links=[("uses", "rule", "excerpt")], mode="derived")
+        h.add("try", "attempt", "reader", links=[("uses", "memo", "input")], facts={"capture":"prepared"})
+        index = h.native()
+        index.through = 0
+        with patch.object(index, "_send", side_effect=[
+                dict(head=3), dict(parents=[[0, None],[1,0]]),
+                dict(head=4), dict(parents=[[0, None],[1,0],[3,1],[2,1]])]) as send:
+            earlier = index.routes(["rule"], ["try", "memo", "try"], hold=["memo"])
+            self.assertEqual(earlier, dict(revision=h.revision, edits=["rule"], targets=["try","memo"],
+                             hold=["memo"], parents={"rule": None,"memo":"rule"}, unreached=["try"]))
+            self.assertEqual(send.call_args.args[0], dict(routes=dict(head=3, edits=[0], hold=[1], targets=[2,1])))
+            h.add("late", "check", "other", links=[("uses", "memo", "later use")])
+            fresh = index.routes(["rule"], iter(["try", "late"]))
+            self.assertEqual(send.call_args_list[2].args[0], dict(append=[["external", [1]]]))
+            self.assertEqual(fresh["parents"], {"rule":None, "memo":"rule", "try":"memo", "late":"memo"})
+            self.assertEqual(fresh["unreached"], [])
+            self.assertNotEqual(fresh["revision"], earlier["revision"])
+
     def test_separate_later_evidence_from_reviewer_disagreement(self):
         data = json.loads(CASES.read_bytes())
         h = fixture(data)

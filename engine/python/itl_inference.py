@@ -539,6 +539,18 @@ class Native:
             steps.append(dict(id=key, mode=row["mode"], source=row["source"], via=via))
         return dict(revision=ledger.revision, edits=edits, hold=hold, target=target, path=steps)
 
+    def routes(self, edits, targets, *, hold=()):
+        """One shortest path per reached target. Retain common prefixes only once."""
+        ledger = self.ledger
+        edits, hold, targets = list(edits), list(hold), list(dict.fromkeys(targets))
+        query = self._query(edits, hold)
+        query["targets"] = [ledger._slots[key] for key in targets]
+        response = self._send(dict(routes=query))
+        parents = {ledger._ids[node]: None if parent is None else ledger._ids[parent]
+                   for node, parent in response["parents"]}
+        return dict(revision=ledger.revision, edits=edits, hold=hold, targets=targets,
+                    parents=parents, unreached=[key for key in targets if key not in parents])
+
     def plan(self, edits, *, hold=()):
         ledger = self.ledger
         edits, hold = list(edits), list(hold)
@@ -566,14 +578,16 @@ def main():
     group.add_argument("--discuss", nargs=4, metavar=("FIRST", "SHA256", "SECOND", "SHA256"),
                        help="compare two assessments, earlier inventory first")
     group.add_argument("--show", metavar="ID")
-    parser.add_argument("--explain", metavar="TARGET", help="one shortest refresh path from --edit")
+    paths = parser.add_mutually_exclusive_group()
+    paths.add_argument("--explain", metavar="TARGET", help="one shortest refresh path from --edit")
+    paths.add_argument("--routes", nargs="+", metavar="TARGET", help="shared refresh paths from --edit")
     parser.add_argument("--hold", nargs="+", default=[])
     parser.add_argument("--offline", type=Path, help="journal snapshot for --local")
     parser.add_argument("--at", help="journal revision for --local")
     parser.add_argument("--binary", default="itl")
     args = parser.parse_args()
-    if (args.hold or args.explain is not None) and not args.edit or (args.offline or args.at) and not args.local:
-        parser.error("--hold and --explain need --edit, --at and --offline need --local")
+    if (args.hold or args.explain is not None or args.routes) and not args.edit or (args.offline or args.at) and not args.local:
+        parser.error("--hold, --routes and --explain need --edit, --at and --offline need --local")
     if args.local:
         ledger = Ledger.local(args.offline, at=args.at, binary=args.binary)
         with open(args.history, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
@@ -597,6 +611,8 @@ def main():
         with ledger.native(args.binary) as index:
             if args.explain is not None:
                 result = index.explain(args.edit, args.explain, hold=args.hold)
+            elif args.routes:
+                result = index.routes(args.edit, args.routes, hold=args.hold)
             else:
                 result = index.plan(args.edit, hold=args.hold)
     elif args.review:
