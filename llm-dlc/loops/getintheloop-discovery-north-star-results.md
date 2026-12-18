@@ -3,9 +3,9 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
-## Stopping point
+## Where the work stands
 
-**Reached for the offline investigation.** The local wrapper, Python ledger and native refresh index connect
+**The offline investigation works.** The local wrapper, Python ledger and native refresh index connect
 an ordinary invocation to a review. Two agents could disagree about a real factory change while reproducing
 the same selected evidence. A second application tested the same reader on an editorial decision and
 four monitored simulations. No publication policy, proof verdict, provider configuration or dispatch rule changed.
