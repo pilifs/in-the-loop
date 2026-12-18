@@ -131,6 +131,92 @@ class Inference(unittest.TestCase):
                     main()
                 self.assertEqual(json.loads(out.getvalue()), expected)
 
+    def test_overlap_distinguishes_equal_totals_and_tracks_late_disagreements(self):
+        h = Ledger()
+        q = dict(kind="lookup", by=["case"], where=dict(round=1),
+                 left=dict(field="letter", op="eq", value="C"),
+                 right=dict(field="route", op="eq", value="coverage"))
+        w = h.watch_overlap(**q)
+        self.assertIsNone(w.case({"case": "a"}))
+
+        def append(key, letter, route, case="a", round=1):
+            h.add(key, "lookup", "test", facts=dict(case=case, letter=letter, route=route, round=round))
+
+        append("x", "C", "evidence")
+        self.assertEqual(w.summary()["cases"]["different_count"], 1)
+        append("y", "A", "coverage")
+        append("same", "C", "coverage", False)
+        append("none", "A", "evidence", 0)
+        append("outside", "C", None, None, True)
+        append("missing", "C", "coverage", None)
+        append("where", "C", "coverage", round=None)
+        h.add("other", "note", "test")
+        self.assertEqual(w.update(), 7)
+        before = w.answer()
+        self.assertEqual(before["cases"], dict(same=2, equal_count=1, different_count=0, unresolved=0))
+        self.assertEqual(before["excluded"], ["outside"])
+        self.assertEqual(before["unknown"], {"missing": {"case":"unavailable"}, "where": {"round":"unavailable"}})
+        case = w.case({"case":"a"})
+        self.assertEqual(case["examples"], dict(left_only="x", right_only="y"))
+        self.assertEqual(case["status"], "equal_count")
+        self.assertEqual(case["records"], [dict(id="x", left=True, right=False),
+                                            dict(id="y", left=False, right=True)])
+        self.assertEqual(before, h.watch_overlap(**before["question"]).answer())
+        case["examples"].clear()
+        append("again", "A", "coverage")
+        self.assertEqual(w.summary()["cases"]["different_count"], 1)
+        h.add("lost", "lookup", "test", facts=dict(case="a", round=1, letter="C"), gaps=dict(route="hidden"))
+        self.assertEqual(w.summary()["cases"]["unresolved"], 1)
+        self.assertEqual(w.answer(), h.watch_overlap(**q).answer())
+        self.assertEqual(w.case({"case":"a"})["records"][-1],
+                         dict(id="lost", left=True, right=None, gaps=dict(right="hidden")))
+        self.assertEqual(before["cases"]["equal_count"], 1)
+        self.assertEqual(before["counts"], dict(both=1, left_only=1, right_only=1, neither=1, unresolved=0))
+
+    def test_overlap_review_rechecks_membership_and_cli_keeps_the_gaps(self):
+        h = Ledger()
+        for key, slot, name in [("a",1,"File"),("b",2,"Brief"),("c",1,"Brief"),("d",1,None)]:
+            h.add(key, "vote", "example", facts=dict(story="A", slot=slot, name=name))
+        q = dict(kind="vote", by=["story"], left=dict(field="slot", op="eq", value=1),
+                 right=dict(field="name", op="eq", value="Brief"))
+        note = dict(question=q, cites=[["a","slot"]], reviewer="one", interpretation="same totals",
+                    challenge="check the missing vote", experiment="swap the order")
+        other = dict(note, reviewer="two", question=dict(q, left=q["right"], right=q["left"]))
+        result = h.discuss_drafts(note, other, expected=[h.review_pin(**x) for x in (note, other)])
+        self.assertEqual(result["query_change"], dict(changed=["a","b"], same=["c"], unavailable=["d"],
+                                                       added=[], left=[], new=[]))
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"inventory"
+            path.write_bytes(h.export())
+            argv = ["reader",str(path),"--pin",h.revision,"--overlap",json.dumps(q)]
+            for args, expected in [([],h.watch_overlap(**q).answer()),(["--counts"],h.watch_overlap(**q).summary())]:
+                with patch("sys.argv",argv+args), redirect_stdout(StringIO()) as out:
+                    main()
+                self.assertEqual(json.loads(out.getvalue()),expected)
+
+    def test_overlap_shares_search_rules_and_reads_only_new_rows_for_summaries(self):
+        h = Ledger()
+        for n, pair in enumerate([(3, "blue"), (True, "brown"), (1, 0), (3, "green"), (None, None)]):
+            h.add(str(n), "vote", "test", facts=dict(group=0, cost=pair[0], color=pair[1]))
+        q = dict(kind="vote", by=["group"], left=dict(field="cost", op="ge", value=2),
+                 right=dict(field="color", op="contains", value="bl"))
+        with Ledger.spool(BytesIO(h.export()), expected=h.revision) as disk:
+            w = disk.watch_overlap(**q)
+            saved = w.summary()
+            self.assertEqual(saved["counts"], dict(both=1, left_only=1, right_only=0, neither=0, unresolved=3))
+            with patch.object(disk, "_of_kind", wraps=disk._of_kind) as read:
+                self.assertEqual(w.summary(), saved)
+                read.assert_called_once_with("vote", len(h))
+            for side in ("left","right"):
+                query = h.search(kind="vote", **q[side]).answer()
+                rows = w.case({"group":0})["records"]
+                self.assertEqual([r["id"] for r in rows if r[side]], query["matches"])
+                self.assertEqual({r["id"]:r["gaps"][side] for r in rows if r[side] is None}, query["unknown"])
+        for spec in (dict(by=[]), dict(by=["group","group"]), dict(left=None), dict(right={}),
+                     dict(right=dict(q["right"], op="unknown")), dict(left=dict(q["left"], value=True))):
+            with self.assertRaises(ValueError):
+                h.watch_overlap(**dict(q, **spec))
+
     def test_repeats_count_unordered_pairs_without_losing_cases_or_gaps(self):
         h = Ledger()
         q = dict(kind="grade", by=["story", "text"], measure="vote", where=dict(round=1))

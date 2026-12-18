@@ -277,6 +277,10 @@ class Ledger:
     def search(self, kind, field, op, value):
         return Search(self, kind, field, op, value)
 
+    def watch_overlap(self, *, kind, by, left, right, where=None):
+        """Compare two field searches on the same observations within each case."""
+        return Overlap(self, kind=kind, by=by, left=left, right=right, where=where)
+
     def watch_requirements(self, **question):
         return Requirements(self, **question)
 
@@ -319,6 +323,8 @@ class Ledger:
             return self.requirements(**question)
         if "arms" in question:
             return self.patterns(**question)
+        if "by" in question and "left" in question and "arm" not in question:
+            return self.watch_overlap(**question).answer()
         if "by" in question:
             return self.pairs(**question) if "arm" in question else self.repeats(**question)
         return self.search(**question).answer()
@@ -498,6 +504,12 @@ class Ledger:
             if answer["schema"] == "itl-selection/v1":
                 for key in answer["matches"]:
                     labels[self._slots[key]] = selected
+            elif answer["schema"] == "itl-overlap/v1":
+                # A change of side counts even if the totals still agree.
+                for group in answer["groups"]:
+                    for row in group["records"]:
+                        code = unavailable if "gaps" in row else 5 + 2*row["left"] + row["right"]
+                        labels[self._slots[row["id"]]] = code
             elif answer["schema"] == "itl-repeats/v1":
                 for group in answer["groups"]:
                     label = {"same": selected, "changed": different}.get(group["status"], unavailable)
@@ -596,18 +608,18 @@ class _Strata:
             yield row
 
 
-class _Cases:
+class _Groups:
     """Index the requested kind once, preserving uncertain keys separately from exclusions."""
-    def __init__(self, ledger, conditions, *, kind, by, measure, where=None):
+    def __init__(self, ledger, conditions, *, kind, by, where=None):
         arm = conditions.get("arm")
         where = {} if where is None else where
         require(isinstance(by, (tuple, list)) and by and all(map(name, by)) and len(set(by)) == len(by)
-                and name(kind) and name(measure) and arm not in by and isinstance(where, dict)
+                and name(kind) and arm not in by and isinstance(where, dict)
                 and all(map(name, where)) and all(v is not None for v in where.values()),
-                "expected case keys, conditions and a measure")
-        self._question = encode(dict(kind=kind, by=by, measure=measure, where=where, **conditions))
+                "expected case keys and conditions")
+        self._question = encode(dict(kind=kind, by=by, where=where, **conditions))
         self._ledger = ledger
-        self._kind, self._arm, self._measure = kind, arm, measure
+        self._kind, self._arm = kind, arm
         self._by = tuple(by)
         self._filters = {k: encode(v) for k,v in where.items()}
         self._required = (*self._filters, *by) if arm is None else (*self._filters, arm, *by)
@@ -643,12 +655,6 @@ class _Cases:
         return dict(revision=self._ledger.revision, through=self._seen, question=decode(self._question),
                     cases=self._counts.copy(), excluded=len(self._excluded), unknown=len(self._unknown))
 
-    def _record(self, row):
-        record = dict(id=row["id"], value=row["facts"].get(self._measure))
-        if record["value"] is None:
-            record["gap"] = row["gaps"].get(self._measure, "unavailable")
-        return record
-
     def case(self, key):
         """Inspect one exact key. Absent from the watch is distinct from an incomplete case."""
         require(isinstance(key, dict) and set(key) == set(self._by), "expected all case fields")
@@ -658,6 +664,19 @@ class _Cases:
         if group is None:
             return None
         return dict(revision=self._ledger.revision, **self._detail(raw, group))
+
+
+class _Cases(_Groups):
+    def __init__(self, ledger, conditions, *, measure, **question):
+        require(name(measure), "expected a measure")
+        super().__init__(ledger, dict(conditions, measure=measure), **question)
+        self._measure = measure
+
+    def _record(self, row):
+        record = dict(id=row["id"], value=row["facts"].get(self._measure))
+        if record["value"] is None:
+            record["gap"] = row["gaps"].get(self._measure, "unavailable")
+        return record
 
 
 class _Repeat:
@@ -1205,42 +1224,47 @@ class Requirements:
                     unknown=self._unknown.copy(), excluded=self._excluded.copy())
 
 
+def _predicate(field, op, value):
+    """Return a boolean on known evidence and a gap reason otherwise."""
+    require(name(field) and op in ("eq", "ge", "contains") and value is not None, "invalid search")
+    require(op != "ge" or type(value) in (int, float), "expected numeric threshold")
+    require(op != "contains" or name(value), "expected nonempty text")
+    target = decode(encode(value))
+    raw = encode(target)
+
+    def test(row):
+        actual = row["facts"].get(field)
+        if actual is None:
+            return row["gaps"].get(field, "unavailable")
+        if op == "ge":
+            return actual >= target if type(actual) in (int, float) else "expected a number"
+        if op == "contains":
+            return target in actual if isinstance(actual, str) else "expected text"
+        return type(actual) == type(target) and (actual == target if type(actual) in (str, int, bool)
+                                                 else encode(actual) == raw)
+    return test
+
+
 class Search:
     """One field over one named population. Append visits the suffix only."""
     def __init__(self, ledger, kind, field, op, value):
-        require(name(kind) and name(field) and op in ("eq", "ge", "contains") and value is not None,
-                "invalid search")
-        require(op != "ge" or type(value) in (int, float), "expected numeric threshold")
-        require(op != "contains" or name(value), "expected nonempty text")
+        require(name(kind), "invalid search")
+        self._test = _predicate(field, op, value)
+        self._kind = kind
         self._question = encode(dict(kind=kind, field=field, op=op, value=value))
         self._ledger = ledger
         self._seen = 0
         self._matches, self._others, self._unknown = [], [], {}
 
     def update(self):
-        q = decode(self._question)
-        field, test, target = q["field"], q["op"], q["value"]
         start = self._seen
-        for r in self._ledger._of_kind(q["kind"], start):
-            key = r["id"]
-            value = r["facts"].get(field)
-            if value is None:
-                self._unknown[key] = r["gaps"].get(field, "unavailable")
-                continue
-            if test == "ge":
-                if type(value) not in (int, float):
-                    self._unknown[key] = "expected a number"
-                    continue
-                hit = value >= target
-            elif test == "contains":
-                if not isinstance(value, str):
-                    self._unknown[key] = "expected text"
-                    continue
-                hit = target in value
+        for row in self._ledger._of_kind(self._kind, start):
+            key = row["id"]
+            hit = self._test(row)
+            if isinstance(hit, str):
+                self._unknown[key] = hit
             else:
-                hit = type(value) == type(target) and (value == target if type(value) in (str, int, bool)
-                                                        else encode(value) == encode(target))
-            (self._matches if hit else self._others).append(key)
+                (self._matches if hit else self._others).append(key)
         self._seen = len(self._ledger)
         return self._seen - start
 
@@ -1249,6 +1273,75 @@ class Search:
         return dict(schema="itl-selection/v1", revision=self._ledger.revision, through=self._seen,
                     question=decode(self._question), matches=self._matches.copy(),
                     excluded=self._others.copy(), unknown=self._unknown.copy())
+
+
+class _Membership:
+    __slots__ = ("slots", "counts", "examples")
+
+    def __init__(self):
+        self.slots = array("Q")
+        self.counts = dict(both=0, left_only=0, right_only=0, neither=0, unresolved=0)
+        self.examples = {}
+
+    def status(self):
+        if self.counts["unresolved"]:
+            return "unresolved"
+        if self.counts["left_only"] != self.counts["right_only"]:
+            return "different_count"
+        return "equal_count" if self.counts["left_only"] else "same"
+
+
+class Overlap(_Groups):
+    """Classify the same observation under two searches, retaining one slot per occurrence."""
+    def __init__(self, ledger, *, left, right, **question):
+        for rule in (left, right):
+            require(isinstance(rule, dict) and set(rule) == {"field", "op", "value"}, "expected a field search")
+        super().__init__(ledger, dict(left=left, right=right), **question)
+        self._left, self._right = _predicate(**left), _predicate(**right)
+        self._counts = dict(same=0, equal_count=0, different_count=0, unresolved=0)
+        self._rows = _Membership()
+
+    def _append(self, key, case, row, side):
+        group = self._groups.get(key)
+        if group is None:
+            group = self._groups[key] = _Membership()
+        else:
+            self._counts[group.status()] -= 1
+        left, right = self._left(row), self._right(row)
+        if isinstance(left, str) or isinstance(right, str):
+            bucket = "unresolved"
+        elif left:
+            bucket = "both" if right else "left_only"
+        else:
+            bucket = "right_only" if right else "neither"
+        slot = self._ledger._slots[row["id"]]
+        group.slots.append(slot)
+        for target in (group, self._rows):
+            target.counts[bucket] += 1
+            target.examples.setdefault(bucket, self._ledger._ids[slot])
+        self._counts[group.status()] += 1
+
+    def summary(self):
+        return dict(super().summary(), counts=self._rows.counts.copy(), examples=self._rows.examples.copy())
+
+    def _detail(self, key, group):
+        records = []
+        for slot in group.slots:
+            row = self._ledger[self._ledger._ids[slot]]
+            record = dict(id=row["id"])
+            for side, rule in (("left", self._left), ("right", self._right)):
+                hit = rule(row)
+                record[side] = hit if isinstance(hit, bool) else None
+                if isinstance(hit, str):
+                    record.setdefault("gaps", {})[side] = hit
+            records.append(record)
+        return dict(case=decode(key), status=group.status(), counts=group.counts.copy(),
+                    examples=group.examples.copy(), records=records)
+
+    def answer(self):
+        return dict(self.summary(), schema="itl-overlap/v1", excluded=self._excluded.copy(),
+                    unknown={k: v.copy() for k, v in self._unknown.items()},
+                    groups=[self._detail(k, g) for k, g in self._groups.items()])
 
 
 class Native:
@@ -1684,6 +1777,7 @@ def main():
                        help="measure common initial dependencies with and without evidence labels")
     group.add_argument("--align", nargs=2, action="append", metavar=("LEFT", "RIGHT"),
                        help="align direct inputs in order, including repeated occurrences")
+    group.add_argument("--overlap", metavar="JSON", help="compare the records selected by two searches per case")
     group.add_argument("--repeats", metavar="JSON", help="compare measurements within each case")
     group.add_argument("--requirements", type=Path, metavar="FILE",
                        help="which groups have all of the inputs in this JSON question?")
@@ -1702,7 +1796,7 @@ def main():
     group.add_argument("--show", metavar="ID")
     summary = parser.add_mutually_exclusive_group()
     summary.add_argument("--counts", action="store_true",
-                         help="summarize --requirements, --repeats, --input-diff or --occurrences without details")
+                         help="summarize --requirements, --repeats, --overlap, --input-diff or --occurrences without details")
     summary.add_argument("--agreements", action="store_true",
                          help="group complete --patterns by which measurements agree")
     summary.add_argument("--joint-agreements", metavar="FIELD",
@@ -1728,8 +1822,9 @@ def main():
     parser.add_argument("--at", help="journal revision for --local")
     parser.add_argument("--binary", default="itl")
     args = parser.parse_args()
-    if args.counts and args.requirements is None and args.repeats is None and not args.input_diff and not args.occurrences:
-        parser.error("--counts needs --requirements, --repeats, --input-diff or --occurrences")
+    if (args.counts and args.requirements is None and args.repeats is None and args.overlap is None
+            and not args.input_diff and not args.occurrences):
+        parser.error("--counts needs --requirements, --repeats, --overlap, --input-diff or --occurrences")
     if args.agreements and args.patterns is None:
         parser.error("--agreements needs --patterns")
     if args.joint_agreements is not None and args.patterns is None:
@@ -1817,6 +1912,9 @@ def _inspect(args, ledger):
         question = decode(args.requirements.read_bytes())
         require(isinstance(question, dict), "expected a requirements question")
         watch = ledger.watch_requirements(**question)
+        result = watch.summary() if args.counts else watch.answer()
+    elif args.overlap is not None:
+        watch = ledger.watch_overlap(**decode(args.overlap))
         result = watch.summary() if args.counts else watch.answer()
     elif args.repeats is not None:
         watch = ledger.watch_repeats(**decode(args.repeats))

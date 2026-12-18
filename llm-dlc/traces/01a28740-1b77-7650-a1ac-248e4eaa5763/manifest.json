@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-18T03:44:15.758Z",
-  "ended": "2026-12-18T17:24:56.545Z",
-  "duration_seconds": 49241,
+  "ended": "2026-12-18T17:21:47.580Z",
+  "duration_seconds": 49052,
   "stats": {
     "turns": 25,
-    "api_calls": 4204,
-    "tool_calls": 7505,
+    "api_calls": 4224,
+    "tool_calls": 7542,
     "tool_errors": 110,
     "compactions": 23,
     "peak_context_tokens": 411857,
     "usage": {
-      "input_tokens": 7210700,
-      "output_tokens": 1553610,
-      "cache_read_input_tokens": 773274985,
+      "input_tokens": 7241940,
+      "output_tokens": 1564557,
+      "cache_read_input_tokens": 778159136,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3833,
-    "Bash": 3390,
+    "exec": 3853,
+    "Bash": 3407,
     "send_message": 152,
     "spawn_agent": 91,
     "followup_task": 29,
@@ -365,24 +365,24 @@
     {
       "index": 23,
       "started": "2026-12-18T17:06:36.289Z",
-      "ended": "2026-12-18T17:24:56.545Z",
+      "ended": "2026-12-18T17:21:47.580Z",
       "turns": 1,
-      "api_calls": 99,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 224488,
-        "output_tokens": 41960,
-        "cache_read_input_tokens": 14870457,
+        "input_tokens": 255728,
+        "output_tokens": 52907,
+        "cache_read_input_tokens": 19754608,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 228963
+      "peak_context_tokens": 259989
     }
   ],
   "log": {
-    "sha256": "891d994fcefc1bc4eff64543e2f4a2abec531338de7d663a0cf6a4e160583d7d",
-    "bytes": 50460794,
-    "lines": 33059,
+    "sha256": "30dd0cbf4214687ef7fab5d19b9d9758f5893bd485af1f3eb00d52b3a62cde9c",
+    "bytes": 50699372,
+    "lines": 33212,
     "gzip_bytes": null,
-    "cutId": "f48428bd1f2ca4399d9f75f9ec549267feb29ba7b5e7469d6236744122323dff",
+    "cutId": "472f530dcb31168dc3dad281c5fe217d93cdb0514dd3108926b2288b577d2292",
     "generation": 1,
     "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763"
   },
@@ -1275,6 +1275,14 @@
       "summary": "Verify shared assessment paths from two small review drafts",
       "body": "Hash identical assessment bytes one path at a time. Keep pins, history windows and the comparison result compatible. The installed reader can compute a review pin and independently check drafts against both pins. Use the stream in Duet.\n\nReproduced the earlier comparison byte for byte. The new recipient kit verified 254 digests and both reviews under a 1 GiB cap in 25 seconds. A separate optional check stopped at a numeric room filter sent to a string interface after its route checks passed. Changed tests passed in cad704a09de84a73a1df6bd3d4dff1f7.",
       "log_sha256": "891d994fcefc1bc4eff64543e2f4a2abec531338de7d663a0cf6a4e160583d7d"
+    },
+    {
+      "change_id": "yuvrmkzynyrypnryuwprkuowsykqktrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show when equal search counts refer to different observations",
+      "body": "Apply both predicates to each observation, preserve missing values on either side and update only affected groups. Support examples, complete case lists and a challenge to either rule in a pinned assessment.\n\nAcross the 432 opening votes the search found 15 identical totals with different underlying records. A check on the Commons Pool menu found matching totals for distinct choices with four missing results. Changed checks passed in 6a4b59a709084fc480aa37777191f6f3.",
+      "log_sha256": "30dd0cbf4214687ef7fab5d19b9d9758f5893bd485af1f3eb00d52b3a62cde9c"
     }
   ],
   "logs": {
@@ -2274,6 +2282,15 @@
       "lines": 33059,
       "gzip_bytes": null,
       "cutId": "f48428bd1f2ca4399d9f75f9ec549267feb29ba7b5e7469d6236744122323dff",
+      "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+      "generation": 1
+    },
+    "30dd0cbf4214687ef7fab5d19b9d9758f5893bd485af1f3eb00d52b3a62cde9c": {
+      "url": null,
+      "bytes": 50699372,
+      "lines": 33212,
+      "gzip_bytes": null,
+      "cutId": "472f530dcb31168dc3dad281c5fe217d93cdb0514dd3108926b2288b577d2292",
       "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763",
       "generation": 1
     }

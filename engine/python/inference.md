@@ -582,6 +582,55 @@ remain independent. Store a prefix with `h.write(stream)` and its revision to re
 The reader expects canonical JSON lines in order and retains one copy of each line in memory.
 For very large histories split at independent sessions or use a bounded window with explicit missing inputs.
 
+## Did two rules select the same records?
+
+A menu can change order between requests. Count how often the third option was
+chosen and how often the coverage report was chosen. Equal totals can conceal
+a complete change of evidence. Start with one observation per lookup.
+
+```python
+from itl_inference import Ledger
+
+h = Ledger()
+for key, letter, route in [("x", "C", "evidence"), ("y", "A", "coverage")]:
+    h.add(key, "lookup", "example", facts=dict(item=26, letter=letter, route=route))
+
+watch = h.watch_overlap(kind="lookup", by=["item"],
+                        left=dict(field="letter", op="eq", value="C"),
+                        right=dict(field="route", op="eq", value="coverage"))
+print(watch.summary()["cases"])
+case = watch.case(dict(item=26))
+print(case["status"], case["examples"])
+```
+
+Here `equal_count` means equal totals with **different IDs**. Only `x` meets
+the left rule and only `y` meets the right rule. Use `h.trace("x")` to check
+the evidence. A case with exactly the same IDs on both sides is `same`, even
+when both selections are empty. Other complete cases have `different_count`.
+Any missing or invalid comparison makes that case `unresolved`. A missing
+observation can only be counted if the history includes a record for that gap.
+
+Both rules accept the same `eq`, `ge` and `contains` operations as `h.search`.
+Pass an optional `where` dictionary for exact filters on the shared population.
+The summary counts cases by status and observations by `both`, `left_only`,
+`right_only`, `neither` and `unresolved`. The first ID in each occupied
+category appears under `examples`. After appends, the watch reads new rows
+of the selected kind and updates the affected groups. Previous answers stay
+unchanged. Use `case` to inspect both decisions and gap reasons for each ID,
+or `answer()` to see all groups, known exclusions and rows with unknown case
+or filter fields. Those unknown rows sit outside all group counts.
+
+The installed reader takes the same JSON with `--overlap`. Add `--counts`
+for the summary. Save the query in a review draft's `question` to let
+another reader challenge either rule. In a discussion, a change from
+left only to right only is a changed observation even if the group
+totals agree. Membership comparisons are per observation ID.
+
+```sh
+q='{"kind":"lookup","by":["item"],"left":{"field":"letter","op":"eq","value":"C"},"right":{"field":"route","op":"eq","value":"coverage"}}'
+python3 itl_inference.py history.jsonl --pin "$head" --overlap "$q" --counts
+```
+
 ## Which groups have all their inputs?
 
 An editor can read a draft once the author replies. A panel also needs a critic.
