@@ -3,6 +3,196 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Does asking again settle a disagreement?
+
+**Keep access to older sources and ask for an explicit decision before
+dispatching another rewrite.** A worker's decision can change on an
+unchanged request. A response format that gets clearer answers can
+also move the choice. Keep the earlier response, any clarification
+and the rule that used one of them visible separately.
+
+```sh
+study=loops/pelican-swarm-benchmark/recall-study
+python3 "$study/review.py" --quick 211
+python3 "$study/review.py" --story 211 --out "$HOME/pelican-recall"
+python3 "$study/challenge.py"
+python3 "$study/check.py" --binary engine/target/release/itl --scale
+```
+
+Open **recall.html**. On **0211 Hold**, the critic called for another
+rewrite on both identical inputs. After the mediator retrieved the
+original reviews the critic voted DONE. The defender had already
+switched to DONE on an unchanged repeat. On **0965 Hold**, the
+defender went the opposite way with the reviews. Use the
+[guide](../../loops/pelican-swarm-benchmark/recall.md) to change
+the selection, send a question or compare two interpretations.
+
+### What the ledger changed
+
+The [experiment](../../loops/pelican-swarm-benchmark/recall-study/plan.md)
+forked both discussions at the third rewrite for each of 100 groups
+from ten rooms of 100 original manuscripts. The new mediators received
+the last six entries and both Recent reactions from Focus. Those new
+opinions had never reached the original workers. Of 200 requests, 41
+opened the earlier question, text and all four reviews. Nine declined,
+150 were unclear and none retrieved the first debate. The original
+rule supplied nothing on an unclear request. On 24 Hold branches this
+reopened the three previously withheld reviews.
+
+Only 21 of 82 worker comparisons with extra material had three clear
+votes. The [investigator](../../loops/pelican-swarm-benchmark/recall-study/investigator.json)
+found six switches among 27 pairs with two clear answers after retrieval
+and five among 28 on the repeat. The [second reader](../../loops/pelican-swarm-benchmark/recall-study/independent.json)
+included the 318 other comparisons and asked about pairs of workers.
+When the two controls agreed about dispatch, Linked differed on 21
+branches, 14 without a packet. All nine switches toward more debate
+had an unclear reply and no explicit MORE. On **0084** the branches
+switched in opposite directions even though neither had a packet.
+Short and Echo were controls. Only Linked steered the debate.
+
+| Additional edits so far | Both DONE | At least one MORE | Other unclear pairs |
+|---:|---:|---:|---:|
+| 0 | 34 | 30 | 136 |
+| 1 | 22 | 58 | 86 |
+| 2 | 14 | 59 | 71 |
+| 3, the limit | 11 | 52 | 67 |
+
+Of 440 whole-book revisions after argument, defense, reply and
+mediation, **166 returned exactly the previous text**. Across the
+three rounds the counts were 46 of 166, 61 of 144 and 59 of 130.
+In 262 revisions a word changed on at least one comparable spread,
+and ten had incomparable spread counts. Eight revisions reused new
+three-word sequences from two worker roles. The test misses paraphrase
+and cannot establish influence. On **0347 Hold** both sides disputed
+spread ten every round. The second edit changed it and reused three
+sequences from the defense and two from the reply. The third returned
+the same text. Both voted DONE. On **0680 Hold**, the final revision
+also reused wording from the two sides, but the defender still asked
+for MORE. Both manuscripts advanced and received YES.
+
+The final texts repaired six literal failures and lost eight passes.
+Four-way ballots offered both third and both stopping texts. Only 56
+had four distinct texts. One unclear vote routed **0423** to the first
+slot. Supervisors questioned workers on all 100 choices and recommended
+56. Heads challenged the nominations and executive advice selected
+**0190 Open 3**. No publication followed.
+
+Of the 45 policy combinations, using Short as the opening control,
+continuing only on an explicit MORE and capping further edits at two
+requires four new arguments and 94 new ballots. Two stories retain
+a ruling under that calculation. Allowing four rounds under the
+recorded rule needs 119 new arguments. Nothing simulated those answers.
+
+### Moving the choices
+
+The [follow-up](../../loops/pelican-swarm-benchmark/recall-study/placement.md)
+interleaved three fresh calls at each of 600 decisions. Plain repeated
+the original input exactly. Front and End added the same sentence
+before the evidence or after the format instruction. They had equal
+byte counts and the same ordered posts. The original mediator answer
+and packet stayed fixed for the worker votes, even when a new answer
+would have retrieved different evidence.
+
+| Input | Clear requests of 200 | Clear votes of 400 | Both DONE | At least one MORE | Other unclear pairs |
+|---|---:|---:|---:|---:|---:|
+| Original | 50 | 169 | 34 | 30 | 136 |
+| Plain | 61 | 173 | 39 | 28 | 133 |
+| Front | 179 | 301 | 84 | 49 | 67 |
+| End | 200 | 400 | 103 | 97 | 0 |
+
+End recovered all 120 decisions unclear on Front. Of 301 worker
+votes clear on both, **66 switched from DONE to MORE and 21 from
+MORE to DONE**. Both workers switched toward MORE on **0021 Open**
+and toward DONE on **0965 Hold**. Of 179 jointly clear mediator
+requests, 84 changed. Three End responses requested the first
+debate. None of those packets went to a worker.
+
+Of the 136 branches originally continued on uncertainty alone, 75
+had two DONE votes on End. They accounted for 192 recorded rewrites.
+The other 61 had at least one MORE. That is a reason to test a
+clarifying question in the loop. Savings remain unmeasured.
+On **0347 Hold** both reminder conditions would have stopped before the disputed
+wording changed. Try repeating both positions with the option order
+reversed and checking the subsequent manuscript against independently
+identified objections. Leave any change of default to the operator.
+
+### Evidence and limits
+
+* The [reader](../../engine/python/inference.md#why-is-a-comparison-unresolved)
+  now distinguishes an absent slot, a recorded gap, one measurement and
+  a duplicate. It updates examples as evidence arrives. For 400 worker
+  comparisons only 68 had all three votes, and 121 had no clear vote.
+  An earlier writing-room observation shared the generic decision kind.
+  The scale check exposed that collision. The new projection names its
+  own kind and reuses the original ledger as a byte-identical prefix.
+  An offline browser check also caught a worker and department head
+  sharing an earlier name. The page now uses the verified public IDs.
+* In a fresh session with four real wrapped commands, the installed
+  reader showed identical outputs with different declared dependencies.
+  Using the same comparison on saved Commons Pool observations revealed
+  two changes to the reported finding alone and six changes to the
+  recommendation alone. Fourteen of 36 lookups still have three gaps.
+  The earlier Java trial first stopped on an unparseable Luna
+  response at `0-5-ask`. Retry only with independent evidence of reliable
+  bounded choices within 45 seconds at the intended load. A new mixed
+  run needs renewed Claude capacity after the prior provider limit.
+  Neither blocked comparison was retried.
+* Recall made 4,933 calls, all with usable responses, in 1,169.25 s.
+  Of 1,000 inherited seats, 475 Luna workers, 20 Terra and 20 Hydrogen
+  supervisors, four Sol heads and one Astra executive contributed.
+  Peak parallelism 200, first reply after 4.28 s from first dispatch,
+  up to 43 parent references and 17,776 bytes per request. Sampled
+  cgroup peak 9.20 GiB. The reminder trial used 285 of the
+  same workers, 1,800 calls with no retries in 389.53 s, peak 160 at
+  once and 7.81 GiB. Its first reply arrived in 3.97 s.
+  Both scopes had 32 GiB limits, swap disabled and a quota of 20 CPUs each.
+  Neither demonstrated saturation. Summed process RSS counts shared
+  pages repeatedly. No dollar totals or independent delivery receipts.
+* The [debate table](../../loops/pelican-swarm-benchmark/recall-study/recall.csv)
+  has 272,965 bytes. Recall lock
+  `12951aa149482bb6114d95f5d6d99ed958991d6b0f3d98bc2d46df0a8fb18b1d`.
+  Rechecking the private record and exporting the final projection took 52.76 s. Public debate
+  revision `31be28f0d2f46246401b05b7fb5b1ccfe77c768311efd191f8fe29212372802f`
+  has 158,094 observations and 2,017,570 links. Both assessments cite
+  this revision. The 74,022-byte
+  [reminder table](../../loops/pelican-swarm-benchmark/recall-study/placement.csv)
+  extends this ledger to 164,094 observations and 2,077,294 links
+  in 154,705,063 bytes, SHA-256
+  `20c7f4ca01de5e6b5bd88df3c3979ebc0af712b111f3184575167d5f83ffc652`.
+  Placement lock `c81fac59978fab896ecdbc2ebd7601c4d066a62d5a928809688af7e51665da34`.
+  Checking and exporting ten private stages took 39.02 s. The 58,974
+  attempts, 298,750 observations and 2,234,481 links occupied
+  505,771,191 bytes, SHA-256
+  `fd193670e49e91ea176bae8e13e7b6eeaf8262e1a94016e7bb61e96ad7562fc7`.
+  Both private prefixes matched byte for byte.
+* The pinned story lookup took 83 ms. Native indexing and first path took 2.35 s. The engine
+  checked 4,596 paths in 18.59 ms and 800 ordered input pairs in
+  4.11 ms. Appending a vote and updating coverage took 57.17 µs median,
+  177.56 µs p95. On 1,008,000 replicated observations in 24 whole-case
+  shards, each incremental result matched a fresh calculation including
+  the examples. Median update for 1,200 observations 13.35 ms, total
+  including cold checks 34.37 s. Replication adds no behavioral evidence.
+* Public reconstruction with the two readings, history and page
+  took 11.25 s and 1,098,180 KiB peak RSS. Chromium loaded the local
+  page in 649 ms. All 1,386 filter combinations agreed with independent
+  counts. The browser exercised 34 citations, all 600 reminder controls,
+  sharing, mobile layouts and invalid links. A clean extraction caught
+  an early copy of an incomplete challenge report. After packing the
+  completed report the recipient reproduced both assessments, ledger,
+  45 policies, Java challenge, reminder counts and page. Archive
+  11,859,270 bytes, SHA-256
+  `92f8479eb4cfed49537379dffde5f09837e5b31b2dd3035aa86b6a5c2805e177`.
+* Tested reader `846aa49f41fa9388c5fc82aacb9bc5a79c76ecc4`,
+  scheduler `94c277113af62d6bb62e84bd4150c405b183fee1`,
+  placement `e7783d3f59e6cf84703fcbdd829ea3a275427f13`,
+  exact repetitions `fade016db0f75fc2b01997f3753467bf168a1c0a`
+  and portable study `e32007d363efba9b26127630bf330deb5ff86d44`. Local develop tracked `1559dffe`.
+  Release build and cost lint passed. Selected checks overlapped.
+  Runs `68e5fdd6a6d5495d8d2015807910e855` (725),
+  `07d93852b85e49df9c90fff0809c4f83` (277),
+  `ace1925c742e42b8855bae35b3a069b8` (479),
+  `094151cbe4784bbb9aaec2f743a67002` (6) and `540eba067e884f1b94040ed0dd67fafe` (55) passed.
+
 ## Did workers agree to stop after three rewrites?
 
 **Keep the full discussion available. Test a focused handoff when
