@@ -190,6 +190,10 @@ def assess(h,events,c,source):
 
 
 def decode_rows(raw,parent,*before):
+    return reconstruct(raw,parent,*before)[:2]
+
+
+def reconstruct(raw,parent,*before):
     lines = raw.decode("ascii").split("\n")
     timed = lines[0].startswith("exchange/v2,")
     version,header = ("v2",appeal_review.HEADER+",metrics") if timed else ("v1",appeal_review.HEADER)
@@ -245,7 +249,7 @@ def decode_rows(raw,parent,*before):
             e["reminder"] = production.reminder(form[5:].split(","))
     for i in p.active:
         assess(h,events,cases[i],source)
-    return h,dict(data,exchange=h.revision,exchangeSeed=p.seed)
+    return h,dict(data,exchange=h.revision,exchangeSeed=p.seed),p
 
 
 def write_page(path,data):

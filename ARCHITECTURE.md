@@ -122,6 +122,9 @@ The [reader](loops/pelican-swarm-benchmark/exchange_review.py) checks the repeat
 An [incremental monitor](loops/pelican-swarm-benchmark/exchange_watch.py) compares the recorded inputs of successful attempts before the run closes. The reader reconciles these counts against the verified history, including retries.
 The version two Exchange table also retains relative start times, durations and available client token counts per attempt. Missing usage remains unknown.
 The [offline replay](loops/pelican-swarm-benchmark/exchange_policy.py) changes which votes govern dispatch and whether to disclose them, stopping at the first new argument, ballot or supervisor question.
+The [Treaty comparison](loops/pelican-swarm-benchmark/treaty-study/plan.md) reopens the ledger before that ballot.
+Its [scheduler](loops/pelican-swarm-benchmark/treaty.py) supplies one earlier outside assessment to only one branch. New readings stay outside both debates.
+The [reader](loops/pelican-swarm-benchmark/treaty_review.py) checks the original and repeated client inputs and separates second-round comparisons from the endpoints selected by the workers.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.

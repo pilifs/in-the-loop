@@ -43,6 +43,7 @@ class Exchange(unittest.TestCase):
               patch.object(providers,"invoke",side_effect=reply),redirect_stdout(io.StringIO())):
             exchange.run(output,None,10,1,source,packet.pin(source/"lock.json"),*parent.paths)
         d = output/"exchange"
+        cls.source,cls.paths = d,[source,*parent.paths]
         review = view.Review(d,packet.pin(d/"lock.json"),source,*parent.paths)
         cls.plan = review.check()
         cls.raw = review.table()
