@@ -5,6 +5,8 @@ This creates the matching [client](itl.py) using just the installed binary and r
 Use Python 3.11 or later and keep `itl` on `PATH`. No third-party packages are required.
 From this checkout you can also set `PYTHONPATH=engine/python` to use the examples and optional sharing module.
 
+For session inputs, transformations and competing interpretations, [investigate a decision](inference.md).
+
 ## Try a review without a project or provider
 
 ```python

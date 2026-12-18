@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE_HASH__'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>The Pelican Workshop · Replay a decision</title>
+<style>
+*{box-sizing:border-box}
+body{overflow-wrap:anywhere;margin:auto;padding:20px 4vw 48px;max-width:1400px;background:#f7f5ed;color:#132f3d;font:15px/1.48 system-ui,sans-serif}
+h1,h2,blockquote,.brand{font:normal 44px/1.1 Georgia,serif;letter-spacing:-.04em;margin:12px 0}
+h2,.brand{font-size:25px}
+nav,header,.flex{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+nav{justify-content:space-between;border-bottom:1px solid #d2d4ca}
+a{color:#146054;text-underline-offset:4px;font-weight:580}
+a:hover{text-decoration-thickness:3px}
+
+small,h3,.tag{font-size:12px;font-weight:700;letter-spacing:.06em;color:#146054}
+h3{margin:0;text-transform:uppercase}
+.tag{color:#9d391f}
+p{margin:6px 0 12px}
+main{display:grid;grid-template-columns:minmax(300px,32%) minmax(0,1fr);gap:22px}
+section,aside{min-width:0;border-top:3px solid #146054;padding:18px 0}
+section{background:#fffdf8;padding:20px 26px;border-radius:5px}
+label{display:flex;align-items:center;gap:8px}
+input{accent-color:#146054;width:18px;height:18px}
+button,select{background:#fffdf8;border:1px solid #cdd4c9;border-radius:6px;padding:8px;color:#132f3d;font:inherit;cursor:pointer}
+button{font-size:13px}
+button:hover{background:#e7f2ed}
+button[aria-pressed=true]{background:#132f3d;color:#fff}
+button:focus-visible,select:focus-visible{outline:3px solid #aa481a}
+#cases{max-height:440px;overflow:auto;display:grid;gap:5px;margin-top:10px}
+#cases button{display:flex;justify-content:space-between;gap:10px}
+#questions{display:grid;gap:4px;padding:10px 0}
+#count{padding:12px 0;color:#146054}
+blockquote{font-size:21px;line-height:1.28;letter-spacing:-.015em;overflow-wrap:anywhere}
+#sides{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:24px 0;padding-top:16px;border-top:1px solid #dbded4}
+#sides>div{min-width:0}
+summary{cursor:pointer;color:#146054}
+code{display:block;white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere;padding:10px 0}
+#bar{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#bar button{padding:8px 0;font-size:12px}
+footer{margin-top:16px;border-top:1px solid #d2d4ca;padding-top:15px}
+#bar button span{display:block;font-size:11px;opacity:.82}
+#notice{font-size:13px}
+header{justify-content:space-between;margin:22px 0 4px}
+
+@media(max-width:850px){main,#sides{grid-template-columns:1fr}
+#cases{max-height:145px}
+h1{font-size:35px}
+section{padding:14px}
+#bar{grid-template-columns:repeat(4,1fr)}
+}
+
+</style>
+</head>
+<body>
+<nav><span class="brand">Pelican Workshop</span>
+<div class="flex">
+<a href="inspect.html">Production</a>
+<a href="serial.html">Optional lookup</a>
+<a href="lookups.html">Directed lookup</a>
+<a href="press/viewer.html">Book</a></div></nav>
+<header><span class="tag">LIVE STUDY · <span id="counts"></span></span>
+<small>Private · offline review</small></header>
+<h1>What changed the author's answer?</h1>
+<p>Try three changes to the same handoff. Each combination shows a saved reply or a gap. <span id="size"></span> Nothing here spends quota.</p>
+<main>
+<aside>
+<h3>Include in the handoff</h3>
+<div id="questions">
+<label><input type="checkbox" checked>Reviewer’s reason</label>
+<label><input type="checkbox" checked>Rejected alternative</label>
+<label><input type="checkbox" checked>Original research extract</label></div>
+<label>Compare by <select id="measure"><option value="label">Decision label</option><option value="repeats">Shared wording</option></select></label>
+<div id="count" role="status"></div>
+<button id="diff" aria-pressed="false">Show changes only</button>
+<div id="cases"></div></aside>
+<section id="sheet">
+<small id="id"></small>
+<h2>Starting pitch</h2>
+<p id="pitch"></p>
+<h3>Peer suggestion</h3>
+<p id="review"></p>
+<p id="reason"></p>
+<p id="other"></p>
+<div id="bar"></div>
+<p id="notice">The three digits indicate reason, alternative and research, in that order. 1 means included. The starred setting repeats the original prompt. A missing outcome counts as unknown.</p>
+<div id="sides">
+<div>
+<h3>Fresh unchanged control</h3>
+<blockquote id="a"></blockquote>
+<small id="af"></small></div>
+<div>
+<h3>Selected setting</h3>
+<blockquote id="b"></blockquote>
+<small id="bf"></small></div></div>
+<a id="source">Compare the original production response with its pitch →</a>
+<details><summary>Check the inputs and outputs</summary><code id="pins"></code></details>
+</section></main>
+<footer>Each author's unchanged control uses the original prompt in a fresh client. It can differ from the historical reply. A shared phrase is a three-word sequence in the peer recommendation and reply absent from the pitch. Consider the fields, their format, model variation and the choice of cases before attributing a difference to a single change. The book was frozen before this comparison.<details><summary>Trial ledger SHA-256</summary><code id="head"></code></details></footer>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const say = (id, value) => el(id).textContent = value;
+const {cards, head, siblings, seats, calls} = JSON.parse(el("data").textContent);
+say("head", head);
+say("counts", seats.toLocaleString("en-US")+" AGENTS · "+calls.toLocaleString("en-US")+" PRODUCTION CALLS");
+say("size", "There are eight settings per pitch and "+cards.length+" pitches in this comparison.");
+for (const link of document.querySelectorAll("nav a")) {
+  link.hidden = !siblings.includes(link.getAttribute("href"));
+}
+el("source").hidden = !siblings.includes("inspect.html");
+const checks = [...document.querySelectorAll("input")];
+const wording = x => x == null ? "Unknown" : x ? "Shared" : "No match";
+let selected = -1, only = false;
+
+function button(id, text, extra, active, action) {
+  const b = document.createElement("button");
+  b.textContent = text;
+  b.setAttribute("aria-pressed", String(active));
+  b.onclick = action;
+  const s = document.createElement("span");
+  s.textContent = extra;
+  b.append(s);
+  el(id).append(b);
+}
+
+function draw() {
+  const cell = checks.map(c => +c.checked).join("");
+  const measure = el("measure").value;
+  const stat = x => measure === "label" ? (x.label ?? "Unknown") : wording(x.repeats);
+  const rows = cards.map((card, i) => {
+    const l = card.cells[card.control], r = card.cells[cell];
+    const ok = l[measure] != null && r[measure] != null;
+    const status = !ok ? "unknown" : l[measure] === r[measure] ? "same" : "changed";
+    return {card, i, l, r, status};
+  });
+  say("count", ["changed","same","unknown"].map(k => rows.filter(t => t.status === k).length+" "+k).join(" · "));
+  rows.sort((a,b) => Number(b.status === "changed") - Number(a.status === "changed"));
+  const show = rows.filter(t => !only || t.status === "changed");
+  if (!show.some(t => t.i === selected)) selected = show[0]?.i ?? -1;
+  el("cases").replaceChildren();
+  for (const {card,i,l,r} of show) {
+    button("cases", card.seat, stat(l)+" → "+stat(r), i === selected, () => {
+      selected = i;
+      draw();
+      el("sheet").scrollIntoView({block:"nearest"});
+    });
+  }
+  el("sheet").hidden = selected < 0;
+  if (selected < 0) return;
+
+  const {card,l,r} = show.find(t => t.i === selected);
+  say("id", card.seat+" · "+card.model+" · Spread "+card.page);
+  say("pitch", card.pitch);
+  say("review", card.review);
+  say("reason", checks[0].checked ? "Reason · "+card.reason : "");
+  say("other", checks[1].checked ? "Alternative · "+card.other : "");
+  el("bar").replaceChildren();
+  for (const mask of Object.keys(card.cells).sort()) {
+    button("bar", mask+(mask === card.control ? " *" : ""), stat(card.cells[mask]), mask === cell, () => {
+      checks.forEach((c,i) => c.checked = mask[i] === "1");
+      draw();
+    });
+  }
+  say("a", l.choice);
+  say("b", r.choice);
+  say("af", wording(l.repeats));
+  say("bf", wording(r.repeats));
+  el("source").href = card.link;
+  say("pins", [l,r].map(t => "Input "+t.input+"\nAnswer "+(t.reply ?? "unavailable")).join("\n\n"));
+}
+
+for (const control of [...checks, el("measure")]) control.onchange = draw;
+el("diff").onclick = () => {
+  only = !only;
+  el("diff").setAttribute("aria-pressed", String(only));
+  draw();
+};
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+"""Evidence, independent assessments, and change over observation windows."""
+from contextlib import redirect_stdout
+from io import BytesIO, StringIO
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from itl_inference import Ledger, encode, main, pin
+
+CASES = Path(__file__).resolve().parents[2] / "briefs/artifacts/getintheloop-discovery-north-star/cases.json"
+
+
+def fixture(data, *, withheld=False):
+    h = Ledger()
+    for r in data["cases"][:4]:
+        fields = {k: v for k, v in r.items() if v is not None and not k.endswith("_gap") and k != "id"}
+        gaps = {k[:-4]: v for k, v in r.items() if k.endswith("_gap")}
+        if withheld and r["id"] == "A":
+            del fields["reply"]
+            gaps["reply"] = "withheld"
+        h.add(r["id"], "case", "synthetic", facts=fields, gaps=gaps)
+    return h
+
+
+def query(h):
+    return h.search("case", "reply", "eq", "unsupported_layout")
+
+
+def draft(h):
+    return dict(question=query(h).answer()["question"], reviewer="editor", cites=[["B", "artifact"]],
+                interpretation="Keep the variant.", challenge="Has anyone reused it?", experiment="Track reuse.")
+
+
+class Inference(unittest.TestCase):
+    def test_separate_later_evidence_from_reviewer_disagreement(self):
+        data = json.loads(CASES.read_bytes())
+        h = fixture(data)
+        count = h.search("case", "observed_calls", "ge", 12).answer()["question"]
+        first = h.review(**dict(draft(h), reviewer="worker", interpretation="Remove the variant.", question=count))
+        second = h.review(**draft(h))
+        initial = h.discuss(first, second, expected=[pin(first), pin(second)])
+        self.assertIsNone(initial["evidence_change"])
+        self.assertEqual(initial["query_change"], dict(same=["A"], added=["D"], left=["B"], changed=[],
+                                                       unavailable=["C"], new=[]))
+        h.add("E", "case", "later", facts=data["cases"][4], links=[("uses", "B", "variant-B@1")])
+        h.add("note", "memo", "editor", links=[("cites", "B", "variant"), ("references", "B", "check")])
+        second = h.review(**draft(h))
+        replay = h.search(**count).answer()
+        h.add("future", "case", "unseen", links=[("uses", "B", "later still")])
+        original = h.export()
+        h = Ledger.read(BytesIO(original), expected=pin(original))
+        result = h.discuss(first, second, expected=[pin(first), pin(second)])
+        self.assertEqual(result["appended"], ["E", "note"])
+        self.assertEqual(result["later"], {"B": ["E", "note"]})
+        self.assertEqual(result["replay"], replay)
+        self.assertEqual(result["evidence_change"]["new"], ["E"])
+        self.assertEqual(result["evidence_change"]["same"], ["A", "B", "C", "D"])
+        self.assertEqual(result["query_change"], dict(initial["query_change"], same=["A", "E"]))
+        self.assertEqual([r["interpretation"] for r in result["reviews"]], ["Remove the variant.", "Keep the variant."])
+        self.assertEqual(result["reviews"][0]["sources"], {"B": "synthetic"})
+        self.assertEqual(h.export(), original)
+        with self.assertRaises(ValueError):
+            h.advice(second, expected=pin(second))
+
+    def test_discussion_rejects_substituted_evidence_and_future_citations(self):
+        data = json.loads(CASES.read_bytes())
+        h = fixture(data)
+        missing = fixture(data, withheld=True)
+        first = h.review(**draft(h))
+        h.add("E", "case", "later", facts=data["cases"][4], links=[("uses", "B", "variant-B@1")])
+        second = h.review(**draft(h))
+        with self.assertRaisesRegex(ValueError, "pin"):
+            h.discuss(first, second, expected=[pin(first)] * 2)
+        with self.assertRaisesRegex(ValueError, "earlier"):
+            h.discuss(second, first, expected=[pin(second), pin(first)])
+        fake = json.loads(first)
+        fake["paths"][0]["later"] = ["E"]
+        forged = encode(fake)
+        fake["answer"]["through"] = True
+        other_kind = h.review(**dict(draft(h), question=dict(draft(h)["question"], kind="memo")))
+        for invalid in (forged, encode(fake), missing.review(**draft(missing)), other_kind):
+            with self.assertRaises(ValueError):
+                h.discuss(invalid, second, expected=[pin(invalid), pin(second)])
+        with self.assertRaises(ValueError):
+            h.review(**dict(draft(h), cites=["AB"]))
+
+    def test_pair_discussion_distinguishes_changed_measures_and_late_duplicates(self):
+        h = Ledger()
+        for key, arm, label in [("a", "left", False), ("b", "right", 0)]:
+            h.add(key, "trial", "fixture", facts=dict(test=1, arm=arm, label=label, price=0))
+        q = dict(kind="trial", by=["test"], arm="arm", left="left", right="right", measure="price")
+        assessment = dict(draft(h), question=q, cites=[["a", "label"]])
+        cost = h.review(**assessment)
+        labels = h.review(**dict(assessment, question=dict(q, measure="label")))
+        result = h.discuss(cost, labels, expected=[pin(cost), pin(labels)])
+        self.assertEqual(result["query_change"]["changed"], ["a", "b"])
+        h.add("c", "trial", "duplicate", facts=h["a"]["facts"])
+        again = h.review(**assessment)
+        result = h.discuss(cost, again, expected=[pin(cost), pin(again)])
+        self.assertIsNone(result["query_change"])
+        self.assertEqual(result["evidence_change"]["new"], ["c"])
+        self.assertEqual(result["evidence_change"]["unavailable"], ["a", "b"])
+        self.assertEqual(result["reviews"][1]["answer"]["unresolved"][0]["left"][1]["id"], "c")
+
+    def test_cli_returns_private_assessment_and_compares_offline(self):
+        h = fixture(json.loads(CASES.read_bytes()))
+        with TemporaryDirectory() as tmp:
+            inventory, request, output = (Path(tmp) / f for f in ("history.jsonl", "draft.json", "review.json"))
+            inventory.write_bytes(h.export())
+            request.write_bytes(encode(draft(h)))
+
+            def run(*args):
+                argv = ["reader", str(inventory), "--pin", h.revision, *map(str, args)]
+                with patch("sys.argv", argv), redirect_stdout(StringIO()) as stdout:
+                    main()
+                return stdout.getvalue().strip()
+
+            digest = run("--review", request, output)
+            self.assertEqual(digest, pin(h.review(**draft(h))))
+            self.assertEqual(output.stat().st_mode & 0o077, 0)
+            with self.assertRaises(FileExistsError):
+                run("--review", request, output)
+            result = json.loads(run("--discuss", output, digest, output, digest))
+            self.assertEqual(result["query_change"]["same"], ["A", "B", "D"])
+            self.assertEqual(result["query_change"]["unavailable"], ["C"])
+
+    def test_match_watch_reopens_only_the_key_with_a_late_duplicate(self):
+        h = Ledger()
+        q = dict(kind="read", by=["case"], arm="arm", left="a", right="b",
+                 measure="score", where={"selected": True})
+        stream = h.watch_pairs(**q)
+        self.assertEqual(stream.summary()["through"], 0)
+        self.assertIsNone(stream.case({"case": 0}))
+        q["where"]["selected"] = False
+        def add(case, arm, score=1, selected=True):
+            h.add(str(len(h)), "read", "study",
+                  facts=dict(case=case, arm=arm, score=score, selected=selected))
+        add(0, "b")
+        add(False, "a")
+        h.add("elsewhere", "message", "unrelated")
+        self.assertEqual(stream.update(), 3)
+        self.assertEqual(stream.update(), 0)
+        self.assertEqual(stream.summary()["cases"]["unresolved"], 2)
+        add(0, "a", False)
+        add(False, "b")
+        old = stream.answer()
+        self.assertEqual(stream.case({"case": 0})["status"], "changed")
+        row = stream.case({"case": False})
+        self.assertEqual(row["status"], "same")
+        row["left"].clear()
+        add(0, "a")
+        add(1, "b", selected=False)
+        add(None, "b")
+        add(2, "a", None)
+        add(2, "b")
+        self.assertEqual(stream.update(), 5)
+        summary = stream.summary()
+        self.assertEqual(summary["cases"], {"same": 1, "changed": 0, "unresolved": 2})
+        self.assertEqual((summary["excluded"], summary["unknown"]), (1, 1))
+        self.assertEqual(len(stream.case({"case": 0})["left"]), 2)
+        self.assertEqual(len(old["changed"][0]["left"]), 1)
+        self.assertEqual(len(stream.case({"case": False})["left"]), 1)
+        self.assertEqual(stream.answer(), h.pairs(**summary["question"]))
+        with self.assertRaises(ValueError):
+            stream.case({"wrong": False})
+
+    def test_match_controls_without_collapsing_repeats_or_losing_gaps(self):
+        h = Ledger()
+        def add(key, case, arm, verdict):
+            h.add(key, "decision", "fixture", facts=dict(case=case, arm=arm, verdict=verdict))
+        add("a", 0, "left", 0)
+        add("b", 0, "right", False)
+        add("c", 1, "right", 7)
+        add("d", 1, "left", 7)
+        add("e", 2, "left", "only")
+        add("f", 3, "left", None)
+        add("g", 3, "right", 7)
+        add("h", 4, "different", 7)
+        add("i", None, "left", 7)
+        q = dict(kind="decision", by=["case"], arm="arm", left="left", right="right", measure="verdict")
+        result = h.pairs(**q)
+        self.assertEqual([len(result[k]) for k in ("changed","same","unresolved","excluded","unknown")],
+                         [1, 1, 2, 1, 1])
+        self.assertEqual(result["changed"][0]["left"][0]["id"], "a")
+        self.assertEqual(result["unresolved"][1]["left"][0]["gap"], "unavailable")
+        self.assertEqual(len(h.pairs(**q, where={"case": 1})["excluded"]), 6)
+        note = h.review(q, reviewer="worker", cites=[("b", "verdict")], interpretation="different types",
+                        challenge="schema change?", experiment="recover versions")
+        self.assertEqual(h.verify(note, expected=pin(note))["answer"], result)
+        add("late", 0, "right", 0)
+        self.assertEqual(len(h.pairs(**q)["unresolved"]), 3)
+        self.assertEqual(len(result["changed"]), 1)
+        with self.assertRaises(ValueError):
+            h.verify(note, expected=pin(note))
+        with self.assertRaises(ValueError):
+            h.pairs(**dict(q, by=["arm"]))
+
+    def test_changed_population_and_missing_evidence(self):
+        data = json.loads(CASES.read_bytes())
+        h = fixture(data)
+        first = h.export()
+        watch = query(h)
+        self.assertEqual(watch.update(), 4)
+        before = watch.answer()
+        self.assertEqual(before["matches"], ["A", "D"])
+        self.assertEqual(before["excluded"], ["B"])
+        self.assertEqual(list(before["unknown"]), ["C"])
+        self.assertEqual(h.search("case", "observed_calls", "ge", 12).answer()["matches"], ["A", "B", "C"])
+        missing = fixture(data, withheld=True)
+        self.assertEqual(query(missing).answer()["matches"], ["D"])
+        self.assertEqual(query(missing).answer()["unknown"]["A"], "withheld")
+        self.assertNotEqual(h.revision, missing.revision)
+        self.assertEqual(fixture(data).revision, h.revision)
+        self.assertFalse(h.trace("B")["later"])
+        h.add("E", "case", "later", facts=data["cases"][4], links=[("uses", "B", "variant-B@1")])
+        self.assertEqual(h.trace("B")["later"], ["E"])
+        self.assertEqual(watch.update(), 1)
+        self.assertEqual(watch.update(), 0)
+        self.assertEqual(watch.answer(), query(Ledger.read(BytesIO(h.export()), expected=h.revision)).answer())
+        self.assertEqual(query(Ledger.read(BytesIO(first), expected=before["revision"])).answer(), before)
+        self.assertEqual(before["excluded"], ["B"])
+
+    def test_supplied_is_distinct_from_ancestry_and_unknown(self):
+        data = json.loads(CASES.read_bytes())
+        h = fixture(data)
+        h.add("memory@1", "memory", "T1", facts={"text": "The caller launched."},
+              links=[("from", "A", "check"), ("from", "A", "artifact")])
+        h.add("opaque@1", "compaction", "T2", mode="opaque",
+              links=[("from", "memory@1", "boundary"), ("from", "B", "declared reason")])
+        for c, capture in zip(data["contexts"], ["complete"]*3 + ["reference", "unavailable"]):
+            links = [(k, parent, c["request_source"]) for k in ("available", "selected", "included")
+                     for parent in c[k] or []]
+            h.add(c["id"], "attempt", "local", facts={"capture": capture}, links=links)
+            self.assertEqual(h.trace(c["id"])["included"], c["included"])
+        self.assertEqual([r["id"] for r in h.trace("K4")["path"]], ["A","B","memory@1","opaque@1","K4"])
+        self.assertEqual(len(h.trace("K2")["path"]), 1)
+        self.assertNotEqual(*h.compare("K1", "K2")["links"])
+        self.assertEqual(h.trace("K5")["included"], None)
+        with self.assertRaises(ValueError):
+            h.add("lie", "attempt", "test", facts={"capture": "unavailable"},
+                  links=[("included", "A", "retrieval")])
+
+    def test_reviewers_can_disagree_and_only_explicit_advice_enters_history(self):
+        data = json.loads(CASES.read_bytes())
+        h = fixture(data)
+        answer = query(h).answer()
+        for view in data["assessments"]:
+            raw = h.review(answer["question"], reviewer=view["reviewer"], interpretation=view["interpretation"],
+                           challenge=view["challenge"], experiment="fresh control",
+                           cites=[c.split(".") for c in view["cites"]])
+            self.assertEqual(h.verify(raw, expected=pin(raw))["answer"], answer)
+        fake = json.loads(raw)
+        fake["answer"]["matches"].remove("D")
+        with self.assertRaises(ValueError):
+            h.verify(encode(fake), expected=pin(encode(fake)))
+        fake["cites"] = [["C", "reply"]]
+        with self.assertRaisesRegex(ValueError, "citation"):
+            h.verify(encode(fake), expected=pin(encode(fake)))
+        self.assertEqual(h.revision, answer["revision"])
+        advice = h.advice(raw, expected=pin(raw))
+        h.add("next", "attempt", "test", facts={"capture":"complete"}, links=[("included", advice, "pushed")])
+        self.assertEqual(h.trace("next")["included"], ["advice/" + pin(raw)])
+
+    def test_verified_span_unknown_links_and_corrupt_history(self):
+        h = Ledger()
+        facts = dict(text="été a")
+        h.add("start", "source", "human", facts=facts)
+        facts["text"] = "bad"
+        self.assertEqual(h["start"]["facts"]["text"], "été a")
+        for parent, span in (("start", [0, 0, 6]), ("future", [0, 0, 5]), ("start", [-1, 0, 1])):
+            with self.assertRaises(ValueError):
+                h.add("copy", "extract", "worker", facts=dict(text="été"), mode="derived",
+                      links=[("span", parent, "utf8", span)])
+        h.add("copy", "extract", "worker", facts=dict(text="été"), mode="derived",
+              links=[("span", "start", "utf8", [0, 0, 5])])
+        with self.assertRaises(ValueError):
+            Ledger.read(BytesIO(h.export().replace(b"human", b"other")), expected=h.revision)
+        with self.assertRaises(ValueError):
+            Ledger.read(BytesIO(h.export()[:-1]), expected=h.revision)
+        with self.assertRaises(ValueError):
+            Ledger.read(BytesIO(h.export().replace(b'"id":', b'"id":"a","id":')), expected=h.revision)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -55,15 +55,15 @@ def history(manifest, events, evidence, binary):
                    outputs=[Output("cover", choice.id, covers)], binary=binary)
 
 
-def viewer(data):
+def viewer(data, *, template="viewer.html", marker="__DATA__"):
     """Embed only displayed fields. The browser treats SVGs as images and text as data."""
-    page = Path(__file__).with_name("viewer.html").read_text(encoding="utf-8")
+    page = Path(__file__).with_name(template).read_text(encoding="utf-8")
     for tag in ("style", "script"):
         block = page.split(f"<{tag}>", 1)[1].split(f"</{tag}>", 1)[0]
         pin = b64encode(sha256(block.encode()).digest()).decode()
         page = page.replace(f"__{tag.upper()}_HASH__", pin)
     payload = json.dumps(data, allow_nan=False).replace("<", r"\u003c")
-    return page.replace("__DATA__", payload)
+    return page.replace(marker, payload)
 
 
 def _timed(render, path):

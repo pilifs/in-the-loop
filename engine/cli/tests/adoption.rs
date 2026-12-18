@@ -1044,6 +1044,13 @@ fn demo_replays_every_stage_outside_a_project_without_a_search_path() {
         assert_eq!(facts["request"], pin);
         let at = facts["revision"].as_str().unwrap();
         assert!(revisions.insert(at.to_owned()));
+        let exported = good(invoke(&dir, &["inference", "--offline", "history", "--at", at, "--json"]));
+        let projection: Value = serde_json::from_str(&exported).unwrap();
+        assert_eq!(projection["revision"], at);
+        assert_eq!(projection["records"].as_array().unwrap().len(), 10 + index);
+        let report = good(invoke(&dir, &["inference", "--offline", "history", "--at", at]));
+        assert!(report.contains("provider request") && report.contains("Declared file producers"));
+        assert!(!invoke(&dir, &["inference", "--offline", "history", "--at", "missing"]).status.success());
         let budget = (2 - index).to_string();
         let args = ["impact", "--offline", "history", "--request", "request.json", &pin, "--at", at,
                     "--budget", &budget, "--json"];
@@ -1076,4 +1083,25 @@ fn demo_replays_every_stage_outside_a_project_without_a_search_path() {
     symlink(&dir, tmp.path().join("redirect")).unwrap();
     assert!(!run(&["demo", "redirect/new"]).status.success());
     assert!(!dir.join("new").exists());
+}
+
+#[test]
+fn inspect_a_refresh_path_in_the_live_index_before_and_after_a_hold() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let tmp = tempfile::tempdir().unwrap();
+    let mut child = itl(tmp.path(), &["inference", "--stdio"])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(br#"{"append":[["external",[]],["derived",[0]],["external",[1]]]}
+{"plan":{"head":3,"edits":[0],"hold":[]}}
+{"explain":{"head":3,"edits":[0],"hold":[],"target":2}}
+{"explain":{"head":3,"edits":[0],"hold":[1],"target":2}}
+{"append":[["opaque",[0]]]}
+{"explain":{"head":3,"edits":[0],"hold":[],"target":2}}
+"#).unwrap();
+    let output = good(child.wait_with_output().unwrap());
+    let rows: Vec<serde_json::Value> = output.lines().map(|line| serde_json::from_str(line).unwrap()).collect();
+    assert_eq!(serde_json::Value::Array(rows), serde_json::json!([
+        {"head":3}, {"refresh":[1],"stops":[[2,"external"]],"held":[]},
+        {"path":[0,1,2]}, {"path":[]}, {"head":4}, {"path":[0,1,2]}
+    ]));
 }

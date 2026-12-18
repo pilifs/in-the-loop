@@ -20,6 +20,57 @@ For a smaller binary, add `--no-default-features` to omit jj and swarm support.
 There is no project initialization step. No hook, service, telemetry, network request, Git or agent configuration change is needed.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
 
+## Why did today's run differ?
+
+Try this without a project or model. The demo writes a new private folder.
+
+```sh
+itl demo my-first-run
+itl inference --offline my-first-run/history
+```
+
+Look at **Declared file producers** and **Output bytes**. The last two invocations used different
+files even though both commands exited successfully. This is a lead for investigation.
+A different producer can supply identical bytes.
+
+In a Git worktree, put `itl run --instructions AGENTS.md --` before your usual command on two occasions.
+Use a file that exists, or omit `--instructions AGENTS.md`. Include `--output PATH` before `--` to
+fingerprint a result on success. Run `itl inference` to compare the last two starts or supply two IDs.
+Each wrapper can start a new local session even if the underlying client resumes a conversation.
+Only explicitly declared predecessors and inputs count. A client label comes from an executable name.
+Model settings, actual provider requests and the agent's reasons remain unknown at this boundary.
+
+Use `--at HEAD` to stop at a saved journal revision. `--json` exports all visible steps instead of a
+pair, including picks, failed attempts, hashes and gaps. An experiment pin identifies a local plan.
+Keep this inventory private. Even a file hash might identify a short prompt.
+
+For a programmable search and independently replayable reviewer returns, add the
+[inference client](../python/inference.md) with `itl python --inference .`.
+
+### Why did a change reach this attempt?
+
+The native index can show one shortest dependency path. In this example an edit to record 0
+reaches a model attempt at 2 through a summary at 1. Holding the summary fixed cuts that path.
+
+```sh
+itl inference --stdio <<'EOF'
+{"append":[["external",[]],["derived",[0]],["external",[1]]]}
+{"plan":{"head":3,"edits":[0],"hold":[]}}
+{"explain":{"head":3,"edits":[0],"hold":[],"target":2}}
+{"explain":{"head":3,"edits":[0],"hold":[1],"target":2}}
+EOF
+```
+
+The last two replies are `{"path":[0,1,2]}` and `{"path":[]}`. A held input or a stop can end
+a path. Only derived records can extend it after the starting edit. Ties prefer the first
+edit in the request, then the newest child at each step. The index follows supplied links.
+The path alone cannot establish that the model used a particular detail.
+
+Keep one process open for multiple queries. Send one JSON object per line, up to 16 MiB.
+Each append row gives a boundary (`derived`, `external`, `opaque` or `gap`) and earlier parent IDs.
+IDs start at zero and follow append order. The returned head counts records. An earlier head
+restricts a query to that prefix. An invalid frame ends the process.
+
 ## Try a review in your browser
 
 Open the printed `review.html` path. The demo runs outside a project with no Git, Python, service or account.

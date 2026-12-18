@@ -1,0 +1,124 @@
+//! Offline projection. No invocation arguments, environment or payloads.
+use crate::Result;
+use itl_engine::{digest_hex, inference::{Boundary, Lineage}};
+use itl_local::Store;
+use itl_standard::{workflow::Workflow, Client, Index, Id};
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::{env, io::{self, BufRead, Read, Write}, path::PathBuf};
+
+#[derive(Deserialize)]
+#[serde(rename_all = "lowercase", deny_unknown_fields)]
+enum Query {
+    Append(Vec<(Boundary, Vec<u32>)>),
+    Plan { head: u32, edits: Vec<u32>, hold: Vec<u32> },
+    Explain { head: u32, edits: Vec<u32>, hold: Vec<u32>, target: u32 },
+}
+
+#[derive(serde::Serialize)]
+struct Explanation { path: Vec<u32> }
+
+// Many append frames and edits can share one index. Invalid input aborts
+// the stream, so a partially accepted frame can never be queried.
+fn stream(mut input: impl BufRead, mut output: impl Write) -> Result<()> {
+    const LIMIT: u64 = 16 * 1024 * 1024;
+    let mut index = Lineage::default();
+    let mut line = Vec::new();
+    loop {
+        line.clear();
+        let size = (&mut input).take(LIMIT + 1).read_until(b'\n', &mut line)?;
+        if size == 0 { return Ok(()); }
+        if size as u64 > LIMIT || line.last() != Some(&b'\n') {
+            return Err("expected a complete frame up to 16 MiB".into());
+        }
+        match serde_json::from_slice(&line)? {
+            Query::Append(rows) => {
+                for (mode, parents) in rows { index.append(mode, &parents)?; }
+                serde_json::to_writer(&mut output, &json!({"head":index.head()}))?;
+            }
+            Query::Plan { head, edits, hold } =>
+                serde_json::to_writer(&mut output, &index.plan(head, &edits, &hold)?)?,
+            Query::Explain { head, edits, hold, target } => {
+                let path = index.explain(head, &edits, &hold, target)?;
+                serde_json::to_writer(&mut output, &Explanation { path })?;
+            }
+        }
+        writeln!(output)?;
+        output.flush()?;
+    }
+}
+
+pub fn run(mut args: &[&str]) -> Result<()> {
+    if args == ["--stdio"] { return stream(io::stdin().lock(), io::stdout().lock()); }
+    let (mut dir, mut at, mut export) = (None, None, false);
+    let mut ids = Vec::new();
+    while !args.is_empty() {
+        args = match args {
+            ["--offline", path, rest @ ..] if dir.is_none() => { dir = Some(PathBuf::from(path)); rest }
+            ["--at", pin, rest @ ..] if at.is_none() => { at = Some(*pin); rest }
+            ["--json", rest @ ..] if !export => { export = true; rest }
+            [id, rest @ ..] if !id.starts_with('-') => { ids.push(id.parse::<Id>()?); rest }
+            _ => return Err("expected itl inference [FROM TO | --json] [--offline DIRECTORY] [--at HEAD]".into()),
+        };
+    }
+    let history = match dir {
+        Some(path) => Store::offline_history(path)?,
+        None => {
+            let cwd = env::current_dir()?;
+            Store::read_history(cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?)?
+        }
+    };
+    let head = at.unwrap_or(&history.head().sha256);
+    let workflow = Workflow::at(&history, head)?;
+    // Resolve client and base only at this same committed boundary.
+    let mut index = itl_engine::Owner::new(Index, 1);
+    for (events, commit) in history.groups() {
+        index.replay(index.next_offset(), events, |_, _, _| {})?;
+        if commit.head().sha256 == head { break; }
+    }
+    let view = index.state(0).unwrap();
+    let mut starts = view.invocations();
+    let mut rows = Vec::new();
+    for step in &workflow.steps {
+        let mut row = json!({"id":step.invocation, "session":step.session, "context":step.context,
+            "conversation":step.conversation, "files":step.inputs, "output":step.output.map(digest_hex),
+            "outcome":step.outcome, "gap":step.gap, "experiment":step.request, "pick":step.pick});
+        if step.session.is_some() {
+            let start = starts.next().filter(|s| s.id == step.invocation).ok_or("journal start mismatch")?;
+            let client = view.session(start.session).map(|a| a.client).filter(|c| *c != Client::Other);
+            row["client"] = json!(client);
+            row["base"] = json!(start.base);
+            row["started_ms"] = json!(start.at_ms);
+            row["instructions"] = json!(start.instructions.map(digest_hex));
+        }
+        rows.push(row);
+    }
+    if export {
+        if !ids.is_empty() { return Err("--json exports the entire visible inventory".into()); }
+        println!("{}", json!({"schema":"itl-inference-local/v1","revision":head,
+                              "opaque":workflow.opaque, "records":rows}));
+        return Ok(());
+    }
+    let attempts = rows.iter().filter(|r| r["pick"].is_null()).collect::<Vec<_>>();
+    let find = |id: &Id| attempts.iter().copied().find(|r| r["id"] == id.to_string()).ok_or("unknown invocation");
+    let (a, b) = match ids.as_slice() {
+        [] if attempts.len() >= 2 => (attempts[attempts.len()-2], attempts[attempts.len()-1]),
+        [] => return Err("record two attempts with itl run first".into()),
+        [a, b] => (find(a)?, find(b)?),
+        _ => return Err("expected two invocation IDs or neither".into()),
+    };
+    println!("What changed between these attempts?\n{} → {}\nJournal {head}", a["id"], b["id"]);
+    for (key, label) in [("client","Client"), ("base","Starting commit"), ("instructions","Instruction bytes"),
+        ("session","Local session"), ("context","Declared context"), ("files","Declared file producers"),
+        ("experiment","Experiment plan"), ("output","Output bytes"), ("outcome","Process outcome")] {
+        match (&a[key], &b[key]) {
+            (Value::Null, _) | (_, Value::Null) => println!("  {label} · unknown"),
+            (x, y) if x == y => println!("  {label} · same"),
+            (x, y) => println!("  {label} · changed  {x} → {y}"),
+        }
+    }
+    if a["gap"] == true || b["gap"] == true { println!("Capture gap reported."); }
+    if workflow.opaque != 0 { println!("{} unrecognized extensions.", workflow.opaque); }
+    println!("The wrapper did not observe the model, provider request or sampling. The cause remains open.");
+    Ok(())
+}

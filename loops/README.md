@@ -11,6 +11,8 @@ Choose one from the repository root. Both first steps are local and read-only.
 For the live Pelican demo, [plan a publishing house](pelican-swarm-benchmark/README.md#produce-a-book) with `python3 loops/pelican-swarm-benchmark/press.py plan --size 1000`.
 Only explicit production and judging commands use model quota.
 
+[Trace a decision and challenge a reviewer](discovery/README.md) across a real Java session and a Pelican rehearsal.
+
 ## Review a run
 
 A run is one commissioned effort within a loop. It can span several agents and attempts.

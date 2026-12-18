@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261218-035700-pelican-dialogue-64-53-61e13950",
+  "title": "Replay Pelican dialogue seed 53 across 1,000 agents",
+  "description": "Simulate 512 rounds of role-based editorial handoffs, retry loops and missing responses. Verify the incremental adoption query and two editorial policies against fresh reconstruction. Keep a compact recipe, pins and metrics. No live inference.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "inference",
+      "lineage",
+      "replay"
+    ]
+  },
+  "case": "53",
+  "batch": {
+    "id": "pelican-dialogue-64",
+    "row": "53",
+    "work": "61e139509cad127b02bafc0427e4f3b473ba9d6fc53ae224a2b1c05d000c2d09"
+  },
+  "submitted": {
+    "by": "Codex",
+    "run": "single-getintheloop-discovery-north-star",
+    "phase": "domain",
+    "at": "2026-12-18T03:57:00+00:00"
+  },
+  "requires": [
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "3G",
+    "memoryLimit": "16G",
+    "duration": "1m",
+    "disk": "1G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "studio",
+      "run": "python3 loops/pelican-swarm-benchmark/dialogue.py --seed 53 --size 1000 --rounds 512 --out rehearsal-53",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "rehearsal-53/results.json"
+  ]
+}

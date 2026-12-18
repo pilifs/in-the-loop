@@ -1,6 +1,7 @@
 //! The product composition root. None of these commands are factory commands.
 mod capture;
 mod impact;
+mod inference;
 mod pick;
 mod report;
 
@@ -57,7 +58,11 @@ fn help() {
   itl impact --export               Export the local dependency graph as JSON
   itl impact --head                 Save this journal revision before an experiment
   itl python DIRECTORY              Write the matching itl.py client beside a script
+  itl python --inference DIRECTORY  Add itl_inference.py for offline investigations
   itl python --share DIRECTORY      Add itl_share.py for limited disclosure
+  itl inference [FROM TO]           What changed in the last two attempts?
+      [--offline DIR] [--at HEAD]   Compare at a verified journal revision
+      [--json]                      Export all visible observations for review
   itl compare [FROM TO]             Compare two invocation IDs or the latest two
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history
@@ -127,7 +132,8 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         let (directory, name, bytes): (_, _, &[u8]) = match args {
             [_, dir] => (dir, "itl.py", include_bytes!("../../python/itl.py")),
             [_, flag, dir] if flag == "--share" => (dir, "itl_share.py", include_bytes!("../../python/itl_share.py")),
-            _ => return Err("expected itl python [--share] DIRECTORY".into()),
+            [_, flag, dir] if flag == "--inference" => (dir, "itl_inference.py", include_bytes!("../../python/itl_inference.py")),
+            _ => return Err("expected itl python [--share | --inference] DIRECTORY".into()),
         };
         let path = Path::new(directory).join(name);
         let mut file = match std::fs::File::create_new(&path) {
@@ -137,7 +143,11 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             Err(e) => return Err(format!("cannot create {} ({e})", path.display()).into()),
         };
         file.write_all(bytes)?;
-        let hint = if name == "itl.py" { "from itl import History" } else { "use with itl.py · from itl_share import Review" };
+        let hint = match name {
+            "itl.py" => "from itl import History",
+            "itl_inference.py" => "from itl_inference import Ledger",
+            _ => "use with itl.py · from itl_share import Review",
+        };
         println!("Wrote {} · Python 3.11+ · {hint}", path.display());
         return Ok(0);
     }
@@ -179,6 +189,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         ["id"] => println!("{}", fresh()?),
         ["pick", rest @ ..] => return pick::run(rest),
         ["impact", rest @ ..] => impact::run(rest)?,
+        ["inference", rest @ ..] => inference::run(rest)?,
         ["log"] => {
             let root = git::root(&env::current_dir()?)?;
             let commits = git::log(&root, "HEAD", 10)?;

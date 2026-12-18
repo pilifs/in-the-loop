@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE_HASH__'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>Pelican Swarm · Inference review</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132f3d;--teal:#146054;--mint:#dfefe7;--terra:#a03b23;--line:#d7d6c9;--muted:#51626a;--paper:#fffdf8}
+body{max-width:1460px;padding:0 clamp(14px,4vw,68px) 48px;margin:auto;background:#f7f5ed;color:var(--ink);
+  font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header,.line,.bar,.brand,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header{padding:14px 0;border-bottom:1px solid var(--line)}
+.brand{font:bold 22px Georgia,serif;letter-spacing:-.025em}
+h1,h2,blockquote{font:normal clamp(35px,3.9vw,54px)/1.08 Georgia,serif;letter-spacing:-.045em;margin:4px 0}
+h2{font-size:25px}h3,.label{font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;margin:0;color:var(--teal)}
+h3{margin:18px 0 5px}
+.small,small,summary{font-size:13px;color:var(--muted)}
+p{margin:4px 0 10px}
+button,select,input,textarea{border-radius:7px;border:1px solid #c5cabf;color:var(--ink);font:inherit;background:var(--paper);min-width:0;max-width:100%;padding:8px 10px}
+button,select{font-size:13px;font-weight:610;cursor:pointer;overflow-wrap:anywhere}
+select,input,textarea{width:100%;margin-top:3px}
+button:enabled:hover,select:hover{border-color:var(--teal);background:var(--mint);color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true],.primary{background:var(--ink);color:white;border-color:var(--ink)}
+button.link{padding:4px;border:1px solid transparent;background:none;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid #247daf;outline-offset:2px}
+#overview{margin:24px 0 22px;align-items:end;gap:16px}
+#overview .label,.alert{color:var(--terra)}
+#facts{margin-top:7px}
+#totals{margin-top:3px}
+#votes{text-align:center;font-size:12px;border-collapse:collapse}
+#votes th{font-weight:550;color:var(--muted);padding:3px 6px}
+#votes th:first-child{text-align:left;padding-left:0}
+#votes td{border-top:1px solid var(--line);padding:0}
+#votes button{background:transparent;border:none;width:100%;padding:4px 7px;color:var(--teal)}
+#votes button:hover{background:var(--mint);text-decoration:underline}
+main{display:grid;grid-template-columns:minmax(316px,33%) minmax(0,1fr);gap:clamp(16px,2.4vw,40px);align-items:start}
+aside,article,section{min-width:0}
+article{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:11px;padding:clamp(14px,2.4vw,32px)}
+#filters,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#filters{margin:10px 0;gap:8px}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+#filters label:last-child{grid-column:1/-1}
+#find{font-size:15px;font-weight:400}
+nav{gap:4px;margin:14px 0 8px}
+nav button{padding:7px 6px;flex:1 1 auto;font-size:12px}
+#results{max-height:52vh;overflow:auto;padding:4px;margin:5px -4px}
+#results button,.branch{display:block;width:100%;text-align:left;padding:10px 12px;margin-bottom:4px}
+#results button{border-color:transparent;background:transparent;border-bottom-color:var(--line);border-radius:0}
+#results button:hover,#results [aria-current=true]{border-radius:7px;background:var(--mint);border-color:#90b9a7}
+#results [aria-current=true]{box-shadow:inset 4px 0 var(--teal)}
+.truncate{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button small{display:block;margin-top:3px;font-weight:400;font-size:12px}
+#details{scroll-margin:10px}
+section+section,details,footer{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+summary{cursor:pointer;color:var(--teal);font-weight:650}
+#intro{margin-bottom:12px}
+#badge{background:var(--mint);color:var(--teal);padding:4px 9px;border-radius:4px}
+.comparison{background:#e8f2ed;padding:12px 14px;margin:12px 0;font-size:14px;border-radius:7px}
+blockquote{font-size:clamp(21px,2.1vw,29px);line-height:1.26;letter-spacing:-.02em;white-space:pre-wrap;margin:9px 0 15px}
+.pair blockquote{font-size:20px}
+.pair>div+div{border-left:1px solid var(--line);padding-left:14px}
+.note{background:#f4efe1;padding:10px 13px;border-radius:6px;color:#5b513c;font-size:13px;margin-top:14px}
+#timeline{margin-top:12px;gap:5px}
+#timeline button{padding:6px 8px}
+.branch{background:#fafbf6}
+.branch strong{display:block;color:var(--teal);font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+#links{gap:18px}
+#links h3{margin-top:0}
+#links .branch:last-child{margin-bottom:0}
+code,textarea{display:block;white-space:pre-wrap;font:12px/1.6 ui-monospace,monospace;padding:10px;background:#f1f0e9;border-radius:5px;margin:7px 0}
+dialog{max-width:min(480px,94vw);padding:22px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:inherit}
+dialog::backdrop{background:#132f3d66}
+#mobile{display:none}
+@media(max-width:1160px){#overview{display:block}#votes{margin-top:10px}#readings.pair{display:block}#readings.pair>div+div{border-left:0;border-top:1px solid var(--line);margin-top:14px;padding:14px 0 0}}
+@media(max-width:800px){main{display:block}#results{max-height:28vh}article{margin-top:22px}#mobile{display:inline-block}#overview{margin:18px 0}#details{scroll-margin:3px}}
+@media(max-width:540px){.pair{display:block}.pair>div+div{border-left:0;border-top:1px solid var(--line);margin-top:16px;padding:16px 0 0}.brand{font-size:20px}header .label{display:none}.bar{gap:6px}#overview{margin:15px 0}#counts{font-size:12px}#votes{width:100%}#votes th,#votes button{padding:4px 2px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 62 48" width="50" height="39" aria-hidden="true">
+      <path d="M2 26q14 5 22-10C26-2 45 0 44 16l-7 8q3 20-16 20Q8 44 2 26" fill="#142f40"/>
+      <path d="M8 29q12 4 22-6-1 21-22 6" fill="#fffaf0"/>
+      <path d="M36 13l25 5q-17 17-25-5" fill="#e45d3a"/><circle cx="36" cy="9" r="2" fill="white"/>
+    </svg>Pelican Swarm
+  </div>
+  <div class="line"><span class="label">Private &nbsp; / &nbsp; Offline</span>
+    <button id="share" class="primary">Share question ↗</button>
+  </div>
+</header>
+<noscript>Enable JavaScript to inspect this local history.</noscript>
+<div id="overview" class="bar">
+  <div>
+    <div class="label" id="edition">Inference review</div>
+    <h1>Where did this idea come from?</h1>
+    <div id="facts"></div>
+    <div id="totals" class="small"></div>
+  </div>
+  <table id="votes" hidden>
+    <thead><tr><th>Authors’ replies</th><th>Keep</th><th>Edit</th><th>Other</th><th>Unclear</th></tr></thead>
+    <tbody id="routes"></tbody>
+  </table>
+</div>
+<p class="alert" id="warning" role="alert" hidden></p>
+<main>
+  <aside id="index" aria-label="Search the inventory">
+    <div class="bar"><h2>Explore calls</h2><div class="line">
+      <button id="reset" class="link">Reset</button><button id="final">Final call →</button>
+    </div></div>
+    <div id="filters">
+      <label>Stage<select id="stage"><option>All stages</option></select></label>
+      <label>Route<select id="route"><option>All routes</option></select></label>
+      <label>Requested model<select id="model"><option>All models</option></select></label>
+      <label>Spread<select id="spread"><option>All spreads</option></select></label>
+      <label>Question<select id="question">
+        <option>Every attempt</option>
+        <option>Which calls failed?</option>
+        <option>Who tried again?</option>
+        <option>Which choices changed in wording?</option>
+        <option>Which calls have no later link?</option>
+        <option>Where is cost missing?</option>
+        <option>Who said KEEP?</option>
+        <option>Who said EDIT?</option>
+        <option>Who said OTHER?</option>
+        <option>Who gave no clear label?</option>
+        <option>Who said KEEP but used a peer phrase?</option>
+        <option>Who said EDIT without a peer phrase?</option>
+      </select></label>
+    </div>
+    <label>Find in list · stays here<input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="Agent, call ID or phrase…"></label>
+    <nav id="groups" aria-label="Check the selection"></nav>
+    <div class="small" id="counts" role="status"></div>
+    <div id="results" aria-label="Calls, newest record first"></div>
+    <div class="bar small"><button id="prev">← Newer</button><span id="pages"></span><button id="next">Older →</button></div>
+  </aside>
+  <article id="details" tabindex="-1" aria-label="Inspect a call">
+    <div id="intro" class="bar">
+      <span id="badge" class="label"></span>
+      <div class="line"><button id="mobile" class="link">↑ List</button>
+        <button id="compare">Compare previous</button><button id="anchor">Pin to compare</button></div>
+    </div>
+    <div id="report" role="status"></div>
+    <div id="timeline" class="line"></div>
+    <section id="decisions">
+      <div id="difference" class="comparison" hidden></div>
+      <div id="readings"></div>
+    </section>
+    <section id="path">
+      <div id="links" class="pair"></div>
+      <div class="note">A link records a dependency at the client. The provider request and the effect on the answer remain unknown. Retry links point to failed attempts.</div>
+    </section>
+    <details id="source"><summary>Source, usage and fingerprints</summary><div id="records"></div></details>
+  </article>
+</main>
+<footer class="small">
+  <details><summary>How the selection works</summary>
+    <p>All filters must agree. A definite mismatch puts the call in Excluded. Missing fields that could change a match put it in Unknown. Find only narrows the displayed list.</p>
+    <p>The table counts successful response calls by their opening word across the whole workshop. A label is the author’s claim. Compare the pitch and peer review to judge what survived. Unclear means the press recorded none of the three labels at the start.</p>
+    <p>A peer phrase is a run of three words in the peer recommendation absent from the original pitch.
+    The check ignores case, punctuation and the response label. Shared words alone cannot show influence.
+    Without an eligible phrase or a wording check, reuse is unknown.</p>
+    <p>Wording compares the recorded choice with the same agent’s earlier pitch for a response, otherwise their previous successful choice in file order. This includes any opening label. Failures and calls without both choices are unknown. Notes may be shortened. For a book the choice is its title.</p>
+    <p>Later links include retries. A missing link can reflect incomplete capture. Reported cost covers only the calls that supplied a dollar amount.</p>
+  </details>
+  <details><summary>Production and inventory</summary><code id="inventory"></code></details>
+</footer>
+<dialog id="dialog" aria-labelledby="sharetitle">
+  <div class="bar"><h2 id="sharetitle">Share this question</h2><button id="close">Close</button></div>
+  <p>Give this fragment to a reviewer with the same private file. They can append it to the file address to open the filters, group, call and comparison.</p>
+  <p class="small">It includes the event digest and positions only. The text in Find stays on this device.</p>
+  <textarea readonly rows="3" id="fragment" aria-label="Question fragment"></textarea>
+  <div class="line"><button id="copy" class="primary">Copy fragment</button><span class="small" id="feedback" role="status"></span></div>
+</dialog>
+<script type="application/json" id="data">__REVIEW_DATA__</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const {run, events, final, wording={}, events_sha256:digest} = JSON.parse(el("data").textContent);
+const fmt = n => n.toLocaleString("en-US");
+const show = x => x == null || x === "" ? "Unknown" : String(x);
+const join = items => items.filter(x => x != null && x !== "").join(" · ");
+const usd = x => Number.isFinite(x) ? "$" + x.toFixed(4) : "Cost unknown";
+const cost = row => row.usage?.usd;
+function add(parent, tag, text, cls="") {
+  const child = document.createElement(tag);
+  child.textContent = text;
+  child.className = cls;
+  parent.append(child);
+  return child;
+}
+function button(parent, text, action, cls="") {
+  const b = add(parent,"button",text,cls);
+  b.onclick = action;
+  return b;
+}
+
+// Keep positions in the immutable file, including failed attempts.
+const byId = new Map(events.map((row,i) => [row.id,i]));
+const agents = new Map(), incoming = [], outgoing = events.map(() => []), previous = [];
+const last = new Map();
+const priced = [];
+events.forEach((row,i) => {
+  const seat = row.agent;
+  if (seat) {
+    if (!agents.has(seat)) agents.set(seat,[]);
+    agents.get(seat).push(i);
+    previous[i] = last.get(seat);
+    if (row.ok) last.set(seat,i);
+  }
+  if (Number.isFinite(cost(row))) priced.push(cost(row));
+  incoming[i] = row.links ?? (row.parents || []).map((id,j) => ({
+    id, field:row.attempt > 1 && j === row.parents.length-1 ? "retry" : "field unknown"
+  }));
+  // The author's immediately preceding call may be a review of somebody else's work.
+  if (row.stage === "response") previous[i] = incoming[i].map(link => byId.get(link.id))
+    .find(k => events[k]?.stage === "pitch" && events[k].agent === seat && events[k].ok);
+  for (const link of incoming[i]) {
+    const parent = byId.get(link.id);
+    if (parent != null) outgoing[parent].push({id:row.id, field:link.field});
+  }
+});
+const selectedFinal = byId.get(final);
+const first = selectedFinal ?? events.length-1;
+el("edition").textContent = join(["Inference review",run.vehicle,run.workflow,run.status]);
+el("facts").textContent = join([fmt(agents.size)+" agents seen",fmt(events.length)+" calls",
+  fmt(events.filter(row => row.attempt > 1).length)+" retries"]);
+el("totals").textContent = priced.length ?
+  usd(priced.reduce((a,b) => a+b,0))+" reported across "+fmt(priced.length)+" of "+fmt(events.length)+" calls" :
+  "No calls reported a dollar amount.";
+el("inventory").textContent = "events.jsonl · SHA-256\n"+show(digest)+"\n\n"+JSON.stringify(run,null,2);
+el("final").hidden = selectedFinal == null;
+el("share").disabled = !/^[a-f0-9]{64}$/.test(digest) || !events.length;
+
+const facets = ["stage","route","model","spread"];
+const controls = [...facets,"question"].map(el);
+for (const key of facets) {
+  const values = [...new Set(events.map(row => row[key]).filter(x => x != null && x !== ""))];
+  values.sort(key === "spread" ? (a,b) => a-b : undefined);
+  const select = el(key);
+  for (const value of values) select.add(new Option(String(value),String(value)));
+  select.disabled = !values.length;
+}
+const labels = ["Matches","Excluded","Unknown"];
+let chosen = first, baseline = -1, group = 0, page = 0, groups, visible;
+const perPage = 30;
+const claims = ["KEEP","EDIT","OTHER","Unclear"];
+function claim(row) {
+  if (row.stage !== "response" || !row.ok) return null;
+  return /^\s*(KEEP|EDIT|OTHER)\b/i.exec(row.choice)?.[1].toUpperCase() || "Unclear";
+}
+for (const route of ["choice only","with reason"]) {
+  const answers = events.filter(x => x.route === route && claim(x));
+  if (!answers.length) continue;
+  el("votes").hidden = false;
+  const line = add(el("routes"),"tr","");
+  add(line,"th",route);
+  claims.forEach((label,k) => {
+    const b = button(add(line,"td",""),fmt(answers.filter(x => claim(x)===label).length),() => {
+      reset();
+      el("stage").value = "response";
+      el("route").value = route;
+      el("question").selectedIndex = k+6;
+      refresh();
+    });
+    b.setAttribute("aria-label",join([route,label,b.textContent,"responses"]));
+  });
+}
+function answer(row,i,q) {
+  const prior = events[previous[i]];
+  switch (q) {
+    case 0: return true;
+    case 1: return row.ok == null ? null : !row.ok;
+    case 2: return row.attempt == null ? null : row.attempt > 1;
+    case 3: return row.ok && row.choice && prior?.choice ? row.choice !== prior.choice : null;
+    case 4: return !outgoing[i].length;
+    case 5: return !Number.isFinite(cost(row));
+    case 10:
+    case 11: {
+      if (claim(row)!==(q===10 ? "KEEP" : "EDIT")) return false;
+      const check=wording[row.id];
+      return check?.repeats == null ? null : check.repeats===(q===10);
+    }
+    default: return row.stage == null || row.ok == null ? null : claim(row)===claims[q-6];
+  }
+}
+function classify(row,i,why) {
+  let unknown = false;
+  for (const key of facets) {
+    if (!el(key).selectedIndex) continue;
+    if (row[key] == null) {
+      why?.push(key+" unknown");
+      unknown = true;
+    } else if (String(row[key]) !== el(key).value) {
+      why?.push(key+" differs");
+      return 1;
+    }
+  }
+  const result = answer(row,i,el("question").selectedIndex);
+  if (result === false) why?.push("question answered no");
+  if (result == null) why?.push("not enough evidence to answer");
+  return result === false ? 1 : unknown || result == null ? 2 : 0;
+}
+function filter() {
+  groups = [[],[],[]];
+  for (let i=events.length-1; i>=0; i--) groups[classify(events[i],i)].push(i);
+  const tabs = el("groups");
+  tabs.replaceChildren();
+  labels.forEach((label,k) => {
+    const b = button(tabs,label+" "+fmt(groups[k].length),() => {group=k; refresh()});
+    b.setAttribute("aria-pressed",String(k===group));
+  });
+  const term = el("find").value.trim().toLowerCase();
+  visible = groups[group].filter(i => {
+    if (!term) return true;
+    const row = events[i];
+    return [row.id,row.agent,row.role,row.choice,row.reason,row.alternatives,row.error].some(
+      x => x != null && String(x).toLowerCase().includes(term));
+  });
+}
+function list() {
+  const target = el("results");
+  target.replaceChildren();
+  const start = perPage*page;
+  const slice = visible.slice(start,start+perPage);
+  const amounts = visible.map(i => cost(events[i])).filter(Number.isFinite);
+  el("counts").textContent = fmt(visible.length)+" shown · "+(amounts.length ?
+    usd(amounts.reduce((a,b) => a+b,0))+" on "+fmt(amounts.length)+" calls" : "No prices reported");
+  if (!slice.length) add(target,"p","No calls here. Try another group or clear a filter.","small");
+  for (const i of slice) {
+    const row = events[i];
+    const item = button(target,"",() => openCall(i));
+    item.setAttribute("aria-current",String(chosen===i));
+    add(item,"span",join([row.id,row.stage,row.ok===false ? "Failed" : ""]),"truncate");
+    add(item,"small",show(row.choice || row.error),"truncate");
+  }
+  el("prev").disabled = page === 0;
+  el("next").disabled = start+perPage >= visible.length;
+  el("pages").textContent = slice.length ? fmt(start+1)+"–"+fmt(start+slice.length)+" of "+fmt(visible.length) : "0 calls";
+  target.scrollTop = 0;
+  const current = target.querySelector('[aria-current="true"]');
+  if (current && current.getBoundingClientRect().bottom > target.getBoundingClientRect().bottom)
+    target.scrollTop = current.getBoundingClientRect().top-target.getBoundingClientRect().top-target.clientHeight/2;
+}
+function refresh(keep=false) {
+  filter();
+  if (!keep) chosen = visible[0] ?? -1;
+  page = Math.max(0,Math.floor(visible.indexOf(chosen)/perPage));
+  list();
+  inspect();
+}
+function openCall(i) {
+  chosen = i;
+  if (!visible.includes(i)) {
+    group = classify(events[i],i);
+    el("find").value = "";
+  }
+  refresh(true);
+  el("details").focus({preventScroll:true});
+  if (matchMedia("(max-width:800px)").matches || el("details").getBoundingClientRect().top < 0)
+    el("details").scrollIntoView();
+}
+function reading(parent,i,label) {
+  const row = events[i];
+  const box = add(parent,"div","");
+  if (label) add(box,"div",join([label,row.id]),"label");
+  add(box,"blockquote",show(row.choice || row.error));
+  add(box,"h3","Reason");
+  add(box,"p",show(row.reason));
+  add(box,"h3","Rejected alternative");
+  add(box,"p",show(row.alternatives));
+  add(box,"div",join([row.model,row.seconds == null ? "Time unknown" : row.seconds+" s",usd(cost(row))]),"small");
+  const records = add(el("records"),"div","");
+  add(records,"h3","events.jsonl · line "+(i+1)+" · "+row.id);
+  add(records,"code","Client input SHA-256\n"+show(row.input_sha256)+"\nAnswer SHA-256\n"+show(row.output_sha256)+
+    "\n\n"+JSON.stringify({agent:row.agent,stage:row.stage,route:row.route,task_sha256:row.task_sha256,
+      links:incoming[i],cli:row.cli,version:run.versions?.[row.cli],requested:row.model,
+      reported:row.reported_models,effort:row.effort,started:row.started,seconds:row.seconds,
+      usage:row.usage ?? null,extracts:row.evidence},null,2));
+}
+function branch(title,links,earlier) {
+  const side = add(el("links"),"div","");
+  add(side,"h3",title+" · "+links.length);
+  if (!links.length) add(side,"p","None recorded","small");
+  for (const {id,field} of links) {
+    const i = byId.get(id);
+    if (i == null) {
+      add(side,"p","Missing · "+id+" · "+show(field),"alert");
+      continue;
+    }
+    const b = button(side,"",() => openCall(i),"branch");
+    const row = events[i];
+    const fieldLabel = field==="review" ? "choice + reason" : show(field);
+    add(b,"strong",join([fieldLabel,row.stage]));
+    add(b,"span",id);
+    add(b,"small",show(earlier && field==="reason" ? row.reason : row.choice || row.error),"truncate");
+    if (earlier && field==="review") add(b,"small",show(row.reason),"truncate");
+  }
+}
+function inspect() {
+  const row = events[chosen];
+  el("report").replaceChildren();
+  for (const id of ["intro","decisions","path","source"]) el(id).hidden = !row;
+  for (const id of ["timeline","readings","links","records"]) el(id).replaceChildren();
+  if (!row) {
+    add(el("report"),"h2","No call selected");
+    add(el("report"),"p","Choose a group with results or reset the filters.");
+    return;
+  }
+  el("badge").textContent = join([row.stage || row.role,row.route,row.spread && "Spread "+row.spread,
+    row.attempt && "Attempt "+row.attempt,row.ok===false && "Failed"].filter(Boolean));
+  add(el("report"),"h2",row.id);
+  const check=wording[row.id];
+  if (check) add(el("report"),"p",check.eligible ?
+    check.shared+" of "+check.eligible+" new three-word phrases from the peer suggestion also appear in this response." :
+    "No new three-word phrase to compare. Reuse is unknown.","note");
+  const why = [];
+  const disposition = classify(row,chosen,why);
+  if (disposition) add(el("report"),"small",join([labels[disposition],...why]),"alert");
+  const history = agents.get(row.agent) || [];
+  if (history.length > 1) {
+    add(el("timeline"),"span","Same agent","small");
+    for (const i of history) {
+      const entry = events[i];
+      const b = button(el("timeline"),join(["L"+(i+1),entry.stage || entry.role]),() => openCall(i));
+      b.setAttribute("aria-pressed",String(chosen===i));
+    }
+  }
+  const prior = previous[chosen];
+  el("compare").textContent = row.stage==="response" ? "Compare pitch" : "Compare previous";
+  el("compare").hidden = prior == null;
+  el("compare").disabled = baseline === prior;
+  el("anchor").textContent = baseline < 0 ? "Pin to compare" : "Unpin";
+  const other = events[baseline];
+  const comparing = !!other && baseline !== chosen;
+  const info = el("difference");
+  info.hidden = !other;
+  if (other && !comparing) info.textContent = "Pinned. Open another call to compare their inputs and answers.";
+  if (comparing) {
+    const differences = [["Input","input_sha256"],["Answer","output_sha256"],["Model","model"],["Choice","choice"]];
+    info.textContent = join(differences.map(([label,key]) => label+" "+
+      ((!row[key] || !other[key]) ? "unknown" : row[key]===other[key] ? "same" : "changed")));
+    const keys = links => new Set(links.map(({id,field}) => JSON.stringify([id,field])));
+    const a = keys(incoming[baseline]), b = keys(incoming[chosen]);
+    const shared = [...a].filter(x => b.has(x)).length;
+    add(info,"div","Direct links · "+shared+" shared, "+(b.size-shared)+" added, "+(a.size-shared)+" removed");
+    reading(el("readings"),baseline,"Pinned");
+  }
+  el("readings").className = comparing ? "pair" : "";
+  reading(el("readings"),chosen,comparing ? "Selected" : "");
+  branch("Earlier inputs",incoming[chosen],true);
+  branch("Later links",outgoing[chosen],false);
+}
+function reset() {
+  controls.forEach(control => control.selectedIndex=0);
+  el("find").value = "";
+  group=0; chosen=first; baseline=-1;
+  refresh(true);
+}
+for (const control of controls) control.onchange = () => {group=0; refresh()};
+el("find").oninput = () => refresh();
+el("prev").onclick = () => {page--; list()};
+el("next").onclick = () => {page++; list()};
+el("compare").onclick = () => {baseline=previous[chosen]; inspect()};
+el("anchor").onclick = () => {baseline=baseline<0 ? chosen : -1; inspect()};
+el("mobile").onclick = () => el("index").scrollIntoView();
+el("reset").onclick = reset;
+el("final").onclick = () => openCall(selectedFinal);
+
+// Only positions travel. Never put prompts, prose, search terms or file paths in a question.
+function fragment() {
+  return ["#v1",digest,...controls.map(c => c.selectedIndex),group,chosen+1,baseline+1].join(".");
+}
+function load() {
+  reset();
+  el("warning").hidden = true;
+  if (!location.hash) return;
+  const [v,pin,...values] = location.hash.split(".");
+  const bounds = [...controls.map(c => c.length),3,events.length+1,events.length+1];
+  if (el("share").disabled || v !== "#v1" || pin !== digest || values.length !== bounds.length ||
+      values.some((s,i) => !/^\d+$/.test(s) || Number(s)>=bounds[i])) {
+    el("warning").textContent = "This question is invalid or belongs to another inventory. Showing the unfiltered file.";
+    el("warning").hidden = false;
+    return;
+  }
+  controls.forEach((control,i) => control.selectedIndex = Number(values[i]));
+  group = Number(values.at(-3));
+  chosen = Number(values.at(-2))-1;
+  baseline = Number(values.at(-1))-1;
+  if (chosen >= 0 && classify(events[chosen],chosen) !== group) {
+    reset();
+    el("warning").textContent = "The selected call does not belong to that group. Showing the unfiltered file.";
+    el("warning").hidden = false;
+    return;
+  }
+  refresh(true);
+}
+el("share").onclick = () => {
+  el("fragment").value = fragment();
+  el("feedback").textContent = "";
+  el("dialog").showModal();
+  el("fragment").select();
+};
+el("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(el("fragment").value);
+    el("feedback").textContent = "Copied";
+  } catch {
+    el("fragment").select();
+    el("feedback").textContent = "Select and copy the fragment above.";
+  }
+};
+el("close").onclick = () => el("dialog").close();
+window.addEventListener("hashchange",load);
+load();
+</script>
+</body>
+</html>
