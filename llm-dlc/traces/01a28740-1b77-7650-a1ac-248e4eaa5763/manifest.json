@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-18T03:44:15.758Z",
-  "ended": "2026-12-18T16:42:32.287Z",
-  "duration_seconds": 46697,
+  "ended": "2026-12-18T17:00:16.274Z",
+  "duration_seconds": 47761,
   "stats": {
     "turns": 24,
-    "api_calls": 4036,
-    "tool_calls": 7201,
-    "tool_errors": 102,
+    "api_calls": 4082,
+    "tool_calls": 7296,
+    "tool_errors": 106,
     "compactions": 22,
     "peak_context_tokens": 411857,
     "usage": {
-      "input_tokens": 6933160,
-      "output_tokens": 1491900,
-      "cache_read_input_tokens": 738663077,
+      "input_tokens": 6972131,
+      "output_tokens": 1502745,
+      "cache_read_input_tokens": 751424394,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3679,
-    "Bash": 3252,
+    "exec": 3725,
+    "Bash": 3301,
     "send_message": 146,
     "spawn_agent": 86,
     "followup_task": 28,
@@ -351,24 +351,24 @@
     {
       "index": 22,
       "started": "2026-12-18T16:27:48.593Z",
-      "ended": "2026-12-18T16:42:32.287Z",
+      "ended": "2026-12-18T17:00:16.274Z",
       "turns": 1,
-      "api_calls": 142,
+      "api_calls": 188,
       "usage": {
-        "input_tokens": 255777,
-        "output_tokens": 57004,
-        "cache_read_input_tokens": 24329908,
+        "input_tokens": 294748,
+        "output_tokens": 67849,
+        "cache_read_input_tokens": 37091225,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 258347
+      "peak_context_tokens": 296763
     }
   ],
   "log": {
-    "sha256": "252a64655142b626bce72cd65b7d7e214eb6fb0ad0101c710db83ce0ac30762d",
-    "bytes": 48403784,
-    "lines": 31745,
+    "sha256": "40e88d9ca84dc7c1878290471cbacdfbc1fcfd1694c443a323baffeb3942df21",
+    "bytes": 48712649,
+    "lines": 32121,
     "gzip_bytes": null,
-    "cutId": "e2d20e307b27e499f1e7b7a0e299aeb78f887cea6d3423b34768e306b7d43d8d",
+    "cutId": "60ac784e0a882a737768a72d91d84d2e02207b6d22f2fdc44c3c7ba0f0a8a054",
     "generation": 1,
     "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763"
   },
@@ -1229,6 +1229,14 @@
       "summary": "Count routes for many sources across a shared handoff",
       "body": "Reuse one search for each handoff and target in a batch. Return counts and first examples for all four route classes in the native index and the Python client. Keep source and pair batches bounded.\n\nCompared 3,158,120 source, handoff and request triples against individual partitions of the previous studio run. Grouped calls took 2.49 seconds and individual searches 4.03 seconds. A fresh seven-step journal also separated all four classes in one comparison. Changed checks passed in 3a94daa26a76405384e34be64ae0b9db.",
       "log_sha256": "252a64655142b626bce72cd65b7d7e214eb6fb0ad0101c710db83ce0ac30762d"
+    },
+    {
+      "change_id": "ttwulqpqpumqvyyxzznwovzuoonswrpp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share the Duet reader study and its controls (verification pending)",
+      "body": "Reopen 54 crews after 209 whole-book revisions. Compare question, order and repeat under forced choice, the workers’ votes, vetoes and retrievals, then carry the same selection challenge to the Java factory. Reproduce the public inventory and two review drafts locally.\n\nPrivate verification, compact comparisons and changed tests passed in this workspace. Test run 071b0f860f7f48fb9d9c3e94bd997aee. Job 20261218-165534-reconstruct-duet-judgments-and-repeated-48fb31180748 checks the reconstruction and pinned page from only committed projections.",
+      "log_sha256": "40e88d9ca84dc7c1878290471cbacdfbc1fcfd1694c443a323baffeb3942df21"
     }
   ],
   "logs": {
@@ -2192,6 +2200,15 @@
       "lines": 31745,
       "gzip_bytes": null,
       "cutId": "e2d20e307b27e499f1e7b7a0e299aeb78f887cea6d3423b34768e306b7d43d8d",
+      "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+      "generation": 1
+    },
+    "40e88d9ca84dc7c1878290471cbacdfbc1fcfd1694c443a323baffeb3942df21": {
+      "url": null,
+      "bytes": 48712649,
+      "lines": 32121,
+      "gzip_bytes": null,
+      "cutId": "60ac784e0a882a737768a72d91d84d2e02207b6d22f2fdc44c3c7ba0f0a8a054",
       "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763",
       "generation": 1
     }
