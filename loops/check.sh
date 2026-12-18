@@ -18,6 +18,12 @@ pelican=loops/pelican-swarm-benchmark
 python3 "$java/test_protection.py"
 python3 "$java/test_job_packet.py"
 python3 "$pelican/test_pelican.py"
+python3 "$pelican/test_art.py"
+python3 "$pelican/test_meter.py"
+python3 "$pelican/test_production.py"
+python3 "$pelican/test_replay.py"
+python3 "$pelican/test_panel.py"
+python3 "$pelican/test_gallery.py"
 python3 loops/test_run_review.py
 python3 loops/test_run_html.py
 python3 "$java/runs/test_java_runs.py"

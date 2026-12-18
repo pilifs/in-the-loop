@@ -2,7 +2,13 @@
 
 [Applications](loops/README.md) own domain questions and evidence.
 [Java protection](loops/java-formal-verification/README.md) compares pinned budget and attempt citations by question identity.
-[Pelican](loops/pelican-swarm-benchmark/README.md) uses the public client for cover selection and prepares a separate offline contestant packet.
+[Pelican](loops/pelican-swarm-benchmark/README.md) owns a private picture book experiment.
+Its [press](loops/pelican-swarm-benchmark/press.py) freezes the contract and book, its [studio](loops/pelican-swarm-benchmark/production.py) directs low-effort [CLI calls](loops/pelican-swarm-benchmark/providers.py), and its [packet reader](loops/pelican-swarm-benchmark/packet.py) supplies pinned local extracts.
+The [renderer](loops/pelican-swarm-benchmark/art.py) draws the screens from scene directions.
+The [replay](loops/pelican-swarm-benchmark/replay.py) checks a cover change through the public client, compares PDF bytes against a cold build and can verify retained runs without model access.
+The [pilot](loops/pelican-swarm-benchmark/pilot.py) schedules production before [blind synthetic comparisons](loops/pelican-swarm-benchmark/panel.py).
+Its [resource report](loops/pelican-swarm-benchmark/meter.py) reads measured local costs separately from the simulations of reader choices.
+The [gallery](loops/pelican-swarm-benchmark/gallery.py) links the private books and matches comparisons to their submission digests.
 Neither application registers a dispatcher or changes who publishes results.
 The [Java packet reader](loops/java-formal-verification/job_packet.py) verifies explicitly shared Git inputs and collected evidence per question under a separate manifest pin.
 A checked reconstruction cannot replace original source identity.

@@ -1,10 +1,127 @@
 # Pelican Swarm Benchmark
 
+[See the first live bicycle results](runs/bicycle.md) ·
 [Review two recorded rehearsals without installing itl](runs/README.md)
 
 Can a thousand agents make a better bedtime book than one?
 The bicycle pilot asks for an original pelican picture book for ages 4–7.
 Credit goes to [Simon Willison's bicycle prompt](https://simonwillison.net/2024/Oct/25/pelicans-on-a-bicycle/) and the [independent gallery](https://pelicanbenchmark.com/).
+
+[Produce a book](#produce-a-book) · [Compare the runs](#compare-the-runs) · [Rehearse without a model](#try-the-runner-up-cover)
+
+## Produce a book
+
+Use Linux, Python 3.11+, an [itl executable](../../engine/cli/README.md), Cairo 1.16+, librsvg 2.46+ and DejaVu Serif.
+The client in this checkout works directly. Set `ITL` to a release build if it is outside PATH.
+Run from the repository root. This preview needs no accounts, network or ZIP.
+
+```sh
+LOOP=loops/pelican-swarm-benchmark
+python3 "$LOOP/press.py" plan --profile mixed --size 1000
+```
+
+`run` spends quota through signed-in command line clients. Every invocation requests low effort.
+Use a fresh private output path outside this checkout. Keep the kit, models' answers, evaluation data and viewers local.
+The following production command assumes the operator has authorized a direct, resource-limited run with access to those accounts.
+The project’s ordinary job rules still apply to other work.
+
+```sh
+export TMPDIR="$HOME/.cache/in-the-loop/agent-tmp"
+KIT="$HOME/code/scripts/analysis/pelican-swarm-offline-kit.zip"
+OUT="$HOME/.cache/in-the-loop/pelican-demo"
+ITL="$PWD/engine/target/release/itl"
+mkdir -p -m 700 "$TMPDIR" "$OUT"
+systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=400% -- \
+  timeout 330 python3 "$LOOP/press.py" run --kit "$KIT" --itl "$ITL" --output "$OUT/mixed" \
+  --profile mixed --size 10 --workers 4 --credits 14 --deadline 300
+```
+
+Open `$OUT/mixed/viewer.html`. Turn pages with the arrows. Open a pitch to inspect its query, alternatives and earlier decisions.
+Try the runner-up cover to see the native receipt, unchanged spreads, and download link for the alternate PDF.
+The renderer keeps the title and character fixed. The separate [scripted replay](#try-the-runner-up-cover) also tests a title change.
+
+| Agents | Executives | Heads | Supervisors | Workers |
+|---:|---:|---:|---:|---:|
+| 10 | 2 | 2 | 2 | 4 |
+| 100 | 2 | 4 | 8 | 86 |
+| 1,000 | 2 | 8 | 40 | 950 |
+
+| Profile | Executives | Heads | Supervisors | Workers |
+|---|---|---|---|---|
+| claude | Fable 5.2 | Sonnet 5.5 | Sonnet 5.5 | Haiku 5.5 |
+| codex | Astra 6.3 | Sol 6.2 | Terra 6.1 | Luna 6 |
+| mixed | Astra / Fable | Sol / Sonnet | Terra / Hydrogen 4 via agy | Haiku / Luna |
+
+Mixed teams split each tier evenly. Use separate output folders for each profile.
+For the mixed exhibition set `--size 1000 --workers 24 --credits 1100 --deadline 900` and adjust the outer limits to 12G, 800% CPU and 940 seconds.
+Each worker proposes a spread. Supervisors turn groups of proposals into arcs.
+Each head writes one whole candidate. The first executive chooses among the anonymous candidates, and the second revises the winner.
+The manifest's winning line counts the team behind the selected draft, including the executives.
+The other candidates informed selection. Team membership cannot establish which words or ideas survived.
+
+The two controls take the same flags. With `--workflow solo` one logical author carries its draft explicitly into a self-revision call.
+With `--workflow portfolio` two isolated authors finish books and a blind editor selects one unchanged.
+Their calls use the executive and head tiers. Use the same credit ceiling for comparison. One practice credit covers one CLI invocation, including selection and every retry.
+The cap bounds attempts, not dollars, tokens or provider-internal retries. A failed call can have two further attempts within the cap.
+A hard client or quota error stops new calls. The deadline covers startup through submission, with up to 90 seconds per call.
+Use the outer limit for the process tree. A hard kill can leave an unfinished record.
+
+### What reaches a contestant
+
+[Issuance](issue.py) checks the pinned ZIP. [Packet preparation](packet.py) rechecks the shared Pilot 0.1 copy under the output parent and creates a fresh assignment.
+The host reads SQLite in immutable mode and supplies small extracts from five deterministic queries.
+Cache keys include the database hash, SQL and parameters. Evidence records include hits, rows, digests and byte counts.
+Use `--no-research` for a paired run withholding all extracts. The kit still supplies the common assignment.
+The photos are verified with the packet and stay out of the text-only illustration track.
+
+[Clients](providers.py) work in fresh scratch directories. They get only the round card, assigned role, applicable extracts and selected handoffs.
+Claude uses restricted mode and an empty tool list. Codex ignores user config and disables shell, apps, plugins, browser, delegation and web search.
+Antigravity uses a sandboxed text agent with tool restrictions. Reported tool calls on the streamed clients invalidate the response.
+These are client controls for a trusted demonstration with remote inference. They do not establish host network isolation.
+Keep externally scored competitions on a separately enforced metered inference boundary.
+
+### What the press keeps
+
+- `contract.json` records the roster, CLI versions, effort, source pins, packet and limits before dispatch.
+  `calls/` retains private prompts and answers. `events.jsonl` records parents, decisions, elapsed time, usage and hashes.
+- `submission/` has the anonymous 13-screen PDF, SVG sources, screen transcript, agent-directed scenes, credits and expense manifest.
+  Art is a fixed vocabulary of original vector shapes. The renderer reflows whitespace. It cannot depict every story detail.
+- `run.json` holds the manifest pin. `replay/` holds the native history, receipt, alternate PDF and separate timing ledger.
+  A cold run redraws all 13 screens and writes sources. Reuse feeds verified screens directly into assembly. The PDFs must match byte for byte.
+  These timings cover local rendering, with zero new model calls. The locks detect changes relative to trusted run records.
+- For a new generation give a new directory and `--start` number. Keep the old ledger intact.
+  `python3 "$LOOP/replay.py" --itl "$ITL" "$OUT/mixed"` checks a retained book, calls and receipt without contacting providers.
+
+## Compare the runs
+
+The panel uses fresh, blinded model calls in balanced order for complete books, covers, the alternate cover, and predicted rereading.
+Only text and scene directions reach the judges. Use the same vehicle and start, and freeze both submissions first.
+These are simulated choices. No recruitment, fulfilment, sales tracking or human voting is implemented.
+
+```sh
+# After producing a second book under $OUT/solo, this spends 6–8 additional calls.
+python3 "$LOOP/panel.py" "$OUT/mixed" "$OUT/solo" "$OUT/match" --pairs 1 --judge codex
+# Both readers below are offline.
+python3 "$LOOP/meter.py" "$OUT/mixed" "$OUT/solo" "$OUT/match" > "$OUT/resources.md"
+python3 "$LOOP/gallery.py" "$OUT/index.html" "$OUT/mixed" "$OUT/solo" "$OUT/match"
+```
+
+The keep score is 100 × (swarm selections − comparator selections) / assignments, including neither and unfinished.
+Other-cover choices and follow-ups have their own denominators. Check `results.json` and `report.md` before interpreting a comparison.
+A single pair checks the machinery. More votes on the same production cannot establish a method advantage.
+
+For the proposed pilot, preview `python3 "$LOOP/pilot.py" plan "$OUT/season" --kit "$KIT" --itl "$ITL"`.
+Replacing `plan` with `run` makes **27 books and 18 panels**, using three starts each for bicycle, ferry and scooter.
+Scooter is the third practice vehicle and is public in the source. The default ten pairs give 20 keep assignments per matchup plus separate cover and follow-up calls.
+All production precedes evaluation. `schedule.json` and `outcomes.json` retain failed and unpaired entries. Use `--size 10` or `--size 100` throughout one pilot.
+
+### Tune concurrency
+
+`--workers` bounds overlapping CLI processes independently of team size. Repeat the same profile, workflow, hardware and limits at several worker counts.
+Inspect the gallery’s activity traces and compare throughput, CPU time, peak sampled RSS, minimum available host memory, per-model p95 latency and failed calls.
+`resources.json` and `samples.jsonl` cover the driver and descendants through replay. Host load includes other work.
+RSS can double-count shared memory and miss short spikes. Token counts use each CLI's reporting conventions. Cache reads are separate from uncached input.
+Missing costs stay unknown. USD coverage identifies how many calls reported a price. Local CPU time is unpriced.
 
 ## Try the runner-up cover
 

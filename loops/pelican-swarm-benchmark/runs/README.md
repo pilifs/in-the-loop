@@ -1,5 +1,6 @@
 # Review editorial rehearsals
 
+[Live bicycle results](bicycle.md) ·
 [Keep the title](cover-only/results.md) · [Change the title](cover-and-title/results.md)
 
 What does the editor need to reopen when choosing the runner-up cover?

@@ -8,6 +8,9 @@ Choose one from the repository root. Both first steps are local and read-only.
 | [Java formal verification](java-formal-verification/README.md) | Which refutations lose support when we switch reviews? | `python3 loops/java-formal-verification/protection.py` |
 | [Pelican Swarm Benchmark](pelican-swarm-benchmark/README.md) | What needs another pass if we use the runner-up cover? | With [itl installed](../engine/cli/README.md), `PYTHONPATH=engine/python python3 loops/pelican-swarm-benchmark/studio.py` |
 
+For the live Pelican demo, [plan a publishing house](pelican-swarm-benchmark/README.md#produce-a-book) with `python3 loops/pelican-swarm-benchmark/press.py plan --size 1000`.
+Only explicit production and judging commands use model quota.
+
 ## Review a run
 
 A run is one commissioned effort within a loop. It can span several agents and attempts.
