@@ -1,0 +1,474 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261218-213316-check-the-reserve-shortlist-and-replay-5-7cedf3dd0055",
+  "title": "Check the Reserve shortlist and replay 54 worker debates offline",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m21s, peak 3.9 GiB (estimated 5m00s, 4.0 GiB); 6 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/18/20261218-213316-check-the-reserve-shortlist-and-replay-5-7cedf3dd0055.json",
+    "sha256": "d2bc5e573ed51a33e559f28d0b2dffc478c8c630a555f62ffc91181c44c9b4c8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261218-213316-check-the-reserve-shortlist-and-replay-5-7cedf3dd0055",
+      "title": "Check the Reserve shortlist and replay 54 worker debates offline",
+      "description": "Rebuild 25 public tables. Verify the history, offline page and both reviewer pins. Compare all eight manuscripts with the original pair and both private replacement routes, bound unaligned cases and repeat the same operation on Commons Pool. Cross-check the compact timeline, the two frozen predictions, late evidence, 144 replay settings and two shared questions. Exercise the incremental comparison on 1,080,000 observations copied from the same 432 drafts.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "inference",
+          "replay",
+          "discovery"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-18T21:33:16+00:00",
+        "session": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+        "run": "single-getintheloop-discovery-north-star",
+        "turn": {
+          "leg": 2,
+          "cycle": 8
+        }
+      },
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "4G",
+        "duration": "5m",
+        "memoryLimit": "6G",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "reconstruct",
+          "run": "set -eu\nd=loops/pelican-swarm-benchmark/reserve-study\no=verification/experiments/reserve\nmkdir -p \"$o\"\npython3 \"$d/rebuild.py\" \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"67986cd52405e30e7ea23ef1293bea54179a22c3829716598f9a37ce4d44fd6e  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{compact.json,history.jsonl,drafts.jsonl,policies.json,comparisons.json,discussion.json,reserve.html} > digests.txt\ncat digests.txt\necho \"21b81eacbdb043cbe9fdfafb6bbb70109c415dccdaaae5cb53a9290c581dfdde  review/reserve.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/quick.py\" --summary > \"$o/checks.txt\"\npython3 \"$d/quick.py\" 151 --why plain swap >> \"$o/checks.txt\"\npython3 \"$d/transfer.py\" >> \"$o/checks.txt\"\npython3 \"$d/challenge.py\" \"$o/review/compact.json\" > \"$o/challenge.txt\"\npython3 \"$d/repeat.py\" --batches 2500 >> \"$o/challenge.txt\"\npython3 \"$d/shortlist.py\" \"$o/review/drafts.jsonl\" >> \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/rounds.py\" >> \"$o/decisions.txt\"\npython3 \"$d/receive.py\" \"$o/review\" \"$d/question.json\" \"$d/replay.json\" > \"$o/reopened.jsonl\"\ncp \"$o/review/questions.jsonl\" \"$o/questions.jsonl\"\ncmp \"$o/questions.jsonl\" \"$o/reopened.jsonl\"",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/reserve/digests.txt",
+        "verification/experiments/reserve/summary.txt",
+        "verification/experiments/reserve/checks.txt",
+        "verification/experiments/reserve/challenge.txt",
+        "verification/experiments/reserve/decisions.txt",
+        "verification/experiments/reserve/questions.jsonl"
+      ],
+      "format": 10
+    }
+  },
+  "sourceCommit": "26e3f23754b4d56c7f5879f3a447f6b7674c5c9f",
+  "runnerRoles": {
+    "source": "26e3f23754b4d56c7f5879f3a447f6b7674c5c9f",
+    "requiredLevel": 10,
+    "capabilities": [
+      "resources.disk",
+      "submitted.turn"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "10ad159b47dd80d8ec6c503ef4eb4561d6405b7b",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "10ad159b47dd80d8ec6c503ef4eb4561d6405b7b",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-18T21:40:58+00:00",
+  "finishedAt": "2026-12-18T21:42:36+00:00",
+  "wallSeconds": 98.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2880924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "535563afcf0b4f5eb1c07cb209904589",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 81723502592
+        }
+      ]
+    },
+    "code": {
+      "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+      "commit": "10ad159b47dd80d8ec6c503ef4eb4561d6405b7b",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 4176003072,
+    "wallSeconds": 81.1,
+    "cpuSeconds": 81.0,
+    "memoryOfEstimate": 0.97,
+    "durationOfEstimate": 0.27
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/reserve-study\no=verification/experiments/reserve\nmkdir -p \"$o\"\npython3 \"$d/rebuild.py\" \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"67986cd52405e30e7ea23ef1293bea54179a22c3829716598f9a37ce4d44fd6e  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{compact.json,history.jsonl,drafts.jsonl,policies.json,comparisons.json,discussion.json,reserve.html} > digests.txt\ncat digests.txt\necho \"21b81eacbdb043cbe9fdfafb6bbb70109c415dccdaaae5cb53a9290c581dfdde  review/reserve.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/quick.py\" --summary > \"$o/checks.txt\"\npython3 \"$d/quick.py\" 151 --why plain swap >> \"$o/checks.txt\"\npython3 \"$d/transfer.py\" >> \"$o/checks.txt\"\npython3 \"$d/challenge.py\" \"$o/review/compact.json\" > \"$o/challenge.txt\"\npython3 \"$d/repeat.py\" --batches 2500 >> \"$o/challenge.txt\"\npython3 \"$d/shortlist.py\" \"$o/review/drafts.jsonl\" >> \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/rounds.py\" >> \"$o/decisions.txt\"\npython3 \"$d/receive.py\" \"$o/review\" \"$d/question.json\" \"$d/replay.json\" > \"$o/reopened.jsonl\"\ncp \"$o/review/questions.jsonl\" \"$o/questions.jsonl\"\ncmp \"$o/questions.jsonl\" \"$o/reopened.jsonl\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 80.92903879098594,
+        "truncated": false
+      },
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 81.129,
+      "cpuSeconds": 81.016,
+      "cpuThrottledSeconds": 0.01,
+      "peakMemoryBytes": 4176003072,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-reconstruct.log",
+        "lines": 9,
+        "bytes": 660,
+        "sha256": "3a017ec04ee4c6c255b4ff862ce0702470d1d2fc81bb3093f18c548a063fcb3e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "review/history.jsonl: OK",
+        "31e6bbccff4482eec42be69acbfbf9b572d91d84531fcf7d6610bd99d33f4f34  review/compact.json",
+        "67986cd52405e30e7ea23ef1293bea54179a22c3829716598f9a37ce4d44fd6e  review/history.jsonl",
+        "10ed572f8b340588cdab667f6f97ec1607fbd8e12ba6d3561c9f57684a358374  review/drafts.jsonl",
+        "b526417ba940ab620b8825057676fcd7e284e9dd2b3bbb6578fae32b743c4d16  review/policies.json",
+        "b92343fd4928d1bc0f9c6cca90ffe667f3e966f56e0b0f5dfdaa54b8fa1de54b  review/comparisons.json",
+        "cc3bf5817bb93c80ad384ec3ca2c3684d8063891a358f8f78952d792d869fe4e  review/discussion.json",
+        "21b81eacbdb043cbe9fdfafb6bbb70109c415dccdaaae5cb53a9290c581dfdde  review/reserve.html",
+        "review/reserve.html: OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/reserve/digests.txt",
+      "change": "added",
+      "bytes": 611,
+      "sha256": "48367f70e31a4e4722e858a394a4f3356061f0554ef793f41e839f4c24e6cf3e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/reserve/summary.txt",
+      "change": "added",
+      "bytes": 2291,
+      "sha256": "d41f38ebbf3b76514d035766a83fd4cf25b718ec08cb339416eb22cc25ef61ea",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/reserve/checks.txt",
+      "change": "added",
+      "bytes": 2512,
+      "sha256": "88c3bfe4fe1c23b0dbc089bf263846ae097e28f2f005a61238abbdb2da0ecaf5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/reserve/challenge.txt",
+      "change": "added",
+      "bytes": 2797,
+      "sha256": "f0e4ccf4700474e23e6995953c62e970346b2924da30c26fbf5785755a2fb32d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/reserve/decisions.txt",
+      "change": "added",
+      "bytes": 7009,
+      "sha256": "0e15a1e1a2544b209a424c3ae460a2f1b31fc7684d6a3b1571a8aaa9816c7d64",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/reserve/questions.jsonl",
+      "change": "added",
+      "bytes": 223792,
+      "sha256": "b0b55cf41e9f695bc0af8a3d3be1f03fb7073f3c88c7b5a72f1ee91dbc157c2d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-18T22:13:00+00:00",
+    "applied": [
+      "verification/experiments/reserve/digests.txt",
+      "verification/experiments/reserve/summary.txt",
+      "verification/experiments/reserve/checks.txt",
+      "verification/experiments/reserve/challenge.txt",
+      "verification/experiments/reserve/decisions.txt",
+      "verification/experiments/reserve/questions.jsonl"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "55309cf0e99130f9dbb90db8c57d17f1c4453c35bfd55d85e412ff71dd585694",
+    "disk": {
+      "resultBytes": 274432,
+      "retainedBytes": 4589420544
+    }
+  },
+  "attempt": {
+    "id": "20261218-213316-check-the-reserve-shortlist-and-replay-5-7cedf3dd0055.001.c74c02",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261218-213316-check-the-reserve-shortlist-and-replay-5-7cedf3dd0055/001-c74c02",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 16.5,
+  "declared": [
+    {
+      "path": "verification/experiments/reserve/digests.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-213316-check-the-reserve-shortlist-and-replay-5-7cedf3dd0055.001.c74c02"
+    },
+    {
+      "path": "verification/experiments/reserve/summary.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-213316-check-the-reserve-shortlist-and-replay-5-7cedf3dd0055.001.c74c02"
+    },
+    {
+      "path": "verification/experiments/reserve/checks.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-213316-check-the-reserve-shortlist-and-replay-5-7cedf3dd0055.001.c74c02"
+    },
+    {
+      "path": "verification/experiments/reserve/challenge.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-213316-check-the-reserve-shortlist-and-replay-5-7cedf3dd0055.001.c74c02"
+    },
+    {
+      "path": "verification/experiments/reserve/decisions.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-213316-check-the-reserve-shortlist-and-replay-5-7cedf3dd0055.001.c74c02"
+    },
+    {
+      "path": "verification/experiments/reserve/questions.jsonl",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-213316-check-the-reserve-shortlist-and-replay-5-7cedf3dd0055.001.c74c02"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 462.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 98.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 81.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 81.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 81.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-18T21:33:16+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-18T21:40:56+00:00",
+      "admittedAt": "2026-12-18T21:40:58+00:00",
+      "startedAt": "2026-12-18T21:40:58+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 462.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261218T214236Z-4396305004ac1618",
+      "outputs": "20261218T214236Z-481918d9d2f8251a",
+      "diff": "20261218T214236Z-521464fab4681f8b"
+    }
+  },
+  "storage": {
+    "allocation": "20261218-213316-check-the-reserve-shortlist-and-replay-5-7cedf3dd0055.001.c74c02",
+    "generation": "989804d69ca57363d3fe5f58794449f2",
+    "access": "ordinary",
+    "review": {
+      "members": 132,
+      "bytes": 769545974,
+      "allocation": "6c9ed41da65aa19caad4683ad091121a",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 66028630016,
+    "peakBytes": 4589400064,
+    "endBytes": 4589400064,
+    "retainedBytes": 4589400064,
+    "samples": 8,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4589379584,
+        "bytes": 4589379584,
+        "inodes": 142927
+      }
+    }
+  }
+}
