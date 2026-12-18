@@ -9,7 +9,11 @@ retrieves one shortest dependency path to a reached observation under the same c
 A routes query returns a shared tree of such paths to many targets in one traversal.
 The [origins comparison](engine/python/inference.md#which-inputs-differ) follows recorded dependencies backward through external results, stopping at missing, opaque or explicitly held inputs.
 It separates inputs unique to either action from shared inputs and keeps one shortest route per side.
-The journal comparison summarizes those groups and treats each pick as a single observation.
+A [handoff query](engine/python/inference.md#could-this-information-also-arrive-another-way)
+separates paths through one representation from paths that avoid it. An input can reach a target both ways.
+The journal comparison reports one example of a shared source arriving in different roles or
+by different first hops when at least one route is direct. Picks count as single observations.
+Conversation predecessors retain any additional independent use in the Python projection.
 The [Python inference reader](engine/python/inference.md), installed with `itl python --inference DIR`,
 checks spans and references, projects journal records, and binds versioned field queries and paths to an
 explicit inventory. Paired comparisons retain exclusions, missing values and ambiguous joins alongside

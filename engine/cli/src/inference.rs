@@ -14,6 +14,7 @@ enum Query {
     Plan { head: u32, edits: Vec<u32>, hold: Vec<u32> },
     Explain { head: u32, edits: Vec<u32>, hold: Vec<u32>, target: u32 },
     Routes { head: u32, edits: Vec<u32>, hold: Vec<u32>, targets: Vec<u32> },
+    Via { head: u32, target: u32, handoff: u32, hold: Vec<u32> },
     Origins { head: u32, left: u32, right: u32, hold: Vec<u32> },
 }
 
@@ -46,6 +47,8 @@ fn stream(mut input: impl BufRead, mut output: impl Write) -> Result<()> {
             }
             Query::Routes { head, edits, hold, targets } =>
                 serde_json::to_writer(&mut output, &index.routes(head, &edits, &hold, &targets)?)?,
+            Query::Via { head, target, handoff, hold } =>
+                serde_json::to_writer(&mut output, &index.via(head, target, handoff, &hold)?)?,
             Query::Origins { head, left, right, hold } =>
                 serde_json::to_writer(&mut output, &index.origins(head, left, right, &hold)?)?,
         }
@@ -73,15 +76,41 @@ fn show_origins(workflow: &Workflow, left: usize, right: usize) -> Result<()> {
     let origins = index.origins(index.head(), left as u32, right as u32, &[])?;
     let mut counts = [0usize; 3];
     let mut example = [None; 3];
+    // Show one concrete difference in how a shared source arrived.
+    // Prefer a direct change of role over a change involving an intermediary.
+    let roles = [left, right].map(|i| {
+        let step = &workflow.steps[i];
+        let mut map = HashMap::new();
+        for &id in &step.context { map.insert(id, vec![step.context_role(id)]); }
+        for &id in &step.inputs { map.entry(id).or_default().push("file"); }
+        map
+    });
+    let mut witness = None;
     for (id, a, b) in origins.inputs {
         let group = if a.is_none() { 1 } else if b.is_none() { 0 } else { 2 };
         counts[group] += 1;
-        example[group] = Some(workflow.steps[id as usize].invocation);
+        let source = workflow.steps[id as usize].invocation;
+        example[group] = Some(source);
+        if let (Some(a), Some(b)) = (a, b) {
+            let route = |next: u32, side: usize| match roles[side].get(&source) {
+                Some(names) => names.join(" and "),
+                None => format!("via {}", workflow.steps[next as usize].invocation),
+            };
+            if a as usize != left && b as usize != right { continue; }
+            let direct = a as usize == left && b as usize == right;
+            if !direct && matches!(witness, Some((true, _, _))) { continue; }
+            let pair = (route(a, 0), route(b, 1));
+            if pair.0 != pair.1 { witness = Some((direct, source, pair)); }
+        }
     }
     println!("Declared dependencies, including earlier steps");
     for (i, label) in ["First only", "Second only", "Both"].iter().enumerate() {
         let latest = example[i].map(|id| format!(" · latest {id}")).unwrap_or_default();
         println!("  {label} · {}{latest}", counts[i]);
+    }
+    if let Some((_, id, (a, b))) = witness {
+        println!("One shared input took different routes · {id}");
+        println!("  First · {a}\n  Second · {b}");
     }
     if !origins.stops.is_empty() {
         println!("Incomplete records where tracing stopped · {}", origins.stops.len());
@@ -151,9 +180,12 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     let (a, b) = (&rows[left], &rows[right]);
     println!("What changed between these attempts?\n{} → {}\nJournal {head}", a["id"], b["id"]);
     for (key, label) in [("client","Client"), ("base","Starting commit"), ("instructions","Instruction bytes"),
-        ("session","Local session"), ("context","Declared context"), ("files","Declared file producers"),
+        ("session","Local session"), ("context","Declared context"),
+        ("conversation","Conversation predecessor"), ("files","Declared file producers"),
         ("experiment","Experiment plan"), ("output","Output bytes"), ("outcome","Process outcome")] {
         match (&a[key], &b[key]) {
+            (Value::Null, Value::Null) if key == "conversation" => (),
+            (x, y) if key == "conversation" && x != y => println!("  {label} · changed  {x} → {y}"),
             (Value::Null, _) | (_, Value::Null) => println!("  {label} · unknown"),
             (x, y) if x == y => println!("  {label} · same"),
             (x, y) => println!("  {label} · changed  {x} → {y}"),

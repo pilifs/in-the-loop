@@ -955,3 +955,32 @@ fn routes_share_prefixes_and_leave_unrelated_observations_out() {
     assert!(index.routes(4101, &[0], &[4100], &[]).is_err());
     assert!(index.routes(4099, &[0], &[], &targets).is_err());
 }
+
+#[test]
+fn handoff_separates_shared_origins_from_paths_around_it() {
+    use itl_engine::inference::{Boundary::*, Lineage, Origins};
+    let mut index = Lineage::default();
+    for (mode, links) in [
+        (External, vec![]), (Gap, vec![]), (Opaque, vec![0]), (External, vec![0, 1, 2]),
+        (Derived, vec![0, 2]), (Derived, vec![3]), (External, vec![5, 4, 0, 5]),
+    ] {
+        index.append(mode, &links).unwrap();
+    }
+    let before = index.via(7, 6, 3, &[]).unwrap();
+    assert_eq!(before, Origins {
+        inputs: vec![(0,Some(6),Some(3)), (1,None,Some(3)), (2,Some(4),Some(3)),
+                     (3,Some(5),None), (4,Some(6),None), (5,Some(6),None)],
+        stops: vec![(1,Gap),(2,Opaque)], held: vec![],
+    });
+    // The only way through 3 is cut. Neither 3 nor its hidden gap should appear.
+    let cut = index.via(7, 6, 3, &[5]).unwrap();
+    assert_eq!(cut.inputs, [(0,Some(6),None),(2,Some(4),None),(4,Some(6),None),(5,Some(6),None)]);
+    assert_eq!(cut.held, [5]);
+    assert_eq!(cut.stops, [(2,Opaque)]);
+    assert_eq!(index.via(7, 6, 2, &[]).unwrap().inputs[0], (0,Some(6),None));
+    assert!(index.via(7, 6, 6, &[]).is_err());
+    assert!(index.via(7, 6, 3, &[3]).is_err());
+    assert!(index.via(6, 5, 6, &[]).is_err());
+    index.append(Derived, &[6]).unwrap();
+    assert_eq!(index.via(7, 6, 3, &[]).unwrap(), before);
+}

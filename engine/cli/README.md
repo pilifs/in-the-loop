@@ -38,6 +38,17 @@ The first attempt used the measurements directly. The second used the first atte
 draft, which explains why that draft also appears under **Second only**. The counts include
 earlier steps reached through declared dependencies. Each step counts once per group.
 The summary gives the latest ID in journal order for each nonempty group.
+If a shared source arrived directly on one side and through an intermediate step
+on the other, the summary can show the first hop from that source. It gives priority
+to a direct role change, such as a file becoming declared context. To see that example
+with **three shared inputs and no unique ones**, try
+
+```sh
+itl inference --offline my-first-run/history 00000000000000000000000000000006 0000000000000000000000000000000a
+```
+
+The same draft (03) appears as a file and as context. A conversation predecessor
+can also be a separate declared dependency, shown as `conversation+uses`.
 Tracing stops at a capture gap and treats a pick as one input.
 Use the [origins comparison](../python/inference.md#which-inputs-differ) for all the IDs and paths.
 
@@ -86,6 +97,13 @@ Each triple gives an input and its next step toward the left and right targets.
 A null means no such path. The search can follow an external result to its recorded
 inputs. It stops at opaque and missing records, listed as ID and boundary in `stops`,
 and at deliberate cuts, listed by ID in `held`.
+
+To split the paths to 2 around step 1, send
+`{"via":{"head":3,"target":2,"handoff":1,"hold":[]}}`.
+The reply is `{"inputs":[[0,null,1],[1,2,null]],"stops":[],"held":[]}`.
+The first hop column leads to the target without crossing the handoff.
+The second leads to the handoff. At the handoff itself follow the first column.
+See [the two-route example](../python/inference.md#could-this-information-also-arrive-another-way).
 
 Keep one process open for multiple queries. Send one JSON object per line, up to 16 MiB.
 Each append row gives a boundary (`derived`, `external`, `opaque` or `gap`) and earlier parent IDs.

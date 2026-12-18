@@ -34,6 +34,22 @@ def draft(h):
 
 
 class Inference(unittest.TestCase):
+    def test_local_conversation_and_independent_reuse_keep_each_basis(self):
+        def step(key, **extra):
+            row = dict(id=key, context=[], files=[], outcome=None, gap=False)
+            row.update(extra)
+            return row
+        def follows(key, both):
+            return step(key, context=["a"], conversation=dict(previous="a", also_used=both))
+        raw = encode(dict(schema="itl-inference-local/v1", revision="first", opaque=0,
+                          records=[step("a"), follows("b", False), follows("c", True)]))
+        with patch("subprocess.check_output", return_value=raw):
+            h = Ledger.local()
+        self.assertEqual(h["b"]["links"], [["uses", "a", "conversation predecessor"]])
+        self.assertEqual(h["c"]["links"], h["b"]["links"] + [["uses", "a", "declared context"]])
+        with self.assertRaises(ValueError):
+            h.native().via("c", "c")
+
     def test_origin_comparison_preserves_cut_and_reached_source_identity(self):
         h = Ledger()
         h.add("rule", "source", "first")

@@ -54,6 +54,14 @@ with h.native() as engine:
     assert origins["toward_left"] == {"document":"memory", "memory":"decision"}
     assert origins["toward_right"] == {"document":"other"}
     assert engine.origins("decision", "other", hold=["memory"])["right_only"] == ["document"]
+    split = engine.via("other", "memory")
+    assert not split["reached"] and split["bypass_only"] == ["document"]
+    h.add("later", "request", "fixture", links=[("uses","memory","link"), ("uses","other","quote")])
+    via = engine.via("later", "memory")
+    assert via["reached"] and via["both"] == ["document"]
+    assert via["toward_handoff"] == {"document":"memory"}
+    assert via["toward_target"] == {"memory":"later", "other":"later", "document":"other"}
+    assert engine.via("later", "memory", hold=["other"])["through_only"] == ["document"]
 with h.history(["decision"]) as graph:
     assert graph.fork(["document"]).verify().status("decision") == "reopened"
 with History([Node("test"), Node("prompt")],

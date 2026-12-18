@@ -124,13 +124,31 @@ impl Lineage {
         let roots = [left, right];
         let unique = if left == right { &roots[..1] } else { &roots[..] };
         let (_, fixed) = self.inputs(head, unique, hold)?;
+        Ok(self.ancestry(unique, &fixed, None, VecDeque::from([(left, 0), (right, 1)])))
+    }
+
+    /// Partition one target's ancestry around a handoff. The first hop
+    /// column leads to the target without crossing the handoff, the
+    /// second leads to the handoff. If reached, the handoff itself has
+    /// a first-column hop. A common source can have both witnesses.
+    pub fn via(&self, head: u32, target: u32, handoff: u32, hold: &[u32])
+        -> Result<Origins, &'static str>
+    {
+        let (_, fixed) = self.inputs(head, &[target, handoff], hold)?;
+        Ok(self.ancestry(&[target], &fixed, Some(handoff), VecDeque::from([(target, 0)])))
+    }
+
+    fn ancestry(&self, roots: &[u32], fixed: &HashSet<u32>, handoff: Option<u32>,
+                mut queue: VecDeque<(u32, usize)>) -> Origins {
         let mut next = HashMap::new();
-        let mut queue = VecDeque::from([(left, 0), (right, 1)]);
         while let Some((node, side)) = queue.pop_front() {
             let i = node as usize;
             if matches!(self.modes[i], Boundary::Opaque | Boundary::Gap) || fixed.contains(&node) {
                 continue;
             }
+            // Switch columns only when we actually reach the handoff.
+            // No path can cross it twice in observation order.
+            let side = if Some(node) == handoff { 1 } else { side };
             let start = if i == 0 { 0 } else { self.ends[i - 1] as usize };
             for &parent in &self.parents[start..self.ends[i] as usize] {
                 let hops = next.entry(parent).or_insert([None, None]);
@@ -143,7 +161,7 @@ impl Lineage {
         let inputs = next.into_iter().map(|(id, [a, b])| (id, a, b)).collect();
         let mut result = Origins { inputs, ..Origins::default() };
         result.inputs.sort_unstable_by_key(|r| r.0);
-        for id in result.inputs.iter().map(|r| r.0).chain(roots) {
+        for id in result.inputs.iter().map(|r| r.0).chain(roots.iter().copied()) {
             let mode = self.modes[id as usize];
             if fixed.contains(&id) {
                 result.held.push(id);
@@ -154,7 +172,7 @@ impl Lineage {
         // A target may also occur in the input list or be named twice.
         result.stops.sort_unstable_by_key(|r| r.0);
         result.stops.dedup();
-        Ok(result)
+        result
     }
 
     /// Treat the edits as supplied replacements. Follow each path only to

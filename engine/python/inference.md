@@ -51,6 +51,32 @@ a path, including at a target. To treat a summary or other input as fixed, pass
 They exclude targets and gaps. The `stops` map names reached boundaries, including held IDs.
 Anything beyond such a stop can still appear through another route.
 
+## Could this information also arrive another way?
+
+Suppose you remove the editing session (02) from the audit's handoff. Could the
+measurements (01) still reach the audit (04)? From the demo inventory, run
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" --via \
+  00000000000000000000000000000004 00000000000000000000000000000002
+```
+
+Yes. The measurements appear in `both`. Follow `toward_handoff` from 01 to 02,
+then `toward_target` from 02 to 04. Follow `toward_target` directly from 01
+and you get 01 → 03 → 04, through the draft. The same audit can depend on
+02 indirectly through 03 as well. The second route tells you that removing
+one handoff alone need not isolate a worker from a particular source.
+
+Call `index.via(target, handoff, hold=[])` for this partition in Python.
+`through_only` lists inputs whose recorded paths to the target all pass through
+the handoff. `bypass_only` lists inputs whose paths all avoid it. The two named
+records are distinct and excluded from these lists and from `both`. An unreachable
+handoff gives `reached=false` and contributes no ancestry. A reached opaque or
+missing handoff has a path to the target but exposes no sources. The same holds,
+boundaries and tie breaking apply as for origins. Check the direct links at each
+hop for the basis. A path through a selection rule may explain dispatch alone.
+The graph cannot tell you what a worker would reconstruct with different inputs.
+
 ## Ask a different question
 
 An application can append observations while a search is open. The reader validates each reference against

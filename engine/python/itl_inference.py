@@ -161,7 +161,14 @@ class Ledger:
                 links = [("references", x, "candidate start only") for x in step["context"]]
                 result.add(key, "choice", source, facts=step, links=links)
                 continue
-            links = [("uses", x, "declared context") for x in step["context"]]
+            links = []
+            conversation = step.get("conversation")
+            for parent in step["context"]:
+                if conversation and conversation["previous"] == parent:
+                    links.append(("uses", parent, "conversation predecessor"))
+                    if not conversation["also_used"]:
+                        continue
+                links.append(("uses", parent, "declared context"))
             links += [("uses", x, "declared file") for x in step["files"]]
             gaps = dict(request="wrapper only", model="provider unobserved")
             if step["outcome"] is None:
@@ -557,14 +564,24 @@ class Native:
 
     def origins(self, left, right, *, hold=()):
         """Compare recorded dependencies. A next hop names the observation containing the link."""
+        return self._ancestry(left, right, list(hold), False)
+
+    def via(self, target, handoff, *, hold=()):
+        """Find upstream inputs that also have a route around a particular handoff."""
+        require(target != handoff, "expected a different handoff")
+        return self._ancestry(target, handoff, list(hold), True)
+
+    def _ancestry(self, left, right, hold, split):
         ledger = self.ledger
-        hold = list(hold)
         require(len(set(hold)) == len(hold) and not {left, right}.intersection(hold)
                 and all(ledger[k]["mode"] != "gap" for k in hold), "invalid held inputs")
         self._sync()
-        query = dict(head=self.through, left=ledger._slots[left], right=ledger._slots[right],
-                     hold=[ledger._slots[k] for k in hold])
-        response = self._send(dict(origins=query))
+        query = dict(head=self.through, hold=[ledger._slots[k] for k in hold])
+        a, b = ledger._slots[left], ledger._slots[right]
+        if split:
+            response = self._send(dict(via=dict(query, target=a, handoff=b)))
+        else:
+            response = self._send(dict(origins=dict(query, left=a, right=b)))
         ids = ledger._ids
         left_only, right_only, shared = [], [], []
         toward_left, toward_right = {}, {}
@@ -574,10 +591,16 @@ class Native:
                 toward_left[key] = ids[a]
             if b is not None:
                 toward_right[key] = ids[b]
+            if split and key == right:
+                continue
             group = right_only if a is None else left_only if b is None else shared
             group.append(key)
         stops = {ids[i]: mode for i, mode in response["stops"]}
         stops.update((ids[i], "held") for i in response["held"])
+        if split:
+            return dict(revision=ledger.revision, target=left, handoff=right, hold=hold,
+                        reached=right in toward_left, bypass_only=left_only, through_only=right_only,
+                        both=shared, toward_target=toward_left, toward_handoff=toward_right, stops=stops)
         return dict(revision=ledger.revision, left=left, right=right, hold=hold,
                     left_only=left_only, right_only=right_only, shared=shared,
                     toward_left=toward_left, toward_right=toward_right, stops=stops)
@@ -630,6 +653,8 @@ def main():
     group.add_argument("--compare", nargs=2, metavar=("FROM", "TO"))
     group.add_argument("--origins", nargs=2, metavar=("LEFT", "RIGHT"),
                        help="compare recorded dependencies and trace them to either decision")
+    group.add_argument("--via", nargs=2, metavar=("TARGET", "HANDOFF"),
+                       help="which sources reach a decision through this handoff or by another path?")
     group.add_argument("--pairs", metavar="JSON", help="match two conditions on explicit case fields")
     group.add_argument("--search", nargs=4, metavar=("KIND", "FIELD", "OP", "JSON"))
     group.add_argument("--edit", nargs="+", metavar="ID")
@@ -650,8 +675,8 @@ def main():
     args = parser.parse_args()
     if args.directions and args.pairs is None:
         parser.error("--directions needs --pairs")
-    if args.hold and not (args.edit or args.origins):
-        parser.error("--hold needs --edit or --origins")
+    if args.hold and not (args.edit or args.origins or args.via):
+        parser.error("--hold needs --edit, --origins or --via")
     if (args.explain is not None or args.routes) and not args.edit or (args.offline or args.at) and not args.local:
         parser.error("--routes and --explain need --edit, --at and --offline need --local")
     if args.local:
@@ -671,6 +696,9 @@ def main():
     elif args.origins:
         with ledger.native(args.binary) as index:
             result = index.origins(*args.origins, hold=args.hold)
+    elif args.via:
+        with ledger.native(args.binary) as index:
+            result = index.via(*args.via, hold=args.hold)
     elif args.pairs is not None:
         question = decode(args.pairs)
         result = ledger.watch_pairs(**question).directions() if args.directions else ledger.pairs(**question)
