@@ -105,7 +105,7 @@ def _handoffs(event, previous, *, extra_fields=()):
     return ["field/" + x["id"] + "/" + x["field"] for x in links], retries
 
 
-def _prompt(h, event, card, start, values, inputs, raw):
+def _prompt(h, event, card, start, values, inputs, raw, *, assignment="assignment"):
     """Verify the entire suffix. Matching a phrase somewhere in the task would be ambiguous."""
     import production
 
@@ -132,7 +132,7 @@ def _prompt(h, event, card, start, values, inputs, raw):
     stop = len(raw) - len(suffix)
     require(stop >= len(prefix) and raw.startswith(prefix) and raw.endswith(suffix) and
             pin(raw[len(prefix):stop]) == event["task_sha256"], "prepared prompt differs from handoffs")
-    links = [("uses", "assignment", "exact bytes after studio rules")]
+    links = [("uses", assignment, "exact bytes after studio rules")]
     for item in spans:
         item["offset"] += stop
         links.append(("from", item["id"], "checked JSON at byte " + str(item["offset"])))
