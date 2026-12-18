@@ -829,6 +829,61 @@ class Matched(_Comparison):
         require(left is not None and right is not None and encode(left) != encode(right),
                 "expected distinct conditions")
         self._sides = {encode(left): "left", encode(right): "right"}
+        self._target = self._bounds = None
+
+    def _state(self, rows):
+        if not rows:
+            return "absent"
+        if len(rows) > 1:
+            return "duplicate"
+        if "gap" in rows[0]:
+            return "gap"
+        return "match" if encode(rows[0]["value"]) == self._target else "other"
+
+    def _index_bound(self, key, pair, delta):
+        cell = self._state(pair["left"]), self._state(pair["right"])
+        if delta > 0:
+            self._bounds.setdefault(cell, OrderedDict())[key] = None
+        else:
+            del self._bounds[cell][key]
+            if not self._bounds[cell]:
+                del self._bounds[cell]
+
+    def _adjust(self, key, pair, delta):
+        super()._adjust(key, pair, delta)
+        if self._bounds is not None:
+            self._index_bound(key, pair, delta)
+
+    def bounds(self, value):
+        """Right minus left matches, allowing each unresolved side either outcome."""
+        require(value is not None, "expected a non-null comparison value")
+        target = encode(value)
+        if target != self._target:
+            self._target, self._bounds = target, {}
+            # Reconstruct the order in which each pair was last updated.
+            # A late duplicate can disqualify a previously cited example.
+            def last(item):
+                pair = item[1]
+                return max(self._ledger._slots[pair[s][-1]["id"]] for s in ("left", "right") if pair[s])
+
+            for key, pair in sorted(self._groups.items(), key=last):
+                self._index_bound(key, pair, 1)
+        result = self.summary()
+        cells = []
+        complete = left = right = low = high = 0
+        for (a, b), bucket in sorted(self._bounds.items()):
+            n = len(bucket)
+            cells.append(dict(left=a, right=b, cases=n, example=decode(next(iter(bucket)))))
+            # To minimize, count all uncertain left slots and no uncertain
+            # right slots. Reverse the assignments for the maximum.
+            low += n * ((b == "match") - (a != "other"))
+            high += n * ((b != "other") - (a == "match"))
+            if a in ("match", "other") and b in ("match", "other"):
+                complete += n
+                left += n * (a == "match")
+                right += n * (b == "match")
+        return dict(result, value=decode(target), cells=cells, low=low, high=high,
+                    complete=dict(cases=complete, left=left, right=right, net=right-left))
 
     @staticmethod
     def _new(case):
@@ -1809,6 +1864,8 @@ def main():
                          help="group --patterns cases by missing, measured, unmeasured or duplicate slots")
     summary.add_argument("--strata", metavar="FIELD",
                          help="split --pairs or --patterns by a shared field after matching")
+    summary.add_argument("--bounds", metavar="JSON",
+                         help="bound right minus left matches for a value in --pairs")
     summary.add_argument("--directions", action="store_true", help="count matched values with --pairs or --patterns")
     paths = parser.add_mutually_exclusive_group()
     paths.add_argument("--explain", metavar="TARGET", help="one shortest refresh path from --edit")
@@ -1842,6 +1899,8 @@ def main():
         parser.error("--coverage needs --patterns")
     if args.strata is not None and (not args.strata or (args.pairs is None and args.patterns is None)):
         parser.error("--strata FIELD needs --pairs or --patterns")
+    if args.bounds is not None and args.pairs is None:
+        parser.error("--bounds needs --pairs")
     if args.directions and args.pairs is None and args.patterns is None:
         parser.error("--directions needs --pairs or --patterns")
     if args.hold and not (args.edit or args.origins or args.via or args.bypass or args.frontier or args.consumers):
@@ -1919,6 +1978,8 @@ def _inspect(args, ledger):
     elif args.repeats is not None:
         watch = ledger.watch_repeats(**decode(args.repeats))
         result = watch.summary() if args.counts else watch.answer()
+    elif args.bounds is not None:
+        result = ledger.watch_pairs(**decode(args.pairs)).bounds(decode(args.bounds))
     elif args.strata is not None:
         if args.patterns is not None:
             watch = ledger.watch_patterns(**decode(args.patterns))

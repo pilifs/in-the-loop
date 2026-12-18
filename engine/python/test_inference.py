@@ -1209,6 +1209,70 @@ class Inference(unittest.TestCase):
                 main()
             self.assertEqual(json.loads(stdout.getvalue()), h.watch_patterns(**q).directions())
 
+    def test_pair_bounds_hold_known_sides_fixed_and_retract_late_duplicates(self):
+        h = Ledger()
+        q = dict(kind="visit", by=["item"], arm="arm", left="a", right="b", measure="read")
+        watch = h.watch_pairs(**q)
+
+        def add(item, arm, value):
+            h.add(str(len(h)), "visit", "source", facts=dict(item=item, arm=arm, read=value))
+
+        self.assertEqual(watch.bounds(False)["cells"], [])
+        add(0, "a", False)
+        add(1, "a", 0)
+        add(2, "b", False)
+        add(3, "a", None)
+        add(3, "b", None)
+        add(4, "a", 0)
+        add(4, "b", False)
+        add(None, "a", False)
+        add(6, "c", False)
+        before = watch.bounds(False)
+        self.assertEqual((before["unknown"], before["excluded"]), (1, 1))
+        self.assertEqual(before["complete"], dict(cases=1, left=0, right=1, net=1))
+        self.assertEqual((before["low"], before["high"]), (-1, 4))
+        frozen = encode(before)
+        add(1, "b", False)
+        after = watch.bounds(False)
+        self.assertEqual(after["complete"], dict(cases=2, left=0, right=2, net=2))
+        self.assertIn(dict(left="other", right="match", cases=2, example=dict(item=4)), after["cells"])
+        for item, arm in ((4, "b"), (4, "b"), (2, "a"), (1, "a")):
+            add(item, arm, False)
+            self.assertEqual(encode(watch.bounds(False)), encode(h.watch_pairs(**q).bounds(False)))
+        late = watch.bounds(False)
+        self.assertEqual(late["complete"], dict(cases=1, left=1, right=1, net=0))
+        self.assertEqual((late["low"], late["high"]), (-2, 3))
+        self.assertIn(dict(left="other", right="duplicate", cases=1, example=dict(item=4)), late["cells"])
+        self.assertEqual(len(watch.case({"item": 4})["right"]), 3)
+        self.assertEqual(encode(before), frozen)
+        with self.assertRaises(ValueError):
+            watch.bounds(None)
+
+    def test_pair_bounds_use_typed_values_and_identical_examples_on_a_warm_watch(self):
+        h = Ledger()
+        q = dict(kind="visit", by=["item"], arm="arm", left="a", right="b", measure="read")
+        w = h.watch_pairs(**q)
+        for i, (item, arm, value) in enumerate([
+                (0, "a", 0), (1, "b", {"s": False}), (1, "a", {"s": 0}), (0, "b", {"s": False})]):
+            h.add(str(i), "visit", "source", facts=dict(item=item, arm=arm, read=value))
+        w.directions()
+        for target in ({"s": False}, {"s": 0}, 0, False):
+            result = w.bounds(target)
+            self.assertEqual(encode(result), encode(h.watch_pairs(**q).bounds(target)))
+        result = w.bounds({"s": False})
+        self.assertEqual((result["low"], result["high"]), (2, 2))
+        self.assertEqual(result["cells"], [dict(left="other", right="match", cases=2, example=dict(item=1))])
+        result["cells"][0]["example"]["item"] = 9
+        result["value"]["s"] = 0
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"history"
+            path.write_bytes(h.export())
+            args = ["reader", str(path), "--pin", h.revision, "--pairs", encode(q).decode(),
+                    "--bounds", '{"s":false}', "--spool", folder]
+            with patch("sys.argv", args), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(encode(json.loads(out.getvalue())), encode(w.bounds({"s": False})))
+
     def test_directions_keep_typed_values_and_retract_an_ambiguous_pair(self):
         h = Ledger()
         def add(i, side, value):

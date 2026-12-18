@@ -749,6 +749,50 @@ for a short answer. A measure with unique values can produce one row per case.
 the selected measurements and IDs in memory. For independent shards, use complete cases per
 shard or reconcile by full case identity before counting.
 
+### Could missing observations reverse the comparison?
+
+Choose an outcome and count its occurrences on the right minus the
+left. For the [Pool status study](../../loops/java-formal-verification/pool-status.md),
+compare requests for `replay` under two menus. Run from the repository
+root with a new history file.
+
+```sh
+python3 loops/java-formal-verification/pool_status.py --history pool.jsonl
+python3 engine/python/itl_inference.py pool.jsonl \
+  --pin ec5b62aeee299777da7488249c9c17e43c3fb11c646e1433ef6a585dfe2646ae \
+  --pairs '{"kind":"lookup","by":["item","model","order"],"arm":"view","left":"plain","right":"domain","measure":"route"}' \
+  --bounds '"replay"'
+```
+
+In ten complete pairs, six domain menus and zero plain menus led
+to a replay request. Across all 18 pairs the difference could be
+as small as zero or as large as 14. Six pairs lack both replies.
+On the other two incomplete pairs, one domain menu already has
+a replay request and one plain menu has a different request. Each
+can contribute zero or one. A tie remains possible.
+
+```python
+watch = h.watch_pairs(kind="lookup", by=["item", "model", "order"],
+                      arm="view", left="plain", right="domain", measure="route")
+result = watch.bounds("replay")
+print(result["complete"])  # cases, left, right, net
+print(result["low"], result["high"])
+for cell in result["cells"]:
+    print(cell["left"], cell["right"], cell["cases"], watch.case(cell["example"]))
+```
+
+Each measured side is a `match` or `other` by typed JSON equality.
+Choose any non-null JSON value. For each `absent`, `gap` or `duplicate`
+side, the calculation allows either outcome independently. A measured
+partner stays fixed. The range describes possible counts under those
+assumptions. It gives no probabilities. Only cases with at least one
+in-scope key enter the range. Inspect `unknown` and `excluded` separately
+with `watch.answer()`. An entirely unrecorded case needs a roster.
+
+The watch keeps an index for the last requested outcome. A new
+observation updates its own case, including when a duplicate
+invalidates an earlier example. Prior results stay frozen.
+
 ## Did the same input get different answers?
 
 Group repeated attempts by the fields that identify the input. A case
