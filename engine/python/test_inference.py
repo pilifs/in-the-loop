@@ -26,6 +26,37 @@ def query(h):
 
 
 class Inference(unittest.TestCase):
+    def test_match_controls_without_collapsing_repeats_or_losing_gaps(self):
+        h = Ledger()
+        def add(key, case, arm, verdict):
+            h.add(key, "decision", "fixture", facts=dict(case=case, arm=arm, verdict=verdict))
+        add("a", 0, "left", 0)
+        add("b", 0, "right", False)
+        add("c", 1, "right", 7)
+        add("d", 1, "left", 7)
+        add("e", 2, "left", "only")
+        add("f", 3, "left", None)
+        add("g", 3, "right", 7)
+        add("h", 4, "different", 7)
+        add("i", None, "left", 7)
+        q = dict(kind="decision", by=["case"], arm="arm", left="left", right="right", measure="verdict")
+        result = h.pairs(**q)
+        self.assertEqual([len(result[k]) for k in ("changed","same","unresolved","excluded","unknown")],
+                         [1, 1, 2, 1, 1])
+        self.assertEqual(result["changed"][0]["left"][0]["id"], "a")
+        self.assertEqual(result["unresolved"][1]["left"][0]["gap"], "unavailable")
+        self.assertEqual(len(h.pairs(**q, where={"case": 1})["excluded"]), 6)
+        note = h.review(q, reviewer="worker", cites=[("b", "verdict")], interpretation="different types",
+                        challenge="schema change?", experiment="recover versions")
+        self.assertEqual(h.verify(note, expected=pin(note))["answer"], result)
+        add("late", 0, "right", 0)
+        self.assertEqual(len(h.pairs(**q)["unresolved"]), 3)
+        self.assertEqual(len(result["changed"]), 1)
+        with self.assertRaises(ValueError):
+            h.verify(note, expected=pin(note))
+        with self.assertRaises(ValueError):
+            h.pairs(**dict(q, by=["arm"]))
+
     def test_changed_population_and_missing_evidence(self):
         data = json.loads(CASES.read_bytes())
         h = fixture(data)

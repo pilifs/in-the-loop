@@ -105,3 +105,22 @@ the appended suffix on update. Materializing an answer copies its groups. Earlie
 remain independent. Store a prefix with `h.write(stream)` and its revision to reopen that head.
 The reader expects canonical JSON lines in order and retains one copy of each line in memory.
 For very large histories split at independent sessions or use a bounded window with explicit missing inputs.
+
+## Compare matched cases
+
+To ask whether the same reviewer requested a different record after the menu changed,
+use the [Pool trial](../../loops/java-formal-verification/pool-trial.md) inventory and run
+
+```sh
+python3 itl_inference.py "$history" --pin "$head" --pairs \
+  '{"kind":"attempt","by":["item","model"],"arm":"view","left":"plain","right":"domain","measure":"route","where":{"stage":"ask"}}'
+```
+
+In Python use `h.pairs(**question)` with the same fields. Pass that question to `h.review` to bind
+an assessment to the results. The calculation uses the stated key, with typed JSON equality.
+Choose the key carefully. Identical labels from different jobs need not describe the same case.
+Only a pair with one record on each side and two known measurements can be `same` or `changed`.
+Missing sides, missing measurements and duplicate observations stay `unresolved` with their IDs.
+Definite mismatches go to `excluded` and gaps in filters or keys to `unknown`. The population
+is the named kind. A case absent from both arms needs an independent roster to be detected.
+This is a new grouping at each head. It makes no assumption that the setting caused a difference.

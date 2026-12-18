@@ -1,5 +1,6 @@
 # Pelican Swarm Benchmark
 
+[Inspect a live workshop](live-view.md) · [Revisit an author's decision](#revisit-an-authors-decision) ·
 [See the first live bicycle results](runs/bicycle.md) ·
 [Review two recorded rehearsals without installing itl](runs/README.md)
 
@@ -158,6 +159,74 @@ The winning line describes the assigned team. Outside reviewers can also be ance
 The event's `links` name the exact ordered fields selected for the client and any earlier failure.
 A retry adds a formatting instruction without forwarding the failed reply. The last executive gets
 the selected book and the selector's reason. A prepared client input leaves actual provider delivery open.
+
+### Revisit an author's decision
+
+Verify the workshop locally. This reopens the private files, checks the contract and calls, rebuilds
+ordered handoffs against prepared bytes, and adds an independent wording check for each response.
+Use new filenames outside the checkout. See the [browser guide](live-view.md) for filters, sharing
+a question with a second reviewer and returning to the pitch. To export only verified call evidence,
+use `press_history.py --verified "$WORK/press" "$WORK/fields.jsonl"`. Earlier productions without
+field records support [metadata inspection](#ask-about-a-retained-production).
+
+```sh
+loop=loops/pelican-swarm-benchmark
+python3 "$loop/workshop.py" "$WORK/press" --browse "$WORK/inspect.html" --history "$WORK/production.jsonl"
+```
+
+Choose **Who said KEEP but used a peer phrase?** or **Who said EDIT without a peer phrase?**
+The check counts distinct three-word runs in the recommendation that were absent from the pitch.
+It compares Unicode case-folded word tokens after removing the reply label. If the review supplied
+no new phrase, overlap is unknown. Imitation, shared vocabulary and paraphrase are all possible.
+
+[Revisit](revisit.py) freezes the pitch, peer recommendation and task. It independently varies the
+reason, rejected alternative and original research extract. A plain recommendation is a string.
+Additional fields make it an object. One cell must reproduce the original prepared input byte for byte.
+Only the response is generated again. The rest of the book remains frozen. The first six successful
+first-attempt response IDs in lexical order per requested model and original handoff form the sample.
+The fixed shuffle interleaves eight settings per case. Only `run` makes fresh calls.
+
+```sh
+# Check the manifest pin against the one saved when production finished.
+manifest=$(sha256sum "$WORK/press/submission/manifest.json" | cut -d' ' -f1)
+python3 "$loop/revisit.py" plan "$WORK/press" --manifest "$manifest"
+systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=400% -p CPUWeight=40 -- \
+  timeout 670 python3 "$loop/revisit.py" run "$WORK/press" --manifest "$manifest" --trial "$WORK/variants"
+# Use the Trial digest reported by run.
+python3 "$loop/revisit.py" check "$WORK/press" --manifest "$manifest" --trial "$WORK/variants" \
+  --pin "$trial_digest" --history "$WORK/variants.jsonl"
+```
+
+Use [matched cases](../../engine/python/inference.md#compare-matched-cases) to investigate changes
+with the other two settings fixed. Use the reported revision as `head`. Replace `label` with
+`repeats` to compare shared wording. The original reply is a comparator and is never forwarded.
+
+```sh
+python3 engine/python/itl_inference.py "$WORK/variants.jsonl" --pin "$head" --pairs \
+  '{"kind":"reading","by":["case","alternative","research"],"arm":"reason","left":false,"right":true,"measure":"label","where":{"fresh":true}}'
+```
+
+### Follow a reader through the book
+
+[Serial review](serial_review.py) gives twelve workers the entire book and a seat for each of
+twelve spreads in sequence. Each worker gets their previous decisions in order and a neighbor's last
+decision. The opening peer is an earlier production proposal. A request beginning DRAFT or IDEAS
+brings the chosen manuscript or two earlier workers' proposals back for one more turn.
+In the optional mode one of the first spread's possible proposals doubles as the opening peer.
+Add `--lookups` to direct each first turn to choose a source. That comparison uses a distinct opening peer.
+Both use fresh restricted clients and explicit context. They leave the original production unchanged.
+
+```sh
+systemd-run --user --scope -q -p MemoryMax=64G -p MemorySwapMax=0 -p CPUQuota=500% -p CPUWeight=40 -- \
+  timeout 670 python3 "$loop/serial_review.py" run "$WORK/press" "$WORK/serial" --credits 330 --deadline 600
+# Offline, use the events_sha256 reported by that branch.
+python3 "$loop/serial_review.py" verify "$WORK/press" "$WORK/serial" --pin "$events_digest" \
+  --history "$WORK/serial.jsonl" --browse "$WORK/serial.html"
+```
+
+The serial browser numbers the combined production and branch in order. Its fragment uses the combined
+digest. The exported ledger identifies the two source files separately and records each selected field.
+Private input and response files are needed to verify a branch. Never send them along with a question.
 
 ### What reaches a contestant
 

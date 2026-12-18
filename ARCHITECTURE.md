@@ -7,14 +7,18 @@ follows explicit refresh dependencies up to the first external, missing or opaqu
 It accepts edits and deliberate stale inputs and never dispatches work.
 The [Python inference reader](engine/python/inference.md), installed with `itl python --inference DIR`,
 checks spans and references, projects journal records, and binds versioned field queries and paths to an
-explicit inventory. Reviewer returns have separate pins. Applications supply observation sources, request
+explicit inventory. Paired comparisons retain exclusions, missing values and ambiguous joins alongside
+the cases matched on the caller's key. Reviewer returns have separate pins. Applications supply observation sources, request
 boundaries and domain checks. Only an explicit new input carries an interpretation into later work.
 
 [Decision review](loops/discovery/README.md) rechecks the portable observations and independent returns
 before writing an offline view. [Commons Pool](loops/java-formal-verification/pool_discovery.py)
 joins public session and handoff records to the registered assessment and collector hashes.
+Its [menu trial](loops/java-formal-verification/pool-trial.md) records which projection a reviewer
+requested and compares the reported observation and parent disposition separately.
 The [Pelican adapter](loops/pelican-swarm-benchmark/press_history.py) reads client event metadata,
-separating retries from selected contributions. Neither reader treats a prepared input as provider delivery.
+separating retries from selected contributions. Verified mode checks the source fields against
+the private input bytes, seed assignments and frozen submission. Neither reader treats a prepared input as provider delivery.
 
 [Applications](loops/README.md) own domain questions and evidence.
 [Java protection](loops/java-formal-verification/README.md) compares pinned budget and attempt citations by question identity.
@@ -23,6 +27,11 @@ Its [press](loops/pelican-swarm-benchmark/press.py) freezes the contract and boo
 In the [live workshop](loops/pelican-swarm-benchmark/README.md#run-the-live-workshop), the studio
 assigns peer readers and handoff variants from the contract seed. Each chair controls its own follow-ups
 within the round cap. Events name the selected fields, earlier failure and task digest for each client turn.
+The [workshop reader](loops/pelican-swarm-benchmark/workshop.py) compares response labels with wording
+and builds a private offline review. [Revisit](loops/pelican-swarm-benchmark/revisit.py) owns the matched
+response experiment. [Serial review](loops/pelican-swarm-benchmark/serial_review.py) branches from a frozen
+book, checks each lookup and retains the decisions that reached the next spread. Only an explicit run
+of either experiment can spend model quota. Neither changes the published book.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. Its simulations confer no provider or reader evidence.
 The [renderer](loops/pelican-swarm-benchmark/art.py) draws the screens from scene directions.

@@ -15,6 +15,7 @@ if [[ $# -gt 1 || ( $# -eq 1 && "$1" != --history ) ]]; then
 fi
 java=loops/java-formal-verification
 pelican=loops/pelican-swarm-benchmark
+python3 "$java/test_pool_trial.py"
 python3 "$java/test_protection.py"
 python3 "$java/test_job_packet.py"
 python3 "$pelican/test_pelican.py"
@@ -24,6 +25,8 @@ python3 "$pelican/test_dialogue.py"
 python3 engine/python/test_inference.py
 python3 loops/discovery/test_discovery.py
 python3 "$pelican/test_production.py"
+python3 "$pelican/test_press_history.py"
+python3 "$pelican/test_serial_review.py"
 python3 "$pelican/test_replay.py"
 python3 "$pelican/test_panel.py"
 python3 "$pelican/test_gallery.py"

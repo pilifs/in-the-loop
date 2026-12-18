@@ -195,6 +195,50 @@ class Ledger:
     def search(self, kind, field, op, value):
         return Search(self, kind, field, op, value)
 
+    def pairs(self, *, kind, by, arm, left, right, measure, where=None):
+        """Compare only unique, complete pairs. Preserve unmatched and ambiguous evidence."""
+        where = {} if where is None else where
+        require(isinstance(by, (tuple, list)) and by and all(map(name, by)) and len(set(by)) == len(by)
+                and all(map(name, (kind, arm, measure))) and arm not in by and isinstance(where, dict)
+                and all(map(name, where)) and all(v is not None for v in where.values())
+                and left is not None and right is not None and encode(left) != encode(right),
+                "expected case keys, distinct conditions and a measure")
+        question = decode(encode(dict(kind=kind, by=by, arm=arm, left=left, right=right,
+                                      measure=measure, where=where)))
+        answer = dict(schema="itl-pairs/v1", revision=self.revision, through=len(self),
+                      question=question, changed=[], same=[], unresolved=[], excluded=[], unknown={})
+        sides = {encode(left): 0, encode(right): 1}
+        filters = {k: encode(v) for k, v in where.items()}
+        groups = {}
+        for row in self.rows():
+            if row["kind"] != kind:
+                continue
+            key, facts = row["id"], row["facts"]
+            side = sides.get(encode(facts.get(arm)))
+            if ((side is None and facts.get(arm) is not None)
+                    or any(facts.get(k) is not None and encode(facts[k]) != v for k,v in filters.items())):
+                answer["excluded"].append(key)
+                continue
+            missing = {k: row["gaps"].get(k, "unavailable") for k in [*where, arm, *by]
+                       if facts.get(k) is None}
+            if missing:
+                answer["unknown"][key] = missing
+                continue
+            case = {k: facts[k] for k in by}
+            pair = groups.setdefault(encode(case), dict(case=case, left=[], right=[]))
+            record = dict(id=key, value=facts.get(measure))
+            if record["value"] is None:
+                record["gap"] = row["gaps"].get(measure, "unavailable")
+            pair[("left", "right")[side]].append(record)
+        for pair in groups.values():
+            a, b = pair["left"], pair["right"]
+            if len(a) != 1 or len(b) != 1 or "gap" in a[0] or "gap" in b[0]:
+                status = "unresolved"
+            else:
+                status = "same" if encode(a[0]["value"]) == encode(b[0]["value"]) else "changed"
+            answer[status].append(pair)
+        return answer
+
     def native(self, binary="itl"):
         return Native(self, binary)
 
@@ -214,7 +258,7 @@ class Ledger:
             require(key in self._slots and self[key]["facts"].get(field) is not None, "unavailable citation")
             citations.append([key, field])
         require(citations, "cite a recorded field")
-        answer = self.search(**question).answer()
+        answer = self.pairs(**question) if "by" in question else self.search(**question).answer()
         return encode(dict(schema="itl-assessment/v1", answer=answer, reviewer=reviewer,
                            cites=citations, paths=[self.trace(k) for k in dict.fromkeys(k for k, _ in citations)],
                            interpretation=interpretation, challenge=challenge, experiment=experiment))
@@ -333,6 +377,7 @@ def main():
     group.add_argument("--local", action="store_true", help="read the verified local journal")
     group.add_argument("--trace", metavar="ID")
     group.add_argument("--compare", nargs=2, metavar=("FROM", "TO"))
+    group.add_argument("--pairs", metavar="JSON", help="match two conditions on explicit case fields")
     group.add_argument("--search", nargs=4, metavar=("KIND", "FIELD", "OP", "JSON"))
     group.add_argument("--edit", nargs="+", metavar="ID")
     group.add_argument("--verify", nargs=2, metavar=("ASSESSMENT", "SHA256"))
@@ -358,6 +403,8 @@ def main():
         result = ledger.trace(args.trace)
     elif args.compare:
         result = ledger.compare(*args.compare)
+    elif args.pairs is not None:
+        result = ledger.pairs(**decode(args.pairs))
     elif args.search:
         kind, field, op, raw = args.search
         result = ledger.search(kind, field, op, decode(raw)).answer()
