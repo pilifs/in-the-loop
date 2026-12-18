@@ -137,7 +137,35 @@ Only a pair with one record on each side and two known measurements can be `same
 Missing sides, missing measurements and duplicate observations stay `unresolved` with their IDs.
 Definite mismatches go to `excluded` and gaps in filters or keys to `unknown`. The population
 is the named kind. A case absent from both arms needs an independent roster to be detected.
-This is a new grouping at each head. It makes no assumption that the setting caused a difference.
+These counts make no assumption that the setting caused a difference.
+
+### Follow a changing comparison
+
+Use a running query to avoid a fresh pass over the inventory. For example, try this on the
+[Pelican scorecard](../../loops/pelican-swarm-benchmark/roundtable.md). The same methods
+work on a growing ledger. A pair becomes unresolved if a second observation arrives on
+a side already counted. An earlier snapshot still describes the original evidence.
+
+```python
+from itl_inference import Ledger
+
+with open("history.jsonl", "rb") as stream:
+    h = Ledger.read(stream, expected=head)
+watch = h.watch_pairs(kind="reading", by=["case"], arm="arm",
+                      left="real", right="repeat", measure="verdict")
+print(watch.summary())
+print(watch.case({"case": "pitch-001"}))
+before = watch.answer()
+```
+
+Each call incorporates new observations. `update()` returns the number of inventory rows
+covered since the previous update. The index decodes rows of the selected kind only.
+`summary()` reports counts of cases and separate counts of excluded and unknown observations.
+`case(key)` returns one group or None when neither side has a known key in scope.
+`answer()` copies every group, exclusion and gap for a stable result equivalent to
+`h.pairs(**question)`. Keep a watch only for a comparison that will be reused. It retains
+the selected measurements and IDs in memory. For independent shards, use complete cases per
+shard or reconcile by full case identity before counting.
 
 ## Compare two reviewers
 

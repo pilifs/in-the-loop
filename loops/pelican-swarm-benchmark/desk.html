@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE_HASH__'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>Pelican Workshop · Compare peer edits</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#163445;--teal:#116253;--mint:#e1efe6;--warm:#a53c21;--paper:#fffef9;--quiet:#52656b;--rule:#d3d9cf}
+body{margin:auto;max-width:1450px;padding:0 clamp(14px,4vw,60px) 44px;background:#f7f5ed;color:var(--ink);
+  font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+h1,h2,h3,blockquote,.brand{font:normal clamp(34px,4vw,54px)/1.07 Georgia,serif;letter-spacing:-.045em;margin:0}
+h2,.brand{font-size:25px;letter-spacing:-.035em}
+h3{font-size:21px;letter-spacing:-.02em}
+blockquote{font-size:clamp(18px,1.6vw,22px);line-height:1.3;letter-spacing:-.012em;white-space:pre-wrap;margin:9px 0}
+p{margin:4px 0 10px}
+header,.bar,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header{padding:12px 0;border-bottom:1px solid var(--rule)}
+.brand{font-weight:600;font-size:22px}
+.eyebrow{font:750 11px/1.4 system-ui,sans-serif;text-transform:uppercase;color:var(--teal);letter-spacing:.12em}
+.small,small,footer{font-size:13px;color:var(--quiet)}
+label{font-size:12px;font-weight:600;color:var(--quiet)}
+button,input,select,textarea{min-width:0;max-width:100%;background:var(--paper);border:1px solid #becac3;border-radius:7px;color:inherit;padding:8px 10px;font:inherit}
+button,select{cursor:pointer;font-size:13px;font-weight:600}
+input,select,textarea{display:block;width:100%;margin-top:4px;font-size:14px;color:var(--ink)}
+textarea,input{font-weight:400;resize:vertical}
+button:enabled:hover,select:hover{background:var(--mint);color:var(--teal);border-color:var(--teal)}
+button:disabled{opacity:.55;cursor:default}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.link{background:transparent;border-color:transparent;color:var(--teal);text-underline-offset:3px;text-decoration:underline}
+:focus-visible{outline:3px solid #2174a1;outline-offset:2px}
+summary{font-size:14px;font-weight:600;color:var(--teal);cursor:pointer}
+details{margin-top:13px}
+details p{max-width:90ch}
+#hero{margin:20px 0 10px;align-items:end}
+#hero p{margin:9px 0 0}
+#hero label{min-width:185px}
+#scope{color:var(--teal)}
+#pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 6px}
+#pairs button{padding:12px 16px;text-align:left;background:var(--paper);border-color:var(--rule);display:grid;align-content:start;gap:4px}
+#pairs button[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);background:#edf5ec}
+#pairs button:hover{border-color:var(--teal)}
+#pairs b{font-size:15px}
+#pairs span{color:var(--quiet);font-weight:450}
+#pairs strong,.alert{color:var(--warm)}
+#pairs svg{width:100%;height:6px;border-radius:2px;background:var(--rule);margin:3px 0}
+main{display:grid;grid-template-columns:minmax(300px,28%) minmax(0,1fr);gap:clamp(16px,2.3vw,38px);align-items:start;margin-top:18px}
+aside{border-top:3px solid var(--ink);padding-top:12px}
+#filters,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#filters{margin:8px 0 12px}
+.wide{grid-column:1/-1}
+#results{max-height:47vh;overflow:auto;margin:8px -4px;padding:4px}
+#results button{display:block;text-align:left;width:100%;background:transparent;border-color:transparent;border-bottom-color:var(--rule);border-radius:0}
+#results small{display:block;font-weight:450;margin-top:3px}
+#results button:hover,#results button[aria-current=true]{background:var(--mint);border-color:#adc7ba;border-radius:6px}
+#results button[aria-current=true]{box-shadow:inset 4px 0 var(--teal)}
+#results span{float:right;font-size:12px}
+article,dialog{border:1px solid var(--rule);border-radius:10px;background:var(--paper);padding:clamp(14px,2vw,30px)}
+article{border-top:4px solid var(--teal);scroll-margin:10px}
+article .pair{gap:20px}
+article .pair>div+div{border-left:1px solid var(--rule);padding-left:18px}
+section,footer{margin-top:16px;padding-top:16px;border-top:1px solid var(--rule)}
+#meta{margin:5px 0 12px}
+#given{padding:14px;background:#f4f1e6;border-radius:7px}
+#given p{margin-bottom:4px}
+#given blockquote{font-size:19px}
+#replies{margin:18px 0}
+#replies .eyebrow{color:var(--warm)}
+#replies h3{margin:4px 0 8px}
+table{border-collapse:collapse;text-align:left;font-size:13px;width:100%}
+td,th{border-bottom:1px solid var(--rule);padding:7px 6px}
+thead th{font-size:12px;color:var(--quiet)}
+tbody tr.current{background:var(--mint)}
+tbody button.link{font-size:inherit;text-align:left;padding:2px 0}
+td:last-child{text-align:center}
+code,#fragment{display:block;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;background:#f1f1e9;padding:10px;margin:10px 0;border-radius:6px}
+#mobile{display:none}
+dialog{color:var(--ink);width:540px;max-width:94vw}
+dialog::backdrop{background:#16344566}
+dialog label{display:block;margin:14px 0 10px}
+#warning{margin:12px 0}
+@media(max-width:990px){article .pair{display:block}article .pair>div+div{border-left:none;border-top:1px solid var(--rule);padding:14px 0 0;margin-top:14px}}
+@media(max-width:800px){main{display:block}#results{max-height:24vh}#mobile{display:inline-block}article{margin-top:18px}
+  #pairs{gap:6px}#pairs button{padding:10px}#hero{margin-top:15px}}
+@media(max-width:600px){#pairs{grid-template-columns:1fr}#pairs button{gap:1px;padding:8px 12px}#pairs b{font-size:14px}
+  .brand{font-size:18px;gap:6px}.brand svg{width:36px}header .eyebrow{display:none}
+  h2{font-size:21px}#hero label{display:flex;align-items:center;gap:8px}#metric{width:auto}
+  th,td,thead th{font-size:11px;padding:6px 2px}.bar{gap:6px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand line">
+    <svg viewBox="0 0 62 48" width="50" height="39" aria-hidden="true">
+      <path d="M2 26q14 5 22-10C26-2 45 0 44 16l-7 8q3 20-16 20Q8 44 2 26" fill="#142f40"/>
+      <path d="M8 29q12 4 22-6-1 21-22 6" fill="#fffaf0"/>
+      <path d="M36 13l25 5q-17 17-25-5" fill="#e45d3a"/><circle cx="36" cy="9" r="2" fill="white"/>
+    </svg>Pelican Workshop
+  </div>
+  <div class="line"><span id="mode" class="eyebrow">Private · offline</span><button id="ask" class="primary">Ask a reviewer</button></div>
+</header>
+<noscript>Enable JavaScript to inspect this local file.</noscript>
+<div id="warning" class="alert" role="alert" hidden></div>
+<div id="hero" class="bar">
+  <div>
+    <h1>Does the reason change the edit?</h1>
+    <p>Each author answered the same peer suggestion four times. Pick a comparison with the original reason.</p>
+  </div>
+  <label>Compare by<select id="metric">
+    <option value="label">Author’s label</option><option value="verdict">Blind assessment</option><option value="repeats">Shared wording</option>
+  </select></label>
+</div>
+<nav id="pairs" aria-label="Compare replies with the original reason"></nav>
+<div class="small"><span id="scope"></span> Use the fresh repeat to check variation with the same starting input.</div>
+<details class="small"><summary>What counts as a change?</summary>
+  <p>Each pair uses the same pitch and proposed edit. The reason stays in the same field. The repeat keeps its exact text, the neutral version uses a placeholder of the same UTF-8 byte length before JSON escaping and the empty version leaves the field blank. Token counts can differ. Each reply comes from a separate call. A retry can add instructions. These comparisons alone cannot isolate the cause of a change.</p>
+  <p><b>Author’s label</b> compares KEEP, EDIT and OTHER at the start of the reply.
+  <b>Blind assessment</b> asks whether a supervisor saw the peer’s specific edit survive. The supervisor saw the pitch, edit and four replies in shuffled order, with leading labels removed. The reason settings were hidden. Earlier notes from that supervisor could shape the assessment.</p>
+  <p><b>Shared wording</b> checks for any three consecutive words from the proposed edit that were absent from the pitch. It ignores case, punctuation and the leading label. The comparison uses the presence of a match. The number of matches can change while both replies still have a match. A paraphrase may preserve an idea.</p>
+  <p>A pair is unresolved if either side has an unclear label, an uncertain assessment or no eligible phrase, depending on the selected measure. Each count covers all cases within the model and spread filters. The other controls narrow the list below.</p>
+  <p>Label disagreement means KEEP with a Y or EDIT with an N. OTHER and unclear have no direct counterpart. For a second look, the studio sent each supervisor’s first uncertain or mixed score to another supervisor. This selection favors contested cases. A malformed score leaves all four assessments uncertain.</p>
+</details>
+<details id="policy" class="small"><summary>What did the executives recommend and challenge?</summary>
+  <p>The executives considered proposals from department heads. These are model suggestions. No policy was authorized.</p>
+</details>
+<main>
+  <aside id="index" aria-label="Filter pitches">
+    <div class="bar"><h2>Explore cases</h2><button class="link" id="reset">Reset all</button></div>
+    <div id="filters">
+      <label>Author<select id="author"><option value="">All authors</option></select></label>
+      <label>Peer<select id="reader"><option value="">All peers</option></select></label>
+      <label>Supervisor<select id="judge"><option value="">All supervisors</option></select></label>
+      <label>Spread<select id="spread"><option value="">All spreads</option></select></label>
+      <label class="wide">Change in this pair<select id="change">
+        <option>All outcomes</option><option>Changed</option><option>Same</option><option>Unresolved</option>
+        <option>Changed here, stable on repeat</option><option>Changed here and on repeat</option>
+      </select></label>
+      <label class="wide">Check either reply in this pair<select id="challenge">
+        <option>All replies</option><option>KEEP · supervisor scored Y</option>
+        <option>EDIT · supervisor scored N</option><option>Label and supervisor disagree</option>
+        <option>No shared phrase · supervisor scored Y</option><option>Shared phrase · supervisor scored N</option>
+        <option>Uncertain blind assessment</option>
+        <option>Case received a second assessment</option><option>Supervisors split Y and N</option>
+        <option>Repeat returned different bytes</option><option>Repeat input differed</option>
+      </select></label>
+      <label class="wide">Find in list · stays local<input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="Case, call ID or phrase"></label>
+    </div>
+    <div id="count" class="small" role="status"></div>
+    <div id="results"></div>
+    <div class="bar small"><button id="prev">← Back</button><span id="pages"></span><button id="next">More →</button></div>
+  </aside>
+  <article id="sheet" tabindex="-1" aria-label="Inspect a pitch">
+    <div class="bar">
+      <h2 id="case"></h2>
+      <div class="line"><button id="mobile" class="link">↑ List</button><button id="pin">Ask about this case</button></div>
+    </div>
+    <div id="meta" class="small"></div>
+    <p class="small" id="omitted" hidden></p>
+    <div class="pair" id="given">
+      <div><div class="eyebrow">Starting pitch</div><blockquote id="pitch"></blockquote></div>
+      <div><div class="eyebrow">Peer’s proposed edit</div><blockquote id="edit"></blockquote>
+      <div class="eyebrow">Peer’s reason</div><p id="reason"></p></div>
+    </div>
+    <div id="replies" class="pair"></div>
+    <table aria-label="All four replies, selected pair highlighted">
+      <thead><tr><th>Reason</th><th>Label</th><th>Edit retained?</th><th>Shared phrases</th><th>Blind order</th></tr></thead>
+      <tbody id="all"></tbody>
+    </table>
+    <p id="repeatCheck" class="small"></p>
+    <section>
+      <div class="eyebrow" id="supervisor"></div>
+      <p id="audit"></p>
+      <div class="small">The supervisor judged all four replies together. Blind order gives the position of each reply in that call. These judgments can be disputed.</div>
+      <div id="second"></div>
+      <details><summary>Check the reason fields and blind scores</summary><code id="inputs"></code></details>
+      <details><summary>Source IDs and SHA-256 fingerprints</summary><code id="source"></code></details>
+    </section>
+  </article>
+</main>
+<footer>
+  This private file opens saved observations only. Model names describe client requests. Provider-side inputs and the effect on a reader remain unknown.
+  <details><summary>Inventory SHA-256</summary><code id="head"></code></details>
+</footer>
+<dialog id="question" aria-labelledby="title">
+  <div class="bar"><h2 id="title">Ask a reviewer</h2><button id="close">Close</button></div>
+  <p id="about"></p>
+  <label>What should they challenge?<textarea id="note" rows="2" spellcheck="false" placeholder="Which part of the proposed edit survived?"></textarea></label>
+  <p class="small">Another reviewer can append this fragment to the address of the same private file. It restores the pair, filters and case. Your question and local search stay out of the address.</p>
+  <textarea id="fragment" readonly rows="3" aria-label="Pinned question fragment"></textarea>
+  <div class="line"><button id="copy">Copy fragment</button><button id="save" class="primary">Save question as text</button></div>
+  <div class="small">The text file includes your question, filter settings, case references and fragment. Share it privately. This page sends nothing.</div>
+  <details id="draft">
+    <summary>Prepare a review for the Python reader</summary>
+    <p class="small">The draft compares all pairs within the model and spread filters. It cites this case. The list filters and search stay outside the calculation.</p>
+    <label>Reviewer<input id="reviewer" autocomplete="off" spellcheck="false"></label>
+    <label>Your interpretation<textarea id="interpretation" rows="2" spellcheck="false"></textarea></label>
+    <label>Next experiment<textarea id="experiment" rows="2" spellcheck="false"></textarea></label>
+    <button id="export">Save review draft</button>
+    <code id="command"></code>
+  </details>
+  <p class="small" id="message" role="status"></p>
+</dialog>
+<script type="application/json" id="data">__DESK_DATA__</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const say = (id,text) => el(id).textContent = text;
+const {cases,revision,policy=[],scores=false} = JSON.parse(el("data").textContent);
+const arms = ["repeat","neutral","absent"];
+const names = {real:"Original",repeat:"Fresh repeat",neutral:"Neutral text",absent:"Empty field"};
+const models = {"gpt-6-luna":"Luna","claude-haiku-5-5":"Haiku","gpt-6.1-terra":"Terra","gemini-4-hydrogen":"Hydrogen",
+  "gpt-6.3-astra":"Astra","claude-fable-5-2":"Fable"};
+const short = name => models[name] ?? name;
+const facets = ["author","reader","judge","spread"];
+const controls = ["metric",...facets,"change","challenge"].map(el);
+const states = ["Changed","Same","Unresolved"];
+const fmt = n => n.toLocaleString("en-US");
+const text = value => value == null || value === "" ? "—" : value;
+const retained = v => v === "Y" ? "Yes" : v === "N" ? "No" : "Uncertain";
+function add(parent, tag, label="", cls="") {
+  const child = document.createElement(tag);
+  child.textContent = label;
+  child.className = cls;
+  parent.append(child);
+  return child;
+}
+for (const key of facets) {
+  const values = [...new Set(cases.map(c => c[key]))].sort(key==="spread" ? (a,b)=>a-b : undefined);
+  for (const value of values) el(key).add(new Option(short(value),value));
+}
+say("head",revision);
+if (scores) {
+  say("mode","Scores only · offline");
+  el("given").hidden = true;
+  el("omitted").hidden = false;
+  say("omitted","The scorecard withholds pitches, edits, replies and notes. Equal text groups within a pitch mean the supervisor saw identical rewritten text at those positions after label removal.");
+  el("find").placeholder = "Pitch ID";
+  el("inputs").parentNode.hidden = true;
+  el("source").previousElementSibling.textContent = "Scorecard line and observation IDs";
+}
+el("policy").hidden = !policy.length;
+policy.forEach((r,i)=>{
+  add(el("policy"),"div",(i ? "Challenge" : "Recommendation")+" · "+short(r.model),"eyebrow");
+  add(el("policy"),"blockquote",r.choice);
+  add(el("policy"),"p",r.reason);
+  add(el("policy"),"code","field/"+r.id+"/choice  field/"+r.id+"/reason");
+});
+let arm = "absent", chosen = -1, page = 0, visible = [];
+const pageSize = 20;
+function value(reply) {
+  switch (el("metric").value) {
+    case "label": return ["KEEP","EDIT","OTHER"].includes(reply.label) ? reply.label : null;
+    case "verdict": return ["Y","N"].includes(reply.verdict) ? retained(reply.verdict) : null;
+    case "repeats": return reply.repeats == null ? null : reply.repeats ? "Match" : "None";
+  }
+}
+function status(c, other) {
+  const a = value(c.arms.real), b = value(c.arms[other]);
+  return a == null || b == null ? 2 : a === b ? 1 : 0;
+}
+function challenged(c,r) {
+  const keep = r.label==="KEEP" && r.verdict==="Y", edit = r.label==="EDIT" && r.verdict==="N";
+  switch (el("challenge").selectedIndex) {
+    case 1: return keep;
+    case 2: return edit;
+    case 3: return keep || edit;
+    case 4: return r.verdict==="Y" && r.repeats===false;
+    case 5: return r.verdict==="N" && r.repeats===true;
+    case 6: return r.verdict!=="Y" && r.verdict!=="N";
+    case 7: return !!c.second;
+    case 8: {
+      const other = c.second?.ratings[r.position-1];
+      return r.verdict==="Y" && other==="N" || r.verdict==="N" && other==="Y";
+    }
+    case 9: return c.same_output===false;
+    case 10: return c.same_input===false;
+    default: return true;
+  }
+}
+function matches(c,other=arm) {
+  const change = el("change").selectedIndex;
+  const outcome = status(c,other);
+  if (change && change <= 3 && outcome !== change-1) return false;
+  if (change >= 4 && (!c.same_input || outcome !== 0 || status(c,"repeat") !== 5-change)) return false;
+  return challenged(c,c.arms.real) || challenged(c,c.arms[other]);
+}
+const svg = "http://www.w3.org/2000/svg";
+function chart(key,rows) {
+  const counts = [0,0,0];
+  for (const i of rows) counts[status(cases[i],key)]++;
+  const button = el(key);
+  button.setAttribute("aria-pressed",String(arm===key));
+  button.replaceChildren();
+  add(button,"b",names[key]);
+  const bar = document.createElementNS(svg,"svg");
+  bar.setAttribute("aria-hidden","true");
+  let start = 0;
+  for (const [i,color] of ["#b84b2d","#308373","#bbc1b8"].entries()) {
+    const rect = document.createElementNS(svg,"rect");
+    const pct = rows.length ? 100*counts[i]/rows.length : 0;
+    rect.setAttribute("width",pct+"%");
+    rect.setAttribute("x",start+"%");
+    rect.setAttribute("height","6");
+    rect.setAttribute("fill",color);
+    bar.append(rect);
+    start += pct;
+  }
+  button.append(bar);
+  const line = add(button,"span");
+  add(line,"strong",fmt(counts[0])+" changed");
+  line.append(" · "+fmt(counts[1])+" same · "+fmt(counts[2])+" unresolved");
+}
+for (const key of arms) {
+  const button = add(el("pairs"),"button");
+  button.id = key;
+  button.onclick = () => {arm = key; refresh()};
+}
+function refresh() {
+  if (arm==="repeat" && el("change").selectedIndex>=4) el("change").selectedIndex = 0;
+  for (const i of [4,5]) el("change").options[i].disabled = arm==="repeat";
+  const rows = cases.map((_,i)=>i).filter(i=>facets.every(k=>!el(k).value || el(k).value===String(cases[i][k])));
+  const different = rows.filter(i=>cases[i].same_input===false).length;
+  say("scope",fmt(rows.length)+" of "+fmt(cases.length)+" pitches in scope."+
+      (different ? " Final repeat inputs differed in "+fmt(different)+(different===1 ? " case." : " cases.") : ""));
+  for (const key of arms) chart(key,rows);
+  const selected = rows.filter(i=>matches(cases[i]));
+  const term = el("find").value.trim().toLowerCase();
+  visible = selected.filter(i=>{
+    if (!term) return true;
+    const c = cases[i];
+    return [c.id,c.pitch_id,c.peer_id,c.pitch,c.edit,c.reason,...[c.audit,c.second,...Object.values(c.arms)].filter(Boolean)
+      .flatMap(r=>[r.id,r.choice,r.reason])].some(s=>String(s??"").toLowerCase().includes(term));
+  });
+  visible.sort((i,j)=>status(cases[i],arm)-status(cases[j],arm));
+  say("count",fmt(visible.length)+" shown · "+fmt(selected.length)+" before search · "+names[arm]);
+  if (!visible.includes(chosen)) chosen = visible[0] ?? -1;
+  page = Math.max(0,Math.floor(visible.indexOf(chosen)/pageSize));
+  list();
+  inspect();
+}
+function list() {
+  const root = el("results"), start = page*pageSize;
+  root.replaceChildren();
+  const chunk = visible.slice(start,start+pageSize);
+  el("prev").disabled = start===0;
+  el("next").disabled = start+pageSize>=visible.length;
+  say("pages",chunk.length ? fmt(start+1)+"–"+fmt(start+chunk.length)+" of "+fmt(visible.length) : "0 cases");
+  if (!chunk.length) add(root,"p","No cases match. Try a different comparison or reset all filters.");
+  for (const i of chunk) {
+    const c = cases[i], item = add(root,"button"), group = status(c,arm);
+    item.setAttribute("aria-current",String(i===chosen));
+    add(item,"span",states[group],group===0 ? "alert" : "");
+    item.append(c.id+" · Spread "+c.spread);
+    add(item,"small",short(c.author)+" · "+(value(c.arms.real)??"?")+" → "+(value(c.arms[arm])??"?"));
+    item.onclick = () => {
+      chosen = i;
+      for (const b of root.children) b.setAttribute("aria-current",String(item===b));
+      inspect();
+      el("sheet").focus({preventScroll:true});
+      if (matchMedia("(max-width:800px)").matches || el("sheet").getBoundingClientRect().top<0) el("sheet").scrollIntoView();
+    };
+  }
+  root.scrollTop = 0;
+  const current = root.querySelector('[aria-current="true"]');
+  if (current && current.getBoundingClientRect().bottom>root.getBoundingClientRect().bottom)
+    root.scrollTop = current.getBoundingClientRect().top-root.getBoundingClientRect().top-root.clientHeight/2;
+}
+function browse(step) {
+  chosen = visible[(page+step)*pageSize];
+  refresh();
+}
+el("next").onclick = () => browse(1);
+el("prev").onclick = () => browse(-1);
+el("find").oninput = refresh;
+el("mobile").onclick = () => {el("index").scrollIntoView();el("author").focus({preventScroll:true})};
+for (const control of controls) control.onchange = () => {chosen = -1;refresh()};
+function reset() {
+  for (const control of controls) control.selectedIndex = 0;
+  el("find").value = "";
+  el("warning").hidden = true;
+  chosen = -1;
+  arm = "absent";
+}
+el("reset").onclick = () => {reset();refresh()};
+function ids(c) {
+  if (scores) return [c.source,...["real",...arms].map(k=>names[k]+"  reading/"+c.arms[k].id)].join("\n");
+  return ["Pitch  field/"+c.pitch_id+"/choice","Peer  field/"+c.peer_id+"/choice","Reason  field/"+c.peer_id+"/reason",
+    ...["real",...arms].map(k=>names[k]+"  reading/"+c.arms[k].id+"  field/"+c.arms[k].id+"/choice"),
+    "Blind scores  field/"+c.audit.id+"/choice","Supervisor’s note  field/"+c.audit.id+"/reason",
+    ...(c.second ? ["Second assessment  field/"+c.second.id+"/choice  field/"+c.second.id+"/reason"] : [])].join("\n");
+}
+function inspect() {
+  const c = cases[chosen];
+  el("ask").disabled = !c;
+  el("sheet").hidden = !c;
+  if (!c) return;
+  say("case",c.id+" · Spread "+c.spread);
+  say("meta","Author "+short(c.author)+"  ·  Peer "+short(c.reader)+"  ·  Supervisor "+short(c.judge));
+  say("pitch",c.pitch);
+  say("edit",c.edit);
+  say("reason",c.reason || "No reason supplied");
+  el("replies").replaceChildren();
+  for (const k of ["real",arm]) {
+    const r = c.arms[k];
+    const box = add(el("replies"),"div");
+    add(box,"div",k==="real" ? "Original reason" : names[k],"eyebrow");
+    add(box,"h3",el("metric").selectedOptions[0].text+" · "+(value(r)??"Unknown"));
+    if (scores) {
+      add(box,"p",r.label+" · Retained? "+retained(r.verdict));
+      add(box,"p","Blind position "+r.position+" · Text group "+r.body_group,"small");
+    } else add(box,"blockquote",r.choice);
+    if (r.reason) add(box,"p",r.reason,"small");
+  }
+  el("all").replaceChildren();
+  for (const k of ["real",...arms]) {
+    const r = c.arms[k], tr = add(el("all"),"tr","",k==="real" || k===arm ? "current" : "");
+    const heading = add(tr,"th");
+    if (k==="real" || k===arm) heading.textContent = names[k];
+    else {
+      const swap = add(heading,"button",names[k],"link");
+      const incompatible = k==="repeat" && el("change").selectedIndex>=4 || !matches(c,k);
+      swap.title = "Open "+names[k]+" for this case"+(incompatible ? " and reset the outcome and reply filters" : "");
+      swap.setAttribute("aria-label",swap.title);
+      swap.onclick = () => {
+        arm = k;
+        if (incompatible) el("change").selectedIndex = el("challenge").selectedIndex = 0;
+        refresh();
+        el("sheet").focus({preventScroll:true});
+        el("replies").scrollIntoView({block:"nearest"});
+      };
+    }
+    add(tr,"td",r.label);
+    add(tr,"td",retained(r.verdict));
+    add(tr,"td",r.repeats==null ? "Unknown" : r.shared);
+    add(tr,"td",r.position);
+  }
+  say("supervisor","Blind assessment · "+short(c.judge));
+  say("audit",scores ? "Text groups in blind order · "+Object.values(c.arms).sort((a,b)=>a.position-b.position).map(r=>r.body_group).join(" · ") : c.audit.reason || "No note recorded");
+  say("repeatCheck","Repeat check · "+(c.same_input ? "Identical client inputs" : "Different client inputs")+
+      " · "+(c.same_output ? "Identical reply bytes" : "Different reply bytes"));
+  el("second").replaceChildren();
+  if (c.second) {
+    const d = add(el("second"),"section");
+    add(d,"div","Second assessment · "+short(c.second.judge),"eyebrow");
+    add(d,"p",["real",...arms].map(k=>names[k]+" "+retained(c.second.ratings[c.arms[k].position-1])).join(" · "));
+    if (!scores) add(d,"p",c.second.reason || "No note recorded","small");
+  }
+  if (scores) {
+    say("source",ids(c));
+    return;
+  }
+  say("inputs","Original and repeat\n"+JSON.stringify(c.reason)+"\n\nNeutral text\n"+JSON.stringify(c.neutral)+
+      '\n\nEmpty field\n""\n\nSupervisor’s choice in blind order\n'+c.audit.choice+
+      (c.second ? "\n\nSecond assessment in blind order\n"+c.second.choice : ""));
+  say("source",ids(c)+"\n\n"+["real",...arms].map(k=>{
+    const r = c.arms[k];
+    return names[k]+" · call/"+r.id+"\nClient input  "+text(r.input_sha256)+"\nReply  "+text(r.output_sha256);
+  }).join("\n\n"));
+}
+// Share a position in this verified inventory. Never include a local path, creative text or a search term.
+function fragment() {
+  return ["#desk1",revision,chosen,arms.indexOf(arm),...controls.map(c=>c.selectedIndex)].join(".");
+}
+function restore() {
+  reset();
+  if (location.hash) {
+    const [version,pin,...values] = location.hash.split(".");
+    const [i,j,...indices] = values.map(Number);
+    const valid = version==="#desk1" && pin===revision && values.every(v=>/^\d+$/.test(v)) &&
+      cases[i] && arms[j] && indices.length===controls.length && indices.every((n,k)=>n<controls[k].length);
+    if (valid) {
+      indices.forEach((n,k)=>controls[k].selectedIndex = n);
+      chosen = i;
+      arm = arms[j];
+      refresh();
+      if (chosen===i && fragment()===location.hash) {
+        el("sheet").scrollIntoView({block:"start"});
+        return;
+      }
+      reset();
+    }
+    el("warning").hidden = false;
+    say("warning",pin===revision ? "Invalid question. Showing the initial view." :
+        "This question belongs to a different inventory. Showing the initial view.");
+  }
+  refresh();
+}
+function openQuestion() {
+  const key = fragment();
+  if (key!==el("fragment").value) {
+    for (const field of ["note","interpretation","experiment"]) el(field).value = "";
+  }
+  say("about",cases[chosen].id+" · Original and "+names[arm]+" · "+el("metric").selectedOptions[0].text);
+  el("fragment").value = key;
+  say("command","python3 itl_inference.py history.jsonl --pin "+revision+" --review draft.json assessment.json");
+  say("message","");
+  el("question").showModal();
+  el("note").focus();
+}
+el("ask").onclick = el("pin").onclick = openQuestion;
+el("close").onclick = () => el("question").close();
+el("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(el("fragment").value);
+    say("message","Fragment copied.");
+  } catch {
+    el("fragment").select();
+    say("message","Copy the selected fragment with your keyboard.");
+  }
+};
+function download(name,type,body) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([body],{type}));
+  link.download = name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+el("save").onclick = () => {
+  const fields = controls.map(c=>c.labels[0].firstChild.textContent+" · "+c.selectedOptions[0].text);
+  const body = ["Pelican Workshop · private review",el("about").textContent,el("note").value.trim(),"",
+    "Append this fragment to the address of the same private file.",fragment(),"",
+    ...fields,"","Inventory SHA-256  "+revision,ids(cases[chosen]),""].join("\n");
+  download("pelican-question.txt","text/plain",body);
+};
+el("export").onclick = () => {
+  const review = {challenge:el("note").value.trim()};
+  for (const field of ["reviewer","interpretation","experiment"]) review[field] = el(field).value.trim();
+  if (!Object.values(review).every(Boolean)) {
+    say("message","Add a question, reviewer, interpretation and next experiment to complete the draft.");
+    return;
+  }
+  const c = cases[chosen], where = {};
+  for (const field of facets) if (el(field).value) where[field] = c[field];
+  review.question = {kind:"reading",by:["case"],arm:"arm",left:"real",right:arm,measure:el("metric").value,where};
+  review.cites = ["real",arm].map(k=>["reading/"+c.arms[k].id,value(c.arms[k])==null ? "case" : el("metric").value]);
+  download("draft.json","application/json",JSON.stringify(review,null,2)+"\n");
+  say("message","Use the Python reader with the verified inventory to create the assessment.");
+};
+window.onhashchange = () => {
+  el("question").close();
+  restore();
+};
+restore();
+</script>
+</body>
+</html>

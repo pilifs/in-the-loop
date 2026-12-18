@@ -9,7 +9,8 @@ retrieves one shortest dependency path to a reached observation under the same c
 The [Python inference reader](engine/python/inference.md), installed with `itl python --inference DIR`,
 checks spans and references, projects journal records, and binds versioned field queries and paths to an
 explicit inventory. Paired comparisons retain exclusions, missing values and ambiguous joins alongside
-the cases matched on the caller's key. Reviewer returns have separate pins. The reader checks both at their
+the cases matched on the caller's key. Observations are indexed by kind. A running comparison
+updates the affected cases as rows arrive, retaining earlier snapshots. Reviewer returns have separate pins. The reader checks both at their
 original observation counts and repeats the earlier search at the later count to isolate a changed filter
 from new evidence. Applications supply observation sources, request
 boundaries and domain checks. Only an explicit new input carries an interpretation into later work.
@@ -35,6 +36,12 @@ and builds a private offline review. [Revisit](loops/pelican-swarm-benchmark/rev
 response experiment. [Serial review](loops/pelican-swarm-benchmark/serial_review.py) branches from a frozen
 book, checks each lookup and retains the decisions that reached the next spread. Only an explicit run
 of either experiment can spend model quota. Neither changes the published book.
+A separate [roundtable](loops/pelican-swarm-benchmark/roundtable.py) crosses reader and writer
+assignments, interleaves repeated handoffs and asks supervisors for blind assessments. The
+[desk](loops/pelican-swarm-benchmark/desk.py) rechecks the decisions that triggered additional
+reads as well as the prepared requests. A [scorecard](loops/pelican-swarm-benchmark/scorecard.py)
+lets another reviewer repeat the comparisons without creative content. Its source boundary is
+the shared table. The private files are needed to check what was sent to the clients.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. Its simulations confer no provider or reader evidence.
 The [renderer](loops/pelican-swarm-benchmark/art.py) draws the screens from scene directions.

@@ -1,5 +1,6 @@
 # Pelican Swarm Benchmark
 
+[Compare a reason with an identical repeat](roundtable.md) ·
 [Inspect a live workshop](live-view.md) · [Revisit an author's decision](#revisit-an-authors-decision) ·
 [See the first live bicycle results](runs/bicycle.md) ·
 [Review two recorded rehearsals without installing itl](runs/README.md)

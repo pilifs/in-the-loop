@@ -80,7 +80,7 @@ def _checked(path, expected):
     return data
 
 
-def _handoffs(event, previous):
+def _handoffs(event, previous, *, extra_fields=()):
     """A retry references the failed attempt. Its output never enters an input array."""
     links = event["links"]
     require([x["id"] for x in links] == event["parents"], "handoff order differs from parents")
@@ -97,7 +97,7 @@ def _handoffs(event, previous):
                 "unexpected retry predecessor")
         retries.append(("retry", "call/" + prior, "failed attempt, no forwarded answer"))
         links = links[:-1]
-    require(all(x["field"] in ("choice", "reason", "review", "book") for x in links),
+    require(all(x["field"] in ("choice", "reason", "review", "book", *extra_fields) for x in links),
             "unexpected handoff field")
     if type(event["form"]) is int:
         require(len(links) == event["form"] and all(x["field"] == "book" for x in links),

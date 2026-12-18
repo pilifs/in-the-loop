@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from array import array
 from bisect import bisect_left
 from hashlib import sha256
 import os
@@ -54,6 +55,7 @@ class Ledger:
         self._slots = {}
         self._ids = []
         self._children = {}
+        self._kinds = {}
 
     def __len__(self):
         return len(self._lines)
@@ -69,6 +71,12 @@ class Ledger:
     def rows(self, start=0):
         for i in range(start, len(self)):
             yield json.loads(self._lines[i])
+
+    def _of_kind(self, kind, start):
+        # Only decode records which could participate. Start is a global inventory cut.
+        slots = self._kinds.get(kind, ())
+        for i in range(bisect_left(slots, start), len(slots)):
+            yield json.loads(self._lines[slots[i]])
 
     def add(self, id, kind, source, *, facts=None, gaps=None, links=(), mode="external"):
         """An ordered link is [relation, earlier id, evidence] with optional byte span."""
@@ -104,6 +112,9 @@ class Ledger:
         raw = encode(dict(id=id, kind=kind, source=source, mode=mode, facts=facts, gaps=gaps, links=links)) + b"\n"
         for link in links:
             self._children.setdefault(link[1], []).append(len(self))
+        if kind not in self._kinds:
+            self._kinds[kind] = array("Q")
+        self._kinds[kind].append(len(self))
         self._slots[id] = len(self)
         self._ids.append(id)
         self._lines.append(raw)
@@ -196,49 +207,13 @@ class Ledger:
     def search(self, kind, field, op, value):
         return Search(self, kind, field, op, value)
 
+    def watch_pairs(self, **question):
+        return Matched(self, **question)
+
     def pairs(self, *, kind, by, arm, left, right, measure, where=None):
-        """Compare only unique, complete pairs. Preserve unmatched and ambiguous evidence."""
-        where = {} if where is None else where
-        require(isinstance(by, (tuple, list)) and by and all(map(name, by)) and len(set(by)) == len(by)
-                and all(map(name, (kind, arm, measure))) and arm not in by and isinstance(where, dict)
-                and all(map(name, where)) and all(v is not None for v in where.values())
-                and left is not None and right is not None and encode(left) != encode(right),
-                "expected case keys, distinct conditions and a measure")
-        question = decode(encode(dict(kind=kind, by=by, arm=arm, left=left, right=right,
-                                      measure=measure, where=where)))
-        answer = dict(schema="itl-pairs/v1", revision=self.revision, through=len(self),
-                      question=question, changed=[], same=[], unresolved=[], excluded=[], unknown={})
-        sides = {encode(left): 0, encode(right): 1}
-        filters = {k: encode(v) for k, v in where.items()}
-        groups = {}
-        for row in self.rows():
-            if row["kind"] != kind:
-                continue
-            key, facts = row["id"], row["facts"]
-            side = sides.get(encode(facts.get(arm)))
-            if ((side is None and facts.get(arm) is not None)
-                    or any(facts.get(k) is not None and encode(facts[k]) != v for k,v in filters.items())):
-                answer["excluded"].append(key)
-                continue
-            missing = {k: row["gaps"].get(k, "unavailable") for k in [*where, arm, *by]
-                       if facts.get(k) is None}
-            if missing:
-                answer["unknown"][key] = missing
-                continue
-            case = {k: facts[k] for k in by}
-            pair = groups.setdefault(encode(case), dict(case=case, left=[], right=[]))
-            record = dict(id=key, value=facts.get(measure))
-            if record["value"] is None:
-                record["gap"] = row["gaps"].get(measure, "unavailable")
-            pair[("left", "right")[side]].append(record)
-        for pair in groups.values():
-            a, b = pair["left"], pair["right"]
-            if len(a) != 1 or len(b) != 1 or "gap" in a[0] or "gap" in b[0]:
-                status = "unresolved"
-            else:
-                status = "same" if encode(a[0]["value"]) == encode(b[0]["value"]) else "changed"
-            answer[status].append(pair)
-        return answer
+        """One snapshot. A one-shot query can transfer its lists directly to the caller."""
+        return self.watch_pairs(kind=kind, by=by, arm=arm, left=left, right=right,
+                                measure=measure, where=where)._materialize()
 
     def native(self, binary="itl"):
         return Native(self, binary)
@@ -281,6 +256,8 @@ class Ledger:
             result._hash.update(line)
         result._ids = self._ids[:through]
         result._slots = {k: self._slots[k] for k in result._ids}
+        result._kinds = {k: v[:bisect_left(v, through)] for k, v in self._kinds.items()
+                         if v[0] < through}
         result._children = {k: v[:bisect_left(v, through)] for k, v in self._children.items()
                             if v[0] < through}
         return result
@@ -377,6 +354,92 @@ class Ledger:
                         links=[("cites", k, field) for k, field in data["cites"]])
 
 
+class Matched:
+    """Incrementally classify pairs. Preserve every occurrence, even after a duplicate."""
+    def __init__(self, ledger, *, kind, by, arm, left, right, measure, where=None):
+        where = {} if where is None else where
+        require(isinstance(by, (tuple, list)) and by and all(map(name, by)) and len(set(by)) == len(by)
+                and all(map(name, (kind, arm, measure))) and arm not in by and isinstance(where, dict)
+                and all(map(name, where)) and all(v is not None for v in where.values())
+                and left is not None and right is not None and encode(left) != encode(right),
+                "expected case keys, distinct conditions and a measure")
+        self._question = encode(dict(kind=kind, by=by, arm=arm, left=left, right=right,
+                                     measure=measure, where=where))
+        self._ledger = ledger
+        self._kind, self._arm, self._measure = kind, arm, measure
+        self._by = tuple(by)
+        self._filters = {k: encode(v) for k,v in where.items()}
+        self._sides = {encode(left): "left", encode(right): "right"}
+        self._seen = 0
+        self._counts = dict(changed=0, same=0, unresolved=0)
+        self._groups, self._unknown, self._excluded = {}, {}, []
+
+    @staticmethod
+    def _status(pair):
+        a, b = pair["left"], pair["right"]
+        if len(a) != 1 or len(b) != 1 or "gap" in a[0] or "gap" in b[0]:
+            return "unresolved"
+        return "same" if encode(a[0]["value"]) == encode(b[0]["value"]) else "changed"
+
+    def update(self):
+        """Return the number of new inventory rows covered since the previous update."""
+        start = self._seen
+        for row in self._ledger._of_kind(self._kind, start):
+            key, facts = row["id"], row["facts"]
+            side = self._sides.get(encode(facts.get(self._arm)))
+            if ((side is None and facts.get(self._arm) is not None)
+                    or any(facts.get(k) is not None and encode(facts[k]) != v for k,v in self._filters.items())):
+                self._excluded.append(key)
+                continue
+            missing = {k: row["gaps"].get(k, "unavailable") for k in [*self._filters, self._arm, *self._by]
+                       if facts.get(k) is None}
+            if missing:
+                self._unknown[key] = missing
+                continue
+            case = {k: facts[k] for k in self._by}
+            group = encode(case)
+            pair = self._groups.get(group)
+            if pair is None:
+                pair = self._groups[group] = dict(case=case, left=[], right=[])
+            else:
+                self._counts[self._status(pair)] -= 1
+            record = dict(id=key, value=facts.get(self._measure))
+            if record["value"] is None:
+                record["gap"] = row["gaps"].get(self._measure, "unavailable")
+            pair[side].append(record)
+            self._counts[self._status(pair)] += 1
+        self._seen = len(self._ledger)
+        return self._seen - start
+
+    def summary(self):
+        """Case counts and out-of-scope observation counts. No copy of the answer lists."""
+        self.update()
+        return dict(revision=self._ledger.revision, through=self._seen, question=decode(self._question),
+                    cases=self._counts.copy(), excluded=len(self._excluded), unknown=len(self._unknown))
+
+    def case(self, key):
+        """Inspect one exact key. Missing on both sides is distinct from an incomplete pair."""
+        require(isinstance(key, dict) and set(key) == set(self._by), "expected all case fields")
+        self.update()
+        pair = self._groups.get(encode(key))
+        if pair is None:
+            return None
+        return dict(revision=self._ledger.revision, status=self._status(pair), **decode(encode(pair)))
+
+    def _materialize(self):
+        self.update()
+        answer = dict(schema="itl-pairs/v1", revision=self._ledger.revision, through=self._seen,
+                      question=decode(self._question), changed=[], same=[], unresolved=[],
+                      excluded=self._excluded, unknown=self._unknown)
+        for pair in self._groups.values():
+            answer[self._status(pair)].append(pair)
+        return answer
+
+    def answer(self):
+        """An independent snapshot. A later occurrence may reclassify an earlier pair."""
+        return decode(encode(self._materialize()))
+
+
 class Search:
     """One field over one named population. Append visits the suffix only."""
     def __init__(self, ledger, kind, field, op, value):
@@ -393,9 +456,7 @@ class Search:
         q = decode(self._question)
         field, test, target = q["field"], q["op"], q["value"]
         start = self._seen
-        for r in self._ledger.rows(start):
-            if r["kind"] != q["kind"]:
-                continue
+        for r in self._ledger._of_kind(q["kind"], start):
             key = r["id"]
             value = r["facts"].get(field)
             if value is None:

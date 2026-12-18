@@ -27,6 +27,7 @@ python3 loops/discovery/test_discovery.py
 python3 "$pelican/test_production.py"
 python3 "$pelican/test_press_history.py"
 python3 "$pelican/test_serial_review.py"
+python3 "$pelican/test_roundtable.py"
 python3 "$pelican/test_replay.py"
 python3 "$pelican/test_panel.py"
 python3 "$pelican/test_gallery.py"

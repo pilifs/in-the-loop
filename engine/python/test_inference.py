@@ -126,6 +126,46 @@ class Inference(unittest.TestCase):
             self.assertEqual(result["query_change"]["same"], ["A", "B", "D"])
             self.assertEqual(result["query_change"]["unavailable"], ["C"])
 
+    def test_match_watch_reopens_only_the_key_with_a_late_duplicate(self):
+        h = Ledger()
+        q = dict(kind="read", by=["case"], arm="arm", left="a", right="b",
+                 measure="score", where={"selected": True})
+        stream = h.watch_pairs(**q)
+        self.assertEqual(stream.summary()["through"], 0)
+        self.assertIsNone(stream.case({"case": 0}))
+        q["where"]["selected"] = False
+        def add(case, arm, score=1, selected=True):
+            h.add(str(len(h)), "read", "study",
+                  facts=dict(case=case, arm=arm, score=score, selected=selected))
+        add(0, "b")
+        add(False, "a")
+        h.add("elsewhere", "message", "unrelated")
+        self.assertEqual(stream.update(), 3)
+        self.assertEqual(stream.update(), 0)
+        self.assertEqual(stream.summary()["cases"]["unresolved"], 2)
+        add(0, "a", False)
+        add(False, "b")
+        old = stream.answer()
+        self.assertEqual(stream.case({"case": 0})["status"], "changed")
+        row = stream.case({"case": False})
+        self.assertEqual(row["status"], "same")
+        row["left"].clear()
+        add(0, "a")
+        add(1, "b", selected=False)
+        add(None, "b")
+        add(2, "a", None)
+        add(2, "b")
+        self.assertEqual(stream.update(), 5)
+        summary = stream.summary()
+        self.assertEqual(summary["cases"], {"same": 1, "changed": 0, "unresolved": 2})
+        self.assertEqual((summary["excluded"], summary["unknown"]), (1, 1))
+        self.assertEqual(len(stream.case({"case": 0})["left"]), 2)
+        self.assertEqual(len(old["changed"][0]["left"]), 1)
+        self.assertEqual(len(stream.case({"case": False})["left"]), 1)
+        self.assertEqual(stream.answer(), h.pairs(**summary["question"]))
+        with self.assertRaises(ValueError):
+            stream.case({"wrong": False})
+
     def test_match_controls_without_collapsing_repeats_or_losing_gaps(self):
         h = Ledger()
         def add(key, case, arm, verdict):
