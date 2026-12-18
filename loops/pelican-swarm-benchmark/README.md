@@ -1,5 +1,6 @@
 # Pelican Swarm Benchmark
 
+[Should a crew keep its draft? Follow the debate and challenge the vote](accord.md) ·
 [Should the crew open the reviews? Follow three readers across a repeated manuscript](petition.md) ·
 [Should writers see a reader’s verdict? Compare both debates](treaty.md) ·
 [Would the same worker vote differently? Replay a whole-book debate](exchange.md) ·
