@@ -3,6 +3,313 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Which drafts reached the debate?
+
+On **0461**, the workers wanted a change on spread 11 and
+protection for 8. Their two opening books left both positions
+alone. The defender’s second book under **each** assignment
+changed 11 and kept 8. Neither second attempt entered the
+debate. Yet the author’s first contested rewrite also met
+both requests.
+
+On **0086** the repeats would have missed the opportunity.
+Only the defender writing under the other assignment met both
+requests. Both attempts there did. The author again met both
+in the first rewrite without either book in the handoff.
+
+[Open Rivals](../../loops/pelican-swarm-benchmark/rivals.md) ·
+[Plan](../../loops/pelican-swarm-benchmark/rivals-study/plan.md) ·
+[Independent forecast](../../loops/pelican-swarm-benchmark/rivals-study/forecast.md) ·
+[Second reading](../../loops/pelican-swarm-benchmark/rivals-study/reading.md)
+
+```sh
+study=loops/pelican-swarm-benchmark/rivals-study
+python3 "$study/quick.py" 461
+python3 "$study/decisions.py"
+python3 "$study/rounds.py"
+out="$HOME/pelican-rivals"
+python3 "$study/review.py" --out "$out"
+python3 "$study/shortlist.py" "$out/drafts.jsonl" --add swap
+python3 "$study/shortlist.py" "$out/drafts.jsonl" --add repeat
+python3 "$study/challenge.py" "$out/history.jsonl"
+python3 "$study/receive.py" "$out" "$study/question.json" "$study/replay.json"
+bash "$study/trace.sh"
+```
+
+Open **rivals.html** in the new folder. Load **question.json**
+to compare one worker’s two answers to the same prepared input.
+Pin a different turn, compare its upstream evidence and ask a
+reviewer about it. Load **replay.json** to change the veto
+threshold, continuation rule and round limit together. Each
+view records its own settings at the shared evidence revision.
+
+### Which opportunity did the shortlist miss?
+
+Keep all 54 returning crews from the ten rooms that originally
+drafted 100 books each. The other 946 stories remain outside the
+comparison. Reopen the fourth negotiation from Pact immediately
+after the defender's pledge and the critic’s counter. All 54
+crews reached that point before an optional stop. Supply the
+incumbent and five negotiation posts. Withhold the earlier
+author’s proposal and all subsequent judgments.
+
+Each critic and defender wrote two whole books under each
+priority in a shuffled wave. Protect gave priority to preserving
+the defender's requested spread. Change gave priority to
+rewriting the critic's. Keep the positions fixed even if
+a worker released a demand. For each crew release one first
+copy per worker with opposite assignments. Balance the critic's
+priority across crews. Keep the other six out of every handoff.
+
+| Options in the 30 crews with different requested positions | At least one match | Extra crews over the shared pair |
+|---|---:|---:|
+| Two shared books | 12–15 | 0 |
+| Also their repeats | 16–19 | 4–6 |
+| Also the opposite assignments, first copies only | 17–19 | 4–6 |
+| All eight books | 20–22 | 7–9 |
+
+Here a match requires changed words at one position and the
+same words at the other. One additional crew counts once even
+if it had five matching alternatives. The two sets can overlap.
+On **0256** a sealed book certainly matched but one shared book
+lacked an alignment. On **0555** the incumbent had 13 spreads.
+The [reader](../../engine/python/inference.md#what-did-a-narrower-shortlist-leave-out)
+lets each unresolved slot count either way and keeps its value
+the same wherever that slot occurs.
+
+I would let peers inspect the other assignment for a direct
+conflict, and keep repeats available to reviewers. The other
+reviewer would first try an invitation to inspect one more
+candidate where both demands could coexist. Compare a repeat
+and a swapped assignment against the same pair alone. Allow
+refusals. Record who opens the extra book, what the workers
+criticize and how the submission fares against a fresh reading.
+No worker here was offered that choice.
+
+### What did the priority change?
+
+On 24 stories the two positions coincided. Across 96 matched
+worker and copy pairs, the critic's position changed in 11
+Protect drafts and 23 Change drafts. There were nine unknown
+Protect drafts and eight unknown Change drafts. The increase
+of **3 to 20** supports my forecast. Only five of the 48 worker and story combinations
+changed from two unchanged positions to two revised ones.
+On **0736** both peers did. On **0351** only one Protect
+draft changed that position. Neither peer rewrote it in either
+Change attempt.
+
+The independent forecast for the other 30 stories stays
+**open**. In 109 complete pairs, matches went from 41 to 46.
+Eleven pairs were incomplete. Allowing unaligned positions
+either result gives **−3 to +12** over 120 pairs. The first
+blocker in story order was the defender’s first Protect draft
+on 0157. Leave this test for a later attempt with independently
+checked alignment sufficient to distinguish the sign. Dropping
+0555 alone would silently change the question.
+
+The same shortlist question on existing Commons Pool lookup
+receipts counts cases with at least one request for replay.
+Expanding the two plain replies to both menus adds one to nine
+item and presentation-order pairs. Starting with the domain
+replies instead adds zero to two. That calculation uses the
+interrupted history offline. All earlier stopped trials remain
+closed.
+
+### Can the workers recover a missed opportunity?
+
+After each worker challenged the other's manuscript, both
+answered and considered the author’s compromise. Two worker
+votes and a mediator chose a starting point. The critic’s draft
+won 29 times and the defender’s 25. In each revision they
+negotiated a new bargain. The defender could release a demand
+and the critic could yield before the author rewrote the
+whole book. They then argued both cases and exchanged another
+challenge and answer before voting.
+
+| Round | Proposals | Vetoed | Same text accepted | Changed text accepted | Both wanted more |
+|---|---:|---:|---:|---:|---:|
+| 1 | 54 | 24 | 7 | 23 | 33 |
+| 2 | 54 | 17 | 7 | 30 | 34 |
+| 3 | 54 | 11 | 13 | 30 | 37 |
+| 4 | 54 | 12 | 16 | 26 | 34 |
+| 5 | 48 | 9 | 15 | 24 | 30 |
+| 6 | 30 | 6 | 12 | 12 | 22 |
+| 7 | 22 | 4 | 6 | 12 | 19 |
+| Total | 316 | 83 | 76 | 157 | 209 |
+
+There were 81 rounds where the defender held a protection and
+the critic insisted on changing the same spread. In 67 rounds
+the two peers split their votes. The third vote kept the
+incumbent in 11 of those. Both peers in thirteen crews asked to stop
+before the fourth round at least once. Ten of those went on
+to request a fifth round. At the cap 19 of 22 crews still
+had both peers asking to continue.
+
+Follow the original requests in the seven crews where the
+opening pair missed a match available in reserve. **Five**
+found a match that advanced in a later round. One more
+proposed a match but never advanced one. Only **0086**
+submitted one.
+
+| Story | Fate of the two requests |
+|---|---|
+| 0086 | All five round winners met both. The blind reader chose the last book. |
+| 0172 | Rounds three and four met both. The ballot restored the opening version. |
+| 0423 | All seven proposals changed the protected words. |
+| 0461 | All six winners met both. The reader still chose the opening book. |
+| 0648 | The first two winners met both. The protected words changed in round three and stayed changed. |
+| 0946 | Rounds two through four proposed a match. Each lost. |
+| 0989 | Four winners met both. The ballot restored the opening book. |
+
+Across all 54 crews the blind ballot picked 39 opening and 15
+terminal books. Supervisors recommended 17 submissions. Only on
+**0033** did a submission match a whole spread of the rejected
+opening rival where it differed from the winning one. Spreads
+11 and 12 also differed from the incumbent and all six withheld
+drafts. Five crews lacked the required alignments. A word match
+can motivate a question about influence. It cannot establish it.
+
+With one KEEP enough to veto, both peers needed to continue and
+a four-round cap, only three recorded paths remain supported.
+Thirteen need a fresh challenge to the new starting book,
+25 need fresh polls after a vote and 13 need new blind
+ballots. The reader stops even when the next text might be
+identical if the selection depended on a different decision.
+
+### Live evidence
+
+* The [scheduler](../../loops/pelican-swarm-benchmark/rivals.py)
+  branched from `1562afd2ca3f` using the Pact verifier at launch.
+  Seed 396145, scheduler SHA-256
+  `fe8c16a7730253242a1557c936d06aec1ee9b1d1e075a550c3bbded90cc272b3`.
+  The schedule, two forecasts, browser and verifier are in
+  `c37673602cf9`. The private completion pin is
+  `e7d5c2b0be038f2dd37e8407b4f3fec9dd92c31e5ceaa724c7cfda4799b885e4`.
+* This branch used **310 of the original 1,000 seats**. It called
+  265 Luna workers, 20 Terra and 20 Hydrogen supervisors, four
+  Sol heads and one Astra executive. We had no new evidence
+  of renewed Claude capacity since the provider limit. The
+  individual invocations were fresh. Only declared handoffs
+  carried the recorded debate across them.
+* **5,873 calls completed without a retry.** The first result
+  arrived in 6.46 seconds and the last after 1,496.05 seconds.
+  All 54 blind ballots finished by 1,428.061 seconds. The first
+  supervisor started at 1,428.078. Supervisors heard 54 worker
+  replies. Heads challenged nominations. The executive gave
+  advice. No story was published.
+* With 108 calls concurrent at peak under a 32 GiB limit and
+  swap disabled, peak charged memory was **10.67 GiB**. Summing
+  process RSS reached 19.62 GiB and may count shared pages more
+  than once. Prepared requests totalled 90,796,923 bytes. The
+  longest was 26,863 bytes. The largest input list held 61
+  entries. The clients reported 26,687,891 input, 42,386,769
+  cached and 617,237 output tokens under their own conventions.
+  Dollar cost, provider delivery and unobserved memory remain
+  unknown. This supplies no evidence about 64 KiB requests under
+  the stopped Caucus load.
+* The [shortlist comparison](../../engine/python/inference.md#what-did-a-narrower-shortlist-leave-out)
+  in `b79f214a98ef` agreed with exhaustive completion of 81
+  four-slot patterns with gaps. The [excerpt command](../../engine/python/inference.md#send-a-smaller-history)
+  in `f8df0deb7571` exported a 1,309-byte selection from the
+  8,242-byte local demo, one attempt with two omitted parents.
+  We rebuilt the release CLI and bridge. Overlapping changed
+  runs passed 891, 556 and 898 tests. Two Pact questions reopened
+  byte-for-byte under the shared reader.
+
+### Rebuilding and challenging the record
+
+* Checking the 24 private stages and exporting the private ledger
+  took 117.71 seconds. It has 136,503 attempts, 688,770 observations
+  and 9,706,489 links. The 1,848,276,333-byte history has SHA-256
+  `379a8eab3db6b401f37875cc5678c8ce75a7a39e62aa0f9792f6995f41783eff`.
+  The [public table](../../loops/pelican-swarm-benchmark/rivals-study/rivals.csv)
+  is 511,873 bytes, SHA-256
+  `4ced785e1d63d6d49cd234878e04c4de1720acc5e91ba26a01d05c55af0f8dd9`.
+* Public reconstruction reached 451,828 observations and
+  9,483,437 links after 147.30 seconds total. Both previous
+  Pact histories are byte-for-byte prefixes. The public
+  history is 649,880,169 bytes, SHA-256
+  `d9ac5387a74c8804e5b0032f8300e8f760b0fbada96118615d4c6833511dba80`.
+  The public HTML is 22,843,863 bytes, SHA-256
+  `a55ef3c96b99c76389f98d194cffa95ead28b28083636267e427ce8564f2375f`.
+* **The early preview comparison failed.** I used the event’s
+  shortened choice for an early position count. On 0841 the
+  second Protect draft by the defender had twelve apparent
+  spreads at the 800-character cutoff. The stored answer had
+  23. Only this mask differed across the 432 opening drafts.
+  The verified comparison leaves it unknown, reducing the
+  minimum gain from four to three. Use complete, checked
+  choices for a future early estimate and test a false ending
+  at the cutoff first. No model call was repeated. The public
+  reader uses the full answer projection. Both reviewers’
+  citations checked against that inventory. The separate
+  position forecast did not include this story.
+* The small reader returned 0461 in 0.047 seconds at 28,748 KiB
+  peak RSS. Its index is 20,417 bytes. The draft excerpt contains
+  the 432 selected observations and 702 explicit gaps in 483,506
+  bytes. Its SHA-256 is
+  `3989d12266ec7117321b1257c8a946d182b1f2629a90ad004b166f3e7c03f537`.
+  The shortlist calculation took 0.083 seconds including startup.
+  It matched the full ledger for all three expansions. Withhold
+  the sole qualifying draft on 0172, restore it, then add a late
+  duplicate. In its assignment group the possible gain went from
+  3–5 to 4–5 and back. All answers matched fresh calculations
+  and the earlier snapshot stayed unchanged. Median append and
+  summary time over 433 updates was 66 microseconds, p95 117.
+* The [local selection](../../loops/pelican-swarm-benchmark/rivals-study/trace.sh)
+  recorded three operations and recovered the common source.
+  The native index on the full public inventory took 6.73
+  seconds through its first comparison after 20.37 seconds for
+  the verified spool. On 7,094,755 source, critic book and
+  target triples, grouped counts and witnesses agreed with
+  separate partitions. Grouped traversal took 0.21 seconds
+  versus 6.91 for the individual partitions. All 324 sealed
+  drafts stayed out of subsequent inputs and dispatch controls.
+* Chromium checked 18 widths, 6,197 distinct turns, 99 scopes,
+  ten filters, 108 replay policies, all 54 rejected book
+  comparisons and 3,792 spread outcomes. Python reopened 432
+  paired draft questions and 632 concession questions after
+  loading the file-backed inventory. **A separate batch check
+  stopped on 0021.** The check assumed that the first returned
+  view was the submitted book. The saved question pins the
+  rejected book in `other` and selects the submission in `view`.
+  The reader returns them in that order. Before another attempt,
+  match the two roles explicitly against a known asymmetric
+  example. That batch did not verify the subsequent saved-file
+  checks. The independent browser checks and clean extraction
+  covered the saved question and replay separately.
+* In a fresh extraction with an empty environment the recipient
+  checked 370 file digests, both reviews, both questions, the
+  excerpt, Java receipts, missing and late observations, and
+  all 108 policy settings in 23.37 seconds including extraction,
+  at 311,216 KiB peak RSS. The quick archive is 1,303,190 bytes,
+  SHA-256
+  `4af42541b1fc11e9d7679df6b027f408b4e574d11c0ce99ccf2c56471b0325b2`.
+  The complete review is 37,142,019 bytes, SHA-256
+  `e17bb15dd3d79e16776384b384a209f9ab3dc2a1195b15baecf01c3b5ed0f9ea`.
+  These are local public-data exports. Both omit the private
+  manuscripts and model replies.
+* The [network-disabled rebuild](../../verification/jobs/2026/12/18/20261218-203735-check-the-rivals-shortlist-and-replay-54-89a991991422.json)
+  passed on `35125483b121` in 219 seconds, peak 3.6 GiB.
+  The runner staged six outputs at 20:46:46 UTC. It rebuilt
+  all 24 tables into the same inventory and page, checked both
+  reviews, cross-checked the small reader and answered the
+  same two questions through both complete reconstruction and
+  the file-backed ledger. Copying 432 observations to 2,500
+  batch keys exercised the incremental reader on 1,080,000
+  observations without adding evidence of worker behavior.
+  The study passed 754 changed tests with two skips in
+  `examples/tools/test_targets_contract.py`.
+* After the recording, `3d8e2ebbfbe6` added
+  [explicit preview status](../../loops/pelican-swarm-benchmark/rivals.md#a-preview-can-look-like-a-complete-book)
+  for new events. Tests distinguished complete and clipped
+  displays with identical first 800 characters, rejected an
+  incorrect declaration and accepted a legacy recording.
+  All 608 selected tests passed. The packaged study and job
+  use the recording and reader at the study commit. Earlier
+  previews remain unmarked.
+
+
 ## Which promises survived the rewrite?
 
 On **0461**, the critic wanted spread 9 changed and the defender
