@@ -31,6 +31,13 @@ def projected(h, values, answer, stage):
         values[key + item.field] = data
 
 
+class IncompleteBatch(Exception):
+    """An explicit interrupted recording ended before this barrier closed."""
+    def __init__(self, answers):
+        super().__init__("unfinished batch")
+        self.answers = answers
+
+
 class Review:
     """Replay the turn barriers and exact payload projections, including the audit order."""
     def __init__(self, directory, expected):
@@ -78,6 +85,8 @@ class Review:
     assignment = "assignment"
     combine_fields = False
 
+    interrupted = False
+
     def controls(self, job, t):
         if t.stage in ("second", "memo"):
             j = self.judges.index(t.agent)
@@ -94,6 +103,8 @@ class Review:
         answers, attempts = {}, Counter()
         while len(answers) < len(turns):
             n = len(self.events)
+            if n == len(self.lines) and self.interrupted:
+                raise IncompleteBatch(answers)
             require(n < len(self.lines), "unfinished roundtable")
             line = self.lines[n]
             event = decode(line)

@@ -36,15 +36,18 @@ def tables(review):
             cells.append(room.identities(p.answers[j].value for j in versions(p,k[4:])))
         else:
             cells.append("-")
-        if k in p.previous:
-            before = p.answers[p.previous[k]].value
-            counts = clinic.inspect(a.value,p.word[i],p.old[i])
-            cells.extend(counts[field] for field in clinic_review.FIELDS[:-1])
-            cells.extend((board.movement(before,a.value),len(room.words(a.value))))
-        else:
-            cells.extend(["-"]*7)
+        cells.extend(metrics(p,k,i))
         rows.append(",".join(map(str,cells)))
     return ("\n".join(rows)+"\n").encode("ascii"), *parent
+
+
+def metrics(p, k, i):
+    if k not in p.previous:
+        return ["-"]*7
+    before, after = p.answers[p.previous[k]].value, p.answers[k].value
+    counts = clinic.inspect(after,p.word[i],p.old[i])
+    return [*(counts[f] for f in clinic_review.FIELDS[:-1]),
+            board.movement(before,after),len(room.words(after))]
 
 
 def debate(p, i, n):
@@ -59,7 +62,11 @@ def debate(p, i, n):
                 grades={a:code("rate"+a) for a in hearing.VERSIONS})
 
 
-def decode_rows(raw, parent, *before):
+def decode_rows(raw, *before):
+    return project(*reconstruct(raw,*before),pin(raw))
+
+
+def reconstruct(raw, parent, *before):
     lines = raw.decode("ascii").split("\n")
     version,seed,prior = lines[0].split(",")
     require(version=="hearing/v1" and lines[1]==HEADER and lines[-1]=="", "invalid hearing table")
@@ -67,7 +74,7 @@ def decode_rows(raw, parent, *before):
     h,data,previous,posts = board.reconstruct(parent,*before)
     h,data = board.project(h,data,previous,posts,prior)
     p,table = board.schedule(lines[2:-1],13,previous,seed,hearing.Hearing)
-    return project(h,data,p,table,pin(raw))
+    return h,data,p,table
 
 
 def opening(parent, p):
@@ -83,7 +90,7 @@ def opening(parent, p):
     return cases, events
 
 
-def record(h, events, p, k, c, source, columns):
+def record(h, events, p, k, c, source, columns, *, error=None):
     post = p.posts[k]
     attempts, code, leading, size, shape, *values = columns
     require(leading==code if code!="?" else leading in (*post.options,"?"), "invalid leading word")
@@ -115,7 +122,12 @@ def record(h, events, p, k, c, source, columns):
                    facts=dict(stage=stage, capture="prepared", bytes=e["bytes"],
                               fields=fields+(["check"] if k in p.feedback else [])),
                    gaps=dict(request="private initial client input",delivery="not observed"))
-    h.add("post/"+k,"post",source,facts=facts,gaps=dict(text="private contribution"),
+    if error:
+        e.update(missing=True,error=error)
+        facts.update(error=error)
+        del facts["code"], facts["leading"]
+    h.add("post/"+k,"post",source,facts=facts,mode="gap" if error else "external",
+          gaps=dict(text=error or "private contribution"),
           links=[("uses",prompt,"prepared fields"),*(("uses","post/"+x,"dispatch control") for x in post.controls)])
     if k in p.previous:
         r = c["rounds"][int(stage[-1])-1]

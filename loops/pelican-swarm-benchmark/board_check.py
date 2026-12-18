@@ -10,12 +10,15 @@ from itl_inference import decode, pin, require
 class Continuation(room_check.Review):
     """Bind one more writing stage to its verified predecessor."""
 
+    def receipt(self, directory, expected):
+        return decode(press_history._checked(directory / "lock.json", expected))
+
     def __init__(self, directory, expected, parent, *earlier):
         workflow = self.workflow
         self.assignment = workflow + "/assignment"
         self.directory = directory
         require(not (directory / "calls").is_symlink(), "unexpected link")
-        lock = decode(press_history._checked(directory / "lock.json", expected))
+        lock = self.receipt(directory, expected)
 
         def checked(name):
             return press_history._checked(directory / name, lock[name])
@@ -32,7 +35,7 @@ class Continuation(room_check.Review):
         self.card = press_history._checked(directory / "assignment.md", c["inputs"]["assignment"])
         self.lines = checked("events.jsonl").splitlines(keepends=True)
         stats = decode(checked("resources.json"))
-        require(stats["calls"] == len(self.lines) <= c["credits"] and stats["exception"] is None
+        require(stats["calls"] == len(self.lines) <= c["credits"] and (stats["exception"] == "RuntimeError" if self.interrupted else stats["exception"] is None)
                 and 1 <= stats["peak_calls"] <= c["workers"]
                 and len(checked("samples.jsonl").splitlines()) == stats["samples"], "incomplete log")
         self.parent = self.predecessor(parent, c["parent"], *earlier)
@@ -41,7 +44,8 @@ class Continuation(room_check.Review):
         require(self.h.revision == c["inventory"] and self.agents == self.parent.agents,
                 "wrong parent inventory")
         self.h.add(self.assignment, "assignment", self.assignment+".md", facts=dict(
-            sha256=pin(self.card), contract_sha256=lock["contract.json"], lock=expected,
+            sha256=pin(self.card), contract_sha256=lock["contract.json"],
+            **({"interrupted_snapshot":expected} if self.interrupted else {"lock":expected}),
             parent=c["parent"], inventory=c["inventory"], seed=c["seed"],
             sources=c["sources"], versions=c["versions"]))
         self.answers = self.parent.answers.copy()

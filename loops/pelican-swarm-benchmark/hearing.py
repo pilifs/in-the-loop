@@ -161,67 +161,67 @@ class Hearing(rooms.Rooms):
         self.finalists = [self.pick(f"duel-{j}", pair) for j,pair in enumerate(self.matches)]
         self.panel()
 
-    def panel(self):
+    def panel(self, prefix="", ballot="duel"):
         desks = studio.groups(self.finalists,len(self.chairs))
         owners = {i:j for j,group in enumerate(desks) for i in group}
         for j,i in enumerate(self.finalists):
-            k = self.post("grill", i, self.chairs[owners[i]],
+            k = self.post(prefix+"grill", i, self.chairs[owners[i]],
                           "Question one worker about how an earlier dispute changed the final story, "
                           "repeated before the literal check. In choice put only AUTHOR, CRITIC, DEFENDER, "
                           "MEDIATOR or READER. Challenge a specific compromise across two drafts in reason.",
-                          self.history[i], [i], options=board.ROLES, controls=[f"duel-{j}"])
+                          self.history[i], [i], options=board.ROLES, controls=[f"{ballot}-{j}"])
             self.consult(k,i)
             self.history[i].append(k)
         self.send()
         for i in self.finalists:
-            role = self.posts[f"grill-{i}"].code
-            k = self.post("justifyhearing", i, self.members[i][board.ROLES.index(role) if role in board.ROLES else 0],
+            role = self.posts[f"{prefix}grill-{i}"].code
+            k = self.post(prefix+"justifyhearing", i, self.members[i][board.ROLES.index(role) if role in board.ROLES else 0],
                           "Answer the supervisor's final question by citing competing proposals and tracing "
                           "a gain or loss. Is there still a reason to withhold this story?",
-                          self.history[i], [i], controls=[f"grill-{i}"])
+                          self.history[i], [i], controls=[f"{prefix}grill-{i}"])
             self.consult(k,i)
             self.history[i].append(k)
         self.send()
         for i in self.finalists:
-            k = self.post("ruling", i, self.chairs[owners[i]],
+            k = self.post(prefix+"ruling", i, self.chairs[owners[i]],
                           "Consider the last reply and the check of the most recent manuscript. Would "
                           "you recommend this version? Put only YES or NO in choice. Name a weakness.",
                           self.history[i], [i], options=YES_NO)
             self.consult(k,i)
         self.send()
         for j,g in enumerate(desks):
-            self.post("list", j, self.chairs[j],
+            self.post(prefix+"list", j, self.chairs[j],
                       f"First {len(g)} manuscripts, then your judgments in order. " + rooms.PICK,
-                      [self.last[i] for i in g]+[f"ruling-{i}" for i in g], g,
+                      [self.last[i] for i in g]+[f"{prefix}ruling-{i}" for i in g], g,
                       options=map(str,range(1,len(g)+1)))
         self.send()
-        slate = [self.pick(f"list-{j}",g) for j,g in enumerate(desks)]
+        slate = [self.pick(f"{prefix}list-{j}",g) for j,g in enumerate(desks)]
         groups = studio.groups(slate,len(self.heads))
         for j,g in enumerate(groups):
-            self.ballot("appoint", j, self.heads[j], g, [self.last[i] for i in g],
-                        [f"list-{owners[i]}" for i in g])
+            self.ballot(prefix+"appoint", j, self.heads[j], g, [self.last[i] for i in g],
+                        [f"{prefix}list-{owners[i]}" for i in g])
         self.send()
-        books = [self.pick(f"appoint-{j}",g) for j,g in enumerate(groups)]
+        books = [self.pick(f"{prefix}appoint-{j}",g) for j,g in enumerate(groups)]
         for j,i in enumerate(books):
-            k = self.post("doubt", j, self.heads[j-1],
+            k = self.post(prefix+"doubt", j, self.heads[j-1],
                           "Challenge this selection on a reader risk. Cite a conflict between the story, "
                           "vote, worker testimony, ruling or literal check. Ask the choosing head a question.",
-                          [self.last[i], f"appoint-{j}", f"justifyhearing-{i}", f"ruling-{i}"], [i],
-                          controls=[f"appoint-{j}"])
+                          [self.last[i], f"{prefix}appoint-{j}", f"{prefix}justifyhearing-{i}", f"{prefix}ruling-{i}"], [i],
+                          controls=[f"{prefix}appoint-{j}"])
             self.consult(k,i)
         self.send()
         for j,i in enumerate(books):
-            k = f"doubt-{j}"
-            a = self.post("explain", j, self.heads[j], "Answer the challenge and admit one limitation.",
+            k = f"{prefix}doubt-{j}"
+            a = self.post(prefix+"explain", j, self.heads[j], "Answer the challenge and admit one limitation.",
                           [*self.posts[k].parents,k], [i])
             self.consult(a,i)
         self.send()
         for j,agent in enumerate(self.chiefs):
-            self.post("recommendhearing", j, agent,
+            self.post(prefix+"recommendhearing", j, agent,
                       f"First {len(books)} books, then each challenge and reply in order. " +
                       rooms.PICK + "This is advice only.",
-                      [self.last[i] for i in books]+[f"{s}-{b}" for b in range(len(books)) for s in ("doubt","explain")],
-                      books, options=map(str,range(1,len(books)+1)), controls=[f"appoint-{b}" for b in range(len(books))])
+                      [self.last[i] for i in books]+[f"{s}-{b}" for b in range(len(books)) for s in (prefix+"doubt",prefix+"explain")],
+                      books, options=map(str,range(1,len(books)+1)), controls=[f"{prefix}appoint-{b}" for b in range(len(books))])
         self.send()
 
 

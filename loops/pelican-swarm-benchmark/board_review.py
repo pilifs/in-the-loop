@@ -68,13 +68,14 @@ def reconstruct(raw, parent, council, original):
     return h, data, *schedule(lines[2:-1], 12, previous, seed, board.Board)
 
 
-def schedule(lines, width, previous, seed, scheduler):
+def schedule(lines, width, previous, seed, scheduler, *, missing=()):
     """Regenerate all dispatch decisions on the exact ordered table."""
     agents = board.studio.roster("mixed","swarm",len(previous.stories))
     table = {}
     for n,line in enumerate(lines,3):
         parts = line.split(",")
-        require(len(parts)==width and parts[0] not in table and parts[1] in ("1","2","3"),
+        require(len(parts)==width and parts[0] not in table and (parts[1] in ("1","2","3")
+                or (parts[1]=="0" and parts[0] in missing)),
                 "bad or duplicate post")
         table[parts[0]] = (n,parts[1:])
 
@@ -85,7 +86,11 @@ def schedule(lines, width, previous, seed, scheduler):
             code = table[k][1][1]
             options = p.posts[k].options
             require(code in (*options,"?") if options else code=="-", "unexpected vote")
-            answers[k] = board.studio.Contribution(k,code,"")
+            if k not in missing:
+                answers[k] = board.studio.Contribution(k,code,"")
+        if len(answers) != len(turns):
+            from desk import IncompleteBatch
+            raise IncompleteBatch(answers)
         return answers
 
     p = scheduler(agents,previous,int(seed),batch)
