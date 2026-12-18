@@ -18,6 +18,9 @@ without establishing what reached a worker's request.
 Switch to **Pelican**. Select `0/2 / prop`, then open the two later inclusions at `1/0` and `1/4`.
 The same hat draft preceded an adoption and a revision. The rehearsal describes simulated actions.
 It says nothing about readers' tastes. Filtering these records searches the current group as text.
+In **Pelican · 2,048,000 turns**, switch between the 37 changed and 11 unchanged pages.
+Each ballot gives the tally by prop and an example turn and seat for the winner.
+Follow either rule to its run for the inventory digest, seed and measurements.
 Use the [inference reader](../../engine/python/inference.md) to change the actual query.
 
 ## Recheck and challenge
@@ -43,7 +46,9 @@ PY
 ```
 
 `--rebuild` requires the full checkout. It reads the pinned collector outputs again and regenerates
-the small simulation. [The extraction](../java-formal-verification/pool_discovery.py) compares report,
+the small simulation. For the large run it verifies all four collected output hashes, totals and winners.
+[Replay a whole shard](../pelican-swarm-benchmark/README.md#follow-a-long-studio-conversation)
+to reconstruct its individual turns. [The extraction](../java-formal-verification/pool_discovery.py) compares report,
 registration and collector digests and records a locator and SHA-256 for the source of each row.
 It extracts selected public fields. The packet alone cannot authenticate the producer, reconstruct a
 provider request, repeat a JVM exploration or check omitted source bytes.

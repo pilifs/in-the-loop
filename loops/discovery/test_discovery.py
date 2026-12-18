@@ -12,7 +12,15 @@ from pool_discovery import extract
 class Discovery(unittest.TestCase):
     def test_the_dispute_replays_in_both_domains(self):
         review.rebuild()
-        pool, studio = review.checked()
+        pool, studio, season = review.checked()
+        self.assertEqual(sum(r["facts"]["attempts"] for r in season["rows"] if r["kind"] == "rehearsal"), 2048000)
+        ballots = season["reviews"][0]["answer"]
+        self.assertEqual((len(ballots["matches"]), len(ballots["excluded"])), (37, 11))
+        tie = next(r["facts"] for r in season["rows"] if r["id"] == "29/page-2")
+        for policy, winner in [("original", "kite"), ("alternate", "hat")]:
+            votes = tie[policy]["votes"]
+            self.assertEqual(max(tie[policy]["first_seen"], key=votes.get), winner)
+            self.assertEqual(sum(n == max(votes.values()) for n in votes.values()), 2)
         author, peer = (r["answer"] for r in pool["reviews"])
         self.assertEqual(author["matches"], ["diagnostic-54", "diagnostic-339", "diagnostic-516", "primary-2"])
         self.assertIn("diagnostic-26", author["excluded"])

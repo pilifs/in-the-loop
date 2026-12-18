@@ -14,6 +14,8 @@ if (ROOT / "engine/python").is_dir():
 from itl_inference import Ledger, pin, require
 
 PINS = {
+    "season.jsonl": "35bc074041a6d3d64589fa3f1d011dad071b6fcedaf8f7df72101ef33a085ccf",
+    "season-review.json": "c9194d0fbc3c2c032ebf47e50b3ef6a3914bdc18e7a700866b6eb16544bcd2f5",
     "pool.jsonl": "40f2d4e91671ea75d2de63310ea5de847eaed25cbc6842af964a7e4a40cc6e3e",
     "proposal.json": "3f71760b8eacde0e249a615d3aca17d7c813f31e2363f74c304576cc5ad2eb13",
     "pool-return.json": "0a1502591e58898625a71e8c874dba22d6a0f693d8522bf54ddc2f9ffb486637",
@@ -26,6 +28,7 @@ def checked():
     for label, filename, receipts in [
         ("Commons Pool #452", "pool.jsonl", ["proposal.json", "pool-return.json"]),
         ("Pelican · simulation", "sample.jsonl", ["sample-return.json"]),
+        ("Pelican · 2,048,000 turns", "season.jsonl", ["season-review.json"]),
     ]:
         with (HERE / filename).open("rb") as stream:
             ledger = Ledger.read(stream, expected=PINS[filename])
@@ -42,12 +45,16 @@ def rebuild():
     sys.path.insert(0, str(HERE.parent / "pelican-swarm-benchmark"))
     from pool_discovery import extract, proposal
     from dialogue import production, season
+    from ballots import project, assess
     h = extract()
     require(h.revision == PINS["pool.jsonl"] and pin(proposal(h)) == PINS["proposal.json"], "changed factory sources")
     sample = Ledger()
     for _ in season(sample, production.roster("mixed", "swarm", 10), 24, 17):
         pass
     require(sample.revision == PINS["sample.jsonl"], "changed rehearsal")
+    ballots = project()
+    require(ballots.revision == PINS["season.jsonl"] and pin(assess(ballots)) == PINS["season-review.json"],
+            "changed job outputs")
 
 
 def page(cases):
