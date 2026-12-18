@@ -1,0 +1,465 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261218-173825-reconstruct-recount-handoffs-and-peer-ch-525e4ed6a35e",
+  "title": "Reconstruct Recount handoffs and peer challenges offline",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m41s, peak 3.0 GiB (estimated 3m00s, 4.0 GiB); 6 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/18/20261218-173825-reconstruct-recount-handoffs-and-peer-ch-525e4ed6a35e.json",
+    "sha256": "f08f572c9c26b466adbc4f0fff262355888cb483c640e9642573232fb9fc6896",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261218-173825-reconstruct-recount-handoffs-and-peer-ch-525e4ed6a35e",
+      "title": "Reconstruct Recount handoffs and peer challenges offline",
+      "description": "Use only the 20 public studio projections. Rebuild the pinned history, offline reader and 324 policy settings. Verify the compact reports, independently recompute the crossed comparisons, withhold and restore evidence and apply a late update. Reopen a paired question, compare two independent reviewer drafts, challenge the selection against the real Commons Pool receipts. No model access.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "inference",
+          "replay",
+          "discovery"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-18T17:38:25+00:00",
+        "session": "01a28740-1b77-7650-a1ac-248e4eaa5763"
+      },
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "4G",
+        "duration": "3m",
+        "memoryLimit": "6G",
+        "disk": "1G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "reconstruct",
+          "run": "set -eu\nd=loops/pelican-swarm-benchmark/recount-study\no=verification/experiments/recount\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"2ce8f062b1c750fcf3c2d9664381778171a0acd9ca41a7ef3a57164affa81f4e  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,comparisons.json,discussion.json,recount.html} > digests.txt\ncat digests.txt\necho \"d268f6d5564a7d6a1dbd221ef7be293cbdf0e46d27b6ab264a797f723a31b52d  review/recount.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/volume.py\" --repeat 5000 >> \"$o/checks.txt\"\npython3 \"$d/challenge.py\" > \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/recount/digests.txt",
+        "verification/experiments/recount/summary.txt",
+        "verification/experiments/recount/checks.txt",
+        "verification/experiments/recount/challenge.txt",
+        "verification/experiments/recount/decisions.txt",
+        "verification/experiments/recount/answer.json"
+      ]
+    }
+  },
+  "sourceCommit": "f8c47b7b06b6bc965bfd0dc28e06f41c83bfa96a",
+  "runnerRoles": {
+    "source": "f8c47b7b06b6bc965bfd0dc28e06f41c83bfa96a",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "34f75ee6d0df922c7166fe166bd817704eb8874e",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "34f75ee6d0df922c7166fe166bd817704eb8874e",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-18T17:43:49+00:00",
+  "finishedAt": "2026-12-18T17:45:47+00:00",
+  "wallSeconds": 118.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2631708,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "0c3e90fd331e49c089ee0ff75ef59223",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 81168887808
+        }
+      ]
+    },
+    "code": {
+      "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+      "commit": "34f75ee6d0df922c7166fe166bd817704eb8874e",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3213901824,
+    "wallSeconds": 101.4,
+    "cpuSeconds": 101.4,
+    "memoryOfEstimate": 0.75,
+    "durationOfEstimate": 0.56
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/recount-study\no=verification/experiments/recount\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"2ce8f062b1c750fcf3c2d9664381778171a0acd9ca41a7ef3a57164affa81f4e  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,comparisons.json,discussion.json,recount.html} > digests.txt\ncat digests.txt\necho \"d268f6d5564a7d6a1dbd221ef7be293cbdf0e46d27b6ab264a797f723a31b52d  review/recount.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/volume.py\" --repeat 5000 >> \"$o/checks.txt\"\npython3 \"$d/challenge.py\" > \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 101.2359716410283,
+        "truncated": false
+      },
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 101.436,
+      "cpuSeconds": 101.359,
+      "cpuThrottledSeconds": 0.024,
+      "peakMemoryBytes": 3213901824,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-reconstruct.log",
+        "lines": 7,
+        "bytes": 488,
+        "sha256": "aa18c7a759b8561c40127e895162e47d540023b8857adc8ff5e921f045c0e72d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "review/history.jsonl: OK",
+        "2ce8f062b1c750fcf3c2d9664381778171a0acd9ca41a7ef3a57164affa81f4e  review/history.jsonl",
+        "545e218407b45d2bc31a04bae8daf2346468fd08effb1cf5e91be3bf60bbb09b  review/policies.json",
+        "86149418bc2fdd0808eebde7d2abdad1522990c701092f869266a6f483284e8a  review/comparisons.json",
+        "45a5295c4c81204c7a53c1a20e6444b7db676e586539e2272faa9ebfe7f52cd1  review/discussion.json",
+        "d268f6d5564a7d6a1dbd221ef7be293cbdf0e46d27b6ab264a797f723a31b52d  review/recount.html",
+        "review/recount.html: OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/recount/digests.txt",
+      "change": "added",
+      "bytes": 439,
+      "sha256": "2f73277626edd344b7460dac15de473ecb0d33fac275541cc5d81c0cdde72008",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/recount/summary.txt",
+      "change": "added",
+      "bytes": 3099,
+      "sha256": "09d3c8b68e55d2a738d0d7c8aef9715e4c5b283303c59765a1d04c61ebbd7d79",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/recount/checks.txt",
+      "change": "added",
+      "bytes": 850,
+      "sha256": "398e201216b5d8e02952fd2b9fee55958e520f2b3e82bbe6e70c17ea1336f1a7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/recount/challenge.txt",
+      "change": "added",
+      "bytes": 7210,
+      "sha256": "823d480514ab6612422c94d206a44ad70c7e625c78ecefec7de55fdb8f2669ed",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/recount/decisions.txt",
+      "change": "added",
+      "bytes": 1264,
+      "sha256": "5ce3cd8142428685b8b030baa189e71437da9007daba9e3e3f56e55f64175cb3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/recount/answer.json",
+      "change": "added",
+      "bytes": 38232,
+      "sha256": "642913f314aff5cf244887c27c622554d002d8f172acfaead75e199ccb0b3d22",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-18T18:16:04+00:00",
+    "applied": [
+      "verification/experiments/recount/digests.txt",
+      "verification/experiments/recount/summary.txt",
+      "verification/experiments/recount/checks.txt",
+      "verification/experiments/recount/challenge.txt",
+      "verification/experiments/recount/decisions.txt",
+      "verification/experiments/recount/answer.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "b20d09656bb28c7a0b5ae2923809e6c89c7b6c7960aeabd5e7f6178e2ce6b177",
+    "disk": {
+      "resultBytes": 81920,
+      "retainedBytes": 4343021568
+    }
+  },
+  "attempt": {
+    "id": "20261218-173825-reconstruct-recount-handoffs-and-peer-ch-525e4ed6a35e.001.c2d224",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261218-173825-reconstruct-recount-handoffs-and-peer-ch-525e4ed6a35e/001-c2d224",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 17.1,
+  "declared": [
+    {
+      "path": "verification/experiments/recount/digests.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-173825-reconstruct-recount-handoffs-and-peer-ch-525e4ed6a35e.001.c2d224"
+    },
+    {
+      "path": "verification/experiments/recount/summary.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-173825-reconstruct-recount-handoffs-and-peer-ch-525e4ed6a35e.001.c2d224"
+    },
+    {
+      "path": "verification/experiments/recount/checks.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-173825-reconstruct-recount-handoffs-and-peer-ch-525e4ed6a35e.001.c2d224"
+    },
+    {
+      "path": "verification/experiments/recount/challenge.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-173825-reconstruct-recount-handoffs-and-peer-ch-525e4ed6a35e.001.c2d224"
+    },
+    {
+      "path": "verification/experiments/recount/decisions.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-173825-reconstruct-recount-handoffs-and-peer-ch-525e4ed6a35e.001.c2d224"
+    },
+    {
+      "path": "verification/experiments/recount/answer.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-173825-reconstruct-recount-handoffs-and-peer-ch-525e4ed6a35e.001.c2d224"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 324.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 118.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 101.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 101.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 101.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-18T17:38:25+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-18T17:43:47+00:00",
+      "admittedAt": "2026-12-18T17:43:49+00:00",
+      "startedAt": "2026-12-18T17:43:49+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 324.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261218T174547Z-8830880ce6bf53ab",
+      "outputs": "20261218T174547Z-9245060d83e3e356",
+      "diff": "20261218T174547Z-95945161000a249d"
+    }
+  },
+  "storage": {
+    "allocation": "20261218-173825-reconstruct-recount-handoffs-and-peer-ch-525e4ed6a35e.001.c2d224",
+    "generation": "34a488c7d8bbcb4c7c5fb555042ae5ca",
+    "access": "ordinary",
+    "review": {
+      "members": 114,
+      "bytes": 527477218,
+      "allocation": "3fdaf1388a780d6c2f184fd989b457d6",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 1073741824,
+    "freeAtStartBytes": 89483444224,
+    "peakBytes": 4343005184,
+    "endBytes": 4343005184,
+    "retainedBytes": 4343005184,
+    "samples": 9,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4342984704,
+        "bytes": 4342984704,
+        "inodes": 142748
+      }
+    }
+  }
+}
