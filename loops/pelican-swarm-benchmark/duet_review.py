@@ -188,6 +188,26 @@ def decode_rows(raw,*before):
     return reconstruct(raw,*before)[:2]
 
 
+def compact(data):
+    """Only the active crews, their two earlier submissions and the Duet posts."""
+    cases,events = [],{}
+    for c in data["cases"]:
+        t = c.get("duet")
+        if not t:
+            continue
+        keys = c["events"][c["events"].index(t["before"]["reads"][0]):]
+        cases.append(dict(id=c["id"],room=c["room"],events=keys,duet=t))
+        for k in [*t["before"]["books"],*keys]:
+            events[k] = data["events"][k]
+    return dict(cases=cases,events=events,duet=data["duet"],startStory=530)
+
+
+def write_page(path,study):
+    from replay import viewer_chunks
+    with path.open("x",encoding="utf-8") as out:
+        out.writelines(viewer_chunks(study,template="duet.html",marker="__DUET_DATA__"))
+
+
 if __name__=="__main__":
     args,paths = treaty.arguments(duet.PARENTS)
     require(args.out and not args.out.resolve().is_relative_to(audit.ROOT.parents[1]),"use private scratch")
@@ -201,3 +221,15 @@ if __name__=="__main__":
         r.h.write(f)
     print("Checked",len(r.events),"attempts",round(perf_counter()-start,2),"seconds",
           len(r.h),"observations",r.h.revision,"table",pin(raw),flush=True)
+
+    import gc
+    answers = p.answers.copy()
+    del r,p
+    gc.collect()
+    h,data = decode_rows(raw,*tables())
+    study = compact(data)
+    for k,e in study["events"].items():
+        a = answers[k]
+        e.update(choice=a.value,reason=a.reason)
+    write_page(args.out/"private.html",study)
+    print("Public revision",h.revision,len(h),"observations",round(perf_counter()-start,2),"seconds")

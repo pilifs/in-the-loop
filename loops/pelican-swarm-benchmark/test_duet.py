@@ -78,3 +78,49 @@ class Duet(unittest.TestCase):
                           (lines[:2]+lines[3:],"missing turn")):
             with self.assertRaisesRegex(ValueError,error):
                 view.decode_rows(b"".join(bad),*self.earlier)
+
+    def test_questions_recompute_the_scope_and_keep_the_examples_filter_separate(self):
+        import duet_question
+        from itl_inference import encode
+        data = view.compact(self.data)
+        c = data["cases"][0]
+        t = c["duet"]
+        def fragment(k):
+            return (f"#duet1={self.h.revision}&story={c['id']}&turn={k}&when=before"
+                    "&axis=order&room=&texts=&filter=none")
+        q = dict(format="pelican-duet/1",question="Did the first manuscript always win?",
+                 view=fragment(t["before"]["reads"][0]),other=fragment(t["before"]["books"][0]))
+        result = duet_question.answer(self.h,data,encode(q))
+        self.assertEqual(len(result["views"]),2)
+        for v in result["views"]:
+            self.assertTrue(v["in_scope"])
+            self.assertEqual(v["counts"]["factors"][1]["edges"]["changed"],8)
+        for before,after in (("room=","room=11"),("order","wrong"),("none","none&texts="),
+                             ("before&","afterwards&"),(self.h.revision,"other")):
+            with self.assertRaises(ValueError):
+                duet_question.answer(self.h,data,encode(dict(q,view=q["view"].replace(before,after))))
+
+    def test_policy_replay_requires_the_first_new_request(self):
+        import duet_question
+        data = view.compact(self.data)
+        self.assertEqual(len(duet_question.compare(data)),72)
+        self.assertEqual(duet_question.replay(data)["selected"]["retained"],2)
+        t = data["cases"][0]["duet"]
+        for settings,keys in ((dict(access="never"),[t["rounds"][0]["edit"]]),
+                              (dict(access="always"),[t["rounds"][1]["edit"]]),
+                              (dict(poll="both"),[*t["after"]["reads"],t["final"]])):
+            row = duet_question.replay(data,**settings)["stories"][0]
+            self.assertEqual(row["unsupported"],keys)
+            self.assertNotIn("ruling",row)
+
+    def test_compact_page_is_limited_to_its_turns_and_escapes_private_text(self):
+        data = view.compact(self.data)
+        self.assertEqual(set(data["events"]),set(self.plan.posts) |
+                         {b for c in data["cases"] for b in c["duet"]["before"]["books"]})
+        page = self.source.parent/"duet.html"
+        attack = "</script>test"
+        view.write_page(page,dict(data,question=attack))
+        html = page.read_text()
+        self.assertNotIn(attack,html)
+        embedded = json.loads(html.split('id="data">')[1].split("</script>")[0])
+        self.assertEqual(embedded["question"],attack)
