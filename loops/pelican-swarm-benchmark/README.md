@@ -1,5 +1,6 @@
 # Pelican Swarm Benchmark
 
+[Did the right total come from the right votes? Follow a peer challenge](recount.md) ·
 [Did the question change the vote? Open the two drafts and challenge a reader](duet.md) ·
 [What survives a handoff? Follow the disputed drafts and compare two routes to the author](crossing.md) ·
 [Should a defender vote independently? Compare three replies, rewind the debate and follow a rejected draft](quorum.md) ·
