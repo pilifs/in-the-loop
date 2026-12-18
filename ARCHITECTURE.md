@@ -1,5 +1,11 @@
 # Architecture of in-the-loop
 
+[Inference review](engine/cli/README.md#why-did-todays-run-differ) projects the verified local
+journal at one committed head. The wrapper observes invocations, declarations and file hashes.
+Only an observer of a request can describe its contents. The [lineage index](engine/src/inference.rs)
+follows explicit refresh dependencies up to the first external, missing or opaque observation on each path.
+It accepts edits and deliberate stale inputs and never dispatches work.
+
 [Applications](loops/README.md) own domain questions and evidence.
 [Java protection](loops/java-formal-verification/README.md) compares pinned budget and attempt citations by question identity.
 [Pelican](loops/pelican-swarm-benchmark/README.md) owns a private picture book experiment.

@@ -1,0 +1,87 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Our last few runs have been very successful. The next one adds another core concept to the new library: inference. The `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/6dcec46cd13c2def0cc29fdc1bdc629",
+  "client": {
+    "tool": "codex",
+    "version": "0.179.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-18T03:44:15.758Z",
+  "ended": "2026-12-18T03:53:03.186Z",
+  "duration_seconds": 527,
+  "stats": {
+    "turns": 1,
+    "api_calls": 43,
+    "tool_calls": 74,
+    "tool_errors": 4,
+    "compactions": 0,
+    "peak_context_tokens": 150810,
+    "usage": {
+      "input_tokens": 144725,
+      "output_tokens": 17117,
+      "cache_read_input_tokens": 4306979,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 38,
+    "Bash": 34,
+    "spawn_agent": 2
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-18T03:44:15.758Z",
+      "ended": "2026-12-18T03:53:03.186Z",
+      "turns": 1,
+      "api_calls": 43,
+      "usage": {
+        "input_tokens": 144725,
+        "output_tokens": 17117,
+        "cache_read_input_tokens": 4306979,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 150810
+    }
+  ],
+  "log": {
+    "sha256": "0d7e5fbdde8c9495997d0b58d1066cdad72bc71e471b7fa7f6cb3b322d229fb2",
+    "bytes": 1173492,
+    "lines": 341,
+    "gzip_bytes": null,
+    "cutId": "7cd29fe511ffbff02ad2213f8dde86d5d0cca00cd6f27e4384cfea774cb472e6",
+    "generation": 1,
+    "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "stqtkoxwoykrwnxuxmwntolqztltqtyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare observed attempts and locate inference replay boundaries",
+      "body": "Project the local journal at a verified head and distinguish declarations and output changes from unobserved model inputs. An append-only Rust index follows edits through shared transformations and stops at missing, opaque or external inputs. The changed suites cover the offline CLI at three heads, converging edits, held inputs and a late suffix.",
+      "log_sha256": "0d7e5fbdde8c9495997d0b58d1066cdad72bc71e471b7fa7f6cb3b322d229fb2"
+    }
+  ],
+  "logs": {
+    "0d7e5fbdde8c9495997d0b58d1066cdad72bc71e471b7fa7f6cb3b322d229fb2": {
+      "url": null,
+      "bytes": 1173492,
+      "lines": 341,
+      "gzip_bytes": null,
+      "cutId": "7cd29fe511ffbff02ad2213f8dde86d5d0cca00cd6f27e4384cfea774cb472e6",
+      "stream": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

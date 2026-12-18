@@ -1044,6 +1044,13 @@ fn demo_replays_every_stage_outside_a_project_without_a_search_path() {
         assert_eq!(facts["request"], pin);
         let at = facts["revision"].as_str().unwrap();
         assert!(revisions.insert(at.to_owned()));
+        let exported = good(invoke(&dir, &["inference", "--offline", "history", "--at", at, "--json"]));
+        let projection: Value = serde_json::from_str(&exported).unwrap();
+        assert_eq!(projection["revision"], at);
+        assert_eq!(projection["records"].as_array().unwrap().len(), 10 + index);
+        let report = good(invoke(&dir, &["inference", "--offline", "history", "--at", at]));
+        assert!(report.contains("provider request") && report.contains("Declared file producers"));
+        assert!(!invoke(&dir, &["inference", "--offline", "history", "--at", "missing"]).status.success());
         let budget = (2 - index).to_string();
         let args = ["impact", "--offline", "history", "--request", "request.json", &pin, "--at", at,
                     "--budget", &budget, "--json"];

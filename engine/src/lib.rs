@@ -25,6 +25,8 @@ pub mod cover;
 pub mod delivery;
 #[cfg(feature = "graph")]
 pub mod dependencies;
+#[cfg(feature = "graph")]
+pub mod inference;
 #[cfg(any(feature = "graph", feature = "journal"))]
 pub mod selection;
 #[cfg(feature = "analysis")]

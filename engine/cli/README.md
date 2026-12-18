@@ -20,6 +20,30 @@ For a smaller binary, add `--no-default-features` to omit jj and swarm support.
 There is no project initialization step. No hook, service, telemetry, network request, Git or agent configuration change is needed.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
 
+## Why did today's run differ?
+
+Try this without a project or model. The demo writes a new private folder.
+
+```sh
+itl demo my-first-run
+itl inference --offline my-first-run/history
+```
+
+Look at **Declared file producers** and **Output bytes**. The last two invocations used different
+files even though both commands exited successfully. This is a lead for investigation.
+A different producer can supply identical bytes.
+
+In a Git worktree, put `itl run --instructions AGENTS.md --` before your usual command on two occasions.
+Use a file that exists, or omit `--instructions AGENTS.md`. Include `--output PATH` before `--` to
+fingerprint a result on success. Run `itl inference` to compare the last two starts or supply two IDs.
+Each wrapper can start a new local session even if the underlying client resumes a conversation.
+Only explicitly declared predecessors and inputs count. A client label comes from an executable name.
+Model settings, actual provider requests and the agent's reasons remain unknown at this boundary.
+
+Use `--at HEAD` to stop at a saved journal revision. `--json` exports all visible steps instead of a
+pair, including picks, failed attempts, hashes and gaps. An experiment pin identifies a local plan.
+Keep this inventory private. Even a file hash might identify a short prompt.
+
 ## Try a review in your browser
 
 Open the printed `review.html` path. The demo runs outside a project with no Git, Python, service or account.

@@ -811,3 +811,24 @@ fn requalify_competing_equalities_without_assuming_an_order_or_circular_evidence
         assert_eq!(index.reuse(&edit).unwrap(), answer);
     }
 }
+
+#[test]
+fn refresh_stops_on_each_route_even_after_fan_in_and_late_observations() {
+    use itl_engine::inference::{Boundary::*, Lineage, Plan};
+    let mut index = Lineage::default();
+    assert!(index.append(Derived, &[0]).is_err());
+    for (mode, links) in [(External, vec![]), (Derived, vec![0]), (Opaque, vec![0]),
+        (Derived, vec![1, 2, 1]), (External, vec![3]), (Gap, vec![3]), (Derived, vec![2])] {
+        index.append(mode, &links).unwrap();
+    }
+    assert_eq!(index.plan(7, &[0], &[]).unwrap(), Plan {
+        refresh: vec![1,3], stops: vec![(2,Opaque), (4,External), (5,Gap)], held: vec![]
+    });
+    assert_eq!(index.plan(4, &[0], &[1]).unwrap(), Plan {
+        refresh: vec![], stops: vec![(2,Opaque)], held: vec![1]
+    });
+    assert_eq!(index.plan(7, &[0,2,3], &[]).unwrap().refresh, vec![1,6]);
+    for (edit, hold) in [(0,0), (7,2), (0,5)] {
+        assert!(index.plan(7, &[edit], &[hold]).is_err());
+    }
+}

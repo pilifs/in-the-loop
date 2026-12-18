@@ -1,6 +1,7 @@
 //! The product composition root. None of these commands are factory commands.
 mod capture;
 mod impact;
+mod inference;
 mod pick;
 mod report;
 
@@ -58,6 +59,9 @@ fn help() {
   itl impact --head                 Save this journal revision before an experiment
   itl python DIRECTORY              Write the matching itl.py client beside a script
   itl python --share DIRECTORY      Add itl_share.py for limited disclosure
+  itl inference [FROM TO]           What changed in the last two attempts?
+      [--offline DIR] [--at HEAD]   Compare at a verified journal revision
+      [--json]                      Export all visible observations for review
   itl compare [FROM TO]             Compare two invocation IDs or the latest two
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Correct an operator link, retaining its history
@@ -179,6 +183,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         ["id"] => println!("{}", fresh()?),
         ["pick", rest @ ..] => return pick::run(rest),
         ["impact", rest @ ..] => impact::run(rest)?,
+        ["inference", rest @ ..] => inference::run(rest)?,
         ["log"] => {
             let root = git::root(&env::current_dir()?)?;
             let commits = git::log(&root, "HEAD", 10)?;
