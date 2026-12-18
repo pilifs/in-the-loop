@@ -1,5 +1,7 @@
 # Pelican Swarm Benchmark
 
+[Review two recorded rehearsals without installing itl](runs/README.md)
+
 Can a thousand agents make a better bedtime book than one?
 The bicycle pilot asks for an original pelican picture book for ages 4–7.
 Credit goes to [Simon Willison's bicycle prompt](https://simonwillison.net/2024/Oct/25/pelicans-on-a-bicycle/) and the [independent gallery](https://pelicanbenchmark.com/).

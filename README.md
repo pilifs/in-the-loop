@@ -1,6 +1,7 @@
 # in-the-loop
 
 Explore [applications built with itl](loops/README.md), from Java review evidence to the Pelican Swarm Benchmark.
+[Review past runs](loops/README.md#review-a-run) locally without starting an agent.
 
 **What a change to Java code does to its callers, stated as claims and answered by a checker or the original JVM.**
 

@@ -8,6 +8,12 @@ The [Java packet reader](loops/java-formal-verification/job_packet.py) verifies 
 A checked reconstruction cannot replace original source identity.
 [The loop checks](loops/README.md#check-a-change) include a disposable submission and offline recipient.
 
+[Run review](loops/README.md#review-a-run) belongs to each application under `runs/`.
+The [shared reader](loops/run_review.py) provides list, show and compare with loop-scoped JSON and writes a private offline page only on an explicit browse request.
+The [Java reader](loops/java-formal-verification/runs/README.md) relates reports to exact admission occurrences, distinguishes phase names from repeated starts, and compares the two sweep rosters with the later review.
+The [Pelican reader](loops/pelican-swarm-benchmark/runs/README.md) compares recorded storyboard decisions without launching the studio.
+Only visible files contribute. The watcher, queue, landing rules, evidence writers and publication paths retain their existing authority.
+
 [Generation admission](llm-dlc/tools/proof_line.py) and [the forecast](llm-dlc/tools/upcoming_work.py) group cases by upstream repository from the pinned comparison, with a path resolver for older cases.
 A held poll leaves the high and low watermark state unchanged.
 [Single-job submission](jobs/pipeline.py) validates the assembled request and checks ID conflicts before writing readiness operations and then the job under the submission lock.
@@ -1628,6 +1634,10 @@ The routed runner charges scratch expansion to the data device and control recor
 The system timer uses the existing ordinary archive reader to supply a release plan or a bounded sample. A dedicated cleanup identity checks the bound generations or the member against the registered manifest, and reports its own UID. Its only purge exercise operates on a separate disposable journal and volume. The host operator installs the account, ACLs and system schedules. [Timer handover](jobs/storage.md#system-timer-handover)
 
 ## What is not built yet
+
+[Loop-local run review](loops/README.md#review-a-run) leaves Java records in place.
+A producer writing to new paths still needs matching phase prompts and landing scopes, narrowed worker views, disclosure controls and viewer refresh.
+Earlier trace reconstruction and attribution of the remaining reports need separate evidence.
 
 [Factory policy review](llm-dlc/loops/getintheloop-north-star-results.md) covers time decisions, job prerequisites and local worker, CPU and memory limits at recorded admissions.
 Replaying complete scheduling decisions, including resource contention and later queue order, needs an ordered record of the scheduler’s other inputs.

@@ -8,6 +8,35 @@ Choose one from the repository root. Both first steps are local and read-only.
 | [Java formal verification](java-formal-verification/README.md) | Which refutations lose support when we switch reviews? | `python3 loops/java-formal-verification/protection.py` |
 | [Pelican Swarm Benchmark](pelican-swarm-benchmark/README.md) | What needs another pass if we use the runner-up cover? | With [itl installed](../engine/cli/README.md), `PYTHONPATH=engine/python python3 loops/pelican-swarm-benchmark/studio.py` |
 
+## Review a run
+
+A run is one commissioned effort within a loop. It can span several agents and attempts.
+A report can describe more than one run. An agent may also stop before producing a report.
+
+From the repository root, try these local examples with Python 3.11+ on Linux.
+
+```sh
+python3 loops/java-formal-verification/runs/review.py compare proof-backlog-sweep-2 proof-backlog-sweep-3
+python3 loops/pelican-swarm-benchmark/runs/review.py compare cover-only cover-and-title
+```
+
+[Find Java results](java-formal-verification/runs/README.md) or [inspect the Pelican rehearsals](pelican-swarm-benchmark/runs/README.md).
+Both support `list [QUERY] [--kind KIND]`, `show ID` and `compare LEFT RIGHT`. Append `--json` for agent use.
+An unfiltered text list starts with twelve records. Use `list --all` or `list --json` for all of them.
+Use `browse "$HOME/my-review.html"` to write a new owner-only HTML page outside the project.
+This is a private local snapshot with excerpts and paths. Keep it out of published records and separate from other workers' views.
+The commands read visible files without starting work or contacting a service.
+
+### Add a review adapter
+
+Use the [shared reader](run_review.py) and [optional HTML renderer](run_html.py) from a loop's own `runs/review.py`.
+Supply an explicit catalog and comparison function. They own eligibility, public source selection and domain interpretation.
+A `Card` holds a local key, work category, summary, sources and optional phases.
+A `Comparison` names the supported observations and marks partial coverage when inputs are missing.
+The `loop-review/v1` JSON envelope includes the loop ID. Qualify local keys by loop.
+A source pins bytes at a relative path or line. These readers accept regular files up to 8 MiB and skip symlinks.
+A digest identifies bytes. Original authorship, publication and authority to execute are separate questions.
+
 ## Add or remove a loop
 
 Use one folder per application. Put the first runnable example, its inputs or pins, domain rules, checks and their limits together.
@@ -27,7 +56,7 @@ The watcher, queue, jobs and publication remain in their current locations.
 ## Check a change
 
 On Linux with Python 3.11+, the repository test dependencies and cached Cargo inputs, run `bash loops/check.sh`.
-Add `--history` for the [full December comparison](java-formal-verification/README.md#reproduce-the-policy-comparison).
+Add `--history` for the [historical run control](java-formal-verification/runs/README.md#check-a-historical-import) and the [full December comparison](java-formal-verification/README.md#reproduce-the-policy-comparison).
 It checks the scopes, disposable submission and clean receiver, scheduling, readiness writes, canonical inputs,
 experiment recovery, equal-cost plans, both scripted covers and the recorder's request boundary and recovery.
 It runs no proof queue, real agent or network request.

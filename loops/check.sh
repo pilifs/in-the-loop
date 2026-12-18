@@ -18,6 +18,14 @@ pelican=loops/pelican-swarm-benchmark
 python3 "$java/test_protection.py"
 python3 "$java/test_job_packet.py"
 python3 "$pelican/test_pelican.py"
+python3 loops/test_run_review.py
+python3 loops/test_run_html.py
+python3 "$java/runs/test_java_runs.py"
+python3 "$java/runs/test_sweeps.py"
+python3 "$pelican/runs/test_pelican_runs.py"
+if [[ $# -eq 1 ]]; then
+    python3 "$java/runs/check_history.py"
+fi
 python3 llm-dlc/tools/test_proof_line.py Admission.test_generation_share_follows_the_pinned_repository_across_case_moves \
     Admission.test_polling_a_held_queue_does_not_move_the_generation_watermark
 python3 jobs/test_formats.py Submission.test_readiness_is_published_only_after_the_entire_submission_is_accepted
@@ -31,9 +39,17 @@ grep -q 'test result: ok. 1 passed' "$scratch/solver.log"
 # Use just the distributed client in an empty folder for the second application.
 itl python "$scratch"
 cp "$pelican/studio.py" "$scratch"
+mkdir -p "$scratch/$pelican/runs"
+cp loops/run_review.py "$scratch/loops/"
+cp "$pelican/runs/pelican_runs.py" "$scratch/$pelican/runs/"
+cp -R "$pelican/runs/cover-only" "$pelican/runs/cover-and-title" "$scratch/$pelican/runs/"
 (cd "$scratch" && python3 - <<'PY'
+from pathlib import Path
+import sys
 from studio import rehearse
-cover, title = rehearse(), rehearse(retitle=True)
+sys.path.insert(0, "loops/pelican-swarm-benchmark/runs")
+from pelican_runs import check_rehearsals
+cover, title = check_rehearsals(Path.cwd(), rehearse)
 if (cover["reconsider"] != ["cover", "book"] or len(cover["reuse"]) != 12 or
         title["reconsider"] != ["cover", "spread-01", "spread-12", "book"] or len(title["reuse"]) != 10):
     raise SystemExit("unexpected Pelican reuse")

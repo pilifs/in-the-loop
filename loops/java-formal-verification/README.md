@@ -1,5 +1,7 @@
 # Java formal verification
 
+[Review past commissions, evidence and phase history](runs/README.md)
+
 [Start a Java review](../../llm-dlc/project-proof.md) · [Follow a claim to a verdict](../../ARCHITECTURE.md#how-a-change-is-proven) · [Explore the examples](../../examples/README.md)
 
 ## Which refutations does a review protect?
