@@ -95,8 +95,10 @@ class Review(hearing_check.Review):
             shape = copied = "-"
             if post.turn.stage=="recallvote":
                 shape = room_review.identities(p.answers[j].value for j in p.versions(i).values())
+            elif k in p.previous:
+                shape = room_review.identities(p.answers[j].value for j in (p.previous[k],k))
             if post.options in (recall.VOTES, ("READERS","FIRST","PASS")):
-                draft = p.feedback.get(k,post.parents[5])
+                draft = p.feedback[k] if k in p.feedback else post.parents[5]
                 copied = int(p.answers[k].value==p.answers[draft].value)
             cells = [k,len(statuses),post.code,leading,size,shape,*hearing_review.metrics(p,k,i),
                      "+".join(statuses),copied,matches(p,k) if k in p.previous else "-"]
@@ -206,11 +208,26 @@ def decode_rows(raw,parent,*before):
         if post.turn.stage=="recallvote":
             fields[4] = "-"
         if k in p.previous:
+            identities,fields[4] = fields[4],"-"
+            require(identities in ("11","12"),"invalid rewrite identity")
             arm = next(a for a in forum.ARMS if k.startswith(a))
             c = dict(c,rounds=c["recall"]["branches"][arm]["rounds"])
         hearing_review.record(h,events,p,k,c,source(k),fields)
         e = events[k]
         record_phrases(h,k,e,source(k),phrases)
+        if k in p.previous:
+            check = e["check"]
+            check["identical"] = identities=="11"
+            if check["identical"]:
+                before = events[p.previous[k]]["check"]
+                require(not check["changed"] and not any(check["phrases"].values()) and
+                        all(check[f]==before[f] for f in (*hearing_review.clinic_review.FIELDS,"words")),
+                        "different measurements for unchanged draft")
+            h.add("rewrite/"+k,"rewrite",source(k),mode="derived",
+                  facts=dict(story=c["id"],branch=arm,round=int(post.turn.stage[-1]),
+                             identical=check["identical"],passed=check["passed"],words=check["words"]),
+                  links=[("from","post/"+k,"new response"),("from","post/"+p.previous[k],"previous draft"),
+                         ("uses","overlap/"+k,"phrase counts")])
         e.update(task=post.turn.task,status=status)
         if post.options in (recall.VOTES,("READERS","FIRST","PASS")):
             require(copied in ("0","1"),"expected draft comparison")

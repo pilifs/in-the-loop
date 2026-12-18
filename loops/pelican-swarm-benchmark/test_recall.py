@@ -82,6 +82,7 @@ class Recall(unittest.TestCase):
             self.assertEqual(linked["parents"],archive+short["parents"])
             self.assertEqual(short["parents"][-3:-1],[f"recent{arm}{s}3-{i}" for s in focus.SIDES])
             if row["rounds"]:
+                self.assertFalse(events[row["last"]]["check"]["identical"])
                 inputs = events[row["last"]]["parents"]
                 self.assertIn(linked["id"],inputs)
                 self.assertNotIn(short["id"],inputs)
@@ -95,6 +96,8 @@ class Recall(unittest.TestCase):
         lines = self.raw.splitlines(True)
         with self.assertRaisesRegex(ValueError,"missing turn"):
             view.decode_rows(b"".join(lines[:-1]),*self.prior)
+        with self.assertRaisesRegex(ValueError,"unchanged draft"):
+            view.decode_rows(self.raw.replace(b",12,12,",b",11,12,",1),*self.prior)
         j = next(i for i,line in enumerate(lines) if b"echocritic" in line)
         fields = lines[j].split(b",")
         fields[4] = b"1"

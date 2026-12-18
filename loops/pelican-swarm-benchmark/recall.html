@@ -394,6 +394,7 @@ function overview(){
     ["stop","Both Linked votes DONE",v=>!v.b.rounds.length],
     ["unclear","Continued without MORE",v=>Object.values(v.b.votes).every(ids=>events[ids.linked].code!=="MORE")&&v.b.rounds.length],
     ["cap","Still asked MORE at limit",v=>v.b.rounds.length===3&&[v.b.rounds[2].left,v.b.rounds[2].right].includes("MORE")],
+    ["unchanged","Rewrite repeated the text",v=>v.b.rounds.some(r=>events[r.edit].check.identical)],
     ["overlap","Matches from 2+ roles",v=>v.b.rounds.some(r=>roles(r.edit)>=2)],
     ["copy","Draft copied into a vote",v=>Object.values(v.ids).some(id=>events[id].copy)],
     ["repair","Repaired word check",v=>!events[v.b.base].check.passed&&events[v.b.last].check.passed],
@@ -538,7 +539,7 @@ function branch(c,arm){
          ["mediate","Mediate"],["rewrite","Edit"],["critic","Critic · "+read(r.left)],["defender","Defender · "+read(r.right)]]){
       go(actions,arm+stage+r.n+"-"+i,text);
     }
-    const change=check.changed==null?"Changes unavailable":check.changed.length+(check.changed.length===1?" spread":" spreads")+" changed";
+    const change=check.identical?"Exactly the same manuscript":check.changed==null?"Changes unavailable":check.changed.length+(check.changed.length===1?" spread":" spreads")+" changed";
     add(d,"small",change+" · "+(r.again?"Debate reopened":stop));
     overlap(d,check);
   }
@@ -674,6 +675,7 @@ function inspect(id,move=true){
     add(el("stats"),"strong",describe(e.check,c),e.check.passed?"yes":"no");
     const {changed}=e.check;
     if(Array.isArray(changed))add(el("stats"),"p","Changed positions · "+(changed.join(", ")||"none"));
+    if(e.check.phrases)add(el("stats"),"p",e.check.identical?"Exactly the same manuscript.":"The manuscript text differs.");
     overlap(el("stats"),e.check);
   }
   if(typeof e.copy==="boolean")
@@ -713,7 +715,7 @@ function inspect(id,move=true){
   const refs=["post/"+id,"prompt/"+id];
   if(vote)refs.push("decision/"+id);
   if(e.replays)refs.push("reminder/"+id);
-  if(e.check?.phrases)refs.push("overlap/"+id);
+  if(e.check?.phrases)refs.push("overlap/"+id,"rewrite/"+id);
   if(e.feedback)refs.push(events[e.feedback].literal||"test/"+e.feedback);
   say("source",[...refs,"SHA-256  "+revision].join("\n"));
   if(move){
