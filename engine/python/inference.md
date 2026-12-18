@@ -111,7 +111,11 @@ python3 itl_inference.py history.jsonl --pin "$head" \
 
 Each entry under `changes` gives a pair count and the first example in
 left then right list order. Repeated IDs count each time. The native
-index keeps counts and examples while scanning the product in blocks.
+index counts the product in blocks. For two nonempty lists, a single
+insertion or removal preserves the first or last input ID. The index
+counts pairs with neither end in common as replacements in bulk.
+If all requests share an endpoint, comparison can still take time
+proportional to the number of pairs.
 
 * `same` means identical ordered direct input IDs and evidence labels.
   `relabeled` means equal IDs with different labels.
@@ -451,6 +455,69 @@ for a short answer. A measure with unique values can produce one row per case.
 the selected measurements and IDs in memory. For independent shards, use complete cases per
 shard or reconcile by full case identity before counting.
 
+## Did the same input get different answers?
+
+Group repeated attempts by the fields that identify the input. A case
+can have any number of observations. For example, use the
+[Pool status study](../../loops/java-formal-verification/pool-status.md)
+to find decisions on the same prepared request and model. Run from
+the repository root with a new output path.
+
+```sh
+history="$HOME/pool-repeats.jsonl"
+python3 loops/java-formal-verification/pool_status.py --history "$history"
+python3 engine/python/itl_inference.py "$history" \
+  --pin ec5b62aeee299777da7488249c9c17e43c3fb11c646e1433ef6a585dfe2646ae \
+  --repeats '{"kind":"attempt","by":["model","prepared"],"where":{"stage":"decide"},"measure":"parent"}' \
+  --counts
+```
+
+The 66 decisions form 30 groups. Eight have one decision. Of the 22
+repeated requests, 21 give the same disposition every time. For the
+remaining request, `2-4-selected` says refuted and `2-4-repeat` says
+open. Inspect those IDs with `--compare`. Switch the measure to
+`seen` and one group still disagrees. It is a different group.
+Three readings say no, no and yes. That contributes one matching
+pair and two conflicting pairs. Large groups carry more weight in
+pair counts. For the 14 lookups that yielded no decisions, inspect
+the planned slots in [the matched comparison](#compare-a-change-with-an-unchanged-repeat).
+
+In Python, a Pelican reviewer can pool all readings of each distinct
+manuscript within its story, including exact copies across revisions.
+
+```python
+q = dict(kind="petition-grade", by=["story", "identity"], measure="yes")
+watch = h.watch_repeats(**q)
+summary = watch.summary()
+if summary["first_change"]:
+    left, right = summary["first_change"]
+    print(h.compare(left, right))
+    row = h[left]["facts"]
+    print(watch.case({key: row[key] for key in q["by"]}))
+```
+
+Choose the case key carefully. Pooling readers asks whether anyone
+disagreed. Add `reader` to `by` to ask whether the same
+reader seat returned different answers. The same text can come with different
+questions. Even matching prepared bytes leave provider state unobserved.
+
+| Field | Meaning |
+|---|---|
+| `cases` | Groups with zero (`empty`), one (`single`) or several known measurements. Several are `same` if all agree and `changed` if any disagree. |
+| `pairs` | All unordered pairs within each group. A missing measurement makes only its own pairs `unresolved`. |
+| `measured`, `gaps` | Counts of grouped observations with and without a known measurement. |
+| `first_change` | First conflicting pair of observation IDs in ledger order, or null. |
+| `excluded`, `unknown` | Definite filter mismatches and remaining observations with missing keys or filters. |
+
+Values compare as typed JSON. False and zero differ. Null measurements
+are gaps. The watch indexes each new observation of the chosen kind
+once. It counts pairs from value frequencies and retains positions to
+retrieve the records on demand. Use `where` to restrict the population,
+such as `where={"round": 1}`. Omit `--counts` for the full
+`itl-repeats/v1` snapshot with `groups`, exclusions and unknowns.
+The same snapshot is available from `watch.answer()` or `h.repeats(**q)`.
+Pass `q` to `h.review` to share the evidence for your interpretation.
+
 ## Compare a change with an unchanged repeat
 
 Did both originals agree before the variation gave a different answer?
@@ -669,7 +736,7 @@ The second asks for a registered disposition. All 16 diagnostics lack that field
 negative results would hide why the reviewers disagree.
 
 To return a third view, save a draft as `draft.json` in a private folder. Set `dir` to that folder. Use the `question` object
-from a search or paired comparison, changing its filter if you wish.
+from a search, repeat, pair or pattern query, changing its filter if you wish.
 For a draft to send to another reviewer, add a top-level `revision` with the SHA-256 of the
 inventory you were looking at. Both `--review` and `Ledger.review` reject a different inventory
 even when it contains the same observation IDs. Omit this optional field to ask the question
@@ -697,7 +764,7 @@ The reader creates a new private file with the answer and full cited paths.
 Share only permitted material. Obtain each review's SHA-256 separately. In Python call
 `h.discuss(first_bytes, second_bytes, expected=[first_pin, second_pin])`. The reader verifies each
 assessment at its original cutoff in this ledger. Put the earlier one first. A rewritten prefix fails.
-Both questions must use the same observation kind and both must be field searches or both paired comparisons.
+Both questions must use the same observation kind and query type (search, repeats, pairs or patterns).
 
 - `reviews` retains both accounts, original answers, citations, source locations and pins.
 - `appended` lists all new observations through the second cutoff. `later` maps earlier IDs to new
@@ -707,7 +774,8 @@ Both questions must use the same observation kind and both must be field searche
   answer. An unnecessary comparison is null.
 
 Each comparison groups IDs by category. `same` includes unchanged exclusions, `added` and `left` cross
-the selection boundary, and `changed` switches between equal and different paired measurements.
-An unknown field or unresolved pair on either side goes to `unavailable`. Newly observed IDs of the
+the selection boundary, and `changed` switches between equal and different measurements.
+An unknown field or unresolved pair on either side goes to `unavailable`. For repeats this includes
+each missing measurement and any case with fewer than two known measurements. Newly observed IDs of the
 requested kind go to `new` first, including gaps. Inspect the answers for actual values and reasons.
 Agreement on a category says nothing about whether to adopt a recommendation.

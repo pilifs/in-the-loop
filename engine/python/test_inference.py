@@ -34,6 +34,88 @@ def draft(h):
 
 
 class Inference(unittest.TestCase):
+    def test_repeats_count_unordered_pairs_without_losing_cases_or_gaps(self):
+        h = Ledger()
+        q = dict(kind="grade", by=["story", "text"], measure="vote", where=dict(round=1))
+        w = h.watch_repeats(**q)
+
+        def grade(key, story, value, **extra):
+            fields = dict(story=story, text=1, round=1, vote=value)
+            fields.update(extra)
+            h.add(key, "grade", "test", facts=fields)
+
+        self.assertEqual(w.update(), 0)
+        grade("a", 0, True)
+        grade("b", False, {"x": 1, "y": 2})
+        h.add("lost", "grade", "test", facts=dict(story=0, text=1, round=1), gaps=dict(vote="withheld"))
+        grade("c", False, {"y": 2, "x": 1})
+        grade("d", 2, None)
+        grade("e", None, False)
+        grade("f", 1, True, round=None)
+        grade("g", None, True, round=True)
+        h.add("other", "memo", "test")
+        self.assertEqual(w.update(), 9)
+        initial = w.answer()
+        self.assertEqual(initial, h.repeats(**q))
+        self.assertEqual(initial["cases"], dict(single=1, same=1, changed=0, empty=1))
+        self.assertEqual(initial["pairs"], dict(same=1, changed=0, unresolved=1))
+        self.assertEqual(initial["excluded"], ["g"])
+        self.assertEqual(initial["unknown"], {"e": {"story": "unavailable"}, "f": {"round": "unavailable"}})
+        self.assertIsNone(initial["first_change"])
+        self.assertIsNone(w.case(dict(story=1, text=1)))
+        with self.assertRaises(ValueError):
+            w.case(dict(story=1))
+        for spec in (dict(by=[]), dict(by=["text", "text"]), dict(where=dict(round=None)), dict(measure="")):
+            with self.assertRaises(ValueError):
+                h.watch_repeats(**dict(q, **spec))
+
+        grade("h", False, 1)
+        grade("i", 0, 1)
+        grade("j", 0, True)
+        grade("k", 2, None)
+        grade("l", 2, 0)
+        summary = w.summary()
+        self.assertEqual(summary["cases"], dict(single=1, same=0, changed=2, empty=0))
+        self.assertEqual(summary["pairs"], dict(same=2, changed=4, unresolved=6))
+        self.assertEqual([summary[k] for k in ("measured", "gaps", "excluded", "unknown")], [7, 3, 1, 2])
+        self.assertEqual(summary["first_change"], ["b", "h"])
+        one = w.case(dict(story=0, text=1))
+        self.assertEqual(one["first_change"], ["a", "i"])
+        self.assertEqual(one["records"][1], dict(id="lost", value=None, gap="withheld"))
+        self.assertEqual(one, dict(w.answer()["groups"][0], revision=h.revision))
+        self.assertEqual(initial["cases"]["same"], 1)
+        initial["unknown"]["e"].clear()
+        summary["first_change"].clear()
+        one["first_change"].clear()
+        self.assertEqual(w.answer(), h.repeats(**q))
+
+    def test_repeats_preserve_the_reviewed_window_and_cli_counts(self):
+        h = Ledger()
+        q = dict(kind="vote", by=["item"], measure="result")
+
+        def review():
+            return h.review(q, reviewer="editor", cites=[["a", "result"]], interpretation="Check again.",
+                            challenge="Same task?", experiment="Hold task fixed.")
+
+        for key, value in (("a", True), ("b", True), ("gap", None)):
+            h.add(key, "vote", "source", facts=dict(item=0, result=value))
+        before = review()
+        self.assertEqual(h.verify(before, expected=pin(before))["answer"], h.repeats(**q))
+        h.add("c", "vote", "source", facts=dict(item=0, result=False))
+        after = review()
+        changes = h.discuss(before, after, expected=[pin(before), pin(after)])["evidence_change"]
+        self.assertEqual(changes["changed"], ["a", "b"])
+        self.assertEqual(changes["unavailable"], ["gap"])
+        self.assertEqual(changes["new"], ["c"])
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "history"
+            path.write_bytes(h.export())
+            args = ["reader", str(path), "--pin", h.revision, "--repeats", encode(q).decode()]
+            for flags, expected in (([], h.repeats(**q)), (["--counts"], h.watch_repeats(**q).summary())):
+                with patch("sys.argv", args + flags), redirect_stdout(StringIO()) as out:
+                    main()
+                self.assertEqual(json.loads(out.getvalue()), expected)
+
     def test_strata_preserve_disputed_fields_and_update_only_the_changed_case(self):
         h = Ledger()
         q = dict(kind="review",by=["story"],arm="view",measure="reply")

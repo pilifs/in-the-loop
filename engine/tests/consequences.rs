@@ -1273,3 +1273,45 @@ fn input_change_counts_respect_repeats_unknowns_and_scope() {
     assert!(index.input_changes(8, &[1], &[]).is_err());
     assert!(index.input_changes(10, &[1], &[1]).is_err());
 }
+
+#[test]
+fn sparse_input_changes_match_explicit_splices_in_query_order() {
+    use itl_engine::inference::{Boundary::*, InputCount, Lineage};
+    use std::collections::BTreeMap;
+    let mut index = Lineage::default();
+    let mut lists = Vec::new();
+    for _ in 0..3 {
+        index.append(External, &[]).unwrap();
+        lists.push(vec![]);
+    }
+    for n in 1..=4 {
+        for k in 0..3u32.pow(n) {
+            let list: Vec<_> = (0..n).map(|j| (k / 3u32.pow(j)) % 3).collect();
+            index.append(Derived, &list).unwrap();
+            lists.push(list);
+        }
+    }
+    let gap = index.append(Gap, &[0]).unwrap();
+    let opaque = index.append(Opaque, &[]).unwrap();
+    let mut right: Vec<_> = (0..index.head()).map(|j| (j*13) % index.head()).collect();
+    right.extend([0, 6, 6, gap, opaque]);
+    for left in right.clone() {
+        right.rotate_left(1);
+        let mut expected = BTreeMap::new();
+        for (j,&r) in right.iter().enumerate() {
+            let label = if left >= gap || r >= gap {
+                "unknown"
+            } else {
+                let a = &lists[left as usize];
+                let b = &lists[r as usize];
+                let (s,l) = if a.len() < b.len() { (a,b) } else { (b,a) };
+                if a == b { "same" }
+                else if (0..=s.len()).any(|i| l[..i] == s[..i] && l[l.len()-(s.len()-i)..] == s[i..]) {
+                    if a.len() < b.len() { "inserted" } else { "removed" }
+                } else { "replaced" }
+            };
+            expected.entry(label).or_insert(InputCount { pairs: 0, example: (0,j) }).pairs += 1;
+        }
+        assert_eq!(index.input_changes(index.head(), &[left], &right).unwrap(), expected);
+    }
+}

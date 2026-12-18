@@ -215,6 +215,12 @@ class Ledger:
     def search(self, kind, field, op, value):
         return Search(self, kind, field, op, value)
 
+    def watch_repeats(self, **question):
+        return Repeats(self, **question)
+
+    def repeats(self, **question):
+        return self.watch_repeats(**question).answer()
+
     def watch_pairs(self, **question):
         return Matched(self, **question)
 
@@ -243,7 +249,9 @@ class Ledger:
     def _answer(self, question):
         if "arms" in question:
             return self.patterns(**question)
-        return self.pairs(**question) if "by" in question else self.search(**question).answer()
+        if "by" in question:
+            return self.pairs(**question) if "arm" in question else self.repeats(**question)
+        return self.search(**question).answer()
 
     def review(self, question, *, reviewer, cites, interpretation, challenge, experiment, revision=None):
         """Version an assessment separately. No inference of endorsement or adoption."""
@@ -337,6 +345,11 @@ class Ledger:
             if answer["schema"] == "itl-selection/v1":
                 for key in answer["matches"]:
                     labels[self._slots[key]] = selected
+            elif answer["schema"] == "itl-repeats/v1":
+                for group in answer["groups"]:
+                    label = {"same": selected, "changed": different}.get(group["status"], unavailable)
+                    for record in group["records"]:
+                        labels[self._slots[record["id"]]] = unavailable if "gap" in record else label
             else:
                 for status, label in (("unresolved", unavailable), ("same", selected), ("changed", different)):
                     for pair in answer[status]:
@@ -430,23 +443,145 @@ class _Strata:
             yield row
 
 
-class _Comparison:
-    """One pass over a kind. Retain every occurrence, even after a duplicate."""
-    def __init__(self, ledger, conditions, *, kind, by, arm, measure, where=None):
+class _Cases:
+    """Index the requested kind once, preserving uncertain keys separately from exclusions."""
+    def __init__(self, ledger, conditions, *, kind, by, measure, where=None):
+        arm = conditions.get("arm")
         where = {} if where is None else where
         require(isinstance(by, (tuple, list)) and by and all(map(name, by)) and len(set(by)) == len(by)
-                and all(map(name, (kind, arm, measure))) and arm not in by and isinstance(where, dict)
+                and name(kind) and name(measure) and arm not in by and isinstance(where, dict)
                 and all(map(name, where)) and all(v is not None for v in where.values()),
                 "expected case keys, conditions and a measure")
-        self._question = encode(dict(kind=kind, by=by, arm=arm, measure=measure, where=where, **conditions))
+        self._question = encode(dict(kind=kind, by=by, measure=measure, where=where, **conditions))
         self._ledger = ledger
         self._kind, self._arm, self._measure = kind, arm, measure
         self._by = tuple(by)
         self._filters = {k: encode(v) for k,v in where.items()}
+        self._required = (*self._filters, *by) if arm is None else (*self._filters, arm, *by)
         self._seen = 0
+        self._groups, self._unknown, self._excluded = {}, {}, []
+
+    def update(self):
+        """Return the number of new inventory rows covered since the previous update."""
+        start = self._seen
+        for row in self._ledger._of_kind(self._kind, start):
+            key, facts = row["id"], row["facts"]
+            side = None
+            if self._arm is not None and facts.get(self._arm) is not None:
+                side = self._sides.get(encode(facts[self._arm]))
+                if side is None:
+                    self._excluded.append(key)
+                    continue
+            if any(facts.get(k) is not None and encode(facts[k]) != v for k,v in self._filters.items()):
+                self._excluded.append(key)
+                continue
+            missing = {k: row["gaps"].get(k, "unavailable") for k in self._required if facts.get(k) is None}
+            if missing:
+                self._unknown[key] = missing
+                continue
+            case = {k: facts[k] for k in self._by}
+            self._append(encode(case), case, row, side)
+        self._seen = len(self._ledger)
+        return self._seen - start
+
+    def summary(self):
+        """Case counts and out-of-scope observation counts. No copy of the answer lists."""
+        self.update()
+        return dict(revision=self._ledger.revision, through=self._seen, question=decode(self._question),
+                    cases=self._counts.copy(), excluded=len(self._excluded), unknown=len(self._unknown))
+
+    def _record(self, row):
+        record = dict(id=row["id"], value=row["facts"].get(self._measure))
+        if record["value"] is None:
+            record["gap"] = row["gaps"].get(self._measure, "unavailable")
+        return record
+
+    def case(self, key):
+        """Inspect one exact key. Absent from the watch is distinct from an incomplete case."""
+        require(isinstance(key, dict) and set(key) == set(self._by), "expected all case fields")
+        self.update()
+        raw = encode(key)
+        group = self._groups.get(raw)
+        if group is None:
+            return None
+        return dict(revision=self._ledger.revision, **self._detail(raw, group))
+
+
+class _Repeat:
+    __slots__ = ("slots", "counts", "measured", "first", "conflict")
+
+    def __init__(self):
+        self.slots = array("Q")
+        self.counts = {}
+        self.measured = 0
+        self.first = self.conflict = None
+
+    def status(self):
+        if self.measured < 2:
+            return "single" if self.measured else "empty"
+        return "changed" if self.conflict else "same"
+
+
+class Repeats(_Cases):
+    """Count every unordered pair within a case without enumerating the pairs."""
+    def __init__(self, ledger, **question):
+        super().__init__(ledger, {}, **question)
+        self._counts = dict(empty=0, single=0, same=0, changed=0)
+        self._pairs = dict(same=0, changed=0, unresolved=0)
+        self._measured = self._gaps = 0
+        self._first_change = None
+
+    def _append(self, key, case, row, side):
+        group = self._groups.get(key)
+        if group is None:
+            group = self._groups[key] = _Repeat()
+        else:
+            self._counts[group.status()] -= 1
+        value = row["facts"].get(self._measure)
+        if value is None:
+            self._gaps += 1
+            self._pairs["unresolved"] += len(group.slots)
+        else:
+            # Pair this observation with each previous one exactly once.
+            raw = encode(value)
+            same = group.counts.get(raw, 0)
+            self._pairs["same"] += same
+            self._pairs["changed"] += group.measured - same
+            self._pairs["unresolved"] += len(group.slots) - group.measured
+            if not group.measured:
+                group.first = row["id"]
+            elif not same and group.conflict is None:
+                group.conflict = [group.first, row["id"]]
+                if self._first_change is None:
+                    self._first_change = group.conflict
+            group.counts[raw] = same + 1
+            group.measured += 1
+            self._measured += 1
+        group.slots.append(self._ledger._slots[row["id"]])
+        self._counts[group.status()] += 1
+
+    def summary(self):
+        return dict(super().summary(), pairs=self._pairs.copy(), measured=self._measured, gaps=self._gaps,
+                    first_change=self._first_change and self._first_change.copy())
+
+    def _detail(self, key, group):
+        return dict(case=decode(key), status=group.status(), first_change=group.conflict and group.conflict.copy(),
+                    records=[self._record(self._ledger[self._ledger._ids[i]]) for i in group.slots])
+
+    def answer(self):
+        result = self.summary()
+        return dict(result, schema="itl-repeats/v1", excluded=self._excluded.copy(),
+                    unknown={k: v.copy() for k,v in self._unknown.items()},
+                    groups=[self._detail(k,g) for k,g in self._groups.items()])
+
+
+class _Comparison(_Cases):
+    """One pass over a kind. Retain every occurrence, even after a duplicate."""
+    def __init__(self, ledger, conditions, *, arm, **question):
+        require(name(arm), "expected a condition field")
+        super().__init__(ledger, dict(conditions, arm=arm), **question)
         self._counts = dict(changed=0, same=0, unresolved=0)
         self._directions = self._strata = None
-        self._groups, self._unknown, self._excluded = {}, {}, []
 
     def strata(self, field):
         """Count matched outcomes by a field on all observations of the case."""
@@ -486,52 +621,19 @@ class _Comparison:
         result["directions"] = [self._describe(cell, n) for cell,n in sorted(self._directions.items())]
         return result
 
-    def update(self):
-        """Return the number of new inventory rows covered since the previous update."""
-        start = self._seen
-        for row in self._ledger._of_kind(self._kind, start):
-            key, facts = row["id"], row["facts"]
-            side = self._sides.get(encode(facts.get(self._arm)))
-            if ((side is None and facts.get(self._arm) is not None)
-                    or any(facts.get(k) is not None and encode(facts[k]) != v for k,v in self._filters.items())):
-                self._excluded.append(key)
-                continue
-            missing = {k: row["gaps"].get(k, "unavailable") for k in [*self._filters, self._arm, *self._by]
-                       if facts.get(k) is None}
-            if missing:
-                self._unknown[key] = missing
-                continue
-            case = {k: facts[k] for k in self._by}
-            group = encode(case)
-            pair = self._groups.get(group)
-            if pair is None:
-                pair = self._groups[group] = self._new(case)
-            else:
-                self._adjust(group, pair, -1)
-            record = dict(id=key, value=facts.get(self._measure))
-            if record["value"] is None:
-                record["gap"] = row["gaps"].get(self._measure, "unavailable")
-            if self._strata is not None:
-                self._strata.observe(group,facts)
-            self._store(pair, side, record)
-            self._adjust(group, pair, 1)
-        self._seen = len(self._ledger)
-        return self._seen - start
-
-    def summary(self):
-        """Case counts and out-of-scope observation counts. No copy of the answer lists."""
-        self.update()
-        return dict(revision=self._ledger.revision, through=self._seen, question=decode(self._question),
-                    cases=self._counts.copy(), excluded=len(self._excluded), unknown=len(self._unknown))
-
-    def case(self, key):
-        """Inspect one exact key. Missing on both sides is distinct from an incomplete pair."""
-        require(isinstance(key, dict) and set(key) == set(self._by), "expected all case fields")
-        self.update()
-        pair = self._groups.get(encode(key))
+    def _append(self, group, case, row, side):
+        pair = self._groups.get(group)
         if pair is None:
-            return None
-        return dict(revision=self._ledger.revision, status=self._status(pair), **decode(encode(pair)))
+            pair = self._groups[group] = self._new(case)
+        else:
+            self._adjust(group, pair, -1)
+        if self._strata is not None:
+            self._strata.observe(group, row["facts"])
+        self._store(pair, side, self._record(row))
+        self._adjust(group, pair, 1)
+
+    def _detail(self, key, pair):
+        return dict(status=self._status(pair), **decode(encode(pair)))
 
     def _materialize(self):
         self.update()
@@ -1072,6 +1174,7 @@ def main():
                        help="measure common initial dependencies with and without evidence labels")
     group.add_argument("--align", nargs=2, action="append", metavar=("LEFT", "RIGHT"),
                        help="align direct inputs in order, including repeated occurrences")
+    group.add_argument("--repeats", metavar="JSON", help="compare measurements within each case")
     group.add_argument("--patterns", metavar="JSON", help="compare multiple named conditions per case")
     group.add_argument("--pairs", metavar="JSON", help="match two conditions on explicit case fields")
     group.add_argument("--search", nargs=4, metavar=("KIND", "FIELD", "OP", "JSON"))
@@ -1083,6 +1186,7 @@ def main():
                        help="compare two assessments, earlier inventory first")
     group.add_argument("--show", metavar="ID")
     summary = parser.add_mutually_exclusive_group()
+    summary.add_argument("--counts", action="store_true", help="summarize --repeats without full case records")
     summary.add_argument("--agreements", action="store_true",
                          help="group complete --patterns by which measurements agree")
     summary.add_argument("--joint-agreements", metavar="FIELD",
@@ -1102,6 +1206,8 @@ def main():
     parser.add_argument("--at", help="journal revision for --local")
     parser.add_argument("--binary", default="itl")
     args = parser.parse_args()
+    if args.counts and args.repeats is None:
+        parser.error("--counts needs --repeats")
     if args.agreements and args.patterns is None:
         parser.error("--agreements needs --patterns")
     if args.joint_agreements is not None and args.patterns is None:
@@ -1158,6 +1264,9 @@ def main():
     elif args.align:
         with ledger.native(args.binary) as index:
             result = index.align(args.align)
+    elif args.repeats is not None:
+        watch = ledger.watch_repeats(**decode(args.repeats))
+        result = watch.summary() if args.counts else watch.answer()
     elif args.strata is not None:
         if args.patterns is not None:
             watch = ledger.watch_patterns(**decode(args.patterns))

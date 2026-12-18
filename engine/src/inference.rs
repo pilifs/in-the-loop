@@ -302,27 +302,70 @@ impl Lineage {
             let labels = if self.labels.is_empty() { &[] } else { &self.labels[end-parents.len()..end] };
             Some((parents, labels))
         };
-        let columns: Vec<_> = right.iter().copied().map(inputs).collect();
+        // A single contiguous insertion or deletion between two nonempty
+        // lists leaves their first or last parent in common. The same holds
+        // for an exact match or a change of labels. Count the disjoint rows
+        // together, retaining the first witness in original query order.
+        let mut heads: HashMap<u32, Vec<usize>> = HashMap::new();
+        let mut tails: HashMap<u32, Vec<usize>> = HashMap::new();
+        let mut columns = Vec::new();
+        let mut empty = Vec::new();
+        let mut unknown = Vec::new();
+        for (j, &id) in right.iter().enumerate() {
+            match inputs(id) {
+                None => unknown.push(j),
+                Some(([], _)) => empty.push(j),
+                Some((b, bl)) => {
+                    heads.entry(b[0]).or_default().push(columns.len());
+                    tails.entry(b[b.len()-1]).or_default().push(columns.len());
+                    columns.push((j,b,bl));
+                }
+            }
+        }
         let mut groups = BTreeMap::new();
         for (i, row) in left.iter().copied().map(inputs).enumerate() {
-            for (j, &column) in columns.iter().enumerate() {
-                let change = match (row, column) {
-                    (Some((a, al)), Some((b, bl))) => {
-                        let n = prefix(a, b) as usize;
-                        if a.len() == b.len() {
-                            if n < a.len() { "replaced" }
-                            else if al != bl { "relabeled" }
-                            else { "same" }
-                        } else {
-                            let tail = a.len().min(b.len()) - n;
-                            if a[a.len()-tail..] != b[b.len()-tail..] { "replaced" }
-                            else if a.len() < b.len() { "inserted" }
-                            else { "removed" }
-                        }
-                    }
-                    _ => "unknown",
+            let mut count = |change, j, amount: usize| {
+                // Empty and nonempty columns can both witness a removal.
+                let cell = groups.entry(change).or_insert(InputCount { pairs: 0, example: (i,j) });
+                cell.example = cell.example.min((i,j));
+                cell.pairs += amount as u64;
+            };
+            let Some((a, al)) = row else {
+                count("unknown", 0, right.len());
+                continue;
+            };
+            if let Some(&j) = unknown.first() { count("unknown", j, unknown.len()); }
+            if let Some(&j) = empty.first() {
+                count(if a.is_empty() { "same" } else { "removed" }, j, empty.len());
+            }
+            if a.is_empty() {
+                if let Some(&(j, ..)) = columns.first() { count("inserted", j, columns.len()); }
+                continue;
+            }
+            // Merge the two lists. An occurrence matching both ends
+            // contributes once. Runs between candidates are replacements.
+            let mut first = heads.get(&a[0]).map_or(&[][..], Vec::as_slice);
+            let mut last = tails.get(&a[a.len()-1]).map_or(&[][..], Vec::as_slice);
+            let mut start = 0;
+            while start < columns.len() {
+                let next = first.first().into_iter().chain(last.first()).copied().min().unwrap_or(columns.len());
+                if start < next { count("replaced", columns[start].0, next-start); }
+                if next == columns.len() { break; }
+                if first.first() == Some(&next) { first = &first[1..]; }
+                if last.first() == Some(&next) { last = &last[1..]; }
+                let (j,b,bl) = columns[next];
+                let change = if a.len() == b.len() {
+                    if a != b { "replaced" }
+                    else if al != bl { "relabeled" }
+                    else { "same" }
+                } else {
+                    let tail = a.len().min(b.len()) - prefix(a,b) as usize;
+                    if a[a.len()-tail..] != b[b.len()-tail..] { "replaced" }
+                    else if a.len() < b.len() { "inserted" }
+                    else { "removed" }
                 };
-                groups.entry(change).or_insert(InputCount { pairs: 0, example: (i,j) }).pairs += 1;
+                count(change, j, 1);
+                start = next+1;
             }
         }
         Ok(groups)
