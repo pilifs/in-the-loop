@@ -55,34 +55,43 @@ def tables(review):
 
 
 def decode_rows(raw, parent, council, original):
+    return project(*reconstruct(raw, parent, council, original), pin(raw))
+
+
+def reconstruct(raw, parent, council, original):
     lines = raw.decode("ascii").split("\n")
     version,seed,prior = lines[0].split(",")
     require(version=="board/v1" and lines[1]==HEADER and lines[-1]=="", "invalid board table")
     require(pin(parent)==prior,"wrong clinic table")
     h,data,previous,posts = clinic_review.reconstruct(parent,council,original)
     h,data = clinic_review.project(h,data,previous,posts,prior)
+    return h, data, *schedule(lines[2:-1], 12, previous, seed, board.Board)
+
+
+def schedule(lines, width, previous, seed, scheduler):
+    """Regenerate all dispatch decisions on the exact ordered table."""
     agents = board.studio.roster("mixed","swarm",len(previous.stories))
     table = {}
-    for n,line in enumerate(lines[2:-1],3):
+    for n,line in enumerate(lines,3):
         parts = line.split(",")
-        require(len(parts)==12 and parts[0] not in table and parts[1] in ("1","2","3"),
-                "bad or duplicate board post")
+        require(len(parts)==width and parts[0] not in table and parts[1] in ("1","2","3"),
+                "bad or duplicate post")
         table[parts[0]] = (n,parts[1:])
 
     def batch(turns):
         answers = {}
         for k in turns:
-            require(k in table, "missing board turn")
+            require(k in table, "missing turn")
             code = table[k][1][1]
             options = p.posts[k].options
             require(code in (*options,"?") if options else code=="-", "unexpected vote")
             answers[k] = board.studio.Contribution(k,code,"")
         return answers
 
-    p = board.Board(agents,previous,int(seed),batch)
+    p = scheduler(agents,previous,int(seed),batch)
     p.play()
-    require(list(table)==list(p.posts),"unexpected or reordered board turn")
-    return project(h,data,p,table,pin(raw))
+    require(list(table)==list(p.posts),"unexpected or reordered turn")
+    return p, table
 
 
 def debate(p, i, n):

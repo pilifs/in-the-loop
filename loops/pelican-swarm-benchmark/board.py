@@ -222,21 +222,29 @@ class Board(rooms.Rooms):
 
 def run(root, kit, size, seed, workers, credits, deadline, parent, expected, council, original):
     review = clinic_check.Review(parent, expected, council, original)
-    plan = review.check()
+    review.check()
+    dispatch(root, kit, size, seed, workers, credits, deadline, review, expected,
+             Board, maximum, "board", 8, lambda t: "note")
+
+
+def dispatch(root, kit, size, seed, workers, credits, deadline, review, expected,
+             scheduler, budget, workflow, start, form, sources=()):
+    """A verified parent, a scheduler and a response format per turn."""
+    plan = review.plan
     require(len(plan.stories) == size, "wrong parent size")
     require(not root.resolve().is_relative_to(Path(__file__).resolve().parents[2]), "use private scratch")
     agents = studio.roster("mixed", "swarm", size)
-    require(1 <= workers <= 320 and deadline > 0 and credits >= maximum(size), "invalid limits")
+    require(1 <= workers <= 320 and deadline > 0 and credits >= budget(size), "invalid limits")
     root.mkdir(mode=0o700)
-    directory = root / "board"
+    directory = root / workflow
     directory.mkdir(mode=0o700)
     modules = (studio, studio.providers, packet, rooms, rooms.roundtable, clinic_check, clinic,
                clinic.council_check, clinic.council_check.council, clinic.room_review, clinic.council_check.room_check)
-    contract = dict(schema="board/v1", id=uuid4().hex, start=8, parent=expected, inventory=review.h.revision,
+    contract = dict(schema=workflow+"/v1", id=uuid4().hex, start=start, parent=expected, inventory=review.h.revision,
                     vehicle="bicycle", effort="low", seed=seed, agents=size, workers=workers, profile="mixed",
-                    workflow="board", credits=credits, deadline=deadline, research=False,
+                    workflow=workflow, credits=credits, deadline=deadline, research=False,
                     roster=[vars(a) for a in agents],
-                    sources={p.name: packet.pin(p) for p in map(Path, [__file__, *[m.__file__ for m in modules]])})
+                    sources={p.name: packet.pin(p) for p in map(Path, [__file__, *sources, *[m.__file__ for m in modules]])})
     with meter.Meter(directory) as resources:
         card, _ = packet.prepare(kit, directory, contract)
         contract["versions"] = {cli: subprocess.check_output([cli, "--version"], text=True, timeout=10,
@@ -247,17 +255,17 @@ def run(root, kit, size, seed, workers, credits, deadline, parent, expected, cou
         def batch(turns):
             def invoke(key):
                 t = turns[key]
-                return key, desk.call(t.agent, t.task, "note", t.parents, phase="-"+key,
+                return key, desk.call(t.agent, t.task, form(t), t.parents, phase="-"+key,
                                       spread=t.page, stage=t.stage, route=t.route)
             limit = workers if next(iter(turns.values())).agent.role == "worker" else min(workers, 48)
             with ThreadPoolExecutor(max_workers=limit) as pool:
                 return dict(pool.map(invoke, turns))
 
-        Board(agents, plan, seed, batch).play()
+        scheduler(agents, plan, seed, batch).play()
     receipt = {name: packet.pin(directory / name) for name in
                ("contract.json", "events.jsonl", "resources.json", "samples.jsonl")}
     packet.dump(directory / "lock.json", receipt)
-    print("Board", packet.pin(directory / "lock.json"), len(desk.events), "calls")
+    print(workflow.capitalize(), packet.pin(directory / "lock.json"), len(desk.events), "calls")
 
 
 if __name__ == "__main__":

@@ -25,6 +25,8 @@ PICK = ('Choose one unchanged book by its 1-based position. '
 RETRY = "Try again. Return valid JSON in the exact format. Check every field and count."
 NOTE = ('Give a concrete creative recommendation, a short reason and a rejected alternative. '
         'Use {"choice":"...", "reason":"...", "alternatives":"..."}, at most 50 words total.')
+MANUSCRIPT = ('Use {"choice":"...", "reason":"...", "alternatives":"..."}. '
+              'Allow up to 180 words total. Put the whole story in choice and keep the two explanations concise.')
 BOOK = (art.FORMAT + ' Add "reason" and "alternatives" strings to the book object explaining your '
         'editorial decision and rejected idea in one sentence each. '
         'Make the riding pelican unmistakable in the words. Use varied scenes and a satisfying ending. '
@@ -131,8 +133,8 @@ class Studio:
             prompt += "\nInputs in order: " + compact([p.value for p in parents])
         if form == "book":
             prompt += "\n" + BOOK
-        elif form == "note":
-            prompt += "\n" + NOTE
+        elif form in ("note", "manuscript"):
+            prompt += "\n" + (NOTE if form == "note" else MANUSCRIPT)
         else:
             prompt += "\n" + PICK
         previous = None

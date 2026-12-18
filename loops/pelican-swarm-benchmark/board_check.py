@@ -7,10 +7,12 @@ import room_check
 from itl_inference import decode, pin, require
 
 
-class Review(room_check.Review):
-    assignment = "board/assignment"
+class Continuation(room_check.Review):
+    """Bind one more writing stage to its verified predecessor."""
 
-    def __init__(self, directory, expected, parent, council, original):
+    def __init__(self, directory, expected, parent, *earlier):
+        workflow = self.workflow
+        self.assignment = workflow + "/assignment"
         self.directory = directory
         require(not (directory / "calls").is_symlink(), "unexpected link")
         lock = decode(press_history._checked(directory / "lock.json", expected))
@@ -19,26 +21,26 @@ class Review(room_check.Review):
             return press_history._checked(directory / name, lock[name])
 
         c = self.contract = decode(checked("contract.json"))
-        require(c["schema"] == "board/v1" and c["workflow"] == "board" and c["start"] == 8
+        require(c["schema"] == workflow+"/v1" and c["workflow"] == workflow and c["start"] == self.start
                 and c["profile"] == "mixed" and c["effort"] == "low" and c["research"] is False
                 and c["vehicle"] == "bicycle" and c["agents"] in (10, 1000)
-                and type(c["seed"]) is int, "board contract differs")
+                and type(c["seed"]) is int, "continuation contract differs")
         self.agents = production.roster("mixed", "swarm", c["agents"])
-        require(c["roster"] == [vars(a) for a in self.agents], "board roster differs")
+        require(c["roster"] == [vars(a) for a in self.agents], "continuation roster differs")
         require(1 <= c["workers"] <= 320 and c["deadline"] > 0 and
-                c["credits"] >= board.maximum(c["agents"]), "invalid board limits")
+                c["credits"] >= self.scheduler.maximum(c["agents"]), "invalid continuation limits")
         self.card = press_history._checked(directory / "assignment.md", c["inputs"]["assignment"])
         self.lines = checked("events.jsonl").splitlines(keepends=True)
         stats = decode(checked("resources.json"))
         require(stats["calls"] == len(self.lines) <= c["credits"] and stats["exception"] is None
                 and 1 <= stats["peak_calls"] <= c["workers"]
                 and len(checked("samples.jsonl").splitlines()) == stats["samples"], "incomplete log")
-        self.parent = clinic_check.Review(parent, c["parent"], council, original)
+        self.parent = self.predecessor(parent, c["parent"], *earlier)
         self.parent.check()
         self.h, self.values = self.parent.h, self.parent.values
         require(self.h.revision == c["inventory"] and self.agents == self.parent.agents,
-                "wrong clinic inventory")
-        self.h.add(self.assignment, "assignment", "board/assignment.md", facts=dict(
+                "wrong parent inventory")
+        self.h.add(self.assignment, "assignment", self.assignment+".md", facts=dict(
             sha256=pin(self.card), contract_sha256=lock["contract.json"], lock=expected,
             parent=c["parent"], inventory=c["inventory"], seed=c["seed"],
             sources=c["sources"], versions=c["versions"]))
@@ -46,7 +48,17 @@ class Review(room_check.Review):
         self.events, self.initial = {}, {}
         # The prior event lines and retry details are already in the ledger.
         # Retain only the attempt numbers needed to regenerate portable tables.
-        for earlier in (self.parent, self.parent.parent, self.parent.parent.original):
+        self.parent.lines.clear()
+        self.parent.initial.clear()
+        self.parent.events = {k:dict(attempt=v["attempt"]) for k,v in self.parent.events.items()}
+
+
+class Review(Continuation):
+    workflow, start, scheduler, predecessor = "board", 8, board, clinic_check.Review
+
+    def __init__(self, directory, expected, parent, council, original):
+        super().__init__(directory, expected, parent, council, original)
+        for earlier in (self.parent.parent, self.parent.parent.original):
             earlier.lines.clear()
             earlier.initial.clear()
             earlier.events = {k:dict(attempt=v["attempt"]) for k,v in earlier.events.items()}

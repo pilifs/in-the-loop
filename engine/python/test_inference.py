@@ -65,6 +65,9 @@ class Inference(unittest.TestCase):
             for hold in (["memo"], ["try"], ["source", "source"], ["missing"]):
                 with self.assertRaises(ValueError):
                     index.bypass([triple], hold=hold)
+            for labels in ("label", [None], [""]):
+                with self.assertRaises(ValueError):
+                    index.bypass([triple], exclude_labels=labels)
             send.assert_not_called()
             result = index.bypass([triple] * 4096 + [triple[::-1]], hold=iter([]))
             self.assertEqual(send.call_args.args[0], dict(bypass=dict(head=4, triples=[[2, 1, 0]], hold=[])))
@@ -91,7 +94,7 @@ class Inference(unittest.TestCase):
                     index.origins("a", "b", hold=hold)
             send.assert_not_called()
             result = index.origins("a", "b", hold=iter(["memo"]))
-            self.assertEqual(send.call_args_list[0].args[0]["append"][-1], ["external", [0, 1]])
+            self.assertEqual(send.call_args_list[0].args[0]["labeled"][-1], ["external", [0, 1], [4, 3]])
             self.assertEqual(send.call_args.args[0], dict(origins=dict(head=5, left=3, right=4, hold=[2])))
             self.assertEqual(result, dict(revision=h.revision, left="a", right="b", hold=["memo"],
                 left_only=["memo"], right_only=["rule"], shared=["unknown"],
@@ -114,7 +117,7 @@ class Inference(unittest.TestCase):
             self.assertEqual(send.call_args.args[0], dict(routes=dict(head=3, edits=[0], hold=[1], targets=[2,1])))
             h.add("late", "check", "other", links=[("uses", "memo", "later use")])
             fresh = index.routes(["rule"], iter(["try", "late"]))
-            self.assertEqual(send.call_args_list[2].args[0], dict(append=[["external", [1]]]))
+            self.assertEqual(send.call_args_list[2].args[0], dict(labeled=[["external", [1], [3]]]))
             self.assertEqual(fresh["parents"], {"rule":None, "memo":"rule", "try":"memo", "late":"memo"})
             self.assertEqual(fresh["unreached"], [])
             self.assertNotEqual(fresh["revision"], earlier["revision"])

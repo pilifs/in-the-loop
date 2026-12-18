@@ -113,6 +113,21 @@ that there is a path around it. Both can be true. The IDs within a triple must
 be distinct. Send at least one triple and keep held IDs separate from every
 handoff and target.
 
+To [exclude specific kinds of evidence](../python/inference.md#which-paths-depend-on-a-particular-label)
+from an ancestry question, give each dependency a positive 32-bit label.
+For example, continue the stream above with
+
+```json
+{"labeled":[["external",[1,0],[7,8]]]}
+{"bypass":{"head":4,"triples":[[0,1,3]],"hold":[],"exclude_labels":[8]}}
+```
+
+The new record has a link to 1 labeled 7 and a link to 0 labeled 8.
+The answer is `[[true,false]]`. Omit `exclude_labels` to get `[[true,true]]`.
+Use the same optional field on `via` and `origins`. The caller owns the label
+dictionary. The index stores one number per link once labels are in use.
+Plain `append` links are always eligible. Each filter lasts one question.
+
 To find the [nearest upstream results](../python/inference.md#which-earlier-results-fed-each-request)
 for a nonempty list of distinct targets, send
 `{"frontier":{"head":3,"targets":[1,2],"hold":[]}}`.

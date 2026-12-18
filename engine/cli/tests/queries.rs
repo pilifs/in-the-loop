@@ -74,6 +74,13 @@ with h.native() as engine:
         dict(source="document", handoff="memory", target="later", through=True, bypass=True),
         dict(source="document", handoff="memory", target="other", through=False, bypass=True)])
     assert not engine.bypass(triples[:1], hold=["other"])["comparisons"][0]["bypass"]
+    filtered = engine.bypass(triples, exclude_labels=iter(["quote", "third", "quote"]))
+    assert filtered["exclude_labels"] == ["quote", "third"] and filtered["unmatched_labels"] == ["third"]
+    assert filtered["comparisons"] == [dict(paths["comparisons"][0], bypass=False), paths["comparisons"][1]]
+    assert engine.via("later", "memory", exclude_labels=["quote"])["through_only"] == ["document"]
+    assert engine.origins("decision", "other", exclude_labels=["excerpt"])["left_only"] == ["document", "memory"]
+    # An earlier selection and the full graph are unchanged by the filter.
+    assert engine.bypass(triples) == paths
     after = engine.frontier(iter(["later", "other"]), hold=["memory"])
     assert after["revision"] == h.revision != before["revision"]
     assert after["inputs"] == {"later":["memory", "other"], "other":["document"]}
@@ -81,6 +88,11 @@ with h.native() as engine:
     assert before["inputs"] == {"other":["document"], "decision":["document"]}
     h.add("switch", "request", "fixture", links=[("uses","other","first"), ("uses","memory","second"),
           ("references","document","available"), ("uses","other","third")])
+    fresh = engine.bypass(triples, exclude_labels=filtered["exclude_labels"])
+    assert fresh == dict(filtered, revision=h.revision, unmatched_labels=[])
+    assert filtered["unmatched_labels"] == ["third"]
+    assert engine.via("switch", "memory", exclude_labels=["third"])["both"] == ["document"]
+    assert engine.via("switch", "memory", exclude_labels=["first", "third"])["through_only"] == ["document"]
     align = engine.align([("later","switch"), ("switch","later")])
     assert align["comparisons"][0]["alignment"] == {"left":["memory","other"],
         "right":["other","memory","other"],"positions":[1,0],"added":[2]}
@@ -104,6 +116,10 @@ reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "hist
                                 "--bypass", *triples[0], "--bypass", *triples[1], "--hold", "document"])
 assert paths["revision"] != h.revision
 assert json.loads(reply) == dict(paths,revision=h.revision,hold=["document"])
+reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
+                                "--bypass", *triples[0], "--bypass", *triples[1],
+                                "--exclude-label", "quote", "--exclude-label", "third"])
+assert json.loads(reply) == fresh
 reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
                                 "--align", "later", "switch", "--align", "switch", "later"])
 assert json.loads(reply) == align

@@ -128,6 +128,11 @@ impl Alignment {
 
 const END: u32 = u32::MAX;
 
+fn exclude(labels: &[u32]) -> Result<HashSet<u32>, &'static str> {
+    if labels.contains(&0) { return Err("only positive labels can be excluded"); }
+    Ok(labels.iter().copied().collect())
+}
+
 /// Dense observation handles. A head is the exclusive count of visible
 /// observations. Append never copies a prefix or changes an earlier answer.
 #[derive(Default)]
@@ -139,6 +144,8 @@ pub struct Lineage {
     // A contiguous reverse index in the caller's original link order.
     parents: Vec<u32>,
     ends: Vec<u32>,
+    // Allocated only for labeled histories. Zero denotes a plain append.
+    labels: Vec<u32>,
 }
 
 impl Lineage {
@@ -146,6 +153,26 @@ impl Lineage {
 
     /// Parents must precede the new observation. Parallel routes are legal.
     pub fn append(&mut self, mode: Boundary, parents: &[u32]) -> Result<u32, &'static str> {
+        let id = self.push(mode, parents)?;
+        if !self.labels.is_empty() { self.labels.resize(self.parents.len(), 0); }
+        Ok(id)
+    }
+
+    /// One caller-defined positive label per dependency occurrence. Two
+    /// links to the same parent may have different labels.
+    pub fn append_labeled(&mut self, mode: Boundary, parents: &[u32], labels: &[u32])
+        -> Result<u32, &'static str>
+    {
+        if parents.len() != labels.len() || labels.contains(&0) {
+            return Err("expected one positive label per dependency");
+        }
+        let id = self.push(mode, parents)?;
+        self.labels.resize(self.parents.len() - labels.len(), 0);
+        self.labels.extend_from_slice(labels);
+        Ok(id)
+    }
+
+    fn push(&mut self, mode: Boundary, parents: &[u32]) -> Result<u32, &'static str> {
         let id = self.head();
         if id == END || parents.len() > END as usize - self.children.len() {
             return Err("lineage capacity exceeded");
@@ -196,6 +223,17 @@ impl Lineage {
         let i = node as usize;
         let start = if i == 0 { 0 } else { self.ends[i - 1] as usize };
         &self.parents[start..self.ends[i] as usize]
+    }
+
+    fn visible_parents<'a>(&'a self, node: u32, excluded: &'a HashSet<u32>)
+        -> impl Iterator<Item = u32> + 'a
+    {
+        let parents = self.parents_of(node);
+        let start = self.ends[node as usize] as usize - parents.len();
+        parents.iter().enumerate().filter_map(move |(i, &id)| {
+            (excluded.is_empty() || self.labels.is_empty()
+                || !excluded.contains(&self.labels[start + i])).then_some(id)
+        })
     }
 
     /// Compare direct input IDs in query order. A gap or opaque target
@@ -301,10 +339,17 @@ impl Lineage {
     pub fn origins(&self, head: u32, left: u32, right: u32, hold: &[u32])
         -> Result<Origins, &'static str>
     {
+        self.origins_excluding(head, left, right, hold, &[])
+    }
+
+    /// As origins(), skipping links with any of the supplied labels.
+    pub fn origins_excluding(&self, head: u32, left: u32, right: u32, hold: &[u32], labels: &[u32])
+        -> Result<Origins, &'static str>
+    {
         let roots = [left, right];
         let unique = if left == right { &roots[..1] } else { &roots[..] };
         let (_, fixed) = self.inputs(head, unique, hold)?;
-        Ok(self.ancestry(unique, &fixed, None, VecDeque::from([(left, 0), (right, 1)])))
+        Ok(self.ancestry(unique, &fixed, None, VecDeque::from([(left, 0), (right, 1)]), exclude(labels)?))
     }
 
     /// Partition one target's ancestry around a handoff. The first hop
@@ -314,8 +359,15 @@ impl Lineage {
     pub fn via(&self, head: u32, target: u32, handoff: u32, hold: &[u32])
         -> Result<Origins, &'static str>
     {
+        self.via_excluding(head, target, handoff, hold, &[])
+    }
+
+    /// As via(), skipping links with any of the supplied labels.
+    pub fn via_excluding(&self, head: u32, target: u32, handoff: u32, hold: &[u32], labels: &[u32])
+        -> Result<Origins, &'static str>
+    {
         let (_, fixed) = self.inputs(head, &[target, handoff], hold)?;
-        Ok(self.ancestry(&[target], &fixed, Some(handoff), VecDeque::from([(target, 0)])))
+        Ok(self.ancestry(&[target], &fixed, Some(handoff), VecDeque::from([(target, 0)]), exclude(labels)?))
     }
 
     /// For each (source, handoff, target), does a recorded path from source
@@ -324,6 +376,14 @@ impl Lineage {
     pub fn bypass(&self, head: u32, triples: &[(u32, u32, u32)], hold: &[u32])
         -> Result<Vec<(bool, bool)>, &'static str>
     {
+        self.bypass_excluding(head, triples, hold, &[])
+    }
+
+    /// As bypass(), skipping links with any of the supplied labels.
+    pub fn bypass_excluding(&self, head: u32, triples: &[(u32, u32, u32)], hold: &[u32], labels: &[u32])
+        -> Result<Vec<(bool, bool)>, &'static str>
+    {
+        let excluded = exclude(labels)?;
         let fixed: HashSet<_> = hold.iter().copied().collect();
         if head > self.head() || triples.is_empty() || fixed.len() != hold.len()
             || hold.iter().any(|&id| id >= head || self.modes[id as usize] == Boundary::Gap)
@@ -362,7 +422,7 @@ impl Lineage {
                 {
                     continue;
                 }
-                for &parent in self.parents_of(node) {
+                for parent in self.visible_parents(node, &excluded) {
                     let p = pending.entry(parent).or_default();
                     p.through |= crossed;
                     p.bypass |= outside;
@@ -377,7 +437,7 @@ impl Lineage {
     }
 
     fn ancestry(&self, roots: &[u32], fixed: &HashSet<u32>, handoff: Option<u32>,
-                mut queue: VecDeque<(u32, usize)>) -> Origins {
+                mut queue: VecDeque<(u32, usize)>, excluded: HashSet<u32>) -> Origins {
         let mut next = HashMap::new();
         while let Some((node, side)) = queue.pop_front() {
             let i = node as usize;
@@ -387,7 +447,7 @@ impl Lineage {
             // Switch columns only when we actually reach the handoff.
             // No path can cross it twice in observation order.
             let side = if Some(node) == handoff { 1 } else { side };
-            for &parent in self.parents_of(node) {
+            for parent in self.visible_parents(node, &excluded) {
                 let hops = next.entry(parent).or_insert([None, None]);
                 if hops[side].is_none() {
                     hops[side] = Some(node);

@@ -85,6 +85,9 @@ class Review:
                 j = (j-1) % len(self.judges)
             yield ("uses", self.route(j), "dispatch control, withheld from prompt")
 
+    def form(self, turn):
+        return "note"
+
     def batch(self, turns):
         """One success per logical turn in any completion order. Track each retry separately."""
         by_key = {t.agent.name + "-" + k: k for k,t in turns.items()}
@@ -105,7 +108,7 @@ class Review:
                     event["run"] == self.contract["id"] and event["agent"] == t.agent.name and
                     (event["role"], event["cli"], event["model"]) == (t.agent.role, t.agent.cli, t.agent.model)
                     and (event["stage"], event["route"], event["spread"]) == (t.stage, t.route, t.page)
-                    and event["task_sha256"] == pin(t.task.encode()) and event["form"] == "note"
+                    and event["task_sha256"] == pin(t.task.encode()) and event["form"] == self.form(t)
                     and event["effort"] == "low" and event["evidence"] == [] and
                     event["ok"] is (not event["error"]), "turn differs from plan")
             inputs, retries = history._handoffs(event, self.events, extra_fields=("body", "neutral", "absent"))

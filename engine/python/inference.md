@@ -195,6 +195,48 @@ can still have recorded links to later observations. Tracing stops there.
 The native index shares calculations across 64 triples at a time. Group
 queries on related histories together to take advantage of shared paths.
 
+## Which paths depend on a particular label?
+
+Can the measurements still reach the audit if we follow only the declared
+file inputs? In the demo, leave out the conversation links and any other
+declared context.
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" \
+  --bypass "$source_id" "$draft" 00000000000000000000000000000004 \
+  --exclude-label 'conversation predecessor' --exclude-label 'declared context'
+```
+
+The path through the draft survives. The path around it disappears. Replace
+the last line with `--exclude-label 'declared file'` and both disappear.
+Use `--show ID` to see the label in the third position of each link.
+
+In Python, pass `exclude_labels=["dispatch control"]` to `index.bypass`,
+`index.via` or `index.origins` to try leaving out decisions that the
+[Pelican reader](../../loops/pelican-swarm-benchmark/board.md) recorded
+as routing work. Each label matches the full evidence string, case included,
+on dependency links at **every hop**. Two links to the same source can carry
+different labels. If either survives, the source is still reachable from
+that step. The answer echoes the distinct labels and lists in
+`unmatched_labels` any absent from all dependencies at this revision.
+Repeating the question after an append can pick up a previously absent label.
+Other questions and refresh plans still see the full history.
+
+Try the [Commons Pool example](../../loops/java-formal-verification/pool-status.md#start-at-one-lookup)
+in its own shell with the history and variables from that guide.
+
+```sh
+python3 "$reader" "$history" --pin "$head" --via 0-1-status status/diagnostic-54 \
+  --exclude-label 'registration underlying the trial rule'
+```
+
+`plan-1` still appears in `both`. Follow `toward_handoff` and its first hop
+has changed from the status record to `job-1`. The job produced the diagnostic
+that supplied a field to the status record. Also exclude `source field` and the
+plan moves to `bypass_only`. A path can survive even when the specific basis
+for claiming a rule was supplied has gone. Inspect the prepared fields
+separately before drawing that conclusion.
+
 ## Ask a different question
 
 An application can append observations while a search is open. The reader validates each reference against

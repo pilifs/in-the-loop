@@ -6,6 +6,7 @@
 | Check input order and repeated observations | [Align the two direct input lists](python/inference.md#did-the-input-order-change) | Deciding whether an input was influential |
 | Compare a variation with an unchanged repeat | [Group all three by case](python/inference.md#compare-a-change-with-an-unchanged-repeat) | Explaining a difference from counts alone |
 | Find which earlier results fed each request | [Follow the dependencies through derived records](python/inference.md#which-earlier-results-fed-each-request) | Replaying earlier worker decisions |
+| Check whether a source still reaches a decision without the conversation | [Exclude links by their recorded labels](python/inference.md#which-paths-depend-on-a-particular-label) | Editing the history or rebuilding the index |
 | See what changed between sessions | [Install and run the CLI](cli/README.md) | All factory tools, services and accounts |
 | Write a first query outside the checkout | [Run `itl python .` beside your script](cli/README.md#use-the-same-binary-from-python) | A package installer, project or recorded session |
 | Try a review in your browser | [Run `itl demo first-review` and follow two returns](cli/README.md#try-a-review-in-your-browser) | Git, Python, a server or an agent account |

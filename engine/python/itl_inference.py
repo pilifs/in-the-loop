@@ -588,11 +588,13 @@ class Native:
     """Keep one dense native index across questions and successive appends."""
     def __init__(self, ledger, binary):
         self.ledger, self.binary = ledger, binary
+        self._labels = {}
 
     def __enter__(self):
         self.worker = subprocess.Popen([self.binary, "inference", "--stdio"],
                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.through = 0
+        self._labels.clear()
         return self
 
     def __exit__(self, *_):
@@ -609,13 +611,22 @@ class Native:
     def _sync(self):
         ledger = self.ledger
         while self.through < len(ledger):
-            batch = []
+            batch, edges = [], 0
             for row in ledger.rows(self.through):
-                parents = [ledger._slots[x[1]] for x in row["links"] if x[0] in DEPENDENCIES]
-                batch.append([row["mode"], parents])
+                # Bound the frame by both records and links. Each dependency
+                # contributes two u32 handles. Evidence strings remain local.
+                if batch and edges + len(row["links"]) > 700000:
+                    break
+                parents, labels = [], []
+                for link in row["links"]:
+                    if link[0] in DEPENDENCIES:
+                        parents.append(ledger._slots[link[1]])
+                        labels.append(self._labels.setdefault(link[2], len(self._labels)+1))
+                edges += len(parents)
+                batch.append([row["mode"], parents, labels])
                 if len(batch) == 4096:
                     break
-            require(self._send(dict(append=batch)) == dict(head=self.through + len(batch)), "wrong native head")
+            require(self._send(dict(labeled=batch)) == dict(head=self.through + len(batch)), "wrong native head")
             self.through += len(batch)
 
     def _query(self, edits, hold, *, starts="edits"):
@@ -666,16 +677,16 @@ class Native:
         return {"revision": self.ledger.revision, keys: starts, "hold": hold,
                 rows: found, "stops": self._stops(response)}
 
-    def origins(self, left, right, *, hold=()):
+    def origins(self, left, right, *, hold=(), exclude_labels=()):
         """Compare recorded dependencies. A next hop names the observation containing the link."""
-        return self._ancestry(left, right, list(hold), False)
+        return self._ancestry(left, right, list(hold), False, exclude_labels)
 
-    def via(self, target, handoff, *, hold=()):
+    def via(self, target, handoff, *, hold=(), exclude_labels=()):
         """Find upstream inputs that also have a route around a particular handoff."""
         require(target != handoff, "expected a different handoff")
-        return self._ancestry(target, handoff, list(hold), True)
+        return self._ancestry(target, handoff, list(hold), True, exclude_labels)
 
-    def bypass(self, triples, *, hold=()):
+    def bypass(self, triples, *, hold=(), exclude_labels=()):
         """Check paths through and around each handoff, in (source, handoff, target) order."""
         ledger = self.ledger
         triples, hold = list(triples), list(hold)
@@ -683,8 +694,7 @@ class Native:
         require(triples and all(isinstance(p, (list, tuple)) and len(p) == 3 and all(map(name, p))
                                 and len(set(p)) == 3 and p[1] not in fixed and p[2] not in fixed
                                 for p in triples), "expected triples of distinct IDs and valid holds")
-        self._sync()
-        query = dict(head=self.through, hold=[ledger._slots[k] for k in hold])
+        query, scope = self._scope(hold, exclude_labels)
         comparisons = []
         for start in range(0, len(triples), 4096):
             block = triples[start:start+4096]
@@ -692,7 +702,7 @@ class Native:
             rows = self._send(dict(bypass=query))
             for (s, h, t), (through, bypass) in zip(block, rows, strict=True):
                 comparisons.append(dict(source=s, handoff=h, target=t, through=through, bypass=bypass))
-        return dict(revision=ledger.revision, hold=hold, comparisons=comparisons)
+        return dict(revision=ledger.revision, hold=hold, comparisons=comparisons, **scope)
 
     def _holds(self, hold):
         fixed = set(hold)
@@ -700,11 +710,22 @@ class Native:
                 "invalid held inputs")
         return fixed
 
-    def _ancestry(self, left, right, hold, split):
+    def _scope(self, hold, exclude_labels):
+        require(not isinstance(exclude_labels, str), "expected a sequence of labels")
+        labels = list(exclude_labels)
+        require(all(map(name, labels)), "expected nonempty link labels")
+        self._sync()
+        query = dict(head=self.through, hold=[self.ledger._slots[k] for k in hold])
+        if not labels:
+            return query, {}
+        labels = list(dict.fromkeys(labels))
+        query["exclude_labels"] = [self._labels[x] for x in labels if x in self._labels]
+        return query, dict(exclude_labels=labels, unmatched_labels=[x for x in labels if x not in self._labels])
+
+    def _ancestry(self, left, right, hold, split, exclude_labels):
         ledger = self.ledger
         require(self._holds(hold).isdisjoint((left, right)), "invalid held inputs")
-        self._sync()
-        query = dict(head=self.through, hold=[ledger._slots[k] for k in hold])
+        query, scope = self._scope(hold, exclude_labels)
         a, b = ledger._slots[left], ledger._slots[right]
         if split:
             response = self._send(dict(via=dict(query, target=a, handoff=b)))
@@ -727,10 +748,10 @@ class Native:
         if split:
             return dict(revision=ledger.revision, target=left, handoff=right, hold=hold,
                         reached=right in toward_left, bypass_only=left_only, through_only=right_only,
-                        both=shared, toward_target=toward_left, toward_handoff=toward_right, stops=stops)
+                        both=shared, toward_target=toward_left, toward_handoff=toward_right, stops=stops, **scope)
         return dict(revision=ledger.revision, left=left, right=right, hold=hold,
                     left_only=left_only, right_only=right_only, shared=shared,
-                    toward_left=toward_left, toward_right=toward_right, stops=stops)
+                    toward_left=toward_left, toward_right=toward_right, stops=stops, **scope)
 
     def explain(self, edits, target, *, hold=()):
         """One shortest dependency path within a refresh plan, including field evidence."""
@@ -805,6 +826,8 @@ def main():
     paths.add_argument("--explain", metavar="TARGET", help="one shortest refresh path from --edit")
     paths.add_argument("--routes", nargs="+", metavar="TARGET", help="shared refresh paths from --edit")
     parser.add_argument("--hold", nargs="+", default=[])
+    parser.add_argument("--exclude-label", action="append", default=[],
+                        help="ignore dependencies with this exact evidence label, repeat for multiple labels")
     parser.add_argument("--offline", type=Path, help="journal snapshot for --local")
     parser.add_argument("--at", help="journal revision for --local")
     parser.add_argument("--binary", default="itl")
@@ -813,6 +836,8 @@ def main():
         parser.error("--directions needs --pairs or --patterns")
     if args.hold and not (args.edit or args.origins or args.via or args.bypass or args.frontier or args.consumers):
         parser.error("--hold needs --edit, --origins, --via, --bypass, --frontier or --consumers")
+    if args.exclude_label and not (args.origins or args.via or args.bypass):
+        parser.error("--exclude-label needs --origins, --via or --bypass")
     if (args.explain is not None or args.routes) and not args.edit or (args.offline or args.at) and not args.local:
         parser.error("--routes and --explain need --edit, --at and --offline need --local")
     if args.local:
@@ -831,13 +856,13 @@ def main():
         result = ledger.compare(*args.compare)
     elif args.origins:
         with ledger.native(args.binary) as index:
-            result = index.origins(*args.origins, hold=args.hold)
+            result = index.origins(*args.origins, hold=args.hold, exclude_labels=args.exclude_label)
     elif args.via:
         with ledger.native(args.binary) as index:
-            result = index.via(*args.via, hold=args.hold)
+            result = index.via(*args.via, hold=args.hold, exclude_labels=args.exclude_label)
     elif args.bypass:
         with ledger.native(args.binary) as index:
-            result = index.bypass(args.bypass, hold=args.hold)
+            result = index.bypass(args.bypass, hold=args.hold, exclude_labels=args.exclude_label)
     elif args.frontier:
         with ledger.native(args.binary) as index:
             result = index.frontier(args.frontier, hold=args.hold)

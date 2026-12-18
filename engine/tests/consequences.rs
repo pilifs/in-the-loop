@@ -1151,6 +1151,48 @@ fn bypass_agrees_with_individual_handoffs_across_shared_paths_and_cuts() {
 }
 
 #[test]
+fn excluding_link_labels_matches_a_filtered_history_without_changing_refresh() {
+    use itl_engine::inference::{Boundary::*, Lineage};
+    let mut index = Lineage::default();
+    index.append(External, &[]).unwrap();
+    index.append(External, &[0]).unwrap();
+    assert!(index.append_labeled(External, &[0], &[]).is_err());
+    assert!(index.append_labeled(External, &[0], &[0]).is_err());
+    assert!(index.append_labeled(External, &[2], &[1]).is_err());
+    assert_eq!(index.head(), 2);
+    // Keep the second occurrence of 0, drop the only occurrence of 1.
+    index.append_labeled(Derived, &[0, 1, 0], &[1, 1, 2]).unwrap();
+    index.append(Gap, &[0]).unwrap();
+    index.append_labeled(External, &[1, 2, 3], &[2, 1, 3]).unwrap();
+    index.append(External, &[2, 4]).unwrap();
+    let mut expected = Lineage::default();
+    expected.append(External, &[]).unwrap();
+    expected.append(External, &[0]).unwrap();
+    expected.append(Derived, &[0]).unwrap();
+    expected.append(Gap, &[0]).unwrap();
+    expected.append(External, &[1]).unwrap();
+    expected.append(External, &[2, 4]).unwrap();
+    let before = index.plan(6, &[1], &[]).unwrap();
+    let labels = &[1, 3];
+    for hold in [&[][..], &[1], &[2]] {
+        for head in [5, 6] {
+            let target = head - 1;
+            let triples = [(0, target-1, target); 65];
+            assert_eq!(index.bypass_excluding(head, &triples, hold, labels).unwrap(),
+                       expected.bypass(head, &triples, hold).unwrap());
+            assert_eq!(index.via_excluding(head, target, target-1, hold, labels).unwrap(),
+                       expected.via(head, target, target-1, hold).unwrap());
+            assert_eq!(index.origins_excluding(head, target, 4, hold, labels).unwrap(),
+                       expected.origins(head, target, 4, hold).unwrap());
+        }
+    }
+    assert_eq!(index.bypass_excluding(6, &[(0, 4, 5)], &[], labels).unwrap(), [(true, true)]);
+    assert!(index.bypass_excluding(6, &[(0, 4, 5)], &[], &[0]).is_err());
+    assert_eq!(index.plan(6, &[1], &[]).unwrap(), before);
+    assert_ne!(expected.plan(6, &[1], &[]).unwrap(), before);
+}
+
+#[test]
 fn handoff_separates_shared_origins_from_paths_around_it() {
     use itl_engine::inference::{Boundary::*, Lineage, Origins};
     let mut index = Lineage::default();

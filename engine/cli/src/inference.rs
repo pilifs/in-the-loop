@@ -11,15 +11,16 @@ use std::{collections::HashMap, env, io::{self, BufRead, Read, Write}, path::Pat
 #[serde(rename_all = "lowercase", deny_unknown_fields)]
 enum Query {
     Append(Vec<(Boundary, Vec<u32>)>),
+    Labeled(Vec<(Boundary, Vec<u32>, Vec<u32>)>),
     Plan { head: u32, edits: Vec<u32>, hold: Vec<u32> },
     Explain { head: u32, edits: Vec<u32>, hold: Vec<u32>, target: u32 },
     Routes { head: u32, edits: Vec<u32>, hold: Vec<u32>, targets: Vec<u32> },
-    Via { head: u32, target: u32, handoff: u32, hold: Vec<u32> },
-    Bypass { head: u32, triples: Vec<(u32, u32, u32)>, hold: Vec<u32> },
+    Via { head: u32, target: u32, handoff: u32, hold: Vec<u32>, #[serde(default)] exclude_labels: Vec<u32> },
+    Bypass { head: u32, triples: Vec<(u32, u32, u32)>, hold: Vec<u32>, #[serde(default)] exclude_labels: Vec<u32> },
     Align { head: u32, pairs: Vec<(u32, u32)> },
     Frontier { head: u32, targets: Vec<u32>, hold: Vec<u32> },
     Consumers { head: u32, sources: Vec<u32>, hold: Vec<u32> },
-    Origins { head: u32, left: u32, right: u32, hold: Vec<u32> },
+    Origins { head: u32, left: u32, right: u32, hold: Vec<u32>, #[serde(default)] exclude_labels: Vec<u32> },
 }
 
 #[derive(serde::Serialize)]
@@ -43,6 +44,10 @@ fn stream(mut input: impl BufRead, mut output: impl Write) -> Result<()> {
                 for (mode, parents) in rows { index.append(mode, &parents)?; }
                 serde_json::to_writer(&mut output, &json!({"head":index.head()}))?;
             }
+            Query::Labeled(rows) => {
+                for (mode, parents, labels) in rows { index.append_labeled(mode, &parents, &labels)?; }
+                serde_json::to_writer(&mut output, &json!({"head":index.head()}))?;
+            }
             Query::Plan { head, edits, hold } =>
                 serde_json::to_writer(&mut output, &index.plan(head, &edits, &hold)?)?,
             Query::Explain { head, edits, hold, target } => {
@@ -51,18 +56,18 @@ fn stream(mut input: impl BufRead, mut output: impl Write) -> Result<()> {
             }
             Query::Routes { head, edits, hold, targets } =>
                 serde_json::to_writer(&mut output, &index.routes(head, &edits, &hold, &targets)?)?,
-            Query::Via { head, target, handoff, hold } =>
-                serde_json::to_writer(&mut output, &index.via(head, target, handoff, &hold)?)?,
-            Query::Bypass { head, triples, hold } =>
-                serde_json::to_writer(&mut output, &index.bypass(head, &triples, &hold)?)?,
+            Query::Via { head, target, handoff, hold, exclude_labels } =>
+                serde_json::to_writer(&mut output, &index.via_excluding(head, target, handoff, &hold, &exclude_labels)?)?,
+            Query::Bypass { head, triples, hold, exclude_labels } =>
+                serde_json::to_writer(&mut output, &index.bypass_excluding(head, &triples, &hold, &exclude_labels)?)?,
             Query::Align { head, pairs } =>
                 serde_json::to_writer(&mut output, &index.align(head, &pairs)?)?,
             Query::Frontier { head, targets, hold } =>
                 serde_json::to_writer(&mut output, &index.frontier(head, &targets, &hold)?)?,
             Query::Consumers { head, sources, hold } =>
                 serde_json::to_writer(&mut output, &index.consumers(head, &sources, &hold)?)?,
-            Query::Origins { head, left, right, hold } =>
-                serde_json::to_writer(&mut output, &index.origins(head, left, right, &hold)?)?,
+            Query::Origins { head, left, right, hold, exclude_labels } =>
+                serde_json::to_writer(&mut output, &index.origins_excluding(head, left, right, &hold, &exclude_labels)?)?,
         }
         writeln!(output)?;
         output.flush()?;
