@@ -62,6 +62,8 @@ fn help() {
   itl python --share DIRECTORY      Add itl_share.py for limited disclosure
   itl inference [FROM TO]           What changed in the last two attempts?
   itl inference --source ID         Which later attempts list this input directly?
+  itl inference --bypass SOURCE HANDOFF TARGET
+                                    How can this source arrive through or around the handoff?
       [--offline DIR] [--at HEAD]   Inspect at a verified journal revision
       [--json]                      Export all visible observations for review
   itl compare [FROM TO]             Compare two invocation IDs or the latest two

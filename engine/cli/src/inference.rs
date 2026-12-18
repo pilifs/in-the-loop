@@ -161,6 +161,40 @@ fn show_source(workflow: &Workflow, source: Id) -> Result<()> {
     Ok(())
 }
 
+fn show_bypass(workflow: &Workflow, [source, handoff, target]: [Id; 3]) -> Result<()> {
+    if source == handoff || source == target || handoff == target {
+        return Err("--bypass needs three different IDs for source, handoff and target".into());
+    }
+    let steps = &workflow.steps;
+    let find = |id| steps.iter().position(|s| s.invocation == id);
+    let from = find(source).ok_or("unknown source at this revision")?;
+    let via = find(handoff).ok_or("unknown handoff at this revision")?;
+    let to = find(target).ok_or("unknown target at this revision")?;
+    // Only links after the source and up to the target can appear in a path.
+    let (index, roles) = declared_inputs(workflow, from.max(via).max(to), |i| from < i && i <= to)?;
+    let triple = (from as u32, via as u32, to as u32);
+    let paths = index.bypass_witnesses(index.head(), &[triple], &[], &[])?;
+    let (through, around) = &paths[0];
+    println!("How could {source} reach {target}?\nJournal {}", workflow.revision);
+    for (name, path) in [("Through", through), ("Around", around)] {
+        println!("{name} handoff {handoff}");
+        if path.ids.is_empty() {
+            println!("  No recorded path at this revision.");
+            continue;
+        }
+        println!("  {source}");
+        for (&id, &role) in path.ids[1..].iter().zip(&path.labels) {
+            println!("  → {} → {}", roles[role as usize - 1], steps[id as usize].invocation);
+        }
+    }
+    let gaps = steps.iter().filter(|s| s.gap).count();
+    if gaps > 0 { println!("Capture gaps in this journal · {gaps}. Tracing stops at a gap."); }
+    if workflow.opaque != 0 { println!("{} unrecognized extensions.", workflow.opaque); }
+    if workflow.has_picks() { println!("Each pick counts as one input. Tracing stops at the pick."); }
+    println!("Each path shown is a shortest chain of declared inputs. Provider delivery and influence remain unknown.");
+    Ok(())
+}
+
 fn show_origins(workflow: &Workflow, left: usize, right: usize) -> Result<()> {
     let (index, roles) = declared_inputs(workflow, left.max(right), |i| i == left || i == right)?;
     let pair = [(left as u32, right as u32)];
@@ -204,10 +238,11 @@ fn show_origins(workflow: &Workflow, left: usize, right: usize) -> Result<()> {
                 None => format!("via {}", workflow.steps[next as usize].invocation),
             };
             if a as usize != left && b as usize != right { continue; }
-            let direct = a as usize == left && b as usize == right;
-            if !direct && matches!(witness, Some((true, _, _))) { continue; }
+            let indirect = if a as usize != left { Some((a, left)) }
+                else if b as usize != right { Some((b, right)) } else { None };
+            if indirect.is_some() && matches!(witness, Some((None, _, _))) { continue; }
             let pair = (route(a, 0), route(b, 1));
-            if pair.0 != pair.1 { witness = Some((direct, source, pair)); }
+            if pair.0 != pair.1 { witness = Some((indirect, source, pair)); }
         }
     }
     println!("Declared dependencies, including earlier steps");
@@ -215,9 +250,13 @@ fn show_origins(workflow: &Workflow, left: usize, right: usize) -> Result<()> {
         let latest = example[i].map(|id| format!(" · latest {id}")).unwrap_or_default();
         println!("  {label} · {}{latest}", counts[i]);
     }
-    if let Some((_, id, (a, b))) = witness {
+    if let Some((indirect, id, (a, b))) = witness {
         println!("One shared input took different routes · {id}");
         println!("  First · {a}\n  Second · {b}");
+        if let Some((via, to)) = indirect {
+            println!("  Trace the indirect route in this journal with --bypass {id} {} {}",
+                     workflow.steps[via as usize].invocation, workflow.steps[to].invocation);
+        }
     }
     if !origins.stops.is_empty() {
         println!("Incomplete records where tracing stopped · {}", origins.stops.len());
@@ -229,16 +268,24 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     if args == ["--stdio"] { return stream(io::stdin().lock(), io::stdout().lock()); }
     let (mut dir, mut at, mut export) = (None, None, false);
     let mut source = None;
+    let mut bypass = None;
     let mut ids = Vec::new();
     while !args.is_empty() {
         args = match args {
             ["--source", id, rest @ ..] if source.is_none() => { source = Some(id.parse::<Id>()?); rest }
+            ["--bypass", from, via, to, rest @ ..] if bypass.is_none() => {
+                bypass = Some([from.parse::<Id>()?, via.parse()?, to.parse()?]);
+                rest
+            }
             ["--offline", path, rest @ ..] if dir.is_none() => { dir = Some(PathBuf::from(path)); rest }
             ["--at", pin, rest @ ..] if at.is_none() => { at = Some(*pin); rest }
             ["--json", rest @ ..] if !export => { export = true; rest }
             [id, rest @ ..] if !id.starts_with('-') => { ids.push(id.parse::<Id>()?); rest }
-            _ => return Err("expected itl inference [FROM TO | --source ID | --json] [--offline DIRECTORY] [--at HEAD]".into()),
+            _ => return Err("expected itl inference [FROM TO | --source ID | --bypass SOURCE HANDOFF TARGET | --json] [--offline DIRECTORY] [--at HEAD]".into()),
         };
+    }
+    if bypass.is_some() && (source.is_some() || export || !ids.is_empty()) {
+        return Err("use --bypass without --source, --json or a comparison pair".into());
     }
     let history = match dir {
         Some(path) => Store::offline_history(path)?,
@@ -249,6 +296,9 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     };
     let head = at.unwrap_or(&history.head().sha256);
     let workflow = Workflow::at(&history, head)?;
+    if let Some(triple) = bypass {
+        return show_bypass(&workflow, triple);
+    }
     if let Some(source) = source {
         if export || !ids.is_empty() { return Err("use --source without --json or a comparison pair".into()); }
         return show_source(&workflow, source);

@@ -88,6 +88,31 @@ Keep this inventory private. Even a file hash might identify a short prompt.
 For a programmable search and independently replayable reviewer returns, add the
 [inference client](../python/inference.md) with `itl python --inference .`.
 
+### Can a source reach the same decision two ways?
+
+The audit (04) lists a draft (03) as a file. Could the original measurements
+(01) also have reached the audit another way? Try the same demo journal.
+
+```sh
+itl inference --offline my-first-run/history --bypass \
+  00000000000000000000000000000001 \
+  00000000000000000000000000000003 \
+  00000000000000000000000000000004
+```
+
+**Through** shows two file links, from measurements to draft to audit.
+**Around** shows a file link to the editing session (02), then a conversation
+link to the audit. Removing the draft alone would leave that route open.
+The journal cannot tell you whether the worker used either input.
+
+In your project run `itl inference --bypass SOURCE HANDOFF TARGET` with three
+distinct IDs from the same journal. A comparison that shows an indirect
+route suggests these IDs. Keep the same `--offline` and `--at` settings.
+Each route shows one shortest path in the declared inputs at that revision.
+Tracing stops at a capture gap. The gap count covers the visible journal.
+A pick counts as a single input. An absent path leaves unrecorded routes open.
+To change the question, [exclude specific link labels](../python/inference.md#which-paths-depend-on-a-particular-label).
+
 ### Why did a change reach this attempt?
 
 The native index can show one shortest dependency path. In this example an edit to record 0
