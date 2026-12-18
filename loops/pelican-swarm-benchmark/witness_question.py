@@ -1,10 +1,11 @@
 """Reopen a paired question or change the evidence and stopping rules offline."""
 from collections import Counter
+from functools import lru_cache
 from itertools import product
 from urllib.parse import parse_qsl
 
 import duet
-from itl_inference import require
+from itl_inference import decode, encode, require
 from paired_question import Workshop
 import witness
 from witness_review import DESIGN, FACTORS
@@ -56,6 +57,14 @@ def sources(data,views):
 
 
 class Reader(Workshop):
+    def __init__(self):
+        super().__init__("witness",DESIGN,None,{},duet.SLOTS,sources=sources)
+
+    def reports(self,h,query):
+        watch = h.watch_patterns(**query)
+        other = h.watch_patterns(**dict(query,measure="exact"))
+        return watch,watch.crossed(FACTORS),other.crossed(FACTORS)
+
     def inspect(self,h,data,fragment):
         require(type(fragment) is str and len(fragment)<=1024 and fragment.startswith("#"),"invalid view")
         pairs = parse_qsl(fragment[1:],keep_blank_values=True,strict_parsing=True,max_num_fields=7)
@@ -70,11 +79,10 @@ class Reader(Workshop):
         require(turn in t["before"]["books"] or turn in t["before"]["reads"] or turn==t["memo"] or
                 turn in case["events"][case["events"].index(t["audits"]["early"]["critic"][0]):],"turn outside story")
         query = selection(p["shown"],p["texts"],p["room"])
-        watch = h.watch_patterns(**query)
+        watch,labels,exact = self.reports(h,query)
         details = watch.case(dict(story=story))
         i = int(story.removeprefix("story-"))-1
-        return dict(story=story,turn=turn,query=query,labels=watch.crossed(FACTORS),
-                    exact=h.watch_patterns(**dict(query,measure="exact")).crossed(FACTORS),
+        return dict(story=story,turn=turn,query=query,labels=labels,exact=exact,
                     in_scope=details is not None,case=details,example_filter=p["filter"],
                     input=h["prompt/"+turn],post=h["post/"+turn],card=h[f"post/tallycard-{i}"],
                     total=h[f"post/verifiedtotal-{i}"],memo=h["post/"+t["memo"]],
@@ -86,4 +94,24 @@ class Reader(Workshop):
         result["routes"] = engine.bypass(triples,witnesses=True,exclude_labels=["dispatch control"])
 
 
-answer = Reader("witness",DESIGN,None,{},duet.SLOTS,sources=sources).answer
+answer = Reader().answer
+
+
+def answers(h,data,questions):
+    """Reuse repeated scopes in a batch. Each result is an independent snapshot."""
+    revision = h.revision
+
+    @lru_cache(maxsize=8)
+    def scope(raw):
+        watch,labels,exact = Reader().reports(h,decode(raw))
+        return watch,encode(labels),encode(exact)
+
+    class Batch(Reader):
+        def reports(self,h,query):
+            watch,labels,exact = scope(encode(query))
+            return watch,decode(labels),decode(exact)
+
+    reader = Batch()
+    for raw in questions:
+        require(h.revision==revision,"history changed during review")
+        yield reader.answer(h,data,raw)

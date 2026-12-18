@@ -161,6 +161,7 @@ The [Recount scheduler](loops/pelican-swarm-benchmark/recount.py) attaches an or
 The [Recount viewer](loops/pelican-swarm-benchmark/recount.html) follows individual ballots, the report that reached the crew and their revisions. Its [question reader](loops/pelican-swarm-benchmark/recount_question.py) recomputes a shared comparison and stops changed editorial policies at the first missing replies.
 The [Witness scheduler](loops/pelican-swarm-benchmark/witness.py) varies when a checked total reaches two peers. The [reader](loops/pelican-swarm-benchmark/witness_review.py) verifies the ordered ballot labels and identifies possible substitutions behind an unchanged count. Its [replay](loops/pelican-swarm-benchmark/witness_question.py) stops at the author when a different pair would enter the debate.
 The offline [Witness viewer](loops/pelican-swarm-benchmark/witness.html) compares repeated reports against each ballot, shows how missing replies affect a conclusion and exports paired questions at a pinned inventory.
+The [Witness question reader](loops/pelican-swarm-benchmark/witness_question.py) shares up to eight recent comparisons within a batch of questions. Each answer belongs to the same inventory and is independent of changes to earlier answers.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.

@@ -136,3 +136,28 @@ class Witness(unittest.TestCase):
         self.assertNotIn(value,html)
         embedded = json.loads(html.split('id="data">')[1].split("</script>")[0])
         self.assertEqual(embedded,data)
+
+    def test_questions_share_an_inventory_but_never_mutable_answers(self):
+        import witness_question as q
+        import witness_review as view
+        from itl_inference import encode, Ledger, pin
+        data = view.compact(self.data)
+        raw = self.h.export()
+        h = Ledger.read(io.BytesIO(raw),expected=pin(raw))
+        c = data["cases"][0]
+        k = c["witness"]["opening"][0]
+        fragment = (f"#witness1={h.revision}&story={c['id']}&turn={k}"
+                    "&shown=&room=&texts=&filter=swap")
+        item = encode(dict(format="pelican-witness/1",question="Same ballots?",view=fragment))
+        reference = q.answer(h,data,item)
+        with patch.object(h,"watch_patterns",wraps=h.watch_patterns) as build:
+            batch = q.answers(h,data,[item]*3)
+            first = next(batch)
+            self.assertEqual(first,reference)
+            first["views"][0]["exact"].clear()
+            first["views"][0]["case"].clear()
+            self.assertEqual(next(batch),reference)
+            self.assertEqual(build.call_count,2)
+            h.add("late","correction","reader")
+            with self.assertRaisesRegex(ValueError,"history changed"):
+                next(batch)
