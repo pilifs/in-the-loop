@@ -9,6 +9,7 @@ retrieves one shortest dependency path to a reached observation under the same c
 A routes query returns a shared tree of such paths to many targets in one traversal.
 The [origins comparison](engine/python/inference.md#which-inputs-differ) follows recorded dependencies backward through external results, stopping at missing, opaque or explicitly held inputs.
 It separates inputs unique to either action from shared inputs and keeps one shortest route per side.
+An [alignment](engine/python/inference.md#did-the-input-order-change) pairs direct dependency occurrences in order, preserving repeated inputs and missing positions.
 The [frontier query](engine/python/inference.md#which-earlier-results-fed-each-request) walks back through derived steps for many targets, keeping the first external, missing, opaque, held or parentless input on each path.
 A [handoff query](engine/python/inference.md#could-this-information-also-arrive-another-way)
 separates paths through one representation from paths that avoid it. An input can reach a target both ways.
@@ -18,7 +19,8 @@ Conversation predecessors retain any additional independent use in the Python pr
 The [Python inference reader](engine/python/inference.md), installed with `itl python --inference DIR`,
 checks spans and references, projects journal records, and binds versioned field queries and paths to an
 explicit inventory. Paired comparisons retain exclusions, missing values and ambiguous joins alongside
-the cases matched on the caller's key. Observations are indexed by kind. A running comparison
+the cases matched on the caller's key. Observations are indexed by kind. [Patterns](engine/python/inference.md#compare-a-change-with-an-unchanged-repeat) retain the joint measurements of several named conditions for each case.
+A running comparison
 updates the affected cases as rows arrive, retaining earlier snapshots. Its optional
 direction counts keep the two observed values for each transition and retract ambiguous pairs. Reviewer returns have separate pins. The reader checks both at their
 original observation counts and repeats the earlier search at the later count to isolate a changed filter

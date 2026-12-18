@@ -15,6 +15,7 @@ enum Query {
     Explain { head: u32, edits: Vec<u32>, hold: Vec<u32>, target: u32 },
     Routes { head: u32, edits: Vec<u32>, hold: Vec<u32>, targets: Vec<u32> },
     Via { head: u32, target: u32, handoff: u32, hold: Vec<u32> },
+    Align { head: u32, pairs: Vec<(u32, u32)> },
     Frontier { head: u32, targets: Vec<u32>, hold: Vec<u32> },
     Origins { head: u32, left: u32, right: u32, hold: Vec<u32> },
 }
@@ -50,6 +51,8 @@ fn stream(mut input: impl BufRead, mut output: impl Write) -> Result<()> {
                 serde_json::to_writer(&mut output, &index.routes(head, &edits, &hold, &targets)?)?,
             Query::Via { head, target, handoff, hold } =>
                 serde_json::to_writer(&mut output, &index.via(head, target, handoff, &hold)?)?,
+            Query::Align { head, pairs } =>
+                serde_json::to_writer(&mut output, &index.align(head, &pairs)?)?,
             Query::Frontier { head, targets, hold } =>
                 serde_json::to_writer(&mut output, &index.frontier(head, &targets, &hold)?)?,
             Query::Origins { head, left, right, hold } =>

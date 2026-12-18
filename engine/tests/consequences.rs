@@ -957,6 +957,40 @@ fn routes_share_prefixes_and_leave_unrelated_observations_out() {
 }
 
 #[test]
+fn align_matches_direct_inputs_by_occurrence_across_reordering_and_missing_targets() {
+    use itl_engine::inference::{Alignment, Boundary::*, Lineage};
+    let mut index = Lineage::default();
+    for (mode, links) in [
+        (External, vec![]), (Derived, vec![0]), (Gap, vec![0]), (Opaque, vec![0]),
+        (External, vec![1, 0, 1, 1, 2]), (Derived, vec![0, 0, 1, 3, 1, 2, 0]),
+        (Derived, vec![1, 0]), (Derived, vec![0, 1]),
+    ] {
+        index.append(mode, &links).unwrap();
+    }
+    let pairs = [(4, 5), (6, 7), (2, 6), (6, 3), (4, 5), (7, 7), (6, 4), (4, 6), (0, 0)];
+    let rows = index.align(8, &pairs).unwrap();
+    assert_eq!(rows[0], Some(Alignment {
+        left: vec![1, 0, 1, 1, 2], right: vec![0, 0, 1, 3, 1, 2, 0],
+        positions: vec![Some(2), Some(0), Some(4), None, Some(5)], added: vec![1, 3, 6],
+    }));
+    assert_eq!(rows[1], Some(Alignment {
+        left: vec![1, 0], right: vec![0, 1], positions: vec![Some(1), Some(0)], added: vec![],
+    }));
+    assert_eq!(rows[2..4], [None, None]);
+    assert_eq!(rows[0], rows[4]);
+    assert_eq!(rows[5].as_ref().unwrap().positions, [Some(0), Some(1)]);
+    assert_eq!(rows[6].as_ref().unwrap().added, [2, 3, 4]);
+    assert_eq!(rows[7].as_ref().unwrap().positions, [Some(0), Some(1), None, None, None]);
+    assert!(rows[8].as_ref().unwrap().positions.is_empty());
+    assert!(index.align(8, &[]).is_err());
+    assert!(index.align(9, &pairs).is_err());
+    index.append(External, &[5, 7]).unwrap();
+    assert!(index.align(8, &[(4, 5), (8, 1)]).is_err());
+    assert!(index.align(8, &[(2, 8)]).is_err());
+    assert_eq!(index.align(8, &pairs).unwrap(), rows);
+}
+
+#[test]
 fn frontier_keeps_nearest_boundaries_separate_at_joins_and_missing_targets() {
     use itl_engine::inference::{Boundary::*, Frontier, Lineage};
     let mut index = Lineage::default();

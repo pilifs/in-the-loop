@@ -70,12 +70,21 @@ with h.native() as engine:
     assert after["inputs"] == {"later":["memory", "other"], "other":["document"]}
     assert after["stops"] == {"document":"external", "other":"external", "memory":"held"}
     assert before["inputs"] == {"other":["document"], "decision":["document"]}
+    h.add("switch", "request", "fixture", links=[("uses","other","first"), ("uses","memory","second"),
+          ("references","document","available"), ("uses","other","third")])
+    align = engine.align([("later","switch"), ("switch","later")])
+    assert align["comparisons"][0]["alignment"] == {"left":["memory","other"],
+        "right":["other","memory","other"],"positions":[1,0],"added":[2]}
+    assert align["comparisons"][1]["alignment"]["positions"] == [1,0,None]
 import json, subprocess
 with open("history", "xb") as out:
     h.write(out)
 reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
                                 "--frontier", "later", "other", "--hold", "memory"])
-assert json.loads(reply) == after
+assert json.loads(reply) == dict(after,revision=h.revision)
+reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
+                                "--align", "later", "switch", "--align", "switch", "later"])
+assert json.loads(reply) == align
 with h.history(["decision"]) as graph:
     assert graph.fork(["document"]).verify().status("decision") == "reopened"
 with History([Node("test"), Node("prompt")],

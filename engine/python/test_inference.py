@@ -231,6 +231,68 @@ class Inference(unittest.TestCase):
         with self.assertRaises(ValueError):
             stream.case({"wrong": False})
 
+    def test_joint_patterns_preserve_typed_measurements_order_and_late_gaps(self):
+        h = Ledger()
+        q = dict(kind="edit", by=["story"], arm="stage", arms=["a", "b", "c"], measure="check")
+        w = h.watch_patterns(**q)
+        def add(case, stage, value):
+            return h.add(str(len(h)), "edit", "fixture", facts=dict(story=case, stage=stage, check=value))
+
+        add(False, "a", True)
+        add(0, "b", 0)
+        add(0, "a", False)
+        before = w.answer()
+        self.assertEqual(w.directions()["cases"]["unresolved"], 2)
+        self.assertNotIn("c", w.case({"story": 0})["slots"])
+        add(0, "c", False)
+        add(False, "c", True)
+        add(False, "b", True)
+        add(1, "a", None)
+        add(1, "b", True)
+        add(1, "c", True)
+        add(None, "a", 1)
+        add(0, "other", 1)
+        directions = w.directions()
+        self.assertEqual(directions["cases"], dict(same=1, changed=1, unresolved=1))
+        self.assertEqual((directions["excluded"], directions["unknown"]), (1,1))
+        self.assertEqual(encode(directions["directions"]), encode([
+            dict(values=[False,0,False], cases=1), dict(values=[True,True,True], cases=1)]))
+        self.assertEqual(w.case({"story": 1})["slots"]["a"][0]["gap"], "unavailable")
+        add(False, "c", True)
+        self.assertEqual(len(w.case({"story": False})["slots"]["c"]), 2)
+        self.assertEqual(w.directions()["directions"], directions["directions"][:1])
+        self.assertEqual(w.answer(), h.patterns(**q))
+        self.assertEqual(w.directions(), h.watch_patterns(**q).directions())
+        self.assertEqual(len(before["unresolved"]), 2)
+        self.assertEqual(len(before["unresolved"][0]["slots"]), 1)
+        for invalid in (["a"], ["a", "a"], ["a", False], "abc"):
+            with self.assertRaises(ValueError):
+                h.patterns(**dict(q, arms=invalid))
+        with self.assertRaises(TypeError):
+            h.patterns(**dict(q, left="a"))
+
+    def test_pattern_assessments_separate_a_late_reading_from_a_changed_filter(self):
+        h = Ledger()
+        q = dict(kind="read", by=["item"], arm="arm", arms=["one", "two", "three"], measure="value")
+        for k in q["arms"][:2]:
+            h.add(k, "read", "fixture", facts=dict(item="x", arm=k, value=1))
+        note = dict(draft(h), question=q, cites=[["one", "item"]])
+        a = h.review(**note)
+        h.add("three", "read", "fixture", facts=dict(item="x", arm="three", value=0))
+        b = h.review(**dict(note, question=dict(q, where={"item":"y"})))
+        result = h.discuss(a, b, expected=[pin(a), pin(b)])
+        self.assertEqual(result["evidence_change"]["new"], ["three"])
+        self.assertEqual(result["evidence_change"]["unavailable"], ["one","two"])
+        self.assertEqual(result["query_change"]["left"], ["one","two","three"])
+        self.assertEqual(result["replay"], h.patterns(**q))
+        with TemporaryDirectory() as root:
+            p = Path(root) / "history"
+            p.write_bytes(h.export())
+            args = ["reader", str(p), "--pin", h.revision, "--patterns", encode(q).decode(), "--directions"]
+            with patch("sys.argv", args), redirect_stdout(StringIO()) as stdout:
+                main()
+            self.assertEqual(json.loads(stdout.getvalue()), h.watch_patterns(**q).directions())
+
     def test_directions_keep_typed_values_and_retract_an_ambiguous_pair(self):
         h = Ledger()
         def add(i, side, value):

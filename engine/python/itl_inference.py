@@ -222,6 +222,12 @@ class Ledger:
         return self.watch_pairs(kind=kind, by=by, arm=arm, left=left, right=right,
                                 measure=measure, where=where)._materialize()
 
+    def watch_patterns(self, **question):
+        return Patterns(self, **question)
+
+    def patterns(self, **question):
+        return self.watch_patterns(**question)._materialize()
+
     def native(self, binary="itl"):
         return Native(self, binary)
 
@@ -234,6 +240,8 @@ class Ledger:
         return History(nodes, [Claim(k, [k]) for k in targets], revision=self.revision, binary=binary)
 
     def _answer(self, question):
+        if "arms" in question:
+            return self.patterns(**question)
         return self.pairs(**question) if "by" in question else self.search(**question).answer()
 
     def review(self, question, *, reviewer, cites, interpretation, challenge, experiment, revision=None):
@@ -331,8 +339,9 @@ class Ledger:
             else:
                 for status, label in (("unresolved", unavailable), ("same", selected), ("changed", different)):
                     for pair in answer[status]:
-                        for side in ("left", "right"):
-                            for record in pair[side]:
+                        slots = pair["slots"].values() if "slots" in pair else (pair["left"], pair["right"])
+                        for records in slots:
+                            for record in records:
                                 labels[self._slots[record["id"]]] = label
             return labels
 
@@ -362,33 +371,23 @@ class Ledger:
                         links=[("cites", k, field) for k, field in data["cites"]])
 
 
-class Matched:
-    """Incrementally classify pairs. Preserve every occurrence, even after a duplicate."""
-    def __init__(self, ledger, *, kind, by, arm, left, right, measure, where=None):
+class _Comparison:
+    """One pass over a kind. Retain every occurrence, even after a duplicate."""
+    def __init__(self, ledger, conditions, *, kind, by, arm, measure, where=None):
         where = {} if where is None else where
         require(isinstance(by, (tuple, list)) and by and all(map(name, by)) and len(set(by)) == len(by)
                 and all(map(name, (kind, arm, measure))) and arm not in by and isinstance(where, dict)
-                and all(map(name, where)) and all(v is not None for v in where.values())
-                and left is not None and right is not None and encode(left) != encode(right),
-                "expected case keys, distinct conditions and a measure")
-        self._question = encode(dict(kind=kind, by=by, arm=arm, left=left, right=right,
-                                     measure=measure, where=where))
+                and all(map(name, where)) and all(v is not None for v in where.values()),
+                "expected case keys, conditions and a measure")
+        self._question = encode(dict(kind=kind, by=by, arm=arm, measure=measure, where=where, **conditions))
         self._ledger = ledger
         self._kind, self._arm, self._measure = kind, arm, measure
         self._by = tuple(by)
         self._filters = {k: encode(v) for k,v in where.items()}
-        self._sides = {encode(left): "left", encode(right): "right"}
         self._seen = 0
         self._counts = dict(changed=0, same=0, unresolved=0)
         self._directions = None
         self._groups, self._unknown, self._excluded = {}, {}, []
-
-    @staticmethod
-    def _status(pair):
-        a, b = pair["left"], pair["right"]
-        if len(a) != 1 or len(b) != 1 or "gap" in a[0] or "gap" in b[0]:
-            return "unresolved"
-        return "same" if encode(a[0]["value"]) == encode(b[0]["value"]) else "changed"
 
     def _adjust(self, pair, delta):
         status = self._status(pair)
@@ -397,7 +396,7 @@ class Matched:
             self._move(pair, delta)
 
     def _move(self, pair, delta):
-        cell = (encode(pair["left"][0]["value"]), encode(pair["right"][0]["value"]))
+        cell = self._cell(pair)
         count = self._directions.get(cell, 0) + delta
         if count:
             self._directions[cell] = count
@@ -412,8 +411,7 @@ class Matched:
             for pair in self._groups.values():
                 if self._status(pair) != "unresolved":
                     self._move(pair, 1)
-        result["directions"] = [dict(left=decode(a), right=decode(b), cases=n)
-                                for (a,b),n in sorted(self._directions.items())]
+        result["directions"] = [self._describe(cell, n) for cell,n in sorted(self._directions.items())]
         return result
 
     def update(self):
@@ -435,13 +433,13 @@ class Matched:
             group = encode(case)
             pair = self._groups.get(group)
             if pair is None:
-                pair = self._groups[group] = dict(case=case, left=[], right=[])
+                pair = self._groups[group] = self._new(case)
             else:
                 self._adjust(pair, -1)
             record = dict(id=key, value=facts.get(self._measure))
             if record["value"] is None:
                 record["gap"] = row["gaps"].get(self._measure, "unavailable")
-            pair[side].append(record)
+            self._store(pair, side, record)
             self._adjust(pair, 1)
         self._seen = len(self._ledger)
         return self._seen - start
@@ -463,7 +461,7 @@ class Matched:
 
     def _materialize(self):
         self.update()
-        answer = dict(schema="itl-pairs/v1", revision=self._ledger.revision, through=self._seen,
+        answer = dict(schema=self.schema, revision=self._ledger.revision, through=self._seen,
                       question=decode(self._question), changed=[], same=[], unresolved=[],
                       excluded=self._excluded, unknown=self._unknown)
         for pair in self._groups.values():
@@ -473,6 +471,71 @@ class Matched:
     def answer(self):
         """An independent snapshot. A later occurrence may reclassify an earlier pair."""
         return decode(encode(self._materialize()))
+
+
+class Matched(_Comparison):
+    schema = "itl-pairs/v1"
+
+    def __init__(self, ledger, *, left, right, **question):
+        super().__init__(ledger, dict(left=left, right=right), **question)
+        require(left is not None and right is not None and encode(left) != encode(right),
+                "expected distinct conditions")
+        self._sides = {encode(left): "left", encode(right): "right"}
+
+    @staticmethod
+    def _new(case):
+        return dict(case=case, left=[], right=[])
+
+    @staticmethod
+    def _store(pair, side, record):
+        pair[side].append(record)
+
+    @staticmethod
+    def _cell(pair):
+        return (encode(pair["left"][0]["value"]), encode(pair["right"][0]["value"]))
+
+    @staticmethod
+    def _describe(cell, n):
+        return dict(left=decode(cell[0]), right=decode(cell[1]), cases=n)
+
+    @staticmethod
+    def _status(pair):
+        a, b = pair["left"], pair["right"]
+        if len(a) != 1 or len(b) != 1 or "gap" in a[0] or "gap" in b[0]:
+            return "unresolved"
+        return "same" if encode(a[0]["value"]) == encode(b[0]["value"]) else "changed"
+
+
+class Patterns(_Comparison):
+    """Keep sparse named slots. Only complete, unambiguous cases enter the joint counts."""
+    schema = "itl-patterns/v1"
+
+    def __init__(self, ledger, *, arms, **question):
+        require(isinstance(arms, (tuple, list)) and len(arms) >= 2 and all(map(name, arms))
+                and len(set(arms)) == len(arms), "expected distinct condition names")
+        super().__init__(ledger, dict(arms=arms), **question)
+        self._sides = {encode(value): value for value in arms}
+
+    @staticmethod
+    def _new(case):
+        return dict(case=case, slots={})
+
+    @staticmethod
+    def _store(group, side, record):
+        group["slots"].setdefault(side, []).append(record)
+
+    def _status(self, group):
+        slots = group["slots"]
+        if len(slots) != len(self._sides) or any(len(r) != 1 or "gap" in r[0] for r in slots.values()):
+            return "unresolved"
+        return "same" if len(set(self._cell(group))) == 1 else "changed"
+
+    def _cell(self, group):
+        return tuple(encode(group["slots"][arm][0]["value"]) for arm in self._sides.values())
+
+    @staticmethod
+    def _describe(cell, n):
+        return dict(values=[decode(value) for value in cell], cases=n)
 
 
 class Search:
@@ -568,6 +631,23 @@ class Native:
         stops = {ids[i]: mode for i, mode in response["stops"]}
         stops.update((ids[i], "held") for i in response["held"])
         return stops
+
+    def align(self, pairs):
+        """Match repeated direct dependencies in occurrence order, without expanding ancestry."""
+        ledger = self.ledger
+        pairs = list(pairs)
+        require(pairs and all(isinstance(p, (list, tuple)) and len(p) == 2 and all(map(name,p))
+                              for p in pairs), "expected pairs of observation IDs")
+        slots = [[ledger._slots[a], ledger._slots[b]] for a,b in pairs]
+        self._sync()
+        rows = self._send(dict(align=dict(head=self.through, pairs=slots)))
+        result = []
+        for (a,b), row in zip(pairs, rows, strict=True):
+            if row is not None:
+                for side in ("left", "right"):
+                    row[side] = [ledger._ids[i] for i in row[side]]
+            result.append(dict(targets=[a,b], alignment=row))
+        return dict(revision=ledger.revision, comparisons=result)
 
     def frontier(self, targets, *, hold=()):
         """First boundaries behind each target, following derived dependencies only."""
@@ -673,6 +753,9 @@ def main():
                        help="which sources reach a decision through this handoff or by another path?")
     group.add_argument("--frontier", nargs="+", metavar="TARGET",
                        help="which earlier results feed each target through calculations alone?")
+    group.add_argument("--align", nargs=2, action="append", metavar=("LEFT", "RIGHT"),
+                       help="align direct inputs in order, including repeated occurrences")
+    group.add_argument("--patterns", metavar="JSON", help="compare multiple named conditions per case")
     group.add_argument("--pairs", metavar="JSON", help="match two conditions on explicit case fields")
     group.add_argument("--search", nargs=4, metavar=("KIND", "FIELD", "OP", "JSON"))
     group.add_argument("--edit", nargs="+", metavar="ID")
@@ -682,7 +765,7 @@ def main():
     group.add_argument("--discuss", nargs=4, metavar=("FIRST", "SHA256", "SECOND", "SHA256"),
                        help="compare two assessments, earlier inventory first")
     group.add_argument("--show", metavar="ID")
-    parser.add_argument("--directions", action="store_true", help="count matched values with --pairs")
+    parser.add_argument("--directions", action="store_true", help="count matched values with --pairs or --patterns")
     paths = parser.add_mutually_exclusive_group()
     paths.add_argument("--explain", metavar="TARGET", help="one shortest refresh path from --edit")
     paths.add_argument("--routes", nargs="+", metavar="TARGET", help="shared refresh paths from --edit")
@@ -691,8 +774,8 @@ def main():
     parser.add_argument("--at", help="journal revision for --local")
     parser.add_argument("--binary", default="itl")
     args = parser.parse_args()
-    if args.directions and args.pairs is None:
-        parser.error("--directions needs --pairs")
+    if args.directions and args.pairs is None and args.patterns is None:
+        parser.error("--directions needs --pairs or --patterns")
     if args.hold and not (args.edit or args.origins or args.via or args.frontier):
         parser.error("--hold needs --edit, --origins, --via or --frontier")
     if (args.explain is not None or args.routes) and not args.edit or (args.offline or args.at) and not args.local:
@@ -720,6 +803,12 @@ def main():
     elif args.frontier:
         with ledger.native(args.binary) as index:
             result = index.frontier(args.frontier, hold=args.hold)
+    elif args.align:
+        with ledger.native(args.binary) as index:
+            result = index.align(args.align)
+    elif args.patterns is not None:
+        question = decode(args.patterns)
+        result = ledger.watch_patterns(**question).directions() if args.directions else ledger.patterns(**question)
     elif args.pairs is not None:
         question = decode(args.pairs)
         result = ledger.watch_pairs(**question).directions() if args.directions else ledger.pairs(**question)

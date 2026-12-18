@@ -51,6 +51,32 @@ a path, including at a target. To treat a summary or other input as fixed, pass
 They exclude targets and gaps. The `stops` map names reached boundaries, including held IDs.
 Anything beyond such a stop can still appear through another route.
 
+## Did the input order change?
+
+Two votes can cite the very same sources in opposite orders. Try two decisions
+from the demo. To inspect more pairs in the same call, repeat `--align`.
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" --align \
+  00000000000000000000000000000004 00000000000000000000000000000005
+```
+
+Read the direct dependencies in `left` and `right`. Each entry in `positions`
+answers where the corresponding left input appears on the right. Positions
+start at zero. A missing occurrence has a null position. The `added` list
+gives positions on the right with no partner. For example, moving from
+`[A,B,A]` to `[B,A,C]` gives `positions=[1,0,null]` and `added=[2]`.
+The first occurrence of A matches the first, the second matches the second,
+and so on. No attempt is made to infer why an order changed.
+
+In Python, call `index.align([(left, right), (other, another)])` within
+`with h.native() as index:`. Results follow the supplied order. An opaque or
+missing target has a null alignment. A direct link to a missing parent still
+identifies that occurrence. The list covers the same dependency relations
+as origins, in recorded order. A reference to text on file is excluded.
+Equal IDs establish neither equal projected fields nor equal request bytes.
+Check link evidence with `--show` and compare prepared prompt digests when available.
+
 ## Which earlier results fed each request?
 
 Both the citation audit and the chart have the measurements in their history.
@@ -272,6 +298,37 @@ for a short answer. A measure with unique values can produce one row per case.
 `h.pairs(**question)`. Keep a watch only for a comparison that will be reused. It retains
 the selected measurements and IDs in memory. For independent shards, use complete cases per
 shard or reconcile by full case identity before counting.
+
+## Compare a change with an unchanged repeat
+
+Did both originals agree before the variation gave a different answer?
+For the [Commons Pool status study](../../loops/java-formal-verification/pool-status.md)
+run these commands in the repository root. Supply a new file path.
+
+```sh
+history="$HOME/pool-readings.jsonl"
+python3 loops/java-formal-verification/pool_status.py --history "$history"
+python3 engine/python/itl_inference.py "$history" \
+  --pin ec5b62aeee299777da7488249c9c17e43c3fb11c646e1433ef6a585dfe2646ae \
+  --patterns '{"kind":"reading","by":["lookup"],"arm":"arm","arms":["selected","repeat","status"],"measure":"parent"}' \
+  --directions
+```
+
+Read the values in the requested order. Three lookups returned
+`refuted, refuted, open`. One returned `refuted, open, open`. The latter
+changed on a repeat even before considering the status condition. Fourteen of
+36 lookups lack complete readings. Omit `--directions` to see individual IDs,
+including `reading/2-4-selected` under lookup `2-4-ask`.
+
+The same question works with `h.patterns(**question)`, `h.review` and
+`h.watch_patterns(**question)`. The watch supports the same operations as
+the two-condition watch. The `arms` field takes two or more distinct names.
+Its order defines the columns, independently of observation or dispatch order.
+Each group's `slots` maps names to lists of occurrences. An absent name means
+no occurrence. Missing measurements, missing conditions and duplicates leave
+the group unresolved. Only complete groups contribute to joint counts.
+Measurements compare as typed JSON, so false and zero differ. As with pairs,
+a group absent from every condition needs an independent roster.
 
 ## Compare two reviewers
 

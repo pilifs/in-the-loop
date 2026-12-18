@@ -3,6 +3,8 @@
 | Goal | Start here | What you can leave out |
 |---|---|---|
 | Compare the last two attempts | [Run `itl inference`](cli/README.md#why-did-todays-run-differ) | Transcript access and a model account |
+| Check input order and repeated observations | [Align the two direct input lists](python/inference.md#did-the-input-order-change) | Deciding whether an input was influential |
+| Compare a variation with an unchanged repeat | [Group all three by case](python/inference.md#compare-a-change-with-an-unchanged-repeat) | Explaining a difference from counts alone |
 | Find which earlier results fed each request | [Follow the dependencies through derived records](python/inference.md#which-earlier-results-fed-each-request) | Replaying earlier worker decisions |
 | See what changed between sessions | [Install and run the CLI](cli/README.md) | All factory tools, services and accounts |
 | Write a first query outside the checkout | [Run `itl python .` beside your script](cli/README.md#use-the-same-binary-from-python) | A package installer, project or recorded session |

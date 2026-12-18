@@ -112,6 +112,12 @@ The reply is `{"inputs":[[0],[0]],"stops":[[0,"external"]],"held":[]}`.
 Each list in `inputs` follows one target back through derived steps only.
 Holding 1 with just 2 as the target gives `{"inputs":[[1]],"stops":[],"held":[1]}`.
 
+To [compare the direct inputs in order](../python/inference.md#did-the-input-order-change),
+send `{"align":{"head":3,"pairs":[[1,2]]}}`.
+The reply is `[{"left":[0],"right":[1],"positions":[null],"added":[0]}]`.
+A nonempty batch returns one result per pair. Positions start at zero. An opaque
+or missing target yields a null result for that pair.
+
 Keep one process open for multiple queries. Send one JSON object per line, up to 16 MiB.
 Each append row gives a boundary (`derived`, `external`, `opaque` or `gap`) and earlier parent IDs.
 IDs start at zero and follow append order. The returned head counts records. An earlier head

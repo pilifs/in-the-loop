@@ -61,6 +61,50 @@ pub struct Frontier {
     pub held: Vec<u32>,
 }
 
+/// One pair's direct dependencies in link order, including repeated IDs.
+/// The nth occurrence of an ID on the left matches its nth on the right.
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+pub struct Alignment {
+    pub left: Vec<u32>,
+    pub right: Vec<u32>,
+    /// Zero-based right index for each left occurrence, or None if absent.
+    pub positions: Vec<Option<u32>>,
+    /// Unmatched right indices in right-hand order.
+    pub added: Vec<u32>,
+}
+
+impl Alignment {
+    fn new(left: &[u32], right: &[u32]) -> Self {
+        let mut positions = vec![None; left.len()];
+        let mut added = Vec::new();
+        let common = left.len().min(right.len());
+        // Repeats, truncations and simple appends need no lookup table.
+        if left[..common] == right[..common] {
+            for (i, slot) in positions[..common].iter_mut().enumerate() {
+                *slot = Some(i as u32);
+            }
+            added.extend(common as u32..right.len() as u32);
+        } else {
+            // Link each left occurrence to the next of its ID. Consuming
+            // these queues in right order takes one lookup per input.
+            let mut first = HashMap::with_capacity(left.len());
+            let mut next = vec![END; left.len()];
+            for (i, &id) in left.iter().enumerate().rev() {
+                next[i] = first.insert(id, i as u32).unwrap_or(END);
+            }
+            for (j, &id) in right.iter().enumerate() {
+                if let Some(i) = first.get_mut(&id).filter(|i| **i != END) {
+                    positions[*i as usize] = Some(j as u32);
+                    *i = next[*i as usize];
+                } else {
+                    added.push(j as u32);
+                }
+            }
+        }
+        Self { left: left.to_vec(), right: right.to_vec(), positions, added }
+    }
+}
+
 const END: u32 = u32::MAX;
 
 /// Dense observation handles. A head is the exclusive count of visible
@@ -131,6 +175,21 @@ impl Lineage {
         let i = node as usize;
         let start = if i == 0 { 0 } else { self.ends[i - 1] as usize };
         &self.parents[start..self.ends[i] as usize]
+    }
+
+    /// Compare direct input IDs in query order. A gap or opaque target
+    /// yields None. A recorded link to such an input still has a position.
+    /// This compares occurrences only, without traversing their ancestry.
+    pub fn align(&self, head: u32, pairs: &[(u32, u32)])
+        -> Result<Vec<Option<Alignment>>, &'static str>
+    {
+        if head > self.head() || pairs.is_empty() || pairs.iter().any(|&(a, b)| a >= head || b >= head) {
+            return Err("expected pairs of targets at the given head");
+        }
+        let visible = |id: u32| !matches!(self.modes[id as usize], Boundary::Opaque | Boundary::Gap);
+        Ok(pairs.iter().map(|&(a, b)| {
+            (visible(a) && visible(b)).then(|| Alignment::new(self.parents_of(a), self.parents_of(b)))
+        }).collect())
     }
 
     /// Walk backwards from each target through derived records only.
