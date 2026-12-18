@@ -1371,3 +1371,48 @@ fn paired_diffs_trim_matching_occurrences_and_preserve_label_changes() {
     assert!(index.input_diffs(10, &pairs).is_err());
     assert!(index.input_diffs(9, &[]).is_err());
 }
+
+#[test]
+fn direct_occurrences_count_repeated_links_but_deduplicate_both_scopes() {
+    use itl_engine::inference::{Boundary::*, Lineage, Occurrences};
+    let mut index = Lineage::default();
+    index.append(External, &[]).unwrap();
+    index.append(Gap, &[0]).unwrap();
+    index.append(Opaque, &[1]).unwrap();
+    index.append(Derived, &[0, 1, 0]).unwrap();
+    let targets = [2, 1, 3, 3, 2, 0];
+    let earlier = index.occurrences(4, &[0, 0, 2], &targets, false).unwrap();
+    assert_eq!(earlier, Occurrences {
+        counts: vec![(0, 2), (2, 0)],
+        unknown: vec![(2, Opaque), (1, Gap)],
+        matches: Some(vec![(3, vec![(0, 0, 0), (0, 2, 0)])]),
+    });
+    index.append_labeled(External, &[1, 3, 1, 2], &[4, 3, 9, 4]).unwrap();
+    assert_eq!(index.occurrences(4, &[0, 2], &targets, false).unwrap(), earlier);
+    let sources = [2, 0, 1, 1];
+    let targets = [4, 3, 2, 1, 4];
+    // Source 0 reaches 4 only through 3. The links to 1 and 2 have
+    // observable positions even though their inputs are unavailable.
+    let mut expected = Occurrences {
+        counts: vec![(2, 1), (0, 2), (1, 3)],
+        unknown: vec![(2, Opaque), (1, Gap)],
+        matches: Some(vec![
+            (4, vec![(1, 0, 4), (1, 2, 9), (2, 3, 4)]),
+            (3, vec![(0, 0, 0), (1, 1, 0), (0, 2, 0)]),
+        ]),
+    };
+    assert_eq!(index.occurrences(5, &sources, &targets, false).unwrap(), expected);
+    expected.matches = None;
+    assert_eq!(index.occurrences(5, &sources, &targets, true).unwrap(), expected);
+    assert!(index.occurrences(4, &[4], &[1], false).is_err());
+    assert!(index.occurrences(4, &[1], &[4], false).is_err());
+    assert!(index.occurrences(6, &[1], &[3], true).is_err());
+    assert!(index.occurrences(5, &[1], &[], true).is_err());
+    assert!(index.occurrences(5, &[], &[1], true).is_err());
+
+    for _ in 0..20 { index.append(External, &[]).unwrap(); }
+    index.append(External, &[24, 1, 0, 0]).unwrap();
+    let sparse = index.occurrences(26, &[0, 24], &[25], false).unwrap();
+    assert_eq!(sparse.counts, [(0, 2), (24, 1)]);
+    assert_eq!(sparse.matches.unwrap()[0].1, [(24, 0, 0), (0, 2, 0), (0, 3, 0)]);
+}

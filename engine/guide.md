@@ -4,6 +4,7 @@
 |---|---|---|
 | Compare the last two attempts | [Run `itl inference`](cli/README.md#why-did-todays-run-differ) | Transcript access and a model account |
 | Check input order and repeated observations | [Align the two direct input lists](python/inference.md#did-the-input-order-change) | Deciding whether an input was influential |
+| Find which requests list a particular source | [Inspect direct occurrences and labels](python/inference.md#where-does-a-source-appear-directly) | Tracing every ancestor |
 | Compare a variation with an unchanged repeat | [Group all three by case](python/inference.md#compare-a-change-with-an-unchanged-repeat) | Explaining a difference from counts alone |
 | Find which earlier results fed each request | [Follow the dependencies through derived records](python/inference.md#which-earlier-results-fed-each-request) | Replaying earlier worker decisions |
 | Check whether a source still reaches a decision without the conversation | [Exclude links by their recorded labels](python/inference.md#which-paths-depend-on-a-particular-label) | Editing the history or rebuilding the index |

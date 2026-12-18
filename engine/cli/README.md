@@ -60,6 +60,20 @@ can also be a separate declared dependency, shown as `conversation+uses`.
 Tracing stops at a capture gap and treats a pick as one input.
 Use the [origins comparison](../python/inference.md#which-inputs-differ) for all the IDs and paths.
 
+To follow the draft forward, copy its ID into this command.
+
+```sh
+itl inference --offline my-first-run/history --source 00000000000000000000000000000003
+```
+
+Four later attempts declare it directly. In 04 the draft follows a
+conversation predecessor. In 06 and 08 it is the first file. In 0a it
+is declared context. The check lists each use in order, preserving
+separate positions if a source appears twice. It skips selection steps,
+reports later attempts with capture gaps as unknown and respects
+`--at HEAD`. For multiple sources and programmable results use the
+[occurrence query](../python/inference.md#where-does-a-source-appear-directly).
+
 In a Git worktree, put `itl run --instructions AGENTS.md --` before your usual command on two occasions.
 Use a file that exists, or omit `--instructions AGENTS.md`. Include `--output PATH` before `--` to
 fingerprint a result on success. Run `itl inference` to compare the last two starts or supply two IDs.

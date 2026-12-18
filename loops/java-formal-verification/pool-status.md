@@ -108,6 +108,47 @@ held. Eight acquired an extra input. Six of those recommendations
 changed. The decision to ask for the plan already selected which of
 these groups each reviewer joined.
 
+## Which requests named the rule directly?
+
+Open one contrast. Ask for every position where a plan or the
+short status appeared in these decision records.
+
+```sh
+python3 "$reader" "$history" --pin "$head" \
+  --occurrences '["plan-1","status/diagnostic-54"]' \
+                '["0-0-selected","0-1-selected","0-1-repeat","0-1-status"]'
+```
+
+The first decision names the plan. Neither of the next two names
+either input directly. The last lists the short status. All four
+have a path to the plan through earlier observations. Inspect
+`packet` in [the protocol](pool_trial.py) to see which fields the
+client actually prepared.
+
+Check all recorded decisions. Use attempt IDs for this question.
+The derived reading rows describe what was learned later.
+
+```sh
+PYTHONPATH=engine/python python3 - "$history" "$head" <<'PYTHON'
+from itl_inference import Ledger
+import sys
+
+with open(sys.argv[1], "rb") as f:
+    h = Ledger.read(f, expected=sys.argv[2])
+sources = ["plan-1","plan-2","status/diagnostic-54","status/diagnostic-26","status/primary-2"]
+attempts = [r["id"] for r in h.rows() if r["kind"]=="attempt" and r["facts"].get("stage")=="decide"]
+with h.native() as index:
+    print(len(attempts), "attempts", index.occurrences(sources,attempts,counts=True)["counts"])
+    gaps = index.occurrences(sources,[r["id"] for r in h.rows() if r["kind"]=="reading"])
+    print(len(gaps["unknown"]), "decision slots without an answer")
+PYTHON
+```
+
+Of 66 decision attempts, 42 have a direct link to a plan and eight
+to the added status. The other 16 are the two controls for those eight.
+The 42 missing slots belong to 14 other lookups. A missing decision
+cannot tell us which information a reader would have used.
+
 ## What changed on 18 December 2026?
 
 All **three** replay lookups on diagnostic 54 had the same pattern as `0-1-ask`.

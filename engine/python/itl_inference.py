@@ -1018,6 +1018,60 @@ class Native:
         stops.update((ids[i], "held") for i in response["held"])
         return stops
 
+    # Two such lists of decimal u32 handles fit in the 16 MiB request frame.
+    _scope_size = 524288
+
+    def occurrences(self, sources, targets, *, counts=False):
+        """Find each direct use of these sources. Count only visible dependency lists."""
+        ledger = self.ledger
+        head = len(ledger)
+        require(type(counts) is bool, "expected a boolean counts option")
+
+        def scope(keys):
+            message = "expected a nonempty collection of known observation IDs"
+            require(not isinstance(keys, str), message)
+            unique = {}
+            for key in keys:
+                require(name(key) and key in ledger._slots, message)
+                unique[key] = ledger._slots[key]
+            require(unique, message)
+            return list(unique), list(unique.values())
+
+        sources, a = scope(sources)
+        targets, b = scope(targets)
+        require(len(ledger) == head, "inventory changed while reading scope")
+        self._sync()
+        totals = dict.fromkeys(sources, 0)
+        unknown = {}
+        result = dict(revision=ledger.revision, sources=sources, targets=targets,
+                      counts=totals, unknown=unknown)
+        if not counts:
+            result["occurrences"] = rows = {key: [] for key in targets}
+        size = self._scope_size
+        # In detail mode, release each group of native hits after translation.
+        step = size if counts else min(8192, size)
+        for i in range(0, len(a), size):
+            for j in range(0, len(b), step):
+                query = dict(head=head, sources=a[i:i+size], targets=b[j:j+step], counts=counts)
+                block = self._send(dict(occurrences=query))
+                for source, amount in block["counts"]:
+                    totals[ledger._ids[source]] += amount
+                for target, mode in block["unknown"]:
+                    unknown[ledger._ids[target]] = mode
+                if not counts:
+                    for target, hits in block["matches"]:
+                        rows[ledger._ids[target]].extend(
+                            dict(id=ledger._ids[k], position=pos, label=self._evidence[label-1])
+                            for k, pos, label in hits)
+        if not counts:
+            # Source blocks can interleave within a target.
+            if len(a) > size:
+                for hits in rows.values():
+                    hits.sort(key=lambda hit: hit["position"])
+            for key in unknown:
+                rows[key] = None
+        return result
+
     def input_changes(self, left, right):
         """Classify every left × right direct input comparison, retaining one witness per class."""
         left, right = list(left), list(right)
@@ -1263,6 +1317,8 @@ def main():
                        help="which earlier results feed each target through calculations alone?")
     group.add_argument("--consumers", nargs="+", metavar="SOURCE",
                        help="which decisions would need new evidence for each independent change?")
+    group.add_argument("--occurrences", nargs=2, metavar=("SOURCES_JSON", "TARGETS_JSON"),
+                       help="find where each selected source occurs directly in the selected inputs")
     group.add_argument("--input-changes", nargs=2, metavar=("LEFT_JSON", "RIGHT_JSON"),
                        help="count direct input changes across two lists of observation IDs")
     group.add_argument("--input-diff", nargs=2, action="append", metavar=("LEFT", "RIGHT"),
@@ -1283,7 +1339,8 @@ def main():
                        help="compare two assessments, earlier inventory first")
     group.add_argument("--show", metavar="ID")
     summary = parser.add_mutually_exclusive_group()
-    summary.add_argument("--counts", action="store_true", help="summarize --repeats or --input-diff without full case records")
+    summary.add_argument("--counts", action="store_true",
+                         help="summarize --repeats, --input-diff or --occurrences without details")
     summary.add_argument("--agreements", action="store_true",
                          help="group complete --patterns by which measurements agree")
     summary.add_argument("--joint-agreements", metavar="FIELD",
@@ -1305,8 +1362,8 @@ def main():
     parser.add_argument("--at", help="journal revision for --local")
     parser.add_argument("--binary", default="itl")
     args = parser.parse_args()
-    if args.counts and args.repeats is None and not args.input_diff:
-        parser.error("--counts needs --repeats or --input-diff")
+    if args.counts and args.repeats is None and not args.input_diff and not args.occurrences:
+        parser.error("--counts needs --repeats, --input-diff or --occurrences")
     if args.agreements and args.patterns is None:
         parser.error("--agreements needs --patterns")
     if args.joint_agreements is not None and args.patterns is None:
@@ -1354,11 +1411,14 @@ def main():
     elif args.consumers:
         with ledger.native(args.binary) as index:
             result = index.consumers(args.consumers, hold=args.hold)
-    elif args.input_changes:
-        left,right = map(decode,args.input_changes)
+    elif args.occurrences or args.input_changes:
+        left,right = map(decode, args.occurrences or args.input_changes)
         require(isinstance(left,list) and isinstance(right,list),"expected two lists of observation IDs")
         with ledger.native(args.binary) as index:
-            result = index.input_changes(left,right)
+            if args.occurrences:
+                result = index.occurrences(left, right, counts=args.counts)
+            else:
+                result = index.input_changes(left, right)
     elif args.input_diff:
         with ledger.native(args.binary) as index:
             result = index.input_diffs(args.input_diff, counts=args.counts)

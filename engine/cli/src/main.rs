@@ -61,7 +61,8 @@ fn help() {
   itl python --inference DIRECTORY  Add itl_inference.py for offline investigations
   itl python --share DIRECTORY      Add itl_share.py for limited disclosure
   itl inference [FROM TO]           What changed in the last two attempts?
-      [--offline DIR] [--at HEAD]   Compare at a verified journal revision
+  itl inference --source ID         Which later attempts list this input directly?
+      [--offline DIR] [--at HEAD]   Inspect at a verified journal revision
       [--json]                      Export all visible observations for review
   itl compare [FROM TO]             Compare two invocation IDs or the latest two
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)

@@ -10,6 +10,7 @@ A routes query returns a shared tree of such paths to many targets in one traver
 The [origins comparison](engine/python/inference.md#which-inputs-differ) follows recorded dependencies backward through external results, stopping at missing, opaque or explicitly held inputs.
 It separates inputs unique to either action from shared inputs and keeps one shortest route per side.
 An [alignment](engine/python/inference.md#did-the-input-order-change) pairs direct dependency occurrences in order, preserving repeated inputs and missing positions.
+The [occurrence query](engine/python/inference.md#where-does-a-source-appear-directly) counts selected sources in visible direct dependencies and reports matching positions and evidence labels. The CLI uses it for `itl inference --source ID` to follow a source through later attempts in the journal.
 The [frontier query](engine/python/inference.md#which-earlier-results-fed-each-request) walks back through derived steps for many targets, keeping the first external, missing, opaque, held or parentless input on each path.
 The [consumers query](engine/python/inference.md#which-decisions-would-need-new-evidence) walks forward from each proposed replacement independently to the first decisions, gaps, opaque steps or held records that each would reach.
 The [prefix query](engine/python/inference.md#where-do-the-shared-inputs-end) counts the initial run of equal input IDs and the run with matching evidence labels in the same native index.

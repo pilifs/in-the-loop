@@ -17,6 +17,7 @@ enum Query {
     Routes { head: u32, edits: Vec<u32>, hold: Vec<u32>, targets: Vec<u32> },
     Via { head: u32, target: u32, handoff: u32, hold: Vec<u32>, #[serde(default)] exclude_labels: Vec<u32> },
     Bypass { head: u32, triples: Vec<(u32, u32, u32)>, hold: Vec<u32>, #[serde(default)] exclude_labels: Vec<u32> },
+    Occurrences { head: u32, sources: Vec<u32>, targets: Vec<u32>, counts: bool },
     Changes { head: u32, left: Vec<u32>, right: Vec<u32> },
     DiffCounts { head: u32, pairs: Vec<(u32, u32)> },
     Diffs { head: u32, pairs: Vec<(u32, u32)> },
@@ -64,6 +65,8 @@ fn stream(mut input: impl BufRead, mut output: impl Write) -> Result<()> {
                 serde_json::to_writer(&mut output, &index.via_excluding(head, target, handoff, &hold, &exclude_labels)?)?,
             Query::Bypass { head, triples, hold, exclude_labels } =>
                 serde_json::to_writer(&mut output, &index.bypass_excluding(head, &triples, &hold, &exclude_labels)?)?,
+            Query::Occurrences { head, sources, targets, counts } =>
+                serde_json::to_writer(&mut output, &index.occurrences(head, &sources, &targets, counts)?)?,
             Query::Changes { head, left, right } =>
                 serde_json::to_writer(&mut output, &index.input_changes(head, &left, &right)?)?,
             Query::DiffCounts { head, pairs } =>
@@ -86,15 +89,17 @@ fn stream(mut input: impl BufRead, mut output: impl Write) -> Result<()> {
     }
 }
 
-fn show_origins(workflow: &Workflow, left: usize, right: usize) -> Result<()> {
+fn declared_inputs(workflow: &Workflow, last: usize, label: impl Fn(usize) -> bool)
+    -> Result<(Lineage, Vec<&'static str>)>
+{
     let mut index = Lineage::default();
     let mut slots = HashMap::new();
     let mut parents = Vec::new();
-    // Labels matter only at the compared starts. Keep the journal's
+    // Label only the requested starts. Keep the journal's
     // context-then-files order, including repeated uses of one source.
     let mut roles: Vec<&str> = Vec::new();
     let mut labels = Vec::new();
-    for (i,step) in workflow.steps[..=left.max(right)].iter().enumerate() {
+    for (i,step) in workflow.steps[..=last].iter().enumerate() {
         // A pick names candidate starts. Treat the pick as one input,
         // without assigning it the later results of pending candidates.
         parents.clear();
@@ -104,7 +109,7 @@ fn show_origins(workflow: &Workflow, left: usize, right: usize) -> Result<()> {
             }
         }
         let mode = if step.gap { Boundary::Gap } else { Boundary::External };
-        let slot = if i == left || i == right {
+        let slot = if step.pick.is_none() && label(i) {
             labels.clear();
             for role in step.context.iter().map(|&id| step.context_role(id))
                 .chain(step.inputs.iter().map(|_| "file"))
@@ -118,6 +123,40 @@ fn show_origins(workflow: &Workflow, left: usize, right: usize) -> Result<()> {
         };
         slots.insert(step.invocation, slot);
     }
+    Ok((index, roles))
+}
+
+fn show_source(workflow: &Workflow, source: Id) -> Result<()> {
+    let steps = &workflow.steps;
+    let at = steps.iter().position(|s| s.invocation == source).ok_or("unknown source")?;
+    let targets = steps.iter().enumerate().skip(at + 1)
+        .filter_map(|(i, s)| s.pick.is_none().then_some(i as u32)).collect::<Vec<_>>();
+    println!("Which later attempts list {source} directly?\nJournal {}", workflow.revision);
+    if targets.is_empty() {
+        println!("No later attempts at this revision.");
+    } else {
+        let (index, roles) = declared_inputs(workflow, steps.len()-1, |i| i > at)?;
+        let result = index.occurrences(index.head(), &[at as u32], &targets, false)?;
+        let rows = result.matches.unwrap();
+        println!("{} direct uses in {} attempts · {} later attempts · {} capture gaps",
+                 result.counts[0].1, rows.len(), targets.len(), result.unknown.len());
+        for (target, hits) in rows {
+            for (_, pos, label) in hits {
+                println!("  {} · position {} · {}", steps[target as usize].invocation,
+                         pos+1, roles[label as usize-1]);
+            }
+        }
+        for (target, _) in result.unknown {
+            println!("  {} · unknown inputs", steps[target as usize].invocation);
+        }
+    }
+    if workflow.opaque != 0 { println!("{} unrecognized extensions.", workflow.opaque); }
+    println!("Declared context then files. Indirect routes and provider delivery are outside this check.");
+    Ok(())
+}
+
+fn show_origins(workflow: &Workflow, left: usize, right: usize) -> Result<()> {
+    let (index, roles) = declared_inputs(workflow, left.max(right), |i| i == left || i == right)?;
     let pair = [(left as u32, right as u32)];
     match index.input_diffs(index.head(), &pair)?.pop().flatten() {
         Some(diff) if diff.change != "same" => {
@@ -183,14 +222,16 @@ fn show_origins(workflow: &Workflow, left: usize, right: usize) -> Result<()> {
 pub fn run(mut args: &[&str]) -> Result<()> {
     if args == ["--stdio"] { return stream(io::stdin().lock(), io::stdout().lock()); }
     let (mut dir, mut at, mut export) = (None, None, false);
+    let mut source = None;
     let mut ids = Vec::new();
     while !args.is_empty() {
         args = match args {
+            ["--source", id, rest @ ..] if source.is_none() => { source = Some(id.parse::<Id>()?); rest }
             ["--offline", path, rest @ ..] if dir.is_none() => { dir = Some(PathBuf::from(path)); rest }
             ["--at", pin, rest @ ..] if at.is_none() => { at = Some(*pin); rest }
             ["--json", rest @ ..] if !export => { export = true; rest }
             [id, rest @ ..] if !id.starts_with('-') => { ids.push(id.parse::<Id>()?); rest }
-            _ => return Err("expected itl inference [FROM TO | --json] [--offline DIRECTORY] [--at HEAD]".into()),
+            _ => return Err("expected itl inference [FROM TO | --source ID | --json] [--offline DIRECTORY] [--at HEAD]".into()),
         };
     }
     let history = match dir {
@@ -202,6 +243,10 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     };
     let head = at.unwrap_or(&history.head().sha256);
     let workflow = Workflow::at(&history, head)?;
+    if let Some(source) = source {
+        if export || !ids.is_empty() { return Err("use --source without --json or a comparison pair".into()); }
+        return show_source(&workflow, source);
+    }
     // Resolve client and base only at this same committed boundary.
     let mut index = itl_engine::Owner::new(Index, 1);
     for (events, commit) in history.groups() {

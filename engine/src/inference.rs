@@ -82,6 +82,20 @@ struct Boundaries {
     held: Vec<u32>,
 }
 
+/// A matching direct dependency in the target's original input order.
+/// Fields are source, zero-based position and label (zero for a plain append).
+pub type Occurrence = (u32, u32, u32);
+
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+pub struct Occurrences {
+    /// One count per requested source. A repeated link counts each time.
+    pub counts: Vec<(u32, u32)>,
+    /// A target with unobservable inputs contributes no counts.
+    pub unknown: Vec<(u32, Boundary)>,
+    /// Only targets with hits. None means only counts were requested.
+    pub matches: Option<Vec<(u32, Vec<Occurrence>)>>,
+}
+
 /// Lengths and shared initial occurrences. The labeled prefix ends
 /// at the first change of either parent or evidence label.
 #[derive(Debug, PartialEq, Eq, serde::Serialize)]
@@ -314,6 +328,76 @@ impl Lineage {
             (excluded.is_empty() || self.labels.is_empty()
                 || !excluded.contains(&self.labels[start + i])).then_some(id)
         })
+    }
+
+    /// Find direct links from a set of sources into a set of targets.
+    /// Each set is deduplicated in query order. Traverse the targets'
+    /// dependency lists once, without enumerating source-target pairs.
+    pub fn occurrences(&self, head: u32, sources: &[u32], targets: &[u32], counts_only: bool)
+        -> Result<Occurrences, &'static str>
+    {
+        if head > self.head() || sources.is_empty() || targets.is_empty()
+            || sources.iter().chain(targets).any(|&id| id >= head)
+        {
+            return Err("expected sources and targets at the given head");
+        }
+        let mut slots = HashMap::new();
+        let mut counts = Vec::new();
+        let (mut first, mut last) = (END, 0);
+        for &id in sources {
+            slots.entry(id).or_insert_with(|| {
+                first = first.min(id);
+                last = last.max(id);
+                counts.push((id, 0));
+                counts.len()-1
+            });
+        }
+        // Nearby source handles are common in whole-history counts.
+        // Bound the dense table by the selection size even at a distant
+        // journal head. A sparse query keeps just the map above.
+        let span = (last - first) as usize + 1;
+        let dense = (span <= counts.len().saturating_mul(8)).then(|| {
+            let mut table = vec![END; span];
+            for (slot, &(id, _)) in counts.iter().enumerate() {
+                table[(id - first) as usize] = slot as u32;
+            }
+            table
+        });
+        let mut seen = HashSet::new();
+        let mut unknown = Vec::new();
+        let mut matches = (!counts_only).then(Vec::new);
+        for &target in targets {
+            if !seen.insert(target) { continue; }
+            let mode = self.modes[target as usize];
+            if matches!(mode, Boundary::Gap | Boundary::Opaque) {
+                unknown.push((target, mode));
+                continue;
+            }
+            if target <= first { continue; }
+            let (parents, labels) = self.labeled_parents_of(target);
+            let mut hits = Vec::new();
+            for (i, &source) in parents.iter().enumerate() {
+                if source < first || source > last { continue; }
+                let slot = if let Some(table) = &dense {
+                    let n = table[(source - first) as usize];
+                    if n == END { continue; }
+                    n as usize
+                } else if let Some(&n) = slots.get(&source) {
+                    n
+                } else {
+                    continue;
+                };
+                // A head has at most END edges and each target counts once.
+                counts[slot].1 += 1;
+                if !counts_only {
+                    hits.push((source, i as u32, labels.get(i).copied().unwrap_or(0)));
+                }
+            }
+            if let Some(rows) = &mut matches {
+                if !hits.is_empty() { rows.push((target, hits)); }
+            }
+        }
+        Ok(Occurrences { counts, unknown, matches })
     }
 
     /// Batch comparison with constant output size per pair. Shares the

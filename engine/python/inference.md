@@ -77,6 +77,39 @@ as origins, in recorded order. A reference to text on file is excluded.
 Equal IDs establish neither equal projected fields nor equal request bytes.
 Check link evidence with `--show` and compare prepared prompt digests when available.
 
+## Where does a source appear directly?
+
+The audit and the chart both depend on the measurements. Which one
+lists that file as an input? Start with the source IDs you care about
+and the decisions to inspect. Use the same demo history.
+
+```sh
+python3 itl_inference.py history.jsonl --pin "$head" \
+  --occurrences '["00000000000000000000000000000001"]' \
+    '["00000000000000000000000000000004","00000000000000000000000000000005"]'
+```
+
+Read `occurrences`. The audit (04) has an empty list. The chart (05)
+lists the measurements (01) once at position 1 with label `declared file`.
+Its conversation predecessor occupies position 0. Open the audit with
+`--trace` to see how it depends on the same measurements indirectly.
+
+In Python, call `index.occurrences(sources, targets)` with two nonempty
+collections of observation IDs. Each list keeps the first occurrence
+of each ID. Each matching **link** counts separately, including repeated
+links to the same source. Positions start at zero within the full ordered
+list of direct dependencies (`included`, `from`, `span` and `uses`).
+A reference to an available file takes no position. Check the label and
+the original link with `--show TARGET` before drawing conclusions about
+what a client prepared or a provider received.
+
+The `counts` map lists totals by source across the visible targets. A gap
+or opaque target gives a null list and an entry in `unknown`. A visible
+target can still have a direct link to a missing source. For a large
+selection use `counts=True` or `--counts` to skip collecting individual
+matches. The native index scans the selected dependency lists in blocks
+without enumerating every source and target combination.
+
 ## Where do the shared inputs end?
 
 For long histories, replace `--align` above with `--prefixes`, or

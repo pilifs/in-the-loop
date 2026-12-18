@@ -140,8 +140,22 @@ with h.history(["decision"]) as graph:
 with h.native() as engine:
     old = engine.input_diffs([("later","switch")]*4097)
     assert old["changes"] == {"inserted":dict(pairs=4097,example=["later","switch"])}
+    sources = ["other", "document", "other"]
+    targets = ["decision", "switch", "switch"]
+    direct = engine.occurrences(iter(sources), iter(targets))
+    assert direct == dict(revision=h.revision, sources=["other", "document"], targets=["decision", "switch"],
+        counts=dict(other=2, document=0), unknown={},
+        occurrences=dict(decision=[], switch=[dict(id="other", position=0, label="first"),
+                                              dict(id="other", position=2, label="third")]))
     h.add("excerpt","request","fixture",links=[("uses","memory","choice"), ("uses","other","quote")])
     h.add("lost","request","fixture",mode="gap",gaps=dict(input="deleted"))
+    assert engine.occurrences(sources, targets) == dict(direct, revision=h.revision)
+    targets.extend(["lost", "excerpt"])
+    observed = engine.occurrences(sources, targets)
+    assert observed["unknown"] == {"lost":"gap"} and observed["occurrences"]["lost"] is None
+    assert observed["counts"] == {"other":3, "document":0} and direct["counts"]["other"] == 2
+    totals = engine.occurrences(sources, targets, counts=True)
+    assert totals == {k:v for k,v in observed.items() if k != "occurrences"}
     diffs = engine.input_diffs(iter([("later","excerpt"), ("lost","excerpt")]))
     assert diffs["changes"] == {"relabeled":dict(pairs=1,example=["later","excerpt"]),
                                 "unknown":dict(pairs=1,example=["lost","excerpt"])}
@@ -163,6 +177,10 @@ with h.native() as engine:
         "removed":dict(pairs=1,example=["switch","later"])})
 with open("extended", "xb") as out:
     h.write(out)
+occurrences = ["python3", "my scripts/itl_inference.py", "extended", "--pin", h.revision,
+               "--occurrences", json.dumps(sources), json.dumps(targets)]
+assert json.loads(subprocess.check_output(occurrences)) == observed
+assert json.loads(subprocess.check_output(occurrences + ["--counts"])) == totals
 reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "extended", "--pin", h.revision,
                                 "--input-diff", "later", "excerpt", "--input-diff", "lost", "excerpt"])
 assert json.loads(reply) == diffs

@@ -213,6 +213,45 @@ class Inference(unittest.TestCase):
             self.assertEqual(result["comparisons"][-1],
                              dict(source="try", handoff="memo", target="source", through=True, bypass=True))
 
+    def test_direct_occurrences_merge_source_blocks_in_original_input_order(self):
+        h = Ledger()
+        for key in ("a", "b", "c"):
+            h.add(key, "source", "fixture")
+        h.add("d", "record", "fixture", links=[("from", "b", "one"), ("uses", "a", "two")])
+        h.add("e", "record", "fixture", mode="opaque")
+        index = h.native()
+        index.through = 0
+        index._scope_size = 2
+        empty = dict(counts=[], unknown=[], matches=[])
+        blocks = [dict(head=5),
+                  dict(empty, counts=[[0, 1], [2, 0]], matches=[[3, [[0, 1, 2]]]]),
+                  dict(empty, counts=[[0, 0], [2, 0]], unknown=[[4, "opaque"]]),
+                  dict(empty, counts=[[1, 1]], matches=[[3, [[1, 0, 1]]]]),
+                  dict(empty, counts=[[1, 0]], unknown=[[4, "opaque"]])]
+        with patch.object(index, "_send", side_effect=blocks) as send:
+            for bad in ([], "ab", [["a"]], ["f"], [None]):
+                with self.assertRaises(ValueError):
+                    index.occurrences(bad, ["d"])
+                with self.assertRaises(ValueError):
+                    index.occurrences(["a"], bad)
+            with self.assertRaises(ValueError):
+                index.occurrences(["a"], ["d"], counts=1)
+            send.assert_not_called()
+            answer = index.occurrences(iter(["a", "c", "b", "b"]), iter(["d", "a", "e", "d"]))
+            self.assertEqual(send.call_args.args[0], dict(occurrences=dict(
+                head=5, sources=[1], targets=[4], counts=False)))
+            self.assertEqual(answer, dict(revision=h.revision, sources=["a", "c", "b"],
+                targets=["d", "a", "e"], counts=dict(a=1, c=0, b=1), unknown=dict(e="opaque"),
+                occurrences=dict(a=[], d=[dict(id="b", position=0, label="one"),
+                                          dict(id="a", position=1, label="two")], e=None)))
+
+        def changed():
+            h.add("late", "source", "fixture")
+            yield "late"
+
+        with self.assertRaisesRegex(ValueError, "inventory changed"):
+            index.occurrences(["a"], changed())
+
     def test_direct_comparisons_stream_one_inventory_and_reject_shifted_targets(self):
         h = Ledger()
         for key in ("a", "b", "c"):

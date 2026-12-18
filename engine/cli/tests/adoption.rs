@@ -1048,6 +1048,23 @@ fn demo_replays_every_stage_outside_a_project_without_a_search_path() {
         let projection: Value = serde_json::from_str(&exported).unwrap();
         assert_eq!(projection["revision"], at);
         assert_eq!(projection["records"].as_array().unwrap().len(), 10 + index);
+        let uses = good(invoke(&dir, &["inference", "--offline", "history", "--at", at, "--source", &id(3)]));
+        assert!(uses.contains(at) && uses.contains(&format!(
+            "4 direct uses in 4 attempts · {} later attempts · 0 capture gaps", 7 + index)), "{uses}");
+        assert!(uses.contains(&format!("{} · position 2 · file", id(4))));
+        assert!(uses.contains(&format!("{} · position 1 · context", id(10))));
+        assert!(!uses.contains(&id(7)));
+        if index == 0 {
+            let empty = good(invoke(&dir, &["inference", "--source", &id(10), "--offline", "history", "--at", at]));
+            assert!(empty.contains("No later attempts"));
+            let (one, two, three) = (id(1), id(2), id(3));
+            for tail in [vec!["--json"], vec!["--source", &one], vec![one.as_str(), &two]] {
+                let mut args = vec!["inference", "--offline", "history", "--source", &three];
+                args.extend(tail);
+                assert!(!invoke(&dir, &args).status.success());
+            }
+            assert!(!invoke(&dir, &["inference", "--offline", "history", "--source", &id(99)]).status.success());
+        }
         let report = good(invoke(&dir, &["inference", "--offline", "history", "--at", at]));
         assert!(report.contains("provider request") && report.contains("Declared file producers"));
         if index == 2 {
