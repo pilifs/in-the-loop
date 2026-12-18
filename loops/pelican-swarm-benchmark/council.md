@@ -7,6 +7,85 @@ have discarded. The workers and first two rounds keep their original identities.
 The election, later conversations and old supervisor opinions stay out of
 these new prompts.
 
+## Try the completed comparison
+
+From the repository root with Python 3.11 or later, use a fresh output directory.
+
+```sh
+study=loops/pelican-swarm-benchmark/council-study
+python3 "$study/review.py" --out "$HOME/pelican-council"
+python3 "$study/readings.py"
+python3 "$study/challenge.py"
+```
+
+Open **council.html** locally. Start with **0002**. The same voter picked
+Bare twice in one order and Recall in the other. Now try **0001**. The vote
+changed even when the order stayed the same. Use **Switched only on reversal**
+to find similar cases and **Asked to clarify** for the follow-up questions.
+
+The review checks both source tables, their ordered histories and two
+assessments. It writes the page, the ledger, the discussion and 72 policy
+totals. See [results and limits](../../llm-dlc/loops/getintheloop-discovery-north-star-results.md)
+for the interpretation.
+
+## Replay three editorial choices
+
+Open **Try another voting rule** on the page. This uses all 1,000 stories.
+Choose one rule when the echo stays the same, another when it changes,
+and whether to protect a passing alternative. To run the comparison on the command line, use
+
+```sh
+python3 "$study/review.py" --unchanged agreement --changed bare --guard \
+  --out "$HOME/pelican-alternate"
+```
+
+* **forward**, **reverse** and **same** take the corresponding worker vote,
+  with Bare as the fallback on an unreadable choice.
+* **agreement** takes Recall only when all three votes pick it.
+  **bare** and **recall** always take that version.
+* **guard** switches to the other version only when it alone passes the
+  echo check. It never adds Copy to the ballot.
+
+Read `policies.json`. Each story has a recorded source and a proposed one.
+Changing the source ID can leave the manuscript text identical. Only a changed
+text requires a new worker election, since voters see the texts alone.
+The `unsupported` map lists those elections and the stories that changed
+their inputs. The replay stops before any election. It never assumes a later
+debate including the reasons would be unchanged.
+
+The recorded decisions remain visible. **Inspect edit** opens a changed
+manuscript. **Recorded election** opens the vote that would need to be
+repeated. Save the proposed replay to compare it with another reviewer’s.
+
+## Check the order and the reply separately
+
+With a matching `itl` executable on PATH, run the first two commands.
+The third uses just Python. The head pins the public ledger.
+
+```sh
+python3 "$study/inputs.py"
+history="$HOME/pelican-council/history.jsonl"
+head=17775574117915d27307493ff3abded36bc17f00faf1337c9f8f06c8f4558f98
+python3 engine/python/itl_inference.py "$history" --pin "$head" \
+  --align prompt/forward-1 prompt/reverse-1 --align prompt/forward-1 prompt/same-1
+python3 engine/python/itl_inference.py "$history" --pin "$head" --directions \
+  --patterns '{"kind":"ballot","by":["story"],"arm":"stage","arms":["forward","reverse","same"],"measure":"picked","where":{"distinct":true}}'
+```
+
+The first ballot comparison gives positions `[1,0]` and the second gives
+`[0,1]`. In the last command, change `picked` to `position`. That asks
+which slot the worker favored, an entirely different comparison. Drop
+`--directions` for the actual stories and all gaps.
+
+Use **Ask a reviewer** to share a fragment or save an assessment draft
+from the current scope. It can cite a turn outside the match list. To check
+the draft locally, use the emitted command from the repository root, with
+the correct paths to the saved inventory and draft. See [compare two
+reviewers](../../engine/python/inference.md#compare-two-reviewers) to verify and
+compare pinned returns. Sharing a private page or a question containing a
+quotation could disclose private writing. The text-free page and its link
+fragments omit those texts.
+
 ## Follow one story
 
 The [measurement plan](council-study/plan.md) describes the comparison.
@@ -52,15 +131,6 @@ taken afterward have separate records. The rule applying to the author is
 not necessarily in the critic's prompt. These measures cannot resolve reader
 preference, the author's intent, provider delivery or effects of timing and
 shared caches.
-
-## Try another voting rule
-
-Open **Try another voting rule** to change the policy for the entire population.
-Set the rule for unchanged words, the rule for replacement words and whether to
-keep the other edit when it alone passes. Inspect a changed story and its
-recorded election. Save the replay to compare the selected sources, the
-changed texts and the list of elections that would need new answers. The story
-ledger continues to show the actual decisions.
 
 ## Verify another run
 

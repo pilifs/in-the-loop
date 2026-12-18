@@ -3,6 +3,239 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Should a writer look back before the next edit?
+
+**Keep earlier debates available on demand. Give the author a short default
+view and test the literal constraints before the worker election.** I would
+show both manuscripts when preserving the wording and resolving a story
+problem pull in different directions. A single blind preference proved
+sensitive to the order of the options.
+
+### Ask another reviewer
+
+From the repository root with Python 3.11 or later, use a new output path.
+
+```sh
+study=loops/pelican-swarm-benchmark/council-study
+python3 "$study/review.py" --out "$HOME/pelican-council"
+python3 "$study/readings.py"
+python3 "$study/challenge.py"
+```
+
+Open **council.html**. Select **Switched only on reversal** or **Asked to
+clarify** and follow the selected turn to its inputs. **Ask a reviewer**
+saves a question and a link to the same evidence. The [guide](../../loops/pelican-swarm-benchmark/council.md)
+explains the two histories, the editable policies and how to return an
+assessment. The [original reading](../../loops/pelican-swarm-benchmark/council-study/investigator.json)
+and [independent reading](../../loops/pelican-swarm-benchmark/council-study/independent.json)
+are separate from the observations. Both recheck against the same ledger.
+
+### A different continuation of the same 1,000 stories
+
+The [plan](../../loops/pelican-swarm-benchmark/council-study/plan.md)
+predates the new calls. Reopen the previous ten rooms immediately after
+each story's second edit and blind vote. This recovers all 100 stories per
+room. No new author sees the old election or a supervisor's reaction.
+The author decides which early argument to see before learning this
+edition's word. In each room 50 stories keep their word and 50 change it.
+In the second group the old word is now forbidden.
+
+**Bare** gets the selected manuscript and its reason. **Copy** repeats
+those exact starting bytes. **Recall** adds the requested objection
+and defense before the same material. Of 1,000 requests, 518 were for story
+logic and 452 for rhythm. The 22 explicit skips and eight unclear answers
+got the short prompt all three times. All edits and later blind comparisons
+were interleaved within their respective stages.
+
+| Required word | Stories | Bare passes | Copy passes | Recall passes |
+|---|---:|---:|---:|---:|
+| Unchanged | 500 | 406 | 403 | 387 |
+| Replaced | 500 | 416 | 418 | 395 |
+| Total | 1,000 | 822 | 821 | 782 |
+
+Each pass means twelve nonempty spreads, the required word at both ends
+and nowhere else, and no forbidden word. The short attempts disagreed on
+67 stories despite the one-pass difference in totals. Both short attempts
+passed where Recall missed on 58 stories. The reverse occurred on 18.
+These measurements cannot settle which story is better.
+
+**Did the earlier debate bring back the forbidden word?** All seven Recall
+texts containing it came from manuscripts that already contained it.
+All seven also missed the new opening word. On **0097** the worker even
+skipped retrieval. Removing the forbidden-word check repairs zero of these
+scores. A more general problem was the opening, missing on 179 Recall edits
+and 140 Bare edits across both editions.
+
+An [independent reviewer](../../loops/pelican-swarm-benchmark/council-study/challenge.md)
+examined a tempting policy of reopening only after an earlier loss. On
+**0175** the selected second edit lost the end word, which both short
+revisions restored. Recall missed. On **0503** the previous edit still
+passed and only Recall preserved the ending. Across the 171 explicit
+requests where Bare missed, Copy repaired 33 and Recall repaired 36.
+Only 18 repairs overlapped. Try randomizing the next step on actual
+failures. The current authors never saw these checks.
+
+### How stable is a worker vote?
+
+Readers compared Bare and Recall three times, with no reasons or source
+labels. Copy stayed off the ballot. Each story kept the same reader.
+On 135 identical text pairs the original vote always chose position one.
+On the other 865 pairs reversing the order switched the chosen manuscript
+on 311 of 864 readable comparisons. Repeating the original order switched
+it on 149 of 865. One reversed ballot was unclear.
+
+Among 864 complete triples, 475 picked a consistent manuscript and 240
+picked a consistent position. Of the latter, 183 always chose the first
+position and 57 always chose the second. **0002** switched only when the
+order changed. **0001** switched even on the unchanged repeat. A
+consistent position alone cannot tell us why the reader chose it.
+
+The original votes advanced 801 passes. Keeping the passing alternative
+whenever the chosen version missed would have advanced 858, changing
+57 manuscripts in 44 elections. Reversing the order alone changed 446
+source selections, including the 135 identical pairs. The 311 actual
+changes of text span 97 elections. The [72 policies](../../loops/pelican-swarm-benchmark/council_policy.py)
+hold recorded replies fixed and stop before the election. They cannot
+supply new worker preferences or executive recommendations.
+
+### Where did the supervisor enter?
+
+The workers elected one manuscript from each group of ten. On those 100
+threads the critic had both alternatives, all three readings, the selected
+manuscript and the seven earlier entries. The defender had the objection
+as well. The author had both arguments. Each worker vote followed a whole
+new manuscript. The reader could extend the discussion after revision five.
+
+There were 100 fourth and fifth revisions, twelve sixth, six seventh,
+three eighth and two ninth. Both ninth votes asked for another debate
+at the cap. Eleven ambiguous decisions triggered a clarification turn.
+Six clarified to SEND, five remained unresolved and none extended debate.
+That separates a confirmed preference from a fallback even where dispatch
+did not change. This was a fresh branch, so it cannot resolve the nineteen
+qualified votes in the earlier run.
+
+Only after the workers finished did 40 supervisors see the candidates.
+They asked 93 authors and seven defenders a question, then judged 64
+ready and 36 unready. Each desk still nominated one. The eight heads
+selected from the nominations, challenged another department and
+answered the challenge to their own choice. Executives made two separate
+recommendations. These are editorial decisions on short manuscripts.
+There is no new illustrated book or evaluation by families.
+
+On **0244** the fourth edit lost the closing *hush*. The fifth restored
+it. The worker requested another debate on every vote, even after the
+ninth edit. The supervisor questioned the author, judged the story ready
+and nominated it. **0441** also went through repeated debate, yet no
+spread's case-folded word sequence changed from the fourth through the
+seventh revision relative to its predecessor. A clarification stayed
+unresolved, the supervisor questioned the defender and judged it ready.
+
+Both executives recommended **0690**. The author asked to reopen the
+argument about story logic. All three readings picked Bare. The two
+later edits each changed one spread position. A clarification confirmed
+SEND. The supervisor accepted the author's response. No recorded
+manuscript in this branch had *ring* at either end. Even a policy protecting
+the only passing alternative would miss this case. It needs a fresh edit.
+
+Of 64 judgments of readiness, 25 still missed the echo. Seven of the 36
+unready stories reached department heads and **0193** went to the executives.
+Workers changed at least one spread position on 77 fourth edits and 76 fifth
+edits. Of the 23 edits after that, 15 changed positions but none changed
+the pass flag. Neither an unchanged check nor agreement between executives
+settles what the debate achieved.
+
+### What traveled with the decision?
+
+Use the matching `itl` on PATH.
+
+```sh
+python3 "$study/inputs.py"
+python3 "$study/scale.py" itl
+```
+
+The [Rust alignment](../../engine/src/inference.rs) preserves each occurrence
+of a direct dependency. Even the second copy of a chosen manuscript in a
+critic's prompt matched a separate position on the supervisor's side in all
+100 cases. Reversing order moved both source IDs in every blind comparison,
+even on the 135 pairs where the actual prepared bytes stayed identical.
+An ID, a position and a string answer different questions.
+
+The [Python reader](../../engine/python/inference.md#compare-a-change-with-an-unchanged-repeat)
+counts all three readings on an explicit key. On the [existing Commons Pool
+history](../../loops/java-formal-verification/pool-status.md), 16 verdict
+recommendations matched across all conditions, six differed and 14 stayed
+unresolved. On **2-4** the selected record gave refuted, a repeat gave open
+and the extra status information also gave open. Alignment puts the new
+status record at position two, counting from zero. The repeat already
+showed the changed answer. No new Java proof was attempted. The original
+blocker remains an unreadable Luna lookup on **0-5**. Retry only after
+independent evidence of reliable choices within 45 seconds at the target load.
+
+In an ordinary session I used `itl run` to record the Pool export and two
+identical alignment commands reading it. Only the second command declared
+the first as its conversation predecessor. `itl inference` reported the
+changed context and identical output. The new command aligned the file
+producer from position zero to one and showed the added predecessor at zero.
+The local export hash was
+`0f882a1ec023da9b91d6bfc85a9ae6b7ff5e77078a49b95e4e36086c7ad26937`.
+The wrapper cannot infer the provider prompt.
+
+### Measurements and evidence
+
+* Tested local revisions `af5d9b4099c8` for the engine and installed client,
+  `d9313679ffdf` for the studio and verifier and `b153091271f4` for
+  interactive replay. Changed checks passed 838, 275 and five executions
+  respectively. Seed 731625. The driver digest at dispatch and after commit
+  was `1c22caa9eb507d21bb69877bb7d1ca28155582bae611664657654301f6cc85a8`.
+* All 1,000 seats made calls. The requested models were 475 Haiku and 475
+  Luna workers, 20 Terra and 20 Hydrogen supervisors, four Sol and four
+  Sonnet heads and one Astra and one Fable executive. Low effort, Codex CLI
+  0.179.0, Claude Code 2.1.348 and agy 1.6.0. A seat means an assigned role
+  with history supplied anew on each turn. Model identity is client-reported
+  only where available. No claim of provider isolation or receipt.
+* The continuation took 1,189.66 seconds with a 32 GiB limit, zero swap,
+  18 CPU quota and 192 peak simultaneous calls. The cgroup reached
+  7,759,003,648 bytes. Summing process RSS gave 31,730,429,952 bytes and
+  counts shared pages repeatedly. The machine did not approach its memory
+  limit. One Haiku election response failed to parse and the scheduled
+  retry succeeded. In total 8,370 new calls yielded 8,369 posts with
+  36,021 input and retry links. The longest assessment had 39 inputs.
+  Only 4,030 calls reported dollar amounts. Their sum of $3.73 cannot
+  estimate the cost of the other providers.
+* First response at about 4.55 seconds, first complete set of three edits
+  at 135.92 seconds from first dispatch. Each set of 1,000 short starting
+  prompts took 2,657,946 bytes, Recall 3,184,971. The completion lock
+  `ecee404da72e77e0aae605b5dc8a8bd64394f1aa03511a267ad9361cd1cd2f2d`
+  binds the parent. The [verifier](../../loops/pelican-swarm-benchmark/council_check.py)
+  checked both runs in 11.26 seconds and produced a combined history of
+  98,901 observations and 214,384 links, hash
+  `496cece20bcc1366a30a93f5cf5b01b69314980d7b1e7b640ee5f73ecf9f37da`.
+  Withholding a Recall client file at the read boundary stopped verification
+  after 1,008 new events. Restoring access reproduced the hash and table.
+* The [new table](../../loops/pelican-swarm-benchmark/council-study/council.csv)
+  is 273,892 bytes with digest
+  `1a6c45ea459faf991563d56d6c9a9528e07e45128d0f045503a46715d4703d36`.
+  It pins the [first table](../../loops/pelican-swarm-benchmark/room-study/posts.csv).
+  Rebuilding the 59,337 public records and page took 0.87 seconds in the reader.
+  Inventory `17775574117915d27307493ff3abded36bc17f00faf1337c9f8f06c8f4558f98`.
+  Only the private verifier can check the text. All 3,000 rows of the
+  independent reviewer's early edit projection matched the final measurements.
+* Loading the native index and answering the first comparison took 252 ms.
+  Adding the final ballot and updating the joint counts took 175 µs,
+  reducing unresolved triples from two to one. The earlier answer remained
+  unchanged and the final answer matched a fresh pass. A separate scale
+  check repeated the graph 80 times. Loading 4,746,960 nodes and 14,350,960
+  links took 5.34 seconds including encoding. One million comparisons in
+  batches of 1,000 took a median 0.96 ms and a 95th percentile 1.65 ms per
+  batch including transport and decoding. Native peak RSS was 219,936 KiB.
+  Graph copies add no model observations.
+* Chromium matched 495 filtered comparisons and all 72 policy totals
+  against Python. The selected 1,000 sources, affected elections, navigation,
+  small screens and an exported assessment also checked out. An isolated
+  recipient with no accounts rechecked the tables, assessments, policy
+  replay, page and ledger. The local text-free archive is 1,997,970 bytes,
+  SHA-256 `c509ea45bcf94ab3d3b91d2b4afc292a452feb21f727c3a385586cb41a69547c`.
+
 ## Where did the writing room stop debating?
 
 **Keep the full debate available. Give the next editor a short working view and
