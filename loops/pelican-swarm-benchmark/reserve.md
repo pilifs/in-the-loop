@@ -1,5 +1,102 @@
 # Which manuscript reached the other writer?
 
+On **0151** both writers opened another manuscript. Both kept
+their originals. The same two books and reasons reached the same
+workers in the same order. In one debate all three votes went to
+the critic. In the other all three went to the defender.
+
+Start with a comparison you can reproduce in a fraction of a
+second. From the repository root, use Python 3.11 or later.
+
+```sh
+study=loops/pelican-swarm-benchmark/reserve-study
+python3 "$study/quick.py" 151 --why plain swap
+python3 "$study/quick.py" 86
+python3 "$study/quick.py" 189
+python3 "$study/quick.py" --summary
+```
+
+You need only [quick.py](reserve-study/quick.py), [the table](reserve-study/reserve.csv)
+and [the index](reserve-study/selection.json). Plain uses the
+original pair. The other two debates let each peer inspect one more
+book privately. Repeat offers their second attempt. Swap offers the
+opposite priority.
+
+On 0151, compare the first two rows of the `--why` report. Both
+workers replied differently to the same prepared requests. Their
+reasons enter the next two requests. The later votes compare
+different conversations. This shows where the divergence first
+became visible. What made a worker answer differently stays open.
+
+On 0086 the defender nominated a replacement in Swap. The new
+book met both requests and won. On 0189 the defender also
+replaced a book. This time the replacement removed the only
+match from the pair. Check [the independent reading](reserve-study/reading.md)
+for a third case where the winning writer stayed the same while
+a different book won.
+
+## Review together
+
+Use a new folder for a full reconstruction. Allow several GB of
+memory and disk. The public tables omit creative text. No provider
+or account is needed.
+
+```sh
+out="$HOME/pelican-reserve"
+python3 "$study/rebuild.py" "$out"
+python3 "$study/receive.py" "$out" "$study/question.json" "$study/replay.json"
+```
+
+Open **reserve.html** in that folder. Choose **Open question**
+and load [question.json](reserve-study/question.json) to compare
+the two opening challenges. Choose **Where did the three debates
+diverge?** to compare another step. Pin a turn, navigate to a
+second one and choose **Ask a reviewer**. Read your question
+before sharing the saved file. A reviewer can reopen the views
+and challenge your selection. The story list filters examples.
+Room, debate and manuscript filters change the group being counted.
+
+[Replay](reserve-study/replay.json) asks how many recorded paths
+survive a single-vote veto, two votes to continue and a four-round
+limit. Choose a different debate to continue and check which
+request first needs a fresh answer. The reader preserves the old one.
+
+```sh
+python3 "$study/decisions.py"
+python3 "$study/rounds.py" --earliest 1
+python3 "$study/shortlist.py" "$out/drafts.jsonl" --compare plain repeat
+python3 "$study/shortlist.py" "$out/drafts.jsonl" --compare plain repeat --winners
+python3 "$study/challenge.py" "$out/compact.json"
+python3 "$study/transfer.py"
+```
+
+**Rounds** follows the original requests even after a new
+bargain. It also finds the first early agreement to stop and
+counts what workers actually did afterward. A shortened path
+would need a new blind ballot. **Shortlist** compares options
+actually nominated or advanced across crews with distinct
+requests. It uses the [same selection operation](../../engine/python/inference.md#what-if-each-case-has-its-own-shortlist)
+as the transfer to Java. A missing result for the same draft
+takes the same value in both lists.
+
+For editable assessments, copy [investigator.json](reserve-study/investigator.json)
+and [independent.json](reserve-study/independent.json). Pass the
+two paths to `review.py --drafts`. A different question or
+interpretation gets a fresh assessment pin. The originals stay
+available. Use the following with a built `itl` on PATH.
+
+```sh
+bash "$study/trace.sh"
+python3 "$study/scale.py" --history "$out/history.jsonl" --spool "$out"
+```
+
+The first records two local selections from one source in a
+fresh journal and checks the installed reader. The second checks
+which earlier posts could reach a given request through a
+nominated draft. It compares those paths with the paths remaining
+after excluding dispatch controls. To trace one saved comparison
+through the full graph, run `python3 "$study/review.py" --question "$study/question.json" --binary itl`.
+
 [Plan](reserve-study/plan.md) · [Independent prediction](reserve-study/forecast.md)
 
 ## Try two writing crews locally
