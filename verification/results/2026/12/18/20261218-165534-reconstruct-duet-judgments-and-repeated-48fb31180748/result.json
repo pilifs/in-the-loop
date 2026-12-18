@@ -1,0 +1,472 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261218-165534-reconstruct-duet-judgments-and-repeated-48fb31180748",
+  "title": "Reconstruct Duet judgments and repeated reader choices offline",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m16s, peak 2.9 GiB (estimated 3m00s, 4.0 GiB); 6 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/18/20261218-165534-reconstruct-duet-judgments-and-repeated-48fb31180748.json",
+    "sha256": "aded5dc924ebe1a72e75960a8fba8cb7adbb11f25d71800f4970161a7e3b031f",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261218-165534-reconstruct-duet-judgments-and-repeated-48fb31180748",
+      "title": "Reconstruct Duet judgments and repeated reader choices offline",
+      "description": "Use only the 19 public studio projections. Rebuild the pinned history, offline reader and 72 policy settings. Verify the compact votes, independently recompute the crossed comparisons, withhold and restore evidence and apply a late update. Reopen a paired question, compare two independent reviewer drafts, challenge the selection against the real Commons Pool receipts. No model access.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "inference",
+          "replay",
+          "discovery"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-18T16:55:34+00:00",
+        "session": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+        "run": "single-getintheloop-discovery-north-star",
+        "turn": {
+          "leg": 2,
+          "cycle": 2
+        }
+      },
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "4G",
+        "duration": "3m",
+        "memoryLimit": "6G",
+        "disk": "1G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "reconstruct",
+          "run": "set -eu\nd=loops/pelican-swarm-benchmark/duet-study\no=verification/experiments/duet\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"f48d8b11b99aade63fb6fcc65a1aacb50c4141f8ebdba30102509e8a26198d72  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,comparisons.json,discussion.json,duet.html} > digests.txt\ncat digests.txt\necho \"331a907b004bf85b5e9a4ce76d35e21a61d82f96be8540323806d2ce3cc488c8  review/duet.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" > \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/duet/digests.txt",
+        "verification/experiments/duet/summary.txt",
+        "verification/experiments/duet/checks.txt",
+        "verification/experiments/duet/challenge.txt",
+        "verification/experiments/duet/decisions.txt",
+        "verification/experiments/duet/answer.json"
+      ],
+      "format": 10
+    }
+  },
+  "sourceCommit": "018a2067ee3c541e8b3e7ac12c63f69e95f5ea5a",
+  "runnerRoles": {
+    "source": "018a2067ee3c541e8b3e7ac12c63f69e95f5ea5a",
+    "requiredLevel": 10,
+    "capabilities": [
+      "resources.disk",
+      "submitted.turn"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "863329192275c71a16b8a235585f0113ee5ced74",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "863329192275c71a16b8a235585f0113ee5ced74",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-18T17:01:00+00:00",
+  "finishedAt": "2026-12-18T17:02:34+00:00",
+  "wallSeconds": 94.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1064433,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "5c9775f99be9441985a0c64342151530",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 78729084928
+        }
+      ]
+    },
+    "code": {
+      "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+      "commit": "863329192275c71a16b8a235585f0113ee5ced74",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3079286784,
+    "wallSeconds": 76.6,
+    "cpuSeconds": 76.4,
+    "memoryOfEstimate": 0.72,
+    "durationOfEstimate": 0.43
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/duet-study\no=verification/experiments/duet\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"f48d8b11b99aade63fb6fcc65a1aacb50c4141f8ebdba30102509e8a26198d72  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,comparisons.json,discussion.json,duet.html} > digests.txt\ncat digests.txt\necho \"331a907b004bf85b5e9a4ce76d35e21a61d82f96be8540323806d2ce3cc488c8  review/duet.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" > \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 76.44522122619674,
+        "truncated": false
+      },
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 76.645,
+      "cpuSeconds": 76.424,
+      "cpuThrottledSeconds": 0.031,
+      "peakMemoryBytes": 3079286784,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-reconstruct.log",
+        "lines": 7,
+        "bytes": 482,
+        "sha256": "f8432664dcfdb8b23a39bad4e24b9087ec2d4cdc861a7208515a861aa7091a2b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "review/history.jsonl: OK",
+        "f48d8b11b99aade63fb6fcc65a1aacb50c4141f8ebdba30102509e8a26198d72  review/history.jsonl",
+        "c20f3495cb0db72d26f580d494b27b2c61eb600ea6ae6c78255c5b617adb2e9a  review/policies.json",
+        "753fd4d618145c5d4bc6c5d5f3013f2df3881badfccee6139043582175151165  review/comparisons.json",
+        "1c7069813101a76e6c09bfd260c215b9d77d0d4bb53fa61dfb79a0fc6b3c426a  review/discussion.json",
+        "331a907b004bf85b5e9a4ce76d35e21a61d82f96be8540323806d2ce3cc488c8  review/duet.html",
+        "review/duet.html: OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/duet/digests.txt",
+      "change": "added",
+      "bytes": 436,
+      "sha256": "f948282698bf6e1422718c444f93e4cdc1d72f0c4fdd2346e69572a62f6453a4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/duet/summary.txt",
+      "change": "added",
+      "bytes": 4634,
+      "sha256": "e47eacf18efe4a5daa746b427a4742b25fe498f7384c64839681b462203d8fee",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/duet/checks.txt",
+      "change": "added",
+      "bytes": 495,
+      "sha256": "707ad2a70ffb83ffbd37406f761aafeccbbf78e221f49c13dabf980faac28251",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/duet/challenge.txt",
+      "change": "added",
+      "bytes": 6623,
+      "sha256": "90f7b3868a9cd865e491485537e7467a5cf3b6d9da342e6235a8f8fd97c18df2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/duet/decisions.txt",
+      "change": "added",
+      "bytes": 2112,
+      "sha256": "f571e84f5be962893539b898a84015596d428251575dcfdafb102058aef20e45",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/duet/answer.json",
+      "change": "added",
+      "bytes": 15322,
+      "sha256": "ee9ee15ab36d4e2d012db985776282a701e05550556b7d9a41ea30c48daec1ac",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-18T17:33:02+00:00",
+    "applied": [
+      "verification/experiments/duet/digests.txt",
+      "verification/experiments/duet/summary.txt",
+      "verification/experiments/duet/checks.txt",
+      "verification/experiments/duet/challenge.txt",
+      "verification/experiments/duet/decisions.txt",
+      "verification/experiments/duet/answer.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "3bfa309fff67c0bb4c68d1ae18f21cafafff530c6051d08ef92fe25e88322bee",
+    "disk": {
+      "resultBytes": 61440,
+      "retainedBytes": 4311269376
+    }
+  },
+  "attempt": {
+    "id": "20261218-165534-reconstruct-duet-judgments-and-repeated-48fb31180748.001.2ef232",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261218-165534-reconstruct-duet-judgments-and-repeated-48fb31180748/001-2ef232",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 16.3,
+  "declared": [
+    {
+      "path": "verification/experiments/duet/digests.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-165534-reconstruct-duet-judgments-and-repeated-48fb31180748.001.2ef232"
+    },
+    {
+      "path": "verification/experiments/duet/summary.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-165534-reconstruct-duet-judgments-and-repeated-48fb31180748.001.2ef232"
+    },
+    {
+      "path": "verification/experiments/duet/checks.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-165534-reconstruct-duet-judgments-and-repeated-48fb31180748.001.2ef232"
+    },
+    {
+      "path": "verification/experiments/duet/challenge.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-165534-reconstruct-duet-judgments-and-repeated-48fb31180748.001.2ef232"
+    },
+    {
+      "path": "verification/experiments/duet/decisions.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-165534-reconstruct-duet-judgments-and-repeated-48fb31180748.001.2ef232"
+    },
+    {
+      "path": "verification/experiments/duet/answer.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-165534-reconstruct-duet-judgments-and-repeated-48fb31180748.001.2ef232"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 326.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 94.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 76.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 76.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 76.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-18T16:55:35+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-18T17:00:58+00:00",
+      "admittedAt": "2026-12-18T17:01:00+00:00",
+      "startedAt": "2026-12-18T17:01:00+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 325.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261218T170234Z-0258073daa46003e",
+      "outputs": "20261218T170234Z-0642325d19d63a0d",
+      "diff": "20261218T170234Z-09684295446c0638"
+    }
+  },
+  "storage": {
+    "allocation": "20261218-165534-reconstruct-duet-judgments-and-repeated-48fb31180748.001.2ef232",
+    "generation": "5079bd054af815a42a5825c569a1dc1e",
+    "access": "ordinary",
+    "review": {
+      "members": 112,
+      "bytes": 496447286,
+      "allocation": "639a8eb543033a60bdfecd2ff360210d",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 1073741824,
+    "freeAtStartBytes": 94242529280,
+    "peakBytes": 4311252992,
+    "endBytes": 4311252992,
+    "retainedBytes": 4311252992,
+    "samples": 8,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4311232512,
+        "bytes": 4311232512,
+        "inodes": 142717
+      }
+    }
+  }
+}
