@@ -121,3 +121,18 @@ class Witness(unittest.TestCase):
             for bad in ("&room=0","&room=11","&room=1&room=2"):
                 with self.assertRaises(ValueError):
                     q.answer(self.h,d,encode(dict(question,view=question["view"].replace("&room=",bad))))
+
+    def test_page_has_only_worker_evidence_and_escapes_private_data(self):
+        import witness_review as view
+        data = view.compact(self.data)
+        t = data["cases"][0]["witness"]
+        self.assertIn(t["memo"],data["events"])
+        self.assertNotIn(self.plan.parent.history[self.plan.active[0]][-1],data["events"])
+        page = self.source.parent/"witness.html"
+        value = "</script><script>test"
+        data["events"][t["memo"]]["reason"] = value
+        view.write_page(page,data)
+        html = page.read_text()
+        self.assertNotIn(value,html)
+        embedded = json.loads(html.split('id="data">')[1].split("</script>")[0])
+        self.assertEqual(embedded,data)

@@ -211,7 +211,7 @@ def compact(data):
         cases.append(dict(id=c["id"],room=c["room"],events=keys,witness=t))
         for k in [*t["before"]["books"],*t["before"]["reads"],t["memo"],*keys]:
             events[k] = data["events"][k]
-    return dict(cases=cases,events=events,witness=data["witness"],startStory=221)
+    return dict(cases=cases,events=events,witness=data["witness"],startStory=390)
 def write_page(path,study):
     from replay import viewer_chunks
     with path.open("x",encoding="utf-8") as out:
