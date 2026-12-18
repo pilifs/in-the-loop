@@ -3,6 +3,264 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Should an author get the original dispute behind a handoff?
+
+**Make the disputed versions available when a writer is trying to
+recover a lost scene. Keep the evidence for that choice separate from
+any judgment about the better book.** Giving one author the original
+file coincided with more rejected wording coming back. The initial
+reader advantage disappeared as workers argued and voted.
+
+[Start here](../../loops/pelican-swarm-benchmark/crossing.md) ·
+[Plan](../../loops/pelican-swarm-benchmark/crossing-study/plan.md) ·
+[Selection challenge](../../loops/pelican-swarm-benchmark/crossing-study/selection.md) ·
+[Second reading](../../loops/pelican-swarm-benchmark/crossing-study/persistence.md)
+
+```sh
+study=loops/pelican-swarm-benchmark/crossing-study
+python3 "$study/quick.py"
+python3 "$study/persistence.py" --story 530
+python3 "$study/challenge.py"
+python3 "$study/review.py" --out "$HOME/pelican-crossing"
+python3 "$study/review.py" --question "$study/question.json" --binary itl
+python3 "$study/review.py" --story 901 --keep both --rule either --cap 2
+python3 "$study/scale.py" --history "$HOME/pelican-crossing/history.jsonl" --binary itl --spool "$HOME/pelican-crossing"
+```
+
+Open **crossing.html** and choose **Open question** with
+[question.json](../../loops/pelican-swarm-benchmark/crossing-study/question.json).
+Compare the first author turns. Pin a later vote and export your own
+question. **Read reviews** gives two assessments that a recipient can
+recompute against the same observations.
+
+### How a unanimous vote can mislead
+
+In [0901](../../loops/pelican-swarm-benchmark/crossing-study/crossing.csv#L375-L377),
+Brief and Echo started with identical 5,694-byte requests. File had
+8,696 bytes. Brief returned the incumbent verbatim. Echo wrote
+different text, and the hidden readers gave it a YES majority. The
+crew never saw Echo. A reviewer had predicted at least one veto.
+Brief did vote unanimously to keep the incumbent. Its first vote was
+between submissions with **identical writing**. The second and third
+proposals were different and lost unanimously too. File took three
+successive rewrites and won the ballot. The supervisor said NO.
+
+The ten rooms had each written 100 complete stories. We revisited the
+100 later crews at their last Quorum worker poll. Both peers wanted
+more debate at the cap on 80 paths in 54 crews. We kept one such path
+per crew, drawing by seed when both qualified. A worker mediator saw
+the dispute through that poll. The next critic, defender and mediator
+negotiated from a summary, the advanced book and a fixed objection.
+The author made three proposals in shuffled dispatch order. Only
+File's initial author request prepended the previous incumbent,
+proposal, two arguments and three votes. Neither debate received
+the later Quorum grades, ballot or supervisor decisions.
+
+| What reappeared from the rejected version? | Brief | Echo | File |
+|---|---:|---:|---:|
+| Whole spread in the first proposal, out of 49 aligned stories | 4 | 4 | 13 |
+| Whole spread in the final submission, out of 49 | 4 | Held out | 7 |
+| Three-word sequence in the first proposal, out of 44 with candidates | 7 | 7 | 21 |
+| Three-word sequence in the final submission, out of 44 | 9 | Held out | 16 |
+
+A whole spread has to match the rejected text at that position and
+differ from the advanced one. Five stories could not be aligned.
+Eight of the 49 aligned pairs had identical writing and no possible
+contrast. The first comparison changed four times on the unchanged
+repeat and 13 times between Brief and File. For the exploratory
+[phrase check](../../loops/pelican-swarm-benchmark/crossing-study/traces.py),
+we excluded every three-word sequence present in any of the seven
+shared choices or reasons, then looked anywhere within a spread.
+Ten stories had nothing left to track. Neither check establishes
+copying or measures whether a condition survived.
+
+* **0431** brought back eight spreads in File. Four were still there
+  after a third debate, the ballot and a YES recommendation.
+* **0447** brought back spread 12 on all three File rewrites.
+  Every rewrite lost. Brief alone had a match on the final submission.
+* **0972** recovered spread seven on Brief alone. Seeing both drafts
+  was unnecessary for that observed match.
+
+### What happened before escalation?
+
+Each active path required two whole-book revisions and a third when both
+peers asked again. The 108 paths generated 286 proposals plus 54 Echo
+controls. Workers advanced 175 and vetoed 111 of the 286. In 46 votes
+the writer returned the incumbent's exact text, including 26 TAKE
+decisions. Twenty-one first votes split across conditions. Three of
+those splits nevertheless advanced identical writing.
+
+After one round both peers said DONE on 14 paths. Seven finished with
+different text after further work. Two even requested a third debate.
+At three rounds both peers still wanted more on 58 of 70 paths.
+Seventeen of those 58 had vetoed every rewrite. Keeping a book, asking
+to keep working and liking the result are three different judgments.
+
+Three neighboring readers judged each incumbent and every proposal,
+including vetoes and controls. They answered a retelling question
+1,182 times. They disagreed in 62 of 330 same-reader comparisons on
+identical writing. The grades were held out of the debate and selection.
+The ballot asked which book a family would read again.
+
+| Which manuscript gets counted? | Brief alone YES | File alone YES | Both YES | Both NO |
+|---|---:|---:|---:|---:|
+| First proposed | 1 | 6 | 40 | 7 |
+| Advanced by first vote | 1 | 2 | 41 | 10 |
+| Sent to the ballot | 7 | 0 | 41 | 6 |
+
+In six of those seven final disagreements the ballot chose File. The
+seventh chose the original. Four disagreements survive restriction to
+the 29 ballots with three distinct texts. All four chose File. On
+[0530](../../loops/pelican-swarm-benchmark/crossing-study/crossing.csv#L3895-L3904)
+Brief got three YES readings, File three NO readings. File won and the
+supervisor recommended it. Different questions, variation between
+readers and different versions can all matter. No child readers took part.
+
+The first supervisor question came 1,001.30 seconds after the first
+request. Supervisors asked 50 authors, three defenders and one mediator
+to testify. They recommended 19 of 54 submissions. Department heads
+challenged each other's nominations before one executive recommendation.
+No book was published.
+
+### Which evidence could actually reach the writer?
+
+The [journal CLI](../../engine/cli/README.md#can-a-source-reach-the-same-decision-two-ways)
+now suggests a follow-up when a shared source arrived indirectly. Try
+`itl inference --bypass SOURCE HANDOFF TARGET` at the same revision.
+A local session summarized a real Commons Pool inventory and copied
+the summary twice. Output hashes were identical. The second copy also
+declared the inventory as context. The command showed the same two file
+links through the summary and the additional direct route. The offline
+demo traces a different second route through a conversation predecessor.
+
+The [native index](../../engine/src/inference.rs) can now return one
+shortest path and each hop's evidence label for either route. The
+[Python reader](../../engine/python/inference.md#how-did-the-source-get-there)
+can ask about many sources against one handoff. In the new workshop
+all 162 first writer requests had paths through **and** around the
+mediator if scheduling dependencies counted. Removing dispatch controls
+left paths around the memo on every File request and 24 each for Brief
+and Echo. In those 24 stories the old incumbent had fed its own
+replacement. Holding the advanced manuscript fixed removed all those
+extra Brief and Echo paths. Only File included the rejected submission
+directly. The private verifier checked the prepared inputs. Provider
+delivery, hidden state, interpretation and influence remain unknown.
+
+Changing the veto to require both peers, letting either ask for more
+and cutting the cap to two preserves eight complete decisions. Nineteen
+crews need new debate and 27 a new ballot. The cap overrides the
+changed poll rule here. Restoring a cap of three exposes the poll
+change and leaves 24 complete decisions. These are the first missing
+steps under the replay rules. No substitute decisions were generated.
+
+### A challenge from outside the selection
+
+The first independent reconstruction skipped the random draws made
+during room assignment. It predicted eight qualifying rival cases.
+Replaying initialization and checking every path and ballot order gave
+seven. Across all allowed draws the range is four to ten. The original evidence is
+unchanged. Six crews with no joint request got NO majorities on both
+final versions. On **0882**, both pairs said DONE and all six hidden
+readings said NO.
+
+The reviewer tried the same two-answer selection on the Commons Pool
+record. Twelve of 36 planned lookups had two open recommendations,
+ten other pairs answered and 14 were incomplete. Three of the ten
+agreed on refutation from a diagnostic outside the registered search.
+Restricting review to joint requests would leave those cases out.
+The Java authority and the studio retain their own decision rules.
+
+I would next separate access to the rejected writing from access to
+the votes. Hold each writer's other inputs fixed, repeat the control
+and include a random sample of crews that stopped. Independently repeat
+the retelling and rereading questions on the same shuffled manuscripts.
+That would test two explanations the current comparison cannot separate.
+
+### Checks, time and storage
+
+* The plan and scheduler were fixed on parent `ef49a63d0d9a`.
+  The [scheduler](../../loops/pelican-swarm-benchmark/crossing.py)
+  at `291182497656` matches SHA-256
+  `8cfe35cde6fe5bd563f6c818e999d746cd3712cad258a7ff29cdf55e2b1054ce`.
+  Native path witnesses are at `353fbd52cfc9`, the page and paired
+  questions at `e6fd1f66dab0`, the journal CLI at `47583bb13271`,
+  the study at `03fa99d9a536` and the file-backed reader at `72d0e6b082af`.
+  The local checkout includes the inference changes since the
+  reference, including `6ef93b16a482` on `develop@origin`.
+* Live lock
+  `e3fd1fad229ff87c738bde4c511f89f59bd738a3386df9b5b54d1c6e69902e26`.
+  All 4,543 calls returned on their first attempt. The stage took 1,093.81 seconds.
+  The first answer took 3.84 seconds. We used 108 concurrent calls,
+  a 20 CPU quota and 32 GiB with swap off. Peak charged memory was
+  9.97 GiB. The sampled sum of process RSS peaked at 19.47 GiB and
+  can count shared pages repeatedly. The run fits the limit and
+  leaves the saturation point unknown. The largest request was
+  44,127 bytes. The longest had 93 entries.
+* Of 1,000 roster seats, 303 Luna, 20 Terra, 20 Hydrogen, four Sol
+  and one Astra participated. Workers carried state through the
+  explicit ledger across fresh client calls. The clients reported
+  15,424,213 input, 32,690,218 cached and 453,690 output tokens under
+  the adapter's conventions. Dollar cost was unavailable.
+* The private history across 18 stages includes 107,407 attempts,
+  541,926 observations and 6,808,984 links in 1,419,058,119 bytes,
+  revision `4905cbfc34519ed3a820760ac5cde1d3e4f829cff3a32cddd6b7a8d7b74e799a`.
+  Verification and export took 151.89 seconds. Including public
+  reconstruction, the private page and process exit took 188.20 seconds
+  with 3,826,728 KiB peak RSS. Both inventories preserved their entire
+  Quorum byte prefixes.
+* The 391,893-byte [public table](../../loops/pelican-swarm-benchmark/crossing-study/crossing.csv)
+  has SHA-256 `c6f2292136314e236d236c837aa0bfbb02ac0ec95cbce02f71006ae27e5ead3d`.
+  Revision `98d93abee48b1baa2aa7a1bf3fe3d99c47e37f93be50f2fe8be10f1eb5e84e0a`
+  holds 358,483 observations and 6,677,814 links in 465,128,310 bytes.
+  The public reconstruction can check the projections for consistency.
+  It cannot recalculate them from the private manuscripts.
+* The small example answered in 44 ms. Chromium loaded the
+  199,088,071-byte public page in 1.48 seconds. The browser and ledger
+  agreed on 2,376 filtered views. We checked 141 paired questions,
+  a downloaded question and a returned assessment. Withholding the
+  first File reading on **0021** left one comparison unresolved.
+  Restoring it resolved that case. A late duplicate reopened the case.
+  A full calculation agreed at all three revisions. Earlier snapshots
+  remained intact. Across 109 updates including sensitivity counts,
+  the median was 101 µs and the 95th percentile 169 µs.
+* On this export, in separate processes, the installed
+  [inference reader](../../engine/python/inference.md#inspect-a-large-inventory-with-less-memory)
+  verified rows in memory in 12.99 s at 641,468 KiB peak RSS. With
+  `--spool` it took 16.79 s at 168,528 KiB. The first comparison of
+  scene matches took 2.12 and 2.31 ms respectively after loading.
+  Both produced the same comparison digest. Large answers and indexes
+  still use memory. These are individual measurements on this host.
+* The [route survey](../../loops/pelican-swarm-benchmark/crossing-study/scale.py)
+  ran within a 1 GiB process group in 40.85 s including import,
+  indexing and a cross-check. All 3,158,120 distinct same-story
+  triples agreed with the single-target ancestry partitions.
+  With dispatch edges excluded, 59,922 had only a path through the
+  memo, 50,545 only one around it, 1,006,092 both and 2,041,561
+  neither. These count comparisons over recorded events. The batch
+  flags took 12.97 s and the per-target partitions 3.58 s. A dense
+  question like this one benefits from one traversal per target.
+  On the warm index 4,291,210 direct post uses across 107,123
+  prompts took 254 ms to count. There were 155 unobserved inputs.
+* The [offline job](../../verification/jobs/2026/12/18/20261218-161620-rebuild-the-crossing-handoffs-and-compet-33b7feb5fb6c.json)
+  passed on `03fa99d9a536` with networking off. It required the
+  original history and page hashes and six outputs. Elapsed time was
+  81 seconds at 3.2 GiB peak. The runner staged its receipt at
+  16:19:56 UTC. The changed selections passed 266, 986, 293, 537,
+  237 and 844 checks with overlap.
+* The local review kit is 40,553,640 bytes, SHA-256
+  `d65acee6ef31a9938f48d9e9bdfbc19ab02ca28da37f3e4f4dd590507bf6792f`.
+  A clean extraction verified the inventory and file hashes, both
+  assessments and the compact examples. The 92,483-byte quick kit
+  has SHA-256 `ef54d1a147e00f3ece05ba17b1839265fac069cf4b6832184e23edf5713d9d32`.
+  It reproduced the quick output with an empty environment apart
+  from its path, home and temporary directory.
+* No stopped trial was resumed. The earlier Haiku provider limit
+  at `worker-877-h11-518-1` needs independent evidence of renewed
+  capacity across sustained mixed waves. The Caucus timeouts on
+  `aopencasekeep1-777` need evidence at comparable prompt lengths
+  and concurrency. The unparseable Java reply on `0-5-ask` needs
+  reliable bounded choices within 45 seconds under that load.
+
 ## Should the defender hear the critic before committing?
 
 **Keep an independent first vote and open the criticism during debate.**
