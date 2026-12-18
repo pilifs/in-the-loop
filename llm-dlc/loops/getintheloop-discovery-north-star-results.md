@@ -3,6 +3,168 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Would another reader expose a disagreement?
+
+**Try a second model before treating a single review as consensus.**
+Of 200 complete manuscripts, 148 drew both YES and NO to the same fixed
+question. Pairing the lead review with another call to the same model
+revealed 45 of those splits. Pairing it with the other model revealed
+111. Whether giving a crew those two reviews improves a revision is open.
+
+```sh
+study=loops/pelican-swarm-benchmark/appeal-study
+python3 "$study/review.py" --story 257 --out "$HOME/pelican-appeal"
+python3 "$study/challenge.py"
+python3 "$study/check.py" --binary engine/target/release/itl --scale
+```
+
+Open **appeal.html**. On **0257**, one review said NO and reached the
+crew. The second Haiku call said YES and was withheld. The critic asked
+for a change to spread 11. The defender wanted to keep 11. The author
+returned the manuscript unchanged, and a fresh call to the first reader
+said YES. Seven calls in all shared the exact prepared question and story
+without retries. One planned rereading never started according to the
+log. On **0491** the switch went the other way. On **0528** two readers
+switched in opposite directions on the same unchanged text. A count of
+YES votes can hide both changes. The [guide](../../loops/pelican-swarm-benchmark/appeal.md)
+shows how to share a link to a turn, a failed check or a missing record.
+
+### Where the experiment stopped
+
+The [plan](../../loops/pelican-swarm-benchmark/appeal-study/plan.md)
+requires two revisions, with a third on demand. All 200 crews finished
+the first debate and edit. **The first blocking result was a Claude
+provider limit at attempt 1,816**, Haiku 1 rereading **0519**.
+Earlier timeouts and malformed replies had recovered. The driver
+stopped new calls. In-flight attempts finished. There was no restart,
+provider substitution or new senior review. Try the comparison again
+only after renewed capacity for a full wave at this concurrency, using
+a new recording. No conclusion about approval after two revisions
+survives this interruption.
+
+Of 800 planned new readings, 280 returned (158 YES, 121 NO, one
+unclear), five hit the limit, three lacked a valid response and 512
+have no observed attempt. None reached the crews. Only five stories
+had four clear new readings. The [reader](../../loops/pelican-swarm-benchmark/appeal_review.py)
+keeps all the planned slots but adds no prepared prompt for an unobserved
+attempt. Its interruption snapshot is separate from a completion lock.
+The other 195 cases remain unresolved as four-way comparisons. They
+still contribute to [pairwise counts](../../engine/python/inference.md#how-often-did-two-readers-disagree)
+where both observations exist. For example 18 Luna pairs returned clear
+judgments, with four splits.
+
+### The comparison that did finish
+
+Ten rooms started with 100 whole drafts each. The new branch continued
+the 100 election winners and 100 sampled rivals before the last hearing
+duels. Prior worker arguments were visible. Senior advice was withheld.
+Each crew set a new question about whether a child could understand the
+emotional cause of the ending. Two Haiku and two Luna calls saw that
+question and a bare manuscript. Within every rival pair one randomly
+selected crew got a single review, the other all four. The order and
+lead reader were fixed by seed 761228. The critic, defender, mediator
+and author received successively longer discussions and produced a
+complete twelve-scene revision. The reader seats stayed fixed. Every
+call started fresh. Provider memory, caching and delivery remain unknown.
+
+| First debate | One review | Four reviews |
+|---|---:|---:|
+| Stories | 100 | 100 |
+| Haiku / Luna authors | 31 / 69 | 43 / 57 |
+| Split among all four starting readings | 73 | 75 |
+| Starting literal passes | 88 | 85 |
+| Passes after editing | 91 | 85 |
+| Unchanged texts | 9 | 16 |
+| Changed the targeted spread, among comparable cases | 68 / 93 | 65 / 94 |
+| Kept the defended spread, among comparable cases | 38 / 96 | 47 / 97 |
+| Median word tokens after editing | 98 | 95.5 |
+| Prepared bytes for the four debate turns | 14,287,430 | 15,320,433 |
+
+Both Haiku calls said YES and both Luna calls NO on 69 starting stories.
+Four showed the reverse. Within Haiku, 32 pairs split. Within Luna, 52
+split. Across models, 442 of 800 pairs split. These pairs overlap.
+The critic and defender on **0274**, the previous executive favorite,
+both named spread one. The crew saw all four reviews. Every spread
+changed and the opening lost its required word. Its rival was 0257.
+A word check and a reader judgment ask different questions.
+
+The [first review](../../loops/pelican-swarm-benchmark/appeal-study/investigator.json)
+examined dissent hidden from the single-review crews. The
+[second reviewer](../../loops/pelican-swarm-benchmark/appeal-study/independent.json)
+added 400 observations and challenged the cost of four. The
+[alternative selection](../../loops/pelican-swarm-benchmark/appeal-study/selection.md)
+was written after seeing the starting totals and before examining the
+edits. Among the 186 stories without a starting reader retry, a repeat
+exposed 42 splits, a cross-model pair 102 and all four 136. On **0033**
+the two-model pair missed a dissenting Haiku vote. Changing which
+other-model seat supplies the second opinion exposed 116 splits across
+all 200 stories. Only 13 rival pairs had opposite unanimous model
+votes for both stories. Restricting to that subset changes the comparison.
+
+The [replay](../../loops/pelican-swarm-benchmark/appeal_policy.py)
+varies the lead, panel and condition for opening the rest of the file.
+With `--lead assigned --panel cross --expand agree`, all 148 disagreements
+would be visible using 578 displayed reviews. This is a property of the
+rule. The first two already expose 111 and every agreeing pair gets the
+remaining reviews. Only 35 crew inputs remain reusable, with 79 missing
+rereadings. The other 165 need a new critic response. Expanding on a
+split instead would display 622 reviews while exposing the same 111
+splits as the initial pair. All these calculations reuse actual replies.
+They measure neither saved provider calls nor improvement in the story.
+
+### Reproduction and cost
+
+* Tested reader `3ceb2866cb165cb9315f5101fdcf39cf0a8a9574` and Pelican
+  revision `33eeeb33a3bfaac6af25942df1e7cefb0af796a3`. The live contract recorded the source hashes
+  before the interruption reader was added. Its board verifier is the
+  version at `3ceb2866`. The scheduler hash was
+  `d8308ca76399389901d688a5a19cf0bcee573740499da108cac2eea8cb547fa7`.
+  The earlier reference is `10a33036`. Local develop tracked `1559dffe`.
+* The 32 GiB scope, with swap disabled and a 20 CPU quota, peaked at
+  11.15 GiB sampled cgroup high water. 288 simultaneous clients,
+  258.16 s, 2,103 attempts and 2,080 replies. All 475 Haiku and 475 Luna
+  seats contributed. The other 50 seats were reserved for later stages.
+  The longest input was 59,764 bytes. Up to 134 input references per
+  call. First response after 4.49 s, first complete reader set after
+  35.04 s. Only Claude supplied dollar amounts. No total spend inferred.
+* Private snapshot `ec03696040642c74e12b3fa4a55b60612fe98854bb94b864e193a3b65740cc5f`.
+  Six recordings produced 233,484 observations and 1,225,836 links,
+  digest `b825fff391b1271e974a88b7d1a27d7c8f2acfd6072bf25a1b6e613ac772b003`.
+  The original tables and both earlier ledgers matched byte for byte
+  at their cutoffs. Private verification and export took 38.88 s, then
+  89.51 s under concurrent load, both below 878,100 KiB maximum RSS.
+* [Portable table](../../loops/pelican-swarm-benchmark/appeal-study/appeal.csv)
+  112,118 bytes, digest `fb4b0b3f163c3a20129f4884ba3b44352d15dabdb1db7150594b9aedbdc2ecd5`.
+  Public inventory `18cb9aa1a31973a643070dc91eca2b438ca18ffda0f8abe0e96c3cd4bf37bb6b`
+  has 131,007 observations and 1,114,184 links. Reconstruction with
+  discussions and HTML took 6.78 s at 632,160 KiB maximum RSS.
+  A clean offline extraction reproduced the page, selections, both
+  assessments, all 45 policies, Java comparison and 96,418,752-byte
+  ledger. Archive 7,020,145 bytes, SHA-256
+  `51ef9c45e9aa918dc93542da150d4ab807f870691fe4f613892088941886ff1e`.
+  Chromium matched all 297 tested filter combinations. Only the
+  private observer can remeasure the withheld texts.
+* [Checks](../../loops/pelican-swarm-benchmark/appeal-study/check.py)
+  on the release build took 1.06 s to index and answer a first path,
+  8.5 ms for 1,600 routes excluding dispatch. All 500 disclosed reviews
+  reached the writer both through the critic and directly. None of the
+  300 withheld reviews had either route. Appending one projected reading
+  and updating six pairs took 33.77 µs median, 72.88 µs p95. A million
+  replicated readings across 25 independent shards took 30.04 s with
+  cold comparisons included. Median update 15.15 ms per 1,600 rows.
+  All fresh counts matched. These copies add no behavioral evidence.
+* Installed the Python reader with `itl python --inference`. The
+  ordinary wrapper again distinguished a declared dependency with
+  matching outputs. The [Pool comparison](../../engine/python/inference.md#how-often-did-two-readers-disagree)
+  confirmed three identical inputs on 0-3 and a split observation
+  despite three open recommendations. On 0-1 the observation agreed
+  and the recommendation changed. All 14 incomplete lookups remain.
+  No Java proof was retried.
+* Changed-test runs `ca189cff18a840eca97fc532deebe366` (710 checks)
+  and `602844e96d354b3091a2fb6e0cb3f9c6` (476 checks). The miniature
+  exercises both a complete debate through executive advice and a
+  partial barrier, plus missing and restored inputs.
+
 ## Would it help to let the writer open the dispute?
 
 **Keep the arguments available. Test the reader before paying for a
