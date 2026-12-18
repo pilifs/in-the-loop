@@ -25,6 +25,9 @@ The [Python inference reader](engine/python/inference.md), installed with `itl p
 checks spans and references, projects journal records, and binds versioned field queries and paths to an
 explicit inventory. Paired comparisons retain exclusions, missing values and ambiguous joins alongside
 the cases matched on the caller's key. Observations are indexed by kind. [Patterns](engine/python/inference.md#compare-a-change-with-an-unchanged-repeat) retain the joint measurements of several named conditions for each case.
+A [pairwise comparison](engine/python/inference.md#how-often-did-two-readers-disagree)
+uses the same roster for each requested pair and retains comparisons between
+observed slots even when another slot is missing.
 A running comparison
 updates the affected cases as rows arrive, retaining earlier snapshots. Its optional
 direction counts keep the two observed values for each transition and retract ambiguous pairs. Reviewer returns have separate pins. The reader checks both at their

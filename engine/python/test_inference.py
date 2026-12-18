@@ -257,6 +257,47 @@ class Inference(unittest.TestCase):
         with self.assertRaises(ValueError):
             stream.case({"wrong": False})
 
+    def test_pairwise_keeps_partial_cases_and_retracts_only_affected_pairs(self):
+        h = Ledger()
+        q = dict(kind="read", by=["item"], arm="slot", arms=["a", "b", "c", "d"], measure="value")
+        pairs = [("a", "b"), ("c", "d"), ("b", "c")]
+        w = h.watch_patterns(**q)
+        def add(item, slot, value):
+            h.add(str(len(h)), "read", "fixture", facts=dict(item=item, slot=slot, value=value))
+
+        add(0, "a", False)
+        add(0, "b", 0)
+        add(0, "c", 0)
+        add(1, "c", True)
+        add(1, "d", True)
+        add(None, "a", True)
+        add(2, "x", True)
+        w.update()
+        first = w.pairwise(pairs)
+        self.assertEqual(first["cases"], dict(same=0, changed=0, unresolved=2))
+        self.assertEqual((first["excluded"], first["unknown"]), (1, 1))
+        self.assertEqual(first["pairs"], [
+            dict(left="a", right="b", changed=1, same=0, unresolved=1),
+            dict(left="c", right="d", changed=0, same=1, unresolved=1),
+            dict(left="b", right="c", changed=0, same=1, unresolved=1)])
+        add(0, "d", True)
+        add(1, "a", None)
+        add(1, "b", True)
+        self.assertEqual(w.directions()["cases"]["changed"], 1)
+        add(0, "a", False)
+        add(0, "a", True)
+        later = w.pairwise(pairs)
+        self.assertEqual(first["pairs"][0]["changed"], 1)
+        self.assertEqual([p["unresolved"] for p in later["pairs"]], [2, 0, 0])
+        self.assertEqual(later, h.watch_patterns(**q).pairwise(pairs))
+        later["pairs"][0]["same"] = 99
+        self.assertEqual(w.pairwise(pairs), h.watch_patterns(**q).pairwise(pairs))
+        self.assertEqual(w.pairwise([["d", "b"]]), h.watch_patterns(**q).pairwise([["d", "b"]]))
+        for invalid in ([], ["ab"], [["a"]], [["a", "a"]], [["a", 0]], [["a", "x"]],
+                        [["a", "b"], ["b", "a"]]):
+            with self.assertRaises(ValueError):
+                w.pairwise(invalid)
+
     def test_joint_patterns_preserve_typed_measurements_order_and_late_gaps(self):
         h = Ledger()
         q = dict(kind="edit", by=["story"], arm="stage", arms=["a", "b", "c"], measure="check")

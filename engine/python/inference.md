@@ -433,6 +433,46 @@ the group unresolved. Only complete groups contribute to joint counts.
 Measurements compare as typed JSON, so false and zero differ. As with pairs,
 a group absent from every condition needs an independent roster.
 
+### How often did two readers disagree?
+
+Using the Pool history above, ask about the observation and the recommended
+disposition separately. Run this from the repository root.
+
+```sh
+PYTHONPATH=engine/python python3 - "$history" <<'PY'
+from itertools import combinations
+import sys
+from itl_inference import Ledger
+
+with open(sys.argv[1], "rb") as stream:
+    h = Ledger.read(stream, expected="ec5b62aeee299777da7488249c9c17e43c3fb11c646e1433ef6a585dfe2646ae")
+arms = ["selected", "repeat", "status"]
+for field in ("parent", "seen"):
+    w = h.watch_patterns(kind="reading", by=["lookup"], arm="arm", arms=arms, measure=field)
+    print(field, w.pairwise(combinations(arms, 2))["pairs"])
+    print(w.case({"lookup": "0-3-ask"}))
+print([h["0-3-" + arm]["facts"]["prepared"] for arm in arms])
+PY
+```
+
+The three recommendations agree at `0-3-ask`. All three prepared inputs
+had the same digest. The judgments on the highlighted observation were
+**no, yes, no**. Across all 36 lookups, comparing selected with repeat
+finds one split on each question. They occurred on different lookups.
+Fourteen are unresolved for each pair.
+
+Give `pairwise` one or more distinct pairs of condition names, such as
+`[("selected", "repeat")]`. Each pair covers the whole pattern roster.
+A missing, repeated or unmeasured slot makes only comparisons involving
+that slot unresolved. Other slots may still disagree. The top-level
+`cases` counts refer to the complete pattern. The `pairs` counts can
+overlap. Use `case` or `answer` to inspect IDs and gaps. Verify shared
+inputs separately. Equal measurements alone say nothing about input identity.
+
+The watch keeps counters for the latest list of pairs. New observations
+adjust only pairs involving the new slot. Changing the list recalculates
+counts from the cases already on hand.
+
 ## Compare two reviewers
 
 Did the search change, or did new evidence arrive? Try the two [Commons Pool reviews](../../loops/discovery/README.md)

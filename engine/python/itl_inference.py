@@ -515,14 +515,52 @@ class Patterns(_Comparison):
                 and len(set(arms)) == len(arms), "expected distinct condition names")
         super().__init__(ledger, dict(arms=arms), **question)
         self._sides = {encode(value): value for value in arms}
+        self._pairs, self._partners = {}, {}
 
     @staticmethod
     def _new(case):
         return dict(case=case, slots={})
 
     @staticmethod
-    def _store(group, side, record):
-        group["slots"].setdefault(side, []).append(record)
+    def _count(counter, first, second, delta):
+        if len(first) == len(second) == 1 and "gap" not in first[0] and "gap" not in second[0]:
+            same = encode(first[0]["value"]) == encode(second[0]["value"])
+            counter["same" if same else "changed"] += delta
+
+    def _store(self, group, side, record):
+        slots = group["slots"]
+        rows = slots.setdefault(side, [])
+        # Only the first occurrence can complete a pair. The second retracts
+        # that contribution. Later occurrences leave this slot ambiguous.
+        if len(rows) < 2:
+            for other, counter in self._partners.get(side, ()):
+                self._count(counter, rows or [record], slots.get(other, ()), -1 if rows else 1)
+        rows.append(record)
+
+    def pairwise(self, pairs):
+        """Compare selected slots on the same case roster, even in incomplete patterns."""
+        pairs = list(pairs)
+        require(pairs and all(isinstance(p, (list, tuple)) and len(p) == 2 and p[0] != p[1]
+                              and all(name(s) and encode(s) in self._sides for s in p) for p in pairs),
+                "expected pairs of distinct pattern conditions")
+        keys = tuple(map(tuple, pairs))
+        require(len(set(map(frozenset, keys))) == len(keys), "duplicate comparison")
+        if keys != tuple(self._pairs):
+            # Retain only the latest selection. Index existing groups once.
+            self._partners = {}
+            self._pairs = {}
+            for a, b in keys:
+                counter = self._pairs[a, b] = dict(same=0, changed=0)
+                self._partners.setdefault(a, []).append((b, counter))
+                self._partners.setdefault(b, []).append((a, counter))
+            for group in self._groups.values():
+                slots = group["slots"]
+                for (a, b), counter in self._pairs.items():
+                    self._count(counter, slots.get(a, ()), slots.get(b, ()), 1)
+        result = self.summary()
+        result["pairs"] = [dict(left=a, right=b, **counter, unresolved=len(self._groups) - sum(counter.values()))
+                           for (a, b), counter in self._pairs.items()]
+        return result
 
     def _status(self, group):
         slots = group["slots"]
