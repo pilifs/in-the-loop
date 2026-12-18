@@ -35,6 +35,32 @@ their own before two separate executive recommendations. A supervisor can still
 nominate a manuscript marked unready. No one is asked to publish a book.
 See the [comparison](room-study/plan.md) and the [independent challenge](room-study/challenge.md).
 
+## What did the argument change?
+
+Choose a revision in the story ledger and follow **Compare with** to its actual
+predecessor. The reader compares token sequences at corresponding spread positions
+after case folding and removal of punctuation. Extra or missing positions count
+as changes. It counts distinct consecutive word pairs within an edited spread
+that were absent from the previous text and reason, and also appeared in the
+latest challenge or defense, including their reasons. A pair in both arguments
+counts once in its own column. The earlier wording check asks a separate question
+about the first debate, including potential matches across a spread boundary.
+Neither calculation settles who originated an idea.
+
+## Replay a policy
+
+Open **Replay a policy**. Choose whether to stop at a passing first draft, what
+to do if the first revision passes, and which second revision to use if it misses.
+Every policy covers all stories. The worker's blind choice includes all three
+edits and the vote. Single-edit policies reuse just that edit, with its observed
+objection and reply. The input counts include repeated handoffs and retries.
+**Next gain** and **Next loss** find both kinds of exception compared with
+the recorded blind choices. Save the exact post IDs and all 40 totals as JSON.
+
+This calculation assumes an unchanged author reply to an unchanged prompt with
+the other branches removed. It cannot predict new votes, provider state or the
+effect of changing the load. It stops before the election among stories.
+
 ## Open a checked copy
 
 With Python 3.11 or later, run the following from the repository root. A recipient

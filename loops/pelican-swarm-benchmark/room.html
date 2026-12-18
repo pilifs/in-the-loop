@@ -132,6 +132,27 @@ dialog label{display:block;margin:12px 0}
   #debate{grid-template-columns:1fr}#timeline{max-height:27vh}
   #metrics{padding:8px}#metrics small{font-size:12px}
 }
+#policy{background:#e3eeea;padding:12px 16px;border-radius:8px;margin:14px 0}
+#policy summary{font-size:16px}#policy summary small{font-weight:450;margin-left:8px}
+#policy p{max-width:none}
+#policyChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+#policyReview{display:grid;grid-template-columns:1fr 1fr;gap:20px;border-block:1px solid #b7ceca;padding:12px 0}
+#policy table{width:100%;border-collapse:collapse;font-size:14px}
+#policy td,#policy th{text-align:right;padding:6px 4px}
+#policy th:first-child{text-align:left}
+#policy tr:first-child th{font-weight:500;color:var(--soft)}
+#policy tr:last-child{border-top:1px solid #b7ceca;font-weight:bold}
+#policyInspect{background:var(--sheet);border-radius:6px;padding:10px 12px}
+#policyInspect p{font-size:14px}
+#policyInspect button{font-size:13px;padding:6px}
+#policyInspect select{margin:0}
+#policyInspect label{min-width:0}
+@media(max-width:925px){#policyReview{grid-template-columns:1fr}}
+@media(max-width:680px){
+  #policyChoices{grid-template-columns:1fr}
+  #policy summary small{display:block;margin:4px 0 0}
+  #policy table{font-size:12px}#policy td,#policy th{padding:5px 2px}
+}
 </style>
 </head>
 <body>
@@ -198,6 +219,35 @@ dialog label{display:block;margin:12px 0}
   <section><span class="tag">Stories by worker debate length</span><div id="length"></div></section>
   <section><span class="tag">Stories reaching each review</span><div id="reached"></div></section>
 </div>
+<details id="policy">
+  <summary>Replay a policy <small>Compare stopping points and editing choices</small></summary>
+  <p>Compare echo checks on all <b id="policySize"></b> stories using saved results. The filters above have no effect here. The comparison ends before the worker election. No new calls or later votes are simulated.</p>
+  <div id="policyChoices">
+    <label>First draft<select id="early">
+      <option value="no">Always revise</option><option value="yes">Keep it if it passes</option>
+    </select></label>
+    <label>If the first edit passes<select id="passing"><option value="keep">Keep the first edit</option></select></label>
+    <label>If the first edit misses<select id="missing"></select></label>
+  </div>
+  <div id="policyReview">
+    <section>
+      <table aria-label="Policy against the recorded blind pick" id="policyTotals"></table>
+      <p id="swings" role="status"></p>
+      <p class="small">The blind route includes all three second edits and a worker’s choice, with Full as the fallback. Calls include retries. Inputs count earlier messages prepared for each attempt, including repeated uses.</p>
+    </section>
+    <section id="policyInspect">
+      <div class="bar">
+        <label><select id="policyStory" aria-label="Inspect a story"></select></label>
+        <div class="row"><button id="gain">Next gain</button><button id="loss">Next loss</button></div>
+      </div>
+      <div id="contribution" aria-live="polite"></div>
+    </section>
+  </div>
+  <div class="bar">
+    <span class="small">Saving includes the policy totals and one selected source per story.</span>
+    <button id="savePolicy">Save replay as JSON</button>
+  </div>
+</details>
 <main id="app">
   <aside id="index">
     <div class="bar"><h2>Find a story</h2><button id="clear" class="link">Clear list filters</button></div>
@@ -667,6 +717,16 @@ function select(id,move=true){
   }
   say("reading","");
   const reading=el("reading");
+  if(e.check?.previous){
+    const {previous,changed,challenger,defender,both}=e.check;
+    const part=add(reading,"p");
+    add(part,"strong",changed+" spread positions changed");
+    add(part,"br");
+    add(part,"small","New word pairs matching the latest arguments · Challenger alone "+challenger+
+      " · Defender alone "+defender+" · Both "+both+". A match can happen by chance.");
+    const links=add(reading,"div","","sources");
+    button(links,"Compare with "+caption(events[previous]),()=>select(previous));
+  }
   if(typeof e.choice==="string"){
     if(e.check){
       const list=add(reading,"ol");
@@ -790,6 +850,106 @@ el("export").onclick=()=>{
   draft.cites=citations();
   download("draft.json","application/json",JSON.stringify(draft,null,2)+"\n");
   say("message","Run the command above with the matching inventory to verify the draft.");
+};
+// The policy replay has its own population and never changes the paired comparison.
+function setupPolicy(){
+  const routes={full:"Use Full",short:"Use Short",repeat:"Use Repeat",blind:"Use the blind pick"};
+  for(const [key,name] of Object.entries(routes)){
+    for(const id of ["passing","missing"])el(id).add(new Option(name,key));
+  }
+  el("missing").value="short";
+  say("policySize",fmt(cases.length));
+  const threads=cases.map((c,i)=>{
+    el("policyStory").add(new Option(title(c)+" · "+c.model,i));
+    return Object.fromEntries(eventsOf(c).map(e=>[e.stage,e]));
+  });
+  function replay(early,passing,missing){
+    const selected={early,passing,missing,passed:0,calls:0,inputs:0};
+    const stories=threads.map((t,i)=>{
+      const stages=["draft"];
+      let source=t.draft;
+      if(!early || !source.check.passed){
+        stages.push("object1","reply1","edit1");
+        source=t.edit1;
+        const route=source.check.passed ? passing : missing;
+        if(route!=="keep"){
+          stages.push("object2","reply2");
+          if(route==="blind"){
+            stages.push("full","short","repeat","blind");
+            source=t[picked(cases[i])];
+          }else{
+            stages.push(route);
+            source=t[route];
+          }
+        }
+      }
+      const row={story:cases[i].id,source:source.id,passed:source.check.passed,calls:0,inputs:0};
+      for(const k of stages){
+        row.calls+=t[k].attempts;
+        row.inputs+=t[k].parents.length*t[k].attempts;
+      }
+      for(const key of ["passed","calls","inputs"])selected[key]+=Number(row[key]);
+      return row;
+    });
+    return {selected,stories};
+  }
+  const blind=replay(false,"blind","blind");
+  const delta=n=>(n>0?"+":"")+fmt(n);
+  let current;
+  function inspect(){
+    const i=Number(val("policyStory"));
+    say("contribution","");
+    for(const [name,row] of [["Your policy",current.stories[i]],["Blind pick",blind.stories[i]]]){
+      const line=add(el("contribution"),"p");
+      add(line,"strong",name+" · "+row.source+" · "+result(row.passed),row.passed ? "pass" : "miss");
+      add(line,"br");
+      add(line,"span",fmt(row.calls)+(row.calls===1?" call · ":" calls · ")+fmt(row.inputs)+" inputs");
+    }
+    const t=threads[i], c=cases[i];
+    add(el("contribution"),"small","Draft "+result(t.draft.check.passed).toLowerCase()+" · First edit "+
+      result(t.edit1.check.passed).toLowerCase()+" · "+(c.pick==="?" ? "Fallback Full" : "Worker picked "+arms[c.pick]));
+  }
+  function update(){
+    current=replay(val("early")==="yes",val("passing"),val("missing"));
+    const table=el("policyTotals");
+    say("policyTotals","");
+    const header=add(table,"tr");
+    for(const name of ["Route","Passes","Calls","Inputs"])add(header,"th",name);
+    for(const [label,stats] of [["Your policy",current.selected],["Blind picks",blind.selected],["Difference",null]]){
+      const row=add(table,"tr");
+      add(row,"th",label);
+      for(const k of ["passed","calls","inputs"])add(row,"td",stats ? fmt(stats[k]) : delta(current.selected[k]-blind.selected[k]));
+    }
+    const gain=[],loss=[];
+    current.stories.forEach((row,i)=>{
+      if(row.passed!==blind.stories[i].passed)(row.passed ? gain : loss).push(i);
+    });
+    say("swings","Compared with the blind picks, "+fmt(gain.length)+" gained a pass and "+fmt(loss.length)+" lost one.");
+    for(const [id,rows] of [["gain",gain],["loss",loss]]){
+      el(id).disabled=!rows.length;
+      el(id).onclick=()=>{
+        el("policyStory").value=rows.find(i=>i>Number(val("policyStory")))??rows[0];
+        inspect();
+      };
+    }
+    inspect();
+  }
+  for(const id of ["early","passing","missing"])el(id).onchange=update;
+  el("policyStory").onchange=inspect;
+  el("savePolicy").onclick=()=>{
+    const policies=[];
+    for(const early of [false,true])for(const passing of ["keep",...Object.keys(routes)]){
+      for(const missing of Object.keys(routes))policies.push(replay(early,passing,missing).selected);
+    }
+    download("room-policy.json","application/json",JSON.stringify({revision,...current,policies},null,2)+"\n");
+  };
+  update();
+}
+el("policy").ontoggle=()=>{
+  if(el("policy").open){
+    setupPolicy();
+    el("policy").ontoggle=null;
+  }
 };
 window.onhashchange=openLink;
 openLink();

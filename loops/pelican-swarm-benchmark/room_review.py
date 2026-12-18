@@ -15,7 +15,7 @@ MANUSCRIPTS = ("draft", "edit1", *rooms.ARMS, "edit3", "edit4", "edit5", "edit6"
 MODELS = {model: name for pair,names in zip(rooms.studio.providers.PROFILES["mixed"],
           (("Astra","Fable"),("Sol","Sonnet"),("Terra","Hydrogen"),("Haiku","Luna")))
           for (_,model),name in zip(pair,names)}
-HEADER = "id,attempts,vote,beats,open,middle,close,earlier,reused,within"
+HEADER = "id,attempts,vote,beats,open,middle,close,earlier,reused,within,changed,challenger,defender,both"
 
 
 def words(text):
@@ -44,11 +44,31 @@ def resurfacing(plan, i):
     return seen("object1","reply1") - seen("draft","edit1","object2","reply2")
 
 
+def previous(plan, post):
+    return next(k for k in reversed(post.parents) if plan.posts[k].turn.stage in MANUSCRIPTS)
+
+
+def movement(plan, key):
+    """Compare adjacent manuscripts and the two immediately preceding arguments."""
+    post = plan.posts[key]
+    old = plan.answers[previous(plan,post)]
+    challenge,reply = (plan.answers[k] for k in post.parents[-2:])
+    new = plan.answers[key]
+    def spreads(answer):
+        return [words(t) for t in answer.value.split("|")]
+    left,right = spreads(old),spreads(new)
+    changed = max(len(left),len(right))-sum(a==b for a,b in zip(left,right))
+    added = pairs(*new.value.split("|")) - pairs(old.value,old.reason)
+    critic = added & pairs(challenge.value,challenge.reason)
+    defense = added & pairs(reply.value,reply.reason)
+    return changed,len(critic-defense),len(defense-critic),len(critic & defense)
+
+
 def extract(review):
     """After checking the original attempts, release only bounded fields and counts."""
     p = review.plan
     candidates = {i:resurfacing(p,i) for i in p.stories}
-    rows = [f"rooms/v1,{len(p.stories)},{p.seed}", HEADER]
+    rows = [f"room-posts/v1,{len(p.stories)},{p.seed}", HEADER]
     for key,post in p.posts.items():
         a = p.answers[key]
         cells = [key, review.events[a.id]["attempt"], post.code]
@@ -63,6 +83,7 @@ def extract(review):
                           len(eligible & pairs(*a.value.split("|")))))
         else:
             cells.extend(["-"]*3)
+        cells.extend(movement(p,key) if post.turn.stage in MANUSCRIPTS[1:] else ["-"]*4)
         rows.append(",".join(map(str,cells)))
     return ("\n".join(rows)+"\n").encode("ascii")
 
@@ -81,12 +102,12 @@ def decode_rows(raw):
     lines = raw.decode("ascii").split("\n")
     schema, size, seed = lines[0].split(",")
     size, seed = number(size), int(seed)
-    require(schema=="rooms/v1" and size in (10,1000) and lines[1]==HEADER and lines[-1]=="",
+    require(schema=="room-posts/v1" and size in (10,1000) and lines[1]==HEADER and lines[-1]=="",
             "unexpected room format")
     table = {}
     for line,s in enumerate(lines[2:-1],3):
         fields = s.split(",")
-        require(len(fields)==10 and fields[0] not in table and fields[1] in ("1","2","3"),
+        require(len(fields)==14 and fields[0] not in table and fields[1] in ("1","2","3"),
                 "malformed or repeated post")
         table[fields[0]] = (line,fields[1:])
     def batch(turns):
@@ -156,7 +177,7 @@ def project(p, table, digest):
         else:
             require(counts[:4]==["-"]*4,"unexpected spread counts")
         if stage in rooms.ARMS:
-            earlier,reused,within = map(number,counts[4:])
+            earlier,reused,within = map(number,counts[4:7])
             require(eligible.setdefault(i,earlier)==earlier and within<=reused<=earlier,
                     "inconsistent earlier phrase inventory")
             facts.update(earlier=earlier,reused=reused,within=within,returned=reused>0)
@@ -164,7 +185,21 @@ def project(p, table, digest):
             cited.extend(("uses", "post/"+k, "offline phrase comparison only")
                          for k in p.posts[f"full-{i}"].parents)
         else:
-            require(counts[4:]==["-"]*3, "unexpected earlier phrase counts")
+            require(counts[4:7]==["-"]*3, "unexpected earlier phrase counts")
+        if stage in MANUSCRIPTS[1:]:
+            changed,critic,defense,both = map(number,counts[7:])
+            before = previous(p,post)
+            old = events[before]["check"]["beats"]
+            if old and n:
+                require(abs(n-old)<=changed<=max(n,old),"impossible changed spread count")
+            delta = dict(previous=before,changed=changed,challenger=critic,defender=defense,both=both)
+            facts.update(delta)
+            event["check"].update(delta)
+            if stage not in rooms.ARMS:
+                cited.extend(("uses","post/"+k,"offline revision comparison")
+                             for k in (before,*post.parents[-2:]))
+        else:
+            require(counts[7:]==["-"]*4,"unexpected revision counts")
         h.add(key,"manuscript" if stage in MANUSCRIPTS else "decision", source,
               mode="derived",facts=facts,links=cited)
     return h, dict(revision=h.revision,seed=p.seed,cases=cases,events=events)

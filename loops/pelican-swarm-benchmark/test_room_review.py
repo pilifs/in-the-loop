@@ -86,3 +86,21 @@ class Reader(unittest.TestCase):
         self.assertEqual(result["stories"][1]["source"],"edit1-1")
         self.assertEqual(result["selected"]["passed"],2)
         self.assertEqual(result["selected"]["calls"],86)
+
+    def test_revision_follows_the_chosen_path_and_separates_competing_arguments(self):
+        _,review = self.fixture()
+        p = review.plan
+        i = p.finalists[0]
+        k = f"edit3-{i}"
+        old = view.previous(p,p.posts[k])
+        self.assertEqual(old,f"{p.order[i][0]}-{i}")
+        p.answers[old].value = "Peach pit | dusk"
+        p.answers[f"object3-{i}"].value = "silver sky"
+        p.answers[f"reply3-{i}"].value = "sky wing"
+        p.answers[f"reply3-{i}"].reason = "silver sky"
+        p.answers[k].value = "Peach pit! | silver sky wing"
+        self.assertEqual(view.movement(p,k),(1,0,1,1))
+        h,data = view.decode_rows(view.extract(review))
+        self.assertEqual(h[k]["facts"]["previous"],old)
+        self.assertEqual(data["events"][k]["check"]["changed"],1)
+        self.assertEqual(data["events"][k]["check"]["both"],1)
