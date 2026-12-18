@@ -1,10 +1,13 @@
 """Evidence, independent assessments, and change over observation windows."""
-from io import BytesIO
+from contextlib import redirect_stdout
+from io import BytesIO, StringIO
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
-from itl_inference import Ledger, encode, pin
+from itl_inference import Ledger, encode, main, pin
 
 CASES = Path(__file__).resolve().parents[2] / "briefs/artifacts/getintheloop-discovery-north-star/cases.json"
 
@@ -25,7 +28,104 @@ def query(h):
     return h.search("case", "reply", "eq", "unsupported_layout")
 
 
+def draft(h):
+    return dict(question=query(h).answer()["question"], reviewer="editor", cites=[["B", "artifact"]],
+                interpretation="Keep the variant.", challenge="Has anyone reused it?", experiment="Track reuse.")
+
+
 class Inference(unittest.TestCase):
+    def test_separate_later_evidence_from_reviewer_disagreement(self):
+        data = json.loads(CASES.read_bytes())
+        h = fixture(data)
+        count = h.search("case", "observed_calls", "ge", 12).answer()["question"]
+        first = h.review(**dict(draft(h), reviewer="worker", interpretation="Remove the variant.", question=count))
+        second = h.review(**draft(h))
+        initial = h.discuss(first, second, expected=[pin(first), pin(second)])
+        self.assertIsNone(initial["evidence_change"])
+        self.assertEqual(initial["query_change"], dict(same=["A"], added=["D"], left=["B"], changed=[],
+                                                       unavailable=["C"], new=[]))
+        h.add("E", "case", "later", facts=data["cases"][4], links=[("uses", "B", "variant-B@1")])
+        h.add("note", "memo", "editor", links=[("cites", "B", "variant"), ("references", "B", "check")])
+        second = h.review(**draft(h))
+        replay = h.search(**count).answer()
+        h.add("future", "case", "unseen", links=[("uses", "B", "later still")])
+        original = h.export()
+        h = Ledger.read(BytesIO(original), expected=pin(original))
+        result = h.discuss(first, second, expected=[pin(first), pin(second)])
+        self.assertEqual(result["appended"], ["E", "note"])
+        self.assertEqual(result["later"], {"B": ["E", "note"]})
+        self.assertEqual(result["replay"], replay)
+        self.assertEqual(result["evidence_change"]["new"], ["E"])
+        self.assertEqual(result["evidence_change"]["same"], ["A", "B", "C", "D"])
+        self.assertEqual(result["query_change"], dict(initial["query_change"], same=["A", "E"]))
+        self.assertEqual([r["interpretation"] for r in result["reviews"]], ["Remove the variant.", "Keep the variant."])
+        self.assertEqual(result["reviews"][0]["sources"], {"B": "synthetic"})
+        self.assertEqual(h.export(), original)
+        with self.assertRaises(ValueError):
+            h.advice(second, expected=pin(second))
+
+    def test_discussion_rejects_substituted_evidence_and_future_citations(self):
+        data = json.loads(CASES.read_bytes())
+        h = fixture(data)
+        missing = fixture(data, withheld=True)
+        first = h.review(**draft(h))
+        h.add("E", "case", "later", facts=data["cases"][4], links=[("uses", "B", "variant-B@1")])
+        second = h.review(**draft(h))
+        with self.assertRaisesRegex(ValueError, "pin"):
+            h.discuss(first, second, expected=[pin(first)] * 2)
+        with self.assertRaisesRegex(ValueError, "earlier"):
+            h.discuss(second, first, expected=[pin(second), pin(first)])
+        fake = json.loads(first)
+        fake["paths"][0]["later"] = ["E"]
+        forged = encode(fake)
+        fake["answer"]["through"] = True
+        other_kind = h.review(**dict(draft(h), question=dict(draft(h)["question"], kind="memo")))
+        for invalid in (forged, encode(fake), missing.review(**draft(missing)), other_kind):
+            with self.assertRaises(ValueError):
+                h.discuss(invalid, second, expected=[pin(invalid), pin(second)])
+        with self.assertRaises(ValueError):
+            h.review(**dict(draft(h), cites=["AB"]))
+
+    def test_pair_discussion_distinguishes_changed_measures_and_late_duplicates(self):
+        h = Ledger()
+        for key, arm, label in [("a", "left", False), ("b", "right", 0)]:
+            h.add(key, "trial", "fixture", facts=dict(test=1, arm=arm, label=label, price=0))
+        q = dict(kind="trial", by=["test"], arm="arm", left="left", right="right", measure="price")
+        assessment = dict(draft(h), question=q, cites=[["a", "label"]])
+        cost = h.review(**assessment)
+        labels = h.review(**dict(assessment, question=dict(q, measure="label")))
+        result = h.discuss(cost, labels, expected=[pin(cost), pin(labels)])
+        self.assertEqual(result["query_change"]["changed"], ["a", "b"])
+        h.add("c", "trial", "duplicate", facts=h["a"]["facts"])
+        again = h.review(**assessment)
+        result = h.discuss(cost, again, expected=[pin(cost), pin(again)])
+        self.assertIsNone(result["query_change"])
+        self.assertEqual(result["evidence_change"]["new"], ["c"])
+        self.assertEqual(result["evidence_change"]["unavailable"], ["a", "b"])
+        self.assertEqual(result["reviews"][1]["answer"]["unresolved"][0]["left"][1]["id"], "c")
+
+    def test_cli_returns_private_assessment_and_compares_offline(self):
+        h = fixture(json.loads(CASES.read_bytes()))
+        with TemporaryDirectory() as tmp:
+            inventory, request, output = (Path(tmp) / f for f in ("history.jsonl", "draft.json", "review.json"))
+            inventory.write_bytes(h.export())
+            request.write_bytes(encode(draft(h)))
+
+            def run(*args):
+                argv = ["reader", str(inventory), "--pin", h.revision, *map(str, args)]
+                with patch("sys.argv", argv), redirect_stdout(StringIO()) as stdout:
+                    main()
+                return stdout.getvalue().strip()
+
+            digest = run("--review", request, output)
+            self.assertEqual(digest, pin(h.review(**draft(h))))
+            self.assertEqual(output.stat().st_mode & 0o077, 0)
+            with self.assertRaises(FileExistsError):
+                run("--review", request, output)
+            result = json.loads(run("--discuss", output, digest, output, digest))
+            self.assertEqual(result["query_change"]["same"], ["A", "B", "D"])
+            self.assertEqual(result["query_change"]["unavailable"], ["C"])
+
     def test_match_controls_without_collapsing_repeats_or_losing_gaps(self):
         h = Ledger()
         def add(key, case, arm, verdict):

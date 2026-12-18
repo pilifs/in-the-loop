@@ -12,7 +12,11 @@ use std::{env, io::{self, BufRead, Read, Write}, path::PathBuf};
 enum Query {
     Append(Vec<(Boundary, Vec<u32>)>),
     Plan { head: u32, edits: Vec<u32>, hold: Vec<u32> },
+    Explain { head: u32, edits: Vec<u32>, hold: Vec<u32>, target: u32 },
 }
+
+#[derive(serde::Serialize)]
+struct Explanation { path: Vec<u32> }
 
 // Many append frames and edits can share one index. Invalid input aborts
 // the stream, so a partially accepted frame can never be queried.
@@ -34,6 +38,10 @@ fn stream(mut input: impl BufRead, mut output: impl Write) -> Result<()> {
             }
             Query::Plan { head, edits, hold } =>
                 serde_json::to_writer(&mut output, &index.plan(head, &edits, &hold)?)?,
+            Query::Explain { head, edits, hold, target } => {
+                let path = index.explain(head, &edits, &hold, target)?;
+                serde_json::to_writer(&mut output, &Explanation { path })?;
+            }
         }
         writeln!(output)?;
         output.flush()?;

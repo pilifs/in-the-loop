@@ -47,6 +47,30 @@ Keep this inventory private. Even a file hash might identify a short prompt.
 For a programmable search and independently replayable reviewer returns, add the
 [inference client](../python/inference.md) with `itl python --inference .`.
 
+### Why did a change reach this attempt?
+
+The native index can show one shortest dependency path. In this example an edit to record 0
+reaches a model attempt at 2 through a summary at 1. Holding the summary fixed cuts that path.
+
+```sh
+itl inference --stdio <<'EOF'
+{"append":[["external",[]],["derived",[0]],["external",[1]]]}
+{"plan":{"head":3,"edits":[0],"hold":[]}}
+{"explain":{"head":3,"edits":[0],"hold":[],"target":2}}
+{"explain":{"head":3,"edits":[0],"hold":[1],"target":2}}
+EOF
+```
+
+The last two replies are `{"path":[0,1,2]}` and `{"path":[]}`. A held input or a stop can end
+a path. Only derived records can extend it after the starting edit. Ties prefer the first
+edit in the request, then the newest child at each step. The index follows supplied links.
+The path alone cannot establish that the model used a particular detail.
+
+Keep one process open for multiple queries. Send one JSON object per line, up to 16 MiB.
+Each append row gives a boundary (`derived`, `external`, `opaque` or `gap`) and earlier parent IDs.
+IDs start at zero and follow append order. The returned head counts records. An earlier head
+restricts a query to that prefix. An invalid frame ends the process.
+
 ## Try a review in your browser
 
 Open the printed `review.html` path. The demo runs outside a project with no Git, Python, service or account.

@@ -832,3 +832,44 @@ fn refresh_stops_on_each_route_even_after_fan_in_and_late_observations() {
         assert!(index.plan(7, &[edit], &[hold]).is_err());
     }
 }
+
+#[test]
+fn explain_uses_a_shortest_path_and_stops_at_the_same_boundaries_as_refresh() {
+    use itl_engine::inference::{Boundary::*, Lineage};
+    let mut index = Lineage::default();
+    for (mode, links) in [
+        (External, vec![]), (External, vec![]), (Derived, vec![0, 1]),
+        (Derived, vec![1, 1]), (Derived, vec![2]), (Opaque, vec![1]),
+        (Gap, vec![1]), (External, vec![1]), (Derived, vec![5, 6, 7]),
+        (External, vec![2, 3, 4, 8]), (Derived, vec![9]),
+    ] {
+        index.append(mode, &links).unwrap();
+    }
+    let path = |edits: &[u32], hold: &[u32], target| index.explain(11, edits, hold, target).unwrap();
+    assert_eq!(path(&[0, 1], &[], 9), [0, 2, 9]);
+    assert_eq!(path(&[1, 0], &[], 9), [1, 3, 9]);
+    assert_eq!(path(&[1, 0], &[3], 9), [1, 2, 9]);
+    assert_eq!(path(&[0, 1, 4], &[], 9), [4, 9]);
+    assert_eq!(path(&[1], &[3], 3), [1, 3]);
+    assert_eq!(path(&[0, 1], &[], 1), [1]);
+    assert_eq!(path(&[1, 6], &[], 8), [6, 8]);
+    assert!(path(&[1], &[], 8).is_empty());
+    assert!(path(&[1], &[2, 3], 9).is_empty());
+    assert!(path(&[1], &[], 10).is_empty());
+    assert!(index.explain(9, &[0], &[], 9).is_err());
+    assert!(index.explain(11, &[0], &[6], 0).is_err());
+    // Check all targets across earlier heads, including after late appends.
+    for head in 4..=index.head() {
+        for edits in [&[0][..], &[1], &[1, 0]] {
+            for hold in [&[][..], &[2], &[2, 3]] {
+                let plan = index.plan(head, edits, hold).unwrap();
+                for target in 0..head {
+                    let found = index.explain(head, edits, hold, target).unwrap();
+                    let reached = edits.contains(&target) || plan.refresh.contains(&target)
+                        || plan.held.contains(&target) || plan.stops.iter().any(|s| s.0 == target);
+                    assert_eq!(!found.is_empty(), reached);
+                }
+            }
+        }
+    }
+}

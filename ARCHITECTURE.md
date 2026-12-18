@@ -4,11 +4,14 @@
 journal at one committed head. The wrapper observes invocations, declarations and file hashes.
 Only an observer of a request can describe its contents. The [lineage index](engine/src/inference.rs)
 follows explicit refresh dependencies up to the first external, missing or opaque observation on each path.
-It accepts edits and deliberate stale inputs and never dispatches work.
+It accepts edits and deliberate stale inputs and never dispatches work. A targeted explanation
+retrieves one shortest dependency path to a reached observation under the same cuts.
 The [Python inference reader](engine/python/inference.md), installed with `itl python --inference DIR`,
 checks spans and references, projects journal records, and binds versioned field queries and paths to an
 explicit inventory. Paired comparisons retain exclusions, missing values and ambiguous joins alongside
-the cases matched on the caller's key. Reviewer returns have separate pins. Applications supply observation sources, request
+the cases matched on the caller's key. Reviewer returns have separate pins. The reader checks both at their
+original observation counts and repeats the earlier search at the later count to isolate a changed filter
+from new evidence. Applications supply observation sources, request
 boundaries and domain checks. Only an explicit new input carries an interpretation into later work.
 
 [Decision review](loops/discovery/README.md) rechecks the portable observations and independent returns

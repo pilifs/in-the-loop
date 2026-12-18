@@ -63,12 +63,11 @@ impl Lineage {
         Ok(id)
     }
 
-    /// Treat the edits as supplied replacements. Follow each path only to
-    /// its first boundary. A held item is a counterfactual, never a renewal.
-    /// Work space depends on reached items, not the whole inventory.
-    pub fn plan(&self, head: u32, edits: &[u32], hold: &[u32]) -> Result<Plan, &'static str> {
+    fn inputs(&self, head: u32, edits: &[u32], hold: &[u32])
+        -> Result<(HashSet<u32>, HashSet<u32>), &'static str>
+    {
         let fixed: HashSet<_> = hold.iter().copied().collect();
-        let mut seen: HashSet<_> = edits.iter().copied().collect();
+        let seen: HashSet<_> = edits.iter().copied().collect();
         if head > self.head() || edits.is_empty() || seen.len() != edits.len()
             || fixed.len() != hold.len() || !fixed.is_disjoint(&seen)
             || edits.iter().chain(hold).any(|&id| id >= head)
@@ -78,13 +77,28 @@ impl Lineage {
         if hold.iter().any(|&id| self.modes[id as usize] == Boundary::Gap) {
             return Err("cannot hold a missing observation");
         }
+        Ok((seen, fixed))
+    }
+
+    fn children_of(&self, node: u32) -> impl Iterator<Item = u32> + '_ {
+        let mut edge = self.first[node as usize];
+        std::iter::from_fn(move || {
+            if edge == END { return None; }
+            let (child, next) = self.children[edge as usize];
+            edge = next;
+            Some(child)
+        })
+    }
+
+    /// Treat the edits as supplied replacements. Follow each path only to
+    /// its first boundary. A held item is a counterfactual, never a renewal.
+    /// Work space depends on reached items, not the whole inventory.
+    pub fn plan(&self, head: u32, edits: &[u32], hold: &[u32]) -> Result<Plan, &'static str> {
+        let (mut seen, fixed) = self.inputs(head, edits, hold)?;
         let mut pending = edits.to_vec();
         let mut result = Plan::default();
         while let Some(node) = pending.pop() {
-            let mut edge = self.first[node as usize];
-            while edge != END {
-                let (child, next) = self.children[edge as usize];
-                edge = next;
+            for child in self.children_of(node) {
                 if child >= head || !seen.insert(child) { continue; }
                 let mode = self.modes[child as usize];
                 if fixed.contains(&child) {
@@ -101,5 +115,43 @@ impl Lineage {
         result.stops.sort_unstable_by_key(|s| s.0);
         result.held.sort_unstable();
         Ok(result)
+    }
+
+    /// One shortest refresh path, including the edit and target, or empty if
+    /// unreachable. Equal lengths prefer the earlier edit in the query, then
+    /// the more recently appended child at the first differing step.
+    pub fn explain(&self, head: u32, edits: &[u32], hold: &[u32], target: u32)
+        -> Result<Vec<u32>, &'static str>
+    {
+        let (mut seen, fixed) = self.inputs(head, edits, hold)?;
+        if target >= head { return Err("target must exist at the given head"); }
+        if seen.contains(&target) { return Ok(vec![target]); }
+        // In observation order every hop increases the ID. The breadth-first
+        // queue doubles as a predecessor table, one slot per visited input.
+        let mut queue: Vec<_> = edits.iter().filter(|&&id| id < target).map(|&id| (id, END)).collect();
+        let mut cursor = 0;
+        while cursor < queue.len() {
+            for child in self.children_of(queue[cursor].0) {
+                // The last hop may itself lead to a hold or a stop.
+                if child == target {
+                    let mut path = vec![target];
+                    let mut slot = cursor as u32;
+                    while slot != END {
+                        let (id, previous) = queue[slot as usize];
+                        path.push(id);
+                        slot = previous;
+                    }
+                    path.reverse();
+                    return Ok(path);
+                }
+                if child < target && self.modes[child as usize] == Boundary::Derived
+                    && !fixed.contains(&child) && seen.insert(child)
+                {
+                    queue.push((child, cursor as u32));
+                }
+            }
+            cursor += 1;
+        }
+        Ok(vec![])
     }
 }

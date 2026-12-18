@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from bisect import bisect_left
 from hashlib import sha256
 import os
 import json
@@ -250,26 +251,124 @@ class Ledger:
                       gap="missing observation" if r["mode"] == "gap" else None) for r in self.rows()]
         return History(nodes, [Claim(k, [k]) for k in targets], revision=self.revision, binary=binary)
 
+    def _answer(self, question):
+        return self.pairs(**question) if "by" in question else self.search(**question).answer()
+
     def review(self, question, *, reviewer, cites, interpretation, challenge, experiment):
         """Version an assessment separately. No inference of endorsement or adoption."""
         require(all(map(name, (reviewer, interpretation, challenge, experiment))), "incomplete assessment")
         citations = []
-        for key, field in cites:
+        for citation in cites:
+            require(isinstance(citation, (tuple, list)) and len(citation) == 2 and all(map(name, citation)),
+                    "expected an observation ID and a field for each citation")
+            key, field = citation
             require(key in self._slots and self[key]["facts"].get(field) is not None, "unavailable citation")
             citations.append([key, field])
         require(citations, "cite a recorded field")
-        answer = self.pairs(**question) if "by" in question else self.search(**question).answer()
+        answer = self._answer(question)
         return encode(dict(schema="itl-assessment/v1", answer=answer, reviewer=reviewer,
                            cites=citations, paths=[self.trace(k) for k in dict.fromkeys(k for k, _ in citations)],
                            interpretation=interpretation, challenge=challenge, experiment=experiment))
 
-    def verify(self, raw, *, expected):
+    def _prefix(self, through):
+        """Share immutable rows. Exclude even forward references beyond the requested head."""
+        require(type(through) is int and 0 <= through <= len(self), "invalid observation window")
+        if through == len(self):
+            return self
+        result = Ledger()
+        result._lines = self._lines[:through]
+        for line in result._lines:
+            result._hash.update(line)
+        result._ids = self._ids[:through]
+        result._slots = {k: self._slots[k] for k in result._ids}
+        result._children = {k: v[:bisect_left(v, through)] for k, v in self._children.items()
+                            if v[0] < through}
+        return result
+
+    def _verified(self, raw, expected, historical=False):
         require(pin(raw) == expected, "assessment pin mismatch")
         data = decode(raw)
-        rebuilt = self.review(data["answer"]["question"], **{k: data[k] for k in
-                              ("reviewer", "cites", "interpretation", "challenge", "experiment")})
+        answer = data["answer"]
+        ledger = self._prefix(answer["through"]) if historical else self
+        require(ledger.revision == answer["revision"], "assessment inventory differs")
+        rebuilt = ledger.review(answer["question"], **{k: data[k] for k in
+                                ("reviewer", "cites", "interpretation", "challenge", "experiment")})
         require(rebuilt == raw, "assessment differs from replay")
-        return data
+        return ledger, data
+
+    def verify(self, raw, *, expected):
+        return self._verified(raw, expected)[1]
+
+    def discuss(self, left, right, *, expected):
+        """Replay both assessments. Separate new evidence from a different selection rule."""
+        require(isinstance(expected, (list, tuple)) and len(expected) == 2, "supply both assessment pins")
+        first = self._verified(left, expected[0], historical=True)[1]
+        head, second = self._verified(right, expected[1], historical=True)
+        a, b = first["answer"], second["answer"]
+        require(a["schema"] == b["schema"] and a["question"]["kind"] == b["question"]["kind"],
+                "compare the same query type and observation kind")
+        start = a["through"]
+        require(start <= len(head), "put the earlier assessment first")
+        later = {}
+        for row in head.rows(start):
+            for target in dict.fromkeys(link[1] for link in row["links"]):
+                if head._slots[target] < start:
+                    later.setdefault(target, []).append(row["id"])
+        for review, digest in zip((first, second), expected):
+            del review["schema"]
+            review["sha256"] = digest
+            review["sources"] = {p["observation"]: p["path"][-1]["source"] for p in review.pop("paths")}
+        # If both dimensions moved, isolate the effect of changing the question
+        # by also running the old one at the exact head of the second review.
+        extended = start < len(head)
+        changed = encode(a["question"]) != encode(b["question"])
+        replay = head._answer(a["question"]) if extended and changed else None
+        return dict(schema="itl-discussion/v1",
+                    query_change=head._changes(replay or a, b) if changed or not extended else None,
+                    evidence_change=head._changes(a, replay or b) if extended else None,
+                    appended=head._ids[start:], later=later, reviews=[first, second], replay=replay)
+
+    def _changes(self, before, after):
+        """Track category membership by observation ID, including all ambiguous pairs."""
+        # One byte per observation per answer. The full answers retain the gap
+        # reasons, case keys, sides and values for readers to inspect.
+        outside, excluded, unavailable, selected, different = range(5)
+
+        def membership(answer):
+            labels = bytearray(len(self))
+            for key in answer["excluded"]:
+                labels[self._slots[key]] = excluded
+            for key in answer["unknown"]:
+                labels[self._slots[key]] = unavailable
+            if answer["schema"] == "itl-selection/v1":
+                for key in answer["matches"]:
+                    labels[self._slots[key]] = selected
+            else:
+                for status, label in (("unresolved", unavailable), ("same", selected), ("changed", different)):
+                    for pair in answer[status]:
+                        for side in ("left", "right"):
+                            for record in pair[side]:
+                                labels[self._slots[record["id"]]] = label
+            return labels
+
+        old, new = membership(before), membership(after)
+        groups = dict(same=[], added=[], left=[], changed=[], unavailable=[], new=[])
+        for key, previous, current in zip(self._ids, old, new):
+            if current == outside:
+                continue
+            if previous == outside:
+                groups["new"].append(key)
+            elif previous == unavailable or current == unavailable:
+                groups["unavailable"].append(key)
+            elif previous == current:
+                groups["same"].append(key)
+            elif previous == excluded:
+                groups["added"].append(key)
+            elif current == excluded:
+                groups["left"].append(key)
+            else:
+                groups["changed"].append(key)
+        return groups
 
     def advice(self, raw, *, expected):
         data = self.verify(raw, expected=expected)
@@ -348,9 +447,8 @@ class Native:
         require(line, "native lineage index closed")
         return decode(line)
 
-    def plan(self, edits, *, hold=()):
+    def _query(self, edits, hold):
         ledger = self.ledger
-        edits, hold = list(edits), list(hold)
         require(edits and len(set(edits + hold)) == len(edits + hold), "expected disjoint unique inputs")
         while self.through < len(ledger):
             batch = []
@@ -361,8 +459,29 @@ class Native:
                     break
             require(self._send(dict(append=batch)) == dict(head=self.through + len(batch)), "wrong native head")
             self.through += len(batch)
-        response = self._send(dict(plan=dict(head=self.through, edits=[ledger._slots[k] for k in edits],
-                                             hold=[ledger._slots[k] for k in hold])))
+        return dict(head=self.through, edits=[ledger._slots[k] for k in edits],
+                    hold=[ledger._slots[k] for k in hold])
+
+    def explain(self, edits, target, *, hold=()):
+        """One shortest dependency path within a refresh plan, including field evidence."""
+        ledger = self.ledger
+        edits, hold = list(edits), list(hold)
+        query = self._query(edits, hold)
+        query["target"] = ledger._slots[target]
+        path = self._send(dict(explain=query))["path"]
+        steps = []
+        for pos in path:
+            key = ledger._ids[pos]
+            row = ledger[key]
+            via = [link for link in row["links"] if steps and link[1] == steps[-1]["id"]
+                   and link[0] in DEPENDENCIES]
+            steps.append(dict(id=key, mode=row["mode"], source=row["source"], via=via))
+        return dict(revision=ledger.revision, edits=edits, hold=hold, target=target, path=steps)
+
+    def plan(self, edits, *, hold=()):
+        ledger = self.ledger
+        edits, hold = list(edits), list(hold)
+        response = self._send(dict(plan=self._query(edits, hold)))
         return dict(revision=ledger.revision, edits=edits, hold=hold,
                     refresh=[ledger._ids[i] for i in response["refresh"]],
                     stops={ledger._ids[i]: mode for i, mode in response["stops"]},
@@ -380,15 +499,20 @@ def main():
     group.add_argument("--pairs", metavar="JSON", help="match two conditions on explicit case fields")
     group.add_argument("--search", nargs=4, metavar=("KIND", "FIELD", "OP", "JSON"))
     group.add_argument("--edit", nargs="+", metavar="ID")
+    group.add_argument("--review", nargs=2, metavar=("DRAFT", "OUTPUT"),
+                       help="answer a JSON review draft and write a new pinned assessment")
     group.add_argument("--verify", nargs=2, metavar=("ASSESSMENT", "SHA256"))
+    group.add_argument("--discuss", nargs=4, metavar=("FIRST", "SHA256", "SECOND", "SHA256"),
+                       help="compare two assessments, earlier inventory first")
     group.add_argument("--show", metavar="ID")
+    parser.add_argument("--explain", metavar="TARGET", help="one shortest refresh path from --edit")
     parser.add_argument("--hold", nargs="+", default=[])
     parser.add_argument("--offline", type=Path, help="journal snapshot for --local")
     parser.add_argument("--at", help="journal revision for --local")
     parser.add_argument("--binary", default="itl")
     args = parser.parse_args()
-    if args.hold and not args.edit or (args.offline or args.at) and not args.local:
-        parser.error("--hold needs --edit, --at and --offline need --local")
+    if (args.hold or args.explain is not None) and not args.edit or (args.offline or args.at) and not args.local:
+        parser.error("--hold and --explain need --edit, --at and --offline need --local")
     if args.local:
         ledger = Ledger.local(args.offline, at=args.at, binary=args.binary)
         with open(args.history, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
@@ -410,10 +534,23 @@ def main():
         result = ledger.search(kind, field, op, decode(raw)).answer()
     elif args.edit:
         with ledger.native(args.binary) as index:
-            result = index.plan(args.edit, hold=args.hold)
+            if args.explain is not None:
+                result = index.explain(args.edit, args.explain, hold=args.hold)
+            else:
+                result = index.plan(args.edit, hold=args.hold)
+    elif args.review:
+        draft, output = args.review
+        raw = ledger.review(**decode(Path(draft).read_bytes()))
+        with open(output, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
+            stream.write(raw)
+        print(pin(raw))
+        return
     elif args.verify:
         path, expected = args.verify
         result = ledger.verify(Path(path).read_bytes(), expected=expected)
+    elif args.discuss:
+        left, left_pin, right, right_pin = args.discuss
+        result = ledger.discuss(Path(left).read_bytes(), Path(right).read_bytes(), expected=[left_pin, right_pin])
     else:
         result = ledger[args.show]
     print(json.dumps(result, indent=2))
