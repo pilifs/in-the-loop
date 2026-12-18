@@ -1,5 +1,6 @@
 # Pelican Swarm Benchmark
 
+[Give the writing crew a check and follow their response](clinic.md) ·
 [Reopen a worker debate and reverse the ballot](council.md) ·
 [Follow a story through six rounds of debate](rooms.md) ·
 [Check which rule reached a new edition](edition.md) ·

@@ -79,6 +79,10 @@ and can clarify a vote to extend discussion. The [verifier](loops/pelican-swarm-
 binds both runs and checks identical control inputs. The [reader](loops/pelican-swarm-benchmark/council_review.py)
 keeps the earlier ledger intact and the [policy replay](loops/pelican-swarm-benchmark/council_policy.py)
 identifies the first elections that need new votes.
+The [revision clinic](loops/pelican-swarm-benchmark/clinic.md) reopens the forward vote and
+delivers version-specific checks during worker debate. The [verifier](loops/pelican-swarm-benchmark/clinic_check.py)
+recomputes each report and checks its position in the client input. The [reader](loops/pelican-swarm-benchmark/clinic_review.py)
+replays the three schedules and separates reports sent to workers from tests used for routing.
 The offline [studio rehearsal](loops/pelican-swarm-benchmark/dialogue.py) records stochastic draft
 exchanges and replays alternative ballot rules on fixed replies. It retains first occurrences and
 group counts so `--ballots` can check eight settings in a pinned report without the full graph.

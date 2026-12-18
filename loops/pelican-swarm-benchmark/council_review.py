@@ -55,6 +55,11 @@ def extract(review, parent):
 
 
 def decode_rows(raw, parent):
+    h, data, p, table = reconstruct(raw, parent)
+    return project(h,data,p,table,pin(raw))
+
+
+def reconstruct(raw, parent):
     lines = raw.decode("ascii").split("\n")
     version, seed, prior = lines[0].split(",")
     require(version=="council/v1" and lines[1]==HEADER and lines[-1]=="", "invalid council table")
@@ -82,7 +87,7 @@ def decode_rows(raw, parent):
     p = council.Council(agents,original,int(seed),batch)
     p.play()
     require(list(table)==list(p.posts),"unexpected, missing or reordered council turn")
-    return project(h,data,p,table,pin(raw))
+    return h, data, p, table
 
 
 def project(h, original, p, table, digest):
