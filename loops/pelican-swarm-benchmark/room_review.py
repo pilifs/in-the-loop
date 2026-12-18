@@ -15,7 +15,7 @@ MANUSCRIPTS = ("draft", "edit1", *rooms.ARMS, "edit3", "edit4", "edit5", "edit6"
 MODELS = {model: name for pair,names in zip(rooms.studio.providers.PROFILES["mixed"],
           (("Astra","Fable"),("Sol","Sonnet"),("Terra","Hydrogen"),("Haiku","Luna")))
           for (_,model),name in zip(pair,names)}
-HEADER = "id,attempts,vote,beats,open,middle,close,earlier,reused,within,changed,challenger,defender,both"
+HEADER = "id,attempts,vote,beats,open,middle,close,earlier,reused,within,changed,challenger,defender,both,edits"
 
 
 def words(text):
@@ -64,6 +64,12 @@ def movement(plan, key):
     return changed,len(critic-defense),len(defense-critic),len(critic & defense)
 
 
+def identities(values):
+    """Label exact choice strings by first occurrence in the anonymous ballot."""
+    seen = {}
+    return "".join(str(seen.setdefault(value,len(seen)+1)) for value in values)
+
+
 def extract(review):
     """After checking the original attempts, release only bounded fields and counts."""
     p = review.plan
@@ -84,6 +90,7 @@ def extract(review):
         else:
             cells.extend(["-"]*3)
         cells.extend(movement(p,key) if post.turn.stage in MANUSCRIPTS[1:] else ["-"]*4)
+        cells.append(identities(a.value for a in post.turn.parents) if post.turn.stage=="blind" else "-")
         rows.append(",".join(map(str,cells)))
     return ("\n".join(rows)+"\n").encode("ascii")
 
@@ -107,7 +114,7 @@ def decode_rows(raw):
     table = {}
     for line,s in enumerate(lines[2:-1],3):
         fields = s.split(",")
-        require(len(fields)==14 and fields[0] not in table and fields[1] in ("1","2","3"),
+        require(len(fields)==15 and fields[0] not in table and fields[1] in ("1","2","3"),
                 "malformed or repeated post")
         table[fields[0]] = (line,fields[1:])
     def batch(turns):
@@ -137,6 +144,7 @@ def project(p, table, digest):
                           selected=i in p.finalists, events=[]))
     for key,post in p.posts.items():
         line,(attempts,code,*counts) = table[key]
+        shape = counts.pop()
         source = f"posts.csv:{line}#{digest}"
         agent,stage = post.turn.agent, post.turn.stage
         fields = [a.field for a in post.turn.parents]
@@ -200,6 +208,18 @@ def project(p, table, digest):
                              for k in (before,*post.parents[-2:]))
         else:
             require(counts[7:]==["-"]*4,"unexpected revision counts")
+        if stage=="blind":
+            require(shape in ("111","112","121","122","123"), "invalid ballot identities")
+            for j,a in enumerate(post.parents):
+                for m in range(j):
+                    if shape[m]==shape[j]:
+                        require(events[a]["check"]==events[post.parents[m]]["check"],
+                                "identical edits have different checks")
+            facts.update(identities=shape,distinct=len(set(shape)))
+            event.update(identities=shape,distinct=len(set(shape)))
+            cited.extend(("uses","post/"+k,"compare choice text only") for k in post.parents)
+        else:
+            require(shape=="-", "unexpected ballot identities")
         h.add(key,"manuscript" if stage in MANUSCRIPTS else "decision", source,
               mode="derived",facts=facts,links=cited)
     return h, dict(revision=h.revision,seed=p.seed,cases=cases,events=events)

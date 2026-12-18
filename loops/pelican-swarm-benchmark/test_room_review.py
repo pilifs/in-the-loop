@@ -104,3 +104,16 @@ class Reader(unittest.TestCase):
         self.assertEqual(h[k]["facts"]["previous"],old)
         self.assertEqual(data["events"][k]["check"]["changed"],1)
         self.assertEqual(data["events"][k]["check"]["both"],1)
+
+    def test_three_identical_texts_cannot_count_as_three_different_stories(self):
+        _,review = self.fixture()
+        raw = view.extract(review)
+        h,data = view.decode_rows(raw)
+        self.assertEqual(h["blind-0"]["facts"]["distinct"],1)
+        self.assertEqual(data["events"]["blind-0"]["identities"],"111")
+        self.assertEqual(view.identities(["A","B","A"]),"121")
+        self.assertEqual(view.identities(["A","a","a "]),"123")
+        for bad in (raw.replace(b",111\n",b",211\n"),
+                    raw.replace(b"full-0,1,-,1,0,0,0,",b"full-0,1,-,1,1,0,1,")):
+            with self.assertRaises(ValueError):
+                view.decode_rows(bad)

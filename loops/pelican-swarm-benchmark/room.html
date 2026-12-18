@@ -259,6 +259,8 @@ dialog label{display:block;margin:12px 0}
         <option value="retained">Earlier wording in Short</option>
         <option value="break">Only across spreads in Short</option>
         <option value="reverse">Blind pick lost a first repair</option>
+        <option value="identical">All three edits identical</option>
+        <option value="distinct">Three different edits</option>
         <option value="missed">Worker chose a miss over a pass</option>
         <option value="unknown">Unreadable worker pick</option>
         <option value="continued">SEND in round three, then more debate</option>
@@ -463,6 +465,8 @@ function matches(c){
     case "retained":return manuscript(c,"short").check.returned;
     case "break":return manuscript(c,"short").check.returned&&manuscript(c,"short").check.within===0;
     case "reverse":return c.pick!=="?" && !check(c,"draft") && check(c,"edit1") && !first;
+    case "identical":return manuscript(c,"blind").distinct===1;
+    case "distinct":return manuscript(c,"blind").distinct===3;
     case "missed":return c.pick!=="?" && !first && Object.keys(arms).some(k=>check(c,k));
     case "unknown":return c.pick==="?";
     case "continued":return manuscript(c,"vote3")?.code==="SEND";
@@ -717,6 +721,13 @@ function select(id,move=true){
   }
   say("reading","");
   const reading=el("reading");
+  if(e.stage==="blind"){
+    const summary=add(reading,"p");
+    add(summary,"strong",e.distinct+" distinct "+(e.distinct===1?"story":"stories")+" on the ballot");
+    add(summary,"br");
+    add(summary,"small","In ballot order · "+Array.from(e.identities,n=>"Text "+n).join(" / ")+
+      ". Matching numbers mean identical wording, including punctuation and spaces. Reasons were hidden.");
+  }
   if(e.check?.previous){
     const {previous,changed,challenger,defender,both}=e.check;
     const part=add(reading,"p");

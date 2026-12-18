@@ -47,6 +47,16 @@ counts once in its own column. The earlier wording check asks a separate questio
 about the first debate, including potential matches across a spread boundary.
 Neither calculation settles who originated an idea.
 
+## Did the worker actually have three alternatives?
+
+Select **All three edits identical** and open the blind vote. The worker sees the
+three story strings without reasons. Each different string gets a number in order
+of appearance. For example, 121 means the first and last were identical even if
+the authors gave different reasons. Spaces, capitalization and punctuation matter
+for this check. Compare with **Three different edits** before interpreting a
+choice as a preference. A tie in wording can coexist with three distinct sources.
+The receipt keeps each occurrence.
+
 ## Replay a policy
 
 Open **Replay a policy**. Choose whether to stop at a passing first draft, what
