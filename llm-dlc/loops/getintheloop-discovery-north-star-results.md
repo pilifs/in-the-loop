@@ -3,6 +3,248 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Would it help to let the writer open the dispute?
+
+**Keep the arguments available. Test the reader before paying for a
+separate lookup on every rewrite.** In the first round Link earned
+15 more YES votes than Memo on the 137 stories with four clear readings.
+Ten of those 15 came from stories whose authors declined the link.
+On those stories both edits started from identical inputs.
+
+### Look at a single reversal
+
+```sh
+study=loops/pelican-swarm-benchmark/hearing-study
+python3 "$study/review.py" --story 86 --out "$HOME/pelican-hearing"
+python3 "$study/challenge.py"
+```
+
+Open **hearing.html** and search for **0086**. The author skipped the
+original dispute. Link returned the starting manuscript exactly. The
+reader got the same objection and the same story in two fresh calls
+and replied NO on the original and YES on Link. Neither call retried.
+The family reading ballot advanced Memo, which missed the closing word.
+On **0189** the identical readings went from YES to NO. Use **Same
+reader input, split grades** to find more cases, including rounds with
+unclear judgments on other versions. The [guide](../../loops/pelican-swarm-benchmark/hearing.md)
+shows how to send a question and replay two assessments with their
+citations and exclusions.
+
+Across 507 debates there were 766 pairs of anonymous readings with
+identical initial bytes. Of these 535 pairs agreed, 114 disagreed and
+117 had at least one unclear answer. No call in these pairs retried.
+The pairs overlap. Of 171 stories with a repeated reading, 57 had at
+least one clear reversal. These records rule out a change in the
+prepared question or text for those pairs. Provider state, caching,
+sampling and what the model actually received are unobserved.
+
+### What the writers saw
+
+The [plan](../../loops/pelican-swarm-benchmark/hearing-study/plan.md)
+reopened the 200 crews just before the previous board's matches. Ten
+rooms had started with 100 complete stories each. The 100 earlier election
+winners and 100 sampled rivals kept their writer, critic, defender,
+mediator, reader and discussion. Previous matches and senior advice
+stayed outside the branch. The other 800 stories remain inspectable.
+
+A new challenge, defense and memo preceded each lookup. Every author
+received the memo, current story and a check of that version. **Push**
+added both original arguments. **Memo** left them out. **Link** added
+them only on OPEN. The request controlled dispatch. Its wording first
+entered the discussion *after* the ballot. All three edits ran in
+shuffled order. Each was asked for twelve connected scenes, aiming for
+7–10 words each, with a 180-word allowance including explanations.
+Median story lengths were 96, 96 and 94 word tokens for Memo, Link and
+Push across 1,521 responses. The starting stories in round one had a
+median of 41 words.
+
+Each reader saw the objection and one anonymous manuscript in each
+of four fresh calls. The separate family ballot got the three revised
+texts in random order. The crew saw the ballot, the judgment on the
+winning edit and a fresh literal check before responding. Later
+rounds followed earlier votes and focused on different issues.
+
+| Selection | Debates | Four clear | Start YES | Memo YES | Link YES | Push YES | Same input as Link, other call YES |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| First | 200 | 137 | 56 | 68 | 83 | 70 | 72 |
+| First, OPEN | 61 | 42 | 16 | 18 | 23 | 22 | 22 |
+| First, SKIP | 139 | 95 | 40 | 50 | 60 | 48 | 50 |
+| Second | 200 | 154 | 64 | 73 | 76 | 80 | 72 |
+| Third | 67 | 51 | 16 | 24 | 24 | 26 | 26 |
+| Fourth | 40 | 27 | 13 | 12 | 13 | 12 | 13 |
+| All | 507 | 369 | 149 | 177 | 196 | 188 | 183 |
+| No rewrite or rating retries | 485 | 352 | 139 | 165 | 186 | 180 | 173 |
+
+The last column uses the recorded Push judgment on OPEN and Memo
+otherwise. The [first reviewer](../../loops/pelican-swarm-benchmark/hearing-study/investigator.json)
+found four OPEN stories including **0491** where only the two edits
+supplied both arguments earned YES. **0544** reversed that pattern.
+All four versions passed the literal rule on both stories.
+The [second reviewer](../../loops/pelican-swarm-benchmark/hearing-study/independent.json)
+examined SKIPs. Among the 95 fully rated ones, Link beat its identical
+start 19 times and lost nine. None of those 28 had a rewrite or
+judgment retry. The second review used an early projection. The
+completed ledger reproduced every first-round request, vote, edit
+measurement and grade in it.
+
+Every one of the 188 OPEN requests came from a Luna seat. The first
+round had 126 Luna authors and 74 Haiku. Of the 32 starting texts with
+a word-rule miss, 24 had an OPEN request. The groups differ before
+treatment. Across the whole run the initial Link inputs saved 132,928
+bytes against Push. Preparing the lookup itself took 1,568,882 bytes.
+This is a cost in client inputs, with no estimate of provider savings.
+The next test should repeat independent readings of a fixed text,
+then randomize access within model, request and starting check. Compare
+several readers on each revision. No default or release policy changed.
+
+### What reached a supervisor?
+
+The workers debated twice before either side could demand more. After
+round two, 67 continued, 15 returned two DONE votes and 118 stopped
+with an unclear vote. Of the 67, 40 reached the fourth round. At the cap
+26 still wanted more debate. A worker then compared each pair of
+surviving stories. Of 100 finalists, 43 had lost the earlier election.
+Supervisors questioned 84 authors and 16 mediators. They advised YES
+on 37 stories, including one literal miss. Seven stories lost a passing
+check and 12 repaired a miss between the opening and final versions
+across all 200 crews. The word test ignores story quality. Of 631
+edits that changed the targeted position, 277 got NO on the objection,
+306 YES and 48 unclear grades.
+
+* Both executives independently recommended **0274**, a sampled rival.
+  The author opened the arguments twice. Only Push changed the text
+  in round one and it alone received YES. All three second edits
+  reproduced the winning text. Two workers voted DONE. The second
+  ballot advanced Memo despite a NO on that round's objection. The
+  supervisor questioned the author and advised YES.
+* **0926**, the last board's joint recommendation, still had *ring*
+  only in the middle. All four first readings got YES. None of nine
+  new revisions over three debates passed the literal rule. Two
+  unclear replies ended discussion. The supervisor questioned the
+  mediator and advised NO. Panel and executive advice has no publication
+  authority.
+
+### What if the worker rules changed?
+
+[Replay](../../loops/pelican-swarm-benchmark/hearing_policy.py) keeps
+asking the author, varies what Link receives, then changes the extension
+votes and cap. A new Link call stops that path even when Memo or Push
+already had the same input. Consensus requires two explicit DONE votes
+to stop early. The first missing reply can be a new challenge. Shortened
+discussions can require a new worker ballot between rivals.
+
+| Access, extension, cap | Known finals | Pass | New edits | New debates | New ballots | Reusable ballots |
+|---|---:|---:|---:|---:|---:|---:|
+| Optional, either, 4 | 200 | 173 | 0 | 0 | 0 | 100 |
+| Optional, both, 4 | 200 | 173 | 0 | 0 | 54 | 46 |
+| Optional, consensus, 4 | 58 | 46 | 0 | 142 | 0 | 9 |
+| Always, both, 3 | 34 | 21 | 166 | 0 | 1 | 0 |
+| Never, consensus, 3 | 37 | 37 | 109 | 54 | 3 | 1 |
+
+The last line shows how a rule can look perfect on a reduced sample.
+All 37 known finals passed. The policy left 163 outcomes unknown. On 0274 alone it would require
+a fresh Link reply right at the first lookup.
+
+### Separate routing from what the writer got
+
+Run with the matching release binary on PATH.
+
+```sh
+python3 "$study/routes.py"
+python3 "$study/scale.py"
+```
+
+The [native query](../../engine/python/inference.md#which-paths-depend-on-a-particular-label)
+can exclude dependencies by their exact evidence label at every hop.
+All 507 Link posts had two routes to the memo, one through the author's
+request and one direct. Excluding `dispatch control` removed precisely
+the first route. Among 1,521 prepared edits, all had a path to the
+objection via the memo. Only the 507 Push and 188 opened Link prompts
+had a path around the memo as well. Neither fact establishes influence.
+
+I also used `itl run` to export the earlier Pool history, count it,
+then copy the count twice. The second copy added `--uses` on the
+original export. The wrapper reported the changed context. Files matched.
+Excluding `declared context` removed the second copy's extra route
+while retaining both paths through the count. Installed client inventory
+`0fca8b1d8099c52d558effc87e631de10498f5fc36a28beeb62a1fddfbc7be50`.
+
+On the [Java record](../../loops/java-formal-verification/pool-status.md),
+eight of 66 decisions still reached the plan through status when the
+direct registration link was excluded. For 0-1 the first hop changed
+to the job that produced the diagnostic. Also excluding the source
+field removed all eight such paths. The second agent found a changed
+observation under identical inputs in 0-3 and a changed parent
+recommendation under identical inputs in 2-4. Of 36 intended lookups,
+14 remain incomplete. No proof was retried. The first blocker remains
+the malformed Luna lookup on 0-5. Retry only with independent evidence
+of reliable bounded choices within 45 seconds under the intended load.
+
+### Measurement and reproduction
+
+* Tested engine and scheduler `d8404a807ccf`. The driver and pre-run
+  plan matched SHA-256
+  `9a0c16ace76f2e9d1c0679be9187b632a4920f422c4584b2ae603d291cc0f713`
+  and `1e164718ea6881a0416ea40f5d0392d42c38bd236340b24d225cf021c843d22f`.
+  The live launch read the preceding board verifier from `d98452391b12`.
+  Its subsequently factored continuation checks reproduced the same
+  parent inventory. The [private verifier](../../loops/pelican-swarm-benchmark/hearing_check.py)
+  in study revision `762b9f65f3a7` checks identical reader inputs too and releases
+  already verified renderings.
+* Seed 851032. All 1,000 logical agents returned answers. One Astra
+  and one Fable, four Sol and four Sonnet, 20 Terra and 20 Hydrogen,
+  475 Haiku and 475 Luna. Clients were Codex 0.179.0, Claude Code
+  2.1.348 and agy 1.6.0 at low effort. Only the Claude client reported
+  model identities and prices, $6.72 on 3,492 attempts. Total cost unknown.
+* 1,031.25 seconds, 20 CPU quota, 32 GiB cgroup cap, swap disabled.
+  Sampled high water mark 11,857,391,616 bytes. Peak summed process
+  RSS 47,296,270,336 bytes counts shared pages repeatedly. The run left
+  headroom. Peak 288 concurrent clients. First response in 4.45 seconds,
+  first three revisions in 109.42 and first set of four readings in 217.84
+  from the first call. These clients start fresh with explicit inputs.
+  Across the five linked histories a worker contributed up to 104 times.
+  One request carried 126 inputs.
+* 7,564 posts, 7,591 attempts, 229,932 input and retry links. All
+  21 timeouts and six malformed responses recovered within the retry
+  allowance. Private completion lock SHA-256
+  `70816b683c7c4f6d3cab2d5404507956f2f4c7b4b024ebcd333b5c3cba978a84`.
+  Rechecking 44,052 attempts across the five sessions took 21.47 seconds.
+  Withholding the first lookup input stopped the check after 600 new
+  attempts. Restoring access reproduced the portable table and private
+  inventory `3a22bb3b09639393744c622bb41dd64f4027b2fa2ec10e3c3168c9496019e5ae`
+  with 223,037 observations, 1,074,672 links, 269,003,037 bytes.
+* The [new table](../../loops/pelican-swarm-benchmark/hearing-study/hearing.csv)
+  occupies 329,378 bytes, SHA-256
+  `808a0d3ef2afa26ce33d1b2f89f608886a99a7bab9d777735220ce0323de79aa`.
+  Public inventory `266016a4cdce53e8f0eac6432229e988f3c48dbe6fef45f3fa9a104d742d3241`
+  has 125,231 observations and 969,542 links, 87,590,774 bytes. Both
+  inventories preserve the previous board history byte for byte as a
+  prefix. Original words, arguments and client responses remain private.
+  Public inspection trusts the observer's counts and identity checks.
+* Public reconstruction with two reviews, policy grid and page took
+  5.72 seconds. A clean extraction reproduced both selections, page,
+  calculations and history offline. Chromium matched Python for 2,934
+  scopes with three comparisons each and exported a verifiable draft.
+  The [path check](../../loops/pelican-swarm-benchmark/hearing-study/routes.py)
+  took 1.24 seconds to index and answer, then 9.76 ms for 2,028 routes
+  or 8.52 ms with the filter. Adding the last rating and updating the
+  counts took 241 µs. Story 0938 stayed unresolved because its starting
+  grade was unclear. Incremental and full results matched at the same
+  revision and the previous answer stayed available.
+* [Scale check](../../loops/pelican-swarm-benchmark/hearing-study/scale.py)
+  on 16 offset copies of the same history, 2,003,696 observations and
+  15,512,672 dependencies. Loading with encoding took 8.30 seconds.
+  One million queries per condition in batches of 1,000 had median
+  batch times of 1.98 ms unfiltered and 1.95 ms filtered, p95 2.54
+  and 2.61 ms. This measures repeated graph queries. The live sample
+  remains 507 debates.
+* Both changed suites passed, 875 checks on the engine and scheduler
+  and 288 on the public study and updated verification. Cost lint passed.
+  The offline ZIP with its Python recheck was 6,554,214 bytes, SHA-256
+  `3fdcab64496ca6943750de4882c1215f33dcdb6f3145c36bb9a2dc3ba65d8a59`.
+  The five tables and reader in the checkout reproduce the work without
+  this local copy.
+
 ## What disappears when workers hand off a dispute?
 
 **Make the disagreement visible and let the author reopen the original
