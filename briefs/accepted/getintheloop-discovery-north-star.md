@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: getintheloop-discovery-north-star
-revision: 1
-definitionSha256: 8d99c60674dafde1b60af680efbc2653b131134cdf8a414c2301123e62eab2f1
-predecessor: null
+revision: 2
+definitionSha256: e01d3c27b7beb746ce0d81acec60d0fdc1199d1858bcd5f5aebf5b6eb034ca83
+predecessor: 8d99c60674dafde1b60af680efbc2653b131134cdf8a414c2301123e62eab2f1
 recordKind: runnable
 ---
 
@@ -110,21 +110,21 @@ Read `briefs/artifacts/getintheloop-discovery-north-star/README.md` from the rep
     "family": null,
     "intent": "product",
     "lineage": {
-      "kind": "commissioned"
+      "kind": "amendment"
     },
-    "predecessor": null,
+    "predecessor": "8d99c60674dafde1b60af680efbc2653b131134cdf8a414c2301123e62eab2f1",
     "queueName": "getintheloop-discovery-north-star",
-    "revision": 1
+    "revision": 2
   },
   "members": {},
   "prompts": {
     "domain": {
-      "continue": "Continue to build towards goals below.\n\nOur last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust demo of the pelican run has been built out that may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
+      "continue": "Continue to build towards goals below.\n\nOur last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust initial demo of the pelican swarm benchmark is built at `loops/pelican-swarm-benchmark/`, which may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
       "continueInline": true,
-      "first": "Our last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust demo of the pelican run has been built out that may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
+      "first": "Our last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust initial demo of the pelican swarm benchmark is built at `loops/pelican-swarm-benchmark/`, which may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
       "firstInline": true,
-      "inlineContinue": "Continue to build towards goals below.\n\nOur last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust demo of the pelican run has been built out that may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
-      "inlineFirst": "Our last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust demo of the pelican run has been built out that may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
+      "inlineContinue": "Continue to build towards goals below.\n\nOur last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust initial demo of the pelican swarm benchmark is built at `loops/pelican-swarm-benchmark/`, which may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
+      "inlineFirst": "Our last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust initial demo of the pelican swarm benchmark is built at `loops/pelican-swarm-benchmark/`, which may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
       "placeholders": [
         "brief"
       ],
@@ -240,11 +240,11 @@ Read `briefs/artifacts/getintheloop-discovery-north-star/README.md` from the rep
     "origins": {
       "aimsToUnblock": "built-in",
       "client": "review override",
-      "continue": "review override",
+      "continue": "amended",
       "cycles": "built-in",
       "earlySetup": "built-in",
       "effort": "review override",
-      "first": "review override",
+      "first": "amended",
       "generate": "front matter",
       "generateClient": "built-in",
       "generateCompactAt": "built-in",
@@ -337,8 +337,8 @@ Read `briefs/artifacts/getintheloop-discovery-north-star/README.md` from the rep
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `getintheloop-discovery-north-star` · **Revision:** `1` · **Record kind:** `runnable`
-- **Definition SHA-256:** `8d99c60674dafde1b60af680efbc2653b131134cdf8a414c2301123e62eab2f1`
+- **Brief ID:** `getintheloop-discovery-north-star` · **Revision:** `2` · **Record kind:** `runnable`
+- **Definition SHA-256:** `e01d3c27b7beb746ce0d81acec60d0fdc1199d1858bcd5f5aebf5b6eb034ca83` · **Predecessor:** `8d99c60674dafde1b60af680efbc2653b131134cdf8a414c2301123e62eab2f1`
 
 ### Runs and Results
 
@@ -360,6 +360,7 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-18T03:38:54Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Companion north star for getintheloop.org: make inference a core concept of the library, so agents and people can ask why a model acted as i… |
+| 2026-12-18T03:42:06Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, prompts.domain.continue, prompts.domain.first, prompts.domain.inlineContinue, prompts.domain.inlineFirst, settings.or… | The user revised the first and continue texts to point at the Pelican swarm benchmark's folder before the run starts. |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -371,6 +372,10 @@ Not yet executed.
     "ev-a12dc02f93d54c34": {
       "at": "2026-12-18T03:38:54Z",
       "kind": "created"
+    },
+    "ev-c625b00fcf341c66": {
+      "at": "2026-12-18T03:42:06Z",
+      "kind": "settings-change"
     }
   },
   "briefId": "getintheloop-discovery-north-star",
@@ -391,9 +396,67 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "Companion north star for getintheloop.org: make inference a core concept of the library, so agents and people can ask why a model acted as it did and investigate competing readings of a factory's history, with a much larger Pelican demo as the target; the user reviews on develop (no review phase)."
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "identity.lineage.kind",
+        "prompts.domain.continue",
+        "prompts.domain.first",
+        "prompts.domain.inlineContinue",
+        "prompts.domain.inlineFirst",
+        "settings.origins.continue",
+        "settings.origins.first"
+      ],
+      "at": "2026-12-18T03:42:06Z",
+      "changes": [
+        {
+          "after": "amendment",
+          "before": "commissioned",
+          "field": "identity.lineage.kind"
+        },
+        {
+          "after": "Continue to build towards goals below.\n\nOur last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust initial demo of the pelican swarm benchmark is built at `loops/pelican-swarm-benchmark/`, which may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
+          "before": "Continue to build towards goals below.\n\nOur last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust demo of the pelican run has been built out that may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
+          "field": "prompts.domain.continue"
+        },
+        {
+          "after": "Our last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust initial demo of the pelican swarm benchmark is built at `loops/pelican-swarm-benchmark/`, which may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
+          "before": "Our last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust demo of the pelican run has been built out that may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
+          "field": "prompts.domain.first"
+        },
+        {
+          "after": "Continue to build towards goals below.\n\nOur last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust initial demo of the pelican swarm benchmark is built at `loops/pelican-swarm-benchmark/`, which may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
+          "before": "Continue to build towards goals below.\n\nOur last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust demo of the pelican run has been built out that may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
+          "field": "prompts.domain.inlineContinue"
+        },
+        {
+          "after": "Our last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust initial demo of the pelican swarm benchmark is built at `loops/pelican-swarm-benchmark/`, which may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
+          "before": "Our last few runs have been very successful. The next one adds another core concept to the new library: inference. The {brief} and its companion documentation describe how this should be represented.\n\nThis is an incredibly powerful concept as most human users are completely missing the point of how inference can be optimized. It should be simple enough for a novice to get value from close to install time. Think, \"why did my model do something different today?\" It should be powerful enough for an advanced user to build complex domain representations on top of. Think, \"change three variables, replay this portion of the loop, then analyze results over millions of interactions.\" The ability to collaborate and ask questions is key.\n\nA robust demo of the pelican run has been built out that may help as groundwork. Your overall goal should be to run the pelican demo at 64GB RAM, with a much more complex inference setup (way longer sessions, way more interactions between agents, non-deterministic loops and decision points, etc.), and have this produce something that anyone can seamlessly analyze. Don't worry about the result so much as our ability to work with it. This core capability will allow us to produce a much better result later.\n\nAs before, implement in a way that produces a highly performant core, an opinionated and flexible common adapter layer, as well as extension points that allow the domain at hand to be modeled easily.",
+          "field": "prompts.domain.inlineFirst"
+        },
+        {
+          "after": "amended",
+          "before": "review override",
+          "field": "settings.origins.continue"
+        },
+        {
+          "after": "amended",
+          "before": "review override",
+          "field": "settings.origins.first"
+        }
+      ],
+      "eventId": "ev-c625b00fcf341c66",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "e01d3c27b7beb746ce0d81acec60d0fdc1199d1858bcd5f5aebf5b6eb034ca83",
+      "newRevision": 2,
+      "priorDefinitionSha256": "8d99c60674dafde1b60af680efbc2653b131134cdf8a414c2301123e62eab2f1",
+      "priorRevision": 1,
+      "reason": "The user revised the first and continue texts to point at the Pelican swarm benchmark's folder before the run starts."
     }
   ],
-  "definitionSha256": "8d99c60674dafde1b60af680efbc2653b131134cdf8a414c2301123e62eab2f1",
+  "definitionSha256": "e01d3c27b7beb746ce0d81acec60d0fdc1199d1858bcd5f5aebf5b6eb034ca83",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
