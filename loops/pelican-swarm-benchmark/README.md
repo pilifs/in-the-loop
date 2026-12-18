@@ -1,5 +1,14 @@
 # Pelican Swarm Benchmark
 
+[How did a tie hide eight reversed votes? Open the worker debate](witness.md) ·
+[Did the right total come from the right votes? Follow a peer challenge](recount.md) ·
+[Did the question change the vote? Open the two drafts and challenge a reader](duet.md) ·
+[What survives a handoff? Follow the disputed drafts and compare two routes to the author](crossing.md) ·
+[Should a defender vote independently? Compare three replies, rewind the debate and follow a rejected draft](quorum.md) ·
+[Who changed their vote? Compare the same memo with and without six reviews](caucus.md) ·
+[Should the mediator see the reasons? Compare two votes and ask about a pair of turns](charter.md) ·
+[Should a crew keep its draft? Follow the debate and challenge the vote](accord.md) ·
+[Should the crew open the reviews? Follow three readers across a repeated manuscript](petition.md) ·
 [Should writers see a reader’s verdict? Compare both debates](treaty.md) ·
 [Would the same worker vote differently? Replay a whole-book debate](exchange.md) ·
 [Follow a disputed edit, reopen its sources and compare clear votes](recall.md) ·

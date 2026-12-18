@@ -235,12 +235,21 @@ fn replace_an_observed_output_without_reusing_the_old_review() {
     };
     let setup = run(&["--output", "artifact", "--", "sh", "-c", "echo bytes > artifact"]);
     let test = run(&["--input", &setup, "artifact", "--", "test", "-s", "artifact"]);
+    let before_review = read(&repo, &["impact", "--head"]);
     let review = run(&["--uses", &setup, "--uses", &test, "--", "true"]);
     let other = run(&["--output", "artifact", "--", "sh", "-c", "printf 'bytes\\n' > artifact"]);
     fs::write(repo.join("artifact"), b"changed").unwrap();
     let gap = run(&["--input", &setup, "artifact", "--", "true"]);
     let dir = PathBuf::from(read(&repo, &["path"]).trim());
     let before = snapshot(&dir);
+    let paths = read(&repo, &["inference", "--bypass", &setup, &test, &review]);
+    assert!(!itl(&repo, &["inference", "--bypass", &setup, &test, &review, "--at", before_review.trim()])
+        .output().unwrap().status.success());
+    assert!(paths.contains(&format!("→ file → {test}\n  → context → {review}")), "{paths}");
+    assert!(paths.contains(&format!("Around handoff {test}\n  {setup}\n  → context → {review}")));
+    let blocked = read(&repo, &["inference", "--bypass", &setup, &test, &gap]);
+    assert_eq!(blocked.matches("No recorded path").count(), 2);
+    assert!(blocked.contains("Capture gaps in this journal · 1"), "{blocked}");
     let query = |args: &[&str]| {
         let mut cmd = command(tmp.path(), env!("CARGO_BIN_EXE_itl"));
         let data = good(cmd.env("PATH", "").args(["impact", "--offline"]).arg(&dir)
@@ -1048,12 +1057,51 @@ fn demo_replays_every_stage_outside_a_project_without_a_search_path() {
         let projection: Value = serde_json::from_str(&exported).unwrap();
         assert_eq!(projection["revision"], at);
         assert_eq!(projection["records"].as_array().unwrap().len(), 10 + index);
+        let uses = good(invoke(&dir, &["inference", "--offline", "history", "--at", at, "--source", &id(3)]));
+        assert!(uses.contains(at) && uses.contains(&format!(
+            "4 direct uses in 4 attempts · {} later attempts · 0 capture gaps", 7 + index)), "{uses}");
+        assert!(uses.contains(&format!("{} · position 2 · file", id(4))));
+        assert!(uses.contains(&format!("{} · position 1 · context", id(10))));
+        assert!(!uses.contains(&id(7)));
+        let paths = good(invoke(&dir, &["inference", "--offline", "history", "--at", at,
+                                        "--bypass", &id(1), &id(3), &id(4)]));
+        assert!(paths.contains(at) && paths.contains("Provider delivery and influence remain unknown"));
+        assert!(paths.contains(&format!("Through handoff {}\n  {}\n  → file → {}\n  → file → {}",
+                                        id(3), id(1), id(3), id(4))), "{paths}");
+        assert!(paths.contains(&format!("Around handoff {}\n  {}\n  → file → {}\n  → conversation → {}",
+                                        id(3), id(1), id(2), id(4))), "{paths}");
+        if index == 0 {
+            let empty = good(invoke(&dir, &["inference", "--source", &id(10), "--offline", "history", "--at", at]));
+            assert!(empty.contains("No later attempts"));
+            let (one, two, three) = (id(1), id(2), id(3));
+            for tail in [vec!["--json"], vec!["--source", &one], vec![one.as_str(), &two]] {
+                let mut args = vec!["inference", "--offline", "history", "--source", &three];
+                args.extend(tail);
+                assert!(!invoke(&dir, &args).status.success());
+            }
+            assert!(!invoke(&dir, &["inference", "--offline", "history", "--source", &id(99)]).status.success());
+            for tail in [vec!["--json"], vec!["--source", &one], vec![one.as_str(), &two],
+                         vec!["--bypass", &one, &two, &three]] {
+                let mut args = vec!["inference", "--offline", "history", "--bypass", &one, &two, &three];
+                args.extend(tail);
+                assert!(!invoke(&dir, &args).status.success());
+            }
+            for target in [&one, &id(99)] {
+                assert!(!invoke(&dir, &["inference", "--offline", "history", "--bypass",
+                                        &one, &two, target]).status.success());
+            }
+        }
         let report = good(invoke(&dir, &["inference", "--offline", "history", "--at", at]));
         assert!(report.contains("provider request") && report.contains("Declared file producers"));
         if index == 2 {
             assert!(report.contains("First only · 0\n  Second only · 1"));
             assert!(report.contains(&format!("different routes · {}", id(1))));
+            assert!(report.contains(&format!("--bypass {} {} {}", id(1),
+                projection["records"][10]["id"].as_str().unwrap(), projection["records"][11]["id"].as_str().unwrap())));
             let roles = good(invoke(&dir, &["inference", "--offline", "history", &id(6), &id(10)]));
+            assert!(roles.contains("First difference in declared inputs · position"), "{roles}");
+            let same = good(invoke(&dir, &["inference", "--offline", "history", &id(6), &id(6)]));
+            assert!(same.contains("Declared input order and roles match."), "{same}");
             assert!(roles.contains(&format!("different routes · {}\n  First · file\n  Second · context", id(3))),
                     "{roles}");
             assert!(report.contains(&format!("Both · 1 · latest {}", id(1))));

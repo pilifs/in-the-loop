@@ -1163,6 +1163,17 @@ fn bypass_agrees_with_individual_handoffs_across_shared_paths_and_cuts() {
             }
         }
         assert_eq!(index.bypass(9, &triples, hold).unwrap(), expected);
+        let paths = index.bypass_witnesses(9, &triples, hold, &[]).unwrap();
+        assert_eq!(paths.len(), expected.len());
+        for (((through, around), found), (s, h, t)) in paths.iter().zip(expected).zip(triples) {
+            assert_eq!((!through.ids.is_empty(), !around.ids.is_empty()), found);
+            for (path, crossed) in [(through, true), (around, false)] {
+                if path.ids.is_empty() { continue; }
+                assert_eq!((path.ids[0], path.ids.last()), (s, Some(&t)));
+                assert_eq!(path.ids.contains(&h), crossed);
+                assert_eq!(path.labels, vec![0; path.ids.len()-1]);
+            }
+        }
     }
     for hold in [&[1][..], &[3], &[6], &[4, 4], &[9]] {
         assert!(index.bypass(9, &[(0, 3, 6)], hold).is_err());
@@ -1172,6 +1183,138 @@ fn bypass_agrees_with_individual_handoffs_across_shared_paths_and_cuts() {
     }
     assert!(index.bypass(10, &sample, &[]).is_err());
     assert!(index.bypass(9, &[], &[]).is_err());
+}
+
+#[test]
+fn handoffs_partition_requested_sources_and_match_explicit_triples() {
+    use itl_engine::inference::{Boundary::*, HandoffCounts, Lineage, SourceCount};
+    let mut index = Lineage::default();
+    index.append(External, &[]).unwrap();
+    index.append(Gap, &[0]).unwrap();
+    index.append(Opaque, &[0]).unwrap();
+    index.append(External, &[]).unwrap();
+    index.append_labeled(Derived, &[0, 1, 3], &[10, 11, 13]).unwrap();
+    index.append_labeled(External, &[4, 0, 2, 2], &[54, 50, 52, 53]).unwrap();
+    index.append(External, &[4]).unwrap();
+    let sources = [6, 3, 0, 2, 1];
+    let pairs = [(4, 5), (5, 4), (4, 5)];
+    let before = index.handoffs(7, &[6, 3, 0, 2, 1, 3], &pairs, &[]).unwrap();
+    assert_eq!(before[0], HandoffCounts {
+        through_only: SourceCount { count: 2, example: Some(3) },
+        bypass_only: SourceCount { count: 1, example: Some(2) },
+        both: SourceCount { count: 1, example: Some(0) },
+        neither: SourceCount { count: 1, example: Some(6) },
+    });
+    assert_eq!(before[0], before[2]);
+    assert_eq!(index.handoffs(7, &[3, 0], &[(4, 2)], &[]).unwrap()[0].neither.count, 2);
+    for hold in [&[][..], &[0], &[3]] {
+        for labels in [&[][..], &[50], &[54, 52], &[10, 13, 52, 53]] {
+            let rows = index.handoffs_excluding(7, &sources, &pairs, hold, labels).unwrap();
+            for ((h, t), row) in pairs.into_iter().zip(rows) {
+                let triples = sources.map(|s| (s, h, t));
+                let flags = index.bypass_excluding(7, &triples, hold, labels).unwrap();
+                let group = |both| {
+                    let ids: Vec<_> = sources.iter().copied().zip(&flags)
+                        .filter_map(|(s, &p)| (p == both).then_some(s)).collect();
+                    SourceCount { count: ids.len() as u32, example: ids.first().copied() }
+                };
+                assert_eq!(row, HandoffCounts {
+                    through_only: group((true, false)), bypass_only: group((false, true)),
+                    both: group((true, true)), neither: group((false, false)),
+                });
+            }
+        }
+    }
+    index.append(External, &[5, 6]).unwrap();
+    assert_eq!(index.handoffs(7, &sources, &pairs, &[]).unwrap(), before);
+    for hold in [&[1][..], &[3, 3], &[4], &[5], &[7]] {
+        assert!(index.handoffs(7, &sources, &pairs, hold).is_err());
+    }
+    for pair in [(4, 4), (1, 5), (4, 6), (4, 7), (7, 5)] {
+        assert!(index.handoffs(7, &sources, &[pairs[0], pair], &[]).is_err());
+    }
+    assert!(index.handoffs(7, &[], &pairs, &[]).is_err());
+    assert!(index.handoffs(7, &[7], &pairs, &[]).is_err());
+    assert!(index.handoffs(7, &sources, &[], &[]).is_err());
+    assert!(index.handoffs(9, &sources, &pairs, &[]).is_err());
+    assert!(index.handoffs_excluding(7, &sources, &pairs, &[], &[0]).is_err());
+}
+
+#[test]
+fn handoff_blocks_match_separate_walks_across_cuts_and_repeated_pairs() {
+    use itl_engine::inference::{Boundary::*, Lineage, SourceCount};
+    let mut index = Lineage::default();
+    index.append(External, &[]).unwrap();
+    index.append(Derived, &[0]).unwrap();
+    index.append(External, &[1]).unwrap();
+    index.append(Derived, &[2]).unwrap(); // source 3 depends on source 2
+    index.append(Opaque, &[2]).unwrap();
+    index.append(Gap, &[3]).unwrap();
+    index.append(External, &[]).unwrap();
+    index.append_labeled(Derived, &[3, 4, 5], &[13, 14, 15]).unwrap();
+    index.append_labeled(External, &[7, 7, 6], &[17, 27, 16]).unwrap();
+    index.append(Opaque, &[8]).unwrap();
+    index.append(Gap, &[8]).unwrap();
+    let mut pairs = Vec::new();
+    for i in 0..65 {
+        let t = index.append_labeled(External, &[8, 2 + i % 5, 9, 10], &[18, 20 + i % 3, 19, 30]).unwrap();
+        pairs.push((8, t));
+    }
+    let late = index.append(External, &[8]).unwrap();
+    let all = index.append(External, &[8, late]).unwrap();
+    // Include a target before every source, a handoff after a reachable
+    // target, a node in both roles and a query that reaches every source.
+    pairs.extend([(8, 1), (0, 11), (75, 11), (11, 12), (8, 10), (9, 11), (8, all), (8, 11), (8, 75)]);
+    let sources = [4, 6, 3, 2, late, 5];
+    let head = index.head();
+    index.append(External, &[late]).unwrap();
+    for hold in [&[][..], &[3], &[7, 6]] {
+        for labels in [&[][..], &[17], &[17, 27, 21], &[18, 22]] {
+            let rows = index.handoffs_excluding(head, &[4, 6, 4, 3, 2, late, 5, 2], &pairs, hold, labels).unwrap();
+            assert_eq!(rows.len(), pairs.len());
+            for (&(h, t), row) in pairs.iter().zip(rows) {
+                let single = index.handoffs_excluding(head, &sources, &[(h, t)], hold, labels).unwrap();
+                assert_eq!(row, single[0]);
+                let triples = sources.map(|s| (s, h, t));
+                let flags = index.bypass_excluding(head, &triples, hold, labels).unwrap();
+                for (cell, expected) in [(row.through_only, (true, false)), (row.bypass_only, (false, true)),
+                                         (row.both, (true, true)), (row.neither, (false, false))] {
+                    let mut ids = sources.iter().zip(&flags).filter_map(|(&s, &f)| (f == expected).then_some(s));
+                    let count = ids.clone().count() as u32;
+                    assert_eq!(cell, SourceCount { count, example: ids.next() });
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn handoff_witnesses_take_the_shortest_eligible_route_and_keep_its_labels() {
+    use itl_engine::inference::{Boundary::*, Lineage, Witness};
+    let mut index = Lineage::default();
+    index.append(External, &[]).unwrap();
+    index.append_labeled(External, &[0], &[10]).unwrap();
+    index.append_labeled(Derived, &[0], &[20]).unwrap();
+    index.append_labeled(External, &[1, 0, 0], &[31, 30, 32]).unwrap();
+    index.append_labeled(External, &[3], &[43]).unwrap();
+    index.append_labeled(External, &[4, 2, 1, 3], &[54, 52, 51, 53]).unwrap();
+    // Prefer a later direct link over an earlier detour. The equally short
+    // paths avoiding 3 use the order at the target, even on a held source.
+    let triples = [(0, 3, 5), (1, 3, 5), (0, 3, 5)];
+    let before = index.bypass_witnesses(6, &triples, &[0], &[]).unwrap();
+    assert_eq!(before[0].0, Witness { ids: vec![0,3,5], labels: vec![30,53] });
+    assert_eq!(before[0].1, Witness { ids: vec![0,2,5], labels: vec![20,52] });
+    assert_eq!(before[1].0, Witness { ids: vec![1,3,5], labels: vec![31,53] });
+    assert_eq!(before[1].1, Witness { ids: vec![1,5], labels: vec![51] });
+    assert_eq!(before[0], before[2]);
+    let cut = index.bypass_witnesses(6, &triples, &[2], &[30,53]).unwrap();
+    assert_eq!(cut[0].0, Witness { ids: vec![0,3,4,5], labels: vec![32,43,54] });
+    assert_eq!(cut[0].1, Witness { ids: vec![0,1,5], labels: vec![10,51] });
+    index.append(External, &[0, 3]).unwrap();
+    assert_eq!(index.bypass_witnesses(6, &triples, &[0], &[]).unwrap(), before);
+    assert!(index.bypass_witnesses(5, &triples, &[], &[]).is_err());
+    assert!(index.bypass_witnesses(6, &triples, &[3], &[]).is_err());
+    assert!(index.bypass_witnesses(6, &triples, &[], &[0]).is_err());
 }
 
 #[test]
@@ -1313,5 +1456,106 @@ fn sparse_input_changes_match_explicit_splices_in_query_order() {
             expected.entry(label).or_insert(InputCount { pairs: 0, example: (0,j) }).pairs += 1;
         }
         assert_eq!(index.input_changes(index.head(), &[left], &right).unwrap(), expected);
+        let pairs: Vec<_> = right.iter().map(|&r| (left,r)).collect();
+        let counts = index.input_diff_counts(index.head(), &pairs).unwrap();
+        assert_eq!(counts.len(), expected.len());
+        for (change,row) in expected {
+            assert_eq!((counts[change].pairs, counts[change].example), (row.pairs, row.example.1));
+        }
     }
+}
+
+#[test]
+fn paired_diffs_trim_matching_occurrences_and_preserve_label_changes() {
+    use itl_engine::inference::{Boundary::*, InputDiff, InputWindow, Lineage, PairCount};
+    let mut index = Lineage::default();
+    index.append(External, &[]).unwrap();
+    index.append(Gap, &[]).unwrap();
+    index.append(Opaque, &[0]).unwrap();
+    index.append(Derived, &[1,1]).unwrap();
+    index.append(Derived, &[1,1,1]).unwrap();
+    let plain = index.input_diffs(5, &[(3,4)]).unwrap();
+    let window = |width,first| InputWindow { width,first };
+    // Longest prefix first, even when the extra occurrence could go anywhere.
+    assert_eq!(plain, [Some(InputDiff {
+        change:"inserted", prefix:2, suffix:0,
+        left:window(0,None), right:window(1,Some((1,0))),
+    })]);
+    index.append_labeled(External, &[1,0,1], &[2,3,4]).unwrap();
+    index.append_labeled(External, &[1,0,1], &[2,5,4]).unwrap();
+    index.append_labeled(External, &[1,1], &[2,4]).unwrap();
+    index.append_labeled(External, &[1,1], &[2,3]).unwrap();
+    assert_eq!(index.input_diffs(5, &[(3,4)]).unwrap(), plain);
+    let pairs = [(5,6),(7,5),(5,8),(6,6),(1,5),(5,2),(0,5),(0,0),(3,7),(5,6)];
+    let rows = index.input_diffs(index.head(), &pairs).unwrap();
+    let diff = |change,prefix,suffix,left,right| Some(InputDiff { change,prefix,suffix,left,right });
+    assert_eq!(rows[0], diff("relabeled",1,1,window(1,Some((0,3))),window(1,Some((0,5)))));
+    assert_eq!(rows[1], diff("inserted",1,1,window(0,None),window(1,Some((0,3)))));
+    // The right-hand 1 survives the deletion but its label was renumbered.
+    assert_eq!(rows[2], diff("removed",1,0,window(2,Some((0,3))),window(1,Some((1,3)))));
+    assert_eq!(rows[3], diff("same",3,0,window(0,None),window(0,None)));
+    assert_eq!(&rows[4..6], &[None,None]);
+    assert_eq!(rows[6], diff("inserted",0,0,window(0,None),window(3,Some((1,2)))));
+    assert_eq!(rows[7], diff("same",0,0,window(0,None),window(0,None)));
+    assert_eq!(rows[8], diff("relabeled",0,0,window(2,Some((1,0))),window(2,Some((1,2)))));
+    assert_eq!(rows[9], rows[0]);
+    let counts = index.input_diff_counts(index.head(), &pairs).unwrap();
+    assert_eq!(counts["relabeled"], PairCount { pairs:3, example:0 });
+    assert_eq!(counts["inserted"], PairCount { pairs:2, example:1 });
+    assert_eq!(counts["removed"], PairCount { pairs:1, example:2 });
+    assert_eq!(counts["same"], PairCount { pairs:2, example:3 });
+    assert_eq!(counts["unknown"], PairCount { pairs:2, example:4 });
+    assert!(index.input_diff_counts(8, &pairs).is_err());
+    for ((left,right), row) in pairs.iter().zip(rows) {
+        let counts = index.input_changes(index.head(), &[*left], &[*right]).unwrap();
+        assert_eq!(counts[row.map_or("unknown", |r| r.change)].pairs, 1);
+    }
+    assert!(index.input_diffs(8, &pairs).is_err());
+    assert!(index.input_diffs(10, &pairs).is_err());
+    assert!(index.input_diffs(9, &[]).is_err());
+}
+
+#[test]
+fn direct_occurrences_count_repeated_links_but_deduplicate_both_scopes() {
+    use itl_engine::inference::{Boundary::*, Lineage, Occurrences};
+    let mut index = Lineage::default();
+    index.append(External, &[]).unwrap();
+    index.append(Gap, &[0]).unwrap();
+    index.append(Opaque, &[1]).unwrap();
+    index.append(Derived, &[0, 1, 0]).unwrap();
+    let targets = [2, 1, 3, 3, 2, 0];
+    let earlier = index.occurrences(4, &[0, 0, 2], &targets, false).unwrap();
+    assert_eq!(earlier, Occurrences {
+        counts: vec![(0, 2), (2, 0)],
+        unknown: vec![(2, Opaque), (1, Gap)],
+        matches: Some(vec![(3, vec![(0, 0, 0), (0, 2, 0)])]),
+    });
+    index.append_labeled(External, &[1, 3, 1, 2], &[4, 3, 9, 4]).unwrap();
+    assert_eq!(index.occurrences(4, &[0, 2], &targets, false).unwrap(), earlier);
+    let sources = [2, 0, 1, 1];
+    let targets = [4, 3, 2, 1, 4];
+    // Source 0 reaches 4 only through 3. The links to 1 and 2 have
+    // observable positions even though their inputs are unavailable.
+    let mut expected = Occurrences {
+        counts: vec![(2, 1), (0, 2), (1, 3)],
+        unknown: vec![(2, Opaque), (1, Gap)],
+        matches: Some(vec![
+            (4, vec![(1, 0, 4), (1, 2, 9), (2, 3, 4)]),
+            (3, vec![(0, 0, 0), (1, 1, 0), (0, 2, 0)]),
+        ]),
+    };
+    assert_eq!(index.occurrences(5, &sources, &targets, false).unwrap(), expected);
+    expected.matches = None;
+    assert_eq!(index.occurrences(5, &sources, &targets, true).unwrap(), expected);
+    assert!(index.occurrences(4, &[4], &[1], false).is_err());
+    assert!(index.occurrences(4, &[1], &[4], false).is_err());
+    assert!(index.occurrences(6, &[1], &[3], true).is_err());
+    assert!(index.occurrences(5, &[1], &[], true).is_err());
+    assert!(index.occurrences(5, &[], &[1], true).is_err());
+
+    for _ in 0..20 { index.append(External, &[]).unwrap(); }
+    index.append(External, &[24, 1, 0, 0]).unwrap();
+    let sparse = index.occurrences(26, &[0, 24], &[25], false).unwrap();
+    assert_eq!(sparse.counts, [(0, 2), (24, 1)]);
+    assert_eq!(sparse.matches.unwrap()[0].1, [(24, 0, 0), (0, 2, 0), (0, 3, 0)]);
 }

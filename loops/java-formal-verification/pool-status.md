@@ -49,6 +49,106 @@ which fields the adapter exposed. Follow `packet` in [the protocol](pool_trial.p
 the exact projection. The rule is a trial paraphrase. The route comes from the source record.
 A source link cannot establish what the model attended to.
 
+## Did each handoff actually change?
+
+Inspect two requests that led to a different recommendation and one where
+the recommendation held. Use the same shell as above.
+
+```sh
+python3 "$reader" "$history" --pin "$head" \
+  --input-diff 0-1-selected 0-1-status \
+  --input-diff 2-4-selected 2-4-repeat \
+  --input-diff 1-3-selected 1-3-status
+```
+
+The first comparison locates `status/diagnostic-54` between two shared
+links and one shared trailing link. This is dependency order. The
+protocol appends the rule and source at the end of the requested
+record. The second comparison finds identical links. Its prepared
+input hashes also match, yet the recommendation changed.
+The third comparison finds an insertion even though both recommendations
+were open.
+
+Repeat this question for all planned lookups, keeping the 14 that
+never got to a decision visible.
+
+```sh
+PYTHONPATH=engine/python python3 - "$history" "$head" <<'PYTHON'
+from itl_inference import Ledger
+import sys
+
+with open(sys.argv[1], "rb") as f:
+    h = Ledger.read(f, expected=sys.argv[2])
+lookups = [r["facts"]["lookup"] for r in h.rows() if r["kind"] == "lookup"]
+with h.native() as index:
+    for arm in ("repeat", "status"):
+        pairs = []
+        missing = []
+        for lookup in lookups:
+            base = lookup.removesuffix("ask")
+            ids = [base+"selected", base+arm]
+            if all(h["reading/"+k]["mode"] != "gap" for k in ids):
+                pairs.append(ids)
+            else:
+                missing.append(lookup)
+        report = index.input_diffs(pairs)
+        print(arm, report["changes"], "missing", missing)
+        for row in report["comparisons"]:
+            a, b = (h[k]["facts"] for k in row["targets"])
+            if a["parent"] != b["parent"]:
+                print(a["lookup"], row["diff"]["change"], a["parent"], b["parent"],
+                      "same prepared bytes by hash", a["prepared"] == b["prepared"])
+PYTHON
+```
+
+In all 22 completed comparisons with the repeat, the links and
+prepared input hashes matched. One recommendation changed. In the status
+comparison, 14 already had the rule and source. All 14 recommendations
+held. Eight acquired an extra input. Six of those recommendations
+changed. The decision to ask for the plan already selected which of
+these groups each reviewer joined.
+
+## Which requests named the rule directly?
+
+Open one contrast. Ask for every position where a plan or the
+short status appeared in these decision records.
+
+```sh
+python3 "$reader" "$history" --pin "$head" \
+  --occurrences '["plan-1","status/diagnostic-54"]' \
+                '["0-0-selected","0-1-selected","0-1-repeat","0-1-status"]'
+```
+
+The first decision names the plan. Neither of the next two names
+either input directly. The last lists the short status. All four
+have a path to the plan through earlier observations. Inspect
+`packet` in [the protocol](pool_trial.py) to see which fields the
+client actually prepared.
+
+Check all recorded decisions. Use attempt IDs for this question.
+The derived reading rows describe what was learned later.
+
+```sh
+PYTHONPATH=engine/python python3 - "$history" "$head" <<'PYTHON'
+from itl_inference import Ledger
+import sys
+
+with open(sys.argv[1], "rb") as f:
+    h = Ledger.read(f, expected=sys.argv[2])
+sources = ["plan-1","plan-2","status/diagnostic-54","status/diagnostic-26","status/primary-2"]
+attempts = [r["id"] for r in h.rows() if r["kind"]=="attempt" and r["facts"].get("stage")=="decide"]
+with h.native() as index:
+    print(len(attempts), "attempts", index.occurrences(sources,attempts,counts=True)["counts"])
+    gaps = index.occurrences(sources,[r["id"] for r in h.rows() if r["kind"]=="reading"])
+    print(len(gaps["unknown"]), "decision slots without an answer")
+PYTHON
+```
+
+Of 66 decision attempts, 42 have a direct link to a plan and eight
+to the added status. The other 16 are the two controls for those eight.
+The 42 missing slots belong to 14 other lookups. A missing decision
+cannot tell us which information a reader would have used.
+
 ## What changed on 18 December 2026?
 
 All **three** replay lookups on diagnostic 54 had the same pattern as `0-1-ask`.
@@ -82,6 +182,24 @@ highlighted observation. A fresh comparison could measure what readers actually 
 whether they still mistake incomplete coverage for proof. These few correlated readings
 cannot establish a general effect. Five missing lookups on diagnostic 54 alone could
 reverse the observed difference in refutation counts.
+
+## Which comparisons have all three readings?
+
+The offline reader asks which planned groups have a parent recommendation
+in every slot, even if the answer is “unknown”. With the case and menu order
+fixed, 22 of 36 individual lookups have all three readings. Requiring both
+menus for the same model leaves 10 of 18 pairs. Requiring both models on the
+same menu leaves 4 of 18 pairs. Requiring both menus and both models leaves
+only diagnostic 26 in plan, replay, coverage order, one of nine groups.
+A rule requiring complete groups would lose the diagnostic 54 disagreement.
+
+From the Java loop directory, inspect the lookup that blocked three readings.
+
+```python
+import pool_status as status
+h = status.inventory(status.RECEIPTS.read_bytes(), status.PIN)
+print(status.reading_groups(h, "lookup").case("0-5-ask"))
+```
 
 ## The first blocker and what would justify another run
 

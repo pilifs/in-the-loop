@@ -73,12 +73,29 @@ with h.native() as engine:
     assert paths == dict(revision=h.revision, hold=[], comparisons=[
         dict(source="document", handoff="memory", target="later", through=True, bypass=True),
         dict(source="document", handoff="memory", target="other", through=False, bypass=True)])
+    routes = engine.bypass(triples, witnesses=True)
+    assert routes == dict(paths, comparisons=[
+        dict(paths["comparisons"][0], through_path=["document", "memory", "later"],
+             through_labels=["copy", "link"], bypass_path=["document", "other", "later"],
+             bypass_labels=["excerpt", "quote"]),
+        dict(paths["comparisons"][1], through_path=[], through_labels=[],
+             bypass_path=["document", "other"], bypass_labels=["excerpt"])])
     assert not engine.bypass(triples[:1], hold=["other"])["comparisons"][0]["bypass"]
     filtered = engine.bypass(triples, exclude_labels=iter(["quote", "third", "quote"]))
     assert filtered["exclude_labels"] == ["quote", "third"] and filtered["unmatched_labels"] == ["third"]
     assert filtered["comparisons"] == [dict(paths["comparisons"][0], bypass=False), paths["comparisons"][1]]
     assert engine.via("later", "memory", exclude_labels=["quote"])["through_only"] == ["document"]
     assert engine.origins("decision", "other", exclude_labels=["excerpt"])["left_only"] == ["document", "memory"]
+    summary = engine.handoffs(["decision", "document", "decision"], [(h, t) for _, h, t in triples])
+    assert summary == dict(revision=h.revision, hold=[], sources=["decision", "document"], comparisons=[
+        dict(handoff="memory", target="later", counts=dict(through_only=0, bypass_only=0, both=1, neither=1),
+             examples=dict(both="document", neither="decision")),
+        dict(handoff="memory", target="other", counts=dict(through_only=0, bypass_only=1, both=0, neither=1),
+             examples=dict(bypass_only="document", neither="decision"))])
+    narrowed = engine.handoffs(["document"], [("memory","later")], hold=["document"],
+                               exclude_labels=filtered["exclude_labels"])
+    assert narrowed["comparisons"][0]["examples"] == {"through_only":"document"}
+    assert narrowed["unmatched_labels"] == ["third"]
     # An earlier selection and the full graph are unchanged by the filter.
     assert engine.bypass(triples) == paths
     after = engine.frontier(iter(["later", "other"]), hold=["memory"])
@@ -93,6 +110,10 @@ with h.native() as engine:
     assert filtered["unmatched_labels"] == ["third"]
     assert engine.via("switch", "memory", exclude_labels=["third"])["both"] == ["document"]
     assert engine.via("switch", "memory", exclude_labels=["first", "third"])["through_only"] == ["document"]
+    witness = engine.bypass([("document","memory","switch")], witnesses=True,
+                            hold=["document"], exclude_labels=["first"])
+    assert witness["comparisons"][0]["bypass_labels"] == ["excerpt", "third"]
+    assert routes["revision"] != witness["revision"]
     prefixes = engine.prefixes(iter([("later","switch"), ("switch","switch")]))
     changes = engine.input_changes(iter(["later","switch"]), ["switch"]*2048+["later"])
     assert changes["pairs"] == 4098
@@ -130,6 +151,10 @@ reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "hist
                                 "--exclude-label", "quote", "--exclude-label", "third"])
 assert json.loads(reply) == fresh
 reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
+                                "--bypass", "document", "memory", "switch", "--witnesses",
+                                "--exclude-label", "first", "--hold", "document"])
+assert json.loads(reply) == witness
+reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
                                 "--align", "later", "switch", "--align", "switch", "later"])
 assert json.loads(reply) == align
 reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "history", "--pin", h.revision,
@@ -137,6 +162,56 @@ reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "hist
 assert json.loads(reply) == prefixes
 with h.history(["decision"]) as graph:
     assert graph.fork(["document"]).verify().status("decision") == "reopened"
+with h.native() as engine:
+    old = engine.input_diffs([("later","switch")]*4097)
+    assert old["changes"] == {"inserted":dict(pairs=4097,example=["later","switch"])}
+    sources = ["other", "document", "other"]
+    targets = ["decision", "switch", "switch"]
+    direct = engine.occurrences(iter(sources), iter(targets))
+    assert direct == dict(revision=h.revision, sources=["other", "document"], targets=["decision", "switch"],
+        counts=dict(other=2, document=0), unknown={},
+        occurrences=dict(decision=[], switch=[dict(id="other", position=0, label="first"),
+                                              dict(id="other", position=2, label="third")]))
+    h.add("excerpt","request","fixture",links=[("uses","memory","choice"), ("uses","other","quote")])
+    h.add("lost","request","fixture",mode="gap",gaps=dict(input="deleted"))
+    assert engine.occurrences(sources, targets) == dict(direct, revision=h.revision)
+    targets.extend(["lost", "excerpt"])
+    observed = engine.occurrences(sources, targets)
+    assert observed["unknown"] == {"lost":"gap"} and observed["occurrences"]["lost"] is None
+    assert observed["counts"] == {"other":3, "document":0} and direct["counts"]["other"] == 2
+    totals = engine.occurrences(sources, targets, counts=True)
+    assert totals == {k:v for k,v in observed.items() if k != "occurrences"}
+    diffs = engine.input_diffs(iter([("later","excerpt"), ("lost","excerpt")]))
+    assert diffs["changes"] == {"relabeled":dict(pairs=1,example=["later","excerpt"]),
+                                "unknown":dict(pairs=1,example=["lost","excerpt"])}
+    assert diffs["comparisons"][0] == dict(targets=["later","excerpt"], diff=dict(
+        change="relabeled",prefix=0,suffix=1,
+        left=dict(width=1,first=dict(id="memory",label="link")),
+        right=dict(width=1,first=dict(id="memory",label="choice"))))
+    assert diffs["comparisons"][1]["diff"] is None
+    assert engine.input_diffs([("later","switch")]*4097) == dict(old, revision=h.revision)
+    def stream():
+        for _ in range(4096):
+            yield "later","switch"
+        yield "lost","excerpt"
+        yield "switch","later"
+        yield "later","switch"
+    assert engine.input_diffs(stream(), counts=True) == dict(revision=h.revision, pairs=4099, changes={
+        "inserted":dict(pairs=4097,example=["later","switch"]),
+        "unknown":dict(pairs=1,example=["lost","excerpt"]),
+        "removed":dict(pairs=1,example=["switch","later"])})
+with open("extended", "xb") as out:
+    h.write(out)
+occurrences = ["python3", "my scripts/itl_inference.py", "extended", "--pin", h.revision,
+               "--occurrences", json.dumps(sources), json.dumps(targets)]
+assert json.loads(subprocess.check_output(occurrences)) == observed
+assert json.loads(subprocess.check_output(occurrences + ["--counts"])) == totals
+reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "extended", "--pin", h.revision,
+                                "--input-diff", "later", "excerpt", "--input-diff", "lost", "excerpt"])
+assert json.loads(reply) == diffs
+reply = subprocess.check_output(["python3", "my scripts/itl_inference.py", "extended", "--pin", h.revision,
+                                "--input-diff", "later", "excerpt", "--input-diff", "lost", "excerpt", "--counts"])
+assert json.loads(reply) == {k:v for k,v in diffs.items() if k != "comparisons"}
 with History([Node("test"), Node("prompt")],
              [Claim("finding", ["test"], ["prompt"])], revision="local") as h:
     change = h.fork(["prompt"]).verify()

@@ -51,6 +51,20 @@ def inventory(raw, expected, private=None):
     return h
 
 
+def reading_groups(h, scope):
+    """Which comparisons have a parent reading in every declared slot?"""
+    trial.require(scope in ("lookup", "both menus", "both models", "both menus and models"),
+                  "unknown comparison scope")
+    groups = {}
+    for n, wave in enumerate(trial.schedule(status=True)):
+        for i, task in enumerate(wave):
+            common = task["item"] + "/" + "-".join(task["order"])
+            group = {"lookup": f"{n}-{i}-ask", "both menus": common + "/" + task["model"],
+                     "both models": common + "/" + task["view"], "both menus and models": common}[scope]
+            groups.setdefault(group, []).extend(f"reading/{n}-{i}-{arm}" for arm in trial.ARMS)
+    return h.watch_requirements(kind="reading", modes=["derived"], groups=groups, field="parent")
+
+
 def report(h):
     rows = list(h.rows())
     calls = [r for r in rows if r["kind"] == "attempt" and "stage" in r["facts"]]
@@ -59,6 +73,10 @@ def report(h):
     if empty:
         print("Inspect", *empty)
     print("Inventory", h.revision)
+    print("All three parent readings on file · same case and menu order")
+    for scope in ("lookup", "both menus", "both models", "both menus and models"):
+        result = reading_groups(h, scope).summary()
+        print(scope, result["ready"], "of", result["groups"], "groups")
     print("Lookup by menu, plain → domain")
     menu = h.watch_pairs(kind="lookup", by=["item", "model", "order"], arm="view",
                          left="plain", right="domain", measure="route").directions()

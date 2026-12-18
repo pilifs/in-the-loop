@@ -33,6 +33,14 @@ Look at **Declared file producers** and **Output bytes**. The last two invocatio
 files even though both commands exited successfully. This is a lead for investigation.
 A different producer can supply identical bytes.
 
+Find **First difference in declared inputs**. Read the first source and
+role on each side. Positions start at one and count declared context
+before files. Any matching tail is set aside. An empty side of the
+changed interval can mean a new input appeared before that tail.
+This is the wrapper's inventory order. The model might have seen
+other inputs in another order. To compare a list of specific pairs,
+use [the Python reader](../python/inference.md#where-is-the-first-changed-input).
+
 Now look at **Both**. One input appears on both sides, the original measurements.
 The first attempt used the measurements directly. The second used the first attempt's
 draft, which explains why that draft also appears under **Second only**. The counts include
@@ -52,6 +60,20 @@ can also be a separate declared dependency, shown as `conversation+uses`.
 Tracing stops at a capture gap and treats a pick as one input.
 Use the [origins comparison](../python/inference.md#which-inputs-differ) for all the IDs and paths.
 
+To follow the draft forward, copy its ID into this command.
+
+```sh
+itl inference --offline my-first-run/history --source 00000000000000000000000000000003
+```
+
+Four later attempts declare it directly. In 04 the draft follows a
+conversation predecessor. In 06 and 08 it is the first file. In 0a it
+is declared context. The check lists each use in order, preserving
+separate positions if a source appears twice. It skips selection steps,
+reports later attempts with capture gaps as unknown and respects
+`--at HEAD`. For multiple sources and programmable results use the
+[occurrence query](../python/inference.md#where-does-a-source-appear-directly).
+
 In a Git worktree, put `itl run --instructions AGENTS.md --` before your usual command on two occasions.
 Use a file that exists, or omit `--instructions AGENTS.md`. Include `--output PATH` before `--` to
 fingerprint a result on success. Run `itl inference` to compare the last two starts or supply two IDs.
@@ -65,6 +87,31 @@ Keep this inventory private. Even a file hash might identify a short prompt.
 
 For a programmable search and independently replayable reviewer returns, add the
 [inference client](../python/inference.md) with `itl python --inference .`.
+
+### Can a source reach the same decision two ways?
+
+The audit (04) lists a draft (03) as a file. Could the original measurements
+(01) also have reached the audit another way? Try the same demo journal.
+
+```sh
+itl inference --offline my-first-run/history --bypass \
+  00000000000000000000000000000001 \
+  00000000000000000000000000000003 \
+  00000000000000000000000000000004
+```
+
+**Through** shows two file links, from measurements to draft to audit.
+**Around** shows a file link to the editing session (02), then a conversation
+link to the audit. Removing the draft alone would leave that route open.
+The journal cannot tell you whether the worker used either input.
+
+In your project run `itl inference --bypass SOURCE HANDOFF TARGET` with three
+distinct IDs from the same journal. A comparison that shows an indirect
+route suggests these IDs. Keep the same `--offline` and `--at` settings.
+Each route shows one shortest path in the declared inputs at that revision.
+Tracing stops at a capture gap. The gap count covers the visible journal.
+A pick counts as a single input. An absent path leaves unrecorded routes open.
+To change the question, [exclude specific link labels](../python/inference.md#which-paths-depend-on-a-particular-label).
 
 ### Why did a change reach this attempt?
 
@@ -127,6 +174,16 @@ The answer is `[[true,false]]`. Omit `exclude_labels` to get `[[true,true]]`.
 Use the same optional field on `via` and `origins`. The caller owns the label
 dictionary. The index stores one number per link once labels are in use.
 Plain `append` links are always eligible. Each filter lasts one question.
+
+To [see one shortest path](../python/inference.md#how-did-the-source-get-there)
+for each true flag, send
+`{"bypass":{"head":4,"triples":[[0,1,3]],"hold":[],"witnesses":true}}`.
+The same index replies
+`[[{"ids":[0,1,3],"labels":[0,7]},{"ids":[0,3],"labels":[8]}]]`.
+Each pair lists the path through the handoff first and the path around it
+second, with two empty lists for an absent path. Labels follow source-to-target
+hop order. Zero denotes a plain append link. Ties prefer the first eligible
+link walking back from the target.
 
 To find the [nearest upstream results](../python/inference.md#which-earlier-results-fed-each-request)
 for a nonempty list of distinct targets, send

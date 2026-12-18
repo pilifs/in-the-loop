@@ -4,7 +4,10 @@
 |---|---|---|
 | Compare the last two attempts | [Run `itl inference`](cli/README.md#why-did-todays-run-differ) | Transcript access and a model account |
 | Check input order and repeated observations | [Align the two direct input lists](python/inference.md#did-the-input-order-change) | Deciding whether an input was influential |
+| Find which requests list a particular source | [Inspect direct occurrences and labels](python/inference.md#where-does-a-source-appear-directly) | Tracing every ancestor |
+| See how a source reached a decision | [Trace paths in the journal](cli/README.md#can-a-source-reach-the-same-decision-two-ways) or [check many handoffs in Python](python/inference.md#how-did-the-source-get-there) | Opening every intermediate record |
 | Compare a variation with an unchanged repeat | [Group all three by case](python/inference.md#compare-a-change-with-an-unchanged-repeat) | Explaining a difference from counts alone |
+| See which groups have all their replies | [Name the inputs each group needs](python/inference.md#which-groups-have-all-their-inputs) | Choosing when a group should proceed |
 | Find which earlier results fed each request | [Follow the dependencies through derived records](python/inference.md#which-earlier-results-fed-each-request) | Replaying earlier worker decisions |
 | Check whether a source still reaches a decision without the conversation | [Exclude links by their recorded labels](python/inference.md#which-paths-depend-on-a-particular-label) | Editing the history or rebuilding the index |
 | See what changed between sessions | [Install and run the CLI](cli/README.md) | All factory tools, services and accounts |

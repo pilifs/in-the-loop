@@ -97,6 +97,10 @@ class Review:
     def form(self, turn):
         return "note"
 
+    def line_number(self, n):
+        """One-based source location, including for readers visiting independent paths."""
+        return n+1
+
     def batch(self, turns):
         """One success per logical turn in any completion order. Track each retry separately."""
         by_key = {t.agent.name + "-" + k: k for k,t in turns.items()}
@@ -131,7 +135,7 @@ class Review:
             prompt = history._prompt(self.h, event, self.card, self.contract["start"],
                                      self.values, inputs, raw, assignment=self.assignment)
             links = [("uses", prompt, "client input"), *retries, *self.controls(job, t)]
-            history._attempt(self.h, event, f"events.jsonl:{n+1}#{pin(line)}", links)
+            history._attempt(self.h, event, f"events.jsonl:{self.line_number(n)}#{pin(line)}", links)
             self.events[key] = event
             if event["ok"]:
                 history._fields(self.h, event, out, self.values, combine=self.combine_fields)

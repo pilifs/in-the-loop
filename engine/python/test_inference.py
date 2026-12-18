@@ -34,6 +34,189 @@ def draft(h):
 
 
 class Inference(unittest.TestCase):
+    def test_shared_requirements_count_absence_and_update_only_declared_inputs(self):
+        class Counting(Ledger):
+            def __getitem__(self, key):
+                visited.append(key)
+                return super().__getitem__(key)
+
+        visited = []
+        h = Counting()
+        q = dict(kind="reply", modes=["external"], field="vote", value=True,
+                 groups={"right": ["shared", "b"], "left": ["shared", "a"],
+                         "other": ["b", "none", "number", "opaque", "missing", "wrong", "late"]})
+        watch = h.watch_requirements(**q)
+        self.assertIsNone(watch.case("untested"))
+        before = watch.answer()
+        self.assertEqual(watch.case("right")["absent"], ["shared", "b"])
+        self.assertEqual(watch.summary()["absent"], 9)
+        self.assertEqual(watch.summary()["ready"], 0)
+        self.assertEqual(watch.summary()["query"], pin(encode(before["question"])))
+        for i in range(20):
+            h.add(str(i), "reply", "unrelated")
+        h.add("a", "reply", "adapter", facts={"vote": True})
+        h.add("b", "reply", "adapter", facts={"vote": True})
+        self.assertEqual(watch.update(), 22)
+        self.assertCountEqual(visited, ["a", "b"])
+        self.assertEqual(watch.case("left")["absent"], ["shared"])
+        h.add("shared", "reply", "adapter", facts={"vote": True})
+        self.assertEqual(watch.summary()["ready"], 2)
+        self.assertEqual(visited[-1:], ["shared"])
+        self.assertEqual(len(visited), 3)
+        h.add("none", "reply", "adapter", facts={"vote": None})
+        h.add("number", "reply", "adapter", facts={"vote": 1})
+        h.add("opaque", "reply", "adapter", mode="opaque", facts={"vote": True})
+        h.add("missing", "reply", "adapter", mode="gap", gaps={"vote": "timeout"})
+        h.add("wrong", "memo", "adapter", facts={"vote": True})
+        case = watch.case("other")
+        self.assertEqual(case["met"], ["b"])
+        self.assertEqual(case["unknown"], {"none": "unavailable", "opaque": "opaque", "missing": "timeout"})
+        self.assertEqual(case["excluded"], {"number": "different value", "wrong": "different kind"})
+        self.assertEqual(case["absent"], ["late"])
+        self.assertEqual(watch.answer(), h.requirements(**q))
+        self.assertEqual(watch.update(), 0)
+        self.assertEqual(len(before["absent"]), 9)
+        after = watch.answer()
+        q["groups"].clear()
+        case["unknown"].clear()
+        after["question"]["groups"].clear()
+        self.assertEqual(watch.answer(), h.requirements(**before["question"]))
+        for spec in (dict(groups={}), dict(groups={"g": []}), dict(groups={"g": "id"}),
+                     dict(groups={"g": ["id", "id"]}), dict(modes=["other"]), dict(field=None)):
+            with self.assertRaises(ValueError):
+                h.watch_requirements(**dict(before["question"], **spec))
+
+    def test_requirements_separate_a_changed_group_from_a_restored_input_at_pinned_heads(self):
+        h = Ledger()
+        h.add("a", "reply", "adapter", facts={"vote": False})
+        q = dict(kind="reply", modes=["external"], groups={"crew": ["a", "b"], "first": ["a"]})
+        draft = dict(reviewer="editor", cites=[["a", "vote"]], interpretation="Wait.",
+                     challenge="A single vote may suffice.", experiment="Compare the two boundaries.")
+        watch = h.watch_requirements(**q)
+        old = h.review(q, **draft)
+        frozen = h.export()
+        h.add("b", "reply", "adapter", facts={"vote": True})
+        self.assertEqual(watch.answer(), h.requirements(**q))
+        self.assertEqual(watch.answer()["ready"], ["crew", "first"])
+        changed = dict(q, groups={"crew": ["a"], "next": ["b"]}, field="vote", value=True)
+        now = h.review(changed, **draft)
+        self.assertEqual(h.verify(now, expected=pin(now))["answer"], h.requirements(**changed))
+        h.add("later", "reply", "reader", links=[("cites", "a", "read first response")])
+        comparison = h.discuss(old, now, expected=[pin(old), pin(now)])
+        self.assertEqual(comparison["appended"], ["b"])
+        self.assertEqual(comparison["evidence_change"]["became_ready"], ["crew"])
+        self.assertEqual(comparison["query_change"]["became_blocked"], ["crew"])
+        self.assertEqual(comparison["query_change"]["removed"], ["first"])
+        self.assertEqual(comparison["query_change"]["new"], ["next"])
+        earlier = Ledger.read(BytesIO(frozen), expected=pin(frozen))
+        simpler = earlier.review(dict(q, groups={"crew": ["a"]}), **draft)
+        same = h.discuss(old, simpler, expected=[pin(old), pin(simpler)])
+        self.assertIsNone(same["evidence_change"])
+        self.assertEqual(same["query_change"]["became_ready"], ["crew"])
+        with self.assertRaises(ValueError):
+            h.verify(old, expected=pin(old))
+
+    def test_requirement_file_keeps_negative_answers_and_unseen_roles(self):
+        h = Ledger()
+        h.add("answer", "reply", "adapter", facts={"vote": False})
+        q = dict(kind="reply", modes=["external"], groups={"panel": ["answer", "absent"]}, field="vote")
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "history"
+            path.write_bytes(h.export())
+            rule = path.with_name("rule.json")
+            rule.write_bytes(encode(q))
+            args = ["reader", str(path), "--pin", h.revision, "--requirements", str(rule)]
+            for flags, expected in (([], h.requirements(**q)), (["--counts"], h.watch_requirements(**q).summary())):
+                with patch("sys.argv", args + flags), redirect_stdout(StringIO()) as out:
+                    main()
+                self.assertEqual(json.loads(out.getvalue()), expected)
+
+    def test_overlap_distinguishes_equal_totals_and_tracks_late_disagreements(self):
+        h = Ledger()
+        q = dict(kind="lookup", by=["case"], where=dict(round=1),
+                 left=dict(field="letter", op="eq", value="C"),
+                 right=dict(field="route", op="eq", value="coverage"))
+        w = h.watch_overlap(**q)
+        self.assertIsNone(w.case({"case": "a"}))
+
+        def append(key, letter, route, case="a", round=1):
+            h.add(key, "lookup", "test", facts=dict(case=case, letter=letter, route=route, round=round))
+
+        append("x", "C", "evidence")
+        self.assertEqual(w.summary()["cases"]["different_count"], 1)
+        append("y", "A", "coverage")
+        append("same", "C", "coverage", False)
+        append("none", "A", "evidence", 0)
+        append("outside", "C", None, None, True)
+        append("missing", "C", "coverage", None)
+        append("where", "C", "coverage", round=None)
+        h.add("other", "note", "test")
+        self.assertEqual(w.update(), 7)
+        before = w.answer()
+        self.assertEqual(before["cases"], dict(same=2, equal_count=1, different_count=0, unresolved=0))
+        self.assertEqual(before["excluded"], ["outside"])
+        self.assertEqual(before["unknown"], {"missing": {"case":"unavailable"}, "where": {"round":"unavailable"}})
+        case = w.case({"case":"a"})
+        self.assertEqual(case["examples"], dict(left_only="x", right_only="y"))
+        self.assertEqual(case["status"], "equal_count")
+        self.assertEqual(case["records"], [dict(id="x", left=True, right=False),
+                                            dict(id="y", left=False, right=True)])
+        self.assertEqual(before, h.watch_overlap(**before["question"]).answer())
+        case["examples"].clear()
+        append("again", "A", "coverage")
+        self.assertEqual(w.summary()["cases"]["different_count"], 1)
+        h.add("lost", "lookup", "test", facts=dict(case="a", round=1, letter="C"), gaps=dict(route="hidden"))
+        self.assertEqual(w.summary()["cases"]["unresolved"], 1)
+        self.assertEqual(w.answer(), h.watch_overlap(**q).answer())
+        self.assertEqual(w.case({"case":"a"})["records"][-1],
+                         dict(id="lost", left=True, right=None, gaps=dict(right="hidden")))
+        self.assertEqual(before["cases"]["equal_count"], 1)
+        self.assertEqual(before["counts"], dict(both=1, left_only=1, right_only=1, neither=1, unresolved=0))
+
+    def test_overlap_review_rechecks_membership_and_cli_keeps_the_gaps(self):
+        h = Ledger()
+        for key, slot, name in [("a",1,"File"),("b",2,"Brief"),("c",1,"Brief"),("d",1,None)]:
+            h.add(key, "vote", "example", facts=dict(story="A", slot=slot, name=name))
+        q = dict(kind="vote", by=["story"], left=dict(field="slot", op="eq", value=1),
+                 right=dict(field="name", op="eq", value="Brief"))
+        note = dict(question=q, cites=[["a","slot"]], reviewer="one", interpretation="same totals",
+                    challenge="check the missing vote", experiment="swap the order")
+        other = dict(note, reviewer="two", question=dict(q, left=q["right"], right=q["left"]))
+        result = h.discuss_drafts(note, other, expected=[h.review_pin(**x) for x in (note, other)])
+        self.assertEqual(result["query_change"], dict(changed=["a","b"], same=["c"], unavailable=["d"],
+                                                       added=[], left=[], new=[]))
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"inventory"
+            path.write_bytes(h.export())
+            argv = ["reader",str(path),"--pin",h.revision,"--overlap",json.dumps(q)]
+            for args, expected in [([],h.watch_overlap(**q).answer()),(["--counts"],h.watch_overlap(**q).summary())]:
+                with patch("sys.argv",argv+args), redirect_stdout(StringIO()) as out:
+                    main()
+                self.assertEqual(json.loads(out.getvalue()),expected)
+
+    def test_overlap_shares_search_rules_and_reads_only_new_rows_for_summaries(self):
+        h = Ledger()
+        for n, pair in enumerate([(3, "blue"), (True, "brown"), (1, 0), (3, "green"), (None, None)]):
+            h.add(str(n), "vote", "test", facts=dict(group=0, cost=pair[0], color=pair[1]))
+        q = dict(kind="vote", by=["group"], left=dict(field="cost", op="ge", value=2),
+                 right=dict(field="color", op="contains", value="bl"))
+        with Ledger.spool(BytesIO(h.export()), expected=h.revision) as disk:
+            w = disk.watch_overlap(**q)
+            saved = w.summary()
+            self.assertEqual(saved["counts"], dict(both=1, left_only=1, right_only=0, neither=0, unresolved=3))
+            with patch.object(disk, "_of_kind", wraps=disk._of_kind) as read:
+                self.assertEqual(w.summary(), saved)
+                read.assert_called_once_with("vote", len(h))
+            for side in ("left","right"):
+                query = h.search(kind="vote", **q[side]).answer()
+                rows = w.case({"group":0})["records"]
+                self.assertEqual([r["id"] for r in rows if r[side]], query["matches"])
+                self.assertEqual({r["id"]:r["gaps"][side] for r in rows if r[side] is None}, query["unknown"])
+        for spec in (dict(by=[]), dict(by=["group","group"]), dict(left=None), dict(right={}),
+                     dict(right=dict(q["right"], op="unknown")), dict(left=dict(q["left"], value=True))):
+            with self.assertRaises(ValueError):
+                h.watch_overlap(**dict(q, **spec))
+
     def test_repeats_count_unordered_pairs_without_losing_cases_or_gaps(self):
         h = Ledger()
         q = dict(kind="grade", by=["story", "text"], measure="vote", where=dict(round=1))
@@ -205,6 +388,8 @@ class Inference(unittest.TestCase):
             for labels in ("label", [None], [""]):
                 with self.assertRaises(ValueError):
                     index.bypass([triple], exclude_labels=labels)
+            with self.assertRaises(ValueError):
+                index.bypass([triple], witnesses=1)
             send.assert_not_called()
             result = index.bypass([triple] * 4096 + [triple[::-1]], hold=iter([]))
             self.assertEqual(send.call_args.args[0], dict(bypass=dict(head=4, triples=[[2, 1, 0]], hold=[])))
@@ -212,6 +397,120 @@ class Inference(unittest.TestCase):
             self.assertFalse(result["comparisons"][0]["through"])
             self.assertEqual(result["comparisons"][-1],
                              dict(source="try", handoff="memo", target="source", through=True, bypass=True))
+
+    def test_handoffs_merge_sources_in_order_and_preserve_repeated_pairs(self):
+        h = Ledger()
+        for key in ("a", "b", "c", "memo", "target"):
+            h.add(key, "record", "fixture")
+        h.add("gap", "record", "fixture", mode="gap", gaps=dict(text="lost"))
+        index = h.native()
+        index.through = len(h)
+        index._scope_size = 2
+        pair = ("memo", "target")
+        zero = dict(count=0, example=None)
+        first = dict(through_only=zero, bypass_only=zero, both=dict(count=1, example=2),
+                     neither=dict(count=1, example=0))
+        last = dict(through_only=zero, bypass_only=zero, both=dict(count=1, example=1), neither=zero)
+        with patch.object(index, "_send", side_effect=[[first]*2, [last]*2]) as send:
+            for sources in ([], "ab", [["a"]], ["unknown"], [None], ["memo"], ["target"]):
+                with self.assertRaises(ValueError):
+                    index.handoffs(sources, [pair])
+            for pairs in ([], ["ab"], [("a", "b")], [(0, "target")], [("b", "b")], [("b", "X")]):
+                with self.assertRaises(ValueError):
+                    index.handoffs(["a"], pairs)
+            for hold in (["gap"], ["a", "a"], ["memo"], ["target"]):
+                with self.assertRaises(ValueError):
+                    index.handoffs(["a"], [pair], hold=hold)
+            send.assert_not_called()
+            answer = index.handoffs(iter(["c", "a", "b", "a"]), iter([pair, pair]), hold=["c"])
+            self.assertEqual(send.call_args.args[0], dict(handoffs=dict(
+                head=6, sources=[1], pairs=[[3,4], [3,4]], hold=[2])))
+            row = dict(handoff="memo", target="target", counts=dict(through_only=0, bypass_only=0, both=2, neither=1),
+                       examples=dict(both="c", neither="a"))
+            self.assertEqual(answer, dict(revision=h.revision, sources=["c","a","b"], hold=["c"],
+                                          comparisons=[row, row]))
+
+        def changed():
+            yield from [pair]*4096
+            self.assertEqual(send.call_count, 1)
+            h.add("late", "record", "fixture")
+
+        with patch.object(index, "_send", return_value=[first]*4096) as send:
+            with self.assertRaisesRegex(ValueError, "inventory changed"):
+                index.handoffs(["a", "c"], changed())
+
+    def test_direct_occurrences_merge_source_blocks_in_original_input_order(self):
+        h = Ledger()
+        for key in ("a", "b", "c"):
+            h.add(key, "source", "fixture")
+        h.add("d", "record", "fixture", links=[("from", "b", "one"), ("uses", "a", "two")])
+        h.add("e", "record", "fixture", mode="opaque")
+        index = h.native()
+        index.through = 0
+        index._scope_size = 2
+        empty = dict(counts=[], unknown=[], matches=[])
+        blocks = [dict(head=5),
+                  dict(empty, counts=[[0, 1], [2, 0]], matches=[[3, [[0, 1, 2]]]]),
+                  dict(empty, counts=[[0, 0], [2, 0]], unknown=[[4, "opaque"]]),
+                  dict(empty, counts=[[1, 1]], matches=[[3, [[1, 0, 1]]]]),
+                  dict(empty, counts=[[1, 0]], unknown=[[4, "opaque"]])]
+        with patch.object(index, "_send", side_effect=blocks) as send:
+            for bad in ([], "ab", [["a"]], ["f"], [None]):
+                with self.assertRaises(ValueError):
+                    index.occurrences(bad, ["d"])
+                with self.assertRaises(ValueError):
+                    index.occurrences(["a"], bad)
+            with self.assertRaises(ValueError):
+                index.occurrences(["a"], ["d"], counts=1)
+            send.assert_not_called()
+            answer = index.occurrences(iter(["a", "c", "b", "b"]), iter(["d", "a", "e", "d"]))
+            self.assertEqual(send.call_args.args[0], dict(occurrences=dict(
+                head=5, sources=[1], targets=[4], counts=False)))
+            self.assertEqual(answer, dict(revision=h.revision, sources=["a", "c", "b"],
+                targets=["d", "a", "e"], counts=dict(a=1, c=0, b=1), unknown=dict(e="opaque"),
+                occurrences=dict(a=[], d=[dict(id="b", position=0, label="one"),
+                                          dict(id="a", position=1, label="two")], e=None)))
+
+        def changed():
+            h.add("late", "source", "fixture")
+            yield "late"
+
+        with self.assertRaisesRegex(ValueError, "inventory changed"):
+            index.occurrences(["a"], changed())
+
+    def test_direct_comparisons_stream_one_inventory_and_reject_shifted_targets(self):
+        h = Ledger()
+        for key in ("a", "b", "c"):
+            h.add(key, "source", "fixture")
+        index = h.native()
+        index.through = len(h)
+        responses = [dict(same=dict(pairs=4096,example=0)), dict(same=dict(pairs=1,example=0))]
+
+        def pairs():
+            for _ in range(4096):
+                yield "a","b"
+            # The first frame must be processed before pulling the next pair.
+            self.assertEqual(send.call_count, 1)
+            yield "b","c"
+
+        with patch.object(index, "_send", side_effect=responses) as send:
+            for malformed in ([], ["ab"], [("a","b","c")], [("a",None)]):
+                with self.assertRaises(ValueError):
+                    index.input_diffs(malformed, counts=True)
+            send.assert_not_called()
+            result = index.input_diffs(pairs(), counts=True)
+            self.assertEqual(send.call_args.args[0], dict(diffcounts=dict(head=3, pairs=[[1,2]])))
+            self.assertEqual(result, dict(revision=h.revision, pairs=4097,
+                             changes=dict(same=dict(pairs=4097,example=["a","b"]))))
+
+        def modified():
+            yield "a","b"
+            h.add("d", "source", "fixture")
+            yield "c","d"
+
+        with self.assertRaisesRegex(ValueError, "inventory changed"):
+            index.input_diffs(modified(), counts=True)
+        self.assertNotEqual(result["revision"], h.revision)
 
     def test_origin_comparison_preserves_cut_and_reached_source_identity(self):
         h = Ledger()
@@ -329,6 +628,126 @@ class Inference(unittest.TestCase):
         self.assertEqual(result["evidence_change"]["unavailable"], ["a", "b"])
         self.assertEqual(result["reviews"][1]["answer"]["unresolved"][0]["left"][1]["id"], "c")
 
+    def test_streamed_assessment_keeps_shared_paths_and_exact_v1_bytes(self):
+        class Counting(Ledger):
+            reads = 0
+
+            def __getitem__(self, key):
+                if key == "root":
+                    self.reads += 1
+                return super().__getitem__(key)
+
+        h = Counting()
+        h.add("root", "source", "first", facts=dict(text="été", paths=[{"path": []}]))
+        h.add("copy", "memo", "writer", facts=dict(text="été"),
+              links=[("span", "root", "text", (0, 0, 5))])
+        for k in ["a", "b"]:
+            h.add(k, "attempt", "source " + k, facts=dict(capture="partial", vote=False),
+                  links=[("included", "copy", "first"), ("included", "copy", "again"),
+                         ("uses", "root", "context")])
+        h.add("follow", "memo", "later", links=[("references", "b", "comment")])
+        q = dict(kind="attempt", field="vote", op="eq", value=False)
+        fields = dict(reviewer="é", cites=[["b","vote"], ["a","vote"], ["b","capture"]],
+                      interpretation='Try "paths":[]', challenge="Why?", experiment="Read together.")
+        note = dict(fields, question=q, revision=h.revision)
+        expected = encode(dict(schema="itl-assessment/v1", answer=h.search(**q).answer(),
+                               paths=[h.trace("b"), h.trace("a")], **fields))
+        self.assertEqual(h.review(**note), expected)
+        pair = [pin(expected)] * 2
+        ordinary = h.discuss(expected, expected, expected=pair)
+        h.reads = 0
+        with patch.object(h, "trace", side_effect=AssertionError("expanded a path")), \
+                patch.object(h, "review", side_effect=AssertionError("expanded a packet")):
+            checked = h.discuss_drafts(note, note, expected=pair)
+        self.assertEqual(checked, ordinary)
+        self.assertEqual(h.reads, 2)  # once per assessment despite multiple routes and citations
+        self.assertEqual(checked["reviews"][0]["sources"], {"b": "source b", "a": "source a"})
+        for wrong in (dict(note, challenge="Changed"), dict(note, cites=fields["cites"][::-1]),
+                      dict(note, question=dict(q, value=True)), dict(note, cites=[["b","missing"]])):
+            with self.assertRaises(ValueError):
+                h.discuss_drafts(note, wrong, expected=pair)
+        with self.assertRaisesRegex(ValueError, "pin"):
+            h.discuss_drafts(note, note, expected=[pin(encode(note)), pair[1]])
+
+    def test_discuss_drafts_checks_both_windows_on_disk(self):
+        h = fixture(json.loads(CASES.read_bytes()))
+        first = dict(draft(h), revision=h.revision)
+        old = h.review(**first)
+        h.add("E", "case", "editor", facts={"reply": "ok"}, links=[("uses", "B", "reuse")])
+        second = dict(draft(h), question=dict(first["question"], value="ok"), revision=h.revision)
+        new = h.review(**second)
+        h.add("F", "case", "outside", links=[("uses", "B", "later")])
+        expected = [pin(old), pin(new)]
+        usual = h.discuss(old, new, expected=expected)
+        with TemporaryDirectory() as tmp, Ledger.spool(BytesIO(h.export()), expected=h.revision,
+                                                       directory=tmp) as disk:
+            self.assertEqual(disk.discuss_drafts(first, second, expected=expected, through=[4, 5]), usual)
+            self.assertEqual(usual["later"], {"B": ["E"]})
+            for cutoffs in (None, [4], [4, 6], [True, 5], [4, 7]):
+                with self.assertRaises(ValueError):
+                    disk.discuss_drafts(first, second, expected=expected, through=cutoffs)
+            with self.assertRaisesRegex(ValueError, "earlier"):
+                disk.discuss_drafts(second, first, expected=expected[::-1], through=[5, 4])
+            with self.assertRaisesRegex(ValueError, "unavailable citation"):
+                disk.discuss_drafts(dict(first, cites=[["E","reply"]]), second, expected=expected, through=[4, 5])
+
+    def test_spooled_rows_survive_input_edits_and_preserve_earlier_assessments(self):
+        h = fixture(json.loads(CASES.read_bytes()))
+        old = h.review(**draft(h))
+        original = h.export()
+        stream = BytesIO(original)
+        with TemporaryDirectory() as tmp, Ledger.spool(stream, expected=h.revision, directory=tmp) as disk:
+            stream.seek(0)
+            stream.write(b"changed")
+            self.assertEqual(disk.export(), original)
+            self.assertEqual(disk.review(**draft(disk)), old)
+            watch = query(disk)
+            before = watch.answer()
+            for ledger in (disk, h):
+                ledger.add("late", "case", "reader", facts={"reply": "ok", "text": "été a"},
+                           links=[("uses", "B", "reason"), ("cites", "A", "counterexample"),
+                                  ("uses", "B", "artifact")])
+            new = disk.review(**draft(disk))
+            self.assertEqual(new, h.review(**draft(h)))
+            self.assertEqual(watch.answer(), query(h).answer())
+            self.assertEqual(disk.trace("B")["later"], ["late"])
+            self.assertEqual(len(disk["late"]["links"]), 3)
+            with self.assertRaisesRegex(ValueError, "duplicate observation"):
+                disk.add("late", "case", "second")
+            with self.assertRaisesRegex(ValueError, "span mismatch"):
+                disk.add("copy", "extract", "reader", facts={"text": "ete"},
+                         links=[("span", "late", "copy", [0, 0, 5])])
+            for ledger in (disk, h):
+                ledger.add("copy", "extract", "reader", facts={"text": "été"},
+                           links=[("span", "late", "copy", [0, 0, 5])])
+            self.assertEqual(disk.trace("copy"), h.trace("copy"))
+            pair = [pin(old), pin(new)]
+            self.assertEqual(disk.discuss(old, new, expected=pair), h.discuss(old, new, expected=pair))
+            self.assertEqual(before["revision"], pin(original))
+            output = BytesIO()
+            disk.write(output)
+            self.assertEqual(output.getvalue(), h.export())
+        with self.assertRaises(ValueError):
+            disk["late"]
+
+    def test_spool_rejects_invalid_histories_and_writes_before_indexing(self):
+        h = fixture(json.loads(CASES.read_bytes()))
+        raw = h.export()
+        with TemporaryDirectory() as tmp:
+            for data, expected in ((raw, "wrong"), (raw[:-1], pin(raw[:-1])),
+                                   (raw.replace(b'"id":', b'"id":"a","id":'), h.revision)):
+                with self.assertRaises(ValueError):
+                    with Ledger.spool(BytesIO(data), expected=expected, directory=tmp):
+                        self.fail("invalid history accepted")
+            with Ledger.spool(BytesIO(raw), expected=h.revision, directory=tmp) as disk:
+                with patch("itl_inference.os.pwrite", return_value=1), self.assertRaises(OSError):
+                    disk.add("late", "case", "reader", links=[("uses", "B", "reason")])
+                self.assertEqual(disk.trace("B"), h.trace("B"))
+                self.assertEqual(disk.export(), raw)
+                disk.add("late", "case", "reader")
+                self.assertEqual(len(disk), len(h) + 1)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
     def test_cli_returns_private_assessment_and_compares_offline(self):
         h = fixture(json.loads(CASES.read_bytes()))
         with TemporaryDirectory() as tmp:
@@ -347,10 +766,16 @@ class Inference(unittest.TestCase):
                 missing.review(**json.loads(request.read_bytes()))
             digest = run("--review", request, output)
             self.assertEqual(digest, pin(h.review(**draft(h))))
+            self.assertEqual(run("--review-pin", request), digest)
             self.assertEqual(output.stat().st_mode & 0o077, 0)
             with self.assertRaises(FileExistsError):
                 run("--review", request, output)
             result = json.loads(run("--discuss", output, digest, output, digest))
+            self.assertEqual(json.loads(run("--spool", tmp, "--discuss", output, digest, output, digest)), result)
+            self.assertEqual(json.loads(run("--spool", tmp, "--discuss-drafts",
+                                            request, digest, request, digest)), result)
+            with self.assertRaisesRegex(ValueError, "pin"):
+                run("--discuss-drafts", request, pin(request.read_bytes()), request, digest)
             self.assertEqual(result["query_change"]["same"], ["A", "B", "D"])
             self.assertEqual(result["query_change"]["unavailable"], ["C"])
 
@@ -393,6 +818,70 @@ class Inference(unittest.TestCase):
         self.assertEqual(stream.answer(), h.pairs(**summary["question"]))
         with self.assertRaises(ValueError):
             stream.case({"wrong": False})
+
+    def test_sensitivity_preserves_reversals_and_retracts_ambiguous_examples(self):
+        h = Ledger()
+        q = dict(kind="read", by=["story"], arm="view", arms=["a","b"], measure="vote", where={"round":2})
+        w = h.watch_patterns(**q)
+        fields = ["repeat", "check"]
+
+        def add(story, view, vote, repeat, n=2):
+            h.add(str(len(h)), "read", "test", facts=dict(story=story, view=view, vote=vote,
+                                                         repeat=repeat, check={"x":[1]}, round=n))
+
+        add(0,"a",False,True)
+        add(1,"b",True,False)
+        add(1,"a",False,True)
+        add(0,"b",True,False)
+        initial = w.sensitivity(fields)
+        self.assertEqual(initial["measures"], ["vote","repeat","check"])
+        self.assertEqual(initial["cells"], [dict(slots=["single","single"], cases=2, example=dict(story=1),
+                                                values=[[False,True],[True,False],[{"x":[1]},{"x":[1]}]])])
+        w.coverage()
+        w.joint_agreements("repeat")
+        add(2,"a",0,True)
+        add(2,"b",True,False)
+        add(1,"b",True,False)
+        add(1,"b",False,True)
+        add(3,"a",True,None)
+        add(4,"b",None,"gap")
+        add(5,"a",True,False,3)
+        add(6,"c",True,False)
+        add(None,"b",True,True)
+        current = w.sensitivity(fields)
+        self.assertEqual(current["cases"], dict(changed=2,same=0,unresolved=3))
+        self.assertEqual((current["excluded"],current["unknown"]), (2,1))
+        cells = {cell["example"]["story"]:cell for cell in current["cells"]}
+        self.assertEqual(set(cells), set(range(5)))
+        self.assertIs(cells[0]["values"][0][0], False)
+        self.assertIs(type(cells[2]["values"][0][0]), int)
+        self.assertEqual(cells[1]["slots"], ["single","duplicate"])
+        self.assertEqual(cells[1]["values"][1], [True,None])
+        self.assertEqual(cells[3]["slots"], ["single","absent"])
+        self.assertEqual(cells[3]["values"][:2], [[True,None],[None,None]])
+        self.assertEqual(cells[4]["values"][:2], [[None,None],[None,"gap"]])
+        self.assertEqual(len(w.case(cells[1]["example"])["slots"]["b"]), 3)
+        self.assertEqual(initial["cells"][0]["cases"], 2)
+        cells[0]["values"][2][0]["x"].clear()
+        cells[0]["example"].clear()
+        current["measures"].clear()
+        add(3,"b",True,True)
+        for spec in (fields, ("check","repeat"), ["repeat"], fields):
+            self.assertEqual(encode(w.sensitivity(spec)), encode(h.watch_patterns(**q).sensitivity(spec)))
+        self.assertEqual(w.coverage(), h.watch_patterns(**q).coverage())
+        self.assertEqual(w.joint_agreements("repeat"), h.watch_patterns(**q).joint_agreements("repeat"))
+        for spec in ("repeat", [], ["repeat","repeat"], ["vote"], [None], [""]):
+            with self.assertRaises(ValueError):
+                w.sensitivity(spec)
+
+        with TemporaryDirectory() as directory:
+            path = Path(directory)/"history"
+            path.write_bytes(h.export())
+            args = ["reader",str(path),"--pin",h.revision,"--patterns",encode(q).decode(),
+                    "--sensitivity",*fields]
+            with patch("sys.argv",args), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(json.loads(out.getvalue()),w.sensitivity(fields))
 
     def test_joint_agreements_retract_both_labels_only_on_the_changed_case(self):
         h = Ledger()
@@ -536,6 +1025,165 @@ class Inference(unittest.TestCase):
                 main()
             self.assertEqual(json.loads(out.getvalue()), w.coverage())
 
+    def test_crossed_comparisons_change_one_factor_and_retain_typed_evidence(self):
+        h = Ledger()
+        arms = list("abcdefgh")
+        w = h.watch_patterns(kind="read", by=["item"], arm="slot", arms=arms, measure="value")
+        factors = dict(question=["tell", "read"], order=["ab", "ba"], repeat=["first", "second"])
+        for item, values in enumerate(([False]*4 + [0]*4, ["a", "a", "b", "b"]*2, [1, 2]*4, [True]*8)):
+            for slot, value in zip(arms, values):
+                h.add(str(item)+slot, "read", "fixture", facts=dict(item=item, slot=slot, value=value))
+        result = w.crossed(factors)
+        self.assertEqual(result["cases"], dict(same=1, changed=3, unresolved=0))
+        self.assertEqual([f["field"] for f in result["factors"]], list(factors))
+        for i, field in enumerate(result["factors"]):
+            self.assertEqual(field["edges"], dict(same=12, changed=4, unresolved=0))
+            self.assertEqual(field["cases"], dict(same=3, changed=1, unresolved=0))
+            self.assertEqual(field["levels"], factors[field["field"]])
+            change, = (r for r in field["directions"] if encode(r["left"]) != encode(r["right"]))
+            self.assertEqual(change["edges"], 4)
+            self.assertEqual(change["example"], dict(item=i))
+            self.assertEqual(change["slots"], ["a", "ecb"[i]])
+            slots = w.case(change["example"])["slots"]
+            rows = [slots[s][0] for s in change["slots"]]
+            self.assertEqual(change["ids"], [r["id"] for r in rows])
+            self.assertEqual(encode([change["left"], change["right"]]), encode([r["value"] for r in rows]))
+        for invalid in (None, {}, [1,2,3], {"one": ["a", "b"]}, dict(factors, repeat="ab"),
+                        dict(factors, repeat=["a", "a"]), dict(factors, repeat=["a", "b", "c"])):
+            with self.assertRaises(ValueError):
+                w.crossed(invalid)
+
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"reading"
+            path.write_bytes(h.export())
+            args = ["reader", str(path), "--pin", h.revision, "--patterns", encode(result["question"]).decode()]
+            for field, levels in factors.items():
+                args.extend(["--factor", field, *levels])
+            with patch("sys.argv", args), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(json.loads(out.getvalue()), result)
+            with patch("sys.argv", args + args[-4:]), patch("sys.stderr", StringIO()), self.assertRaises(SystemExit):
+                main()
+
+    def test_crossed_edges_survive_missing_neighbors_and_retract_late_duplicates(self):
+        h = Ledger()
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")
+        w = h.watch_patterns(**q)
+        factors = dict(order=["ab", "ba"], repeat=["first", "second"])
+
+        def add(item, slot, value):
+            h.add(str(len(h)), "read", "fixture", facts=dict(item=item, slot=slot, value=value))
+
+        add(1, "a", "x")
+        add(2, "a", "x")
+        for item in (2, 1):
+            add(item, "b", "y")
+            add(item, "c", "x")
+            add(item, "d", "y")
+        add(3, "a", None)
+        add(3, "c", "x")
+        add(4, "x", "y")
+        add(None, "d", "y")
+        w.update()
+        before = w.crossed(factors)
+        self.assertEqual((before["excluded"], before["unknown"]), (1, 1))
+        repeated = before["factors"][1]
+        self.assertEqual(repeated["directions"][0]["example"], dict(item=2))
+        self.assertEqual(repeated["edges"], dict(same=0, changed=4, unresolved=2))
+        add(2, "a", "x")
+        add(2, "a", "x")
+        add(3, "d", "x")
+        w.coverage()
+        result = w.crossed(factors)
+        self.assertEqual(result, h.watch_patterns(**q).crossed(factors))
+        order, repeat = result["factors"]
+        self.assertEqual(order["edges"], dict(same=3, changed=0, unresolved=3))
+        self.assertEqual(order["cases"], dict(same=1, changed=0, unresolved=2))
+        self.assertEqual(repeat["edges"], dict(same=1, changed=3, unresolved=2))
+        self.assertEqual(repeat["cases"], dict(same=0, changed=1, unresolved=2))
+        self.assertEqual(repeat["directions"][1]["example"], dict(item=1))
+        self.assertEqual(repeated["directions"][0]["example"], dict(item=2))
+        repeat["directions"][1]["example"]["item"] = 42
+        self.assertEqual(w.crossed(factors), h.watch_patterns(**q).crossed(factors))
+
+    def test_crossed_bounds_count_known_partners_even_in_partial_cases(self):
+        h = Ledger()
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")
+        w = h.watch_patterns(**q)
+        factors = dict(menu=["plain", "named"], repeat=["first", "second"])
+
+        def add(item, slot, value):
+            h.add(str(len(h)), "read", "fixture", facts=dict(item=item, slot=slot, value=value))
+
+        self.assertEqual(w.crossed(factors, bounds=False)["factors"][0]["bounds"]["cells"], [])
+        add(1, "a", 0)
+        add(1, "c", False)
+        add(2, "b", False)
+        add(2, "d", None)
+        add(3, "c", "gap")
+        add(3, "c", "gap")
+        add(None, "c", False)
+        add(4, "e", False)
+        result = w.crossed(factors, bounds=False)
+        self.assertEqual((result["unknown"], result["excluded"]), (1, 1))
+        menu, repeat = result["factors"]
+        self.assertEqual(menu["cases"], dict(same=0, changed=0, unresolved=3))
+        self.assertEqual(menu["bounds"]["complete"], dict(edges=1, left=0, right=1, net=1))
+        self.assertEqual(repeat["bounds"]["complete"]["edges"], 0)
+        cells = menu["bounds"]["cells"]
+        self.assertEqual(sum(c["edges"] for c in cells), 6)
+        self.assertIn(dict(left="absent", right="duplicate", edges=1, slots=["a","c"], example={"item":3}), cells)
+        self.assertIn(dict(left="match", right="gap", edges=1, slots=["b","d"], example={"item":2}), cells)
+        # One match gained, one vulnerable to loss and four edges free to move either way.
+        self.assertEqual((menu["bounds"]["low"], menu["bounds"]["high"]), (-4, 5))
+        self.assertEqual((repeat["bounds"]["low"], repeat["bounds"]["high"]), (-4, 5))
+
+        frozen = encode(result)
+        for row in ((2,"a",0), (2,"c",False), (1,"a",0), (1,"a",False), (1,"d","gap")):
+            add(*row)
+            for target in (False, 0, "gap"):
+                current = w.crossed(factors, bounds=target)
+                self.assertEqual(encode(current), encode(h.watch_patterns(**q).crossed(factors, bounds=target)))
+                for factor in current["factors"]:
+                    factor.pop("bounds")
+                self.assertEqual(encode(current), encode(w.crossed(factors)))
+        later = w.crossed(factors, bounds=False)["factors"][0]["bounds"]
+        self.assertIn(dict(left="other", right="match", edges=1, slots=["a","c"], example={"item":2}),
+                      later["cells"])
+        self.assertEqual(len(w.case({"item": 1})["slots"]["a"]), 3)
+        self.assertEqual(encode(result), frozen)
+        with self.assertRaises(ValueError):
+            w.crossed(factors, bounds=None)
+
+    def test_crossed_bounds_use_typed_values_in_the_installed_reader(self):
+        h = Ledger()
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")
+        factors = dict(menu=["plain", "named"], repeat=["first", "second"])
+        for slot, value in zip("abcd", [False, True, 0, 0]):
+            h.add(slot, "read", "fixture", facts=dict(item=1, slot=slot, value={"x": value}))
+        w = h.watch_patterns(**q)
+        expected = w.crossed(factors, bounds={"x": 0})
+        menu = expected["factors"][0]["bounds"]
+        self.assertEqual((menu["low"], menu["high"]), (2, 2))
+        self.assertEqual(menu["complete"], dict(edges=2, left=0, right=2, net=2))
+        menu["value"]["x"] = False
+        menu["cells"][0]["example"].clear()
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"history"
+            path.write_bytes(h.export())
+            args = ["reader", str(path), "--pin", h.revision, "--bounds", '{"x":0}', "--spool", folder]
+            patterns = ["--patterns", encode(q).decode()]
+            pair = dict(kind="read", by=["item"], arm="slot", left="a", right="b", measure="value")
+            pairs = ["--pairs", encode(pair).decode()]
+            for extra in (patterns, pairs + ["--strata", "team"], pairs + ["--directions"]):
+                with patch("sys.argv", args + extra), patch("sys.stderr", StringIO()), self.assertRaises(SystemExit):
+                    main()
+            for field, levels in factors.items():
+                patterns.extend(["--factor", field, *levels])
+            with patch("sys.argv", args + patterns), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(encode(json.loads(out.getvalue())), encode(w.crossed(factors, bounds={"x": 0})))
+
     def test_pairwise_keeps_partial_cases_and_retracts_only_affected_pairs(self):
         h = Ledger()
         q = dict(kind="read", by=["item"], arm="slot", arms=["a", "b", "c", "d"], measure="value")
@@ -638,6 +1286,70 @@ class Inference(unittest.TestCase):
             with patch("sys.argv", args), redirect_stdout(StringIO()) as stdout:
                 main()
             self.assertEqual(json.loads(stdout.getvalue()), h.watch_patterns(**q).directions())
+
+    def test_pair_bounds_hold_known_sides_fixed_and_retract_late_duplicates(self):
+        h = Ledger()
+        q = dict(kind="visit", by=["item"], arm="arm", left="a", right="b", measure="read")
+        watch = h.watch_pairs(**q)
+
+        def add(item, arm, value):
+            h.add(str(len(h)), "visit", "source", facts=dict(item=item, arm=arm, read=value))
+
+        self.assertEqual(watch.bounds(False)["cells"], [])
+        add(0, "a", False)
+        add(1, "a", 0)
+        add(2, "b", False)
+        add(3, "a", None)
+        add(3, "b", None)
+        add(4, "a", 0)
+        add(4, "b", False)
+        add(None, "a", False)
+        add(6, "c", False)
+        before = watch.bounds(False)
+        self.assertEqual((before["unknown"], before["excluded"]), (1, 1))
+        self.assertEqual(before["complete"], dict(cases=1, left=0, right=1, net=1))
+        self.assertEqual((before["low"], before["high"]), (-1, 4))
+        frozen = encode(before)
+        add(1, "b", False)
+        after = watch.bounds(False)
+        self.assertEqual(after["complete"], dict(cases=2, left=0, right=2, net=2))
+        self.assertIn(dict(left="other", right="match", cases=2, example=dict(item=4)), after["cells"])
+        for item, arm in ((4, "b"), (4, "b"), (2, "a"), (1, "a")):
+            add(item, arm, False)
+            self.assertEqual(encode(watch.bounds(False)), encode(h.watch_pairs(**q).bounds(False)))
+        late = watch.bounds(False)
+        self.assertEqual(late["complete"], dict(cases=1, left=1, right=1, net=0))
+        self.assertEqual((late["low"], late["high"]), (-2, 3))
+        self.assertIn(dict(left="other", right="duplicate", cases=1, example=dict(item=4)), late["cells"])
+        self.assertEqual(len(watch.case({"item": 4})["right"]), 3)
+        self.assertEqual(encode(before), frozen)
+        with self.assertRaises(ValueError):
+            watch.bounds(None)
+
+    def test_pair_bounds_use_typed_values_and_identical_examples_on_a_warm_watch(self):
+        h = Ledger()
+        q = dict(kind="visit", by=["item"], arm="arm", left="a", right="b", measure="read")
+        w = h.watch_pairs(**q)
+        for i, (item, arm, value) in enumerate([
+                (0, "a", 0), (1, "b", {"s": False}), (1, "a", {"s": 0}), (0, "b", {"s": False})]):
+            h.add(str(i), "visit", "source", facts=dict(item=item, arm=arm, read=value))
+        w.directions()
+        for target in ({"s": False}, {"s": 0}, 0, False):
+            result = w.bounds(target)
+            self.assertEqual(encode(result), encode(h.watch_pairs(**q).bounds(target)))
+        result = w.bounds({"s": False})
+        self.assertEqual((result["low"], result["high"]), (2, 2))
+        self.assertEqual(result["cells"], [dict(left="other", right="match", cases=2, example=dict(item=1))])
+        result["cells"][0]["example"]["item"] = 9
+        result["value"]["s"] = 0
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"history"
+            path.write_bytes(h.export())
+            args = ["reader", str(path), "--pin", h.revision, "--pairs", encode(q).decode(),
+                    "--bounds", '{"s":false}', "--spool", folder]
+            with patch("sys.argv", args), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(encode(json.loads(out.getvalue())), encode(w.bounds({"s": False})))
 
     def test_directions_keep_typed_values_and_retract_an_ambiguous_pair(self):
         h = Ledger()

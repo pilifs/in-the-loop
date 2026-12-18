@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261218-165534-reconstruct-duet-judgments-and-repeated-48fb31180748",
+  "title": "Reconstruct Duet judgments and repeated reader choices offline",
+  "description": "Use only the 19 public studio projections. Rebuild the pinned history, offline reader and 72 policy settings. Verify the compact votes, independently recompute the crossed comparisons, withhold and restore evidence and apply a late update. Reopen a paired question, compare two independent reviewer drafts, challenge the selection against the real Commons Pool receipts. No model access.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "inference",
+      "replay",
+      "discovery"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-18T16:55:34+00:00",
+    "session": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+    "run": "single-getintheloop-discovery-north-star",
+    "turn": {
+      "leg": 2,
+      "cycle": 2
+    }
+  },
+  "requires": [
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "4G",
+    "duration": "3m",
+    "memoryLimit": "6G",
+    "disk": "1G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/duet-study\no=verification/experiments/duet\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"f48d8b11b99aade63fb6fcc65a1aacb50c4141f8ebdba30102509e8a26198d72  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,comparisons.json,discussion.json,duet.html} > digests.txt\ncat digests.txt\necho \"331a907b004bf85b5e9a4ce76d35e21a61d82f96be8540323806d2ce3cc488c8  review/duet.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" > \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/duet/digests.txt",
+    "verification/experiments/duet/summary.txt",
+    "verification/experiments/duet/checks.txt",
+    "verification/experiments/duet/challenge.txt",
+    "verification/experiments/duet/decisions.txt",
+    "verification/experiments/duet/answer.json"
+  ],
+  "format": 10
+}
