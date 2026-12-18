@@ -841,15 +841,20 @@ def _match(endpoint, target):
     return "match" if endpoint == target else "other"
 
 
+def _delta(a, b):
+    # To minimize, count an uncertain left slot and no uncertain
+    # right slot. Reverse the assignments for the maximum.
+    return (b == "match") - (a != "other"), (b != "other") - (a == "match")
+
+
 def _bounds(target, cells, unit):
     complete = left = right = low = high = 0
     for cell in cells:
         a, b, n = cell["left"], cell["right"], cell[unit]
-        # To minimize, count all uncertain left slots and no uncertain
-        # right slots. Reverse the assignments for the maximum.
-        low += n * ((b == "match") - (a != "other"))
-        high += n * ((b != "other") - (a == "match"))
-        if a in ("match", "other") and b in ("match", "other"):
+        lower, upper = _delta(a, b)
+        low += n * lower
+        high += n * upper
+        if lower == upper:
             complete += n
             left += n * (a == "match")
             right += n * (b == "match")
@@ -928,21 +933,21 @@ class Matched(_Comparison):
 _NO_BOUNDS = object()
 
 
-class _Edges:
+class _Transitions:
     """Count transitions and keep the earliest remaining example across patterns."""
     def __init__(self):
         self.counts, self.examples = {}, {}
 
-    def add(self, a, b, i, j, first, bucket):
-        self.counts[a, b] = self.counts.get((a, b), 0) + len(bucket)
-        if (a, b) not in self.examples or first < self.examples[a, b][0]:
-            self.examples[a, b] = (first, i, j, bucket[first])
+    def add(self, pattern, positions, first, bucket):
+        self.counts[pattern] = self.counts.get(pattern, 0) + len(bucket)
+        if pattern not in self.examples or first < self.examples[pattern][0]:
+            self.examples[pattern] = (first, positions, bucket[first])
 
-    def rows(self, arms):
-        for (a, b), n in sorted(self.counts.items()):
-            _, i, j, case = self.examples[a, b]
+    def rows(self, arms, unit):
+        for pattern, n in sorted(self.counts.items()):
+            _, positions, case = self.examples[pattern]
             key = encode(case)
-            yield a, b, key, dict(edges=n, slots=[arms[i], arms[j]], example=decode(key))
+            yield pattern, key, {unit: n, "slots": [arms[i] for i in positions], "example": decode(key)}
 
 
 class Patterns(_Comparison):
@@ -1019,10 +1024,7 @@ class Patterns(_Comparison):
         shape = tuple(self._endpoint(group["slots"].get(a)) for a in self._sides.values())
         self._index(self._crossings, shape, group, delta)
 
-    def crossed(self, factors, *, bounds=_NO_BOUNDS):
-        """Vary one binary factor at a time in product order. Optionally bound a chosen outcome."""
-        require(bounds is not None, "expected a non-null comparison value")
-        target = None if bounds is _NO_BOUNDS else encode(bounds)
+    def _design(self, factors):
         arms = tuple(self._sides.values())
         require(isinstance(factors, dict) and len(arms) == 1 << len(factors) and all(map(name, factors))
                 and all(isinstance(pair, (tuple, list)) and len(pair) == 2 and all(map(name, pair))
@@ -1034,45 +1036,88 @@ class Patterns(_Comparison):
             for group in sorted(self._groups.values(), key=self._last_change):
                 self._crossing(group, 1)
         # In product order, flipping one bit changes just that factor.
+        return result, arms, {field: len(arms) >> (bit + 1) for bit, field in enumerate(factors)}
+
+    def crossed(self, factors, *, bounds=_NO_BOUNDS):
+        """Vary one binary factor at a time in product order. Optionally bound a chosen outcome."""
+        require(bounds is not None, "expected a non-null comparison value")
+        target = None if bounds is _NO_BOUNDS else encode(bounds)
+        result, arms, strides = self._design(factors)
         result["factors"] = [
-            dict(field=field, levels=list(levels), **self._factor(arms, len(arms) >> (bit + 1), target))
-            for bit, (field, levels) in enumerate(factors.items())]
+            dict(field=field, levels=list(levels), **self._factor(arms, strides[field], target))
+            for field, levels in factors.items()]
         return result
 
     def _factor(self, arms, stride, target):
         pairs = [(i, i + stride) for i in range(len(arms)) if not i & stride]
         cases = dict(same=0, changed=0, unresolved=self._counts["unresolved"])
         edges = dict(same=0, changed=0, unresolved=0)
-        transitions = _Edges()
+        transitions = _Transitions()
         if target is not None:
-            bounded = _Edges()
+            bounded = _Transitions()
         # Count each distinct outcome pattern once, weighted by case count.
         for shape, bucket in self._crossings.items():
             first = next(iter(bucket))
             changed = incomplete = False
-            for i, j in pairs:
+            for pair in pairs:
+                i, j = pair
                 a, b = shape[i], shape[j]
                 if target is not None:
-                    bounded.add(_match(a, target), _match(b, target), i, j, first, bucket)
+                    bounded.add((_match(a, target), _match(b, target)), pair, first, bucket)
                 if isinstance(a, str) or isinstance(b, str):
                     incomplete = True
                     edges["unresolved"] += len(bucket)
                     continue
                 changed = changed or a != b
                 edges["changed" if a != b else "same"] += len(bucket)
-                transitions.add(a, b, i, j, first, bucket)
+                transitions.add((a, b), pair, first, bucket)
             if not incomplete:
                 cases["changed" if changed else "same"] += len(bucket)
         directions = []
-        for a, b, key, row in transitions.rows(arms):
+        for (a, b), key, row in transitions.rows(arms, "edges"):
             slots = self._groups[key]["slots"]
             directions.append(dict(left=decode(a), right=decode(b), **row,
                                    ids=[slots[s][0]["id"] for s in row["slots"]]))
         result = dict(edges=edges, cases=cases, directions=directions)
         if target is not None:
-            cells = [dict(left=a, right=b, **row) for a, b, _, row in bounded.rows(arms)]
+            cells = [dict(left=a, right=b, **row) for (a, b), _, row in bounded.rows(arms, "edges")]
             result["bounds"] = _bounds(target, cells, "edges")
         return result
+
+    def interaction(self, factors, change, across, *, bounds):
+        """Compare a factor's gain at the second level of another factor with its gain at the first."""
+        require(bounds is not None, "expected a non-null comparison value")
+        target = encode(bounds)
+        result, arms, strides = self._design(factors)
+        require(name(change) and name(across) and change != across and change in strides and across in strides,
+                "expected two different factors from the design")
+        x, y = strides[change], strides[across]
+        # Each slot belongs to one group. No unresolved slot contributes twice.
+        groups = [(i, i + x, i + y, i + x + y) for i in range(len(arms)) if not i & (x | y)]
+        counts = _Transitions()
+        for shape, bucket in self._crossings.items():
+            first = next(iter(bucket))
+            for group in groups:
+                counts.add(tuple(_match(shape[i], target) for i in group), group, first, bucket)
+
+        cells = []
+        low = high = complete = first_gain = second_gain = 0
+        for pattern, _, row in counts.rows(arms, "groups"):
+            a, b, c, d = pattern
+            first_min, first_max = _delta(a, b)
+            second_min, second_max = _delta(c, d)
+            n = row["groups"]
+            low += n * (second_min - first_max)
+            high += n * (second_max - first_min)
+            if first_min == first_max and second_min == second_max:
+                complete += n
+                first_gain += n * first_min
+                second_gain += n * second_min
+            cells.append(dict(pattern=list(pattern), **row))
+        return dict(result, change=change, across=across, value=decode(target),
+                    factors=[dict(field=k, levels=list(v)) for k, v in factors.items()],
+                    groups=len(groups) * len(self._groups), cells=cells, low=low, high=high,
+                    complete=dict(groups=complete, first=first_gain, second=second_gain, net=second_gain - first_gain))
 
     def _joint_pattern(self, group, delta):
         # Number the two fields independently, including measurements on
@@ -1895,6 +1940,8 @@ def main():
                          help="split --pairs or --patterns by a shared field after matching")
     parser.add_argument("--bounds", metavar="JSON",
                         help="bound right minus left matches for a value with --pairs or --factor")
+    parser.add_argument("--interaction", nargs=2, metavar=("CHANGE", "ACROSS"),
+                        help="compare the gains for CHANGE at the two levels of ACROSS with --factor and --bounds")
     summary.add_argument("--directions", action="store_true", help="count matched values with --pairs or --patterns")
     paths = parser.add_mutually_exclusive_group()
     paths.add_argument("--explain", metavar="TARGET", help="one shortest refresh path from --edit")
@@ -1924,6 +1971,10 @@ def main():
         if len(factors) != len(args.factor):
             parser.error("duplicate factor name")
         args.factor = factors
+    if args.interaction:
+        fields = set(args.interaction)
+        if not args.factor or args.bounds is None or len(fields) != 2 or not fields <= args.factor.keys():
+            parser.error("--interaction needs --bounds and two distinct --factor names")
     if args.coverage and args.patterns is None:
         parser.error("--coverage needs --patterns")
     if args.strata is not None and (not args.strata or (args.pairs is None and args.patterns is None)):
@@ -2024,6 +2075,9 @@ def _inspect(args, ledger):
             result = ledger.watch_patterns(**question).joint_agreements(args.joint_agreements)
         elif args.sensitivity:
             result = ledger.watch_patterns(**question).sensitivity(args.sensitivity)
+        elif args.interaction:
+            result = ledger.watch_patterns(**question).interaction(
+                args.factor, *args.interaction, bounds=decode(args.bounds))
         elif args.factor:
             target = _NO_BOUNDS if args.bounds is None else decode(args.bounds)
             result = ledger.watch_patterns(**question).crossed(args.factor, bounds=target)

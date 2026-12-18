@@ -1226,6 +1226,44 @@ record in scope remain outside the calculation. Each range considers
 its factor separately. The same observation belongs to several edges,
 so their extremes across factors may be incompatible.
 
+### Did the menu change both models' choices equally?
+
+Keep the same four slots for each item and presentation order. For each
+model, count how many more times it requested replay on the domain menu
+than on the plain menu. Compare the two gains on the **same** cases.
+Add these lines inside the Pool example above after the loop.
+
+```python
+r = w.interaction(factors, "menu", "model", bounds="replay")
+print(r["groups"], r["complete"], r["low"], r["high"])
+for cell in r["cells"]:
+    print(cell["pattern"], cell["groups"], cell["slots"], cell["example"])
+```
+
+Only one of nine groups has all four choices. On `diagnostic-26` with
+the plan first, both models switched to replay. Each gained one, so
+the difference was zero. Across all nine, Luna's gain minus Haiku's
+could be **−10 to +4**. The ten complete menu comparisons above
+include eight for which the other model lacks at least one reply.
+
+Give `interaction` the factor to change and the factor to compare
+across. It holds the remaining factors fixed, so two repeats give two
+groups per case. Each cell lists the four slots in comparison order.
+The first two give the change at level one and the last two give the
+change at level two.
+`complete.first` and `complete.second` count the gains on complete
+groups. `complete.net` is second minus first. Each group can contribute
+−2 to +2. For example, losing one replay request at the first level
+and gaining one at the second contributes +2.
+
+The bounds keep every measured choice fixed. Since the groups have
+disjoint slots, assigning each `absent`, `gap` or `duplicate` slot
+either outcome independently can attain each endpoint. These limits
+describe the selected inventory and make no claim about future choices.
+Inspect `w.case(cell["example"])` for the underlying records. With the
+installed reader, append `--interaction menu model --bounds '"replay"'`
+to the corresponding `--patterns` and ordered `--factor` options.
+
 ## Compare two reviewers
 
 Did the search change, or did new evidence arrive? Try the two [Commons Pool reviews](../../loops/discovery/README.md)

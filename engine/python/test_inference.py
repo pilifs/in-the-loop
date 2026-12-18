@@ -1184,6 +1184,80 @@ class Inference(unittest.TestCase):
                 main()
             self.assertEqual(encode(json.loads(out.getvalue())), encode(w.crossed(factors, bounds={"x": 0})))
 
+    def test_interaction_compares_gains_at_fixed_repeat_and_replaces_late_examples(self):
+        h = Ledger()
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("abcdefgh"), measure="value")
+        factors = dict(menu=["plain", "named"], repeat=["first", "second"], reader=["lee", "sam"])
+        w = h.watch_patterns(**q)
+
+        def add(item, slot, value):
+            h.add(str(len(h)), "read", "fixture", facts=dict(item=item, slot=slot, value=value))
+
+        def compare(watch):
+            return watch.interaction(factors, "menu", "reader", bounds=False)
+
+        self.assertEqual(compare(w)["groups"], 0)
+        for item in (2, 1):
+            for slot, value in zip("abef", [False, 0, 0, False]):
+                add(item, slot, value)
+        add(None, "a", False)
+        add(3, "x", False)
+        result = compare(w)
+        self.assertEqual((result["unknown"], result["excluded"]), (1, 1))
+        self.assertEqual(result["cases"]["unresolved"], 2)
+        self.assertEqual(result["groups"], 4)
+        self.assertEqual(result["complete"], dict(groups=2, first=-2, second=2, net=4))
+        self.assertEqual((result["low"], result["high"]), (0, 8))
+        self.assertEqual(result["cells"], [
+            dict(pattern=["absent"]*4, groups=2, slots=list("cgdh"), example=dict(item=2)),
+            dict(pattern=["match","other","other","match"], groups=2, slots=list("aebf"), example=dict(item=2))])
+        frozen = encode(result)
+        for row in ((2,"a",False), (2,"a",0), (2,"b",None), (1,"c",None), (1,"g",False), (1,"h",0)):
+            add(*row)
+            w.crossed(factors, bounds=0)
+            self.assertEqual(encode(compare(w)), encode(compare(h.watch_patterns(**q))))
+        later = compare(w)
+        self.assertEqual(later["complete"], dict(groups=1, first=-1, second=1, net=2))
+        # Item 2 contributes [0,2] and [-2,2]. Item 1 contributes 2 and [-2,0].
+        self.assertEqual((later["low"], later["high"]), (-2, 6))
+        self.assertIn(dict(pattern=["gap","match","absent","other"], groups=1, slots=list("cgdh"),
+                           example=dict(item=1)), later["cells"])
+        self.assertIn(dict(result["cells"][1], groups=1, example=dict(item=1)), later["cells"])
+        self.assertEqual(encode(result), frozen)
+        later["cells"][0]["example"].clear()
+        self.assertEqual(compare(w), compare(h.watch_patterns(**q)))
+        for x, y, target in (("menu", "menu", 0), ("order", "menu", 0), ("menu", "reader", None)):
+            with self.assertRaises(ValueError):
+                w.interaction(factors, x, y, bounds=target)
+
+    def test_interaction_bounds_match_all_completions_and_reader_options(self):
+        from itertools import product
+        h = Ledger()
+        q = dict(kind="read", by=["item"], arm="slot", arms=list("abcd"), measure="value")
+        factors = dict(menu=["plain", "named"], reader=["lee", "sam"])
+        low = high = 0
+        for i, values in enumerate(product((0, 1, None), repeat=4)):
+            for slot, value in zip("abcd", values):
+                h.add(str(i)+slot, "read", "fixture", facts=dict(item=i, slot=slot, value=value))
+            outcomes = product(*[(0, 1) if v is None else [v] for v in values])
+            possible = [(d-b)-(c-a) for a,b,c,d in outcomes]
+            low += min(possible)
+            high += max(possible)
+        result = h.watch_patterns(**q).interaction(factors, "menu", "reader", bounds=1)
+        self.assertEqual((result["low"], result["high"], result["complete"]["groups"]), (low, high, 16))
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"history"
+            path.write_bytes(h.export())
+            args = ["reader", str(path), "--pin", h.revision, "--patterns", encode(q).decode(), "--spool", folder]
+            design = ["--factor", "menu", "plain", "named", "--factor", "reader", "lee", "sam"]
+            option = ["--interaction", "menu", "reader"]
+            for extra in (option, design + option, design + ["--bounds", "1", "--interaction", "menu", "menu"]):
+                with patch("sys.argv", args + extra), patch("sys.stderr", StringIO()), self.assertRaises(SystemExit):
+                    main()
+            with patch("sys.argv", args + design + option + ["--bounds", "1"]), redirect_stdout(StringIO()) as out:
+                main()
+            self.assertEqual(encode(json.loads(out.getvalue())), encode(result))
+
     def test_pairwise_keeps_partial_cases_and_retracts_only_affected_pairs(self):
         h = Ledger()
         q = dict(kind="read", by=["item"], arm="slot", arms=["a", "b", "c", "d"], measure="value")
