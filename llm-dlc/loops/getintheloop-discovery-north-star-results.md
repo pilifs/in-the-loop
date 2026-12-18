@@ -3,6 +3,302 @@
 [Commission](../../briefs/accepted/getintheloop-discovery-north-star.md) ·
 [Portable investigation](../../loops/discovery/README.md) · [Python reader](../../engine/python/inference.md)
 
+## Which four votes did the workers mean?
+
+**I would keep the ledger’s checked ballot list beside the author’s
+and mediator’s discussion.** A correct total can conceal completely
+different evidence. On **0390** one model reader chose Brief on votes
+**1, 2, 7 and 8**. The shared critic named **3, 4, 5 and 6**. The
+worker mediator named those same four after receiving the checked
+total. Every attribution was reversed. The records show a route from
+the critic to the mediator. They cannot show that the mediator
+copied the critic.
+
+[Open Witness](../../loops/pelican-swarm-benchmark/witness.md) ·
+[Plan](../../loops/pelican-swarm-benchmark/witness-study/plan.md) ·
+[Forecast](../../loops/pelican-swarm-benchmark/witness-study/forecast.md) ·
+[Independent reading](../../loops/pelican-swarm-benchmark/witness-study/reading.md)
+
+```sh
+study=loops/pelican-swarm-benchmark/witness-study
+python3 "$study/quick.py"
+python3 "$study/quick.py" 451
+python3 "$study/challenge.py"
+python3 "$study/decisions.py"
+python3 "$study/review.py" --out "$HOME/pelican-witness"
+python3 "$study/review.py" --story 390 --timing early --keep single --cap 4
+python3 "$study/inbox.py" "$HOME/pelican-witness" "$study/question.json"
+bash "$study/trace.sh"
+```
+
+The quick example takes three files. Open **witness.html** from the
+full reconstruction and load the [paired question](../../loops/pelican-swarm-benchmark/witness-study/question.json).
+Select an individual ballot and follow it back to the presentation
+order. Inspect the original critic’s inputs beside the later
+mediator’s. Try a different filter and send a counterexample back.
+
+### Does seeing a checked total sooner help?
+
+The ten rooms had each written 100 complete drafts. We continued all
+54 crews from Recount, including five with identical text in the
+two slots. The other 946 stories remain outside the trial. Each crew
+started at the same memo as before Recount’s first peer challenge.
+Its earlier reader had chosen between the two drafts for retelling
+and rereading, twice per question in each order. All choices were
+made by models.
+
+Each peer saw both books, the memo, eight votes with their reasons
+and the ordered list of manuscript names. Early added the checked
+total. Late withheld that field. Critic and defender each named
+the eight choices twice per display. We shuffled all 432 requests.
+Each repeat used identical initial bytes and a fresh client.
+The workers, stories and infrastructure recur across comparisons.
+
+| Display | All ballots correct | Correct total with substitutions | Wrong total | Unclear |
+|---|---:|---:|---:|---:|
+| Early | 27 | 44 | 132 | 13 |
+| Late | 31 | 46 | 136 | 3 |
+
+On 36 of the 54 stories at least one report preserved the total while
+substituting a different set. On **0451**, every initial report gave the right total and every
+report identified the wrong set. On **0221**, exchanging the replies
+within each pair of identical reader inputs would preserve all four
+subtotals by question and order while changing six labels. That
+exchange is an offline calculation.
+
+The reviewer predicted more substitutions under Early on the 30
+panels with disagreement on a repeated vote. Matching the same story,
+peer and copy gave 120 pairs. Among 116 complete pairs, 12 showed
+a substitution only under Early, 14 only under Late, nine under
+both and 81 under neither. Each display had five exact sequences
+across these panels. The two copies suggested opposite directions.
+
+**The forecast stays open.** Four pairs had an unclear reply. The
+[paired bounds](../../engine/python/inference.md#could-missing-observations-reverse-the-comparison)
+keep the observed side and allow either result for the missing side.
+Early minus Late ranges from −3 to +1. This bound covers the observed
+case keys and makes no sampling or independence claim.
+
+The same command on the Commons Pool factory’s earlier menu trial
+found six replay requests under the domain menu and zero under the
+plain menu in ten complete pairs. Keeping the observed partners in
+eight incomplete pairs gave a possible difference of 0 to 14. On a
+different question, comparing recommendations to leave the case open
+after selected and supplemented inputs, the difference ranged from
+−12 to +16. Identical prepared requests on lines 16 and 21 of the
+[receipts](../../loops/java-formal-verification/pool-status.jsonl#L16)
+gave different sightings but the same recommendation. Lines 52 and
+55 had the reverse pattern. These are old observations. No new Java
+dispatch or verdict followed.
+
+### Where did the check stop working?
+
+Only the first scheduled critic and defender replies from one seeded
+display entered each debate. Half the crews used each display. The
+author, both peers and the mediator then received a checked total
+and the shared exchange. The original ballots and list of names stayed
+out of those requests.
+
+**The first blocker for comparing corrections was the peer reply.**
+Only two of 108 updates yielded eight labels. The other 106 leave the
+peer’s reading unknown. Eleven of 54 mediator replies were usable.
+One was exact, three preserved the total with substitutions and seven
+gave a different total. No conclusion about repair rates is warranted.
+The editorial discussion and votes were separate records and continued.
+Leave the correction trial closed until an independent check shows that
+a separate citation step reliably returns verifiable ballot references
+under comparable load.
+
+On **0172** both shared peers cited only vote eight, correctly. The
+mediator identified 1, 5 and 8. All three nevertheless chose to
+rewrite File, the reader’s majority choice. On **0256** both peers
+and the mediator identified every choice correctly. They chose File
+too. The chosen draft alone hides the evidence failure.
+
+The [second reviewer](../../loops/pelican-swarm-benchmark/witness-study/independent.json)
+would leave timing to the crew, allow individual ballot references
+and test reversing the letter mapping first. On the three unanimous
+File panels, 20 of 24 opening reports were exact. On the two unanimous
+Brief panels, none of 16 were. These are five cases identified after
+the trial. The books and memos differ. I would first compare attaching
+the checked list with providing an optional link, keeping the memo,
+reports and author reply fixed. Measure references separately from the
+editorial argument and keep the power to overrule the reader with the
+crew. Neither proposal changed this run.
+
+### Which decisions waited for the workers?
+
+Each revision required a critic’s challenge, a defense, a negotiated
+bargain, a full rewrite, two opposing arguments, two answers with
+votes, a mediator vote and two continuation polls. A new round kept
+the opening exchange and the preceding round. The ledger retained the
+entire debate. A proposal advanced unless at least two workers voted
+KEEP.
+
+| Round | Proposals | Vetoed | Split votes | Both peers asked to continue |
+|---|---:|---:|---:|---:|
+| 1 | 54 | 26 | 19 | 43 |
+| 2 | 54 | 28 | 12 | 42 |
+| 3 | 54 | 26 | 19 | 36 |
+| 4 | 54 | 24 | 19 | 36 |
+| 5 | 47 | 23 | 8 | 35 |
+| 6 | 35 | 18 | 9 | 32 |
+| 7 | 32 | 17 | 10 | 27 |
+
+Four rounds were mandatory. Either peer could demand round five.
+Both had to ask to continue after five and six. At the limit 27 crews
+had two requests outstanding and five had one. Across the first three
+rounds 12 crews had a poll in which both asked to stop. Seven of those
+later asked for a fifth round. An advisory poll cannot establish how
+a binding vote on an earlier exit would have gone.
+
+Of those 12, three crews later advanced new text and five submitted
+text different from the version present at their first joint stop.
+The blind reader could also return to the starting book. On **0172**
+the workers accepted no new text after their joint stop, but their
+submission still differed from what they held then.
+
+Of 330 proposals, 162 were vetoed, 124 advanced with changed text
+and 44 advanced with identical writing. Eight proposals did not
+contain the requested twelve spreads by the separator check. Votes
+split on 96. The text changed from the start on 41 stories before
+the blind ballot and 28 after it. Of the 11 seventh rounds that
+advanced changed text, nine won the ballot.
+
+[On 0390](../../loops/pelican-swarm-benchmark/witness-study/witness.csv#L2183)
+the crew unanimously kept Brief as the starting draft. After a
+unanimous first veto, both peers voted to take four successive
+rewrites against the mediator’s objection. They then vetoed an
+identical submission unanimously. The final proposal changed the
+text, lost two votes to one and left both peers asking for more.
+The [ballot](../../loops/pelican-swarm-benchmark/witness-study/witness.csv#L4462)
+sent the fifth rewrite to senior review. The supervisor declined to
+recommend it.
+
+The first supervisor question arrived 1,130.75 seconds after the first
+dispatch, just after the last blind ballot. Supervisors questioned
+47 authors, four mediators and three defenders. They recommended 20
+submissions. One blind ballot and one supervisor nomination were
+unclear and used first-slot fallback. Department heads disputed
+nominations and one executive advised. No book was published.
+
+The 108 policy settings retained all 54 paths on the observed rules.
+Requiring both peers after four rounds left 43 supported. Sharing Early
+reports for everyone, granting a single veto and limiting debate to
+four rounds left two. The first missing requests were 27 author
+responses, one opening challenge, reactions to 13 changed votes and
+11 blind ballots. The missing replies stay open.
+
+### What entered the decision?
+
+The private verifier rechecked every prepared request against its
+source fields. All 324 reports held out of the debates were absent
+from subsequent inputs and controls. In 175 of 202 clear repeated
+pairs, labels differed on unchanged initial inputs. Fourteen more
+pairs were unclear. Timing alone cannot explain those differences.
+
+Across 6,480 combinations of opening votes and audit or exchange
+requests, every vote had a path around the checked total. In 4,752
+there was also a path through it. No mediator reconstruction got the
+original ballots directly. When we held the shared memo, checked
+total and both shared peer reports fixed, none of the eight votes
+remained reachable from the mediator’s request. Releasing any one of
+those four made all eight reachable, on every story. This counts a
+calculation as a route even where it reduces eight choices to a
+single number.
+
+The native summary agreed with separate ancestry partitions on
+4,411,154 combinations of earlier same-story posts, verified totals
+and new single-story requests. With dispatch controls omitted, there
+were 1,270,086 routes both ways, 69,638 around the total alone, none
+through it alone and 3,071,430 neither way. Grouped calls took 2.57
+seconds and separate queries 3.94 seconds before classification
+in Python. Verification, indexing and all checks took 32.41 seconds
+at 205,612 KiB peak process RSS.
+
+The [ordinary journal example](../../loops/pelican-swarm-benchmark/witness-study/trace.sh)
+recorded the same counter on the 0390 panel and critic selections.
+The installed reader showed the two file producers, one on each side,
+and identical output bytes. Checking the individual votes recovered
+the two disjoint sets. This local calculation recreates the review
+question without rerunning any model.
+
+### Live evidence
+
+* The [scheduler](../../loops/pelican-swarm-benchmark/witness.py)
+  at `0b9d1ce4e939` ran from frozen source on parent `7f6da1985e50`.
+  Its SHA-256 was
+  `ba5d912f0e45c65ac070a9dd0a64327c13eb1a96e90d4e54bdf5b9d8a84723f7`.
+  Seed 631975. The private completion pin is
+  `461847a0f638c3499fb3fca767b7efddf4217a309372cce6104e489cd16b8aee`.
+* The live stage took 1,206.40 seconds from first dispatch to last
+  reply. The first reply took 4.25 seconds from dispatch. It made
+  4,710 attempts for 4,709 completed turns. One invalid response
+  required a retry. The maximum initial request size was 25,288 bytes
+  and the most inputs in a request was 50. Clients reported 19,492,022
+  input, 33,858,549 cached and 467,541 output tokens under their own
+  conventions. Dollar cost was unavailable.
+* The roster had 1,000 seats. The active 310 were 265 Luna workers,
+  20 Terra and 20 Hydrogen supervisors, four Sol heads and one Astra
+  executive. Each request used a fresh client. The earlier Claude
+  capacity stop, interrupted Caucus run and Java trial stayed closed.
+  The live scope allowed 32 GiB, no swap and 108 concurrent calls.
+  Charged memory peaked at 10.06 GiB. Sampled summed process RSS
+  reached 19.22 GiB and can count shared pages more than once. The
+  workshop did not exhaust the available memory.
+* Private checking and writing the ledger took 203.26 seconds. Its
+  120,794 attempts span 21 stages, 609,421 observations, 7,942,412
+  links and 1,592,229,492 bytes. SHA-256
+  `555c9bdc7b0ce8d5e6334ed3b05ff0494339b6a69d21f2ee7054132d5d9dee9a`.
+  The previous private ledger was an identical prefix. The
+  [public projection](../../loops/pelican-swarm-benchmark/witness-study/witness.csv)
+  is 396,012 bytes, SHA-256
+  `18bf997a57bfeb8ac0f8d836a77df76a7e0041396438973406fde60fdf53c353`.
+* The full public history has 401,039 observations, 7,762,528 links
+  and 538,621,929 bytes. SHA-256
+  `c3e95ab34caed4a91d86332aba56c0654fe85557228738d7d92d8d5681f0c13c`.
+  The initial export caught an unavailable citation. Three unclear
+  answers had been cited as if they contained ballot labels. The
+  investigator now cites the original unclear codes. Both drafts
+  verified against the same history. No replies were replaced.
+* The quick example printed in 0.06 seconds. Withholding one report
+  left 16 unresolved timing pairs. Restoring it reduced that to 15.
+  A late duplicate returned it to 16. Full and incremental answers
+  agreed at each step and the old snapshot stayed unchanged. Across
+  433 writes with summaries, median latency was 52 µs and p95 105 µs.
+* Chromium checked the 16,121,024-byte public page at 18 widths,
+  all 5,299 included turns, 99 scopes, nine example filters and
+  108 policy settings against Python. Page SHA-256
+  `6b6478a2c656d4918def660496da57f3965d40b415e23f3e5953b14235eb6d67`.
+  The batch reader checked 540 paired questions in 1.51 seconds
+  after loading. A fresh recipient checked all 295 files, two
+  assessments, example question and policy replay in 19.62 seconds
+  at 264,604 KiB peak RSS under a 1 GiB limit. The quick archive
+  is 1,088,297 bytes, SHA-256
+  `538d3adc5ce30bca132848f6d4075407f4698aaaa97db4ab808b0a6561e114a2`.
+  The full review archive is 32,332,246 bytes, SHA-256
+  `be1bff932817ed0423286497c9c8640fbb6f1b1f1bb17ecaa57cde952e5dc303`.
+* Changed checks passed on `0b9d1ce4e939` (430), `a922f5c243b4`
+  (872), `f7fb2aa77bfc` (268) and `895653068da5` (269). The batch
+  test initially looked for a field outside its view. After fixing
+  the test, the six Witness checks passed. The review phase suite
+  reported a verified retry of
+  `test_lost_domain_session_warns_and_lands_without_a_replacement`
+  after a transient not-running state.
+* On `2bad01a45479`, 590 changed checks passed. An isolated copy
+  also reopened a browser question between two copies of the study
+  question. The two study answers matched the original bytes.
+  Removing the 10,598 private choice and reason fields from the
+  private page reproduced the shared data exactly.
+* The [offline job](../../verification/jobs/2026/12/18/20261218-182149-reconstruct-witness-handoffs-and-peer-ch-9ad8cb6c1d27.json)
+  passed on `2bad01a45479`. The runner staged six outputs at
+  18:29:20 UTC after 112 seconds with a 3.1 GiB peak. The job required
+  matching page and history hashes, both assessments, identical
+  answers from a fresh rebuild and the inbox, the Java challenge
+  and 2,500 batches of the bounds check. The 1,080,000 observations
+  in that last check reused the 432 opening reports with new batch
+  keys. They measure replay scale and add no independent judgments.
+
 ## Can a worker debate lose a fact everyone got right?
 
 **I would put a checked count and its individual ballots beside a
