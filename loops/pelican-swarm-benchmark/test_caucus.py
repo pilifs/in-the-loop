@@ -115,3 +115,36 @@ class Caucus(unittest.TestCase):
             self.assertNotIn("ruling",row)
         with self.assertRaises(ValueError):
             policy.replay(self.data,cap=True)
+
+    def test_recompute_both_views_and_constrain_sources_to_the_selected_stories(self):
+        import caucus_question as q
+        from itl_inference import encode
+        c = self.data["cases"][self.plan.active[0]]
+        t = c["caucus"]
+        ref = (f"#caucus1={self.h.revision}&story={c['id']}&turn={t['closed'][0]['scout']}&step=0"
+               "&when=0&test=initial_reversed&prior=&texts=&closed=&kept=&pick=&room=&split=&turncoat=&retry=&filter=")
+        alternate = ref.replace("aclosedscout","aopenscout")+"&keep=majority&rule=either&cap=3"
+        raw = dict(format="pelican-caucus/1",question="Inspect both",view=alternate,other=ref)
+        record = q.answer(self.h,self.data,encode(raw))
+        self.assertEqual(record["revision"],self.h.revision)
+        self.assertEqual(q.reports(self.data,record["views"]),
+                         ["post/"+k for b in (t["base"],t["proposal"]) for k in t["grades"][b]])
+        earlier,later = record["views"]
+        self.assertNotIn("policy",earlier)
+        self.assertEqual(later["policy"]["cap"],3)
+        self.assertEqual(earlier["counts"],self.h.watch_patterns(**view.QUESTION).directions())
+        for other in (alternate,ref+"&turncoat=false",ref.replace("split=","split=yes"),
+                      ref.replace("caucus1","charter1"),ref.replace(self.h.revision,"old")):
+            with self.assertRaises(ValueError):
+                q.answer(self.h,self.data,encode(dict(raw,other=other)))
+        with self.assertRaises(ValueError):
+            q.validate(dict(view.QUESTION,where=dict(step="first",split=1)))
+
+    def test_never_interpret_supplied_writing_as_markup(self):
+        path = self.source.parent/"caucus.html"
+        text = "</script> A review"
+        view.write_page(path,dict(self.data,question=text))
+        page = path.read_text()
+        self.assertNotIn(text,page)
+        raw = page.split('id="data">')[1].split("</script>")[0]
+        self.assertEqual(json.loads(raw)["question"],text)

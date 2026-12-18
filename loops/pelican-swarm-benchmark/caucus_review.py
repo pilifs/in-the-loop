@@ -103,7 +103,8 @@ def debate(p,i,j,table):
     original = [caucus.key("marks",s,0,i) for s in caucus.VOTERS]
     left,right,chair,advice = [p.parent.posts[k].code for k in (*original,memo(i))]
     split = {left,right}=={"KEEP","TAKE"}
-    return dict(base=p.base[i],proposal=p.candidate[i],objection=p.objection[i],
+    retried = any(table[caucus.key(a,s,0,i)][1][0]!="1" for a in caucus.ARMS for s in caucus.VOTERS)
+    return dict(base=p.base[i],proposal=p.candidate[i],objection=p.objection[i],retried=retried,
                 old=p.parent.books["marks",i][1],original=original,split=split,
                 turncoat=split and {chair,advice}=={"KEEP","TAKE"},
                 grades={k:p.grades[k] for k in books(p,i)},repeat={k:p.repeat[k] for k in books(p,i)},
@@ -230,7 +231,7 @@ def assess(h,c,events,source,ids):
                          reversed=t[a][0]["last"]!=t["old"],same_text=ids[left["last"]]==ids[right["last"]])
             initial = t[a][0]
             facts.update(initial_reversed=initial["initial_keep"]!=facts["prior_keep"],
-                         split=t["split"],turncoat=t["turncoat"])
+                         split=t["split"],turncoat=t["turncoat"],retried=t["retried"])
             gaps = {}
             for j,field in enumerate(("critic_changed","defender_changed")):
                 old,new = events[t["original"][j]]["code"],events[initial[caucus.INITIAL[j]]]["code"]
@@ -254,7 +255,8 @@ def assess(h,c,events,source,ids):
                          ("uses","prompt/"+c["charter"]["marks"][1]["ask"],"original advancement"),
                          *(("uses","post/"+k,"original vote or advice") for k in (*t["original"],initial["memo"])),
                          *(("uses","post/"+initial[s],"preliminary vote") for s in caucus.INITIAL),
-                         *(("uses","post/"+initial[s],"binding vote") for s in caucus.VOTERS),
+                         *(("uses","post/"+t[b][0][s],"binding vote and attempts")
+                           for b in caucus.ARMS for s in caucus.VOTERS),
                          *(("uses","prompt/"+(q["critic"] if index else t[b][1]["ask"]),"recorded advancement")
                            for b,q in zip(caucus.ARMS,paired)),
                          *(("from","caucus/grade/"+k,"original reading") for k in grades),
